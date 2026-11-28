@@ -61,6 +61,9 @@ export class LcPageNav {
   readonly parent = computed(() => this._resolved()?.parent ?? null);
   readonly title = computed(() => this._resolved()?.title ?? '');
   readonly change = this._change.asReadonly();
+  private readonly _previousTitle = signal('');
+  /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
+  readonly previousTitle = this._previousTitle.asReadonly();
   private transitions = false;
   private history = LC_NAV_HISTORY_EMPTY;
 
@@ -122,8 +125,9 @@ export class LcPageNav {
         if (step.skip) return;
         const from = this.history.urls[this.history.index] ?? null;
         // shortcut: après un saut du navigateur vers une URL absente de la pile, la pile et l'index du navigateur divergent ; le sens est jugé au niveau. À lever si une transition est jugée fausse.
-        const next = lcNavStep(this.history, { url: to, ...step }, this.registry.items().map((item) => item.url));
+        const next = lcNavStep(this.history, { url: to, title: resolved.title, ...step }, this.registry.items().map((item) => item.url));
         this.history = next.history;
+        this._previousTitle.set(next.history.titles?.[next.history.index - 1] ?? '');
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);
         this._change.set({ direction: next.direction, from, to });

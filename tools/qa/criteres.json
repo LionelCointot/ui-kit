@@ -622,6 +622,7 @@
    "CA-35 ${…} : une seule page interactive à chaque image",
    "CA-35 défilement de la page quittée conservé (haut ${…})",
    "CA-4 sans parent, ${…} : ${direct ? 'le geste n'est pas armé' : 'la page quittée est dessous (inert)'}",
+   "CA-4 sans parent, ${…} : le bouton retour affiche ${…}",
    "CA-4 sans parent, ${…} : état final",
    "CA-5 ${…} : propriétés animées admises seulement",
    "copie figée ${…} : l'élément masqué par la feuille du composant l'est encore dans la copie",

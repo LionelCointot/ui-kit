@@ -15,6 +15,9 @@ const routes: Routes = [
   { path: 'dossier', title: 'Dossiers', children: [{ path: ':id', title: 'Dossier', children: [page('', undefined), page('histo', 'Histo')] }] },
   { path: 'a', children: [{ path: 'b', title: 'B', children: [page('c', 'C')] }] },
   page('aide', 'Aide'),
+  page('mes-demandes', 'Mes demandes'),
+  page('mes-demandes/42', 'Demande 42'),
+  page('mes-demandes/43', 'Demande 43'),
   { ...page('muet', 'Muet'), data: { lcPageTransition: false } },
 ];
 
@@ -181,5 +184,47 @@ describe('LcPageNav : titres et pile', () => {
     await back(() => location.back()); // /muet → /credit : la pile connaît /muet, donc c'est un retour
     expect(nav.change()).not.toBe(before);
     expect(nav.change()).toMatchObject({ from: '/muet', to: '/credit', direction: 'back' });
+  });
+});
+
+describe('LcPageNav.previousTitle : titre de l’entrée précédente de l’historique', () => {
+  it('liste → détail sans parent : le titre de la liste', async () => {
+    const { nav, go } = setup();
+    await go('/mes-demandes');
+    await go('/mes-demandes/42');
+    expect(nav.parent()).toBeNull();
+    expect(nav.previousTitle()).toBe('Mes demandes');
+  });
+
+  it('arrivée directe : aucune entrée précédente', async () => {
+    const { nav, go } = setup();
+    await go('/mes-demandes/42');
+    expect(nav.previousTitle()).toBe('');
+  });
+
+  it('replaceUrl : le titre suit l’entrée remplacée', async () => {
+    const { nav, go } = setup();
+    await go('/mes-demandes');
+    await go('/aide', { replaceUrl: true });
+    await go('/mes-demandes/42');
+    expect(nav.previousTitle()).toBe('Aide');
+  });
+
+  it('retour par popstate : le titre de la nouvelle entrée précédente', async () => {
+    const { nav, go, back, location } = setup();
+    await go('/mes-demandes');
+    await go('/aide');
+    await go('/mes-demandes/42');
+    expect(nav.previousTitle()).toBe('Aide');
+    await back(() => location.back());
+    expect(nav.previousTitle()).toBe('Mes demandes');
+    await back(() => location.back());
+    expect(nav.previousTitle()).toBe('');
+  });
+});
+
+describe('lcNavStep : titres', () => {
+  it('sans titre fourni, la pile ne porte pas de titres', () => {
+    expect(lcNavStep({ urls: [], index: -1 }, { url: '/a', trigger: 'imperative' }, []).history).toEqual({ urls: ['/a'], index: 0 });
   });
 });

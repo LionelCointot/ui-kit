@@ -93,9 +93,10 @@ export class LcAppShellComponent {
   /** `aria-label` du `<nav>`. */
   readonly navLabel = input<string>();
 
-  /** En-tête mobile : titre du parent (repli `labels.back`) et nom accessible qui le contient. */
-  protected readonly backText = computed(() => this.nav.parent()?.title ?? this.labels.back);
-  protected readonly backLabel = computed(() => { const parent = this.nav.parent(); return parent ? this.labels.backTo(parent.title) : this.labels.back; });
+  /** En-tête mobile : titre du parent déclaré, sinon de la page précédente de l'historique (repli `labels.back`), et nom accessible qui le contient. */
+  private readonly backTitle = computed(() => this.nav.parent()?.title || this.nav.previousTitle());
+  protected readonly backText = computed(() => this.backTitle() || this.labels.back);
+  protected readonly backLabel = computed(() => { const title = this.backTitle(); return title ? this.labels.backTo(title) : this.labels.back; });
   protected readonly scrolled = signal(false);
 
   protected readonly navId = lcUniqueId('shell-nav');

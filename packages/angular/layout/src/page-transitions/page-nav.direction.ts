@@ -5,6 +5,8 @@ export type LcPageDirection = 'none' | 'forward' | 'back' | 'same';
 export interface LcNavHistory {
   readonly urls: readonly string[];
   readonly index: number;
+  /** Titre résolu de chaque entrée, parallèle à `urls` ; absent tant qu'aucun pas n'en fournit. */
+  readonly titles?: readonly string[];
 }
 
 /** Une navigation terminée : `url` est l'URL finale (après redirections). @internal */
@@ -12,6 +14,8 @@ export interface LcNavStepInput {
   readonly url: string;
   readonly trigger: 'imperative' | 'popstate';
   readonly replace?: boolean;
+  /** Titre résolu de la page : il suit l'entrée de `url` (remplacée ou empilée). */
+  readonly title?: string;
 }
 
 /** Pile de départ, avant tout affichage. @internal */
@@ -62,18 +66,23 @@ export function lcNavStep(
 ): { direction: LcPageDirection; history: LcNavHistory } {
   const path = pathOf(step.url);
   const { urls, index } = history;
-  if (!urls.length) return { direction: 'none', history: { urls: [path], index: 0 } };
+  const tracked = history.titles !== undefined || step.title !== undefined;
+  const titles = history.titles ?? urls.map(() => '');
+  const stack = (nextUrls: readonly string[], nextIndex: number, nextTitles: readonly string[]): LcNavHistory =>
+    tracked ? { urls: nextUrls, index: nextIndex, titles: nextTitles } : { urls: nextUrls, index: nextIndex };
+  if (!urls.length) return { direction: 'none', history: stack([path], 0, [step.title ?? '']) };
 
   if (step.trigger === 'popstate') {
     const before = urls.slice(0, index).lastIndexOf(path);
-    if (before >= 0) return { direction: 'back', history: { urls, index: before } };
+    if (before >= 0) return { direction: 'back', history: { ...history, index: before } };
     const after = urls.indexOf(path, index + 1);
-    if (after >= 0) return { direction: 'forward', history: { urls, index: after } };
+    if (after >= 0) return { direction: 'forward', history: { ...history, index: after } };
     // Entrée inconnue de la pile : on juge au niveau et on ne touche pas à la pile.
     return { direction: compare(urls[index], path, order), history };
   }
 
   const direction = compare(urls[index], path, order);
-  if (step.replace) return { direction, history: { urls: urls.map((url, i) => (i === index ? path : url)), index } };
-  return { direction, history: { urls: [...urls.slice(0, index + 1), path], index: index + 1 } };
+  const title = step.title ?? '';
+  if (step.replace) return { direction, history: stack(urls.map((url, i) => (i === index ? path : url)), index, titles.map((t, i) => (i === index ? title : t))) };
+  return { direction, history: stack([...urls.slice(0, index + 1), path], index + 1, [...titles.slice(0, index + 1), title]) };
 }
