@@ -23,9 +23,10 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
-import { LC_LABELS, LcButtonComponent, LcFillDirective, LcFormatService, LcIconComponent, isSafePreviewUrl, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcFillDirective, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, isSafePreviewUrl, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import type { LcFileUploadItem } from '../file-upload/file-upload.component';
+import { neighbourAfterRemoval } from '../shared/focus-after-removal';
 import { acceptedFilesText, announcedName, cleanFileName, fileSizeText } from '../shared/file-display';
 import { dragHasFiles, dragLeftZone, droppedFiles, filterFiles, type LcFileRefusal, type LcFileRejectionReason } from '../shared/file-filter';
 
@@ -82,7 +83,7 @@ const COUNTER_THRESHOLD = 0.9;
  */
 @Component({
   selector: 'lc-message-composer',
-  imports: [LcButtonComponent, LcFillDirective, LcIconComponent],
+  imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective],
   template: `
     <div class="lc-message-composer__header"><ng-content select="[lcComposerHeader]" /></div>
     <div #box class="lc-message-composer__box" [class.lc-message-composer__box--invalid]="showInvalid()"
@@ -90,9 +91,9 @@ const COUNTER_THRESHOLD = 0.9;
       (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
       (animationend)="onBoxAnimationEnd($event)">
       @if (thumbs().length > 0) {
-        <ul class="lc-message-composer__thumbs" role="list" [attr.aria-label]="labels.composerAttachments">
+        <ul class="lc-message-composer__thumbs" role="list" [lcFlip]="thumbs()" [attr.aria-label]="labels.composerAttachments">
           @for (thumb of thumbs(); track thumb.item.id; let index = $index) {
-            <li class="lc-message-composer__thumb" [class.lc-message-composer__thumb--error]="thumb.item.status === 'error'">
+            <li [lcReveal]="null" class="lc-message-composer__thumb" [class.lc-message-composer__thumb--error]="thumb.item.status === 'error'">
               <div class="lc-message-composer__preview">
                 @if (thumb.preview) {
                   <img [src]="thumb.preview" alt="" (error)="onPreviewError(thumb.preview)" />
@@ -110,7 +111,7 @@ const COUNTER_THRESHOLD = 0.9;
                 </div>
               }
               <button #removeButton lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" class="lc-message-composer__remove"
-                [disabled]="disabled()" [attr.aria-label]="thumb.removeLabel" (click)="onRemove(thumb.item.id, index)">
+                [disabled]="disabled()" [attr.aria-label]="thumb.removeLabel" (click)="onRemove(thumb.item.id, index, $event)">
                 <lc-icon name="x" />
               </button>
               @if (thumb.item.status === 'error') {
@@ -228,7 +229,7 @@ export class LcMessageComposerComponent implements FormValueControl<string>, LcF
   private readonly refusals = signal<readonly LcFileRefusal[]>([]);
   /** Adresses d'aperçu qui n'ont pas pu se charger : la vignette passe à l'icône. */
   private readonly brokenPreviews = signal<ReadonlySet<string>>(new Set());
-  private removal: { id: string; index: number } | null = null;
+  private removal: { id: string; index: number; row: Element | null } | null = null;
   private readonly blurred = signal(false);
   private readonly width = signal(0);
   /** Verrou anti-double envoi : levé quand `sending` retombe, que le texte change ou que l'ensemble des pièces jointes change. */
@@ -367,13 +368,14 @@ export class LcMessageComposerComponent implements FormValueControl<string>, LcF
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
 
-    // Après un retrait par la croix, le focus va à la vignette suivante, sinon au champ (Safari ne focalise pas un bouton cliqué, les autres le perdent à sa disparition).
+    // Après un retrait par la croix, le focus va à la vignette suivante, sinon à la précédente, sinon au champ (Safari ne focalise pas un bouton cliqué, les autres le perdent à sa disparition).
     afterRenderEffect(() => {
       const items = this.items();
       const removal = this.removal;
       if (!removal || items.some((item) => item.id === removal.id)) return;
       this.removal = null;
-      (this.removeButtons()[removal.index]?.nativeElement ?? this.textarea().nativeElement).focus();
+      const buttons = this.removeButtons().map((button) => button.nativeElement);
+      (neighbourAfterRemoval(removal.row, removal.index, buttons) ?? this.textarea().nativeElement).focus();
     });
 
     // Hauteur du champ : remise à auto, mesure, puis bornée entre minRows et maxRows lignes (`field-sizing` est hors Baseline 2024).
@@ -467,8 +469,8 @@ export class LcMessageComposerComponent implements FormValueControl<string>, LcF
     if (event.target === box) this.renderer.removeClass(box, SHAKE_CLASS);
   }
 
-  protected onRemove(id: string, index: number): void {
-    this.removal = { id, index };
+  protected onRemove(id: string, index: number, event: Event): void {
+    this.removal = { id, index, row: (event.currentTarget as Element).closest('li') };
     this.clearRefusals();
     this.remove.emit(id);
   }
