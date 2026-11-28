@@ -3,7 +3,7 @@
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
 // Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, fuite, entete, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, fuite, entete, sansParent, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
 // Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts), bouton « ‹ titre parent » (T14) et barre d'onglets (T15).
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
@@ -128,6 +128,16 @@ function stackChecks(label, c, sign, width, tokens, { phone = false } = {}) {
   invariants(label, c, { phone });
 }
 const sees = (capture_) => capture_.frames.some((f) => f.copies > 0);
+
+const TOUCH = { viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true };
+const drag = async (page, cdp, points) => {
+  // points : [[x, délai avant ce point en ms], …] ; y fixe.
+  const y = 400;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: points[0][0], y }] });
+  for (const [x, wait] of points.slice(1)) { await page.waitForTimeout(wait); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }); }
+  return () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+};
+const during = (page) => page.evaluate(() => ({ url: location.pathname, copy: document.querySelector('[inert] h1')?.textContent ?? null, inert: !!document.querySelector('[inert]') }));
 
 const scenarios = {
   // CA-32 : sens de chaque cas.
@@ -293,15 +303,6 @@ const scenarios = {
 
   // CA-34a : retour au geste, 360 px tactile.
   async geste() {
-    const touch = { viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true };
-    const drag = async (page, cdp, points) => {
-      // points : [[x, délai avant ce point en ms], …] ; y fixe.
-      const y = 400;
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: points[0][0], y }] });
-      for (const [x, wait] of points.slice(1)) { await page.waitForTimeout(wait); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }); }
-      return () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    };
-    const during = (page) => page.evaluate(() => ({ url: location.pathname, copy: document.querySelector('[inert] h1')?.textContent ?? null, inert: !!document.querySelector('[inert]') }));
     // Rejouée = une animation d'entrée de la page entrante (premier keyframe à +26 px ou 100 %, spec 2026-12-mouvement-v2 §5.4.3) ; l'animation de relâchement part du décalage du doigt et n'en fait pas partie.
     const replayed = (page) => page.evaluate(() => document.getAnimations().some((a) => { const t = a.effect?.target; if (!t || t.closest?.('[inert]') || !t.closest?.('main')) return false; const k = a.effect.getKeyframes()[0]; return /^(26px|100%)(\s|$)/.test(`${k.translate ?? ''}`.trim()) || /translate(?:X|3d)?\(\s*(26px|100%)/.test(`${k.transform ?? ''}`); }));
     for (const [label, points, engaged] of [
@@ -309,7 +310,7 @@ const scenarios = {
       ['70 % lent : navigation vers la page précédente', [[5, 0], [80, 80], [160, 80], [255, 80]], true],
       ['geste court et rapide (> 0,4 px/ms) : navigation', [[5, 0], [30, 30], [60, 30], [90, 30]], true],
     ]) {
-      const { context, page } = await open('/requests', touch);
+      const { context, page } = await open('/requests', TOUCH);
       await page.click('#l-42');
       await settled(page);
       const cdp = await context.newCDPSession(page);
@@ -323,6 +324,23 @@ const scenarios = {
       await page.waitForFunction(() => document.querySelectorAll('[inert]').length === 0 && document.getAnimations().length === 0, null, { timeout: 4000 }).catch(() => {});
       const end = await state(page);
       check(end.url === (engaged ? '/requests' : '/requests/42') && end.pages === 1 && end.copies === 0, `CA-34a ${label} : état final`, JSON.stringify(end));
+      await context.close();
+    }
+  },
+
+  // CA-4 : geste de retour sans page parente titrée (360 px tactile).
+  async sansParent() {
+    for (const [label, direct] of [['atteint par un empilement', false], ['arrivée directe', true]]) {
+      const { context, page } = await open(direct ? '/staff/tickets/7' : '/requests', TOUCH);
+      if (!direct) { await page.click('#l-ticket'); await settled(page); }
+      const cdp = await context.newCDPSession(page);
+      const release = await drag(page, cdp, [[5, 0], [80, 80], [160, 80], [255, 80]]);
+      const mid = await during(page);
+      check(direct ? !mid.inert : mid.inert && mid.copy === 'Mes demandes', `CA-4 sans parent, ${label} : ${direct ? 'le geste n\'est pas armé' : 'la page quittée est dessous (inert)'}`, JSON.stringify(mid));
+      await release();
+      await page.waitForFunction(() => document.querySelectorAll('[inert]').length === 0 && document.getAnimations().length === 0, null, { timeout: 4000 }).catch(() => {});
+      const end = await state(page);
+      check(end.url === (direct ? '/staff/tickets/7' : '/requests') && end.pages === 1 && end.copies === 0, `CA-4 sans parent, ${label} : état final`, JSON.stringify(end));
       await context.close();
     }
   },
@@ -406,6 +424,12 @@ const scenarios = {
     const scrolled = await rects();
     check(scrolled.title.shown && scrolled.title.opacity === '1', 'en-tête 390 px : le titre apparaît après défilement', JSON.stringify(scrolled.title));
     await context.close();
+    // CA-4 : rechargement sur une rubrique à 2 segments, une fois le menu inscrit : niveau 1, ni bouton retour ni bande de geste.
+    const reloaded = await open('/staff/queue', { viewport: { width: 390, height: 700 } });
+    await reloaded.page.waitForTimeout(100);
+    const back = await reloaded.page.evaluate(() => ({ button: document.querySelectorAll('.lc-shell__back').length, edge: document.querySelectorAll('[data-lc-page-edge]').length }));
+    check(back.button === 0 && back.edge === 0, 'CA-4 rechargement sur une rubrique à 2 segments : pas de bouton retour', JSON.stringify(back));
+    await reloaded.context.close();
   },
 
   // CA-3 : mouvement réduit.

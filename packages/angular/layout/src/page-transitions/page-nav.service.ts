@@ -39,7 +39,8 @@ function resolve(root: ActivatedRouteSnapshot, level: number): Resolved {
  * Sens, niveau, titre et page parente de la navigation courante, lus sur le routeur (aucun routeur fourni : inerte).
  * Le sens se juge sur l'URL finale ; `change` reçoit un nouvel objet à chaque navigation qui déclenche une transition
  * (chemin différent, ni `skipLocationChange` ni `data: { lcPageTransition: false }`), premier affichage compris.
- * Niveau = nombre de segments du chemin ; l'ordre des rubriques vient de `LcNavRegistry`.
+ * Niveau = 1 sur l'adresse exacte d'une rubrique de `LcNavRegistry` (même à plusieurs segments), sinon nombre de segments du chemin ;
+ * il se corrige quand le menu s'inscrit après la première navigation. L'ordre des rubriques vient aussi de `LcNavRegistry`.
  */
 @Injectable({ providedIn: 'root' })
 export class LcPageNav {
@@ -48,16 +49,27 @@ export class LcPageNav {
   private readonly location = inject(Location);
 
   private readonly _direction = signal<LcPageDirection>('none');
-  private readonly _level = signal(1);
+  private readonly _url = signal('/');
   private readonly _resolved = signal<Resolved | null>(null);
   private readonly _change = signal<LcPageChange | null>(null);
 
   readonly direction = this._direction.asReadonly();
-  readonly level = this._level.asReadonly();
+  readonly level = computed(() => this.levelOf(this._url()));
   readonly parent = computed(() => this._resolved()?.parent ?? null);
   readonly title = computed(() => this._resolved()?.title ?? '');
   readonly change = this._change.asReadonly();
   private transitions = false;
+  private history = LC_NAV_HISTORY_EMPTY;
+
+  /** @internal Niveau d'une adresse selon les rubriques inscrites au registre (lit le signal `items`). */
+  levelOf(url: string): number {
+    return lcPathLevel(url, this.registry.items().map((item) => item.url));
+  }
+
+  /** @internal Chemin de l'entrée précédente de l'historique, `null` à la première. */
+  previousUrl(): string | null {
+    return this.history.urls[this.history.index - 1] ?? null;
+  }
 
   /** @internal Vrai entre le `ResolveEnd` et le `NavigationEnd` d'une navigation qui va transitionner : seule règle d'éligibilité, lue par `lcPageTransitions` pour ne copier la page quittée que si une transition suit. */
   willTransition(): boolean {
@@ -73,7 +85,6 @@ export class LcPageNav {
   }
 
   constructor() {
-    let history = LC_NAV_HISTORY_EMPTY;
     let step: Pick<LcNavStepInput, 'trigger' | 'replace'> & { skip: boolean } = { trigger: 'imperative', skip: false };
     let resolved: Resolved | null = null;
 
@@ -90,14 +101,14 @@ export class LcPageNav {
         this.transitions = !step.skip && resolved.transition && pathOf(event.urlAfterRedirects) !== pathOf(this.router.url);
       } else if (event instanceof NavigationEnd && resolved) {
         const to = pathOf(event.urlAfterRedirects);
-        this._level.set(lcPathLevel(to));
+        this._url.set(to);
         this._resolved.set(resolved);
         // skipLocationChange : le navigateur n'a pas bougé, la pile non plus.
         if (step.skip) return;
-        const from = history.urls[history.index] ?? null;
+        const from = this.history.urls[this.history.index] ?? null;
         // shortcut: après un saut du navigateur vers une URL absente de la pile, la pile et l'index du navigateur divergent ; le sens est jugé au niveau. À lever si une transition est jugée fausse.
-        const next = lcNavStep(history, { url: to, ...step }, this.registry.items().map((item) => item.url));
-        history = next.history;
+        const next = lcNavStep(this.history, { url: to, ...step }, this.registry.items().map((item) => item.url));
+        this.history = next.history;
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);
         this._change.set({ direction: next.direction, from, to });

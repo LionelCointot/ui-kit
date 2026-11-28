@@ -1,4 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -133,6 +134,18 @@ describe('retour au geste et en-tête mobile', () => {
     await settle(600);
     touch('pointerdown', 0, 0);
     expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
+  });
+
+  it('sans parent titré mais atteint par un empilement : la page quittée apparaît sous le doigt, et relâcher au-delà du seuil y revient', async () => {
+    const { root, settle, touch } = await setup('/liste', '/direct/profond');
+    const back = vi.spyOn(TestBed.inject(Location), 'back'); // le routeur de test n'écoute pas l'historique simulé
+    await settle(600);
+    touch('pointerdown', 0, 0);
+    touch('pointermove', WIDTH * 0.7, 500);
+    expect(root.querySelector('[data-lc-page-copy] h1')?.textContent).toBe('Liste');
+    touch('pointerup', WIDTH * 0.7, 1000);
+    await settle(600);
+    expect(back).toHaveBeenCalledOnce();
   });
 
   it('niveau 2 atteint par lien direct, parent titré : le fond neutre porte son titre', async () => {

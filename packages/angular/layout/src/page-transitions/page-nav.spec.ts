@@ -19,8 +19,9 @@ const routes: Routes = [
 ];
 
 function setup() {
+  const items = signal<{ url: string }[]>([]);
   TestBed.configureTestingModule({
-    providers: [provideRouter(routes), provideLocationMocks(), { provide: LcNavRegistry, useValue: { items: signal([]) } }],
+    providers: [provideRouter(routes), provideLocationMocks(), { provide: LcNavRegistry, useValue: { items } }],
   });
   const router = TestBed.inject(Router);
   const nav = TestBed.inject(LcPageNav);
@@ -31,12 +32,33 @@ function setup() {
     fn();
     await new Promise((resolve) => setTimeout(resolve));
   };
-  return { nav, router, location, go, back };
+  return { nav, router, location, go, back, items };
 }
 
 describe('lcPathLevel : cas limites', () => {
   it.each([['', 1], ['//', 1], ['/credit/', 1], ['/credit//detail', 2], ['/a?b=/c/d', 1], ['/a#/b/c', 1]])('%j : niveau %i', (url, level) => {
     expect(lcPathLevel(url)).toBe(level);
+  });
+});
+
+describe('lcPathLevel : rubriques du registre', () => {
+  const order = ['/staff/home', '/staff/queue/'];
+  it.each([['/staff/home', 1], ['/staff/queue', 1], ['/staff/tickets/42', 3], ['/staff/home/x', 3], ['/staff/queue?x=1', 1]])('%j : niveau %i', (url, level) => {
+    expect(lcPathLevel(url, order)).toBe(level);
+  });
+});
+
+describe('lcNavStep : rang exact', () => {
+  const order = ['/requests', '/requests/new'];
+  it('/requests → /requests/new glisse selon l’ordre, et revient', () => {
+    const forward = lcNavStep({ urls: ['/requests'], index: 0 }, { url: '/requests/new', trigger: 'imperative' }, order);
+    expect(forward.direction).toBe('forward');
+    expect(lcNavStep({ urls: ['/requests/new'], index: 0 }, { url: '/requests', trigger: 'imperative' }, order).direction).toBe('back');
+  });
+  it('même niveau : le préfixe le plus long donne le rang (/a/b/c sous /a/b, pas sous /a)', () => {
+    const order = ['/a', '/a/b'];
+    expect(lcNavStep({ urls: ['/a/b/c'], index: 0 }, { url: '/a/x/y', trigger: 'imperative' }, order).direction).toBe('back');
+    expect(lcNavStep({ urls: ['/a/x/y'], index: 0 }, { url: '/a/b/c', trigger: 'imperative' }, order).direction).toBe('forward');
   });
 });
 
@@ -60,6 +82,25 @@ describe('lcNavStep : cas directs', () => {
     ['même niveau, rang qui recule : back', { urls: ['/b'], index: 0 }, { url: '/a', trigger: 'imperative' as const }, ['/a', '/b'], 'back', { urls: ['/b', '/a'], index: 1 }],
   ])('%s', (_name, history, step, order, direction, expected) => {
     expect(lcNavStep(history, step, order)).toEqual({ direction, history: expected });
+  });
+});
+
+describe('LcPageNav : niveau', () => {
+  it('rubrique à 2 segments : niveau 1 ; sous-page : niveau de son adresse', async () => {
+    const { nav, go, items } = setup();
+    items.set([{ url: '/a/b' }]);
+    await go('/a/b');
+    expect(nav.level()).toBe(1);
+    await go('/a/b/c');
+    expect(nav.level()).toBe(3);
+  });
+
+  it('menu inscrit après la première navigation : le niveau passe de 2 à 1', async () => {
+    const { nav, go, items } = setup();
+    await go('/a/b');
+    expect(nav.level()).toBe(2);
+    items.set([{ url: '/a/b' }]);
+    expect(nav.level()).toBe(1);
   });
 });
 

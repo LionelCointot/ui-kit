@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ResolveEnd, Router } from '@angular/router';
 import { lcAnimate, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
-import { lcPathLevel, pathOf } from './page-nav.direction';
+import { pathOf } from './page-nav.direction';
 import { LC_PHONE_QUERY } from '../phone-query';
 import { LcPageNav, type LcPageChange } from './page-nav.service';
 
@@ -182,7 +182,7 @@ export class LcPageTransitionsDirective {
     const sign = forward ? 1 : -1;
     const phone = typeof matchMedia === 'function' && matchMedia(LC_PHONE_QUERY).matches;
     // Empilement sur téléphone et dès que le niveau d'URL change (ordinateur : en profondeur) ; glissement décalé au même niveau.
-    const mode = change.direction === 'same' ? 'fade' : phone || (change.from !== null && lcPathLevel(change.from) !== lcPathLevel(change.to)) ? 'stack' : 'slide';
+    const mode = change.direction === 'same' ? 'fade' : phone || (change.from !== null && this.nav.levelOf(change.from) !== this.nav.levelOf(change.to)) ? 'stack' : 'slide';
     const width = `${this.host.getBoundingClientRect().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
     const pages = this.pages();
     const recede = signed(token('--lc-page-stack-recede'), -1);
@@ -263,10 +263,19 @@ export class LcPageTransitionsDirective {
     this.finishGesture();
   }
 
-  /** Sans page parente titrée, le geste n'est pas armé : le bouton garde `Location.back()`. */
+  /** Page vers laquelle le geste revient : le parent titré, sinon l'entrée précédente de l'historique si c'est la page quittée par un empilement (`previous`). */
+  private backTarget(): string | null {
+    const parent = this.nav.parent();
+    if (parent) return parent.url;
+    const before = this.nav.previousUrl();
+    return this.previous && before !== null && pathOf(this.previous.url) === before ? before : null;
+  }
+
+  /** Sans page de retour connue (ni parent titré, ni page quittée par un empilement), le geste n'est pas armé : le bouton garde `Location.back()`. */
   protected onDown(event: PointerEvent): void {
     const edge = (event.target as Element).closest?.(`[${EDGE}]`);
-    if (!edge || this.drag || !this.nav.parent() || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked(event)) return;
+    const target = this.backTarget();
+    if (!edge || this.drag || target === null || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked(event)) return;
     this.settle();
     const rect = this.host.getBoundingClientRect();
     const style = getComputedStyle(this.host);
@@ -287,7 +296,7 @@ export class LcPageTransitionsDirective {
     under.style.setProperty('overflow', 'clip');
     const inner = document.createElement('div');
     inner.style.setProperty('block-size', '100%');
-    if (this.previous && parent && pathOf(this.previous.url) === pathOf(parent.url)) {
+    if (this.previous && pathOf(this.previous.url) === pathOf(target)) {
       inner.append(...this.previous.pages.map((page) => page.cloneNode(true)), ...this.previous.sheets.map((sheet) => sheet.cloneNode(true)));
     } else {
       for (const [name, value] of Object.entries({ padding: 'var(--lc-sys-space-4)', 'box-sizing': 'border-box', background: 'var(--lc-sys-color-background)', color: 'var(--lc-sys-color-on-surface-variant)', 'font-weight': 'var(--lc-sys-font-weight-semibold)' })) inner.style.setProperty(name, value);

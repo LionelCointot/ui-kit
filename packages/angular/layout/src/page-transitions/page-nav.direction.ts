@@ -21,23 +21,32 @@ export const LC_NAV_HISTORY_EMPTY: LcNavHistory = { urls: [], index: -1 };
 export const pathOf = (url: string): string => url.split(/[?#]/, 1)[0];
 const segmentsOf = (url: string): string[] => pathOf(url).split('/').filter(Boolean);
 
-/** Niveau d'une page : nombre de segments non vides du chemin, au moins 1. @internal */
-export function lcPathLevel(url: string): number {
+const sectionOf = (url: string): string => pathOf(url).replace(/\/$/, '');
+
+/** Niveau d'une page : 1 pour la rubrique exacte d'une entrée de `order`, sinon nombre de segments non vides du chemin, au moins 1. @internal */
+export function lcPathLevel(url: string, order: readonly string[] = []): number {
+  const path = sectionOf(url);
+  if (order.some((entry) => sectionOf(entry) === path)) return 1;
   return Math.max(1, segmentsOf(url).length);
 }
 
-/** Position de la rubrique d'un chemin : première entrée de `order` égale au chemin ou préfixe de segment, -1 sinon. */
+/** Position de la rubrique d'un chemin : entrée de `order` égale au chemin, sinon préfixe de segment le plus long ; -1 sans correspondance. */
 function sectionRank(path: string, order: readonly string[]): number {
-  return order.findIndex((entry) => {
-    const section = pathOf(entry).replace(/\/$/, '');
-    return path === section || path.startsWith(section + '/');
+  const exact = order.findIndex((entry) => sectionOf(entry) === path);
+  if (exact >= 0) return exact;
+  let best = -1;
+  let length = -1;
+  order.forEach((entry, index) => {
+    const section = sectionOf(entry);
+    if (path.startsWith(section + '/') && section.length > length) [best, length] = [index, section.length];
   });
+  return best;
 }
 
 function compare(from: string, to: string, order: readonly string[]): LcPageDirection {
-  const levels = lcPathLevel(to) - lcPathLevel(from);
+  const levels = lcPathLevel(to, order) - lcPathLevel(from, order);
   if (levels) return levels > 0 ? 'forward' : 'back';
-  const [a, b] = [sectionRank(from, order), sectionRank(to, order)];
+  const [a, b] = [sectionRank(sectionOf(from), order), sectionRank(sectionOf(to), order)];
   return a < 0 || b < 0 || a === b ? 'same' : b > a ? 'forward' : 'back';
 }
 
