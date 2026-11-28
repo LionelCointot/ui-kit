@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, Injectable, Injector, a
 import { ActivatedRoute, Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
-import { LcAvatarComponent, LcButtonComponent, LcIconComponent, LcThemeToggleComponent } from '@lionelcointot/ui-angular';
+import { LcAvatarComponent, LcButtonComponent, LcFormatService, LcIconComponent, LcThemeToggleComponent } from '@lionelcointot/ui-angular';
 import { LcBarChartComponent, type LcCartesianData } from '@lionelcointot/ui-angular/charts';
 import {
   LcActivityFeedComponent, LcActivityItemComponent, LcCellDirective, LcDataTableComponent, LcDescriptionListComponent, LcKpiCardComponent,
@@ -12,14 +12,14 @@ import {
 import {
   LcEmptyStateComponent, LcProgressBarComponent, LcStatusBadgeComponent, LcToastOutletComponent, LcToastService, type LcStatusBadgeKind,
 } from '@lionelcointot/ui-angular/feedback';
-import { LcCheckboxDirective, LcInputDirective, LcFormFieldComponent, LcSegmentedControlComponent, LcSwitchComponent } from '@lionelcointot/ui-angular/forms';
+import { LcInputDirective, LcFormFieldComponent, LcSegmentedControlComponent, LcSwitchComponent } from '@lionelcointot/ui-angular/forms';
 import {
   LcAppShellComponent, LcCardComponent, LcCardHeaderComponent, LcDisclosureComponent, LcGridComponent, LcPageComponent,
 } from '@lionelcointot/ui-angular/layout';
 import {
   LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcNavItemComponent, LcNavListComponent, LcTabComponent, LcTabsComponent,
 } from '@lionelcointot/ui-angular/navigation';
-import { LcDialogService, LcDrawerComponent, LcDrawerRef, LcDrawerService } from '@lionelcointot/ui-angular/overlay';
+import { LcDialogService } from '@lionelcointot/ui-angular/overlay';
 
 /* ---------- Données de démonstration (génériques) ---------- */
 
@@ -31,7 +31,6 @@ const STATUS: Record<Status, { label: string; kind: LcStatusBadgeKind }> = {
   done: { label: 'Terminée', kind: 'success' },
   late: { label: 'En retard', kind: 'error' },
 };
-const DOMAINS = ['Design', 'Qualité', 'Produit', 'Technique'] as const;
 const TASKS: readonly Task[] = [
   { id: 1, title: 'Maquette de l\'accueil', domain: 'Design', status: 'progress', owner: 'Camille', due: '4 décembre' },
   { id: 2, title: 'Plan de test', domain: 'Qualité', status: 'done', owner: 'Yanis', due: '27 novembre' },
@@ -51,33 +50,17 @@ const WEEKS: LcCartesianData = {
   series: [{ id: 'done', label: 'Tâches terminées', values: [118, 142, 131, 176, 203, 224] }],
 };
 
-type StatusFilter = 'all' | Status;
-const STATUS_OPTIONS = [{ value: 'all', label: 'Toutes' }, { value: 'progress', label: 'En cours' }, { value: 'done', label: 'Terminées' }, { value: 'late', label: 'En retard' }];
-
-/** État partagé de la démo : liste, filtres. Réinitialisé par « Réinitialiser la liste ». */
+/** État partagé de la démo : la liste (les filtres sont ceux du tableau). Réinitialisé par « Réinitialiser la liste ». */
 @Injectable({ providedIn: 'root' })
 class DemoStore {
   readonly tasks = signal<readonly Task[]>(TASKS);
-  readonly status = signal<StatusFilter>('all');
-  readonly domains = signal<readonly string[]>([]);
-  readonly visible = computed(() => {
-    const status = this.status();
-    const domains = this.domains();
-    return this.tasks().filter((task) => (status === 'all' || task.status === status) && (!domains.length || domains.includes(task.domain)));
-  });
 
   remove(task: Task): void {
     this.tasks.update((list) => list.filter((item) => item.id !== task.id));
   }
 
-  toggleDomain(domain: string): void {
-    this.domains.update((list) => (list.includes(domain) ? list.filter((item) => item !== domain) : [...list, domain]));
-  }
-
   reset(): void {
     this.tasks.set(TASKS);
-    this.status.set('all');
-    this.domains.set([]);
   }
 }
 
@@ -96,7 +79,7 @@ class DemoStore {
           <lc-kpi-card label="Projets actifs" [value]="24" format="integer" [delta]="{ value: 2, format: 'integer', trend: 'up', sentiment: 'positive' }" />
           <lc-kpi-card label="Tâches terminées" [value]="1248" format="integer" />
           <lc-kpi-card label="En retard" [value]="7" format="integer" />
-          <lc-kpi-card label="Respect des délais" [value]="92" format="percent" />
+          <lc-kpi-card label="Respect des délais" [value]="92" [format]="wholePercent" />
         </lc-grid>
         <lc-grid [columns]="{ base: 1, md: 2 }" gap="4">
           <lc-card style="align-self:start">
@@ -134,48 +117,24 @@ class DemoStore {
     </lc-page>`,
 })
 class DashboardPageComponent {
+  private readonly formats = inject(LcFormatService);
+  /** Le format `percent` du kit affiche deux décimales (« 92,00 % ») : pour un score entier, une fonction. */
+  protected readonly wholePercent = (value: unknown) => this.formats.percent(Number(value), 0);
   protected readonly projects = PROJECTS;
   protected readonly people = PEOPLE;
   protected readonly weeks = WEEKS;
 }
 
-/** Contenu du tiroir « Filtrer » : les domaines cochés s'appliquent aussitôt à la liste. */
-@Component({
-  imports: [LcDrawerComponent, LcButtonComponent, LcCheckboxDirective],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <lc-drawer title="Filtrer par domaine">
-      <div style="display:grid;gap:var(--lc-sys-space-3)">
-        @for (domain of domains; track domain) {
-          <label><input type="checkbox" lcCheckbox [checked]="store.domains().includes(domain)" (change)="store.toggleDomain(domain)" /> {{ domain }}</label>
-        }
-      </div>
-      <ng-container lcDrawerActions>
-        <button lcButton type="button" fillMode="outline" themeColor="neutral" (click)="store.domains.set([])">Effacer</button>
-        <button lcButton type="button" (click)="ref.close()">Voir les tâches</button>
-      </ng-container>
-    </lc-drawer>`,
-})
-class FilterDrawerComponent {
-  protected readonly store = inject(DemoStore);
-  protected readonly ref = inject<LcDrawerRef>(LcDrawerRef);
-  protected readonly domains = DOMAINS;
-}
-
 @Component({
   imports: [
-    LcPageComponent, LcDataTableComponent, LcCellDirective, LcSegmentedControlComponent, LcStatusBadgeComponent, LcButtonComponent, LcIconComponent,
+    LcPageComponent, LcDataTableComponent, LcCellDirective, LcStatusBadgeComponent, LcButtonComponent, LcIconComponent,
     LcEmptyStateComponent, LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-page title="Liste" description="Les tâches de l'équipe. Ouvrez une tâche pour son détail.">
-      <div lcPageToolbar style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--lc-sys-space-3)">
-        <lc-segmented-control ariaLabel="Filtrer par statut" [options]="statusOptions" [(value)]="store.status" />
-        <button lcButton type="button" fillMode="outline" themeColor="neutral" (click)="openFilter()"><lc-icon name="funnel" />Filtrer</button>
-      </div>
       @if (store.tasks().length) {
-        <lc-data-table caption="Tâches" [captionHidden]="true" [source]="store.visible()" [columns]="columns" [trackBy]="trackBy" emptyMessage="Aucune tâche ne correspond.">
+        <lc-data-table caption="Tâches" [captionHidden]="true" [source]="store.tasks()" [columns]="columns" [trackBy]="trackBy" emptyMessage="Aucune tâche ne correspond.">
           <ng-template lcCell="title" let-row>
             <button lcButton type="button" fillMode="flat" themeColor="neutral" size="small" [attr.data-task]="row.id" (click)="open(row)">{{ row.title }}</button>
           </ng-template>
@@ -201,16 +160,14 @@ class ListPageComponent {
   protected readonly store = inject(DemoStore);
   private readonly router = inject(Router);
   private readonly dialogs = inject(LcDialogService);
-  private readonly drawers = inject(LcDrawerService);
   private readonly injector = inject(Injector);
-  protected readonly statusOptions = STATUS_OPTIONS;
   protected readonly statuses = STATUS;
   protected readonly trackBy = (task: Task) => task.id;
   protected readonly columns: LcDataColumn<Task>[] = [
     { key: 'title', label: 'Tâche', minWidth: '12rem', sortable: true, value: (task) => task.title },
-    { key: 'domain', label: 'Domaine', width: '8rem', value: (task) => task.domain },
-    { key: 'status', label: 'Statut', width: '8rem', value: (task) => STATUS[task.status].label },
-    { key: 'owner', label: 'Responsable', width: '8rem', sortable: true, value: (task) => task.owner },
+    { key: 'domain', label: 'Domaine', width: '8rem', value: (task) => task.domain, filter: { type: 'multi' } },
+    { key: 'status', label: 'Statut', width: '8rem', value: (task) => task.status, filter: { type: 'multi', format: (value) => STATUS[value as Status].label, order: ['progress', 'late', 'done'] } },
+    { key: 'owner', label: 'Responsable', width: '8rem', sortable: true, value: (task) => task.owner, filter: { type: 'multi' } },
     { key: 'actions', label: 'Actions', width: '4rem', cardOnly: false },
   ];
 
@@ -218,15 +175,11 @@ class ListPageComponent {
     void this.router.navigate(['/list', task.id]);
   }
 
-  protected openFilter(): void {
-    this.drawers.open(FilterDrawerComponent, { size: 'small' });
-  }
-
   /** Le menu de la ligne est détruit à la fermeture : le focus va au bouton de menu (annulation), à la ligne suivante, ou au titre de la page (suppression). */
   protected async confirmRemove(task: Task): Promise<void> {
     const confirmed = await this.dialogs.confirm({ title: 'Supprimer la tâche ?', message: `« ${task.title} » sera retirée de la liste.`, confirmLabel: 'Supprimer', destructive: true });
     if (!confirmed) return document.querySelector<HTMLElement>(`[data-menu="${CSS.escape(String(task.id))}"]`)?.focus();
-    const rows = this.store.visible();
+    const rows = this.store.tasks();
     const next = rows[rows.indexOf(task) + 1];
     this.store.remove(task);
     // Le tableau se redessine après le prochain rendu : on réessaie quelques images.
@@ -374,7 +327,7 @@ class MotionDemoComponent {
 
 /**
  * A complete application inside `lc-app-shell`, with no motion attribute in its template: what moves comes from the kit alone
- * (dashboard, filterable list with a delete confirmation, drawer, settings, level-2 detail with the back button).
+ * (dashboard, list with column filters and a delete confirmation, settings, level-2 detail with the back button).
  * Below 768 px the primary sections move to the bottom tab bar. Page changes use the real router.
  *
  * Import: `import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';`
@@ -390,7 +343,7 @@ const meta: Meta = {
 };
 export default meta;
 
-/** The whole application at once: change section, open a task, delete one, open the filter, save the settings. Use "Rejouer l'entrée" to replay the current section. */
+/** The whole application at once: change section, open a task, delete one, filter a column, save the settings. Use "Rejouer l'entrée" to replay the current section. */
 export const Demo: StoryObj = {
   parameters: {
     ...fixedExample,
