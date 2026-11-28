@@ -11,11 +11,11 @@ describe('LcChartFrameComponent : « Voir les données »', () => {
   }
   const data = (el: HTMLElement) => el.querySelector('.lc-chart-frame__data');
 
-  it('rien dans le DOM avant la première ouverture, aria-controls absent', async () => {
+  it('rien dans le DOM avant la première ouverture ; aria-controls vise déjà l\'id de la région (replié : référence permise)', async () => {
     const { fixture, el } = setup();
     await fixture.whenStable();
     expect(data(el)).toBeNull();
-    expect(el.querySelector('.lc-chart-frame__data-toggle')!.hasAttribute('aria-controls')).toBe(false);
+    expect(el.querySelector('.lc-chart-frame__data-toggle')!.getAttribute('aria-controls')).toMatch(/^lc-chart-table/);
   });
 
   it('reste rendu après fermeture : classe d\'état seule, aria-controls vise un id présent', async () => {

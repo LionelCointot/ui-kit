@@ -79,15 +79,15 @@ import { LcChartHostComponent, LcChartNavigationSeries } from './chart-host.comp
       <ng-container [ngTemplateOutlet]="legendTemplate" />
     }
     @if (table() && !empty() && !loading()) {
-      <button type="button" class="lc-chart-frame__data-toggle" [attr.aria-expanded]="showDataTable()" [attr.aria-controls]="dataRendered() ? tableId : null"
+      <button type="button" class="lc-chart-frame__data-toggle" [attr.aria-expanded]="showDataTable()" [attr.aria-controls]="tableId"
         (click)="showDataTable.set(!showDataTable())">
         {{ showDataTable() ? labels.hideData : labels.showData }}
       </button>
       @if (dataRendered()) {
-        <div class="lc-chart-frame__data" [class.lc-chart-frame__data--open]="showDataTable()">
+        <div class="lc-chart-frame__data" [id]="tableId" [class.lc-chart-frame__data--open]="showDataTable()">
           <div class="lc-chart-frame__data-clip">
             <div class="lc-chart-frame__data-body">
-              <div class="lc-chart-frame__table-wrap" [id]="tableId" tabindex="0" role="region" [attr.aria-label]="title()">
+              <div class="lc-chart-frame__table-wrap" tabindex="0" role="region" [attr.aria-label]="title()">
                 <table class="lc-chart-frame__table">
                   <caption class="lc-chart-frame__hidden">{{ title() }}</caption>
                   <thead>
