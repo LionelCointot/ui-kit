@@ -240,7 +240,11 @@ async function measure(browser, url, viewport, entry, trigger, { scope, catalogu
   const toggleButton = catalogue ? null : page.locator(`${rootSel} lc-theme-toggle button`).first();
   const toggle = toggleButton && (await toggleButton.count()) > 0 ? await toggleButton.boundingBox() : null; // seul d37 en a un : pas d'attente à vide
   const sampler = trigger.sampler ? { sel: catalogue ? trigger.sampler.cat : trigger.sampler.story, read: catalogue ? trigger.sampler.read : (trigger.sampler.storyRead ?? trigger.sampler.read) } : null;
-  if (trigger.mode === 'raf') await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100); // horloge arrêtée : plus rien n'avance que par `runFor`
+  if (trigger.mode === 'raf') { // horloge arrêtée : plus rien n'avance que par `runFor` ; marge croissante si la machine tarde entre la lecture de l'heure et l'arrêt
+    for (const margin of [200, 1000, 5000]) {
+      try { await page.clock.pauseAt((await page.evaluate(() => Date.now())) + margin); break; } catch (error) { if (!/fast-forward to the past/.test(error.message) || margin === 5000) throw error; }
+    }
+  }
   const target = page.locator(selector).first();
   const action = trigger.action ?? 'click';
   if (action.key) await target.focus();

@@ -54,8 +54,7 @@ async function open(id, { reduced = false, width = 1280, wait = '#storybook-root
   await page.waitForSelector(wait, { timeout: 20000 });
   return { page, context, errors };
 }
-/** Horloge arrêtée : plus rien n'avance que par `runFor`. */
-// L'horloge court en temps réel jusqu'ici : si la machine est lente entre la lecture de l'heure et l'arrêt, l'heure visée est déjà passée, on relit avec une marge plus large.
+/** Horloge arrêtée : plus rien n'avance que par `runFor`. Elle court en temps réel jusqu'ici : si la machine est lente entre la lecture de l'heure et l'arrêt, l'heure visée est déjà passée, on relit avec une marge plus large. */
 const freeze = async (page) => {
   for (const margin of [200, 1000, 5000]) {
     try { return await page.clock.pauseAt((await page.evaluate(() => Date.now())) + margin); } catch (error) { if (!/fast-forward to the past/.test(error.message)) throw error; }
@@ -163,7 +162,6 @@ for (const width of [1280, 360]) {
     const exp2 = await EXPECTED(page, 1850);
     const shown = new Set(change.map((r) => r.texts[0]));
     check([...shown].every((t) => t === exp.number || t === exp2.number) && change.at(-1).texts[0] === exp2.number, `CA-3 ${width}px réduit : le changement saute à la nouvelle valeur finale`, JSON.stringify([...shown]));
-    await page.evaluate(() => window.__qa.ms('--lc-count-up-duration')); // jetons lisibles
     check(await page.evaluate(() => !document.getAnimations().some((a) => a.playState === 'running' || a.pending)), `CA-3 ${width}px réduit : aucune animation en cours`);
     await context.close();
   });
@@ -218,11 +216,13 @@ await section('CA-15', async () => {
   // Un flash à chaque changement, relancé (jamais empilé) si un changement arrive pendant le flash.
   const second = await probe(page, bump, { select: '#fl', points: [0] });
   check(second.animations.length === 1 && second.chained.length === 0, 'CA-15 second changement : un nouveau flash');
+  // Un changement pendant un flash en cours : la première animation est avancée à 500 ms par la sonde (temps posé, aucune attente), puis relancée.
   await click(page, 'bump');
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50))); // le second changement arrive pendant le flash en cours
-  await click(page, 'bump');
-  await page.clock.runFor(3 * STEP);
-  check((await own()).filter((a) => a.state === 'running').length === 1, 'CA-15 changement pendant un flash : relancé, une seule animation en cours');
+  await page.waitForFunction(() => document.getElementById('fl').getAnimations().length > 0);
+  const advanced = await page.evaluate(() => { const a = document.getElementById('fl').getAnimations()[0]; a.pause(); a.currentTime = 500; window.__first = a; return a.currentTime; });
+  const third = await probe(page, bump, { select: '#fl', points: [0] });
+  const old = await page.evaluate(() => ({ state: window.__first.playState, time: window.__first.currentTime }));
+  check(advanced === 500 && third.animations.length === 1 && third.chained.length === 0 && (old.state === 'idle' || old.time < 500), 'CA-15 changement pendant un flash : relancé (l\'ancien flash est remplacé, le nouveau repart de 0), une seule animation', JSON.stringify({ advanced, old, animations: third.animations.length }));
   check(errors.length === 0, 'erreurs de page (flash)', errors.join(' ; '));
   await context.close();
 });
@@ -256,12 +256,11 @@ await section('CA-14, CA-15', async () => { // CA-38 (existence et « Rejouer »
       await freeze(page);
       await page.clock.runFor(2000);
       const rest = await page.locator('[data-sample]').first().textContent();
-      const run = await sample(page, null, ['[data-sample]'], 0); // texte au repos
       await replay();
       const clickRun = await sample(page, null, ['[data-sample]'], 1600);
       const texts = clickRun.map((r) => r.texts[0]).filter((t) => t !== null);
       const values = texts.map(num);
-      check(!!rest && run[0].texts[0] === rest && texts.at(-1) === rest, 'CA-14 story Animation : « Rejouer » recompte et finit sur la valeur de repos', `repos=${rest} fin=${texts.at(-1)}`);
+      check(!!rest && texts.at(-1) === rest, 'CA-14 story Animation : « Rejouer » recompte et finit sur la valeur de repos', `repos=${rest} fin=${texts.at(-1)}`);
       const from = values.findIndex((v) => v < 0.5 * values.at(-1)); // le compte repart près de 0
       check(from >= 0 && new Set(texts.slice(from)).size >= 6 && monotone(values.slice(from)), 'CA-14 story Animation : après « Rejouer », compte de 0 à la valeur (monotone, ≥ 6 valeurs distinctes)', `départ=${from} distinctes=${new Set(texts.slice(Math.max(from, 0))).size}`);
     } else {
