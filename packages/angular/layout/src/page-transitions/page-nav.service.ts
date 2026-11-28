@@ -1,9 +1,12 @@
 import { Location } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, NavigationStart, ResolveEnd, Router, type ActivatedRouteSnapshot } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, ResolveEnd, Router, type ActivatedRouteSnapshot } from '@angular/router';
 import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { LC_NAV_HISTORY_EMPTY, lcNavStep, lcPathLevel, pathOf, type LcNavStepInput, type LcPageDirection } from './page-nav.direction';
+
+/** Attente maximale du retour du navigateur (popstate) après `Location.back()` : au-delà, aucune navigation ne vient (historique vide, saut ignoré). */
+const BACK_WAIT_MS = 1000;
 
 /** Une navigation qui déclenche une transition ; un nouvel objet à chaque fois, y compris deux fois le même sens. */
 export interface LcPageChange {
@@ -76,12 +79,24 @@ export class LcPageNav {
     return this.transitions;
   }
 
-  /** @internal Retour : vers la page parente (`parent()`), sinon d'un cran dans l'historique. Commun au bouton `‹ titre` de l'en-tête mobile et au geste. */
+  /** @internal Retour : vers la page parente (`parent()`), sinon d'un cran dans l'historique. Commun au bouton `‹ titre` de l'en-tête mobile et au geste. Résolu à la fin de la navigation (`false` : annulée, en erreur, ou aucune dans `BACK_WAIT_MS`). */
   back(): Promise<boolean> {
     const parent = this.parent();
     if (parent) return this.router.navigateByUrl(parent.url);
-    this.location.back();
-    return Promise.resolve(true);
+    // `Location.back()` rend la main avant le popstate : sans attendre la navigation, l'appelant croirait qu'aucune ne vient.
+    return new Promise((resolve) => {
+      const done = (ok: boolean) => {
+        subscription.unsubscribe();
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const subscription = this.router.events.subscribe((event) => {
+        if (event instanceof NavigationEnd) done(true);
+        else if (event instanceof NavigationCancel || event instanceof NavigationError || event instanceof NavigationSkipped) done(false);
+      });
+      const timer = setTimeout(() => done(false), BACK_WAIT_MS);
+      this.location.back();
+    });
   }
 
   constructor() {
