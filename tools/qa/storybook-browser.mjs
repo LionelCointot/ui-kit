@@ -12,11 +12,11 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'); // STORYBOOK_DIR : construction à part (évite de piétiner celle d'un autre processus)
-import { launch } from './launch.mjs';
 const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 /** `axe` sans argument : les stories de mouvement (ce qu'étaient `axe --animation` et `axe qa-motion`). `axe --hors-mouvement` : les stories des autres lots. */

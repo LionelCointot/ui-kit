@@ -94,7 +94,7 @@
 
 ### Mesures T1 (2026-11-28)
 
-Suite `motion` (`node tools/qa/storybook-browser.mjs motion`, ce que lance `run.mjs`), seule, machine sans autre charge, Chrome 158 (canal chrome de Playwright), Storybook construit depuis cette branche ; chronomètre par section (copie jetable du script, non versionnée). Total **851 s** (14 min 12 s) pour 1 512 vérifications OK.
+Suite `motion` (`node tools/qa/storybook-browser.mjs motion`, ce que lance `run.mjs`), seule, machine sans autre charge, Chrome 158 installé dans ce conteneur (le Chromium de Playwright n'y est pas installé ; le préchargement `chan-int.cjs` redirige `chromium.launch()` vers le canal chrome, et la mesure l'a utilisé par ce canal), Storybook construit depuis cette branche ; chronomètre par section (copie jetable du script, non versionnée). Le lanceur commun, lui, lance le Chromium de Playwright sans canal (décision de relecture T1) : sur un poste qui l'a, les durées peuvent différer légèrement ; la mesure sert de référence de proportions et de cible, à refaire en fin de T4 avec le même moteur. Total **851 s** (14 min 12 s) pour 1 512 vérifications OK.
 
 | Section (6 contextes : normal, réduit, forcé × 1 280 / 360 px) | Durée | Part |
 |---|---|---|

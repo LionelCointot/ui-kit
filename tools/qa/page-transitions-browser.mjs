@@ -9,15 +9,13 @@
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
 // de la page entrante (hors copie `[inert]`) donne le sens, calibré sur la première navigation avant (liste → détail).
 import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = path.join(here, 'page-transitions');
-import { launch } from './launch.mjs';
 
 try {
   execFileSync('npx', ['ng', 'build'], { cwd: app, stdio: 'pipe', encoding: 'utf8' });

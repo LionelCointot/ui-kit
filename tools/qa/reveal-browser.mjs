@@ -8,15 +8,13 @@
 //              `#s-index-alone` (lcRevealIndex 3 sans lcStagger), bouton `#add` (13e élément de `#s-normal`)
 //   many     : `#many` (lcStagger) avec 500 `span[lcReveal]` rendus au chargement
 //   quiet    : `#quiet` (lcReveal, `animation: none`) : aucune animation ne tourne au premier rendu
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-import { launch } from './launch.mjs';
 const story = (name) => `qa-motion-reveal-acceptance--${name}`;
 
 const server = await staticServer(storybookDir);

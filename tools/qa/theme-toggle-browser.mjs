@@ -5,15 +5,13 @@
 // la bascule appelle `document.startViewTransition` (sauf mouvement réduit ou API absente) et anime le pseudo-élément ::view-transition-new(root) en `clip-path: circle(R px at X px Y px)` ;
 // `data-theme` de <html> change. La mesure enveloppe `startViewTransition` (appel, centre du bouton au clic) et relève les animations de pseudo-éléments quand `ready` est tenu.
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-import { launch } from './launch.mjs';
 const PLAYGROUND = 'buttons-theme-toggle--playground';
 const ANIMATION = 'buttons-theme-toggle--animation';
 

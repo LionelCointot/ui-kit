@@ -13,11 +13,11 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-import { launch } from './launch.mjs';
 const pw = require('playwright');
 const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 const server = await staticServer(dir);
@@ -505,14 +505,14 @@ async function axe() {
   }
 }
 
-// ---------- WebKit et Firefox : CA-T10 ----------
+// ---------- Chromium, WebKit et Firefox : CA-T10 (chaque moteur lancé sous son vrai nom, quel que soit --browser) ----------
 async function engines() {
-  const chromium = browser;
-  for (const name of ['webkit', 'firefox']) {
+  const main = browser;
+  for (const name of ['chromium', 'webkit', 'firefox']) {
     let b;
     try { b = await pw[name].launch(); } catch (e) { console.log(`INFO ${name} indisponible dans cet environnement (${String(e.message).split('\n')[0]}) : CA-T10 NON PROUVÉ sous ce moteur`); continue; }
     browser = b;
-    try { await t10(name); } catch (e) { check(`CA-T10 ${name} : exception`, false, String(e.message).split('\n')[0]); } finally { browser = chromium; await b.close(); }
+    try { await t10(name); } catch (e) { check(`CA-T10 ${name} : exception`, false, String(e.message).split('\n')[0]); } finally { browser = main; await b.close(); }
   }
 }
 

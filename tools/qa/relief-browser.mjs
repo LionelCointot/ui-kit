@@ -12,8 +12,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
-
 import { launch } from './launch.mjs';
+
 const dir = process.env.STORYBOOK_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist', 'storybook');
 const server = await staticServer(dir);
 const browser = await launch();

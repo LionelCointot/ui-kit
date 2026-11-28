@@ -11,19 +11,17 @@
 // Choix assumés : d12 est exclu volontairement (le kit garde un indicateur qui glisse alors que Talmo ne fait pas glisser le trait, §5.4.1) ;
 // d61 est comparé par ligne (nombre de lignes variable : nov. 2026 en a 6, déc. 5). Les cascades sont comparées par délai trié, sans l'identité des cibles (l'ordre du DOM et le nom des éléments diffèrent entre le catalogue et les stories).
 import { readFile, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { engine, launch } from './launch.mjs';
+if (engine !== 'chromium') { console.log('non lancé : fidelite compare au site Talmo relevé sous Chrome, elle ne tourne que sous chromium (--browser chromium)'); process.exit(3); }
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = path.join(root, 'docs', 'design', 'explorations', '2026-12-mouvement-v2');
 const catalogueUrl = `file://${path.join(dir, 'catalogue.html')}`;
 const fidelityFile = path.join(dir, 'fidelite.json');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-import { engine, launch } from './launch.mjs';
-if (engine !== 'chromium') { console.log('non lancé : fidelite compare au site Talmo relevé sous Chrome, elle ne tourne que sous chromium (--browser chromium)'); process.exit(3); }
 
 /** Table `dNN → story id (future), sélecteurs, déclencheur`. `story` : id Storybook attendu (les ids de composants sans story Animation aujourd'hui sont ceux que T3 à T16 doivent créer). */
 /** `opts` (mode anim) : `props` = seules propriétés comparées (des deux côtés) ; `keep` = cibles de la story retenues (regex, filtre le bruit des composants voisins : boutons focalisés, autre barre du même stepper) ; `skip` = cibles ignorées des deux côtés ;

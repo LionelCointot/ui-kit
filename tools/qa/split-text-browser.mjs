@@ -8,15 +8,13 @@
 //   lc-page : le `h1` porte `tabindex="-1"` et `lcSplitText` ; le trait est un élément `aria-hidden="true"` à classe `lc-page__line`, frère suivant du `h1`
 //   (dans `.lc-page__heading`), `transform-origin` à gauche, entrée en `scale` / `transform` de 0 à 1.
 // Stories : `qa-motion-split-text-acceptance--text` et `--page` (split-text.acceptance.qa.stories.ts), `layout-page--animation` (data-demo d01 « Projets », d02 « Rapports », chacun avec son « Rejouer »).
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-import { launch } from './launch.mjs';
 const story = (name) => `qa-motion-split-text-acceptance--${name}`;
 
 const server = await staticServer(storybookDir);
