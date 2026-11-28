@@ -14,6 +14,13 @@ export class LcStaggerBatch {
   }
 }
 
+/**
+ * Plafond de lignes animées, à l'entrée comme à la sortie, des tableaux (`lc-table`, `lc-tree-table`) : au-delà, les lignes apparaissent et partent aussitôt.
+ *
+ * @internal Réservé aux points d'entrée du kit.
+ */
+export const LC_MOTION_MAX_ROWS = 30;
+
 /** Lots des jauges : un par élément parent, distinct de celui des cartes (une jauge ne consomme jamais un rang de carte). */
 const GAUGE_BATCHES = new WeakMap<Element, LcStaggerBatch>();
 

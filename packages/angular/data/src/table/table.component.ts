@@ -1,11 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, contentChildren, effect, inject, input, isDevMode, model, output, signal } from '@angular/core';
-import { LC_LABELS, LcFormatService, LcIconComponent, LcSkeletonComponent, lcDataState } from '@lionelcointot/ui-angular';
+import {
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, computed, contentChildren, effect, inject, input, isDevMode, linkedSignal, model, output, signal,
+  viewChild,
+} from '@angular/core';
+import {
+  LC_LABELS, LC_MOTION_MAX_ROWS, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState,
+} from '@lionelcointot/ui-angular';
 import { LcCellDirective } from './cell.directive';
 import {
   LC_TABLE_MAX_ROWS, LcSort, LcTableColumn, LcTableGrouping, LcTableSelectable, buildTableModel, nextSort,
 } from './table-model';
-import { ariaSort, cellClass, cellText, sortDirection, sortIcon } from './table-shared';
+import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, LEAVING_ROWS, sortDirection, sortIcon } from './table-shared';
 
 let nextId = 0;
 
@@ -17,7 +22,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'lc-table',
-  imports: [NgTemplateOutlet, LcIconComponent, LcSkeletonComponent],
+  imports: [NgTemplateOutlet, LcFlipDirective, LcIconComponent, LcRevealDirective, LcSkeletonComponent],
   template: `
     <div class="lc-table__scroll" tabindex="0" role="region" [attr.aria-label]="caption()">
       <table class="lc-table__table">
@@ -47,7 +52,7 @@ let nextId = 0;
             }
           </tr>
         </thead>
-        <tbody>
+        <tbody #body [lcFlip]="flipItems()">
           @if (state() === 'loading') {
             @for (row of skeletonRows; track row) {
               <tr class="lc-table__skeleton-row">
@@ -55,9 +60,9 @@ let nextId = 0;
               </tr>
             }
           } @else {
-          @for (item of model().items; track item.id) {
+          @for (item of model().items; track item.id; let index = $index) {
             @if (item.kind === 'group') {
-              <tr class="lc-table__group">
+              <tr class="lc-table__group" [lcReveal]="entryRank(index) === null ? null : ''" [lcRevealIndex]="entryRank(index) ?? undefined">
                 @if (selectSettings()) {
                   <td class="lc-table__cell lc-table__select"></td>
                 }
@@ -77,7 +82,7 @@ let nextId = 0;
                 }
               </tr>
             } @else {
-              <tr [class]="rowClasses(item.row)">
+              <tr [class]="rowClasses(item.row)" [lcReveal]="entryRank(index) === null ? null : ''" [lcRevealIndex]="entryRank(index) ?? undefined">
                 @if (selectSettings()) {
                   <td class="lc-table__cell lc-table__select">
                     <label class="lc-table__select-hit">
@@ -218,6 +223,17 @@ export class LcTableComponent<T> {
   private readonly cells = contentChildren(LcCellDirective);
   private readonly expandedOverrides = signal<ReadonlyMap<string, boolean>>(new Map());
 
+  /** Liste donnée à `lcFlip` : renouvelée quand des lignes apparaissent ou disparaissent, pas à un tri (2 000 glissements d'un coup n'ont aucun sens). */
+  protected readonly flipItems = computed(() => this.model().items, { equal: (a, b) => a.length === b.length });
+  /** Première ligne de la cascade d'entrée : 0 à l'arrivée des données, sous l'en-tête d'un groupe qui s'ouvre. */
+  private readonly revealFrom = linkedSignal<'loading' | 'empty' | 'ready', number>({ source: this.state, computation: () => 0 });
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef));
+  }
+
   protected readonly model = computed(() => buildTableModel<T>({
     data: this.rows(),
     columns: this.columns(),
@@ -226,6 +242,12 @@ export class LcTableComponent<T> {
     grouping: this.groupBy(),
     expandedOverrides: this.expandedOverrides(),
   }));
+
+  /** Rang d'entrée d'une ligne (cascade des `LC_MOTION_MAX_ROWS` premières depuis `revealFrom`), sinon `null` : pas d'entrée. */
+  protected entryRank(index: number): number | null {
+    const rank = index - this.revealFrom();
+    return rank >= 0 && rank < LC_MOTION_MAX_ROWS ? rank : null;
+  }
 
   protected toggleRow(row: T): void {
     const key = this.trackBy()(row);
@@ -260,10 +282,19 @@ export class LcTableComponent<T> {
   }
 
   protected toggleSort(column: LcTableColumn<T>): void {
+    dropLeavingRows(this.body().nativeElement);
     this.sort.set(nextSort(this.sort(), column.id));
   }
 
   protected toggleGroup(key: string, expanded: boolean): void {
+    const items = this.model().items;
+    const start = items.findIndex((item) => item.id === `g:${key}`) + 1;
+    if (!expanded) this.revealFrom.set(start);
+    else {
+      // Au-delà du plafond, les lignes qui disparaissent sont retirées aussitôt (Angular ne retire ensuite qu'un nœud déjà détaché).
+      const live = Array.from(this.body().nativeElement.children).filter((row) => !row.matches(LEAVING_ROWS));
+      for (let index = start + LC_MOTION_MAX_ROWS; items[index]?.kind === 'row'; index++) live[index]?.remove();
+    }
     this.expandedOverrides.update((map) => new Map(map).set(key, !expanded));
     this.groupToggled.emit({ key, expanded: !expanded });
   }

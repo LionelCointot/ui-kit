@@ -1,3 +1,4 @@
+import type { DestroyRef } from '@angular/core';
 import type { LcValueFormat } from '@lionelcointot/ui-angular';
 import { LcSort, LcTableColumn, columnAlign } from './table-model';
 
@@ -30,4 +31,30 @@ export function cellText<T>(
   row: T,
 ): string {
   return formatter.format(column.value?.(row), column.format);
+}
+
+/** Lignes en cours de sortie (`animate.leave`) : celles que le clavier et le survol ignorent. */
+export const LEAVING_ROWS = '.lc-leave, [data-leaving]';
+
+/**
+ * Une ligne qui sort (`.lc-leave`) reste dans le DOM le temps de son animation : inerte, cachée aux lecteurs d'écran et hors de l'ordre de tabulation.
+ * Posé à la microtâche qui suit le rendu, avant tout évènement utilisateur.
+ */
+export function guardLeavingRows(body: HTMLElement, destroyRef: DestroyRef): void {
+  if (typeof MutationObserver === 'undefined') return;
+  const observer = new MutationObserver((records) => {
+    for (const { target } of records) {
+      if (!(target instanceof HTMLElement) || target.parentElement !== body || !target.matches('.lc-leave')) continue;
+      target.setAttribute('inert', '');
+      target.setAttribute('aria-hidden', 'true');
+      if (target.hasAttribute('tabindex')) target.tabIndex = -1;
+    }
+  });
+  observer.observe(body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  destroyRef.onDestroy(() => observer.disconnect());
+}
+
+/** Un tri pendant une sortie : les lignes sortantes sont retirées aussitôt (Angular ne retire ensuite qu'un nœud déjà détaché). */
+export function dropLeavingRows(body: HTMLElement): void {
+  Array.from(body.children).filter((row) => row.matches(LEAVING_ROWS)).forEach((row) => row.remove());
 }

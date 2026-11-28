@@ -675,62 +675,55 @@ describe('LcTreeTableComponent', () => {
     });
   });
 
-  describe('entrée en cascade', () => {
-    const revealed = (rows: HTMLElement[]) => rows.filter((row) => row.classList.contains('lc-reveal')).length;
-    // jsdom n'a pas AnimationEvent : un évènement simple porte le nom d'animation.
-    const animation = (target: Element, type: 'animationend' | 'animationcancel', name = 'lc-reveal-in') =>
-      target.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { animationName: name }));
+  describe('mouvement des lignes (cascade, dépli, repli)', () => {
+    const ranks = (rows: HTMLElement[]) => rows.map((row) => row.style.getPropertyValue('--lc-reveal-rank'));
+    // jsdom n'a pas `getAnimations` : le poser garde la classe d'entrée, comme une animation en cours.
+    beforeEach(() => Object.defineProperty(Element.prototype, 'getAnimations', { configurable: true, value: () => [{}] }));
+    afterEach(() => delete (Element.prototype as { getAnimations?: unknown }).getAnimations);
 
-    it('la cascade se termine à la fin de la dernière ligne, et les lignes dépliées ensuite ne la rejouent pas', async () => {
-      const { rows, row, update, fixture } = await setup();
-      expect(rows()).toHaveLength(3);
-      expect(revealed(rows())).toBe(3);
-      animation(rows()[1], 'animationend');
-      await fixture.whenStable();
-      expect(revealed(rows())).toBe(3); // pas la dernière : la cascade continue
-      animation(rows()[2], 'animationend');
-      await fixture.whenStable();
-      expect(revealed(rows())).toBe(0);
-      await update((host) => host.expanded.set(new Set(['A'])));
-      expect(rows()).toHaveLength(5);
-      expect(revealed(rows())).toBe(0);
-      expect(row('A1')).toBeDefined();
-    });
-
-    it('ignore ce qui ne vient pas d\'une ligne ou n\'est pas l\'animation d\'entrée', async () => {
-      const { rows, fixture } = await setup();
-      animation(rows()[2].querySelector('td')!, 'animationend');
-      animation(rows()[2], 'animationend', 'autre');
-      await fixture.whenStable();
-      expect(revealed(rows())).toBe(3);
-    });
-
-    it('une animation annulée sur la dernière ligne clôt aussi l\'entrée', async () => {
-      const { rows, fixture } = await setup();
-      animation(rows()[2], 'animationcancel');
-      await fixture.whenStable();
-      expect(revealed(rows())).toBe(0);
-    });
-
-    it('sous mouvement réduit, aucune entrée : la cascade est close au premier rendu', async () => {
-      vi.stubGlobal('matchMedia', () => ({ matches: true }));
-      try {
-        const { rows } = await setup();
-        expect(revealed(rows())).toBe(0);
-      } finally {
-        vi.unstubAllGlobals();
-      }
-    });
-
-    it('seules les 30 premières lignes entrent ; la 30e clôt la cascade', async () => {
+    it('à l\'arrivée, les 30 premières lignes entrent en cascade (rangs 0 à 29), pas la 31e', async () => {
       const many = Array.from({ length: 40 }, (_, index) => node(`N${index}`, index));
-      const { rows, fixture } = await setup((host) => host.data.set(many));
+      const { rows } = await setup((host) => host.data.set(many));
       expect(rows()).toHaveLength(40);
-      expect(revealed(rows())).toBe(30);
-      expect(rows()[30].classList.contains('lc-reveal')).toBe(false);
-      animation(rows()[29], 'animationend');
-      await fixture.whenStable();
-      expect(revealed(rows())).toBe(0);
+      expect(ranks(rows()).slice(0, 31)).toEqual([...Array.from({ length: 30 }, (_, index) => String(index)), '']);
+    });
+
+    it('un dépli fait entrer les seuls enfants, rang 0 pour le premier ; les lignes conservées ne rejouent rien', async () => {
+      const { rows, row, key } = await setup();
+      const before = rows();
+      row('A').focus();
+      await key(row('A'), 'ArrowRight');
+      expect(rows()).toHaveLength(5);
+      expect(ranks(rows()).slice(1, 3)).toEqual(['0', '1']);
+      expect(rows()[0]).toBe(before[0]);
+    });
+
+    it('une ligne sortante (lc-leave) est inerte, sautée par le clavier, hors tabulation ; le focus reste sur le parent', async () => {
+      const { rows, row, key, element } = await setup((host) => host.expandAll.set(true));
+      const ghost = row('A1').cloneNode(true) as HTMLElement;
+      row('A').focus();
+      await key(row('A'), 'ArrowLeft'); // jsdom n'anime rien : l'enfant part aussitôt, on remet un fantôme comme le fait `animate.leave`
+      expect(rows().map((item) => item.getAttribute('aria-level'))).toEqual(['1', '1', '2', '1']);
+      row('A').after(ghost);
+      ghost.setAttribute('tabindex', '0');
+      ghost.classList.add('lc-leave');
+      await Promise.resolve();
+      expect(ghost.hasAttribute('inert')).toBe(true);
+      expect(ghost.getAttribute('aria-hidden')).toBe('true');
+      expect(ghost.getAttribute('tabindex')).toBe('-1');
+      expect(document.activeElement).toBe(row('A'));
+      expect(element.querySelectorAll('tbody tr[tabindex="0"]')).toHaveLength(1);
+      await key(row('A'), 'ArrowDown');
+      expect(document.activeElement).toBe(row('B'));
+    });
+
+    it('au-delà de 30 lignes, un repli les retire sans animation (data-instant)', async () => {
+      const kids = Array.from({ length: 35 }, (_, index) => node(`K${index}`, index));
+      const { rows, row, key } = await setup((host) => { host.data.set([node('P', 1, kids)]); host.expandAll.set(true); });
+      expect(rows()).toHaveLength(36);
+      row('P').focus();
+      await key(row('P'), 'ArrowLeft');
+      expect(rows()).toHaveLength(1);
     });
   });
 });

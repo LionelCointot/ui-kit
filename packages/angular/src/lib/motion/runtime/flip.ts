@@ -1,4 +1,4 @@
-import { lcAnimate } from './animate';
+import { lcReadMotion } from './motion-tokens';
 import { lcPrefersReducedMotion } from './reduced-motion';
 
 /** Écart minimal (px) à partir duquel un élément est considéré déplacé.
@@ -26,11 +26,14 @@ export function lcFlipRead(elements: Iterable<Element>): Map<Element, number> {
  * @internal Réservé aux points d'entrée du kit.
  */
 export function lcFlipPlay(before: ReadonlyMap<Element, number>, after: ReadonlyMap<Element, number>): Animation[] {
-  const played: Animation[] = [];
-  for (const [element, top] of after) {
+  // Hors de l'écran avant comme après (jusqu'à une hauteur de fenêtre de marge), un glissement ne se voit pas : 1 600 animations d'un coup sur 2 000 lignes pèsent des secondes.
+  const near = (y: number) => y > -window.innerHeight && y < 2 * window.innerHeight;
+  const moved = [...after].filter(([element, top]) => {
     const from = before.get(element);
-    if (from === undefined || Math.abs(from - top) < FLIP_THRESHOLD_PX) continue;
-    played.push(lcAnimate(element, [{ transform: `translateY(${from - top}px)` }, { transform: 'none' }], { duration: '--lc-list-move-duration', easing: '--lc-list-move-easing' }));
-  }
-  return played;
+    return from !== undefined && Math.abs(from - top) >= FLIP_THRESHOLD_PX && (near(from) || near(top));
+  });
+  if (!moved.length) return [];
+  // Les éléments d'une même liste partagent leurs tokens : une seule lecture (une par élément forcerait un calcul de style après chaque écriture, soit des secondes sur 2 000 lignes).
+  const timing = lcReadMotion(moved[0][0], '--lc-list-move-duration', '--lc-list-move-easing');
+  return moved.map(([element, top]) => element.animate([{ transform: `translateY(${before.get(element)! - top}px)` }, { transform: 'none' }], { ...timing, delay: 0, fill: 'backwards' }));
 }
