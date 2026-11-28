@@ -105,6 +105,13 @@ run('chaîne en trois étapes : A, B à la fin de A, C par minuterie 300 ms apr�
   assert.deepEqual(r.chainedInfo[1].overflow, [false, true, false]); // la page déborde à 50 %, plus à la fin (sans fill, la largeur revient)
 }, {}, true);
 
+run('chaîne tardive : C lancée par minuterie 1,5 s après B est vue (fenêtre de 3 s simulées)', '<div id=a class=b></div><div id=c class=b></div>', async (page) => {
+  const js = `const q = (id) => document.querySelector(id);
+    q('#a').animate({ left: ['0px', '100px'] }, { duration: 200 }).finished.then(() => setTimeout(() => q('#c').animate({ opacity: [1, 0.5] }, { duration: 200 }), 1500)); undefined`;
+  const r = await probe(page, play(page, js));
+  assert.deepEqual(r.chained, ['div#c.b']);
+}, {}, true);
+
 run('sans chaîne : chained est vide', '<div id=a class=b></div>', async (page) => {
   const r = await probe(page, play(page, "document.querySelector('#a').animate({ left: ['0px', '100px'] }, { duration: 400 })"));
   assert.deepEqual(r.chained, []);

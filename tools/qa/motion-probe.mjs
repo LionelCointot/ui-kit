@@ -8,7 +8,7 @@
 // `final` (à 100 % : animations finies, cibles encore vivantes ou retirées, focus : une sortie `animate.leave` retire l'élément, son rectangle n'a plus de sens), `reduced` (mouvement réduit émulé).
 // Mouvement réduit : aucune animation ou `activeDuration` nulle est un résultat lisible (`still(r)`).
 // `match: [sélecteurs]` : `animations[i].matches[j]` dit si la cible vérifie le sélecteur j ; `props` / `pseudo` : propriétés animées et pseudo-élément ; `overflow: true` : `points[i].overflow` et `final.overflow` = défilement horizontal de la page à ce point.
-// `chained` / `chainedInfo` : animations nées après les `finish()` (chaîne : étape B à la fin de A, étape C par minuterie après B…), relevées tour par tour (10 tours au plus) : décrites (propriétés, durée, itérations) et scrutées (`overflow` à 0, 50 %, fin), jamais mesurées en position. Avec `page.clock` installée, chaque tour avance l'horloge simulée.
+// `chained` / `chainedInfo` : animations nées après les `finish()` (chaîne : étape B à la fin de A, étape C par minuterie après B…), relevées tour par tour (arrêt après 3 s simulées sans nouveauté, 40 tours au plus) : décrites (propriétés, durée, itérations) et scrutées (`overflow` à 0, 50 %, fin), jamais mesurées en position. Avec `page.clock` installée, chaque tour avance l'horloge simulée.
 // shortcut: le délai d'une animation CSS n'est vu qu'à l'image suivante (balayage par image) ; les chronologies de défilement sont ignorées.
 
 /** Enregistreur posé par `addInitScript` : enveloppe `Element.prototype.animate`, écoute `animationstart` / `transitionrun` (sur window : `document.open()` efface les écouteurs du document), balaie `document.getAnimations()` à chaque image. */
@@ -121,9 +121,9 @@ export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75
   await action(page);
   await page.evaluate(quietWait, { ms: quiet });
   const result = await page.evaluate(measure, { select, points, shared, styles, match, overflow });
-  // Chaîne (étape née de la fin d'une autre, ou d'une minuterie après elle) : jusqu'à 10 tours « relever, scruter, terminer, avancer l'horloge de 250 ms simulées » ; arrêt après 2 tours sans rien de nouveau.
+  // Chaîne (étape née de la fin d'une autre, ou d'une minuterie après elle) : tours « relever, scruter, terminer, avancer l'horloge de 250 ms simulées » ; arrêt après 12 tours (3 s simulées, la fenêtre de rejeu) sans rien de nouveau, 40 tours au plus.
   const chainedInfo = [];
-  for (let round = 0, empty = 0; round < 10 && empty < 2; round += 1) {
+  for (let round = 0, empty = 0; round < 40 && empty < 12; round += 1) {
     const got = await page.evaluate(chainRound, { match, overflow });
     chainedInfo.push(...got);
     empty = got.length ? 0 : empty + 1;
