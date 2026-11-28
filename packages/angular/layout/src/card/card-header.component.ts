@@ -11,7 +11,7 @@ import { LcCardComponent } from './card.component';
       @if (card?.collapsible()) {
         <button type="button" class="lc-card-header__toggle" [attr.aria-expanded]="card!.expanded()"
           [attr.aria-controls]="card!.bodyId" (click)="card!.toggle()">
-          <lc-icon class="lc-card-header__chevron" [name]="card!.expanded() ? 'chevron-up' : 'chevron-down'" />
+          <lc-icon class="lc-card-header__chevron" [class.lc-card-header__chevron--open]="card!.expanded()" name="chevron-down" aria-hidden="true" />
           <span class="lc-card-header__title">{{ title() }}</span>
         </button>
       } @else {

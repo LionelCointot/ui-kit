@@ -306,7 +306,7 @@ describe('T10a : barres en lcFill, toast, disclosure lisent leurs tokens (CA-25,
   });
 
   test('disclosure : durées d\'ouverture et de repli, décalage et chevron depuis disclosure.*', () => {
-    const c = css('layout/src/disclosure/disclosure.component.css');
+    const c = css('layout/src/disclosure/disclosure.component.css') + css('layout/src/disclosure/collapse.css'); // le mécanisme est partagé avec lc-card
     for (const t of ['enter-duration', 'exit-duration', 'offset', 'chevron-duration']) assert.match(c, new RegExp(`--lc-disclosure-${t}`), `--lc-disclosure-${t} non lu`);
     assert.doesNotMatch(c, /--lc-collapse-duration/);
   });

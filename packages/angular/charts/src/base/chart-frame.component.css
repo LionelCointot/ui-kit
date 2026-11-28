@@ -205,6 +205,56 @@ button.lc-chart-frame__legend-item:focus-visible,
   cursor: pointer;
 }
 
+/*
+ * Bascule recopiée de `lc-disclosure` (`charts` n'importe pas `layout`) : hauteur 0fr -> 1fr, contenu qui s'estompe en glissant ;
+ * la durée vient de l'état d'arrivée (ouverture, repli). `visibility` ne passe à hidden qu'à la fin du repli : tableau hors du focus.
+ */
+.lc-chart-frame__data {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration)) var(--lc-sys-easing-standard),
+    visibility var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration));
+}
+
+.lc-chart-frame__data--open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-duration: var(--lc-chart-frame-data-enter-duration, var(--lc-disclosure-enter-duration));
+}
+
+.lc-chart-frame__data-clip {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.lc-chart-frame__data-body {
+  opacity: 0;
+  translate: 0 var(--lc-chart-frame-data-offset, var(--lc-disclosure-offset));
+  transition:
+    opacity var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration)) var(--lc-sys-easing-standard),
+    translate var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration)) var(--lc-sys-easing-standard);
+}
+
+.lc-chart-frame__data--open .lc-chart-frame__data-body {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--lc-chart-frame-data-enter-duration, var(--lc-disclosure-enter-duration));
+}
+
+/* Première ouverture : le bloc est inséré déjà ouvert, il part de l'état replié. */
+@starting-style {
+  .lc-chart-frame__data--open {
+    grid-template-rows: 0fr;
+  }
+
+  .lc-chart-frame__data--open .lc-chart-frame__data-body {
+    opacity: 0;
+    translate: 0 var(--lc-chart-frame-data-offset, var(--lc-disclosure-offset));
+  }
+}
+
 .lc-chart-frame__table-wrap {
   max-block-size: 20rem;
   overflow: auto;
@@ -239,7 +289,11 @@ button.lc-chart-frame__legend-item:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lc-chart-frame__chart {
+  .lc-chart-frame__chart,
+  .lc-chart-frame__data,
+  .lc-chart-frame__data--open,
+  .lc-chart-frame__data-body,
+  .lc-chart-frame__data--open .lc-chart-frame__data-body {
     transition: none;
   }
 }

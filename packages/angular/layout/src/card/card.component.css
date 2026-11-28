@@ -27,10 +27,6 @@
   --lc-stagger-pace: var(--lc-sys-motion-stagger-normal);
 }
 
-.lc-card__body[hidden] {
-  display: none;
-}
-
 .lc-card__content {
   padding: var(--_padding);
 }

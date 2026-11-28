@@ -67,10 +67,10 @@ export class LcDisclosureGroupDirective {
       }
       <div class="lc-disclosure__actions"><ng-content select="[lcDisclosureActions]" /></div>
     </div>
-    <div class="lc-disclosure__region" role="group" [id]="regionId" [attr.aria-labelledby]="summaryId"
-      [attr.inert]="expanded() ? null : ''">
-      <div class="lc-disclosure__region-clip">
-        <div class="lc-disclosure__region-body">
+    <div class="lc-disclosure__region lc-collapse" [class.lc-collapse--open]="expanded()" role="group" [id]="regionId"
+      [attr.aria-labelledby]="summaryId" [attr.inert]="expanded() ? null : ''">
+      <div class="lc-disclosure__region-clip lc-collapse__clip">
+        <div class="lc-disclosure__region-body lc-collapse__body">
           @if (rendered()) {
             @if (lazyContent(); as lazyTemplate) {
               <ng-container *ngTemplateOutlet="lazyTemplate.template" />
@@ -82,7 +82,7 @@ export class LcDisclosureGroupDirective {
       </div>
     </div>
   `,
-  styleUrl: './disclosure.component.css',
+  styleUrls: ['./collapse.css', './disclosure.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-disclosure',
