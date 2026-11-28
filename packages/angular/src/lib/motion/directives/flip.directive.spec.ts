@@ -21,7 +21,7 @@ class HostComponent {
 /** Mise en page simulée : chaque enfant a 10 px de haut, empilés dans l'ordre du DOM (la position se lit dans l'état courant du DOM). */
 function layout() {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    return { top: 10 * [...(this.parentElement?.children ?? [])].indexOf(this) } as DOMRect;
+    return { left: 0, top: 10 * [...(this.parentElement?.children ?? [])].indexOf(this) } as DOMRect;
   });
 }
 
@@ -61,7 +61,7 @@ describe('LcFlipDirective', () => {
     fixture.componentInstance.items.set(['c', 'b', 'a']);
     fixture.detectChanges();
     expect(moved()).toEqual(['c', 'a']);
-    expect(offsets()).toEqual(['translateY(20px)', 'translateY(-20px)']);
+    expect(offsets()).toEqual(['translate(0px, 20px)', 'translate(0px, -20px)']);
   });
 
   it('un élément ajouté n\'est pas animé par lcFlip, ceux qu\'il pousse le sont', () => {
@@ -69,7 +69,7 @@ describe('LcFlipDirective', () => {
     fixture.componentInstance.items.set(['x', 'a', 'b', 'c']);
     fixture.detectChanges();
     expect(moved()).toEqual(['a', 'b', 'c']);
-    expect(new Set(offsets())).toEqual(new Set(['translateY(-10px)']));
+    expect(new Set(offsets())).toEqual(new Set(['translate(0px, -10px)']));
   });
 
   it('un deuxième changement annule les glissements en cours avant de relire', () => {
@@ -91,7 +91,7 @@ describe('LcFlipDirective', () => {
     fixture.nativeElement.querySelector('[data-k="b"]')?.remove();
     await new Promise((resolve) => setTimeout(resolve));
     expect(moved()).toEqual(['c']);
-    expect(offsets()).toEqual(['translateY(10px)']);
+    expect(offsets()).toEqual(['translate(0px, 10px)']);
   });
 
   it('sous mouvement réduit : aucune animation', () => {

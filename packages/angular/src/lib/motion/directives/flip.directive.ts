@@ -1,8 +1,8 @@
 import { DestroyRef, Directive, ElementRef, OnChanges, afterNextRender, afterRenderEffect, inject, input } from '@angular/core';
-import { lcFlipPlay, lcFlipRead } from '../runtime/flip';
+import { type LcFlipPoint, lcFlipPlay, lcFlipRead } from '../runtime/flip';
 
 /**
- * Fait glisser les enfants directs d'un conteneur (listes verticales : lignes, éléments empilés ; pas de grille) quand la liste qu'il affiche change (tri, filtre, suppression) : chaque élément conservé va de son ancienne place à la nouvelle
+ * Fait glisser les enfants directs d'un conteneur (lignes, éléments empilés, vignettes qui passent à la ligne) quand la liste qu'il affiche change (tri, filtre, suppression) : chaque élément conservé va de son ancienne place à la nouvelle
  * (`transform`, tokens `--lc-list-move-*`) ; les ajoutés entrent par `lcReveal`, les retirés sortent par leur propre sortie. Les enfants `[data-leaving]` ou `.lc-leave` sont ignorés ;
  * quand un sortant est enfin retiré (retrait différé, vu par un `MutationObserver`), les suivants glissent.
  *
@@ -15,9 +15,9 @@ export class LcFlipDirective implements OnChanges {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Positions d'avant le rendu (lues dans `ngOnChanges`, quand le DOM montre encore l'ancienne liste). */
-  private before: Map<Element, number> | undefined;
+  private before: Map<Element, LcFlipPoint> | undefined;
   /** Positions au dernier rendu : l'état « avant » d'un retrait différé (sortie terminée). */
-  private settled = new Map<Element, number>();
+  private settled = new Map<Element, LcFlipPoint>();
   private playing: Animation[] = [];
   private observer: MutationObserver | undefined;
   private destroyed = false;

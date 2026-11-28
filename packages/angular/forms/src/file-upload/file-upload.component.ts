@@ -92,7 +92,7 @@ interface RowView {
       </button>
     </div>
     @if (full()) {
-      <p class="lc-file-upload__limit" [id]="limitId">{{ limitText() }}</p>
+      <p lcReveal="fade" class="lc-file-upload__limit" [id]="limitId">{{ limitText() }}</p>
     }
     @if (rows().length > 0) {
       <ul class="lc-file-upload__list" [lcFlip]="rows()" [attr.aria-label]="labels.fileUploadList">
