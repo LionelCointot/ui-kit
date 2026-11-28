@@ -17,13 +17,13 @@ import { calm, removal, removalChecks } from './wait.mjs';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
+import { launch } from './launch.mjs';
 const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 const CSP = "default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'"; // script-src élargi : Storybook compile ses histoires (eval) et ouvre ses pages par des scripts en ligne ; le reste est celui de la spec
 let csp = false;
 const server = await staticServer(dir, { base: null, headers: () => (csp ? { 'content-security-policy': CSP } : {}) });
 const { base } = server;
-const browser = await chromium.launch();
+const browser = await launch();
 let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${name}${ok ? '' : ` : ${detail}`}`); };
 /** Rendu fait et transitions finies (aucune minuterie dans le composant : les anciennes pauses fixes n'attendaient que cela). */

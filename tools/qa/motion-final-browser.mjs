@@ -11,11 +11,11 @@ import { calm, removal, removalChecks, stable } from './wait.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { chromium } = require('playwright');
+import { launch } from './launch.mjs';
 const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
 const { base } = server;
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launch();
 const wanted = process.argv.slice(2);
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };

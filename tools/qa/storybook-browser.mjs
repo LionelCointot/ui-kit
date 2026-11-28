@@ -16,7 +16,7 @@ import { staticServer } from './static-server.mjs';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'); // STORYBOOK_DIR : construction à part (évite de piétiner celle d'un autre processus)
-const { chromium } = require('playwright');
+import { launch } from './launch.mjs';
 const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 /** `axe` sans argument : les stories de mouvement (ce qu'étaient `axe --animation` et `axe qa-motion`). `axe --hors-mouvement` : les stories des autres lots. */
@@ -2171,7 +2171,7 @@ async function swipe(browser, base) {
 
 const server = await staticServer(storybookDir); // BASE (variable d'environnement) : serveur partagé du lanceur `run.mjs`
 const { base } = server;
-const browser = await chromium.launch();
+const browser = await launch();
 let failures = 0;
 try {
   const [mode, ...rest] = process.argv.slice(2);

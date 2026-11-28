@@ -1,4 +1,4 @@
-// Lanceur des vérifications du kit : `npm run qa` (tout) · `-- --failed` (les KO du dernier passage) · `-- --changed` (d'après `git diff` depuis le merge-base avec origin/main) · `-- --only a,b` · `--logs <dossier>` · `--rebuild` · `--no-build` · `--ca31-page-neuve`.
+// Lanceur des vérifications du kit : `npm run qa` (tout) · `-- --failed` (les KO du dernier passage) · `-- --changed` (d'après `git diff` depuis le merge-base avec origin/main) · `-- --only a,b` · `--logs <dossier>` · `--rebuild` · `--no-build` · `--browser chromium|webkit` · `--ca31-page-neuve`.
 // Détails et noms des suites : tools/qa/README.md. Dernier résultat : .qa-last.json (KO par suite et par id).
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -22,7 +22,7 @@ export const suites = [
   browser('motion', qa('storybook-browser.mjs', 'motion'), [...KIT, 'tools/qa/storybook-browser.mjs', 'docs/design/**'], { filtrable: true, id: first(new RegExp(`^KO\\s+CA-(?:3|5|16[abc]|31)\\b.*?\\b(?:normal|reduced) \\d+px ${STORY_ID}`)) }),
   browser('axe', qa('storybook-browser.mjs', 'axe'), [...KIT, 'tools/qa/storybook-browser.mjs'], { filtrable: true, id: axeId }),
   browser('axe-autres', qa('storybook-browser.mjs', 'axe', '--hors-mouvement'), [...KIT, 'tools/qa/storybook-browser.mjs'], { filtrable: true, id: axeId }),
-  browser('fidelite', qa('motion-fidelity.mjs'), [...KIT, 'tools/qa/motion-fidelity.mjs', 'docs/design/**'], { groupe: 'seul', filtrable: true, id: first(/^KO\s.*?\b(d\d\d)\b/) }), // seule : pool de 3 pages, mesures de durée
+  browser('fidelite', qa('motion-fidelity.mjs'), [...KIT, 'tools/qa/motion-fidelity.mjs', 'docs/design/**'], { groupe: 'seul', chromiumSeul: true, filtrable: true, id: first(/^KO\s.*?\b(d\d\d)\b/) }), // seule : pool de 3 pages, mesures de durée
   browser('motion-final', qa('motion-final-browser.mjs'), [...KIT, 'tools/qa/motion-final-browser.mjs'], { filtrable: true, id: (line) => BLOCKS.find(([re]) => re.test(line))?.[1] ?? null }),
   browser('ios-motion', qa('ios-motion-browser.mjs'), [...KIT, 'tools/qa/ios-motion-browser.mjs']),
   browser('thread', qa('message-thread-browser.mjs'), ['packages/angular/feedback/src/message-thread/**', 'packages/angular/styles/**', 'packages/tokens/**', '.storybook/**', ...CONF, 'tools/qa/message-thread-browser.mjs']),
@@ -38,6 +38,8 @@ export const suites = [
   { nom: 'outils', groupe: 'leger', cmd: ['sh', '-c', 'npm run catalogue:check && npm run catalogue:test && npm run snippets:test && npm test --workspace @lionelcointot/ui-tokens'], surveille: ['packages/**', 'tools/**', '.storybook/**', ...CONF] },
 ];
 
+/** Code de sortie d'une suite dont le moteur est absent (tools/qa/launch.mjs) : ni OK ni KO. */
+export const NOT_RUN = 3;
 export const globToRegExp = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '\u0001').replace(/\*\*/g, '\u0002').replace(/\*/g, '[^/]*').replace(/\u0001/g, '(?:.*/)?').replace(/\u0002/g, '.*')}$`);
 export const changedSuites = (files) => suites.filter((s) => s.surveille.some((g) => files.some((f) => globToRegExp(g).test(f)))).map((s) => s.nom);
 
@@ -49,12 +51,12 @@ export const sourceSignature = () => createHash('sha1').update([...SOURCE_DIRS.f
 const run = (cmd, log, env) => new Promise((resolve) => {
   const t0 = Date.now(), out = createWriteStream(log), lines = [];
   const child = spawn(cmd[0], cmd.slice(1), { cwd: root, env });
-  let tail = '', done = false;
-  const end = (ok) => { if (done) return; done = true; if (/^KO\s/.test(tail)) lines.push(tail); out.end(); resolve({ ok, kos: lines, ms: Date.now() - t0 }); };
+  let tail = '', done = false, notRun = false;
+  const end = (ok) => { if (done) return; done = true; if (/^KO\s/.test(tail)) lines.push(tail); out.end(); resolve({ ok, kos: lines, ms: Date.now() - t0, notRun }); };
   const sink = (chunk) => { out.write(chunk); const parts = (tail + chunk).split('\n'); tail = parts.pop(); lines.push(...parts.filter((l) => /^KO\s/.test(l))); };
   child.stdout.on('data', sink); child.stderr.on('data', sink);
   child.on('error', (e) => { out.write(`KO lancement impossible : ${e.message}\n`); end(false); });
-  child.on('close', (code) => end(code === 0));
+  child.on('close', (code) => { notRun = code === NOT_RUN; end(code === 0); });
 });
 const pool = async (jobs, n) => { const q = [...jobs]; await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { for (let j; (j = q.shift());) await j(); })); };
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
@@ -64,7 +66,7 @@ export const readLast = (file) => { try { const v = JSON.parse(readFileSync(file
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const usage = (msg) => { console.error(`${msg}\nUsage : npm run qa -- [--failed | --changed | --only a,b] [--logs dossier] [--no-build | --rebuild] [--ca31-page-neuve]`); process.exit(2); };
+  const usage = (msg) => { console.error(`${msg}\nUsage : npm run qa -- [--failed | --changed | --only a,b] [--logs dossier] [--no-build | --rebuild] [--browser chromium|webkit] [--ca31-page-neuve]`); process.exit(2); };
   const value = (name) => { const v = args[args.indexOf(name) + 1]; if (!v || v.startsWith('--')) usage(`${name} demande une valeur`); return v; };
   const logs = path.resolve(args.includes('--logs') ? value('--logs') : path.join(root, '.qa-logs'));
   const lastFile = path.join(root, '.qa-last.json');
@@ -77,11 +79,14 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     chosen = chosen.filter((n) => last[n] && !last[n].ok);
     if (!chosen.length) { console.log('Aucune suite KO ou partielle dans .qa-last.json.'); process.exit(0); }
   }
-  const todo = suites.filter((s) => chosen.includes(s.nom));
+  const browserName = args.includes('--browser') ? value('--browser') : process.env.QA_BROWSER || 'chromium';
+  if (!['chromium', 'webkit'].includes(browserName)) usage(`moteur inconnu : ${browserName}`);
+  const todo = suites.filter((s) => chosen.includes(s.nom) && !(browserName !== 'chromium' && s.chromiumSeul));
+  for (const s of suites) if (chosen.includes(s.nom) && !todo.includes(s)) console.log(`-- ${s.nom} : chromium seulement, sautée sous ${browserName}`);
   const unknown = chosen.filter((n) => !suites.some((s) => s.nom === n));
   if (unknown.length) usage(`suite inconnue : ${unknown.join(', ')}`);
   mkdirSync(logs, { recursive: true });
-  const env = { ...process.env };
+  const env = { ...process.env, QA_BROWSER: browserName };
   let server = null;
   if (todo.some((s) => s.groupe !== 'leger')) {
     const signatureFile = `${dist}.sources`;
@@ -104,8 +109,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const r = await run(cmd, path.join(logs, `${s.nom}.log`), env);
     const ids = r.kos.map(s.id ?? (() => null));
     const ko = r.ok ? [] : ids.length && ids.every(Boolean) && s.filtrable ? [...new Set(ids)] : null;
-    results[s.nom] = { ok: r.ok && !filtered.length, partiel: r.ok && filtered.length > 0, ko };
-    console.log(`${r.ok ? 'OK' : 'KO'} ${s.nom.padEnd(18)} ${(r.ms / 1000).toFixed(0).padStart(4)} s${filtered.length ? ` (relance partielle : ${filtered.join(' ')})` : ''}${r.ok ? '' : ` ${ko ? ko.join(' ') : 'voir le journal'}`}`);
+    results[s.nom] = { ok: r.ok && !filtered.length, partiel: r.ok && filtered.length > 0, ko, ...(r.notRun && { nonLance: true }) };
+    console.log(`${r.notRun ? 'NON LANCÉ' : r.ok ? 'OK' : 'KO'} ${s.nom.padEnd(18)} ${(r.ms / 1000).toFixed(0).padStart(4)} s${filtered.length ? ` (relance partielle : ${filtered.join(' ')})` : ''}${r.ok ? '' : ` ${ko ? ko.join(' ') : 'voir le journal'}`}`);
   };
   const by = (g) => todo.filter((s) => s.groupe === g).map(job);
   const t0 = Date.now();
@@ -113,10 +118,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   await pool(by('seul'), 1); // fidélité puis perf : rien d'autre en même temps
   server?.close();
   writeFileSync(lastFile, `${JSON.stringify({ ...last, ...results }, null, 1)}\n`);
-  const bad = Object.entries(results).filter(([, r]) => !r.ok && !r.partiel).map(([n]) => n);
+  const notRun = Object.entries(results).filter(([, r]) => r.nonLance).map(([n]) => n);
+  const bad = Object.entries(results).filter(([, r]) => !r.ok && !r.partiel && !r.nonLance).map(([n]) => n);
   const partial = Object.entries(results).filter(([, r]) => r.partiel).map(([n]) => n);
   console.log(`\n${bad.length ? `${bad.length} suite(s) KO : ${bad.join(', ')}` : 'rien de KO'} en ${((Date.now() - t0) / 1000).toFixed(0)} s ; journaux : ${logs}`);
+  if (notRun.length) console.log(`Non lancé sous ${browserName} (moteur absent de ce poste) : ${notRun.join(', ')}`);
   if (partial.length) console.log(`Relance partielle (${partial.join(', ')}) : lancez npm run qa avant de livrer.`);
-  else if (!bad.length && !args.includes('--failed') && !args.includes('--only') && !args.includes('--changed')) console.log('tout est vert');
-  process.exit(bad.length ? 1 : 0);
+  else if (!bad.length && !notRun.length && !args.includes('--failed') && !args.includes('--only') && !args.includes('--changed')) console.log('tout est vert');
+  process.exit(bad.length ? 1 : notRun.length ? NOT_RUN : 0);
 }

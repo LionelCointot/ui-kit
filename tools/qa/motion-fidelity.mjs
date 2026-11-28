@@ -22,7 +22,8 @@ const dir = path.join(root, 'docs', 'design', 'explorations', '2026-12-mouvement
 const catalogueUrl = `file://${path.join(dir, 'catalogue.html')}`;
 const fidelityFile = path.join(dir, 'fidelite.json');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
+import { engine, launch } from './launch.mjs';
+if (engine !== 'chromium') { console.log('non lancé : fidelite compare au site Talmo relevé sous Chrome, elle ne tourne que sous chromium (--browser chromium)'); process.exit(3); }
 
 /** Table `dNN → story id (future), sélecteurs, déclencheur`. `story` : id Storybook attendu (les ids de composants sans story Animation aujourd'hui sont ceux que T3 à T16 doivent créer). */
 /** `opts` (mode anim) : `props` = seules propriétés comparées (des deux côtés) ; `keep` = cibles de la story retenues (regex, filtre le bruit des composants voisins : boutons focalisés, autre barre du même stepper) ; `skip` = cibles ignorées des deux côtés ;
@@ -492,7 +493,7 @@ async function compare(browser, ids, self) {
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const ids = args.filter((a) => /^d\d\d$/.test(a));
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await launch();
 let failures = 0;
 try {
   failures = flags.has('--record') ? await record(browser, ids) : await compare(browser, ids, flags.has('--self'));

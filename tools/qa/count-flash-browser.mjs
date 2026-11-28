@@ -17,12 +17,12 @@ import { staticServer } from './static-server.mjs';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
+import { launch } from './launch.mjs';
 const story = (name) => `qa-motion-count-flash-acceptance--${name}`;
 
 const server = await staticServer(storybookDir);
 const { base } = server;
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 const near = (a, b, tol = 0.5) => Math.abs(a - b) <= tol;
