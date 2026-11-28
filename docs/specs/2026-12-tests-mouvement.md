@@ -1,6 +1,6 @@
 # Spec : refonte des tests de mouvement (temps contrôlé, comportement, captures, WebKit)
 
-- **Statut** : Validée (utilisateur, 2026-11-28)
+- **Statut** : Implémentée en partie (T1 à T4a), clôturée par l'utilisateur le 2026-11-28 ; T4b, T5 et T6 reportés
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-28
 - **ADR liés** : [0011 Système de mouvement](../adr/0011-systeme-de-mouvement.md) (inchangé)
@@ -76,9 +76,10 @@
 - [x] T1 extracteur et liste figée des critères ; mesure de la durée de chaque partie de `motion` ; lanceur commun `launch.mjs` et migration des `chromium.launch` ; diagnostic de CA-26 (CA-6 partiel, CA-7, CA-8). M. Preuve : `criteres.json` versionné et `criteres.mjs --check` OK ; `launch.mjs` et `launch.test.mjs` ; `motion` mesurée à 851 s (cible ≤ 300 s) ; CA-26 diagnostiqué dans le composant (voir « Diagnostic CA-26 »).
 - [x] T2 sonde WAAPI et enregistreur, avec ses tests ; migration de `fidelite` (CA-2). L. Preuve : `node --test tools/qa/motion-probe.test.mjs` 10/10 ; `fidelite` seule 5 passes et sous charge (`flip` + `indicators` en boucle) 2 passes : mêmes verdicts, 42 OK, 0 KO ; voir « Mesures et écarts T2 ».
 - [x] T3 horloge simulée pour compteurs, flash et graphiques (CA-2). M. Preuve : `count-flash` seule 3 passes et sous charge (`flip` + `indicators` en boucle) 2 passes : 41 OK, 0 KO à chaque fois ; `criteres.mjs --check` OK ; voir « Mesures et écarts T3 ».
-- [ ] T4 migration par famille des suites sur l'aide, assertions de comportement, dédoublonnage de `motion`, lots parallèles (CA-2, CA-3, CA-7) : un commit par famille. L.
-- [ ] T5 captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
-- [ ] T6 mutations de contrôle, trois passages, `tools/qa/README.md` (CA-1, CA-4). M.
+- [x] T4a (partiel de T4) boucle générale de `motion` sur la sonde et l'horloge simulée, chaînes relevées tour par tour, quatre stories à la fois (CA-2, CA-3, CA-7). Preuve : 1 514 OK, 0 KO ; `motion` 851 s → 300 s (une passe, machine seule) ; voir « T4a ».
+- [ ] T4b et suivants (reportés) : panneaux CA-7 / CA-8, listes, indicateurs, tracés, pages, calendrier, téléphone ; dédoublonnage de `motion` ; matrices de `fidelite` (CA-3).
+- [ ] T5 (reporté) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
+- [ ] T6 (reporté) mutations de contrôle, trois passages, `tools/qa/README.md` (CA-1, CA-4). M.
 
 ## 12. Risques et questions ouvertes
 
@@ -158,3 +159,9 @@ Le KO est **dans le composant**, pas dans le test. Reproduction : `motionList` s
 - **`freezeClock`** est définie une fois dans la sonde et utilisée par `count-flash`, `fidelite` et la boucle.
 - **Durées** (Chrome 158 par le canal du préchargement, machine seule ; mesures après la relecture : chaînes, fenêtre simulée, 4 stories à la fois) : `motion` complète **851 s → 309 s et 320 s** (− 63 %, plancher d'acceptation de 425 s tenu, cible de 300 s à 3 % près) ; boucle générale **583 s → 79 s et 84 s** (durée réelle de la boucle, 4 stories à la fois ; première version séquentielle de la migration : 184 s et 192 s, 402 s et 415 s en tout) ; reste de `motion` ≈ 230 s (panneaux CA-7 / CA-8, listes…), à migrer en T4b. Sous charge (`flip` en boucle) : 349 s. Verdicts : 1 514 OK, 0 KO à chaque passage (2 seuls, 1 sous charge). `count-flash` : 41 OK ; `fidelite` : 42 OK.
 - **Écart** : le dernier commit de reliquats contient le retour de l'étiquette de CA-15 « relancé » à sa forme d'origine (fait avec la boucle).
+
+### Clôture (2026-11-28)
+- Décision de l'utilisateur : clore le chantier pour avancer (« Clore et passer à #28 »). Livré : T1, T2, T3, T4a et les réserves de sa relecture (`a83ada3` : contexte fermé et échec écrit si une story lève ; `608b0cd` : la chaîne s'arrête après 3 s simulées sans nouveauté, étape tardive testée).
+- Mesure finale : `motion` complète 300,0 s (une seule passe, machine seule, Chrome 158 par le préchargement), 1 514 OK, 0 KO ; `node --test tools/qa/*.test.mjs` 100/100 ; `criteres.mjs --check` inchangé. La cible de 300 s est tenue de justesse et sur une passe : sous charge, la dernière mesure (T4a) donnait 349 s.
+- Reporté, non prouvé : CA-5 (captures, T5), CA-1 et CA-4 (mutations, T6) ; CA-7 seulement pour la boucle générale (les autres familles restent en temps réel) ; CA-3 de `fidelite` (matrices). Relecture de code : T4a APPROUVÉ ; ses réserves 2 et 3 traitées sans nouvelle relecture, réserve 1 (preuve avant / après statistique) acceptée.
+
