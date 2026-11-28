@@ -716,15 +716,6 @@ describe('LcTreeTableComponent', () => {
       await key(row('A'), 'ArrowDown');
       expect(document.activeElement).toBe(row('B'));
     });
-
-    it('au-delà de 30 lignes, un repli les retire sans animation (data-instant)', async () => {
-      const kids = Array.from({ length: 35 }, (_, index) => node(`K${index}`, index));
-      const { rows, row, key } = await setup((host) => { host.data.set([node('P', 1, kids)]); host.expandAll.set(true); });
-      expect(rows()).toHaveLength(36);
-      row('P').focus();
-      await key(row('P'), 'ArrowLeft');
-      expect(rows()).toHaveLength(1);
-    });
   });
 });
 

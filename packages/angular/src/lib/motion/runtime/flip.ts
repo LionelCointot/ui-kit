@@ -6,6 +6,9 @@ import { lcPrefersReducedMotion } from './reduced-motion';
  * @internal Réservé aux points d'entrée du kit. */
 export const FLIP_THRESHOLD_PX = 0.5;
 
+/** Nombre d'éléments déplacés jusqu'auquel tous glissent, vus ou non ; au-delà, seuls ceux près de l'écran. */
+const FLIP_ALL_MAX = 100;
+
 /**
  * Position verticale (haut) de chaque élément, toutes lues d'un lot (aucune écriture entre deux lectures).
  * Vide sous « mouvement réduit » ou sans Web Animations : rien ne sera animé, inutile de lire.
@@ -26,12 +29,14 @@ export function lcFlipRead(elements: Iterable<Element>): Map<Element, number> {
  * @internal Réservé aux points d'entrée du kit.
  */
 export function lcFlipPlay(before: ReadonlyMap<Element, number>, after: ReadonlyMap<Element, number>): Animation[] {
-  // Hors de l'écran avant comme après (jusqu'à une hauteur de fenêtre de marge), un glissement ne se voit pas : 1 600 animations d'un coup sur 2 000 lignes pèsent des secondes.
-  const near = (y: number) => y > -window.innerHeight && y < 2 * window.innerHeight;
-  const moved = [...after].filter(([element, top]) => {
+  const displaced = [...after].filter(([element, top]) => {
     const from = before.get(element);
-    return from !== undefined && Math.abs(from - top) >= FLIP_THRESHOLD_PX && (near(from) || near(top));
+    return from !== undefined && Math.abs(from - top) >= FLIP_THRESHOLD_PX;
   });
+  // Hors de l'écran avant comme après (jusqu'à une hauteur de fenêtre de marge), un glissement ne se voit pas : 1 600 animations d'un coup sur 2 000 lignes pèsent des secondes.
+  // Jusqu'à `FLIP_ALL_MAX` éléments, tous glissent (coût négligeable, et une ligne loin sous l'écran peut y être ramenée par un défilement pendant le glissement).
+  const near = (y: number) => y > -window.innerHeight && y < 2 * window.innerHeight;
+  const moved = displaced.length <= FLIP_ALL_MAX ? displaced : displaced.filter(([element, top]) => near(before.get(element)!) || near(top));
   if (!moved.length) return [];
   // Les éléments d'une même liste partagent leurs tokens : une seule lecture (une par élément forcerait un calcul de style après chaque écriture, soit des secondes sur 2 000 lignes).
   const timing = lcReadMotion(moved[0][0], '--lc-list-move-duration', '--lc-list-move-easing');

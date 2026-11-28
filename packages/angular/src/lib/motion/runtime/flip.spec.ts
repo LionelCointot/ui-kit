@@ -65,4 +65,15 @@ describe('lcFlipPlay', () => {
     lcFlipPlay(new Map([[kept, 0], [removed, 36]]), new Map([[kept, 0], [added, 36]]));
     expect(animate).not.toHaveBeenCalled();
   });
+
+  it('au-delà de 100 éléments déplacés, seuls ceux dont une place est près de l\'écran glissent ; en deçà, tous', () => {
+    const animate = stubBrowser();
+    const rows = Array.from({ length: 150 }, el);
+    const before = new Map(rows.map((row, index) => [row, 10000 + index]));
+    lcFlipPlay(before, new Map(rows.map((row, index) => [row, index < 3 ? 100 + index : 9000 + index])));
+    expect(animate).toHaveBeenCalledTimes(3);
+    animate.mockClear();
+    lcFlipPlay(new Map(rows.slice(0, 100).map((row, index) => [row, 10000 + index])), new Map(rows.slice(0, 100).map((row, index) => [row, 9000 + index])));
+    expect(animate).toHaveBeenCalledTimes(100);
+  });
 });

@@ -1,6 +1,5 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LC_MOTION_MAX_ROWS } from '@lionelcointot/ui-angular';
 import { LcTableComponent } from './table.component';
 import { LcSort, LcTableColumn, LcTableGrouping } from './table-model';
 
@@ -34,8 +33,6 @@ describe('LcTableComponent : mouvement des lignes', () => {
     const ranks = () => rows().map((row) => row.style.getPropertyValue('--lc-reveal-rank'));
     return { fixture, host: fixture.componentInstance, element, rows, ranks };
   }
-
-  it('le plafond partagé vaut 30', () => expect(LC_MOTION_MAX_ROWS).toBe(30));
 
   it('à l\'arrivée, seules les 30 premières lignes entrent (rangs 0 à 29)', async () => {
     const { ranks } = await setup();

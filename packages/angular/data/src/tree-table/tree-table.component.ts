@@ -194,7 +194,14 @@ export class LcTreeTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef));
+    afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
+      // Ligne parente : la plus proche au-dessus à un niveau moindre ; elle reprend le focus d'une ligne qui se ferme.
+      const level = Number(row.getAttribute('aria-level'));
+      for (let previous = row.previousElementSibling; previous; previous = previous.previousElementSibling) {
+        if (!previous.matches(LEAVING_ROWS) && Number(previous.getAttribute('aria-level')) < level) return previous as HTMLElement;
+      }
+      return null;
+    }));
     if (isDevMode()) {
       effect(() => {
         if (this.model().truncated) {
@@ -322,17 +329,13 @@ export class LcTreeTableComponent<T> {
     if (changing.length === 0) return;
     const next = new Set<unknown>(this.allExpanded() ? this.model().parentIds : this.expanded());
     const all = this.rows();
-    const live = this.liveRows();
     for (const row of changing) {
-      const start = all.indexOf(row) + 1;
-      if (expanded) {
-        next.add(row.id);
-        this.revealFrom.set(start);
+      if (!expanded) {
+        next.delete(row.id);
         continue;
       }
-      next.delete(row.id);
-      // Au-delà du plafond, les lignes qui disparaissent sont retirées aussitôt (Angular ne retire ensuite qu'un nœud déjà détaché).
-      for (let index = start + LC_MOTION_MAX_ROWS; all[index] && all[index].level > row.level; index++) live[index]?.remove();
+      next.add(row.id);
+      this.revealFrom.set(all.indexOf(row) + 1);
     }
     this.toggled.set(true);
     this.expanded.set(next);

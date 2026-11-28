@@ -10,7 +10,7 @@ import { LcCellDirective } from './cell.directive';
 import {
   LC_TABLE_MAX_ROWS, LcSort, LcTableColumn, LcTableGrouping, LcTableSelectable, buildTableModel, nextSort,
 } from './table-model';
-import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, LEAVING_ROWS, sortDirection, sortIcon } from './table-shared';
+import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon } from './table-shared';
 
 let nextId = 0;
 
@@ -223,7 +223,8 @@ export class LcTableComponent<T> {
   private readonly cells = contentChildren(LcCellDirective);
   private readonly expandedOverrides = signal<ReadonlyMap<string, boolean>>(new Map());
 
-  /** Liste donnée à `lcFlip` : renouvelée quand des lignes apparaissent ou disparaissent, pas à un tri (2 000 glissements d'un coup n'ont aucun sens). */
+  /** Liste donnée à `lcFlip` : renouvelée quand des lignes apparaissent ou disparaissent, pas à un tri (2 000 glissements d'un coup n'ont aucun sens).
+   * Égalité par longueur : un tri garde les mêmes lignes, donc la même longueur. shortcut: un changement qui garde autant de lignes qu'il en retire (remplacement) ne fait pas glisser, à revoir si un consommateur le demande. */
   protected readonly flipItems = computed(() => this.model().items, { equal: (a, b) => a.length === b.length });
   /** Première ligne de la cascade d'entrée : 0 à l'arrivée des données, sous l'en-tête d'un groupe qui s'ouvre. */
   private readonly revealFrom = linkedSignal<'loading' | 'empty' | 'ready', number>({ source: this.state, computation: () => 0 });
@@ -231,7 +232,13 @@ export class LcTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef));
+    afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
+      // Ligne de groupe qui précède : son bouton reprend le focus d'une ligne qui se ferme.
+      for (let previous = row.previousElementSibling; previous; previous = previous.previousElementSibling) {
+        if (previous.classList.contains('lc-table__group')) return previous.querySelector<HTMLElement>('.lc-table__toggle');
+      }
+      return null;
+    }));
   }
 
   protected readonly model = computed(() => buildTableModel<T>({
@@ -290,11 +297,6 @@ export class LcTableComponent<T> {
     const items = this.model().items;
     const start = items.findIndex((item) => item.id === `g:${key}`) + 1;
     if (!expanded) this.revealFrom.set(start);
-    else {
-      // Au-delà du plafond, les lignes qui disparaissent sont retirées aussitôt (Angular ne retire ensuite qu'un nœud déjà détaché).
-      const live = Array.from(this.body().nativeElement.children).filter((row) => !row.matches(LEAVING_ROWS));
-      for (let index = start + LC_MOTION_MAX_ROWS; items[index]?.kind === 'row'; index++) live[index]?.remove();
-    }
     this.expandedOverrides.update((map) => new Map(map).set(key, !expanded));
     this.groupToggled.emit({ key, expanded: !expanded });
   }

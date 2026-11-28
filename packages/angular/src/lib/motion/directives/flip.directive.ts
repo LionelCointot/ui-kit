@@ -3,7 +3,7 @@ import { lcFlipPlay, lcFlipRead } from '../runtime/flip';
 
 /**
  * Fait glisser les enfants directs d'un conteneur (listes verticales : lignes, éléments empilés ; pas de grille) quand la liste qu'il affiche change (tri, filtre, suppression) : chaque élément conservé va de son ancienne place à la nouvelle
- * (`transform`, tokens `--lc-list-move-*`) ; les ajoutés entrent par `lcReveal`, les retirés sortent par leur propre sortie. Les enfants `[data-leaving]` ou `.lc-leave` sont ignorés ;
+ * (`transform`, tokens `--lc-list-move-*`) ; les ajoutés entrent par `lcReveal`, les retirés sortent par leur propre sortie. Les enfants `.lc-leave` (lignes, `lcReveal`) ou `[data-leaving]` (pastilles de `lc-data-table`, qui sortent par leur propre fondu) sont ignorés ;
  * quand un sortant est enfin retiré (retrait différé, vu par un `MutationObserver`), les suivants glissent.
  *
  * Passer à `lcFlip` la liste **immuable** que parcourt le `@for` (une nouvelle référence à chaque changement : une liste modifiée en place n'est pas détectée), et un `track` stable.
@@ -20,6 +20,8 @@ export class LcFlipDirective implements OnChanges {
   private settled = new Map<Element, number>();
   private playing: Animation[] = [];
   private observer: MutationObserver | undefined;
+  /** Glissement de retrait en attente (fin du glissement en cours, puis image suivante). */
+  private removal: Promise<void> | undefined;
   private destroyed = false;
 
   constructor() {
@@ -30,9 +32,11 @@ export class LcFlipDirective implements OnChanges {
     afterNextRender(() => {
       if (typeof MutationObserver === 'undefined') return;
       this.observer = new MutationObserver((records) => {
-        if (!records.some((record) => record.removedNodes.length)) return;
+        if (this.removal || !records.some((record) => record.removedNodes.length)) return;
+        // Angular retire les sortants un par un (un évènement `animationend` chacun, à quelques ms d'écart) : attendre l'image suivante regroupe tous les retraits d'une même sortie en un glissement.
         // shortcut: un retrait pendant un glissement attend la fin de celui-ci (une seule lecture par lot) ; les suivants sautent puis glissent de leur place d'avant.
-        void Promise.allSettled(this.playing.map((animation) => animation.finished)).then(() => {
+        this.removal = Promise.allSettled(this.playing.map((animation) => animation.finished)).then(() => new Promise<void>((frame) => requestAnimationFrame(() => frame()))).then(() => {
+          this.removal = undefined;
           if (this.destroyed) return;
           this.before ??= this.settled;
           this.flip();
