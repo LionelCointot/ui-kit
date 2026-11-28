@@ -192,6 +192,11 @@ lc-data-table {
   text-align: start;
 }
 
+/* Titre masqué : doit l'emporter sur le `position: sticky` ci-dessus, sinon il reste dans le flux avec son padding. */
+.lc-data-table__caption.lc-data-table__hidden {
+  position: absolute;
+}
+
 .lc-data-table__table th,
 .lc-data-table__table td {
   position: relative;

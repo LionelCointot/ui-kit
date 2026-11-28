@@ -766,6 +766,7 @@
    "clavier après un clic souris : ↓ atteint l'enfant",
    "clic sur le bouton de dépliage : ligne dépliée, un seul arrêt de tabulation",
    "repli d'une racine sur 2 000 lignes : < 500 ms, focus conservé sur la ligne",
+   "titre de tableau masqué (lc-data-table) : aucune bande au-dessus de l'en-tête des colonnes",
    "treegrid départ : focus sur la première ligne, niveau 1, un seul tabindex=0",
    "tri : aria-sort ascending et aucun saut de niveau (hiérarchie conservée)",
    "tri sur 2 000 lignes : 2 000 lignes, un seul arrêt de tabulation, aria-sort retiré au 3e clic",
