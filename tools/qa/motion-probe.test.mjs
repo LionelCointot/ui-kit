@@ -13,10 +13,10 @@ after(() => browser?.close());
 
 const BOX = '<style>body{margin:0}.b{position:absolute;top:0;left:0;width:50px;height:50px;background:#000}</style>';
 /** Page neuve avec la sonde posée, puis `fn(page)`. */
-const run = (name, html, fn, context = {}) => test(name, async (t) => {
+const run = (name, html, fn, context = {}, clock = false) => test(name, async (t) => {
   if (missing) return t.skip('moteur absent');
   const ctx = await browser.newContext(context);
-  try { const page = await ctx.newPage(); await installProbe(page); await page.route('http://probe.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' + BOX + html })); await page.goto('http://probe.test/'); await fn(page); } finally { await ctx.close(); }
+  try { const page = await ctx.newPage(); await installProbe(page); if (clock) await page.clock.install(); await page.route('http://probe.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' + BOX + html })); await page.goto('http://probe.test/'); await fn(page); } finally { await ctx.close(); }
 });
 const lefts = (r) => r.points.map((p) => p.items[0].rect.x);
 const closeTo = (got, want, label) => got.forEach((g, i) => assert.ok(Math.abs(g - want[i]) <= 1, `${label} point ${i} : ${g} attendu ${want[i]}`));
@@ -87,12 +87,23 @@ run('mouvement réduit : aucune animation (JavaScript) et durée nulle (CSS), li
   assert.deepEqual(r.points[0].items, []);
 }, { reducedMotion: 'reduce' });
 
-run('animation en chaîne : B lancée à la fin de A est vue (chained), pas mesurée', '<div id=a class=b></div><div id=c class=b></div>', async (page) => {
+run('animation en chaîne : B lancée à la fin de A est vue (chained), décrite et pas mesurée', '<div id=a class=b></div><div id=c class=b></div>', async (page) => {
   const js = "document.querySelector('#a').animate({ left: ['0px', '100px'] }, { duration: 400 }).finished.then(() => document.querySelector('#c').animate({ left: ['0px', '100px'] }, { duration: 400 })); undefined";
   const r = await probe(page, play(page, js));
   assert.deepEqual(r.chained, ['div#c.b']);
   assert.equal(r.animations.length, 1);
 });
+
+run('chaîne en trois étapes : A, B à la fin de A, C par minuterie 300 ms après B, B et C vues, avec leur défilement', '<div id=a class=b></div><div id=c class=b></div><div id=d class=b></div>', async (page) => {
+  const js = `const q = (id) => document.querySelector(id);
+    q('#a').animate({ left: ['0px', '100px'] }, { duration: 200 }).finished.then(() => {
+      q('#c').animate({ opacity: [1, 0.5] }, { duration: 200 }).finished.then(() => setTimeout(() => q('#d').animate({ width: ['50px', '5000px'] }, { duration: 200 }), 300));
+    }); undefined`;
+  const r = await probe(page, play(page, js), { overflow: true });
+  assert.deepEqual(r.chained, ['div#c.b', 'div#d.b']);
+  assert.deepEqual(r.chainedInfo.map((c) => c.props), [['opacity'], ['width']]);
+  assert.deepEqual(r.chainedInfo[1].overflow, [false, true, false]); // la page déborde à 50 %, plus à la fin (sans fill, la largeur revient)
+}, {}, true);
 
 run('sans chaîne : chained est vide', '<div id=a class=b></div>', async (page) => {
   const r = await probe(page, play(page, "document.querySelector('#a').animate({ left: ['0px', '100px'] }, { duration: 400 })"));
