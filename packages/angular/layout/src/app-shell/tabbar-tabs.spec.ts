@@ -52,6 +52,13 @@ describe('lcActiveTab', () => {
       expect(lcActiveTab([entry('/credit', true, false), entry('/budget')], '/credit/42')).toBe(-1);
     });
 
+    it('`active` sur une entrée non primary : aucun onglet à marquer, l\'URL décide (le menu marque cette entrée)', () => {
+      const tabs = [entry('/a'), entry('/b')];
+      // L'entrée non primary n'est pas dans `tabs` (lcTabbarTabs la filtre) : seule l'URL joue.
+      expect(lcTabbarTabs([entry('/a'), entry('/x', false, true), entry('/b')])).toHaveLength(2);
+      expect(lcActiveTab(lcTabbarTabs([...tabs, entry('/x', false, true)]), '/b/1')).toBe(1);
+    });
+
     it('`active` non définie partout : l\'URL décide', () => {
       expect(lcActiveTab([entry('/credit'), entry('/budget')], '/credit/42')).toBe(0);
     });

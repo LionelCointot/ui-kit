@@ -17,6 +17,7 @@ export const lcTabbarTabs = (items: readonly LcNavEntry[]): LcNavEntry[] => lcPr
  * Index de l'onglet de la page `current` : le plus spécifique dont le chemin est celui de la page ou l'un de ses parents (`/credit` pour `/credit/nouveau`) ;
  * la racine `/` ne correspond qu'à elle-même. -1 si aucun : « Plus » est alors l'onglet actif. Requête et fragment ignorés.
  * `[active]` de `a[lcNavItem]` (porté par le registre) l'emporte : un onglet à `true` est l'actif, un onglet à `false` n'est jamais choisi par l'URL.
+ * Limite : `active` à `true` sur une entrée non `primary` n'a pas d'onglet à marquer ; l'URL décide alors dans la barre, alors que le menu marque cette entrée.
  * shortcut: `exact` de `a[lcNavItem]` n'est pas lu ; si un consommateur en a besoin, ajouter `exact?: boolean` à `LcNavEntry` (navigation-registry.ts), le renseigner dans `a[lcNavItem]` et le lire ici.
  * @internal
  */
