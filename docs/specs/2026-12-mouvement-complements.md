@@ -17,6 +17,7 @@
   - D-3 retraits (fichier déposé, pièce jointe, ligne d'une liste) et réordonnancements : « Oui, sortie et glissement ».
   - D-4 cascade de `lc-table` : « Cascade intégrée à lc-table ».
   - D-5 (remarque de l'utilisateur, sans alternative ouverte) : « Voir les données » des graphiques s'ouvre et se ferme avec animation.
+  - D-6 (ajout de l'utilisateur après validation, 2026-11-28 : « De meme pour card, pour les collapsible il y z pas d'animation ») : `lc-card` repliable (`collapsible`) s'ouvre et se ferme avec animation.
 - **Taille** : fonctionnalité · **Angles ouverts** : écran (mouvement), architecture (réutilisation des primitives). Sécurité et données : fermé.
 
 ## 1. Contexte et problème
@@ -26,7 +27,7 @@ Audit du 2026-11-28 (journaux et captures : `scratchpad/audit-mouvement/`) : arr
 ## 2. Objectifs
 
 - O1 : sur ordinateur, une navigation en profondeur empile la page comme sur téléphone (D-1).
-- O2 : ouvrir et fermer les groupes de `lc-table`, les lignes de `lc-tree-table` et le tableau de « Voir les données » est animé (D-2, D-5).
+- O2 : ouvrir et fermer les groupes de `lc-table`, les lignes de `lc-tree-table`, le tableau de « Voir les données » et le corps d'une `lc-card` repliable est animé (D-2, D-5, D-6).
 - O3 : retirer un élément et réordonner une liste est animé (D-3).
 - O4 : les lignes de `lc-table` apparaissent en cascade (D-4).
 
@@ -45,6 +46,7 @@ Le développeur d'une application n'écrit rien : les composants animent seuls. 
 - **O1, `lcPageTransitions`** (fonction de sens et ses tests inchangés) : mode `stack` si téléphone, **ou** si le niveau d'URL de `from` et de `to` diffère (`lcPathLevel`, déjà utilisé ; un retour navigateur vers une page moins profonde est donc couvert) ; sinon le `slide` actuel, que la demande appelle « fondu décalé ». Sur ordinateur, l'empilement se joue dans la zone de contenu : la page entrante part de la largeur mesurée de `<main>` en pixels (pas `100 %`, faux avec une page à `max-width` centrée), le fond opaque est posé sur `<main>` (pas sur la page, sinon la copie reste visible dans les marges), barre latérale et en-tête immobiles. La copie de chaque page avancée (`this.previous`, pour le retour au geste) n'est prise que sur téléphone ; le retour au geste reste < 768 px.
 - **O2, `lc-table` (groupes) et `lc-tree-table` (lignes enfants)** : à l'ouverture, les lignes du groupe ou les enfants entrent en cascade (`lcReveal`, couche `rows`) ; à la fermeture, ils sortent (`lc-leave`) puis sont retirés, et les lignes suivantes glissent par `lcFlip` (patron de `lc-data-table`). Pendant la sortie, les lignes sortantes sont `inert` et `aria-hidden`, la navigation clavier les saute (`.lc-leave`, `[data-leaving]`), `aria-rowindex` et `aria-setsize` sont calculés sans elles ; le focus reste sur le bouton de groupe ou la ligne parente. Plafond commun : 30 lignes animées à l'entrée et à la sortie (au-delà : immédiat), constante unique partagée par `lc-table`, `lc-tree-table` et `lc-data-table` dans le cœur (`src/lib/motion`). Ceci renverse la règle actuelle de `lc-tree-table` (« ni dépli ni repli ne rejouent rien », écart du 2026-11-28 de Motion v2), amendée ici.
 - **O2, « Voir les données » de `lc-chart-frame`** : rendu persistant après la première ouverture (un `@if` « déjà ouvert », puis classes d'état) pour animer aussi la fermeture ; mécanisme de `lc-disclosure` recopié dans le composant (une dizaine de lignes de CSS : `charts` n'importe pas `layout`) et lu sur les jetons `--lc-chart-frame-data-*` avec repli sur `--lc-disclosure-*` (300 ms ouverture, 100 ms fermeture) ; tableau replié `visibility: hidden` (hors du focus), `aria-controls` toujours valide ; clic rapide répété : l'animation repart du point courant.
+- **O2, `lc-card` repliable** : le corps (aujourd'hui `[hidden]`) prend le mécanisme de `lc-disclosure` (même point d'entrée `layout` : classes ou feuille partagées plutôt que recopie), mêmes jetons `disclosure.*` ; corps replié hors du focus (`visibility: hidden`), `aria-expanded` / `aria-controls` inchangés ; chevron qui tourne comme celui de la disclosure.
 - **O3, retraits et réordonnancement** : `lc-file-upload` et `lc-message-composer` : l'élément retiré sort (`lc-leave`) puis est retiré, les suivants glissent (`lcFlip`) ; le focus va à l'élément suivant, à défaut au précédent, à défaut au champ ou au bouton d'ajout si la liste devient vide ; la recherche du voisin ignore les éléments sortants. `lc-list-editor` : `lcFlip` sur les lignes, le focus suit la ligne déplacée.
 - **O4, `lc-table`** : cascade d'entrée des lignes par la couche `rows` et `lcStagger`, comme `lc-data-table` (sans recopier sa logique de filtre et de pagination, que `lc-table` n'a pas), 30 premières lignes, après le squelette aussi ; aucune sortie animée au tri.
 - **Mouvement réduit** : état final immédiat partout, aucune animation de hauteur.
@@ -74,7 +76,7 @@ Suites existantes, aucune nouvelle :
 - `page-transitions` (bloc « CA-33 ordinateur », 1280 px) : profondeur `/requests` → `/requests/42` et retour, `history.back()` ; même niveau inchangé ; page à `max-width`.
 - `treegrid` : ouverture et fermeture, focus et `tr[tabindex="0"]` unique à chaque image, flèche bas pendant une fermeture.
 - `motion` : groupes de `lc-table` (relevé image par image existant de `data-leaving` / `lc-leave`), cascade de `lc-table`, repli pendant l'entrée, tri pendant une sortie, mouvement réduit.
-- `ios-motion` (tableau des disclosures CA-H1) : entrée « Voir les données ».
+- `ios-motion` (tableau des disclosures CA-H1) : entrées « Voir les données » et carte repliable.
 - `composer` (pièces jointes), `motion-final` (fichier déposé, story d'acceptation), `flip` (liste éditable).
 - `perf` : seuil de 500 ms appliqué à la **médiane** des 5 passes, avec garde-fou « pire passe < 1 000 ms ».
 - `unit` : décision `stack` par niveaux d'URL.
@@ -84,6 +86,7 @@ Suites existantes, aucune nouvelle :
 - [ ] CA-1 (O1) : à 1280 px, `/requests` → `/requests/42` puis retour (lien de l'application et `history.back()`) : la page entrante part de la largeur de `<main>` (± 1 px) vers 0, l'ancienne recule de 30 % sous un voile jusqu'à 0,12, durée `page.stack-duration` (500 ms) et courbe `page.stack-easing` ; barre latérale et en-tête immobiles ; avec une page à `max-width`, aucune partie de la page entrante n'est visible avant son glissement et la copie n'apparaît pas dans les marges. Liste → Réglages (même niveau) : sortie 190 ms −16 px, entrée +26 px → 0 en 700 ms (inchangé). Lien direct : aucune animation.
 - [ ] CA-2 (O2) : ouvrir un groupe de `lc-table` et une ligne de `lc-tree-table` : au plus 30 lignes entrent, décalées du pas `motion.stagger-normal` ; fermer : chaque ligne porte `lc-leave` pendant `duration-exit` puis quitte le DOM, les suivantes glissent (`lcFlip`) sans saut et s'immobilisent en `list.move-duration` ; à chaque image, `document.activeElement` est le bouton de groupe ou la ligne parente, `tr[tabindex="0"]` est unique et les lignes sortantes sont `inert` ; flèche bas pendant une fermeture vise une ligne restante ; repli pendant l'entrée : aucune ligne `lc-leave` ni animation restante ; mouvement réduit : aucune animation, lignes retirées immédiatement.
 - [ ] CA-3 (O2) : « Voir les données » : la hauteur passe de 0 à celle du tableau en au moins 5 images, 300 ms à l'ouverture et 100 ms à la fermeture, opacité 0 → 1, courbe `easing-standard` ; tableau replié hors du focus ; clic répété : pas de saut ; mouvement réduit : immédiat.
+- [ ] CA-3b (O2) : ouvrir et fermer une `lc-card` repliable anime hauteur et opacité aux jetons `disclosure.*` (300 / 100 ms, au moins 5 images), chevron tourné ; corps replié hors du focus ; mouvement réduit : immédiat.
 - [ ] CA-4 (O3) : retirer l'élément n (fichier, pièce jointe) : il porte `lc-leave` pendant `duration-exit` puis quitte le DOM, les suivants remontent de sa hauteur (± 0,5 px) par `lcFlip` ; focus sur n+1, à défaut n−1, à défaut le champ ou le bouton d'ajout ; réordonner `lc-list-editor` : la ligne glisse (début et fin ± 0,5 px) et garde le focus.
 - [ ] CA-5 (O4) : à l'arrivée des données (squelette compris), les 30 premières lignes de `lc-table` entrent avec un délai multiple de `motion.stagger-normal`, la 31e et les suivantes sans animation ; tri : aucune cascade ni ligne `lc-leave`.
 - [ ] CA-6 : `perf` : médiane des 5 passes < 500 ms et pire passe < 1 000 ms ; `npm run qa` vert hors KO préexistants connus (`axe-autres`) ; les assertions de profondeur sur ordinateur de `page-transitions` sont **remplacées** par celles de CA-1 (pas retirées) ; aucune autre assertion retirée.
@@ -92,7 +95,7 @@ Suites existantes, aucune nouvelle :
 
 - [ ] T1 `lcPageTransitions` : empilement en profondeur sur ordinateur, largeur de `<main>`, fond sur `<main>`, copie de retour au geste réservée au téléphone ; amendement de Motion v2 §5.4.3 et de l'ADR 0011 (CA-1). M.
 - [ ] T2 `lc-table` (cascade, groupes) et `lc-tree-table` (ouverture et fermeture, clavier), constante de plafond partagée avec `lc-data-table` (CA-2, CA-5). M.
-- [ ] T3 `lc-chart-frame` « Voir les données » (CA-3). S.
+- [ ] T3 `lc-chart-frame` « Voir les données » (CA-3) et `lc-card` repliable (CA-3b). S.
 - [ ] T4 `lc-file-upload`, `lc-message-composer`, `lc-list-editor` (CA-4). S.
 - [ ] T5 `perf` en médiane avec garde-fou, stories touchées, catalogue, note de migration copro-ticket (CA-6). S.
 
