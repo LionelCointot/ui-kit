@@ -184,7 +184,7 @@ describe('retour au geste et en-tête mobile', () => {
     expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
   });
 
-  it('au-dessus d\'un lc-swipe-panels, le geste ne démarre pas', async () => {
+  it('au-dessus d\'un lc-swipe-panels, un geste parti de la bande de bord démarre (le bord appartient au retour)', async () => {
     const { root, settle, touch } = await setup('/liste', '/liste/42');
     await settle(600);
     const panels = document.createElement('lc-swipe-panels');
@@ -193,7 +193,7 @@ describe('retour au geste et en-tête mobile', () => {
     (document as { elementsFromPoint?: unknown }).elementsFromPoint = () => [inside];
     touch('pointerdown', 0, 0);
     delete (document as { elementsFromPoint?: unknown }).elementsFromPoint;
-    expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
+    expect(root.querySelector('[data-lc-page-copy]')).not.toBeNull();
   });
 
   it('destruction pendant un tirage : voile et copie retirés, styles rendus, plus d\'écoute', async () => {

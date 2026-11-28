@@ -6,6 +6,7 @@
 //   page : `.qa-page` (hôte de QaPage) contenant un `h1[tabindex=-1]` (titre de la route), `#note` (champ), `#btn`, `#aud` (audio) et `#play`, les liens `#l-*` ci-dessous et 60 `p.line` (la page défile) ; la page est le seul contenu du routeur.
 //   rubriques de la barre latérale (`lc-nav-list`, `a[lcNavItem] primary`) : « Mes demandes » (/requests), « Notifications » (/notifications) ; en-tête : `strong#hdr-title`.
 //   `Historique` est la page à `max-width` centrée (`.qa-narrow`, 480 px) : CA-1 de 2026-12-mouvement-complements (empilement sur ordinateur, largeur de `main` et non de la page).
+//   /requests/panels (« Panneaux », niveau 2, `QaPanels` : `lc-swipe-panels#qa-strip` pleine largeur (marge négative : la bande touche le bord) de deux panneaux `lcSwipePanel`) ; lien `#l-panels` sur `QaPage`.
 //   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, liens `#l-list` et `#l-deeper`) > /requests/short/deeper (« Plus profond », niveau 3, `QaPage`) ; lien `#l-short` sur `QaPage`.
 //   /staff/queue (« Ma file », 2 segments, 3e rubrique : niveau 1) ; /staff/tickets/:id (« Ticket », sans page parente titrée : niveau 3) ; liens #l-queue et #l-ticket.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
@@ -14,7 +15,7 @@ import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
-import { LcNavItemComponent, LcNavListComponent } from '@lionelcointot/ui-angular/navigation';
+import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
 
 const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Demande n° ${route.paramMap.get('id')}`;
 
@@ -31,6 +32,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-42" routerLink="/requests/42">Demande 42</a> ·
       <a id="l-43" routerLink="/requests/43">Demande 43</a> ·
       <a id="l-hist" routerLink="/requests/42/history">Historique 42</a> ·
+      <a id="l-panels" routerLink="/requests/panels">Page à panneaux balayables</a> ·
       <a id="l-short" routerLink="/requests/short">Page courte (styles propres)</a> ·
       <a id="l-notif" routerLink="/notifications">Notifications</a> ·
       <a id="l-queue" routerLink="/staff/queue">Ma file (rubrique à 2 segments)</a> ·
@@ -68,6 +70,22 @@ export class QaPage {
 })
 export class QaShort {}
 
+/** Page à panneaux balayables (`lcSwipePanel`) pleine largeur : le geste de retour parti de la bande de bord ne doit pas être pris par la bande. */
+@Component({
+  selector: 'qa-panels',
+  imports: [RouterLink, LcSwipePanelsComponent, LcSwipePanelDirective],
+  host: { class: 'qa-page qa-panels' },
+  template: `
+    <h1 tabindex="-1">Panneaux</h1>
+    <p><a id="l-list" routerLink="/requests">Liste</a></p>
+    <lc-swipe-panels id="qa-strip" style="block-size: 70vh; margin-inline: calc(var(--lc-sys-space-4) * -1)">
+      <section lcSwipePanel>Premier panneau</section>
+      <section lcSwipePanel>Second panneau</section>
+    </lc-swipe-panels>
+  `,
+})
+export class QaPanels {}
+
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */
 function silence(): Blob {
   const data = new Uint8Array(44 + 8000).fill(128);
@@ -84,6 +102,7 @@ const routes: Routes = [
     path: 'requests', title: 'Mes demandes',
     children: [
       { path: '', component: QaPage },
+      { path: 'panels', title: 'Panneaux', component: QaPanels },
       { path: 'short', title: 'Courte', children: [{ path: '', component: QaShort }, { path: 'deeper', title: 'Plus profond', component: QaPage }] },
       { path: ':id', title: demandTitle, children: [
         { path: '', component: QaPage },

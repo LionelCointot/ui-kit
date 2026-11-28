@@ -244,10 +244,9 @@ export class LcPageTransitionsDirective {
     });
   }
 
-  /** Geste impossible ici : feuille ouverte, ou doigt posé sur une bande de panneaux. */
-  private blocked(event: PointerEvent): boolean {
-    if (document.querySelector('dialog[open]')) return true;
-    return (document.elementsFromPoint?.(event.clientX, event.clientY) ?? []).some((element) => element.closest('lc-swipe-panels'));
+  /** Geste impossible ici : feuille ouverte. Une bande de panneaux sous la bande de bord ne bloque pas : un geste parti du bord appartient au retour de page. */
+  private blocked(): boolean {
+    return !!document.querySelector('dialog[open]');
   }
 
   /** Fin brutale (destruction) : retire voile et copie, rend les styles, sans navigation. */
@@ -275,7 +274,7 @@ export class LcPageTransitionsDirective {
   protected onDown(event: PointerEvent): void {
     const edge = (event.target as Element).closest?.(`[${EDGE}]`);
     const target = this.backTarget();
-    if (!edge || this.drag || target === null || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked(event)) return;
+    if (!edge || this.drag || target === null || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked()) return;
     this.settle();
     const rect = this.host.getBoundingClientRect();
     const style = getComputedStyle(this.host);

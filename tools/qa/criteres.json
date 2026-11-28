@@ -555,6 +555,8 @@
  },
  "page-transitions-browser.mjs": {
   "fixes": [
+   "CA-1 page à panneaux : le geste parti de la bande de bord arme le retour de page, la bande de panneaux ne défile pas",
+   "CA-1 page à panneaux : le retour a lieu",
    "CA-1 tokens page.stack-* (500 ms, voile 0,12, courbe stack)",
    "CA-32 ?query : le focus reste sur le lien cliqué",
    "CA-32 fragment : le focus reste sur le lien cliqué",
