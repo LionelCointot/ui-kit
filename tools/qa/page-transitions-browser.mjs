@@ -370,6 +370,7 @@ const scenarios = {
   },
 
   // Rien ne fuit dans <main> ni dans <head> : 4 navigations en rafale dont un aller-retour qui recrée la page quittée alors que sa copie existe encore.
+  // Protège contre le déplacement des nœuds de style (feuille restée dans <main>, doublon) ; ne prouve pas le correctif de la copie stylée (voir `habillage`).
   async fuite() {
     const { context, page } = await open('/requests/short', { viewport: { width: 1280, height: 700 } });
     const click = (selector) => page.evaluate((s) => document.querySelector(`main ${s}`)?.click(), selector);
@@ -388,6 +389,24 @@ const scenarios = {
     check(end.sheetsInMain === 0, 'fuite : plus aucune feuille de style dans <main>', `${end.sheetsInMain} feuille(s)`);
     check(end.componentSheets === 1, 'fuite : une seule feuille du composant dans le document', `${end.componentSheets} feuille(s)`);
     check(end.hidden === 'none', 'fuite : la page recréée est stylée', `display ${end.hidden}`);
+    await context.close();
+  },
+
+  // En-tête de la coquille sur téléphone : le titre compact, transparent avant défilement, ne prend aucune place ; le contenu projeté tient sur une ligne, à gauche ; le titre apparaît au défilement.
+  async entete() {
+    const { context, page } = await open('/requests', { viewport: { width: 390, height: 700 } });
+    const rects = () => page.evaluate(() => ({
+      items: [...document.querySelectorAll('[lcShellHeader]')].map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left) }; }),
+      content: Math.round(document.querySelector('.lc-shell__header-content').getBoundingClientRect().left),
+      title: { shown: document.querySelector('.lc-shell__title')?.classList.contains('lc-shell__title--shown'), opacity: getComputedStyle(document.querySelector('.lc-shell__title')).opacity },
+    }));
+    const top = await rects();
+    check(top.items.length === 3 && Math.max(...top.items.map((i) => i.top)) - Math.min(...top.items.map((i) => i.top)) <= 4, 'en-tête 390 px : le contenu projeté tient sur une seule ligne', JSON.stringify(top.items));
+    check(top.items[0].left <= top.content + 1, 'en-tête 390 px : le premier élément projeté commence au bord gauche du contenu', `${top.items[0].left} px, contenu à ${top.content} px`);
+    await page.evaluate(() => scrollTo(0, 600));
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.lc-shell__title--shown') ?? document.documentElement).opacity === '1' && !!document.querySelector('.lc-shell__title--shown'), null, { timeout: 3000 }).catch(() => {});
+    const scrolled = await rects();
+    check(scrolled.title.shown && scrolled.title.opacity === '1', 'en-tête 390 px : le titre apparaît après défilement', JSON.stringify(scrolled.title));
     await context.close();
   },
 
