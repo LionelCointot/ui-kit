@@ -147,6 +147,37 @@ try {
   await context.close();
 }
 
+// CA-4 de 2026-12-mouvement-complements : lc-list-editor (story « Forms/List editor — Interactive »), « Monter » sur la troisième ligne : les lignes déplacées glissent (début à l'ancienne place, fin à la nouvelle, ± 0,5 px) et la ligne déplacée garde le focus.
+{
+  const context = await browser.newContext({ viewport: { width: 800, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(`${base}/iframe.html?id=forms-list-editor--interactive&viewMode=story`);
+  await page.waitForSelector('lc-list-editor li[data-id="c"]', { timeout: 20000 });
+  await page.waitForFunction(() => document.getAnimations().length === 0, null, { timeout: 15000 });
+  await page.evaluate(() => { window.__rows = [...document.querySelectorAll('lc-list-editor li[data-id]')]; window.__before = window.__rows.map((r) => r.getBoundingClientRect().top); window.__order = window.__rows.map((r) => r.dataset.id).join(); });
+  await page.locator('lc-list-editor li[data-id="c"] button[data-command="up"]').click();
+  const r = await page.evaluate(async () => {
+    const order = () => [...document.querySelectorAll('lc-list-editor li[data-id]')].map((x) => x.dataset.id).join();
+    for (let i = 0; i < 10 && order() === window.__order; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const rows = window.__rows, top = (row) => row.getBoundingClientRect().top;
+    const byId = Object.fromEntries(rows.map((row) => [row.dataset.id, row]));
+    const anims = rows.flatMap((row) => row.getAnimations());
+    anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+    const start = rows.map((row, i) => Math.abs(top(row) - window.__before[i]));
+    anims.forEach((a) => a.finish());
+    const finished = rows.map(top);
+    anims.forEach((a) => a.cancel());
+    const natural = rows.map(top);
+    return { order: order(), animated: ['b', 'c'].map((id) => byId[id].getAnimations().length), start, end: finished.map((v, i) => Math.abs(v - natural[i])), moved: Math.abs(natural[2] - window.__before[2]), focusInRow: byId.c.contains(document.activeElement), active: document.activeElement?.outerHTML.slice(0, 80) };
+  });
+  check(r.order === 'a,c,b,p' && r.moved > 1, 'CA-4 lc-list-editor : la ligne « Troisième » est montée d\'un rang', JSON.stringify({ ordre: r.order, déplacement: r.moved }));
+  check(r.animated.every((n) => n > 0) && r.start.every((d) => d <= 0.5), 'CA-4 lc-list-editor : les deux lignes déplacées glissent depuis leur ancienne place (± 0,5 px)', JSON.stringify({ animations: r.animated, écarts: r.start }));
+  check(r.end.every((d) => d <= 0.5), 'CA-4 lc-list-editor : fin du glissement exactement à la nouvelle place (± 0,5 px)', JSON.stringify(r.end));
+  check(r.focusInRow, 'CA-4 lc-list-editor : la ligne déplacée garde le focus', r.active);
+  await context.close();
+}
+
 await browser.close();
 server?.close();
 process.exit(failures > 0 ? 1 : 0);
