@@ -81,51 +81,14 @@
   display: none;
 }
 
-/* Hauteur animée : 0fr -> 1fr ; `visibility` ne passe à hidden qu'à la fin du repli. Le padding est porté par le petit-enfant. */
-.lc-disclosure__region {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard),
-    visibility var(--lc-disclosure-exit-duration);
-}
-
-/* La durée vient de l'état d'arrivée : ouverture 300 ms, repli 100 ms (tokens `disclosure.*`). */
-:host(.lc-disclosure--expanded) .lc-disclosure__region {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition-duration: var(--lc-disclosure-enter-duration);
-}
-
-/* Le rognage n'a ni padding ni bordure (sinon la ligne ne descendrait pas sous leur hauteur) : le padding est sur le contenu. */
-.lc-disclosure__region-clip {
-  min-block-size: 0;
-  overflow: hidden;
-}
-
+/* La hauteur animée vient de `collapse.css` (partagée avec `lc-card`) ; le padding est porté par le petit-enfant. */
 .lc-disclosure__region-body {
   padding-inline: var(--lc-sys-space-2);
   padding-block-end: var(--lc-sys-space-3);
-  opacity: 0;
-  translate: 0 var(--lc-disclosure-offset);
-  transition:
-    opacity var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard),
-    translate var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard);
-}
-
-:host(.lc-disclosure--expanded) .lc-disclosure__region-body {
-  opacity: 1;
-  translate: 0 0;
-  transition-duration: var(--lc-disclosure-enter-duration);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lc-disclosure__chevron,
-  .lc-disclosure__region,
-  :host(.lc-disclosure--expanded) .lc-disclosure__region,
-  .lc-disclosure__region-body,
-  :host(.lc-disclosure--expanded) .lc-disclosure__region-body {
+  .lc-disclosure__chevron {
     transition: none;
   }
 }

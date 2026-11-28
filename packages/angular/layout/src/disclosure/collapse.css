@@ -1,0 +1,47 @@
+/*
+ * Bascule partagée par `lc-disclosure` et `lc-card` repliable (tokens `disclosure.*`) : hauteur animée 0fr -> 1fr, contenu qui s'estompe en glissant ;
+ * la durée vient de l'état d'arrivée (ouverture 300 ms, repli 100 ms). `visibility` ne passe à hidden qu'à la fin du repli (contenu replié hors du focus).
+ * Structure : `.lc-collapse` > `.lc-collapse__clip` > `.lc-collapse__body` ; le padding est porté par le contenu, pas par le rognage.
+ */
+.lc-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard),
+    visibility var(--lc-disclosure-exit-duration);
+}
+
+.lc-collapse--open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-duration: var(--lc-disclosure-enter-duration);
+}
+
+.lc-collapse__clip {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.lc-collapse__body {
+  opacity: 0;
+  translate: 0 var(--lc-disclosure-offset);
+  transition:
+    opacity var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard),
+    translate var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard);
+}
+
+.lc-collapse--open > .lc-collapse__clip > .lc-collapse__body {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--lc-disclosure-enter-duration);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-collapse,
+  .lc-collapse--open,
+  .lc-collapse__body,
+  .lc-collapse--open > .lc-collapse__clip > .lc-collapse__body {
+    transition: none;
+  }
+}

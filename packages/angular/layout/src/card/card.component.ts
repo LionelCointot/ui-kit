@@ -13,12 +13,16 @@ import { lcSpaceVar } from '../space';
   selector: 'lc-card',
   template: `
     <ng-content select="lc-card-header" />
-    <div class="lc-card__body" [id]="bodyId" [hidden]="collapsible() && !expanded()">
-      <div class="lc-card__content"><ng-content /></div>
-      <div class="lc-card__footer"><ng-content select="[lcCardFooter]" /></div>
+    <div class="lc-card__body lc-collapse" [class.lc-collapse--open]="!collapsible() || expanded()" [id]="bodyId">
+      <div class="lc-collapse__clip">
+        <div class="lc-collapse__body">
+          <div class="lc-card__content"><ng-content /></div>
+          <div class="lc-card__footer"><ng-content select="[lcCardFooter]" /></div>
+        </div>
+      </div>
     </div>
   `,
-  styleUrl: './card.component.css',
+  styleUrls: ['../disclosure/collapse.css', './card.component.css'],
   providers: lcRevealHost('card'),
   hostDirectives: [{ directive: LcRevealDirective, inputs: ['lcReveal', 'lcRevealIndex'] }],
   changeDetection: ChangeDetectionStrategy.OnPush,
