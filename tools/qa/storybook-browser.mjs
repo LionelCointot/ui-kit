@@ -1817,20 +1817,22 @@ async function closePanelsNow(page, label, check) {
     await finishFinite(page, label, check);
   }
 }
-/** Le clic de « Rejouer » et la suite pilotée par minuteries (démos en rAF ou en `setTimeout` : ouverture d'un tiroir 250 ms après, compteur…) sont joués en temps simulé : horloge arrêtée, images de 100 ms simulées
- *  (1 s au moins, 8 s au plus), arrêt dès que 800 ms simulées se passent sans nouvelle animation ni changement du DOM ou d'un canvas. Les animations du navigateur naissent figées (sonde). Renvoie vrai si le DOM ou un canvas a changé. */
+/** Le clic de « Rejouer » et la suite pilotée par minuteries (démos en rAF ou en `setTimeout` : ouverture d'un tiroir 250 ms après, seconde étape 2 s après…) sont joués en temps simulé : horloge arrêtée, images de 100 ms simulées
+ *  (puis de 600 ms une fois le calme venu), arrêt après 3 s simulées (1 s au moins) sans nouvelle animation ni changement du DOM ou d'un canvas, 12 s au plus. Les animations du navigateur naissent figées (sonde). Renvoie vrai si le DOM ou un canvas a changé. */
 async function replayInSimulatedTime(page, button) {
-  const state = () => page.evaluate(() => { const root = document.querySelector('#storybook-root'); return [window.__lcMotion.list.length, root.outerHTML + [...root.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch { return ''; } }).join()]; });
+  const state = () => page.evaluate(() => { const root = document.querySelector('#storybook-root'); const text = root.outerHTML + [...root.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch { return ''; } }).join(); let h = 5381; for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) | 0; return [window.__lcMotion.list.length, `${text.length}:${h}`]; }); // empreinte du DOM et des canvas (rien de gros à transférer)
   const [, base] = await state();
   await button.evaluate((b) => b.click());
-  let changed = false, last = [0, base], calm = 0;
-  for (let step = 0; step < 80; step += 1) {
-    await page.clock.runFor(100);
+  let changed = false, last = [0, base], calmMs = 0, elapsed = 0;
+  while (elapsed < 12000) {
+    const step = calmMs >= 800 ? 600 : 100;
+    await page.clock.runFor(step);
+    elapsed += step;
     const now = await state();
     changed ||= now[1] !== base;
-    calm = now[0] === last[0] && now[1] === last[1] ? calm + 1 : 0;
+    calmMs = now[0] === last[0] && now[1] === last[1] ? calmMs + step : 0;
     last = now;
-    if (step >= 9 && calm >= 8) break;
+    if (elapsed >= 1000 && calmMs >= 3000) break;
   }
   return changed;
 }
@@ -1838,10 +1840,16 @@ async function replayInSimulatedTime(page, button) {
 const animatedInNormal = new Map();
 async function motionAnimations(context, base, ids, reduced, width, check) {
   const tag = `${reduced ? 'reduced' : 'normal'} ${width}px`;
-  for (const id of ids) {
-    if (id.startsWith('foundations-')) continue; // pages de documentation : pas de story d'animation à mesurer
+  // Quatre stories à la fois : le temps est posé (sonde, horloge simulée par page), la charge ne change aucun verdict ; le coût restant est l'ouverture de chaque story.
+  const loopStart = Date.now();
+  const queue = ids.filter((id) => !id.startsWith('foundations-')); // pages de documentation : pas de story d'animation à mesurer
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let id = queue.shift(); id !== undefined; id = queue.shift()) await replayStory(id); }));
+  console.log(`BOUCLE ${tag} ${Date.now() - loopStart} ms`);
+  async function replayStory(id) {
     const t0 = Date.now();
-    const page = await context.newPage();
+    const own = await context.browser().newContext({ viewport: { width, height: width === 360 ? 640 : 720 }, ...(reduced && { reducedMotion: 'reduce' }) }); // contexte à part : l'horloge simulée est celle du contexte
+    await own.addInitScript(MOTION_INIT);
+    const page = await own.newPage();
     await installProbe(page); // l'enregistreur de la sonde voit toute animation dès sa création : plus d'attente de leur fin
     await page.clock.install(); // rAF et minuteries simulés pour les démos pilotées en JavaScript (`replayInSimulatedTime`)
     const errors = [];
@@ -1889,7 +1897,7 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
       check(notice === (reduced ? 1 : 0), `CA-16c ${tag} ${id} bandeau ${reduced ? 'présent' : 'absent'}`, `(${notice})`);
     }
     check(errors.length === 0, `CA-16a erreurs page ou console ${tag} ${id}`, errors.join(' | '));
-    await page.close();
+    await own.close();
     console.log(`TEMPS ${tag} ${id} ${Date.now() - t0} ms`);
   }
 }
