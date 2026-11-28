@@ -31,13 +31,14 @@ export const TABBAR_DEMO_ROUTES: Routes = ['studio', 'planner', 'tasks', 'projec
 export class StoryNavDirective {
   readonly icon = input<string>();
   readonly primary = input(false);
+  readonly tabLabel = input<string>();
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const registry = inject(LcNavRegistry);
     const router = inject(Router);
     const link = inject(RouterLink);
-    afterNextRender(() => registry.register(element, { url: router.serializeUrl(link.urlTree!), label: element.textContent?.trim() ?? '', icon: this.icon(), primary: this.primary() }));
+    afterNextRender(() => registry.register(element, { url: router.serializeUrl(link.urlTree!), label: element.textContent?.trim() ?? '', icon: this.icon(), primary: this.primary(), tabLabel: this.tabLabel() }));
     inject(DestroyRef).onDestroy(() => registry.unregister(element));
   }
 }

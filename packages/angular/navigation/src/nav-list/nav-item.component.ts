@@ -40,6 +40,8 @@ export class LcNavItemComponent {
   readonly badge = input<string>();
   /** Rubrique principale : affichée dans la barre d'onglets de `lc-app-shell` (au plus 4). */
   readonly primary = input(false, { transform: booleanAttribute });
+  /** Libellé court de la barre d'onglets de `lc-app-shell` (nom accessible de l'onglet) ; non défini : le libellé du lien. Le menu garde le libellé du lien. */
+  readonly tabLabel = input<string>();
   /** Entrée active choisie par l'application (par exemple selon le contexte) ; non définie : l'URL décide. */
   readonly active = input<boolean | undefined>();
 
@@ -88,7 +90,7 @@ export class LcNavItemComponent {
     const registry = inject(LcNavRegistry);
     afterRenderEffect(() => {
       const tree = this.currentTree();
-      registry.register(element, { url: tree ? this.router.serializeUrl(tree) : '', label: this.label(), icon: this.icon(), primary: this.primary(), active: this.active() });
+      registry.register(element, { url: tree ? this.router.serializeUrl(tree) : '', label: this.label(), icon: this.icon(), primary: this.primary(), active: this.active(), tabLabel: this.tabLabel() });
     });
     destroyRef.onDestroy(() => registry.unregister(element));
 

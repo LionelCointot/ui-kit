@@ -9,6 +9,8 @@ export interface LcNavEntry {
   readonly primary: boolean;
   /** Entrée active choisie par l'application (`[active]` de `a[lcNavItem]`) ; non définie : l'URL décide. */
   readonly active?: boolean;
+  /** Libellé court de la barre d'onglets (`tabLabel` de `a[lcNavItem]`) ; non défini : `label`. */
+  readonly tabLabel?: string;
 }
 
 /** Ordre du document : un élément avant l'autre si l'autre le suit. */

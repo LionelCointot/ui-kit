@@ -123,6 +123,13 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
     expect([...bar()!.querySelectorAll('[aria-current="page"]')].map((n) => n.textContent?.trim())).toEqual(['B']);
   });
 
+  it('`tabLabel` remplace le libellé du lien dans la barre, qui est aussi le nom accessible (WCAG 2.5.3)', async () => {
+    const { bar } = await setup([{ ...entry('/a', 'Mes demandes'), tabLabel: 'Demandes' }, entry('/b', 'Notifications')]);
+    const tabs = [...bar()!.querySelectorAll<HTMLElement>('a.lc-tabbar__tab')];
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Demandes', 'Notifications']);
+    expect(bar()!.querySelector('[aria-label]:not(nav)')).toBeNull();
+  });
+
   it('« Plus » ouvre le tiroir existant', async () => {
     const { fixture, root, bar } = await setup(four);
     const more = bar()!.querySelector('button')!;
