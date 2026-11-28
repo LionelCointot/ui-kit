@@ -1,6 +1,6 @@
 // Acceptation navigateur de docs/specs/2026-11-mouvement-ios.md (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction).
 //   node tools/qa/ios-motion-browser.mjs sheet|collapse|chips|overlays|misc|hover|all [...]
-//   sheet : CA-24 (spec 2026-12-mouvement-v2, T9b) + CA-S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 F1 R1 · collapse : H1 H2 H3 H5 R1 · chips : H4 R1 · overlays : O1 O2 O3 R1 · misc : T1 C1 A1 R1 · hover : V1
+//   sheet : CA-24 (spec 2026-12-mouvement-v2, T9b) + CA-S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 F1 R1 · collapse : H1 H2 H3 H5 R1 + CA-3 (Voir les données) et CA-3b (carte repliable) de 2026-12-mouvement-complements · chips : H4 R1 · overlays : O1 O2 O3 R1 · misc : T1 C1 A1 R1 · hover : V1
 // Stories : QA/Overlays/iOS motion (overlay), QA/Motion/Data table, Layout/Disclosure, Navigation/Nav group, etc. Code de sortie 1 au moindre échec.
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -339,6 +339,59 @@ async function collapse() {
       const page = await open(c, k.story); await k.pre?.(page);
       const r = await page.evaluate(async ([ts, bs]) => { const t = document.querySelector(ts); const box = t.closest(bs); const open = t.getAttribute('aria-expanded') === 'true'; t.click(); await Q.until(() => (t.getAttribute('aria-expanded') === 'true') !== open); await Q.raf(); const region = document.getElementById(t.getAttribute('aria-controls')); return { reduced: Q.reduced(box), vis: getComputedStyle(region).visibility, h: region.getBoundingClientRect().height, open: !open }; }, [k.toggle, k.box]);
       check(`CA-R1 ${name} (région, chevron) : aucune animation > 0,01 ms, état final immédiat`, r.reduced && (r.open ? r.vis === 'visible' && r.h > 1 : r.vis === 'hidden' || r.h <= 1), JSON.stringify(r));
+      await page.close();
+    });
+  }
+  await collapseMore();
+}
+
+// Entrées sans DOM imposé de `lc-disclosure` (boîte noire : hauteur de la région `aria-controls`, opacité effective de son contenu) : CA-3 « Voir les données » de lc-chart-frame, CA-3b corps d'une lc-card repliable (spec 2026-12-mouvement-complements).
+const MORE = {
+  'chart-data': { id: 'CA-3', story: 'charts-custom-chart--horizontal-bars', toggle: 'button.lc-chart-frame__data-toggle', box: 'lc-chart-frame', chevron: false },
+  'card': { id: 'CA-3b', story: 'layout-card--collapsible', toggle: 'button.lc-card-header__toggle', box: 'lc-card', chevron: true },
+};
+async function collapseMore() {
+  for (const [name, k] of Object.entries(MORE)) {
+    const probe = (open) => `(async () => {
+      const t = document.querySelector(${JSON.stringify(k.toggle)}); const box = t.closest(${JSON.stringify(k.box)}); const id = t.getAttribute('aria-controls'); const region = { get el() { return document.getElementById(id); } }; const height = () => region.el?.getBoundingClientRect().height ?? 0; // la région peut ne pas exister tant qu'elle n'a pas été ouverte
+      const dur = Q.ms(${open} ? '--lc-disclosure-enter-duration' : '--lc-disclosure-exit-duration');
+      const leaf = () => { let e = region.el; if (!e) return null; while (e.firstElementChild) e = e.firstElementChild; return e; };
+      const opacity = () => { if (!leaf()) return 0; let o = 1; for (let e = leaf(); e && e !== box; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
+      const angle = () => { const i = t.querySelector('lc-icon, svg'); if (!i) return null; const m = new DOMMatrix(getComputedStyle(i).transform); return Math.round(Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI)); };
+      const a0 = angle();
+      t.click(); await Q.until(() => (t.getAttribute('aria-expanded') === 'true') === ${open}); await Q.raf();
+      const anims = Q.anims(box).filter((x) => x.t.duration > 0);
+      const hs = [], os = [], step = dur / 24;
+      for (let ms = 0; ms <= dur; ms += step) { Q.at(box, ms); hs.push(height()); os.push(opacity()); }
+      Q.at(box, dur); hs.push(height()); os.push(opacity());
+      const tok = Q.ease('--lc-sys-easing-standard');
+      box.getAnimations({ subtree: true }).forEach((a) => a.finish()); await Q.raf();
+      const cs = region.el ? getComputedStyle(region.el) : null;
+      return { dur, hs, os, durs: anims.map((x) => x.t.duration), eases: anims.map((x) => x.ease), tok, hEnd: height(), out: !cs || cs.visibility === 'hidden' || cs.display === 'none' || region.el.inert, vis: cs?.visibility ?? 'absente', expanded: t.getAttribute('aria-expanded'), a0, a1: angle(), osEnd: opacity() };
+    })()`;
+    await withCtx('desk', async (c) => {
+      const page = await open(c, k.story);
+      const o = await page.evaluate(probe(true));
+      const total = o.hEnd;
+      const distinct = (v) => new Set(v.map((x) => Math.round(x))).size;
+      check(`${k.id} ${name} ouverture : hauteur 0 → finale en au moins 5 pas, opacité 0 → 1`, total > 5 && o.hs[0] <= 1 && Math.abs(o.hs.at(-1) - total) <= 1 && distinct(o.hs) >= 5 && o.os[0] < 0.05 && o.os.at(-1) > 0.95, JSON.stringify({ total, hs: o.hs.map(Math.round), os: o.os.map((x) => +x.toFixed(2)) }));
+      check(`${k.id} ${name} ouverture : 300 ms (--lc-disclosure-enter-duration), courbe easing-standard`, o.dur === 300 && o.durs.some((d) => near(d, 300, 0.5)) && o.eases.some((e) => e.replace(/\s+/g, '') === o.tok.replace(/\s+/g, '')), JSON.stringify({ dur: o.dur, durs: o.durs, eases: o.eases, tok: o.tok }));
+      if (k.chevron) check(`${k.id} ${name} chevron : tourné à l'ouverture`, o.a0 !== null && o.a1 !== o.a0, JSON.stringify({ avant: o.a0, après: o.a1 }));
+      const cl = await page.evaluate(probe(false));
+      check(`${k.id} ${name} repli : 100 ms (--lc-disclosure-exit-duration), hauteur finale → 0, opacité 1 → 0`, cl.dur === 100 && cl.durs.some((d) => near(d, 100, 0.5)) && near(cl.hs[0], total, 1) && cl.hEnd <= 1 && distinct(cl.hs) >= 5 && cl.os[0] > 0.95 && cl.osEnd < 0.05, JSON.stringify({ durs: cl.durs, hs: cl.hs.map(Math.round), os: cl.os.map((x) => +x.toFixed(2)) }));
+      if (k.chevron) check(`${k.id} ${name} chevron : revenu à la fermeture`, cl.a1 === o.a0, JSON.stringify({ ouvert: o.a1, fermé: cl.a1 }));
+      await page.focus(k.toggle); let leaked = false;
+      for (let i = 0; i < 8; i++) { await page.keyboard.press('Tab'); leaked ||= await page.evaluate((s) => document.getElementById(document.querySelector(s).getAttribute('aria-controls'))?.contains(document.activeElement), k.toggle); }
+      check(`${k.id} ${name} replié : région hors du focus (visibility hidden, display none ou inert), aria-expanded=false, Tab n'entre pas dans la région`, cl.out && cl.expanded === 'false' && !leaked, JSON.stringify({ vis: cl.vis, exp: cl.expanded, leaked }));
+      // Clic répété : le repli à mi-ouverture repart de la hauteur courante (± 5 %).
+      const h5 = await page.evaluate(async (ts) => { const t = document.querySelector(ts); const box = t.closest('lc-chart-frame, lc-card'); const h = () => document.getElementById(t.getAttribute('aria-controls'))?.getBoundingClientRect().height ?? 0; const dur = Q.ms('--lc-disclosure-enter-duration'); t.click(); await Q.until(() => t.getAttribute('aria-expanded') === 'true'); await Q.raf(); Q.at(box, dur / 2); const mid = h(); t.click(); await Q.until(() => t.getAttribute('aria-expanded') === 'false'); await Q.raf(); Q.at(box, 0); const start = h(); box.getAnimations({ subtree: true }).forEach((a) => a.finish()); await Q.raf(); t.click(); await Q.until(() => t.getAttribute('aria-expanded') === 'true'); box.getAnimations({ subtree: true }).forEach((a) => a.finish()); const full = h(); return { mid, start, full }; }, k.toggle);
+      check(`${k.id} ${name} clic répété : le repli à mi-ouverture repart de la hauteur courante (± 5 %)`, h5.mid > 0.05 * h5.full && h5.mid < 0.95 * h5.full && Math.abs(h5.start - h5.mid) <= 0.05 * h5.full, JSON.stringify(h5));
+      await page.close();
+    });
+    await withCtx('deskReduced', async (c) => {
+      const page = await open(c, k.story);
+      const r = await page.evaluate(async (k) => { const t = document.querySelector(k.toggle); const box = t.closest(k.box); t.click(); await Q.until(() => t.getAttribute('aria-expanded') === 'true'); await Q.raf(); const region = document.getElementById(t.getAttribute('aria-controls')); return { reduced: Q.reduced(box), vis: region ? getComputedStyle(region).visibility : 'absente', h: region?.getBoundingClientRect().height ?? 0 }; }, k);
+      check(`${k.id} ${name} mouvement réduit : aucune animation > 0,01 ms, ouvert immédiatement`, r.reduced && r.vis === 'visible' && r.h > 1, JSON.stringify(r));
       await page.close();
     });
   }
