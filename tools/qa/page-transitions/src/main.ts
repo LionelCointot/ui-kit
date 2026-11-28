@@ -6,7 +6,7 @@
 //   page : `.qa-page` (hôte de QaPage) contenant un `h1[tabindex=-1]` (titre de la route), `#note` (champ), `#btn`, `#aud` (audio) et `#play`, les liens `#l-*` ci-dessous et 60 `p.line` (la page défile) ; la page est le seul contenu du routeur.
 //   rubriques de la barre latérale (`lc-nav-list`, `a[lcNavItem] primary`) : « Mes demandes » (/requests), « Notifications » (/notifications) ; en-tête : `strong#hdr-title`.
 //   `Historique` est la page à `max-width` centrée (`.qa-narrow`, 480 px) : CA-1 de 2026-12-mouvement-complements (empilement sur ordinateur, largeur de `main` et non de la page).
-//   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, lien `#l-list`) ; lien `#l-short` sur `QaPage`.
+//   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, liens `#l-list` et `#l-deeper`) > /requests/short/deeper (« Plus profond », niveau 3, `QaPage`) ; lien `#l-short` sur `QaPage`.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject } from '@angular/core';
@@ -59,7 +59,7 @@ export class QaPage {
   template: `
     <h1 tabindex="-1">Courte</h1>
     <p class="qa-hidden">Masqué par le style du composant</p>
-    <p><a id="l-list" routerLink="/requests">Liste</a></p>
+    <p><a id="l-list" routerLink="/requests">Liste</a> · <a id="l-deeper" routerLink="/requests/short/deeper">Plus profond</a></p>
   `,
   styles: '.qa-hidden { display: none; }',
 })
@@ -81,7 +81,7 @@ const routes: Routes = [
     path: 'requests', title: 'Mes demandes',
     children: [
       { path: '', component: QaPage },
-      { path: 'short', title: 'Courte', component: QaShort },
+      { path: 'short', title: 'Courte', children: [{ path: '', component: QaShort }, { path: 'deeper', title: 'Plus profond', component: QaPage }] },
       { path: ':id', title: demandTitle, children: [
         { path: '', component: QaPage },
         { path: 'history', title: 'Historique', component: QaPage },

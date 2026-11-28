@@ -76,6 +76,8 @@ interface Snapshot {
 interface Previous {
   readonly url: string;
   readonly pages: readonly Element[];
+  /** Clones des feuilles retirées du `<head>` : sans elles, la page parente sous le doigt perdrait ses styles. */
+  readonly sheets: readonly Node[];
 }
 
 interface Drag {
@@ -213,13 +215,14 @@ export class LcPageTransitionsDirective {
       animation.finished.then(remove, remove);
     };
     if (snapshot) {
-      if (phone && mode === 'stack' && forward && change.from) this.previous = { url: change.from, pages: snapshot.pages.map((page) => page.cloneNode(true) as Element) };
+      const gone = snapshot.sheets.filter((sheet) => !sheet.isConnected);
+      if (phone && mode === 'stack' && forward && change.from) this.previous = { url: change.from, pages: snapshot.pages.map((page) => page.cloneNode(true) as Element), sheets: gone.map((sheet) => sheet.cloneNode(true)) };
       const copy = overlay(COPY, snapshot.rect, mode === 'stack' && forward ? 1 : 2);
       copy.setAttribute('inert', '');
       copy.style.setProperty('overflow', 'clip');
       const inner = document.createElement('div');
       inner.append(...snapshot.pages);
-      copy.append(inner, ...snapshot.sheets.filter((sheet) => !sheet.isConnected)); // retirées avec la copie
+      copy.append(inner, ...gone); // retirées avec la copie
       this.host.append(copy);
       const to = mode === 'stack' ? (forward ? `${recede} 0` : `${width} 0`) : `${slide.exit} 0`;
       const leaving = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : mode === 'slide' ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: to }] : [{ translate: '0 0' }, { translate: to }];
@@ -285,7 +288,7 @@ export class LcPageTransitionsDirective {
     const inner = document.createElement('div');
     inner.style.setProperty('block-size', '100%');
     if (this.previous && parent && pathOf(this.previous.url) === pathOf(parent.url)) {
-      inner.append(...this.previous.pages.map((page) => page.cloneNode(true)));
+      inner.append(...this.previous.pages.map((page) => page.cloneNode(true)), ...this.previous.sheets.map((sheet) => sheet.cloneNode(true)));
     } else {
       for (const [name, value] of Object.entries({ padding: 'var(--lc-sys-space-4)', 'box-sizing': 'border-box', background: 'var(--lc-sys-color-background)', color: 'var(--lc-sys-color-on-surface-variant)', 'font-weight': 'var(--lc-sys-font-weight-semibold)' })) inner.style.setProperty(name, value);
       inner.textContent = parent?.title ?? '';

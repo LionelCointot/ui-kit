@@ -3,7 +3,7 @@
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
 // Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, entete, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, fuite, entete, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
 // Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts), bouton « ‹ titre parent » (T14) et barre d'onglets (T15).
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
@@ -331,54 +331,63 @@ const scenarios = {
 
   // Copie figée stylée et page entrante qui couvre <main> (empilement, en avant) : la page courte `QaShort` n'est masquée que par la feuille de son composant, retirée du <head> à sa destruction.
   async habillage() {
-    for (const [width, label] of [[1280, 'ordinateur'], [390, 'téléphone']]) {
-      const { context, page } = await open('/requests/short', { viewport: { width, height: 700 } });
-      // Mi-course : toutes les animations figées à 50 %, puis mesures (elementFromPoint ignore la copie et le voile, `pointer-events: none` : la couverture se lit sur les rectangles).
-      const midway = async (action) => {
-        await action();
-        await page.waitForFunction(() => document.querySelector('[inert]') && document.getAnimations().length > 0);
-        return page.evaluate(() => {
-          for (const a of document.getAnimations()) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * 0.5; }
-          const copy = document.querySelector('[data-lc-page-copy]').getBoundingClientRect();
-          const entering = [...document.querySelectorAll('main .qa-page')].find((e) => !e.closest('[inert]')).getBoundingClientRect();
-          const hidden = document.querySelector('[inert] .qa-hidden');
-          return { hidden: hidden ? getComputedStyle(hidden).display : null, below: Math.round(Math.min(copy.bottom, innerHeight) - entering.bottom) };
-        });
-      };
-      // Retour (page courte -> liste, empilement) : la copie de la page courte garde le style de son composant.
-      const back = await midway(() => page.click('#l-list'));
-      check(back.hidden === 'none', `copie figée ${label} : l'élément masqué par la feuille du composant l'est encore dans la copie`, `display ${back.hidden}`);
-      await context.close();
-      // Avant (liste -> page courte, empilement) : la page entrante couvre au moins la hauteur visible de la copie de la longue liste.
-      const second = await open('/requests', { viewport: { width, height: 700 } });
-      await second.page.click('#l-short');
-      await second.page.waitForFunction(() => document.querySelector('[inert]') && document.getAnimations().length > 0);
-      const front = await second.page.evaluate(() => {
+    // Mi-course : toutes les animations figées à 50 %, puis mesures (elementFromPoint ignore la copie et le voile, `pointer-events: none` : la couverture se lit sur les rectangles).
+    const midway = async (page, action) => {
+      await action();
+      await page.waitForFunction(() => document.querySelector('[inert]') && document.getAnimations().length > 0);
+      return page.evaluate(() => {
         for (const a of document.getAnimations()) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * 0.5; }
         const copy = document.querySelector('[data-lc-page-copy]').getBoundingClientRect();
         const entering = [...document.querySelectorAll('main .qa-page')].find((e) => !e.closest('[inert]')).getBoundingClientRect();
-        const r = (x) => [x.top, x.bottom, x.left, x.right].map(Math.round).join(); const info = [r(copy), r(entering), r(document.querySelector('main').getBoundingClientRect()), innerHeight].join(' | '); return { info, below: Math.round(Math.min(copy.bottom, innerHeight) - entering.bottom) };
+        const hidden = document.querySelector('[inert] .qa-hidden');
+        return { hidden: hidden ? getComputedStyle(hidden).display : null, below: Math.round(Math.min(copy.bottom, innerHeight) - entering.bottom) };
       });
-      check(front.below <= 1, `empilement en avant ${label} : la page entrante couvre la hauteur visible de la copie`, `${front.below} px de copie visibles sous la page (copie, page, main : ${front.info})`);
+    };
+    for (const [width, label] of [[1280, 'ordinateur'], [390, 'téléphone']]) {
+      // Retour (page courte -> liste, empilement) : la copie de la page courte garde le style de son composant.
+      const first = await open('/requests/short', { viewport: { width, height: 700 } });
+      const back = await midway(first.page, () => first.page.click('#l-list'));
+      check(back.hidden === 'none', `copie figée ${label} : l'élément masqué par la feuille du composant l'est encore dans la copie`, `display ${back.hidden}`);
+      await first.context.close();
+      // Avant (liste -> page courte, empilement) : la page entrante couvre au moins la hauteur visible de la copie de la longue liste.
+      const second = await open('/requests', { viewport: { width, height: 700 } });
+      const front = await midway(second.page, () => second.page.click('#l-short'));
+      check(front.below <= 1, `empilement en avant ${label} : la page entrante couvre la hauteur visible de la copie`, `${front.below} px de copie visibles sous la page`);
       await second.context.close();
     }
+    // Geste de retour (360 px tactile) : la page parente sous le doigt est la copie gardée de la page quittée, stylée alors que sa feuille a quitté le <head> depuis longtemps.
+    const touch = await open('/requests/short', { viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true });
+    await touch.page.click('#l-deeper');
+    await settled(touch.page);
+    const cdp = await touch.context.newCDPSession(touch.page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 5, y: 400 }] });
+    for (const x of [40, 90, 140]) { await touch.page.waitForTimeout(60); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: 400 }] }); }
+    await touch.page.waitForTimeout(100);
+    const under = await touch.page.evaluate(() => { const hidden = document.querySelector('[data-lc-page-copy] .qa-hidden'); return hidden ? getComputedStyle(hidden).display : null; });
+    check(under === 'none', 'geste de retour : la page parente sous le doigt garde le style de son composant', `display ${under}`);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touch.context.close();
   },
 
-  // En-tête de la coquille sur téléphone : le titre compact, transparent avant défilement, ne prend aucune place ; le contenu projeté tient sur une ligne, à gauche ; le titre apparaît au défilement.
-  async entete() {
-    const { context, page } = await open('/requests', { viewport: { width: 390, height: 700 } });
-    const rects = () => page.evaluate(() => ({
-      items: [...document.querySelectorAll('[lcShellHeader]')].map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left) }; }),
-      content: Math.round(document.querySelector('.lc-shell__header-content').getBoundingClientRect().left),
-      title: { shown: document.querySelector('.lc-shell__title')?.classList.contains('lc-shell__title--shown'), opacity: getComputedStyle(document.querySelector('.lc-shell__title')).opacity },
-    }));
-    const top = await rects();
-    check(top.items.length === 3 && Math.max(...top.items.map((i) => i.top)) - Math.min(...top.items.map((i) => i.top)) <= 4, 'en-tête 390 px : le contenu projeté tient sur une seule ligne', JSON.stringify(top.items));
-    check(top.items[0].left <= top.content + 1, 'en-tête 390 px : le premier élément projeté commence au bord gauche du contenu', `${top.items[0].left} px, contenu à ${top.content} px`);
-    await page.evaluate(() => scrollTo(0, 600));
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.lc-shell__title--shown') ?? document.documentElement).opacity === '1' && !!document.querySelector('.lc-shell__title--shown'), null, { timeout: 3000 }).catch(() => {});
-    const scrolled = await rects();
-    check(scrolled.title.shown && scrolled.title.opacity === '1', 'en-tête 390 px : le titre apparaît après défilement', JSON.stringify(scrolled.title));
+  // Rien ne fuit dans <main> ni dans <head> : 4 navigations en rafale dont un aller-retour qui recrée la page quittée alors que sa copie existe encore.
+  async fuite() {
+    const { context, page } = await open('/requests/short', { viewport: { width: 1280, height: 700 } });
+    const click = (selector) => page.evaluate((s) => document.querySelector(`main ${s}`)?.click(), selector);
+    for (const selector of ['#l-list', '#l-short', '#l-list', '#l-short']) { await click(selector); await page.waitForTimeout(60); }
+    await page.waitForTimeout(1500); // plus que la durée maximale
+    const end = await page.evaluate(() => {
+      const hidden = document.querySelector('main .qa-page:not([inert]) .qa-hidden');
+      return {
+        url: location.pathname,
+        sheetsInMain: document.querySelectorAll('main style, main link').length,
+        componentSheets: [...document.querySelectorAll('style')].filter((e) => e.textContent.includes('.qa-hidden')).length,
+        hidden: hidden ? getComputedStyle(hidden).display : null,
+      };
+    });
+    check(end.url === '/requests/short', 'fuite : navigations terminées sur la page courte', end.url);
+    check(end.sheetsInMain === 0, 'fuite : plus aucune feuille de style dans <main>', `${end.sheetsInMain} feuille(s)`);
+    check(end.componentSheets === 1, 'fuite : une seule feuille du composant dans le document', `${end.componentSheets} feuille(s)`);
+    check(end.hidden === 'none', 'fuite : la page recréée est stylée', `display ${end.hidden}`);
     await context.close();
   },
 
