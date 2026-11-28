@@ -1,4 +1,5 @@
-import type { LcValueFormat } from '@lionelcointot/ui-angular';
+import type { DestroyRef } from '@angular/core';
+import { LC_MOTION_MAX_ROWS, lcPrefersReducedMotion, type LcValueFormat } from '@lionelcointot/ui-angular';
 import { LcSort, LcTableColumn, columnAlign } from './table-model';
 
 // Aides communes à lc-table, lc-tree-table et lc-data-table ; hors API publique.
@@ -30,4 +31,46 @@ export function cellText<T>(
   row: T,
 ): string {
   return formatter.format(column.value?.(row), column.format);
+}
+
+/** Lignes en cours de sortie (`animate.leave`) : celles que le clavier et le survol ignorent. */
+export const LEAVING_ROWS = '.lc-leave';
+
+/**
+ * Une ligne qui sort (`.lc-leave`) reste dans le DOM le temps de son animation : inerte, cachée aux lecteurs d'écran et hors de l'ordre de tabulation.
+ * Posé à la microtâche qui suit le rendu, avant tout évènement utilisateur ni image dessinée. C'est aussi l'unique endroit du plafond d'animation :
+ * dans un même lot, seules les `LC_MOTION_MAX_ROWS` premières lignes sortantes (ordre du DOM) s'animent ; les autres, et toutes sous « mouvement réduit », sont retirées aussitôt
+ * (Angular ne retire ensuite qu'un nœud déjà détaché). Une ligne sortante qui avait le focus le passe à `parentOf(ligne)`.
+ * Deux observateurs posés une fois sur le corps (ajouts directs ; classe, tout le sous-arbre, filtrée sur les enfants directs) : observer chaque ligne coûte un `observe()` par ligne ajoutée (≈ 50 ms pour 2 000 lignes).
+ */
+export function guardLeavingRows(body: HTMLElement, destroyRef: DestroyRef, parentOf: (row: HTMLElement) => HTMLElement | null): void {
+  if (typeof MutationObserver === 'undefined') return;
+  const guard = (records: MutationRecord[]) => {
+    const leaving = new Set<HTMLElement>();
+    for (const { type, target, addedNodes } of records) {
+      if (type === 'childList') {
+        // Une ligne ajoutée peut déjà sortir (ajout et sortie dans le même tour) : sa classe est lue ici, faute de changement de classe observé après son ajout.
+        addedNodes.forEach((node) => { if (node instanceof HTMLElement && node.matches(LEAVING_ROWS)) leaving.add(node); });
+      } else if (target instanceof HTMLElement && target.parentElement === body && target.matches(LEAVING_ROWS)) leaving.add(target);
+    }
+    const instant = lcPrefersReducedMotion();
+    if (!leaving.size) return;
+    // Ordre du DOM par un seul parcours des enfants (un tri par `compareDocumentPosition` est bien plus lent sur 2 000 lignes).
+    Array.from(body.children).filter((row): row is HTMLElement => leaving.has(row as HTMLElement)).forEach((row, rank) => {
+      if (row.contains(document.activeElement)) parentOf(row)?.focus();
+      if (instant || rank >= LC_MOTION_MAX_ROWS) return row.remove();
+      row.setAttribute('inert', '');
+      row.setAttribute('aria-hidden', 'true');
+      if (row.hasAttribute('tabindex')) row.tabIndex = -1;
+    });
+  };
+  const [added, classes] = [new MutationObserver(guard), new MutationObserver(guard)];
+  added.observe(body, { childList: true });
+  classes.observe(body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  destroyRef.onDestroy(() => { added.disconnect(); classes.disconnect(); });
+}
+
+/** Un tri pendant une sortie : les lignes sortantes sont retirées aussitôt (Angular ne retire ensuite qu'un nœud déjà détaché). */
+export function dropLeavingRows(body: HTMLElement): void {
+  Array.from(body.children).filter((row) => row.matches(LEAVING_ROWS)).forEach((row) => row.remove());
 }

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, linkedSignal, model, output } from '@angular/core';
 import { LC_LABELS, LcIconComponent, LcSkeletonComponent, lcUniqueId } from '@lionelcointot/ui-angular';
 import type { EChartsCoreOption } from '../echarts-registry';
 import type { LcChartPointSelect, LcChartTable, LcLegendItem } from '../types';
@@ -83,31 +83,37 @@ import { LcChartHostComponent, LcChartNavigationSeries } from './chart-host.comp
         (click)="showDataTable.set(!showDataTable())">
         {{ showDataTable() ? labels.hideData : labels.showData }}
       </button>
-      @if (showDataTable()) {
-        <div class="lc-chart-frame__table-wrap" [id]="tableId" tabindex="0" role="region" [attr.aria-label]="title()">
-          <table class="lc-chart-frame__table">
-            <caption class="lc-chart-frame__hidden">{{ title() }}</caption>
-            <thead>
-              <tr>
-                @for (column of table()!.columns; track $index) {
-                  <th scope="col">{{ column }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of table()!.rows; track $index) {
-                <tr>
-                  @for (cell of row; track $index; let first = $first) {
-                    @if (first) {
-                      <th scope="row">{{ cell }}</th>
-                    } @else {
-                      <td>{{ cell }}</td>
+      @if (dataRendered()) {
+        <div class="lc-chart-frame__data" [id]="tableId" [class.lc-chart-frame__data--open]="showDataTable()">
+          <div class="lc-chart-frame__data-clip">
+            <div class="lc-chart-frame__data-body">
+              <div class="lc-chart-frame__table-wrap" tabindex="0" role="region" [attr.aria-label]="title()">
+                <table class="lc-chart-frame__table">
+                  <caption class="lc-chart-frame__hidden">{{ title() }}</caption>
+                  <thead>
+                    <tr>
+                      @for (column of table()!.columns; track $index) {
+                        <th scope="col">{{ column }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of table()!.rows; track $index) {
+                      <tr>
+                        @for (cell of row; track $index; let first = $first) {
+                          @if (first) {
+                            <th scope="row">{{ cell }}</th>
+                          } @else {
+                            <td>{{ cell }}</td>
+                          }
+                        }
+                      </tr>
                     }
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       }
     }
@@ -142,6 +148,11 @@ export class LcChartFrameComponent {
   protected readonly hasLegendValues = computed(() => this.legend().some((item) => item.value !== undefined));
   readonly table = input<LcChartTable | null>(null);
   readonly showDataTable = model(false);
+  /** Reste vrai après la première ouverture : le tableau replié reste dans le DOM pour que la fermeture s'anime. */
+  protected readonly dataRendered = linkedSignal<boolean, boolean>({
+    source: this.showDataTable,
+    computation: (open, previous) => open || (previous?.value ?? false),
+  });
   readonly option = input<EChartsCoreOption | null>(null);
   readonly navigation = input<readonly LcChartNavigationSeries[]>([]);
   readonly categoryCount = computed(() => Math.max(0, ...this.navigation().map((series) => series.values.length)));

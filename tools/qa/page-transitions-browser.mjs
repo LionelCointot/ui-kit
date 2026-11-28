@@ -81,6 +81,9 @@ async function capture(page, action) {
         copies: document.querySelectorAll('[inert]').length,
         header: rect('.lc-shell__header'), nav: rect('.lc-shell__nav'),
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        // CA-1 (2026-12-mouvement-complements) : part de la page entrante visible dans <main>, et page ou copie qui recouvre la barre latérale ou l'en-tête.
+        inVis: (() => { const m = document.querySelector('main')?.getBoundingClientRect(); const r = [...document.querySelectorAll('.qa-page')].find((e) => !e.closest('[inert]'))?.getBoundingClientRect(); return m && r ? Math.max(0, Math.min(r.right, m.right) - Math.max(r.left, m.left)) : null; })(),
+        leak: (() => { const m = document.querySelector('main')?.getBoundingClientRect(); return !!m && [[m.left - 8, m.top + m.height / 2], [m.left + m.width / 2, m.top - 8]].some(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.qa-page, [inert]')); })(),
       });
       for (const a of document.getAnimations()) {
         if (window.__anims.has(a)) continue;
@@ -110,6 +113,21 @@ function invariants(label, { frames }, { phone = false } = {}) {
   check(frames.every((f) => f.h1 <= 1), `CA-35 ${label} : un seul h1 hors [inert] / [aria-hidden] à chaque image`, JSON.stringify([...new Set(frames.map((f) => f.h1))]));
   check(frames.every((f) => f.dupIds === 0), `CA-35 ${label} : aucun id en double à chaque image`, `${Math.max(...frames.map((f) => f.dupIds))} doublon(s)`);
   if (phone) check(frames.every((f) => !f.overflow), `CA-31 ${label} : aucun défilement horizontal de la page à chaque image`, `${frames.filter((f) => f.overflow).length} image(s)`);
+}
+/** Empilement iOS (CA-33 téléphone, CA-1 de 2026-12-mouvement-complements sur ordinateur) : `width` = largeur de la zone qui glisse (l'écran à 360 px, <main> à 1280 px). Avancer : l'entrante part de `width` px, l'ancienne recule de 30 % ; reculer : l'inverse. */
+function stackChecks(label, c, sign, width, tokens, { phone = false } = {}) {
+  const entering = c.anims.find((a) => !a.copy && a.props.includes('translate')), leaving = c.anims.find((a) => a.copy && a.props.includes('translate'));
+  check(!!entering && !!leaving, `${label} : les deux pages s'animent`, JSON.stringify({ entering: !!entering, leaving: !!leaving }));
+  if (entering && leaving) {
+    const [inFrom, outTo] = sign > 0 ? [width, -0.3 * width] : [-0.3 * width, width];
+    check(Math.abs(shift(entering.kf[0].translate, width) - inFrom) <= 1 && shift(entering.kf.at(-1).translate, width) === 0, `${label} : la page entrante part de ${Math.round(inFrom)} px et finit à 0`, JSON.stringify(entering.kf));
+    check(Math.abs(shift(leaving.kf.at(-1).translate, width) - outTo) <= 1, `${label} : la page quittée finit à ${Math.round(outTo)} px (page.stack-recede = 30 %)`, JSON.stringify(leaving.kf));
+    check(entering.duration === tokens.ms && leaving.duration === tokens.ms, `${label} : durée = page.stack-duration`, `${entering.duration} / ${leaving.duration}`);
+    check(entering.easing.replace(/\s+/g, '') === tokens.ease, `${label} : courbe = page.stack-easing`, `${entering.easing} / ${tokens.ease}`);
+  }
+  check(c.anims.some((a) => a.kf.some((k) => Math.abs(parseFloat(k.opacity) - tokens.dim) < 0.005)), `${label} : un voile atteint l'opacité page.stack-dim (0,12)`, JSON.stringify(c.anims.map((a) => a.kf.map((k) => k.opacity))));
+  check(c.anims.length > 0 && c.anims.every((a) => a.props.every((k) => OWNED.includes(k))), `CA-5 ${label} : propriétés animées admises seulement`, JSON.stringify([...new Set(c.anims.flatMap((a) => a.props))]));
+  invariants(label, c, { phone });
 }
 const sees = (capture_) => capture_.frames.some((f) => f.copies > 0);
 
@@ -233,20 +251,21 @@ const scenarios = {
     await context.close();
   },
 
-  // CA-33 (ordinateur) + CA-5 : seule la zone de contenu bouge, aux tokens `page.exit-*` / `page.enter-*`.
+  // CA-33 (ordinateur) + CA-5 + CA-1 de 2026-12-mouvement-complements : même niveau = fondu décalé inchangé ; profondeur = empilement dans <main>.
   async bureau() {
-    const { context, page } = await open();
+    const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
     const tokens = { exitMs: await tokenMs(page, '--lc-page-exit-duration'), enterMs: await tokenMs(page, '--lc-page-enter-duration'), exitPx: await tokenPx(page, '--lc-page-exit-offset'), enterPx: await tokenPx(page, '--lc-page-enter-offset'), ease: await tokenRaw(page, '--lc-page-enter-easing') };
     check(tokens.exitMs === 190 && tokens.enterMs === 700 && tokens.exitPx === 16 && tokens.enterPx === 26, 'CA-33 tokens page.* aux valeurs de §5.4.3 (190 ms / 700 ms / 16 px / 26 px)', JSON.stringify(tokens));
-    for (const [label, action, sign] of [['avancer (liste -> détail)', () => page.click('#l-42'), 1], ['reculer (détail -> liste)', () => page.click('#l-list'), -1]]) {
+    // Même niveau (liste <-> Notifications) : inchangé, contenu seul qui bouge.
+    for (const [label, action, sign] of [['même niveau, avancer (liste -> Notifications)', () => page.click('#l-notif'), 1], ['même niveau, reculer (Notifications -> liste)', () => page.click('#l-list'), -1]]) {
       const c = await capture(page, action);
       const exit = c.anims.find((a) => a.copy), enter = c.anims.find((a) => !a.copy && a.props.includes('translate'));
       check(!!exit && !!enter, `CA-33 ordinateur ${label} : la page quittée (copie) et la page entrante s'animent`, JSON.stringify({ exit: !!exit, enter: !!enter }));
       if (!exit || !enter) continue;
       check(exit.props.every((k) => ['opacity', 'translate'].includes(k)) && exit.props.includes('opacity'), `CA-33 ${label} : sortie en fondu + translate individuel`, exit.props.join());
       check(exit.duration === tokens.exitMs && enter.duration === tokens.enterMs, `CA-33 ${label} : durées = tokens page.exit-duration / page.enter-duration`, `${exit.duration} / ${enter.duration}`);
-      check(shift(exit.kf.at(-1).translate, 1100) === -sign * tokens.exitPx, `CA-33 ${label} : la sortie finit à ${-sign * tokens.exitPx} px (page.exit-offset, dans le sens)`, JSON.stringify(exit.kf));
-      check(shift(enter.kf[0].translate, 1100) === sign * tokens.enterPx && shift(enter.kf.at(-1).translate, 1100) === 0, `CA-33 ${label} : l'entrée part de ${sign * tokens.enterPx} px et finit à 0 (page.enter-offset)`, JSON.stringify(enter.kf));
+      check(shift(exit.kf.at(-1).translate, 1280) === -sign * tokens.exitPx, `CA-33 ${label} : la sortie finit à ${-sign * tokens.exitPx} px (page.exit-offset, dans le sens)`, JSON.stringify(exit.kf));
+      check(shift(enter.kf[0].translate, 1280) === sign * tokens.enterPx && shift(enter.kf.at(-1).translate, 1280) === 0, `CA-33 ${label} : l'entrée part de ${sign * tokens.enterPx} px et finit à 0 (page.enter-offset)`, JSON.stringify(enter.kf));
       check(enter.easing.replace(/\s+/g, '') === tokens.ease, 'CA-33 entrée : courbe = page.enter-easing', `${enter.easing} / ${tokens.ease}`);
       const moving = c.frames.filter((f) => f.copies > 0);
       check(moving.length > 5 && moving.every((f) => f.header === c.frames[0].header && f.nav === c.frames[0].nav), `CA-33 ${label} : en-tête et barre latérale immobiles à chaque image`, JSON.stringify([...new Set(moving.map((f) => `${f.header}|${f.nav}`))].slice(0, 3)));
@@ -255,31 +274,19 @@ const scenarios = {
     }
     // Aux tokens : un thème qui change les durées est suivi (aucune valeur en dur).
     await page.addStyleTag({ content: ':root { --lc-page-exit-duration: 410ms; --lc-page-enter-duration: 930ms; }' });
-    const themed = await capture(page, () => page.click('#l-42'));
+    const themed = await capture(page, () => page.click('#l-notif'));
     check(themed.anims.some((a) => a.copy && a.duration === 410) && themed.anims.some((a) => !a.copy && a.duration === 930), 'CA-33 thème : les durées suivent les tokens page.exit-duration (410 ms) et page.enter-duration (930 ms)', JSON.stringify(themed.anims.map((a) => [a.copy, a.duration])));
     await context.close();
+    await depth();
   },
 
   // CA-33 (téléphone, < 768 px) + CA-31 + CA-5 : empilement aux tokens `page.stack-*` dans les deux sens.
   async telephone() {
     const { context, page } = await open('/requests', { viewport: { width: 360, height: 700 } });
-    const tokens = { ms: await tokenMs(page, '--lc-page-stack-duration'), ease: await tokenRaw(page, '--lc-page-stack-easing'), dim: await tokenMs(page, '--lc-page-stack-dim'), recede: 0.3 * 360 };
+    const tokens = { ms: await tokenMs(page, '--lc-page-stack-duration'), ease: await tokenRaw(page, '--lc-page-stack-easing'), dim: await tokenMs(page, '--lc-page-stack-dim'), };
     check(tokens.ms === 500 && tokens.dim === 0.12 && /^cubic-bezier/.test(tokens.ease), 'CA-33 tokens page.stack-* aux valeurs de §5.4.3 (500 ms, voile 0,12, courbe stack)', JSON.stringify(tokens));
     for (const [label, action, sign] of [['avancer (liste -> détail)', () => page.click('#l-42'), 1], ['reculer (détail -> liste)', () => page.click('#l-list'), -1]]) {
-      const c = await capture(page, action);
-      const entering = c.anims.find((a) => !a.copy && a.props.includes('translate')), leaving = c.anims.find((a) => a.copy && a.props.includes('translate'));
-      check(!!entering && !!leaving, `CA-33 téléphone ${label} : les deux pages s'animent`, JSON.stringify({ entering: !!entering, leaving: !!leaving }));
-      if (entering && leaving) {
-        // Avancer : l'entrante vient de la droite (+100 %) et l'ancienne recule de 30 % vers la gauche ; reculer : inverse (l'ancienne revient de -30 %, l'autre repart à +100 %).
-        const [inFrom, outTo] = sign > 0 ? [100 * 3.6, -tokens.recede] : [-tokens.recede, 100 * 3.6];
-        check(Math.abs(shift(entering.kf[0].translate, 360) - inFrom) <= 1 && shift(entering.kf.at(-1).translate, 360) === 0, `CA-33 ${label} : la page entrante part de ${inFrom} px et finit à 0`, JSON.stringify(entering.kf));
-        check(Math.abs(shift(leaving.kf.at(-1).translate, 360) - outTo) <= 1, `CA-33 ${label} : la page quittée finit à ${outTo} px (page.stack-recede = 30 %)`, JSON.stringify(leaving.kf));
-        check(entering.duration === tokens.ms && leaving.duration === tokens.ms, `CA-33 ${label} : durée = page.stack-duration`, `${entering.duration} / ${leaving.duration}`);
-        check(entering.easing.replace(/\s+/g, '') === tokens.ease, `CA-33 ${label} : courbe = page.stack-easing`, `${entering.easing} / ${tokens.ease}`);
-      }
-      check(c.anims.some((a) => a.kf.some((k) => Math.abs(parseFloat(k.opacity) - tokens.dim) < 0.005)), `CA-33 ${label} : un voile atteint l'opacité page.stack-dim (0,12)`, JSON.stringify(c.anims.map((a) => a.kf.map((k) => k.opacity))));
-      check(c.anims.length > 0 && c.anims.every((a) => a.props.every((k) => OWNED.includes(k))), `CA-5 ${label} : propriétés animées admises seulement`, JSON.stringify([...new Set(c.anims.flatMap((a) => a.props))]));
-      invariants(`téléphone ${label}`, c, { phone: true });
+      stackChecks(`CA-33 téléphone ${label}`, await capture(page, action), sign, 360, tokens, { phone: true });
     }
     const themed = await (async () => { await page.addStyleTag({ content: ':root { --lc-page-stack-duration: 830ms; }' }); return capture(page, () => page.click('#l-42')); })();
     check(themed.anims.some((a) => a.duration === 830), 'CA-33 thème : la durée suit le token page.stack-duration (830 ms)', JSON.stringify(themed.anims.map((a) => a.duration)));
@@ -327,6 +334,36 @@ const scenarios = {
     for (const width of [1100, 360]) await reduit(width);
   },
 };
+
+// CA-1 de 2026-12-mouvement-complements : profondeur à 1280 px = empilement dans <main> (largeur mesurée), barre latérale et en-tête immobiles ; `Historique` est la page à max-width.
+async function depth() {
+  const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
+  const stack = { ms: await tokenMs(page, '--lc-page-stack-duration'), ease: await tokenRaw(page, '--lc-page-stack-easing'), dim: await tokenMs(page, '--lc-page-stack-dim') };
+  check(stack.ms === 500 && stack.dim === 0.12 && /^cubic-bezier/.test(stack.ease), 'CA-1 tokens page.stack-* (500 ms, voile 0,12, courbe stack)', JSON.stringify(stack));
+  const mainWidth = () => page.evaluate(() => document.querySelector('main').getBoundingClientRect().width);
+  for (const [label, action, sign, narrow] of [
+    ['/requests -> /requests/42 (lien)', () => page.click('#l-42'), 1, false],
+    ['/requests/42 -> /requests (lien)', () => page.click('#l-list'), -1, false],
+    ['/requests -> /requests/42 (lien, encore)', () => page.click('#l-42'), 1, false],
+    ['/requests/42 -> /requests (history.back())', () => page.evaluate(() => history.back()), -1, false],
+    ['/requests -> /requests/42 (lien, avant la page à max-width)', () => page.click('#l-42'), 1, false],
+    ['/requests/42 -> /requests/42/history, page à max-width (lien)', () => page.click('#l-hist'), 1, true],
+    ['/requests/42/history -> /requests/42, page à max-width (history.back())', () => page.evaluate(() => history.back()), -1, true],
+  ]) {
+    await settled(page).catch(() => {});
+    const w = await mainWidth();
+    const c = await capture(page, action);
+    stackChecks(`CA-1 ordinateur ${label}`, c, sign, w, stack);
+    const moving = c.frames.filter((f) => f.copies > 0);
+    const at = (r) => r.split(',').slice(0, 3).join(); // position et largeur : la hauteur de la barre suit celle de la page
+    check(moving.length > 5 && moving.every((f) => at(f.header) === at(c.frames[0].header) && at(f.nav) === at(c.frames[0].nav)), `CA-1 ${label} : en-tête et barre latérale immobiles à chaque image`, JSON.stringify([...new Set(moving.map((f) => `${at(f.header)}|${at(f.nav)}`))].slice(0, 3)));
+    check(c.frames.every((f) => !f.leak), `CA-1 ${label} : ni page ni copie ne recouvre la barre latérale ou l'en-tête`, `${c.frames.filter((f) => f.leak).length} image(s)`);
+    if (narrow && sign > 0) check(moving[0]?.inVis <= 1, `CA-1 ${label} : aucune partie de la page entrante visible avant son glissement`, `${moving[0]?.inVis} px visibles à la première image`);
+  }
+  await settled(page).catch(() => {});
+  // Liste -> Réglages (même niveau) : voir `bureau`. Lien direct : aucune animation (voir `sens`).
+  await context.close();
+}
 
 async function reduit(width) {
   {

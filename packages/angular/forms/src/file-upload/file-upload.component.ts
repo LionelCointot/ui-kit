@@ -17,7 +17,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { LC_LABELS, LcButtonComponent, LcFillDirective, LcFormatService, LcIconComponent, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcFillDirective, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { neighbourAfterRemoval } from '../shared/focus-after-removal';
 import { fileSizeText } from '../shared/file-display';
 import { dragHasFiles, dragLeftZone, filterFiles, type LcFileRefusal, type LcFileRejectionReason } from '../shared/file-filter';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
@@ -77,7 +78,7 @@ interface RowView {
  */
 @Component({
   selector: 'lc-file-upload',
-  imports: [LcButtonComponent, LcFillDirective, LcIconComponent],
+  imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective],
   template: `
     <div class="lc-file-upload__zone" [class.lc-file-upload__zone--active]="dragging()"
       (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
@@ -91,12 +92,12 @@ interface RowView {
       </button>
     </div>
     @if (full()) {
-      <p class="lc-file-upload__limit" [id]="limitId">{{ limitText() }}</p>
+      <p lcReveal="fade" class="lc-file-upload__limit" [id]="limitId">{{ limitText() }}</p>
     }
     @if (rows().length > 0) {
-      <ul class="lc-file-upload__list" [attr.aria-label]="labels.fileUploadList">
+      <ul class="lc-file-upload__list" [lcFlip]="rows()" [attr.aria-label]="labels.fileUploadList">
         @for (row of rows(); track row.item.id; let index = $index) {
-          <li class="lc-file-upload__row" [class.lc-file-upload__row--error]="row.item.status === 'error'">
+          <li lcReveal class="lc-file-upload__row" [class.lc-file-upload__row--error]="row.item.status === 'error'">
             <div class="lc-file-upload__preview">
               @if (row.preview) {
                 <img [src]="row.preview" alt="" (error)="onPreviewError(row.preview)" />
@@ -135,12 +136,12 @@ interface RowView {
             </div>
             @if (removeLabelVisible()) {
               <button #removeButton lcButton type="button" fillMode="outline" themeColor="neutral" size="small" class="lc-file-upload__remove"
-                [disabled]="disabled()" [attr.aria-label]="row.removeLabel" (click)="onRemove(row.item.id, index)">
+                [disabled]="disabled()" [attr.aria-label]="row.removeLabel" (click)="onRemove(row.item.id, index, $event)">
                 {{ labels.fileUploadRemoveShort }}
               </button>
             } @else {
               <button #removeButton lcButton type="button" iconOnly fillMode="flat" themeColor="neutral"
-                [disabled]="disabled()" [attr.aria-label]="row.removeLabel" (click)="onRemove(row.item.id, index)">
+                [disabled]="disabled()" [attr.aria-label]="row.removeLabel" (click)="onRemove(row.item.id, index, $event)">
                 <lc-icon name="x" />
               </button>
             }
@@ -216,7 +217,7 @@ export class LcFileUploadComponent implements LcFormFieldControl {
   private readonly removeButtons = viewChildren('removeButton', { read: ElementRef<HTMLButtonElement> });
   /** Adresses d'aperçu qui n'ont pas pu se charger : la ligne passe à l'icône d'image indisponible. */
   private readonly brokenPreviews = signal<ReadonlySet<string>>(new Set());
-  private removal: { id: string; index: number } | null = null;
+  private removal: { id: string; index: number; row: Element | null } | null = null;
 
   protected readonly full = computed(() => this.isFull(this.items().length));
   protected readonly describedBy = computed(() => joinIds(this.field?.describedBy()));
@@ -277,16 +278,16 @@ export class LcFileUploadComponent implements LcFormFieldControl {
 
   constructor() {
     // Après un retrait, le focus passe à la ligne suivante, sinon à la précédente, sinon au bouton de choix
-    // (le navigateur le laisserait sur <body>). Si le focus a été déplacé ailleurs entre-temps, on n'y touche pas.
+    // (le navigateur le laisserait sur <body>). La ligne retirée sort encore : elle n'est pas un voisin possible.
     afterRenderEffect(() => {
       const items = this.items();
       const removal = this.removal;
       if (!removal || items.some((item) => item.id === removal.id)) return;
       this.removal = null;
       const active = this.document.activeElement;
-      if (active && active !== this.document.body) return;
-      const buttons = this.removeButtons();
-      (buttons[Math.min(removal.index, buttons.length - 1)] ?? this.chooseButton()).nativeElement.focus();
+      if (active && active !== this.document.body && !removal.row?.contains(active)) return; // focus déplacé ailleurs : on n'y touche pas
+      const buttons = this.removeButtons().map((button) => button.nativeElement);
+      (neighbourAfterRemoval(removal.row, removal.index, buttons) ?? this.chooseButton().nativeElement).focus();
     });
 
     if (isDevMode()) {
@@ -331,8 +332,8 @@ export class LcFileUploadComponent implements LcFormFieldControl {
     this.receive(event.dataTransfer.files);
   }
 
-  protected onRemove(id: string, index: number): void {
-    this.removal = { id, index };
+  protected onRemove(id: string, index: number, event: Event): void {
+    this.removal = { id, index, row: (event.currentTarget as Element).closest('li') };
     this.remove.emit(id);
   }
 

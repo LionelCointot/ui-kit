@@ -1,13 +1,13 @@
 // Acceptation finale du mouvement v2 (spec 2026-12-mouvement-v2) sur le Storybook statique : CA-40 (couches de l'entrée de page), cartes faites main, toast au-dessus de la barre d'onglets (CA-25),
 // entrée de la barre du haut (d05), démo « Foundations/Motion demo » (T17 : rubriques, couches, focus après suppression, console, axe).
 // Valeurs attendues : la spec (§5.4, §10) et talmo-source.md ; les jetons de décalage sont lus dans le navigateur.
-//   node tools/qa/motion-final-browser.mjs [layers|grids|toast|topbar|demo ...]   (STORYBOOK_DIR ou dist/storybook ; la story QA « Page layers » : `npm run build-storybook` d'abord)
+//   node tools/qa/motion-final-browser.mjs [layers|grids|toast|topbar|demo|upload ...]   (STORYBOOK_DIR ou dist/storybook ; la story QA « Page layers » : `npm run build-storybook` d'abord)
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
-import { calm, stable } from './wait.mjs';
+import { calm, removal, removalChecks, stable } from './wait.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -307,6 +307,28 @@ if (!wanted.length || wanted.includes('demo')) {
     await page.waitForSelector('lc-page h1 .lc-visually-hidden:text-is("Tableau de bord")', { state: 'attached' });
     check(true, `démo ${tag} : retour au tableau de bord`);
     check(errors.length === 0, `démo ${tag} : aucune erreur de page ni de console (dont l'annulation de la suppression)`, errors.slice(0, 3).join(' | '));
+    await context.close();
+  }
+}
+
+// CA-4 de 2026-12-mouvement-complements : retrait d'un fichier déposé dans lc-file-upload (story « Forms/File upload — Interactive », dépôt simulé de trois fichiers au plus).
+if (!wanted.length || wanted.includes('upload')) {
+  const ROW = 'lc-file-upload li.lc-file-upload__row';
+  for (const [label, count, index, want] of [['fichier du milieu', 3, 1, 2], ['dernier fichier', 3, 2, 1], ['seul fichier (liste vide)', 1, 0, -1]]) {
+    const { page, context, errors } = await open('forms-file-upload--interactive');
+    await page.waitForSelector('lc-file-upload .lc-file-upload__zone');
+    await page.evaluate((n) => {
+      const dt = new DataTransfer();
+      for (let i = 0; i < n; i += 1) dt.items.add(new File([new Uint8Array(10)], `photo-${i + 1}.png`, { type: 'image/png' }));
+      const zone = document.querySelector('.lc-file-upload__zone');
+      for (const type of ['dragenter', 'dragover', 'drop']) zone.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+    }, count);
+    await page.waitForFunction((n) => document.querySelectorAll('lc-file-upload li.lc-file-upload__row').length === n, count);
+    await idle(page);
+    const exit = await token(page, '--lc-sys-duration-exit');
+    const r = await removal(page, ROW, index, () => page.locator(ROW).nth(index).locator('button').last().click());
+    removalChecks(check, `lc-file-upload, ${label}`, r, exit, want, count > 1 && index < count - 1);
+    check(errors.length === 0, `lc-file-upload, ${label} : aucune erreur de page`, errors.join(' | '));
     await context.close();
   }
 }

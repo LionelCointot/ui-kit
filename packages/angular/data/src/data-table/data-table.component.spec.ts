@@ -886,7 +886,7 @@ describe('LcDataTableComponent', () => {
           return { finished: Promise.resolve(), cancel() {} };
         };
         vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-          return { top: [...document.querySelectorAll('tbody tr')].indexOf(this) * 40 } as DOMRect;
+          return { left: 0, top: [...document.querySelectorAll('tbody tr')].indexOf(this) * 40 } as DOMRect;
         });
         vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
         vi.stubGlobal('getComputedStyle', () => ({
@@ -964,13 +964,13 @@ describe('LcDataTableComponent', () => {
         stubLayout();
         // La rangée se resserre quand la pastille disparaît : le bloc de la liste remonte de 60 à 20.
         vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-          return { top: this.classList.contains('lc-data-table__scroll') ? (document.querySelector('.lc-data-table__chip') ? 60 : 20) : 0 } as DOMRect;
+          return { left: 0, top: this.classList.contains('lc-data-table__scroll') ? (document.querySelector('.lc-data-table__chip') ? 60 : 20) : 0 } as DOMRect;
         });
         await click(el.querySelector<HTMLButtonElement>('.lc-data-table__chip-remove')!);
         await stable();
         const slides = calls.filter((call) => call.target.classList.contains('lc-data-table__scroll'));
         expect(slides).toHaveLength(1);
-        expect(slides[0].keyframes).toEqual([{ transform: 'translateY(40px)' }, { transform: 'none' }]);
+        expect(slides[0].keyframes).toEqual([{ transform: 'translate(0px, 40px)' }, { transform: 'none' }]);
         expect(slides[0].options).toMatchObject({ duration: 200, easing: 'ease-in-out' });
       });
     });

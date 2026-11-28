@@ -5,6 +5,7 @@
 //            /plain (`data: { lcPageTransition: false }`) ; /old-requests (redirectTo requests/42) ; /secret (garde qui redirige vers /notifications) ; '' redirige vers /requests.
 //   page : `.qa-page` (hôte de QaPage) contenant un `h1[tabindex=-1]` (titre de la route), `#note` (champ), `#btn`, `#aud` (audio) et `#play`, les liens `#l-*` ci-dessous et 60 `p.line` (la page défile) ; la page est le seul contenu du routeur.
 //   rubriques de la barre latérale (`lc-nav-list`, `a[lcNavItem] primary`) : « Mes demandes » (/requests), « Notifications » (/notifications) ; en-tête : `strong#hdr-title`.
+//   `Historique` est la page à `max-width` centrée (`.qa-narrow`, 480 px) : CA-1 de 2026-12-mouvement-complements (empilement sur ordinateur, largeur de `main` et non de la page).
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject } from '@angular/core';
@@ -18,7 +19,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
 @Component({
   selector: 'qa-page',
   imports: [RouterLink],
-  host: { class: 'qa-page' },
+  host: { class: 'qa-page', '[class.qa-narrow]': "title === 'Historique'" },
   template: `
     <h1 tabindex="-1">{{ title }}</h1>
     <p><input aria-label="Note" id="note" name="note" placeholder="champ interactif"> <button type="button" id="btn">Bouton</button> <button type="button" id="play" (click)="play()">Lire</button> <audio id="aud" loop [src]="sound"></audio></p>

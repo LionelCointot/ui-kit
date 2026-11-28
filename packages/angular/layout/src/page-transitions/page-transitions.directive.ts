@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ResolveEnd, Router } from '@angular/router';
 import { lcAnimate, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
-import { pathOf } from './page-nav.direction';
+import { lcPathLevel, pathOf } from './page-nav.direction';
 import { LC_PHONE_QUERY } from '../phone-query';
 import { LcPageNav, type LcPageChange } from './page-nav.service';
 
@@ -94,7 +94,7 @@ interface Drag {
 
 /**
  * Transitions entre pages, posée par `lc-app-shell` sur `<main>` : à chaque `LcPageNav.change`, une copie figée de la page quittée (prise au `ResolveEnd`,
- * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : fondu et glissement ; téléphone (< 768 px) : empilement iOS ;
+ * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : empilement en profondeur (niveau d'URL différent), glissement décalé au même niveau ordonné ; téléphone (< 768 px) : empilement iOS ;
  * même niveau sans ordre : fondu. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
  * Un hôte de page `inline` (`<ng-component>`) devient `block` le temps de la transition : `translate` ne s'applique pas à un élément `inline`.
  *
@@ -176,7 +176,10 @@ export class LcPageTransitionsDirective {
     const token = (name: string) => style.getPropertyValue(name).trim();
     const forward = change.direction !== 'back';
     const sign = forward ? 1 : -1;
-    const mode = change.direction === 'same' ? 'fade' : typeof matchMedia === 'function' && matchMedia(LC_PHONE_QUERY).matches ? 'stack' : 'slide';
+    const phone = typeof matchMedia === 'function' && matchMedia(LC_PHONE_QUERY).matches;
+    // Empilement sur téléphone et dès que le niveau d'URL change (ordinateur : en profondeur) ; glissement décalé au même niveau.
+    const mode = change.direction === 'same' ? 'fade' : phone || (change.from !== null && lcPathLevel(change.from) !== lcPathLevel(change.to)) ? 'stack' : 'slide';
+    const width = `${this.host.getBoundingClientRect().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
     const pages = this.pages();
     const recede = signed(token('--lc-page-stack-recede'), -1);
     const dim = parseFloat(token('--lc-page-stack-dim')) || 0;
@@ -186,6 +189,7 @@ export class LcPageTransitionsDirective {
     set(this.host, 'overflow-x', 'clip'); // le glissement ne crée pas de défilement horizontal de la page
     // Un composant routé sans sélecteur s'affiche dans `<ng-component>`, `inline` : `translate` n'y a aucun effet.
     for (const page of pages as HTMLElement[]) if (getComputedStyle(page).display === 'inline') set(page, 'display', 'block');
+    if (mode === 'stack') set(this.host, 'background', 'var(--lc-sys-color-background)'); // sur `<main>`, pas sur la page : une page à `max-width` laisserait voir la copie dans ses marges
     if (mode === 'stack' && forward) {
       for (const page of pages as HTMLElement[]) {
         set(page, 'position', 'relative');
@@ -197,7 +201,7 @@ export class LcPageTransitionsDirective {
     const rise = (duration: LcMotionToken, easing: LcMotionToken | 'exit') => ({ duration, easing });
     const exitTiming = mode === 'stack' ? rise('--lc-page-stack-duration', '--lc-page-stack-easing') : rise('--lc-page-exit-duration', 'exit');
     const enterTiming = mode === 'stack' ? exitTiming : rise('--lc-page-enter-duration', '--lc-page-enter-easing');
-    const from = { stack: forward ? '100% 0' : `${recede} 0`, slide: `${slide.enter} 0` }[mode as 'stack' | 'slide'];
+    const from = { stack: forward ? `${width} 0` : `${recede} 0`, slide: `${slide.enter} 0` }[mode as 'stack' | 'slide'];
     const entering = pages.map((page) => lcAnimate(page, mode === 'fade' ? [{ opacity: 0 }, { opacity: 1 }] : mode === 'slide' ? [{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }] : [{ translate: from }, { translate: '0 0' }], enterTiming));
 
     const removeAt = (animation: Animation, node: Element) => {
@@ -205,7 +209,7 @@ export class LcPageTransitionsDirective {
       animation.finished.then(remove, remove);
     };
     if (snapshot) {
-      if (mode === 'stack' && forward && change.from) this.previous = { url: change.from, pages: snapshot.pages.map((page) => page.cloneNode(true) as Element) };
+      if (phone && mode === 'stack' && forward && change.from) this.previous = { url: change.from, pages: snapshot.pages.map((page) => page.cloneNode(true) as Element) };
       const copy = overlay(COPY, snapshot.rect, mode === 'stack' && forward ? 1 : 2);
       copy.setAttribute('inert', '');
       copy.style.setProperty('overflow', 'clip');
@@ -213,7 +217,7 @@ export class LcPageTransitionsDirective {
       inner.append(...snapshot.pages);
       copy.append(inner);
       this.host.append(copy);
-      const to = mode === 'stack' ? (forward ? `${recede} 0` : '100% 0') : `${slide.exit} 0`;
+      const to = mode === 'stack' ? (forward ? `${recede} 0` : `${width} 0`) : `${slide.exit} 0`;
       const leaving = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : mode === 'slide' ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: to }] : [{ translate: '0 0' }, { translate: to }];
       removeAt(lcAnimate(inner, leaving, exitTiming), copy);
       if (mode === 'stack') {

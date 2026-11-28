@@ -1,12 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy, Component, afterNextRender, ElementRef, TemplateRef, booleanAttribute, computed, contentChildren, effect, inject, input, isDevMode,
+  ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, ElementRef, booleanAttribute, computed, contentChildren, effect, inject, input, isDevMode,
   linkedSignal, model, output, signal, viewChild,
 } from '@angular/core';
-import { LC_LABELS, LC_REVEAL_ANIMATION, LcFormatService, LcIconComponent, LcSkeletonComponent, LcStaggerDirective, lcDataState, lcPrefersReducedMotion, lcUniqueId } from '@lionelcointot/ui-angular';
+import {
+  LC_LABELS, LC_MOTION_MAX_ROWS, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcStaggerDirective, lcDataState, lcUniqueId,
+} from '@lionelcointot/ui-angular';
 import { LcCellDirective } from '../table/cell.directive';
 import { LcSort, LcTableColumn, nextSort } from '../table/table-model';
-import { ariaSort, cellClass, cellText, sortDirection, sortIcon } from '../table/table-shared';
+import { LEAVING_ROWS, ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon } from '../table/table-shared';
 import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './tree-table-model';
 
 /**
@@ -18,7 +20,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
  */
 @Component({
   selector: 'lc-tree-table',
-  imports: [NgTemplateOutlet, LcIconComponent, LcSkeletonComponent],
+  imports: [NgTemplateOutlet, LcFlipDirective, LcIconComponent, LcRevealDirective, LcSkeletonComponent],
   hostDirectives: [LcStaggerDirective],
   template: `
     <div class="lc-table__scroll">
@@ -40,7 +42,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
             }
           </tr>
         </thead>
-        <tbody #body (keydown)="onKeydown($event)" (focusin)="onFocusin($event)" (mousedown)="onMousedown($event)" (click)="onClick($event)" (animationend)="onRevealEnd($event)" (animationcancel)="onRevealEnd($event)">
+        <tbody #body [lcFlip]="flipRows()" (keydown)="onKeydown($event)" (focusin)="onFocusin($event)" (mousedown)="onMousedown($event)" (click)="onClick($event)">
           @if (state() === 'loading') {
             @for (row of skeletonRows; track row) {
               <tr class="lc-tree-table__skeleton-row" role="row">
@@ -49,7 +51,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
             }
           } @else {
           @for (row of rows(); track row.key; let rowIndex = $index) {
-            <tr class="lc-tree-table__row" role="row" [class.lc-reveal]="entering() && rowIndex < revealRows" [style.--lc-reveal-rank]="rowIndex" [attr.aria-level]="row.level" [attr.aria-posinset]="row.position"
+            <tr class="lc-tree-table__row" role="row" [lcReveal]="entryRank(rowIndex) === null ? null : ''" [lcRevealIndex]="entryRank(rowIndex) ?? undefined" [attr.aria-level]="row.level" [attr.aria-posinset]="row.position"
               [attr.aria-setsize]="row.setSize" [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
               [attr.tabindex]="rowIndex === activeIndex() ? 0 : -1" [style.--_level]="row.level - 1">
               @for (view of columnViews(); track view.column.id; let first = $first) {
@@ -145,13 +147,11 @@ export class LcTreeTableComponent<T> {
   protected readonly skeletonRows = [0, 1, 2];
   protected readonly state = computed(() => lcDataState(this.data(), this.loading()));
   protected readonly reloading = computed(() => this.stale() && this.state() === 'ready');
-  /** Lignes de l'entrée en cascade : celles de la première page ; les suivantes, hors écran, apparaissent d'un coup (pas une animation par ligne d'un grand arbre). */
-  protected readonly revealRows = 30;
   /**
-   * Vrai jusqu'à la fin de l'entrée en cascade de l'affichage initial. Ensuite, ni dépli ni repli ne rejouent rien : `lcReveal` (sortie `animate.leave`) garderait
-   * les lignes repliées dans le DOM le temps de leur sortie, et la navigation au clavier, qui vise les lignes par leur position dans le DOM, perdrait le focus.
+   * Première ligne de la cascade d'entrée : 0 à l'arrivée des données, sous la ligne qu'on déplie ensuite (au plus `LC_MOTION_MAX_ROWS` lignes animées).
+   * Les lignes qui sortent (`.lc-leave`) restent dans le DOM le temps de leur sortie : la navigation clavier les saute (`liveRows`) et elles sont inertes (`guardLeavingRows`).
    */
-  protected readonly entering = signal(true);
+  private readonly revealFrom = linkedSignal<'loading' | 'empty' | 'ready', number>({ source: this.state, computation: () => 0 });
   protected readonly captionId = lcUniqueId('tree-table-caption');
   /** Dernière ligne active : sa clé et son index (la clé seule ne distingue pas deux lignes de même identité). */
   private readonly activeRow = signal<{ key: string; index: number } | null>(null);
@@ -181,6 +181,8 @@ export class LcTreeTableComponent<T> {
     });
   });
   protected readonly rows = computed(() => this.model().rows);
+  /** Liste donnée à `lcFlip` : renouvelée quand des lignes apparaissent ou disparaissent, pas à un tri (2 000 glissements d'un coup n'ont aucun sens). */
+  protected readonly flipRows = computed(() => this.rows(), { equal: (a, b) => a.length === b.length });
   /** Index de la seule ligne dans l'ordre de tabulation : la dernière active, sinon la première. */
   protected readonly activeIndex = computed(() => {
     const rows = this.rows();
@@ -191,10 +193,15 @@ export class LcTreeTableComponent<T> {
   });
 
   constructor() {
-    // Mouvement réduit : `motion.css` ne joue aucune entrée, ni fin ni annulation n'arriveront ; l'entrée est close au premier rendu d'un arbre non vide.
-    afterNextRender(() => {
-      if (this.rows().length && lcPrefersReducedMotion()) this.entering.set(false);
-    });
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
+      // Ligne parente : la plus proche au-dessus à un niveau moindre ; elle reprend le focus d'une ligne qui se ferme.
+      const level = Number(row.getAttribute('aria-level'));
+      for (let previous = row.previousElementSibling; previous; previous = previous.previousElementSibling) {
+        if (!previous.matches(LEAVING_ROWS) && Number(previous.getAttribute('aria-level')) < level) return previous as HTMLElement;
+      }
+      return null;
+    }));
     if (isDevMode()) {
       effect(() => {
         if (this.model().truncated) {
@@ -218,7 +225,14 @@ export class LcTreeTableComponent<T> {
     return column.sortable ? sortDirection(this.sort(), column.id) : null;
   }
 
+  /** Rang d'entrée d'une ligne, sinon `null` : pas d'entrée. */
+  protected entryRank(index: number): number | null {
+    const rank = index - this.revealFrom();
+    return rank >= 0 && rank < LC_MOTION_MAX_ROWS ? rank : null;
+  }
+
   protected toggleSort(column: LcTableColumn<T>): void {
+    dropLeavingRows(this.body().nativeElement);
     this.sort.set(nextSort(this.sort(), column.id));
   }
 
@@ -226,13 +240,13 @@ export class LcTreeTableComponent<T> {
   private rowOf(event: Event): { element: HTMLTableRowElement; index: number } | null {
     const element = event.target;
     if (!(element instanceof HTMLTableRowElement) || element.parentElement !== this.body().nativeElement) return null;
-    return { element, index: element.sectionRowIndex };
+    const index = this.liveRows().indexOf(element);
+    return index < 0 ? null : { element, index };
   }
 
-  /** Fin (ou annulation : ligne retirée) de l'entrée d'une ligne ; la dernière de la cascade clôt l'entrée. */
-  protected onRevealEnd(event: AnimationEvent): void {
-    const row = this.rowOf(event);
-    if (row && event.animationName === LC_REVEAL_ANIMATION && row.index >= Math.min(this.rows().length, this.revealRows) - 1) this.entering.set(false);
+  /** Lignes du corps sans celles qui sortent : leur rang est celui du modèle. */
+  private liveRows(): HTMLTableRowElement[] {
+    return Array.from(this.body().nativeElement.rows).filter((row) => !row.matches(LEAVING_ROWS));
   }
 
   protected onFocusin(event: FocusEvent): void {
@@ -248,10 +262,11 @@ export class LcTreeTableComponent<T> {
   protected onClick(event: MouseEvent): void {
     const toggle = event.target instanceof Element ? event.target.closest('.lc-tree-table__toggle') : null;
     const rowElement = toggle?.closest('tr');
-    const row = rowElement ? this.rows()[rowElement.sectionRowIndex] : undefined;
-    if (!rowElement || !row) return;
+    const index = rowElement ? this.liveRows().indexOf(rowElement) : -1;
+    const row = this.rows()[index];
+    if (!row) return;
     // Filet pour un focus donné au bouton sans `mousedown` (lecteur d'écran, automatisation) : la navigation clavier continue.
-    this.focusRow(rowElement.sectionRowIndex);
+    this.focusRow(index);
     this.setExpanded([row], !row.expanded);
   }
 
@@ -297,7 +312,7 @@ export class LcTreeTableComponent<T> {
 
   /** Donne le focus à la ligne d'index donné (sans effet hors des bornes : pas de bouclage). */
   private focusRow(index: number): void {
-    const element = this.body().nativeElement.rows[index];
+    const element = this.liveRows()[index];
     if (!element) return;
     this.markActive(index);
     element.focus();
@@ -313,9 +328,14 @@ export class LcTreeTableComponent<T> {
     const changing = rows.filter((row) => row.hasChildren && row.expanded !== expanded);
     if (changing.length === 0) return;
     const next = new Set<unknown>(this.allExpanded() ? this.model().parentIds : this.expanded());
+    const all = this.rows();
     for (const row of changing) {
-      if (expanded) next.add(row.id);
-      else next.delete(row.id);
+      if (!expanded) {
+        next.delete(row.id);
+        continue;
+      }
+      next.add(row.id);
+      this.revealFrom.set(all.indexOf(row) + 1);
     }
     this.toggled.set(true);
     this.expanded.set(next);
