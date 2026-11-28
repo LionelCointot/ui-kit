@@ -21,7 +21,7 @@ import { lcActiveTab } from './tabbar-tabs';
           @if (tab.icon) {
             <lc-icon [name]="tab.icon" />
           }
-          <span class="lc-tabbar__label">{{ tab.label }}</span>
+          <span class="lc-tabbar__label">{{ tab.tabLabel || tab.label }}</span>
         </a>
       }
       <button #item #more class="lc-tabbar__tab" [class.lc-tabbar__tab--active]="active() === -1" type="button"

@@ -158,7 +158,7 @@ describe('retour au geste et en-tête mobile', () => {
     expect(under.textContent).toBe('Ma liste');
   });
 
-  it('une feuille ouverte bloque le geste', async () => {
+  it('seule une feuille ouverte bloque le geste', async () => {
     const { root, settle, touch } = await setup('/liste', '/liste/42');
     await settle(600);
     const dialog = document.createElement('dialog');
@@ -167,6 +167,13 @@ describe('retour au geste et en-tête mobile', () => {
     touch('pointerdown', 0, 0);
     expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
     dialog.remove();
+  });
+
+  it('sans feuille ouverte, le même geste démarre', async () => {
+    const { root, settle, touch } = await setup('/liste', '/liste/42');
+    await settle(600);
+    touch('pointerdown', 0, 0);
+    expect(root.querySelector('[data-lc-page-copy]')).not.toBeNull();
   });
 
   it('un pointeur souris est ignoré', async () => {
@@ -181,18 +188,6 @@ describe('retour au geste et en-tête mobile', () => {
     const { root, settle, touch } = await setup('/liste', '/liste/42');
     await settle(600);
     touch('pointerdown', 0, 0);
-    expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
-  });
-
-  it('au-dessus d\'un lc-swipe-panels, le geste ne démarre pas', async () => {
-    const { root, settle, touch } = await setup('/liste', '/liste/42');
-    await settle(600);
-    const panels = document.createElement('lc-swipe-panels');
-    const inside = document.createElement('div');
-    panels.append(inside);
-    (document as { elementsFromPoint?: unknown }).elementsFromPoint = () => [inside];
-    touch('pointerdown', 0, 0);
-    delete (document as { elementsFromPoint?: unknown }).elementsFromPoint;
     expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
   });
 

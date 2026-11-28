@@ -328,6 +328,22 @@ const scenarios = {
     }
   },
 
+  // CA-1 (2026-11-mouvement) : un geste qui part de la bande de bord appartient au retour de page, même sur une page à `lcSwipePanel`.
+  async gestePanneaux() {
+    const { context, page } = await open('/requests', TOUCH);
+    await page.click('#l-panels');
+    await settled(page);
+    const cdp = await context.newCDPSession(page);
+    const release = await drag(page, cdp, [[5, 0], [80, 80], [160, 80], [255, 80]]);
+    const mid = { ...(await during(page)), scroll: await page.evaluate(() => document.querySelector('#qa-strip')?.scrollLeft ?? -1) };
+    check(mid.inert && mid.copy === 'Mes demandes' && mid.scroll === 0, 'CA-1 page à panneaux : le geste parti de la bande de bord arme le retour de page, la bande de panneaux ne défile pas', JSON.stringify(mid));
+    await release();
+    await page.waitForFunction(() => document.querySelectorAll('[inert]').length === 0 && document.getAnimations().length === 0, null, { timeout: 4000 }).catch(() => {});
+    const end = await state(page);
+    check(end.url === '/requests' && end.pages === 1, 'CA-1 page à panneaux : le retour a lieu', JSON.stringify(end));
+    await context.close();
+  },
+
   // CA-4 : geste de retour sans page parente titrée (360 px tactile).
   async sansParent() {
     for (const [label, direct] of [['atteint par un empilement', false], ['arrivée directe', true]]) {

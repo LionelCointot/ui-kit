@@ -22,7 +22,7 @@ class HostComponent {
   readonly mode = signal<'auto' | 'side' | 'drawer' | 'none'>('auto');
 }
 
-const entry = (url: string, label: string, primary = true): LcNavEntry => ({ url, label, icon: 'menu', primary });
+const entry = (url: string, label: string, primary = true, active?: boolean): LcNavEntry => ({ url, label, icon: 'menu', primary, active });
 
 describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
   const shown: HTMLStyleElement[] = [];
@@ -116,6 +116,20 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
     expect(bar()!.querySelector('button')!.classList.contains('lc-tabbar__tab--active')).toBe(true);
   });
 
+  it('l\'entrée `active` choisie par l\'application l\'emporte sur l\'URL (CA-14)', async () => {
+    const { fixture, bar, router } = await setup([entry('/a', 'A'), entry('/b', 'B', true, true), entry('/c', 'C')]);
+    await router.navigateByUrl('/a/12');
+    await fixture.whenStable();
+    expect([...bar()!.querySelectorAll('[aria-current="page"]')].map((n) => n.textContent?.trim())).toEqual(['B']);
+  });
+
+  it('`tabLabel` remplace le libellé du lien dans la barre, qui est aussi le nom accessible (WCAG 2.5.3)', async () => {
+    const { bar } = await setup([{ ...entry('/a', 'Mes demandes'), tabLabel: 'Demandes' }, entry('/b', 'Notifications')]);
+    const tabs = [...bar()!.querySelectorAll<HTMLElement>('a.lc-tabbar__tab')];
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Demandes', 'Notifications']);
+    expect(bar()!.querySelector('[aria-label]:not(nav)')).toBeNull();
+  });
+
   it('« Plus » ouvre le tiroir existant', async () => {
     const { fixture, root, bar } = await setup(four);
     const more = bar()!.querySelector('button')!;
@@ -130,6 +144,15 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
 
   // Seuils : l'affichage est une media query CSS (non évaluée par jsdom) ; on lit sa borne dans les feuilles injectées et on l'évalue comme le faux BreakpointObserver.
   const css = () => [...document.querySelectorAll('style')].map((style) => style.textContent).join('');
+
+  it('libellés sur une ligne, taille par le token --lc-tabbar-label-size, ellipse en dernier recours', async () => {
+    await setup(four);
+    const label = /\.lc-tabbar__label[^{,]*\{([^}]*)\}/.exec(css())![1];
+    expect(label).toMatch(/white-space:\s*nowrap/);
+    expect(label).toMatch(/text-overflow:\s*ellipsis/);
+    expect(label).not.toMatch(/overflow-wrap:\s*anywhere/);
+    expect(css()).toMatch(/font-size:\s*var\(--lc-tabbar-label-size,\s*var\(--lc-sys-font-size-xs\)\)/);
+  });
 
   it('la barre est masquée par défaut, affichée par une media query dont la borne est celle de LC_PHONE_QUERY', async () => {
     await setup(four);

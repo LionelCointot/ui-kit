@@ -1,7 +1,7 @@
 import type { LcNavEntry } from '@lionelcointot/ui-angular';
 import { lcActiveTab, lcPrimaryEntries, lcTabbarTabs } from './tabbar-tabs';
 
-const entry = (url: string, primary = true): LcNavEntry => ({ url, label: url, icon: undefined, primary });
+const entry = (url: string, primary = true, active?: boolean): LcNavEntry => ({ url, label: url, icon: undefined, primary, active });
 
 describe('lcTabbarTabs', () => {
   it('garde les rubriques primary, dans l\'ordre, sans doublon d\'adresse', () => {
@@ -40,5 +40,27 @@ describe('lcActiveTab', () => {
 
   it('page hors des onglets : -1 (« Plus » actif)', () => {
     expect(lcActiveTab(tabs, '/parametres')).toBe(-1);
+  });
+
+  describe('entrée active choisie par l\'application', () => {
+    it('`active` à vrai l\'emporte sur l\'URL', () => {
+      const chosen = [entry('/'), entry('/requests'), entry('/building', true, true)];
+      expect(lcActiveTab(chosen, '/requests/12')).toBe(2);
+    });
+
+    it('`active` à faux écarte un onglet que l\'URL désignerait', () => {
+      expect(lcActiveTab([entry('/credit', true, false), entry('/budget')], '/credit/42')).toBe(-1);
+    });
+
+    it('`active` sur une entrée non primary : aucun onglet à marquer, l\'URL décide (le menu marque cette entrée)', () => {
+      const tabs = [entry('/a'), entry('/b')];
+      // L'entrée non primary n'est pas dans `tabs` (lcTabbarTabs la filtre) : seule l'URL joue.
+      expect(lcTabbarTabs([entry('/a'), entry('/x', false, true), entry('/b')])).toHaveLength(2);
+      expect(lcActiveTab(lcTabbarTabs([...tabs, entry('/x', false, true)]), '/b/1')).toBe(1);
+    });
+
+    it('`active` non définie partout : l\'URL décide', () => {
+      expect(lcActiveTab([entry('/credit'), entry('/budget')], '/credit/42')).toBe(0);
+    });
   });
 });

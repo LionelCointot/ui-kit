@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterLink } from '@angular/router';
+import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { LcNavItemComponent } from './nav-item.component';
 import { LcNavListComponent } from './nav-list.component';
 
@@ -25,7 +26,21 @@ const visibleZone = (indicator: HTMLElement) => ({
   height: parseFloat(indicator.style.height) - parseFloat(/inset\(\S+ \S+ (\S+) /.exec(indicator.style.clipPath)![1]),
 });
 
+@Component({
+  imports: [LcNavItemComponent, RouterLink],
+  template: `<a lcNavItem routerLink="/credit" primary tabLabel="Prêts" [active]="true">Mes prêts immobiliers</a>`,
+})
+class TabLabelHostComponent {}
+
 describe('LcNavItemComponent', () => {
+  it('inscrit au registre le libellé court `tabLabel` et l\'entrée `active`, sans toucher au libellé du lien', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'credit', component: BlankComponent }])] });
+    const fixture = TestBed.createComponent(TabLabelHostComponent);
+    await fixture.whenStable();
+    expect(TestBed.inject(LcNavRegistry).items()[0]).toMatchObject({ label: 'Mes prêts immobiliers', tabLabel: 'Prêts', active: true });
+    expect((fixture.nativeElement as HTMLElement).querySelector('a')!.textContent).toContain('Mes prêts immobiliers');
+  });
+
   it('place aria-current="page" sur le lien actif', async () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'credit', component: BlankComponent }, { path: 'parametres', component: BlankComponent }])],

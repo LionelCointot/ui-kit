@@ -17,10 +17,10 @@ import { StoryNavDirective, TABBAR_DEMO_ROUTES } from './app-shell-tabbar-demo.c
     <lc-app-shell data-qa="shell">
       <strong lcShellHeader>QA</strong>
       <ul lcShellNav style="margin:0;padding:0;list-style:none">
-        <li><a lcStoryNav routerLink="/tab-studio" icon="house" [primary]="primary">Studio</a></li>
-        <li><a lcStoryNav routerLink="/tab-planner" icon="calendar" [primary]="primary">Planner</a></li>
-        <li><a lcStoryNav routerLink="/tab-tasks" icon="list-checks" [primary]="primary">Tasks</a></li>
-        <li><a lcStoryNav routerLink="/tab-projects" icon="layout-dashboard" [primary]="primary">Projects</a></li>
+        <li><a lcStoryNav routerLink="/tab-studio" icon="house" [primary]="primary">{{ fr ? 'Accueil' : 'Studio' }}</a></li>
+        <li><a lcStoryNav routerLink="/tab-planner" icon="calendar" [primary]="primary" [tabLabel]="fr ? 'Demandes' : undefined">{{ fr ? 'Mes demandes' : 'Planner' }}</a></li>
+        <li><a lcStoryNav routerLink="/tab-tasks" icon="list-checks" [primary]="primary" [tabLabel]="fr ? 'Immeuble' : undefined">{{ fr ? 'Mon immeuble' : 'Tasks' }}</a></li>
+        <li><a lcStoryNav routerLink="/tab-projects" icon="layout-dashboard" [primary]="primary" [tabLabel]="fr ? 'Alertes' : undefined">{{ fr ? 'Notifications' : 'Projects' }}</a></li>
         <li><a lcStoryNav routerLink="/tab-settings" icon="settings">Settings</a></li>
       </ul>
       <button id="qa-toast" type="button" (click)="toasts.show({ kind: 'success', message: 'Enregistré' })">Toast</button>
@@ -31,6 +31,8 @@ import { StoryNavDirective, TABBAR_DEMO_ROUTES } from './app-shell-tabbar-demo.c
 class QaTabbarComponent {
   protected readonly toasts = inject(LcToastService);
   protected readonly primary = !new URLSearchParams(location.search).has('noprimary');
+  /** `?fr` : libellés français longs dans le menu, libellés courts (`tabLabel`) dans la barre : Accueil, Demandes, Immeuble, Alertes, Plus. */
+  protected readonly fr = new URLSearchParams(location.search).has('fr');
 
   constructor() {
     const router = inject(Router);
