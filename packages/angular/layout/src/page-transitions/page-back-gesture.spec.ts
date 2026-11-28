@@ -148,6 +148,23 @@ describe('retour au geste et en-tête mobile', () => {
     expect(back).toHaveBeenCalledOnce();
   });
 
+  it('sans parent titré : le retour du navigateur arrive après le relâchement, la copie reste jusqu\'à lui et la transition n\'est pas rejouée', async () => {
+    const { root, router, settle, touch } = await setup('/liste', '/direct/profond');
+    // popstate réel : asynchrone, il suit `Location.back()` de quelques dizaines de ms.
+    vi.spyOn(TestBed.inject(Location), 'back').mockImplementation(() => void setTimeout(() => void router.navigateByUrl('/liste'), 60));
+    await settle(600);
+    touch('pointerdown', 0, 0);
+    touch('pointermove', WIDTH * 0.7, 500);
+    touch('pointerup', WIDTH * 0.7, 1000);
+    await settle(10); // animation de relâchement finie, navigation pas encore arrivée
+    expect(root.querySelector('[data-lc-page-copy]')).not.toBeNull();
+    const before = played.length;
+    await settle(200);
+    expect(router.url).toBe('/liste');
+    expect(played.length).toBe(before);
+    expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
+  });
+
   it('niveau 2 atteint par lien direct, parent titré : le fond neutre porte son titre', async () => {
     const { root, settle, touch } = await setup('/liste/42');
     await settle(600);
