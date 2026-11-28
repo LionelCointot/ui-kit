@@ -3,7 +3,7 @@
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
 // Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, entete, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
 // Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts), bouton « ‹ titre parent » (T14) et barre d'onglets (T15).
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
@@ -362,6 +362,24 @@ const scenarios = {
       check(front.below <= 1, `empilement en avant ${label} : la page entrante couvre la hauteur visible de la copie`, `${front.below} px de copie visibles sous la page (copie, page, main : ${front.info})`);
       await second.context.close();
     }
+  },
+
+  // En-tête de la coquille sur téléphone : le titre compact, transparent avant défilement, ne prend aucune place ; le contenu projeté tient sur une ligne, à gauche ; le titre apparaît au défilement.
+  async entete() {
+    const { context, page } = await open('/requests', { viewport: { width: 390, height: 700 } });
+    const rects = () => page.evaluate(() => ({
+      items: [...document.querySelectorAll('[lcShellHeader]')].map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left) }; }),
+      content: Math.round(document.querySelector('.lc-shell__header-content').getBoundingClientRect().left),
+      title: { shown: document.querySelector('.lc-shell__title')?.classList.contains('lc-shell__title--shown'), opacity: getComputedStyle(document.querySelector('.lc-shell__title')).opacity },
+    }));
+    const top = await rects();
+    check(top.items.length === 3 && Math.max(...top.items.map((i) => i.top)) - Math.min(...top.items.map((i) => i.top)) <= 4, 'en-tête 390 px : le contenu projeté tient sur une seule ligne', JSON.stringify(top.items));
+    check(top.items[0].left <= top.content + 1, 'en-tête 390 px : le premier élément projeté commence au bord gauche du contenu', `${top.items[0].left} px, contenu à ${top.content} px`);
+    await page.evaluate(() => scrollTo(0, 600));
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.lc-shell__title--shown') ?? document.documentElement).opacity === '1' && !!document.querySelector('.lc-shell__title--shown'), null, { timeout: 3000 }).catch(() => {});
+    const scrolled = await rects();
+    check(scrolled.title.shown && scrolled.title.opacity === '1', 'en-tête 390 px : le titre apparaît après défilement', JSON.stringify(scrolled.title));
+    await context.close();
   },
 
   // CA-3 : mouvement réduit.

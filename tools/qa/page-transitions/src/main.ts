@@ -100,6 +100,8 @@ const routes: Routes = [
   template: `
     <lc-app-shell navLabel="Rubriques">
       <strong lcShellHeader id="hdr-title">Harnais</strong>
+      <button lcShellHeader type="button" class="hdr-item">Rejouer l'entrée</button>
+      <button lcShellHeader type="button" class="hdr-item">Thème sombre</button>
       <lc-nav-list lcShellNav aria-label="Rubriques">
         <a lcNavItem routerLink="/requests" primary>Mes demandes</a>
         <a lcNavItem routerLink="/notifications" primary>Notifications</a>
