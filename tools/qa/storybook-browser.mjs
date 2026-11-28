@@ -1824,16 +1824,21 @@ async function closePanelsNow(page, label, check) {
     await finishFinite(page, label, check);
   }
 }
-/** Démo pilotée en JavaScript (compteur, canvas, style posé par script) : horloge simulée arrêtée, le clic puis des images de 50 ms simulées ; vrai si le DOM, un canvas ou le nombre d'animations change. */
-async function scriptDriven(page, button) {
-  const snap = () => page.evaluate(() => { const root = document.querySelector('#storybook-root'); return root.outerHTML + [...root.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch { return ''; } }).join() + document.getAnimations().length; });
-  await freezeClock(page);
-  await page.clock.runFor(3000); // le rejeu précédent finit
-  const base = await snap();
+/** Le clic de « Rejouer » et la suite pilotée par minuteries (démos en rAF ou en `setTimeout` : ouverture d'un tiroir 250 ms après, compteur…) sont joués en temps simulé : horloge arrêtée, images de 100 ms simulées
+ *  (1 s au moins, 8 s au plus), arrêt dès que 800 ms simulées se passent sans nouvelle animation ni changement du DOM ou d'un canvas. Les animations du navigateur naissent figées (sonde). Renvoie vrai si le DOM ou un canvas a changé. */
+async function replayInSimulatedTime(page, button) {
+  const state = () => page.evaluate(() => { const root = document.querySelector('#storybook-root'); return [window.__lcMotion.list.length, root.outerHTML + [...root.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch { return ''; } }).join()]; });
+  const [, base] = await state();
   await button.evaluate((b) => b.click());
-  let changed = false;
-  for (let i = 0; i < 12 && !changed; i += 1) { await page.clock.runFor(50); changed = (await snap()) !== base; }
-  await page.clock.resume();
+  let changed = false, last = [0, base], calm = 0;
+  for (let step = 0; step < 80; step += 1) {
+    await page.clock.runFor(100);
+    const now = await state();
+    changed ||= now[1] !== base;
+    calm = now[0] === last[0] && now[1] === last[1] ? calm + 1 : 0;
+    last = now;
+    if (step >= 9 && calm >= 8) break;
+  }
   return changed;
 }
 /** Témoin « normal = anime » de CA-3 : par largeur, story et « Rejouer », le rejeu a-t-il animé en mouvement normal (rempli par le contexte normal, lu par le contexte réduit). */
@@ -1845,7 +1850,7 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
     const t0 = Date.now();
     const page = await context.newPage();
     await installProbe(page); // l'enregistreur de la sonde voit toute animation dès sa création : plus d'attente de leur fin
-    await page.clock.install(); // rAF et minuteries simulés pour les démos pilotées en JavaScript (`scriptDriven`)
+    await page.clock.install(); // rAF et minuteries simulés pour les démos pilotées en JavaScript (`replayInSimulatedTime`)
     const errors = [];
     page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
     page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`)); // CA-16a
@@ -1861,16 +1866,17 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
       const label = `${tag} ${id} « Rejouer » n°${n + 1}/${count}`;
       await finishFinite(page, label, check);
       // Sonde : les animations nées du clic sont figées à leur création puis amenées à 0 et 50 % (puis 100 %) de leur durée active ; propriétés, durée et délai lus sur l'animation, jamais attendus.
-      // Seule attente en temps réel : `quiet` (200 ms sans nouvelle animation) avant de mesurer, sans effet sur les valeurs lues.
-      const r = await probe(page, () => buttons.nth(n).evaluate((b) => b.click()), { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced, quiet: 200 });
+      // Le clic et ce qu'il déclenche par minuteries se jouent en temps simulé (`replayInSimulatedTime`) ; seule attente en temps réel : `quiet` (200 ms sans nouvelle animation) avant de mesurer, sans effet sur les valeurs lues.
+      await freezeClock(page);
+      await page.clock.runFor(3000); // un rejeu précédent (compteur, minuteries) finit
+      let changed = false;
+      const r = await probe(page, async () => { changed = await replayInSimulatedTime(page, buttons.nth(n)); await page.clock.resume(); }, { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced, quiet: 200 });
       const rows = [...r.animations, ...r.chainedInfo].map((a) => ({ ...a, listed: a.props.filter((p) => CA5_ALLOW.some(([names, , pseudoPrefix, only], i) => names.includes(p) && a.matches[i] && (pseudoPrefix === undefined ? !a.pseudo : a.pseudo.startsWith(pseudoPrefix)) && (only === undefined || only === a.kind))) }));
       if (reduced) {
-        const bad = r.animations.filter((a) => a.duration > 0.01 || a.delay > 0.01);
+        const bad = rows.filter((a) => a.duration > 0.01 || a.delay > 0.01); // y compris la seconde étape d'une chaîne (durée 0 admise : elle ne bouge pas)
         const witness = animatedInNormal.get(`${width} ${id} ${n}`) ?? true; // contexte normal absent de la relance : pas de témoin à opposer
-        check(bad.length === 0 && r.chained.length === 0 && witness, `CA-3 ${label} aucune animation en cours après une image, durées et délais ≤ 0,01 ms`, JSON.stringify({ bad: bad.slice(0, 3), chained: r.chained, témoinNormalAnime: witness }));
+        check(bad.length === 0 && witness, `CA-3 ${label} aucune animation en cours après une image, durées et délais ≤ 0,01 ms`, JSON.stringify({ bad: bad.slice(0, 3), témoinNormalAnime: witness }));
       } else {
-        // Une démo sans animation du navigateur : horloge simulée (le DOM ou un canvas change-t-il après le clic ?).
-        const changed = rows.length === 0 && (await scriptDriven(page, buttons.nth(n)));
         animatedInNormal.set(`${width} ${id} ${n}`, rows.length > 0 || changed || REPLAY_NO_EFFECT.has(id));
         if (r.chained.length > 0) console.log(`INFO ${label} chaîne d'animations (${r.chained.join(', ')}) : seconde étape décrite, non mesurée`);
         if (REPLAY_NO_EFFECT.has(id)) console.log(`EXEMPT CA-16b ${label} : ${REPLAY_NO_EFFECT.get(id)}`);
