@@ -1,6 +1,6 @@
 # Spec : refonte des tests de mouvement (temps contrôlé, comportement, captures, WebKit)
 
-- **Statut** : Relue (qa-engineer, 2026-11-28), à valider par l'utilisateur
+- **Statut** : Validée (utilisateur, 2026-11-28)
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-28
 - **ADR liés** : [0011 Système de mouvement](../adr/0011-systeme-de-mouvement.md) (inchangé)
