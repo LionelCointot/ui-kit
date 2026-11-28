@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
-import { installProbe, probe } from './motion-probe.mjs';
+import { freezeClock, installProbe, probe } from './motion-probe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1796,13 +1796,6 @@ const NO_FINITE_ANIMATION = () => !document.getAnimations().some((a) => Number.i
 const finiteIdle = (page, label, check, timeout = 15000) => page.waitForFunction(NO_FINITE_ANIMATION, null, { timeout }).then(() => true, () => { check(false, `${label} animations finies encore en cours après ${timeout} ms`); return false; });
 /** CA-16c : le bandeau accompagne la page Motion et les stories `Animation` (spec 5.4) ; ni Elevation ni le Playground de Reveal n'en ont. */
 const NOTICE = 'Les animations sont réduites par votre système : rien ne bouge dans cette démo.';
-/** Horloge simulée arrêtée (plus rien n'avance en rAF que par `runFor`) ; elle court en temps réel jusqu'ici, on relit l'heure avec une marge croissante si la machine tarde. */
-async function freezeClock(page) {
-  for (const margin of [200, 1000, 5000]) {
-    try { return await page.clock.pauseAt((await page.evaluate(() => Date.now())) + margin); } catch (error) { if (!/fast-forward to the past/.test(error.message)) throw error; }
-  }
-  throw new Error('horloge simulée : arrêt impossible');
-}
 /** Termine d'un coup les animations finies en cours (`finish()`, sans attente de leur durée) : sorties Angular, chaînes ; une expiration est un échec écrit. */
 async function finishFinite(page, label, check) {
   await page.evaluate(async () => {
@@ -1873,7 +1866,7 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
       const r = await probe(page, async () => { changed = await replayInSimulatedTime(page, buttons.nth(n)); await page.clock.resume(); }, { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced, quiet: 200 });
       const rows = [...r.animations, ...r.chainedInfo].map((a) => ({ ...a, listed: a.props.filter((p) => CA5_ALLOW.some(([names, , pseudoPrefix, only], i) => names.includes(p) && a.matches[i] && (pseudoPrefix === undefined ? !a.pseudo : a.pseudo.startsWith(pseudoPrefix)) && (only === undefined || only === a.kind))) }));
       if (reduced) {
-        const bad = rows.filter((a) => a.duration > 0.01 || a.delay > 0.01); // y compris la seconde étape d'une chaîne (durée 0 admise : elle ne bouge pas)
+        const bad = rows.filter((a) => a.duration > 0.01 || a.delay > 0.01 || a.iterations === Infinity); // durée et délai ≤ 0,01 ms, aucune boucle infinie ; toutes les étapes d'une chaîne comprises (durée 0 admise : elle ne bouge pas)
         const witness = animatedInNormal.get(`${width} ${id} ${n}`) ?? true; // contexte normal absent de la relance : pas de témoin à opposer
         check(bad.length === 0 && witness, `CA-3 ${label} aucune animation en cours après une image, durées et délais ≤ 0,01 ms`, JSON.stringify({ bad: bad.slice(0, 3), témoinNormalAnime: witness }));
       } else {
@@ -1884,7 +1877,7 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
         const bad = rows.flatMap((a) => a.props.filter((p) => !CA5_PROPS.has(p) && !a.listed.includes(p)).map((p) => `${a.kind}:${p}@${a.target}`));
         check(bad.length === 0, `CA-5 ${label} propriétés animées (${rows.length} animation(s))`, [...new Set(bad)].join(', '));
         if (width === 360) {
-          const overflow = [...r.points.map((p) => p.overflow), r.final.overflow];
+          const overflow = [...r.points.map((p) => p.overflow), r.final.overflow, ...r.chainedInfo.flatMap((c) => c.overflow)]; // l'animation lancée, puis chaque étape d'une chaîne
           check(!overflow.some(Boolean), `CA-31 ${label} aucun défilement horizontal à 0, 50, 100 %`, JSON.stringify(overflow));
         }
       }
