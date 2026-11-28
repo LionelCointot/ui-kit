@@ -3,6 +3,7 @@
 //   const r = await probe(page, async () => { … action … }, { select, points: [0, .25, .5, .75], shared })
 // L'action lancée, chaque animation retenue (celles dont la cible vérifie `select`) est mise en pause dès sa création, puis `currentTime` est posé
 // explicitement à `délai + point × activeDuration` (une itération si elle est infinie) ; avec `shared`, tous au même instant `point × plus grand endTime` (cascades : on voit les décalages).
+// `styles: ['color']` : propriétés calculées lues en plus, à chaque point, dans `items[i].styles` (couleur d'un flash, par exemple).
 // Résultat : `animations` (durée, délai, fill, courbe… lus sur getComputedTiming / getTiming), `points[i].items` (rectangle réel et opacité calculée de chaque cible, jamais une chaîne transform / translate),
 // `final` (à 100 % : animations finies, cibles encore vivantes ou retirées, focus : une sortie `animate.leave` retire l'élément, son rectangle n'a plus de sens), `reduced` (mouvement réduit émulé).
 // Mouvement réduit : aucune animation ou `activeDuration` nulle est un résultat lisible (`still(r)`).
@@ -43,7 +44,7 @@ const quietWait = ({ ms }) => new Promise((resolve) => {
   })();
 });
 
-const measure = async ({ select, points, shared }) => {
+const measure = async ({ select, points, shared, styles }) => {
   const st = window.__lcMotion;
   st.end();
   const describe = (el) => (el ? `${el.localName}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}` : null);
@@ -59,7 +60,8 @@ const measure = async ({ select, points, shared }) => {
   const targets = [...new Set(kept.map((x) => x.a.effect.target))];
   const read = () => targets.map((el) => {
     const r = el.isConnected ? el.getBoundingClientRect() : null;
-    return { target: describe(el), rect: r && { x: r2(r.x), y: r2(r.y), width: r2(r.width), height: r2(r.height) }, opacity: el.isConnected ? Number(getComputedStyle(el).opacity) : null };
+    const cs = el.isConnected ? getComputedStyle(el) : null;
+    return { target: describe(el), rect: r && { x: r2(r.x), y: r2(r.y), width: r2(r.width), height: r2(r.height) }, opacity: cs ? Number(cs.opacity) : null, ...(styles && { styles: Object.fromEntries(styles.map((p) => [p, cs?.[p] ?? null])) }) };
   });
   const longest = Math.max(0, ...kept.map((x) => (Number.isFinite(x.t.endTime) ? x.t.endTime : x.t.delay + x.span)));
   const out = points.filter((f) => f < 1).map((f) => {
@@ -80,11 +82,11 @@ const measure = async ({ select, points, shared }) => {
 };
 
 /** Lance `action(page)` et mesure ce qu'elle a animé (voir l'en-tête). `quiet` : ms sans nouvelle animation avant de mesurer (attente sans conséquence : tout est déjà figé). */
-export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75], shared = false, quiet = 200 } = {}) {
+export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75], shared = false, quiet = 200, styles } = {}) {
   await page.evaluate(beginRecording, true);
   await action(page);
   await page.evaluate(quietWait, { ms: quiet });
-  return page.evaluate(measure, { select, points, shared });
+  return page.evaluate(measure, { select, points, shared, styles });
 }
 
 /** Mouvement réduit lisible : aucune animation ne dure. */

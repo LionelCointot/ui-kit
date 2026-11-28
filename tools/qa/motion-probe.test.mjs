@@ -104,3 +104,9 @@ run('contrôle : la même page sans mouvement réduit anime', '<style>#a{transit
   assert.equal(r.reduced, false);
   assert.ok(!still(r) && r.animations.length === 1);
 }, { reducedMotion: 'no-preference' });
+
+run('styles : une propriété calculée est lue à chaque point et à la fin (couleur 0 → 255 rouge)', '<div id=a class=b style="color: rgb(0, 0, 0)"></div>', async (page) => {
+  const r = await probe(page, play(page, "document.querySelector('#a').animate({ color: ['rgb(0, 0, 0)', 'rgb(200, 0, 0)'] }, { duration: 1000, easing: 'linear' })"), { styles: ['color'] });
+  assert.deepEqual(r.points.map((p) => p.items[0].styles.color), ['rgb(0, 0, 0)', 'rgb(50, 0, 0)', 'rgb(100, 0, 0)', 'rgb(150, 0, 0)']);
+  assert.equal(r.final.targets[0].styles.color, 'rgb(0, 0, 0)'); // sans fill : retour à la couleur de base
+});
