@@ -325,6 +325,21 @@ const scenarios = {
       check(end.url === (engaged ? '/requests' : '/requests/42') && end.pages === 1 && end.copies === 0, `CA-34a ${label} : état final`, JSON.stringify(end));
       await context.close();
     }
+
+    // Sans page parente titrée : arrivée par empilement, le geste revient à la page quittée ; arrivée directe, il n'est pas armé.
+    for (const [label, direct] of [['atteint par un empilement', false], ['arrivée directe', true]]) {
+      const { context, page } = await open(direct ? '/staff/tickets/7' : '/requests', touch);
+      if (!direct) { await page.click('#l-ticket'); await settled(page); }
+      const cdp = await context.newCDPSession(page);
+      const release = await drag(page, cdp, [[5, 0], [80, 80], [160, 80], [255, 80]]);
+      const mid = await during(page);
+      check(direct ? !mid.inert : mid.inert && mid.copy === 'Mes demandes', `CA-4 sans parent, ${label} : ${direct ? 'le geste n\'est pas armé' : 'la page quittée est dessous (inert)'}`, JSON.stringify(mid));
+      await release();
+      await page.waitForFunction(() => document.querySelectorAll('[inert]').length === 0 && document.getAnimations().length === 0, null, { timeout: 4000 }).catch(() => {});
+      const end = await state(page);
+      check(end.url === (direct ? '/staff/tickets/7' : '/requests') && end.pages === 1 && end.copies === 0, `CA-4 sans parent, ${label} : état final`, JSON.stringify(end));
+      await context.close();
+    }
   },
 
   // Copie figée stylée et page entrante qui couvre <main> (empilement, en avant) : la page courte `QaShort` n'est masquée que par la feuille de son composant, retirée du <head> à sa destruction.
@@ -406,6 +421,12 @@ const scenarios = {
     const scrolled = await rects();
     check(scrolled.title.shown && scrolled.title.opacity === '1', 'en-tête 390 px : le titre apparaît après défilement', JSON.stringify(scrolled.title));
     await context.close();
+    // CA-4 : rechargement sur une rubrique à 2 segments, une fois le menu inscrit : niveau 1, ni bouton retour ni bande de geste.
+    const reloaded = await open('/staff/queue', { viewport: { width: 390, height: 700 } });
+    await reloaded.page.waitForTimeout(100);
+    const back = await reloaded.page.evaluate(() => ({ button: document.querySelectorAll('.lc-shell__back').length, edge: document.querySelectorAll('[data-lc-page-edge]').length }));
+    check(back.button === 0 && back.edge === 0, 'CA-4 rechargement sur une rubrique à 2 segments : pas de bouton retour', JSON.stringify(back));
+    await reloaded.context.close();
   },
 
   // CA-3 : mouvement réduit.

@@ -7,6 +7,7 @@
 //   rubriques de la barre latérale (`lc-nav-list`, `a[lcNavItem] primary`) : « Mes demandes » (/requests), « Notifications » (/notifications) ; en-tête : `strong#hdr-title`.
 //   `Historique` est la page à `max-width` centrée (`.qa-narrow`, 480 px) : CA-1 de 2026-12-mouvement-complements (empilement sur ordinateur, largeur de `main` et non de la page).
 //   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, liens `#l-list` et `#l-deeper`) > /requests/short/deeper (« Plus profond », niveau 3, `QaPage`) ; lien `#l-short` sur `QaPage`.
+//   /staff/queue (« Ma file », 2 segments, 3e rubrique : niveau 1) ; /staff/tickets/:id (« Ticket », sans page parente titrée : niveau 3) ; liens #l-queue et #l-ticket.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject } from '@angular/core';
@@ -32,6 +33,8 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-hist" routerLink="/requests/42/history">Historique 42</a> ·
       <a id="l-short" routerLink="/requests/short">Page courte (styles propres)</a> ·
       <a id="l-notif" routerLink="/notifications">Notifications</a> ·
+      <a id="l-queue" routerLink="/staff/queue">Ma file (rubrique à 2 segments)</a> ·
+      <a id="l-ticket" routerLink="/staff/tickets/7">Ticket 7 (sans parent)</a> ·
       <a id="l-old" routerLink="/old-requests">Ancien lien (redirection)</a> ·
       <a id="l-secret" routerLink="/secret">Secret (garde)</a> ·
       <a id="l-query" routerLink="/requests" [queryParams]="{ tab: 2 }">Même page, ?query</a> ·
@@ -89,6 +92,8 @@ const routes: Routes = [
     ],
   },
   { path: 'notifications', title: 'Notifications', component: QaPage },
+  // Rubrique à 2 segments et détail sans page parente titrée (ni `staff` ni `tickets` n'ont de titre).
+  { path: 'staff', children: [{ path: 'queue', title: 'Ma file', component: QaPage }, { path: 'tickets/:id', title: 'Ticket', component: QaPage }] },
   { path: 'plain', title: 'Sans transition', data: { lcPageTransition: false }, component: QaPage },
   { path: 'old-requests', redirectTo: 'requests/42' },
   { path: 'secret', title: 'Secret', component: QaPage, canActivate: [() => inject(Router).parseUrl('/notifications')] },
@@ -105,6 +110,7 @@ const routes: Routes = [
       <lc-nav-list lcShellNav aria-label="Rubriques">
         <a lcNavItem routerLink="/requests" primary>Mes demandes</a>
         <a lcNavItem routerLink="/notifications" primary>Notifications</a>
+        <a lcNavItem routerLink="/staff/queue" primary>Ma file</a>
       </lc-nav-list>
       <router-outlet />
     </lc-app-shell>
