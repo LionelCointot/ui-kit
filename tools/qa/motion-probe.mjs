@@ -7,6 +7,7 @@
 // Résultat : `animations` (durée, délai, fill, courbe… lus sur getComputedTiming / getTiming), `points[i].items` (rectangle réel et opacité calculée de chaque cible, jamais une chaîne transform / translate),
 // `final` (à 100 % : animations finies, cibles encore vivantes ou retirées, focus : une sortie `animate.leave` retire l'élément, son rectangle n'a plus de sens), `reduced` (mouvement réduit émulé).
 // Mouvement réduit : aucune animation ou `activeDuration` nulle est un résultat lisible (`still(r)`).
+// `match: [sélecteurs]` : `animations[i].matches[j]` dit si la cible vérifie le sélecteur j ; `props` / `pseudo` : propriétés animées et pseudo-élément ; `overflow: true` : `points[i].overflow` et `final.overflow` = défilement horizontal de la page à ce point.
 // `chained` : cibles des animations nées après les `finish()` (chaîne) ; elles ne sont pas mesurées (tout est figé à la création).
 // shortcut: le délai d'une animation CSS n'est vu qu'à l'image suivante (balayage par image) ; les chronologies de défilement sont ignorées.
 
@@ -44,18 +45,22 @@ const quietWait = ({ ms }) => new Promise((resolve) => {
   })();
 });
 
-const measure = async ({ select, points, shared, styles }) => {
+const measure = async ({ select, points, shared, styles, match, overflow }) => {
   const st = window.__lcMotion;
   st.end();
   const describe = (el) => (el ? `${el.localName}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}` : null);
   const r2 = (n) => Math.round(n * 100) / 100;
+  const SKIP = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+  const kindOf = (a) => (a instanceof CSSTransition ? 'transition' : a instanceof CSSAnimation ? 'animation' : 'waapi');
+  // Propriétés animées (noms des images clés), pseudo-élément et, pour chaque sélecteur de `match`, si la cible le vérifie.
+  const extra = (a) => ({ kind: kindOf(a), props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !SKIP.has(k)))], pseudo: a.effect.pseudoElement ?? '', matches: (match ?? []).map((q) => a.effect.target.matches(q)) });
   const kept = st.list.filter((a) => a.effect?.target && a.timeline === document.timeline && (!select || a.effect.target.matches(select))).map((a) => {
     const t = a.effect.getComputedTiming(), raw = a.effect.getTiming();
     const frames = a.effect.getKeyframes();
     // Une CSSAnimation porte sa courbe sur ses images clés (animation-timing-function), l'effet reste `linear` : on retient la courbe effective.
     const easing = t.easing === 'linear' && frames[0]?.easing && frames[0].easing !== 'linear' ? frames[0].easing : t.easing;
     const span = Number.isFinite(t.activeDuration) ? t.activeDuration : t.duration;
-    return { a, t, span, info: { target: describe(a.effect.target), kind: a instanceof CSSTransition ? 'transition' : a instanceof CSSAnimation ? 'animation' : 'waapi', duration: t.duration, delay: t.delay, endDelay: t.endDelay, fill: raw.fill, iterations: t.iterations, direction: t.direction, easing, activeDuration: span, endTime: t.endTime, playbackRate: a.playbackRate } };
+    return { a, t, span, info: { target: describe(a.effect.target), ...extra(a), duration: t.duration, delay: t.delay, endDelay: t.endDelay, fill: raw.fill, iterations: t.iterations, direction: t.direction, easing, activeDuration: span, endTime: t.endTime, playbackRate: a.playbackRate } };
   });
   const targets = [...new Set(kept.map((x) => x.a.effect.target))];
   const read = () => targets.map((el) => {
@@ -66,27 +71,29 @@ const measure = async ({ select, points, shared, styles }) => {
   const longest = Math.max(0, ...kept.map((x) => (Number.isFinite(x.t.endTime) ? x.t.endTime : x.t.delay + x.span)));
   const out = points.filter((f) => f < 1).map((f) => {
     for (const x of kept) x.a.currentTime = shared ? f * longest : x.t.delay + f * x.span;
-    return { f, items: read() };
+    return { f, items: read(), ...(overflow && { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth }) };
   });
   for (const x of kept) { try { x.a.finish(); } catch { x.a.cancel(); } } // boucle infinie : finish() lève
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); // la sortie Angular retire l'élément à la fin de l'animation
   // Animations nées de la fin des autres (chaîne) : jamais enregistrées ni déjà là, donc ni figées ni mesurées ; à vérifier vides ou à mesurer par un second `probe`.
-  const chained = document.getAnimations().filter((a) => a.effect?.target && !st.seen.has(a) && !st.before.has(a)).map((a) => describe(a.effect.target));
+  const late = document.getAnimations().filter((a) => a.effect?.target && !st.seen.has(a) && !st.before.has(a));
+  const chained = late.map((a) => describe(a.effect.target));
   return {
     chained,
+    chainedInfo: late.map((a) => { const t = a.effect.getComputedTiming(); return { target: describe(a.effect.target), duration: t.duration, delay: t.delay, ...extra(a) }; }), // seconde étape d'une chaîne : décrite (propriétés, durée), pas mesurée
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     animations: kept.map((x) => x.info),
     points: out,
-    final: { animations: kept.map((x) => ({ target: x.info.target, playState: x.a.playState })), targets: read().map((v, i) => ({ ...v, connected: targets[i].isConnected })), focus: describe(document.activeElement) },
+    final: { animations: kept.map((x) => ({ target: x.info.target, playState: x.a.playState })), targets: read().map((v, i) => ({ ...v, connected: targets[i].isConnected })), focus: describe(document.activeElement), ...(overflow && { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth }) },
   };
 };
 
 /** Lance `action(page)` et mesure ce qu'elle a animé (voir l'en-tête). `quiet` : ms sans nouvelle animation avant de mesurer (attente sans conséquence : tout est déjà figé). */
-export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75], shared = false, quiet = 200, styles } = {}) {
+export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75], shared = false, quiet = 200, styles, match, overflow } = {}) {
   await page.evaluate(beginRecording, true);
   await action(page);
   await page.evaluate(quietWait, { ms: quiet });
-  return page.evaluate(measure, { select, points, shared, styles });
+  return page.evaluate(measure, { select, points, shared, styles, match, overflow });
 }
 
 /** Mouvement réduit lisible : aucune animation ne dure. */

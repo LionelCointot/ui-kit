@@ -1,4 +1,4 @@
-// Lanceur des vérifications du kit : `npm run qa` (tout) · `-- --failed` (les KO du dernier passage) · `-- --changed` (d'après `git diff` depuis le merge-base avec origin/main) · `-- --only a,b` · `--logs <dossier>` · `--rebuild` · `--no-build` · `--browser chromium|webkit` · `--ca31-page-neuve`.
+// Lanceur des vérifications du kit : `npm run qa` (tout) · `-- --failed` (les KO du dernier passage) · `-- --changed` (d'après `git diff` depuis le merge-base avec origin/main) · `-- --only a,b` · `--logs <dossier>` · `--rebuild` · `--no-build` · `--browser chromium|webkit`.
 // Détails et noms des suites : tools/qa/README.md. Dernier résultat : .qa-last.json (KO par suite et par id).
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -67,7 +67,7 @@ export const readLast = (file) => { try { const v = JSON.parse(readFileSync(file
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const usage = (msg) => { console.error(`${msg}\nUsage : npm run qa -- [--failed | --changed | --only a,b] [--logs dossier] [--no-build | --rebuild] [--browser chromium|webkit] [--ca31-page-neuve]`); process.exit(2); };
+  const usage = (msg) => { console.error(`${msg}\nUsage : npm run qa -- [--failed | --changed | --only a,b] [--logs dossier] [--no-build | --rebuild] [--browser chromium|webkit]`); process.exit(2); };
   const value = (name) => { const v = args[args.indexOf(name) + 1]; if (!v || v.startsWith('--')) usage(`${name} demande une valeur`); return v; };
   const logs = path.resolve(args.includes('--logs') ? value('--logs') : path.join(root, '.qa-logs'));
   const lastFile = path.join(root, '.qa-last.json');
@@ -106,7 +106,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const job = (s) => async () => {
     const prev = args.includes('--failed') ? last[s.nom]?.ko : null; // ids KO connus : relance ciblée si la suite sait les filtrer
     const filtered = prev?.length && s.filtrable ? prev : [];
-    const cmd = [...(filtered.length ? s.cmd.filter((a) => a !== '--hors-mouvement') : s.cmd), ...filtered, ...(s.nom === 'motion' && args.includes('--ca31-page-neuve') ? ['--ca31-page-neuve'] : [])];
+    const cmd = [...(filtered.length ? s.cmd.filter((a) => a !== '--hors-mouvement') : s.cmd), ...filtered];
     const r = await run(cmd, path.join(logs, `${s.nom}.log`), env);
     const ids = r.kos.map(s.id ?? (() => null));
     const ko = r.ok ? [] : ids.length && ids.every(Boolean) && s.filtrable ? [...new Set(ids)] : null;

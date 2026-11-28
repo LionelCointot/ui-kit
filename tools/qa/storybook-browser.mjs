@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
+import { installProbe, probe } from './motion-probe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1795,14 +1796,56 @@ const NO_FINITE_ANIMATION = () => !document.getAnimations().some((a) => Number.i
 const finiteIdle = (page, label, check, timeout = 15000) => page.waitForFunction(NO_FINITE_ANIMATION, null, { timeout }).then(() => true, () => { check(false, `${label} animations finies encore en cours après ${timeout} ms`); return false; });
 /** CA-16c : le bandeau accompagne la page Motion et les stories `Animation` (spec 5.4) ; ni Elevation ni le Playground de Reveal n'en ont. */
 const NOTICE = 'Les animations sont réduites par votre système : rien ne bouge dans cette démo.';
-const chains = new Set(); // stories où une animation démarre après la première image suivant le clic (relevé en mouvement normal, relu en réduit)
-let freshPageCa31 = false; // `--ca31-page-neuve` : ancien mode de CA-31 (page neuve pour chaque « Rejouer »), pour comparer
+/** Horloge simulée arrêtée (plus rien n'avance en rAF que par `runFor`) ; elle court en temps réel jusqu'ici, on relit l'heure avec une marge croissante si la machine tarde. */
+async function freezeClock(page) {
+  for (const margin of [200, 1000, 5000]) {
+    try { return await page.clock.pauseAt((await page.evaluate(() => Date.now())) + margin); } catch (error) { if (!/fast-forward to the past/.test(error.message)) throw error; }
+  }
+  throw new Error('horloge simulée : arrêt impossible');
+}
+/** Termine d'un coup les animations finies en cours (`finish()`, sans attente de leur durée) : sorties Angular, chaînes ; une expiration est un échec écrit. */
+async function finishFinite(page, label, check) {
+  await page.evaluate(async () => {
+    const finite = () => document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending));
+    for (let i = 0; i < 10; i += 1) {
+      const list = finite();
+      if (list.length === 0) return;
+      list.forEach((a) => { try { a.finish(); } catch { /* déjà finie */ } });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+  });
+  return finiteIdle(page, label, check, 1000); // rien ne doit rester : échec écrit sinon
+}
+/** Panneaux modaux laissés ouverts par un « Rejouer » : Échap tant qu'un panneau reste ouvert, leur sortie est terminée par `finishFinite` (aucune attente de durée). */
+async function closePanelsNow(page, label, check) {
+  await finishFinite(page, label, check);
+  for (let i = 0; i < 6 && (await page.evaluate(() => !!document.querySelector('dialog[open], .cdk-overlay-pane'))); i += 1) {
+    await page.keyboard.press('Escape');
+    await finishFinite(page, label, check);
+  }
+}
+/** Démo pilotée en JavaScript (compteur, canvas, style posé par script) : horloge simulée arrêtée, le clic puis des images de 50 ms simulées ; vrai si le DOM, un canvas ou le nombre d'animations change. */
+async function scriptDriven(page, button) {
+  const snap = () => page.evaluate(() => { const root = document.querySelector('#storybook-root'); return root.outerHTML + [...root.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch { return ''; } }).join() + document.getAnimations().length; });
+  await freezeClock(page);
+  await page.clock.runFor(3000); // le rejeu précédent finit
+  const base = await snap();
+  await button.evaluate((b) => b.click());
+  let changed = false;
+  for (let i = 0; i < 12 && !changed; i += 1) { await page.clock.runFor(50); changed = (await snap()) !== base; }
+  await page.clock.resume();
+  return changed;
+}
+/** Témoin « normal = anime » de CA-3 : par largeur, story et « Rejouer », le rejeu a-t-il animé en mouvement normal (rempli par le contexte normal, lu par le contexte réduit). */
+const animatedInNormal = new Map();
 async function motionAnimations(context, base, ids, reduced, width, check) {
   const tag = `${reduced ? 'reduced' : 'normal'} ${width}px`;
   for (const id of ids) {
     if (id.startsWith('foundations-')) continue; // pages de documentation : pas de story d'animation à mesurer
     const t0 = Date.now();
     const page = await context.newPage();
+    await installProbe(page); // l'enregistreur de la sonde voit toute animation dès sa création : plus d'attente de leur fin
+    await page.clock.install(); // rAF et minuteries simulés pour les démos pilotées en JavaScript (`scriptDriven`)
     const errors = [];
     page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
     page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`)); // CA-16a
@@ -1816,84 +1859,30 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
     }
     for (let n = 0; n < count; n += 1) {
       const label = `${tag} ${id} « Rejouer » n°${n + 1}/${count}`;
-      await finiteIdle(page, label, check);
-      // Dans le même `evaluate` que le clic : les animations sont relevées à leur première apparition (certains « Rejouer » démarrent après un rendu Angular).
-      // Fenêtre de relevé : `min` ms au moins (900 ; 400 en réduit sauf chaîne), prolongée tant qu'une nouvelle animation apparaît (`quiet` ms de calme), 4 s au plus (une chaîne de « Rejouer » comme d61 : 300 ms puis 1,4 s) ;
-      // `waitFirst` : tant qu'aucune animation nouvelle n'est apparue, on attend jusqu'à 8 s (démarrage tardif) ; seules comptent les animations absentes de l'instantané pris juste avant le clic.
-      // `scrub` (CA-31) : chaque animation est mise en pause à sa première vue, puis amenée à 0, 50 et 100 % ; sinon on ne touche à rien.
-      // `late` : animations apparues après la première image suivant le clic = chaîne (une animation qui démarre à la fin d'une autre) : la mise en pause la casserait, CA-31 repasse alors sur une page neuve.
-      const scrubRun = async (button, { scrub, allow, min, quiet, waitFirst }) => {
-        const MAX_MS = 4000;
-        const kind = (a) => (a instanceof CSSTransition ? 'transition' : a instanceof CSSAnimation ? 'animation' : 'waapi');
-        const skip = new Set(['offset', 'computedOffset', 'easing', 'composite']);
-        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-        const before = new Set(document.getAnimations());
-        const seen = new Map();
-        // Rejeu piloté en JavaScript (compteur, canvas, style posé par script) : aucune animation du navigateur, mais le DOM ou les pixels d'un canvas changent après le clic.
-        const root = document.querySelector('#storybook-root');
-        const snap = () => root.outerHTML + [...root.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch { return ''; } }).join(); // toDataURL seulement par canvas présent
-        const base = snap();
-        let changed = false;
-        const row = (a) => {
-          const timing = a.effect.getComputedTiming();
-          const target = a.effect.target;
-          const pseudo = a.effect.pseudoElement ?? '';
-          const props = [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !skip.has(k)))];
-          const listed = props.filter((p) => allow.some(([names, selector, pseudoPrefix, only]) => names.includes(p) && target.matches(selector) && (pseudoPrefix === undefined ? !pseudo : pseudo.startsWith(pseudoPrefix)) && (only === undefined || only === kind(a))));
-          return { kind: kind(a), state: a.playState, pending: a.pending, delay: timing.delay, duration: timing.duration, target: `${target.localName}.${String(target.className?.baseVal ?? target.className).split(' ')[0]}${pseudo}`, props, listed };
-        };
-        let lastNew = performance.now();
-        const collect = () => { changed ||= snap() !== base; document.getAnimations().forEach((a) => { if (!before.has(a) && !seen.has(a)) { seen.set(a, row(a)); lastNew = performance.now(); if (scrub) a.pause(); } }); };
-        button.click();
-        const t0 = performance.now();
-        await frame();
-        collect();
-        const early = seen.size;
-        await frame();
-        const running = document.getAnimations().filter((a) => a.playState === 'running' || a.pending).map(row); // une image après l'action
-        for (let now = t0; now - t0 < (waitFirst ? 8000 : MAX_MS) && ((waitFirst && seen.size === 0 && !changed) || (now - t0 < MAX_MS && (now - t0 < min || now - lastNew < quiet))); now = performance.now()) { collect(); await frame(); }
-        collect();
-        const overflow = [];
-        if (scrub) {
-          const finite = [...seen.keys()].filter((a) => Number.isFinite(a.effect.getComputedTiming().endTime));
-          for (const p of [0, 0.5, 1]) {
-            finite.forEach((a) => { a.currentTime = p * a.effect.getComputedTiming().endTime; });
-            overflow.push(document.documentElement.scrollWidth > document.documentElement.clientWidth);
-          }
-          finite.forEach((a) => a.finish());
-        }
-        const rows = [...seen.values()];
-        return { rows, running, overflow, late: rows.length - early, changed };
-      };
-      const win = reduced ? { min: chains.has(id) ? 900 : 400, quiet: 250 } : { min: 900, quiet: 600, waitFirst: true };
-      const got = await buttons.nth(n).evaluate(scrubRun, { scrub: false, allow: CA5_ALLOW, ...win });
+      await finishFinite(page, label, check);
+      // Sonde : les animations nées du clic sont figées à leur création puis amenées à 0 et 50 % (puis 100 %) de leur durée active ; propriétés, durée et délai lus sur l'animation, jamais attendus.
+      // Seule attente en temps réel : `quiet` (200 ms sans nouvelle animation) avant de mesurer, sans effet sur les valeurs lues.
+      const r = await probe(page, () => buttons.nth(n).evaluate((b) => b.click()), { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced, quiet: 200 });
+      const rows = [...r.animations, ...r.chainedInfo].map((a) => ({ ...a, listed: a.props.filter((p) => CA5_ALLOW.some(([names, , pseudoPrefix, only], i) => names.includes(p) && a.matches[i] && (pseudoPrefix === undefined ? !a.pseudo : a.pseudo.startsWith(pseudoPrefix)) && (only === undefined || only === a.kind))) }));
       if (reduced) {
-        const bad = got.rows.filter((r) => r.duration > 0.01 || r.delay > 0.01);
-        check(bad.length === 0 && got.running.length === 0, `CA-3 ${label} aucune animation en cours après une image, durées et délais ≤ 0,01 ms`, JSON.stringify([...got.running, ...bad].slice(0, 3)));
+        const bad = r.animations.filter((a) => a.duration > 0.01 || a.delay > 0.01);
+        const witness = animatedInNormal.get(`${width} ${id} ${n}`) ?? true; // contexte normal absent de la relance : pas de témoin à opposer
+        check(bad.length === 0 && r.chained.length === 0 && witness, `CA-3 ${label} aucune animation en cours après une image, durées et délais ≤ 0,01 ms`, JSON.stringify({ bad: bad.slice(0, 3), chained: r.chained, témoinNormalAnime: witness }));
       } else {
-        if (got.late > 0) chains.add(id);
+        // Une démo sans animation du navigateur : horloge simulée (le DOM ou un canvas change-t-il après le clic ?).
+        const changed = rows.length === 0 && (await scriptDriven(page, buttons.nth(n)));
+        animatedInNormal.set(`${width} ${id} ${n}`, rows.length > 0 || changed || REPLAY_NO_EFFECT.has(id));
+        if (r.chained.length > 0) console.log(`INFO ${label} chaîne d'animations (${r.chained.join(', ')}) : seconde étape décrite, non mesurée`);
         if (REPLAY_NO_EFFECT.has(id)) console.log(`EXEMPT CA-16b ${label} : ${REPLAY_NO_EFFECT.get(id)}`);
-        else check(got.rows.length > 0 || got.changed, `CA-16b ${label} relance une animation`); // CA-16b : « Rejouer » démarre une animation du navigateur, ou change le DOM ou un canvas (démo pilotée en JavaScript)
-        const bad = got.rows.flatMap((r) => r.props.filter((p) => !CA5_PROPS.has(p) && !r.listed.includes(p)).map((p) => `${r.kind}:${p}@${r.target}`));
-        check(bad.length === 0, `CA-5 ${label} propriétés animées (${got.rows.length} animation(s))`, [...new Set(bad)].join(', '));
-      }
-      await closePanels(page);
-      if (width === 360 && !reduced) {
-        // Même page que CA-5 (seconde lecture) ; page neuve seulement pour une chaîne d'animations (`late`), que la mise en pause casserait.
-        let target = page, fresh = null;
-        if (got.late > 0 || freshPageCa31) {
-          if (got.late > 0) console.log(`INFO ${label} chaîne d'animations (${got.late} tardive(s)) : CA-31 sur page neuve`);
-          fresh = await context.newPage();
-          await fresh.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
-          await fresh.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 20000 });
-          target = fresh;
+        else check(rows.length > 0 || changed, `CA-16b ${label} relance une animation`); // CA-16b : « Rejouer » démarre une animation du navigateur, ou change le DOM ou un canvas (démo pilotée en JavaScript)
+        const bad = rows.flatMap((a) => a.props.filter((p) => !CA5_PROPS.has(p) && !a.listed.includes(p)).map((p) => `${a.kind}:${p}@${a.target}`));
+        check(bad.length === 0, `CA-5 ${label} propriétés animées (${rows.length} animation(s))`, [...new Set(bad)].join(', '));
+        if (width === 360) {
+          const overflow = [...r.points.map((p) => p.overflow), r.final.overflow];
+          check(!overflow.some(Boolean), `CA-31 ${label} aucun défilement horizontal à 0, 50, 100 %`, JSON.stringify(overflow));
         }
-        await finiteIdle(target, `${label}${fresh ? ' (page neuve)' : ' (relecture)'}`, check);
-        const scrubbed = await target.getByRole('button', { name: 'Rejouer' }).nth(n).evaluate(scrubRun, { scrub: true, allow: CA5_ALLOW, ...win });
-        await fresh?.close();
-        if (!fresh) await closePanels(page);
-        check(!scrubbed.overflow.some(Boolean), `CA-31 ${label} aucun défilement horizontal à 0, 50, 100 %`, JSON.stringify(scrubbed.overflow));
       }
+      await closePanelsNow(page, label, check);
     }
     // CA-16c : bandeau selon `prefers-reduced-motion` (le contexte porte la préférence)
     if (id.includes('motion') || id.includes('--animation')) {
@@ -2175,8 +2164,7 @@ const browser = await launch();
 let failures = 0;
 try {
   const [mode, ...rest] = process.argv.slice(2);
-  freshPageCa31 = rest.includes('--ca31-page-neuve');
-  const fragments = rest.filter((a) => a !== '--ca31-page-neuve');
+  const fragments = rest;
   if (mode === 'axe') {
     const index = JSON.parse(await readFile(path.join(storybookDir, 'index.json'), 'utf8'));
     const wanted = fragments.length === 0 ? MOTION_AXE_FRAGMENTS : fragments[0] === '--hors-mouvement' ? NEW_STORY_FRAGMENTS : fragments;

@@ -216,13 +216,13 @@ await section('CA-15', async () => {
   // Un flash à chaque changement, relancé (jamais empilé) si un changement arrive pendant le flash.
   const second = await probe(page, bump, { select: '#fl', points: [0] });
   check(second.animations.length === 1 && second.chained.length === 0, 'CA-15 second changement : un nouveau flash');
-  // Un changement pendant un flash en cours : la première animation est avancée à 500 ms par la sonde (temps posé, aucune attente), puis relancée.
+  // Un changement pendant un flash en cours (l'ancien flash est remplacé, le nouveau repart de 0, une seule animation) : la première animation est avancée à 500 ms par la sonde (temps posé, aucune attente), puis relancée.
   await click(page, 'bump');
   await page.waitForFunction(() => document.getElementById('fl').getAnimations().length > 0);
   const advanced = await page.evaluate(() => { const a = document.getElementById('fl').getAnimations()[0]; a.pause(); a.currentTime = 500; window.__first = a; return a.currentTime; });
   const third = await probe(page, bump, { select: '#fl', points: [0] });
   const old = await page.evaluate(() => ({ state: window.__first.playState, time: window.__first.currentTime }));
-  check(advanced === 500 && third.animations.length === 1 && third.chained.length === 0 && (old.state === 'idle' || old.time < 500), 'CA-15 changement pendant un flash : relancé (l\'ancien flash est remplacé, le nouveau repart de 0), une seule animation', JSON.stringify({ advanced, old, animations: third.animations.length }));
+  check(advanced === 500 && third.animations.length === 1 && third.chained.length === 0 && (old.state === 'idle' || old.time < 500), 'CA-15 changement pendant un flash : relancé, une seule animation en cours', JSON.stringify({ advanced, old, animations: third.animations.length }));
   check(errors.length === 0, 'erreurs de page (flash)', errors.join(' ; '));
   await context.close();
 });

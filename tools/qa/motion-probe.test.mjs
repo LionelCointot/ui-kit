@@ -16,7 +16,7 @@ const BOX = '<style>body{margin:0}.b{position:absolute;top:0;left:0;width:50px;h
 const run = (name, html, fn, context = {}) => test(name, async (t) => {
   if (missing) return t.skip('moteur absent');
   const ctx = await browser.newContext(context);
-  try { const page = await ctx.newPage(); await installProbe(page); await page.route('http://probe.test/', (route) => route.fulfill({ contentType: 'text/html', body: BOX + html })); await page.goto('http://probe.test/'); await fn(page); } finally { await ctx.close(); }
+  try { const page = await ctx.newPage(); await installProbe(page); await page.route('http://probe.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' + BOX + html })); await page.goto('http://probe.test/'); await fn(page); } finally { await ctx.close(); }
 });
 const lefts = (r) => r.points.map((p) => p.items[0].rect.x);
 const closeTo = (got, want, label) => got.forEach((g, i) => assert.ok(Math.abs(g - want[i]) <= 1, `${label} point ${i} : ${g} attendu ${want[i]}`));
@@ -109,4 +109,11 @@ run('styles : une propriété calculée est lue à chaque point et à la fin (co
   const r = await probe(page, play(page, "document.querySelector('#a').animate({ color: ['rgb(0, 0, 0)', 'rgb(200, 0, 0)'] }, { duration: 1000, easing: 'linear' })"), { styles: ['color'] });
   assert.deepEqual(r.points.map((p) => p.items[0].styles.color), ['rgb(0, 0, 0)', 'rgb(50, 0, 0)', 'rgb(100, 0, 0)', 'rgb(150, 0, 0)']);
   assert.equal(r.final.targets[0].styles.color, 'rgb(0, 0, 0)'); // sans fill : retour à la couleur de base
+});
+
+run('match, props, pseudo, overflow : propriétés animées, sélecteurs vérifiés et défilement horizontal à chaque point', '<div id=a class=b></div><div id=wide style="position:absolute;top:100px;left:0;width:100px;height:10px"></div>', async (page) => {
+  const r = await probe(page, play(page, "document.querySelector('#a').animate({ opacity: [1, 0.5], left: ['0px', '200px'] }, { duration: 1000 }); document.querySelector('#wide').animate({ width: ['100px', '5000px'] }, { duration: 1000 })"), { select: '#a, #wide', match: ['#a', '.zzz'], overflow: true, points: [0, 1 / 2 + 0.01] });
+  const a = r.animations.find((x) => x.target === 'div#a.b');
+  assert.deepEqual([a.props.sort(), a.pseudo, a.matches], [['left', 'opacity'], '', [true, false]]);
+  assert.deepEqual(r.points.map((p) => p.overflow), [false, true]); // la page déborde dès que la largeur dépasse la fenêtre
 });
