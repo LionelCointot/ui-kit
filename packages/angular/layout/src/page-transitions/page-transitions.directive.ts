@@ -274,7 +274,8 @@ export class LcPageTransitionsDirective {
   /** Sans page de retour connue (ni parent titré, ni page quittée par un empilement), le geste n'est pas armé : le bouton garde `Location.back()`. */
   protected onDown(event: PointerEvent): void {
     const edge = (event.target as Element).closest?.(`[${EDGE}]`);
-    if (!edge || this.drag || this.backTarget() === null || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked(event)) return;
+    const target = this.backTarget();
+    if (!edge || this.drag || target === null || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked(event)) return;
     this.settle();
     const rect = this.host.getBoundingClientRect();
     const style = getComputedStyle(this.host);
@@ -295,7 +296,7 @@ export class LcPageTransitionsDirective {
     under.style.setProperty('overflow', 'clip');
     const inner = document.createElement('div');
     inner.style.setProperty('block-size', '100%');
-    if (this.previous && pathOf(this.previous.url) === pathOf(this.backTarget()!)) {
+    if (this.previous && pathOf(this.previous.url) === pathOf(target)) {
       inner.append(...this.previous.pages.map((page) => page.cloneNode(true)), ...this.previous.sheets.map((sheet) => sheet.cloneNode(true)));
     } else {
       for (const [name, value] of Object.entries({ padding: 'var(--lc-sys-space-4)', 'box-sizing': 'border-box', background: 'var(--lc-sys-color-background)', color: 'var(--lc-sys-color-on-surface-variant)', 'font-weight': 'var(--lc-sys-font-weight-semibold)' })) inner.style.setProperty(name, value);
