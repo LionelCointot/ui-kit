@@ -1,0 +1,87 @@
+// Sonde de mouvement WAAPI (spec 2026-12-tests-mouvement, §5 a) : le temps est posé, jamais attendu.
+//   await installProbe(page)                                     avant la navigation : l'enregistreur capte les animations dès leur création, y compris celles déjà finies à la lecture
+//   const r = await probe(page, async () => { … action … }, { select, points: [0, .25, .5, .75], shared })
+// L'action lancée, chaque animation retenue (celles dont la cible vérifie `select`) est mise en pause dès sa création, puis `currentTime` est posé
+// explicitement à `délai + point × activeDuration` (une itération si elle est infinie) ; avec `shared`, tous au même instant `point × plus grand endTime` (cascades : on voit les décalages).
+// Résultat : `animations` (durée, délai, fill, courbe… lus sur getComputedTiming / getTiming), `points[i].items` (rectangle réel et opacité calculée de chaque cible, jamais une chaîne transform / translate),
+// `final` (à 100 % : animations finies, cibles encore vivantes ou retirées, focus : une sortie `animate.leave` retire l'élément, son rectangle n'a plus de sens), `reduced` (mouvement réduit émulé).
+// Mouvement réduit : aucune animation ou `activeDuration` nulle est un résultat lisible (`still(r)`).
+// shortcut: les animations déclenchées après la fin d'une autre (chaîne) n'apparaissent pas, tout est figé à la création ; le délai d'une animation CSS n'est vu qu'à l'image suivante (balayage par image) ; les chronologies de défilement sont ignorées.
+
+/** Enregistreur posé par `addInitScript` : enveloppe `Element.prototype.animate`, écoute `animationstart` / `transitionrun` (sur window : `document.open()` efface les écouteurs du document), balaie `document.getAnimations()` à chaque image. */
+const recorder = () => {
+  if (window.__lcMotion) return;
+  const st = { on: false, freeze: false, list: [], seen: new Set(), before: new Set() };
+  const take = (a) => {
+    if (!st.on || !a?.effect?.target || st.seen.has(a) || st.before.has(a)) return;
+    st.seen.add(a); st.list.push(a);
+    if (st.freeze) a.pause();
+  };
+  const sweep = () => { if (!st.on) return; document.getAnimations().forEach(take); requestAnimationFrame(sweep); };
+  const animate = Element.prototype.animate;
+  Element.prototype.animate = function (...args) { const a = animate.apply(this, args); take(a); return a; };
+  for (const type of ['animationstart', 'transitionrun']) window.addEventListener(type, (e) => { if (e.target instanceof Element) e.target.getAnimations().forEach(take); }, true);
+  /** Démarre un enregistrement : les animations déjà en cours (boucles infinies) sont ignorées. */
+  st.begin = (freeze) => { st.before = new Set(document.getAnimations()); st.list = []; st.seen = new Set(); st.on = true; st.freeze = freeze; requestAnimationFrame(sweep); };
+  st.end = () => { document.getAnimations().forEach(take); st.on = false; };
+  window.__lcMotion = st;
+};
+
+/** À appeler avant la navigation (ou le `setContent`) de la page. */
+export const installProbe = (page) => page.addInitScript(recorder);
+
+/** Début d'enregistrement hors sonde (fidelite) : rien n'est figé, `window.__lcMotion.list` reçoit toute animation créée ensuite. */
+export const beginRecording = (freeze = false) => window.__lcMotion.begin(freeze);
+
+const quietWait = ({ ms }) => new Promise((resolve) => {
+  const st = window.__lcMotion;
+  let count = -1, since = performance.now();
+  (function tick() {
+    if (st.list.length !== count) { count = st.list.length; since = performance.now(); }
+    if (performance.now() - since >= ms) resolve(count); else setTimeout(tick, 25);
+  })();
+});
+
+const measure = async ({ select, points, shared }) => {
+  const st = window.__lcMotion;
+  st.end();
+  const describe = (el) => (el ? `${el.localName}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}` : null);
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const kept = st.list.filter((a) => a.effect?.target && a.timeline === document.timeline && (!select || a.effect.target.matches(select))).map((a) => {
+    const t = a.effect.getComputedTiming(), raw = a.effect.getTiming();
+    const frames = a.effect.getKeyframes();
+    // Une CSSAnimation porte sa courbe sur ses images clés (animation-timing-function), l'effet reste `linear` : on retient la courbe effective.
+    const easing = t.easing === 'linear' && frames[0]?.easing && frames[0].easing !== 'linear' ? frames[0].easing : t.easing;
+    const span = Number.isFinite(t.activeDuration) ? t.activeDuration : t.duration;
+    return { a, t, span, info: { target: describe(a.effect.target), kind: a instanceof CSSTransition ? 'transition' : a instanceof CSSAnimation ? 'animation' : 'waapi', duration: t.duration, delay: t.delay, endDelay: t.endDelay, fill: raw.fill, iterations: t.iterations, direction: t.direction, easing, activeDuration: span, endTime: t.endTime, playbackRate: a.playbackRate } };
+  });
+  const targets = [...new Set(kept.map((x) => x.a.effect.target))];
+  const read = () => targets.map((el) => {
+    const r = el.isConnected ? el.getBoundingClientRect() : null;
+    return { target: describe(el), rect: r && { x: r2(r.x), y: r2(r.y), width: r2(r.width), height: r2(r.height) }, opacity: el.isConnected ? Number(getComputedStyle(el).opacity) : null };
+  });
+  const longest = Math.max(0, ...kept.map((x) => (Number.isFinite(x.t.endTime) ? x.t.endTime : x.t.delay + x.span)));
+  const out = points.filter((f) => f < 1).map((f) => {
+    for (const x of kept) x.a.currentTime = shared ? f * longest : x.t.delay + f * x.span;
+    return { f, items: read() };
+  });
+  for (const x of kept) { try { x.a.finish(); } catch { x.a.cancel(); } } // boucle infinie : finish() lève
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); // la sortie Angular retire l'élément à la fin de l'animation
+  return {
+    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    animations: kept.map((x) => x.info),
+    points: out,
+    final: { animations: kept.map((x) => ({ target: x.info.target, playState: x.a.playState })), targets: read().map((v, i) => ({ ...v, connected: targets[i].isConnected })), focus: describe(document.activeElement) },
+  };
+};
+
+/** Lance `action(page)` et mesure ce qu'elle a animé (voir l'en-tête). `quiet` : ms sans nouvelle animation avant de mesurer (attente sans conséquence : tout est déjà figé). */
+export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75], shared = false, quiet = 200 } = {}) {
+  await page.evaluate(beginRecording, true);
+  await action(page);
+  await page.evaluate(quietWait, { ms: quiet });
+  return page.evaluate(measure, { select, points, shared });
+}
+
+/** Mouvement réduit lisible : aucune animation ne dure. */
+export const still = (result) => result.animations.every((a) => a.activeDuration === 0);
