@@ -91,3 +91,30 @@
 
 ## 13. Relectures et écarts
 - 2026-11-28, `qa-engineer` (relecture) : deux mécanismes de temps contrôlé (WAAPI et horloge simulée pour le rAF) ; enregistreur posé avant l'action pour les animations déjà finies ; lecture à 100 % sur l'état final (sorties Angular) ; `pixelmatch` au lieu de `toHaveScreenshot` (absent hors `@playwright/test`) ; références par plateforme (décision : Linux / Chrome seulement) ; lanceur commun avant la migration ; `fidelite` hors WebKit ; liste figée des critères extraite avant tout code ; cible de durée de `motion` chiffrée après mesure ; découpage réévalué (migration par famille).
+
+### Mesures T1 (2026-11-28)
+
+Suite `motion` (`node tools/qa/storybook-browser.mjs motion`, ce que lance `run.mjs`), seule, machine sans autre charge, Chrome 158 (canal chrome de Playwright), Storybook construit depuis cette branche ; chronomètre par section (copie jetable du script, non versionnée). Total **851 s** (14 min 12 s) pour 1 512 vérifications OK.
+
+| Section (6 contextes : normal, réduit, forcé × 1 280 / 360 px) | Durée | Part |
+|---|---|---|
+| Boucle générale des stories d'animation (CA-3, 5, 16, 31 ; 37 stories × 4 contextes) | 583 s | 68 % |
+| Panneaux CA-7 / CA-8 (entrée, fermeture, réouverture) | 136 s | 16 % |
+| Listes (`motionList`, CA-20 à CA-26) | 46 s | 5 % |
+| Indicateurs (`motionIndicators`) | 29 s | 3 % |
+| Tables (`motionTables`) | 17 s | 2 % |
+| `lc-data-table` téléphone + cascade 1 280 px | 15 s | 2 % |
+| CA-7b retournement | 11 s | 1 % |
+| CA-6 boutons | 6 s | 1 % |
+| `lcReveal` / `lcStagger` | 5 s | 1 % |
+| Calendrier | 3 s | < 1 % |
+
+Par contexte : normal 360 px 311 s, normal 1 280 px 213 s, réduit 1 280 px 128 s, réduit 360 px 123 s, forcé 1 280 px 45 s, forcé 360 px 30 s. Stories les plus longues de la boucle générale (4 contextes) : `overlays-sheet` 38 s, `layout-app-shell` 36 s, `feedback-status-badge` 35 s, `data-data-table` 34 s, `data-kpi-card` 33 s, `forms-date-input` 28 s ; moyenne 15,7 s par story. Le temps passe dans les attentes en temps réel de la fin des animations (le « Rejouer » est attendu deux fois par story).
+
+**Cible chiffrée** (CA-7) : **≤ 300 s** pour `motion` complète, soit − 65 % (objectif O5 « moins de 5 minutes ») ; plancher d'acceptation : ≤ 425 s (moitié de 851 s). Le levier principal est la boucle générale (583 s) : en temps contrôlé, elle ne doit plus attendre les animations en temps réel, et les stories déjà vérifiées par une suite ciblée (CA-5 par `reveal`, `indicators`, `fill-draw`…) sortent du dédoublonnage.
+
+KO de la mesure : `CA-26 reduced 360px défilement du conteneur conservé` (préexistant, voir ci-dessous) et, une fois, `CA-3 reduced 360px feedback-spinner--animation « Rejouer »` (animation encore `pending` après une image : faux échec de charge déjà connu, §1).
+
+### Diagnostic CA-26 (T1)
+
+Le KO est **dans le composant**, pas dans le test. Reproduction : `motionList` seule à 360 px en mouvement réduit, trois fois de suite : `scrollTop` du conteneur `.lc-data-table__scroll` 60 → **108** après le filtre « Beta », → 60 après le retrait. Normal 360 px : 60 → 60 → 60 (OK). Preuve de la cause : avec `overflow-anchor: none` posé sur le conteneur, la même séquence en réduit donne 60 → 60 → 60 (OK). Cause : `data-table.component.ts` (effet autour de la ligne 256) ne rétablit le `scrollTop` que sur la branche animée (`if (!changed || lcPrefersReducedMotion()) return;` précède la sauvegarde / restauration) ; en mouvement réduit les lignes sont remplacées à la volée, le corps n'est pas masqué, et l'ancrage de défilement du navigateur décale le conteneur de + 48 px. Le test vérifie un comportement voulu (position conservée, tolérance 8 px) : il reste tel quel. Correctif à part (CA-8) : soit sauvegarder / restaurer `scrollTop` aussi en réduit, soit `overflow-anchor: none` sur `.lc-data-table__scroll` ; le test qui échoue avant est déjà `CA-26 … défilement du conteneur conservé` (relance : `motionList` à 360 px réduit).
