@@ -55,9 +55,10 @@ describe('lcNavStep : rang exact', () => {
     expect(forward.direction).toBe('forward');
     expect(lcNavStep({ urls: ['/requests/new'], index: 0 }, { url: '/requests', trigger: 'imperative' }, order).direction).toBe('back');
   });
-  it('le préfixe le plus long l’emporte pour une sous-page', () => {
-    const h = { urls: ['/requests/new'], index: 0 };
-    expect(lcNavStep(h, { url: '/requests/12/edit', trigger: 'imperative' }, ['/requests', '/requests/new']).direction).toBe('forward');
+  it('même niveau : le préfixe le plus long donne le rang (/a/b/c sous /a/b, pas sous /a)', () => {
+    const order = ['/a', '/a/b'];
+    expect(lcNavStep({ urls: ['/a/b/c'], index: 0 }, { url: '/a/x/y', trigger: 'imperative' }, order).direction).toBe('back');
+    expect(lcNavStep({ urls: ['/a/x/y'], index: 0 }, { url: '/a/b/c', trigger: 'imperative' }, order).direction).toBe('forward');
   });
 });
 
