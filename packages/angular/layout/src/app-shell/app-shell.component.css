@@ -144,7 +144,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    /* Le titre (transparent tant que la page n'a pas défilé) cède sa place d'abord : le contenu projeté ne doit jamais être écrasé par un texte invisible. */
+    /* Transparent tant que la page n'a pas défilé, il sort du flux : un texte invisible ne prend ni place ni espacement au contenu projeté (qui tient sur une ligne). */
+    position: absolute;
+    pointer-events: none;
     flex: 0 100 auto;
     font-weight: var(--lc-sys-font-weight-semibold);
     opacity: 0;
@@ -153,6 +155,8 @@
 
   .lc-shell__title--shown {
     /* Visible, le titre garde de quoi montrer quelques caractères et l'ellipse, même devant un contenu projeté large. */
+    position: static;
+    pointer-events: auto;
     min-inline-size: var(--lc-sys-space-12);
     opacity: 1;
   }

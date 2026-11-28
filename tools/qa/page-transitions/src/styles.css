@@ -1,4 +1,5 @@
 body { margin: 0; font: 16px/1.4 system-ui, sans-serif; }
 .qa-page { display: block; padding: 16px 24px; min-height: calc(100vh - 48px); box-sizing: border-box; }
 @media (max-width: 767px) { .qa-page { padding: 12px; } }
+.qa-short { min-height: 0; }
 .qa-narrow { max-width: 480px; margin-inline: auto; }

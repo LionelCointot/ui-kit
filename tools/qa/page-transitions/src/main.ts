@@ -6,6 +6,7 @@
 //   page : `.qa-page` (hôte de QaPage) contenant un `h1[tabindex=-1]` (titre de la route), `#note` (champ), `#btn`, `#aud` (audio) et `#play`, les liens `#l-*` ci-dessous et 60 `p.line` (la page défile) ; la page est le seul contenu du routeur.
 //   rubriques de la barre latérale (`lc-nav-list`, `a[lcNavItem] primary`) : « Mes demandes » (/requests), « Notifications » (/notifications) ; en-tête : `strong#hdr-title`.
 //   `Historique` est la page à `max-width` centrée (`.qa-narrow`, 480 px) : CA-1 de 2026-12-mouvement-complements (empilement sur ordinateur, largeur de `main` et non de la page).
+//   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, liens `#l-list` et `#l-deeper`) > /requests/short/deeper (« Plus profond », niveau 3, `QaPage`) ; lien `#l-short` sur `QaPage`.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject } from '@angular/core';
@@ -29,6 +30,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-42" routerLink="/requests/42">Demande 42</a> ·
       <a id="l-43" routerLink="/requests/43">Demande 43</a> ·
       <a id="l-hist" routerLink="/requests/42/history">Historique 42</a> ·
+      <a id="l-short" routerLink="/requests/short">Page courte (styles propres)</a> ·
       <a id="l-notif" routerLink="/notifications">Notifications</a> ·
       <a id="l-old" routerLink="/old-requests">Ancien lien (redirection)</a> ·
       <a id="l-secret" routerLink="/secret">Secret (garde)</a> ·
@@ -49,6 +51,20 @@ export class QaPage {
   protected skip(): void { void this.router.navigateByUrl('/notifications', { skipLocationChange: true }); }
 }
 
+/** Page courte dont un élément n'est masqué que par la feuille de style du composant (retirée du `<head>` quand la page est détruite) : CA de la copie figée stylée et de la page entrante qui couvre `main`. */
+@Component({
+  selector: 'qa-short',
+  imports: [RouterLink],
+  host: { class: 'qa-page qa-short' },
+  template: `
+    <h1 tabindex="-1">Courte</h1>
+    <p class="qa-hidden">Masqué par le style du composant</p>
+    <p><a id="l-list" routerLink="/requests">Liste</a> · <a id="l-deeper" routerLink="/requests/short/deeper">Plus profond</a></p>
+  `,
+  styles: '.qa-hidden { display: none; }',
+})
+export class QaShort {}
+
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */
 function silence(): Blob {
   const data = new Uint8Array(44 + 8000).fill(128);
@@ -65,6 +81,7 @@ const routes: Routes = [
     path: 'requests', title: 'Mes demandes',
     children: [
       { path: '', component: QaPage },
+      { path: 'short', title: 'Courte', children: [{ path: '', component: QaShort }, { path: 'deeper', title: 'Plus profond', component: QaPage }] },
       { path: ':id', title: demandTitle, children: [
         { path: '', component: QaPage },
         { path: 'history', title: 'Historique', component: QaPage },
@@ -83,6 +100,8 @@ const routes: Routes = [
   template: `
     <lc-app-shell navLabel="Rubriques">
       <strong lcShellHeader id="hdr-title">Harnais</strong>
+      <button lcShellHeader type="button" class="hdr-item">Rejouer l'entrée</button>
+      <button lcShellHeader type="button" class="hdr-item">Thème sombre</button>
       <lc-nav-list lcShellNav aria-label="Rubriques">
         <a lcNavItem routerLink="/requests" primary>Mes demandes</a>
         <a lcNavItem routerLink="/notifications" primary>Notifications</a>
