@@ -22,7 +22,7 @@ class HostComponent {
   readonly mode = signal<'auto' | 'side' | 'drawer' | 'none'>('auto');
 }
 
-const entry = (url: string, label: string, primary = true): LcNavEntry => ({ url, label, icon: 'menu', primary });
+const entry = (url: string, label: string, primary = true, active?: boolean): LcNavEntry => ({ url, label, icon: 'menu', primary, active });
 
 describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
   const shown: HTMLStyleElement[] = [];
@@ -114,6 +114,13 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
     await fixture.whenStable();
     expect(bar()!.querySelector('[aria-current]')).toBeNull();
     expect(bar()!.querySelector('button')!.classList.contains('lc-tabbar__tab--active')).toBe(true);
+  });
+
+  it('l\'entrée `active` choisie par l\'application l\'emporte sur l\'URL (CA-14)', async () => {
+    const { fixture, bar, router } = await setup([entry('/a', 'A'), entry('/b', 'B', true, true), entry('/c', 'C')]);
+    await router.navigateByUrl('/a/12');
+    await fixture.whenStable();
+    expect([...bar()!.querySelectorAll('[aria-current="page"]')].map((n) => n.textContent?.trim())).toEqual(['B']);
   });
 
   it('« Plus » ouvre le tiroir existant', async () => {

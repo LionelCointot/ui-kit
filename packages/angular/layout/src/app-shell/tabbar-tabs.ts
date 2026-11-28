@@ -16,15 +16,18 @@ export const lcTabbarTabs = (items: readonly LcNavEntry[]): LcNavEntry[] => lcPr
 /**
  * Index de l'onglet de la page `current` : le plus spécifique dont le chemin est celui de la page ou l'un de ses parents (`/credit` pour `/credit/nouveau`) ;
  * la racine `/` ne correspond qu'à elle-même. -1 si aucun : « Plus » est alors l'onglet actif. Requête et fragment ignorés.
- * shortcut: `exact` et `[active]` de `a[lcNavItem]` ne sont pas lus (le registre ne les porte pas) ; si un consommateur a besoin d'un `exact`,
- * ajouter `exact?: boolean` à `LcNavEntry` (navigation-registry.ts), le renseigner dans `a[lcNavItem]` et le lire ici.
+ * `[active]` de `a[lcNavItem]` (porté par le registre) l'emporte : un onglet à `true` est l'actif, un onglet à `false` n'est jamais choisi par l'URL.
+ * shortcut: `exact` de `a[lcNavItem]` n'est pas lu ; si un consommateur en a besoin, ajouter `exact?: boolean` à `LcNavEntry` (navigation-registry.ts), le renseigner dans `a[lcNavItem]` et le lire ici.
  * @internal
  */
 export function lcActiveTab(tabs: readonly LcNavEntry[], current: string): number {
+  const chosen = tabs.findIndex((tab) => tab.active);
+  if (chosen !== -1) return chosen;
   const path = pathOf(current).replace(/\/$/, '') || '/';
   let best = -1;
   let bestLength = -1;
   tabs.forEach((tab, index) => {
+    if (tab.active === false) return;
     const section = pathOf(tab.url).replace(/\/$/, '') || '/';
     const matches = section === '/' ? path === '/' : path === section || path.startsWith(section + '/');
     if (matches && section.length > bestLength) [best, bestLength] = [index, section.length];

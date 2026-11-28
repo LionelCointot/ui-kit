@@ -88,7 +88,7 @@ export class LcNavItemComponent {
     const registry = inject(LcNavRegistry);
     afterRenderEffect(() => {
       const tree = this.currentTree();
-      registry.register(element, { url: tree ? this.router.serializeUrl(tree) : '', label: this.label(), icon: this.icon(), primary: this.primary() });
+      registry.register(element, { url: tree ? this.router.serializeUrl(tree) : '', label: this.label(), icon: this.icon(), primary: this.primary(), active: this.active() });
     });
     destroyRef.onDestroy(() => registry.unregister(element));
 

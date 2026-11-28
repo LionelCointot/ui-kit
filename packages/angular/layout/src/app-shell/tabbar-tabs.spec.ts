@@ -1,7 +1,7 @@
 import type { LcNavEntry } from '@lionelcointot/ui-angular';
 import { lcActiveTab, lcPrimaryEntries, lcTabbarTabs } from './tabbar-tabs';
 
-const entry = (url: string, primary = true): LcNavEntry => ({ url, label: url, icon: undefined, primary });
+const entry = (url: string, primary = true, active?: boolean): LcNavEntry => ({ url, label: url, icon: undefined, primary, active });
 
 describe('lcTabbarTabs', () => {
   it('garde les rubriques primary, dans l\'ordre, sans doublon d\'adresse', () => {
@@ -40,5 +40,20 @@ describe('lcActiveTab', () => {
 
   it('page hors des onglets : -1 (« Plus » actif)', () => {
     expect(lcActiveTab(tabs, '/parametres')).toBe(-1);
+  });
+
+  describe('entrée active choisie par l\'application', () => {
+    it('`active` à vrai l\'emporte sur l\'URL', () => {
+      const chosen = [entry('/'), entry('/requests'), entry('/building', true, true)];
+      expect(lcActiveTab(chosen, '/requests/12')).toBe(2);
+    });
+
+    it('`active` à faux écarte un onglet que l\'URL désignerait', () => {
+      expect(lcActiveTab([entry('/credit', true, false), entry('/budget')], '/credit/42')).toBe(-1);
+    });
+
+    it('`active` non définie partout : l\'URL décide', () => {
+      expect(lcActiveTab([entry('/credit'), entry('/budget')], '/credit/42')).toBe(0);
+    });
   });
 });
