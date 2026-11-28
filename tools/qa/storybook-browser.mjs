@@ -284,7 +284,7 @@ async function dom(browser, base) {
 /** Valeur d'un jeton de durée de `:root`, en ms. */
 const tokenMsOf = (page, name) => page.evaluate((n) => { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000; }, name);
 /** Décalage vertical de départ d'une image clé de glissement (`transform: translateY(..)` ou `translate`). */
-const keyframeY = (kf) => { const m = String(kf?.transform ?? '').match(/translateY\((-?[\d.]+)px\)/); if (m) return parseFloat(m[1]); const t = String(kf?.translate ?? ''); return t && t !== 'none' ? parseFloat(t.split(' ').at(-1)) : NaN; };
+const keyframeY = (kf) => { const m = String(kf?.transform ?? '').match(/translateY\((-?[\d.]+)px\)|translate\(-?[\d.]+px,\s*(-?[\d.]+)px\)/); if (m) return parseFloat(m[1] ?? m[2]); const t = String(kf?.translate ?? ''); return t && t !== 'none' ? parseFloat(t.split(' ').at(-1)) : NaN; };
 const topOfRow = (page, host, text) => page.evaluate(([h, t]) => [...document.querySelectorAll(`${h} tbody tr`)].find((r) => r.textContent.trim().startsWith(t))?.getBoundingClientRect().top, [host, text]);
 const focusKey = '(() => { const a = document.activeElement; const r = a?.closest?.("tr"); return a === document.body ? "body" : `${a.tagName}|${(r ?? a).textContent.trim().slice(0, 40)}`; })()';
 /**
@@ -1373,7 +1373,7 @@ async function motionList(context, base, reduced, tag, phone, check) {
   };
   const report = () => page.evaluate(() => window.__qa.listReport());
   const near1 = (a, b) => Math.abs(a - b) <= 1.5;
-  const translateY = (t) => parseFloat(t?.match(/translateY\((-?[\d.]+)px\)/)?.[1] ?? 'NaN');
+  const translateY = (t) => { const m = t?.match(/translateY\((-?[\d.]+)px\)|translate\(-?[\d.]+px,\s*(-?[\d.]+)px\)/); return parseFloat(m?.[1] ?? m?.[2] ?? 'NaN'); }; // lcFlip anime translate(x, y) depuis le glissement horizontal
   const waapiOf = (r) => r.anims.filter((a) => a.kind === 'waapi');
   const lastGlide = (r, key) => waapiOf(r).filter((a) => a.key === key && a.props.includes('transform')).at(-1);
 
