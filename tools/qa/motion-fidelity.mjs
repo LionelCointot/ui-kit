@@ -6,8 +6,8 @@
 // Contrat des stories (à respecter par les stories Animation) : la démo dNN est dans `[data-demo="dNN"]`, son bouton « Rejouer » est dans cet élément,
 // et, pour les démos pilotées en JavaScript, l'élément dont on échantillonne la valeur porte `data-sample`.
 // Tolérances de CA-20 : durée et délai ±0,5 ms, courbe à 1e-3 près (CA-1), valeurs à 0/25/50/75/100 % à ±1 % de l'amplitude ou ±0,5 px, ordre et décalage des cascades ±0,5 ms
-// (démos en rAF : temps à progression égale ±16,7 ms ; origine des temps : le clic, posé dans le même `evaluate` que lui ; pour survol, glissement et touche, le premier changement de valeur).
-// Le relevé met chaque animation en pause à sa première apparition (currentTime fixé), puis lit l'état calculé.
+// (démos en rAF : temps à progression égale ±16,7 ms, sur l'horloge simulée de Playwright qui avance de 16 ms par pas, donc indépendant de la charge ; origine des temps : le clic, posé dans le même `evaluate` que lui ; pour survol, glissement et touche, le premier changement de valeur).
+// Le relevé WAAPI part de l'enregistreur de tools/qa/motion-probe.mjs (toute animation créée après le déclencheur est connue, même déjà finie), met chaque animation en pause à sa première apparition (currentTime fixé), puis lit l'état calculé.
 // Choix assumés : d12 est exclu volontairement (le kit garde un indicateur qui glisse alors que Talmo ne fait pas glisser le trait, §5.4.1) ;
 // d61 est comparé par ligne (nombre de lignes variable : nov. 2026 en a 6, déc. 5). Les cascades sont comparées par délai trié, sans l'identité des cibles (l'ordre du DOM et le nom des éléments diffèrent entre le catalogue et les stories).
 import { readFile, writeFile } from 'node:fs/promises';
@@ -15,7 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { engine, launch } from './launch.mjs';
-if (engine !== 'chromium') { console.log('non lancé : fidelite compare au site Talmo relevé sous Chrome, elle ne tourne que sous chromium (--browser chromium)'); process.exit(3); }
+import { installProbe } from './motion-probe.mjs';
+if (engine !== 'chromium') { console.log('non lancé : fidelite compare une empreinte relevée sous Chromium (celui de Playwright), elle ne tourne que sous chromium (--browser chromium)'); process.exit(3); }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = path.join(root, 'docs', 'design', 'explorations', '2026-12-mouvement-v2');
@@ -96,38 +97,18 @@ const TABLE = Object.fromEntries(Object.entries(DEMOS).map(([id, [story, label, 
 
 // ---------- Code exécuté dans la page ----------
 
-/** Avant le déclencheur : mémorise les animations déjà présentes (boucles infinies comprises) et l'instant zéro. Avec `el` (clic), le clic part dans le même appel : l'origine des temps est exacte. */
-const startScan = (el) => { window.__fid = { before: new Set(document.getAnimations()), t0: performance.now() }; el?.click(); };
+/** Avant le déclencheur : l'enregistreur ignore les animations déjà présentes (boucles infinies comprises) ; mémorise l'instant zéro. Avec `el` (clic), le clic part dans le même appel : l'origine des temps est exacte. */
+const startScan = (el) => { window.__lcMotion.begin(false); window.__fid = { t0: performance.now() }; el?.click(); };
 
-/** Après le déclencheur : relève chaque nouvelle animation à sa première apparition (puis la met en pause à 0), ou échantillonne `sampler` en rAF. */
-const finishScan = async ({ mode, sampler, scope, quiet, live, early }) => {
-  const { before, t0 } = window.__fid;
-  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve)); // résout avec l'horodatage de l'image
+/** Après le déclencheur : relève chaque nouvelle animation à sa première apparition (puis la met en pause à 0). */
+const finishScan = async ({ scope, quiet, live, early }) => {
+  const { t0 } = window.__fid;
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   const r3 = (n) => Math.round(n * 1000) / 1000;
   const SKIP = new Set(['offset', 'computedOffset', 'easing', 'composite']);
   const FAMILY = new Set(['transform', 'translate', 'scale', 'rotate', 'opacity']);
   const MIN_MS = 700, QUIET_MS = quiet ?? 1600, MAX_MS = 8000; // 1,6 s de calme : certains « Rejouer » enchaînent (d61 : 300 ms puis 1,4 s ; d63 : 1,2 s)
   let lastNew = performance.now();
-
-  if (mode === 'raf') {
-    const num = (s) => parseFloat(String(s).replace(/[\s  ]/g, '').replace(',', '.'));
-    const series = [];
-    let previous;
-    // Temps pris sur l'horodatage de l'image (multiples exacts de la période d'affichage), pas sur `performance.now()` : la gigue d'une image fausserait la tolérance de 16,7 ms.
-    for (let now = await frame(); now - t0 < MAX_MS; now = await frame()) {
-      const el = document.querySelector(sampler.sel);
-      if (el) {
-        // ECharts (SVG) : tracé de la ligne = largeur du clipPath le plus étroit (`M3 3l234 0…` ; celui de l'entrée s'ajoute à celui de la grille), barre = hauteur de la boîte du 1er tracé rempli.
-        const raw = sampler.read === 'echarts:clip-width' ? Math.min(...[...el.querySelectorAll('clipPath path')].map((p) => parseFloat(p.getAttribute('d')?.match(/l\s*(-?[\d.]+)/)?.[1])))
-          : sampler.read === 'echarts:bar-height' ? el.querySelector('svg > g path:not([fill="none"])')?.getBBox().height
-          : sampler.read === 'text' ? el.textContent : sampler.read.startsWith('attr:') ? el.getAttribute(sampler.read.slice(5)) : getComputedStyle(el).getPropertyValue(sampler.read.slice(4));
-        const value = num(raw);
-        if (value !== previous) { series.push([r3(now - t0), r3(value)]); previous = value; lastNew = now; }
-      }
-      if (now - t0 > MIN_MS && now - lastNew > QUIET_MS) break;
-    }
-    return { series };
-  }
 
   const recs = [];
   const seen = new Set();
@@ -153,8 +134,8 @@ const finishScan = async ({ mode, sampler, scope, quiet, live, early }) => {
     return out;
   };
   while (performance.now() - t0 < MAX_MS) {
-    for (const a of document.getAnimations()) {
-      if (before.has(a) || seen.has(a) || !a.effect?.target) continue;
+    for (const a of window.__lcMotion.list) {
+      if (seen.has(a) || a.playState === 'idle' || !a.effect?.target) continue; // annulée avant d'être vue : comme `getAnimations()`, on l'ignore
       seen.add(a);
       const { target, pseudoElement } = a.effect;
       if (rootEl && !rootEl.contains(target) && !pseudoElement) continue;
@@ -190,6 +171,38 @@ const finishScan = async ({ mode, sampler, scope, quiet, live, early }) => {
   return { animations: recs.map((e) => e.rec) };
 };
 
+/** Lecture d'un échantillon en rAF (côté page) : temps depuis le clic sur l'horloge de la page, et valeur brute (null : élément absent).
+ *  ECharts (SVG) : tracé de la ligne = largeur du clipPath le plus étroit (`M3 3l234 0…` ; celui de l'entrée s'ajoute à celui de la grille), barre = hauteur de la boîte du 1er tracé rempli. */
+const readSample = (sampler) => {
+  const el = document.querySelector(sampler.sel);
+  const t = performance.now() - window.__fid.t0;
+  if (!el) return { t, raw: null };
+  const raw = sampler.read === 'echarts:clip-width' ? Math.min(...[...el.querySelectorAll('clipPath path')].map((p) => parseFloat(p.getAttribute('d')?.match(/l\s*(-?[\d.]+)/)?.[1])))
+    : sampler.read === 'echarts:bar-height' ? el.querySelector('svg > g path:not([fill="none"])')?.getBBox().height
+    : sampler.read === 'text' ? el.textContent : sampler.read.startsWith('attr:') ? el.getAttribute(sampler.read.slice(5)) : getComputedStyle(el).getPropertyValue(sampler.read.slice(4));
+  return { t, raw };
+};
+
+/** Démos pilotées en rAF : l'horloge de la page est simulée (page.clock, en pause depuis avant le clic) et avance de 16 ms par pas ; la valeur est lue après chaque pas.
+ *  Les temps sont ceux de la page, pas ceux de la machine : même série seule ou en parallèle. */
+async function sampleRaf(page, sampler) {
+  const num = (s) => parseFloat(String(s).replace(/[\s  ]/g, '').replace(',', '.'));
+  const MIN_MS = 700, QUIET_MS = 1600, MAX_MS = 8000; // 1,6 s de calme : certains « Rejouer » enchaînent
+  const series = [];
+  let previous, lastNew = 0;
+  for (let t = 0; t < MAX_MS; ) {
+    await page.clock.runFor(16);
+    const sample = await page.evaluate(readSample, sampler);
+    t = sample.t;
+    if (sample.raw !== null) {
+      const value = num(sample.raw);
+      if (value !== previous) { series.push([Math.round(t * 1000) / 1000, Math.round(value * 1000) / 1000]); previous = value; lastNew = t; }
+    }
+    if (t > MIN_MS && t - lastNew > QUIET_MS) break;
+  }
+  return { series };
+}
+
 /** Attend une image, puis 250 ms sans animation finie en cours (la lecture automatique du catalogue part 150 ms après l'apparition de la démo ; une boucle infinie ne se termine pas, une animation `fill: forwards` terminée reste dans `getAnimations()` : ni l'une ni l'autre n'est attendue). */
 const settle = async () => {
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -211,6 +224,8 @@ async function measure(browser, url, viewport, entry, trigger, { scope, catalogu
   const context = await browser.newContext({ viewport: { width: viewport, height: 900 }, reducedMotion: 'no-preference' });
   const page = await context.newPage();
   page.setDefaultTimeout(5000); // un sélecteur absent échoue en 5 s, pas 30
+  await installProbe(page);
+  if (trigger.mode === 'raf') await page.clock.install(); // avant la page : ses minuteries et ses images sont alors simulées
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(url);
@@ -223,6 +238,7 @@ async function measure(browser, url, viewport, entry, trigger, { scope, catalogu
   const toggleButton = catalogue ? null : page.locator(`${rootSel} lc-theme-toggle button`).first();
   const toggle = toggleButton && (await toggleButton.count()) > 0 ? await toggleButton.boundingBox() : null; // seul d37 en a un : pas d'attente à vide
   const sampler = trigger.sampler ? { sel: catalogue ? trigger.sampler.cat : trigger.sampler.story, read: catalogue ? trigger.sampler.read : (trigger.sampler.storyRead ?? trigger.sampler.read) } : null;
+  if (trigger.mode === 'raf') await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100); // horloge arrêtée : plus rien n'avance que par `runFor`
   const target = page.locator(selector).first();
   const action = trigger.action ?? 'click';
   if (action.key) await target.focus();
@@ -239,7 +255,7 @@ async function measure(browser, url, viewport, entry, trigger, { scope, catalogu
       await page.mouse.up();
     }
   }
-  const result = await page.evaluate(finishScan, { mode: trigger.mode, sampler, scope: catalogue ? scope : null, quiet: catalogue ? trigger.quiet : null, live: trigger.live, early: trigger.early });
+  const result = trigger.mode === 'raf' ? await sampleRaf(page, sampler) : await page.evaluate(finishScan, { scope: catalogue ? scope : null, quiet: catalogue ? trigger.quiet : null, live: trigger.live, early: trigger.early });
   // Survol, glissement, touche : la latence de Playwright n'est pas celle de la démo, l'origine est le premier changement de valeur (2e échantillon : le 1er est la valeur au repos).
   if (result.series && action !== 'click' && result.series.length > 1) { const [origin] = result.series[1]; result.series = result.series.map(([t, v]) => [t - origin, v]); }
   await context.close();
