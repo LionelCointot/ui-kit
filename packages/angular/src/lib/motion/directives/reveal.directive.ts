@@ -83,7 +83,8 @@ export class LcRevealDirective {
     // Rendu serveur, animation déjà finie ou coupée (mouvement réduit) : aucune animation ne tourne, la classe n'a plus de raison de rester.
     // Retirée à la microtâche, hors du passage de rendu : l'insertion reste observable (MutationObserver) avec sa classe, et le rendu ne repasse pas aussitôt.
     afterNextRender(() => {
-      if (!this.element.getAnimations?.().length) queueMicrotask(() => this.playing.set(false));
+      // Sans entrée (`lcReveal` nul) : pas de lecture (`getAnimations` force un calcul de style, ruineux sur 2 000 lignes).
+      if (!this.active() || !this.element.getAnimations?.().length) queueMicrotask(() => this.playing.set(false));
     });
   }
 
