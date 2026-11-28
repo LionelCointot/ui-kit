@@ -32,9 +32,10 @@ export const suites = [
   ...['dom', 'treegrid', 'filter-date', 'swipe'].map((n) => browser(n, qa('storybook-browser.mjs', n), [...KIT, 'tools/qa/storybook-browser.mjs'])),
   browser('snippets', qa('storybook-snippets.mjs'), [...STORIES, 'tools/qa/storybook-snippets.mjs']),
   browser('controls', qa('storybook-controls.mjs'), [...STORIES, 'tools/qa/storybook-controls.mjs']),
+  browser('motion-probe', ['node', 'tools/qa/motion-probe.test.mjs'], ['tools/qa/motion-probe.mjs', 'tools/qa/motion-probe.test.mjs', 'tools/qa/launch.mjs']), // seule la sonde a besoin d'un moteur : lancée seule, code 3 si absent
   browser('perf', qa('storybook-browser.mjs', 'perf'), ['packages/angular/data/**', '.storybook/**', ...CONF, 'tools/qa/storybook-browser.mjs'], { groupe: 'seul' }), // mesure de durée : jamais en parallèle
   { nom: 'unit', groupe: 'leger', cmd: ['npx', 'ng', 'test', 'ui-angular', '--watch=false'], surveille: ['packages/**', ...CONF] },
-  { nom: 'statique', groupe: 'leger', cmd: ['node', '--test', ...readdirSync(path.join(root, 'tools', 'qa')).filter((f) => f.endsWith('.test.mjs')).map((f) => `tools/qa/${f}`)], surveille: ['packages/**', 'tools/qa/**'] },
+  { nom: 'statique', groupe: 'leger', cmd: ['node', '--test', ...readdirSync(path.join(root, 'tools', 'qa')).filter((f) => f.endsWith('.test.mjs') && f !== 'motion-probe.test.mjs').map((f) => `tools/qa/${f}`)], surveille: ['packages/**', 'tools/qa/**'] },
   { nom: 'outils', groupe: 'leger', cmd: ['sh', '-c', 'npm run catalogue:check && npm run catalogue:test && npm run snippets:test && npm test --workspace @lionelcointot/ui-tokens'], surveille: ['packages/**', 'tools/**', '.storybook/**', ...CONF] },
 ];
 

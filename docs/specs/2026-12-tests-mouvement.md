@@ -58,6 +58,7 @@
 - L'aide est testée elle-même : une animation connue (durée, courbe et distance fixées), positions attendues calculées à la main à chaque point.
 - Mutations de contrôle nommées (au moins 6 : durée doublée, courbe linéaire, distance de glissement nulle, sortie retirée, cascade sans décalage, focus non rendu), chacune doit faire échouer le test attendu ; un changement de forme sans effet visible (`translateY(n)` → `translate(0, n)`) n'en fait échouer aucun.
 - Trois passages complets, seuls puis en parallèle (suites en lots, machine chargée par les autres suites).
+- Mouvement réduit : toute vérification « réduit = immobile » est accompagnée de son témoin « normal = anime » sur la même cible ; `still()` est vrai sur une liste vide, donc seul il ne prouve rien.
 
 ## 10. Critères d'acceptation
 
@@ -72,7 +73,7 @@
 
 ## 11. Découpage en tâches
 
-- [ ] T1 extracteur et liste figée des critères ; mesure de la durée de chaque partie de `motion` ; lanceur commun `launch.mjs` et migration des `chromium.launch` ; diagnostic de CA-26 (CA-6 partiel, CA-7, CA-8). M.
+- [x] T1 extracteur et liste figée des critères ; mesure de la durée de chaque partie de `motion` ; lanceur commun `launch.mjs` et migration des `chromium.launch` ; diagnostic de CA-26 (CA-6 partiel, CA-7, CA-8). M. Preuve : `criteres.json` versionné et `criteres.mjs --check` OK ; `launch.mjs` et `launch.test.mjs` ; `motion` mesurée à 851 s (cible ≤ 300 s) ; CA-26 diagnostiqué dans le composant (voir « Diagnostic CA-26 »).
 - [x] T2 sonde WAAPI et enregistreur, avec ses tests ; migration de `fidelite` (CA-2). L. Preuve : `node --test tools/qa/motion-probe.test.mjs` 10/10 ; `fidelite` seule 5 passes et sous charge (`flip` + `indicators` en boucle) 2 passes : mêmes verdicts, 42 OK, 0 KO ; voir « Mesures et écarts T2 ».
 - [ ] T3 horloge simulée pour compteurs, flash et graphiques (CA-2). M.
 - [ ] T4 migration par famille des suites sur l'aide, assertions de comportement, dédoublonnage de `motion`, lots parallèles (CA-2, CA-3, CA-7) : un commit par famille. L.
@@ -127,3 +128,5 @@ Le KO est **dans le composant**, pas dans le test. Reproduction : `motionList` s
 - **Écart, CA-3 de `fidelite` reporté en T4** : `state()` calcule encore une matrice depuis `getComputedStyle().translate` / `.transform`, et `fidelite.json` enregistre ces matrices (`m`). La remplacer par des rectangles mesurés oblige à re-relever les 44 empreintes et à revoir les tolérances (CA-20), ce qui dépasse l'outillage de T2 ; à faire avec la migration des familles.
 - **`criteres.json`** : régénéré, la liste change de 12 étiquettes, toutes dans `page-transitions-browser.mjs` (arrivées par la fusion de main), aucune par T2.
 - **d41** : un KO isolé à la 1re passe après migration (`#2 div.day-ev 0 % m5 = 0 attendu 8`, 3 pages en parallèle), jamais revu ensuite : 7 passes complètes (dont 2 sous charge) et 8 lancements de `d41 d61 d29 d60` sous charge, nouvelle et ancienne version côte à côte, tous OK. Non reproduit : l'enregistreur n'est ni confirmé ni écarté ; à surveiller dans les trois passages de T6.
+- **Consignes T4** : la sonde expose `chained` (cibles des animations nées après les `finish()`) ; chaque test vérifie `chained.length === 0` ou mesure la seconde animation par un second `probe`. Toute vérification « réduit = immobile » porte son témoin « normal = anime » sur la même cible (§9).
+- **Moteur absent** : les tests de la sonde ne sont plus dans la suite `statique` mais dans la suite navigateur `motion-probe` de `run.mjs` (`node tools/qa/motion-probe.test.mjs`, code 3 « non lancé » sans moteur) ; sous `node --test` sans moteur, ce code 3 compte comme un échec du fichier.

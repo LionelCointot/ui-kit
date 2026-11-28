@@ -2,12 +2,13 @@
 // Se sautent si le moteur est absent du poste (lanceur commun). Aucune page du kit : une page servie par `page.route` (l'enregistreur est un script d'init : il ne tourne qu'à la navigation).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, isMissingEngine } from './launch.mjs';
+import { launch, isMissingEngine, engine, NOT_RUN } from './launch.mjs';
 import { installProbe, probe, still } from './motion-probe.mjs';
 
 let browser;
 let missing = false;
-before(async () => { try { browser = await launch({}, { orThrow: true }); } catch (e) { if (!isMissingEngine(e)) throw e; missing = true; } });
+// Lancé seul (`node tools/qa/motion-probe.test.mjs`, comme le fait run.mjs) : moteur absent = « non lancé », code 3, jamais un vert. Sous `node --test`, ce code 3 compte comme un échec du fichier.
+before(async () => { try { browser = await launch({}, { orThrow: true }); } catch (e) { if (!isMissingEngine(e)) throw e; missing = true; console.log(`non lancé : ${engine} absent de ce poste`); process.exitCode = NOT_RUN; } });
 after(() => browser?.close());
 
 const BOX = '<style>body{margin:0}.b{position:absolute;top:0;left:0;width:50px;height:50px;background:#000}</style>';
@@ -85,6 +86,18 @@ run('mouvement réduit : aucune animation (JavaScript) et durée nulle (CSS), li
   assert.equal(r.points.length, 2); // pas d'animation, pas de cible : aucune mesure à lire
   assert.deepEqual(r.points[0].items, []);
 }, { reducedMotion: 'reduce' });
+
+run('animation en chaîne : B lancée à la fin de A est vue (chained), pas mesurée', '<div id=a class=b></div><div id=c class=b></div>', async (page) => {
+  const js = "document.querySelector('#a').animate({ left: ['0px', '100px'] }, { duration: 400 }).finished.then(() => document.querySelector('#c').animate({ left: ['0px', '100px'] }, { duration: 400 })); undefined";
+  const r = await probe(page, play(page, js));
+  assert.deepEqual(r.chained, ['div#c.b']);
+  assert.equal(r.animations.length, 1);
+});
+
+run('sans chaîne : chained est vide', '<div id=a class=b></div>', async (page) => {
+  const r = await probe(page, play(page, "document.querySelector('#a').animate({ left: ['0px', '100px'] }, { duration: 400 })"));
+  assert.deepEqual(r.chained, []);
+});
 
 run('contrôle : la même page sans mouvement réduit anime', '<style>#a{transition: left 800ms linear}@media (prefers-reduced-motion: reduce){#a{transition-duration:0s}}#a.go{left:160px}</style><div id=a class=b></div>', async (page) => {
   const r = await probe(page, play(page, "document.querySelector('#a').classList.add('go')"));

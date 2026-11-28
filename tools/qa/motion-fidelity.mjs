@@ -168,6 +168,7 @@ const finishScan = async ({ scope, quiet, live, early }) => {
       entry.rec.values.push(entry.target.isConnected && !entry.live || !entry.early ? state(entry) : entry.early[index]);
     }
   }
+  window.__lcMotion.end();
   return { animations: recs.map((e) => e.rec) };
 };
 
@@ -200,6 +201,7 @@ async function sampleRaf(page, sampler) {
     }
     if (t > MIN_MS && t - lastNew > QUIET_MS) break;
   }
+  await page.evaluate(() => window.__lcMotion.end()); // arrête le balayage par image de l'enregistreur
   return { series };
 }
 

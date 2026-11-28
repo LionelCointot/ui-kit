@@ -17,6 +17,10 @@ test('--changed : composer et thread selon leur dossier', () => {
   assert.ok(c.includes('composer') && !c.includes('thread'));
   assert.ok(changedSuites(['packages/angular/feedback/src/message-thread/x.ts']).includes('thread'));
 });
+test('la sonde passe par une suite navigateur (code 3 si le moteur manque), pas par la suite statique', () => {
+  assert.equal(get('motion-probe').groupe, 'nav');
+  assert.ok(!get('statique').cmd.some((a) => a.includes('motion-probe')));
+});
 test('--failed : ids lus dans les lignes KO', () => {
   assert.equal(get('fidelite').id('KO  CA-20 d37 buttons-theme-toggle--animation Rejouer : x'), 'd37');
   assert.equal(get('axe').id('KO  dark    forms-slider--states'), 'forms-slider--states');

@@ -6,7 +6,8 @@
 // Résultat : `animations` (durée, délai, fill, courbe… lus sur getComputedTiming / getTiming), `points[i].items` (rectangle réel et opacité calculée de chaque cible, jamais une chaîne transform / translate),
 // `final` (à 100 % : animations finies, cibles encore vivantes ou retirées, focus : une sortie `animate.leave` retire l'élément, son rectangle n'a plus de sens), `reduced` (mouvement réduit émulé).
 // Mouvement réduit : aucune animation ou `activeDuration` nulle est un résultat lisible (`still(r)`).
-// shortcut: les animations déclenchées après la fin d'une autre (chaîne) n'apparaissent pas, tout est figé à la création ; le délai d'une animation CSS n'est vu qu'à l'image suivante (balayage par image) ; les chronologies de défilement sont ignorées.
+// `chained` : cibles des animations nées après les `finish()` (chaîne) ; elles ne sont pas mesurées (tout est figé à la création).
+// shortcut: le délai d'une animation CSS n'est vu qu'à l'image suivante (balayage par image) ; les chronologies de défilement sont ignorées.
 
 /** Enregistreur posé par `addInitScript` : enveloppe `Element.prototype.animate`, écoute `animationstart` / `transitionrun` (sur window : `document.open()` efface les écouteurs du document), balaie `document.getAnimations()` à chaque image. */
 const recorder = () => {
@@ -67,7 +68,10 @@ const measure = async ({ select, points, shared }) => {
   });
   for (const x of kept) { try { x.a.finish(); } catch { x.a.cancel(); } } // boucle infinie : finish() lève
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); // la sortie Angular retire l'élément à la fin de l'animation
+  // Animations nées de la fin des autres (chaîne) : jamais enregistrées ni déjà là, donc ni figées ni mesurées ; à vérifier vides ou à mesurer par un second `probe`.
+  const chained = document.getAnimations().filter((a) => a.effect?.target && !st.seen.has(a) && !st.before.has(a)).map((a) => describe(a.effect.target));
   return {
+    chained,
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     animations: kept.map((x) => x.info),
     points: out,
