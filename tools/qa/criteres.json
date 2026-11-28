@@ -578,7 +578,15 @@
    "CA-35 l'ancienne page est visible (copie) pendant sa sortie",
    "CA-35 même route réutilisée : la copie montre la page 42 pendant la sortie",
    "CA-35 un seul h1 dans l'arbre d'accessibilité (ariaSnapshot)",
-   "CA-35 une copie de la page quittée est insérée"
+   "CA-35 une copie de la page quittée est insérée",
+   "en-tête 390 px : le contenu projeté tient sur une seule ligne",
+   "en-tête 390 px : le premier élément projeté commence au bord gauche du contenu",
+   "en-tête 390 px : le titre apparaît après défilement",
+   "fuite : la page recréée est stylée",
+   "fuite : navigations terminées sur la page courte",
+   "fuite : plus aucune feuille de style dans <main>",
+   "fuite : une seule feuille du composant dans le document",
+   "geste de retour : la page parente sous le doigt garde le style de son composant"
   ],
   "dynamiques": [
    "${…} : courbe = page.stack-easing",
@@ -610,7 +618,9 @@
    "CA-35 ${…} : un seul h1 hors [inert] / [aria-hidden] à chaque image",
    "CA-35 ${…} : une seule page interactive à chaque image",
    "CA-35 défilement de la page quittée conservé (haut ${…})",
-   "CA-5 ${…} : propriétés animées admises seulement"
+   "CA-5 ${…} : propriétés animées admises seulement",
+   "copie figée ${…} : l'élément masqué par la feuille du composant l'est encore dans la copie",
+   "empilement en avant ${…} : la page entrante couvre la hauteur visible de la copie"
   ]
  },
  "relief-browser.mjs": {
