@@ -448,6 +448,22 @@ const scenarios = {
     const back = await reloaded.page.evaluate(() => ({ button: document.querySelectorAll('.lc-shell__back').length, edge: document.querySelectorAll('[data-lc-page-edge]').length }));
     check(back.button === 0 && back.edge === 0, 'CA-4 rechargement sur une rubrique à 2 segments : pas de bouton retour', JSON.stringify(back));
     await reloaded.context.close();
+    // Marque `lcShellBrand` : masquée en sous-page sur téléphone (le retour « ‹ Mes demandes » garde sa place, sans ellipse), visible sur la rubrique et sur ordinateur.
+    for (const [width, label, expectShown] of [[390, 'téléphone', false], [1100, 'ordinateur', true]]) {
+      const view = await open('/requests', { viewport: { width, height: 700 } });
+      const brand = () => view.page.evaluate(() => getComputedStyle(document.querySelector('#hdr-title')).display !== 'none');
+      check(await brand(), `marque ${label} : visible sur la rubrique`, 'masquée');
+      await view.page.click('#l-42');
+      await settled(view.page).catch(() => {});
+      await view.page.waitForSelector('.lc-shell__back', { state: 'attached' });
+      check((await brand()) === expectShown, `marque ${label} : ${expectShown ? 'visible' : 'masquée'} en sous-page`, `visible = ${await brand()}`);
+      if (width === 390) {
+        const text = await view.page.evaluate(() => { const t = document.querySelector('.lc-shell__back-text'); return { clipped: (() => { const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect().width > t.getBoundingClientRect().width + 0.01; })(), text: t.textContent.trim() }; });
+        check(!text.clipped, 'marque téléphone : le titre du retour tient en entier', JSON.stringify(text));
+        if (process.env.BRAND_SHOT) await view.page.screenshot({ path: process.env.BRAND_SHOT });
+      }
+      await view.context.close();
+    }
   },
 
   // CA-3 : mouvement réduit.

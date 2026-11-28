@@ -129,7 +129,11 @@
     display: inline-flex;
     flex: 0 1 auto;
     min-inline-size: 0;
-    max-inline-size: 50%;
+  }
+
+  /* Le contenu projeté (qui peut passer à la ligne) prend ce que le retour laisse : son titre garde toute sa largeur, l'ellipse reste le dernier recours. */
+  .lc-shell__header-content {
+    flex-basis: 0;
   }
 
   .lc-shell__back-text {

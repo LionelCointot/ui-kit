@@ -290,6 +290,11 @@ lc-form-field [lcSuffix] {
     --lc-shell-tabbar-space: calc(var(--lc-tabbar-height) + var(--lc-sys-space-3) + env(safe-area-inset-bottom));
     --lc-toast-above-tabbar: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-4));
   }
+
+  /* lc-app-shell en sous-page (bouton retour affiché) : la marque de l'application, repérée par `lcShellBrand`, cède la place au titre du retour. */
+  .lc-app-shell--sub [lcShellBrand] {
+    display: none;
+  }
 }
 
 /* lc-combobox : le panneau (rôle listbox) vit dans la surcouche CDK, hors du composant. */
