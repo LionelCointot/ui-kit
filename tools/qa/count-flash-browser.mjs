@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
-import { installProbe, probe, still } from './motion-probe.mjs';
+import { freezeClock, installProbe, probe, still } from './motion-probe.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
@@ -54,13 +54,6 @@ async function open(id, { reduced = false, width = 1280, wait = '#storybook-root
   await page.waitForSelector(wait, { timeout: 20000 });
   return { page, context, errors };
 }
-/** Horloge arrêtée : plus rien n'avance que par `runFor`. Elle court en temps réel jusqu'ici : si la machine est lente entre la lecture de l'heure et l'arrêt, l'heure visée est déjà passée, on relit avec une marge plus large. */
-const freeze = async (page) => {
-  for (const margin of [200, 1000, 5000]) {
-    try { return await page.clock.pauseAt((await page.evaluate(() => Date.now())) + margin); } catch (error) { if (!/fast-forward to the past/.test(error.message)) throw error; }
-  }
-  throw new Error('horloge simulée : arrêt impossible');
-};
 const click = (page, id) => page.evaluate((b) => document.getElementById(b).click(), id);
 const STEP = 16; // une image simulée
 const texts = (page, selectors) => page.evaluate((s) => s.map((q) => document.querySelector(q)?.textContent ?? null), selectors);
@@ -84,7 +77,7 @@ const monotone = (list) => list.every((v, i) => i === 0 || v >= list[i - 1]);
 // ---------- CA-14 : compteur, première apparition, changement, ARIA, annulation ----------
 await section('CA-14', async () => {
   const { page, context, errors } = await open(story('count'), { wait: '#show' });
-  await freeze(page);
+  await freezeClock(page);
   const liveBefore = await page.evaluate(() => window.__qa.live());
   const run = await sample(page, 'show', ['#cu', '#cu-int', '#cu-pct', '#cu-money', '#cu-fn'], 1600);
   const seen = run.filter((r) => r.texts[0] !== null);
@@ -148,11 +141,11 @@ for (const width of [1280, 360]) {
   await section(`CA-3 compteur ${width}`, async () => {
     // Témoin « normal = anime » sur la même cible : le même compteur, même largeur, sans mouvement réduit, passe par des valeurs intermédiaires.
     const normal = await open(story('count'), { width, wait: '#show' });
-    await freeze(normal.page);
+    await freezeClock(normal.page);
     const witness = new Set((await sample(normal.page, 'show', ['#cu'], 1200)).map((r) => r.texts[0]).filter((t) => t !== null)).size;
     await normal.context.close();
     const { page, context } = await open(story('count'), { reduced: true, width, wait: '#show' });
-    await freeze(page);
+    await freezeClock(page);
     const run = await sample(page, 'show', ['#cu', '#cu-money'], 1200);
     const exp = await EXPECTED(page, 1200);
     const seen = new Set(run.map((r) => r.texts[0]).filter((t) => t !== null));
@@ -171,7 +164,7 @@ for (const width of [1280, 360]) {
 await section('CA-15', async () => {
   const { page, context, errors } = await open(story('flash'), { wait: '#show', probe: true });
   const own = () => page.evaluate(() => document.getElementById('fl').getAnimations().map((a) => ({ state: a.playState })));
-  await freeze(page);
+  await freezeClock(page);
   // Première valeur : aucun flash pendant 1,2 s simulées (couleur constante, aucune animation).
   await click(page, 'show');
   const first = { seen: false, colors: new Set(), max: 0, hasClass: undefined };
@@ -253,7 +246,7 @@ await section('CA-14, CA-15', async () => { // CA-38 (existence et « Rejouer »
     const replay = () => page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Rejouer')).click());
     if (id.includes('count-up')) {
       // Le premier comptage tourne en rAF : horloge simulée, 2 s simulées l'achèvent ; le texte de repos est lu après.
-      await freeze(page);
+      await freezeClock(page);
       await page.clock.runFor(2000);
       const rest = await page.locator('[data-sample]').first().textContent();
       await replay();
