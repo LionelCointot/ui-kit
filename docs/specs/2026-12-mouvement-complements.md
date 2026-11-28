@@ -1,6 +1,6 @@
 # Spec : compléments du mouvement (empilement sur ordinateur, groupes, retraits, données des graphiques)
 
-- **Statut** : Relue (architect, qa-engineer, 2026-11-28), à valider par l'utilisateur
+- **Statut** : Validée le 2026-11-28 par l'utilisateur (« Oui »)
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-28
 - **ADR liés** : [0011 Système de mouvement](../adr/0011-systeme-de-mouvement.md), amendé en T1 (empilement sur ordinateur en profondeur ; sortie animée de lignes de tableau)
