@@ -51,6 +51,7 @@
     "enter-easing": { "$value": "{sys.easing.entrance}", "$type": "cubicBezier", "$description": "expo.out of the Talmo site." },
     "enter-offset": { "$value": "90px", "$type": "dimension" },
     "height": { "$value": "66px", "$type": "dimension", "$description": "Bottom tab bar height (Talmo site)." },
+    "label-size": { "$value": "0.6rem", "$type": "dimension", "$description": "Tab label size (9.6 px, near the iOS tab bar 10 px): five labels fit on one line at 390 px." },
     "indicator-radius": { "$value": "16px", "$type": "dimension", "$description": "Corner radius of the active pill (Talmo site)." },
     "indicator-front-duration": { "$value": "{segmented-control.indicator-front-duration}", "$type": "duration" },
     "indicator-front-easing": { "$value": "{segmented-control.indicator-front-easing}", "$type": "cubicBezier" },

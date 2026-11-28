@@ -215,6 +215,7 @@ export const MOTION_SCHEMA = [
   {"path":"tabbar.enter-easing","cssVar":"--lc-tabbar-enter-easing","type":"cubicBezier"},
   {"path":"tabbar.enter-offset","cssVar":"--lc-tabbar-enter-offset","type":"dimension","unit":"length"},
   {"path":"tabbar.height","cssVar":"--lc-tabbar-height","type":"dimension","unit":"length"},
+  {"path":"tabbar.label-size","cssVar":"--lc-tabbar-label-size","type":"dimension","unit":"length"},
   {"path":"tabbar.indicator-radius","cssVar":"--lc-tabbar-indicator-radius","type":"dimension","unit":"length"},
   {"path":"tabbar.indicator-front-duration","cssVar":"--lc-tabbar-indicator-front-duration","type":"duration"},
   {"path":"tabbar.indicator-front-easing","cssVar":"--lc-tabbar-indicator-front-easing","type":"cubicBezier"},

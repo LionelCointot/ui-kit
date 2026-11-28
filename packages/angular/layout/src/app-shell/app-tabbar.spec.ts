@@ -138,6 +138,15 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
   // Seuils : l'affichage est une media query CSS (non évaluée par jsdom) ; on lit sa borne dans les feuilles injectées et on l'évalue comme le faux BreakpointObserver.
   const css = () => [...document.querySelectorAll('style')].map((style) => style.textContent).join('');
 
+  it('libellés sur une ligne, taille par le token --lc-tabbar-label-size, ellipse en dernier recours', async () => {
+    await setup(four);
+    const label = /\.lc-tabbar__label[^{,]*\{([^}]*)\}/.exec(css())![1];
+    expect(label).toMatch(/white-space:\s*nowrap/);
+    expect(label).toMatch(/text-overflow:\s*ellipsis/);
+    expect(label).not.toMatch(/overflow-wrap:\s*anywhere/);
+    expect(css()).toMatch(/font-size:\s*var\(--lc-tabbar-label-size,\s*var\(--lc-sys-font-size-xs\)\)/);
+  });
+
   it('la barre est masquée par défaut, affichée par une media query dont la borne est celle de LC_PHONE_QUERY', async () => {
     await setup(four);
     expect(css()).toMatch(/\.lc-tabbar[^{]*\{[^}]*display:\s*none/);

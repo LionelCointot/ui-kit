@@ -47,20 +47,19 @@
   background: none;
   color: var(--lc-tabbar-color, var(--lc-sys-color-on-surface-muted));
   font: inherit;
-  font-size: var(--lc-sys-font-size-xs);
+  font-size: var(--lc-tabbar-label-size, var(--lc-sys-font-size-xs));
   text-decoration: none;
   cursor: pointer;
 }
 
-/* Deux lignes au plus (« Tableau de bord » à 360 px) : jamais d'ellipse. */
+/* Une ligne, comme la barre d'onglets d'iOS : petite taille (`--lc-tabbar-label-size`), jamais de mot coupé, ellipse en dernier recours (le nom complet reste celui du lien). */
 .lc-tabbar__label {
   max-inline-size: 100%;
-  max-block-size: 2.3em;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   line-height: 1.15;
   text-align: center;
-  text-wrap: balance;
 }
 
 /*
