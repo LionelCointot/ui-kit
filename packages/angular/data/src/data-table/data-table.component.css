@@ -169,6 +169,7 @@ lc-data-table {
 /* ---------- Tableau ---------- */
 .lc-data-table__scroll {
   overflow-x: auto;
+  overflow-anchor: none; /* les lignes se remplacent d'un coup au filtre : l'ancrage du navigateur décalerait le défilement (en mouvement réduit, rien ne le rétablit) */
   container-type: inline-size;
 }
 
