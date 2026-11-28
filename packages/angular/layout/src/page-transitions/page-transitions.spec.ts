@@ -79,16 +79,31 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
   });
 
-  it('avancer : la sortie finit à -exit-offset, l\'entrée part de +enter-offset ; reculer : l\'inverse', async () => {
+  it('ordinateur, niveau d\'URL différent (avancer, reculer) : empilement, entrée depuis la largeur de <main> en pixels, sortie reculée de page.stack-recede', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 800, height: 600, top: 0, left: 0, right: 800, bottom: 600, x: 0, y: 0, toJSON() {} });
     const { root, go } = await setup();
     await go('/a');
     await go('/a/b');
-    const exit = played.find((animation) => root.querySelector('[data-lc-page-copy]')!.contains(animation.target))!;
-    const enter = played.find((animation) => !root.querySelector('[data-lc-page-copy]')!.contains(animation.target))!;
-    expect([translateOf(exit, 1), translateOf(enter, 0)]).toEqual(['-16px 0', '26px 0']);
+    const copy = root.querySelector('[data-lc-page-copy]')!;
+    const exit = played.find((animation) => copy.contains(animation.target))!;
+    const enter = played.find((animation) => !copy.contains(animation.target) && animation.keyframes.some((keyframe) => 'translate' in keyframe))!;
+    expect([translateOf(exit, 1), translateOf(enter, 0)]).toEqual(['-30% 0', '800px 0']);
+    played.length = 0;
+    await go('/a'); // retour vers une page moins profonde
+    expect([translateOf(played[1], 1), translateOf(played[0], 0)].sort()).toEqual(['-30% 0', '800px 0']);
+  });
+
+  it('téléphone, niveau d\'URL différent : même empilement ; même niveau : fondu', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
+    const { go } = await setup();
+    await go('/a');
+    await go('/a/b');
+    expect(played.some((animation) => animation.keyframes.some((keyframe) => 'translate' in keyframe && !('opacity' in keyframe)))).toBe(true);
+    played.length = 0;
+    await go('/c'); // niveau 1 depuis niveau 2 : plus haut, donc empilement ; puis /a depuis /c : même niveau
     played.length = 0;
     await go('/a');
-    expect([translateOf(played[1], 1), translateOf(played[0], 0)].sort()).toEqual(['-26px 0', '16px 0']);
+    expect(played.every((animation) => animation.keyframes.every((keyframe) => !('translate' in keyframe)))).toBe(true);
   });
 
   it('même niveau sans ordre connu (fondu) : opacité seule, sans translate', async () => {
