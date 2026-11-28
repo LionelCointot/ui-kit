@@ -19,7 +19,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { LC_LABELS, LcButtonComponent, LcIconComponent, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcFlipDirective, LcIconComponent, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import { LcSwitchComponent } from '../switch/switch.component';
 
@@ -103,10 +103,10 @@ function sameList(a: readonly LcListEditorItem[], b: readonly LcListEditorItem[]
  */
 @Component({
   selector: 'lc-list-editor',
-  imports: [LcButtonComponent, LcIconComponent, LcSwitchComponent],
+  imports: [LcButtonComponent, LcFlipDirective, LcIconComponent, LcSwitchComponent],
   template: `
     @if (rows().length > 0) {
-      <ul class="lc-list-editor__list" [attr.aria-label]="listLabel() || labels.listEditorList">
+      <ul class="lc-list-editor__list" [lcFlip]="items()" [attr.aria-label]="listLabel() || labels.listEditorList">
         @for (row of rows(); track row.item.id) {
           <li #rowItem class="lc-list-editor__row" [class.lc-list-editor__row--inactive]="!row.item.active && !row.locked"
             [attr.data-id]="row.item.id" (keydown)="onRowKeydown($event, row)">
