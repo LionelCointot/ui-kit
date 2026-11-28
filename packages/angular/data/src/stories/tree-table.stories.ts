@@ -185,8 +185,10 @@ export const States: Story = {
 /** 1,500 visible nodes: under the 2,000-row display limit. */
 export const FifteenHundredNodes: Story = {
   // Story de charge : hors de la page Overview (trop lourde sur mobile), ouverte depuis la barre latérale.
+  // Analyse a11y automatique coupée : sur 1 500 lignes, axe gèle l'iframe 3 à 6 s après le rendu (la suite `axe` lance sa propre analyse).
   tags: ['!autodocs'],
   parameters: fixedExample,
+  globals: { a11y: { manual: true } },
   render: () => ({
     props: { ...base, data: bigTree(1500) },
     template: `<lc-tree-table caption="Grande organisation" [data]="data" [columns]="columns" [trackBy]="trackBy" [children]="children"
@@ -197,8 +199,10 @@ export const FifteenHundredNodes: Story = {
 /** 2,600 visible nodes: the display is truncated at 2,000 rows and a notice says so. */
 export const TruncatedBeyondTwoThousand: Story = {
   // Story de charge : hors de la page Overview (trop lourde sur mobile), ouverte depuis la barre latérale.
+  // Analyse a11y automatique coupée : sur 2 000 lignes, axe gèle l'iframe 3 à 6 s après le rendu (la suite `axe` lance sa propre analyse).
   tags: ['!autodocs'],
   parameters: fixedExample,
+  globals: { a11y: { manual: true } },
   render: () => ({
     props: { ...base, data: bigTree(2600) },
     template: `<lc-tree-table caption="Très grande organisation" [data]="data" [columns]="columns" [trackBy]="trackBy" [children]="children"
