@@ -1506,10 +1506,7 @@ async function motion(browser, base, fragments = []) {
     console.log(`${animationIds.length} story(ies) d'animation`);
     for (const [name, options] of contexts.slice(0, 2)) {
       for (const [width, height] of sizes) {
-        const context = await browser.newContext({ viewport: { width, height }, ...options });
-        await context.addInitScript(MOTION_INIT);
-        await motionAnimations(context, base, animationIds, name === 'reduced', width, check);
-        await context.close();
+        await motionAnimations(browser, base, animationIds, name === 'reduced', width, check);
       }
     }
     return failures;
@@ -1703,7 +1700,7 @@ async function motion(browser, base, fragments = []) {
           await page.close();
         }
       }
-      if (name !== 'forced') await motionAnimations(context, base, animationIds, reduced, width, check);
+      if (name !== 'forced') await motionAnimations(browser, base, animationIds, reduced, width, check);
       await context.close();
     }
   }
@@ -1838,7 +1835,7 @@ async function replayInSimulatedTime(page, button) {
 }
 /** Témoin « normal = anime » de CA-3 : par largeur, story et « Rejouer », le rejeu a-t-il animé en mouvement normal (rempli par le contexte normal, lu par le contexte réduit). */
 const animatedInNormal = new Map();
-async function motionAnimations(context, base, ids, reduced, width, check) {
+async function motionAnimations(browser, base, ids, reduced, width, check) {
   const tag = `${reduced ? 'reduced' : 'normal'} ${width}px`;
   // Quatre stories à la fois : le temps est posé (sonde, horloge simulée par page), la charge ne change aucun verdict ; le coût restant est l'ouverture de chaque story.
   const loopStart = Date.now();
@@ -1847,7 +1844,11 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
   console.log(`BOUCLE ${tag} ${Date.now() - loopStart} ms`);
   async function replayStory(id) {
     const t0 = Date.now();
-    const own = await context.browser().newContext({ viewport: { width, height: width === 360 ? 640 : 720 }, ...(reduced && { reducedMotion: 'reduce' }) }); // contexte à part : l'horloge simulée est celle du contexte
+    const own = await browser.newContext({ viewport: { width, height: width === 360 ? 640 : 720 }, ...(reduced && { reducedMotion: 'reduce' }) }); // contexte à part : l'horloge simulée est celle du contexte
+    try { await replayIn(own, id); } catch (error) { check(false, `CA-16a erreurs page ou console ${tag} ${id}`, `la story a levé : ${error.message}`); } finally { await own.close(); } // une exception ne laisse pas le contexte ouvert ni ne rejette Promise.all
+    console.log(`TEMPS ${tag} ${id} ${Date.now() - t0} ms`);
+  }
+  async function replayIn(own, id) {
     await own.addInitScript(MOTION_INIT);
     const page = await own.newPage();
     await installProbe(page); // l'enregistreur de la sonde voit toute animation dès sa création : plus d'attente de leur fin
@@ -1897,8 +1898,6 @@ async function motionAnimations(context, base, ids, reduced, width, check) {
       check(notice === (reduced ? 1 : 0), `CA-16c ${tag} ${id} bandeau ${reduced ? 'présent' : 'absent'}`, `(${notice})`);
     }
     check(errors.length === 0, `CA-16a erreurs page ou console ${tag} ${id}`, errors.join(' | '));
-    await own.close();
-    console.log(`TEMPS ${tag} ${id} ${Date.now() - t0} ms`);
   }
 }
 
