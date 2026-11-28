@@ -349,6 +349,8 @@ const scenarios = {
     for (const [label, direct] of [['atteint par un empilement', false], ['arrivée directe', true]]) {
       const { context, page } = await open(direct ? '/staff/tickets/7' : '/requests', TOUCH);
       if (!direct) { await page.click('#l-ticket'); await settled(page); }
+      const backText = await page.evaluate(() => document.querySelector('.lc-shell__back-text')?.textContent?.trim());
+      check(backText === (direct ? 'Retour' : 'Mes demandes'), `CA-4 sans parent, ${label} : le bouton retour affiche ${direct ? 'le libellé par défaut' : 'le titre de la page précédente'}`, `texte « ${backText} »`);
       const cdp = await context.newCDPSession(page);
       const release = await drag(page, cdp, [[5, 0], [80, 80], [160, 80], [255, 80]]);
       const mid = await during(page);
