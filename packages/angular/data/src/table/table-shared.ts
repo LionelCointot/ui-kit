@@ -41,17 +41,16 @@ export const LEAVING_ROWS = '.lc-leave';
  * Posé à la microtâche qui suit le rendu, avant tout évènement utilisateur ni image dessinée. C'est aussi l'unique endroit du plafond d'animation :
  * dans un même lot, seules les `LC_MOTION_MAX_ROWS` premières lignes sortantes (ordre du DOM) s'animent ; les autres, et toutes sous « mouvement réduit », sont retirées aussitôt
  * (Angular ne retire ensuite qu'un nœud déjà détaché). Une ligne sortante qui avait le focus le passe à `parentOf(ligne)`.
- * Chaque ligne est observée seule (classe) : un `subtree` sur le corps livrerait aussi les changements de classe de toutes les cellules.
+ * Deux observateurs posés une fois sur le corps (ajouts directs ; classe, tout le sous-arbre, filtrée sur les enfants directs) : observer chaque ligne coûte un `observe()` par ligne ajoutée (≈ 50 ms pour 2 000 lignes).
  */
 export function guardLeavingRows(body: HTMLElement, destroyRef: DestroyRef, parentOf: (row: HTMLElement) => HTMLElement | null): void {
   if (typeof MutationObserver === 'undefined') return;
-  const watch = (node: Node) => node instanceof HTMLElement && observer.observe(node, { attributes: true, attributeFilter: ['class'] });
-  const observer = new MutationObserver((records) => {
+  const guard = (records: MutationRecord[]) => {
     const leaving = new Set<HTMLElement>();
     for (const { type, target, addedNodes } of records) {
       if (type === 'childList') {
-        // Une ligne ajoutée peut déjà sortir (ajout et sortie dans le même tour) : sa classe est lue ici, faute d'observation avant.
-        addedNodes.forEach((node) => { watch(node); if (node instanceof HTMLElement && node.matches(LEAVING_ROWS)) leaving.add(node); });
+        // Une ligne ajoutée peut déjà sortir (ajout et sortie dans le même tour) : sa classe est lue ici, faute de changement de classe observé après son ajout.
+        addedNodes.forEach((node) => { if (node instanceof HTMLElement && node.matches(LEAVING_ROWS)) leaving.add(node); });
       } else if (target instanceof HTMLElement && target.parentElement === body && target.matches(LEAVING_ROWS)) leaving.add(target);
     }
     const instant = lcPrefersReducedMotion();
@@ -64,10 +63,11 @@ export function guardLeavingRows(body: HTMLElement, destroyRef: DestroyRef, pare
       row.setAttribute('aria-hidden', 'true');
       if (row.hasAttribute('tabindex')) row.tabIndex = -1;
     });
-  });
-  observer.observe(body, { childList: true });
-  Array.from(body.children).forEach(watch);
-  destroyRef.onDestroy(() => observer.disconnect());
+  };
+  const [added, classes] = [new MutationObserver(guard), new MutationObserver(guard)];
+  added.observe(body, { childList: true });
+  classes.observe(body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  destroyRef.onDestroy(() => { added.disconnect(); classes.disconnect(); });
 }
 
 /** Un tri pendant une sortie : les lignes sortantes sont retirées aussitôt (Angular ne retire ensuite qu'un nœud déjà détaché). */
