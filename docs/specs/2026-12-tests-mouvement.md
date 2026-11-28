@@ -1,6 +1,6 @@
 # Spec : refonte des tests de mouvement (temps contrôlé, comportement, captures, WebKit)
 
-- **Statut** : Brouillon (2026-11-28), à valider par l'utilisateur
+- **Statut** : Relue (qa-engineer, 2026-11-28), à valider par l'utilisateur
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-28
 - **ADR liés** : [0011 Système de mouvement](../adr/0011-systeme-de-mouvement.md) (inchangé)
@@ -9,7 +9,7 @@
 
 - **Demande, dans les mots de l'utilisateur** : « Je vais aller plus loins, comment est fait la validation des animations? Est-ce fiable? La bonne maniere de faire? », puis « Oui » à la proposition de refondre les tests de mouvement avant de brancher le mouvement dans copro-ticket.
 - **Besoin en trois phrases** : les suites navigateur de mouvement échantillonnent les animations en temps réel, si bien que leurs verdicts dépendent de la charge de la machine (faux échecs répétés : `perf`, `fidelite`, `treegrid`, spinner « en attente »). Plusieurs tests vérifient la forme de l'implémentation (chaîne `translateY`, classes, ordre de comptage) et cassent à chaque changement légitime. Aucun test ne voit le rendu (laid, saccadé) ni Safari.
-- **Décisions** (proposition acceptée le 2026-11-28) : temps contrôlé ; tester le comportement ; dédoublonner `motion` ; captures à instants clés validées par l'utilisateur ; projet WebKit ; `perf` seule en médiane. Les composants ne changent pas, sauf le défaut préexistant de défilement de `lc-data-table` (§3).
+- **Décisions** (proposition acceptée le 2026-11-28 ; puis, à la relecture : « Oui, pixelmatch », références de captures « Une seule : Linux / Chrome ») : temps contrôlé ; tester le comportement ; dédoublonner `motion` ; captures à instants clés validées par l'utilisateur ; projet WebKit ; `perf` seule en médiane. Les composants ne changent pas, sauf le défaut préexistant de défilement de `lc-data-table` (§3).
 - **Taille** : tâche (outillage de test) · **Angles** : architecture (outillage) ; écran et sécurité fermés.
 
 ## 1. Contexte
@@ -26,52 +26,68 @@
 
 ## 3. Hors périmètre
 
-- Modifier les composants (sauf le défaut CA-26 ci-dessous s'il vient du composant) ou les valeurs de mouvement.
-- Installer WebKit dans ce conteneur (indisponible ici) : le projet WebKit tourne sur le Mac de l'utilisateur ou en CI.
-- Le KO préexistant « motion CA-26 reduced 360px défilement du conteneur conservé » est examiné : s'il vient du test, il est corrigé avec la refonte ; s'il vient de `lc-data-table`, un correctif à part.
+- Modifier les composants ou les valeurs de mouvement.
+- Installer WebKit dans ce conteneur (indisponible ici) : les suites tournent sous WebKit sur le Mac de l'utilisateur ou en CI.
+- `fidelite` sous WebKit : elle compare au site Talmo relevé sous Chrome ; elle reste Chromium.
+- Captures sur Mac : la comparaison d'images se fait sur une seule plateforme, Linux / Chrome (ce conteneur et la CI) ; sur Mac, les suites tournent sans elle.
+- Le KO préexistant « motion CA-26 reduced 360px défilement du conteneur conservé » (`lc-data-table`) : correctif à part (test qui échoue d'abord, puis correctif), lancé en T1 si la cause est le composant ; s'il vient du test, réparé dans la migration.
 
 ## 5. Solution proposée
 
-- **Temps contrôlé (O1)** : une aide commune `tools/qa/motion-probe.mjs` : après l'action, récupérer les animations de la cible (`getAnimations`), les mettre en pause, puis les positionner à 0, 25, 50, 75 et 100 % (`currentTime`) et lire, à chaque point, la position réelle (`getBoundingClientRect`), l'opacité calculée et l'état ; durée, délai et courbe lus sur `effect.getTiming()` et `getComputedTiming()`, pas sur l'horloge. `fidelite` compare la progression à ces points (courbe) au lieu de mesurer des temps écoulés. Les transitions CSS passent par la même aide (elles sont aussi des `Animation`).
-- **Comportement (O2)** : position et opacité mesurées à l'écran, focus, nombre d'éléments vivants ; plus aucune analyse de chaîne `transform` ni dépendance à un nom de classe interne quand une mesure visible existe.
-- **Dédoublonnage (O5)** : une vérification par critère et par contexte ; `motion` ne garde que les cas que les suites ciblées (`reveal`, `flip`, `ios-motion`, `treegrid`…) ne couvrent pas ; découpe en lots parallèles dans `tools/qa/run.mjs`.
-- **Captures (O3)** : `toHaveScreenshot` de Playwright sur ≈ 10 stories (une par famille : page, cascade de cartes, tableau groupé, arbre, accordéon, feuille, onglets, graphique, toast, compositeur), animation mise en pause à 0, 50 et 100 %, en clair à 1280 et 390 px ; références dans `tools/qa/captures-reference/`, validées par l'utilisateur à la première génération ; tolérance de pixels réglée.
-- **WebKit (O4)** : chaque suite navigateur accepte `--browser webkit` ; `npm run qa -- --browser webkit` sur le Mac de l'utilisateur (Playwright installe WebKit) ; un moteur absent donne « non lancé », jamais un faux vert.
-- **`perf` (O1)** : seule, médiane de 5 passes, seuil 500 ms, garde-fou 1 000 ms ; l'analyse a11y automatique coupée sur les stories de charge (déjà fait).
+- **Liste figée des critères (avant tout code)** : un extracteur relève les étiquettes de `check(...)` de toutes les suites (`CA-n`, `CA-T10`…) dans `tools/qa/criteres.json`, versionné ; la refonte doit garder la même liste (CA-7).
+- **Lanceur commun** : `tools/qa/launch.mjs` choisit le moteur (`--browser chromium|webkit`, défaut chromium), remplace les ≈ 20 `chromium.launch` en dur et le canal forcé ; un moteur absent rend « non lancé », jamais un faux vert.
+- **Temps contrôlé, deux mécanismes** :
+  - (a) sonde WAAPI `tools/qa/motion-probe.mjs` pour les transitions CSS, `lcAnimate` et les animations Angular : un enregistreur posé avant l'action (`addInitScript` qui enveloppe `Element.prototype.animate`, plus `animationstart` / `transitionrun`) capte aussi les animations déjà finies ; après l'action, pause, puis `currentTime` posé explicitement à 0, 25, 50, 75 % de `getComputedTiming().activeDuration` (délai et `fill` compris), lecture de la position réelle (`getBoundingClientRect`) et de l'opacité calculée ; durée, délai et courbe lus sur `getTiming()` ; à 100 %, lecture de l'état final (élément retiré, éléments vivants) et non du rectangle, une sortie `animate.leave` retirant l'élément ; émulation du mouvement réduit gérée ;
+  - (b) horloge simulée de Playwright (`page.clock`, déjà employée par `message-thread-browser.mjs`) pour ce qui avance par `requestAnimationFrame` : `lcCountUp`, `lcFlash`, ECharts (rendu SVG), démos pilotées en JavaScript ;
+  - restent en temps réel, assumés : `perf`, les vérifications « plus rien ne bouge », l'amorçage de Storybook ; le geste de retour se teste par positions à des points du geste.
+- **Comportement** : aucun test ne lit une chaîne `transform` / `translate` (l'aide non plus) ; positions et opacités mesurées à l'écran, focus, éléments vivants.
+- **`fidelite`** : compare la progression de la position aux points de contrôle (pas un temps écoulé), avec la courbe par image clé.
+- **Migration par famille** (tables et listes, indicateurs, pages et navigation, calendrier, téléphone et feuilles, graphiques), une branche ou un commit par famille, chacune validée par sa liste de critères et ses mutations ; dédoublonnage de `motion` contre les suites ciblées à partir de la table critère → suite ; lots parallèles dans `run.mjs` seulement une fois le temps contrôlé en place.
+- **Captures** : `page.screenshot` + `pixelmatch` (devDependency de 3 Ko sans dépendance, justifiée : comparaison tolérante à l'anticrénelage), références dans `tools/qa/captures-reference/linux-chromium/`, option `--update` pour les régénérer, fichiers `actual` et `diff` en cas d'échec ; viewport et `deviceScaleFactor` fixés, police du kit chargée ; animations WAAPI en pause à 0, 50 et 100 %, compteurs et graphiques par l'horloge simulée ; stories (annexe) ; tolérance : `maxDiffPixelRatio` 0,1 %, seuil de couleur 0,1.
+- **`perf`** : seule, médiane de 5 passes, seuil 500 ms, garde-fou 1 000 ms (inchangé).
 
 ## 6. Cas limites
 
-- Animation déjà finie avant la lecture : l'aide relit `effect` et `currentTime` pour savoir si elle a existé (journal des animations créées via `document.getAnimations` après l'action, sans attendre).
-- Mouvement réduit : l'aide vérifie qu'aucune animation n'existe, ou qu'elles durent au plus 0,01 ms.
-- Captures instables (polices, anticrénelage) : police du kit chargée avant la capture, tolérance documentée.
+- Animation à délai, `fill`, `playbackRate` ≠ 1 ou pilotée par le défilement : la sonde raisonne en `activeDuration` / `endTime`, jamais en durée brute.
+- Pause d'une animation déjà commencée : `currentTime` toujours posé explicitement après la pause.
+- Captures instables (polices, anticrénelage) : police chargée avant capture, tolérance ci-dessus.
+- Risque d'un test trop indulgent en temps contrôlé (il ne voit plus un vrai saccadement) : `perf` et les captures restent les garde-fous.
 
 ## 9. Plan de test
 
-La refonte est elle-même vérifiée par : (a) les trois passages successifs sans KO, seuls puis en parallèle ; (b) une mutation volontaire par famille (durée doublée, courbe changée, glissement retiré) qui doit faire échouer le bon test ; (c) le même nombre de critères `CA-n` couverts qu'avant (liste comparée).
+- L'aide est testée elle-même : une animation connue (durée, courbe et distance fixées), positions attendues calculées à la main à chaque point.
+- Mutations de contrôle nommées (au moins 6 : durée doublée, courbe linéaire, distance de glissement nulle, sortie retirée, cascade sans décalage, focus non rendu), chacune doit faire échouer le test attendu ; un changement de forme sans effet visible (`translateY(n)` → `translate(0, n)`) n'en fait échouer aucun.
+- Trois passages complets, seuls puis en parallèle (suites en lots, machine chargée par les autres suites).
 
 ## 10. Critères d'acceptation
 
-- [ ] CA-1 (O1) : `npm run qa` trois fois de suite (suites en parallèle) puis chaque suite seule : mêmes verdicts, aucun KO hors préexistants connus et nommés.
-- [ ] CA-2 (O1) : `fidelite` et les cas de durée, courbe et délai utilisent l'aide en temps contrôlé ; aucun `requestAnimationFrame` d'échantillonnage ni seuil en millisecondes écoulées dans les suites de mouvement, sauf `perf`.
-- [ ] CA-3 (O2) : aucune lecture de chaîne `transform`/`translate` dans `tools/qa/` hors de l'aide commune.
-- [ ] CA-4 (O2) : pour chaque famille, une mutation volontaire de l'implémentation fait échouer au moins un test, et un changement de forme sans effet visible (par exemple `translateY(n)` → `translate(0, n)`) n'en fait échouer aucun.
-- [ ] CA-5 (O3) : captures de référence de ≈ 10 stories à 0, 50 et 100 %, montrées à l'utilisateur et validées ; une différence au-delà de la tolérance fait échouer `captures`.
-- [ ] CA-6 (O4) : `npm run qa -- --browser webkit` tourne sur une machine où WebKit est installé ; sans WebKit, le lanceur l'annonce « non lancé ».
-- [ ] CA-7 (O5) : `motion` dure moins de 5 minutes ; la liste des `CA-n` couverts est identique avant et après.
-- [ ] CA-8 : le KO « CA-26 reduced 360px défilement du conteneur » est expliqué (test ou composant) et traité.
+- [ ] CA-1 (O1) : `npm run qa` trois fois de suite, puis chaque suite seule : mêmes verdicts ; seuls KO admis, nommés : `axe-autres` (contrastes du curseur désactivé et du theme-builder).
+- [ ] CA-2 (O1) : aucun test de mouvement (hors `perf`) ne compare un temps écoulé en millisecondes : durées et progressions lues sur `getComputedTiming()` ou l'horloge simulée.
+- [ ] CA-3 (O2) : aucune lecture de chaîne `transform` / `translate` dans `tools/qa/`.
+- [ ] CA-4 (O2) : les mutations de contrôle du §9 font chacune échouer le test attendu ; le changement de forme n'en fait échouer aucun.
+- [ ] CA-5 (O3) : les captures de référence des stories de l'annexe (0, 50, 100 %), générées sur Linux / Chrome, sont montrées à l'utilisateur et validées ; une différence au-delà de la tolérance fait échouer la suite `captures`.
+- [ ] CA-6 (O4) : `--browser webkit` fonctionne sur toutes les suites sauf `fidelite` ; sans WebKit, le lanceur annonce « non lancé » ; la première passe WebKit (sur le Mac de l'utilisateur) rend une liste de KO classés (suite, cause), traitée à part.
+- [ ] CA-7 (O5) : la liste des critères extraite après la refonte est identique à `tools/qa/criteres.json` ; la durée de `motion` est réduite d'au moins moitié par rapport à la mesure faite en T1 (cible chiffrée en T1).
+- [ ] CA-8 : le KO « CA-26 reduced 360px défilement du conteneur » est expliqué ; s'il vient de `lc-data-table`, son correctif à part est livré avec un test qui échouait avant.
 
 ## 11. Découpage en tâches
 
-- [ ] T1 aide `motion-probe.mjs` et ses tests ; migration de `fidelite` (CA-2). M.
-- [ ] T2 migration des suites de mouvement sur l'aide, assertions de comportement, dédoublonnage de `motion`, découpe en lots (CA-2, CA-3, CA-7). L.
-- [ ] T3 captures de référence et suite `captures` (CA-5). M.
-- [ ] T4 option `--browser webkit` du lanceur et des suites (CA-6). S.
-- [ ] T5 CA-26, mutations de contrôle, trois passages, documentation `tools/qa/README.md` (CA-1, CA-4, CA-8). S.
+- [ ] T1 extracteur et liste figée des critères ; mesure de la durée de chaque partie de `motion` ; lanceur commun `launch.mjs` et migration des `chromium.launch` ; diagnostic de CA-26 (CA-6 partiel, CA-7, CA-8). M.
+- [ ] T2 sonde WAAPI et enregistreur, avec ses tests ; migration de `fidelite` (CA-2). L.
+- [ ] T3 horloge simulée pour compteurs, flash et graphiques (CA-2). M.
+- [ ] T4 migration par famille des suites sur l'aide, assertions de comportement, dédoublonnage de `motion`, lots parallèles (CA-2, CA-3, CA-7) : un commit par famille. L.
+- [ ] T5 captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
+- [ ] T6 mutations de contrôle, trois passages, `tools/qa/README.md` (CA-1, CA-4). M.
 
 ## 12. Risques et questions ouvertes
 
-- **Choix par défaut à confirmer** : cible de 5 minutes pour `motion` ; ≈ 10 stories capturées, en clair seulement ; références des captures versionnées dans le dépôt (quelques Mo).
-- **Risque** : réécrire ≈ 8 600 lignes de tests en une fois ; atténué par la liste des `CA-n` comparée avant et après, et par les mutations de contrôle.
+- **Choix par défaut à confirmer** : stories capturées (annexe) ; tolérance des captures ; réduction de moitié de `motion` (cible chiffrée en T1).
+- **Risques** : volume (≈ 8 600 lignes de tests), atténué par la liste figée des critères, la migration par famille et les mutations ; écarts WebKit inconnus avant la première passe sur Mac.
 - **Questions ouvertes** : aucune.
 
+## Annexe : stories capturées
+
+`layout-app-shell--animation` (page), `layout-card--animation` (cascade de cartes), `qa-motion-table--grouped` (tableau groupé), `data-tree-table--overview` (arbre), `layout-disclosure--overview` (accordéon), `overlays-sheet--animation` (feuille), `navigation-tabs--overview` (onglets), `charts-bar-chart--animation` (graphique), `feedback-toast--animation` (toast), `forms-message-composer--playground` (compositeur) ; à 1280 et 390 px, en clair.
+
 ## 13. Relectures et écarts
+- 2026-11-28, `qa-engineer` (relecture) : deux mécanismes de temps contrôlé (WAAPI et horloge simulée pour le rAF) ; enregistreur posé avant l'action pour les animations déjà finies ; lecture à 100 % sur l'état final (sorties Angular) ; `pixelmatch` au lieu de `toHaveScreenshot` (absent hors `@playwright/test`) ; références par plateforme (décision : Linux / Chrome seulement) ; lanceur commun avant la migration ; `fidelite` hors WebKit ; liste figée des critères extraite avant tout code ; cible de durée de `motion` chiffrée après mesure ; découpage réévalué (migration par famille).
