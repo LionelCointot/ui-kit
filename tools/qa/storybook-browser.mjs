@@ -1,6 +1,6 @@
 // Vérifications dans un vrai navigateur (Chromium via Playwright) sur le Storybook statique (`npm run build-storybook`) :
 //   node tools/qa/storybook-browser.mjs axe [fragment-d-id ... | --hors-mouvement]   axe-core sur chaque story, thèmes clair et sombre (même page) ; sans argument : stories de mouvement (`--animation`, `qa-motion`) ; `--hors-mouvement` : status-badge, tree-table, slider, theme-builder…
-//   node tools/qa/storybook-browser.mjs perf                      temps de rendu des 2 000 lignes de lc-tree-table (CA-K3.5)
+//   node tools/qa/storybook-browser.mjs perf                      temps de rendu des 2 000 lignes de lc-tree-table (CA-K3.5 ; CA-6 de 2026-12-mouvement-complements : médiane des 5 passes < 500 ms, pire < 1 000 ms)
 //   node tools/qa/storybook-browser.mjs treegrid                  clavier complet de lc-tree-table, focus après re-rendu, tri sur 2 000 lignes
 //   node tools/qa/storybook-browser.mjs filter-date               filtre de période de lc-data-table : calendrier dans le menu (CA-P5), panneau 360 px natif (CA-P10b)
 //   node tools/qa/storybook-browser.mjs motion [fragment-d-id ...]                  mouvement (spec 2026-11-mouvement) : appui du bouton, lcReveal, entrée et sortie des panneaux ; contextes normal, réduction, forced-colors, 360 et 1280 px ; puis, sur chaque story d'animation de l'index, toute animation (CSSTransition, CSSAnimation, WAAPI) : CA-3, CA-5, CA-31 de 2026-12-mouvement-v2, puis CA-16a à CA-16c de 2026-11-mouvement (ouverture sans erreur, « Rejouer », bandeau de réduction)
@@ -29,8 +29,8 @@ async function settled(page) {
   await page.waitForFunction(() => !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 15000 });
 }
 
-async function openStory(browser, base, id, theme) {
-  const context = await browser.newContext({ viewport: { width: 1100, height: 800 } });
+async function openStory(browser, base, id, theme, options = {}) {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 800 }, ...options });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -116,9 +116,13 @@ async function perf(browser, base) {
     await context.close();
   }
   console.log(`rendu de lc-tree-table (2 000 lignes visibles), 5 passes à froid : ${measures.map((m) => `${m.ms} ms`).join(', ')} ; lignes : ${measures[0].rows}`);
-  const worst = Math.max(...measures.map((m) => m.ms));
-  console.log(`${worst < 500 ? 'OK ' : 'KO '} pire passe ${worst} ms (seuil 500 ms)`);
-  return worst < 500 && measures.every((m) => m.rows === 2000) ? 0 : 1;
+  // CA-6 (2026-12-mouvement-complements) : le seuil de 500 ms porte sur la médiane des 5 passes (une passe isolée dépasse sous charge, même sur main) ; garde-fou : la pire passe < 1 000 ms.
+  const sorted = measures.map((m) => m.ms).sort((a, b) => a - b);
+  const [best, median, worst] = [sorted[0], sorted[2], sorted[4]];
+  console.log(`minimum ${best} ms, médiane ${median} ms, pire passe ${worst} ms`);
+  console.log(`${median < 500 ? 'OK ' : 'KO '} CA-6 médiane des 5 passes ${median} ms (seuil 500 ms)`);
+  console.log(`${worst < 1000 ? 'OK ' : 'KO '} CA-6 pire passe ${worst} ms (garde-fou 1 000 ms)`);
+  return median < 500 && worst < 1000 && measures.every((m) => m.rows === 2000) ? 0 : 1;
 }
 
 
@@ -276,6 +280,47 @@ async function dom(browser, base) {
 }
 
 
+
+/** Valeur d'un jeton de durée de `:root`, en ms. */
+const tokenMsOf = (page, name) => page.evaluate((n) => { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000; }, name);
+/** Décalage vertical de départ d'une image clé de glissement (`transform: translateY(..)` ou `translate`). */
+const keyframeY = (kf) => { const m = String(kf?.transform ?? '').match(/translateY\((-?[\d.]+)px\)/); if (m) return parseFloat(m[1]); const t = String(kf?.translate ?? ''); return t && t !== 'none' ? parseFloat(t.split(' ').at(-1)) : NaN; };
+const topOfRow = (page, host, text) => page.evaluate(([h, t]) => [...document.querySelectorAll(`${h} tbody tr`)].find((r) => r.textContent.trim().startsWith(t))?.getBoundingClientRect().top, [host, text]);
+const focusKey = '(() => { const a = document.activeElement; const r = a?.closest?.("tr"); return a === document.body ? "body" : `${a.tagName}|${(r ?? a).textContent.trim().slice(0, 40)}`; })()';
+/**
+ * Relevé image par image des lignes d'un tableau pendant `action` (CA-2, CA-5 de 2026-12-mouvement-complements) : lignes sortantes (`lc-leave` ou `data-leaving`) et leur `inert`,
+ * focus, lignes à `tabindex="0"`, squelette, chaque animation de ligne vue (clé = texte de la première cellule, sortante ou non, propriétés, délai, durée, première et dernière image clé).
+ * `action` peut poser `window.__rows.mark` (instant) ; fin du relevé : 10 images sans ligne sortante ni animation en cours.
+ */
+async function rowFrames(page, host, action) {
+  await page.evaluate(({ host, focusKey }) => {
+    const rec = (window.__rows = { stop: false, frames: [], anims: [], seen: new WeakSet(), mark: null, who0: eval(focusKey) });
+    const isLeaving = (r) => r.classList.contains('lc-leave') || r.hasAttribute('data-leaving');
+    const tick = (now) => {
+      if (rec.stop) return;
+      const all = [...document.querySelectorAll(`${host} tbody tr`)];
+      const leaving = all.filter(isLeaving);
+      let running = 0;
+      for (const r of all) for (const a of r.getAnimations()) {
+        if (Number.isFinite(a.effect.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)) running += 1;
+        if (rec.seen.has(a)) continue;
+        rec.seen.add(a);
+        const kf = a.effect.getKeyframes(), tm = a.effect.getTiming();
+        if (a.effect.getComputedTiming().endTime <= 0.01) continue; // transition à 0 ms (mouvement réduit) : pas une animation
+        rec.anims.push({ key: (r.cells[0] ?? r).textContent.trim().slice(0, 24), leaving: isLeaving(r), name: a.animationName ?? null, delay: tm.delay, duration: tm.duration, props: [...new Set(kf.flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)), first: kf[0], last: kf.at(-1) });
+      }
+      const active = document.activeElement?.closest?.('tr');
+      rec.frames.push({ t: now, count: all.length, leaving: leaving.length, leavingInert: leaving.every((r) => r.inert), active: eval(focusKey), activeLeaving: !!active && isLeaving(active), tabStops: all.filter((r) => r.getAttribute('tabindex') === '0').length, skeleton: all.filter((r) => r.classList.contains('lc-table__skeleton-row')).length, running });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, { host, focusKey });
+  await action();
+  await page.waitForFunction(() => { const f = window.__rows.frames; return f.length > 20 && f.slice(-10).every((x) => x.leaving === 0 && x.running === 0); }, null, { timeout: 15000 });
+  return page.evaluate(() => { window.__rows.stop = true; const { frames, anims, who0, mark } = window.__rows; return { frames, anims, who0, mark }; });
+}
+const multipleOf = (delay, step) => Math.abs(delay - Math.round(delay / step) * step) <= 1.5;
+
 /** Clavier complet du treegrid dans Chromium (focus réel, lignes re-rendues après dépliage ou repli). */
 async function treegrid(browser, base) {
   const results = [];
@@ -285,7 +330,7 @@ async function treegrid(browser, base) {
   };
   const state = (page) => page.evaluate(() => {
     const active = document.activeElement;
-    const rows = [...document.querySelectorAll('lc-tree-table tbody tr[aria-level]')];
+    const rows = [...document.querySelectorAll('lc-tree-table tbody tr[aria-level]:not(.lc-leave):not([data-leaving])')]; // lignes vivantes : les lignes sortantes (CA-2 de 2026-12-mouvement-complements) restent dans le DOM pendant duration-exit
     return {
       isRow: active?.tagName === 'TR' && !!active.closest('lc-tree-table'),
       index: rows.indexOf(active),
@@ -419,7 +464,66 @@ async function treegrid(browser, base) {
     check('repli d\'une racine sur 2 000 lignes : < 500 ms, focus conservé sur la ligne', toggleMs < 500 && afterToggle.isRow && afterToggle.index === 0, `${Math.round(toggleMs)} ms ; ${JSON.stringify(afterToggle)}`);
     await context.close();
   }
+
+  // CA-2 (2026-12-mouvement-complements) : dépli et repli animés de lc-tree-table, au clavier, focus et tabindex à chaque image.
+  {
+    const chk = (ok, label, detail = '') => check(label, ok, detail);
+    await treeMotion(browser, base, chk);
+  }
   return results.every(Boolean) ? 0 : 1;
+}
+
+/** CA-2 pour `lc-tree-table` : repli et dépli animés, flèche bas pendant un repli, plafond de 30 lignes, mouvement réduit. `chk(ok, label, detail)`. */
+async function treeMotion(browser, base, chk) {
+  const HOST = 'lc-tree-table';
+  const rowsNow = (page) => page.locator(`${HOST} tbody tr[aria-level]`).count();
+  const first = async (id, options) => { const story = await openStory(browser, base, id, 'default', options); await story.page.locator(`${HOST} tbody tr[tabindex="0"]`).first().focus(); return story; };
+  {
+    const { page, context } = await first('data-tree-table--all-expanded');
+    const [exit, move, stagger] = [await tokenMsOf(page, '--lc-sys-duration-exit'), await tokenMsOf(page, '--lc-list-move-duration'), await tokenMsOf(page, '--lc-sys-motion-stagger-normal')];
+    const total = await rowsNow(page);
+    const sudBefore = await topOfRow(page, HOST, 'Région Sud');
+    const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'));
+    const out = r.frames.filter((f) => f.leaving > 0);
+    const sudAfter = await topOfRow(page, HOST, 'Région Sud');
+    chk(out.length >= 5 && Math.max(...r.frames.map((f) => f.leaving)) === 6, 'CA-2 treegrid repli : les 6 descendants sortent (lc-leave) pendant au moins 5 images', `images avec sortie ${out.length}, max ${Math.max(...r.frames.map((f) => f.leaving))}`);
+    chk(r.anims.filter((a) => a.leaving).length === 6 && r.anims.filter((a) => a.leaving).every((a) => Math.abs(a.duration - exit) <= 0.5), `CA-2 treegrid repli : chaque ligne sortante anime ${exit} ms (duration-exit)`, JSON.stringify(r.anims.filter((a) => a.leaving).map((a) => [a.key, a.duration])));
+    chk(out.length >= 5 && r.frames.at(-1).count === total - 6 && out.every((f) => f.leavingInert), 'CA-2 treegrid repli : lignes sortantes inert à chaque image, retirées du DOM ensuite', JSON.stringify({ avant: total, après: r.frames.at(-1).count }));
+    chk(r.frames.every((f) => f.active === r.who0 && !f.activeLeaving && f.tabStops === 1), 'CA-2 treegrid repli : le focus reste sur la ligne parente et un seul tr[tabindex="0"], à chaque image', JSON.stringify([...new Set(r.frames.map((f) => `${f.active}|${f.tabStops}`))].slice(0, 4)));
+    const glide = r.anims.find((a) => a.key.startsWith('Région Sud') && !a.leaving && (a.props.includes('transform') || a.props.includes('translate')));
+    chk(!!glide && Math.abs(glide.duration - move) <= 0.5 && Math.abs(keyframeY(glide.first) - (sudBefore - sudAfter)) <= 0.5, `CA-2 treegrid repli : la ligne suivante glisse sans saut (de ${Math.round(sudBefore - sudAfter)} px à 0) en list.move-duration (${move} ms)`, JSON.stringify({ glide, sudBefore, sudAfter }));
+    // Dépli : au plus 30 lignes, décalées du pas stagger-normal.
+    const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'));
+    const enter = o.anims.filter((a) => !a.leaving && a.props.includes('opacity'));
+    chk(enter.length >= 2 && enter.length <= 30 && enter.every((a) => multipleOf(a.delay, stagger)) && new Set(enter.map((a) => a.delay)).size >= 2, `CA-2 treegrid dépli : les lignes entrent en cascade, délais multiples de ${stagger} ms (30 au plus)`, JSON.stringify(enter.map((a) => [a.key, a.delay])));
+    chk(o.frames.every((f) => f.active === o.who0 && f.tabStops === 1 && f.leaving === 0), 'CA-2 treegrid dépli : focus sur la ligne parente, un seul tr[tabindex="0"], aucune ligne sortante', JSON.stringify([...new Set(o.frames.map((f) => `${f.active}|${f.tabStops}|${f.leaving}`))].slice(0, 4)));
+    // Flèche bas pendant un repli : vise une ligne restante.
+    const d = await rowFrames(page, HOST, async () => { await page.keyboard.press('ArrowLeft'); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.keyboard.press('ArrowDown'); });
+    const name = await page.evaluate(() => document.activeElement?.querySelector?.('.lc-tree-table__content')?.textContent.trim());
+    chk(d.frames.some((f) => f.leaving > 0) && name === 'Région Sud' && d.frames.every((f) => !f.activeLeaving) && d.frames.at(-1).tabStops === 1, 'CA-2 treegrid : flèche bas pendant un repli vise la ligne restante suivante (jamais une ligne sortante)', JSON.stringify({ name, tabStops: d.frames.at(-1).tabStops }));
+    await context.close();
+  }
+  {
+    // 420 descendants sur la première racine : au plus 30 lignes animées à la sortie comme à l'entrée.
+    const { page, context } = await first('data-tree-table--truncated-beyond-two-thousand');
+    // L'affichage est tronqué à 2 000 lignes : le nombre de lignes ne baisse pas, la ligne suivant la racine repliée change.
+    const nextLevel = () => page.evaluate(() => document.querySelectorAll('lc-tree-table tbody tr')[1]?.getAttribute('aria-level'));
+    const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'));
+    const maxLeaving = Math.max(...r.frames.map((f) => f.leaving));
+    chk(maxLeaving > 0 && maxLeaving <= 30 && r.anims.filter((a) => a.leaving).length <= 30 && (await nextLevel()) === '1', 'CA-2 treegrid 2 000 lignes : 420 lignes à replier, de 1 à 30 animées en sortie, toutes retirées ensuite', JSON.stringify({ maxLeaving, animées: r.anims.filter((a) => a.leaving).length, niveauSuivant: await nextLevel() }));
+    const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'));
+    chk(o.anims.filter((a) => !a.leaving && a.props.includes('opacity')).length >= 1 && o.anims.filter((a) => !a.leaving && a.props.includes('opacity')).length <= 30 && (await nextLevel()) === '2', 'CA-2 treegrid 2 000 lignes : au plus 30 lignes animées au dépli', `animées ${o.anims.filter((a) => !a.leaving && a.props.includes('opacity')).length}`);
+    await context.close();
+  }
+  {
+    const { page, context } = await first('data-tree-table--all-expanded', { reducedMotion: 'reduce' });
+    const total = await rowsNow(page);
+    const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'));
+    chk(r.anims.length === 0 && r.frames.every((f) => f.leaving === 0) && r.frames.slice(0, 6).some((f) => f.count === total - 6), 'CA-2 treegrid mouvement réduit, repli : aucune animation, lignes retirées immédiatement', JSON.stringify({ animations: r.anims.length, comptes: r.frames.slice(0, 8).map((f) => f.count), total }));
+    const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'));
+    chk(o.anims.length === 0 && o.frames.slice(0, 6).some((f) => f.count === total), 'CA-2 treegrid mouvement réduit, dépli : aucune animation, lignes affichées immédiatement', JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count), total }));
+    await context.close();
+  }
 }
 
 /** Filtre de période du tableau : superpositions du menu (1280 px) et mode natif du panneau (360 px), pointeur fin. */
@@ -788,6 +892,91 @@ async function motionPage(context, base, id, args = '', hash = '') {
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story${args ? `&args=${args}` : ''}${hash}`);
   await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 20000 });
   return { page, errors };
+}
+
+/** `lc-table` (2026-12-mouvement-complements) : CA-2 groupes (story QA/Motion/Table, Grouped : Alpha 8 lignes, Beta 40, Gamma 6, repliés au départ) et CA-5 cascade (Flat : 50 lignes, `#qa-reload` repasse par le squelette). */
+async function motionTables(context, base, reduced, tag, check) {
+  const HOST = 'lc-table';
+  const toggle = async (page, i) => { const b = page.locator(`${HOST} button.lc-table__toggle`).nth(i); await b.focus(); return rowFrames(page, HOST, () => b.click()); }; // focus d'abord : le relevé compare le focus à celui d'avant l'action
+  const within = (r, count, frames = 6) => { const i = r.frames.findIndex((f) => f.count === count); return i >= 0 && i <= frames; }; // « immédiat » : la bonne quantité de lignes dans les 6 premières images
+  const rowsNow = (page) => page.locator(`${HOST} tbody tr`).count();
+  {
+    const { page, errors } = await motionPage(context, base, 'qa-motion-table--grouped');
+    await page.waitForSelector(`${HOST} tr.lc-table__group`);
+    await settled(page);
+    const [exit, move, stagger] = [await tokenMsOf(page, '--lc-sys-duration-exit'), await tokenMsOf(page, '--lc-list-move-duration'), await tokenMsOf(page, '--lc-sys-motion-stagger-normal')];
+    const reveals = (r, rows) => r.anims.filter((a) => !a.leaving && a.props.includes('opacity') && (rows ? a.key.startsWith(rows) : true));
+    const stays = (r, label) => check(r.frames.every((f) => f.active === r.who0 && !f.activeLeaving), `CA-2 ${tag} ${label} : le focus reste sur le bouton du groupe à chaque image`, JSON.stringify([...new Set(r.frames.map((f) => f.active))].slice(0, 3)));
+    // Ouverture d'Alpha : 8 lignes en cascade.
+    const o = await toggle(page, 0);
+    if (reduced) {
+      check(o.anims.length === 0 && within(o, 3 + 8), `CA-2 ${tag} mouvement réduit, ouverture : aucune animation, lignes affichées immédiatement`, JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count) }));
+    } else {
+      const e = reveals(o, 'Alpha ');
+      check(e.length === 8 && e.every((a) => multipleOf(a.delay, stagger)) && new Set(e.map((a) => a.delay)).size >= 2, `CA-2 ${tag} ouverture d'un groupe : les 8 lignes entrent en cascade, délais multiples de ${stagger} ms`, JSON.stringify(e.map((a) => [a.key, a.delay])));
+      stays(o, 'ouverture');
+    }
+    // Repli d'Alpha : sortie lc-leave, glissement du groupe suivant.
+    const betaBefore = await topOfRow(page, HOST, 'Beta');
+    const c = await toggle(page, 0);
+    const betaAfter = await topOfRow(page, HOST, 'Beta');
+    if (reduced) {
+      check(c.anims.length === 0 && c.frames.every((f) => f.leaving === 0) && within(c, 3), `CA-2 ${tag} mouvement réduit, repli : aucune animation, lignes retirées immédiatement`, JSON.stringify({ animations: c.anims.length, comptes: c.frames.slice(0, 8).map((f) => f.count) }));
+    } else {
+      const out = c.frames.filter((f) => f.leaving > 0), lv = c.anims.filter((a) => a.leaving);
+      check(out.length >= 5 && Math.max(...c.frames.map((f) => f.leaving)) === 8 && lv.length === 8 && lv.every((a) => Math.abs(a.duration - exit) <= 0.5), `CA-2 ${tag} repli d'un groupe : 8 lignes lc-leave pendant ${exit} ms (duration-exit) puis retirées`, JSON.stringify({ images: out.length, anims: lv.map((a) => [a.key, a.duration]), count: c.frames.at(-1).count }));
+      check(out.every((f) => f.leavingInert) && c.frames.at(-1).count === 3, `CA-2 ${tag} repli : lignes sortantes inert à chaque image, trois groupes restent`, JSON.stringify({ inert: out.every((f) => f.leavingInert), count: c.frames.at(-1).count }));
+      stays(c, 'repli');
+      const glide = c.anims.find((a) => a.key === 'Beta' && !a.leaving && (a.props.includes('transform') || a.props.includes('translate')));
+      check(!!glide && Math.abs(glide.duration - move) <= 0.5 && Math.abs(keyframeY(glide.first) - (betaBefore - betaAfter)) <= 0.5, `CA-2 ${tag} repli : le groupe suivant glisse sans saut (de ${Math.round(betaBefore - betaAfter)} px à 0) en list.move-duration (${move} ms)`, JSON.stringify({ glide, betaBefore, betaAfter }));
+    }
+    // Beta (40 lignes) : plafond de 30 lignes animées à l'entrée et à la sortie.
+    const ob = await toggle(page, 1);
+    const cb = await toggle(page, 1);
+    if (!reduced) {
+      const e = reveals(ob, 'Beta ');
+      check(e.length >= 1 && e.length <= 30 && ob.frames.at(-1).count === 3 + 40, `CA-2 ${tag} groupe de 40 lignes : au plus 30 lignes animées à l'entrée (les 40 affichées)`, `animées ${e.length}, lignes ${ob.frames.at(-1).count}`);
+      const m = Math.max(...cb.frames.map((f) => f.leaving));
+      check(m >= 1 && m <= 30 && cb.anims.filter((a) => a.leaving).length <= 30 && cb.frames.at(-1).count === 3, `CA-2 ${tag} groupe de 40 lignes : de 1 à 30 lignes sortantes, toutes retirées ensuite`, `max sortantes ${m}, animations ${cb.anims.filter((a) => a.leaving).length}, lignes ${cb.frames.at(-1).count}`);
+      // Repli pendant l'entrée : la sortie l'emporte, ni ligne fantôme ni animation restante (le relevé ne finit qu'à 10 images sans animation).
+      const race = await rowFrames(page, HOST, () => page.evaluate(async () => { const b = document.querySelectorAll('lc-table button.lc-table__toggle')[1]; b.click(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); b.click(); }));
+      check(race.frames.at(-1).count === 3 && race.frames.at(-1).leaving === 0 && race.frames.at(-1).running === 0 && race.frames.slice(-10).every((f) => f.leaving === 0), `CA-2 ${tag} repli pendant l'entrée : trois lignes de groupe, aucune ligne lc-leave ni animation restante`, JSON.stringify(race.frames.at(-1)));
+      // Tri pendant une sortie : les lignes sortantes disparaissent à l'image suivante.
+      await toggle(page, 0); // ouvre Alpha
+      const sort = await rowFrames(page, HOST, () => page.evaluate(async () => {
+        document.querySelectorAll('lc-table button.lc-table__toggle')[0].click();
+        for (let i = 0; i < 4; i += 1) await new Promise((r) => requestAnimationFrame(r));
+        window.__rows.mark = performance.now();
+        document.querySelectorAll('lc-table thead button.lc-table__sort')[1].click();
+      }));
+      check(sort.frames.some((f) => f.t < sort.mark && f.leaving > 0) && sort.frames.filter((f) => f.t > sort.mark + 40).every((f) => f.leaving === 0), `CA-2 ${tag} tri pendant une sortie : les lignes sortantes disparaissent à l'image suivante`, JSON.stringify(sort.frames.filter((f) => f.t > sort.mark - 60 && f.t < sort.mark + 120).map((f) => [Math.round(f.t - sort.mark), f.leaving])));
+    }
+    check(errors.length === 0, `erreurs page ${tag} lc-table groupes`, errors.join(' ; '));
+    await page.close();
+  }
+  {
+    const { page, errors } = await motionPage(context, base, 'qa-motion-table--flat');
+    await page.waitForSelector(`${HOST} tbody tr`);
+    await settled(page);
+    const stagger = await tokenMsOf(page, '--lc-sys-motion-stagger-normal');
+    const r = await rowFrames(page, HOST, () => page.click('#qa-reload'));
+    const byKey = new Map(r.anims.filter((a) => !a.leaving && a.props.includes('opacity')).map((a) => [a.key, a]));
+    const entered = (n) => byKey.get(`Ligne ${n}`);
+    if (reduced) {
+      check(r.anims.length === 0 && r.frames.at(-1).count === 50, `CA-5 ${tag} mouvement réduit : aucune animation, 50 lignes affichées`, JSON.stringify({ animations: r.anims.length, count: r.frames.at(-1).count }));
+    } else {
+      const firstThirty = Array.from({ length: 30 }, (_, i) => entered(i + 1));
+      const rest = Array.from({ length: 20 }, (_, i) => entered(i + 31));
+      check(r.frames.some((f) => f.skeleton > 0), `CA-5 ${tag} le tableau repasse par le squelette`, 'aucune ligne de squelette vue');
+      check(firstThirty.every((a) => a && multipleOf(a.delay, stagger)) && new Set(firstThirty.map((a) => a?.delay)).size >= 2, `CA-5 ${tag} les 30 premières lignes entrent avec un délai multiple de ${stagger} ms`, JSON.stringify(firstThirty.map((a) => a && [a.key, a.delay]).slice(0, 5)));
+      check(rest.every((a) => !a), `CA-5 ${tag} la 31e ligne et les suivantes entrent sans animation`, `animées : ${[...byKey.keys()].filter((k) => Number(k.match(/^Ligne (\d+)/)?.[1]) > 30).slice(0, 4)}`);
+    }
+    // Tri : ni cascade ni ligne sortante.
+    const s = await rowFrames(page, HOST, () => page.locator(`${HOST} thead button.lc-table__sort`).nth(1).click());
+    check(s.frames.every((f) => f.leaving === 0) && s.anims.every((a) => !a.leaving && !a.props.includes('opacity')), `CA-5 ${tag} tri : aucune cascade ni ligne lc-leave`, JSON.stringify(s.anims.filter((a) => a.leaving || a.props.includes('opacity')).slice(0, 3)));
+    check(errors.length === 0, `erreurs page ${tag} lc-table cascade`, errors.join(' ; '));
+    await page.close();
+  }
 }
 
 /** lc-data-table à 360 px (spec mouvement, T6) : CA-6 (« Filtres (N) »), CA-10, CA-11, CA-12 et la part de CA-13 (dialogue, cartes, sections, pastilles). */
@@ -1375,6 +1564,7 @@ async function motion(browser, base, fragments = []) {
         await page.close();
       }
 
+      if (width === 1280 && name !== 'forced') await motionTables(context, base, reduced, tag, check);
       // Indicateurs (CA-2 à CA-5, CA-14, CA-24) et différence de liste (CA-20 à CA-24).
       await motionIndicators(context, base, name, tag, width, check);
       if (name !== 'forced') await motionList(context, base, reduced, tag, width === 360, check);
