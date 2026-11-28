@@ -228,3 +228,18 @@ describe('lcNavStep : titres', () => {
     expect(lcNavStep({ urls: [], index: -1 }, { url: '/a', trigger: 'imperative' }, []).history).toEqual({ urls: ['/a'], index: 0 });
   });
 });
+
+describe('lcNavStep : titres alignés sur les URL', () => {
+  const step = (url: string, trigger: 'imperative' | 'popstate', title: string) => ({ url, trigger, title });
+  const start = { urls: ['/a', '/b', '/c'], index: 2, titles: ['A', 'B', 'C'] };
+
+  it('nouvelle navigation après un retour : la pile et les titres sont tronqués ensemble', () => {
+    const back = lcNavStep(start, step('/b', 'popstate', 'B'), []).history;
+    expect(lcNavStep(back, step('/d', 'imperative', 'D'), []).history).toEqual({ urls: ['/a', '/b', '/d'], index: 2, titles: ['A', 'B', 'D'] });
+  });
+
+  it('popstate vers l’avant : les titres ne bougent pas, seul l’index', () => {
+    const back = lcNavStep(start, step('/a', 'popstate', 'A'), []).history;
+    expect(lcNavStep(back, step('/b', 'popstate', 'B'), []).history).toEqual({ urls: ['/a', '/b', '/c'], index: 1, titles: ['A', 'B', 'C'] });
+  });
+});
