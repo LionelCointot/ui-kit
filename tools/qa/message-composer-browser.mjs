@@ -1,6 +1,6 @@
 // Acceptation navigateur de docs/specs/2026-11-messagerie.md, PR 1 (lc-message-composer ; Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction).
 //   node tools/qa/message-composer-browser.mjs behaviour|files|style|axe|csp|all
-//   behaviour : CA-C1 C2 C3 C4 C9 C11 C13 C16 · files : C5 C6 C7 C8 C15 C17 C18 S1 S2 S3 S4 S6 · style : C10 (+ réduction, forced-colors) · axe : C12 · csp : S5
+//   behaviour : CA-C1 C2 C3 C4 C9 C11 C13 C16 · files : C5 C6 C7 C8 C15 C17 C18 S1 S2 S3 S4 S6 + CA-4 (retrait animé, 2026-12-mouvement-complements) · style : C10 (+ réduction, forced-colors) · axe : C12 · csp : S5
 // Story : QA/Forms/Message composer (Acceptance, Bare) ; état piloté par window.__composer, événements lus dans window.__qa.events.
 // Écrit AVANT le code (M0) : rouge attendu tant que lc-message-composer manque (en attente du code). Code de sortie 1 au moindre échec.
 // Limites : un dossier est simulé par un fichier de 0 octet (le navigateur n'en fournit pas d'autre au glisser synthétique) ; le geste tactile réel n'est pas essayé.
@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
-import { calm } from './wait.mjs';
+import { calm, removal, removalChecks } from './wait.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -329,6 +329,20 @@ async function files() {
     await page.evaluate(() => Q.btn(/^Retirer b\.png$/).click()); await patch(page, { items: [] }); await rest(page);
     check('CA-C7 après retrait de la dernière : le focus va au champ', (await focused(page)) === 'textarea');
 
+    });
+
+    // CA-4 de 2026-12-mouvement-complements : retrait animé d'une pièce jointe (sortie lc-leave, glissement des suivantes, focus).
+    await sec('CA-4', async () => {
+      const THUMBS = 'lc-message-composer ul > li, lc-message-composer [role="list"] > *';
+      for (const [label, names, index, want] of [['vignette du milieu', ['a', 'b', 'c'], 1, 2], ['dernière vignette', ['a', 'b', 'c'], 2, 1], ['seule vignette (liste vide)', ['a'], 0, -1]]) {
+        await reset(page); await patch(page, { items: names.map((n) => item(n, `${n}.png`)) }); await rest(page);
+        const exit = await page.evaluate(() => Q.ms('--lc-sys-duration-exit'));
+        const r = await removal(page, THUMBS, index, async () => {
+          await page.getByRole('button', { name: `Retirer ${names[index]}.png`, exact: true }).click();
+          await patch(page, { items: names.filter((_, i) => i !== index).map((n) => item(n, `${n}.png`)) });
+        });
+        removalChecks((ok, l, d) => check(l, ok, d), `lc-message-composer, ${label}`, r, exit, want, names.length > 1 && index < names.length - 1);
+      }
     });
 
     await sec('CA-C8', async () => {
