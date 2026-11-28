@@ -68,12 +68,16 @@ function stackVeil(rect: DOMRect, zIndex: number): HTMLElement {
 interface Snapshot {
   readonly rect: DOMRect;
   readonly pages: readonly Element[];
+  /** Feuilles du `<head>` à la capture : Angular retire celles d'un composant détruit, la copie en a encore besoin pour sa sortie. */
+  readonly sheets: readonly Element[];
 }
 
 /** Dernière page quittée par un empilement, gardée pour le geste de retour (la copie de la sortie est consommée par son animation). */
 interface Previous {
   readonly url: string;
   readonly pages: readonly Element[];
+  /** Clones des feuilles retirées du `<head>` : sans elles, la page parente sous le doigt perdrait ses styles. */
+  readonly sheets: readonly Node[];
 }
 
 interface Drag {
@@ -156,7 +160,7 @@ export class LcPageTransitionsDirective {
     this.snapshot = null;
     if (this.silent || !this.animates() || !this.nav.willTransition()) return;
     // Seule lecture de position de la transition : avant toute écriture.
-    this.snapshot = { rect: this.host.getBoundingClientRect(), pages: this.pages().map(frozenCopy) };
+    this.snapshot = { rect: this.host.getBoundingClientRect(), pages: this.pages().map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
 
   private run(change: LcPageChange): void {
@@ -195,6 +199,8 @@ export class LcPageTransitionsDirective {
         set(page, 'position', 'relative');
         set(page, 'z-index', '3');
         set(page, 'background', 'var(--lc-sys-color-background)');
+        // Une page plus courte que la copie laisserait voir celle-ci dessous : elle couvre la part visible de la copie.
+        if (snapshot) set(page, 'min-block-size', `${Math.min(snapshot.rect.height, innerHeight - snapshot.rect.top)}px`);
       }
     }
 
@@ -209,13 +215,14 @@ export class LcPageTransitionsDirective {
       animation.finished.then(remove, remove);
     };
     if (snapshot) {
-      if (phone && mode === 'stack' && forward && change.from) this.previous = { url: change.from, pages: snapshot.pages.map((page) => page.cloneNode(true) as Element) };
+      const gone = snapshot.sheets.filter((sheet) => !sheet.isConnected);
+      if (phone && mode === 'stack' && forward && change.from) this.previous = { url: change.from, pages: snapshot.pages.map((page) => page.cloneNode(true) as Element), sheets: gone.map((sheet) => sheet.cloneNode(true)) };
       const copy = overlay(COPY, snapshot.rect, mode === 'stack' && forward ? 1 : 2);
       copy.setAttribute('inert', '');
       copy.style.setProperty('overflow', 'clip');
       const inner = document.createElement('div');
       inner.append(...snapshot.pages);
-      copy.append(inner);
+      copy.append(inner, ...gone); // retirées avec la copie
       this.host.append(copy);
       const to = mode === 'stack' ? (forward ? `${recede} 0` : `${width} 0`) : `${slide.exit} 0`;
       const leaving = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : mode === 'slide' ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: to }] : [{ translate: '0 0' }, { translate: to }];
@@ -281,7 +288,7 @@ export class LcPageTransitionsDirective {
     const inner = document.createElement('div');
     inner.style.setProperty('block-size', '100%');
     if (this.previous && parent && pathOf(this.previous.url) === pathOf(parent.url)) {
-      inner.append(...this.previous.pages.map((page) => page.cloneNode(true)));
+      inner.append(...this.previous.pages.map((page) => page.cloneNode(true)), ...this.previous.sheets.map((sheet) => sheet.cloneNode(true)));
     } else {
       for (const [name, value] of Object.entries({ padding: 'var(--lc-sys-space-4)', 'box-sizing': 'border-box', background: 'var(--lc-sys-color-background)', color: 'var(--lc-sys-color-on-surface-variant)', 'font-weight': 'var(--lc-sys-font-weight-semibold)' })) inner.style.setProperty(name, value);
       inner.textContent = parent?.title ?? '';
