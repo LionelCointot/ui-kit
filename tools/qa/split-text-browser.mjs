@@ -8,20 +8,18 @@
 //   lc-page : le `h1` porte `tabindex="-1"` et `lcSplitText` ; le trait est un élément `aria-hidden="true"` à classe `lc-page__line`, frère suivant du `h1`
 //   (dans `.lc-page__heading`), `transform-origin` à gauche, entrée en `scale` / `transform` de 0 à 1.
 // Stories : `qa-motion-split-text-acceptance--text` et `--page` (split-text.acceptance.qa.stories.ts), `layout-page--animation` (data-demo d01 « Projets », d02 « Rapports », chacun avec son « Rejouer »).
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
 const story = (name) => `qa-motion-split-text-acceptance--${name}`;
 
 const server = await staticServer(storybookDir);
 const { base } = server;
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 const section = async (n, fn) => { try { await fn(); } catch (error) { check(false, `bloc ${n} interrompu`, error.message.split('\n')[0]); } };

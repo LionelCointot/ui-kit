@@ -6,19 +6,17 @@
 //   `QA/Motion/Indicators navigation` (TabsCascade, Stepper), `QA/Motion/Indicators forms` (Segmented : `[role=radio]`, `.lc-segmented-control__indicator`, arg fillMode ; Switches : #sw1 #sw2).
 // Contrat de mesure : la zone visible d'un indicateur est sa boîte (`getBoundingClientRect`) rognée par son `clip-path: inset()` calculé ; ses deux bords sont animés (n'importe quelle technique :
 // left / right, clip-path, custom property…), la mesure ne regarde que les positions aux instants 90, 180, 260, 330 ms (animations mises en pause puis placées à `currentTime`).
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
 
 const server = process.env.BASE ? null : await staticServer(storybookDir);
 const base = process.env.BASE ?? server.base;
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 

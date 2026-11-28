@@ -8,16 +8,14 @@
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = path.join(root, 'dist', 'storybook');
 const workDir = path.join(root, 'node_modules', '.cache', 'storybook-snippets');
-const { chromium } = require('playwright');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
@@ -46,7 +44,7 @@ const ids = Object.values(index.entries)
   .map((entry) => entry.id)
   .filter((id) => filters.length === 0 || filters.some((fragment) => id.includes(fragment)));
 
-const browser = await chromium.launch();
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 page.on('pageerror', () => {});
 await page.goto(`${base}/iframe.html?id=${ids[0]}&viewMode=story`);

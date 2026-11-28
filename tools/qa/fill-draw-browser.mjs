@@ -8,20 +8,18 @@
 // Contrat de durée et de courbe (choix de QA, la spec dit « avec les tokens ») : lcFill = --lc-sys-duration-fill + --lc-sys-easing-fill ; lcDraw = --lc-sys-duration-draw + --lc-sys-easing-draw ;
 // .lc-pulse = --lc-live-* ; .lc-lift = --lc-lift-* (la transition porte sur `transform`, ADR 0011).
 // Stories d'animation attendues dans l'index (CA-38) : layout-fill--animation, layout-draw--animation, layout-pulse-lift--animation, chacune avec au moins un bouton « Rejouer ».
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
 const story = (name) => `qa-motion-fill-draw-acceptance--${name}`;
 
 const server = await staticServer(storybookDir);
 const { base } = server;
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 const section = async (n, fn) => { try { await fn(); } catch (error) { check(false, `bloc ${n} interrompu`, error.message.split('\n')[0]); } };

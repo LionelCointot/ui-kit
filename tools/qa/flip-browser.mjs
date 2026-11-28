@@ -6,21 +6,19 @@
 // Story attendue (à écrire par T7, `*.acceptance.qa.stories.ts`) : `qa-motion-flip-acceptance--flip`, qui lit dans l'URL `n` (nombre de lignes, 8 par défaut) et `reveal` (1 : les lignes portent aussi `lcReveal`) :
 //   `#list` (porte `lcFlip`) contient les lignes `.row[data-k]` de 36 px de haut, empilées, clés 1 à n ; boutons `#reverse` (inverse), `#filter` (garde les clés paires), `#prepend` (ajoute en tête la clé 1000, puis 1001…),
 //   `#shuffle` (mélange, graine fixe), `#all` (inverse, filtre et ajoute en une fois).
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storybookDir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
 const STORY = 'qa-motion-flip-acceptance--flip';
 
 const server = await staticServer(storybookDir);
 const { base } = server;
 
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 

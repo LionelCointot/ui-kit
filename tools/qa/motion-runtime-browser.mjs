@@ -1,19 +1,17 @@
 // Acceptation navigateur de docs/specs/2026-12-mouvement-v2.md, tâche T2 : CA-19 (`lcAnimate`) et CA-4 (préférence de mouvement réduit changée en cours de session).
-// Chrome réel (Playwright, channel chrome) sur le Storybook statique (`npm run build-storybook`, dist/storybook ; STORYBOOK_DIR pour une autre construction).
+// Chromium de Playwright (via tools/qa/launch.mjs) sur le Storybook statique (`npm run build-storybook`, dist/storybook ; STORYBOOK_DIR pour une autre construction).
 //   node tools/qa/motion-runtime-browser.mjs
 // Story : QA/Motion/Runtime (packages/angular/src/lib/motion/stories/motion-runtime.acceptance.qa.stories.ts). Les valeurs attendues viennent de la spec (§5.2). Code de sortie 1 au moindre échec.
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
 
-const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
-const { chromium } = require('playwright');
 const server = await staticServer(dir);
 const { base } = server;
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await launch();
 let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${name}${ok ? '' : ` : ${detail}`}`); };
 const bezier = (s) => (/^cubic-bezier\(([^)]*)\)$/.exec(s)?.[1] ?? '').split(',').map(Number);
