@@ -276,6 +276,16 @@ async function dom(browser, base) {
     check(`titre de tableau ${id} : visible en entier après défilement`, info.scrolled > 0 && info.left >= 0 && info.right <= 0, JSON.stringify(info));
     await context.close();
   }
+  // Titre masqué (`captionHidden`) : il ne prend aucune place, l'en-tête des colonnes touche le haut du tableau (à la bordure près).
+  {
+    const context = await browser.newContext({ viewport: { width: 900, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/iframe.html?id=data-data-table--playground&viewMode=story&args=captionHidden:!true`);
+    await page.waitForSelector('caption', { state: 'attached' });
+    const gap = await page.evaluate(() => { const t = document.querySelector('lc-data-table table'); return Math.round(t.querySelector('thead').getBoundingClientRect().top - t.getBoundingClientRect().top); });
+    check('titre de tableau masqué (lc-data-table) : aucune bande au-dessus de l\'en-tête des colonnes', gap <= 2, `${gap}px`);
+    await context.close();
+  }
   results.push(await skeletonHeights(browser, base));
   return results.every(Boolean) ? 0 : 1;
 }
