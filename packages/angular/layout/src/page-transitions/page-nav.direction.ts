@@ -66,7 +66,8 @@ export function lcNavStep(
 ): { direction: LcPageDirection; history: LcNavHistory } {
   const path = pathOf(step.url);
   const { urls, index } = history;
-  const tracked = history.titles !== undefined || step.title !== undefined;
+  // shortcut: la pile sans titres n'existe que pour les appels sans `title` (les tests) ; le service en passe toujours un, à retirer avec ces tests.
+  const tracked =history.titles !== undefined || step.title !== undefined;
   const titles = history.titles ?? urls.map(() => '');
   const stack = (nextUrls: readonly string[], nextIndex: number, nextTitles: readonly string[]): LcNavHistory =>
     tracked ? { urls: nextUrls, index: nextIndex, titles: nextTitles } : { urls: nextUrls, index: nextIndex };
