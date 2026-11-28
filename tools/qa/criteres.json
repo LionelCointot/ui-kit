@@ -589,7 +589,8 @@
    "fuite : navigations terminées sur la page courte",
    "fuite : plus aucune feuille de style dans <main>",
    "fuite : une seule feuille du composant dans le document",
-   "geste de retour : la page parente sous le doigt garde le style de son composant"
+   "geste de retour : la page parente sous le doigt garde le style de son composant",
+   "marque téléphone : le titre du retour tient en entier"
   ],
   "dynamiques": [
    "${…} : courbe = page.stack-easing",
@@ -626,7 +627,9 @@
    "CA-4 sans parent, ${…} : état final",
    "CA-5 ${…} : propriétés animées admises seulement",
    "copie figée ${…} : l'élément masqué par la feuille du composant l'est encore dans la copie",
-   "empilement en avant ${…} : la page entrante couvre la hauteur visible de la copie"
+   "empilement en avant ${…} : la page entrante couvre la hauteur visible de la copie",
+   "marque ${…} : ${…} en sous-page",
+   "marque ${…} : visible sur la rubrique"
   ]
  },
  "relief-browser.mjs": {

@@ -123,7 +123,7 @@ const routes: Routes = [
   imports: [RouterOutlet, RouterLink, LcAppShellComponent, LcNavListComponent, LcNavItemComponent],
   template: `
     <lc-app-shell navLabel="Rubriques">
-      <strong lcShellHeader id="hdr-title">Harnais</strong>
+      <strong lcShellHeader lcShellBrand id="hdr-title">Harnais</strong>
       <button lcShellHeader type="button" class="hdr-item">Rejouer l'entrée</button>
       <button lcShellHeader type="button" class="hdr-item">Thème sombre</button>
       <lc-nav-list lcShellNav aria-label="Rubriques">

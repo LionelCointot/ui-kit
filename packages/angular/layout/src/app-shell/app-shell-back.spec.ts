@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -37,7 +39,7 @@ describe('LcAppShellComponent : bouton retour (texte et nom accessible)', () => 
       const button = root.querySelector<HTMLElement>('.lc-shell__back')!;
       return { text: button.querySelector('.lc-shell__back-text')!.textContent!.trim(), label: button.getAttribute('aria-label') };
     };
-    return { go, back };
+    return { go, back, shell: root.querySelector('lc-app-shell')! };
   }
 
   it('sans parent, avec un historique : le titre de la page précédente', async () => {
@@ -67,5 +69,18 @@ describe('LcAppShellComponent : bouton retour (texte et nom accessible)', () => 
     cabinet.set(false);
     await go('/x/detail');
     expect(back()).toEqual({ text: 'File du cabinet', label: 'Retour à File du cabinet' });
+  });
+
+  it('classe de sous-page sur l\'hôte : posée avec le bouton retour, absente sur une rubrique', async () => {
+    const { go, shell } = await setup();
+    await go('/p');
+    expect(shell.classList.contains('lc-app-shell--sub')).toBe(false);
+    await go('/p/child');
+    expect(shell.classList.contains('lc-app-shell--sub')).toBe(true);
+  });
+
+  it('la feuille globale masque `lcShellBrand` sur téléphone sous cette classe, et seulement là', () => {
+    const css = readFileSync(resolve(__dirname, '../../../styles/ui-angular.css'), 'utf8');
+    expect(css).toMatch(/@media \(max-width: 767\.98px\) \{[\s\S]*\.lc-app-shell--sub \[lcShellBrand\] \{\s*display: none;/);
   });
 });
