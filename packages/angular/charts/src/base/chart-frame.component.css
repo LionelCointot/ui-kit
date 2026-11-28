@@ -214,14 +214,14 @@ button.lc-chart-frame__legend-item:focus-visible,
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration)) var(--lc-sys-easing-standard),
-    visibility var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration));
+    grid-template-rows var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard),
+    visibility var(--lc-disclosure-exit-duration);
 }
 
 .lc-chart-frame__data--open {
   grid-template-rows: 1fr;
   visibility: visible;
-  transition-duration: var(--lc-chart-frame-data-enter-duration, var(--lc-disclosure-enter-duration));
+  transition-duration: var(--lc-disclosure-enter-duration);
 }
 
 .lc-chart-frame__data-clip {
@@ -231,16 +231,16 @@ button.lc-chart-frame__legend-item:focus-visible,
 
 .lc-chart-frame__data-body {
   opacity: 0;
-  translate: 0 var(--lc-chart-frame-data-offset, var(--lc-disclosure-offset));
+  translate: 0 var(--lc-disclosure-offset);
   transition:
-    opacity var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration)) var(--lc-sys-easing-standard),
-    translate var(--lc-chart-frame-data-exit-duration, var(--lc-disclosure-exit-duration)) var(--lc-sys-easing-standard);
+    opacity var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard),
+    translate var(--lc-disclosure-exit-duration) var(--lc-sys-easing-standard);
 }
 
 .lc-chart-frame__data--open .lc-chart-frame__data-body {
   opacity: 1;
   translate: 0 0;
-  transition-duration: var(--lc-chart-frame-data-enter-duration, var(--lc-disclosure-enter-duration));
+  transition-duration: var(--lc-disclosure-enter-duration);
 }
 
 /* Première ouverture : le bloc est inséré déjà ouvert, il part de l'état replié. */
@@ -251,7 +251,7 @@ button.lc-chart-frame__legend-item:focus-visible,
 
   .lc-chart-frame__data--open .lc-chart-frame__data-body {
     opacity: 0;
-    translate: 0 var(--lc-chart-frame-data-offset, var(--lc-disclosure-offset));
+    translate: 0 var(--lc-disclosure-offset);
   }
 }
 

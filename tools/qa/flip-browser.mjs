@@ -163,13 +163,14 @@ try {
     const rows = window.__rows, top = (row) => row.getBoundingClientRect().top;
     const byId = Object.fromEntries(rows.map((row) => [row.dataset.id, row]));
     const anims = rows.flatMap((row) => row.getAnimations());
+    const animated = ['b', 'c'].map((id) => byId[id].getAnimations().length); // compté avant cancel() : une animation annulée n'est plus listée
     anims.forEach((a) => { a.pause(); a.currentTime = 0; });
     const start = rows.map((row, i) => Math.abs(top(row) - window.__before[i]));
     anims.forEach((a) => a.finish());
     const finished = rows.map(top);
     anims.forEach((a) => a.cancel());
     const natural = rows.map(top);
-    return { order: order(), animated: ['b', 'c'].map((id) => byId[id].getAnimations().length), start, end: finished.map((v, i) => Math.abs(v - natural[i])), moved: Math.abs(natural[2] - window.__before[2]), focusInRow: byId.c.contains(document.activeElement), active: document.activeElement?.outerHTML.slice(0, 80) };
+    return { order: order(), animated, start, end: finished.map((v, i) => Math.abs(v - natural[i])), moved: Math.abs(natural[2] - window.__before[2]), focusInRow: byId.c.contains(document.activeElement), active: document.activeElement?.outerHTML.slice(0, 80) };
   });
   check(r.order === 'a,c,b,p' && r.moved > 1, 'CA-4 lc-list-editor : la ligne « Troisième » est montée d\'un rang', JSON.stringify({ ordre: r.order, déplacement: r.moved }));
   check(r.animated.every((n) => n > 0) && r.start.every((d) => d <= 0.5), 'CA-4 lc-list-editor : les deux lignes déplacées glissent depuis leur ancienne place (± 0,5 px)', JSON.stringify({ animations: r.animated, écarts: r.start }));
