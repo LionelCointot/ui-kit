@@ -3,7 +3,7 @@
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
 // Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
 // Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts), bouton « ‹ titre parent » (T14) et barre d'onglets (T15).
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
@@ -326,6 +326,41 @@ const scenarios = {
       const end = await state(page);
       check(end.url === (engaged ? '/requests' : '/requests/42') && end.pages === 1 && end.copies === 0, `CA-34a ${label} : état final`, JSON.stringify(end));
       await context.close();
+    }
+  },
+
+  // Copie figée stylée et page entrante qui couvre <main> (empilement, en avant) : la page courte `QaShort` n'est masquée que par la feuille de son composant, retirée du <head> à sa destruction.
+  async habillage() {
+    for (const [width, label] of [[1280, 'ordinateur'], [390, 'téléphone']]) {
+      const { context, page } = await open('/requests/short', { viewport: { width, height: 700 } });
+      // Mi-course : toutes les animations figées à 50 %, puis mesures (elementFromPoint ignore la copie et le voile, `pointer-events: none` : la couverture se lit sur les rectangles).
+      const midway = async (action) => {
+        await action();
+        await page.waitForFunction(() => document.querySelector('[inert]') && document.getAnimations().length > 0);
+        return page.evaluate(() => {
+          for (const a of document.getAnimations()) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * 0.5; }
+          const copy = document.querySelector('[data-lc-page-copy]').getBoundingClientRect();
+          const entering = [...document.querySelectorAll('main .qa-page')].find((e) => !e.closest('[inert]')).getBoundingClientRect();
+          const hidden = document.querySelector('[inert] .qa-hidden');
+          return { hidden: hidden ? getComputedStyle(hidden).display : null, below: Math.round(Math.min(copy.bottom, innerHeight) - entering.bottom) };
+        });
+      };
+      // Retour (page courte -> liste, empilement) : la copie de la page courte garde le style de son composant.
+      const back = await midway(() => page.click('#l-list'));
+      check(back.hidden === 'none', `copie figée ${label} : l'élément masqué par la feuille du composant l'est encore dans la copie`, `display ${back.hidden}`);
+      await context.close();
+      // Avant (liste -> page courte, empilement) : la page entrante couvre au moins la hauteur visible de la copie de la longue liste.
+      const second = await open('/requests', { viewport: { width, height: 700 } });
+      await second.page.click('#l-short');
+      await second.page.waitForFunction(() => document.querySelector('[inert]') && document.getAnimations().length > 0);
+      const front = await second.page.evaluate(() => {
+        for (const a of document.getAnimations()) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * 0.5; }
+        const copy = document.querySelector('[data-lc-page-copy]').getBoundingClientRect();
+        const entering = [...document.querySelectorAll('main .qa-page')].find((e) => !e.closest('[inert]')).getBoundingClientRect();
+        const r = (x) => [x.top, x.bottom, x.left, x.right].map(Math.round).join(); const info = [r(copy), r(entering), r(document.querySelector('main').getBoundingClientRect()), innerHeight].join(' | '); return { info, below: Math.round(Math.min(copy.bottom, innerHeight) - entering.bottom) };
+      });
+      check(front.below <= 1, `empilement en avant ${label} : la page entrante couvre la hauteur visible de la copie`, `${front.below} px de copie visibles sous la page (copie, page, main : ${front.info})`);
+      await second.context.close();
     }
   },
 

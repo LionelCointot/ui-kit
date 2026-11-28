@@ -68,6 +68,8 @@ function stackVeil(rect: DOMRect, zIndex: number): HTMLElement {
 interface Snapshot {
   readonly rect: DOMRect;
   readonly pages: readonly Element[];
+  /** Feuilles du `<head>` à la capture : Angular retire celles d'un composant détruit, la copie en a encore besoin pour sa sortie. */
+  readonly sheets: readonly Element[];
 }
 
 /** Dernière page quittée par un empilement, gardée pour le geste de retour (la copie de la sortie est consommée par son animation). */
@@ -156,7 +158,7 @@ export class LcPageTransitionsDirective {
     this.snapshot = null;
     if (this.silent || !this.animates() || !this.nav.willTransition()) return;
     // Seule lecture de position de la transition : avant toute écriture.
-    this.snapshot = { rect: this.host.getBoundingClientRect(), pages: this.pages().map(frozenCopy) };
+    this.snapshot = { rect: this.host.getBoundingClientRect(), pages: this.pages().map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
 
   private run(change: LcPageChange): void {
@@ -195,6 +197,8 @@ export class LcPageTransitionsDirective {
         set(page, 'position', 'relative');
         set(page, 'z-index', '3');
         set(page, 'background', 'var(--lc-sys-color-background)');
+        // Une page plus courte que la copie laisserait voir celle-ci dessous : elle couvre la part visible de la copie.
+        if (snapshot) set(page, 'min-block-size', `${Math.min(snapshot.rect.height, innerHeight - snapshot.rect.top)}px`);
       }
     }
 
@@ -215,7 +219,7 @@ export class LcPageTransitionsDirective {
       copy.style.setProperty('overflow', 'clip');
       const inner = document.createElement('div');
       inner.append(...snapshot.pages);
-      copy.append(inner);
+      copy.append(inner, ...snapshot.sheets.filter((sheet) => !sheet.isConnected)); // retirées avec la copie
       this.host.append(copy);
       const to = mode === 'stack' ? (forward ? `${recede} 0` : `${width} 0`) : `${slide.exit} 0`;
       const leaving = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : mode === 'slide' ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: to }] : [{ translate: '0 0' }, { translate: to }];
