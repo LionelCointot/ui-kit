@@ -10,6 +10,7 @@
 - **Décisions** (2026-11-29, utilisateur) :
   - D-1 « Reflet sur les valeurs » : les valeurs actuelles restent lisibles, un reflet clair les balaie lentement jusqu'à l'arrivée des nouvelles ;
   - D-2 tous les composants de données du kit qui ont l'état `stale`.
+  - D-3 (2026-11-29, après le prototype T1, utilisateur) : « le texte qui brille » : le reflet passe dans les chiffres et les mots eux-mêmes (dégradé du texte), rien autour. Le texte s'éclaircit au passage de la bande, mais jamais sous 4,5:1 (la couleur la plus claire de la bande est choisie pour garder ce contraste).
 - **Contrainte héritée** (décision du 2026-11-28) : le texte garde un contraste d'au moins 4,5:1 pendant le rechargement. C'est la raison pour laquelle l'atténuation à 60 % avait été remplacée par la barre.
 - **Taille** : Tâche (rendu commun d'un état existant, aucune API changée).
 - **Angles ouverts** :
@@ -77,7 +78,7 @@ Animation de `background-position` ou de `transform` d'un pseudo-élément, sans
 ## 8. Alternatives envisagées
 - **Squelette à la place des valeurs** : écarté par l'utilisateur.
 - **Reflet sur toute la carte** : écarté par l'utilisateur.
-- **Texte en dégradé (`background-clip: text`)** : écarté, parce que le texte pâlirait au passage de la bande (O2).
+- **Texte en dégradé (`background-clip: text`)** : d'abord écarté (O2), puis **retenu** par l'utilisateur après le prototype (D-3), avec une couleur de bande bornée pour garder 4,5:1. Le premier prototype (bande grise sous le texte, cellule par cellule) faisait tache et rayures.
 
 ## 9. Plan de test
 - Vitest : la classe `lc-reloading__value` est posée sur les zones de valeurs des huit composants quand `stale` est vrai et la donnée prête, et retirée ensuite.
@@ -93,11 +94,11 @@ Animation de `background-position` ou de `transform` d'un pseudo-élément, sans
 - [ ] **CA-2** Au milieu d'un passage, le texte des valeurs garde son contraste d'au moins 4,5:1 (mesure en clair et en sombre).
 - [ ] **CA-3** Mouvement réduit : aucune animation, voile fixe, contraste d'au moins 4,5:1, `aria-busy` présent.
 - [ ] **CA-4** Durée, couleur, opacité et largeur viennent de jetons ; aucune valeur en dur (`motion.static.test`).
-- [ ] **CA-5** L'utilisateur valide le rendu sur la maquette Storybook (clair et sombre).
+- [x] **CA-5** L'utilisateur valide le rendu sur la maquette Storybook (clair et sombre).
 - [ ] **CA-6** Tests unitaires, `npm run build`, `catalogue:check` et suite navigateur verts.
 
 ## 11. Découpage en tâches
-- [ ] **T1** Prototype sur la carte, le tableau et le graphique, avec les jetons et le mouvement réduit ; story et captures. Validation de l'utilisateur (CA-5).
+- [x] **T1** Prototype sur la carte, le tableau et le graphique, avec les jetons et le mouvement réduit ; story et captures. Validation de l'utilisateur (CA-5).
 - [ ] **T2** Généralisation aux huit composants, tests et suite navigateur, catalogue, écart daté dans la spec du squelette automatique. Couvre CA-1 à CA-4 et CA-6.
 - [ ] **T3** copro-ticket : rafraîchissement du kit, et vérification du tableau de bord et de la file en rechargement.
 
@@ -106,3 +107,7 @@ Animation de `background-position` ou de `transform` d'un pseudo-élément, sans
 - Le reflet sur un fond de tuile pleine colorée (variante pleine de la carte) : la couleur du reflet suit le fond, avec un jeton par thème au besoin.
 
 ## 13. Relectures et écarts
+- 2026-11-29, prototype T1 (`feat/reflet-rechargement`, `24b6351`, `bd26b98`) : bande grise sous les valeurs ; jugé raté (tache grise, rayures par colonne, rectangle visible). Décision D-3 : le texte brille.
+- 2026-11-29, prototype v2 (`f90d91f`, texte qui brille par `background-clip: text`, bande unique calée sur la fenêtre) : trop discret selon l'utilisateur, en clair comme en sombre. Décision D-4 : reflet plus marqué, la règle de 4,5:1 restant en vigueur ; piste : pic de la bande en couleur d'accent (changement de teinte) plutôt qu'en éclaircissement vers le fond.
+- 2026-11-29, prototype v3 (`9e72e93`, teinte d'accent au passage, bande calée sur la fenêtre) : couleur gardée, animation refusée (« il va trop vite »). Décision D-5 sur vidéo de référence de l'utilisateur : un reflet par valeur, bande verticale étroite (≈ 3 caractères) aux bords doux, passage ≈ 0,9 s puis pause ≈ 0,3 s (cycle ≈ 1,2 s), toutes les valeurs en même temps.
+- 2026-11-29, prototype v5 (`5cd3aef`) validé par l'utilisateur (« Oui ») : texte qui change de teinte (accent) au passage d'une bande légèrement oblique (102deg) par valeur, ≈ 2-3 caractères, cycle 1,2 s (pause 0,25) ; tuile pleine primary : ambre en clair, violet profond en sombre ; contraste ≥ 4,85:1 partout. Jetons `sys.motion.shimmer-*` (couleur, couleur sur tuile pleine, largeur, bord, angle, durée, pause).
