@@ -70,3 +70,4 @@
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
 |---|---|---|---|---|
 | 2026-11-29 | code-reviewer | K1 | approuvé avec réserves | Flèches du clavier en mode `tile` non testées en jsdom (radios natifs) : elles viennent du radio natif et seront vérifiées dans le parcours de bout en bout de copro-ticket (C5). |
+| 2026-11-29 | code-reviewer | K2 | approuvé avec réserves | `LC_ICON_CATALOG` ne porte que la famille ; les libellés (icônes et familles, français et anglais) sont dans `LC_LABELS.iconCatalog`, donc dans le paquet principal (quelques Kio) : écart accepté, à sortir dans un jeton chargé à la demande s'il gêne. 13 familles au lieu de 8, pour couvrir aussi les icônes d'interface (navigation, état, personnes, communication, données) ; le sélecteur les restreint par `families`. |
