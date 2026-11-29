@@ -92,12 +92,15 @@ let nextId = 0;
                   </td>
                 }
                 @for (column of columns(); track column.id) {
-                  <td [class]="cellClass(column)" [class.lc-reloading__value]="reloading()">
-                    @if (cellTemplates().get(column.id); as template) {
-                      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
-                    } @else {
-                      {{ cellText(format, column, item.row) }}
-                    }
+                  <td [class]="cellClass(column)">
+                    <!-- Le reflet est calé sur le texte de la valeur : un span en ligne, de la largeur du texte, et non la cellule. -->
+                    <span [class.lc-reloading__value]="reloading()">
+                      @if (cellTemplates().get(column.id); as template) {
+                        <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
+                      } @else {
+                        {{ cellText(format, column, item.row) }}
+                      }
+                    </span>
                   </td>
                 }
               </tr>
