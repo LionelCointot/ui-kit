@@ -1,6 +1,6 @@
 # Spec : cadre d'application sur téléphone (transitions, barre d'onglets, en-tête de page, saisie compacte)
 
-- **Statut** : Brouillon (à valider par l'utilisateur)
+- **Statut** : Validée par l'utilisateur le 2026-11-30
 - **Auteur** : session principale
 - **Date** : 2026-11-30
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0011 (mouvement)
@@ -63,7 +63,7 @@ Libellés des contrôles du harnais préfixés `CT-` (registre `tools/qa/critere
 - [ ] K6 (`compact`) (CA-7).
 
 ## 7. Questions ouvertes
-- Fondu entre rubriques limité au téléphone (défaut retenu, ADR 0011 inchangé) ; à toutes les largeurs, il faudrait un nouvel ADR (le glissement décalé du bureau disparaîtrait) : à confirmer par l'utilisateur.
+- Fondu entre rubriques limité au téléphone : confirmé par l'utilisateur le 2026-11-30 (« Téléphone seul »), ADR 0011 inchangé.
 
 ## 8. Relectures et écarts
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
