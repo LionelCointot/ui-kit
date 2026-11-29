@@ -123,13 +123,13 @@ describe('LcRevealDirective', () => {
   });
 
   describe('coupure latérale de main pendant la cascade', () => {
-    const mount = (running: boolean) => {
-      if (running) Object.defineProperty(Element.prototype, 'getAnimations', { configurable: true, value: () => [{}] });
+    const mount = (running: boolean, animations: object[] = [{ animationName: 'lc-reveal-in' }]) => {
+      if (running) Object.defineProperty(Element.prototype, 'getAnimations', { configurable: true, value: () => animations });
       const fixture = TestBed.createComponent(MainHostComponent);
       fixture.detectChanges();
       const main = fixture.nativeElement.querySelector('main') as HTMLElement;
-      const end = (id: string) => {
-        fixture.nativeElement.querySelector(id).dispatchEvent(Object.assign(new Event('animationend', { bubbles: true }), { animationName: 'lc-reveal-in' }));
+      const end = (id: string, animationName = 'lc-reveal-in', type = 'animationend') => {
+        fixture.nativeElement.querySelector(id).dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { animationName }));
         fixture.detectChanges();
       };
       return { fixture, main, end };
@@ -148,6 +148,19 @@ describe('LcRevealDirective', () => {
     it('retire aussi sa part quand l\'élément est détruit en cours de route', () => {
       const { fixture, main } = mount(true);
       fixture.destroy();
+      expect(main.dataset['lcRevealing']).toBeUndefined();
+    });
+
+    it('libère aussi à animationcancel, mais pas pour l\'animationend d\'une autre animation', () => {
+      const { main, end } = mount(true);
+      end('#a', 'autre', 'animationend');
+      expect(main.dataset['lcRevealing']).toBe('2');
+      end('#a', 'lc-reveal-in', 'animationcancel');
+      expect(main.dataset['lcRevealing']).toBe('1');
+    });
+
+    it('ne pose rien quand l\'élément joue une autre animation ou une transition que lc-reveal-in', () => {
+      const { main } = mount(true, [{ animationName: 'autre' }, { transitionProperty: 'opacity' }]);
       expect(main.dataset['lcRevealing']).toBeUndefined();
     });
 

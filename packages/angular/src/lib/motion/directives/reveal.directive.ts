@@ -90,7 +90,8 @@ export class LcRevealDirective {
     afterNextRender(() => {
       // Sans entrée (`lcReveal` nul) : pas de lecture (`getAnimations` force un calcul de style, ruineux sur 2 000 lignes).
       if (!this.active() || !this.element.getAnimations?.().length) queueMicrotask(() => this.playing.set(false));
-      else this.hold();
+      // Seulement si c'est bien l'entrée qui joue : une autre animation ou une transition ne donnerait jamais le `animationend` qui libère `main`.
+      else if (this.element.getAnimations().some((a) => (a as CSSAnimation).animationName === LC_REVEAL_ANIMATION)) this.hold();
     });
   }
 
@@ -102,6 +103,7 @@ export class LcRevealDirective {
 
   // Un glissement ou une rotation déborde du bord de `main` le temps de la cascade : sur mobile cela élargit la fenêtre de mise en page et la barre fixe avec elle.
   // Un attribut (et non un style en ligne) : les styles d'origine du consommateur et ceux de `lcPageTransitions` ne sont jamais touchés.
+  // shortcut: seul un élément `<main>` est contenu (pas un `div role="main"`), et un `lcReveal` hors de tout `<main>` ne l'est pas ; à élargir si un consommateur sans `<main>` déborde.
   private hold(): void {
     this.held = this.element.closest('main');
     if (this.held) this.held.dataset['lcRevealing'] = String(Number(this.held.dataset['lcRevealing'] ?? 0) + 1);
