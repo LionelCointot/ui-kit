@@ -37,7 +37,7 @@ import { LcChartHostComponent, LcChartNavigationSeries } from './chart-host.comp
                 @if (item.icon) {
                   <lc-icon class="lc-chart-frame__role-icon" [name]="item.icon" />
                 }
-                <span>{{ item.label }}</span>
+                <span [class.lc-reloading__value]="stale()">{{ item.label }}</span>
                 @if (item.value !== undefined) {
                   <span class="lc-chart-frame__legend-value">{{ item.value }}</span>
                 }
@@ -53,7 +53,7 @@ import { LcChartHostComponent, LcChartNavigationSeries } from './chart-host.comp
                 @if (item.icon) {
                   <lc-icon class="lc-chart-frame__role-icon" [name]="item.icon" />
                 }
-                <span>{{ item.label }}</span>
+                <span [class.lc-reloading__value]="stale()">{{ item.label }}</span>
                 @if (item.value !== undefined) {
                   <span class="lc-chart-frame__legend-value">{{ item.value }}</span>
                 }
@@ -70,8 +70,7 @@ import { LcChartHostComponent, LcChartNavigationSeries } from './chart-host.comp
       } @else if (empty()) {
         <p class="lc-chart-frame__empty" [style.height]="height()">{{ emptyMessage() || labels.noData }}</p>
       } @else {
-        <lc-chart-host class="lc-chart-frame__chart" [class.lc-chart-frame__chart--stale]="stale()" [class.lc-reloading__plot]="stale()"
-          [option]="option()" [ariaLabel]="title()" [height]="height()" [navigation]="navigation()" [categoryCount]="categoryCount()"
+        <lc-chart-host class="lc-chart-frame__chart" [class.lc-chart-frame__chart--stale]="stale()"          [option]="option()" [ariaLabel]="title()" [height]="height()" [navigation]="navigation()" [categoryCount]="categoryCount()"
           (pointSelect)="pointSelect.emit($event)" />
       }
     </div>

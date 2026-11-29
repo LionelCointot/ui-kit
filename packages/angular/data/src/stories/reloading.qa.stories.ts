@@ -31,7 +31,7 @@ const CHART: LcCartesianData = {
       <lc-kpi-card label="Commandes" [value]="1248" format="integer" [stale]="stale()" />
       <lc-kpi-card label="Panier moyen" [value]="86.4" format="money" [stale]="stale()" />
       <lc-kpi-card label="Conversion" [value]="3.2" format="percent" [stale]="stale()" />
-      <lc-kpi-card label="Retours" [value]="42" format="integer" [stale]="stale()" />
+      <lc-kpi-card label="Retours" [value]="42" format="integer" fillMode="solid" themeColor="primary" [stale]="stale()" />
     </lc-grid>
     <lc-table caption="Contrats" [data]="rows" [columns]="columns" [trackBy]="trackBy" [stale]="stale()" />
     <lc-line-chart title="Chiffre d'affaires par canal" description="Par mois, en 2026" height="240px" [data]="chart" [stale]="stale()" />`,

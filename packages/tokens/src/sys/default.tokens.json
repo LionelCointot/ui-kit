@@ -759,15 +759,10 @@
         "$value": "{ref.motion.rotate-char}",
         "$type": "dimension"
       },
-      "shimmer-color": {
-        "$value": "{ref.color.neutral.1000}",
-        "$type": "color",
-        "$description": "Colour of the reload shimmer band (hue only: the strength is shimmer-opacity)."
-      },
       "shimmer-opacity": {
-        "$value": "0.09",
+        "$value": "0.78",
         "$type": "number",
-        "$description": "Peak opacity of the reload shimmer band (unitless)."
+        "$description": "Share of the text colour kept at the peak of the reload shimmer (unitless): the text never fades below it, which bounds its contrast."
       },
       "shimmer-angle": {
         "$value": "105deg",
@@ -775,9 +770,9 @@
         "$description": "Slant of the reload shimmer band."
       },
       "shimmer-width": {
-        "$value": "0.4",
+        "$value": "0.3",
         "$type": "number",
-        "$description": "Width of the reload shimmer band, as a share of the zone width (unitless)."
+        "$description": "Width of the reload shimmer band, as a share of the viewport width (unitless): one band crosses the whole screen."
       },
       "shimmer-duration": {
         "$value": "1600ms",
