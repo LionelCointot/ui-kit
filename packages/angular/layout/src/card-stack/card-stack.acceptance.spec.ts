@@ -154,6 +154,7 @@ describe('lc-card-stack (acceptation)', () => {
       const { wheel, live } = await setup();
       await wheel(100);
       const a = live();
+      await new Promise((r) => setTimeout(r, 150)); // silence > 120 ms : nouvelle rafale
       await wheel(100);
       const b = live();
       expect(a).not.toBe('');
