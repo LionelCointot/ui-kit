@@ -301,6 +301,21 @@ const scenarios = {
     await context.close();
   },
 
+  // Barre d'onglets du bas : un contenu qui déborde à droite pendant sa cascade (`lcReveal` en glissement latéral) ne fait ni défiler la page ni élargir la barre (sur mobile, la fenêtre de mise en page grandit avec le contenu et la barre fixe la suit).
+  async barre() {
+    const { context, page } = await open('/requests', TOUCH);
+    const frames = await page.evaluate(() => new Promise((resolve) => {
+      const main = document.querySelector('main');
+      for (let i = 0; i < 12; i++) { const card = document.createElement('div'); card.className = 'lc-reveal lc-reveal--right'; card.style.cssText = `--lc-reveal-rank:${i};block-size:40px`; main.append(card); }
+      const seen = []; const start = performance.now();
+      const tick = () => { const box = document.querySelector('nav.lc-tabbar').getBoundingClientRect(); seen.push({ scroll: document.documentElement.scrollWidth, left: Math.round(box.left), right: Math.round(box.right) }); if (performance.now() - start < 1200) requestAnimationFrame(tick); else resolve(seen); };
+      tick();
+    }));
+    check(frames.length > 10 && frames.every((f) => f.scroll <= 360), 'barre : la cascade ne fait pas défiler la page horizontalement', JSON.stringify(frames.find((f) => f.scroll > 360)));
+    check(frames.every((f) => f.left === 12 && f.right === 348), 'barre : la barre garde sa largeur (12 px de marge de chaque côté) pendant la cascade', JSON.stringify(frames.find((f) => f.left !== 12 || f.right !== 348)));
+    await context.close();
+  },
+
   // CA-34a : retour au geste, 360 px tactile.
   async geste() {
     // Rejouée = une animation d'entrée de la page entrante (premier keyframe à +26 px ou 100 %, spec 2026-12-mouvement-v2 §5.4.3) ; l'animation de relâchement part du décalage du doigt et n'en fait pas partie.

@@ -582,6 +582,8 @@
    "CA-35 un seul h1 dans l'arbre d'accessibilité (ariaSnapshot)",
    "CA-35 une copie de la page quittée est insérée",
    "CA-4 rechargement sur une rubrique à 2 segments : pas de bouton retour",
+   "barre : la barre garde sa largeur (12 px de marge de chaque côté) pendant la cascade",
+   "barre : la cascade ne fait pas défiler la page horizontalement",
    "en-tête 390 px : le contenu projeté tient sur une seule ligne",
    "en-tête 390 px : le premier élément projeté commence au bord gauche du contenu",
    "en-tête 390 px : le titre apparaît après défilement",

@@ -184,8 +184,10 @@
     display: none;
   }
 
+  /* `overflow-x: clip` : un débordement transitoire du contenu (cascade `lcReveal` en glissement latéral) élargirait la fenêtre de mise en page du mobile, et la barre fixe avec elle. */
   :host(.lc-app-shell--tabbar) .lc-shell__main {
     padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-3));
+    overflow-x: clip;
   }
 }
 
