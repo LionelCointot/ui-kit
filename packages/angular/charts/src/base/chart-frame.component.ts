@@ -78,7 +78,7 @@ import { LcChartHostComponent, LcChartNavigationSeries } from './chart-host.comp
     @if (legendPosition() === 'bottom') {
       <ng-container [ngTemplateOutlet]="legendTemplate" />
     }
-    @if (table() && !empty() && !loading()) {
+    @if (dataTable() && table() && !empty() && !loading()) {
       <button type="button" class="lc-chart-frame__data-toggle" [attr.aria-expanded]="showDataTable()" [attr.aria-controls]="tableId"
         (click)="showDataTable.set(!showDataTable())">
         {{ showDataTable() ? labels.hideData : labels.showData }}
@@ -147,6 +147,8 @@ export class LcChartFrameComponent {
   readonly legendPosition = input<'top' | 'bottom'>('top');
   protected readonly hasLegendValues = computed(() => this.legend().some((item) => item.value !== undefined));
   readonly table = input<LcChartTable | null>(null);
+  /** `false` : ni bouton « Voir les données » ni tableau (la description du cadre, elle, reste rendue). */
+  readonly dataTable = input(true, { transform: booleanAttribute });
   readonly showDataTable = model(false);
   /** Reste vrai après la première ouverture : le tableau replié reste dans le DOM pour que la fermeture s'anime. */
   protected readonly dataRendered = linkedSignal<boolean, boolean>({

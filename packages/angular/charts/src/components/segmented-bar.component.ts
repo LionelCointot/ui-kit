@@ -17,7 +17,7 @@ import type { LcChartPointSelect, LcColorSlot, LcLegendItem, LcPart } from '../t
   template: `
     <lc-chart-frame [title]="title()" [titleHidden]="titleHidden()" [description]="description()" [height]="resolvedHeight()"
       [loading]="state() === 'loading'" [stale]="stale()" [empty]="empty()" [emptyMessage]="emptyMessage()"
-      [legend]="legend()" [legendToggleable]="false" [legendPosition]="resolvedLegendPosition() === 'bottom' ? 'bottom' : 'top'" [table]="table()" [(showDataTable)]="showDataTable" [option]="option()"
+      [legend]="legend()" [legendToggleable]="false" [legendPosition]="resolvedLegendPosition() === 'bottom' ? 'bottom' : 'top'" [table]="table()" [dataTable]="dataTable()" [(showDataTable)]="showDataTable" [option]="option()"
       [navigation]="navigation()" (pointSelect)="pointSelect.emit($event)" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +38,8 @@ export class LcSegmentedBarComponent {
   readonly loading = input(false, { transform: booleanAttribute });
   readonly stale = input(false, { transform: booleanAttribute });
   readonly emptyMessage = input<string>();
+  /** `false` : ni bouton « Voir les données » ni tableau ; sans tableau, les valeurs doivent rester accessibles ailleurs dans la page (la `description` reste lue). */
+  readonly dataTable = input(true, { transform: booleanAttribute });
   readonly showDataTable = model(false);
   /** `undefined` : squelette ; `null` : état vide. */
   readonly parts = input.required<readonly LcPart[] | null | undefined>();

@@ -15,7 +15,7 @@ import type { LcCartesianData, LcChartPointSelect, LcColorSlot, LcLegendItem, Lc
 export const LC_CARTESIAN_TEMPLATE = `
   <lc-chart-frame [title]="title()" [titleHidden]="titleHidden()" [description]="description()" [height]="height()"
     [loading]="isLoading()" [stale]="stale()" [empty]="empty()" [emptyMessage]="emptyMessage()"
-    [legend]="legend()" [table]="table()" [(showDataTable)]="showDataTable" [option]="option()" [navigation]="navigation()"
+    [legend]="legend()" [table]="table()" [dataTable]="dataTable()" [(showDataTable)]="showDataTable" [option]="option()" [navigation]="navigation()"
     (legendToggle)="toggleSeries($event)" (pointSelect)="pointSelect.emit($event)" />
 `;
 
@@ -39,6 +39,8 @@ export abstract class LcCartesianChartBase {
   readonly loading = input(false, { transform: booleanAttribute });
   readonly stale = input(false, { transform: booleanAttribute });
   readonly emptyMessage = input<string>();
+  /** `false` : ni bouton « Voir les données » ni tableau ; sans tableau, les valeurs doivent rester accessibles ailleurs dans la page (la `description` reste lue). */
+  readonly dataTable = input(true, { transform: booleanAttribute });
   readonly showDataTable = model(false);
   /** `undefined` : squelette ; `null` : état vide. */
   readonly data = input.required<LcCartesianData | null | undefined>();

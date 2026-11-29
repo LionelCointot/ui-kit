@@ -96,6 +96,15 @@ export const Variants: Story = {
   }),
 };
 
+/** `[dataTable]="false"`: no "Voir les données" button and no table (same input on `lc-chart`, `lc-line-chart`, `lc-area-chart` and `lc-bar-chart`). The `description` is still read by screen readers; without the table, keep the values reachable elsewhere on the page (here, the legend values). */
+export const WithoutDataTable: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    props: { parts: TASKS_BY_STATE },
+    template: `<lc-segmented-bar title="Tâches ouvertes, par état" description="Répartition des tâches ouvertes entre cinq états" [dataTable]="false" variant="thin" format="integer" palette="sequential" legendPosition="bottom" [legendValues]="true" [parts]="parts" />`,
+  }),
+};
+
 /** Ordered states: shades of a single hue (further along = darker), legend under the bar with the count of each state. */
 export const OrderedStates: Story = {
   parameters: fixedExample,
