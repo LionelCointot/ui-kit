@@ -759,10 +759,20 @@
         "$value": "{ref.motion.rotate-char}",
         "$type": "dimension"
       },
-      "shimmer-opacity": {
-        "$value": "0.78",
+      "shimmer-color": {
+        "$value": "{ref.color.blue.500}",
+        "$type": "color",
+        "$description": "Colour the text takes at the peak of the reload shimmer; keeps 4.5:1 on the surfaces."
+      },
+      "shimmer-color-solid": {
+        "$value": "{ref.color.amber.100}",
+        "$type": "color",
+        "$description": "Same, for text on a solid primary tile (kpi-card)."
+      },
+      "shimmer-edge": {
+        "$value": "0.3",
         "$type": "number",
-        "$description": "Share of the text colour kept at the peak of the reload shimmer (unitless): the text never fades below it, which bounds its contrast."
+        "$description": "Share of the band half-width spent in the soft edges (unitless, 0 = hard edge, 1 = triangle)."
       },
       "shimmer-angle": {
         "$value": "105deg",
@@ -770,12 +780,12 @@
         "$description": "Slant of the reload shimmer band."
       },
       "shimmer-width": {
-        "$value": "0.3",
+        "$value": "0.4",
         "$type": "number",
         "$description": "Width of the reload shimmer band, as a share of the viewport width (unitless): one band crosses the whole screen."
       },
       "shimmer-duration": {
-        "$value": "1600ms",
+        "$value": "1800ms",
         "$type": "duration",
         "$description": "One full shimmer cycle: pass plus rest."
       },

@@ -180,7 +180,9 @@ export const MOTION_SCHEMA = [
   {"path":"motion.scale-enter","cssVar":"--lc-sys-motion-scale-enter","type":"number"},
   {"path":"motion.rotate-tilt","cssVar":"--lc-sys-motion-rotate-tilt","type":"dimension","unit":"angle"},
   {"path":"motion.rotate-char","cssVar":"--lc-sys-motion-rotate-char","type":"dimension","unit":"angle"},
-  {"path":"motion.shimmer-opacity","cssVar":"--lc-sys-motion-shimmer-opacity","type":"number"},
+  {"path":"motion.shimmer-color","cssVar":"--lc-sys-motion-shimmer-color","type":"color"},
+  {"path":"motion.shimmer-color-solid","cssVar":"--lc-sys-motion-shimmer-color-solid","type":"color"},
+  {"path":"motion.shimmer-edge","cssVar":"--lc-sys-motion-shimmer-edge","type":"number"},
   {"path":"motion.shimmer-angle","cssVar":"--lc-sys-motion-shimmer-angle","type":"dimension","unit":"angle"},
   {"path":"motion.shimmer-width","cssVar":"--lc-sys-motion-shimmer-width","type":"number"},
   {"path":"motion.shimmer-duration","cssVar":"--lc-sys-motion-shimmer-duration","type":"duration"},
@@ -527,10 +529,12 @@ export const BASE_VALUES = {
     "motion.scale-enter": "0.95",
     "motion.rotate-tilt": "2.5deg",
     "motion.rotate-char": "6deg",
-    "motion.shimmer-opacity": "0.78",
+    "motion.shimmer-color": "#256abf",
+    "motion.shimmer-color-solid": "#fdf0d0",
+    "motion.shimmer-edge": "0.3",
     "motion.shimmer-angle": "105deg",
-    "motion.shimmer-width": "0.3",
-    "motion.shimmer-duration": "1600ms",
+    "motion.shimmer-width": "0.4",
+    "motion.shimmer-duration": "1800ms",
     "motion.shimmer-pause": "0.3"
   },
   "dark": {
@@ -710,10 +714,12 @@ export const BASE_VALUES = {
     "motion.scale-enter": "0.95",
     "motion.rotate-tilt": "2.5deg",
     "motion.rotate-char": "6deg",
-    "motion.shimmer-opacity": "0.78",
+    "motion.shimmer-color": "#9ec5f4",
+    "motion.shimmer-color-solid": "#0d366b",
+    "motion.shimmer-edge": "0.3",
     "motion.shimmer-angle": "105deg",
-    "motion.shimmer-width": "0.3",
-    "motion.shimmer-duration": "1600ms",
+    "motion.shimmer-width": "0.4",
+    "motion.shimmer-duration": "1800ms",
     "motion.shimmer-pause": "0.3"
   }
 };

@@ -149,7 +149,13 @@ p {
   padding-inline: 0;
 }
 
+/* Rechargement sur tuile pleine : la teinte des surfaces n'est pas lisible sur ce fond ; seule la tuile primary a une teinte de reflet (`shimmer-color-solid`), les autres gardent la couleur du texte (pas de reflet visible, en attendant T2). */
+:host(.lc-kpi-card--solid) {
+  --lc-reloading-color: currentColor;
+}
+
 :host(.lc-kpi-card--solid.lc-kpi-card--primary) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-solid);
   background: var(--lc-sys-color-primary);
   color: var(--lc-sys-color-on-primary);
 }

@@ -348,8 +348,8 @@
  * Rechargement (`stale` avec donnée prête) : le texte des zones de valeurs (`lc-reloading__value`) « brille » : une bande traverse les lettres elles-mêmes, rien autour.
  * Texte rempli de son dégradé (`background-clip: text`) ; `-webkit-text-fill-color` (et non `color`) le rend transparent, pour que `currentColor` reste la vraie couleur du texte.
  * `background-attachment: fixed` : le dégradé est calé sur la fenêtre, pas sur la zone ; une seule bande traverse donc tout l'écran d'un geste (toutes les cellules d'une ligne, toutes les cartes d'une rangée).
- * Au pic, le texte garde `shimmer-opacity` de sa couleur (fondu vers le vrai fond, quel qu'il soit) : le contraste reste borné. `--lc-shimmer-t` (0 à 1, linéaire) place la bande ;
- * elle traverse pendant (1 − pause) du cycle puis attend ; seul le dégradé change, sans relayout. Jetons `--lc-sys-motion-shimmer-*`.
+ * Au passage, le texte prend la teinte `shimmer-color` (une couleur d'accent qui garde 4,5:1 sur les surfaces) ; un composant sur fond coloré la remplace par `--lc-reloading-color`.
+ * `--lc-shimmer-t` (0 à 1, linéaire) place la bande ; elle traverse pendant (1 − pause) du cycle puis attend ; seul le dégradé change, sans relayout. Jetons `--lc-sys-motion-shimmer-*`.
  */
 @property --lc-shimmer-t {
   syntax: '<number>';
@@ -364,13 +364,15 @@
 }
 
 .lc-reloading__value {
-  --lc-shimmer-peak: color-mix(in srgb, currentColor calc(var(--lc-sys-motion-shimmer-opacity) * 100%), transparent);
+  --lc-shimmer-peak: var(--lc-reloading-color, var(--lc-sys-motion-shimmer-color));
   --lc-shimmer-center: calc((min(1, var(--lc-shimmer-t) / (1 - var(--lc-sys-motion-shimmer-pause))) * (1 + var(--lc-sys-motion-shimmer-width)) - var(--lc-sys-motion-shimmer-width) / 2) * 100%);
+  --lc-shimmer-half: calc(var(--lc-sys-motion-shimmer-width) * 50%);
   background-image: linear-gradient(
     var(--lc-sys-motion-shimmer-angle),
-    currentColor calc(var(--lc-shimmer-center) - var(--lc-sys-motion-shimmer-width) * 50%),
-    var(--lc-shimmer-peak) var(--lc-shimmer-center),
-    currentColor calc(var(--lc-shimmer-center) + var(--lc-sys-motion-shimmer-width) * 50%)
+    currentColor calc(var(--lc-shimmer-center) - var(--lc-shimmer-half)),
+    var(--lc-shimmer-peak) calc(var(--lc-shimmer-center) - var(--lc-shimmer-half) * (1 - var(--lc-sys-motion-shimmer-edge))),
+    var(--lc-shimmer-peak) calc(var(--lc-shimmer-center) + var(--lc-shimmer-half) * (1 - var(--lc-sys-motion-shimmer-edge))),
+    currentColor calc(var(--lc-shimmer-center) + var(--lc-shimmer-half))
   );
   background-attachment: fixed;
   -webkit-background-clip: text;
@@ -379,11 +381,11 @@
   animation: lc-reloading-shimmer var(--lc-sys-motion-shimmer-duration) linear infinite;
 }
 
-/* Mouvement réduit : aucune animation, le texte garde sa couleur à peine atténuée (le quart de l'écart de `shimmer-opacity`). */
+/* Mouvement réduit : aucune animation, le texte garde sa couleur, à peine teintée de celle du reflet (même teinte lisible). */
 @media (prefers-reduced-motion: reduce) {
   .lc-reloading__value {
     background: none;
-    -webkit-text-fill-color: color-mix(in srgb, currentColor calc((1 - (1 - var(--lc-sys-motion-shimmer-opacity)) / 4) * 100%), transparent);
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 80%, var(--lc-shimmer-peak));
     animation: none;
   }
 }
