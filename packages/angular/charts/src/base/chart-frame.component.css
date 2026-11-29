@@ -193,6 +193,8 @@ button.lc-chart-frame__legend-item:focus-visible,
 
 .lc-chart-frame__data-toggle {
   align-self: flex-start;
+  /* Cadre étiré (ex. visuel extensible de lc-kpi-card) : le lien descend au bas ; sans hauteur en trop, sans effet. */
+  margin-block-start: auto;
   min-block-size: var(--lc-sys-control-height-sm);
   padding: 0 var(--lc-sys-space-2);
   border: 0;

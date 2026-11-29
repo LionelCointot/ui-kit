@@ -6,6 +6,7 @@
 //   data-kpi-card--filled     : 7 `lc-kpi-card[data-color="<themeColor>"]` en fillMode="solid", chacun avec `delta` et `hint`
 //   data-kpi-card--link       : `button#before`, `lc-kpi-card` avec `a[lcKpiCardLink][href="#opened"]`, `button#after`
 //   data-kpi-card--horizontal : 3 `lc-kpi-card` layout="horizontal" : sans lien, en lien sans pied, en lien avec pied (variation, précision)
+//   data-kpi-card--visual-fill : `lc-kpi-card[visualFill]` étirée par la grille (voisin plus haut), variation, précision et `[lcKpiVisual]` (`#visual`)
 //   data-kpi-card--row        : 4 `lc-kpi-card` de contenus de hauteurs différentes, dont une pleine
 // Classes de lc-kpi-card lues : `.lc-kpi-card__label`, `.lc-kpi-card__value`, `.lc-kpi-card__footer` (variation, mot de tendance et précision).
 import path from 'node:path';
@@ -150,6 +151,17 @@ try {
       check(g.cards.length === 2 && flat.edge === tall.edge && g.cards.every((c) => c.footerUnderLabel), t("CA-7 horizontal en lien : chevron au même bord droit d'une carte à l'autre, pied sous le libellé"), JSON.stringify(g.cards));
       check(g.cards.length === 2 && flat.nodetails && flat.mid <= 2, t('CA-7 horizontal en lien sans pied : libellé centré sur la ligne du chiffre (2 px)'), `${flat?.mid}`);
       check(g.cards.length === 2 && flat.height <= parseFloat(g.max) + 1, t('CA-7 horizontal en lien sans pied : hauteur ≤ une ligne de contrôle plus les marges'), `${flat?.height} > ${g.max}`);
+    });
+
+    await run('Visuel extensible', async () => {
+      const page = await open('visual-fill', theme);
+      const r = await page.evaluate(() => {
+        const k = document.querySelector('lc-kpi-card'), cs = getComputedStyle(k), v = document.querySelector('#visual').getBoundingClientRect(), box = k.getBoundingClientRect();
+        const value = k.querySelector('.lc-kpi-card__value').getBoundingClientRect(), delta = k.querySelector('.lc-kpi-card__delta').getBoundingClientRect();
+        return { gap: box.bottom - parseFloat(cs.paddingBottom) - v.bottom, min: parseFloat(P('width', 'var(--lc-sys-control-height-md)')), under: delta.top >= value.bottom - 1 && delta.top - value.bottom <= 16 && delta.bottom <= v.top + 1, tall: v.height };
+      });
+      check(Math.abs(r.gap) <= 1 && r.tall > r.min + 1, t('CA-7 visualFill : le visuel touche le bas du contenu (sans vide), il occupe la hauteur restante'), JSON.stringify(r));
+      check(r.under, t('CA-7 visualFill : la variation reste sous le chiffre, le visuel sous la variation'), JSON.stringify(r));
     });
 
     await run('Row', async () => {

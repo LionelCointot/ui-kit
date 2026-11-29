@@ -205,6 +205,19 @@ describe('LcKpiCardComponent : mot de tendance et forme lien (relief)', () => {
   });
 });
 
+describe('LcKpiCardComponent : visualFill', () => {
+  it('pose la classe de variante seulement quand l\'entrée est active', async () => {
+    const fixture = TestBed.createComponent(LcKpiCardComponent);
+    fixture.componentRef.setInput('label', 'Demandes');
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList).not.toContain('lc-kpi-card--visual-fill');
+    fixture.componentRef.setInput('visualFill', true);
+    await fixture.whenStable();
+    expect(host.classList).toContain('lc-kpi-card--visual-fill');
+  });
+});
+
 describe('LcKpiCardComponent : squelette selon la donnée', () => {
   const render = async (inputs: Record<string, unknown>) => {
     const fixture = TestBed.createComponent(LcKpiCardComponent);
