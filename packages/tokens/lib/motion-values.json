@@ -36,6 +36,7 @@
   { "demo": "—", "valeur": "2.5deg", "token": "--lc-sys-motion-rotate-tilt" },
   { "demo": "—", "valeur": "6deg", "token": "--lc-sys-motion-rotate-char" },
   { "demo": "—", "valeur": "1200ms", "token": "--lc-sys-motion-shimmer-duration" },
+  { "demo": "—", "valeur": "0.5", "token": "--lc-sys-motion-reloading-trace-opacity" },
   { "demo": "—", "valeur": "0.7", "token": "--lc-sys-motion-shimmer-edge" },
   { "demo": "—", "valeur": "102deg", "token": "--lc-sys-motion-shimmer-angle" },
   { "demo": "—", "valeur": "0.4", "token": "--lc-sys-motion-shimmer-width" },

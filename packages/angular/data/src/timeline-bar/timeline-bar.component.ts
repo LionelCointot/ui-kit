@@ -122,6 +122,7 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
                 <span class="lc-timeline-bar__lane-name">
                   <span [class.lc-reloading__value]="reloading()">{{ item.lane.label }}</span>
                   @if (item.lane.caption) {
+                    <!-- &ngsp; : le libellé est maintenant dans son span, Angular retire l'espace entre deux éléments ; on le rétablit pour le texte lu et affiché. -->
                     &ngsp;<span class="lc-timeline-bar__lane-caption" [class.lc-reloading__value]="reloading()">{{ item.lane.caption }}</span>
                   }
                 </span>

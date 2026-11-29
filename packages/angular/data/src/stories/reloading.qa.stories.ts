@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent, type LcThemeColor } from '@lionelcointot/ui-angular';
 import { LcGridComponent } from '@lionelcointot/ui-angular/layout';
-import { LcDescriptionListComponent, LcKpiCardComponent, LcTableComponent, LcTimelineBarComponent, LcTreeTableComponent, type LcTableColumn } from '@lionelcointot/ui-angular/data';
-import { LcMessageThreadComponent, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
+import { LcCellDirective, LcDescriptionListComponent, LcKpiCardComponent, LcTableComponent, LcTimelineBarComponent, LcTreeTableComponent, type LcTableColumn } from '@lionelcointot/ui-angular/data';
+import { LcMessageThreadComponent, LcStatusBadgeComponent, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
 import { LcLineChartComponent, LcSparklineComponent, type LcCartesianData } from '@lionelcointot/ui-angular/charts';
 
 interface Row { id: string; name: string; amount: number; status: string }
@@ -90,12 +90,33 @@ class ReloadingAllComponent {
   protected readonly treeChildren = (row: Node) => row.kids;
 }
 
+/** Cellule à modèle (`lcCell`) avec un badge et un bloc : elle ne doit pas changer pendant le rechargement. `#qa-stale-toggle` bascule `stale` (vrai au départ). */
+@Component({
+  selector: 'lc-qa-reloading-template',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LcButtonComponent, LcTableComponent, LcCellDirective, LcStatusBadgeComponent],
+  template: `
+    <p><button lcButton id="qa-stale-toggle" type="button" (click)="stale.set(!stale())">Basculer</button></p>
+    <lc-table id="qa-template-table" caption="Dossiers" [data]="rows" [columns]="columns" [trackBy]="trackBy" [stale]="stale()">
+      <ng-template lcCell="status" let-row>
+        <div class="qa-block"><lc-status-badge kind="success">{{ row.status }}</lc-status-badge><p class="qa-note">Note de la ligne {{ row.name }}</p></div>
+      </ng-template>
+    </lc-table>`,
+})
+class ReloadingTemplateComponent {
+  protected readonly stale = signal(true);
+  protected readonly rows = ROWS;
+  protected readonly columns = COLUMNS;
+  protected readonly trackBy = (row: Row) => row.id;
+}
+
 const meta: Meta = {
   title: 'QA/Motion/Reloading',
   tags: ['!autodocs'],
-  decorators: [moduleMetadata({ imports: [ReloadingDemoComponent, ReloadingAllComponent] })],
+  decorators: [moduleMetadata({ imports: [ReloadingDemoComponent, ReloadingAllComponent, ReloadingTemplateComponent] })],
 };
 export default meta;
 
 export const Reflet: StoryObj = { render: () => ({ template: '<lc-qa-reloading />' }) };
 export const Tous: StoryObj = { render: () => ({ template: '<lc-qa-reloading-all />' }) };
+export const Modele: StoryObj = { render: () => ({ template: '<lc-qa-reloading-template />' }) };

@@ -1,5 +1,6 @@
-import type { Type } from '@angular/core';
+import { Component, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { LcCellDirective } from './table/cell.directive';
 import { LcDescriptionListComponent } from './description-list/description-list.component';
 import { LcKpiCardComponent } from './kpi-card/kpi-card.component';
 import { LcTableComponent } from './table/table.component';
@@ -17,7 +18,7 @@ const cases: Case[] = [
   { name: 'lc-kpi-card', cmp: LcKpiCardComponent, inputs: { label: 'Mensualité', value: 4200, valueText: '4 200 €' }, marked: '.lc-kpi-card__value' },
   { name: 'lc-timeline-bar', cmp: LcTimelineBarComponent, inputs: { label: 'Phases', description: 'Phases', segments: [{ id: 's', weight: 3, label: 'Phase Alpha', colorSlot: 1 }], startLabel: 'Début', endLabel: 'Fin' }, marked: '.lc-timeline-bar__entry > span:not(.lc-timeline-bar__marker), .lc-timeline-bar__bounds > span' },
   { name: 'lc-table', cmp: LcTableComponent, inputs: { caption: 'Lignes', columns, data: rows, trackBy: (row: { id: number }) => row.id }, marked: 'tbody td > span' },
-  { name: 'lc-tree-table', cmp: LcTreeTableComponent, inputs: { caption: 'Arbre', columns, data: tree, trackBy: (row: { id: string }) => row.id, children: (row: { kids: unknown[] }) => row.kids }, marked: 'tbody td .lc-tree-table__content' },
+  { name: 'lc-tree-table', cmp: LcTreeTableComponent, inputs: { caption: 'Arbre', columns, data: tree, trackBy: (row: { id: string }) => row.id, children: (row: { kids: unknown[] }) => row.kids }, marked: 'tbody td .lc-tree-table__content > span' },
   { name: 'lc-description-list', cmp: LcDescriptionListComponent, inputs: { items: [{ term: 'Terme A', value: 'Valeur A' }] }, marked: 'dd.lc-description-list__value' },
 ];
 
@@ -67,5 +68,41 @@ describe('reflet de rechargement : lc-table, groupes et totaux', () => {
     expect(host.querySelectorAll('tbody td > span.lc-reloading__value').length).toBeGreaterThan(0);
     expect(host.querySelectorAll('tfoot td > span.lc-reloading__value').length).toBeGreaterThan(0);
     expect(host.querySelectorAll('td.lc-reloading__value').length).toBe(0);
+  });
+});
+
+// Une cellule à modèle (`lcCell`) garde son DOM : le reflet ne la marque pas, seul le texte simple brille.
+@Component({
+  imports: [LcTableComponent, LcTreeTableComponent, LcCellDirective],
+  template: `
+    <lc-table caption="Lignes" [data]="rows" [columns]="columns" [trackBy]="trackBy" [stale]="stale">
+      <ng-template lcCell="status" let-row><strong class="badge">{{ row.status }}</strong></ng-template>
+    </lc-table>
+    <lc-tree-table caption="Arbre" [data]="tree" [columns]="treeColumns" [trackBy]="treeTrackBy" [children]="children" [stale]="stale">
+      <ng-template lcCell="status" let-node><strong class="tree-badge">{{ node.status }}</strong></ng-template>
+    </lc-tree-table>`,
+})
+class TemplateHost {
+  stale = true;
+  rows = [{ id: 1, name: 'Alpha', status: 'Actif' }];
+  columns = [{ id: 'name', header: 'Nom', value: (row: { name: string }) => row.name }, { id: 'status', header: 'Statut', value: (row: { status: string }) => row.status }];
+  trackBy = (row: { id: number }) => row.id;
+  tree = [{ id: 'a', name: 'Alpha', status: 'Actif', kids: [] }];
+  treeColumns = [{ id: 'name', header: 'Nom', value: (row: { name: string }) => row.name }, { id: 'status', header: 'Statut', value: (row: { status: string }) => row.status }];
+  treeTrackBy = (row: { id: string }) => row.id;
+  children = (row: { kids: unknown[] }) => row.kids as never;
+}
+
+describe('reflet de rechargement : cellules à modèle (lcCell)', () => {
+  it('ne marque pas le contenu d\'une cellule à modèle, ni son parent, en lc-table comme en lc-tree-table', async () => {
+    const fixture = TestBed.createComponent(TemplateHost);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    for (const badge of host.querySelectorAll('.badge, .tree-badge')) {
+      expect(badge.closest('.lc-reloading__value')).toBeNull();
+      expect(badge.parentElement!.tagName).toBe('TD');
+    }
+    expect(host.querySelectorAll('.badge, .tree-badge').length).toBe(2);
+    expect(host.querySelectorAll('lc-table tbody td:first-child > span.lc-reloading__value').length).toBe(1);
   });
 });

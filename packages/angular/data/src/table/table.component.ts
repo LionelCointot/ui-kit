@@ -93,14 +93,12 @@ let nextId = 0;
                 }
                 @for (column of columns(); track column.id) {
                   <td [class]="cellClass(column)">
-                    <!-- Le reflet est calé sur le texte de la valeur : un span en ligne, de la largeur du texte, et non la cellule. -->
-                    <span [class.lc-reloading__value]="reloading()">
-                      @if (cellTemplates().get(column.id); as template) {
-                        <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
-                      } @else {
-                        {{ cellText(format, column, item.row) }}
-                      }
-                    </span>
+                    @if (cellTemplates().get(column.id); as template) {
+                      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
+                    } @else {
+                      <!-- Texte simple seulement : un span en ligne, de la largeur du texte, porte le reflet. Une cellule à modèle (lcCell) garde son DOM et ne brille pas. -->
+                      <span [class.lc-reloading__value]="reloading()">{{ cellText(format, column, item.row) }}</span>
+                    }
                   </td>
                 }
               </tr>

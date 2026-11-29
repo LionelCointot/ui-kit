@@ -4,7 +4,7 @@ import { LcLineChartComponent } from './line-chart.component';
 import { LcSparklineComponent } from './sparkline.component';
 
 // Spec 2026-12-reflet-rechargement, CA-1 : les étiquettes de légende (HTML) du cadre des graphiques portent `lc-reloading__value` en stale ; le tracé (canvas) n'a rien.
-// Le sparkline n'affiche aucun texte quand sa donnée est prête : il garde `lc-reloading` sans zone marquée.
+// Le sparkline n'affiche aucun texte quand sa donnée est prête : il pose `lc-reloading` sans zone marquée ; son atténuation (jeton `reloading-trace-opacity`) vient de la feuille globale, mesurée par la suite navigateur `reloading`.
 class FakeResizeObserver {
   constructor(private readonly callback: () => void) {}
   observe(element: HTMLElement): void {
@@ -46,7 +46,7 @@ describe('reflet de rechargement : graphiques', () => {
     expect(host.querySelector('.lc-reloading__value')).toBeNull();
   });
 
-  it('lc-sparkline : lc-reloading en stale, retiré ensuite, aucune zone de texte à marquer', async () => {
+  it('lc-sparkline : lc-reloading en stale (atténuation par la feuille globale), retiré ensuite, aucune zone de texte à marquer', async () => {
     const fixture = TestBed.createComponent(LcSparklineComponent);
     await set(fixture, { ariaLabel: 'Tendance', values: [1, 2, 3] });
     const host = fixture.nativeElement as HTMLElement;

@@ -385,11 +385,33 @@
   inline-size: fit-content;
 }
 
-/* Mouvement réduit : aucune animation, le texte garde sa couleur, à peine teintée de celle du reflet (même teinte lisible). */
+/* Texte sélectionné pendant le rechargement : le remplissage transparent cacherait les lettres sélectionnées ; paire primary / on-primary du thème (4,5:1 tenu). */
+.lc-reloading__value::selection {
+  background-color: var(--lc-sys-color-primary);
+  color: var(--lc-sys-color-on-primary);
+  -webkit-text-fill-color: var(--lc-sys-color-on-primary);
+}
+
+/* Mouvement réduit : aucune animation, le texte garde sa couleur, teintée à 20 % de celle du reflet : assez pour signaler le rechargement sans mouvement ;
+   la couleur du texte et celle du reflet tiennent 4,5:1 sur le fond, leur mélange aussi (vérifié de 0 à 100 % par la suite `reloading`). */
 @media (prefers-reduced-motion: reduce) {
   .lc-reloading__value {
     background: none;
     -webkit-text-fill-color: color-mix(in srgb, currentColor 80%, var(--lc-shimmer-peak));
     animation: none;
   }
+}
+
+/* Contraste forcé : couleurs du système, texte plein, rien d'animé. */
+@media (forced-colors: active) {
+  .lc-reloading__value {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    animation: none;
+  }
+}
+
+/* Mini-graphique (aucun texte à faire briller) : le tracé est atténué pendant le rechargement ; pas de règle de contraste, ce n'est pas du texte. */
+.lc-sparkline.lc-reloading {
+  opacity: var(--lc-sys-motion-reloading-trace-opacity);
 }

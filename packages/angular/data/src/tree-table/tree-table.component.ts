@@ -65,22 +65,21 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
                       } @else {
                         <span class="lc-tree-table__spacer"></span>
                       }
-                      <span class="lc-tree-table__content" [class.lc-reloading__value]="reloading()">
+                      <span class="lc-tree-table__content">
                         @if (view.template; as template) {
                           <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context(view.column, row)" />
                         } @else {
-                          {{ cellText(format, view.column, row.node) }}
+                          <!-- Texte simple seulement : une cellule à modèle (lcCell) garde son DOM et ne brille pas. -->
+                          <span [class.lc-reloading__value]="reloading()">{{ cellText(format, view.column, row.node) }}</span>
                         }
                       </span>
                     </span>
                   } @else {
-                    <span [class.lc-reloading__value]="reloading()">
-                      @if (view.template; as template) {
-                        <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context(view.column, row)" />
-                      } @else {
-                        {{ cellText(format, view.column, row.node) }}
-                      }
-                    </span>
+                    @if (view.template; as template) {
+                      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context(view.column, row)" />
+                    } @else {
+                      <span [class.lc-reloading__value]="reloading()">{{ cellText(format, view.column, row.node) }}</span>
+                    }
                   }
                 </td>
               }

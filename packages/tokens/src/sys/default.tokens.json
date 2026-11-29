@@ -759,6 +759,11 @@
         "$value": "{ref.motion.rotate-char}",
         "$type": "dimension"
       },
+      "reloading-trace-opacity": {
+        "$value": "0.5",
+        "$type": "number",
+        "$description": "Opacity of a trace without text (sparkline) while it reloads (unitless): the only reload cue, no contrast rule applies."
+      },
       "shimmer-color": {
         "$value": "{ref.color.blue.500}",
         "$type": "color",
@@ -787,7 +792,7 @@
       "shimmer-color-error": {
         "$value": "{ref.color.amber.50}",
         "$type": "color",
-        "$description": "Reload shimmer colour for text on a error background (4.5:1 kept on that background)."
+        "$description": "Reload shimmer colour for text on an error background (4.5:1 kept on that background)."
       },
       "shimmer-color-highlight": {
         "$value": "{ref.color.amber.150}",
