@@ -4,9 +4,15 @@ import { LcIconComponent, LC_DEFAULT_ICONS, LC_ICON_CATALOG, LC_LABELS_FR } from
 
 const ALL_NAMES = Object.keys(LC_DEFAULT_ICONS).sort();
 
-const BY_FAMILY = Object.entries(Object.groupBy(Object.keys(LC_ICON_CATALOG).sort(), (name) => LC_ICON_CATALOG[name].family)).map(
-  ([family, names]) => ({ title: LC_LABELS_FR.iconCatalog.families[family], names: names ?? [] }),
-);
+const BY_FAMILY = Object.keys(LC_ICON_CATALOG)
+  .sort()
+  .reduce<{ title: string; names: string[] }[]>((groups, name) => {
+    const title = LC_LABELS_FR.iconCatalog.families[LC_ICON_CATALOG[name].family];
+    const group = groups.find((entry) => entry.title === title);
+    if (group) group.names.push(name);
+    else groups.push({ title, names: [name] });
+    return groups;
+  }, []);
 
 type IconArgs = LcIconComponent & { filter: string };
 
