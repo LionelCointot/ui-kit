@@ -10,6 +10,7 @@
 - **Besoin en trois phrases** : [...]
 - **Décisions prises pendant le cadrage** : [date, décision, qui]
 - **Taille** : Correctif | Tâche | Fonctionnalité
+- **Jalon** : [jalon du plan du projet] ; **laissé à un autre jalon** : [ce qui a été vu en cadrage mais reporté, et où c'est noté]
 - **Angles ouverts** (un angle fermé se justifie en une ligne) :
   - [ ] Architecture : [pourquoi]
   - [ ] Écran : [pourquoi]

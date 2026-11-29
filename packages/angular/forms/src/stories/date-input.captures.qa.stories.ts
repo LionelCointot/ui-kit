@@ -4,7 +4,7 @@ import { LcFormFieldComponent } from '../form-field/form-field.component';
 import { LcDateInputComponent } from '../date-input/date-input.component';
 import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
 
-// Stories sans scénario, pour les captures du designer et du test novice (Playwright pilote la page).
+// Stories sans scénario, pour les captures du designer et de l'utilisateur (Playwright pilote la page).
 
 @Component({
   selector: 'lc-date-input-capture',

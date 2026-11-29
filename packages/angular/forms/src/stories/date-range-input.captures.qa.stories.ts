@@ -10,7 +10,7 @@ import type { LcDateInterval } from '../date-input/date-interval';
 import { LC_DATE_PICKER, type LcDatePickerMode } from '../date-input/date-picker-mode';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
-// Stories sans scénario, pour les captures du designer et du test novice (Playwright pilote la page).
+// Stories sans scénario, pour les captures du designer et de l'utilisateur (Playwright pilote la page).
 
 @Component({
   selector: 'lc-date-range-capture',
