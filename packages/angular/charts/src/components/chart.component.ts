@@ -16,7 +16,7 @@ import type { LcChartPointSelect, LcChartTable } from '../types';
   imports: [LcChartFrameComponent],
   template: `
     <lc-chart-frame [title]="title() || ariaLabel()" [titleHidden]="!title()" [description]="description()" [height]="height()"
-      [loading]="state() === 'loading'" [stale]="stale()" [empty]="state() === 'empty'" [emptyMessage]="emptyMessage()" [table]="table() ?? null" [(showDataTable)]="showDataTable"
+      [loading]="state() === 'loading'" [stale]="stale()" [empty]="state() === 'empty'" [emptyMessage]="emptyMessage()" [table]="table() ?? null" [dataTable]="dataTable()" [(showDataTable)]="showDataTable"
       [option]="mergedOption()" (pointSelect)="pointSelect.emit($event)" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +37,8 @@ export class LcChartComponent {
   readonly loading = input(false, { transform: booleanAttribute });
   readonly stale = input(false, { transform: booleanAttribute });
   readonly emptyMessage = input<string>();
+  /** `false` : ni bouton « Voir les données » ni tableau ; sans tableau, les valeurs doivent rester accessibles ailleurs dans la page (la `description` reste lue). */
+  readonly dataTable = input(true, { transform: booleanAttribute });
   readonly showDataTable = model(false);
   readonly pointSelect = output<LcChartPointSelect>();
 

@@ -49,6 +49,18 @@ class ChartsHostComponent {
   readonly selected = signal<LcChartPointSelect | null>(null);
 }
 
+@Component({
+  imports: [LcLineChartComponent, LcBarChartComponent, LcSegmentedBarComponent],
+  template: `
+    <lc-line-chart title="Capital" description="Par année" [data]="data" [dataTable]="false" [showDataTable]="true" />
+    <lc-bar-chart title="Répartition" description="Par année" [data]="data" [dataTable]="false" />
+    <lc-segmented-bar title="Coût" description="Capital et intérêts" format="money" [dataTable]="false" [parts]="[{ id: 'k', label: 'Capital', value: 100 }]" />
+  `,
+})
+class WithoutTableHostComponent {
+  readonly data = data;
+}
+
 describe('graphiques', () => {
   beforeEach(() => {
     charts.length = 0;
@@ -142,6 +154,23 @@ describe('graphiques', () => {
       expect(table.querySelectorAll('thead th').length).toBe(3);
       expect(table.querySelector('tbody tr')!.textContent!.replace(/\s/g, ' ')).toContain('100,00');
       expect(toggle.textContent).toContain('Masquer les données');
+    });
+  });
+
+  describe('dataTable désactivé', () => {
+    it('ni bouton ni tableau, la description reste rendue et reliée au graphique (aria-describedby)', async () => {
+      const fixture = TestBed.createComponent(WithoutTableHostComponent);
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.querySelectorAll('lc-chart-frame').length).toBe(3);
+      expect(element.querySelector('.lc-chart-frame__data-toggle, .lc-chart-frame__data, table')).toBeNull();
+      for (const frame of Array.from(element.querySelectorAll('lc-chart-frame'))) {
+        const description = frame.querySelector('.lc-chart-frame__description')!;
+        expect(description.textContent).not.toBe('');
+        expect(frame.getAttribute('aria-describedby')).toBe(description.id);
+      }
     });
   });
 
