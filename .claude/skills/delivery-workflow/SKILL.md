@@ -26,6 +26,14 @@ description: Workflow de livraison orchestré par la session principale avec sep
 
 Modèle : **sonnet** par défaut ; **haiku** pour la recherche dans le code (agent intégré `Explore`) et le triage UI ; **opus** seulement sur accord de l'utilisateur, après un échec en sonnet sur une conception ou un bug difficile. Remonter d'un cran après un échec plutôt que relancer à l'identique.
 
+## Jalons et périmètre (session principale, toujours)
+Décision de l'utilisateur du 2026-11-29 (« mieux m'organiser sur la planification, les jalons et surtout ne pas se disperser ») :
+- **Un seul jalon ouvert à la fois.** Les jalons, leur ordre et leur contenu sont dans le plan du projet (`docs/plan-global.md` ou équivalent). Toute demande y est rattachée au tri (phase 0) ; ce qui n'est pas dans le jalon ouvert attend.
+- **Un défaut ou une idée trouvés en route** s'écrivent dans le plan, sous un jalon, et ne se lancent pas. Exception : il bloque le jalon ouvert ; la session principale le dit alors à l'utilisateur avant de lancer quoi que ce soit.
+- **Une tâche par agent, courte** (environ 30 minutes) : pas de « tout corriger puis deux passages complets » dans un même appel ; découper.
+- **Un seul passage complet des tests à la fois** sur la machine (contrôle complet, suite navigateur, bout en bout). Les agents qui lancent de gros tests ne tournent pas en parallèle : la charge fausse les mesures et crée de faux échecs.
+- **Point d'étape à la fin de chaque jalon**, en quelques lignes : ce qui est livré, ce qui a été reporté et où. Le plan est mis à jour dans la même passe.
+
 ## Phase 0 : tri (session principale, toujours)
 Deux décisions, écrites dans la fiche de cadrage de la spec ou annoncées à l'utilisateur.
 
@@ -60,6 +68,7 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 | 5 | Livraison | `cadreur` (mode livraison, une fois par fonctionnalité), `code-reviewer` (audit de simplification, une fois par fonctionnalité), puis session principale | critères `CA-n` cochés dans la spec avec leur preuve, écarts écrits ; liste de ce que la fonctionnalité a rendu inutile, une preuve par recommandation (skill `simplification-audit`), soumise à l'utilisateur ; PR décrite (`pr-description`) ; commit et push selon l'accord de l'utilisateur |
 
 ### Phase 1 : cadrage
+- Avant tout : à quel jalon la demande appartient-elle ? Hors du jalon ouvert, elle s'écrit dans le plan et le cadrage s'arrête là, sauf décision contraire de l'utilisateur.
 - Besoin flou : **une question à la fois**, fermée quand c'est possible, jusqu'à pouvoir écrire le besoin en trois phrases. Puis deux ou trois approches avec leurs compromis et une recommandation ; l'utilisateur choisit.
 - La fiche de cadrage (section 0 de la spec) garde **les mots de l'utilisateur**, les objectifs, les non-objectifs, les décisions prises, la taille et les angles.
 - `cadreur` reçoit ces mots tels quels. Ses questions sont posées à l'utilisateur avant de concevoir.
