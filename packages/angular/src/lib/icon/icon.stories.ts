@@ -1,8 +1,12 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample, sizeOptions } from '@lc/storybook';
-import { LcIconComponent, LC_DEFAULT_ICONS } from '@lionelcointot/ui-angular';
+import { LcIconComponent, LC_DEFAULT_ICONS, LC_ICON_CATALOG, LC_LABELS_FR } from '@lionelcointot/ui-angular';
 
 const ALL_NAMES = Object.keys(LC_DEFAULT_ICONS).sort();
+
+const BY_FAMILY = Object.entries(Object.groupBy(Object.keys(LC_ICON_CATALOG).sort(), (name) => LC_ICON_CATALOG[name].family)).map(
+  ([family, names]) => ({ title: LC_LABELS_FR.iconCatalog.families[family], names: names ?? [] }),
+);
 
 type IconArgs = LcIconComponent & { filter: string };
 
@@ -71,5 +75,35 @@ export const AccessibleName: Story = {
   render: () => ({
     template: `<div style="display:flex;gap:var(--lc-sys-space-4);align-items:center">
       <lc-icon name="circle-alert" size="large" label="Attention" /><lc-icon name="circle-alert" size="large" /></div>`,
+  }),
+};
+
+/** The icons grouped by family (`LC_ICON_CATALOG`), each with its label from `LC_LABELS.iconCatalog`. Pick icons by name, store the name. */
+export const ByFamily: Story = {
+  parameters: {
+    ...fixedExample,
+    docs: {
+      source: {
+        code: `import { LC_ICON_CATALOG, LC_LABELS } from '@lionelcointot/ui-angular';
+
+// LC_ICON_CATALOG[name].family -> 'water', 'electricity', ...
+// inject(LC_LABELS).iconCatalog.families[family] and .icons[name] -> localised labels`,
+      },
+    },
+  },
+  render: () => ({
+    props: { groups: BY_FAMILY, labels: LC_LABELS_FR.iconCatalog.icons },
+    template: `
+      @for (group of groups; track group.title) {
+        <section style="margin-block-end:var(--lc-sys-space-5)">
+          <h3 style="margin:0 0 var(--lc-sys-space-3)">{{ group.title }}</h3>
+          <ul style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-4);margin:0;padding:0;list-style:none">
+            @for (name of group.names; track name) {
+              <li style="display:grid;justify-items:center;gap:var(--lc-sys-space-2);width:120px;text-align:center">
+                <lc-icon [name]="name" size="large" /><span>{{ labels[name] }}</span><code>{{ name }}</code></li>
+            }
+          </ul>
+        </section>
+      }`,
   }),
 };

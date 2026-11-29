@@ -37,6 +37,11 @@ const ICONS = [
   'user-x',
   // Ajout : pièce jointe (compositeur de messages).
   'paperclip',
+  // Ajout : poignée de réordonnancement (lc-list-editor).
+  'grip-vertical',
+  // Ajouts : icônes par familles (eau, énergie, bâtiment, sécurité, entretien, extérieur ; catalogue LC_ICON_CATALOG).
+  'droplet', 'droplets', 'zap', 'plug', 'flame', 'thermometer', 'wind', 'bug', 'tree-pine', 'car', 'door-open',
+  'lamp', 'paint-roller', 'hammer', 'shield', 'siren', 'volume-2', 'brick-wall', 'building', 'fence', 'sparkles',
 ];
 
 /** Extrait le contenu du SVG (formes) et le réenveloppe sans classe ni dimensions (la taille vient du CSS). */
