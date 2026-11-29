@@ -3,6 +3,14 @@
     "header-background": {
       "$value": "{sys.color.surface-sunken}",
       "$type": "color"
+    },
+    "line-color": {
+      "$value": "{sys.color.border}",
+      "$type": "color"
+    },
+    "shadow": {
+      "$value": "none",
+      "$type": "shadow"
     }
   }
 }

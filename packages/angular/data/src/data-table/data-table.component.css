@@ -5,8 +5,9 @@
 lc-data-table {
   display: block;
   overflow: clip;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-table-line-color, var(--lc-sys-color-border));
   border-radius: var(--lc-table-radius, var(--lc-sys-radius-md));
+  box-shadow: var(--lc-table-shadow, none);
   background: var(--lc-table-background, var(--lc-sys-color-surface-raised));
   color: var(--lc-sys-color-on-surface);
 }
@@ -215,6 +216,11 @@ lc-data-table {
   vertical-align: middle;
 }
 
+/* Le trait sous l'en-tête est le bord haut de la première ligne. */
+.lc-data-table__table tbody tr:first-child > td {
+  border-block-start-color: var(--lc-table-header-border-color, var(--lc-sys-color-border));
+}
+
 @media (hover: hover) {
   .lc-data-table__table tbody tr:not(.lc-data-table__state):hover td {
     background: var(--lc-sys-color-surface-sunken);
@@ -232,9 +238,9 @@ lc-data-table {
  */
 .lc-data-table__table th {
   background: var(--lc-table-header-background, var(--lc-sys-color-surface-sunken));
-  color: var(--lc-sys-color-on-surface-muted);
+  color: var(--lc-table-header-color, var(--lc-sys-color-on-surface-muted));
   font-size: var(--lc-sys-font-size-sm);
-  font-weight: var(--lc-sys-font-weight-medium);
+  font-weight: var(--lc-table-header-weight, var(--lc-sys-font-weight-medium));
   line-height: var(--lc-sys-space-6);
   vertical-align: bottom;
   white-space: nowrap;

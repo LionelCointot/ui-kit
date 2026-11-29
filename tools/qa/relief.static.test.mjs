@@ -11,6 +11,7 @@ const css = (file) => readFileSync(join(root, 'packages/angular', file), 'utf8')
 const card = css('layout/src/card/card.component.css');
 const kpi = css('data/src/kpi-card/kpi-card.component.css');
 const shell = css('layout/src/app-shell/app-shell.component.css');
+const tables = [css('data/src/table/table.component.css'), css('data/src/data-table/data-table.component.css')];
 const tokenJson = ['card', 'shell'].map((n) => readFileSync(join(root, `packages/tokens/src/components/${n}.tokens.json`), 'utf8')).join('');
 
 test('CA-8 : les jetons de composant du §5.2 existent dans les deux thèmes et sont lus par leur feuille', async () => {
@@ -39,5 +40,17 @@ test('CA-8 : aucune couleur ni taille en dur dans lc-card et lc-kpi-card (le fil
     const code = sheet.replace(/@(media|container)[^{]*/g, '');
     assert.doesNotMatch(code, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|color-mix)\(/i, `${name} : couleur en dur`);
     assert.doesNotMatch(code, /(?<![\w.-])(?!1px\b|44px\b)\d*\.?\d+(px|rem|em)\b/, `${name} : taille en dur`);
+  }
+});
+
+test('relief des tableaux : table.line-color et table.shadow existent dans les deux thèmes, sont lus avec repli et sans valeur en dur', async () => {
+  for (const theme of ['default', 'dark']) {
+    const tokens = await resolvedTokens(theme);
+    for (const name of ['table.line-color', 'table.shadow']) assert.ok(tokens.has(name), `${theme} : ${name} absent`);
+  }
+  for (const sheet of tables) {
+    for (const name of ['header-color', 'header-weight', 'header-border-color']) assert.match(sheet, new RegExp(`var\\(--lc-table-${name}\\s*,\\s*var\\(--lc-sys-`), `--lc-table-${name} non lu avec repli sur sys`);
+    assert.match(sheet, /var\(--lc-table-line-color\s*,\s*var\(--lc-sys-color-border\)\)/, 'jeton table.line-color non lu avec repli sur sys.color.border');
+    assert.match(sheet, /box-shadow:\s*var\(--lc-table-shadow\s*,\s*none\)/, 'jeton table.shadow non lu avec repli none');
   }
 });

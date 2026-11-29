@@ -25,6 +25,14 @@ const INIT = () => {
   window.P = (prop, value) => { const e = document.createElement('div'); e.style[prop] = value; document.body.append(e); const v = getComputedStyle(e)[prop]; e.remove(); return v; };
   window.lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 };
+async function openTable(id, host, theme) {
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await page.addInitScript(INIT);
+  await page.goto(`${server.base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
+  await page.waitForSelector(host, { timeout: 20000 });
+  await calm(page);
+  return page;
+}
 async function open(story, theme) {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await page.addInitScript(INIT);
@@ -63,6 +71,30 @@ try {
       check(r.radii.join() === '16px,16px,8px,8px', t('CA-3 rayons : cartes 16 px, bouton et champ inchangés (radius-md, 8 px)'), r.radii.join());
       check(!r.notRead.length && r.lineRead, t('CA-8 surcharge de chaque jeton de lc-kpi-card et de card.line-color'), `${r.notRead} ${r.lineRead}`);
     });
+
+    // Tableaux : jetons table.line-color et table.shadow ; par défaut, rendu inchangé (bord sys.color.border, sans ombre) ; la surcharge d'un jeton est lue.
+    for (const [id, host, edge, headFn] of [['data-data-table--playground', 'lc-data-table', (h) => h, (h) => h.querySelector('thead th')], ['data-table--playground', 'lc-table', (h) => h.querySelector('.lc-table__scroll'), (h) => h.querySelector('thead th')]]) {
+      await run(`Tableau ${host}`, async () => {
+        const page = await openTable(id, host, theme);
+        const r = await page.evaluate(([edgeSrc]) => {
+          const h = document.querySelector(edgeSrc.host), e = new Function('h', `return (${edgeSrc.fn})(h)`)(h), th = new Function('h', `return (${edgeSrc.head})(h)`)(h), cs = getComputedStyle(e);
+          // Le trait sous l'en-tête : bord bas du th (lc-table) ou bord haut de la première cellule du corps (lc-data-table).
+          const host_ = edgeSrc.host, rule = () => { const c = getComputedStyle(th); const td = host_ === 'lc-table' ? null : h.querySelector('tbody tr:first-child > td'); return td ? getComputedStyle(td).borderTopColor : c.borderBottomColor; };
+          const head = { color: getComputedStyle(th).color, weight: getComputedStyle(th).fontWeight, rule: rule() };
+          const want = { color: P('color', `var(--lc-sys-color-on-surface${edgeSrc.host === 'lc-table' ? '' : '-muted'})`), weight: edgeSrc.host === 'lc-table' ? '600' : '500' };
+          const base = { head, want, color: cs.borderTopColor, shadow: cs.boxShadow, width: cs.borderTopWidth, radius: cs.borderTopLeftRadius, border: P('color', 'var(--lc-sys-color-border)') };
+          h.style.setProperty('--lc-table-radius', '7px'); h.style.setProperty('--lc-table-line-color', 'rgb(4, 5, 6)'); h.style.setProperty('--lc-table-shadow', '0 0 0 3px rgb(1, 2, 3)');
+          const o = getComputedStyle(e);
+          h.style.setProperty('--lc-table-header-color', 'rgb(7, 8, 9)'); h.style.setProperty('--lc-table-header-weight', '900'); h.style.setProperty('--lc-table-header-border-color', 'rgb(10, 11, 12)');
+          const after = { color: getComputedStyle(th).color, weight: getComputedStyle(th).fontWeight, rule: rule() };
+          return { base, radius: o.borderTopLeftRadius, color: o.borderTopColor, shadow: o.boxShadow, after };
+        }, [{ host, fn: edge.toString(), head: headFn.toString() }]);
+        check(r.base.shadow === 'none' && r.base.color === r.base.border && r.base.width !== '0px', t(`${host} par défaut : bord sys.color.border, sans ombre`), JSON.stringify(r.base));
+        check(r.base.head.color === r.base.want.color && r.base.head.weight === r.base.want.weight && r.base.head.rule === r.base.border, t(`${host} par défaut : en-tête inchangé (couleur, graisse, trait)`), JSON.stringify(r.base));
+        check(r.after.color === 'rgb(7, 8, 9)' && r.after.weight === '900' && r.after.rule === 'rgb(10, 11, 12)', t(`${host} : surcharge de la couleur, de la graisse et du trait de l'en-tête`), JSON.stringify(r.after));
+        check(r.radius === '7px' && r.color === 'rgb(4, 5, 6)' && r.shadow.includes('rgb(1, 2, 3)'), t(`${host} : surcharge du rayon, du filet (table.line-color) et de l'ombre (table.shadow)`), JSON.stringify(r));
+      });
+    }
 
     await run('Filled', async () => {
       const page = await open('filled', theme);

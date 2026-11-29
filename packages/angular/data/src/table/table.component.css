@@ -7,8 +7,9 @@
   max-inline-size: 100%;
   overflow: auto;
   container-type: inline-size;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-table-line-color, var(--lc-sys-color-border));
   border-radius: var(--lc-table-radius, var(--lc-sys-radius-md));
+  box-shadow: var(--lc-table-shadow, none);
 }
 
 :host(.lc-table--sticky-header) .lc-table__scroll {
@@ -66,7 +67,9 @@ td {
 
 thead th {
   background: var(--lc-table-header-background, var(--lc-sys-color-surface-sunken));
-  font-weight: var(--lc-sys-font-weight-semibold);
+  border-block-end-color: var(--lc-table-header-border-color, var(--lc-sys-color-border));
+  color: var(--lc-table-header-color, var(--lc-sys-color-on-surface));
+  font-weight: var(--lc-table-header-weight, var(--lc-sys-font-weight-semibold));
 }
 
 :host(.lc-table--sticky-header) thead th {
