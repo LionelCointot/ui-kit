@@ -92,7 +92,7 @@ let nextId = 0;
                   </td>
                 }
                 @for (column of columns(); track column.id) {
-                  <td [class]="cellClass(column)">
+                  <td [class]="cellClass(column)" [class.lc-reloading__value]="reloading()">
                     @if (cellTemplates().get(column.id); as template) {
                       <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
                     } @else {

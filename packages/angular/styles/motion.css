@@ -344,32 +344,59 @@
   mix-blend-mode: normal;
 }
 
-/* Rechargement (`stale` avec donnée prête) : fine barre indéterminée en haut du composant, contenu intact ; classe posée par chaque composant de données. */
-@keyframes lc-reloading-slide {
+/*
+ * Rechargement (`stale` avec donnée prête) : un reflet lent traverse les zones de valeurs (`lc-reloading__value`) ou la zone de tracé d'un graphique (`lc-reloading__plot`) ;
+ * le texte garde sa couleur, le reflet n'est que le fond de la zone. Jetons `--lc-sys-motion-shimmer-*` (couleur, opacité, largeur, durée du cycle, part de repos).
+ * `--lc-shimmer-t` (0 à 1, linéaire sur un cycle) place la bande : elle traverse pendant (1 − pause) du cycle puis attend ; seul le dégradé change, sans relayout.
+ * Provisoire (T2) : un composant dont les valeurs ne sont pas encore marquées reçoit le reflet en calque sur tout son hôte.
+ */
+@property --lc-shimmer-t {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes lc-reloading-shimmer {
   to {
-    background-position-x: 0;
+    --lc-shimmer-t: 1;
   }
 }
 
-.lc-reloading {
+.lc-reloading__value,
+.lc-reloading__plot::after,
+.lc-reloading:not(:has(.lc-reloading__value, .lc-reloading__plot))::after {
+  --lc-shimmer-band: color-mix(in srgb, var(--lc-sys-motion-shimmer-color) calc(var(--lc-sys-motion-shimmer-opacity) * 100%), transparent);
+  --lc-shimmer-center: calc((min(1, var(--lc-shimmer-t) / (1 - var(--lc-sys-motion-shimmer-pause))) * (1 + var(--lc-sys-motion-shimmer-width)) - var(--lc-sys-motion-shimmer-width) / 2) * 100%);
+  background-image: linear-gradient(
+    var(--lc-sys-motion-shimmer-angle),
+    transparent calc(var(--lc-shimmer-center) - var(--lc-sys-motion-shimmer-width) * 50%),
+    var(--lc-shimmer-band) var(--lc-shimmer-center),
+    transparent calc(var(--lc-shimmer-center) + var(--lc-sys-motion-shimmer-width) * 50%)
+  );
+  animation: lc-reloading-shimmer var(--lc-sys-motion-shimmer-duration) linear infinite;
+}
+
+.lc-reloading__plot,
+.lc-reloading:not(:has(.lc-reloading__value, .lc-reloading__plot)) {
   position: relative;
 }
 
-.lc-reloading::after {
+.lc-reloading__plot::after,
+.lc-reloading:not(:has(.lc-reloading__value, .lc-reloading__plot))::after {
   content: '';
   position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  block-size: var(--lc-sys-border-width-thick);
-  background: linear-gradient(to right, transparent 40%, var(--lc-sys-color-primary) 40% 60%, transparent 60%) 100% 0 / 200% 100% no-repeat;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
-  animation: lc-reloading-slide var(--lc-progress-bar-indeterminate-duration) var(--lc-sys-easing-standard) infinite;
 }
 
-/* Mouvement réduit : barre pleine, immobile. */
+/* Mouvement réduit : voile fixe très léger (moitié de l'opacité maximale), aucune animation. */
 @media (prefers-reduced-motion: reduce) {
-  .lc-reloading::after {
-    background: var(--lc-sys-color-primary);
+  .lc-reloading__value,
+  .lc-reloading__plot::after,
+  .lc-reloading:not(:has(.lc-reloading__value, .lc-reloading__plot))::after {
+    --lc-shimmer-band: color-mix(in srgb, var(--lc-sys-motion-shimmer-color) calc(var(--lc-sys-motion-shimmer-opacity) * 50%), transparent);
+    background-image: linear-gradient(var(--lc-shimmer-band), var(--lc-shimmer-band));
     animation: none;
   }
 }

@@ -180,6 +180,12 @@ export const MOTION_SCHEMA = [
   {"path":"motion.scale-enter","cssVar":"--lc-sys-motion-scale-enter","type":"number"},
   {"path":"motion.rotate-tilt","cssVar":"--lc-sys-motion-rotate-tilt","type":"dimension","unit":"angle"},
   {"path":"motion.rotate-char","cssVar":"--lc-sys-motion-rotate-char","type":"dimension","unit":"angle"},
+  {"path":"motion.shimmer-color","cssVar":"--lc-sys-motion-shimmer-color","type":"color"},
+  {"path":"motion.shimmer-opacity","cssVar":"--lc-sys-motion-shimmer-opacity","type":"number"},
+  {"path":"motion.shimmer-angle","cssVar":"--lc-sys-motion-shimmer-angle","type":"dimension","unit":"angle"},
+  {"path":"motion.shimmer-width","cssVar":"--lc-sys-motion-shimmer-width","type":"number"},
+  {"path":"motion.shimmer-duration","cssVar":"--lc-sys-motion-shimmer-duration","type":"duration"},
+  {"path":"motion.shimmer-pause","cssVar":"--lc-sys-motion-shimmer-pause","type":"number"},
   {"path":"button.press-scale","cssVar":"--lc-button-press-scale","type":"number"},
   {"path":"button.press-duration","cssVar":"--lc-button-press-duration","type":"duration"},
   {"path":"button.spinner-duration","cssVar":"--lc-button-spinner-duration","type":"duration"},
@@ -521,7 +527,13 @@ export const BASE_VALUES = {
     "motion.scale-pop": "0.94",
     "motion.scale-enter": "0.95",
     "motion.rotate-tilt": "2.5deg",
-    "motion.rotate-char": "6deg"
+    "motion.rotate-char": "6deg",
+    "motion.shimmer-color": "#0b0b0b",
+    "motion.shimmer-opacity": "0.09",
+    "motion.shimmer-angle": "105deg",
+    "motion.shimmer-width": "0.4",
+    "motion.shimmer-duration": "1600ms",
+    "motion.shimmer-pause": "0.3"
   },
   "dark": {
     "color.primary": "#6da7ec",
@@ -699,7 +711,13 @@ export const BASE_VALUES = {
     "motion.scale-pop": "0.94",
     "motion.scale-enter": "0.95",
     "motion.rotate-tilt": "2.5deg",
-    "motion.rotate-char": "6deg"
+    "motion.rotate-char": "6deg",
+    "motion.shimmer-color": "#f0efec",
+    "motion.shimmer-opacity": "0.12",
+    "motion.shimmer-angle": "105deg",
+    "motion.shimmer-width": "0.4",
+    "motion.shimmer-duration": "1600ms",
+    "motion.shimmer-pause": "0.3"
   }
 };
 

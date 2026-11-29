@@ -27,9 +27,9 @@ const TREND_ICONS = { up: 'arrow-up', down: 'arrow-down', flat: 'arrow-right' } 
     } @else {
       @if (counted()) {
         <!-- Le comptage démarre au montage, sans délai de couche, comme sur le site : la carte, elle, entre à 100 ms + rang × rythme. -->
-        <p class="lc-kpi-card__value" [class.lc-kpi-card__value--stale]="stale()" [lcCountUp]="value() ?? 0" [lcCountUpFormat]="format()" [lcFlash]="value()"></p>
+        <p class="lc-kpi-card__value" [class.lc-kpi-card__value--stale]="stale()" [class.lc-reloading__value]="reloading()" [lcCountUp]="value() ?? 0" [lcCountUpFormat]="format()" [lcFlash]="value()"></p>
       } @else {
-        <p class="lc-kpi-card__value" [class.lc-kpi-card__value--stale]="stale()">{{ displayText() }}</p>
+        <p class="lc-kpi-card__value" [class.lc-kpi-card__value--stale]="stale()" [class.lc-reloading__value]="reloading()">{{ displayText() }}</p>
       }
       <div class="lc-kpi-card__footer">
         @if (delta(); as change) {
@@ -58,7 +58,7 @@ const TREND_ICONS = { up: 'arrow-up', down: 'arrow-down', flat: 'arrow-right' } 
     '[attr.role]': "link() ? null : 'group'",
     '[attr.aria-label]': 'link() ? null : accessibleName()',
     '[attr.aria-busy]': "busy() ? 'true' : null",
-    '[class.lc-reloading]': "stale() && dataState() === 'ready'",
+    '[class.lc-reloading]': 'reloading()',
   },
 })
 export class LcKpiCardComponent {
@@ -100,7 +100,8 @@ export class LcKpiCardComponent {
   protected readonly counted = computed(() => this.valueText() == null && this.value() != null);
   private readonly dataState = computed(() => lcDataState(this.valueText() ?? this.value(), this.loading()));
   protected readonly skeleton = computed(() => this.dataState() === 'loading');
-  protected readonly busy = computed(() => this.skeleton() || (this.stale() && this.dataState() === 'ready'));
+  protected readonly reloading = computed(() => this.stale() && this.dataState() === 'ready');
+  protected readonly busy = computed(() => this.skeleton() || this.reloading());
   protected readonly displayText = computed(() => this.valueText() ?? this.formatService.format(this.value() ?? null, this.format()));
   /** Nom du groupe : libellé et valeur affichée (le texte libre remplace le nombre). */
   protected readonly accessibleName = computed(() => this.labels.kpiCardName({ label: this.label(), value: this.skeleton() ? undefined : this.displayText() }));
