@@ -74,7 +74,7 @@ demarrer((acts, ts) => {
     e.preventDefault();
     if (performance.now() - dernierPas > 350) { dernierPas = performance.now(); aller(dir); }
   }, { passive: false });
-  swipe(deck, aller);
+  swipe(deck, aller, (dir) => (dir > 0 ? f < dernier : f > 0));
   deck.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); aller(e.key === 'ArrowDown' ? 1 : -1); }
   });

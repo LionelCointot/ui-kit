@@ -32,14 +32,28 @@ function base(acts, ts) {
   return ts.length > 3 ? ts.slice(2) : null;
 }
 
-// Glisser vertical (pointeur) : appelle onSwipe(+1 vers le haut, -1 vers le bas).
-function swipe(el, onSwipe) {
+// Glisser vertical : appelle onSwipe(+1 vers le haut, -1 vers le bas).
+// Au doigt, comme la molette : la pile prend le geste seulement si `peut(dir)` (il reste une carte dans ce sens) ; sinon la page défile.
+function swipe(el, onSwipe, peut = () => true) {
   el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return; // le doigt passe par les évènements tactiles ci-dessous
     const y0 = e.clientY;
     addEventListener('pointerup', (u) => {
       const dy = y0 - u.clientY;
       if (Math.abs(dy) > 28) { glisse = true; setTimeout(() => (glisse = false)); onSwipe(Math.sign(dy)); }
     }, { once: true });
+  });
+  let y0 = 0, x0 = 0, pris = null;
+  el.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pris = null; }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    const dy = y0 - e.touches[0].clientY, dx = x0 - e.touches[0].clientX;
+    if (pris === null && Math.abs(dy) > 8) pris = Math.abs(dy) > Math.abs(dx) && peut(Math.sign(dy));
+    if (pris) e.preventDefault(); // la pile tourne : la page ne défile pas
+  }, { passive: false });
+  el.addEventListener('touchend', (e) => {
+    const dy = y0 - e.changedTouches[0].clientY;
+    if (pris && Math.abs(dy) > 28) { glisse = true; setTimeout(() => (glisse = false)); onSwipe(Math.sign(dy)); }
+    pris = null;
   });
 }
 
