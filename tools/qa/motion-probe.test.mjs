@@ -135,3 +135,10 @@ run('match, props, pseudo, overflow : propriétés animées, sélecteurs vérifi
   assert.deepEqual([a.props.sort(), a.pseudo, a.matches], [['left', 'opacity'], '', [true, false]]);
   assert.deepEqual(r.points.map((p) => p.overflow), [false, true]); // la page déborde dès que la largeur dépasse la fenêtre
 });
+
+run('inert, focus et comptes lus à chaque point, éléments retirés à la fin', '<div id=a class=b tabindex=0></div><div id=c class=b></div>', async (page) => {
+  await page.focus('#a');
+  const r = await probe(page, play(page, "(() => { const a = document.querySelector('#a'); a.inert = true; a.animate({ opacity: [1, 0] }, { duration: 1000, fill: 'forwards' }).finished.then(() => a.remove()); })()"), { points: [0, 0.5], counts: { boxes: '.b' } });
+  assert.deepEqual(r.points.map((p) => [p.items[0].inert, p.counts.boxes]), [[true, 2], [true, 2]]);
+  assert.deepEqual([r.final.targets[0].connected, r.final.counts.boxes], [false, 1]);
+});

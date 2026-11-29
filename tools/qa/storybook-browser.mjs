@@ -30,9 +30,10 @@ async function settled(page) {
   await page.waitForFunction(() => !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 15000 });
 }
 
-async function openStory(browser, base, id, theme, options = {}) {
+async function openStory(browser, base, id, theme, options = {}, withProbe = false) {
   const context = await browser.newContext({ viewport: { width: 1100, height: 800 }, ...options });
   const page = await context.newPage();
+  if (withProbe) await installProbe(page); // l'enregistreur de la sonde est posé avant la navigation
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
@@ -480,26 +481,30 @@ async function treegrid(browser, base) {
 async function treeMotion(browser, base, chk) {
   const HOST = 'lc-tree-table';
   const rowsNow = (page) => page.locator(`${HOST} tbody tr[aria-level]`).count();
-  const first = async (id, options) => { const story = await openStory(browser, base, id, 'default', options); await story.page.locator(`${HOST} tbody tr[tabindex="0"]`).first().focus(); return story; };
+  const first = async (id, options) => { const story = await openStory(browser, base, id, 'default', options, true); await story.page.locator(`${HOST} tbody tr[tabindex="0"]`).first().focus(); return story; };
   {
     const { page, context } = await first('data-tree-table--all-expanded');
     const [exit, move, stagger] = [await tokenMsOf(page, '--lc-sys-duration-exit'), await tokenMsOf(page, '--lc-list-move-duration'), await tokenMsOf(page, '--lc-sys-motion-stagger-normal')];
     const total = await rowsNow(page);
     const sudBefore = await topOfRow(page, HOST, 'Région Sud');
     const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'));
-    const out = r.frames.filter((f) => f.leaving > 0);
     const sudAfter = await topOfRow(page, HOST, 'Région Sud');
-    chk(out.length >= 5 && Math.max(...r.frames.map((f) => f.leaving)) === 6, 'CA-2 treegrid repli : les 6 descendants sortent (lc-leave) pendant au moins 5 images', `images avec sortie ${out.length}, max ${Math.max(...r.frames.map((f) => f.leaving))}`);
     chk(r.anims.filter((a) => a.leaving).length === 6 && r.anims.filter((a) => a.leaving).every((a) => Math.abs(a.duration - exit) <= 0.5), `CA-2 treegrid repli : chaque ligne sortante anime ${exit} ms (duration-exit)`, JSON.stringify(r.anims.filter((a) => a.leaving).map((a) => [a.key, a.duration])));
-    chk(out.length >= 5 && r.frames.at(-1).count === total - 6 && out.every((f) => f.leavingInert), 'CA-2 treegrid repli : lignes sortantes inert à chaque image, retirées du DOM ensuite', JSON.stringify({ avant: total, après: r.frames.at(-1).count }));
     chk(r.frames.every((f) => f.active === r.who0 && !f.activeLeaving && f.tabStops === 1), 'CA-2 treegrid repli : le focus reste sur la ligne parente et un seul tr[tabindex="0"], à chaque image', JSON.stringify([...new Set(r.frames.map((f) => `${f.active}|${f.tabStops}`))].slice(0, 4)));
-    const glide = r.anims.find((a) => a.key.startsWith('Région Sud') && !a.leaving && (a.props.includes('transform') || a.props.includes('translate')));
+    const glide = r.anims.find((a) => a.key.startsWith('Région Sud') && !a.leaving && !a.name && (a.props.includes('transform') || a.props.includes('translate')));
     chk(!!glide && Math.abs(glide.duration - move) <= 0.5 && Math.abs(keyframeY(glide.first) - (sudBefore - sudAfter)) <= 0.5, `CA-2 treegrid repli : la ligne suivante glisse sans saut (de ${Math.round(sudBefore - sudAfter)} px à 0) en list.move-duration (${move} ms)`, JSON.stringify({ glide, sudBefore, sudAfter }));
     // Dépli : au plus 30 lignes, décalées du pas stagger-normal.
     const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'));
     const enter = o.anims.filter((a) => !a.leaving && a.props.includes('opacity'));
     chk(enter.length >= 2 && enter.length <= 30 && enter.every((a) => multipleOf(a.delay, stagger)) && new Set(enter.map((a) => a.delay)).size >= 2, `CA-2 treegrid dépli : les lignes entrent en cascade, délais multiples de ${stagger} ms (30 au plus)`, JSON.stringify(enter.map((a) => [a.key, a.delay])));
     chk(o.frames.every((f) => f.active === o.who0 && f.tabStops === 1 && f.leaving === 0), 'CA-2 treegrid dépli : focus sur la ligne parente, un seul tr[tabindex="0"], aucune ligne sortante', JSON.stringify([...new Set(o.frames.map((f) => `${f.active}|${f.tabStops}|${f.leaving}`))].slice(0, 4)));
+    // Instants posés (sonde WAAPI : animations en pause à 0, 50 puis 100 %) : les 6 lignes sortantes sont là et inert, puis retirées du DOM.
+    const p = await probe(page, () => page.keyboard.press('ArrowLeft'), { select: '.lc-leave, [data-leaving]', points: [0, 0.5], counts: { rows: `${HOST} tbody tr[aria-level]` } });
+    chk(p.points.every((pt) => pt.items.length === 6), 'CA-2 treegrid repli : les 6 descendants sortent (lc-leave) à 0 et à 50 % de l\'animation', JSON.stringify(p.points.map((pt) => pt.items.length)));
+    chk(p.points.every((pt) => pt.items.length === 6 && pt.items.every((item) => item.inert)) && p.final.targets.every((t) => !t.connected) && p.final.counts.rows === total - 6, 'CA-2 treegrid repli : lignes sortantes inert à 0 et à 50 %, retirées du DOM à 100 %', JSON.stringify({ inert: p.points.map((pt) => pt.items.map((item) => item.inert)), retirées: p.final.targets.map((t) => !t.connected), avant: total, après: p.final.counts.rows }));
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(([host, n]) => document.querySelectorAll(`${host} tbody tr[aria-level]`).length === n, [HOST, total], { timeout: 15000 });
+    await settled(page);
     // Flèche bas pendant un repli : vise une ligne restante.
     const d = await rowFrames(page, HOST, async () => { await page.keyboard.press('ArrowLeft'); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.keyboard.press('ArrowDown'); });
     const name = await page.evaluate(() => document.activeElement?.querySelector?.('.lc-tree-table__content')?.textContent.trim());
