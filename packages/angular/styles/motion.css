@@ -347,7 +347,7 @@
 /*
  * Rechargement (`stale` avec donnée prête) : le texte des zones de valeurs (`lc-reloading__value`) « brille » : une bande traverse les lettres elles-mêmes, rien autour.
  * Texte rempli de son dégradé (`background-clip: text`) ; `-webkit-text-fill-color` (et non `color`) le rend transparent, pour que `currentColor` reste la vraie couleur du texte.
- * Le dégradé est calé sur l'élément (un reflet par valeur, de gauche à droite dans son propre texte) : l'élément doit avoir la largeur du texte (span en ligne, `fit-content` pour p et dd).
+ * Le dégradé est calé sur l'élément, légèrement oblique (`shimmer-angle`) (un reflet par valeur, de gauche à droite dans son propre texte) : l'élément doit avoir la largeur du texte (span en ligne, `fit-content` pour p et dd).
  * Toutes les valeurs ont le même départ, donc passent ensemble.
  * Au passage, le texte prend la teinte `shimmer-color` (une couleur d'accent qui garde 4,5:1 sur les surfaces) ; un composant sur fond coloré la remplace par `--lc-reloading-color`.
  * `--lc-shimmer-t` (0 à 1, linéaire) place la bande ; elle traverse pendant (1 − pause) du cycle puis attend ; seul le dégradé change, sans relayout. Jetons `--lc-sys-motion-shimmer-*`.
@@ -369,7 +369,7 @@
   --lc-shimmer-center: calc((min(1, var(--lc-shimmer-t) / (1 - var(--lc-sys-motion-shimmer-pause))) * (1 + var(--lc-sys-motion-shimmer-width)) - var(--lc-sys-motion-shimmer-width) / 2) * 100%);
   --lc-shimmer-half: calc(var(--lc-sys-motion-shimmer-width) * 50%);
   background-image: linear-gradient(
-    to right,
+    var(--lc-sys-motion-shimmer-angle),
     currentColor calc(var(--lc-shimmer-center) - var(--lc-shimmer-half)),
     var(--lc-shimmer-peak) calc(var(--lc-shimmer-center) - var(--lc-shimmer-half) * (1 - var(--lc-sys-motion-shimmer-edge))),
     var(--lc-shimmer-peak) calc(var(--lc-shimmer-center) + var(--lc-shimmer-half) * (1 - var(--lc-sys-motion-shimmer-edge))),

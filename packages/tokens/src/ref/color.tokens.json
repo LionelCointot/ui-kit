@@ -144,6 +144,10 @@
           "$value": "#fdf0d0",
           "$type": "color"
         },
+        "200": {
+          "$value": "#ffdf6e",
+          "$type": "color"
+        },
         "400": {
           "$value": "#fab219",
           "$type": "color"
@@ -198,6 +202,10 @@
         },
         "700": {
           "$value": "#4a3aa8",
+          "$type": "color"
+        },
+        "800": {
+          "$value": "#3b1c8c",
           "$type": "color"
         },
         "900": {

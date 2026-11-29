@@ -765,17 +765,22 @@
         "$description": "Colour the text takes at the peak of the reload shimmer; keeps 4.5:1 on the surfaces."
       },
       "shimmer-color-solid": {
-        "$value": "{ref.color.amber.100}",
+        "$value": "{ref.color.amber.200}",
         "$type": "color",
         "$description": "Same, for text on a solid primary tile (kpi-card)."
       },
       "shimmer-edge": {
-        "$value": "0.9",
+        "$value": "0.7",
         "$type": "number",
         "$description": "Share of the band half-width spent in the soft edges (unitless, 0 = hard edge, 1 = triangle)."
       },
+      "shimmer-angle": {
+        "$value": "102deg",
+        "$type": "dimension",
+        "$description": "Slant of the reload shimmer band (90deg = vertical)."
+      },
       "shimmer-width": {
-        "$value": "0.33",
+        "$value": "0.4",
         "$type": "number",
         "$description": "Width of the reload shimmer band, as a share of the width of the text (unitless)."
       },
