@@ -1,6 +1,6 @@
 # Spec : cartes de choix illustrées et icônes par familles
 
-- **Statut** : Validée le 2026-11-29 (tâche K0 de la spec copro-ticket `docs/specs/2026-12-depot-guide.md`, validée par l'utilisateur ; ce document la précise pour le kit)
+- **Statut** : Implémentée le 2026-11-29 (main du kit) ; validée le 2026-11-29 (tâche K0 de la spec copro-ticket `docs/specs/2026-12-depot-guide.md`, validée par l'utilisateur ; ce document la précise pour le kit)
 - **Auteur** : session principale
 - **Date** : 2026-11-29
 - **ADR liés** : 0009 (cible navigateurs, CDK), 0010 (options groupées)
@@ -52,22 +52,23 @@
 - Entrée `withIcons` (booléen) : montre l'icône de chaque ligne et un bouton « Changer l'icône de … » ; sortie `iconRequest` `{ id }`.
 
 ## 5. Critères d'acceptation
-- [ ] CA-1 (O1) : `lc-choice-card` avec `icon` affiche l'icône du registre, décorative (`aria-hidden`), le nom accessible restant le titre ; sans `icon`, rien ne change.
-- [ ] CA-2 (O1) : `layout="tile"` garde le bouton radio natif, le clavier du groupe et la valeur du `lc-radio-group` (mêmes tests que `row`).
-- [ ] CA-3 (O2) : chaque nom du registre a une entrée dans `LC_ICON_CATALOG` (famille et libellé), et inversement.
-- [ ] CA-4 (O2) : la liste triée des noms du registre est figée par un test ; les icônes ajoutées en K2 y sont.
-- [ ] CA-5 (O3) : `lc-icon-picker` présente les icônes par famille ; choisir une icône met sa valeur dans le contrôle ; flèches et Tab parcourent le groupe ; chaque icône a son libellé français comme nom accessible.
-- [ ] CA-6 (O3) : `families` restreint la grille ; `forms` n'importe aucun autre point d'entrée secondaire (test statique).
-- [ ] CA-7 (O4) : `withIcons` affiche l'icône de chaque ligne et un bouton qui émet `iconRequest { id }` ; une ligne sans icône ou avec un nom inconnu n'affiche pas d'icône ; sans `withIcons`, rien ne change.
-- [ ] CA-8 : catalogue (`CATALOGUE.md`) à jour, `npx ng test ui-angular`, `npm run build`, `npm run qa` (hors échecs connus du jalon J2) verts.
+- [x] CA-1 (O1) : `lc-choice-card` avec `icon` affiche l'icône du registre, décorative (`aria-hidden`), le nom accessible restant le titre ; sans `icon`, rien ne change.
+- [x] CA-2 (O1) : `layout="tile"` garde le bouton radio natif, le clavier du groupe et la valeur du `lc-radio-group` (mêmes tests que `row`).
+- [x] CA-3 (O2) : chaque nom du registre a une entrée dans `LC_ICON_CATALOG` (famille et libellé), et inversement.
+- [x] CA-4 (O2) : la liste triée des noms du registre est figée par un test ; les icônes ajoutées en K2 y sont.
+- [x] CA-5 (O3) : `lc-icon-picker` présente les icônes par famille ; choisir une icône met sa valeur dans le contrôle ; flèches et Tab parcourent le groupe ; chaque icône a son libellé français comme nom accessible.
+- [x] CA-6 (O3) : `families` restreint la grille ; `forms` n'importe aucun autre point d'entrée secondaire (test statique).
+- [x] CA-7 (O4) : `withIcons` affiche l'icône de chaque ligne et un bouton qui émet `iconRequest { id }` ; une ligne sans icône ou avec un nom inconnu n'affiche pas d'icône ; sans `withIcons`, rien ne change.
+- [x] CA-8 : catalogue (`CATALOGUE.md`) à jour, `npx ng test ui-angular`, `npm run build`, `npm run qa` (hors échecs connus du jalon J2) verts.
 
 ## 6. Tâches
-- [ ] K1 : `lc-choice-card` (`icon`, `layout`), stories, tests (CA-1, CA-2).
-- [ ] K2 : icônes ajoutées, `LC_ICON_CATALOG`, libellés, test de contrat (CA-3, CA-4).
-- [ ] K3 : `lc-icon-picker` et icône par ligne de `lc-list-editor` (CA-5 à CA-7) ; dépend de K2.
+- [x] K1 : `lc-choice-card` (`icon`, `layout`), stories, tests (CA-1, CA-2).
+- [x] K2 : icônes ajoutées, `LC_ICON_CATALOG`, libellés, test de contrat (CA-3, CA-4).
+- [x] K3 : `lc-icon-picker` et icône par ligne de `lc-list-editor` (CA-5 à CA-7) ; dépend de K2.
 
 ## 7. Relectures et écarts
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
 |---|---|---|---|---|
 | 2026-11-29 | code-reviewer | K1 | approuvé avec réserves | Flèches du clavier en mode `tile` non testées en jsdom (radios natifs) : elles viennent du radio natif et seront vérifiées dans le parcours de bout en bout de copro-ticket (C5). |
 | 2026-11-29 | code-reviewer | K2 | approuvé avec réserves | `LC_ICON_CATALOG` ne porte que la famille ; les libellés (icônes et familles, français et anglais) sont dans `LC_LABELS.iconCatalog`, donc dans le paquet principal (quelques Kio) : écart accepté, à sortir dans un jeton chargé à la demande s'il gêne. 13 familles au lieu de 8, pour couvrir aussi les icônes d'interface (navigation, état, personnes, communication, données) ; le sélecteur les restreint par `families`. |
+| 2026-11-29 | session principale | livraison | `npm run qa` | Seuls échecs : déjà connus (`axe-autres` contrastes, `motion` `layout-app-shell--animation`, `perf` `lc-tree-table`) ; `axe` `forms-date-input--animation` et `reveal` CA-9 en échec sous charge, verts à la relance. |
