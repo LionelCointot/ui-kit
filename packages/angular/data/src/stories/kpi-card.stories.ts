@@ -208,12 +208,16 @@ export const Link: Story = {
   }),
 };
 
-/** `layout="horizontal"`: label and footer on the left, the figure on the right. */
+/** `layout="horizontal"`: label and footer on the left, the figure on the right; as a link, the chevron follows the figure on the same row (a low tile when there is no footer). */
 export const Horizontal: Story = {
   parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcKpiCardLinkDirective] })],
   render: () => ({
     props: { delta: FILLED_DELTA },
-    template: `<div style="max-width:28rem"><lc-kpi-card layout="horizontal" label="Commandes du jour" [value]="1248" format="integer" [delta]="delta" hint="Depuis minuit" /></div>`,
+    template: `<div style="display:grid;gap:var(--lc-sys-space-4);max-width:28rem">
+      <lc-kpi-card layout="horizontal" label="Commandes du jour" [value]="1248" format="integer" [delta]="delta" hint="Depuis minuit" />
+      <lc-kpi-card layout="horizontal" label="À qualifier" [value]="7" format="integer"><a lcKpiCardLink href="#opened"></a></lc-kpi-card>
+      <lc-kpi-card layout="horizontal" label="Commandes du jour" [value]="1248" format="integer" [delta]="delta" hint="Depuis minuit"><a lcKpiCardLink href="#opened"></a></lc-kpi-card></div>`,
   }),
 };
 

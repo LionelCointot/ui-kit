@@ -32,16 +32,18 @@ const TREND_ICONS = { up: 'arrow-up', down: 'arrow-down', flat: 'arrow-right' } 
         <p class="lc-kpi-card__value" [class.lc-kpi-card__value--stale]="stale()" [class.lc-reloading__value]="reloading()">{{ displayText() }}</p>
       }
       <div class="lc-kpi-card__footer">
-        @if (delta(); as change) {
-          <p class="lc-kpi-card__delta" [class]="'lc-kpi-card__delta--' + change.sentiment">
-            <lc-icon [name]="trendIcon()" />
-            <span>{{ deltaText() }}</span>
-            <span class="lc-kpi-card__trend lc-visually-hidden">{{ trendWord() }}</span>
-          </p>
-        }
-        @if (hint()) {
-          <p class="lc-kpi-card__hint">{{ hint() }}</p>
-        }
+        <div class="lc-kpi-card__details">
+          @if (delta(); as change) {
+            <p class="lc-kpi-card__delta" [class]="'lc-kpi-card__delta--' + change.sentiment">
+              <lc-icon [name]="trendIcon()" />
+              <span>{{ deltaText() }}</span>
+              <span class="lc-kpi-card__trend lc-visually-hidden">{{ trendWord() }}</span>
+            </p>
+          }
+          @if (hint()) {
+            <p class="lc-kpi-card__hint">{{ hint() }}</p>
+          }
+        </div>
         @if (link()) {
           <lc-icon class="lc-kpi-card__chevron" name="chevron-right" aria-hidden="true" />
         }
@@ -86,7 +88,7 @@ export class LcKpiCardComponent {
   /** Couleur de la tuile pleine (`fillMode="solid"`) ; sans effet en contour. */
   readonly themeColor = input<LcThemeColor>('neutral');
   readonly fillMode = input<'outline' | 'solid'>('outline');
-  /** `horizontal` : libellé et pied à gauche, chiffre à droite. */
+  /** `horizontal` : libellé et pied à gauche, chiffre à droite, suivi du chevron en forme lien (même rangée). */
   readonly layout = input<'vertical' | 'horizontal'>('vertical');
 
   /** Ancre projetée : toute la carte devient le lien (le nom accessible passe de la carte à l'ancre). */

@@ -38,7 +38,17 @@ p {
   margin-block-start: auto;
 }
 
-.lc-kpi-card__footer:empty {
+.lc-kpi-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-sys-space-1);
+}
+
+.lc-kpi-card__details:empty {
+  display: none;
+}
+
+.lc-kpi-card__footer:not(:has(.lc-kpi-card__delta, .lc-kpi-card__hint, .lc-kpi-card__chevron)) {
   display: none;
 }
 
@@ -134,6 +144,48 @@ p {
 
 :host(.lc-kpi-card--horizontal) .lc-kpi-card__visual {
   grid-area: visual;
+}
+
+/* Horizontale en lien : le chevron quitte le pied et suit le chiffre, centré à droite (même place d'une carte à l'autre) ; le pied reste sous le libellé. */
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) {
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas:
+    'label value chevron'
+    'footer value chevron'
+    'visual visual visual';
+  /* Les écarts sont des marges (chiffre, chevron) : sans chevron (squelette), le chiffre ne bouge pas. */
+  column-gap: 0;
+}
+
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__value,
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) lc-skeleton,
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__chevron {
+  margin-inline-start: var(--lc-sys-space-4);
+}
+
+/* Sans variation ni précision, le libellé se centre sur la ligne du chiffre ; avec l'une d'elles, il reste en haut, au-dessus du pied. */
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__label {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__label:has(~ .lc-kpi-card__footer :is(.lc-kpi-card__delta, .lc-kpi-card__hint)) {
+  grid-row: 1;
+  align-self: start;
+}
+
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__footer {
+  display: contents;
+}
+
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__details {
+  grid-area: footer;
+  align-self: end;
+}
+
+:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__chevron {
+  grid-area: chevron;
+  align-self: center;
 }
 
 /* Tuile pleine : tous les textes en on-<couleur>, sans couleur de sentiment (la flèche et le signe portent le sens). */
