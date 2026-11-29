@@ -18,7 +18,8 @@ class HostComponent {
   readonly cards = signal([0, 1, 2, 3, 4]);
 }
 
-const touch = (target: Element, x: number, y: number) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
+// jsdom n'a ni Touch ni TouchEvent : un Event portant touches / changedTouches.
+const touch = (target: Element, x: number, y: number) => ({ identifier: 1, target, clientX: x, clientY: y });
 
 async function setup(cards = [0, 1, 2, 3, 4], providers: unknown[] = []) {
   TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), ...(providers as never[])] });
@@ -41,7 +42,8 @@ async function setup(cards = [0, 1, 2, 3, 4], providers: unknown[] = []) {
   };
   const fire = (type: string, target: Element, x: number, y: number) => {
     const list = type === 'touchend' || type === 'touchcancel' ? [] : [touch(target, x, y)];
-    const e = new TouchEvent(type, { touches: list, changedTouches: [touch(target, x, y)], bubbles: true, cancelable: true });
+    const e = new Event(type, { bubbles: true, cancelable: true });
+    Object.assign(e, { touches: list, changedTouches: [touch(target, x, y)], targetTouches: list });
     target.dispatchEvent(e);
     return e;
   };
@@ -95,12 +97,12 @@ describe('lc-card-stack (acceptation)', () => {
     });
 
     it('au début vers le haut, et à la fin vers le bas : geste rendu à la page, position inchangée', async () => {
-      const { wheel, swipe, host } = await setup();
+      const { wheel, swipe, host, settle } = await setup();
       expect((await wheel(-100)).defaultPrevented).toBe(false);
       expect((await swipe(0, 60)).defaultPrevented).toBe(false);
       expect(host.position()).toBe(0);
       host.position.set(2); // 5 cartes, 3 rangées : dernière position
-      await Promise.resolve();
+      await settle();
       expect((await wheel(100)).defaultPrevented).toBe(false);
       expect((await swipe(0, -60)).defaultPrevented).toBe(false);
       expect(host.position()).toBe(2);
@@ -163,7 +165,9 @@ describe('lc-card-stack (acceptation)', () => {
   describe('CA-5 : mouvement réduit', () => {
     it('aucune animation ; le geste ne déplace rien ; la position change à la fin', async () => {
       vi.stubGlobal('matchMedia', (q: string) => ({ matches: /reduce/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
-      const { items, stack, fire, settle, host } = await setup();
+      const animate = vi.fn(); // jsdom n'a pas getAnimations : on observe la création d'animation
+      (Element.prototype as unknown as { animate: unknown }).animate = animate;
+      const { items, fire, settle, host } = await setup();
       const tops = () => items().map((i) => i.getBoundingClientRect().top);
       const before = tops();
       const t = items()[0];
@@ -176,7 +180,7 @@ describe('lc-card-stack (acceptation)', () => {
       fire('touchend', t, 100, 240);
       await settle();
       expect(host.position()).toBe(1);
-      expect(stack().getAnimations({ subtree: true })).toEqual([]);
+      expect(animate).not.toHaveBeenCalled();
     });
   });
 
@@ -235,16 +239,15 @@ describe('lc-card-stack (acceptation)', () => {
 
     it('seules les cartes du repos sont observées ; la hauteur ne change pas avec la position', async () => {
       const observed = new Set<Element>();
-      const Real = window.ResizeObserver;
-      let callbacks: ResizeObserverCallback[] = [];
+      const callbacks: ResizeObserverCallback[] = [];
       vi.stubGlobal('ResizeObserver', class {
-        private real: ResizeObserver;
-        constructor(cb: ResizeObserverCallback) { callbacks.push(cb); this.real = new Real(cb); }
-        observe(el: Element, o?: ResizeObserverOptions) { observed.add(el); this.real.observe(el, o); }
-        unobserve(el: Element) { observed.delete(el); this.real.unobserve(el); }
-        disconnect() { this.real.disconnect(); }
+        constructor(cb: ResizeObserverCallback) { callbacks.push(cb); }
+        observe(el: Element) { observed.add(el); }
+        unobserve(el: Element) { observed.delete(el); }
+        disconnect() { observed.clear(); }
       });
       const { items, stack, wheel, settle } = await setup();
+      callbacks.forEach((cb) => cb([], {} as ResizeObserver)); // première mesure
       const rest = items().slice(0, 3);
       rest.forEach((c) => expect(observed.has(c)).toBe(true));
       items().slice(3).forEach((c) => expect(observed.has(c)).toBe(false));
