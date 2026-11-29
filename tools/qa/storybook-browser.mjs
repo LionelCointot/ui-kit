@@ -436,25 +436,19 @@ async function treegrid(browser, base) {
   }
 
   {
-    // Tri sur la grande arborescence : la hiérarchie et le focus unique survivent, durée mesurée.
+    // Tri sur la grande arborescence : la hiérarchie et le focus unique survivent.
     const { page, context } = await openStory(browser, base, 'data-tree-table--truncated-beyond-two-thousand', 'default');
     await page.waitForSelector('lc-tree-table tbody tr[aria-level]');
-    const sortButton = page.locator('lc-tree-table thead th button.lc-table__sort').nth(2);
-    const timings = [];
-    for (let pass = 0; pass < 3; pass += 1) {
-      const ms = await page.evaluate(async () => {
-        const button = document.querySelectorAll('lc-tree-table thead th button.lc-table__sort')[2];
-        const started = performance.now();
-        button.click();
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        return performance.now() - started;
-      });
-      timings.push(Math.round(ms));
+    // La durée d'un tri n'est pas mesurée ici (une passe, sensible à la charge) : la suite `perf` (médiane de 5 passes) et tree-table-model.spec.ts la prouvent.
+    const sorts = [];
+    for (const expected of ['ascending', 'descending', null]) {
+      await page.evaluate(() => document.querySelectorAll('lc-tree-table thead th button.lc-table__sort')[2].click());
+      await page.waitForFunction((value) => document.querySelectorAll('lc-tree-table thead th')[2].getAttribute('aria-sort') === value, expected, { timeout: 15000 }).catch(() => undefined);
+      sorts.push(await page.locator('lc-tree-table thead th').nth(2).getAttribute('aria-sort'));
     }
-    await sortButton.waitFor();
     const rows = await state(page);
-    const ariaSort = await page.locator('lc-tree-table thead th').nth(2).getAttribute('aria-sort');
-    check('tri sur 2 000 lignes visibles : 3 clics (asc, desc, aucun), chaque réaffichage < 500 ms', timings.every((ms) => ms < 500), `${timings.join(' ms, ')} ms`);
+    const ariaSort = sorts[2];
+    check('tri sur 2 000 lignes visibles : 3 clics (asc, desc, aucun), aria-sort ascending puis descending puis retiré', sorts[0] === 'ascending' && sorts[1] === 'descending' && sorts[2] === null, JSON.stringify(sorts));
     check('tri sur 2 000 lignes : 2 000 lignes, un seul arrêt de tabulation, aria-sort retiré au 3e clic', rows.count === 2000 && rows.tabStops === 1 && ariaSort === null, JSON.stringify({ count: rows.count, tabStops: rows.tabStops, ariaSort }));
     await page.evaluate(() => document.querySelectorAll('lc-tree-table thead th button.lc-table__sort')[2].click());
     await page.waitForTimeout(300);
@@ -462,17 +456,15 @@ async function treegrid(browser, base) {
     const levels = await page.evaluate(() => [...document.querySelectorAll('lc-tree-table tbody tr[aria-level]')].slice(0, 400).map((row) => Number(row.getAttribute('aria-level'))));
     const jumps = levels.slice(1).filter((level, index) => level - levels[index] > 1).length;
     check('tri : aria-sort ascending et aucun saut de niveau (hiérarchie conservée)', asc === 'ascending' && jumps === 0, `aria-sort ${asc}, sauts ${jumps}`);
-    // Dépliage / repli sur 2 000 lignes : durée d'une bascule au clavier.
+    // Dépliage / repli sur 2 000 lignes : bascule au clavier (sa durée relève de `perf`).
     await page.locator('lc-tree-table tbody tr[tabindex="0"]').first().focus();
-    const toggleMs = await page.evaluate(async () => {
+    await page.evaluate(async () => {
       const row = document.querySelector('lc-tree-table tbody tr[tabindex="0"]');
-      const started = performance.now();
       row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      return performance.now() - started;
     });
     const afterToggle = await state(page);
-    check('repli d\'une racine sur 2 000 lignes : < 500 ms, focus conservé sur la ligne', toggleMs < 500 && afterToggle.isRow && afterToggle.index === 0, `${Math.round(toggleMs)} ms ; ${JSON.stringify(afterToggle)}`);
+    check('repli d\'une racine sur 2 000 lignes : focus conservé sur la ligne', afterToggle.isRow && afterToggle.index === 0, JSON.stringify(afterToggle));
     await context.close();
   }
 
