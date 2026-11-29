@@ -1841,6 +1841,12 @@ async function replayInSimulatedTime(page, button) {
   }
   return changed;
 }
+/** Dédoublonnage de la boucle générale (T4b de docs/specs/2026-12-tests-mouvement.md, table critère → suite) : pour une story dont une suite ciblée prouve déjà le critère, la boucle ne le rejoue pas.
+ *  Reste dans la boucle, pour toutes les stories : CA-16b (« Rejouer » relance une animation), CA-3 (réduit = immobile, avec son témoin normal), CA-16a et CA-16c (erreurs, bandeau).
+ *  CA-5 (propriétés animées) : prouvé par `count-flash` (lcFlash : `color` seulement ; lcCountUp n'anime aucune propriété CSS), `fill-draw` (scale, stroke-dashoffset, transform, opacité : CA-12, CA-13, CA-30), `split-text` (CA-5 lettres et trait), `theme-toggle` (CA-29 : `clip-path`).
+ *  CA-31 (aucun défilement horizontal à 360 px) : prouvé par `indicators` pour `lc-segmented-control` seulement. */
+const CA5_PROVEN_BY = new Map([['layout-count-up--animation', 'count-flash'], ['layout-flash--animation', 'count-flash'], ['layout-fill--animation', 'fill-draw'], ['layout-draw--animation', 'fill-draw'], ['layout-pulse-lift--animation', 'fill-draw'], ['layout-page--animation', 'split-text'], ['buttons-theme-toggle--animation', 'theme-toggle']]);
+const CA31_PROVEN_BY = new Map([['forms-segmented-control--animation', 'indicators']]);
 /** Témoin « normal = anime » de CA-3 : par largeur, story et « Rejouer », le rejeu a-t-il animé en mouvement normal (rempli par le contexte normal, lu par le contexte réduit). */
 const animatedInNormal = new Map();
 async function motionAnimations(browser, base, ids, reduced, width, check) {
@@ -1880,7 +1886,7 @@ async function motionAnimations(browser, base, ids, reduced, width, check) {
       await freezeClock(page);
       await page.clock.runFor(3000); // un rejeu précédent (compteur, minuteries) finit
       let changed = false;
-      const r = await probe(page, async () => { changed = await replayInSimulatedTime(page, buttons.nth(n)); await page.clock.resume(); }, { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced, quiet: 200 });
+      const r = await probe(page, async () => { changed = await replayInSimulatedTime(page, buttons.nth(n)); await page.clock.resume(); }, { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced && !CA31_PROVEN_BY.has(id), quiet: 200 });
       const rows = [...r.animations, ...r.chainedInfo].map((a) => ({ ...a, listed: a.props.filter((p) => CA5_ALLOW.some(([names, , pseudoPrefix, only], i) => names.includes(p) && a.matches[i] && (pseudoPrefix === undefined ? !a.pseudo : a.pseudo.startsWith(pseudoPrefix)) && (only === undefined || only === a.kind))) }));
       if (reduced) {
         const bad = rows.filter((a) => a.duration > 0.01 || a.delay > 0.01 || a.iterations === Infinity); // durée et délai ≤ 0,01 ms, aucune boucle infinie ; toutes les étapes d'une chaîne comprises (durée 0 admise : elle ne bouge pas)
@@ -1892,8 +1898,8 @@ async function motionAnimations(browser, base, ids, reduced, width, check) {
         if (REPLAY_NO_EFFECT.has(id)) console.log(`EXEMPT CA-16b ${label} : ${REPLAY_NO_EFFECT.get(id)}`);
         else check(rows.length > 0 || changed, `CA-16b ${label} relance une animation`); // CA-16b : « Rejouer » démarre une animation du navigateur, ou change le DOM ou un canvas (démo pilotée en JavaScript)
         const bad = rows.flatMap((a) => a.props.filter((p) => !CA5_PROPS.has(p) && !a.listed.includes(p)).map((p) => `${a.kind}:${p}@${a.target}`));
-        check(bad.length === 0, `CA-5 ${label} propriétés animées (${rows.length} animation(s))`, [...new Set(bad)].join(', '));
-        if (width === 360) {
+        if (!CA5_PROVEN_BY.has(id)) check(bad.length === 0, `CA-5 ${label} propriétés animées (${rows.length} animation(s))`, [...new Set(bad)].join(', '));
+        if (width === 360 && !CA31_PROVEN_BY.has(id)) {
           const overflow = [...r.points.map((p) => p.overflow), r.final.overflow, ...r.chainedInfo.flatMap((c) => c.overflow)]; // l'animation lancée, puis chaque étape d'une chaîne
           check(!overflow.some(Boolean), `CA-31 ${label} aucun défilement horizontal à 0, 50, 100 %`, JSON.stringify(overflow));
         }
