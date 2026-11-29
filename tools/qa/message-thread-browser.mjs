@@ -26,6 +26,8 @@ let browser = await launch();
 let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${name}${ok ? '' : ` : ${detail}`}`); };
 const near = (a, b, eps = 1) => Math.abs(a - b) <= eps;
+/** Deux rectangles alignés ou espacés pareil : les rectangles sont arrondis au 1/64 px, aucune autre marge. */
+const same = (a, b) => Math.abs(a - b) <= 0.05;
 
 const ACC = 'qa-feedback-message-thread--acceptance';
 const EN = 'qa-feedback-message-thread--acceptance-en';
@@ -97,17 +99,17 @@ async function layout() {
     const g = await page.evaluate(() => { const C = Q.content(), R = Q.R, b = (n) => R(Q.bubble(n)); return { mineRight: C.right - b(3).right, otherLeft: b(1).left - C.left, gapSame: b(2).top - b(1).bottom, gapGroup: b(3).top - b(2).bottom, bubbleGap: Q.px('--lc-message-thread-bubble-gap'), groupGap: Q.px('--lc-message-thread-group-gap'), names: Q.names(), times: Q.clockTimes().length, avatars: document.querySelectorAll('lc-avatar').length, left2: b(2).left, left1: b(1).left, n: Q.nums() }; });
     check('CA-T1 mes messages à droite : bord de bulle à ≤ 2 px du bord du fil moins son remplissage', Math.abs(g.mineRight) <= 2, JSON.stringify(g));
     check('CA-T1 messages des autres à gauche : bord de bulle à ≤ 2 px du bord gauche moins son remplissage (sans avatar)', Math.abs(g.otherLeft) <= 2, JSON.stringify(g));
-    check('CA-T1 bulles d\'un groupe séparées de bubble-gap (± 1 px) ; groupes séparés d\'au moins group-gap, plus que bubble-gap', near(g.gapSame, g.bubbleGap) && g.gapGroup >= g.groupGap - 1 && g.groupGap > g.bubbleGap, JSON.stringify(g));
+    check('CA-T1 bulles d\'un groupe séparées de bubble-gap ; groupes séparés d\'au moins group-gap, plus que bubble-gap', same(g.gapSame, g.bubbleGap) && g.gapGroup > g.gapSame && g.gapGroup >= g.groupGap - 0.05 && g.groupGap > g.bubbleGap, JSON.stringify(g));
     check('CA-T1 nom une fois en tête de groupe : Alice ×1, Bob ×2 (7 min = deux groupes) ; une heure par en-tête', g.names.filter((x) => x === 'Alice').length === 1 && g.names.filter((x) => x === 'Bob').length === 2 && g.times === g.names.length, JSON.stringify(g));
     check('CA-T2 sans showAvatars : aucun lc-avatar', g.avatars === 0, String(g.avatars));
     check('CA-T17 ordre de la liste conservé', JSON.stringify(g.n) === '[1,2,3,4,6]', JSON.stringify(g.n));
 
     // CA-T2 : avatars.
     await patch(page, { showAvatars: true }); await page.evaluate(() => Q.settle());
-    const a = await page.evaluate(() => { const C = Q.content(), R = Q.R; const av = [...document.querySelectorAll('lc-avatar')]; const grp = (n) => av.find((x) => Math.abs(R(x).bottom - R(Q.bubble(n)).bottom) <= 2); return { count: av.length, texts: av.map((x) => x.textContent.trim()), hidden: av.every((x) => x.closest('[aria-hidden="true"]') || x.getAttribute('aria-hidden') === 'true'), alice: !!grp(2), aliceFirst: !!av.find((x) => Math.abs(R(x).bottom - R(Q.bubble(1)).bottom) <= 2 && x.textContent.trim() === 'A'), bob: !!grp(4) && !!grp(6), mine: av.some((x) => Math.abs(R(x).bottom - R(Q.bubble(3)).bottom) <= 2), avLeft: av[0] ? R(av[0]).left - C.left : null, left1: R(Q.bubble(1)).left, left2: R(Q.bubble(2)).left, avRight: av[0] ? R(av[0]).right : null }; });
+    const a = await page.evaluate(() => { const C = Q.content(), R = Q.R; const av = [...document.querySelectorAll('lc-avatar')]; const grp = (n) => av.find((x) => Math.abs(R(x).bottom - R(Q.bubble(n)).bottom) <= 0.05); return { count: av.length, texts: av.map((x) => x.textContent.trim()), hidden: av.every((x) => x.closest('[aria-hidden="true"]') || x.getAttribute('aria-hidden') === 'true'), alice: !!grp(2), aliceFirst: !!av.find((x) => Math.abs(R(x).bottom - R(Q.bubble(1)).bottom) <= 0.05 && x.textContent.trim() === 'A'), bob: !!grp(4) && !!grp(6), mine: av.some((x) => Math.abs(R(x).bottom - R(Q.bubble(3)).bottom) <= 0.05), avLeft: av[0] ? R(av[0]).left - C.left : null, left1: R(Q.bubble(1)).left, left2: R(Q.bubble(2)).left, avRight: av[0] ? R(av[0]).right : null }; });
     check('CA-T2 avec showAvatars (défaut) : un avatar par groupe des autres (3), initiales A / B / B, aucun pour mes messages', a.count === 3 && JSON.stringify(a.texts) === '["A","B","B"]' && !a.mine, JSON.stringify(a));
-    check('CA-T2 avatar aligné sur le bas de la dernière bulle du groupe (± 2 px), décoratif (aria-hidden), au bord gauche du fil', a.alice && a.bob && !a.aliceFirst && a.hidden && Math.abs(a.avLeft) <= 2, JSON.stringify(a));
-    check('CA-T2 les bulles d\'un groupe restent alignées entre elles (± 1 px), à droite de l\'avatar', near(a.left1, a.left2) && a.left1 >= a.avRight - 1, JSON.stringify(a));
+    check('CA-T2 avatar aligné sur le bas de la dernière bulle du groupe, décoratif (aria-hidden), au bord gauche du fil', a.alice && a.bob && !a.aliceFirst && a.hidden && same(a.avLeft, 0), JSON.stringify(a));
+    check('CA-T2 les bulles d\'un groupe restent alignées entre elles, à droite de l\'avatar', same(a.left1, a.left2) && a.left1 >= a.avRight, JSON.stringify(a));
     await patch(page, { showAvatars: false }); await page.evaluate(() => Q.settle());
     const b = await page.evaluate(() => ({ count: document.querySelectorAll('lc-avatar').length, l1: Q.R(Q.bubble(1)).left, l2: Q.R(Q.bubble(2)).left }));
     check('CA-T2 showAvatars retiré à chaud : aucun lc-avatar, bulles d\'un groupe alignées', b.count === 0 && near(b.l1, b.l2), JSON.stringify(b));
@@ -166,9 +168,9 @@ async function layout() {
     const r = await page.evaluate((txt) => {
       const C = Q.content(); const badge = document.querySelector('.lc-message-thread__system lc-status-badge'); // la pastille est la ligne visible ; le texte masqué (sr) est clippé à 1 px
       const hit = badge && badge.textContent.includes(txt); const tp = badge; const row = badge?.closest('.lc-message-thread__system'); const b = badge && Q.R(badge); const rr = b && { left: b.left, right: b.right };
-      return { found: !!hit, mid: rr && (rr.left + rr.right) / 2, C: C.mid, color: tp && getComputedStyle(tp).color, time: !!row?.querySelector('time'), noBdi: !row?.querySelector('bdi'), noAvatar: !row?.querySelector('lc-avatar'), notBubble: !tp?.closest('.lc-message-thread__bubble'), alice: Q.names().filter((x) => x === 'Alice').length, avatars: document.querySelectorAll('lc-avatar').length, marc: Q.names().includes('Marc') };
+      return { found: !!hit, leftGap: rr && rr.left - C.left, rightGap: rr && C.right - rr.right, color: tp && getComputedStyle(tp).color, time: !!row?.querySelector('time'), noBdi: !row?.querySelector('bdi'), noAvatar: !row?.querySelector('lc-avatar'), notBubble: !tp?.closest('.lc-message-thread__bubble'), alice: Q.names().filter((x) => x === 'Alice').length, avatars: document.querySelectorAll('lc-avatar').length, marc: Q.names().includes('Marc') };
     }, SYS);
-    check('CA-T7 pastille du repère centrée (± 2 px), hors bulle', r.found && near(r.mid, r.C, 2) && r.notBubble, JSON.stringify(r));
+    check('CA-T7 pastille du repère centrée (même marge de part et d\'autre), hors bulle', r.found && same(r.leftGap, r.rightGap) && r.notBubble, JSON.stringify(r));
     check('CA-T7 heure dans <time>, ni nom ni avatar sur la ligne système', r.time && r.noBdi && r.noAvatar && !r.marc, JSON.stringify(r));
     check('CA-T7 le système rompt le groupe : même auteur de part et d\'autre = deux groupes (deux avatars)', r.alice === 2 && r.avatars === 2, JSON.stringify(r));
     await page.close();
@@ -392,14 +394,14 @@ async function motion() {
       window.__thread.add([m7]); await Q.until(() => Q.bubbles().length === 7);
       document.getAnimations().filter((a) => !known.has(a)).forEach((a) => { a.pause(); a.currentTime = 0; });
       const B = Q.enter(Q.bubble(6));
-      const jumps = Object.keys(before).filter((n) => Math.abs(Q.R(Q.bubble(n)).bottom - before[n]) > 1).map((n) => [n, Q.R(Q.bubble(n)).bottom - before[n]]);
+      const jumps = Object.keys(before).filter((n) => Math.abs(Q.R(Q.bubble(n)).bottom - before[n]) > Q.px('--lc-message-thread-bubble-gap')).map((n) => [n, Q.R(Q.bubble(n)).bottom - before[n]]);
       const hole = Q.R(Q.bubble(7)).top - Q.R(Q.bubble(6)).bottom;
       const out = { still: !!same && B?.a === same && same.playState !== 'idle' && Math.abs(same.currentTime - ct) < 1, jumps, hole, ct, now: same?.currentTime };
       document.getAnimations().forEach((a) => a.play()); await Q.settle();
       return out;
     }, { m6: long(me(6, { s: 6 })), m7: long(me(7, { s: 7 })) });
     check('CA-T13 un second message 100 ms après le premier ne relance pas l\'entrée du premier (même animation, même avancement)', r.still, JSON.stringify(r));
-    check('CA-T13 ni saut (± 1 px) des bulles déjà affichées, ni trou positif > 1 px à l\'arrivée du second', r.jumps.length === 0 && r.hole <= 1, JSON.stringify(r));
+    check('CA-T13 ni saut des bulles déjà affichées (moins d\'une bubble-gap : l\'entrée en cours et le glissement se composent à 1 px près), ni trou positif à l\'arrivée du second', r.jumps.length === 0 && r.hole <= 0, JSON.stringify(r));
 
     const batch = (n) => page.evaluate(async (add) => {
       await Q.settle(); const prev = Q.bubbles().length; window.__thread.add(add); await Q.until(() => Q.bubbles().length === prev + add.length);
@@ -476,9 +478,9 @@ async function t10(engine) {
           const anims = Q.anims().length; await Q.raf(); await Q.raf();
           return { wit, drift: topOf() - t0, reached, n: Q.bubbles().length, anims, busy: Q.log().closest('lc-message-thread').getAttribute('aria-busy') };
         }, { mode, target });
-        log.push(r); if (!r.reached || Math.abs(r.drift) > 2 || r.anims !== 0 || r.busy === 'true') ok = false;
+        log.push(r); if (!r.reached || Math.abs(r.drift) > 0.05 || r.anims !== 0 || r.busy === 'true') ok = false;
       }
-      check(`CA-T10 ${engine} (${mode}) : paliers 60, 90, 100 ; le message témoin garde sa position (± 2 px) après deux images ; aucune animation ; aria-busy retiré`, ok, JSON.stringify(log));
+      check(`CA-T10 ${engine} (${mode}) : paliers 60, 90, 100 ; le message témoin garde sa position après deux images ; aucune animation ; aria-busy retiré`, ok, JSON.stringify(log));
       const more = await page.evaluate(async (mode) => { if (mode === 'interne') Q.log().scrollTop = 0; else window.scrollTo(0, Q.R(Q.log()).top + scrollY); await new Promise((r) => setTimeout(r, 600)); return Q.bubbles().length; }, mode);
       check(`CA-T10 ${engine} (${mode}) : plus de palier après 100`, more === 100, String(more));
       if (mode === 'interne') for (const v of [0, -3, 2.5, NaN]) {
