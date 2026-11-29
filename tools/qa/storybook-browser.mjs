@@ -30,9 +30,10 @@ async function settled(page) {
   await page.waitForFunction(() => !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 15000 });
 }
 
-async function openStory(browser, base, id, theme, options = {}) {
+async function openStory(browser, base, id, theme, options = {}, withProbe = false) {
   const context = await browser.newContext({ viewport: { width: 1100, height: 800 }, ...options });
   const page = await context.newPage();
+  if (withProbe) await installProbe(page); // l'enregistreur de la sonde est posé avant la navigation
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
@@ -147,7 +148,8 @@ async function skeletonHeights(browser, base) {
       const context = await browser.newContext({ viewport: { width, height: 800 } });
       const page = await context.newPage();
       await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
-      await page.waitForSelector('[data-qa-state="loading"], #error-message', { state: 'attached', timeout: 20000 }).catch(() => {});
+      // `#error-message` est dans le HTML d'iframe.html avant tout rendu : l'attendre ne prouvait rien. On attend les deux composants, ou l'écran d'erreur de Storybook.
+      await page.waitForFunction(() => document.body.classList.contains('sb-show-errordisplay') || ['loading', 'three'].every((state) => document.querySelector(`[data-qa-state="${state}"]`)?.firstElementChild), null, { timeout: 30000 }).catch(() => {});
       await settled(page).catch(() => {});
       const m = await page.evaluate(() => {
         const host = (state) => document.querySelector(`[data-qa-state="${state}"]`)?.firstElementChild ?? null;
@@ -436,25 +438,19 @@ async function treegrid(browser, base) {
   }
 
   {
-    // Tri sur la grande arborescence : la hiérarchie et le focus unique survivent, durée mesurée.
+    // Tri sur la grande arborescence : la hiérarchie et le focus unique survivent.
     const { page, context } = await openStory(browser, base, 'data-tree-table--truncated-beyond-two-thousand', 'default');
     await page.waitForSelector('lc-tree-table tbody tr[aria-level]');
-    const sortButton = page.locator('lc-tree-table thead th button.lc-table__sort').nth(2);
-    const timings = [];
-    for (let pass = 0; pass < 3; pass += 1) {
-      const ms = await page.evaluate(async () => {
-        const button = document.querySelectorAll('lc-tree-table thead th button.lc-table__sort')[2];
-        const started = performance.now();
-        button.click();
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        return performance.now() - started;
-      });
-      timings.push(Math.round(ms));
+    // La durée d'un tri n'est pas mesurée ici (une passe, sensible à la charge) : la suite `perf` (médiane de 5 passes) et tree-table-model.spec.ts la prouvent.
+    const sorts = [];
+    for (const expected of ['ascending', 'descending', null]) {
+      await page.evaluate(() => document.querySelectorAll('lc-tree-table thead th button.lc-table__sort')[2].click());
+      await page.waitForFunction((value) => document.querySelectorAll('lc-tree-table thead th')[2].getAttribute('aria-sort') === value, expected, { timeout: 15000 }).catch(() => undefined);
+      sorts.push(await page.locator('lc-tree-table thead th').nth(2).getAttribute('aria-sort'));
     }
-    await sortButton.waitFor();
     const rows = await state(page);
-    const ariaSort = await page.locator('lc-tree-table thead th').nth(2).getAttribute('aria-sort');
-    check('tri sur 2 000 lignes visibles : 3 clics (asc, desc, aucun), chaque réaffichage < 500 ms', timings.every((ms) => ms < 500), `${timings.join(' ms, ')} ms`);
+    const ariaSort = sorts[2];
+    check('tri sur 2 000 lignes visibles : 3 clics (asc, desc, aucun), aria-sort ascending puis descending puis retiré', sorts[0] === 'ascending' && sorts[1] === 'descending' && sorts[2] === null, JSON.stringify(sorts));
     check('tri sur 2 000 lignes : 2 000 lignes, un seul arrêt de tabulation, aria-sort retiré au 3e clic', rows.count === 2000 && rows.tabStops === 1 && ariaSort === null, JSON.stringify({ count: rows.count, tabStops: rows.tabStops, ariaSort }));
     await page.evaluate(() => document.querySelectorAll('lc-tree-table thead th button.lc-table__sort')[2].click());
     await page.waitForTimeout(300);
@@ -462,17 +458,15 @@ async function treegrid(browser, base) {
     const levels = await page.evaluate(() => [...document.querySelectorAll('lc-tree-table tbody tr[aria-level]')].slice(0, 400).map((row) => Number(row.getAttribute('aria-level'))));
     const jumps = levels.slice(1).filter((level, index) => level - levels[index] > 1).length;
     check('tri : aria-sort ascending et aucun saut de niveau (hiérarchie conservée)', asc === 'ascending' && jumps === 0, `aria-sort ${asc}, sauts ${jumps}`);
-    // Dépliage / repli sur 2 000 lignes : durée d'une bascule au clavier.
+    // Dépliage / repli sur 2 000 lignes : bascule au clavier (sa durée relève de `perf`).
     await page.locator('lc-tree-table tbody tr[tabindex="0"]').first().focus();
-    const toggleMs = await page.evaluate(async () => {
+    await page.evaluate(async () => {
       const row = document.querySelector('lc-tree-table tbody tr[tabindex="0"]');
-      const started = performance.now();
       row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      return performance.now() - started;
     });
     const afterToggle = await state(page);
-    check('repli d\'une racine sur 2 000 lignes : < 500 ms, focus conservé sur la ligne', toggleMs < 500 && afterToggle.isRow && afterToggle.index === 0, `${Math.round(toggleMs)} ms ; ${JSON.stringify(afterToggle)}`);
+    check('repli d\'une racine sur 2 000 lignes : focus conservé sur la ligne', afterToggle.isRow && afterToggle.index === 0, JSON.stringify(afterToggle));
     await context.close();
   }
 
@@ -488,26 +482,30 @@ async function treegrid(browser, base) {
 async function treeMotion(browser, base, chk) {
   const HOST = 'lc-tree-table';
   const rowsNow = (page) => page.locator(`${HOST} tbody tr[aria-level]`).count();
-  const first = async (id, options) => { const story = await openStory(browser, base, id, 'default', options); await story.page.locator(`${HOST} tbody tr[tabindex="0"]`).first().focus(); return story; };
+  const first = async (id, options) => { const story = await openStory(browser, base, id, 'default', options, true); await story.page.locator(`${HOST} tbody tr[tabindex="0"]`).first().focus(); return story; };
   {
     const { page, context } = await first('data-tree-table--all-expanded');
     const [exit, move, stagger] = [await tokenMsOf(page, '--lc-sys-duration-exit'), await tokenMsOf(page, '--lc-list-move-duration'), await tokenMsOf(page, '--lc-sys-motion-stagger-normal')];
     const total = await rowsNow(page);
     const sudBefore = await topOfRow(page, HOST, 'Région Sud');
     const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'));
-    const out = r.frames.filter((f) => f.leaving > 0);
     const sudAfter = await topOfRow(page, HOST, 'Région Sud');
-    chk(out.length >= 5 && Math.max(...r.frames.map((f) => f.leaving)) === 6, 'CA-2 treegrid repli : les 6 descendants sortent (lc-leave) pendant au moins 5 images', `images avec sortie ${out.length}, max ${Math.max(...r.frames.map((f) => f.leaving))}`);
     chk(r.anims.filter((a) => a.leaving).length === 6 && r.anims.filter((a) => a.leaving).every((a) => Math.abs(a.duration - exit) <= 0.5), `CA-2 treegrid repli : chaque ligne sortante anime ${exit} ms (duration-exit)`, JSON.stringify(r.anims.filter((a) => a.leaving).map((a) => [a.key, a.duration])));
-    chk(out.length >= 5 && r.frames.at(-1).count === total - 6 && out.every((f) => f.leavingInert), 'CA-2 treegrid repli : lignes sortantes inert à chaque image, retirées du DOM ensuite', JSON.stringify({ avant: total, après: r.frames.at(-1).count }));
     chk(r.frames.every((f) => f.active === r.who0 && !f.activeLeaving && f.tabStops === 1), 'CA-2 treegrid repli : le focus reste sur la ligne parente et un seul tr[tabindex="0"], à chaque image', JSON.stringify([...new Set(r.frames.map((f) => `${f.active}|${f.tabStops}`))].slice(0, 4)));
-    const glide = r.anims.find((a) => a.key.startsWith('Région Sud') && !a.leaving && (a.props.includes('transform') || a.props.includes('translate')));
+    const glide = r.anims.find((a) => a.key.startsWith('Région Sud') && !a.leaving && !a.name && (a.props.includes('transform') || a.props.includes('translate')));
     chk(!!glide && Math.abs(glide.duration - move) <= 0.5 && Math.abs(keyframeY(glide.first) - (sudBefore - sudAfter)) <= 0.5, `CA-2 treegrid repli : la ligne suivante glisse sans saut (de ${Math.round(sudBefore - sudAfter)} px à 0) en list.move-duration (${move} ms)`, JSON.stringify({ glide, sudBefore, sudAfter }));
     // Dépli : au plus 30 lignes, décalées du pas stagger-normal.
     const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'));
     const enter = o.anims.filter((a) => !a.leaving && a.props.includes('opacity'));
     chk(enter.length >= 2 && enter.length <= 30 && enter.every((a) => multipleOf(a.delay, stagger)) && new Set(enter.map((a) => a.delay)).size >= 2, `CA-2 treegrid dépli : les lignes entrent en cascade, délais multiples de ${stagger} ms (30 au plus)`, JSON.stringify(enter.map((a) => [a.key, a.delay])));
     chk(o.frames.every((f) => f.active === o.who0 && f.tabStops === 1 && f.leaving === 0), 'CA-2 treegrid dépli : focus sur la ligne parente, un seul tr[tabindex="0"], aucune ligne sortante', JSON.stringify([...new Set(o.frames.map((f) => `${f.active}|${f.tabStops}|${f.leaving}`))].slice(0, 4)));
+    // Instants posés (sonde WAAPI : animations en pause à 0, 50 puis 100 %) : les 6 lignes sortantes sont là et inert, puis retirées du DOM.
+    const p = await probe(page, () => page.keyboard.press('ArrowLeft'), { select: '.lc-leave, [data-leaving]', points: [0, 0.5], counts: { rows: `${HOST} tbody tr[aria-level]` } });
+    chk(p.points.every((pt) => pt.items.length === 6), 'CA-2 treegrid repli : les 6 descendants sortent (lc-leave) à 0 et à 50 % de l\'animation', JSON.stringify(p.points.map((pt) => pt.items.length)));
+    chk(p.points.every((pt) => pt.items.length === 6 && pt.items.every((item) => item.inert)) && p.final.targets.every((t) => !t.connected) && p.final.counts.rows === total - 6, 'CA-2 treegrid repli : lignes sortantes inert à 0 et à 50 %, retirées du DOM à 100 %', JSON.stringify({ inert: p.points.map((pt) => pt.items.map((item) => item.inert)), retirées: p.final.targets.map((t) => !t.connected), avant: total, après: p.final.counts.rows }));
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(([host, n]) => document.querySelectorAll(`${host} tbody tr[aria-level]`).length === n, [HOST, total], { timeout: 15000 });
+    await settled(page);
     // Flèche bas pendant un repli : vise une ligne restante.
     const d = await rowFrames(page, HOST, async () => { await page.keyboard.press('ArrowLeft'); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.keyboard.press('ArrowDown'); });
     const name = await page.evaluate(() => document.activeElement?.querySelector?.('.lc-tree-table__content')?.textContent.trim());
@@ -1843,6 +1841,12 @@ async function replayInSimulatedTime(page, button) {
   }
   return changed;
 }
+/** Dédoublonnage de la boucle générale (T4b de docs/specs/2026-12-tests-mouvement.md, table critère → suite) : pour une story dont une suite ciblée prouve déjà le critère, la boucle ne le rejoue pas.
+ *  Reste dans la boucle, pour toutes les stories : CA-16b (« Rejouer » relance une animation), CA-3 (réduit = immobile, avec son témoin normal), CA-16a et CA-16c (erreurs, bandeau).
+ *  CA-5 (propriétés animées) : prouvé par `count-flash` (lcFlash : `color` seulement ; lcCountUp n'anime aucune propriété CSS), `fill-draw` (scale, stroke-dashoffset, transform, opacité : CA-12, CA-13, CA-30), `split-text` (CA-5 lettres et trait), `theme-toggle` (CA-29 : `clip-path`).
+ *  CA-31 (aucun défilement horizontal à 360 px) : prouvé par `indicators` pour `lc-segmented-control` seulement. */
+const CA5_PROVEN_BY = new Map([['layout-count-up--animation', 'count-flash'], ['layout-flash--animation', 'count-flash'], ['layout-fill--animation', 'fill-draw'], ['layout-draw--animation', 'fill-draw'], ['layout-pulse-lift--animation', 'fill-draw'], ['layout-page--animation', 'split-text'], ['buttons-theme-toggle--animation', 'theme-toggle']]);
+const CA31_PROVEN_BY = new Map([['forms-segmented-control--animation', 'indicators']]);
 /** Témoin « normal = anime » de CA-3 : par largeur, story et « Rejouer », le rejeu a-t-il animé en mouvement normal (rempli par le contexte normal, lu par le contexte réduit). */
 const animatedInNormal = new Map();
 async function motionAnimations(browser, base, ids, reduced, width, check) {
@@ -1882,7 +1886,7 @@ async function motionAnimations(browser, base, ids, reduced, width, check) {
       await freezeClock(page);
       await page.clock.runFor(3000); // un rejeu précédent (compteur, minuteries) finit
       let changed = false;
-      const r = await probe(page, async () => { changed = await replayInSimulatedTime(page, buttons.nth(n)); await page.clock.resume(); }, { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced, quiet: 200 });
+      const r = await probe(page, async () => { changed = await replayInSimulatedTime(page, buttons.nth(n)); await page.clock.resume(); }, { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced && !CA31_PROVEN_BY.has(id), quiet: 200 });
       const rows = [...r.animations, ...r.chainedInfo].map((a) => ({ ...a, listed: a.props.filter((p) => CA5_ALLOW.some(([names, , pseudoPrefix, only], i) => names.includes(p) && a.matches[i] && (pseudoPrefix === undefined ? !a.pseudo : a.pseudo.startsWith(pseudoPrefix)) && (only === undefined || only === a.kind))) }));
       if (reduced) {
         const bad = rows.filter((a) => a.duration > 0.01 || a.delay > 0.01 || a.iterations === Infinity); // durée et délai ≤ 0,01 ms, aucune boucle infinie ; toutes les étapes d'une chaîne comprises (durée 0 admise : elle ne bouge pas)
@@ -1894,8 +1898,8 @@ async function motionAnimations(browser, base, ids, reduced, width, check) {
         if (REPLAY_NO_EFFECT.has(id)) console.log(`EXEMPT CA-16b ${label} : ${REPLAY_NO_EFFECT.get(id)}`);
         else check(rows.length > 0 || changed, `CA-16b ${label} relance une animation`); // CA-16b : « Rejouer » démarre une animation du navigateur, ou change le DOM ou un canvas (démo pilotée en JavaScript)
         const bad = rows.flatMap((a) => a.props.filter((p) => !CA5_PROPS.has(p) && !a.listed.includes(p)).map((p) => `${a.kind}:${p}@${a.target}`));
-        check(bad.length === 0, `CA-5 ${label} propriétés animées (${rows.length} animation(s))`, [...new Set(bad)].join(', '));
-        if (width === 360) {
+        if (!CA5_PROVEN_BY.has(id)) check(bad.length === 0, `CA-5 ${label} propriétés animées (${rows.length} animation(s))`, [...new Set(bad)].join(', '));
+        if (width === 360 && !CA31_PROVEN_BY.has(id)) {
           const overflow = [...r.points.map((p) => p.overflow), r.final.overflow, ...r.chainedInfo.flatMap((c) => c.overflow)]; // l'animation lancée, puis chaque étape d'une chaîne
           check(!overflow.some(Boolean), `CA-31 ${label} aucun défilement horizontal à 0, 50, 100 %`, JSON.stringify(overflow));
         }

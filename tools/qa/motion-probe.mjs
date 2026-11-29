@@ -8,6 +8,7 @@
 // `final` (à 100 % : animations finies, cibles encore vivantes ou retirées, focus : une sortie `animate.leave` retire l'élément, son rectangle n'a plus de sens), `reduced` (mouvement réduit émulé).
 // Mouvement réduit : aucune animation ou `activeDuration` nulle est un résultat lisible (`still(r)`).
 // `match: [sélecteurs]` : `animations[i].matches[j]` dit si la cible vérifie le sélecteur j ; `props` / `pseudo` : propriétés animées et pseudo-élément ; `overflow: true` : `points[i].overflow` et `final.overflow` = défilement horizontal de la page à ce point.
+// `counts: { nom: sélecteur }` : nombre d'éléments par sélecteur à chaque point (`points[i].counts`) et à la fin (`final.counts`) ; chaque cible porte `inert`, chaque point `focus`.
 // `chained` / `chainedInfo` : animations nées après les `finish()` (chaîne : étape B à la fin de A, étape C par minuterie après B…), relevées tour par tour (arrêt après 3 s simulées sans nouveauté, 40 tours au plus) : décrites (propriétés, durée, itérations) et scrutées (`overflow` à 0, 50 %, fin), jamais mesurées en position. Avec `page.clock` installée, chaque tour avance l'horloge simulée.
 // shortcut: le délai d'une animation CSS n'est vu qu'à l'image suivante (balayage par image) ; les chronologies de défilement sont ignorées.
 
@@ -50,7 +51,7 @@ const quietWait = ({ ms }) => new Promise((resolve) => {
   })();
 });
 
-const measure = async ({ select, points, shared, styles, match, overflow }) => {
+const measure = async ({ select, points, shared, styles, match, overflow, counts }) => {
   const st = window.__lcMotion;
   st.end();
   const describe = st.describe;
@@ -68,12 +69,13 @@ const measure = async ({ select, points, shared, styles, match, overflow }) => {
   const read = () => targets.map((el) => {
     const r = el.isConnected ? el.getBoundingClientRect() : null;
     const cs = el.isConnected ? getComputedStyle(el) : null;
-    return { target: describe(el), rect: r && { x: r2(r.x), y: r2(r.y), width: r2(r.width), height: r2(r.height) }, opacity: cs ? Number(cs.opacity) : null, ...(styles && { styles: Object.fromEntries(styles.map((p) => [p, cs?.[p] ?? null])) }) };
+    return { target: describe(el), rect: r && { x: r2(r.x), y: r2(r.y), width: r2(r.width), height: r2(r.height) }, opacity: cs ? Number(cs.opacity) : null, inert: el.isConnected ? el.inert : null, ...(styles && { styles: Object.fromEntries(styles.map((p) => [p, cs?.[p] ?? null])) }) };
   });
+  const count = () => counts && Object.fromEntries(Object.entries(counts).map(([name, query]) => [name, document.querySelectorAll(query).length]));
   const longest = Math.max(0, ...kept.map((x) => (Number.isFinite(x.t.endTime) ? x.t.endTime : x.t.delay + x.span)));
   const out = points.filter((f) => f < 1).map((f) => {
     for (const x of kept) x.a.currentTime = shared ? f * longest : x.t.delay + f * x.span;
-    return { f, items: read(), ...(overflow && { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth }) };
+    return { f, items: read(), focus: describe(document.activeElement), ...(counts && { counts: count() }), ...(overflow && { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth }) };
   });
   for (const x of kept) { try { x.a.finish(); } catch { x.a.cancel(); } } // boucle infinie : finish() lève
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); // la sortie Angular retire l'élément à la fin de l'animation
@@ -81,7 +83,7 @@ const measure = async ({ select, points, shared, styles, match, overflow }) => {
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     animations: kept.map((x) => x.info),
     points: out,
-    final: { animations: kept.map((x) => ({ target: x.info.target, playState: x.a.playState })), targets: read().map((v, i) => ({ ...v, connected: targets[i].isConnected })), focus: describe(document.activeElement), ...(overflow && { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth }) },
+    final: { animations: kept.map((x) => ({ target: x.info.target, playState: x.a.playState })), targets: read().map((v, i) => ({ ...v, connected: targets[i].isConnected })), focus: describe(document.activeElement), ...(counts && { counts: count() }), ...(overflow && { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth }) },
   };
 };
 
@@ -116,11 +118,11 @@ export async function freezeClock(page) {
 }
 
 /** Lance `action(page)` et mesure ce qu'elle a animé (voir l'en-tête). `quiet` : ms sans nouvelle animation avant de mesurer (attente sans conséquence : tout est déjà figé). */
-export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75], shared = false, quiet = 200, styles, match, overflow } = {}) {
+export async function probe(page, action, { select, points = [0, 0.25, 0.5, 0.75], shared = false, quiet = 200, styles, match, overflow, counts } = {}) {
   await page.evaluate(beginRecording, true);
   await action(page);
   await page.evaluate(quietWait, { ms: quiet });
-  const result = await page.evaluate(measure, { select, points, shared, styles, match, overflow });
+  const result = await page.evaluate(measure, { select, points, shared, styles, match, overflow, counts });
   // Chaîne (étape née de la fin d'une autre, ou d'une minuterie après elle) : tours « relever, scruter, terminer, avancer l'horloge de 250 ms simulées » ; arrêt après 12 tours (3 s simulées, la fenêtre de rejeu) sans rien de nouveau, 40 tours au plus.
   const chainedInfo = [];
   for (let round = 0, empty = 0; round < 40 && empty < 12; round += 1) {

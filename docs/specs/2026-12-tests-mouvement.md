@@ -77,7 +77,8 @@
 - [x] T2 sonde WAAPI et enregistreur, avec ses tests ; migration de `fidelite` (CA-2). L. Preuve : `node --test tools/qa/motion-probe.test.mjs` 10/10 ; `fidelite` seule 5 passes et sous charge (`flip` + `indicators` en boucle) 2 passes : mêmes verdicts, 42 OK, 0 KO ; voir « Mesures et écarts T2 ».
 - [x] T3 horloge simulée pour compteurs, flash et graphiques (CA-2). M. Preuve : `count-flash` seule 3 passes et sous charge (`flip` + `indicators` en boucle) 2 passes : 41 OK, 0 KO à chaque fois ; `criteres.mjs --check` OK ; voir « Mesures et écarts T3 ».
 - [x] T4a (partiel de T4) boucle générale de `motion` sur la sonde et l'horloge simulée, chaînes relevées tour par tour, quatre stories à la fois (CA-2, CA-3, CA-7). Preuve : 1 514 OK, 0 KO ; `motion` 851 s → 300 s (une passe, machine seule) ; voir « T4a ».
-- [ ] T4b et suivants (reportés) : panneaux CA-7 / CA-8, listes, indicateurs, tracés, pages, calendrier, téléphone ; dédoublonnage de `motion` ; matrices de `fidelite` (CA-3).
+- [x] T4b (partiel) dédoublonnage de `motion` contre les suites ciblées (2026-11-29, décision de l'utilisateur après audit des tests) : voir « T4b » au §13.
+- [ ] Reportés : panneaux CA-7 / CA-8, listes, indicateurs, tracés, pages, calendrier, téléphone (migration en temps contrôlé) ; matrices de `fidelite` (CA-3).
 - [ ] T5 (reporté) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
 - [ ] T6 (reporté) mutations de contrôle, trois passages, `tools/qa/README.md` (CA-1, CA-4). M.
 
@@ -165,3 +166,24 @@ Le KO est **dans le composant**, pas dans le test. Reproduction : `motionList` s
 - Mesure finale : `motion` complète 300,0 s (une seule passe, machine seule, Chrome 158 par le préchargement), 1 514 OK, 0 KO ; `node --test tools/qa/*.test.mjs` 100/100 ; `criteres.mjs --check` inchangé. La cible de 300 s est tenue de justesse et sur une passe : sous charge, la dernière mesure (T4a) donnait 349 s.
 - Reporté, non prouvé : CA-5 (captures, T5), CA-1 et CA-4 (mutations, T6) ; CA-7 seulement pour la boucle générale (les autres familles restent en temps réel) ; CA-3 de `fidelite` (matrices). Relecture de code : T4a APPROUVÉ ; ses réserves 2 et 3 traitées sans nouvelle relecture, réserve 1 (preuve avant / après statistique) acceptée.
 
+
+### T4b et nettoyage des faux échecs (2026-11-29)
+Décision de l'utilisateur après audit des tests. Branche `test/qa-faux-echecs`, un commit par point.
+- **Table critère → suite ciblée** (le dédoublonnage est limité à ce que la suite prouve déjà ; la boucle générale de `motion` garde pour toutes les stories CA-16b « Rejouer relance une animation », CA-3 « réduit = immobile » avec son témoin normal, CA-16a et CA-16c) :
+
+| Story d'animation | Suite ciblée | CA-5 (propriétés animées) | CA-31 (360 px sans défilement horizontal) |
+|---|---|---|---|
+| `layout-count-up--animation` | `count-flash` | retiré de la boucle : aucune propriété CSS animée (compteur en JavaScript) | reste dans la boucle |
+| `layout-flash--animation` | `count-flash` | retiré : CA-15 « propriété color seulement » | reste |
+| `layout-fill--animation`, `layout-draw--animation`, `layout-pulse-lift--animation` | `fill-draw` | retiré : CA-12 / 13 (scale, stroke-dashoffset), CA-30 (transform, opacité) | reste |
+| `layout-page--animation` | `split-text` | retiré : CA-5 lettres et trait | reste |
+| `buttons-theme-toggle--animation` | `theme-toggle` | retiré : CA-29 (clip-path du pseudo-élément) | reste |
+| `forms-segmented-control--animation` | `indicators` | reste (la suite ne borne pas les propriétés animées) | retiré : CA-31 de `indicators` |
+| `buttons-button`, `forms-switch`, `navigation-tabs`, `navigation-nav-group`, `navigation-stepper`, `overlays-sheet`, `layout-app-shell` et les autres | `indicators`, `ios-motion`, `page-transitions` | reste : aucune suite ne prouve la liste blanche de ces stories | reste |
+
+  CA-3 (réduit) de ces stories est aussi prouvé par leur suite, mais la boucle le garde (c'est l'un des deux contrôles). Code : `CA5_PROVEN_BY` et `CA31_PROVEN_BY` dans `storybook-browser.mjs`.
+- **Faux échecs corrigés** : `treegrid` (seuils de 500 ms retirés, CA-2 aux instants posés par la sonde, qui lit désormais `inert`, le focus et des comptes) ; `dom` CA-6 (cause : `#error-message` est dans le HTML d'`iframe.html` avant tout rendu, l'attente retournait tout de suite ; sous 8 boucles CPU l'ancien code donnait 2 KO, le nouveau 0) ; `ios-motion` (jetons lus dans `motion-values.json`, un seul geste de la feuille ; repli CA-3 / CA-3b figé à la création des animations) ; `thread` (rectangles comparés entre eux).
+- **`page-transitions`** : le scénario `geste` (CA-34a) est joué par défaut (il était hors défaut : `npm run qa` ne le jouait jamais).
+- **Écart, `layout-app-shell--animation` CA-31 (« Rejouer » n°3 et n°4) : vrai défaut du composant, test inchangé.** Après « Rejouer » n°2 (page d'une demande, bouton retour `‹ Mes demandes` de 180 px) puis n°3 (défilement de 120 px : le titre vient dans l'en-tête), `span.lc-shell__title--shown` occupe 208-326 px et `div.lc-shell__header-content` (« Application ») est réduit à 6 px (338-344) : son texte déborde, `scrollWidth` 428 pour 360. Le débordement n'existe pas avant le défilement ; il persiste pour « Rejouer » n°4. À corriger dans `lc-app-shell` (en-tête mobile).
+- **Écart, CA-T13 du fil de messages** : quand un message arrive pendant l'entrée du précédent, la bulle précédente se décale de 0,7 à 2 px (relevés +1,99 et −0,68 px) : composition de l'entrée en cours et du glissement. Le test borne le saut à une `bubble-gap` ; à examiner côté composant.
+- **Mesure T4b** (`motion` seule, même machine, l'une après l'autre) : avant 361 s et 1 512 OK, après 360 s et 1 494 OK (18 vérifications de moins, 2 KO identiques : le défaut de `lc-app-shell` ci-dessus). Le dédoublonnage ne réduit pas la durée : elle vient de l'ouverture de chaque story (≈ 25 s par contexte) et des sections hors boucle (panneaux, listes). **CA-7 (≤ 300 s) reste non tenu** sur cette machine ; il demande la migration des sections restantes.

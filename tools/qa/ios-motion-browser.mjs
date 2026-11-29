@@ -2,10 +2,12 @@
 //   node tools/qa/ios-motion-browser.mjs sheet|collapse|chips|overlays|misc|hover|all [...]
 //   sheet : CA-24 (spec 2026-12-mouvement-v2, T9b) + CA-S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 F1 R1 · collapse : H1 H2 H3 H5 R1 + CA-3 (Voir les données) et CA-3b (carte repliable) de 2026-12-mouvement-complements · chips : H4 R1 · overlays : O1 O2 O3 R1 · misc : T1 C1 A1 R1 · hover : V1
 // Stories : QA/Overlays/iOS motion (overlay), QA/Motion/Data table, Layout/Disclosure, Navigation/Nav group, etc. Code de sortie 1 au moindre échec.
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
+import { installProbe } from './motion-probe.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
@@ -15,6 +17,9 @@ const browser = await launch();
 let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${name}${ok ? '' : ` : ${detail}`}`); };
 const near = (a, b, eps = 1) => Math.abs(a - b) <= eps;
+/** Valeur d'un jeton dans la table de référence des valeurs de mouvement (en ms, ou en px pour une longueur) : celle que le CSS doit tenir (packages/tokens/lib/motion.values-table.test.mjs). */
+const VALUES = JSON.parse(readFileSync(path.join(root, 'packages', 'tokens', 'lib', 'motion-values.json'), 'utf8'));
+const tableValue = (token) => parseFloat(VALUES.find((v) => v.token === token).valeur);
 
 // Utilitaires côté page (window.Q).
 const INIT = () => {
@@ -40,6 +45,7 @@ const INIT = () => {
 const hand = (cs) => cs;
 async function open(ctx, id, args = '') {
   const page = await ctx.newPage(); const errors = [];
+  await installProbe(page); // l'enregistreur fige à leur création les animations de la section demandée (`__lcMotion.begin(true)`) : la mesure ne dépend plus de la vitesse de la machine
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { window.__closeCalls = 0; window.__pm = []; addEventListener('pointerdown', (e) => { window.__pid = e.pointerId; window.__ptype = e.pointerType; }, true); addEventListener('pointermove', (e) => window.__pm.push([e.timeStamp, e.clientY]), true); const c = HTMLDialogElement.prototype.close; HTMLDialogElement.prototype.close = function (...a) { window.__closeCalls += 1; return c.apply(this, a); }; });
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story${args}`);
@@ -88,7 +94,6 @@ const closedCount = (page) => page.evaluate(() => window.__qa?.closed.length ?? 
 const isOpen = (page) => page.evaluate((s) => document.querySelector(s).open, SD);
 const veil = (page) => page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s), '::backdrop').opacity), SD);
 /** Vitesse réelle du geste (px/ms sur les 100 dernières ms), lue sur les `timeStamp` des pointermove enregistrés par `open()` : elle ne dépend pas de la charge de la machine. */
-const speed = (page) => page.evaluate(() => { const p = window.__pm; const l = p.at(-1); const f = p.find((x) => l[0] - x[0] <= 100); return l[0] === f[0] ? 0 : (l[1] - f[1]) / (l[0] - f[0]); });
 /** Animations de glissement de la feuille (transform ou translate sur le <dialog> lui-même) : durée, courbe et amplitude, mesurées dans la page. */
 const SLIDE = () => window.Q.slide(document.querySelector('lc-sheet dialog'));
 const gone = (page, ms = 1200) => page.waitForFunction((s) => !document.querySelector(s).open, SD, { timeout: ms }).then(() => true, () => false);
@@ -97,7 +102,7 @@ async function sheet() {
   await withCtx('phone', async (c) => {
     const page = await open(c, SHEET_STORY);
     const t = await page.evaluate(() => ({ enter: Q.ms('--lc-sheet-enter-duration'), exit: Q.ms('--lc-sheet-exit-duration'), spring: Q.ms('--lc-sheet-spring-duration'), radius: Q.px('--lc-sheet-top-radius'), ratio: getComputedStyle(document.documentElement).getPropertyValue('--lc-sheet-dismiss-ratio').trim(), enterEase: Q.ease('--lc-sheet-enter-easing'), exitEase: Q.ease('--lc-sheet-exit-easing') }));
-    check('CA-24 jetons : ouverture 550 ms, fermeture 300 ms, ressort 500 ms, coins 24 px', t.enter === 550 && t.exit === 300 && t.spring === 500 && t.radius === 24, JSON.stringify(t));
+    check('CA-24 jetons : ouverture 550 ms, fermeture 300 ms, ressort 500 ms, coins 24 px', near(t.enter, tableValue('--lc-sheet-enter-duration'), 0.5) && near(t.exit, tableValue('--lc-sheet-exit-duration'), 0.5) && near(t.spring, tableValue('--lc-sheet-spring-duration'), 0.5) && near(t.radius, tableValue('--lc-sheet-top-radius'), 0.5), JSON.stringify(t));
     check('CA-24 le seuil de fermeture est une constante du code : plus de jeton --lc-sheet-dismiss-ratio', t.ratio === '', t.ratio);
     // CA-24 ouverture : durée, courbe et départ mesurés dans le même evaluate que le clic.
     const op = await page.evaluate(async () => { const b = document.querySelector('#qa-open-sheet'); b.focus(); b.click(); await Q.raf(); const d = document.querySelector('lc-sheet dialog'); const s = Q.slide(d); const h = d.getBoundingClientRect().height; const y = Q.ty(d); const r = { s, h, y, bd: Q.anims(d).filter((x) => x.pseudo === '::backdrop').length }; await Q.settle(); return r; });
@@ -133,7 +138,7 @@ async function sheet() {
     const dragging = await page.evaluate((s) => { const d = document.querySelector(s); const cs = getComputedStyle(d); return { y: Q.ty(d), trans: cs.transitionDuration, anims: Q.slide(d).length }; }, SD);
     check('CA-S3 pendant le tirage : transform = doigt (± 1 px), sans transition ni animation en cours', near(dragging.y, 100, 1.5) && dragging.trans.split(',').every((v) => parseFloat(v) === 0) && dragging.anims === 0, JSON.stringify(dragging));
     await page.mouse.up(); await page.waitForTimeout(700);
-    // CA-24 : tirer de 31 % ramène, de 36 % ferme (lent : 0,15 px/ms). Voile mesuré à 25, 50 et 75 % : 1 − distance / hauteur (± 0,02).
+    // CA-24 : un seul geste de bout en bout (36 %, lent : ferme, closed émis une fois) ; les seuils (tiers, 0,6 px/ms, 16 px) sont prouvés par sheet-gesture.spec.ts. Le 31 % ne sert qu'à lire le ressort. Voile mesuré à 25, 50 et 75 % : 1 − distance / hauteur (± 0,02).
     await restart();
     for (const frac of [0.25, 0.5, 0.75]) {
       await pull(page, frac * height, 0.3); await page.evaluate(() => Q.raf()); await page.waitForTimeout(50);
@@ -141,25 +146,16 @@ async function sheet() {
       check(`CA-24 voile à ${frac * 100} % : 1 − distance / hauteur (± 0,02)`, near(v, 1 - d / height, 0.02) && near(d, frac * height, 1.5), `voile=${v} distance=${d} hauteur=${height}`);
     }
     await drop(page); await gone(page, 1500); await page.waitForTimeout(600);
-    await restart(); const c0 = await closedCount(page); await pull(page, 0.31 * height, 0.15); const sp = await speed(page); await drop(page);
+    await restart(); await pull(page, 0.31 * height, 0.15); await drop(page);
     // Le ressort : l'animation de retour est mise en pause, puis balayée (déterministe, indépendant de la charge).
     const back = await page.evaluate(async () => { const d = document.querySelector('lc-sheet dialog'); await Q.raf(); const s = Q.slide(d); if (!s.length) return { none: true, closing: d.hasAttribute('data-closing') }; const a = s[0].a; a.pause(); const dur = s[0].duration; const ys = []; for (let i = 0; i <= 200; i++) { a.currentTime = (dur * i) / 200; ys.push(Q.ty(d)); } return { none: false, props: s[0].props, dur, ease: s[0].ease, start: ys[0], end: ys.at(-1), min: Math.min(...ys), n: s.length }; });
     check('CA-24 31 % (lent) ramène : animation de retour de 500 ms (--lc-sheet-spring-duration), courbe --lc-sheet-spring-easing', !back.none && near(back.dur, t.spring, 0.5) && back.ease === (await page.evaluate(() => Q.ease('--lc-sheet-spring-easing'))), JSON.stringify(back));
     check('CA-5 le ressort n\'anime que transform ou translate', !back.none && back.props.filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)).every((k) => ['transform', 'translate'].includes(k)), JSON.stringify(back.props));
     check('CA-24 le retour dépasse de 10 ± 3 % de la distance tirée, puis se pose à 0', !back.none && near(back.start, 0.31 * height, 2) && near(-back.min / back.start, 0.10, 0.03) && near(back.end, 0, 0.5), `départ=${back.start} min=${back.min} (dépassement ${(-back.min / back.start * 100).toFixed(1)} %) fin=${back.end}`);
     await page.evaluate(() => document.getAnimations().forEach((a) => a.finish())); await page.waitForTimeout(700);
-    check(`CA-24 31 % de la hauteur (vitesse réelle ${sp.toFixed(2)} px/ms) : la feuille reste ouverte, closed non émis`, (await isOpen(page)) && near(await m42(page), 0, 0.5) && (await closedCount(page)) === c0, `open=${await isOpen(page)} closed=${await closedCount(page)}`);
     await page.reload(); await page.waitForSelector('#storybook-root > *'); await page.evaluate(INIT); await page.waitForTimeout(400); // le balayage du ressort a manipulé les animations : page neuve pour la suite
     await restart(); const c1 = await closedCount(page); await pull(page, 0.36 * height, 0.15); await drop(page);
     check('CA-24 36 % de la hauteur (lent) : ferme, closed émis une fois de plus', (await gone(page, 1500)) && (await page.waitForTimeout(600), (await closedCount(page)) === c1 + 1), `open=${await isOpen(page)} closed=${await closedCount(page)}`);
-    // CA-24 : vitesse. Même distance (20 %, sous le tiers), seule la vitesse change : 0,45 px/ms ramène, 1,75 px/ms ferme.
-    for (const [v, closes] of [[0.45, false], [1.75, true]]) {
-      await restart(); await pull(page, 0.2 * height, v);
-      const real = await speed(page); await drop(page);
-      const shut = await gone(page, 1200);
-      check(`CA-24 geste à ${v} px/ms (mesuré ${real.toFixed(2)}) sur 20 % de la hauteur : ${closes ? 'ferme' : 'ramène'}`, shut === closes && near(real, v, 0.1 * v), `fermée=${shut} vitesse=${real}`);
-      if (!closes) await page.waitForTimeout(700);
-    }
     // CA-24 : vers le haut, élastique quasi rigide.
     await restart(); await pull(page, -160, 0.4); await page.evaluate(() => Q.raf()); await page.waitForTimeout(100);
     const up = await m42(page); await drop(page); await page.waitForTimeout(700);
@@ -205,7 +201,7 @@ async function sheet() {
     const g = await page.evaluate((s) => { const d = document.querySelector(s); const r = d.getBoundingClientRect(); const cs = getComputedStyle(d); return { top: r.top, bottom: r.bottom, h: r.height, tl: parseFloat(cs.borderTopLeftRadius), tr: parseFloat(cs.borderTopRightRadius), bl: parseFloat(cs.borderBottomLeftRadius), tableTop: document.querySelector('.lc-data-table__scroll, lc-data-table').getBoundingClientRect().top }; }, SD);
     check('CA-S1/CA-24 ancrée en bas, hauteur ≤ 92 dvh, coins hauts 24 px (--lc-sheet-top-radius), bas droit', near(g.bottom, e.vh, 1) && g.h <= 0.92 * e.vh + 1 && near(g.tl, t.radius, 0.5) && near(g.tr, t.radius, 0.5) && g.tl === 24 && g.bl === 0, JSON.stringify({ g, t }));
     check('CA-S1 poignée présente ; le tableau reste au-dessus de la feuille', e.hd && g.tableTop < g.top, JSON.stringify({ hd: e.hd, tableTop: g.tableTop, top: g.top }));
-    check('CA-S1/CA-24 entrée : translateY 100 % → 0 en --lc-sheet-enter-duration (550 ms)', near(e.y0, e.h, 1) && e.tr.length > 0 && e.tr.every((d) => near(d, t.enter, 0.5)) && t.enter === 550, JSON.stringify({ y0: e.y0, h: e.h, tr: e.tr, enter: t.enter }));
+    check('CA-S1/CA-24 entrée : translateY 100 % → 0 en --lc-sheet-enter-duration (550 ms)', near(e.y0, e.h, 1) && e.tr.length > 0 && e.tr.every((d) => near(d, t.enter, 0.5)) , JSON.stringify({ y0: e.y0, h: e.h, tr: e.tr, enter: t.enter }));
     check('CA-S1 fond ::backdrop = --lc-sys-color-backdrop, en fondu', e.bg === t.bd && e.bdAnim, JSON.stringify({ bg: e.bg, attendu: t.bd, fondu: e.bdAnim }));
     // CA-S9 à 360 px : « Annuler » en tête de l’en-tête, avant le titre ; sans icône ni aria-label ; autofocus.
     const s9 = await page.evaluate((s) => { const d = document.querySelector(s); const h = d.querySelector('.lc-sheet__header'); const b = h.firstElementChild; const title = h.querySelector('.lc-sheet__title'); return { first: b.matches('button.lc-sheet__close'), text: b.textContent.trim(), icon: !!b.querySelector('svg, lc-icon, img'), label: b.getAttribute('aria-label'), before: !!(b.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING), auto: b.hasAttribute('autofocus'), focused: document.activeElement === b, left: b.getBoundingClientRect().left < title.getBoundingClientRect().left }; }, SD);
@@ -219,7 +215,7 @@ async function sheet() {
       const n0 = await page.evaluate(() => (window.__emitted ?? []).length);
       await fire(); const s = await state(); await page.waitForFunction((x) => !document.querySelector(x).open, SD, { timeout: 3000 }).catch(() => {});
       const n1 = await page.evaluate(() => (window.__emitted ?? []).length);
-      check(`CA-S2/CA-24 ${name} : data-closing, descente en 300 ms (--lc-sheet-exit-duration), puis fermée`, s.closing && s.open && s.durs.length > 0 && s.durs.every((d) => near(d, t.exit, 0.5)) && t.exit === 300 && !(await page.evaluate((x) => document.querySelector(x).open, SD)), JSON.stringify(s));
+      check(`CA-S2/CA-24 ${name} : data-closing, descente en 300 ms (--lc-sheet-exit-duration), puis fermée`, s.closing && s.open && s.durs.length > 0 && s.durs.every((d) => near(d, t.exit, 0.5)) && !(await page.evaluate((x) => document.querySelector(x).open, SD)), JSON.stringify(s));
       check(`CA-S2 ${name} : ${name === 'Afficher N' ? 'filtres émis' : 'rien d’émis'}, focus sur « Filtres »`, (name === 'Afficher N' ? n1 > n0 : n1 === n0) && (await page.evaluate(() => document.activeElement?.id.endsWith('-filters'))), `émis ${n0}→${n1}`);
     }
     await c.close();
@@ -357,7 +353,8 @@ async function collapseMore() {
       const opacity = () => { if (!leaf()) return 0; let o = 1; for (let e = leaf(); e && e !== box; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
       const angle = () => { const i = t.querySelector('lc-icon, svg'); if (!i) return null; const m = new DOMMatrix(getComputedStyle(i).transform); return Math.round(Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI)); };
       const a0 = angle();
-      t.click(); await Q.until(() => (t.getAttribute('aria-expanded') === 'true') === ${open}); await Q.raf();
+      window.__lcMotion.begin(true); // animations figées dès leur naissance : un repli de 100 ms ne finit pas avant la mesure sur une machine rapide
+      t.click(); await Q.until(() => (t.getAttribute('aria-expanded') === 'true') === ${open}); await Q.raf(); window.__lcMotion.end();
       const anims = Q.anims(box).filter((x) => x.t.duration > 0);
       const hs = [], os = [], step = dur / 24;
       for (let ms = 0; ms <= dur; ms += step) { Q.at(box, ms); hs.push(height()); os.push(opacity()); }
