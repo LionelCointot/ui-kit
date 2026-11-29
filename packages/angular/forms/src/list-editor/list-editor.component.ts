@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { LC_LABELS, LcButtonComponent, LcFlipDirective, LcIconComponent, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcFlipDirective, LC_ICONS, LcIconComponent, joinIds, lcUniqueId, resolveIcon } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import { LcSwitchComponent } from '../switch/switch.component';
 
@@ -35,6 +35,8 @@ export interface LcListEditorItem {
   readonly lockedReason?: string;
   /** Texte du badge d'un élément protégé (défaut : libellé `listEditorLocked`). */
   readonly lockedLabel?: string;
+  /** Nom d'icône du registre, affiché en tête de ligne avec `withIcons` (aucune icône si absent ou inconnu du registre). */
+  readonly icon?: string;
   /** Texte secondaire facultatif sous le libellé. */
   readonly detail?: string;
   /** Ligne réservée à la fin de liste (par exemple « Autre ») : sans poignée, elle reste dernière et aucune ligne ne la franchit. À placer en fin de liste, sinon comportement indéfini. */
@@ -53,6 +55,9 @@ export interface LcListEditorMove {
 export interface LcListEditorRename {
   readonly id: string;
   readonly label: string;
+}
+export interface LcListEditorIconRequest {
+  readonly id: string;
 }
 export interface LcListEditorToggle {
   readonly id: string;
@@ -80,6 +85,9 @@ interface RowView {
   readonly dragLabel: string;
   readonly renameLabel: string;
   readonly renameFieldLabel: string;
+  /** Icône à afficher : `withIcons`, et nom connu du registre. */
+  readonly iconName: string | null;
+  readonly changeIconLabel: string;
   readonly toggleLabel: string;
 }
 
@@ -147,6 +155,9 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
                 }
               } @else {
                 <div class="lc-list-editor__name-line">
+                  @if (row.iconName) {
+                    <lc-icon class="lc-list-editor__row-icon" [name]="row.iconName" />
+                  }
                   @if (row.locked) {
                     <lc-icon name="lock" />
                   }
@@ -184,6 +195,13 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
                   [attr.aria-label]="row.renameLabel" (click)="startEdit(row)">
                   <lc-icon name="pencil" />
                 </button>
+                @if (withIcons()) {
+                  <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="icon"
+                    [disabled]="disabled()" [attr.aria-disabled]="row.blocked && !disabled() ? 'true' : null"
+                    [attr.aria-label]="row.changeIconLabel" (click)="requestIcon(row)">
+                    <lc-icon name="image" />
+                  </button>
+                }
                 <button #toggleSwitch lcSwitch data-command="toggle" [checked]="row.item.active" [disabled]="disabled()"
                   [attr.aria-disabled]="row.blocked || row.keepActive ? 'true' : null"
                   [extraDescribedBy]="row.keepActive ? row.reasonId : null" [attr.aria-label]="row.toggleLabel"
@@ -237,6 +255,7 @@ export class LcListEditorComponent implements LcFormFieldControl {
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly iconSets = inject(LC_ICONS, { optional: true }) ?? [];
 
   /** Éléments, dans l'ordre d'affichage, fournis et tenus à jour par l'application. */
   readonly items = input<readonly LcListEditorItem[]>([]);
@@ -244,6 +263,8 @@ export class LcListEditorComponent implements LcFormFieldControl {
   readonly savedItems = input<readonly LcListEditorItem[] | null>(null);
   /** Nombre minimal d'éléments actifs (les protégés comptent) ; au minimum, l'interrupteur du dernier actif est inerte. 0 : aucune règle. */
   readonly minActive = input(0);
+  /** Montre l'icône de chaque ligne (`LcListEditorItem.icon`) et un bouton « Changer l'icône de … » qui émet `iconRequest`. */
+  readonly withIcons = input(false, { transform: booleanAttribute });
   /** Longueur maximale d'un libellé ; `null` : sans limite. */
   readonly maxLength = input<number | null>(null);
   /** Compare un libellé existant et un libellé proposé ; vrai : doublon. Par défaut, égalité insensible à la casse et aux espaces de bord. */
@@ -271,6 +292,8 @@ export class LcListEditorComponent implements LcFormFieldControl {
   /** Une ligne a été posée à un nouvel index de `items` (jamais pendant le geste). */
   readonly move = output<LcListEditorMove>();
   readonly toggle = output<LcListEditorToggle>();
+  /** L'utilisateur veut changer l'icône d'une ligne : l'application ouvre son sélecteur (`lc-icon-picker`) puis met `items` à jour. */
+  readonly iconRequest = output<LcListEditorIconRequest>();
 
   readonly controlId = computed(() => this.id());
   readonly labelable = false;
@@ -329,6 +352,8 @@ export class LcListEditorComponent implements LcFormFieldControl {
         dragLabel: this.labels.listEditorDragHandle(item.label),
         renameLabel: this.labels.listEditorRename(item.label),
         renameFieldLabel: this.labels.listEditorRenameField(item.label),
+        iconName: this.withIcons() && item.icon && resolveIcon(item.icon, this.iconSets) ? item.icon : null,
+        changeIconLabel: this.labels.listEditorChangeIcon(item.label),
         toggleLabel: this.labels.listEditorToggle(item.label),
       };
     });
@@ -418,6 +443,10 @@ export class LcListEditorComponent implements LcFormFieldControl {
       this.add.emit(this.draft().trim());
     }
     this.focusAddInput();
+  }
+
+  protected requestIcon(row: RowView): void {
+    if (!row.blocked) this.iconRequest.emit({ id: row.item.id });
   }
 
   protected startEdit(row: RowView): void {

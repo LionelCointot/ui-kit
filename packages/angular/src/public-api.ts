@@ -18,7 +18,7 @@ export * from './lib/core/safe-text';
 export { LC_DEFAULT_ICONS } from './lib/icon/default-icons';
 export { LC_ICON_CATALOG, type LcIconFamily } from './lib/icon/icon-catalog';
 export type { LcIconCatalogLabels } from './lib/icon/icon-labels';
-export { LC_ICONS, provideLcIcons } from './lib/icon/icons';
+export { LC_ICONS, provideLcIcons, resolveIcon } from './lib/icon/icons';
 export * from './lib/icon/icon.component';
 export * from './lib/avatar/avatar.component';
 export * from './lib/button/button.component';
