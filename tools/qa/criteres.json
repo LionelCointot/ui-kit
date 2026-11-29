@@ -635,6 +635,7 @@
  "relief-browser.mjs": {
   "fixes": [],
   "dynamiques": [
+   "<expr> t(\"CA-7 horizontal en lien : chevron au même bord droit d'une carte à l'autre, pied sous le libellé\")",
    "<expr> t('CA-1 elevation 0 : bord sys.color.border, sans ombre')",
    "<expr> t('CA-1 lc-card et lc-kpi-card : filet inset puis shadow-1, sans bord')",
    "<expr> t('CA-2 fond de la zone de contenu plus sombre que surface-raised')",
@@ -644,6 +645,8 @@
    "<expr> t('CA-5b Tab atteint la carte une seule fois, focus visible sur la carte')",
    "<expr> t('CA-5c zone cliquable = toute la carte, au moins 44 × 44 px')",
    "<expr> t('CA-7 Row : bas des pieds des 4 tuiles alignés à 1 px')",
+   "<expr> t('CA-7 horizontal en lien : chevron à droite du chiffre, sur la même rangée')",
+   "<expr> t('CA-7 horizontal en lien sans pied : hauteur ≤ une ligne de contrôle plus les marges')",
    "<expr> t('CA-7 layout horizontal : abscisse du chiffre supérieure à celle du libellé')",
    "<expr> t('CA-8 surcharge de chaque jeton de lc-kpi-card et de card.line-color')",
    "<expr> t(`${host} : surcharge de la couleur, de la graisse et du trait de l'en-tête`)",

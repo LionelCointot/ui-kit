@@ -5,7 +5,7 @@
 //                               (classe lc-card--elevation-0), un `lc-kpi-card` (sans lien), un `button[lcButton]` et un `input[lcInput]`
 //   data-kpi-card--filled     : 7 `lc-kpi-card[data-color="<themeColor>"]` en fillMode="solid", chacun avec `delta` et `hint`
 //   data-kpi-card--link       : `button#before`, `lc-kpi-card` avec `a[lcKpiCardLink][href="#opened"]`, `button#after`
-//   data-kpi-card--horizontal : un `lc-kpi-card` layout="horizontal"
+//   data-kpi-card--horizontal : 3 `lc-kpi-card` layout="horizontal" : sans lien, en lien sans pied, en lien avec pied (variation, précision)
 //   data-kpi-card--row        : 4 `lc-kpi-card` de contenus de hauteurs différentes, dont une pleine
 // Classes de lc-kpi-card lues : `.lc-kpi-card__label`, `.lc-kpi-card__value`, `.lc-kpi-card__footer` (variation, mot de tendance et précision).
 import path from 'node:path';
@@ -137,6 +137,18 @@ try {
       const page = await open('horizontal', theme);
       const x = await page.evaluate(() => ['.lc-kpi-card__label', '.lc-kpi-card__value'].map((s) => document.querySelector(`lc-kpi-card ${s}`).getBoundingClientRect().left));
       check(x[1] > x[0], t('CA-7 layout horizontal : abscisse du chiffre supérieure à celle du libellé'), x.join());
+      // Forme lien : le chevron suit le chiffre sur la même rangée, au même bord droit d'une carte à l'autre ; sans pied, la tuile reste basse ; avec pied, il reste sous le libellé.
+      const g = await page.evaluate(() => {
+        const rect = (e) => e.getBoundingClientRect(), max = window.P('height', 'calc(var(--lc-sys-control-height-md) + 2 * var(--lc-sys-space-4))');
+        return { max, cards: [...document.querySelectorAll('lc-kpi-card.lc-kpi-card--linked')].map((k) => {
+          const v = rect(k.querySelector('.lc-kpi-card__value')), c = rect(k.querySelector('.lc-kpi-card__chevron')), l = rect(k.querySelector('.lc-kpi-card__label')), f = k.querySelector('.lc-kpi-card__delta, .lc-kpi-card__hint'), h = rect(k);
+          return { height: h.height, afterValue: c.left >= v.right - 1, sameRow: c.top < v.bottom && c.bottom > v.top, edge: Math.round(h.right - c.right), footerUnderLabel: !f || (rect(f).top >= l.bottom - 1 && Math.abs(rect(f).left - l.left) <= 1) };
+        }) };
+      });
+      const [flat, tall] = g.cards;
+      check(g.cards.length === 2 && g.cards.every((c) => c.afterValue && c.sameRow), t('CA-7 horizontal en lien : chevron à droite du chiffre, sur la même rangée'), JSON.stringify(g.cards));
+      check(g.cards.length === 2 && flat.edge === tall.edge && g.cards.every((c) => c.footerUnderLabel), t("CA-7 horizontal en lien : chevron au même bord droit d'une carte à l'autre, pied sous le libellé"), JSON.stringify(g.cards));
+      check(g.cards.length === 2 && flat.height <= parseFloat(g.max) + 1, t('CA-7 horizontal en lien sans pied : hauteur ≤ une ligne de contrôle plus les marges'), `${flat?.height} > ${g.max}`);
     });
 
     await run('Row', async () => {
