@@ -89,14 +89,15 @@ export interface LcLabels {
   readonly listEditorAddLabel: string;
   readonly listEditorAdd: string;
   readonly listEditorEmpty: string;
-  readonly listEditorMoveUp: (label: string) => string;
-  readonly listEditorMoveDown: (label: string) => string;
+  readonly listEditorDragHandle: (label: string) => string;
+  readonly listEditorGrabbed: (label: string, position: number, total: number) => string;
+  readonly listEditorDropped: (label: string, position: number, total: number) => string;
+  readonly listEditorGrabCancelled: (label: string, position: number) => string;
   readonly listEditorRename: (label: string) => string;
   readonly listEditorRenameField: (label: string) => string;
   readonly listEditorSave: string;
   readonly listEditorToggle: (label: string) => string;
   readonly listEditorActive: string;
-  readonly listEditorInactive: string;
   readonly listEditorLocked: string;
   readonly listEditorMinActive: (min: number) => string;
   readonly listEditorRequired: string;
@@ -707,14 +708,15 @@ export const LC_LABELS_FR: LcLabels = {
   listEditorAddLabel: 'Nouvel élément',
   listEditorAdd: 'Ajouter',
   listEditorEmpty: 'Aucun élément.',
-  listEditorMoveUp: (label) => `Monter ${label}`,
-  listEditorMoveDown: (label) => `Descendre ${label}`,
+  listEditorDragHandle: (label) => `Déplacer ${label}`,
+  listEditorGrabbed: (label, position, total) => `${label} saisi, position ${position} sur ${total}. Flèches haut et bas pour déplacer, Espace pour poser, Échap pour annuler.`,
+  listEditorDropped: (label, position, total) => `${label} posé, position ${position} sur ${total}.`,
+  listEditorGrabCancelled: (label, position) => `Déplacement annulé, ${label} reste en position ${position}.`,
   listEditorRename: (label) => `Renommer ${label}`,
   listEditorRenameField: (label) => `Nouveau nom de ${label}`,
   listEditorSave: 'Enregistrer',
   listEditorToggle: (label) => `Actif : ${label}`,
   listEditorActive: 'Actif',
-  listEditorInactive: 'Désactivé',
   listEditorLocked: 'Protégé',
   listEditorMinActive: (min) => (min === 1 ? 'Seul élément actif : il ne peut pas être désactivé.' : `Au moins ${min} éléments doivent rester actifs.`),
   listEditorRequired: 'Saisissez un libellé.',
@@ -954,14 +956,15 @@ export const LC_LABELS_EN: LcLabels = {
   listEditorAddLabel: 'New item',
   listEditorAdd: 'Add',
   listEditorEmpty: 'No items.',
-  listEditorMoveUp: (label) => `Move ${label} up`,
-  listEditorMoveDown: (label) => `Move ${label} down`,
+  listEditorDragHandle: (label) => `Move ${label}`,
+  listEditorGrabbed: (label, position, total) => `${label} grabbed, position ${position} of ${total}. Up and down arrows to move, Space to drop, Escape to cancel.`,
+  listEditorDropped: (label, position, total) => `${label} dropped, position ${position} of ${total}.`,
+  listEditorGrabCancelled: (label, position) => `Move cancelled, ${label} stays at position ${position}.`,
   listEditorRename: (label) => `Rename ${label}`,
   listEditorRenameField: (label) => `New name for ${label}`,
   listEditorSave: 'Save',
   listEditorToggle: (label) => `Active: ${label}`,
   listEditorActive: 'Active',
-  listEditorInactive: 'Disabled',
   listEditorLocked: 'Protected',
   listEditorMinActive: (min) => (min === 1 ? 'Only active item: it cannot be disabled.' : `At least ${min} items must stay active.`),
   listEditorRequired: 'Enter a label.',

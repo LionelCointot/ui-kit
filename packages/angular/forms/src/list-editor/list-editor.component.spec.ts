@@ -1,5 +1,7 @@
+import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { LC_LABELS, LC_LABELS_EN, LC_LABELS_FR } from '@lionelcointot/ui-angular';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import {
@@ -54,10 +56,9 @@ class ListHostComponent {
     this.moved.push(event);
     if (!this.apply) return;
     this.items.update((items) => {
-      const from = items.findIndex((i) => i.id === event.id);
-      const to = event.direction === 'up' ? from - 1 : from + 1;
       const next = [...items];
-      [next[from], next[to]] = [next[to], next[from]];
+      const [moved] = next.splice(items.findIndex((i) => i.id === event.id), 1);
+      next.splice(event.index, 0, moved);
       return next;
     });
   }
@@ -114,12 +115,17 @@ async function setup(init?: (host: ListHostComponent) => void) {
     await settle();
     return event;
   };
+  const drop = async (from: number, to: number, overList = true) => {
+    const list = fixture.debugElement.query(By.directive(CdkDropList)).injector.get(CdkDropList);
+    list.dropped.emit({ previousIndex: from, currentIndex: to, container: list, previousContainer: list, isPointerOverContainer: overList, item: {} as never, distance: { x: 0, y: 0 }, dropPoint: { x: 0, y: 0 }, event: new MouseEvent('mouseup') });
+    await settle();
+  };
   const edit = async (row: number) => {
     control(row, 'rename').click();
     await settle();
     return rows()[row].querySelector<HTMLInputElement>('.lc-list-editor__edit-input')!;
   };
-  return { fixture, host, root, settle, rows, labels, control, addInput, addButton, status, type, press, edit };
+  return { fixture, host, root, settle, rows, labels, control, addInput, addButton, status, type, press, edit, drop };
 }
 
 describe('LcListEditorComponent', () => {
@@ -334,117 +340,190 @@ describe('LcListEditorComponent', () => {
     });
   });
 
-  describe('déplacement (CA-L2-12, CA-L2-14)', () => {
-    it('première « Monter » et dernière « Descendre » sont inertes mais atteignables, sans émission', async () => {
-      const { host, control } = await setup();
-      for (const button of [control(0, 'up'), control(3, 'down')]) {
-        expect(button.getAttribute('aria-disabled')).toBe('true');
-        expect(button.disabled).toBe(false);
-        button.focus();
-        expect(document.activeElement).toBe(button);
-        button.click();
-      }
+  describe('déplacement (CA-L2-12, CA-L2-14 ; spec liste triable CA-9, CA-10)', () => {
+    it('aucun bouton monter ni descendre ; une poignée « Déplacer … » par ligne mobile', async () => {
+      const { root, rows, control } = await setup();
+      expect(root.querySelector('[data-command="up"], [data-command="down"]')).toBeNull();
+      expect(rows().length).toBe(4);
+      expect(control(1, 'handle').getAttribute('aria-label')).toBe('Déplacer Deuxième');
+    });
+
+    it('Espace saisit, flèches déplacent sans émettre, Espace pose : un seul move {id, index} ; chaque étape annoncée ; focus gardé', async () => {
+      const { host, labels, control, status, press } = await setup();
+      control(0, 'handle').focus();
+      await press(control(0, 'handle'), ' ');
+      expect(status()).toBe('Premier saisi, position 1 sur 4. Flèches haut et bas pour déplacer, Espace pour poser, Échap pour annuler.');
+      expect(control(0, 'handle').getAttribute('aria-pressed')).toBe('true');
+      await press(control(0, 'handle'), 'ArrowDown');
+      await press(control(1, 'handle'), 'ArrowDown');
+      expect(labels()).toEqual(['Deuxième', 'Troisième', 'Premier', 'Quatrième']);
       expect(host.moved).toEqual([]);
-      expect(control(1, 'up').hasAttribute('aria-disabled')).toBe(false);
+      expect(status()).toBe('Premier, position 3 sur 4');
+      expect(document.activeElement).toBe(control(2, 'handle'));
+      await press(control(2, 'handle'), ' ');
+      expect(host.moved).toEqual([{ id: 'a', index: 2 }]);
+      expect(status()).toBe('Premier posé, position 3 sur 4.');
+      expect(control(2, 'handle').getAttribute('aria-pressed')).toBe('false');
     });
 
-    it('un clic émet l\'identifiant et le sens ; le focus suit la même commande dans la nouvelle ligne ; position annoncée', async () => {
-      const { host, labels, control, status, settle } = await setup();
-      control(0, 'down').focus();
-      control(0, 'down').click();
-      await settle();
-      expect(host.moved).toEqual([{ id: 'a', direction: 'down' }]);
-      expect(labels()).toEqual(['Deuxième', 'Premier', 'Troisième', 'Quatrième']);
-      expect(document.activeElement).toBe(control(1, 'down'));
-      expect(control(1, 'down').getAttribute('aria-label')).toBe('Descendre Premier');
-      expect(status()).toBe('Premier, position 2 sur 4');
+    it('les flèches sans saisie ne font rien ; aux extrémités, la saisie ne bouge plus', async () => {
+      const { host, labels, control, press } = await setup();
+      const plain = await press(control(1, 'handle'), 'ArrowDown');
+      expect(plain.defaultPrevented).toBe(false);
+      await press(control(0, 'handle'), ' ');
+      await press(control(0, 'handle'), 'ArrowUp');
+      expect(labels()[0]).toBe('Premier');
+      await press(control(0, 'handle'), ' ');
+      expect(host.moved).toEqual([]); // posé là où il était : rien
     });
 
-    it('monter de deux rangs de suite : le focus reste sur « Monter » de l\'élément', async () => {
-      const { host, labels, control, status, settle } = await setup();
-      control(3, 'up').focus();
-      control(3, 'up').click();
+    it('Échap annule : ordre d\'items restauré, aucun move, annoncé, focus sur la poignée', async () => {
+      const { host, labels, control, status, press } = await setup();
+      control(0, 'handle').focus();
+      await press(control(0, 'handle'), ' ');
+      await press(control(0, 'handle'), 'ArrowDown');
+      const event = await press(control(1, 'handle'), 'Escape');
+      expect(event.defaultPrevented).toBe(true);
+      expect(labels()).toEqual(['Premier', 'Deuxième', 'Troisième', 'Quatrième']);
+      expect(host.moved).toEqual([]);
+      expect(status()).toBe('Déplacement annulé, Premier reste en position 1.');
+      expect(document.activeElement).toBe(control(0, 'handle'));
+    });
+
+    it('Échap sans saisie n\'est pas retenu', async () => {
+      const { control, press } = await setup();
+      expect((await press(control(0, 'handle'), 'Escape')).defaultPrevented).toBe(false);
+    });
+
+    it('le focus quitte la poignée pendant la saisie : saisie annulée', async () => {
+      const { host, labels, control, press, settle } = await setup();
+      control(0, 'handle').focus();
+      await press(control(0, 'handle'), ' ');
+      await press(control(0, 'handle'), 'ArrowDown');
+      (document.activeElement as HTMLElement).blur();
       await settle();
-      control(2, 'up').click();
-      await settle();
-      expect(host.moved.map((m) => m.id)).toEqual(['d', 'd']);
-      expect(labels()).toEqual(['Premier', 'Quatrième', 'Deuxième', 'Troisième']);
-      expect(document.activeElement).toBe(control(1, 'up'));
-      expect(status()).toBe('Quatrième, position 2 sur 4');
+      expect(labels()).toEqual(['Premier', 'Deuxième', 'Troisième', 'Quatrième']);
+      expect(host.moved).toEqual([]);
     });
 
     it.each([
-      ['up', 'ArrowDown', 'down'],
-      ['down', 'ArrowDown', 'down'],
-      ['rename', 'ArrowUp', 'up'],
-      ['toggle', 'ArrowDown', 'down'],
-    ])('Alt + flèche depuis « %s » (%s) déplace la ligne et garde le focus sur la même commande', async (command, key, direction) => {
+      ['handle', 'ArrowDown', 1, 'b', 2],
+      ['rename', 'ArrowUp', 1, 'b', 0],
+      ['toggle', 'ArrowDown', 0, 'a', 1],
+    ])('Alt + flèche depuis « %s » (%s) déplace la ligne d\'un cran, émet tout de suite et garde le focus sur la même commande', async (command, key, from, id, to) => {
       const { host, control, press, settle } = await setup();
-      const from = direction === 'up' ? 1 : 0;
       control(from, command).focus();
       const event = await press(control(from, command), key, { altKey: true });
       await settle();
       expect(event.defaultPrevented).toBe(true);
-      expect(host.moved).toEqual([{ id: from === 0 ? 'a' : 'b', direction }]);
-      expect(document.activeElement).toBe(control(direction === 'up' ? 0 : 1, command));
+      expect(host.moved).toEqual([{ id, index: to }]);
+      expect(document.activeElement).toBe(control(to, command));
     });
 
-    it('sans Alt, ou aux extrémités, les flèches ne déplacent rien', async () => {
-      const { host, control, press } = await setup();
-      control(1, 'rename').focus();
-      const plain = await press(control(1, 'rename'), 'ArrowDown');
-      expect(plain.defaultPrevented).toBe(false);
+    it('Alt + flèche aux extrémités, ou pendant l\'édition du nom : rien', async () => {
+      const { host, control, press, edit } = await setup();
       await press(control(0, 'rename'), 'ArrowUp', { altKey: true });
       await press(control(3, 'rename'), 'ArrowDown', { altKey: true });
-      expect(host.moved).toEqual([]);
-    });
-
-    it('pendant l\'édition du nom, Alt + flèche est ignoré', async () => {
-      const { host, edit, press } = await setup();
       const input = await edit(1);
       await press(input, 'ArrowDown', { altKey: true });
       expect(host.moved).toEqual([]);
     });
 
-    it('une ligne protégée se déplace (boutons) mais n\'a pas de « Renommer » ni d\'interrupteur', async () => {
-      const { host, control, settle } = await setup((h) => { h.items.set([...baseItems(), { id: 'p', label: 'Protégée', active: true, locked: true }]); });
-      control(4, 'up').click();
-      await settle();
-      expect(host.moved).toEqual([{ id: 'p', direction: 'up' }]);
+    it('dépôt du CDK : move {id, index} avec la place dans items, ordre local suivi, annoncé', async () => {
+      const { host, labels, status, drop } = await setup();
+      await drop(0, 2);
+      expect(host.moved).toEqual([{ id: 'a', index: 2 }]);
+      expect(labels()).toEqual(['Deuxième', 'Troisième', 'Premier', 'Quatrième']);
+      expect(status()).toBe('Premier posé, position 3 sur 4.');
     });
 
-    it('si l\'application ne change pas items : ni annonce ni déplacement du focus', async () => {
-      const { host, control, status, settle } = await setup((h) => { h.apply = false; });
-      control(1, 'up').focus();
-      control(1, 'up').click();
-      await settle();
-      expect(host.moved).toEqual([{ id: 'b', direction: 'up' }]);
-      expect(status()).toBe('');
-      expect(document.activeElement).toBe(control(1, 'up'));
+    it('dépôt au même endroit ou hors de la liste : aucun move, ordre inchangé', async () => {
+      const { host, labels, drop } = await setup();
+      await drop(1, 1);
+      await drop(0, 2, false);
+      expect(host.moved).toEqual([]);
+      expect(labels()).toEqual(['Premier', 'Deuxième', 'Troisième', 'Quatrième']);
     });
 
-    it('le focus n\'est pas volé s\'il a quitté la liste avant que l\'application applique', async () => {
-      const { host, control, settle } = await setup((h) => { h.apply = false; });
+    it('l\'ordre local reste jusqu\'au prochain items ; si l\'application republie items inchangé, il revient', async () => {
+      const { host, labels, drop, settle } = await setup((h) => { h.apply = false; });
+      await drop(0, 1);
+      expect(labels()).toEqual(['Deuxième', 'Premier', 'Troisième', 'Quatrième']);
+      host.items.set([...baseItems()]);
+      await settle();
+      expect(labels()).toEqual(['Premier', 'Deuxième', 'Troisième', 'Quatrième']);
+    });
+
+    it('une ligne protégée (locked) se déplace aussi', async () => {
+      const { host, drop } = await setup((h) => { h.items.set([...baseItems(), { id: 'p', label: 'Protégée', active: true, locked: true }]); });
+      await drop(4, 0);
+      expect(host.moved).toEqual([{ id: 'p', index: 0 }]);
+    });
+
+    it('ligne pinned : sans poignée, dernière ; ni glisser, ni saisie, ni Alt + flèche ne la franchissent', async () => {
+      const { host, rows, labels, control, drop, press, settle } = await setup((h) => { h.items.set([...baseItems(), { id: 'p', label: 'Autre', active: true, pinned: true }]); });
+      expect(rows()[4].querySelector('[data-command="handle"]')).toBeNull();
+      expect(rows()[4].querySelector('[data-command="rename"]')).not.toBeNull();
+      await drop(0, 4);
+      control(3, 'handle').focus();
+      await press(control(3, 'handle'), ' ');
+      await press(control(3, 'handle'), 'ArrowDown');
+      await press(control(3, 'handle'), ' ');
+      await press(control(3, 'rename'), 'ArrowDown', { altKey: true });
+      await press(control(4, 'rename'), 'ArrowUp', { altKey: true });
+      await settle();
+      expect(host.moved).toEqual([]);
+      expect(labels().at(-1)).toBe('Autre');
+    });
+
+    it('un glisser CDK est désactivé si la liste est occupée, désactivée, ou la ligne occupée ou épinglée', async () => {
+      const { fixture, host, settle } = await setup((h) => {
+        h.items.set([{ id: 'a', label: 'A', active: true }, { id: 'b', label: 'B', active: true, busy: true }, { id: 'p', label: 'P', active: true, pinned: true }]);
+      });
+      const disabled = () => fixture.debugElement.queryAll(By.directive(CdkDrag)).map((d) => d.injector.get(CdkDrag).disabled);
+      expect(disabled()).toEqual([false, true, true]);
+      host.busy.set(true);
+      await settle();
+      expect(disabled()).toEqual([true, true, true]);
+    });
+
+    it('la saisie au clavier est sans effet si la liste est occupée ou désactivée', async () => {
+      for (const flag of ['busy', 'disabled'] as const) {
+        const { host, control, press, settle } = await setup();
+        host[flag].set(true);
+        await settle();
+        await press(control(0, 'handle'), ' ');
+        await press(control(0, 'handle'), 'ArrowDown');
+        await press(control(0, 'handle'), ' ');
+        expect(host.moved).toEqual([]);
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('le focus n\'est pas volé s\'il a quitté la liste avant le déplacement', async () => {
+      const { host, control, settle, press } = await setup((h) => { h.apply = false; });
+      control(0, 'rename').focus();
       const outside = document.createElement('input');
       document.body.appendChild(outside);
-      control(0, 'down').click();
+      const pressed = press(control(0, 'rename'), 'ArrowDown', { altKey: true });
       outside.focus();
-      host.apply = true;
-      host.items.set([baseItems()[1], baseItems()[0], ...baseItems().slice(2)]);
+      await pressed;
       await settle();
+      expect(host.moved.length).toBe(1);
       expect(document.activeElement).toBe(outside);
       outside.remove();
     });
   });
 
   describe('interrupteur (CA-L2-12)', () => {
-    it('désactiver un élément émet {id, active}, annonce « … est désactivé. » et affiche le badge « Désactivé »', async () => {
-      const { host, rows, control, status, settle } = await setup();
+    it('désactiver un élément émet {id, active} et annonce « … est désactivé. » ; plus de badge « Désactivé »', async () => {
+      const { host, root, control, status, settle } = await setup();
       control(0, 'toggle').click();
       await settle();
       expect(host.toggled).toEqual([{ id: 'a', active: false }]);
       expect(status()).toBe('Premier est désactivé.');
-      expect(rows()[0].querySelector('.lc-list-editor__badge')!.textContent!.trim()).toBe('Désactivé');
+      expect(root.querySelector('.lc-list-editor__badge')).toBeNull();
+      expect(root.textContent).not.toContain('Désactivé');
       expect(control(0, 'toggle').getAttribute('aria-checked')).toBe('false');
       control(0, 'toggle').click();
       await settle();
@@ -573,7 +652,7 @@ describe('LcListEditorComponent', () => {
       expect(root.querySelector('lc-list-editor')!.getAttribute('aria-disabled')).toBe('true');
       expect(addInput().disabled).toBe(true);
       for (let i = 0; i < rows().length; i++) {
-        for (const command of ['up', 'down', 'rename', 'toggle']) expect(control(i, command).disabled).toBe(true);
+        for (const command of ['handle', 'rename', 'toggle']) expect(control(i, command).disabled).toBe(true);
       }
     });
 
@@ -582,7 +661,7 @@ describe('LcListEditorComponent', () => {
       host.busy.set(true);
       await settle();
       expect(root.querySelector('lc-list-editor')!.getAttribute('aria-busy')).toBe('true');
-      for (const command of ['up', 'down', 'rename', 'toggle']) {
+      for (const command of ['handle', 'rename', 'toggle']) {
         const button = control(1, command);
         expect(button.getAttribute('aria-disabled')).toBe('true');
         expect(button.disabled).toBe(false);
@@ -594,12 +673,14 @@ describe('LcListEditorComponent', () => {
     });
 
     it('item.busy n\'inertise que sa ligne', async () => {
-      const { host, control, settle } = await setup((h) => {
+      const { host, control, settle, press } = await setup((h) => {
         h.items.set(baseItems().map((i) => (i.id === 'b' ? { ...i, busy: true } : i)));
       });
-      expect(control(1, 'down').getAttribute('aria-disabled')).toBe('true');
-      expect(control(2, 'down').getAttribute('aria-disabled')).toBeNull();
-      control(1, 'down').click();
+      expect(control(1, 'handle').getAttribute('aria-disabled')).toBe('true');
+      expect(control(2, 'handle').getAttribute('aria-disabled')).toBeNull();
+      await press(control(1, 'handle'), ' ');
+      await press(control(1, 'handle'), 'ArrowDown');
+      await press(control(1, 'handle'), ' ');
       await settle();
       expect(host.moved).toEqual([]);
     });
@@ -634,8 +715,7 @@ describe('LcListEditorComponent', () => {
     it('chaque commande porte le libellé de sa ligne ; la liste est un ul nommé ; le groupe est nommé par ariaLabel', async () => {
       const { root, rows, control } = await setup();
       expect(rows().length).toBe(4);
-      expect(control(1, 'up').getAttribute('aria-label')).toBe('Monter Deuxième');
-      expect(control(1, 'down').getAttribute('aria-label')).toBe('Descendre Deuxième');
+      expect(control(1, 'handle').getAttribute('aria-label')).toBe('Déplacer Deuxième');
       expect(control(1, 'rename').getAttribute('aria-label')).toBe('Renommer Deuxième');
       expect(control(1, 'toggle').getAttribute('aria-label')).toBe('Actif : Deuxième');
       expect(control(1, 'toggle').getAttribute('role')).toBe('switch');
@@ -646,27 +726,26 @@ describe('LcListEditorComponent', () => {
       expect(group.getAttribute('aria-label')).toBe('Liste');
     });
 
-    it('quatre arrêts de tabulation par ligne ordinaire, deux pour une ligne protégée', async () => {
+    it('trois arrêts de tabulation par ligne ordinaire (poignée, renommer, interrupteur), un pour une ligne protégée', async () => {
       const { rows } = await setup((h) => { h.items.set([{ id: 'a', label: 'A', active: true }, { id: 'p', label: 'P', active: true, locked: true }]); });
       const stops = (row: HTMLElement) => row.querySelectorAll('button').length;
-      expect([stops(rows()[0]), stops(rows()[1])]).toEqual([4, 2]);
+      expect([stops(rows()[0]), stops(rows()[1])]).toEqual([3, 1]);
     });
 
     it('libellés anglais fournis', async () => {
       TestBed.configureTestingModule({ providers: [{ provide: LC_LABELS, useValue: LC_LABELS_EN }] });
-      const { root, control, addButton, status, settle } = await setup();
-      expect(control(1, 'up').getAttribute('aria-label')).toBe('Move Deuxième up');
+      const { root, control, addButton, status, drop } = await setup();
+      expect(control(1, 'handle').getAttribute('aria-label')).toBe('Move Deuxième');
       expect(control(1, 'toggle').getAttribute('aria-label')).toBe('Active: Deuxième');
       expect(addButton().textContent!.trim()).toBe('Add');
       expect(root.querySelector('ul')!.getAttribute('aria-label')).toBe('Items');
-      control(0, 'down').click();
-      await settle();
-      expect(status()).toBe('Premier, position 2 of 4');
+      await drop(0, 1);
+      expect(status()).toBe('Premier dropped, position 2 of 4.');
     });
 
-    it('les 21 libellés ont la même forme en français et en anglais', () => {
+    it('les 22 libellés ont la même forme en français et en anglais', () => {
       const keys = Object.keys(LC_LABELS_FR).filter((key) => key.startsWith('listEditor'));
-      expect(keys.length).toBe(21);
+      expect(keys.length).toBe(22);
       expect(Object.keys(LC_LABELS_EN).filter((key) => key.startsWith('listEditor')).sort()).toEqual(keys.sort());
     });
 
