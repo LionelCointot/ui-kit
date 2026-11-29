@@ -1,6 +1,6 @@
 # Spec : reflet de rechargement des composants de données
 
-- **Statut** : En revue
+- **Statut** : Validée (utilisateur, 2026-11-29)
 - **Auteur** : session principale
 - **Date** : 2026-11-29
 - **ADR liés** : [0012 État des composants de données](../adr/0012-etat-des-donnees.md) (`stale`), [0011 Système de mouvement](../adr/0011-systeme-de-mouvement.md) (mouvement réduit) ; remplace le rendu de rechargement décidé le 2026-11-28 dans [`2026-12-squelette-automatique.md`](2026-12-squelette-automatique.md) §5.4
