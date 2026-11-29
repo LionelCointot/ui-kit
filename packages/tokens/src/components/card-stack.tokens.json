@@ -1,0 +1,19 @@
+{
+  "card-stack": {
+    "gap": {
+      "$description": "Gap between two rows of a card stack.",
+      "$value": "{sys.space.4}",
+      "$type": "dimension"
+    },
+    "peek": {
+      "$description": "Edge of a stacked card left visible under the last row, per stack level (2 levels at most).",
+      "$value": "{sys.space.2}",
+      "$type": "dimension"
+    },
+    "scale": {
+      "$description": "Scale reduction per stack level (unitless number).",
+      "$value": "0.06",
+      "$type": "number"
+    }
+  }
+}

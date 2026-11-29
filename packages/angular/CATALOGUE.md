@@ -111,10 +111,12 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 
 | Sélecteur | Classe | Genre | Entrées | Sorties |
 |---|---|---|---|---|
+| `[lcCardStackItem]` | LcCardStackItemDirective | directive | – | – |
 | `[lcDisclosureGroup]` | LcDisclosureGroupDirective | directive | exclusive | – |
 | `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
+| `lc-card-stack` | LcCardStackComponent | composant | rows, ariaLabel, position (model) | – |
 | `lc-disclosure` | LcDisclosureComponent | composant | expanded (model), headingLevel, disabled, lazy, bordered | – |
 | `lc-divider` | LcDividerComponent | composant | orientation | – |
 | `lc-grid` | LcGridComponent | composant | columns, gap | – |
