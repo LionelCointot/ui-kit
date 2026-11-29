@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { LC_ICON_CATALOG_LABELS_EN, LC_ICON_CATALOG_LABELS_FR, LcIconCatalogLabels } from '../icon/icon-labels';
 
 /** Tous les textes internes des composants : aucun texte en dur dans un composant. */
 export interface LcLabels {
@@ -135,6 +136,8 @@ export interface LcLabels {
   readonly themeToggle: LcThemeToggleLabels;
   /** Tableau filtrable (`lc-data-table`). Pour nommer les lignes (« demandes »), remplacer `rows`, `rowNoun`, `showRows`, `noResultsTitle`. */
   readonly dataTable: LcDataTableLabels;
+  /** Libellés des icônes et de leurs familles (`LC_ICON_CATALOG`) : une entrée par nom du registre, à compléter pour les icônes ajoutées par l'application. */
+  readonly iconCatalog: LcIconCatalogLabels;
   /** Champ de date à zones : lettres d'une zone vide, noms des zones, aide et annonces. */
   readonly dateZoneDay: string;
   readonly dateZoneMonth: string;
@@ -750,6 +753,7 @@ export const LC_LABELS_FR: LcLabels = {
   themeBuilder: THEME_BUILDER_FR,
   themeToggle: { light: 'clair', dark: 'sombre', system: 'système', name: (current, next) => `Thème : ${current}. Passer au thème ${next}.` },
   dataTable: DATA_TABLE_FR,
+  iconCatalog: LC_ICON_CATALOG_LABELS_FR,
   dateZoneDay: 'jj',
   dateZoneMonth: 'mm',
   dateZoneYear: 'aaaa',
@@ -1001,6 +1005,7 @@ export const LC_LABELS_EN: LcLabels = {
   themeBuilder: THEME_BUILDER_EN,
   themeToggle: { light: 'light', dark: 'dark', system: 'system', name: (current, next) => `Theme: ${current}. Switch to ${next} theme.` },
   dataTable: DATA_TABLE_EN,
+  iconCatalog: LC_ICON_CATALOG_LABELS_EN,
   dateZoneDay: 'dd',
   dateZoneMonth: 'mm',
   dateZoneYear: 'yyyy',

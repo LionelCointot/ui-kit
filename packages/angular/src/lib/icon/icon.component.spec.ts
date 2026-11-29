@@ -6,6 +6,8 @@ import { TestBed } from '@angular/core/testing';
 import { LcIconComponent } from './icon.component';
 import { LC_DEFAULT_ICONS } from './default-icons';
 import { provideLcIcons } from './icons';
+import { LC_ICON_CATALOG } from './icon-catalog';
+import { LC_LABELS_EN, LC_LABELS_FR } from '../core/labels';
 
 @Component({
   imports: [LcIconComponent],
@@ -92,6 +94,48 @@ describe('LcIconComponent', () => {
 
     it.each(NEW_ICONS)('CA-D1 : « %s » a les mêmes formes que la source lucide-static', (name) => {
       expect(shapes(LC_DEFAULT_ICONS[name])).toBe(shapes(lucide(name)));
+    });
+
+    const ADDED_K2 = [
+      'droplet', 'droplets', 'zap', 'plug', 'flame', 'thermometer', 'wind', 'bug', 'tree-pine', 'car', 'door-open',
+      'lamp', 'paint-roller', 'hammer', 'shield', 'siren', 'volume-2', 'brick-wall', 'building', 'fence', 'sparkles',
+    ];
+
+    it.each(ADDED_K2)('K2 : « %s » est dans les icônes par défaut, formes de lucide-static', (name) => {
+      expect(shapes(LC_DEFAULT_ICONS[name])).toBe(shapes(lucide(name)));
+    });
+
+    it('CA-3 : registre et catalogue se correspondent exactement, avec libellés français et anglais', () => {
+      const names = Object.keys(LC_DEFAULT_ICONS).sort();
+      const families = [...new Set(Object.values(LC_ICON_CATALOG).map((entry) => entry.family))].sort();
+      expect(Object.keys(LC_ICON_CATALOG).sort()).toEqual(names);
+      for (const labels of [LC_LABELS_FR.iconCatalog, LC_LABELS_EN.iconCatalog]) {
+        expect(Object.keys(labels.icons).sort()).toEqual(names);
+        expect(Object.keys(labels.families).sort()).toEqual(families);
+      }
+    });
+
+    it('CA-4 : la liste des noms du registre est figée', () => {
+      const frozen = [
+        'activity', 'arrow-down', 'arrow-right', 'arrow-right-left', 'arrow-up', 'arrow-up-down', 'bell', 'bell-off',
+        'brick-wall', 'bug', 'building', 'building-2', 'calculator', 'calendar', 'car', 'chart-line', 'check',
+        'chevron-down', 'chevron-left', 'chevron-right', 'chevron-up', 'circle-alert', 'circle-check',
+        'circle-dashed', 'circle-help', 'circle-off', 'circle-x', 'clock', 'copy', 'door-open', 'download',
+        'droplet', 'droplets', 'ellipsis-vertical', 'external-link', 'eye', 'eye-off', 'fence', 'file-text', 'flame',
+        'folder-open', 'funnel', 'funnel-x', 'git-branch', 'git-commit-horizontal', 'grip-vertical', 'hammer',
+        'history', 'hourglass', 'house', 'image', 'image-off', 'image-plus', 'inbox', 'info', 'key-round', 'lamp',
+        'landmark', 'layout-dashboard', 'list', 'list-checks', 'lock', 'lock-open', 'log-in', 'log-out', 'mail',
+        'menu', 'message-square', 'minus', 'monitor', 'moon', 'paint-roller', 'paperclip', 'pencil', 'play', 'plug',
+        'plus', 'refresh-cw', 'rotate-ccw', 'save', 'scale', 'search', 'search-x', 'send', 'settings', 'shield',
+        'shield-check', 'siren', 'sliders-horizontal', 'sparkles', 'square', 'sun', 'sun-moon', 'table',
+        'thermometer', 'timer', 'trash-2', 'tree-pine', 'trending-down', 'trending-up', 'triangle-alert', 'upload',
+        'user', 'user-pen', 'user-plus', 'user-x', 'users', 'volume-2', 'wind', 'wrench', 'x', 'zap',
+      ];
+      expect(
+        Object.keys(LC_DEFAULT_ICONS).sort(),
+        "Un nom d'icône a été retiré ou renommé : les applications stockent ces noms en base, c'est une rupture de contrat. " +
+          'Ajouter une icône est permis (compléter cette liste) ; retirer ou renommer demande une version majeure.',
+      ).toEqual(frozen);
     });
 
     it('« grip-vertical » (poignée de lc-list-editor) est dans les icônes par défaut, formes de lucide-static', () => {
