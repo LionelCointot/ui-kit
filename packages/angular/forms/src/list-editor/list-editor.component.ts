@@ -19,6 +19,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { LC_LABELS, LcButtonComponent, LcFlipDirective, LcIconComponent, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import { LcSwitchComponent } from '../switch/switch.component';
@@ -36,16 +37,18 @@ export interface LcListEditorItem {
   readonly lockedLabel?: string;
   /** Texte secondaire facultatif sous le libellé. */
   readonly detail?: string;
+  /** Ligne réservée à la fin de liste (par exemple « Autre ») : sans poignée, elle reste dernière et aucune ligne ne la franchit. À placer en fin de liste, sinon comportement indéfini. */
+  readonly pinned?: boolean;
   /** Une opération sur cette ligne est en cours : ses commandes sont inertes. */
   readonly busy?: boolean;
   /** Erreur de cette ligne (par exemple venue du serveur), affichée sous elle. */
   readonly error?: string;
 }
 
-export type LcListEditorDirection = 'up' | 'down';
 export interface LcListEditorMove {
   readonly id: string;
-  readonly direction: LcListEditorDirection;
+  /** Nouvelle position dans `items` tel que fourni (ligne épinglée comprise). */
+  readonly index: number;
 }
 export interface LcListEditorRename {
   readonly id: string;
@@ -56,11 +59,10 @@ export interface LcListEditorToggle {
   readonly active: boolean;
 }
 
-type Command = 'up' | 'down' | 'rename' | 'toggle';
+type Command = 'handle' | 'rename' | 'toggle';
 
 /** Ce qui est attendu de l'application après une action de l'utilisateur : sert au focus et à l'annonce. */
 type Pending =
-  | { readonly kind: 'move'; readonly id: string; readonly command: Command; readonly index: number }
   | { readonly kind: 'toggle'; readonly id: string; readonly active: boolean }
   | { readonly kind: 'add'; readonly count: number };
 
@@ -68,14 +70,14 @@ interface RowView {
   readonly item: LcListEditorItem;
   readonly index: number;
   readonly locked: boolean;
+  readonly pinned: boolean;
   readonly blocked: boolean;
-  readonly canUp: boolean;
-  readonly canDown: boolean;
+  /** Le glisser est inerte : commandes bloquées, ou ligne épinglée. */
+  readonly dragDisabled: boolean;
   /** L'interrupteur est inerte parce que la désactivation violerait `minActive`. */
   readonly keepActive: boolean;
   readonly reasonId: string;
-  readonly moveUpLabel: string;
-  readonly moveDownLabel: string;
+  readonly dragLabel: string;
   readonly renameLabel: string;
   readonly renameFieldLabel: string;
   readonly toggleLabel: string;
@@ -87,11 +89,21 @@ function sameList(a: readonly LcListEditorItem[], b: readonly LcListEditorItem[]
   return a.length === b.length && a.every((item, index) => item.id === b[index].id && item.label === b[index].label && item.active === b[index].active);
 }
 
+/** Dernière place où une ligne mobile peut aller : juste avant les lignes épinglées de fin de liste. */
+function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): number {
+  const firstPinned = items.findIndex((item) => item.pinned);
+  return (firstPinned < 0 ? items.length : firstPinned) - 1;
+}
+
 /**
  * Liste ordonnée modifiable : ajout, renommage en place, activation et réordonnancement (pas de suppression).
  * L'application garde la vérité : le composant émet des demandes (`add`, `rename`, `move`, `toggle`) et affiche `items`.
- * Réordonnancement sans souris : boutons « Monter » et « Descendre » (inertes aux extrémités) et Alt + flèche haut ou bas
- * depuis n'importe quel contrôle de la ligne ; le focus suit la commande dans la nouvelle ligne et la position est annoncée.
+ * Réordonnancement : glisser la poignée de la ligne (CDK), ou au clavier Espace sur la poignée pour saisir, flèches haut et bas
+ * pour déplacer, Espace pour poser, Échap pour annuler ; Alt + flèche depuis n'importe quel contrôle de la ligne la déplace
+ * d'un cran et la pose. `move` (`{ id, index }`, index dans `items`) n'est émis qu'à la pose ; l'ordre affiché suit tout de suite,
+ * jusqu'au prochain `items` : si l'application refuse un `move`, elle republie une **copie** de `items` (`[...items]`) ; la même
+ * référence ne réinitialise pas l'ordre affiché. Une ligne `pinned` (fin de liste) n'a pas
+ * de poignée et personne ne la franchit. Le focus suit la commande et chaque étape est annoncée.
  * Les erreurs détectées (vide, trop long, doublon) s'affichent sans émettre ; celles de l'application arrivent par
  * `LcListEditorItem.error` (ligne) et `addError` (champ d'ajout).
  *
@@ -103,13 +115,16 @@ function sameList(a: readonly LcListEditorItem[], b: readonly LcListEditorItem[]
  */
 @Component({
   selector: 'lc-list-editor',
-  imports: [LcButtonComponent, LcFlipDirective, LcIconComponent, LcSwitchComponent],
+  imports: [CdkDrag, CdkDragHandle, CdkDropList, LcButtonComponent, LcFlipDirective, LcIconComponent, LcSwitchComponent],
   template: `
     @if (rows().length > 0) {
-      <ul class="lc-list-editor__list" [lcFlip]="items()" [attr.aria-label]="listLabel() || labels.listEditorList">
+      <ul class="lc-list-editor__list" cdkDropList [cdkDropListSortPredicate]="allowSlot" (cdkDropListDropped)="onDrop($event)"
+        [lcFlip]="dragging() ? noFlip : order()" [attr.aria-label]="listLabel() || labels.listEditorList">
         @for (row of rows(); track row.item.id) {
           <li #rowItem class="lc-list-editor__row" [class.lc-list-editor__row--inactive]="!row.item.active && !row.locked"
-            [attr.data-id]="row.item.id" (keydown)="onRowKeydown($event, row)">
+            [attr.data-id]="row.item.id" (keydown)="onRowKeydown($event, row)"
+            cdkDrag cdkDragLockAxis="y" [cdkDragDisabled]="row.dragDisabled"
+            (cdkDragStarted)="dragging.set(true)" (cdkDragEnded)="onDragEnded()">
             <div class="lc-list-editor__main">
               @if (editing()?.id === row.item.id) {
                 <div class="lc-list-editor__edit">
@@ -138,8 +153,6 @@ function sameList(a: readonly LcListEditorItem[], b: readonly LcListEditorItem[]
                   <span class="lc-list-editor__name">{{ row.item.label }}</span>
                   @if (row.locked) {
                     <span class="lc-list-editor__badge">{{ row.item.lockedLabel || labels.listEditorLocked }}</span>
-                  } @else if (!row.item.active) {
-                    <span class="lc-list-editor__badge lc-list-editor__badge--off"><lc-icon name="circle-off" />{{ labels.listEditorInactive }}</span>
                   }
                 </div>
               }
@@ -157,16 +170,14 @@ function sameList(a: readonly LcListEditorItem[], b: readonly LcListEditorItem[]
               }
             </div>
             <div class="lc-list-editor__actions">
-              <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="up"
-                [disabled]="disabled()" [attr.aria-disabled]="row.blocked || !row.canUp ? 'true' : null"
-                [attr.aria-label]="row.moveUpLabel" (click)="requestMove(row, 'up', 'up')">
-                <lc-icon name="arrow-up" />
-              </button>
-              <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="down"
-                [disabled]="disabled()" [attr.aria-disabled]="row.blocked || !row.canDown ? 'true' : null"
-                [attr.aria-label]="row.moveDownLabel" (click)="requestMove(row, 'down', 'down')">
-                <lc-icon name="arrow-down" />
-              </button>
+              @if (!row.pinned) {
+                <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="handle" cdkDragHandle
+                  class="lc-list-editor__handle" [disabled]="disabled()" [attr.aria-disabled]="row.blocked ? 'true' : null"
+                  [attr.aria-pressed]="grab()?.id === row.item.id" [attr.aria-label]="row.dragLabel"
+                  (keydown)="onHandleKeydown($event, row)" (blur)="onHandleBlur()">
+                  <lc-icon name="grip-vertical" />
+                </button>
+              }
               @if (!row.locked) {
                 <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="rename"
                   [disabled]="disabled()" [attr.aria-disabled]="row.blocked ? 'true' : null"
@@ -257,6 +268,7 @@ export class LcListEditorComponent implements LcFormFieldControl {
   /** Libellé valide à ajouter en fin de liste. */
   readonly add = output<string>();
   readonly rename = output<LcListEditorRename>();
+  /** Une ligne a été posée à un nouvel index de `items` (jamais pendant le geste). */
   readonly move = output<LcListEditorMove>();
   readonly toggle = output<LcListEditorToggle>();
 
@@ -278,29 +290,43 @@ export class LcListEditorComponent implements LcFormFieldControl {
   private readonly localAddError = signal<string | null>(null);
   protected readonly addErrorText = computed(() => this.localAddError() ?? this.addError());
 
+  /** Ordre affiché : celui de `items`, avancé par les déplacements jusqu'au prochain `items` (aperçu du geste, ou attente de l'application). */
+  protected readonly order = linkedSignal(() => this.items());
+  /** Ligne saisie au clavier (index de départ gardé pour savoir si la pose change quelque chose). */
+  protected readonly grab = signal<{ id: string; from: number } | null>(null);
+  /** Glisser du CDK en cours : il possède alors `transform`, donc `lcFlip` est coupé. */
+  protected readonly dragging = signal(false);
+  protected readonly noFlip: readonly unknown[] = [];
+
   private readonly addInput = viewChild.required<ElementRef<HTMLInputElement>>('addInput');
   private readonly rowElements = viewChildren('rowItem', { read: ElementRef<HTMLElement> });
   private pending: Pending | null = null;
+  /** Commande qui doit reprendre le focus quand la ligne a changé de place (le navigateur le perd au déplacement du nœud). */
+  private refocus: { id: string; command: Command } | null = null;
   private resyncing = false;
 
   protected readonly describedBy = computed(() => joinIds(this.field?.describedBy()));
 
+  private readonly lastMovable = computed(() => lastMovableIndex(this.order()));
+  /** Refuse toute place après une ligne épinglée. */
+  protected readonly allowSlot = (index: number): boolean => index <= this.lastMovable();
+
   protected readonly rows = computed<readonly RowView[]>(() => {
-    const items = this.items();
+    const items = this.order();
     const activeCount = items.filter((item) => item.locked || item.active).length;
     return items.map((item, index) => {
       const locked = !!item.locked;
+      const blocked = this.disabled() || this.busy() || !!item.busy;
       return {
         item,
         index,
         locked,
-        blocked: this.disabled() || this.busy() || !!item.busy,
-        canUp: index > 0,
-        canDown: index < items.length - 1,
+        pinned: !!item.pinned,
+        blocked,
+        dragDisabled: blocked || !!item.pinned,
         keepActive: !locked && item.active && activeCount <= this.minActive(),
         reasonId: `${this.id()}-reason-${index}`,
-        moveUpLabel: this.labels.listEditorMoveUp(item.label),
-        moveDownLabel: this.labels.listEditorMoveDown(item.label),
+        dragLabel: this.labels.listEditorDragHandle(item.label),
         renameLabel: this.labels.listEditorRename(item.label),
         renameFieldLabel: this.labels.listEditorRenameField(item.label),
         toggleLabel: this.labels.listEditorToggle(item.label),
@@ -309,8 +335,8 @@ export class LcListEditorComponent implements LcFormFieldControl {
   });
 
   /**
-   * Annonce polie après l'effet visible d'une action : nouvelle position, activation, ajout. Rien tant que l'application
-   * n'a pas changé `items` ; sans changement notable, le texte précédent reste (donc n'est pas ré-annoncé).
+   * Annonce polie : les étapes d'un déplacement sont écrites au moment du geste ; l'ajout et l'activation le sont après
+   * l'effet visible, quand l'application a changé `items` (sans changement notable, le texte précédent reste, donc n'est pas ré-annoncé).
    */
   protected readonly announcement = linkedSignal<readonly LcListEditorItem[], string>({
     source: this.items,
@@ -321,12 +347,8 @@ export class LcListEditorComponent implements LcFormFieldControl {
         const added = items.find((item) => !previous.source.some((before) => before.id === item.id));
         return added ? this.labels.listEditorAnnounceAdded(added.label, items.indexOf(added) + 1) : previous.value;
       }
-      const index = items.findIndex((item) => item.id === pending.id);
-      if (index < 0) return previous.value;
-      const item = items[index];
-      if (pending.kind === 'move') {
-        return index === pending.index ? previous.value : this.labels.listEditorPosition(item.label, index + 1, items.length);
-      }
+      const item = items.find((candidate) => candidate.id === pending.id);
+      if (!item) return previous.value;
       return item.active === pending.active
         ? (item.active ? this.labels.listEditorAnnounceActive(item.label) : this.labels.listEditorAnnounceInactive(item.label))
         : previous.value;
@@ -334,24 +356,28 @@ export class LcListEditorComponent implements LcFormFieldControl {
   });
 
   constructor() {
-    // Quand l'application a appliqué l'action : le focus suit la commande déplacée (le navigateur le perd quand le nœud
-    // change de place), le champ d'ajout est vidé. Si l'application refuse, rien ne change : le texte saisi reste.
+    // Quand l'application a appliqué l'action : le champ d'ajout est vidé et reprend le focus. Si l'application refuse,
+    // rien ne change : le texte saisi reste.
     afterRenderEffect(() => {
       const items = this.items();
       const pending = this.pending;
       if (!pending) return;
-      if (pending.kind === 'move') {
-        const index = items.findIndex((item) => item.id === pending.id);
-        if (index < 0 || index === pending.index) return;
-        this.pending = null;
-        this.focusCommand(pending.id, pending.command);
-      } else if (pending.kind === 'toggle') {
+      if (pending.kind === 'toggle') {
         if (items.find((item) => item.id === pending.id)?.active === pending.active) this.pending = null;
       } else if (items.length > pending.count) {
         this.pending = null;
         this.draft.set('');
         this.focusAddInput();
       }
+    });
+
+    // Une ligne déplacée : le focus suit la commande dans sa nouvelle place.
+    afterRenderEffect(() => {
+      this.order();
+      const target = this.refocus;
+      if (!target) return;
+      this.refocus = null;
+      this.focusCommand(target.id, target.command);
     });
 
     // Un interrupteur « inerte » reste atteignable au clavier (aria-disabled) : on bloque son clic comme le fait `lcButton`.
@@ -427,19 +453,69 @@ export class LcListEditorComponent implements LcFormFieldControl {
     this.closeEdit(row.item.id);
   }
 
-  protected requestMove(row: RowView, direction: LcListEditorDirection, command: Command): void {
-    if (row.blocked || (direction === 'up' ? !row.canUp : !row.canDown)) return;
-    this.pending = { kind: 'move', id: row.item.id, command, index: row.index };
-    this.move.emit({ id: row.item.id, direction });
+  /** Dépôt du CDK : `move` à la pose seulement, jamais hors de la liste ni au même endroit. */
+  protected onDrop(event: CdkDragDrop<unknown>): void {
+    this.dragging.set(false);
+    const { previousIndex: from, currentIndex: to } = event;
+    const dragged = this.order()[from];
+    if (!event.isPointerOverContainer || !dragged || from === to || to > this.lastMovable()) return;
+    this.reorder(from, to, 'handle');
+    this.move.emit({ id: dragged.id, index: to });
+    this.announce(this.labels.listEditorDropped(dragged.label, to + 1, this.order().length));
   }
 
-  /** Alt + flèche haut ou bas depuis un contrôle de la ligne : même effet que « Monter » ou « Descendre », focus sur le même contrôle. */
+  /** Le CDK émet `cdkDragEnded` avant `cdkDropListDropped` : `lcFlip` reste coupé jusqu'au dépôt, et ne reprend ici que sans dépôt. */
+  protected onDragEnded(): void {
+    queueMicrotask(() => this.dragging.set(false));
+  }
+
+  /** Alt + flèche haut ou bas depuis un contrôle de la ligne : un cran, posé tout de suite, focus sur le même contrôle. */
   protected onRowKeydown(event: KeyboardEvent, row: RowView): void {
-    const direction = event.altKey ? ({ ArrowUp: 'up', ArrowDown: 'down' } as const)[event.key as 'ArrowUp' | 'ArrowDown'] : undefined;
-    if (!direction || this.editing()) return;
+    const step = event.altKey ? ({ ArrowUp: -1, ArrowDown: 1 } as Record<string, number>)[event.key] : undefined;
+    if (!step || this.editing()) return;
     event.preventDefault();
+    if (row.blocked || row.pinned) return;
     const command = (event.target as Element).closest('[data-command]')?.getAttribute('data-command') as Command | null;
-    this.requestMove(row, direction, command ?? direction);
+    const to = this.shift(row.item.id, step, command ?? 'handle');
+    if (to < 0) return;
+    if (this.grab()?.id === row.item.id) this.grab.set(null); // Alt + flèche pose : la saisie en cours se termine ici
+    this.move.emit({ id: row.item.id, index: to });
+    this.announce(this.labels.listEditorPosition(row.item.label, to + 1, this.order().length));
+  }
+
+  /** Poignée au clavier : Espace saisit, flèches déplacent sans émettre, Échap annule, Espace pose (un seul `move`). */
+  protected onHandleKeydown(event: KeyboardEvent, row: RowView): void {
+    if (event.altKey) return; // Alt + flèche : onRowKeydown
+    const grabbed = this.grab()?.id === row.item.id;
+    if (!grabbed && row.blocked) return;
+    const total = this.order().length;
+    if (event.key === ' ') {
+      event.preventDefault();
+      if (!grabbed) {
+        this.grab.set({ id: row.item.id, from: row.index });
+        this.announce(this.labels.listEditorGrabbed(row.item.label, row.index + 1, total));
+        return;
+      }
+      const to = this.order().findIndex((item) => item.id === row.item.id);
+      if (to !== this.grab()!.from) this.move.emit({ id: row.item.id, index: to });
+      this.grab.set(null);
+      this.announce(this.labels.listEditorDropped(row.item.label, to + 1, total));
+    } else if (grabbed && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      const to = this.shift(row.item.id, event.key === 'ArrowUp' ? -1 : 1, 'handle');
+      if (to >= 0) this.announce(this.labels.listEditorPosition(row.item.label, to + 1, total));
+    } else if (grabbed && event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation(); // l'Échap qui annule ne ferme pas la boîte de dialogue qui contiendrait la liste
+      this.cancelGrab(row.item.id);
+      this.announce(this.labels.listEditorGrabCancelled(row.item.label, this.order().findIndex((item) => item.id === row.item.id) + 1));
+    }
+  }
+
+  /** Le focus quitte la poignée pendant une saisie (hors du déplacement du nœud, qui le reprend ensuite) : la saisie est annulée. */
+  protected onHandleBlur(): void {
+    const grab = this.grab();
+    if (grab && !this.refocus) this.cancelGrab(grab.id);
   }
 
   /** L'interrupteur change seul de position : on le remet d'accord avec `items` si l'application n'a pas suivi (refus). */
@@ -454,6 +530,35 @@ export class LcListEditorComponent implements LcFormFieldControl {
       control.checked.set(current);
       this.resyncing = false;
     }, { injector: this.injector });
+  }
+
+  private announce(text: string): void {
+    this.announcement.set(text);
+  }
+
+  private cancelGrab(id: string): void {
+    this.grab.set(null);
+    this.refocus = { id, command: 'handle' };
+    this.order.set(this.items());
+  }
+
+  /** Déplace la ligne de `step` places dans l'ordre affiché, sans émettre. Renvoie le nouvel index, ou -1 hors des places permises. */
+  private shift(id: string, step: number, command: Command): number {
+    const from = this.order().findIndex((item) => item.id === id);
+    const to = from + step;
+    if (from < 0 || to < 0 || to > this.lastMovable()) return -1;
+    this.reorder(from, to, command);
+    return to;
+  }
+
+  private reorder(from: number, to: number, command: Command): void {
+    const id = this.order()[from].id;
+    this.refocus = { id, command };
+    this.order.update((items) => {
+      const next = [...items];
+      moveItemInArray(next, from, to);
+      return next;
+    });
   }
 
   /** Libellé valide ? Renvoie le message d'erreur, ou `null`. */

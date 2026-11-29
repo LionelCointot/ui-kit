@@ -21,7 +21,7 @@ const LONG: readonly LcListEditorItem[] = Array.from({ length: 20 }, (_, index) 
   selector: 'lc-list-editor-demo',
   imports: [LcListEditorComponent, LcFormFieldComponent, LcButtonComponent],
   template: `
-    <lc-form-field label="Éléments à gérer" hint="Alt + flèche haut ou bas déplace la ligne depuis n'importe quel contrôle.">
+    <lc-form-field label="Éléments à gérer" hint="Glissez la poignée, ou Espace puis flèches puis Espace au clavier ; Alt + flèche déplace d'un cran.">
       <lc-list-editor #editor [items]="items()" [savedItems]="saved()" [minActive]="minActive()" [maxLength]="20"
         addLabel="Nouvel élément" [addError]="addError()"
         (add)="add($event)" (rename)="rename($event)" (move)="move($event)" (toggle)="toggle($event)" />
@@ -34,7 +34,7 @@ const LONG: readonly LcListEditorItem[] = Array.from({ length: 20 }, (_, index) 
 })
 class ListEditorDemoComponent {
   readonly minActive = input(1);
-  protected readonly items = signal<readonly LcListEditorItem[]>([...SHORT, { id: 'p', label: 'Toujours présent', active: true, locked: true, lockedReason: 'Fourni par le système.', lockedLabel: 'Toujours actif' }]);
+  protected readonly items = signal<readonly LcListEditorItem[]>([...SHORT, { id: 'p', label: 'Autre', active: true, locked: true, pinned: true, lockedReason: 'Fourni par le système, toujours en dernier.', lockedLabel: 'Toujours actif' }]);
   protected readonly saved = signal<readonly LcListEditorItem[]>(this.items());
   protected readonly addError = signal<string | null>(null);
   private nextId = 0;
@@ -56,20 +56,20 @@ class ListEditorDemoComponent {
     this.items.update((items) => items.map((item) => (item.id === id ? { ...item, active } : item)));
   }
 
-  protected move({ id, direction }: LcListEditorMove): void {
+  protected move({ id, index }: LcListEditorMove): void {
     this.items.update((items) => {
-      const from = items.findIndex((item) => item.id === id);
-      const to = direction === 'up' ? from - 1 : from + 1;
       const next = [...items];
-      [next[from], next[to]] = [next[to], next[from]];
+      const [moved] = next.splice(items.findIndex((item) => item.id === id), 1);
+      next.splice(index, 0, moved);
       return next;
     });
   }
 }
 
 /**
- * Editable list managed by the application (`lc-list-editor`): add, rename, reorder (buttons or Alt + arrows) and enable or disable items.
+ * Editable list managed by the application (`lc-list-editor`): add, rename, reorder (drag the handle, or Space, arrows, Space on the handle; Alt + arrow moves one step) and enable or disable items.
  * The component only emits requests (`add`, `rename`, `move`, `toggle`); the application owns the state and passes `items` back.
+ * To refuse a `move`, republish a copy of `items` (`[...items]`): the same reference does not reset the displayed order.
  *
  * Import: `import { LcListEditorComponent } from '@lionelcointot/ui-angular/forms';`
  */
@@ -117,11 +117,14 @@ export const Playground: Story = {
   }),
 };
 
-/** Three items, one of them disabled (a "Désactivé" badge in addition to the dimmed label). */
+/** Three items, one of them disabled (its switch is off and its label dimmed). */
 export const Short: Story = fixed(SHORT);
 
 /** A locked item cannot be renamed or disabled but can be reordered; the reason comes from the application. */
 export const LockedRow: Story = fixed([...SHORT, { id: 'p', label: 'Toujours présent', active: true, locked: true, lockedReason: 'Fourni par le système, il ne peut pas être modifié.' }]);
+
+/** A pinned item (`pinned`, for an "Other" row) has no handle, stays last and nothing can be dropped after it. */
+export const PinnedRow: Story = fixed([...SHORT, { id: 'p', label: 'Autre', active: true, locked: true, pinned: true }]);
 
 /** Errors supplied by the application: under a row (`error`) and under the add field (`addError`). Empty, too long and duplicate: see `Interactive`. */
 export const ApplicationErrors: Story = fixed(

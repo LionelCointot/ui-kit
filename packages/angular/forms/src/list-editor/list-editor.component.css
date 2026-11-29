@@ -54,7 +54,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Ligne désactivée : le libellé s'efface, et le badge « Désactivé » le dit (jamais la couleur seule). */
+/* Ligne désactivée : le libellé s'efface, et son interrupteur éteint le dit (jamais la couleur seule). */
 .lc-list-editor__row--inactive .lc-list-editor__name {
   color: var(--lc-sys-color-on-surface-muted);
 }
@@ -130,6 +130,38 @@
 
 .lc-list-editor__error lc-icon {
   margin-block-start: calc((1lh - var(--lc-sys-icon-size-sm)) / 2);
+}
+
+/* Poignée : le doigt la fait glisser sans faire défiler la page. */
+.lc-list-editor__handle {
+  touch-action: none;
+  cursor: grab;
+}
+
+.lc-list-editor__handle[aria-pressed='true'] {
+  background: var(--lc-sys-color-surface-sunken);
+}
+
+/* Glisser du CDK : la ligne tenue (aperçu) flotte, sa place d'origine s'efface, les autres glissent. */
+.lc-list-editor__row.cdk-drag-preview {
+  box-sizing: border-box;
+  box-shadow: var(--lc-sys-shadow-3);
+}
+
+.lc-list-editor__row.cdk-drag-placeholder {
+  opacity: var(--lc-sys-state-disabled-opacity);
+}
+
+.lc-list-editor__list.cdk-drop-list-dragging .lc-list-editor__row:not(.cdk-drag-placeholder),
+.lc-list-editor__row.cdk-drag-animating {
+  transition: transform var(--lc-sys-duration-normal) var(--lc-sys-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-list-editor__list.cdk-drop-list-dragging .lc-list-editor__row:not(.cdk-drag-placeholder),
+  .lc-list-editor__row.cdk-drag-animating {
+    transition: none;
+  }
 }
 
 :host(.lc-list-editor--disabled) .lc-list-editor__list,
