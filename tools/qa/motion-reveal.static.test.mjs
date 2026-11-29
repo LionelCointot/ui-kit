@@ -217,8 +217,8 @@ describe('tests d\'architecture (ADR 0011, spec §5.1 point 4)', () => {
     assert.deepEqual(offenders, []);
   });
 
-  /** Exceptions écrites (T10b, ADR 0011) : l'hôte est lui-même l'élément qui entre (carte, ligne d'un fil) et n'a pas d'`animate.leave` propre ; une carte entre seule, sans attribut côté application. */
-  const HOST_ENTERS = ['layout/src/card/card.component.ts', 'data/src/kpi-card/kpi-card.component.ts', 'data/src/activity-feed/activity-item.component.ts'];
+  /** Exceptions écrites (T10b, ADR 0011) : l'hôte est lui-même l'élément qui entre (carte, pile de cartes, ligne d'un fil) et n'a pas d'`animate.leave` propre ; une carte entre seule, sans attribut côté application. */
+  const HOST_ENTERS = ['layout/src/card/card.component.ts', 'layout/src/card-stack/card-stack.component.ts', 'data/src/kpi-card/kpi-card.component.ts', 'data/src/activity-feed/activity-item.component.ts'];
 
   test('aucun lcReveal ni animate.leave sur l\'hôte d\'un composant du kit (host: {} et hostDirectives)', () => {
     const offenders = [];

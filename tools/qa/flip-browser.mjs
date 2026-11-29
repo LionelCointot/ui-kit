@@ -145,7 +145,7 @@ try {
   await context.close();
 }
 
-// CA-4 de 2026-12-mouvement-complements : lc-list-editor (story « Forms/List editor — Interactive »), « Monter » sur la troisième ligne : les lignes déplacées glissent (début à l'ancienne place, fin à la nouvelle, ± 0,5 px) et la ligne déplacée garde le focus.
+// CA-4 de 2026-12-mouvement-complements : lc-list-editor (story « Forms/List editor — Interactive »), Alt + flèche haut sur la poignée de la troisième ligne : les lignes déplacées glissent (début à l'ancienne place, fin à la nouvelle, ± 0,5 px) et la ligne déplacée garde le focus.
 {
   const context = await browser.newContext({ viewport: { width: 800, height: 900 } });
   const page = await context.newPage();
@@ -153,7 +153,8 @@ try {
   await page.waitForSelector('lc-list-editor li[data-id="c"]', { timeout: 20000 });
   await page.waitForFunction(() => document.getAnimations().length === 0, null, { timeout: 15000 });
   await page.evaluate(() => { window.__rows = [...document.querySelectorAll('lc-list-editor li[data-id]')]; window.__before = window.__rows.map((r) => r.getBoundingClientRect().top); window.__order = window.__rows.map((r) => r.dataset.id).join(); });
-  await page.locator('lc-list-editor li[data-id="c"] button[data-command="up"]').click();
+  await page.locator('lc-list-editor li[data-id="c"] button[data-command="handle"]').focus();
+  await page.keyboard.press('Alt+ArrowUp');
   const r = await page.evaluate(async () => {
     const order = () => [...document.querySelectorAll('lc-list-editor li[data-id]')].map((x) => x.dataset.id).join();
     for (let i = 0; i < 10 && order() === window.__order; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));

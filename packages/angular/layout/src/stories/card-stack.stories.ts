@@ -48,9 +48,22 @@ export const ThreeCards: Story = {
   }),
 };
 
+const REDUCED_MOTION_CODE = `import { Component } from '@angular/core';
+import { LcCardStackComponent, LcCardStackItemDirective } from '@lionelcointot/ui-angular/layout';
+
+@Component({
+  selector: 'app-example',
+  imports: [LcCardStackComponent, LcCardStackItemDirective],
+  template: \`
+    <lc-card-stack [rows]="3" ariaLabel="À traiter">
+      <!-- une carte par élément, marquée lcCardStackItem -->
+    </lc-card-stack>\`,
+})
+export class ExampleComponent {}`;
+
 /** With reduced motion (system setting), the stack neither follows the finger nor slides: the row changes at once. */
 export const ReducedMotion: Story = {
-  parameters: fixedExample,
+  parameters: { ...fixedExample, docs: { source: { code: REDUCED_MOTION_CODE } } },
   render: () => ({
     template: `<lc-story-motion-notice /><lc-card-stack style="max-width:24rem" [rows]="3" ariaLabel="À traiter">${cards(5)}</lc-card-stack>`,
   }),
