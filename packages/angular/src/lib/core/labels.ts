@@ -199,6 +199,10 @@ export interface LcLabels {
   readonly kpiTrendFlat: string;
   /** Nom accessible de `lc-kpi-card` : les parties présentes (libellé, valeur, variation avec son mot de tendance, précision), dans cet ordre. */
   readonly kpiCardName: (parts: { label: string; value?: string; delta?: string; hint?: string }) => string;
+  /** `lc-card-stack` : description du rôle, nom par défaut et annonce de la position (cartes `first` à `last` sur `total`). */
+  readonly cardStackRole: string;
+  readonly cardStackName: (total: number, rows: number) => string;
+  readonly cardStackRange: (first: number, last: number, total: number) => string;
 }
 
 /** Textes du tableau filtrable (`lc-data-table`). */
@@ -798,6 +802,9 @@ export const LC_LABELS_FR: LcLabels = {
   kpiTrendDown: 'baisse',
   kpiTrendFlat: 'stable',
   kpiCardName: ({ label, value, delta, hint }) => [value ? `${label} : ${value}` : label, delta, hint].filter(Boolean).join(', '),
+  cardStackRole: 'pile de cartes',
+  cardStackName: (total, rows) => `${total} cartes, ${rows} visibles`,
+  cardStackRange: (first, last, total) => `Cartes ${first} à ${last} sur ${total}`,
 };
 
 const THEME_BUILDER_EN: LcThemeBuilderLabels = {
@@ -1045,6 +1052,9 @@ export const LC_LABELS_EN: LcLabels = {
   kpiTrendDown: 'down',
   kpiTrendFlat: 'flat',
   kpiCardName: ({ label, value, delta, hint }) => [value ? `${label}: ${value}` : label, delta, hint].filter(Boolean).join(', '),
+  cardStackRole: 'card stack',
+  cardStackName: (total, rows) => `${total} cards, ${rows} visible`,
+  cardStackRange: (first, last, total) => `Cards ${first} to ${last} of ${total}`,
 };
 
 export const LC_LABELS = new InjectionToken<LcLabels>('LC_LABELS', { providedIn: 'root', factory: () => LC_LABELS_FR });

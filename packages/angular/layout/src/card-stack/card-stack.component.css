@@ -1,0 +1,25 @@
+/* À plat (`rows` cartes ou moins) : une colonne. Les cartes (`.lc-card-stack__item`) sont stylées par `styles/ui-angular.css`. */
+:host {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--lc-card-stack-gap, var(--lc-sys-space-4));
+}
+
+/* Empilée : toutes les cartes au même endroit, la pile règle `transform` et `opacity` de chacune ; hauteur fixe (celle des `rows` premières cartes, plus les bords visibles). */
+:host(.lc-card-stack--stacked) {
+  display: block;
+  position: relative;
+  block-size: calc(var(--lc-card-stack-block-size) + 2 * var(--lc-card-stack-peek, var(--lc-sys-space-2)));
+  /* La carte qui sort est coupée en haut ; les ombres des côtés et du bas sont gardées. */
+  clip-path: inset(0 calc(-1 * var(--lc-sys-space-6)) calc(-1 * var(--lc-sys-space-6)));
+}
+
+.lc-card-stack__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -13,3 +13,6 @@ export * from './app-shell/app-shell.component';
 export * from './disclosure/disclosure.component';
 export * from './page-transitions/page-nav.service';
 export type { LcPageDirection } from './page-transitions/page-nav.direction';
+export * from './card-stack/card-stack.component';
+export { LcCardStackItemDirective } from './card-stack/card-stack-item.directive';
+export { restBlockSize } from './card-stack/card-stack.logic';
