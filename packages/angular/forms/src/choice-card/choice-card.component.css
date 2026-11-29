@@ -98,8 +98,6 @@
 }
 
 .lc-choice-card--tile .lc-choice-card__icon {
-  --lc-icon-size: var(--lc-choice-card-icon-size, var(--lc-sys-icon-size-lg));
-
   order: -2;
 }
 

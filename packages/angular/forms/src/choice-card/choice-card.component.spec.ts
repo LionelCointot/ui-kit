@@ -173,6 +173,7 @@ describe('LcChoiceCardComponent icône et mise en page', () => {
     const icon = cards[0].querySelector('lc-icon')!;
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     expect(icon.hasAttribute('aria-label')).toBe(false);
+    expect(icon.querySelector('svg')).not.toBeNull();
     expect(textOf(element, radios[0].getAttribute('aria-labelledby'))).toBe('Fuite');
   });
 
