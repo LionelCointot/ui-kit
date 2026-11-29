@@ -1,4 +1,14 @@
 {
+ "card-stack-sortable-browser.mjs": {
+  "fixes": [
+   "CA-10 vrai glisser par la poignée : la première ligne passe en dernier, un seul move",
+   "CA-2 au bout : la pile ne bouge plus et la page défile",
+   "CA-2 doigt vers le bas : la pile recule d'une rangée",
+   "CA-2 doigt vers le haut : la pile avance d'une rangée",
+   "CA-2 repos : 3 rangées visibles, 2 cartes empilées inert"
+  ],
+  "dynamiques": []
+ },
  "count-flash-browser.mjs": {
   "fixes": [
    "CA-14 aucun attribut ARIA ni role ajouté sur les éléments comptés",
