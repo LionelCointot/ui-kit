@@ -142,12 +142,13 @@ try {
         const rect = (e) => e.getBoundingClientRect(), max = window.P('height', 'calc(var(--lc-sys-control-height-md) + 2 * var(--lc-sys-space-4))');
         return { max, cards: [...document.querySelectorAll('lc-kpi-card.lc-kpi-card--linked')].map((k) => {
           const v = rect(k.querySelector('.lc-kpi-card__value')), c = rect(k.querySelector('.lc-kpi-card__chevron')), l = rect(k.querySelector('.lc-kpi-card__label')), f = k.querySelector('.lc-kpi-card__delta, .lc-kpi-card__hint'), h = rect(k);
-          return { height: h.height, afterValue: c.left >= v.right - 1, sameRow: c.top < v.bottom && c.bottom > v.top, edge: Math.round(h.right - c.right), footerUnderLabel: !f || (rect(f).top >= l.bottom - 1 && Math.abs(rect(f).left - l.left) <= 1) };
+          return { height: h.height, mid: Math.abs((l.top + l.bottom) / 2 - (v.top + v.bottom) / 2), nodetails: !f, afterValue: c.left >= v.right - 1, sameRow: c.top < v.bottom && c.bottom > v.top, edge: Math.round(h.right - c.right), footerUnderLabel: !f || (rect(f).top >= l.bottom - 1 && Math.abs(rect(f).left - l.left) <= 1) };
         }) };
       });
       const [flat, tall] = g.cards;
       check(g.cards.length === 2 && g.cards.every((c) => c.afterValue && c.sameRow), t('CA-7 horizontal en lien : chevron à droite du chiffre, sur la même rangée'), JSON.stringify(g.cards));
       check(g.cards.length === 2 && flat.edge === tall.edge && g.cards.every((c) => c.footerUnderLabel), t("CA-7 horizontal en lien : chevron au même bord droit d'une carte à l'autre, pied sous le libellé"), JSON.stringify(g.cards));
+      check(g.cards.length === 2 && flat.nodetails && flat.mid <= 2, t('CA-7 horizontal en lien sans pied : libellé centré sur la ligne du chiffre (2 px)'), `${flat?.mid}`);
       check(g.cards.length === 2 && flat.height <= parseFloat(g.max) + 1, t('CA-7 horizontal en lien sans pied : hauteur ≤ une ligne de contrôle plus les marges'), `${flat?.height} > ${g.max}`);
     });
 
