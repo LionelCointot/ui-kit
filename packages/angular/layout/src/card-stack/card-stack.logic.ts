@@ -2,8 +2,6 @@
 export const CARD_STACK_SLOP_PX = 4;
 /** Fraction de rangée ajoutée dans le sens du geste avant l'arrondi : un doigt qui lance la liste passe à la rangée suivante sans la franchir à moitié. */
 export const CARD_STACK_FLICK_BIAS = 0.25;
-/** Même idée pour la molette : tout geste de molette fait avancer d'au moins une rangée. */
-export const CARD_STACK_WHEEL_BIAS = 0.5;
 
 /** État d'une carte : décalage vertical (px) et, en multiples des jetons `peek` et `scale`, bord visible et réduction de la pile. */
 export interface LcCardView {

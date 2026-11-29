@@ -40,7 +40,6 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tab
     '[style.--lc-card-stack-block-size]': 'blockSize()',
     '(keydown)': 'keydown($event)',
     '(pointerdown)': 'suppressClick = false',
-    '(click.capture)': 'click($event)',
   },
 })
 export class LcCardStackComponent implements LcCardStackHost {
@@ -94,6 +93,8 @@ export class LcCardStackComponent implements LcCardStackHost {
   private gestureFrom = 0;
   /** Rangées cumulées par la molette depuis le dernier changement de rangée. */
   private wheelRows = 0;
+  /** Sens (1 ou -1) de la rangée déjà prise par le geste de molette en cours, 0 sinon. */
+  private wheelConsumed = 0;
   private wheelTimer: ReturnType<typeof setTimeout> | undefined;
   /** Doigt : null tant que la décision n'est pas prise, puis vrai (la pile prend le geste) ou faux (la page le garde). */
   private taking: boolean | null = null;
@@ -130,6 +131,8 @@ export class LcCardStackComponent implements LcCardStackHost {
       on('touchmove', (e: TouchEvent) => this.touchMove(e));
       on('touchend', () => this.touchEnd(), true);
       on('touchcancel', () => this.cancel(), true);
+      // En capture : le clic est arrêté avant d'atteindre la carte.
+      this.host.addEventListener('click', (e) => this.click(e), { capture: true });
     }, { injector: this.injector });
     this.destroyRef.onDestroy(() => { resize?.disconnect(); clearTimeout(this.wheelTimer); });
   }
@@ -182,15 +185,23 @@ export class LcCardStackComponent implements LcCardStackHost {
   private wheel(event: WheelEvent): void {
     const dy = event.deltaY * (event.deltaMode === 1 ? this.step() / 4 : 1);
     if (!this.stacked() || !dy || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    // Début du geste : une fois (état et mesures), jusqu'au silence de `WHEEL_SETTLE_MS`.
     if (this.wheelTimer === undefined) this.begin();
+    clearTimeout(this.wheelTimer);
+    this.wheelTimer = setTimeout(() => { this.wheelTimer = undefined; this.wheelConsumed = 0; this.cancel(); }, WHEEL_SETTLE_MS);
+    if (this.wheelRows === 0) this.gestureFrom = this.gestureProgress = this.pos();
     if (!this.canMove(dy > 0 ? 1 : -1)) return;
     event.preventDefault();
-    clearTimeout(this.wheelTimer);
-    this.wheelTimer = setTimeout(() => { this.wheelTimer = undefined; this.cancel(); }, WHEEL_SETTLE_MS);
+    // Une rangée par geste : l'inertie d'un pavé tactile n'enchaîne pas d'autres rangées ; un sens contraire reprend la main.
+    if (this.wheelConsumed === Math.sign(dy)) return;
+    this.wheelConsumed = 0;
     if (Math.sign(dy) !== Math.sign(this.wheelRows)) this.wheelRows = 0;
     this.wheelRows += dy / this.step();
     this.follow(this.wheelRows);
-    if (Math.abs(this.wheelRows) >= 1) this.commit(Math.round(this.gestureProgress));
+    if (Math.abs(this.wheelRows) >= 1) {
+      this.wheelConsumed = Math.sign(this.wheelRows);
+      this.commit(Math.round(this.gestureProgress));
+    }
   }
 
   private touchStart(event: TouchEvent): void {
@@ -223,11 +234,14 @@ export class LcCardStackComponent implements LcCardStackHost {
   protected click(event: Event): void {
     if (!this.suppressClick) return;
     this.suppressClick = false;
+    // Le clic fantôme d'un glisser vient d'un pointeur (`detail` > 0) ; une activation au clavier ou par lecteur d'écran passe.
+    if ((event as MouseEvent).detail === 0) return;
     event.preventDefault();
     event.stopPropagation();
   }
 
   protected keydown(event: KeyboardEvent): void {
+    this.suppressClick = false;
     if (!this.stacked() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     const next = clampPosition(this.pos() + (event.key === 'ArrowDown' ? 1 : -1), this.count(), this.rows());

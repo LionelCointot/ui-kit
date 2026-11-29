@@ -93,6 +93,31 @@ describe('lc-card-stack : geste au doigt', () => {
     expect(host.position()).toBe(1);
   });
 
+  it('après un glisser, le clic fantôme du pointeur est avalé mais une activation au clavier passe', async () => {
+    const { card } = await setup();
+    const click = (detail: number) => {
+      const e = new MouseEvent('click', { bubbles: true, cancelable: true, detail });
+      card.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    touch('touchstart', card, 50, 300);
+    touch('touchmove', card, 50, 250);
+    touch('touchend', card, 50, 250);
+    expect(click(0)).toBe(false);
+    touch('touchstart', card, 50, 300);
+    touch('touchmove', card, 50, 250);
+    touch('touchend', card, 50, 250);
+    expect(click(1)).toBe(true);
+    expect(click(1)).toBe(false);
+  });
+
+  it('molette : une rafale de deltas fait avancer d\'une rangée seulement', async () => {
+    const { card, host, fixture } = await setup();
+    for (let i = 0; i < 6; i++) card.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(host.position()).toBe(1);
+  });
+
   it('mouvement réduit : rien ne bouge pendant le geste, la position change à la fin', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: /reduce/.test(q), media: q, addEventListener() {}, removeEventListener() {} }));
     const { card, host, fixture, transform } = await setup();
