@@ -66,7 +66,7 @@
 - [ ] CA-2 (O1) : aucun test de mouvement (hors `perf`) ne compare un temps écoulé en millisecondes : durées et progressions lues sur `getComputedTiming()` ou l'horloge simulée.
 - [ ] CA-3 (O2) : aucune lecture de chaîne `transform` / `translate` dans `tools/qa/`.
 - [ ] CA-4 (O2) : les mutations de contrôle du §9 font chacune échouer le test attendu ; le changement de forme n'en fait échouer aucun.
-- [ ] CA-5 (O3) : les captures de référence des stories de l'annexe (0, 50, 100 %), générées sur Linux / Chrome, sont montrées à l'utilisateur et validées ; une différence au-delà de la tolérance fait échouer la suite `captures`.
+- [ ] ~~CA-5~~ (retiré des critères le 2026-11-29, décision de l'utilisateur : « je veux aucun test manuel à part pour vérifier pendant le développement » ; regard de l'utilisateur pendant le développement seulement) ; texte d'origine : les captures de référence des stories de l'annexe (0, 50, 100 %), générées sur Linux / Chrome, sont montrées à l'utilisateur et validées ; une différence au-delà de la tolérance fait échouer la suite `captures`.
 - [ ] CA-6 (O4) : `--browser webkit` fonctionne sur toutes les suites sauf `fidelite` ; sans WebKit, le lanceur annonce « non lancé » ; la première passe WebKit (sur le Mac de l'utilisateur) rend une liste de KO classés (suite, cause), traitée à part.
 - [ ] CA-7 (O5) : la liste des critères extraite après la refonte est identique à `tools/qa/criteres.json` ; la durée de `motion` est réduite d'au moins moitié par rapport à la mesure faite en T1 (cible chiffrée en T1).
 - [ ] CA-8 : le KO « CA-26 reduced 360px défilement du conteneur » est expliqué ; s'il vient de `lc-data-table`, son correctif à part est livré avec un test qui échouait avant.

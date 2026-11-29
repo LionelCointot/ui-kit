@@ -16,7 +16,7 @@ description: Rédige une spécification technique complète. À utiliser dès qu
 8. **À la livraison** : coche chaque `CA-n` prouvé, chaque tâche livrée, et écris les écarts dans la section 13. Une spec livrée dont les critères restent décochés est un défaut de suivi.
 
 ## Exigences de qualité
-- Chaque critère d'acceptation est vérifiable (testable, pas de « rapide » ou « propre ») et numéroté `CA-1`, `CA-2`... : `qa-engineer` en fait des tests.
+- Chaque critère d'acceptation est vérifiable (testable, pas de « rapide » ou « propre ») et numéroté `CA-1`, `CA-2`... : `qa-engineer` en fait des tests **automatiques**, joués par le contrôle complet. Aucun critère manuel : ce que l'utilisateur regarde sur captures pendant le développement n'est pas un critère (`delivery-workflow`, « Vérification entièrement automatique »).
 - Chaque critère, chaque tâche et chaque élément du modèle se rattache à un objectif de la section 2. Ce qui ne s'y rattache pas n'a pas été demandé.
 - Les non-objectifs sont explicites pour éviter le dérapage de périmètre.
 - Le découpage en tâches donne des étapes petites (idéalement < 1 jour) et ordonnées, chacune avec sa vérification et les `CA-n` qu'elle couvre ; une tâche = un appel à `senior-developer`.

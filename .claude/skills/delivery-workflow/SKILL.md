@@ -10,6 +10,7 @@ description: Workflow de livraison orchestré par la session principale avec sep
 - **La session principale est l'auteur et l'orchestrateur** : elle cadre avec l'utilisateur, écrit la spec, découpe, délègue, intègre les rendus et tient les portes. Elle ne code pas elle-même, sauf retouche d'une ligne. Elle seule parle à l'utilisateur : toute question d'un rôle remonte par son rendu.
 - **Un rôle (agent) apporte un regard indépendant ; un skill apporte un savoir-faire.** On crée un rôle quand il faut quelqu'un qui n'a pas participé à ce qu'il juge. Le savoir commun vit dans les skills.
 - **Ce qui se vérifie par une commande ne se confie pas à une consigne** : `scripts/check.sh`, l'intégration continue et `CONSTRAINTS.md` portent la barre de qualité.
+- **Vérification entièrement automatique** (décision de l'utilisateur du 2026-11-29 : « je veux aucun test manuel à part pour vérifier pendant le développement »). Chaque critère `CA-n` est prouvé par un test qui tourne dans le contrôle complet (`scripts/check.sh` ou équivalent). Aucun critère manuel, aucun avis d'agent ni essai sur appareil ne vaut preuve. Ce qui ne s'automatise pas (compréhension d'un écran, iPhone réel) se regarde **pendant le développement**, sur captures ou maquettes montrées à l'utilisateur, et n'est pas un critère. Une mesure ponctuelle d'un agent (script jetable, vidéo, capture) devient un test ou est abandonnée.
 - **Le travail mécanique passe par un script relu**, pas par un agent (déplacement de fichiers, renommage en masse).
 
 ## Rôles (`.claude/agents/`)
