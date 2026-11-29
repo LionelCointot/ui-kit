@@ -88,6 +88,26 @@
   font-size: var(--lc-sys-font-size-sm);
 }
 
+/* Mode tuile : colonne centrée ; icône en tête, texte, puis le radio (le point reste le signe de l'état choisi). */
+.lc-choice-card--tile .lc-choice-card__label {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--lc-sys-space-5);
+  text-align: center;
+}
+
+.lc-choice-card--tile .lc-choice-card__icon {
+  --lc-icon-size: var(--lc-choice-card-icon-size, var(--lc-sys-icon-size-lg));
+
+  order: -2;
+}
+
+.lc-choice-card--tile .lc-choice-card__text {
+  align-items: center;
+  order: -1;
+}
+
 @media (forced-colors: active) {
   .lc-choice-card__label {
     border-color: CanvasText;
