@@ -53,6 +53,7 @@ export function lcRevealHost(variant: LcRevealVariant): Provider[] {
     '[class]': 'classes()',
     '[style.--lc-reveal-rank]': 'rank()',
     '(animationend)': 'ended($event)',
+    '(animationcancel)': 'ended($event)',
     'animate.leave': 'lc-leave',
   },
 })
@@ -75,9 +76,13 @@ export class LcRevealDirective {
     return variant === 'rise' ? 'lc-reveal' : `lc-reveal lc-reveal--${variant}`;
   });
 
+  /** `main` compté dans `data-lc-revealing` tant que cette entrée joue (`motion.css` y coupe le débordement latéral) ; null hors animation. */
+  private held: HTMLElement | null = null;
+
   constructor() {
     // Avant que la sortie d'Angular ne pose sa classe : le nœud est déjà détaché quand elle le fait, et son retrait ensuite est sans effet.
     inject(DestroyRef).onDestroy(() => {
+      this.release();
       if (this.element.closest('[hidden]')) this.element.remove();
     });
     // Rendu serveur, animation déjà finie ou coupée (mouvement réduit) : aucune animation ne tourne, la classe n'a plus de raison de rester.
@@ -85,10 +90,31 @@ export class LcRevealDirective {
     afterNextRender(() => {
       // Sans entrée (`lcReveal` nul) : pas de lecture (`getAnimations` force un calcul de style, ruineux sur 2 000 lignes).
       if (!this.active() || !this.element.getAnimations?.().length) queueMicrotask(() => this.playing.set(false));
+      // Seulement si c'est bien l'entrée qui joue : une autre animation ou une transition ne donnerait jamais le `animationend` qui libère `main`.
+      else if (this.element.getAnimations().some((a) => (a as CSSAnimation).animationName === LC_REVEAL_ANIMATION)) this.hold();
     });
   }
 
   protected ended(event: AnimationEvent): void {
-    if (event.target === event.currentTarget && event.animationName === LC_REVEAL_ANIMATION) this.playing.set(false);
+    if (event.target !== event.currentTarget || event.animationName !== LC_REVEAL_ANIMATION) return;
+    this.playing.set(false);
+    this.release();
+  }
+
+  // Un glissement ou une rotation déborde du bord de `main` le temps de la cascade : sur mobile cela élargit la fenêtre de mise en page et la barre fixe avec elle.
+  // Un attribut (et non un style en ligne) : les styles d'origine du consommateur et ceux de `lcPageTransitions` ne sont jamais touchés.
+  // shortcut: seul un élément `<main>` est contenu (pas un `div role="main"`), et un `lcReveal` hors de tout `<main>` ne l'est pas ; à élargir si un consommateur sans `<main>` déborde.
+  private hold(): void {
+    this.held = this.element.closest('main');
+    if (this.held) this.held.dataset['lcRevealing'] = String(Number(this.held.dataset['lcRevealing'] ?? 0) + 1);
+  }
+
+  private release(): void {
+    const main = this.held;
+    this.held = null;
+    if (!main) return;
+    const left = Number(main.dataset['lcRevealing']) - 1;
+    if (left > 0) main.dataset['lcRevealing'] = String(left);
+    else delete main.dataset['lcRevealing'];
   }
 }

@@ -3,9 +3,9 @@
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
 // Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, habillage, fuite, entete, sansParent, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, barre, habillage, fuite, entete, sansParent, reduit (tous par défaut), geste (T14, hors défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
-// Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts), bouton « ‹ titre parent » (T14) et barre d'onglets (T15).
+// Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts) et bouton « ‹ titre parent » (T14). La barre d'onglets du bas n'y est vue que par le scénario `barre` (largeur pendant la cascade d'arrivée) ; ses autres cas sont dans app-shell-tabbar.acceptance.qa.stories.ts.
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
 // de la page entrante (hors copie `[inert]`) donne le sens, calibré sur la première navigation avant (liste → détail).
 import { execFileSync } from 'node:child_process';
@@ -298,6 +298,44 @@ const scenarios = {
     }
     const themed = await (async () => { await page.addStyleTag({ content: ':root { --lc-page-stack-duration: 830ms; }' }); return capture(page, () => page.click('#l-42')); })();
     check(themed.anims.some((a) => a.duration === 830), 'CA-33 thème : la durée suit le token page.stack-duration (830 ms)', JSON.stringify(themed.anims.map((a) => a.duration)));
+    await context.close();
+  },
+
+  // Barre d'onglets du bas : la cascade d'arrivée (`lcReveal` en glissement, cartes inclinées) déborde à droite ; sur mobile la fenêtre de mise en page grandit avec le contenu et la barre fixe la suit.
+  // La page ne défile pas et la barre garde sa largeur pendant toute la cascade, mais un contenu large hors animation reste accessible après.
+  async barre() {
+    const context = await browser.newContext({ ...TOUCH, reducedMotion: 'no-preference' });
+    const page = await context.newPage();
+    await page.addInitScript(() => { // relevé dès le premier document : la cascade démarre au rendu
+      window.__frames = [];
+      const start = performance.now();
+      const tick = () => {
+        const bar = document.querySelector('nav.lc-tabbar');
+        const box = bar?.getBoundingClientRect();
+        window.__frames.push({ at: performance.now() - start, width: innerWidth, scroll: document.documentElement.scrollWidth, left: box?.left, right: box?.right, margin: bar ? parseFloat(getComputedStyle(bar).insetInlineStart) : undefined, held: document.querySelector('main')?.dataset.lcRevealing });
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto(`${base}/cascade`);
+    await page.waitForSelector('main .qa-cascade');
+    await page.waitForTimeout(1800);
+    const frames = (await page.evaluate(() => window.__frames)).filter((f) => f.margin !== undefined);
+    const phoneWidth = TOUCH.viewport.width;
+    check(frames.length > 60 && frames.at(-1).at - frames[0].at >= 1600, 'barre : la cascade est observée au moins 1,6 s', `${frames.length} images`);
+    const wide = frames.find((f) => f.scroll > phoneWidth || f.width > phoneWidth);
+    check(!wide, 'barre : la cascade ne fait pas défiler la page horizontalement', JSON.stringify(wide));
+    const moved = frames.find((f) => Math.abs(f.left - f.margin) > 0.5 || Math.abs(f.right - (phoneWidth - f.margin)) > 0.5);
+    check(!moved, 'barre : la barre garde sa marge (token space-3) de chaque côté pendant la cascade', JSON.stringify(moved));
+    const after = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      const pre = document.createElement('pre');
+      pre.style.cssText = 'inline-size:600px;margin:0';
+      pre.textContent = 'x'.repeat(80);
+      main.append(pre);
+      return { revealing: main.dataset.lcRevealing, overflow: getComputedStyle(main).overflowX, scroll: document.documentElement.scrollWidth };
+    });
+    check(after.revealing === undefined && after.overflow !== 'clip' && after.scroll >= 600, 'barre : après la cascade, un contenu large (600 px) n\'est plus coupé et reste accessible par défilement', JSON.stringify(after));
     await context.close();
   },
 

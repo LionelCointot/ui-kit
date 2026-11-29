@@ -126,6 +126,11 @@
   );
 }
 
+/* Posé sur `main` par `lcReveal` tant qu'une entrée y joue : le débordement latéral des glissements et rotations ne fait pas défiler la page (ni, sur mobile, grandir la barre d'onglets fixe). Retiré à la fin : rien n'est coupé durablement. */
+main[data-lc-revealing] {
+  overflow-x: clip;
+}
+
 /* Variantes : `rise` (défaut) monte depuis +distance ; les autres redéfinissent le départ. */
 .lc-reveal--drop {
   --lc-reveal-y: calc(-1 * var(--lc-sys-motion-offset-sm));

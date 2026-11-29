@@ -9,11 +9,13 @@
 //   /requests/panels (« Panneaux », niveau 2, `QaPanels` : `lc-swipe-panels#qa-strip` pleine largeur (marge négative : la bande touche le bord) de deux panneaux `lcSwipePanel`) ; lien `#l-panels` sur `QaPage`.
 //   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, liens `#l-list` et `#l-deeper`) > /requests/short/deeper (« Plus profond », niveau 3, `QaPage`) ; lien `#l-short` sur `QaPage`.
 //   /staff/queue (« Ma file », 2 segments, 3e rubrique : niveau 1) ; /staff/tickets/:id (« Ticket », sans page parente titrée : niveau 3) ; liens #l-queue et #l-ticket.
+//   /cascade (« Cascade », niveau 1, `QaCascade` : cartes pleine largeur (marge négative : elles touchent le bord, donc débordent), 12 cartes `lcReveal="right"` sous `lcStagger`, puis 12 cartes `card` / `tilt` sans `lcStagger`) : scénario `barre`, ouverte en lien direct.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
+import { LcRevealDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
 import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
 
@@ -86,6 +88,22 @@ export class QaShort {}
 })
 export class QaPanels {}
 
+/** Page d'arrivée en cascade (`lcReveal` en glissement, cartes et indicateurs inclinés, avec et sans `lcStagger`) : /cascade, ouverte en lien direct (aucune transition de page, seule la cascade déborde). */
+@Component({
+  selector: 'qa-cascade',
+  imports: [LcRevealDirective, LcStaggerDirective],
+  host: { class: 'qa-page qa-cascade' },
+  template: `
+    <h1 tabindex="-1">Cascade</h1>
+    <div lcStagger>@for (n of items; track n) { <div class="qa-card" lcReveal="right">{{ n }}</div> }</div>
+    @for (n of items; track n) { <div class="qa-card" [lcReveal]="n % 2 ? 'card' : 'tilt'">{{ n }}</div> }
+  `,
+  styles: '.qa-card { block-size: 3rem; margin: 0 -12px 0.5rem; /* = le padding de .qa-page sur téléphone (styles.css) : les cartes touchent le bord */ background: Canvas; border: 1px solid CanvasText; }',
+})
+export class QaCascade {
+  protected readonly items = Array.from({ length: 12 }, (_, i) => i + 1);
+}
+
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */
 function silence(): Blob {
   const data = new Uint8Array(44 + 8000).fill(128);
@@ -113,6 +131,7 @@ const routes: Routes = [
   { path: 'notifications', title: 'Notifications', component: QaPage },
   // Rubrique à 2 segments et détail sans page parente titrée (ni `staff` ni `tickets` n'ont de titre).
   { path: 'staff', children: [{ path: 'queue', title: 'Ma file', component: QaPage }, { path: 'tickets/:id', title: 'Ticket', component: QaPage }] },
+  { path: 'cascade', title: 'Cascade', component: QaCascade },
   { path: 'plain', title: 'Sans transition', data: { lcPageTransition: false }, component: QaPage },
   { path: 'old-requests', redirectTo: 'requests/42' },
   { path: 'secret', title: 'Secret', component: QaPage, canActivate: [() => inject(Router).parseUrl('/notifications')] },
