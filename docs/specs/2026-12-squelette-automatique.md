@@ -86,6 +86,8 @@ Entrée de données : type élargi à `| null | undefined`. Une entrée `require
 
 Pas d'écran nouveau. Les formes reprennent le composant : hauteur du squelette proche de celle d'un rendu de 3 éléments, pour éviter un saut de mise en page à l'arrivée des données (choix par défaut, §12). Chaque composant gagne une story `States` (Chargement par `undefined`, Vide par `null` ou `[]`, Rechargement par `stale`, et un rendu de 3 éléments pour comparaison) ; les stories `Loading` existantes passent à `undefined`. Captures en clair et sombre montrées à l'utilisateur.
 
+**Écart daté (2026-11-29, spec [`2026-12-reflet-rechargement.md`](2026-12-reflet-rechargement.md)) :** le rechargement (`stale` avec donnée prête) n'est plus une barre indéterminée en haut du composant. Le texte des zones de valeurs change de teinte au passage d'une bande oblique, une par valeur, calée sur son texte (classe `lc-reloading__value`, jetons `sys.motion.shimmer-*`), sans calque ni fond ; sous mouvement réduit, aucune animation et texte à peine teinté ; 4,5:1 tenu. `lc-reloading` reste posée sur l'hôte comme marqueur.
+
 ## 6. Cas limites et gestion des erreurs
 
 - `loading` vrai et données présentes : squelette (D-1).

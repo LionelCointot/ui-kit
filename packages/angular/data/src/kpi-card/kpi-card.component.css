@@ -149,37 +149,45 @@ p {
   padding-inline: 0;
 }
 
+/* Rechargement sur tuile pleine : la teinte du reflet vient de `shimmer-color-<couleur>` (4,5:1 gardé sur le fond de cette tuile). */
 :host(.lc-kpi-card--solid.lc-kpi-card--primary) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-primary);
   background: var(--lc-sys-color-primary);
   color: var(--lc-sys-color-on-primary);
 }
 
 :host(.lc-kpi-card--solid.lc-kpi-card--secondary) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-secondary);
   background: var(--lc-sys-color-secondary);
   color: var(--lc-sys-color-on-secondary);
 }
 
 :host(.lc-kpi-card--solid.lc-kpi-card--success) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-success);
   background: var(--lc-sys-color-success);
   color: var(--lc-sys-color-on-success);
 }
 
 :host(.lc-kpi-card--solid.lc-kpi-card--warning) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-warning);
   background: var(--lc-sys-color-warning);
   color: var(--lc-sys-color-on-warning);
 }
 
 :host(.lc-kpi-card--solid.lc-kpi-card--error) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-error);
   background: var(--lc-sys-color-error);
   color: var(--lc-sys-color-on-error);
 }
 
 :host(.lc-kpi-card--solid.lc-kpi-card--highlight) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-highlight);
   background: var(--lc-sys-color-highlight);
   color: var(--lc-sys-color-on-highlight);
 }
 
 :host(.lc-kpi-card--solid.lc-kpi-card--neutral) {
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-neutral);
   background: var(--lc-sys-color-neutral);
   color: var(--lc-sys-color-on-neutral);
 }

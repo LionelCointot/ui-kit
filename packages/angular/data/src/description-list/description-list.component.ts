@@ -48,7 +48,7 @@ export interface LcDescriptionItemAction {
               <lc-badge size="small">{{ item.badge }}</lc-badge>
             }
           </dt>
-          <dd class="lc-description-list__value">
+          <dd class="lc-description-list__value" [class.lc-reloading__value]="reloading()">
             {{ text(item) }}
             @if (item.detail) {
               <span class="lc-description-list__detail">{{ item.detail }}</span>

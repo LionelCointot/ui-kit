@@ -758,6 +758,81 @@
       "rotate-char": {
         "$value": "{ref.motion.rotate-char}",
         "$type": "dimension"
+      },
+      "reloading-trace-opacity": {
+        "$value": "0.5",
+        "$type": "number",
+        "$description": "Opacity of a trace without text (sparkline) while it reloads (unitless): the only reload cue, no contrast rule applies."
+      },
+      "shimmer-color": {
+        "$value": "{ref.color.blue.200}",
+        "$type": "color",
+        "$description": "Colour the text takes at the peak of the reload shimmer; keeps 4.5:1 on the surfaces."
+      },
+      "shimmer-color-primary": {
+        "$value": "{ref.color.purple.800}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a primary background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-secondary": {
+        "$value": "{ref.color.purple.800}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a secondary background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-success": {
+        "$value": "{ref.color.purple.850}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a success background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-warning": {
+        "$value": "{ref.color.purple.800}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a warning background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-error": {
+        "$value": "{ref.color.purple.850}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on an error background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-highlight": {
+        "$value": "{ref.color.purple.850}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a highlight background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-neutral": {
+        "$value": "{ref.color.purple.800}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a neutral background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-primary-container": {
+        "$value": "{ref.color.amber.200}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a primary-container background (4.5:1 kept on that background)."
+      },
+      "shimmer-edge": {
+        "$value": "0.7",
+        "$type": "number",
+        "$description": "Share of the band half-width spent in the soft edges (unitless, 0 = hard edge, 1 = triangle)."
+      },
+      "shimmer-angle": {
+        "$value": "102deg",
+        "$type": "dimension",
+        "$description": "Slant of the reload shimmer band (90deg = vertical)."
+      },
+      "shimmer-width": {
+        "$value": "0.4",
+        "$type": "number",
+        "$description": "Width of the reload shimmer band, as a share of the width of the text (unitless)."
+      },
+      "shimmer-duration": {
+        "$value": "1200ms",
+        "$type": "duration",
+        "$description": "One full shimmer cycle: pass plus rest."
+      },
+      "shimmer-pause": {
+        "$value": "0.25",
+        "$type": "number",
+        "$description": "Share of the cycle spent at rest between two passes (unitless, 0 to 1)."
       }
     }
   }

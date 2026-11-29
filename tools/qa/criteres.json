@@ -653,6 +653,28 @@
    "<expr> t(`${name} : exception`)"
   ]
  },
+ "reloading-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "<expr> t('CA-1 lc-sparkline : aucun texte à faire briller, tracé atténué à l\\'opacité du jeton (0,5)')",
+   "<expr> t('CA-3 contraste forcé : texte plein et visible, aucun dégradé')",
+   "<expr> t('CA-3 mouvement réduit : aria-busy présent sur chaque composant')",
+   "<expr> t('CA-3 mouvement réduit : aucune animation de reflet')",
+   "<expr> t('Cellule à modèle (badge et bloc) : aucun reflet en rechargement')",
+   "<expr> t('Cellule à modèle : DOM et couleurs identiques en rechargement et hors rechargement')",
+   "<expr> t(`${name} : exception`)",
+   "<expr> t(`CA-1 ${c.name} : ${c.marked} zone(s) de valeur, toutes animées par le reflet`)",
+   "<expr> t(`CA-1 ${c.name} : aria-busy posé`)",
+   "<expr> t(`CA-1 ${c.name} : plus de barre en haut du composant (::after)`)",
+   "<expr> t(`CA-1 tuile pleine ${c} : reflet animé`)",
+   "<expr> t(`CA-2 ${name} : contraste du texte, du pic et du mélange (0 à 100 %, pas de 10 %) ≥ 4,5:1 (pire ${worst.toFixed(2)}, pic ${z.peak.toFixed(2)})`)",
+   "<expr> t(`CA-3 contraste forcé : ${r.zones} zone(s) marquées, aucun reflet animé`)",
+   "<expr> t(`CA-3 mouvement réduit : texte visible (couleur pleine) et contraste ≥ 4,5:1 (pire ${r.worst.toFixed(2)})`)",
+   "<expr> t(`CA-3 texte sélectionné pendant le rechargement : lettres visibles sur le fond de sélection (meilleur contraste de pixel ${best.toFixed(2)})`)",
+   "<expr> t(`CA-4 aucun relayout pendant 1,5 s d'animation (${delta} passe(s) de mise en page)`)",
+   "<expr> t(`CA-4 relayout : non mesuré sous ${engine} (compteur CDP propre à Chromium)`)"
+  ]
+ },
  "reveal-browser.mjs": {
   "fixes": [
    "CA-10 ajouter en tête n'anime que le nouvel élément",

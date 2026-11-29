@@ -120,7 +120,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
                       @if (bubble.time; as t) { <p class="lc-message-thread__time"><time [attr.datetime]="t.iso">{{ t.text }}</time></p> }
                       <div class="lc-message-thread__bubble">
                         @if (bubble.parts; as parts) {
-                          <span class="lc-message-thread__text">@for (part of parts; track $index) {@if (part.type === 'link') {<a [href]="part.href" target="_blank" rel="noopener noreferrer">{{ part.text }}</a>} @else {{{ part.text }}}}</span>
+                          <span class="lc-message-thread__text" [class.lc-reloading__value]="staleShown()">@for (part of parts; track $index) {@if (part.type === 'link') {<a [href]="part.href" target="_blank" rel="noopener noreferrer">{{ part.text }}</a>} @else {{{ part.text }}}}</span>
                         }
                         @if (bubble.thumbs.length) {
                           <div class="lc-message-thread__thumbs">

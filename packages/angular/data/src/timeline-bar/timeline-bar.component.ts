@@ -120,9 +120,10 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
               <div class="lc-timeline-bar__lane-head">
                 <span class="lc-timeline-bar__marker" [class]="'lc-timeline-bar__marker lc-timeline-bar__marker--' + (item.lane.marker ?? 'circle') + ' ' + item.swatchClass" aria-hidden="true"></span>
                 <span class="lc-timeline-bar__lane-name">
-                  {{ item.lane.label }}
+                  <span [class.lc-reloading__value]="reloading()">{{ item.lane.label }}</span>
                   @if (item.lane.caption) {
-                    <span class="lc-timeline-bar__lane-caption">{{ item.lane.caption }}</span>
+                    <!-- &ngsp; : le libellé est maintenant dans son span, Angular retire l'espace entre deux éléments ; on le rétablit pour le texte lu et affiché. -->
+                    &ngsp;<span class="lc-timeline-bar__lane-caption" [class.lc-reloading__value]="reloading()">{{ item.lane.caption }}</span>
                   }
                 </span>
               </div>
@@ -139,7 +140,7 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
           @if (referenceMark(); as mark) {
             <div class="lc-timeline-bar__reference">
               <span class="lc-timeline-bar__reference-anchor" [class.lc-timeline-bar__reference-anchor--start]="mark.position === 0" [class.lc-timeline-bar__reference-anchor--end]="mark.position === 1" [style.inset-inline-start.%]="mark.position * 100">
-                <span class="lc-timeline-bar__reference-label">{{ mark.label }}</span>
+                <span class="lc-timeline-bar__reference-label" [class.lc-reloading__value]="reloading()">{{ mark.label }}</span>
               </span>
             </div>
           }
@@ -161,26 +162,26 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
               [style.inset-inline-start.%]="tick.position * 100"
             >
               <span class="lc-timeline-bar__tick-mark"></span>
-              <span #tickLabel class="lc-timeline-bar__tick-label" [class.lc-timeline-bar__tick-label--hidden]="hiddenTicks().has($index)">{{ tick.label }}</span>
+              <span #tickLabel class="lc-timeline-bar__tick-label" [class.lc-timeline-bar__tick-label--hidden]="hiddenTicks().has($index)" [class.lc-reloading__value]="reloading()">{{ tick.label }}</span>
             </span>
           }
         </div>
       }
       @if (startLabel() || endLabel()) {
         <div class="lc-timeline-bar__bounds">
-          <span>{{ startLabel() }}</span>
-          <span>{{ endLabel() }}</span>
+          <span [class.lc-reloading__value]="reloading()">{{ startLabel() }}</span>
+          <span [class.lc-reloading__value]="reloading()">{{ endLabel() }}</span>
         </div>
       }
       @if (axisLabel()) {
-        <p class="lc-timeline-bar__axis-label">{{ axisLabel() }}</p>
+        <p class="lc-timeline-bar__axis-label" [class.lc-reloading__value]="reloading()">{{ axisLabel() }}</p>
       }
       @if (laneList().length === 0 && legend().length > 0) {
         <ul class="lc-timeline-bar__legend">
           @for (item of legend(); track item.segment.id) {
             <li class="lc-timeline-bar__entry">
               <span class="lc-timeline-bar__marker" [class]="'lc-timeline-bar__marker lc-timeline-bar__marker--' + (item.segment.marker ?? 'circle') + ' ' + item.swatchClass" aria-hidden="true"></span>
-              {{ item.segment.label }}
+              <span [class.lc-reloading__value]="reloading()">{{ item.segment.label }}</span>
             </li>
           }
         </ul>
