@@ -46,7 +46,8 @@ describe('LcTooltipDirective : positions de repli (D5)', () => {
     fixture.componentInstance.position.set(position);
     fixture.detectChanges();
     const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#b')!;
-    button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    vi.spyOn(button, 'matches').mockReturnValue(true); // focus clavier : jsdom ne le garantit pas selon l'historique du document
+    button.focus();
     vi.advanceTimersByTime(500);
     const strategy = create.mock.calls[0][0]!.positionStrategy as FlexibleConnectedPositionStrategy;
     return { fixture, button, strategy };

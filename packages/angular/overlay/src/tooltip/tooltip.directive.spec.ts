@@ -16,7 +16,8 @@ describe('LcTooltipDirective', () => {
     const fixture = TestBed.createComponent(TooltipHostComponent);
     fixture.detectChanges();
     const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#b')!;
-    button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    vi.spyOn(button, 'matches').mockReturnValue(true); // focus clavier : jsdom ne le garantit pas selon l'historique du document
+    button.focus();
     vi.advanceTimersByTime(499);
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
     vi.advanceTimersByTime(1);
@@ -30,13 +31,31 @@ describe('LcTooltipDirective', () => {
     expect(button.getAttribute('aria-describedby')).toBeNull();
   });
 
+  // Défaut : après un filtre, le menu rend le focus à l'entonnoir par programme et l'info-bulle s'ouvrait seule.
+  it('un focus restauré par programme (hors :focus-visible) n\'ouvre pas l\'info-bulle, le survol l\'ouvre toujours', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(TooltipHostComponent);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#b')!;
+    // jsdom ne distingue pas les deux focus : on joue le cas du navigateur après un clic de souris.
+    const matches = button.matches.bind(button);
+    vi.spyOn(button, 'matches').mockImplementation((selector: string) => selector !== ':focus-visible' && matches(selector));
+    button.focus();
+    vi.advanceTimersByTime(1000);
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    button.dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(500);
+    expect(document.querySelector('[role="tooltip"]')).not.toBeNull();
+  });
+
   // Défaut trouvé par la QA de lc-data-table : le focus rendu à un entonnoir puis la destruction du tableau dans les 500 ms levaient NG0205.
   it('détruit avant la fin du délai : n\'ouvre rien et ne lève aucune erreur', () => {
     vi.useFakeTimers();
     const fixture = TestBed.createComponent(TooltipHostComponent);
     fixture.detectChanges();
     const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#b')!;
-    button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    vi.spyOn(button, 'matches').mockReturnValue(true); // focus clavier : jsdom ne le garantit pas selon l'historique du document
+    button.focus();
     fixture.destroy();
     expect(() => vi.advanceTimersByTime(500)).not.toThrow();
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
