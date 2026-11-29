@@ -94,6 +94,10 @@ describe('LcIconComponent', () => {
       expect(shapes(LC_DEFAULT_ICONS[name])).toBe(shapes(lucide(name)));
     });
 
+    it('« grip-vertical » (poignée de lc-list-editor) est dans les icônes par défaut, formes de lucide-static', () => {
+      expect(shapes(LC_DEFAULT_ICONS['grip-vertical'])).toBe(shapes(lucide('grip-vertical')));
+    });
+
     it('« paperclip » est dans les icônes par défaut, formes de lucide-static', () => {
       expect(shapes(LC_DEFAULT_ICONS['paperclip'])).toBe(shapes(lucide('paperclip')));
     });

@@ -37,7 +37,7 @@ export interface LcListEditorItem {
   readonly lockedLabel?: string;
   /** Texte secondaire facultatif sous le libellé. */
   readonly detail?: string;
-  /** Ligne réservée à la fin de liste (par exemple « Autre ») : sans poignée, elle reste dernière et aucune ligne ne la franchit. */
+  /** Ligne réservée à la fin de liste (par exemple « Autre ») : sans poignée, elle reste dernière et aucune ligne ne la franchit. À placer en fin de liste, sinon comportement indéfini. */
   readonly pinned?: boolean;
   /** Une opération sur cette ligne est en cours : ses commandes sont inertes. */
   readonly busy?: boolean;
@@ -101,7 +101,8 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
  * Réordonnancement : glisser la poignée de la ligne (CDK), ou au clavier Espace sur la poignée pour saisir, flèches haut et bas
  * pour déplacer, Espace pour poser, Échap pour annuler ; Alt + flèche depuis n'importe quel contrôle de la ligne la déplace
  * d'un cran et la pose. `move` (`{ id, index }`, index dans `items`) n'est émis qu'à la pose ; l'ordre affiché suit tout de suite,
- * jusqu'au prochain `items` : si l'application refuse, elle republie `items` inchangé. Une ligne `pinned` (fin de liste) n'a pas
+ * jusqu'au prochain `items` : si l'application refuse un `move`, elle republie une **copie** de `items` (`[...items]`) ; la même
+ * référence ne réinitialise pas l'ordre affiché. Une ligne `pinned` (fin de liste) n'a pas
  * de poignée et personne ne la franchit. Le focus suit la commande et chaque étape est annoncée.
  * Les erreurs détectées (vide, trop long, doublon) s'affichent sans émettre ; celles de l'application arrivent par
  * `LcListEditorItem.error` (ligne) et `addError` (champ d'ajout).
@@ -123,7 +124,7 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
           <li #rowItem class="lc-list-editor__row" [class.lc-list-editor__row--inactive]="!row.item.active && !row.locked"
             [attr.data-id]="row.item.id" (keydown)="onRowKeydown($event, row)"
             cdkDrag cdkDragLockAxis="y" [cdkDragDisabled]="row.dragDisabled"
-            (cdkDragStarted)="dragging.set(true)" (cdkDragEnded)="dragging.set(false)">
+            (cdkDragStarted)="dragging.set(true)" (cdkDragEnded)="onDragEnded()">
             <div class="lc-list-editor__main">
               @if (editing()?.id === row.item.id) {
                 <div class="lc-list-editor__edit">
@@ -174,7 +175,7 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
                   class="lc-list-editor__handle" [disabled]="disabled()" [attr.aria-disabled]="row.blocked ? 'true' : null"
                   [attr.aria-pressed]="grab()?.id === row.item.id" [attr.aria-label]="row.dragLabel"
                   (keydown)="onHandleKeydown($event, row)" (blur)="onHandleBlur()">
-                  <lc-icon name="arrow-up-down" />
+                  <lc-icon name="grip-vertical" />
                 </button>
               }
               @if (!row.locked) {
@@ -454,12 +455,18 @@ export class LcListEditorComponent implements LcFormFieldControl {
 
   /** Dépôt du CDK : `move` à la pose seulement, jamais hors de la liste ni au même endroit. */
   protected onDrop(event: CdkDragDrop<unknown>): void {
+    this.dragging.set(false);
     const { previousIndex: from, currentIndex: to } = event;
     const dragged = this.order()[from];
     if (!event.isPointerOverContainer || !dragged || from === to || to > this.lastMovable()) return;
     this.reorder(from, to, 'handle');
     this.move.emit({ id: dragged.id, index: to });
     this.announce(this.labels.listEditorDropped(dragged.label, to + 1, this.order().length));
+  }
+
+  /** Le CDK émet `cdkDragEnded` avant `cdkDropListDropped` : `lcFlip` reste coupé jusqu'au dépôt, et ne reprend ici que sans dépôt. */
+  protected onDragEnded(): void {
+    queueMicrotask(() => this.dragging.set(false));
   }
 
   /** Alt + flèche haut ou bas depuis un contrôle de la ligne : un cran, posé tout de suite, focus sur le même contrôle. */
@@ -471,6 +478,7 @@ export class LcListEditorComponent implements LcFormFieldControl {
     const command = (event.target as Element).closest('[data-command]')?.getAttribute('data-command') as Command | null;
     const to = this.shift(row.item.id, step, command ?? 'handle');
     if (to < 0) return;
+    if (this.grab()?.id === row.item.id) this.grab.set(null); // Alt + flèche pose : la saisie en cours se termine ici
     this.move.emit({ id: row.item.id, index: to });
     this.announce(this.labels.listEditorPosition(row.item.label, to + 1, this.order().length));
   }

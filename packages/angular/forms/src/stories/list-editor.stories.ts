@@ -69,6 +69,7 @@ class ListEditorDemoComponent {
 /**
  * Editable list managed by the application (`lc-list-editor`): add, rename, reorder (drag the handle, or Space, arrows, Space on the handle; Alt + arrow moves one step) and enable or disable items.
  * The component only emits requests (`add`, `rename`, `move`, `toggle`); the application owns the state and passes `items` back.
+ * To refuse a `move`, republish a copy of `items` (`[...items]`): the same reference does not reset the displayed order.
  *
  * Import: `import { LcListEditorComponent } from '@lionelcointot/ui-angular/forms';`
  */

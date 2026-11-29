@@ -420,6 +420,43 @@ describe('LcListEditorComponent', () => {
       expect(document.activeElement).toBe(control(to, command));
     });
 
+    it('Alt + flèche depuis la poignée en pleine saisie : un cran, posé tout de suite, la saisie se termine sans second move', async () => {
+      const { host, control, press } = await setup();
+      control(0, 'handle').focus();
+      await press(control(0, 'handle'), ' ');
+      await press(control(0, 'handle'), 'ArrowDown', { altKey: true });
+      expect(host.moved).toEqual([{ id: 'a', index: 1 }]);
+      expect(control(1, 'handle').getAttribute('aria-pressed')).toBe('false');
+      await press(control(1, 'handle'), ' '); // nouvelle saisie : rien n'est émis
+      await press(control(1, 'handle'), ' ');
+      expect(host.moved.length).toBe(1);
+    });
+
+    it('lcFlip reste coupé entre cdkDragEnded et le dépôt (le CDK émet l\'un avant l\'autre), puis reprend', async () => {
+      const { fixture, drop, settle } = await setup();
+      const editor = fixture.debugElement.query(By.directive(LcListEditorComponent)).componentInstance as unknown as { dragging(): boolean };
+      const drag = fixture.debugElement.queryAll(By.directive(CdkDrag))[0].injector.get(CdkDrag);
+      drag.started.emit({ source: drag, event: new MouseEvent('mousedown') });
+      expect(editor.dragging()).toBe(true);
+      drag.ended.emit({ source: drag, distance: { x: 0, y: 0 }, dropPoint: { x: 0, y: 0 }, event: new MouseEvent('mouseup') });
+      expect(editor.dragging()).toBe(true); // ended émis, dépôt pas encore
+      await drop(0, 1);
+      expect(editor.dragging()).toBe(false);
+      await settle();
+      expect(editor.dragging()).toBe(false);
+    });
+
+    it('un glisser sans dépôt (cdkDragEnded seul) rend lcFlip', async () => {
+      const { fixture, settle } = await setup();
+      const editor = fixture.debugElement.query(By.directive(LcListEditorComponent)).componentInstance as unknown as { dragging(): boolean };
+      const drag = fixture.debugElement.queryAll(By.directive(CdkDrag))[0].injector.get(CdkDrag);
+      drag.started.emit({ source: drag, event: new MouseEvent('mousedown') });
+      drag.ended.emit({ source: drag, distance: { x: 0, y: 0 }, dropPoint: { x: 0, y: 0 }, event: new MouseEvent('mouseup') });
+      await settle();
+      await Promise.resolve();
+      expect(editor.dragging()).toBe(false);
+    });
+
     it('Alt + flèche aux extrémités, ou pendant l\'édition du nom : rien', async () => {
       const { host, control, press, edit } = await setup();
       await press(control(0, 'rename'), 'ArrowUp', { altKey: true });
