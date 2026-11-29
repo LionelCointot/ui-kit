@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { LC_ICON_CATALOG_LABELS_EN, LC_ICON_CATALOG_LABELS_FR, LcIconCatalogLabels } from '../icon/icon-labels';
 
 /** Tous les textes internes des composants : aucun texte en dur dans un composant. */
 export interface LcLabels {
@@ -94,6 +95,7 @@ export interface LcLabels {
   readonly listEditorDropped: (label: string, position: number, total: number) => string;
   readonly listEditorGrabCancelled: (label: string, position: number) => string;
   readonly listEditorRename: (label: string) => string;
+  readonly listEditorChangeIcon: (label: string) => string;
   readonly listEditorRenameField: (label: string) => string;
   readonly listEditorSave: string;
   readonly listEditorToggle: (label: string) => string;
@@ -135,6 +137,8 @@ export interface LcLabels {
   readonly themeToggle: LcThemeToggleLabels;
   /** Tableau filtrable (`lc-data-table`). Pour nommer les lignes (« demandes »), remplacer `rows`, `rowNoun`, `showRows`, `noResultsTitle`. */
   readonly dataTable: LcDataTableLabels;
+  /** Libellés des icônes et de leurs familles (`LC_ICON_CATALOG`) : une entrée par nom du registre, à compléter pour les icônes ajoutées par l'application. */
+  readonly iconCatalog: LcIconCatalogLabels;
   /** Champ de date à zones : lettres d'une zone vide, noms des zones, aide et annonces. */
   readonly dateZoneDay: string;
   readonly dateZoneMonth: string;
@@ -717,6 +721,7 @@ export const LC_LABELS_FR: LcLabels = {
   listEditorDropped: (label, position, total) => `${label} posé, position ${position} sur ${total}.`,
   listEditorGrabCancelled: (label, position) => `Déplacement annulé, ${label} reste en position ${position}.`,
   listEditorRename: (label) => `Renommer ${label}`,
+  listEditorChangeIcon: (label) => `Changer l'icône de ${label}`,
   listEditorRenameField: (label) => `Nouveau nom de ${label}`,
   listEditorSave: 'Enregistrer',
   listEditorToggle: (label) => `Actif : ${label}`,
@@ -750,6 +755,7 @@ export const LC_LABELS_FR: LcLabels = {
   themeBuilder: THEME_BUILDER_FR,
   themeToggle: { light: 'clair', dark: 'sombre', system: 'système', name: (current, next) => `Thème : ${current}. Passer au thème ${next}.` },
   dataTable: DATA_TABLE_FR,
+  iconCatalog: LC_ICON_CATALOG_LABELS_FR,
   dateZoneDay: 'jj',
   dateZoneMonth: 'mm',
   dateZoneYear: 'aaaa',
@@ -968,6 +974,7 @@ export const LC_LABELS_EN: LcLabels = {
   listEditorDropped: (label, position, total) => `${label} dropped, position ${position} of ${total}.`,
   listEditorGrabCancelled: (label, position) => `Move cancelled, ${label} stays at position ${position}.`,
   listEditorRename: (label) => `Rename ${label}`,
+  listEditorChangeIcon: (label) => `Change the icon of ${label}`,
   listEditorRenameField: (label) => `New name for ${label}`,
   listEditorSave: 'Save',
   listEditorToggle: (label) => `Active: ${label}`,
@@ -1001,6 +1008,7 @@ export const LC_LABELS_EN: LcLabels = {
   themeBuilder: THEME_BUILDER_EN,
   themeToggle: { light: 'light', dark: 'dark', system: 'system', name: (current, next) => `Theme: ${current}. Switch to ${next} theme.` },
   dataTable: DATA_TABLE_EN,
+  iconCatalog: LC_ICON_CATALOG_LABELS_EN,
   dateZoneDay: 'dd',
   dateZoneMonth: 'mm',
   dateZoneYear: 'yyyy',

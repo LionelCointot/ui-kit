@@ -144,6 +144,63 @@ describe('LcChoiceCardComponent', () => {
   });
 });
 
+describe('LcChoiceCardComponent icône et mise en page', () => {
+  @Component({
+    imports: [LcRadioGroupComponent, LcRadioDirective, LcChoiceCardComponent],
+    template: `
+      <lc-radio-group legend="Type">
+        <lc-choice-card title="Fuite" description="Eau" icon="check" layout="tile"><input type="radio" lcRadio value="a" /></lc-choice-card>
+        <lc-choice-card title="Bruit" layout="tile"><input type="radio" lcRadio value="b" /></lc-choice-card>
+        <lc-choice-card title="Autre" icon="check"><input type="radio" lcRadio value="c" /></lc-choice-card>
+      </lc-radio-group>
+    `,
+  })
+  class TileHostComponent {}
+
+  async function setupTiles() {
+    const fixture = TestBed.createComponent(TileHostComponent);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    return {
+      element,
+      cards: Array.from(element.querySelectorAll<HTMLElement>('lc-choice-card')),
+      radios: Array.from(element.querySelectorAll<HTMLInputElement>('input[type=radio]')),
+    };
+  }
+
+  it('CA-1 : l\'icône est décorative (aria-hidden) et le nom accessible reste le titre', async () => {
+    const { element, cards, radios } = await setupTiles();
+    const icon = cards[0].querySelector('lc-icon')!;
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.hasAttribute('aria-label')).toBe(false);
+    expect(icon.querySelector('svg')).not.toBeNull();
+    expect(textOf(element, radios[0].getAttribute('aria-labelledby'))).toBe('Fuite');
+  });
+
+  it('CA-1 : sans icon, aucune icône n\'est rendue', async () => {
+    const { cards } = await setupTiles();
+    expect(cards[1].querySelector('lc-icon')).toBeNull();
+  });
+
+  it('CA-2 : layout tile ajoute la classe de tuile ; row (défaut) non', async () => {
+    const { cards } = await setupTiles();
+    expect(cards[0].classList).toContain('lc-choice-card--tile');
+    expect(cards[2].classList).not.toContain('lc-choice-card--tile');
+  });
+
+  it('CA-2 : en tuile, le radio natif (donc le clavier du groupe), le nom de groupe, le clic et la valeur restent les mêmes', async () => {
+    const { cards, radios } = await setupTiles();
+    expect(radios[0].name).toBe(radios[1].name);
+    expect(radios[0].closest('label')).not.toBeNull();
+    cards[1].querySelector<HTMLElement>('.lc-choice-card__title')!.click();
+    expect(radios[1].checked).toBe(true);
+    expect(radios[1].value).toBe('b');
+    radios[0].click();
+    expect(radios[0].checked).toBe(true);
+    expect(radios[1].checked).toBe(false);
+  });
+});
+
 interface CssRule {
   readonly selector: string;
   /** Conditions `@media` imbriquées, de la plus externe à la plus interne (vide : hors média). */

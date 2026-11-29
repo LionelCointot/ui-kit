@@ -52,6 +52,8 @@ test('CA-15 : aucune valeur de mouvement en dur dans les fichiers de mouvement',
 // « permanent » = constante propre au composant ou seuil de geste, admis par l'ADR 0011 décision 6 (constante nommée et documentée).
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 const ANGULAR = path.join(root, 'packages', 'angular');
+// Exclu : `src/lib/icon/default-icons.ts` est généré (tracés SVG Lucide) ; un tracé comme « 2s » ou « 3.5s » n'est pas une durée.
+const GENERATED = 'src/lib/icon/default-icons.ts';
 const VAR_OR_INTERPOLATION = /var\(--lc-[^()]*(?:\([^()]*\)[^()]*)*\)|\$\{[^}]*\}/g;
 // Un motif par nature de valeur ; `ts: true` = fichiers .ts seulement ; `unlessTransform` : déjà couvert par « transform numérique » sur la même ligne.
 const MOTIFS = {
@@ -101,7 +103,7 @@ export function scanSource(file, source) {
   return hits;
 }
 
-const sourceFiles = () => readdirSync(ANGULAR, { recursive: true }).map(String).filter((f) => /\.(css|ts)$/.test(f) && !/(^|\/)(node_modules|dist|testing)\//.test(f) && !/\.(spec|stories|d)\.ts$/.test(f)).sort();
+const sourceFiles = () => readdirSync(ANGULAR, { recursive: true }).map(String).filter((f) => f !== GENERATED && /\.(css|ts)$/.test(f) && !/(^|\/)(node_modules|dist|testing)\//.test(f) && !/\.(spec|stories|d)\.ts$/.test(f)).sort();
 
 // Liste blanche. `contient` : fragment de la ligne ; `tache` : Tn de §11 qui doit supprimer l'entrée, ou « permanent ».
 const WHITELIST = [

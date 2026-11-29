@@ -1,6 +1,7 @@
 import { Component, input, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
+import { LcRevealDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
 import { LcChoiceCardComponent, LcRadioGroupComponent, LcRadioDirective } from '@lionelcointot/ui-angular/forms';
 
 const OPTIONS = [
@@ -68,6 +69,20 @@ export const Stacked: Story = {
 export const Inline: Story = {
   parameters: fixedExample,
   render: () => ({ template: `<lc-choice-card-demo orientation="horizontal" />` }),
+};
+
+/** Large vertical tiles with an icon on top (`layout="tile"`), revealed in cascade by `lcStagger` / `lcReveal="card"`. */
+export const TilesWithIcon: Story = {
+  name: 'Tuiles avec icône',
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcRevealDirective, LcStaggerDirective] })],
+  render: () => ({
+    template: `<lc-radio-group legend="Type de demande" orientation="horizontal" lcStagger>
+      <lc-choice-card lcReveal="card" layout="tile" icon="info" title="Information" description="Une question sur votre dossier."><input type="radio" lcRadio value="info" /></lc-choice-card>
+      <lc-choice-card lcReveal="card" layout="tile" icon="settings" title="Réglage" description="Un paramètre à ajuster."><input type="radio" lcRadio value="settings" checked /></lc-choice-card>
+      <lc-choice-card lcReveal="card" layout="tile" icon="search" title="Recherche" description="Retrouver un document."><input type="radio" lcRadio value="search" /></lc-choice-card>
+    </lc-radio-group>`,
+  }),
 };
 
 /** Disabled cards, one of them checked. */
