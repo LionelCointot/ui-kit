@@ -38,7 +38,7 @@ export class LcTooltipPanelComponent {
 }
 
 /**
- * Info-bulle : `<button [lcTooltip]="'Dupliquer'">`. Apparaît au survol et au focus après 500 ms, disparaît sur Échap,
+ * Info-bulle : `<button [lcTooltip]="'Dupliquer'">`. Apparaît au survol et au focus clavier (`:focus-visible`) après 500 ms, disparaît sur Échap,
  * à la perte du focus ou à la sortie du pointeur (qui peut passer sur la bulle), reliée par `aria-describedby`. Elle ne porte jamais d'information indispensable (inaccessible au toucher).
  */
 @Directive({
@@ -46,7 +46,7 @@ export class LcTooltipPanelComponent {
   host: {
     '[attr.aria-describedby]': 'describedBy()',
     '(mouseenter)': 'scheduleShow()',
-    '(focusin)': 'scheduleShow()',
+    '(focusin)': 'onFocusin()',
     '(mouseleave)': 'hideSoon()',
     '(focusout)': 'hide()',
     '(keydown.escape)': 'hide()',
@@ -65,6 +65,11 @@ export class LcTooltipDirective {
   constructor() {
     // `hide()` annule aussi le délai d'affichage en cours : sinon l'info-bulle s'ouvrirait après la destruction.
     inject(DestroyRef).onDestroy(() => this.hide());
+  }
+
+  /** Seulement au focus visible (clavier) : un focus rendu par programme après un clic ou une fermeture de menu n'ouvre rien. */
+  protected onFocusin(): void {
+    if (this.element.nativeElement.matches(':focus-visible')) this.scheduleShow();
   }
 
   protected scheduleShow(): void {
