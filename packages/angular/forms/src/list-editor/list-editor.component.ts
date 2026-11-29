@@ -189,19 +189,19 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
                   <lc-icon name="grip-vertical" />
                 </button>
               }
+              @if (withIcons()) {
+                <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="icon"
+                  [disabled]="disabled()" [attr.aria-disabled]="row.blocked ? 'true' : null"
+                  [attr.aria-label]="row.changeIconLabel" (click)="requestIcon(row)">
+                  <lc-icon name="image" />
+                </button>
+              }
               @if (!row.locked) {
                 <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="rename"
                   [disabled]="disabled()" [attr.aria-disabled]="row.blocked ? 'true' : null"
                   [attr.aria-label]="row.renameLabel" (click)="startEdit(row)">
                   <lc-icon name="pencil" />
                 </button>
-                @if (withIcons()) {
-                  <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="icon"
-                    [disabled]="disabled()" [attr.aria-disabled]="row.blocked && !disabled() ? 'true' : null"
-                    [attr.aria-label]="row.changeIconLabel" (click)="requestIcon(row)">
-                    <lc-icon name="image" />
-                  </button>
-                }
                 <button #toggleSwitch lcSwitch data-command="toggle" [checked]="row.item.active" [disabled]="disabled()"
                   [attr.aria-disabled]="row.blocked || row.keepActive ? 'true' : null"
                   [extraDescribedBy]="row.keepActive ? row.reasonId : null" [attr.aria-label]="row.toggleLabel"

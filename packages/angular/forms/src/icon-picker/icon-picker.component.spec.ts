@@ -5,10 +5,11 @@ import { LcIconPickerComponent } from './icon-picker.component';
 
 @Component({
   imports: [LcIconPickerComponent],
-  template: `<lc-icon-picker ariaLabel="Icône" [families]="families()" [(value)]="value" />`,
+  template: `<lc-icon-picker ariaLabel="Icône" [families]="families()" [disabled]="disabled()" [(value)]="value" />`,
 })
 class HostComponent {
   readonly families = signal<readonly LcIconFamily[] | null>(null);
+  readonly disabled = signal(false);
   readonly value = signal<string | null>(null);
 }
 
@@ -27,7 +28,7 @@ describe('LcIconPickerComponent', () => {
     expect(radios().length).toBe(Object.keys(LC_ICON_CATALOG).length);
     const droplet = radios().find((radio) => radio.value === 'droplet')!;
     expect(droplet.getAttribute('aria-label')).toBe('Goutte');
-    expect(droplet.closest('section')!.getAttribute('aria-labelledby')).toBe(droplet.closest('section')!.querySelector('h4')!.id);
+    expect(droplet.closest('[role=group]')!.getAttribute('aria-labelledby')).toBe(droplet.closest('[role=group]')!.querySelector('h4')!.id);
   });
 
   it('CA-5 : choisir une icône met son nom dans la valeur', async () => {
@@ -49,5 +50,21 @@ describe('LcIconPickerComponent', () => {
     fixture.componentInstance.families.set(['water']);
     await fixture.whenStable();
     expect(radios().map((radio) => radio.value)).toEqual(['droplet', 'droplets']);
+  });
+
+  it('une value posée de l\'extérieur coche le bon radio', async () => {
+    const { fixture, radios } = await render();
+    fixture.componentInstance.value.set('zap');
+    await fixture.whenStable();
+    expect(radios().filter((radio) => radio.checked).map((radio) => radio.value)).toEqual(['zap']);
+  });
+
+  it('disabled : radios désactivés, valeur inchangée', async () => {
+    const { fixture, radios } = await render();
+    fixture.componentInstance.disabled.set(true);
+    await fixture.whenStable();
+    expect(radios().every((radio) => radio.disabled)).toBe(true);
+    radios()[0].click();
+    expect(fixture.componentInstance.value()).toBeNull();
   });
 });

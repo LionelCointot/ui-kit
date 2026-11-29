@@ -30,7 +30,7 @@ const NAMES_BY_FAMILY = Object.entries(LC_ICON_CATALOG).reduce((map, [name, { fa
   imports: [LcIconComponent],
   template: `
     @for (family of groups(); track family.key) {
-      <section class="lc-icon-picker__family" [attr.aria-labelledby]="family.titleId">
+      <div class="lc-icon-picker__family" role="group" [attr.aria-labelledby]="family.titleId">
         <h4 class="lc-icon-picker__title" [id]="family.titleId">{{ family.title }}</h4>
         <div class="lc-icon-picker__grid">
           @for (icon of family.icons; track icon.name) {
@@ -42,7 +42,7 @@ const NAMES_BY_FAMILY = Object.entries(LC_ICON_CATALOG).reduce((map, [name, { fa
             </label>
           }
         </div>
-      </section>
+      </div>
     }
   `,
   styleUrl: './icon-picker.component.css',
