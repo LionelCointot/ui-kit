@@ -108,3 +108,4 @@ Animation de `background-position` ou de `transform` d'un pseudo-élément, sans
 
 ## 13. Relectures et écarts
 - 2026-11-29, prototype T1 (`feat/reflet-rechargement`, `24b6351`, `bd26b98`) : bande grise sous les valeurs ; jugé raté (tache grise, rayures par colonne, rectangle visible). Décision D-3 : le texte brille.
+- 2026-11-29, prototype v2 (`f90d91f`, texte qui brille par `background-clip: text`, bande unique calée sur la fenêtre) : trop discret selon l'utilisateur, en clair comme en sombre. Décision D-4 : reflet plus marqué, la règle de 4,5:1 restant en vigueur ; piste : pic de la bande en couleur d'accent (changement de teinte) plutôt qu'en éclaircissement vers le fond.
