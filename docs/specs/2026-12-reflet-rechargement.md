@@ -10,6 +10,7 @@
 - **Décisions** (2026-11-29, utilisateur) :
   - D-1 « Reflet sur les valeurs » : les valeurs actuelles restent lisibles, un reflet clair les balaie lentement jusqu'à l'arrivée des nouvelles ;
   - D-2 tous les composants de données du kit qui ont l'état `stale`.
+  - D-3 (2026-11-29, après le prototype T1, utilisateur) : « le texte qui brille » : le reflet passe dans les chiffres et les mots eux-mêmes (dégradé du texte), rien autour. Le texte s'éclaircit au passage de la bande, mais jamais sous 4,5:1 (la couleur la plus claire de la bande est choisie pour garder ce contraste).
 - **Contrainte héritée** (décision du 2026-11-28) : le texte garde un contraste d'au moins 4,5:1 pendant le rechargement. C'est la raison pour laquelle l'atténuation à 60 % avait été remplacée par la barre.
 - **Taille** : Tâche (rendu commun d'un état existant, aucune API changée).
 - **Angles ouverts** :
@@ -77,7 +78,7 @@ Animation de `background-position` ou de `transform` d'un pseudo-élément, sans
 ## 8. Alternatives envisagées
 - **Squelette à la place des valeurs** : écarté par l'utilisateur.
 - **Reflet sur toute la carte** : écarté par l'utilisateur.
-- **Texte en dégradé (`background-clip: text`)** : écarté, parce que le texte pâlirait au passage de la bande (O2).
+- **Texte en dégradé (`background-clip: text`)** : d'abord écarté (O2), puis **retenu** par l'utilisateur après le prototype (D-3), avec une couleur de bande bornée pour garder 4,5:1. Le premier prototype (bande grise sous le texte, cellule par cellule) faisait tache et rayures.
 
 ## 9. Plan de test
 - Vitest : la classe `lc-reloading__value` est posée sur les zones de valeurs des huit composants quand `stale` est vrai et la donnée prête, et retirée ensuite.
@@ -106,3 +107,4 @@ Animation de `background-position` ou de `transform` d'un pseudo-élément, sans
 - Le reflet sur un fond de tuile pleine colorée (variante pleine de la carte) : la couleur du reflet suit le fond, avec un jeton par thème au besoin.
 
 ## 13. Relectures et écarts
+- 2026-11-29, prototype T1 (`feat/reflet-rechargement`, `24b6351`, `bd26b98`) : bande grise sous les valeurs ; jugé raté (tache grise, rayures par colonne, rectangle visible). Décision D-3 : le texte brille.
