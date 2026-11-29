@@ -69,3 +69,4 @@
 ## 7. Relectures et écarts
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
 |---|---|---|---|---|
+| 2026-11-29 | code-reviewer | K1 | approuvé avec réserves | Flèches du clavier en mode `tile` non testées en jsdom (radios natifs) : elles viennent du radio natif et seront vérifiées dans le parcours de bout en bout de copro-ticket (C5). |
