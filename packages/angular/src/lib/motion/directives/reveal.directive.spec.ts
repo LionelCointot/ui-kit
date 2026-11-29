@@ -40,6 +40,12 @@ function setup(running: boolean) {
   return { fixture, el, rank, end };
 }
 
+@Component({
+  imports: [LcRevealDirective],
+  template: `<main style="overflow-x: auto"><p id="a" lcReveal>a</p><p id="b" lcReveal>b</p></main><p id="out" lcReveal>hors main</p>`,
+})
+class MainHostComponent {}
+
 describe('LcRevealDirective', () => {
   afterEach(() => {
     delete (Element.prototype as { getAnimations?: unknown }).getAnimations;
@@ -114,6 +120,41 @@ describe('LcRevealDirective', () => {
     fixture.componentInstance.items.set([0, 1, 2, 3]);
     fixture.detectChanges();
     expect(rank('[data-i="3"]')).toBe('0');
+  });
+
+  describe('coupure latérale de main pendant la cascade', () => {
+    const mount = (running: boolean) => {
+      if (running) Object.defineProperty(Element.prototype, 'getAnimations', { configurable: true, value: () => [{}] });
+      const fixture = TestBed.createComponent(MainHostComponent);
+      fixture.detectChanges();
+      const main = fixture.nativeElement.querySelector('main') as HTMLElement;
+      const end = (id: string) => {
+        fixture.nativeElement.querySelector(id).dispatchEvent(Object.assign(new Event('animationend', { bubbles: true }), { animationName: 'lc-reveal-in' }));
+        fixture.detectChanges();
+      };
+      return { fixture, main, end };
+    };
+
+    it('compte les entrées en cours sur main, le retire avec la dernière, et ne touche pas au style du consommateur', () => {
+      const { main, end } = mount(true);
+      expect(main.dataset['lcRevealing']).toBe('2');
+      end('#a');
+      expect(main.dataset['lcRevealing']).toBe('1');
+      end('#b');
+      expect(main.dataset['lcRevealing']).toBeUndefined();
+      expect(main.getAttribute('style')).toBe('overflow-x: auto;');
+    });
+
+    it('retire aussi sa part quand l\'élément est détruit en cours de route', () => {
+      const { fixture, main } = mount(true);
+      fixture.destroy();
+      expect(main.dataset['lcRevealing']).toBeUndefined();
+    });
+
+    it('ne pose rien sans animation (mouvement réduit)', () => {
+      const { main } = mount(false);
+      expect(main.dataset['lcRevealing']).toBeUndefined();
+    });
   });
 
   describe('rendu serveur simulé', () => {
