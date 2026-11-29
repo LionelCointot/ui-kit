@@ -94,6 +94,21 @@ p {
   margin-block-start: var(--lc-sys-space-2);
 }
 
+/* Visuel extensible : le pied ne s'ancre plus en bas (il suit le chiffre), le visuel prend la hauteur restante. */
+:host(.lc-kpi-card--visual-fill) .lc-kpi-card__footer {
+  margin-block-start: 0;
+}
+
+:host(.lc-kpi-card--visual-fill) .lc-kpi-card__visual {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+:host(.lc-kpi-card--visual-fill) .lc-kpi-card__visual > * {
+  flex: 1 1 auto;
+}
+
 /* Forme lien : la zone cliquable (::after de l'ancre, feuille globale) couvre la carte ; chevron en fin de pied. */
 :host(.lc-kpi-card--linked) {
   position: relative;

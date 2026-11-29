@@ -221,6 +221,19 @@ export const Horizontal: Story = {
   }),
 };
 
+/** `visualFill`: a vertical card stretched by its grid gives the remaining height to `[lcKpiVisual]`, right under the variation, instead of opening a gap above the footer (the row footer alignment no longer applies to it). */
+export const VisualFill: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    props: { delta: FILLED_DELTA },
+    template: `<div style="display:grid;gap:var(--lc-sys-space-4);grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch;max-width:48rem">
+      <lc-kpi-card [visualFill]="true" label="Demandes ouvertes" [value]="42" format="integer" [delta]="delta" hint="Depuis lundi">
+        <div lcKpiVisual id="visual" style="flex:1;min-block-size:var(--lc-sys-control-height-md);border-radius:var(--lc-sys-radius-md);background:var(--lc-sys-color-surface-sunken)"></div>
+      </lc-kpi-card>
+      <div style="min-block-size:16rem;border-radius:var(--lc-sys-radius-xl);background:var(--lc-sys-color-surface-sunken)"></div></div>`,
+  }),
+};
+
 /** Tiles of different content heights in one row: the footers line up on the bottom edge. */
 export const Row: Story = {
   parameters: fixedExample,

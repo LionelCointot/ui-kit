@@ -90,12 +90,17 @@ export class LcKpiCardComponent {
   readonly fillMode = input<'outline' | 'solid'>('outline');
   /** `horizontal` : libellé et pied à gauche, chiffre à droite, suivi du chevron en forme lien (même rangée). */
   readonly layout = input<'vertical' | 'horizontal'>('vertical');
+  /**
+   * Carte verticale étirée par sa grille : le pied reste sous le chiffre et `[lcKpiVisual]` prend la hauteur restante (un `lc-chart-frame` y garde son lien « Voir les données » en bas).
+   * L'alignement des pieds d'une rangée ne s'applique alors plus à cette carte.
+   */
+  readonly visualFill = input(false, { transform: booleanAttribute });
 
   /** Ancre projetée : toute la carte devient le lien (le nom accessible passe de la carte à l'ancre). */
   protected readonly link = contentChild(LcKpiCardLinkDirective);
 
   protected readonly variantClass = computed(
-    () => `lc-kpi-card--${this.fillMode()} lc-kpi-card--${this.themeColor()} lc-kpi-card--${this.layout()}${this.link() ? ' lc-kpi-card--linked' : ''}`,
+    () => `lc-kpi-card--${this.fillMode()} lc-kpi-card--${this.themeColor()} lc-kpi-card--${this.layout()}${this.link() ? ' lc-kpi-card--linked' : ''}${this.visualFill() ? ' lc-kpi-card--visual-fill' : ''}`,
   );
 
   /** Une valeur numérique sans texte libre : le chiffre compte jusqu'à elle (`lcCountUp`) et flashe à chaque changement. */
