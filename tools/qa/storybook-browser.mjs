@@ -148,7 +148,8 @@ async function skeletonHeights(browser, base) {
       const context = await browser.newContext({ viewport: { width, height: 800 } });
       const page = await context.newPage();
       await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
-      await page.waitForSelector('[data-qa-state="loading"], #error-message', { state: 'attached', timeout: 20000 }).catch(() => {});
+      // `#error-message` est dans le HTML d'iframe.html avant tout rendu : l'attendre ne prouvait rien. On attend les deux composants, ou l'écran d'erreur de Storybook.
+      await page.waitForFunction(() => document.body.classList.contains('sb-show-errordisplay') || ['loading', 'three'].every((state) => document.querySelector(`[data-qa-state="${state}"]`)?.firstElementChild), null, { timeout: 30000 }).catch(() => {});
       await settled(page).catch(() => {});
       const m = await page.evaluate(() => {
         const host = (state) => document.querySelector(`[data-qa-state="${state}"]`)?.firstElementChild ?? null;
