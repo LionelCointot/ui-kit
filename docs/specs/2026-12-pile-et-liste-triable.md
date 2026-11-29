@@ -1,6 +1,6 @@
 # Spec : pile de cartes et liste triable
 
-- **Statut** : Validée le 2026-11-29 (« Oui »)
+- **Statut** : Implémentée le 2026-11-29 (kit : main `40a8698` ; copro-ticket : PR #13)
 - **Auteur** : session principale
 - **Date** : 2026-11-29
 - **ADR liés** : 0009 (cible navigateurs, CDK par défaut), 0010 (options groupées), 0011 (mouvement)
@@ -131,29 +131,29 @@ Tout est automatique, et rien ne mesure de pixels (règles du 2026-11-29).
   - les parcours existants du Paramétrage et du tableau de bord passent, adaptés au glisser s'ils utilisaient les flèches.
 
 ## 10. Critères d'acceptation
-- [ ] CA-1 (O1) : avec `rows` cartes ou moins, `lc-card-stack` les pose à plat, sans pile, sans carrousel ni annonce.
-- [ ] CA-2 (O1) : avec plus de `rows` cartes, un défilement vers le haut (molette ou doigt) avance d'une rangée, et vers le bas recule d'une rangée ; au bout, le geste n'est pas retenu (`defaultPrevented` faux) et aucune position ne change.
-- [ ] CA-3 (O1) : flèches bas et haut sur une carte : avance ou recul d'une rangée, focus sur une carte visible ; les cartes hors des rangées visibles sont `inert`.
-- [ ] CA-4 (O1) : la pile a `role="group"`, une `aria-roledescription` et un nom tirés de `LC_LABELS` ; chaque changement de position est annoncé dans une région de lecture.
-- [ ] CA-5 (O1) : mouvement réduit : aucune animation n'est créée et le geste ne déplace rien pendant qu'il dure ; la position change quand même à la fin du geste.
-- [ ] CA-6 (O1) : cartes ajoutées ou retirées : la position reste dans les bornes ; à `rows` cartes ou moins, la pile revient à plat.
-- [ ] CA-6b (O1) : un geste interrompu (`touchcancel`) laisse la position inchangée ; un geste horizontal est rendu à la page ; si la carte qui a le focus sort, le focus passe à la première carte visible.
-- [ ] CA-6c (O1, O2) : la hauteur de la pile se calcule sur les seules cartes du repos (`restBlockSize`, testée sur des nombres) et ne change pas après un changement de position (`ResizeObserver` simulé) ; aucune mesure de pixels.
-- [ ] CA-6d (O1) : dans la pile, une carte reste un lien : son activation suit son `href` (la file filtrée, dans copro-ticket).
-- [ ] CA-7 (O2) : dans copro-ticket, les tuiles du bloc « À traiter » sont dans `lc-card-stack` avec `rows` = 3.
-- [ ] CA-8 (O3) : `lc-list-editor` n'a plus de boutons « monter » ni « descendre » ; chaque ligne mobile a une poignée.
-- [ ] CA-9 (O3) : au clavier, sur la poignée : Espace saisit, flèches haut et bas déplacent sans émettre, Espace pose → un seul `move` `{ id, index }` ; Échap annule sans `move` ; chaque étape est annoncée ; Alt + flèche déplace d'un cran et émet tout de suite.
-- [ ] CA-10 (O3) : un dépôt du CDK à un nouvel index émet `move` `{ id, index }` et l'ordre local suit jusqu'au prochain `items()` ; au même index ou hors de la liste, rien ; poignées inactives si `busy` ou `disabled` ; une ligne `locked` reste réordonnable.
-- [ ] CA-11 (O3) : une ligne `pinned` n'a pas de poignée, et aucun déplacement ne la franchit.
-- [ ] CA-12 (O4) : aucune ligne n'affiche de badge « Désactivé » ; le badge d'une ligne `locked` reste.
-- [ ] CA-13 (O5) : dans copro-ticket, « Autre » est `pinned`, le Paramétrage ne contient plus de `::ng-deep`, et l'ordre envoyé à l'API suit l'index reçu (cas écrits à la main : première ligne vers la 3e place, dernière ligne mobile vers la 1re).
-- [ ] CA-14 (tout) : `npm run catalogue:check` et `npm run qa` du kit verts, hors échecs connus listés dans la tâche #36 du jalon J2 (`axe-autres` : curseur désactivé et theme-builder ; `motion` CA-31 de `layout-app-shell--animation`) ; `scripts/check.sh` de copro-ticket complet et vert.
+- [x] CA-1 (O1) : avec `rows` cartes ou moins, `lc-card-stack` les pose à plat, sans pile, sans carrousel ni annonce.
+- [x] CA-2 (O1) : avec plus de `rows` cartes, un défilement vers le haut (molette ou doigt) avance d'une rangée, et vers le bas recule d'une rangée ; au bout, le geste n'est pas retenu (`defaultPrevented` faux) et aucune position ne change.
+- [x] CA-3 (O1) : flèches bas et haut sur une carte : avance ou recul d'une rangée, focus sur une carte visible ; les cartes hors des rangées visibles sont `inert`.
+- [x] CA-4 (O1) : la pile a `role="group"`, une `aria-roledescription` et un nom tirés de `LC_LABELS` ; chaque changement de position est annoncé dans une région de lecture.
+- [x] CA-5 (O1) : mouvement réduit : aucune animation n'est créée et le geste ne déplace rien pendant qu'il dure ; la position change quand même à la fin du geste.
+- [x] CA-6 (O1) : cartes ajoutées ou retirées : la position reste dans les bornes ; à `rows` cartes ou moins, la pile revient à plat.
+- [x] CA-6b (O1) : un geste interrompu (`touchcancel`) laisse la position inchangée ; un geste horizontal est rendu à la page ; si la carte qui a le focus sort, le focus passe à la première carte visible.
+- [x] CA-6c (O1, O2) : la hauteur de la pile se calcule sur les seules cartes du repos (`restBlockSize`, testée sur des nombres) et ne change pas après un changement de position (`ResizeObserver` simulé) ; aucune mesure de pixels.
+- [x] CA-6d (O1) : dans la pile, une carte reste un lien : son activation suit son `href` (la file filtrée, dans copro-ticket).
+- [x] CA-7 (O2) : dans copro-ticket, les tuiles du bloc « À traiter » sont dans `lc-card-stack` avec `rows` = 3.
+- [x] CA-8 (O3) : `lc-list-editor` n'a plus de boutons « monter » ni « descendre » ; chaque ligne mobile a une poignée.
+- [x] CA-9 (O3) : au clavier, sur la poignée : Espace saisit, flèches haut et bas déplacent sans émettre, Espace pose → un seul `move` `{ id, index }` ; Échap annule sans `move` ; chaque étape est annoncée ; Alt + flèche déplace d'un cran et émet tout de suite.
+- [x] CA-10 (O3) : un dépôt du CDK à un nouvel index émet `move` `{ id, index }` et l'ordre local suit jusqu'au prochain `items()` ; au même index ou hors de la liste, rien ; poignées inactives si `busy` ou `disabled` ; une ligne `locked` reste réordonnable.
+- [x] CA-11 (O3) : une ligne `pinned` n'a pas de poignée, et aucun déplacement ne la franchit.
+- [x] CA-12 (O4) : aucune ligne n'affiche de badge « Désactivé » ; le badge d'une ligne `locked` reste.
+- [x] CA-13 (O5) : dans copro-ticket, « Autre » est `pinned`, le Paramétrage ne contient plus de `::ng-deep`, et l'ordre envoyé à l'API suit l'index reçu (cas écrits à la main : première ligne vers la 3e place, dernière ligne mobile vers la 1re).
+- [x] CA-14 (tout) : `npm run catalogue:check` et `npm run qa` du kit verts, hors échecs connus listés dans la tâche #36 du jalon J2 (`axe-autres` : curseur désactivé et theme-builder ; `motion` CA-31 de `layout-app-shell--animation`) ; `scripts/check.sh` de copro-ticket complet et vert.
 
 ## 11. Découpage en tâches
-- [ ] T1 (kit, `lc-card-stack`) : composant, directive `lcCardStackItem`, jetons, libellés, stories (dont une « 5 cartes » et une « 3 cartes »), tests unitaires (S à M, CA-1 à CA-6).
-- [ ] T2 (kit, `lc-list-editor`) : poignée et CDK, déplacement au clavier, contrat `move`, `pinned`, retrait des flèches et du badge « Désactivé », stories et tests mis à jour (M, CA-8 à CA-12).
-- [ ] T3 (kit) : catalogue régénéré, `npm run qa`, fusion sur main du kit (S, CA-14 en partie).
-- [ ] T4 (copro-ticket) : `deps:refresh` ; pile dans le bloc « À traiter » ; « Autre » épinglé, surcharges retirées, traduction de l'index ; tests ; `scripts/check.sh` (S, CA-7, CA-13, CA-14).
+- [x] T1 (kit, `lc-card-stack`) : composant, directive `lcCardStackItem`, jetons, libellés, stories (dont une « 5 cartes » et une « 3 cartes »), tests unitaires (S à M, CA-1 à CA-6).
+- [x] T2 (kit, `lc-list-editor`) : poignée et CDK, déplacement au clavier, contrat `move`, `pinned`, retrait des flèches et du badge « Désactivé », stories et tests mis à jour (M, CA-8 à CA-12).
+- [x] T3 (kit) : catalogue régénéré, `npm run qa`, fusion sur main du kit (S, CA-14 en partie).
+- [x] T4 (copro-ticket) : `deps:refresh` ; pile dans le bloc « À traiter » ; « Autre » épinglé, surcharges retirées, traduction de l'index ; tests ; `scripts/check.sh` (S, CA-7, CA-13, CA-14).
 
 ## 12. Risques et questions ouvertes
 - **Choix par défaut, tranchés par la session principale à la relecture (à contester à la validation)** : nom `lc-card-stack` et `lc-list-editor` gardé ; `rows`, `position = model(0)` ; annonce de la maquette D ; Espace seul pour saisir et poser, Alt + flèche gardé ; `pinned` réservé à la fin de liste ; pas d'essai du défilement natif.
@@ -168,3 +168,11 @@ Tout est automatique, et rien ne mesure de pixels (règles du 2026-11-29).
 | 2026-11-29 | `cadreur` | spec | Écarts, intégrés | Annonce de la maquette, Espace seul, `positionChange` remplacé par `position = model(0)`, `pinned` en fin de liste, CA de hauteur fixe, de lien, de geste interrompu ; liste des échecs connus nommée dans CA-14. |
 | 2026-11-29 | `qa-engineer` | plan de test | Constats intégrés | CA-6b à CA-6d, CA-9 et CA-10 complétés ; suite navigateur pour le geste réel ; tests à réécrire : `list-editor.component.spec.ts` (kit), `settings-lists.component.spec.ts` (copro-ticket) ; l'e2e du Paramétrage ne change pas. |
 | 2026-11-29 | `architect` | conception | Réserves, intégrées | Propriétaire de `transform` et `opacity` (pile, CDK) et précision de l'ADR 0011 ; ordre local et `move` à la pose ; index dans `items` ; `restBlockSize` ; décision au premier `touchmove` ; défilement natif écarté au §8 ; tests statiques. |
+| 2026-11-29 | `code-reviewer` | T1, T2, T4 | Approuvé, réserves traitées (T1, T2) | T1 : clic avalé après un glisser (l'écouteur de capture n'écoutait pas), molette d'une rangée par rafale, constante morte retirée. T2 : icône `grip-vertical` ajoutée au kit, `dragging` remis à faux au dépôt, Alt + flèche en pleine saisie pose la ligne. T4 : `republished` peut-être redondant, garde de `findIndex`, laissés pour plus tard. |
+
+**Écarts constatés à l'implémentation** (2026-11-29) :
+- `lc-card-stack` porte `lcReveal` par `hostDirectives` comme `lc-card` : déclaré dans `HOST_ENTERS` de `tools/qa/motion-reveal.static.test.mjs`.
+- CA-5 en Vitest : jsdom n'a pas `getAnimations` ; le test espionne `Element.prototype.animate`. Les animations CSS réelles ne sont vérifiées qu'en navigateur (suite `card-stack-sortable`).
+- `lc-list-editor` : refuser un `move` demande de republier une **copie** de `items` (la même référence ne réinitialise pas l'ordre local).
+- CA-14 : `npm run qa` après fusion, seuls échecs préexistants (`axe-autres` contrastes, `motion` `layout-app-shell--animation`, `perf` `lc-tree-table` et `unit` CA-T15 sous charge) ; un premier `ng test` sur main fusionnée a eu 4 échecs non reproduits au second passage (2 800 tests verts).
+- Le glisser réel n'est prouvé qu'en Chromium (souris, doigt émulé), pas sur un vrai iPhone.
