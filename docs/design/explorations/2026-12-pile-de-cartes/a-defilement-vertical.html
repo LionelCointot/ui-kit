@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="harmonie-clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A : la pile tourne au défilement vertical</title>
+<link rel="stylesheet" href="commun.css">
+</head>
+<body>
+<main class="page">
+  <p><a href="index.html">Retour aux trois directions</a></p>
+  <h1>Direction A : la pile tourne au défilement vertical</h1>
+  <form class="controles" id="controles" onsubmit="return false"></form>
+  <div class="scene">
+    <div class="cadre" id="cadre">
+      <section class="bloc" aria-labelledby="t"><h2 id="t">À traiter</h2><div class="acts" id="acts"></div></section>
+    </div>
+    <div class="note">
+      <h2>Comportement</h2>
+      <p>La 3e tuile devient le dessus d'une pile ; les suivantes dépassent par leur bord. Molette ou glisser vers le haut : la carte de devant s'envole et la suivante prend sa place ; vers le bas : elle revient. La pile ne boucle pas, pour ne jamais retenir le défilement de la page (en bout de pile, la page défile). La 1re et la 2e tuile ne bougent pas. Toucher la carte de devant ouvre la file filtrée.</p>
+      <dl>
+        <dt>Accessibilité</dt>
+        <dd>La pile est un <code>role="group"</code> nommé « pile de tuiles » (<code>aria-roledescription</code>) dont le nom dit combien de tuiles elle contient. Seule la carte de devant est atteignable (les autres sont <code>inert</code>). Tab l'atteint ; flèches haut et bas changent de carte et gardent le focus dessus. Le texte sous la pile dit combien de tuiles restent dessous ; une zone <code>role="status"</code> annonce « Non lues, 9. Tuile 2 sur 3 de la pile » au défilement.</dd>
+        <dt>Mouvement réduit</dt>
+        <dd>Plus de glissement : la carte de devant change instantanément. Le défilement, les flèches et le texte restent.</dd>
+        <dt>3 tuiles ou moins</dt>
+        <dd>Aucune pile : les tuiles sont à plat, rien de plus à l'écran, aucune annonce.</dd>
+      </dl>
+    </div>
+  </div>
+  <p class="etat" id="etat" role="status">Ouvre la file filtrée : cliquez une tuile.</p>
+  <p class="sr" id="annonce" role="status"></p>
+</main>
+<script src="commun.js"></script>
+<script>
+demarrer((acts, ts) => {
+  const reste = base(acts, ts);
+  if (!reste) return;
+  const deck = document.createElement('div');
+  deck.className = 'deck';
+  deck.setAttribute('role', 'group');
+  deck.setAttribute('aria-roledescription', 'pile de tuiles');
+  deck.setAttribute('aria-label', `Pile de ${reste.length} tuiles, la première en haut`);
+  const els = reste.map((t, i) => tuile(t, i + 1));
+  deck.append(...els);
+  const info = document.createElement('p');
+  info.className = 'pile-info';
+  const slot = document.createElement('div');
+  slot.className = 'slot';
+  slot.append(deck, info);
+  acts.append(slot);
+  let f = 0;
+  const dernier = reste.length - 1;
+  const maj = () => {
+    els.forEach((e, i) => { const d = i - f; e.dataset.d = d < 0 ? -1 : Math.min(d, 3); e.inert = d !== 0; });
+    const n = dernier - f;
+    info.textContent = n ? `${n} autre${n > 1 ? 's' : ''} dessous · défilez ou touches ↑ ↓` : 'Dernière tuile de la pile · remontez pour revenir';
+  };
+  const aller = (dir) => {
+    const g = f + dir;
+    if (g < 0 || g > dernier) return false;
+    const clavier = deck.contains(document.activeElement);
+    f = g;
+    maj();
+    if (clavier) els[f].focus();
+    else $('#annonce').textContent = `${reste[f].label}, ${reste[f].valeur}. Tuile ${f + 1} sur ${reste.length} de la pile.`;
+    return true;
+  };
+  maj();
+  let dernierPas = 0;
+  deck.addEventListener('wheel', (e) => {
+    const dir = Math.sign(e.deltaY);
+    if (!dir || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (dir > 0 ? f >= dernier : f <= 0)) return; // la page défile
+    e.preventDefault();
+    if (performance.now() - dernierPas > 350) { dernierPas = performance.now(); aller(dir); }
+  }, { passive: false });
+  swipe(deck, aller, (dir) => (dir > 0 ? f < dernier : f > 0));
+  deck.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); aller(e.key === 'ArrowDown' ? 1 : -1); }
+  });
+});
+</script>
+</body>
+</html>

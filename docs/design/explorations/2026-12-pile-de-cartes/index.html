@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="harmonie-clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pile de cartes : trois directions pour le bloc « À traiter »</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+  .dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--lc-sys-space-4)}
+  .dirs .kpi{block-size:auto;gap:var(--lc-sys-space-2)}
+  .dirs h2{font-size:var(--lc-sys-font-size-lg);color:var(--lc-sys-color-on-surface)}
+  .dirs p{font-size:var(--lc-sys-font-size-sm)}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Pile de cartes pour « À traiter » : trois directions</h1>
+  <p>Le bloc a la place pour 3 tuiles ; les suivantes s'empilent derrière la 3e. Chaque page est interactive (molette, glisser, clavier) et propose 2 à 5 tuiles, deux largeurs et le mouvement réduit. Valeurs et 5e tuile d'exemple.</p>
+  <div class="dirs">
+    <a class="kpi" href="a-defilement-vertical.html"><h2>A. La pile tourne</h2><p>Molette ou glisser vertical : la carte de devant s'envole, la suivante la remplace. Le plus proche des notifications iOS.</p><p>Limite : on ne voit qu'une carte à la fois, les autres sont cachées.</p></a>
+    <a class="kpi" href="b-deroule.html"><h2>B. La pile se déroule</h2><p>Pile fermée au repos ; un défilement ou un bouton la déplie en liste complète dans le bloc, puis elle se replie.</p><p>Limite : deux états à gérer, et une liste qui défile dans le bloc.</p></a>
+    <a class="kpi" href="c-horizontal-points.html"><h2>C. Carrousel à points</h2><p>La 3e place devient une bande qui glisse de côté, avec des points. Standard connu de tous.</p><p>Limite : plus de superposition, donc plus l'effet demandé.</p></a>
+    <a class="kpi" href="d-carrousel-vertical.html"><h2>D. Carrousel vertical</h2><p>Trois rangées ; la liste monte d'une rangée en suivant la molette ou le doigt, la tuile du haut sort, la pile du bas se réduit. Pas de boucle.</p><p>Limite : le bloc raccourcit quand « À qualifier » sort.</p></a>
+  </div>
+</main>
+</body>
+</html>

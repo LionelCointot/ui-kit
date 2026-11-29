@@ -204,6 +204,25 @@ lc-form-field [lcSuffix] {
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
 
+/* ---------- lc-card-stack : cartes projetées [lcCardStackItem] ; la pile règle leur transform et leur opacity ---------- */
+.lc-card-stack--stacked > .lc-card-stack__item {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  transform-origin: 50% 100%;
+}
+
+/* La transition n'existe qu'une fois la pile affichée, et jamais pendant le suivi du doigt ni en mouvement réduit. */
+.lc-card-stack--ready:not(.lc-card-stack--tracking) > .lc-card-stack__item {
+  transition: transform var(--lc-sys-duration-move) var(--lc-sys-easing-standard), opacity var(--lc-sys-duration-move) var(--lc-sys-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-card-stack--ready > .lc-card-stack__item {
+    transition: none;
+  }
+}
+
 /* ---------- Surcouches CDK (dialogues, menus) : panneaux hors des composants, donc styles globaux ---------- */
 .cdk-overlay-container {
   z-index: var(--lc-sys-z-overlay);
