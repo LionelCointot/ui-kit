@@ -79,7 +79,7 @@ const meta: Meta<LcListEditorComponent> = {
   decorators: [moduleMetadata({ imports: [LcListEditorComponent, LcFormFieldComponent, ListEditorDemoComponent] })],
   args: {
     minActive: 0, maxLength: null, addLabel: 'Nouvel élément', addButtonLabel: 'Ajouter', addError: null, emptyText: 'Aucun élément.',
-    listLabel: 'Liste des éléments', disabled: false, busy: false, ariaLabel: 'Éléments',
+    listLabel: 'Liste des éléments', disabled: false, busy: false, ariaLabel: 'Éléments', withIcons: false,
   },
   argTypes: {
     maxLength: { control: 'number' },
@@ -90,6 +90,7 @@ const meta: Meta<LcListEditorComponent> = {
     rename: { action: 'rename' },
     move: { action: 'move' },
     toggle: { action: 'toggle' },
+    iconRequest: { action: 'iconRequest' },
   },
 };
 export default meta;
@@ -111,7 +112,7 @@ export const Playground: Story = {
       <div style="max-width:40rem">
         <lc-list-editor [items]="items" [minActive]="minActive" [maxLength]="maxLength" [addLabel]="addLabel"
           [addButtonLabel]="addButtonLabel" [addError]="addError" [emptyText]="emptyText" [listLabel]="listLabel"
-          [disabled]="disabled" [busy]="busy" [ariaLabel]="ariaLabel" (add)="add($event)" (rename)="rename($event)"
+          [disabled]="disabled" [busy]="busy" [ariaLabel]="ariaLabel" [withIcons]="withIcons" (iconRequest)="iconRequest($event)" (add)="add($event)" (rename)="rename($event)"
           (move)="move($event)" (toggle)="toggle($event)" />
       </div>`,
   }),
@@ -119,6 +120,17 @@ export const Playground: Story = {
 
 /** Three items, one of them disabled (its switch is off and its label dimmed). */
 export const Short: Story = fixed(SHORT);
+
+/** `withIcons`: each row starts with its icon (none when absent or unknown to the registry) and a button emits `iconRequest { id }`: the application opens its `lc-icon-picker`. */
+export const WithIcons: Story = fixed(
+  [
+    { id: 'a', label: 'Eau', active: true, icon: 'droplet' },
+    { id: 'b', label: 'Électricité', active: true, icon: 'zap' },
+    { id: 'c', label: 'Sans icône', active: true },
+    { id: 'd', label: 'Chauffage', active: false, icon: 'flame' },
+  ],
+  'withIcons',
+);
 
 /** A locked item cannot be renamed or disabled but can be reordered; the reason comes from the application. */
 export const LockedRow: Story = fixed([...SHORT, { id: 'p', label: 'Toujours présent', active: true, locked: true, lockedReason: 'Fourni par le système, il ne peut pas être modifié.' }]);

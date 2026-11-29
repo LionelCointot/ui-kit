@@ -31,3 +31,4 @@ export * from './slider/slider.component';
 export * from './file-upload/file-upload.component';
 export * from './message-composer/message-composer.component';
 export * from './list-editor/list-editor.component';
+export * from './icon-picker/icon-picker.component';

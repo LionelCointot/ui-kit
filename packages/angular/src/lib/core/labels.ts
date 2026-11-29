@@ -95,6 +95,7 @@ export interface LcLabels {
   readonly listEditorDropped: (label: string, position: number, total: number) => string;
   readonly listEditorGrabCancelled: (label: string, position: number) => string;
   readonly listEditorRename: (label: string) => string;
+  readonly listEditorChangeIcon: (label: string) => string;
   readonly listEditorRenameField: (label: string) => string;
   readonly listEditorSave: string;
   readonly listEditorToggle: (label: string) => string;
@@ -720,6 +721,7 @@ export const LC_LABELS_FR: LcLabels = {
   listEditorDropped: (label, position, total) => `${label} posé, position ${position} sur ${total}.`,
   listEditorGrabCancelled: (label, position) => `Déplacement annulé, ${label} reste en position ${position}.`,
   listEditorRename: (label) => `Renommer ${label}`,
+  listEditorChangeIcon: (label) => `Changer l'icône de ${label}`,
   listEditorRenameField: (label) => `Nouveau nom de ${label}`,
   listEditorSave: 'Enregistrer',
   listEditorToggle: (label) => `Actif : ${label}`,
@@ -972,6 +974,7 @@ export const LC_LABELS_EN: LcLabels = {
   listEditorDropped: (label, position, total) => `${label} dropped, position ${position} of ${total}.`,
   listEditorGrabCancelled: (label, position) => `Move cancelled, ${label} stays at position ${position}.`,
   listEditorRename: (label) => `Rename ${label}`,
+  listEditorChangeIcon: (label) => `Change the icon of ${label}`,
   listEditorRenameField: (label) => `New name for ${label}`,
   listEditorSave: 'Save',
   listEditorToggle: (label) => `Active: ${label}`,
