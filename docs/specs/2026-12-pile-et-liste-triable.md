@@ -1,6 +1,6 @@
 # Spec : pile de cartes et liste triable
 
-- **Statut** : Brouillon
+- **Statut** : Validée le 2026-11-29 (« Oui »)
 - **Auteur** : session principale
 - **Date** : 2026-11-29
 - **ADR liés** : 0009 (cible navigateurs, CDK par défaut), 0010 (options groupées), 0011 (mouvement)
