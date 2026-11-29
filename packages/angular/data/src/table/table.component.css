@@ -55,7 +55,7 @@ td {
   --_cell-padding-inline: var(--lc-table-cell-padding-inline, var(--lc-sys-space-4));
   padding: var(--_cell-padding-block) var(--_cell-padding-inline);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+  background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
   white-space: nowrap;
 }
 
@@ -168,7 +168,7 @@ tbody tr.lc-reveal {
 
 @media (hover: hover) {
   tbody tr:not(.lc-table__group):hover td {
-    background: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-table-row-background, var(--lc-sys-color-surface-raised)));
+    background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-table-row-background, var(--lc-sys-color-surface-raised)));
   }
 }
 
