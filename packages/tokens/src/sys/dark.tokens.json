@@ -764,10 +764,45 @@
         "$type": "color",
         "$description": "Colour the text takes at the peak of the reload shimmer; keeps 4.5:1 on the surfaces."
       },
-      "shimmer-color-solid": {
+      "shimmer-color-primary": {
         "$value": "{ref.color.purple.800}",
         "$type": "color",
-        "$description": "Same, for text on a solid primary tile (kpi-card)."
+        "$description": "Reload shimmer colour for text on a primary background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-secondary": {
+        "$value": "{ref.color.purple.800}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a secondary background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-success": {
+        "$value": "{ref.color.purple.850}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a success background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-warning": {
+        "$value": "{ref.color.purple.800}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a warning background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-error": {
+        "$value": "{ref.color.purple.850}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a error background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-highlight": {
+        "$value": "{ref.color.purple.850}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a highlight background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-neutral": {
+        "$value": "{ref.color.purple.800}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a neutral background (4.5:1 kept on that background)."
+      },
+      "shimmer-color-primary-container": {
+        "$value": "{ref.color.amber.200}",
+        "$type": "color",
+        "$description": "Reload shimmer colour for text on a primary-container background (4.5:1 kept on that background)."
       },
       "shimmer-edge": {
         "$value": "0.7",

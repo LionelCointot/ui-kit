@@ -172,6 +172,7 @@
 .lc-message-thread__group--mine {
   --_bg: var(--lc-message-thread-bubble-background-mine, var(--lc-sys-color-primary-container));
   --_fg: var(--lc-message-thread-bubble-color-mine, var(--lc-sys-color-on-primary-container));
+  --lc-reloading-color: var(--lc-sys-motion-shimmer-color-primary-container);
 
   justify-content: flex-end;
   align-self: flex-end;

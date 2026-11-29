@@ -73,10 +73,10 @@ let nextId = 0;
                         [attr.aria-label]="(item.expanded ? labels.collapseGroup : labels.expandGroup) + ' ' + item.label"
                         (click)="toggleGroup(item.key, item.expanded)">
                         <lc-icon [name]="item.expanded ? 'chevron-down' : 'chevron-right'" />
-                        <span>{{ item.label }}</span>
+                        <span [class.lc-reloading__value]="reloading()">{{ item.label }}</span>
                       </button>
                     } @else {
-                      {{ summaryText(column, item.summary) }}
+                      <span [class.lc-reloading__value]="reloading()">{{ summaryText(column, item.summary) }}</span>
                     }
                   </td>
                 }
@@ -121,9 +121,9 @@ let nextId = 0;
               @for (column of columns(); track column.id; let first = $first) {
                 <td [class]="cellClass(column)">
                   @if (totals[column.id] !== undefined) {
-                    {{ summaryText(column, totals) }}
+                    <span [class.lc-reloading__value]="reloading()">{{ summaryText(column, totals) }}</span>
                   } @else if (first) {
-                    {{ labels.total }}
+                    <span [class.lc-reloading__value]="reloading()">{{ labels.total }}</span>
                   }
                 </td>
               }

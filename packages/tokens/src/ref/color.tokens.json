@@ -140,8 +140,16 @@
         }
       },
       "amber": {
+        "50": {
+          "$value": "#fffbe6",
+          "$type": "color"
+        },
         "100": {
           "$value": "#fdf0d0",
+          "$type": "color"
+        },
+        "150": {
+          "$value": "#ffe98f",
           "$type": "color"
         },
         "200": {
@@ -206,6 +214,10 @@
         },
         "800": {
           "$value": "#3b1c8c",
+          "$type": "color"
+        },
+        "850": {
+          "$value": "#2b1066",
           "$type": "color"
         },
         "900": {

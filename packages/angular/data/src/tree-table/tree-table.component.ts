@@ -55,7 +55,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
               [attr.aria-setsize]="row.setSize" [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
               [attr.tabindex]="rowIndex === activeIndex() ? 0 : -1" [style.--_level]="row.level - 1">
               @for (view of columnViews(); track view.column.id; let first = $first) {
-                <td [class]="view.cellClass" [class.lc-reloading__value]="reloading()">
+                <td [class]="view.cellClass">
                   @if (first) {
                     <span class="lc-tree-table__first">
                       @if (row.hasChildren) {
@@ -65,7 +65,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
                       } @else {
                         <span class="lc-tree-table__spacer"></span>
                       }
-                      <span class="lc-tree-table__content">
+                      <span class="lc-tree-table__content" [class.lc-reloading__value]="reloading()">
                         @if (view.template; as template) {
                           <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context(view.column, row)" />
                         } @else {
@@ -74,11 +74,13 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
                       </span>
                     </span>
                   } @else {
-                    @if (view.template; as template) {
-                      <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context(view.column, row)" />
-                    } @else {
-                      {{ cellText(format, view.column, row.node) }}
-                    }
+                    <span [class.lc-reloading__value]="reloading()">
+                      @if (view.template; as template) {
+                        <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="context(view.column, row)" />
+                      } @else {
+                        {{ cellText(format, view.column, row.node) }}
+                      }
+                    </span>
                   }
                 </td>
               }
