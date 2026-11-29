@@ -6,7 +6,6 @@
 //   qa-motion-reloading--modele : `lc-table#qa-template-table` dont la colonne `status` est une cellule à modèle (`lc-status-badge` et un bloc `.qa-block`), `stale` vrai au départ, `button#qa-stale-toggle`.
 // Contraste : une zone marquée passe de la couleur du texte (`ink`) à `--lc-shimmer-peak` ; les deux couleurs et leur mélange à 50 % (milieu de la transition) doivent tenir 4,5:1 sur le fond réel de la zone,
 // ce qui borne tout pixel du passage. Relayout : compteur `LayoutCount` de Chromium (CDP) pendant 1,5 s d'animation.
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
@@ -120,8 +119,7 @@ try {
     });
 
     await run('Sélection', async () => {
-      // Preuve par les pixels : le texte sélectionné reste visible (le remplissage transparent ne le cache pas) ; pngjs vient de Playwright (dépendance transitive du dépôt).
-      const { PNG } = createRequire(import.meta.url)('pngjs');
+      // Preuve par les pixels : le texte sélectionné reste visible (le remplissage transparent ne le cache pas). La capture est décodée dans la page (createImageBitmap, OffscreenCanvas), sans dépendance.
       const page = await open(theme, false);
       const box = await page.evaluate(() => {
         const el = document.querySelector('lc-table tbody td > .lc-reloading__value');
@@ -130,12 +128,17 @@ try {
         const r = el.getBoundingClientRect();
         return { x: r.x, y: r.y, width: r.width, height: r.height };
       });
-      const png = PNG.sync.read(await page.screenshot({ clip: box, scale: 'css' }));
-      const px = [];
-      for (let i = 0; i < png.data.length; i += 4) px.push([png.data[i], png.data[i + 1], png.data[i + 2]]);
-      const count = new Map(); for (const p of px) { const k = p.join(); count.set(k, (count.get(k) ?? 0) + 1); }
-      const bg = [...count.entries()].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number);
-      const best = await page.evaluate(({ px, bg }) => Math.max(...px.map((p) => window.ratio(p, bg))), { px: [...new Set(px.map((p) => p.join()))].map((k) => k.split(',').map(Number)), bg });
+      const shot = (await page.screenshot({ clip: box, scale: 'css' })).toString('base64');
+      const { best, bg } = await page.evaluate(async (b64) => {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+        const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+        const d = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        const colors = new Map();
+        for (let i = 0; i < d.length; i += 4) { const k = `${d[i]},${d[i + 1]},${d[i + 2]}`; colors.set(k, (colors.get(k) ?? 0) + 1); }
+        const bg = [...colors.entries()].sort((a, c) => c[1] - a[1])[0][0].split(',').map(Number);
+        return { bg, best: Math.max(...[...colors.keys()].map((k) => window.ratio(k.split(',').map(Number), bg))) };
+      }, shot);
       check(best >= 4.5, t(`CA-3 texte sélectionné pendant le rechargement : lettres visibles sur le fond de sélection (meilleur contraste de pixel ${best.toFixed(2)})`), `fond ${bg.join()}`);
     });
 
