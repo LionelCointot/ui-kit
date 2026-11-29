@@ -12,6 +12,12 @@ description: Workflow de livraison orchestré par la session principale avec sep
 - **Ce qui se vérifie par une commande ne se confie pas à une consigne** : `scripts/check.sh`, l'intégration continue et `CONSTRAINTS.md` portent la barre de qualité.
 - **Vérification entièrement automatique** (décision de l'utilisateur du 2026-11-29 : « je veux aucun test manuel à part pour vérifier pendant le développement »). Chaque critère `CA-n` est prouvé par un test qui tourne dans le contrôle complet (`scripts/check.sh` ou équivalent). Aucun critère manuel, aucun avis d'agent ni essai sur appareil ne vaut preuve. Ce qui ne s'automatise pas (compréhension d'un écran, iPhone réel) se regarde **pendant le développement**, sur captures ou maquettes montrées à l'utilisateur, et n'est pas un critère. Une mesure ponctuelle d'un agent (script jetable, vidéo, capture) devient un test ou est abandonnée.
 - **Ce qu'on teste** (décision de l'utilisateur du 2026-11-29 : « on teste trop finement […] il faut tester les API, le fonctionnement, la navigation, les droits, mais tester les px ça sert à rien ») : contrats d'API, règles et calculs, parcours et navigation, droits et cloisonnement, données. Pas de mesures au pixel, de valeurs de style, de durées ou de courbes d'animation : un composant de bibliothèque les prouve lui-même une fois, l'application vérifie seulement qu'elle l'utilise.
+- **Où vit chaque chose** (décision de l'utilisateur du 2026-11-29 : « on fait la doc, puis le développement, ensuite la validation ») :
+  1. la documentation (spec validée, maquettes, décisions, ADR, plan) va **directement sur main**, sans branche ni PR ;
+  2. le développement se fait sur une branche partie de main, qui ne contient que le code et les tests du jalon ;
+  3. la validation (tests, contrôle complet, relectures) se fait sur cette branche ;
+  4. la branche est fusionnée sur main une fois verte, puis supprimée ;
+  5. en fin de jalon, les critères cochés, les écarts et le plan vont directement sur main.
 - **Le travail mécanique passe par un script relu**, pas par un agent (déplacement de fichiers, renommage en masse).
 
 ## Rôles (`.claude/agents/`)
