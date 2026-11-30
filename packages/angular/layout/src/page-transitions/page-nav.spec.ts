@@ -15,6 +15,7 @@ const routes: Routes = [
   { path: 'dossier', title: 'Dossiers', children: [{ path: ':id', title: 'Dossier', children: [page('', undefined), page('histo', 'Histo')] }] },
   { path: 'a', children: [{ path: 'b', title: 'B', children: [page('c', 'C')] }] },
   page('aide', 'Aide'),
+  { ...page('refusee', 'Refusée'), canActivate: [() => false] },
   page('mes-demandes', 'Mes demandes'),
   page('mes-demandes/42', 'Demande 42'),
   page('mes-demandes/43', 'Demande 43'),
@@ -130,7 +131,7 @@ describe('LcPageNav : tabbarHidden (CA-4)', () => {
     const { nav, router, go } = setup();
     await go('/aide');
     // Une navigation concurrente annule la première entre sa résolution et son affichage.
-    router.events.subscribe((event) => event instanceof ResolveEnd && event.url === '/propre' && void router.navigateByUrl('/mes-demandes'));
+    router.events.subscribe((event) => event instanceof ResolveEnd && event.url === '/propre' && void router.navigateByUrl('/refusee'));
     await go('/propre');
     await new Promise((resolve) => setTimeout(resolve));
     expect(nav.tabbarHidden()).toBe(false);
