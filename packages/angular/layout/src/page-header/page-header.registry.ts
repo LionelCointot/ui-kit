@@ -29,4 +29,6 @@ class PageSlot {
 @Injectable({ providedIn: 'root' })
 export class LcPageHeaderRegistry extends PageSlot {
   readonly aside = new PageSlot();
+  /** Nom accessible du volet latéral (`lcPageAside="…"`). */
+  readonly asideLabel = signal('');
 }

@@ -159,7 +159,7 @@ export class QaHeaderPage {
       <h1 lcPageHeaderTitle>Volet {{ name }}</h1>
       <div lcPageHeaderActions><button type="button" aria-label="Informations">i</button></div>
     </ng-template>
-    <ng-template lcPageAside><h2 class="qa-aside">Informations {{ name }}</h2><p>Copropriété, lot, déclarant.</p></ng-template>
+    <ng-template [lcPageAside]="'Informations ' + name"><h2 class="qa-aside">Informations {{ name }}</h2><p>Copropriété, lot, déclarant.</p></ng-template>
     <p><a id="l-list" routerLink="/requests">Liste</a> · <a id="l-aside2" routerLink="/aside-b">Autre page à volet</a></p>
   `,
 })

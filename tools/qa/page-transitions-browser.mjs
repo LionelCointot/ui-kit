@@ -592,6 +592,25 @@ const scenarios = {
     }
   },
 
+  // K8 : lien direct vers une sous-page sans parent titré (/notifications/bar, sœur de la rubrique /notifications) : le geste mène à la rubrique, comme le bouton (une seule cible de retour).
+  async sectionDirecte() {
+    const { context, page } = await open('/notifications/bar', TOUCH);
+    await settled(page);
+    const name = await page.evaluate(() => document.querySelector('.lc-shell__bar-back')?.getAttribute('aria-label'));
+    check(name === 'Retour à Notifications', 'K8 lien direct : le bouton retour annonce la rubrique', `nom « ${name} »`);
+    const cdp = await context.newCDPSession(page);
+    const release = await drag(page, cdp, [[5, 0], [80, 80], [160, 80], [255, 80]]);
+    // Les conteneurs vides de la barre et du volet (`inert` posé par le registre) ne sont pas des copies.
+    const copies = (selector = '[inert]:not(.lc-shell__page-bar-host):not(.lc-shell__aside-host):not(.lc-shell__header)') => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.textContent.trim()), selector);
+    const mid = await copies();
+    check(mid.length === 1 && mid[0] === 'Notifications' && (await during(page)).url === '/notifications/bar', 'K8 lien direct : le geste est armé, la rubrique est dessous (inert), l\'URL n\'a pas changé', JSON.stringify(mid));
+    await release();
+    await page.waitForFunction((s) => document.querySelectorAll(s).length === 0 && document.getAnimations().length === 0, '[inert]:not(.lc-shell__page-bar-host):not(.lc-shell__aside-host):not(.lc-shell__header)', { timeout: 4000 }).catch(() => {});
+    const end = await state(page);
+    check(end.url === '/notifications' && end.pages === 1 && (await copies()).length === 0, 'K8 lien direct : le geste mène à la rubrique', JSON.stringify(end));
+    await context.close();
+  },
+
   // Copie figée stylée et page entrante qui couvre <main> (empilement, en avant) : la page courte `QaShort` n'est masquée que par la feuille de son composant, retirée du <head> à sa destruction.
   async habillage() {
     // Mi-course : toutes les animations figées à 50 %, puis mesures (elementFromPoint ignore la copie et le voile, `pointer-events: none` : la couverture se lit sur les rectangles).

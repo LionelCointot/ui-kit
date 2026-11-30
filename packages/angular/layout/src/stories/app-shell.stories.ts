@@ -202,7 +202,7 @@ export const Animation: Story = {
 @Component({
   imports: [LcPageAsideDirective, LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcButtonComponent, LcIconComponent, RouterLink],
   template: `
-    <ng-template lcPageAside>
+    <ng-template lcPageAside="Informations sur la demande">
       <h2 style="margin:0 0 8px;font-size:1rem">Informations</h2>
       <p style="margin:0">Visible à droite, du haut de la barre jusqu'en bas, au-dessus de 1024 px ; en dessous, la page n'affiche que le « i ».</p>
     </ng-template>

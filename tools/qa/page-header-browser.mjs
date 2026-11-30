@@ -27,6 +27,24 @@ const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 
+/**
+ * Relève ce qui est exposé (ni dans [inert], ni dans [aria-hidden]) pour `selector`, à chaque mutation du DOM (`childList`, `subtree`, attributs `inert` et `aria-hidden`)
+ * par un MutationObserver installé avant l'action, et à chaque image : aucun nombre minimal d'images. Rend la liste des relevés (textes exposés), à la fin de la navigation.
+ */
+const watchExposed = (page, selector, action) => page.evaluate((sel) => {
+  window.__snaps = [];
+  window.__w = true;
+  const snap = () => window.__snaps.push([...document.querySelectorAll(sel)].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim()));
+  window.__mo = new MutationObserver(snap);
+  window.__mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['inert', 'aria-hidden'] });
+  const tick = () => { snap(); if (window.__w) requestAnimationFrame(tick); };
+  tick();
+}, selector).then(action).then(async () => {
+  await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
+  return page.evaluate(() => { window.__w = false; window.__mo.disconnect(); return window.__snaps; });
+});
+const worstOf = (snaps) => snaps.reduce((m, f) => (f.length > m.length ? f : m), []);
+
 async function open(url, reducedMotion = 'no-preference') {
   const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion, hasTouch: true });
   const page = await context.newPage();
@@ -205,14 +223,11 @@ const geometry = (page) => page.evaluate(() => {
   const page = await context.newPage();
   await page.goto(`${base}/requests`);
   await page.waitForSelector('main.lc-shell__main .qa-page');
-  const frames = (action) => page.evaluate(() => { window.__h1 = []; window.__w = true; const tick = () => { window.__h1.push([...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); if (window.__w) requestAnimationFrame(tick); }; tick(); }).then(action).then(async () => {
-    await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
-    return page.evaluate(() => { window.__w = false; return window.__h1; });
-  });
-  const worst = (list) => list.reduce((m, f) => (f.length > m.length ? f : m), []);
+  const frames = (action) => watchExposed(page, 'h1', action);
+  const worst = worstOf;
   const fwd = await frames(() => page.click('#l-header-deep'));
   await page.waitForSelector(TITLE);
-  check(fwd.length > 2 && worst(fwd).length <= 1, 'CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, en avant', JSON.stringify({ images: fwd.length, pire: worst(fwd) }));
+  check(worst(fwd).length <= 1, 'CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque mutation du DOM et à chaque image, en avant', JSON.stringify({ images: fwd.length, pire: worst(fwd) }));
   await quiet(page);
   const g = await geometry(page);
   const back = page.locator('.lc-shell__page-bar .lc-shell__bar-back');
@@ -224,7 +239,7 @@ const geometry = (page) => page.evaluate(() => {
   check(g.bar.inMain && g.bar.top >= g.header.bottom - 1 && g.title.left < g.actions.left && Math.abs(g.actions.right - g.bar.inner) <= 1, 'CT-CA-10 ordinateur 1280 px : barre en haut du contenu, titre à gauche, actions à droite', JSON.stringify(g));
   const back1 = await frames(() => back.click());
   check(page.url().endsWith('/requests/short'), 'CT-CA-10 ordinateur 1280 px : le bouton retour ramène au parent', page.url());
-  check(back1.length > 2 && worst(back1).length <= 1, 'CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, au retour', JSON.stringify({ images: back1.length, pire: worst(back1) }));
+  check(worst(back1).length <= 1, 'CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque mutation du DOM et à chaque image, au retour', JSON.stringify({ images: back1.length, pire: worst(back1) }));
   await context.close();
 }
 
@@ -315,11 +330,9 @@ const geometry = (page) => page.evaluate(() => {
   check(m.bar.right <= m.aside.left + 1 && Math.abs(m.bar.right - m.main.right) <= 1, 'CT-CA-11 1280 px : la barre s\'arrête au bord gauche du volet', JSON.stringify(m));
   check(m.aside.width > 200 && m.border !== '0px' && !m.page, 'CT-CA-11 1280 px : largeur par jeton, séparateur, rien ne déborde', JSON.stringify(m));
   const exposed = () => page.evaluate(() => [...document.querySelectorAll('.qa-aside')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim()));
-  const track = (action) => page.evaluate(() => { window.__a = []; window.__w = true; const tick = () => { window.__a.push([...document.querySelectorAll('.qa-aside')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); if (window.__w) requestAnimationFrame(tick); }; tick(); }).then(action).then(async () => {
-    await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
-    return page.evaluate(() => { window.__w = false; return window.__a; });
-  });
-  const worst = (frames) => frames.reduce((x, f) => (f.length > x.length ? f : x), []);
+  const track = (action) => watchExposed(page, '.qa-aside', action);
+  const worst = worstOf;
+  check(await page.locator('aside.lc-shell__aside').getAttribute('aria-label') === 'Informations A', 'CT-CA-11 1280 px : le volet a son nom accessible (aria-label de lcPageAside)', await page.locator('aside.lc-shell__aside').getAttribute('aria-label'));
   // Ordre de tabulation à 1280 px : en-tête, barre, contenu, puis volet (le volet est après <main> dans le DOM).
   await page.evaluate(() => document.querySelector('aside.lc-shell__aside').insertAdjacentHTML('beforeend', '<button type="button" id="in-aside">Dans le volet</button>'));
   const zoneOf = () => page.evaluate(() => { const e = document.activeElement; return e.closest('.lc-shell__header') ? 'header' : e.closest('.lc-shell__nav') ? 'nav' : e.closest('.lc-shell__page-bar') ? 'bar' : e.closest('aside.lc-shell__aside') ? 'aside' : e.closest('main') ? 'content' : 'other'; });
@@ -331,10 +344,10 @@ const geometry = (page) => page.evaluate(() => {
   await page.evaluate(() => document.getElementById('in-aside').remove());
   check((await exposed()).length === 1, 'CT-CA-11 1280 px : un seul exemplaire du volet exposé', JSON.stringify(await exposed()));
   const sideways = await track(() => page.click('#l-aside2'));
-  check(sideways.length > 2 && worst(sideways).length <= 1 && JSON.stringify(await exposed()) === JSON.stringify(['Informations B']), 'CT-CA-11 1280 px : d\'une page à volet à une autre, un seul volet exposé à chaque image', JSON.stringify({ images: sideways.length, pire: worst(sideways), final: await exposed() }));
+  check(worst(sideways).length <= 1 && JSON.stringify(await exposed()) === JSON.stringify(['Informations B']), 'CT-CA-11 1280 px : d\'une page à volet à une autre, un seul volet exposé à chaque image', JSON.stringify({ images: sideways.length, pire: worst(sideways), final: await exposed() }));
   const gone = await track(() => page.click('#l-list'));
   const after = await page.evaluate(() => ({ asides: document.querySelectorAll('aside.lc-shell__aside').length, }));
-  check(gone.length > 2 && worst(gone).length <= 1 && after.asides === 0, 'CT-CA-11 1280 px : de retour à une page sans volet, il disparaît sans image en double', JSON.stringify({ images: gone.length, pire: worst(gone), after }));
+  check(worst(gone).length <= 1 && after.asides === 0, 'CT-CA-11 1280 px : de retour à une page sans volet, il disparaît sans image en double', JSON.stringify({ images: gone.length, pire: worst(gone), after }));
   if (process.env.QA_SHOT_ASIDE) { await page.goto(`${base}/aside`); await page.waitForSelector('aside.lc-shell__aside'); await quiet(page); await page.screenshot({ path: process.env.QA_SHOT_ASIDE }); }
   await wide.close();
   const phone = await open('/aside');
@@ -356,13 +369,10 @@ const geometry = (page) => page.evaluate(() => {
 
 {
   // CT-CA-5c : d'une page avec barre vers une page sans barre (son h1 est dans le contenu), en avant puis en retour : à chaque image, au plus un h1 hors copie, hors [inert] et hors [aria-hidden].
-  const sample = (page, action) => page.evaluate(() => { window.__h1 = []; window.__w = true; const tick = () => { window.__h1.push([...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); if (window.__w) requestAnimationFrame(tick); }; tick(); }).then(action).then(async () => {
-    await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
-    return page.evaluate(() => { window.__w = false; return window.__h1; });
-  });
+  const sample = (page, action) => watchExposed(page, 'h1', action);
   const verdict = (label, frames) => {
-    const worst = frames.reduce((m, f) => (f.length > m.length ? f : m), []);
-    check(frames.length > 5 && worst.length <= 1, `CT-CA-5c ${label} : au plus un h1 hors copie à chaque image`, JSON.stringify({ images: frames.length, pire: worst }));
+    const worst = worstOf(frames);
+    check(worst.length <= 1, `CT-CA-5c ${label} : au plus un h1 hors copie à chaque image`, JSON.stringify({ images: frames.length, pire: worst }));
   };
   const forward = await open('/header');
   await quiet(forward.page);

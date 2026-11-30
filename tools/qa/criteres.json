@@ -590,8 +590,8 @@
  },
  "page-header-browser.mjs": {
   "fixes": [
-   "CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, au retour",
-   "CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, en avant",
+   "CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque mutation du DOM et à chaque image, au retour",
+   "CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque mutation du DOM et à chaque image, en avant",
    "CT-CA-10 ordinateur 1280 px : barre en haut du contenu, titre à gauche, actions à droite",
    "CT-CA-10 ordinateur 1280 px : chargement direct, le retour ramène à la rubrique (/notifications)",
    "CT-CA-10 ordinateur 1280 px : l'en-tête du cadre n'a que la marque et ses commandes, ni retour ni titre",
@@ -613,6 +613,7 @@
    "CT-CA-11 1280 px : la barre s'arrête au bord gauche du volet",
    "CT-CA-11 1280 px : largeur par jeton, séparateur, rien ne déborde",
    "CT-CA-11 1280 px : le haut du volet est aligné sur le haut de la barre, il va jusqu'en bas",
+   "CT-CA-11 1280 px : le volet a son nom accessible (aria-label de lcPageAside)",
    "CT-CA-11 1280 px : un seul exemplaire du volet exposé",
    "CT-CA-11 390 px : aucun volet",
    "CT-CA-5 navigation vers /header : le focus est sur le h1 de la barre, un seul focusin",
@@ -696,6 +697,9 @@
    "CT-CA-4 390 px : la barre revient sur une route ordinaire, padding rétabli",
    "CT-CA-4 390 px : le padding bas de main ne compte plus la barre (et :root perd lc-has-tabbar)",
    "CT-CA-4 390 px, route ordinaire : barre visible, non inerte",
+   "K8 lien direct : le bouton retour annonce la rubrique",
+   "K8 lien direct : le geste est armé, la rubrique est dessous (inert), l'URL n'a pas changé",
+   "K8 lien direct : le geste mène à la rubrique",
    "barre : après la cascade, un contenu large (600 px) n'est plus coupé et reste accessible par défilement",
    "barre : la barre garde sa marge (token space-3) de chaque côté pendant la cascade",
    "barre : la cascade est observée au moins 1,6 s",

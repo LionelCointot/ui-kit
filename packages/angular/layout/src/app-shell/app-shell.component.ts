@@ -81,8 +81,8 @@ const HEADER_TITLE_SCROLL_PX = 80;
         <ng-content />
       </main>
       <div #pageAsideHost class="lc-shell__aside-host">
-        @if (aside(); as template) {
-          @if (wide()) { <aside class="lc-shell__aside" [attr.inert]="modalNav() ? '' : null"><ng-container *ngTemplateOutlet="template" /></aside> }
+        @if (wide() && aside(); as template) {
+          <aside class="lc-shell__aside" [attr.aria-label]="asideLabel() || null" [attr.inert]="modalNav() ? '' : null"><ng-container *ngTemplateOutlet="template" /></aside>
         }
       </div>
     </div>
@@ -106,6 +106,7 @@ export class LcAppShellComponent {
   private readonly pageBarHost = viewChild.required<ElementRef<HTMLElement>>('pageBarHost');
   /** Volet latéral fourni par la page affichée (`lcPageAside`), rendu au-dessus de 1024 px seulement. */
   protected readonly aside = this.pageHeaderRegistry.aside.template;
+  protected readonly asideLabel = this.pageHeaderRegistry.asideLabel;
   private readonly pageAsideHost = viewChild.required<ElementRef<HTMLElement>>('pageAsideHost');
   private readonly menuButton = viewChild('menuButton', { read: ElementRef<HTMLButtonElement> });
 
@@ -119,7 +120,7 @@ export class LcAppShellComponent {
   readonly navLabel = input<string>();
 
   /** En-tête mobile : titre du parent déclaré, sinon de la page précédente de l'historique (repli `labels.back`), et nom accessible qui le contient. */
-  private readonly backTitle = computed(() => this.nav.parent()?.title || this.nav.previousTitle() || this.nav.sectionLabel());
+  private readonly backTitle = computed(() => this.nav.backTarget().label);
   protected readonly backText = computed(() => this.backTitle() || this.labels.back);
   protected readonly backLabel = computed(() => { const title = this.backTitle(); return title ? this.labels.backTo(title) : this.labels.back; });
   protected readonly scrolled = signal(false);
