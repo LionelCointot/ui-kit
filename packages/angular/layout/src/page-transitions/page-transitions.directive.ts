@@ -160,17 +160,19 @@ export class LcPageTransitionsDirective {
   }
 
   /** Zone des pages : celle de `<main>`, mais depuis le haut de la première page (un contenu avant l'outlet la décale). */
-  private area(): DOMRect {
+  private area(pages: readonly Element[]): DOMRect {
     const host = this.host.getBoundingClientRect();
-    const top = this.pages()[0]?.getBoundingClientRect().top;
+    const top = pages[0]?.getBoundingClientRect().top;
     return top === undefined ? host : new DOMRect(host.left, top, host.width, host.bottom - top);
   }
 
   private capture(url: string): void {
     this.snapshot = null;
     if (this.silent || !this.animates() || !this.nav.willTransition()) return;
+    const pages = this.pages();
+    if (!pages.length) return; // sans page (pas d'outlet enfant direct) : ni copie ni voile
     // Seule lecture de position de la transition : avant toute écriture.
-    this.snapshot = { rect: this.area(), pages: this.pages().map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
+    this.snapshot = { rect: this.area(pages), pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
 
   private run(change: LcPageChange): void {
@@ -286,12 +288,12 @@ export class LcPageTransitionsDirective {
   protected onDown(event: PointerEvent): void {
     const edge = (event.target as Element).closest?.(`[${EDGE}]`);
     const target = this.backTarget();
-    if (!edge || this.drag || target === null || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked()) return;
+    const pages = this.pages() as HTMLElement[];
+    if (!edge || this.drag || target === null || !pages.length || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked()) return;
     this.settle();
-    const rect = this.area();
+    const rect = this.area(pages);
     const style = getComputedStyle(this.host);
     const styles = inlineStyles();
-    const pages = this.pages() as HTMLElement[];
     styles.set(this.host, 'overflow-x', 'clip');
     for (const page of pages) {
       if (getComputedStyle(page).display === 'inline') styles.set(page, 'display', 'block'); // `<ng-component>` : `translate` n'agit pas sur un élément `inline`

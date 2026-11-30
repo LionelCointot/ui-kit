@@ -203,13 +203,15 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(played.some((animation) => animation.target.localName === 'ng-component')).toBe(true);
   });
 
-  it('sans router-outlet enfant direct de <main> : aucune page animée ni copiée', async () => {
+  it('sans router-outlet enfant direct de <main> : aucune page, ni copie ni voile', async () => {
     const { root, go } = await setup(HostNestedOutlet);
     await go('/a');
     played.length = 0;
     await go('/a/b');
     expect(played.some((animation) => animation.target.localName === 'ng-component')).toBe(false);
-    expect(root.querySelector('[data-lc-page-copy] h1')).toBeNull();
+    expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
+    expect(root.querySelector('[data-lc-page-veil]')).toBeNull();
+    expect(played).toEqual([]);
   });
 
   it('focus : le h1 de la page entrante, sauf sur une route lcOwnFocus où le kit n\'y touche pas (CA-2)', async () => {
