@@ -10,7 +10,7 @@ import { LcNavListComponent } from './nav-list.component';
  * (vrai ou faux) devient la seule source et l'URL est ignorée.
  */
 @Component({
-  selector: 'a[lcNavItem]',
+  selector: 'a[lcNavItem], button[lcNavItem]',
   imports: [LcIconComponent],
   template: `
     @if (icon()) {
@@ -38,7 +38,7 @@ export class LcNavItemComponent {
 
   readonly icon = input<string>();
   readonly badge = input<string>();
-  /** Rubrique principale : affichée dans la barre d'onglets de `lc-app-shell` (au plus 4). */
+  /** Rubrique principale : affichée dans la barre d'onglets de `lc-app-shell` (au plus 4) ; sans effet sur un `<button>` (action, hors registre). */
   readonly primary = input(false, { transform: booleanAttribute });
   /** Libellé court de la barre d'onglets de `lc-app-shell` (nom accessible de l'onglet) ; non défini : le libellé du lien. Le menu garde le libellé du lien. */
   readonly tabLabel = input<string>();
@@ -84,15 +84,17 @@ export class LcNavItemComponent {
     const element = this.element.nativeElement;
     const destroyRef = inject(DestroyRef);
 
-    // Inscription au registre de navigation.
+    // Inscription au registre de navigation : un bouton est une action, ni rubrique, ni onglet, ni niveau.
     // shortcut: le libellé n'est relu que quand l'adresse, `icon` ou `primary` changent, pas quand le texte projeté change seul ;
     // à lever si un libellé dynamique projeté est utilisé dans la barre d'onglets (lire le texte via un MutationObserver).
-    const registry = inject(LcNavRegistry);
-    afterRenderEffect(() => {
-      const tree = this.currentTree();
-      registry.register(element, { url: tree ? this.router.serializeUrl(tree) : '', label: this.label(), icon: this.icon(), primary: this.primary(), active: this.active(), tabLabel: this.tabLabel() });
-    });
-    destroyRef.onDestroy(() => registry.unregister(element));
+    if (element.tagName !== 'BUTTON') {
+      const registry = inject(LcNavRegistry);
+      afterRenderEffect(() => {
+        const tree = this.currentTree();
+        registry.register(element, { url: tree ? this.router.serializeUrl(tree) : '', label: this.label(), icon: this.icon(), primary: this.primary(), active: this.active(), tabLabel: this.tabLabel() });
+      });
+      destroyRef.onDestroy(() => registry.unregister(element));
+    }
 
     // Dans une liste, le fond actif est porté par son indicateur glissant.
     const list = this.list;
