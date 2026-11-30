@@ -106,6 +106,66 @@ const rest = (page) => page.evaluate(() => {
   await context.close();
 }
 
+{
+  // Ordinateur (1280 px) : menu, marque, titre + sous-titre alignés à gauche, actions au bord droit ; téléphone : marque masquée, titre centré.
+  const geometry = (page) => page.evaluate(() => {
+    const box = (sel) => { const e = document.querySelector(sel); const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, display: getComputedStyle(e).display }; };
+    const header = document.querySelector('.lc-shell__header');
+    const style = getComputedStyle(header);
+    return { header: { ...box('.lc-shell__header'), inner: header.getBoundingClientRect().right - parseFloat(style.paddingRight), overflow: header.scrollWidth > header.clientWidth + 1 },
+      brand: box('#hdr-title'), title: box('h1.lc-page-header__title'), subtitle: box('.lc-page-header__subtitle'), actions: box('.lc-page-header__actions'),
+      titleAlign: getComputedStyle(document.querySelector('h1.lc-page-header__title')).textAlign, page: document.documentElement.scrollWidth > innerWidth };
+  });
+  /** Éléments focalisables visibles de l'en-tête, dans l'ordre du DOM (celui de la tabulation), avec leur position, et marque sur une seule ligne. */
+  const focusOrder = (page) => page.evaluate(() => {
+    const items = [...document.querySelectorAll('.lc-shell__header button, .lc-shell__header a')].map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width > 0);
+    const rows = [...document.querySelectorAll('.lc-shell__header-content > *')].map((e) => e.getBoundingClientRect());
+    return { names: items.map(({ e }) => e.getAttribute('aria-label') || e.textContent.trim()), lefts: items.map(({ r }) => r.left), oneLine: Math.max(...rows.map((r) => r.top)) < Math.min(...rows.map((r) => r.bottom)) };
+  });
+  const scenarios = [['/header', 1280], ['/header-long', 1280], ['/requests/short/header', 1280], ['/header', 768], ['/header-long', 768]];
+  for (const [path, width] of scenarios) {
+    const context = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(`${base}${path}`);
+    await page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+    await quiet(page);
+    const g = await geometry(page);
+    const f = await focusOrder(page);
+    const at = `${path} ${width} : ${JSON.stringify({ g, f })}`;
+    const tag = `CT-CA-5b ordinateur ${width} px ${path}`;
+    check(g.brand.display !== 'none' && g.brand.right <= g.title.left, `${tag} : la marque est à gauche du titre`, at);
+    check(g.title.right <= g.actions.left + 1 && g.subtitle.left >= g.title.right - 1 && g.subtitle.right <= g.actions.left + 1, `${tag} : titre puis sous-titre à gauche des actions`, at);
+    check(Math.abs(g.actions.right - g.header.inner) <= 1, `${tag} : les actions sont collées au bord droit`, at);
+    check(g.titleAlign === 'start' || g.titleAlign === 'left', `${tag} : titre aligné à gauche`, at);
+    check(!g.header.overflow && !g.page && g.actions.right <= g.header.right, `${tag} : rien ne déborde`, at);
+    check(f.oneLine, `${tag} : la marque et ses actions ne passent pas à la ligne`, at);
+    check(f.lefts.every((x, i) => i === 0 || x >= f.lefts[i - 1]) && f.names.at(-1) === 'Informations' && f.names.length >= 3, `${tag} : l'ordre de tabulation suit l'ordre visuel, actions de la page en dernier`, at);
+    if (width === 1280 && path === '/header') {
+      const walked = [];
+      await page.locator('.lc-shell__header button').first().focus();
+      for (let i = 0; i < f.names.length; i++) { walked.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim())); await page.keyboard.press('Tab'); }
+      check(JSON.stringify(walked) === JSON.stringify(f.names), `${tag} : la touche Tab parcourt l'en-tête dans l'ordre visuel`, JSON.stringify({ walked, names: f.names }));
+    }
+    await context.close();
+  }
+  {
+    // 767 px : encore la grille du téléphone (marque masquée, titre centré).
+    const context = await browser.newContext({ viewport: { width: 767, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/header`);
+    await page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+    await quiet(page);
+    const g = await geometry(page);
+    check(g.brand.right === g.brand.left && g.titleAlign === 'center' && g.header.display === 'grid' && !g.header.overflow, 'CT-CA-5b 767 px : comportement téléphone', JSON.stringify(g));
+    await context.close();
+  }
+  const { context, page } = await open('/header');
+  await quiet(page);
+  const g = await geometry(page);
+  check(g.brand.right === g.brand.left && g.titleAlign === 'center' && !g.header.overflow, 'CT-CA-5b téléphone : marque masquée, titre centré, rien ne déborde', JSON.stringify(g));
+  await context.close();
+}
+
 await browser.close();
 server.close?.();
 console.log(failures === 0 ? 'Tout est vert.' : `${failures} échec(s).`);

@@ -165,7 +165,7 @@ const routes: Routes = [
       { path: '', component: QaPage },
       { path: 'panels', title: 'Panneaux', component: QaPanels },
       { path: 'immersive', title: 'Immersive', data: { lcTabbar: 'hidden' }, component: QaPage },
-      { path: 'short', title: 'Courte', children: [{ path: '', component: QaShort }, { path: 'deeper', title: 'Plus profond', component: QaPage }] },
+      { path: 'short', title: 'Courte', children: [{ path: '', component: QaShort }, { path: 'deeper', title: 'Plus profond', component: QaPage }, { path: 'header', title: 'En-tête en sous-page', component: QaHeaderPage }] },
       { path: ':id', title: demandTitle, children: [
         { path: '', component: QaPage },
         { path: 'history', title: 'Historique', component: QaPage },

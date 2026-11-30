@@ -359,6 +359,18 @@ lc-form-field [lcSuffix] {
   margin-inline-start: auto;
 }
 
+/* Ordinateur : le titre s'aligne à gauche, suivi du sous-titre ; les actions vont au bord droit. */
+@media (min-width: 768px) {
+  .lc-app-shell--page-header .lc-page-header__title,
+  .lc-app-shell--page-header .lc-page-header__subtitle {
+    text-align: start;
+  }
+
+  .lc-app-shell--page-header .lc-page-header__subtitle {
+    flex: 0 0 auto;
+  }
+}
+
 /* lc-combobox : le panneau (rôle listbox) vit dans la surcouche CDK, hors du composant. */
 .lc-combobox-panel {
   box-sizing: border-box;
