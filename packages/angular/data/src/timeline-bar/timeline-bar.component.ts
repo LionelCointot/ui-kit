@@ -70,8 +70,6 @@ interface DrawnTick {
 interface DrawnSegment {
   readonly segment: LcTimelineSegment;
   readonly share: number;
-  /** Part de la barre déjà remplie quand ce segment commence (somme des parts précédentes). */
-  readonly start: number;
   readonly swatchClass: string;
 }
 
@@ -148,9 +146,9 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
           }
         </div>
       } @else {
-        <div class="lc-timeline-bar__track" role="img" [attr.aria-label]="description()">
+        <div class="lc-timeline-bar__track lc-fill-front" role="img" [attr.aria-label]="description()">
           @for (item of drawn(); track item.segment.id) {
-            <span class="lc-timeline-bar__segment" [class]="'lc-timeline-bar__segment ' + item.swatchClass" [style.flex-grow]="item.segment.weight" [style.--lc-timeline-bar-start]="item.start" [style.--lc-timeline-bar-share]="item.share" [lcFill]="1" [lcFillIndex]="0"></span>
+            <span class="lc-timeline-bar__segment" [class]="'lc-timeline-bar__segment ' + item.swatchClass" [style.flex-grow]="item.segment.weight"></span>
           }
         </div>
       }
@@ -250,13 +248,11 @@ export class LcTimelineBarComponent {
   protected readonly drawn = computed<readonly DrawnSegment[]>(() => {
     const visible = (this.segments() ?? []).filter((segment) => Number.isFinite(segment.weight) && segment.weight > 0);
     const total = visible.reduce((sum, segment) => sum + segment.weight, 0);
-    let start = 0;
-    return visible.map((segment) => {
-      const share = segment.weight / total;
-      const item = { segment, share, start, swatchClass: swatchClassOf(segment.colorSlot) };
-      start += share;
-      return item;
-    });
+    return visible.map((segment) => ({
+      segment,
+      share: segment.weight / total,
+      swatchClass: swatchClassOf(segment.colorSlot),
+    }));
   });
 
   /** Affinage de « vide » : rien de dessiné (ni voie ni segment) ; les deux entrées à `undefined` restent un squelette. */

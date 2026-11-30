@@ -294,7 +294,8 @@ describe('T10a : barres en lcFill, toast, disclosure lisent leurs tokens (CA-25,
       assert.doesNotMatch(ts(t), /\[style\.width\.%\]/, `${t} : width inline`);
     }
     assert.match(ts('data/src/timeline-bar/timeline-bar.component.ts'), /\[lcFill\]/);
-    assert.match(css('data/src/timeline-bar/timeline-bar.component.css'), /var\(--lc-fill-transition\)/);
+    assert.match(css('data/src/timeline-bar/timeline-bar.component.css'), /transition: flex-grow/);
+    assert.match(ts('data/src/timeline-bar/timeline-bar.component.ts'), /lc-timeline-bar__track lc-fill-front/);
   });
 
   test('toast : animate.enter / animate.leave, keyframes dans motion.css sur les tokens toast.*', () => {
