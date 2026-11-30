@@ -609,6 +609,7 @@
    "CT-CA-10 téléphone 390 px, premier niveau sans onglets : le menu s'ouvre",
    "CT-CA-11 1280 px : d'une page à volet à une autre, un seul volet exposé à chaque image",
    "CT-CA-11 1280 px : de retour à une page sans volet, il disparaît sans image en double",
+   "CT-CA-11 1280 px : l'ordre de tabulation va de l'en-tête à la barre, au contenu, puis au volet",
    "CT-CA-11 1280 px : la barre s'arrête au bord gauche du volet",
    "CT-CA-11 1280 px : largeur par jeton, séparateur, rien ne déborde",
    "CT-CA-11 1280 px : le haut du volet est aligné sur le haut de la barre, il va jusqu'en bas",

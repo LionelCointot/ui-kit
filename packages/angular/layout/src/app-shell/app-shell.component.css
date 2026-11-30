@@ -142,16 +142,9 @@
 }
 
 /*
- * Volet latéral de page (`lcPageAside`, au-dessus de 1024 px) : à droite, sur toute la hauteur de `<main>` depuis le haut de la barre de page, qui ne couvre que la colonne de contenu
- * (`<main>` lui réserve la largeur du volet). Avant l'outlet comme la barre : jamais animé ni copié par les transitions ; il change en fondu (`styles/motion.css`).
+ * Volet latéral de page (`lcPageAside`, au-dessus de 1024 px) : frère de `<main>` dans la ligne du corps (nav | main | volet), donc sur toute la hauteur depuis le haut de la barre de page,
+ * qui ne couvre que `<main>`, et après le contenu dans l'ordre de tabulation. Hors des pages animées : jamais copié par les transitions ; il change en fondu (`styles/motion.css`).
  */
-.lc-shell__main {
-  position: relative;
-}
-
-.lc-shell__main--aside {
-  padding-inline-end: var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5));
-}
 
 .lc-shell__aside-host {
   display: contents;
@@ -162,10 +155,7 @@
 }
 
 .lc-shell__aside {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 1;
+  flex: none;
   box-sizing: border-box;
   inline-size: var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5));
   padding: var(--lc-sys-space-4);

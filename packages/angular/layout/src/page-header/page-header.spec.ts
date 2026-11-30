@@ -230,19 +230,18 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
       await router.navigateByUrl('/c');
       await fixture.whenStable();
       const shown = root.querySelector('aside.lc-shell__aside')?.textContent?.trim() ?? null;
-      const reserved = root.querySelector('main')!.classList.contains('lc-shell__main--aside');
+      const afterMain = root.querySelector('main')!.nextElementSibling?.querySelector('aside.lc-shell__aside') !== null && root.querySelector('main')!.querySelector('aside') === null;
       await router.navigateByUrl('/plain');
       await fixture.whenStable();
-      return { shown, reserved, after: root.querySelector('aside.lc-shell__aside'), host: root.querySelector('.lc-shell__aside-host')!.hasAttribute('inert') };
+      return { shown, afterMain, after: root.querySelector('aside.lc-shell__aside'), host: root.querySelector('.lc-shell__aside-host')!.hasAttribute('inert') };
     };
     const wide = await run(true);
     expect(wide.shown).toBe('Volet C');
-    expect(wide.reserved).toBe(true);
+    expect(wide.afterMain).toBe(true); // frère après <main>, hors des pages animées
     expect(wide.after).toBeNull();
     expect(wide.host).toBe(true); // la rustine : le conteneur est inerte dès la désinscription
     const narrow = await run(false);
     expect(narrow.shown).toBeNull();
-    expect(narrow.reserved).toBe(false);
   });
 
   it('la feuille globale centre le titre', () => {

@@ -74,7 +74,7 @@ describe('LcAppShellComponent : navMode (D7 : coque sans navigation)', () => {
       const main = q('main#lc-main')!;
       expect(main.querySelector('.main-payload')!.textContent).toBe('Contenu principal');
       expect(main.parentElement!.classList).toContain('lc-shell__body');
-      expect(main.parentElement!.children).toHaveLength(1);
+      expect([...main.parentElement!.children].filter((e) => !e.classList.contains('lc-shell__aside-host'))).toHaveLength(1); // le conteneur (vide) du volet latéral de page suit <main>
       expect(main.getAttribute('tabindex')).toBe('-1');
     });
 

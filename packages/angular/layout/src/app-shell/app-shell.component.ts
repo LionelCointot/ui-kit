@@ -62,12 +62,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
           <div class="lc-shell__backdrop" (click)="closeDrawer()"></div>
         }
       }
-      <main lcPageTransitions class="lc-shell__main" [class.lc-shell__main--aside]="!!aside() && wide()" id="lc-main" tabindex="-1" [attr.inert]="modalNav() ? '' : null">
-        <div #pageAsideHost class="lc-shell__aside-host">
-          @if (aside(); as template) {
-            @if (wide()) { <aside class="lc-shell__aside"><ng-container *ngTemplateOutlet="template" /></aside> }
-          }
-        </div>
+      <main lcPageTransitions class="lc-shell__main" id="lc-main" tabindex="-1" [attr.inert]="modalNav() ? '' : null">
         <div #pageBarHost class="lc-shell__page-bar-host">
           @if (pageHeader(); as template) {
             <div class="lc-shell__page-bar" [class.lc-shell__page-bar--top]="headerAway()">
@@ -85,6 +80,11 @@ const HEADER_TITLE_SCROLL_PX = 80;
         }
         <ng-content />
       </main>
+      <div #pageAsideHost class="lc-shell__aside-host">
+        @if (aside(); as template) {
+          @if (wide()) { <aside class="lc-shell__aside" [attr.inert]="modalNav() ? '' : null"><ng-container *ngTemplateOutlet="template" /></aside> }
+        }
+      </div>
     </div>
     @if (hasTabbar()) {
       <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [away]="nav.tabbarHidden()" [attr.inert]="modalNav() || nav.tabbarHidden() ? '' : null" (moreClick)="navOpen.set(true)" />
