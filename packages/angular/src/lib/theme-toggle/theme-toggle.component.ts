@@ -1,4 +1,4 @@
-import { ApplicationRef, ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, DOCUMENT, ViewEncapsulation, booleanAttribute, computed, inject, input } from '@angular/core';
 import { LcButtonComponent } from '../button/button.component';
 import { LC_LABELS } from '../core/labels';
 import { LcThemeService } from '../core/theme.service';
@@ -25,11 +25,20 @@ const CYCLE: readonly { choice: LcThemeChoice; icon: string; label: 'light' | 'd
   selector: 'lc-theme-toggle',
   imports: [LcButtonComponent, LcIconComponent],
   template: `
-    <button lcButton type="button" iconOnly themeColor="neutral" [fillMode]="fillMode()" [size]="size()"
-      [attr.aria-label]="name()" [attr.title]="name()" (click)="switchTheme($event)">
-      <lc-icon [name]="current().icon" />
-    </button>
+    @if (labelled()) {
+      <button type="button" class="lc-theme-toggle__item" [attr.aria-label]="name()" [attr.title]="name()" (click)="switchTheme($event)">
+        <lc-icon [name]="current().icon" />
+        <span class="lc-theme-toggle__label">{{ labels.current(labels[current().label]) }}</span>
+      </button>
+    } @else {
+      <button lcButton type="button" iconOnly themeColor="neutral" [fillMode]="fillMode()" [size]="size()"
+        [attr.aria-label]="name()" [attr.title]="name()" (click)="switchTheme($event)">
+        <lc-icon [name]="current().icon" />
+      </button>
+    }
   `,
+  styleUrl: './theme-toggle.component.css',
+  encapsulation: ViewEncapsulation.None, // le repli dépend de l'ancêtre `.lc-nav-list--collapsed`
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'lc-theme-toggle' },
 })
@@ -37,7 +46,7 @@ export class LcThemeToggleComponent {
   protected readonly theme = inject(LcThemeService);
   private readonly document = inject(DOCUMENT);
   private readonly app = inject(ApplicationRef);
-  private readonly labels = inject(LC_LABELS).themeToggle;
+  protected readonly labels = inject(LC_LABELS).themeToggle;
 
   protected readonly current = computed(() => CYCLE.find((o) => o.choice === this.theme.choice()) ?? CYCLE[2]);
   protected readonly next = computed(() => CYCLE[(CYCLE.indexOf(this.current()) + 1) % CYCLE.length]);
@@ -48,6 +57,8 @@ export class LcThemeToggleComponent {
 
   readonly size = input<LcSize | undefined>(undefined);
   readonly fillMode = input<LcFillMode | undefined>(undefined);
+  /** Icône et libellé du thème courant, présentation d'élément de navigation (à poser dans `[lcShellNav]`) ; `size` et `fillMode` sont alors sans effet. */
+  readonly labelled = input(false, { transform: booleanAttribute });
 
   protected switchTheme(event: Event): void {
     const choice = this.next().choice;
