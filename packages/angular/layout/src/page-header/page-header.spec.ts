@@ -46,6 +46,7 @@ const routes: Routes = [
   { path: 'a', title: 'A', component: PageA },
   { path: 'b', title: 'B', component: PageB },
   { path: 'plain', title: 'Sans', component: PagePlain },
+  { path: 'q', title: 'Rubrique Q', component: PagePlain },
   { path: 'q/x', title: 'X', component: PageA },
   { path: 'p', title: 'Mes demandes', children: [{ path: '', component: PagePlain }, { path: 'a', title: 'A', component: PageA }, { path: 'plain', title: 'Sans', component: PagePlain }] },
 ];
@@ -133,6 +134,9 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     await fixture.whenStable();
     expect(text()).toBe('Rubrique Q');
     expect(root.querySelector('.lc-shell__bar-back')!.getAttribute('aria-label')).toBe('Retour à Rubrique Q');
+    root.querySelector<HTMLElement>('.lc-shell__bar-back')!.click(); // chargement direct : pas d'historique, le retour va à la rubrique
+    await fixture.whenStable();
+    expect(router.url).toBe('/q');
   });
 
   it('téléphone : chevron seul avec son nom accessible, en-tête du cadre inerte', async () => {

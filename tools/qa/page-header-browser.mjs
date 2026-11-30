@@ -258,6 +258,9 @@ const geometry = (page) => page.evaluate(() => {
   const backText = (await direct.locator('.lc-shell__bar-back').innerText()).trim();
   const backLabel = await direct.locator('.lc-shell__bar-back').getAttribute('aria-label');
   check(backText === 'Notifications' && backLabel === 'Retour à Notifications', 'CT-CA-10 ordinateur 1280 px : retour d\'une sous-page sans route parente = libellé de sa rubrique', JSON.stringify({ backText, backLabel }));
+  await direct.locator('.lc-shell__bar-back').click();
+  await direct.waitForFunction(() => location.pathname === '/notifications', null, { timeout: 4000 }).catch(() => {});
+  check(new URL(direct.url()).pathname === '/notifications', 'CT-CA-10 ordinateur 1280 px : chargement direct, le retour ramène à la rubrique (/notifications)', direct.url());
   await direct.goto(`${base}/requests/short/header`);
   await direct.waitForSelector(TITLE);
   check((await direct.locator('.lc-shell__bar-back').innerText()).trim() === 'Courte', 'CT-CA-10 ordinateur 1280 px : sous-page dont le parent a un titre, le retour affiche ce titre');

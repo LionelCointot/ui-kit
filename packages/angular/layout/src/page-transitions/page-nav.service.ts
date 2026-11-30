@@ -82,14 +82,14 @@ export class LcPageNav {
   readonly change = this._change.asReadonly();
   /** Vrai quand la route feuille résolue porte `lcTabbar: 'hidden'` ; lu au `ResolveEnd`, avant l'affichage de la page, comme `lcPageTransition`. */
   readonly tabbarHidden = this._tabbarHidden.asReadonly();
-  /** @internal Libellé de la rubrique du registre qui contient la page (préfixe de segment le plus long) ; sert de texte au retour d'une sous-page sans page parente ni historique. */
-  readonly sectionLabel = computed(() => {
+  /** @internal Rubrique du registre qui contient la page (préfixe de segment le plus long) : libellé du retour d'une sous-page sans page parente ni historique, et son adresse. */
+  readonly section = computed(() => {
     const path = pathOf(this._url()).replace(/\/$/, '');
-    const entry = this.registry.items()
+    return this.registry.items()
       .filter((item) => { const section = pathOf(item.url).replace(/\/$/, ''); return section !== '' && path.startsWith(`${section}/`); })
       .reduce<{ url: string; label: string } | null>((best, item) => (!best || item.url.length > best.url.length ? item : best), null);
-    return entry?.label ?? '';
   });
+  readonly sectionLabel = computed(() => this.section()?.label ?? '');
   private readonly _previousTitle = signal('');
   /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
   readonly previousTitle = this._previousTitle.asReadonly();
@@ -111,10 +111,16 @@ export class LcPageNav {
     return this.transitions;
   }
 
-  /** @internal Retour : vers la page parente (`parent()`), sinon d'un cran dans l'historique. Commun au bouton `‹ titre` de l'en-tête mobile et au geste. Résolu à la fin de la navigation (`false` : annulée, en erreur, ou aucune dans `BACK_WAIT_MS`). */
+  /**
+   * @internal Retour : vers la page parente (`parent()`), sinon d'un cran dans l'historique. Commun au bouton `‹ titre` de l'en-tête mobile et au geste. Résolu à la fin de la navigation (`false` : annulée, en erreur, ou aucune dans `BACK_WAIT_MS`).
+   * Sans entrée précédente dans l'historique de l'application (lien direct, notification), le parent titré, sinon la rubrique (`section()`), sont atteints par `replaceUrl` : pas de boucle avec le retour du navigateur.
+   */
   back(): Promise<boolean> {
     const parent = this.parent();
-    if (parent) return this.router.navigateByUrl(parent.url);
+    const first = this.previousUrl() === null;
+    if (parent) return this.router.navigateByUrl(parent.url, first ? { replaceUrl: true } : {});
+    const section = first ? this.section() : null;
+    if (section) return this.router.navigateByUrl(section.url, { replaceUrl: true });
     // `Location.back()` rend la main avant le popstate : sans attendre la navigation, l'appelant croirait qu'aucune ne vient.
     return new Promise((resolve) => {
       const done = (ok: boolean) => {

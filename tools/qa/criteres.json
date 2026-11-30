@@ -593,6 +593,7 @@
    "CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, au retour",
    "CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, en avant",
    "CT-CA-10 ordinateur 1280 px : barre en haut du contenu, titre à gauche, actions à droite",
+   "CT-CA-10 ordinateur 1280 px : chargement direct, le retour ramène à la rubrique (/notifications)",
    "CT-CA-10 ordinateur 1280 px : l'en-tête du cadre n'a que la marque et ses commandes, ni retour ni titre",
    "CT-CA-10 ordinateur 1280 px : le bouton retour ramène au parent",
    "CT-CA-10 ordinateur 1280 px : retour d'une sous-page sans route parente = libellé de sa rubrique",
