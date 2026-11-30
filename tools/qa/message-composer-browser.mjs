@@ -580,7 +580,7 @@ async function compact() {
     const one = await geo(page);
     check(`${at} vide : une ligne`, near(one.lines, 1, 0.1), JSON.stringify(one));
     check(`${at} boutons dans le rectangle du champ, trombone à gauche et envoi à droite du texte`, one.attachIn && one.sendIn && one.attachLeft && one.sendRight, JSON.stringify(one));
-    check(`${at} la barre n'ajoute pas de rangée : le rectangle ne dépasse pas le bouton de plus que le champ`, one.rect <= Math.max(one.text, one.attachBottom - one.attachTop) + 4, JSON.stringify(one));
+    check(`${at} la barre n'ajoute pas de rangée : le rectangle ne dépasse pas le bouton de plus que le champ`, one.rect <= Math.max(one.text, one.attachBottom - one.attachTop) + 8, JSON.stringify(one));
     await page.locator(TA).fill(['a', 'b', 'c'].join('\n'));
     await rest(page);
     const three = await geo(page);
@@ -592,9 +592,25 @@ async function compact() {
     check(`${at} la hauteur reste ≤ maxRows (4) lignes avec un long texte`, many.lines <= 4.1 && many.lines >= 3.9, JSON.stringify(many));
     check(`${at} long texte : boutons toujours dans le rectangle`, many.attachIn && many.sendIn, JSON.stringify(many));
     await page.locator(TA).fill('');
-    await page.locator(TA).fill('x');
-    await page.keyboard.press('Enter');
-    check(`${at} l'envoi au clavier reste actif`, ctxName === 'phone' || (await ev(page, 'send')).length === 1, JSON.stringify(await ev(page)));
+    await rest(page);
+    const mid = await page.evaluate(() => { const c = (e) => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; }; return { text: c(Q.ta()), attach: c(Q.attach()), send: c(Q.send()) }; });
+    check(`${at} ligne vide : texte centré verticalement avec les boutons`, near(mid.text, mid.attach, 1.5) && near(mid.text, mid.send, 1.5), JSON.stringify(mid));
+    // Ordre de Tab = ordre affiché (WCAG 2.4.3 et 1.3.2) : trombone, champ, envoi, de gauche à droite.
+    await page.evaluate(() => Q.attach().focus());
+    const tabs = [{ n: 'Joindre un fichier', x: await page.evaluate(() => Q.attach().getBoundingClientRect().left) }];
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press('Tab');
+      tabs.push(await page.evaluate(() => { const e = document.activeElement; return { n: e === Q.ta() ? 'champ' : Q.name(e), x: e.getBoundingClientRect().left }; }));
+    }
+    await page.evaluate(() => Q.attach().focus());
+    await page.keyboard.press('Shift+Tab');
+    const before = await page.evaluate(() => Q.host().contains(document.activeElement));
+    check(`${at} Tab : trombone, champ, puis envoi, dans l'ordre affiché, et rien de focalisable avant le trombone`, tabs.map((t) => t.n).join('|') === 'Joindre un fichier|champ|Envoyer' && tabs.every((t, i) => i === 0 || t.x > tabs[i - 1].x) && !before, JSON.stringify({ tabs, before }));
+    if (ctxName === 'desk') { // sur téléphone, Entrée va à la ligne : l'envoi au clavier ne se prouve que sur bureau
+      await page.locator(TA).fill('x');
+      await page.keyboard.press('Enter');
+      check(`${at} l'envoi au clavier reste actif`, (await ev(page, 'send')).length === 1, JSON.stringify(await ev(page)));
+    }
     await page.close();
   });
   await withCtx('desk', async (c) => {

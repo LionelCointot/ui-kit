@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,7 +83,7 @@ const COUNTER_THRESHOLD = 0.9;
  */
 @Component({
   selector: 'lc-message-composer',
-  imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective],
+  imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective, NgTemplateOutlet],
   template: `
     <div class="lc-message-composer__header"><ng-content select="[lcComposerHeader]" /></div>
     <div #box class="lc-message-composer__box" [class.lc-message-composer__box--invalid]="showInvalid()"
@@ -127,13 +127,9 @@ const COUNTER_THRESHOLD = 0.9;
           }
         </ul>
       }
-      <textarea #textarea class="lc-message-composer__text" [id]="inputId()" [rows]="minRows()"
-        [value]="value()" [disabled]="disabled()" [readOnly]="readonly() || sending()"
-        [attr.maxlength]="maxLength() ?? null" [attr.placeholder]="placeholder() || null"
-        [attr.aria-label]="ariaLabel() || null" [attr.aria-invalid]="showInvalid() ? 'true' : null"
-        [attr.aria-required]="isRequired() ? 'true' : null" [attr.aria-describedby]="describedBy()"
-        (input)="onInput($event)" (keydown)="onKeydown($event)" (paste)="onPaste($event)" (blur)="onBlur($event)"></textarea>
-      <div #bar class="lc-message-composer__bar">
+      <!-- Compact : le trombone précède le champ dans le DOM, pour que l'ordre de Tab suive l'ordre affiché. -->
+      @if (compact()) { <ng-container *ngTemplateOutlet="attachControl" /> }
+      <ng-template #attachControl>
         @if (attach().enabled) {
           <button lcButton type="button" iconOnly fillMode="flat" themeColor="primary" class="lc-message-composer__attach"
             [disabled]="disabled()" [attr.aria-label]="labels.composerAttach" (click)="fileInput.click()">
@@ -141,6 +137,15 @@ const COUNTER_THRESHOLD = 0.9;
           </button>
           <input #fileInput type="file" multiple hidden tabindex="-1" [attr.accept]="attach().accept || null" (change)="onFilesChosen($event)" />
         }
+      </ng-template>
+      <textarea #textarea class="lc-message-composer__text" [id]="inputId()" [rows]="minRows()"
+        [value]="value()" [disabled]="disabled()" [readOnly]="readonly() || sending()"
+        [attr.maxlength]="maxLength() ?? null" [attr.placeholder]="placeholder() || null"
+        [attr.aria-label]="ariaLabel() || null" [attr.aria-invalid]="showInvalid() ? 'true' : null"
+        [attr.aria-required]="isRequired() ? 'true' : null" [attr.aria-describedby]="describedBy()"
+        (input)="onInput($event)" (keydown)="onKeydown($event)" (paste)="onPaste($event)" (blur)="onBlur($event)"></textarea>
+      <div #bar class="lc-message-composer__bar">
+        @if (!compact()) { <ng-container *ngTemplateOutlet="attachControl" /> }
         <div class="lc-message-composer__actions"><ng-content select="[lcComposerAction]" /></div>
         @if (counterState() !== 'none') {
           <span class="lc-message-composer__counter" aria-hidden="true"

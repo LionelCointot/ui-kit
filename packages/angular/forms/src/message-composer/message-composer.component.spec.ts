@@ -285,6 +285,18 @@ describe('LcMessageComposerComponent', () => {
       expect(host.text()).toBe('Bonjour');
     });
 
+    it('range le trombone avant le champ dans le DOM (ordre de Tab = ordre affiché), après sans compact', async () => {
+      const { fixture, host, element, textarea } = await setup();
+      const attach = element.querySelector('.lc-message-composer__attach')!;
+      const before = () => !!(attach.compareDocumentPosition(textarea) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(before()).toBe(false);
+      host.compact.set(true);
+      await fixture.whenStable();
+      const moved = element.querySelector('.lc-message-composer__attach')!;
+      expect(!!(moved.compareDocumentPosition(textarea) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+      expect(element.querySelectorAll('.lc-message-composer__attach').length).toBe(1);
+    });
+
     it('garde le même gabarit : trombone, champ et envoi dans le même rectangle', async () => {
       const { fixture, host, element } = await setup();
       host.compact.set(true);
