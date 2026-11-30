@@ -233,6 +233,38 @@ const geometry = (page) => page.evaluate(() => {
 }
 
 {
+  // CT-CA-10 : la barre suit la hauteur de ses deux lignes (titre, pastille d'état), même quand `<main>` est une colonne flex à hauteur fixe (`qa-fixed`) : titre et sous-titre entièrement dans la barre, bords haut et bas.
+  for (const width of [360, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 700 } });
+    const page = await context.newPage();
+    await page.goto(`${base}/header`);
+    await page.waitForSelector(TITLE);
+    await page.evaluate(() => document.documentElement.classList.add('qa-fixed'));
+    await quiet(page);
+    const m = await page.evaluate(() => {
+      const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right }; };
+      return { bar: r('.lc-shell__page-bar'), title: r('h1.lc-page-header__title'), pill: r('.qa-pill'), flex: getComputedStyle(document.querySelector('main.lc-shell__main')).display };
+    });
+    const inside = (b) => b.top >= m.bar.top - 0.5 && b.bottom <= m.bar.bottom + 0.5;
+    check(m.flex === 'flex' && inside(m.title) && inside(m.pill), `CT-CA-10 téléphone ${width} px : titre et sous-titre entièrement dans la barre (bords haut et bas), même dans un <main> flex`, JSON.stringify(m));
+    await context.close();
+  }
+  // Le retour affiche le titre de la page parente ; sans route parente ni historique, le libellé de la rubrique ; « Retour » seulement en dernier repli.
+  const wide = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const direct = await wide.newPage();
+  await direct.goto(`${base}/notifications/bar`);
+  await direct.waitForSelector(TITLE);
+  await quiet(direct);
+  const backText = (await direct.locator('.lc-shell__bar-back').innerText()).trim();
+  const backLabel = await direct.locator('.lc-shell__bar-back').getAttribute('aria-label');
+  check(backText === 'Notifications' && backLabel === 'Retour à Notifications', 'CT-CA-10 ordinateur 1280 px : retour d\'une sous-page sans route parente = libellé de sa rubrique', JSON.stringify({ backText, backLabel }));
+  await direct.goto(`${base}/requests/short/header`);
+  await direct.waitForSelector(TITLE);
+  check((await direct.locator('.lc-shell__bar-back').innerText()).trim() === 'Courte', 'CT-CA-10 ordinateur 1280 px : sous-page dont le parent a un titre, le retour affiche ce titre');
+  await wide.close();
+}
+
+{
   // CT-CA-10 : téléphone, page longue défilée, la barre reste collée en haut (sticky à travers le conteneur `display: contents`).
   const { context, page } = await open('/requests/short/header');
   await page.evaluate(() => { const tall = document.createElement('div'); tall.style.height = '3000px'; document.querySelector('.qa-page').append(tall); window.scrollTo(0, 800); });

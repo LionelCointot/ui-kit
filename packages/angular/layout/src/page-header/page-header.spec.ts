@@ -6,6 +6,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, RouterOutlet, provideRouter, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
 import { LcPageHeaderRegistry } from './page-header.registry';
 import { LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header.directive';
@@ -45,6 +46,7 @@ const routes: Routes = [
   { path: 'a', title: 'A', component: PageA },
   { path: 'b', title: 'B', component: PageB },
   { path: 'plain', title: 'Sans', component: PagePlain },
+  { path: 'q/x', title: 'X', component: PageA },
   { path: 'p', title: 'Mes demandes', children: [{ path: '', component: PagePlain }, { path: 'a', title: 'A', component: PageA }, { path: 'plain', title: 'Sans', component: PagePlain }] },
 ];
 
@@ -116,6 +118,21 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     await go('/p/plain');
     expect(root.querySelector('.lc-shell__bar-back')).toBeNull();
     expect(root.querySelector('.lc-shell__header .lc-shell__back-text')?.textContent).toBe('Mes demandes');
+  });
+
+  it('retour d\'une sous-page sans route parente ni historique : libellé de sa rubrique ; « Retour » en dernier repli', async () => {
+    const router = TestBed.inject(Router);
+    const registry = TestBed.inject(LcNavRegistry);
+    const fixture = TestBed.createComponent(RoutedHost);
+    const root = fixture.nativeElement as HTMLElement;
+    const text = () => root.querySelector('.lc-shell__bar-back')!.textContent!.trim();
+    await router.navigateByUrl('/q/x');
+    await fixture.whenStable();
+    expect(text()).toBe('Retour');
+    registry.register(document.createElement('a'), { url: '/q', label: 'Rubrique Q', icon: undefined, primary: false });
+    await fixture.whenStable();
+    expect(text()).toBe('Rubrique Q');
+    expect(root.querySelector('.lc-shell__bar-back')!.getAttribute('aria-label')).toBe('Retour à Rubrique Q');
   });
 
   it('téléphone : chevron seul avec son nom accessible, en-tête du cadre inerte', async () => {

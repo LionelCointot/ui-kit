@@ -50,6 +50,8 @@
 
 /* Barre de page (`lcPageHeader`) : en haut du contenu, avant l'outlet ; le placement des zones est dans `styles/ui-angular.css` (elles appartiennent à la page). */
 .lc-shell__page-bar {
+  /* Ne se réduit jamais : `<main>` peut être une colonne flex à hauteur fixe, où le `min-height` seul laisserait la barre s'écraser sous ses deux lignes. */
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--lc-sys-space-3);

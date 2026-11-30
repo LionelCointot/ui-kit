@@ -137,7 +137,7 @@ export class QaCascade {
   template: `
     <ng-template lcPageHeader>
       <h1 lcPageHeaderTitle>{{ title() }}</h1>
-      <span lcPageHeaderSubtitle>Reçue</span>
+      <span lcPageHeaderSubtitle><span class="qa-pill">Reçue</span></span>
       <div lcPageHeaderActions><button type="button" aria-label="Informations">i</button></div>
     </ng-template>
     <p><button type="button" id="set-short" (click)="title.set('Électricité')">Titre court</button> <button type="button" id="set-long" (click)="title.set(long)">Titre long</button></p>
@@ -182,6 +182,7 @@ const routes: Routes = [
   { path: 'plain', title: 'Sans transition', data: { lcPageTransition: false }, component: QaPage },
   { path: 'header', title: 'En-tête', component: QaHeaderPage },
   { path: 'header-long', title: 'En-tête long', data: { long: true }, component: QaHeaderPage },
+  { path: 'notifications/bar', title: 'Une notification', component: QaHeaderPage }, // sœur de /notifications : aucune route parente, le retour prend le libellé de la rubrique
   { path: 'header-menu', title: 'En-tête sans onglets', data: { lcTabbar: 'hidden' }, component: QaHeaderPage },
   { path: 'own-focus', title: 'Focus propre', data: { lcOwnFocus: true }, component: QaPage },
   { path: 'old-requests', redirectTo: 'requests/42' },

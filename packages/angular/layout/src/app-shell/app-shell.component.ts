@@ -111,7 +111,7 @@ export class LcAppShellComponent {
   readonly navLabel = input<string>();
 
   /** En-tête mobile : titre du parent déclaré, sinon de la page précédente de l'historique (repli `labels.back`), et nom accessible qui le contient. */
-  private readonly backTitle = computed(() => this.nav.parent()?.title || this.nav.previousTitle());
+  private readonly backTitle = computed(() => this.nav.parent()?.title || this.nav.previousTitle() || this.nav.sectionLabel());
   protected readonly backText = computed(() => this.backTitle() || this.labels.back);
   protected readonly backLabel = computed(() => { const title = this.backTitle(); return title ? this.labels.backTo(title) : this.labels.back; });
   protected readonly scrolled = signal(false);

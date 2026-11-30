@@ -595,7 +595,9 @@
    "CT-CA-10 ordinateur 1280 px : barre en haut du contenu, titre à gauche, actions à droite",
    "CT-CA-10 ordinateur 1280 px : l'en-tête du cadre n'a que la marque et ses commandes, ni retour ni titre",
    "CT-CA-10 ordinateur 1280 px : le bouton retour ramène au parent",
+   "CT-CA-10 ordinateur 1280 px : retour d'une sous-page sans route parente = libellé de sa rubrique",
    "CT-CA-10 ordinateur 1280 px : retour « < parent » visible, à gauche du titre, avec son nom accessible",
+   "CT-CA-10 ordinateur 1280 px : sous-page dont le parent a un titre, le retour affiche ce titre",
    "CT-CA-10 téléphone 390 px : en-tête du cadre caché et inerte, barre en haut",
    "CT-CA-10 téléphone 390 px : page défilée, la barre reste collée en haut",
    "CT-CA-10 téléphone 390 px : retour en chevron seul, nom accessible conservé",
@@ -632,6 +634,7 @@
    "${…} : rien ne déborde",
    "${…} : titre aligné à gauche",
    "${…} : titre puis sous-titre à gauche des actions",
+   "CT-CA-10 téléphone ${…} px : titre et sous-titre entièrement dans la barre (bords haut et bas), même dans un <main> flex",
    "CT-CA-5c ${…} : au plus un h1 hors copie à chaque image"
   ]
  },

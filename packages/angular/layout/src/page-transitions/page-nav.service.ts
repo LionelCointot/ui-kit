@@ -82,6 +82,14 @@ export class LcPageNav {
   readonly change = this._change.asReadonly();
   /** Vrai quand la route feuille résolue porte `lcTabbar: 'hidden'` ; lu au `ResolveEnd`, avant l'affichage de la page, comme `lcPageTransition`. */
   readonly tabbarHidden = this._tabbarHidden.asReadonly();
+  /** @internal Libellé de la rubrique du registre qui contient la page (préfixe de segment le plus long) ; sert de texte au retour d'une sous-page sans page parente ni historique. */
+  readonly sectionLabel = computed(() => {
+    const path = pathOf(this._url()).replace(/\/$/, '');
+    const entry = this.registry.items()
+      .filter((item) => { const section = pathOf(item.url).replace(/\/$/, ''); return section !== '' && path.startsWith(`${section}/`); })
+      .reduce<{ url: string; label: string } | null>((best, item) => (!best || item.url.length > best.url.length ? item : best), null);
+    return entry?.label ?? '';
+  });
   private readonly _previousTitle = signal('');
   /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
   readonly previousTitle = this._previousTitle.asReadonly();
