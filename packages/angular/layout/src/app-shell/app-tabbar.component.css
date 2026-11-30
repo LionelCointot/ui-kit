@@ -34,7 +34,7 @@
 }
 
 /* Route `lcTabbar: 'hidden'` : sortie vers le bas (hauteur, marge et zone sûre, comme `--lc-shell-tabbar-space`), puis invisible pour le lecteur d'écran. */
-:host(.lc-app-tabbar--hidden) .lc-tabbar {
+:host(.lc-app-tabbar--away) .lc-tabbar {
   translate: 0 calc(var(--lc-tabbar-height) + var(--lc-sys-space-3) + env(safe-area-inset-bottom));
   visibility: hidden;
 }

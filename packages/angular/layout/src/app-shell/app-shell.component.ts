@@ -73,12 +73,12 @@ const HEADER_TITLE_SCROLL_PX = 80;
       </main>
     </div>
     @if (hasTabbar()) {
-      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [hidden]="nav.tabbarHidden()" [attr.inert]="modalNav() || nav.tabbarHidden() ? '' : null" (moreClick)="navOpen.set(true)" />
+      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [away]="nav.tabbarHidden()" [attr.inert]="modalNav() || nav.tabbarHidden() ? '' : null" (moreClick)="navOpen.set(true)" />
     }
   `,
   styleUrl: './app-shell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()','[class.lc-app-shell--sub]': 'nav.level() > 1', '[class.lc-app-shell--page-header]': '!!pageHeader()' },
+  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()', '[class.lc-app-shell--sub]': 'nav.level() > 1', '[class.lc-app-shell--page-header]': '!!pageHeader()' },
 })
 export class LcAppShellComponent {
   protected readonly labels = inject(LC_LABELS);

@@ -90,7 +90,7 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
     await router.navigateByUrl('/plein');
     await fixture.whenStable();
     expect(tabbar.hasAttribute('inert')).toBe(true);
-    expect(tabbar.classList.contains('lc-app-tabbar--hidden')).toBe(true);
+    expect(tabbar.classList.contains('lc-app-tabbar--away')).toBe(true);
     expect(host.classList.contains('lc-app-shell--tabbar-hidden')).toBe(true);
     expect(hasRootClass()).toBe(false);
     await router.navigateByUrl('/a');

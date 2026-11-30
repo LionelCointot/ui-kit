@@ -139,6 +139,9 @@ export class LcPageNav {
         resolved = resolve(event.state.root, lcPathLevel(event.urlAfterRedirects));
         this._tabbarHidden.set(resolved.tabbarHidden);
         this.transitions = !step.skip && resolved.transition && pathOf(event.urlAfterRedirects) !== pathOf(this.router.url);
+      } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
+        // Annulée après le ResolveEnd : la page affichée n'a pas changé, la barre non plus.
+        this._tabbarHidden.set(this._resolved()?.tabbarHidden ?? false);
       } else if (event instanceof NavigationEnd && resolved) {
         const to = pathOf(event.urlAfterRedirects);
         this._url.set(to);
