@@ -287,6 +287,11 @@ main[data-lc-revealing] {
   from {
     clip-path: inset(0 100% 0 0);
   }
+
+  /* Explicite : sans `to`, la valeur d'arrivée est `none`, qui ne s'interpole pas avec `inset()` (le front restait invisible). */
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 .lc-fill-front {
