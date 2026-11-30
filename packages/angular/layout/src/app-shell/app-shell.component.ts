@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { A11yModule } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, isDevMode, model, signal, viewChild } from '@angular/core';
@@ -8,6 +8,7 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent, LcNavRegistry, lcUniqueI
 import { LC_PHONE_QUERY } from '../phone-query';
 import { LcPageNav } from '../page-transitions/page-nav.service';
 import { LcPageTransitionsDirective } from '../page-transitions/page-transitions.directive';
+import { LcPageHeaderRegistry } from '../page-header/page-header.registry';
 import { LcAppTabbarComponent } from './app-tabbar.component';
 import { LC_TABBAR_MAX_TABS, lcPrimaryEntries, lcTabbarTabs } from './tabbar-tabs';
 
@@ -17,17 +18,17 @@ const HEADER_TITLE_SCROLL_PX = 80;
 /**
  * Coquille d'application : lien d'évitement, en-tête, navigation et contenu principal.
  * Navigation latérale (réductible aux icônes) ≥ 1024 px, tiroir en dessous (focus piégé, Échap ferme
- * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
+ * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). En-tête fourni par la page : `lcPageHeader` (titre, sous-titre, actions ; sur téléphone, le retour devient un chevron seul, le bouton de menu et le contenu `[lcShellHeader]` cèdent la place). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
  */
 @Component({
   selector: 'lc-app-shell',
-  imports: [A11yModule, LcAppTabbarComponent, LcButtonComponent, LcIconComponent, LcPageTransitionsDirective],
+  imports: [A11yModule, LcAppTabbarComponent, LcButtonComponent, LcIconComponent, LcPageTransitionsDirective, NgTemplateOutlet],
   template: `
     <a class="lc-shell__skip" href="#lc-main" (click)="focusMain($event)">{{ labels.skipToContent }}</a>
     <header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() ? '' : null">
       @if (nav.level() > 1) {
-        <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__back" [attr.aria-label]="backLabel()" (click)="nav.back()">
-          <lc-icon name="chevron-left" /><span class="lc-shell__back-text">{{ backText() }}</span>
+        <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__back" [iconOnly]="!!pageHeader()" [attr.aria-label]="backLabel()" (click)="nav.back()">
+          <lc-icon name="chevron-left" />@if (!pageHeader()) { <span class="lc-shell__back-text">{{ backText() }}</span> }
         </button>
       }
       @if (navMode() !== 'none') {
@@ -44,6 +45,9 @@ const HEADER_TITLE_SCROLL_PX = 80;
             <lc-icon name="menu" />
           </button>
         }
+      }
+      @if (pageHeader(); as template) {
+        <div class="lc-shell__page-header"><ng-container *ngTemplateOutlet="template" /></div>
       }
       <span class="lc-shell__title" aria-hidden="true" [class.lc-shell__title--shown]="scrolled() && nav.title() !== ''">{{ nav.title() }}</span>
       <div class="lc-shell__header-content"><ng-content select="[lcShellHeader]" /></div>
@@ -74,7 +78,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
   `,
   styleUrl: './app-shell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()','[class.lc-app-shell--sub]': 'nav.level() > 1' },
+  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()','[class.lc-app-shell--sub]': 'nav.level() > 1', '[class.lc-app-shell--page-header]': '!!pageHeader()' },
 })
 export class LcAppShellComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -82,6 +86,8 @@ export class LcAppShellComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   protected readonly nav = inject(LcPageNav);
+  /** Gabarit d'en-tête fourni par la page affichée (`lcPageHeader`). */
+  protected readonly pageHeader = inject(LcPageHeaderRegistry).template;
   private readonly menuButton = viewChild('menuButton', { read: ElementRef<HTMLButtonElement> });
 
   /** `auto` : latéral ≥ 1024 px, tiroir en dessous. `none` : ni bouton de menu, ni `<nav>`, ni tiroir (pages sans navigation, comme la connexion). */

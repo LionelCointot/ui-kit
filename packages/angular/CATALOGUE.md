@@ -114,6 +114,9 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 |---|---|---|---|---|
 | `[lcCardStackItem]` | LcCardStackItemDirective | directive | – | – |
 | `[lcDisclosureGroup]` | LcDisclosureGroupDirective | directive | exclusive | – |
+| `[lcPageHeaderActions]` | LcPageHeaderActionsDirective | directive | – | – |
+| `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
+| `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | – | – |
 | `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
@@ -125,6 +128,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-page` | LcPageComponent | composant | title (requis), description | – |
 | `lc-stack` | LcStackComponent | composant | direction, gap, align, justify, wrap | – |
 | `ng-template[lcDisclosureContent]` | LcDisclosureContentDirective | directive | – | – |
+| `ng-template[lcPageHeader]` | LcPageHeaderDirective | directive | – | – |
 
 ## `@lionelcointot/ui-angular/navigation`
 

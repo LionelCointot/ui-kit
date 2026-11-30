@@ -12,13 +12,14 @@
 //   /requests/immersive (« Immersive », niveau 2, `data: { lcTabbar: 'hidden' }`, CT-CA-4) ; lien #l-hidden.
 //   /cascade (« Cascade », niveau 1, `QaCascade` : cartes pleine largeur (marge négative : elles touchent le bord, donc débordent), 12 cartes `lcReveal="right"` sous `lcStagger`, puis 12 cartes `card` / `tilt` sans `lcStagger`) : scénario `barre`, ouverte en lien direct.
 //   `.qa-banner` : bandeau de 24 px placé AVANT le `router-outlet` (contenu hors page : jamais animé ni copié, CT-CA-1) ; /own-focus (`data: { lcOwnFocus: true }`, CT-CA-2) ; lien #l-own.
+//   /header (« En-tête », titre « Électricité ») et /header-long (titre long) : `QaHeaderPage` avec `lcPageHeader` (h1 `lcPageHeaderTitle`, sous-titre, actions), boutons `#set-short` / `#set-long` ; scénarios de tools/qa/page-header-browser.mjs (CT-CA-6).
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { LcRevealDirective, LcSplitTextDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
-import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
+import { LcAppShellComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
 
 const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Demande n° ${route.paramMap.get('id')}`;
@@ -110,6 +111,25 @@ export class QaCascade {
   protected readonly items = Array.from({ length: 12 }, (_, i) => i + 1);
 }
 
+/** En-tête de page (`lcPageHeader`, CT-CA-6) : /header (titre court) et /header-long (titre trop large pour 390 px) ; `#set-short` / `#set-long` changent le texte du titre sur place. Pas de `h1` dans la page : le titre est celui de l'en-tête. */
+@Component({
+  selector: 'qa-header-page',
+  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective],
+  host: { class: 'qa-page' },
+  template: `
+    <ng-template lcPageHeader>
+      <h1 lcPageHeaderTitle>{{ title() }}</h1>
+      <span lcPageHeaderSubtitle>Reçue</span>
+      <div lcPageHeaderActions><button type="button" aria-label="Informations">i</button></div>
+    </ng-template>
+    <p><button type="button" id="set-short" (click)="title.set('Électricité')">Titre court</button> <button type="button" id="set-long" (click)="title.set(long)">Titre long</button></p>
+  `,
+})
+export class QaHeaderPage {
+  protected readonly long = "Fuite d'eau au plafond de la cave du bâtiment B près du local poubelles";
+  protected readonly title = signal(inject(ActivatedRoute).snapshot.data['long'] ? this.long : 'Électricité');
+}
+
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */
 function silence(): Blob {
   const data = new Uint8Array(44 + 8000).fill(128);
@@ -140,6 +160,8 @@ const routes: Routes = [
   { path: 'staff', children: [{ path: 'queue', title: 'Ma file', component: QaPage }, { path: 'tickets/:id', title: 'Ticket', component: QaPage }] },
   { path: 'cascade', title: 'Cascade', component: QaCascade },
   { path: 'plain', title: 'Sans transition', data: { lcPageTransition: false }, component: QaPage },
+  { path: 'header', title: 'En-tête', component: QaHeaderPage },
+  { path: 'header-long', title: 'En-tête long', data: { long: true }, component: QaHeaderPage },
   { path: 'own-focus', title: 'Focus propre', data: { lcOwnFocus: true }, component: QaPage },
   { path: 'old-requests', redirectTo: 'requests/42' },
   { path: 'secret', title: 'Secret', component: QaPage, canActivate: [() => inject(Router).parseUrl('/notifications')] },

@@ -1,0 +1,122 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, RouterOutlet, provideRouter, type Routes } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+import { LcAppShellComponent } from '../app-shell/app-shell.component';
+import { LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header.directive';
+
+const zones = [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective];
+
+@Component({
+  selector: 'page-a',
+  imports: zones,
+  template: `
+    <ng-template lcPageHeader>
+      <h1 lcPageHeaderTitle>Titre A</h1>
+      <span lcPageHeaderSubtitle>Reçue</span>
+      <div lcPageHeaderActions><button type="button">Cloche</button></div>
+    </ng-template>
+    <p>Page A</p>`,
+})
+class PageA {}
+
+@Component({ selector: 'page-b', imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective], template: `<ng-template lcPageHeader><h1 lcPageHeaderTitle>Titre B</h1></ng-template><p>Page B</p>` })
+class PageB {}
+
+@Component({ template: '<p>Sans en-tête</p>' })
+class PagePlain {}
+
+@Component({ imports: [LcAppShellComponent, RouterOutlet], template: `<lc-app-shell navMode="none"><router-outlet /></lc-app-shell>` })
+class RoutedHost {}
+
+@Component({ imports: [LcAppShellComponent, PageA, PageB], template: `<lc-app-shell navMode="none">@if (a()) { <page-a /> } @if (b()) { <page-b /> }</lc-app-shell>` })
+class ToggleHost {
+  readonly a = signal(false);
+  readonly b = signal(false);
+}
+
+const routes: Routes = [
+  { path: 'list', title: 'Mes demandes', component: PagePlain },
+  { path: 'a', title: 'A', component: PageA },
+  { path: 'b', title: 'B', component: PageB },
+  { path: 'plain', title: 'Sans', component: PagePlain },
+  { path: 'p', title: 'Mes demandes', children: [{ path: '', component: PagePlain }, { path: 'a', title: 'A', component: PageA }, { path: 'plain', title: 'Sans', component: PagePlain }] },
+];
+
+function setup() {
+  TestBed.configureTestingModule({
+    providers: [provideRouter(routes), { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: false, breakpoints: {} }) } }],
+  });
+}
+const headerText = (root: HTMLElement) => root.querySelector('.lc-shell__page-header')?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+
+describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
+  beforeEach(setup);
+
+  it('apparaît avec sa page, disparaît avec elle', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(RoutedHost);
+    const root = fixture.nativeElement as HTMLElement;
+    const go = async (url: string) => { await router.navigateByUrl(url); await fixture.whenStable(); };
+    await go('/plain');
+    expect(headerText(root)).toBeNull();
+    await go('/a');
+    expect(headerText(root)).toContain('Titre A');
+    await go('/b');
+    expect(headerText(root)).toBe('Titre B');
+    await go('/plain');
+    expect(headerText(root)).toBeNull();
+  });
+
+  it('la destruction de la page précédente n\'efface pas l\'en-tête de la suivante', async () => {
+    const fixture = TestBed.createComponent(ToggleHost);
+    const root = fixture.nativeElement as HTMLElement;
+    const set = async (a: boolean, b: boolean) => { fixture.componentInstance.a.set(a); fixture.componentInstance.b.set(b); await fixture.whenStable(); };
+    await set(true, false);
+    expect(headerText(root)).toContain('Titre A');
+    await set(true, true); // la suivante s'inscrit avant que la précédente ne soit détruite
+    expect(headerText(root)).toBe('Titre B');
+    await set(false, true);
+    expect(headerText(root)).toBe('Titre B');
+    await set(false, false);
+    expect(headerText(root)).toBeNull();
+  });
+
+  it('zones : titre (h1), sous-titre, actions', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(RoutedHost);
+    const root = fixture.nativeElement as HTMLElement;
+    await router.navigateByUrl('/a');
+    await fixture.whenStable();
+    const header = root.querySelector('.lc-shell__page-header')!;
+    expect(header.querySelector('h1.lc-page-header__title')?.textContent?.trim()).toBe('Titre A');
+    expect(header.querySelector('.lc-page-header__subtitle')?.textContent?.trim()).toBe('Reçue');
+    expect(header.querySelector('.lc-page-header__actions button')?.textContent?.trim()).toBe('Cloche');
+    expect(root.querySelector('.lc-shell__header')!.contains(header)).toBe(true);
+  });
+
+  it('retour : chevron seul avec son nom accessible, texte complet sans en-tête de page', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(RoutedHost);
+    const root = fixture.nativeElement as HTMLElement;
+    const go = async (url: string) => { await router.navigateByUrl(url); await fixture.whenStable(); };
+    await go('/p');
+    await go('/p/plain');
+    const back = () => root.querySelector<HTMLElement>('.lc-shell__back')!;
+    expect(back().querySelector('.lc-shell__back-text')?.textContent).toBe('Mes demandes');
+    await go('/p');
+    await go('/p/a');
+    expect(back().querySelector('.lc-shell__back-text')).toBeNull();
+    expect(back().querySelector('lc-icon')).not.toBeNull();
+    expect(back().getAttribute('aria-label')).toBe('Retour à Mes demandes');
+  });
+
+  it('la feuille globale centre le titre', () => {
+    const css = readFileSync(resolve(__dirname, '../../../styles/ui-angular.css'), 'utf8');
+    expect(css).toMatch(/\.lc-page-header__title \{[^}]*text-align: center;/);
+  });
+});

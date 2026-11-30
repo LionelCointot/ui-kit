@@ -561,6 +561,25 @@
    "CA-23 ${…} px ${…} : Échap résout la confirmation à false"
   ]
  },
+ "page-header-browser.mjs": {
+  "fixes": [
+   "CT-CA-6 le h1 est trouvé par son texte entier",
+   "CT-CA-6 le texte entier est le nom accessible (pas d'aria-label)",
+   "CT-CA-6 mouvement réduit : aucune animation, même au clic",
+   "CT-CA-6 mouvement réduit : le titre reste tronqué avec « … »",
+   "CT-CA-6 texte raccourci : nouvelle mesure, plus d'animation",
+   "CT-CA-6 texte rallongé : nouvelle mesure, le passage démarre",
+   "CT-CA-6 titre qui tient : aucune animation",
+   "CT-CA-6 titre qui tient : un clic ne lance rien",
+   "CT-CA-6 titre trop long : arrêt au début, text-overflow: ellipsis",
+   "CT-CA-6 titre trop long : l'animation se termine",
+   "CT-CA-6 titre trop long : une animation démarre",
+   "CT-CA-6 titre trop long : une seule animation, d'une itération",
+   "CT-CA-6 un clic relance le passage",
+   "CT-CA-6 un toucher relance le passage"
+  ],
+  "dynamiques": []
+ },
  "page-transitions-browser.mjs": {
   "fixes": [
    "CA-1 page à panneaux : le geste parti de la bande de bord arme le retour de page, la bande de panneaux ne défile pas",

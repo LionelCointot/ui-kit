@@ -57,6 +57,37 @@
   }
 }
 
+/* En-tête de page (`lcPageHeader`) : ses zones apparaissent en fondu quand la page change (l'en-tête ne glisse pas avec la page). */
+@keyframes lc-page-header-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Titre trop large (`lcMarquee`, interne) : un passage de droite à gauche sur `translate` (ADR 0011), de la largeur en trop ; la classe est retirée à la fin, le texte revient au début avec « … ». Durée proportionnelle à la longueur (`--lc-marquee-factor`, posé par la directive). */
+@keyframes lc-marquee {
+  to {
+    translate: calc(-1 * var(--lc-marquee-shift)) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lc-page-header__title,
+  .lc-page-header__subtitle,
+  .lc-page-header__actions {
+    animation: lc-page-header-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
+  }
+
+  .lc-marquee--running {
+    text-overflow: clip;
+  }
+
+  .lc-marquee--running > .lc-marquee__text {
+    display: inline-block;
+    animation: lc-marquee calc(var(--lc-sys-duration-title) * var(--lc-marquee-factor)) var(--lc-sys-easing-inout) forwards;
+  }
+}
+
 /* Pop des panneaux ancrés (menu, combobox, calendriers, toggletip) : fondu court et mouvement avec dépassement, deux animations distinctes.
    --lc-pop-* posées par la règle des panneaux (ui-angular.css) ; --lc-pop-sign vaut -1 quand le panneau s'ouvre au-dessus. */
 @keyframes lc-pop-fade {
