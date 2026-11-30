@@ -9,7 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
 import { LcPageHeaderRegistry } from './page-header.registry';
-import { LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header.directive';
+import { LcPageAsideDirective, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header.directive';
 
 const zones = [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective];
 
@@ -29,6 +29,9 @@ class PageA {}
 @Component({ selector: 'page-b', imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective], template: `<ng-template lcPageHeader><h1 lcPageHeaderTitle>Titre B</h1></ng-template><p>Page B</p>` })
 class PageB {}
 
+@Component({ imports: [LcPageAsideDirective], template: `<ng-template lcPageAside><p>Volet C</p></ng-template><p>Page C</p>` })
+class PageC {}
+
 @Component({ template: '<p>Sans en-tête</p>' })
 class PagePlain {}
 
@@ -46,6 +49,7 @@ const routes: Routes = [
   { path: 'a', title: 'A', component: PageA },
   { path: 'b', title: 'B', component: PageB },
   { path: 'plain', title: 'Sans', component: PagePlain },
+  { path: 'c', title: 'C', component: PageC },
   { path: 'q', title: 'Rubrique Q', component: PagePlain },
   { path: 'q/x', title: 'X', component: PageA },
   { path: 'p', title: 'Mes demandes', children: [{ path: '', component: PagePlain }, { path: 'a', title: 'A', component: PageA }, { path: 'plain', title: 'Sans', component: PagePlain }] },
@@ -212,6 +216,33 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     expect(host.hasAttribute('inert') || host.hasAttribute('aria-hidden')).toBe(false);
     expect(registry.template()).toBe(b);
     registry.host = null;
+  });
+
+  it('volet latéral : rendu à droite au-dessus de 1024 px, retiré avec sa page, jamais rendu en dessous', async () => {
+    const run = async (matches: boolean) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideRouter(routes), { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches, breakpoints: {} }) } }],
+      });
+      const router = TestBed.inject(Router);
+      const fixture = TestBed.createComponent(RoutedHost);
+      const root = fixture.nativeElement as HTMLElement;
+      await router.navigateByUrl('/c');
+      await fixture.whenStable();
+      const shown = root.querySelector('aside.lc-shell__aside')?.textContent?.trim() ?? null;
+      const reserved = root.querySelector('main')!.classList.contains('lc-shell__main--aside');
+      await router.navigateByUrl('/plain');
+      await fixture.whenStable();
+      return { shown, reserved, after: root.querySelector('aside.lc-shell__aside'), host: root.querySelector('.lc-shell__aside-host')!.hasAttribute('inert') };
+    };
+    const wide = await run(true);
+    expect(wide.shown).toBe('Volet C');
+    expect(wide.reserved).toBe(true);
+    expect(wide.after).toBeNull();
+    expect(wide.host).toBe(true); // la rustine : le conteneur est inerte dès la désinscription
+    const narrow = await run(false);
+    expect(narrow.shown).toBeNull();
+    expect(narrow.reserved).toBe(false);
   });
 
   it('la feuille globale centre le titre', () => {

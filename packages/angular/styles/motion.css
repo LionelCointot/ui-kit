@@ -74,7 +74,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .lc-page-header__title,
   .lc-page-header__subtitle,
-  .lc-page-header__actions {
+  .lc-page-header__actions,
+  .lc-shell__aside {
     animation: lc-page-header-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
   }
 

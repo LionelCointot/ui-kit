@@ -268,6 +268,41 @@ const geometry = (page) => page.evaluate(() => {
 }
 
 {
+  // CT-CA-11 : volet latéral de page (`lcPageAside`). 1280 px : à droite, du haut de la barre jusqu'en bas, la barre s'arrête à son bord gauche ; 390 px : aucun volet ; un seul exemplaire exposé à chaque image ; retour à une page sans volet : il disparaît sans doublon.
+  const wide = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await wide.newPage();
+  await page.goto(`${base}/aside`);
+  await page.waitForSelector(TITLE);
+  await quiet(page);
+  const m = await page.evaluate(() => {
+    const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width }; };
+    const aside = document.querySelector('aside.lc-shell__aside');
+    return { bar: r('.lc-shell__page-bar'), aside: r('aside.lc-shell__aside'), main: r('main.lc-shell__main'), count: document.querySelectorAll('aside.lc-shell__aside').length, border: aside ? getComputedStyle(aside).borderInlineStartWidth : null, page: document.documentElement.scrollWidth > innerWidth };
+  });
+  check(m.count === 1 && Math.abs(m.aside.top - m.bar.top) <= 1 && m.aside.bottom >= m.bar.bottom && m.aside.right <= m.main.right + 1, 'CT-CA-11 1280 px : le haut du volet est aligné sur le haut de la barre, il va jusqu\'en bas', JSON.stringify(m));
+  check(m.bar.right <= m.aside.left + 1 && Math.abs(m.aside.right - m.bar.right - m.aside.width) <= 1, 'CT-CA-11 1280 px : la barre s\'arrête au bord gauche du volet', JSON.stringify(m));
+  check(m.aside.width > 200 && m.border !== '0px' && !m.page, 'CT-CA-11 1280 px : largeur par jeton, séparateur, rien ne déborde', JSON.stringify(m));
+  const exposed = () => page.evaluate(() => [...document.querySelectorAll('.qa-aside')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim()));
+  const track = (action) => page.evaluate(() => { window.__a = []; window.__w = true; const tick = () => { window.__a.push([...document.querySelectorAll('.qa-aside')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); if (window.__w) requestAnimationFrame(tick); }; tick(); }).then(action).then(async () => {
+    await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
+    return page.evaluate(() => { window.__w = false; return window.__a; });
+  });
+  const worst = (frames) => frames.reduce((x, f) => (f.length > x.length ? f : x), []);
+  check((await exposed()).length === 1, 'CT-CA-11 1280 px : un seul exemplaire du volet exposé', JSON.stringify(await exposed()));
+  const sideways = await track(() => page.click('#l-aside2'));
+  check(sideways.length > 5 && worst(sideways).length <= 1 && JSON.stringify(await exposed()) === JSON.stringify(['Informations B']), 'CT-CA-11 1280 px : d\'une page à volet à une autre, un seul volet exposé à chaque image', JSON.stringify({ images: sideways.length, pire: worst(sideways), final: await exposed() }));
+  const gone = await track(() => page.click('#l-list'));
+  const after = await page.evaluate(() => ({ asides: document.querySelectorAll('aside.lc-shell__aside').length, padding: getComputedStyle(document.querySelector('main.lc-shell__main')).paddingRight }));
+  check(gone.length > 5 && worst(gone).length <= 1 && after.asides === 0 && after.padding === '0px', 'CT-CA-11 1280 px : de retour à une page sans volet, il disparaît sans image en double', JSON.stringify({ images: gone.length, pire: worst(gone), after }));
+  if (process.env.QA_SHOT_ASIDE) { await page.goto(`${base}/aside`); await page.waitForSelector('aside.lc-shell__aside'); await quiet(page); await page.screenshot({ path: process.env.QA_SHOT_ASIDE }); }
+  await wide.close();
+  const phone = await open('/aside');
+  await quiet(phone.page);
+  check(await phone.page.locator('aside.lc-shell__aside').count() === 0 && await phone.page.locator('.qa-aside').count() === 0, 'CT-CA-11 390 px : aucun volet', '');
+  await phone.context.close();
+}
+
+{
   // CT-CA-10 : téléphone, page longue défilée, la barre reste collée en haut (sticky à travers le conteneur `display: contents`).
   const { context, page } = await open('/requests/short/header');
   await page.evaluate(() => { const tall = document.createElement('div'); tall.style.height = '3000px'; document.querySelector('.qa-page').append(tall); window.scrollTo(0, 800); });

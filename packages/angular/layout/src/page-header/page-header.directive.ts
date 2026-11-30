@@ -29,6 +29,27 @@ export class LcPageHeaderDirective implements OnInit, OnDestroy {
 }
 
 /**
+ * Volet latéral de la page : à poser sur un `ng-template` de la page, que `lc-app-shell` rend à droite de son contenu, sur toute la hauteur depuis le haut de la barre de page, tant que la page est affichée.
+ * Au-dessus de 1024 px seulement ; en dessous, rien n'est rendu (la page garde son propre accès à ces informations). Largeur : `--lc-shell-aside-width`.
+ *
+ * @example
+ * <ng-template lcPageAside><h2>Informations</h2>…</ng-template>
+ */
+@Directive({ selector: 'ng-template[lcPageAside]' })
+export class LcPageAsideDirective implements OnInit, OnDestroy {
+  private readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+  private readonly aside = inject(LcPageHeaderRegistry).aside;
+
+  ngOnInit(): void {
+    this.aside.register(this.template);
+  }
+
+  ngOnDestroy(): void {
+    this.aside.unregister(this.template);
+  }
+}
+
+/**
  * Titre de l'en-tête de page : centré, sur une ligne ; trop long, il défile une fois puis s'arrête avec « … » (un clic ou un toucher le relance). À poser sur le `h1`.
  * Le défilement ne se relance pas au clavier ; le nom accessible reste le texte complet.
  * shortcut: titre en texte seulement (le contenu est déplacé dans un span), à lever si un consommateur veut du contenu dynamique.

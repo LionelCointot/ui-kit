@@ -191,9 +191,17 @@ export class LcPageTransitionsDirective {
     });
   }
 
+  /** Boîte de contenu de `<main>` : sans la réserve de droite du volet latéral de page (`lcPageAside`), que les copies et les glissements ne doivent pas recouvrir. */
+  private contentBox(): DOMRect {
+    const rect = this.host.getBoundingClientRect();
+    const style = getComputedStyle(this.host);
+    const left = parseFloat(style.paddingLeft) || 0;
+    return new DOMRect(rect.left + left, rect.top, rect.width - left - (parseFloat(style.paddingRight) || 0), rect.height);
+  }
+
   /** Zone des pages : celle de `<main>`, mais depuis le haut de la première page (un contenu avant l'outlet la décale). */
   private area(pages: readonly Element[]): DOMRect {
-    const host = this.host.getBoundingClientRect();
+    const host = this.contentBox();
     const top = pages[0]?.getBoundingClientRect().top;
     return top === undefined ? host : new DOMRect(host.left, top, host.width, host.bottom - top);
   }
@@ -252,7 +260,7 @@ export class LcPageTransitionsDirective {
     const phoneFade = this.phoneFade(change.from, change.to);
     // Téléphone : fondu entre rubriques de même niveau, empilement sinon. Ordinateur : empilement en profondeur dès que le niveau d'URL change, glissement décalé au même niveau.
     const mode = change.direction === 'same' || phoneFade ? 'fade' : phone || this.nav.levelOf(change.from) !== this.nav.levelOf(change.to) ? 'stack' : 'slide';
-    const width = `${this.host.getBoundingClientRect().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
+    const width = `${this.contentBox().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
     const pages = this.pages();
     const recede = signed(token('--lc-page-stack-recede'), -1);
     const dim = parseFloat(token('--lc-page-stack-dim')) || 0;
