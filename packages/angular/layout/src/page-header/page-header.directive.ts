@@ -31,7 +31,7 @@ export class LcPageHeaderDirective implements OnInit, OnDestroy {
 /** Titre de l'en-tête de page : centré, sur une ligne ; trop long, il défile une fois puis s'arrête avec « … » (un clic le relance). À poser sur le `h1`. */
 @Directive({
   selector: '[lcPageHeaderTitle]',
-  host: { class: 'lc-page-header__title lc-marquee', '(click)': 'marquee.start()', '(animationend)': 'marquee.end($event)' },
+  host: { class: 'lc-page-header__title lc-marquee', tabindex: '-1','(click)': 'marquee.start()', '(animationend)': 'marquee.end($event)' },
 })
 export class LcPageHeaderTitleDirective {
   protected readonly marquee = new LcMarquee(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, inject(DestroyRef));

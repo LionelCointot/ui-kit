@@ -563,6 +563,7 @@
  },
  "page-header-browser.mjs": {
   "fixes": [
+   "CT-CA-5 navigation vers /header : le focus est sur le h1 de l'en-tête, un seul focusin",
    "CT-CA-6 le h1 est trouvé par son texte entier",
    "CT-CA-6 le texte entier est le nom accessible (pas d'aria-label)",
    "CT-CA-6 mouvement réduit : aucune animation, même au clic",

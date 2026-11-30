@@ -91,6 +91,21 @@ const rest = (page) => page.evaluate(() => {
   await context.close();
 }
 
+{
+  // Navigation réelle depuis une autre page : le focus va sur le h1 de l'en-tête (pas sur <main>), un seul focusin.
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  await page.goto(`${base}/requests`);
+  await page.waitForSelector('main.lc-shell__main .qa-page');
+  await page.evaluate(() => { window.__focusin = []; document.addEventListener('focusin', (e) => window.__focusin.push(e.target.tagName + '.' + e.target.className)); });
+  await page.click('#l-header');
+  await page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+  await quiet(page);
+  const focus = await page.evaluate(() => ({ active: document.activeElement?.className, isTitle: document.activeElement === document.querySelector('.lc-shell__header h1.lc-page-header__title'), seen: window.__focusin.filter((f) => !f.startsWith('A.')) }));
+  check(focus.isTitle && focus.seen.length === 1, 'CT-CA-5 navigation vers /header : le focus est sur le h1 de l\'en-tête, un seul focusin', JSON.stringify(focus));
+  await context.close();
+}
+
 await browser.close();
 server.close?.();
 console.log(failures === 0 ? 'Tout est vert.' : `${failures} échec(s).`);

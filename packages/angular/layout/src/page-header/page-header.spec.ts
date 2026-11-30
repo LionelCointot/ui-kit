@@ -115,6 +115,18 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     expect(back().getAttribute('aria-label')).toBe('Retour à Mes demandes');
   });
 
+  it('après navigation, le focus va sur le h1 de l\'en-tête de page', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(RoutedHost);
+    document.body.append(fixture.nativeElement);
+    await router.navigateByUrl('/plain');
+    await fixture.whenStable();
+    await router.navigateByUrl('/a');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.lc-shell__page-header h1'));
+    fixture.nativeElement.remove();
+  });
+
   it('la feuille globale centre le titre', () => {
     const css = readFileSync(resolve(__dirname, '../../../styles/ui-angular.css'), 'utf8');
     expect(css).toMatch(/\.lc-page-header__title \{[^}]*text-align: center;/);

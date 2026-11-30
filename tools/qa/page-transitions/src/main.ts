@@ -48,7 +48,8 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-fragment" routerLink="/requests" fragment="bas">Même page, fragment</a> ·
       <a id="l-plain" routerLink="/plain">Route sans transition</a> ·
       <a id="l-cascade" routerLink="/cascade">Cascade (même niveau)</a> ·
-      <a id="l-own" routerLink="/own-focus">Route qui place son focus (lcOwnFocus)</a> ·
+      <a id="l-header" routerLink="/header">En-tête de page (lcPageHeader)</a> ·
+      <a id="l-own"routerLink="/own-focus">Route qui place son focus (lcOwnFocus)</a> ·
       <a id="l-hidden" routerLink="/requests/immersive">Route sans barre d'onglets (lcTabbar)</a> ·
       <button type="button" id="l-skip" (click)="skip()">Sans changer l'URL (skipLocationChange)</button>
     </p>

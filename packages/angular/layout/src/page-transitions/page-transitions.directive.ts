@@ -200,7 +200,9 @@ export class LcPageTransitionsDirective {
     this.previous = null;
     if (change.from === null) return; // premier affichage
     if (!change.ownFocus) {
-      const heading = this.pages().map((page) => page.querySelector<HTMLElement>('h1')).find(Boolean);
+      // Le titre de l'en-tête de page (`lcPageHeaderTitle`, hors de `<main>`) passe avant le `h1` de la page.
+      const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-header h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
+        .find(Boolean);
       (heading ?? this.host).focus({ preventScroll: true });
     }
     if (silent) return this.finishGesture(); // le geste a déjà montré la page précédente
