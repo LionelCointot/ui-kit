@@ -54,8 +54,8 @@ const DEMOS = {
   d16: ['data-kpi-card--animation', 'lc-kpi-card : lcFlash', [rejouer('d16', { keep: 'lc-flash' })]],
   d17: ['feedback-status-badge--animation', 'lc-status-badge : aucun mouvement'],
   d19: ['charts-sparkline--animation', 'lc-chart : sparkline 1 000 ms', [catalogueOnly(rejouer('d19'), 'ECharts : tracé par clipPath en rAF, aucune animation CSS ; couvert par l\'échantillonnage'), sampled('d19', 'Rejouer (échantillonné)', '#d19s path.draw', 'css:stroke-dashoffset', undefined, 'echarts:clip-width')]],
-  // d21 : le catalogue enchaîne cinq barres en une cascade ; la story en a trois (lc-timeline-bar) + une (lc-file-upload) + une (lc-message-composer, dont la miniature n'est pas un remplissage) qui repartent chacune de 0. Seule la forme du remplissage se compare.
-  d21: ['feedback-progress-bar--animation', 'lc-timeline-bar, barres de lc-file-upload et lc-message-composer : lcFill', [rejouer('d21', { keep: '\\.lc-fill\\b', shapes: true })]],
+  // d21 : le catalogue enchaîne cinq barres en une cascade ; la story en a trois (lc-timeline-bar) + une (lc-file-upload) + une (lc-message-composer, dont la miniature n'est pas un remplissage) qui repartent chacune de 0. Seule la forme du remplissage se compare ; la barre segmentée (lc-timeline-bar) n'a plus de remplissages mais un seul front sur la piste (clip-path, durée et courbe de lcFill : option front).
+  d21: ['feedback-progress-bar--animation', 'lc-timeline-bar, barres de lc-file-upload et lc-message-composer : lcFill', [rejouer('d21', { keep: '\\.lc-fill\\b', shapes: true, front: true })]],
   d24: ['charts-bar-chart--animation', 'lc-chart : re-calcul 480 ms, décalage 20 ms', [catalogueOnly(rejouer('d24'), 'ECharts : entrée initiale des barres en rAF, aucune animation CSS ni WAAPI ; la story ne rejoue que le re-calcul'), sampled('d24', 'Changer la période (échantillonné)', '#d24svg rect', 'attr:height', '#d24btn', 'echarts:bar-height')]],
   d25: ['overlays-drawer--animation', 'lc-drawer'],
   d26: ['overlays-dialog--animation', 'lc-dialog : ouverture depuis le déclencheur', [rejouer('d26', { keep: '^(cdk-dialog-container|div\\.cdk-overlay-backdrop)' })]],
@@ -350,6 +350,12 @@ function shape(list, trigger, story) {
     const unit = (a) => ({ ...a, delay: 0, values: a.values.map((v) => (v.m?.[0] && a.values[4]?.m?.[0] ? { ...v, m: v.m.map((x, i) => (i === 0 ? r6(x / a.values[4].m[0]) : x)) } : v)) });
     const key = (a) => [a.duration, a.easing, JSON.stringify(a.values.map((v) => v.m?.map((x) => Math.round(x * 10) / 10)))].join();
     out = out.map(unit).filter((a, i, all) => all.findIndex((b) => key(b) === key(a)) === i);
+  }
+  // `front` : la barre segmentée est révélée par un seul front (clip-path) à la durée et à la courbe du remplissage ; il se compare par son seul minutage, à côté de la forme du remplissage.
+  if (trigger.front) {
+    const timing = (a) => ({ ...a, delay: 0, props: ['front'], values: a.values.map(() => ({})) });
+    if (story) out = out.map((a) => (a.name === 'lc-fill-front-in' ? timing(a) : a));
+    else if (out[0]) out = [...out, timing(out[0])];
   }
   if (trigger.timingOnly) out = out.map((a) => (new RegExp(trigger.timingOnly).test(a.props[0]) ? { ...a, values: a.values.map(() => ({})) } : a));
   if (trigger.edges) {
