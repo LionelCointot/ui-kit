@@ -1,4 +1,20 @@
 {
+ "cadre-telephone-browser.mjs": {
+  "fixes": [
+   "CT-CA-8 button[lcNavItem] déplié : icône et libellé visibles",
+   "CT-CA-8 button[lcNavItem] replié : icône seule, libellé masqué, info-bulle = libellé",
+   "CT-CA-8 lc-sheet fullHeight, au-dessus de la largeur de la carte : la hauteur reste celle du contenu",
+   "CT-CA-8 lc-sheet fullHeight, téléphone : la hauteur du dialogue vaut --lc-sheet-max-height",
+   "CT-CA-8 lc-sheet sans fullHeight, téléphone : la hauteur est celle du contenu (témoin)",
+   "CT-CA-8 lc-theme-toggle labelled déplié : icône et libellé visibles",
+   "CT-CA-8 lc-theme-toggle labelled replié : le libellé reste dans le DOM (lu par les lecteurs d'écran)",
+   "CT-CA-8 lc-theme-toggle labelled replié : libellé masqué visuellement, info-bulle présente",
+   "CT-CA-8 lc-theme-toggle labelled replié : un clic change le thème"
+  ],
+  "dynamiques": [
+   "bloc ${…} interrompu"
+  ]
+ },
  "card-stack-sortable-browser.mjs": {
   "fixes": [
    "CA-10 vrai glisser par la poignée : la première ligne passe en dernier, un seul move",
