@@ -20,7 +20,7 @@ import { Component, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { LcFillDirective, LcRevealDirective, LcSplitTextDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
-import { LcAppShellComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
+import { LcAppShellComponent, LcPageAsideDirective, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
 
 const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Demande n° ${route.paramMap.get('id')}`;
@@ -137,7 +137,7 @@ export class QaCascade {
   template: `
     <ng-template lcPageHeader>
       <h1 lcPageHeaderTitle>{{ title() }}</h1>
-      <span lcPageHeaderSubtitle>Reçue</span>
+      <span lcPageHeaderSubtitle><span class="qa-pill">Reçue</span></span>
       <div lcPageHeaderActions><button type="button" aria-label="Informations">i</button></div>
     </ng-template>
     <p><button type="button" id="set-short" (click)="title.set('Électricité')">Titre court</button> <button type="button" id="set-long" (click)="title.set(long)">Titre long</button></p>
@@ -147,6 +147,24 @@ export class QaCascade {
 export class QaHeaderPage {
   protected readonly long = "Fuite d'eau au plafond de la cave du bâtiment B près du local poubelles";
   protected readonly title = signal(inject(ActivatedRoute).snapshot.data['long'] ? this.long : 'Électricité');
+}
+
+/** Barre de page et volet latéral (`lcPageAside`, CT-CA-11) : /aside ; liens #l-list (page sans volet) et #l-aside2 (autre page à volet, /aside-b). */
+@Component({
+  selector: 'qa-aside-page',
+  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderActionsDirective, LcPageAsideDirective, RouterLink],
+  host: { class: 'qa-page' },
+  template: `
+    <ng-template lcPageHeader>
+      <h1 lcPageHeaderTitle>Volet {{ name }}</h1>
+      <div lcPageHeaderActions><button type="button" aria-label="Informations">i</button></div>
+    </ng-template>
+    <ng-template [lcPageAside]="'Informations ' + name"><h2 class="qa-aside">Informations {{ name }}</h2><p>Copropriété, lot, déclarant.</p></ng-template>
+    <p><a id="l-list" routerLink="/requests">Liste</a> · <a id="l-aside2" routerLink="/aside-b">Autre page à volet</a></p>
+  `,
+})
+export class QaAsidePage {
+  protected readonly name = inject(ActivatedRoute).snapshot.data['name'] as string;
 }
 
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */
@@ -182,6 +200,10 @@ const routes: Routes = [
   { path: 'plain', title: 'Sans transition', data: { lcPageTransition: false }, component: QaPage },
   { path: 'header', title: 'En-tête', component: QaHeaderPage },
   { path: 'header-long', title: 'En-tête long', data: { long: true }, component: QaHeaderPage },
+  { path: 'notifications/bar', title: 'Une notification', component: QaHeaderPage }, // sœur de /notifications : aucune route parente, le retour prend le libellé de la rubrique
+  { path: 'aside', title: 'Volet', data: { name: 'A' }, component: QaAsidePage },
+  { path: 'aside-b', title: 'Volet B', data: { name: 'B' }, component: QaAsidePage },
+  { path: 'header-menu', title: 'En-tête sans onglets', data: { lcTabbar: 'hidden' }, component: QaHeaderPage },
   { path: 'own-focus', title: 'Focus propre', data: { lcOwnFocus: true }, component: QaPage },
   { path: 'old-requests', redirectTo: 'requests/42' },
   { path: 'secret', title: 'Secret', component: QaPage, canActivate: [() => inject(Router).parseUrl('/notifications')] },

@@ -128,6 +128,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-page` | LcPageComponent | composant | title (requis), description | – |
 | `lc-stack` | LcStackComponent | composant | direction, gap, align, justify, wrap | – |
 | `ng-template[lcDisclosureContent]` | LcDisclosureContentDirective | directive | – | – |
+| `ng-template[lcPageAside]` | LcPageAsideDirective | directive | lcPageAside (alias de label) | – |
 | `ng-template[lcPageHeader]` | LcPageHeaderDirective | directive | – | – |
 
 ## `@lionelcointot/ui-angular/navigation`

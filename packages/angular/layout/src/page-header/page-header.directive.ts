@@ -1,11 +1,11 @@
-import { DestroyRef, Directive, ElementRef, OnDestroy, OnInit, TemplateRef, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, OnDestroy, OnInit, TemplateRef, effect, inject, input } from '@angular/core';
 import { LcMarquee } from './marquee';
 import { LcPageHeaderRegistry } from './page-header.registry';
 
 /**
- * En-tête fourni par la page : à poser sur un `ng-template` de la page, que `lc-app-shell` rend dans son en-tête tant que la page est affichée.
- * Zones : `lcPageHeaderTitle` (centré, c'est le `h1` de la page : la page n'en a pas d'autre), `lcPageHeaderSubtitle` (dessous), `lcPageHeaderActions` (à droite).
- * Avec un en-tête de page, le bouton retour du shell n'est plus qu'un chevron (nom accessible conservé).
+ * Barre de page fournie par la page : à poser sur un `ng-template` de la page, que `lc-app-shell` rend en haut de son contenu (après le retour, avant la page) tant que la page est affichée.
+ * Zones : `lcPageHeaderTitle` (c'est le `h1` de la page : la page n'en a pas d'autre ; centré sur téléphone, à gauche sur ordinateur), `lcPageHeaderSubtitle` (dessous, ou à la suite), `lcPageHeaderActions` (à droite).
+ * Le retour est dans la barre : « < parent » sur ordinateur, chevron seul sur téléphone (nom accessible conservé), où l'en-tête du cadre se cache.
  *
  * @example
  * <ng-template lcPageHeader>
@@ -25,6 +25,35 @@ export class LcPageHeaderDirective implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.registry.unregister(this.template);
+  }
+}
+
+/**
+ * Volet latéral de la page : à poser sur un `ng-template` de la page, que `lc-app-shell` rend à droite de son contenu, sur toute la hauteur depuis le haut de la barre de page, tant que la page est affichée.
+ * Au-dessus de 1024 px seulement ; en dessous, rien n'est rendu (la page garde son propre accès à ces informations). Largeur : `--lc-shell-aside-width`.
+ * La valeur de l'attribut est le nom accessible du volet (`aria-label` de l'`<aside>`) : à fournir, un repère `complementary` sans nom ne se distingue pas des autres.
+ *
+ * @example
+ * <ng-template lcPageAside="Informations sur la demande"><h2>Informations</h2>…</ng-template>
+ */
+@Directive({ selector: 'ng-template[lcPageAside]' })
+export class LcPageAsideDirective implements OnInit, OnDestroy {
+  private readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+  private readonly registry = inject(LcPageHeaderRegistry);
+  private readonly aside = this.registry.aside;
+  /** Nom accessible du volet. */
+  readonly label = input('', { alias: 'lcPageAside' });
+
+  constructor() {
+    effect(() => this.registry.asideLabel.set(this.label()));
+  }
+
+  ngOnInit(): void {
+    this.aside.register(this.template);
+  }
+
+  ngOnDestroy(): void {
+    this.aside.unregister(this.template);
   }
 }
 

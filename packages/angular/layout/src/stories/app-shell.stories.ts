@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink, RouterOutlet, type Routes } from '@
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
-import { LcAppShellComponent, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
+import { LcAppShellComponent, LcPageAsideDirective, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { AppShellTabbarDemoComponent } from './app-shell-tabbar-demo.component';
 
 /**
@@ -200,15 +200,19 @@ export const Animation: Story = {
 };
 
 @Component({
-  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcButtonComponent, LcIconComponent, RouterLink],
+  imports: [LcPageAsideDirective, LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcButtonComponent, LcIconComponent, RouterLink],
   template: `
+    <ng-template lcPageAside="Informations sur la demande">
+      <h2 style="margin:0 0 8px;font-size:1rem">Informations</h2>
+      <p style="margin:0">Visible à droite, du haut de la barre jusqu'en bas, au-dessus de 1024 px ; en dessous, la page n'affiche que le « i ».</p>
+    </ng-template>
     <ng-template lcPageHeader>
       <h1 lcPageHeaderTitle>{{ subject }}</h1>
       <span lcPageHeaderSubtitle>Reçue</span>
       <div lcPageHeaderActions><button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Informations"><lc-icon name="info" /></button></div>
     </ng-template>
     <div style="padding:16px">
-      <p>Le titre est celui de la page (<code>h1</code>), centré dans l'en-tête ; trop long, il défile une fois puis s'arrête avec « … » (touchez-le pour le relancer).</p>
+      <p>Le titre est celui de la page (<code>h1</code>), dans la barre en haut du contenu (centré sur téléphone, à gauche sur ordinateur) ; trop long, il défile une fois puis s'arrête avec « … » (touchez-le pour le relancer).</p>
       <p><a routerLink="/requests/short">Titre court</a> · <a routerLink="/requests/long">Titre long</a></p>
     </div>`,
 })
@@ -269,8 +273,9 @@ export class TicketPageComponent {
 }`;
 
 /**
- * Page header: a page puts `lcPageHeader` on an `ng-template` and `lc-app-shell` renders it in its header while the page is shown (title centered, subtitle below, actions on the right).
- * Below 768 px the back button becomes a chevron alone (it keeps its accessible name); the header fades when the page changes instead of sliding with it.
+ * Page bar: a page puts `lcPageHeader` on an `ng-template` and `lc-app-shell` renders it at the top of its content, before the page, while the page is shown: back, title (`h1`), subtitle, actions on the right.
+ * On desktop the back button reads "< parent" and the shell header keeps only the brand. Below 768 px the shell header hides (inert), the bar takes its place with a centered title and the back becomes a chevron alone (it keeps its accessible name); the bar fades when the page changes instead of sliding with it.
+ * `lcPageAside` (on an `ng-template` too) adds a side panel: above 1024 px the shell puts it on the right of its content, full height from the top of the bar, which only covers the content column; below, nothing is rendered. Its width is `--lc-shell-aside-width`.
  * Open the long title: it scrolls once from right to left, then stops at the start with an ellipsis.
  */
 export const PageHeader: Story = {

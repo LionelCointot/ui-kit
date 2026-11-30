@@ -232,8 +232,8 @@ export class LcPageTransitionsDirective {
     const generation = this.fadeGeneration;
     if (change.from === null) return this.dropFadeDelay(); // premier affichage
     if (!change.ownFocus) {
-      // Le titre de l'en-tête de page (`lcPageHeaderTitle`, hors de `<main>`) passe avant le `h1` de la page.
-      const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-header h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
+      // Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page.
+      const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-bar h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
         .find(Boolean);
       (heading ?? this.host).focus({ preventScroll: true });
     }
@@ -333,10 +333,10 @@ export class LcPageTransitionsDirective {
     this.finishGesture();
   }
 
-  /** Page vers laquelle le geste revient : le parent titré, sinon l'entrée précédente de l'historique si c'est la page quittée par un empilement (`previous`). */
+  /** Page vers laquelle le geste revient : celle du bouton (`LcPageNav.backTarget` : parent titré, ou rubrique sans historique), sinon l'entrée précédente de l'historique si c'est la page quittée par un empilement (`previous`). */
   private backTarget(): string | null {
-    const parent = this.nav.parent();
-    if (parent) return parent.url;
+    const target = this.nav.backTarget();
+    if (target.url !== null) return target.url;
     const before = this.nav.previousUrl();
     return this.previous && before !== null && pathOf(this.previous.url) === before ? before : null;
   }
@@ -360,7 +360,6 @@ export class LcPageTransitionsDirective {
       styles.set(page, 'background', 'var(--lc-sys-color-background)');
     }
     // Sous la page : sa copie figée si elle est celle de la page parente, sinon un fond neutre qui porte le titre du parent (lien direct).
-    const parent = this.nav.parent();
     const under = overlay(COPY, rect, 1);
     under.setAttribute('inert', '');
     under.style.setProperty('overflow', 'clip');
@@ -370,7 +369,7 @@ export class LcPageTransitionsDirective {
       inner.append(...this.previous.pages.map((page) => page.cloneNode(true)), ...this.previous.sheets.map((sheet) => sheet.cloneNode(true)));
     } else {
       for (const [name, value] of Object.entries({ padding: 'var(--lc-sys-space-4)', 'box-sizing': 'border-box', background: 'var(--lc-sys-color-background)', color: 'var(--lc-sys-color-on-surface-variant)', 'font-weight': 'var(--lc-sys-font-weight-semibold)' })) inner.style.setProperty(name, value);
-      inner.textContent = parent?.title ?? '';
+      inner.textContent = this.nav.backTarget().label;
     }
     under.append(inner);
     const veil = stackVeil(rect, 2);

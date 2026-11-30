@@ -11,7 +11,7 @@ export * from './divider/divider.component';
 export * from './page/page.component';
 export * from './app-shell/app-shell.component';
 export * from './disclosure/disclosure.component';
-export { LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header/page-header.directive';
+export { LcPageAsideDirective, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header/page-header.directive';
 export * from './page-transitions/page-nav.service';
 export type { LcPageDirection } from './page-transitions/page-nav.direction';
 export * from './card-stack/card-stack.component';

@@ -39,13 +39,30 @@
   background: var(--lc-shell-header-background, var(--lc-sys-color-surface));
 }
 
-.lc-shell__page-header {
+.lc-shell__page-bar-host {
   display: contents;
 }
 
 /* Page quittée : le registre rend le conteneur inerte tout de suite, le rendu suivant le vide. */
-.lc-shell__page-header[inert] {
+.lc-shell__page-bar-host[inert] {
   display: none;
+}
+
+/* Barre de page (`lcPageHeader`) : en haut du contenu, avant l'outlet ; le placement des zones est dans `styles/ui-angular.css` (elles appartiennent à la page). */
+.lc-shell__page-bar {
+  /* Ne se réduit jamais : `<main>` peut être une colonne flex à hauteur fixe, où le `min-height` seul laisserait la barre s'écraser sous ses deux lignes. */
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-3);
+  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4));
+  padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
+  border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  background: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+}
+
+.lc-shell__bar-back {
+  flex: none;
 }
 
 .lc-shell__header-content {
@@ -124,6 +141,29 @@
   background: var(--lc-shell-content-background, var(--lc-sys-color-surface-sunken));
 }
 
+/*
+ * Volet latéral de page (`lcPageAside`, au-dessus de 1024 px) : frère de `<main>` dans la ligne du corps (nav | main | volet), donc sur toute la hauteur depuis le haut de la barre de page,
+ * qui ne couvre que `<main>`, et après le contenu dans l'ordre de tabulation. Hors des pages animées : jamais copié par les transitions ; il change en fondu (`styles/motion.css`).
+ */
+
+.lc-shell__aside-host {
+  display: contents;
+}
+
+.lc-shell__aside-host[inert] {
+  display: none;
+}
+
+.lc-shell__aside {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5));
+  padding: var(--lc-sys-space-4);
+  overflow-y: auto;
+  border-inline-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  background: var(--lc-shell-aside-background, var(--lc-sys-color-surface));
+}
+
 .lc-shell__main:focus {
   outline: none;
 }
@@ -176,24 +216,28 @@
     opacity: 1;
   }
 
-  /* En-tête de page (`lcPageHeader`) : trois colonnes, le titre au centre vrai ; le placement des zones est dans `styles/ui-angular.css` (elles appartiennent à la page). */
-  :host(.lc-app-shell--page-header) .lc-shell__header {
-    display: grid;
-    grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
-    align-items: center;
+  /* En-tête du cadre cédé à la barre de page (`headerAway`) : masqué sans réserver sa place. Le shell le rend aussi `inert` : c'est ce qui le retire du clavier et des lecteurs d'écran quand la feuille de style manque (environnement sans CSS) et dans les tests. */
+  .lc-shell__header--away {
+    display: none;
   }
 
-  :host(.lc-app-shell--page-header) .lc-shell__back,
-  :host(.lc-app-shell--page-header) .lc-shell__menu {
+  /* La barre prend sa place en haut et y reste au défilement ; si l'en-tête est resté (menu seul accès), elle s'affiche dessous, sans coller. */
+  .lc-shell__page-bar--top {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--lc-sys-z-sticky);
+  }
+
+  /* Trois colonnes, le titre au centre vrai. */
+  .lc-shell__page-bar {
+    display: grid;
+    grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
+  }
+
+  .lc-shell__bar-back {
     grid-column: 1;
     grid-row: 1 / span 2;
     justify-self: start;
-  }
-
-  :host(.lc-app-shell--page-header.lc-app-shell--sub) .lc-shell__menu,
-  :host(.lc-app-shell--page-header) .lc-shell__header-content,
-  :host(.lc-app-shell--page-header) .lc-shell__title {
-    display: none;
   }
 
   .lc-shell__edge {
@@ -210,20 +254,14 @@
    * Barre d'onglets du bas : « Plus » remplace le bouton de menu, et le contenu garde sa place au-dessus de la barre.
    * `--lc-shell-tabbar-space` (espace pris en bas par la barre : hauteur, marge, zone sûre) est définie sur `:root` par `styles/ui-angular.css`,
    * tant que la barre est présente (classe `lc-has-tabbar` posée par le shell) : le toast, qui vit hors de ce composant, la lit aussi.
+   * Exception : une page à barre de premier niveau dont la barre d'onglets est sortie (`lcTabbar: 'hidden'`) garde l'en-tête du cadre, donc son bouton de menu (seul accès à la navigation).
    */
-  :host(.lc-app-shell--tabbar) .lc-shell__menu {
+  :host(.lc-app-shell--tabbar) .lc-shell__header:not(.lc-shell__header--bar) .lc-shell__menu {
     display: none;
   }
 
   :host(.lc-app-shell--tabbar:not(.lc-app-shell--tabbar-hidden)) .lc-shell__main {
     padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-3));
-  }
-}
-
-/* Ordinateur, avec un en-tête de page : la marque (`[lcShellHeader]`) garde sa largeur, le titre de la page vient après elle dans le DOM. */
-@media (min-width: 768px) {
-  :host(.lc-app-shell--page-header) .lc-shell__header-content {
-    flex: 0 0 auto;
   }
 }
 

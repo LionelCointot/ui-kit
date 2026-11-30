@@ -82,6 +82,14 @@ export class LcPageNav {
   readonly change = this._change.asReadonly();
   /** Vrai quand la route feuille résolue porte `lcTabbar: 'hidden'` ; lu au `ResolveEnd`, avant l'affichage de la page, comme `lcPageTransition`. */
   readonly tabbarHidden = this._tabbarHidden.asReadonly();
+  /** Rubrique du registre qui contient la page (préfixe de segment le plus long) : cible du retour d'une sous-page sans page parente ni historique. */
+  private readonly section = computed(() => {
+    const path = pathOf(this._url()).replace(/\/$/, '');
+    return this.registry.items()
+      .filter((item) => { const section = pathOf(item.url).replace(/\/$/, ''); return section !== '' && path.startsWith(`${section}/`); })
+      .reduce<{ url: string; label: string } | null>((best, item) => (!best || item.url.length > best.url.length ? item : best), null);
+  });
+  private readonly _previousUrl = signal<string | null>(null);
   private readonly _previousTitle = signal('');
   /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
   readonly previousTitle = this._previousTitle.asReadonly();
@@ -95,18 +103,34 @@ export class LcPageNav {
 
   /** @internal Chemin de l'entrée précédente de l'historique, `null` à la première. */
   previousUrl(): string | null {
-    return this.history.urls[this.history.index - 1] ?? null;
+    return this._previousUrl();
   }
+
+  /**
+   * @internal Cible unique du retour, lue par le libellé du bouton, par `back()` et par le geste : le parent titré, sinon (aucune entrée précédente : lien direct, notification) la rubrique,
+   * dans les deux cas par `replaceUrl` (pas de boucle avec le retour du navigateur) ; sinon l'entrée précédente de l'historique (`url` nul : `Location.back()`), nommée par son titre (vide : aucun nom).
+   */
+  readonly backTarget = computed<{ url: string | null; label: string; replace: boolean }>(() => {
+    const first = this._previousUrl() === null;
+    const parent = this.parent();
+    if (parent) return { url: parent.url, label: parent.title, replace: first };
+    const section = first ? this.section() : null;
+    if (section) return { url: section.url, label: section.label, replace: true };
+    return { url: null, label: this._previousTitle(), replace: false };
+  });
 
   /** @internal Vrai entre le `ResolveEnd` et le `NavigationEnd` d'une navigation qui va transitionner : seule règle d'éligibilité, lue par `lcPageTransitions` pour ne copier la page quittée que si une transition suit. */
   willTransition(): boolean {
     return this.transitions;
   }
 
-  /** @internal Retour : vers la page parente (`parent()`), sinon d'un cran dans l'historique. Commun au bouton `‹ titre` de l'en-tête mobile et au geste. Résolu à la fin de la navigation (`false` : annulée, en erreur, ou aucune dans `BACK_WAIT_MS`). */
+  /**
+   * @internal Retour : vers la page parente (`parent()`), sinon d'un cran dans l'historique. Commun au bouton `‹ titre` de l'en-tête mobile et au geste. Résolu à la fin de la navigation (`false` : annulée, en erreur, ou aucune dans `BACK_WAIT_MS`).
+   * La cible est celle de `backTarget`.
+   */
   back(): Promise<boolean> {
-    const parent = this.parent();
-    if (parent) return this.router.navigateByUrl(parent.url);
+    const target = this.backTarget();
+    if (target.url !== null) return this.router.navigateByUrl(target.url, target.replace ? { replaceUrl: true } : {});
     // `Location.back()` rend la main avant le popstate : sans attendre la navigation, l'appelant croirait qu'aucune ne vient.
     return new Promise((resolve) => {
       const done = (ok: boolean) => {
@@ -153,6 +177,7 @@ export class LcPageNav {
         const next = lcNavStep(this.history, { url: to, title: resolved.title, ...step }, this.registry.items().map((item) => item.url));
         this.history = next.history;
         this._previousTitle.set(next.history.titles?.[next.history.index - 1] ?? '');
+        this._previousUrl.set(next.history.urls[next.history.index - 1] ?? null);
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);
         this._change.set({ direction: next.direction, from, to, ownFocus: resolved.ownFocus });
