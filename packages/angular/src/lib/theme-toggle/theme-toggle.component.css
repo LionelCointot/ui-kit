@@ -1,0 +1,52 @@
+/* Présentation `labelled` : celle d'un élément de navigation (`lcNavItem`), à poser dans `[lcShellNav]`.
+   À garder aligné avec `nav-item.component.css` (présentation d'élément de navigation). */
+.lc-theme-toggle__item {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--lc-sys-control-height-md);
+  padding: 0 var(--lc-sys-space-3);
+  border: 0;
+  border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
+  background: none;
+  color: var(--lc-sys-color-on-surface);
+  font: inherit;
+  font-weight: var(--lc-sys-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+  position: relative;
+}
+
+@media (hover: hover) {
+  .lc-theme-toggle__item:hover {
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  }
+}
+
+.lc-theme-toggle__item:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: var(--lc-sys-focus-ring-offset);
+}
+
+.lc-theme-toggle__label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Navigation repliée (`lc-nav-list`) : icône seule, le libellé reste lu et l'info-bulle `title` le redit. */
+.lc-nav-list--collapsed .lc-theme-toggle__item {
+  justify-content: center;
+  padding: 0;
+}
+
+.lc-nav-list--collapsed .lc-theme-toggle__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

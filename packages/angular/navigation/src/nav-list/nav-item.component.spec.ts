@@ -32,7 +32,26 @@ const visibleZone = (indicator: HTMLElement) => ({
 })
 class TabLabelHostComponent {}
 
+@Component({
+  imports: [LcNavItemComponent, RouterLink],
+  template: `
+    <a lcNavItem routerLink="/credit" icon="landmark">Crédit</a>
+    <button lcNavItem primary icon="log-out" type="button">Se déconnecter</button>
+  `,
+})
+class ButtonHostComponent {}
+
 describe('LcNavItemComponent', () => {
+  it('un bouton n\'entre pas au registre, ni dans la barre d\'onglets ; le lien voisin y reste', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'credit', component: BlankComponent }])] });
+    const fixture = TestBed.createComponent(ButtonHostComponent);
+    await fixture.whenStable();
+    const registry = TestBed.inject(LcNavRegistry);
+    expect(registry.items().map((i) => i.label)).toEqual(['Crédit']);
+    expect(registry.items().some((i) => i.primary)).toBe(false);
+    expect(fixture.nativeElement.querySelector('button.lc-nav-item .lc-nav-item__label').textContent).toBe('Se déconnecter');
+  });
+
   it('inscrit au registre le libellé court `tabLabel` et l\'entrée `active`, sans toucher au libellé du lien', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'credit', component: BlankComponent }])] });
     const fixture = TestBed.createComponent(TabLabelHostComponent);

@@ -21,6 +21,11 @@ lc-sheet {
   font-family: var(--lc-sys-font-family-base);
 }
 
+/* Placée avant le `@media` de la carte, qui reprend `block-size: auto`. */
+.lc-sheet__dialog--full-height {
+  block-size: var(--lc-sheet-max-height);
+}
+
 .lc-sheet__dialog:focus {
   outline: none;
 }

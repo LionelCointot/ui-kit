@@ -22,7 +22,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-icon` | LcIconComponent | composant | name (requis), size, label | – |
 | `lc-skeleton` | LcSkeletonComponent | composant | shape, lines, width, height | – |
 | `lc-spinner` | LcSpinnerComponent | composant | size, label | – |
-| `lc-theme-toggle` | LcThemeToggleComponent | composant | size, fillMode | – |
+| `lc-theme-toggle` | LcThemeToggleComponent | composant | size, fillMode, labelled | – |
 | `lcDate` | LcDatePipe | pipe | – | – |
 | `lcMoney` | LcMoneyPipe | pipe | – | – |
 | `lcMonths` | LcMonthsPipe | pipe | – | – |
@@ -136,7 +136,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 |---|---|---|---|---|
 | `[lcMenuTriggerFor]` | LcMenuTriggerDirective | directive | lcMenuTriggerFor (requis) | – |
 | `[lcSwipePanel]` | LcSwipePanelDirective | directive | – | – |
-| `a[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment | – |
+| `a[lcNavItem], button[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment | – |
 | `button[lcMenuItem]` | LcMenuItemComponent | composant | icon, destructive | – |
 | `lc-menu` | LcMenuComponent | composant | ariaLabel | opened, closed |
 | `lc-nav-group` | LcNavGroupComponent | composant | label (requis), collapsible, expanded (model) | – |
@@ -157,7 +157,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcTooltip]` | LcTooltipDirective | directive | lcTooltip (requis), lcTooltipPosition | – |
 | `lc-dialog` | LcDialogComponent | composant | title (requis), hideClose | – |
 | `lc-drawer` | LcDrawerComponent | composant | title (requis), hideClose | – |
-| `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText | closed |
+| `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText, fullHeight | closed |
 | `lc-toggletip` | LcToggletipComponent | composant | – | – |
 | `lc-tooltip-panel` | LcTooltipPanelComponent | composant | – | – |
 

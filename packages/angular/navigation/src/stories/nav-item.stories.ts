@@ -59,3 +59,16 @@ export const ActiveChosenByTheApplication: Story = {
   parameters: fixedExample,
   render: () => ({ template: `<lc-nav-item-chosen-demo />` }),
 };
+
+/** A `<button lcNavItem>` is an action: icon and label, not a section. It never enters the navigation registry (no tab, no level) and `primary` has no effect on it. */
+export const ButtonAction: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    template: `<nav aria-label="Navigation principale" style="max-width:16rem">
+      <lc-nav-list>
+        <a lcNavItem routerLink="/overview" icon="house">Vue d'ensemble</a>
+        <button lcNavItem type="button" icon="log-out">Se déconnecter</button>
+      </lc-nav-list>
+    </nav>`,
+  }),
+};

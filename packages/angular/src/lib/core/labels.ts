@@ -412,6 +412,8 @@ export interface LcThemeToggleLabels {
   readonly light: string;
   readonly dark: string;
   readonly system: string;
+  /** Libellé visible de la présentation `labelled` (ex. « Thème : clair »). */
+  readonly current: (current: string) => string;
   /** Nom accessible et infobulle du bouton : choix courant et action (ex. « Thème : système. Passer au thème clair. »). */
   readonly name: (current: string, next: string) => string;
 }
@@ -753,7 +755,7 @@ export const LC_LABELS_FR: LcLabels = {
   chartAnnotation: 'Point annoté',
   chartSummary: summaryFr,
   themeBuilder: THEME_BUILDER_FR,
-  themeToggle: { light: 'clair', dark: 'sombre', system: 'système', name: (current, next) => `Thème : ${current}. Passer au thème ${next}.` },
+  themeToggle: { light: 'clair', dark: 'sombre', system: 'système', current: (current) => `Thème : ${current}`, name: (current, next) => `Thème : ${current}. Passer au thème ${next}.` },
   dataTable: DATA_TABLE_FR,
   iconCatalog: LC_ICON_CATALOG_LABELS_FR,
   dateZoneDay: 'jj',
@@ -1006,7 +1008,7 @@ export const LC_LABELS_EN: LcLabels = {
   chartAnnotation: 'Annotated point',
   chartSummary: summaryEn,
   themeBuilder: THEME_BUILDER_EN,
-  themeToggle: { light: 'light', dark: 'dark', system: 'system', name: (current, next) => `Theme: ${current}. Switch to ${next} theme.` },
+  themeToggle: { light: 'light', dark: 'dark', system: 'system', current: (current) => `Theme: ${current}`, name: (current, next) => `Theme: ${current}. Switch to ${next} theme.` },
   dataTable: DATA_TABLE_EN,
   iconCatalog: LC_ICON_CATALOG_LABELS_EN,
   dateZoneDay: 'dd',
