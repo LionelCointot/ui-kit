@@ -70,6 +70,8 @@ interface DrawnTick {
 interface DrawnSegment {
   readonly segment: LcTimelineSegment;
   readonly share: number;
+  /** Part de la barre déjà remplie quand ce segment commence (somme des parts précédentes). */
+  readonly start: number;
   readonly swatchClass: string;
 }
 
@@ -77,7 +79,7 @@ interface DrawnLane {
   readonly lane: LcTimelineLane;
   readonly swatchClass: string;
   /** Position et largeur de chaque période, en part de l'axe (0 à 1). */
-  readonly spans: readonly { readonly start: number; readonly size: number }[];
+  readonly spans: readonly { readonly start: number; readonly size: number; readonly origin: number }[];
 }
 
 interface DrawnReference {
@@ -115,7 +117,7 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
     } @else {
       @if (laneList().length > 0) {
         <div class="lc-timeline-bar__lanes" role="img" [attr.aria-label]="description()">
-          @for (item of drawnLanes(); track item.lane.id; let lane = $index) {
+          @for (item of drawnLanes(); track item.lane.id) {
             <div class="lc-timeline-bar__lane">
               <div class="lc-timeline-bar__lane-head">
                 <span class="lc-timeline-bar__marker" [class]="'lc-timeline-bar__marker lc-timeline-bar__marker--' + (item.lane.marker ?? 'circle') + ' ' + item.swatchClass" aria-hidden="true"></span>
@@ -129,7 +131,7 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
               </div>
               <div class="lc-timeline-bar__lane-track">
                 @for (span of item.spans; track $index) {
-                  <span class="lc-timeline-bar__span" [class]="'lc-timeline-bar__span ' + item.swatchClass" [style.inset-inline-start.%]="span.start * 100" [style.inline-size.%]="span.size * 100" [lcFill]="1" [lcFillIndex]="lane"></span>
+                  <span class="lc-timeline-bar__span" [class]="'lc-timeline-bar__span ' + item.swatchClass" [style.inset-inline-start.%]="span.start * 100" [style.inline-size.%]="span.size * 100" [style.transform-origin]="span.origin + '% 50%'" [lcFill]="1" [lcFillIndex]="0"></span>
                 }
                 @if (referenceMark(); as mark) {
                   <span class="lc-timeline-bar__reference-line" [style.inset-inline-start.%]="mark.position * 100"></span>
@@ -147,8 +149,8 @@ export function lcTimelinePattern(slot: LcTimelineColorSlot): LcTimelinePattern 
         </div>
       } @else {
         <div class="lc-timeline-bar__track" role="img" [attr.aria-label]="description()">
-          @for (item of drawn(); track item.segment.id; let rank = $index) {
-            <span class="lc-timeline-bar__segment" [class]="'lc-timeline-bar__segment ' + item.swatchClass" [style.flex-grow]="item.segment.weight" [lcFill]="1" [lcFillIndex]="rank"></span>
+          @for (item of drawn(); track item.segment.id) {
+            <span class="lc-timeline-bar__segment" [class]="'lc-timeline-bar__segment ' + item.swatchClass" [style.flex-grow]="item.segment.weight" [style.--lc-timeline-bar-start]="item.start" [style.--lc-timeline-bar-share]="item.share" [lcFill]="1" [lcFillIndex]="0"></span>
           }
         </div>
       }
@@ -248,11 +250,13 @@ export class LcTimelineBarComponent {
   protected readonly drawn = computed<readonly DrawnSegment[]>(() => {
     const visible = (this.segments() ?? []).filter((segment) => Number.isFinite(segment.weight) && segment.weight > 0);
     const total = visible.reduce((sum, segment) => sum + segment.weight, 0);
-    return visible.map((segment) => ({
-      segment,
-      share: segment.weight / total,
-      swatchClass: swatchClassOf(segment.colorSlot),
-    }));
+    let start = 0;
+    return visible.map((segment) => {
+      const share = segment.weight / total;
+      const item = { segment, share, start, swatchClass: swatchClassOf(segment.colorSlot) };
+      start += share;
+      return item;
+    });
   });
 
   /** Affinage de « vide » : rien de dessiné (ni voie ni segment) ; les deux entrées à `undefined` restent un squelette. */
@@ -274,6 +278,7 @@ export class LcTimelineBarComponent {
 
   protected readonly drawnLanes = computed<readonly DrawnLane[]>(() => {
     const total = this.axisTotal();
+    const reference = this.referenceMark()?.position;
     return this.laneList().map((lane) => ({
       lane,
       swatchClass: swatchClassOf(lane.colorSlot),
@@ -281,7 +286,13 @@ export class LcTimelineBarComponent {
         .filter((span) => Number.isFinite(span.from) && Number.isFinite(span.to))
         .map((span) => ({ from: Math.max(span.from, 0), to: Math.min(span.to, total) }))
         .filter((span) => span.to > span.from)
-        .map((span) => ({ start: span.from / total, size: (span.to - span.from) / total })),
+        .map((span) => {
+          const start = span.from / total;
+          const size = (span.to - span.from) / total;
+          // Le remplissage part du repère (0 % = bord gauche de la période, 100 % = bord droit) ; sans repère, du bord gauche.
+          const origin = reference === undefined ? 0 : Math.min(1, Math.max(0, (reference - start) / size)) * 100;
+          return { start, size, origin };
+        }),
     }));
   });
 

@@ -20,6 +20,11 @@
   transition:
     flex-grow var(--lc-sys-duration-normal) var(--lc-sys-easing-standard),
     var(--lc-fill-transition);
+  /* Un seul trait qui avance de gauche à droite : le segment n part quand n-1 a fini et dure sa part de la durée de remplissage (vitesse constante, d'où `linear`).
+     Les décalages de page de `.lc-fill` restent ajoutés. */
+  transition-duration: var(--lc-sys-duration-normal), calc(var(--lc-sys-duration-fill) * var(--lc-timeline-bar-share, 1));
+  transition-timing-function: var(--lc-sys-easing-standard), linear;
+  transition-delay: 0s, calc(var(--lc-page-fade-delay, 0ms) + var(--lc-layer-gauges, 0ms) + var(--lc-sys-duration-fill) * var(--lc-timeline-bar-start, 0));
 }
 
 /* Couleur de rôle : emplacements de couleur des graphiques ; `neutral` = bord fort. */
