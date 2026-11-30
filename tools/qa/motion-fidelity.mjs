@@ -222,6 +222,48 @@ const settle = async () => {
 
 // ---------- Relevé et comparaison ----------
 
+/**
+ * `front` : lecture image par image du front de la barre segmentée. Le minutage seul ne voit pas un `@keyframes` sans `to` (la valeur d'arrivée `none` ne s'interpole pas avec `inset()`) :
+ * l'animation tourne, mais `clip-path` calculé reste `none`. L'animation est mise en pause puis lue à 5 instants : `inset(...)` à chacun, bord droit décroissant, nettement entre 0 et 100 % à 10 % de la durée.
+ */
+async function frontProblems(browser, url, entry, trigger) {
+  const context = await browser.newContext({ viewport: { width: entry.viewport, height: 900 }, reducedMotion: 'no-preference' });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    await page.goto(url);
+    await page.waitForSelector(entry.storySelector, { state: 'attached', timeout: 20000 });
+    if (!(await page.evaluate(settle))) return ['front : animations encore en cours après 15 s, avant le déclencheur'];
+    await page.locator(trigger.story).first().click();
+    await page.waitForFunction(() => {
+      const a = document.getAnimations().find((x) => x.animationName === 'lc-fill-front-in');
+      if (!a) return false;
+      a.pause();
+      window.__front = a;
+      return true;
+    });
+    const rights = await page.evaluate(() => {
+      const a = window.__front;
+      const { delay, duration } = a.effect.getTiming();
+      return [0.05, 0.1, 0.25, 0.5, 0.75].map((f) => {
+        a.currentTime = delay + f * duration;
+        const clip = getComputedStyle(a.effect.target).clipPath;
+        const values = /^inset\((.*)\)$/.exec(clip)?.[1].split(/\s+/);
+        return { clip, right: values ? parseFloat(values[1] ?? values[0]) : NaN, percent: !!values && (values[1] ?? values[0]).endsWith('%') };
+      });
+    });
+    const problems = [];
+    if (rights.some((r) => Number.isNaN(r.right) || !r.percent)) problems.push(`front : clip-path calculé hors inset(…%) pendant l'animation (${rights.map((r) => r.clip).join(' | ')})`);
+    else {
+      if (rights.some((r, i) => i > 0 && r.right > rights[i - 1].right)) problems.push(`front : bord droit non décroissant (${rights.map((r) => r.right).join(' > ')})`);
+      if (!(rights[1].right > 5 && rights[1].right < 95)) problems.push(`front : à 10 % de la durée le bord droit est à ${rights[1].right} % (attendu entre 5 et 95)`);
+    }
+    return problems;
+  } finally {
+    await context.close();
+  }
+}
+
 async function measure(browser, url, viewport, entry, trigger, { scope, catalogue }) {
   const context = await browser.newContext({ viewport: { width: viewport, height: 900 }, reducedMotion: 'no-preference' });
   const page = await context.newPage();
@@ -495,6 +537,7 @@ async function compare(browser, ids, self) {
         const measureOnce = () => measure(browser, url, entry.viewport, entry, trigger, { scope: entry.catalogue, catalogue: self });
         const got = await measureOnce().catch((e) => (/Timeout/.test(e.message) ? measureOnce() : Promise.reject(e))); // délai de 5 s dépassé : une seule reprise avant KO
         const problems = id === 'd37' && !self ? circleProblems(expected.animations, got.animations ?? [], got.toggle) : expected.animations ? compareAnimations(shape(expected.animations, trigger, false), shape(got.animations ?? [], trigger, !self), id === 'd61') : compareSeries(expected.series, got.series ?? [], !self && !!trigger.sampler?.storyRead, id === 'd19' || id === 'd24', lines, trigger.sampler?.read === 'text');
+        if (trigger.front && !self) problems.push(...(await frontProblems(browser, url, entry, trigger)));
         if (got.errors.length) problems.push(`erreurs page : ${got.errors.join(' | ')}`);
         report(problems.length === 0, `CA-20 ${id} ${entry.story} ${trigger.name}`, problems.slice(0, 6).join(' ; ') + (problems.length > 6 ? ` ; … (${problems.length} écarts)` : ''));
       } catch (error) {
