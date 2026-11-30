@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { provideLocationMocks, SpyLocation } from '@angular/common/testing';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, type Routes } from '@angular/router';
+import { ResolveEnd, provideRouter, Router, type Routes } from '@angular/router';
 import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { lcNavStep, lcPathLevel } from './page-nav.direction';
 import { LcPageNav } from './page-nav.service';
@@ -105,6 +105,25 @@ describe('LcPageNav : niveau', () => {
     expect(nav.level()).toBe(2);
     items.set([{ url: '/a/b' }]);
     expect(nav.level()).toBe(1);
+  });
+});
+
+describe('LcPageNav : tabbarHidden (CA-4)', () => {
+  it('suit la donnée lcTabbar de la route feuille, et revient ailleurs', async () => {
+    const { nav, go } = setup();
+    expect(nav.tabbarHidden()).toBe(false);
+    await go('/propre');
+    expect(nav.tabbarHidden()).toBe(true);
+    await go('/aide');
+    expect(nav.tabbarHidden()).toBe(false);
+  });
+
+  it('change dès le ResolveEnd, avant la fin de la navigation (la barre et la page bougent ensemble)', async () => {
+    const { nav, router, go } = setup();
+    let atResolve: boolean | undefined;
+    router.events.subscribe((event) => event instanceof ResolveEnd && (atResolve = nav.tabbarHidden()));
+    await go('/propre');
+    expect(atResolve).toBe(true);
   });
 });
 

@@ -184,7 +184,7 @@
     display: none;
   }
 
-  :host(.lc-app-shell--tabbar) .lc-shell__main {
+  :host(.lc-app-shell--tabbar:not(.lc-app-shell--tabbar-hidden)) .lc-shell__main {
     padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-3));
   }
 }

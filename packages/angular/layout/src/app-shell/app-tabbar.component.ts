@@ -33,7 +33,7 @@ import { lcActiveTab } from './tabbar-tabs';
   `,
   styleUrl: './app-tabbar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-app-tabbar', '[class.lc-app-tabbar--ready]': 'ready()' },
+  host: { class: 'lc-app-tabbar', '[class.lc-app-tabbar--ready]': 'ready()', '[class.lc-app-tabbar--hidden]': 'hidden()' },
 })
 export class LcAppTabbarComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -46,6 +46,8 @@ export class LcAppTabbarComponent {
   readonly expanded = input(false);
   /** `id` du tiroir que « Plus » ouvre. */
   readonly controls = input<string>();
+  /** Barre sortie vers le bas (route `lcTabbar: 'hidden'`), animée par le CSS ; la coquille la rend aussi `inert`. */
+  readonly hidden = input(false);
   /** Clic sur « Plus ». */
   readonly moreClick = output();
 

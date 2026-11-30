@@ -80,6 +80,26 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
     expect(hasRootClass()).toBe(false);
   });
 
+  it('route lcTabbar « hidden » (CA-4) : barre inert et marquée cachée, classe lc-has-tabbar et classe de padding retirées ; elle revient ailleurs', async () => {
+    const routes: Routes = [{ path: 'plein', component: PageComponent, data: { lcTabbar: 'hidden' } }, { path: '**', component: PageComponent }];
+    const { fixture, root, router } = await setup(four, 390, routes);
+    const host = root.querySelector('lc-app-shell')!;
+    const tabbar = root.querySelector('lc-app-tabbar')!;
+    expect(tabbar.hasAttribute('inert')).toBe(false);
+    expect(host.classList.contains('lc-app-shell--tabbar-hidden')).toBe(false);
+    await router.navigateByUrl('/plein');
+    await fixture.whenStable();
+    expect(tabbar.hasAttribute('inert')).toBe(true);
+    expect(tabbar.classList.contains('lc-app-tabbar--hidden')).toBe(true);
+    expect(host.classList.contains('lc-app-shell--tabbar-hidden')).toBe(true);
+    expect(hasRootClass()).toBe(false);
+    await router.navigateByUrl('/a');
+    await fixture.whenStable();
+    expect(tabbar.hasAttribute('inert')).toBe(false);
+    expect(host.classList.contains('lc-app-shell--tabbar-hidden')).toBe(false);
+    expect(hasRootClass()).toBe(true);
+  });
+
   it('sans barre : pas de classe lc-has-tabbar sur :root', async () => {
     await setup([entry('/a', 'A', false)]);
     expect(hasRootClass()).toBe(false);

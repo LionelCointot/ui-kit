@@ -17,7 +17,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
 /**
  * Coquille d'application : lien d'évitement, en-tête, navigation et contenu principal.
  * Navigation latérale (réductible aux icônes) ≥ 1024 px, tiroir en dessous (focus piégé, Échap ferme
- * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar`). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
+ * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
  */
 @Component({
   selector: 'lc-app-shell',
@@ -69,12 +69,12 @@ const HEADER_TITLE_SCROLL_PX = 80;
       </main>
     </div>
     @if (hasTabbar()) {
-      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [attr.inert]="modalNav() ? '' : null" (moreClick)="navOpen.set(true)" />
+      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [hidden]="nav.tabbarHidden()" [attr.inert]="modalNav() || nav.tabbarHidden() ? '' : null" (moreClick)="navOpen.set(true)" />
     }
   `,
   styleUrl: './app-shell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--sub]': 'nav.level() > 1' },
+  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()','[class.lc-app-shell--sub]': 'nav.level() > 1' },
 })
 export class LcAppShellComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -123,7 +123,7 @@ export class LcAppShellComponent {
     });
     // Le toast vit dans une surcouche hors du shell : la classe sur `:root` lui apporte `--lc-shell-tabbar-space` (feuille globale).
     const root = inject(DOCUMENT).documentElement;
-    effect(() => root.classList.toggle('lc-has-tabbar', this.hasTabbar()));
+    effect(() => root.classList.toggle('lc-has-tabbar', this.hasTabbar() && !this.nav.tabbarHidden()));
     destroyRef.onDestroy(() => root.classList.remove('lc-has-tabbar'));
     effect(() => {
       if (isDevMode() && lcPrimaryEntries(this.registry.items()).length > LC_TABBAR_MAX_TABS) {

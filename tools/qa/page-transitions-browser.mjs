@@ -378,6 +378,60 @@ const scenarios = {
     }
   },
 
+  // CT-CA-4 (K4) : sur une route `lcTabbar: 'hidden'`, la barre d'onglets est `inert` dès la première image de la transition, sort hors écran, et le padding bas de `main` ne la compte plus ; elle revient au retour ; au-dessus de 768 px, rien ne change.
+  async barreCachee() {
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const phone = width < 768;
+      const { context, page } = await open('/requests', { viewport: { width, height } });
+      const read = () => page.evaluate(() => {
+        const bar = document.querySelector('lc-app-tabbar');
+        const nav = bar?.querySelector('nav');
+        return {
+          inert: bar?.hasAttribute('inert') ?? null,
+          top: nav ? Math.round(nav.getBoundingClientRect().top) : null,
+          height: nav ? Math.round(nav.getBoundingClientRect().height) : null,
+          visibility: nav ? getComputedStyle(nav).visibility : null,
+          padding: parseFloat(getComputedStyle(document.querySelector('main')).paddingBlockEnd),
+          rootClass: document.documentElement.classList.contains('lc-has-tabbar'),
+        };
+      });
+      await settled(page); // entrée de la barre (translate) finie
+      // Sous WebKit la transition de la barre naît après `settled` : on attend son état final.
+      const barAt = (visibility) => page.waitForFunction((v) => { const n = document.querySelector('lc-app-tabbar nav'); return !!n && getComputedStyle(n).visibility === v && n.getAnimations().length === 0; }, visibility, { timeout: 6000 });
+      const before = await read();
+      // Relevé image par image : état de la barre à la première image où une copie de page (transition) existe.
+      const go = (link) => page.evaluate((l) => new Promise((resolve) => {
+        const frames = [];
+        const tick = () => {
+          const bar = document.querySelector('lc-app-tabbar');
+          frames.push({ copies: document.querySelectorAll('[inert] .qa-page').length, inert: bar?.hasAttribute('inert') ?? null });
+          if (frames.length < 8 || document.getAnimations().length > 0) requestAnimationFrame(tick); else resolve(frames);
+        };
+        document.querySelector(`main ${l}`)?.click();
+        tick();
+      }), link);
+      const frames = await go('#l-hidden');
+      await settled(page);
+      if (phone) await barAt('hidden');
+      const hidden = await read();
+      const first = frames.find((f) => f.copies > 0);
+      if (phone) {
+        check(!before.inert && before.top < height && before.rootClass, 'CT-CA-4 390 px, route ordinaire : barre visible, non inerte', JSON.stringify(before));
+        check(!!first && first.inert === true, 'CT-CA-4 390 px : la barre est inert dès la première image de la transition', JSON.stringify(frames.slice(0, 4)));
+        check(hidden.inert && hidden.top >= height && hidden.visibility === 'hidden', 'CT-CA-4 390 px : la barre est sortie sous l\'écran puis invisible', JSON.stringify(hidden));
+        check(hidden.padding <= before.padding - before.height && !hidden.rootClass, 'CT-CA-4 390 px : le padding bas de main ne compte plus la barre (et :root perd lc-has-tabbar)', JSON.stringify({ before: before.padding, hidden: hidden.padding, bar: before.height }));
+        await page.evaluate(() => document.querySelector('main #l-list')?.click());
+        await settled(page);
+        await barAt('visible');
+        const back = await read();
+        check(!back.inert && back.top < height && back.visibility === 'visible' && back.padding === before.padding && back.rootClass, 'CT-CA-4 390 px : la barre revient sur une route ordinaire, padding rétabli', JSON.stringify(back));
+      } else {
+        check(hidden.padding === before.padding && hidden.top === before.top, 'CT-CA-4 1280 px : rien ne change (padding, barre non affichée)', JSON.stringify({ before, hidden }));
+      }
+      await context.close();
+    }
+  },
+
   // CT-CA-2 (K2) : `lcOwnFocus` -> le kit ne déplace pas le focus ; ailleurs un seul focusin, sur le h1, sans défilement. Les paramètres de requête seuls : CA-32 (scénario `sens`).
   async focus() {
     const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });

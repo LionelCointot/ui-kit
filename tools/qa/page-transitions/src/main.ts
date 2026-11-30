@@ -9,6 +9,7 @@
 //   /requests/panels (« Panneaux », niveau 2, `QaPanels` : `lc-swipe-panels#qa-strip` pleine largeur (marge négative : la bande touche le bord) de deux panneaux `lcSwipePanel`) ; lien `#l-panels` sur `QaPage`.
 //   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, liens `#l-list` et `#l-deeper`) > /requests/short/deeper (« Plus profond », niveau 3, `QaPage`) ; lien `#l-short` sur `QaPage`.
 //   /staff/queue (« Ma file », 2 segments, 3e rubrique : niveau 1) ; /staff/tickets/:id (« Ticket », sans page parente titrée : niveau 3) ; liens #l-queue et #l-ticket.
+//   /requests/immersive (« Immersive », niveau 2, `data: { lcTabbar: 'hidden' }`, CT-CA-4) ; lien #l-hidden.
 //   /cascade (« Cascade », niveau 1, `QaCascade` : cartes pleine largeur (marge négative : elles touchent le bord, donc débordent), 12 cartes `lcReveal="right"` sous `lcStagger`, puis 12 cartes `card` / `tilt` sans `lcStagger`) : scénario `barre`, ouverte en lien direct.
 //   `.qa-banner` : bandeau de 24 px placé AVANT le `router-outlet` (contenu hors page : jamais animé ni copié, CT-CA-1) ; /own-focus (`data: { lcOwnFocus: true }`, CT-CA-2) ; lien #l-own.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
@@ -47,6 +48,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-plain" routerLink="/plain">Route sans transition</a> ·
       <a id="l-cascade" routerLink="/cascade">Cascade (même niveau)</a> ·
       <a id="l-own" routerLink="/own-focus">Route qui place son focus (lcOwnFocus)</a> ·
+      <a id="l-hidden" routerLink="/requests/immersive">Route sans barre d'onglets (lcTabbar)</a> ·
       <button type="button" id="l-skip" (click)="skip()">Sans changer l'URL (skipLocationChange)</button>
     </p>
     @for (n of lines; track n) { <p class="line">{{ title }} - ligne {{ n }}</p> }
@@ -125,6 +127,7 @@ const routes: Routes = [
     children: [
       { path: '', component: QaPage },
       { path: 'panels', title: 'Panneaux', component: QaPanels },
+      { path: 'immersive', title: 'Immersive', data: { lcTabbar: 'hidden' }, component: QaPage },
       { path: 'short', title: 'Courte', children: [{ path: '', component: QaShort }, { path: 'deeper', title: 'Plus profond', component: QaPage }] },
       { path: ':id', title: demandTitle, children: [
         { path: '', component: QaPage },

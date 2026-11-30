@@ -11,7 +11,7 @@ const BACK_WAIT_MS = 1000;
 /**
  * Données de route lues par le cadre d'application, posées sur la route feuille (`data: { … } satisfies LcRouteData`).
  * `lcPageTransition: false` : navigation sans transition ; `lcOwnFocus: true` : la page place son focus, le kit n'y touche pas ;
- * `lcTabbar: 'hidden'` : barre d'onglets cachée sur cette page (typée ici, effet à venir).
+ * `lcTabbar: 'hidden'` : barre d'onglets du téléphone cachée sur cette page (`LcPageNav.tabbarHidden`).
  */
 export interface LcRouteData {
   lcPageTransition?: boolean;
@@ -33,6 +33,7 @@ interface Resolved {
   readonly parent: { title: string; url: string } | null;
   readonly transition: boolean;
   readonly ownFocus: boolean;
+  readonly tabbarHidden: boolean;
 }
 
 const urlOf = (snapshot: ActivatedRouteSnapshot): string =>
@@ -51,6 +52,7 @@ function resolve(root: ActivatedRouteSnapshot, level: number): Resolved {
     parent: ancestor ? { title: ancestor.title!, url: urlOf(ancestor) } : null,
     transition: data.lcPageTransition !== false,
     ownFocus: data.lcOwnFocus === true,
+    tabbarHidden: data.lcTabbar === 'hidden',
   };
 }
 
@@ -71,12 +73,15 @@ export class LcPageNav {
   private readonly _url = signal('/');
   private readonly _resolved = signal<Resolved | null>(null);
   private readonly _change = signal<LcPageChange | null>(null);
+  private readonly _tabbarHidden = signal(false);
 
   readonly direction = this._direction.asReadonly();
   readonly level = computed(() => this.levelOf(this._url()));
   readonly parent = computed(() => this._resolved()?.parent ?? null);
   readonly title = computed(() => this._resolved()?.title ?? '');
   readonly change = this._change.asReadonly();
+  /** Vrai quand la route feuille résolue porte `lcTabbar: 'hidden'` ; lu au `ResolveEnd`, avant l'affichage de la page, comme `lcPageTransition`. */
+  readonly tabbarHidden = this._tabbarHidden.asReadonly();
   private readonly _previousTitle = signal('');
   /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
   readonly previousTitle = this._previousTitle.asReadonly();
@@ -132,6 +137,7 @@ export class LcPageNav {
         };
       } else if (event instanceof ResolveEnd) {
         resolved = resolve(event.state.root, lcPathLevel(event.urlAfterRedirects));
+        this._tabbarHidden.set(resolved.tabbarHidden);
         this.transitions = !step.skip && resolved.transition && pathOf(event.urlAfterRedirects) !== pathOf(this.router.url);
       } else if (event instanceof NavigationEnd && resolved) {
         const to = pathOf(event.urlAfterRedirects);
