@@ -1116,3 +1116,30 @@ describe('LcTimelineBarComponent : voies (lanes)', () => {
     });
   });
 });
+
+describe('LcTimelineBarComponent : ordre du remplissage', () => {
+  const styleOf = (element: HTMLElement, property: string) => new RegExp(`${property}:\\s*([\\d.]+)`).exec(element.getAttribute('style') ?? '')?.[1];
+
+  it('segments : chacun part où le précédent finit, avec sa part de la barre', async () => {
+    const { segments } = await setup();
+    expect(segments().map((segment) => Number(styleOf(segment, '--lc-timeline-bar-start')))).toEqual([0, 0.25]);
+    expect(segments().map((segment) => Number(styleOf(segment, '--lc-timeline-bar-share')))).toEqual([0.25, 0.75]);
+  });
+
+  it('voies : le remplissage part du repère (gauche du repère vers la gauche, droite vers la droite, à cheval proportionnel)', async () => {
+    const lane = (id: string, from: number, to: number): LcTimelineLane => ({ id, label: id, colorSlot: 1, spans: [{ from, to }] });
+    const { element } = await setup({
+      segments: [],
+      lanes: [lane('left', 0, 5), lane('right', 5, 20), lane('across', 0, 20)],
+      axisEnd: 20,
+      reference: { at: 5, label: 'Équilibre' },
+    });
+    const origins = Array.from(element.querySelectorAll<HTMLElement>('.lc-timeline-bar__span')).map((span) => span.style.transformOrigin);
+    expect(origins).toEqual(['100% 50%', '0% 50%', '25% 50%']);
+  });
+
+  it('voies sans repère : le remplissage part de la gauche', async () => {
+    const { element } = await setup({ segments: [], lanes: [{ id: 'a', label: 'A', colorSlot: 1, spans: [{ from: 0, to: 5 }] }] });
+    expect(element.querySelector<HTMLElement>('.lc-timeline-bar__span')?.style.transformOrigin).toBe('0% 50%');
+  });
+});
