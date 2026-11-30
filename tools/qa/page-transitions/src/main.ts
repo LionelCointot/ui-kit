@@ -13,7 +13,7 @@
 //   /cascade (« Cascade », niveau 1, `QaCascade` : cartes pleine largeur (marge négative : elles touchent le bord, donc débordent), 12 cartes `lcReveal="right"` sous `lcStagger`, puis 12 cartes `card` / `tilt` sans `lcStagger`) : scénario `barre`, ouverte en lien direct.
 //   `.qa-banner` : bandeau de 24 px placé AVANT le `router-outlet` (contenu hors page : jamais animé ni copié, CT-CA-1) ; /own-focus (`data: { lcOwnFocus: true }`, CT-CA-2) ; lien #l-own.
 //   /header (« En-tête », titre « Électricité ») et /header-long (titre long) : `QaHeaderPage` avec `lcPageHeader` (h1 `lcPageHeaderTitle`, sous-titre, actions), boutons `#set-short` / `#set-long` ; scénarios de tools/qa/page-header-browser.mjs (CT-CA-6).
-//   /summary (« Résumé », niveau 1, `QaSummary` : 24 lignes, plus haute que l'écran, bien plus courte que la page quittée) ; lien #l-summary sur `QaPage` (CT-CA-7).
+//   /summary (« Résumé », niveau 1, `QaSummary` : 24 lignes, plus haute que l'écran, bien plus courte que la page quittée) ; lien #l-summary sur `QaPage` (CT-CA-1b).
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject, signal } from '@angular/core';
@@ -67,7 +67,7 @@ export class QaPage {
   protected skip(): void { void this.router.navigateByUrl('/notifications', { skipLocationChange: true }); }
 }
 
-/** Rubrique de niveau 1 plus courte que la page quittée mais plus haute que l'écran : arriver dessus depuis une page défilée oblige le navigateur à ramener `scrollY` (CT-CA-7). */
+/** Rubrique de niveau 1 plus courte que la page quittée mais plus haute que l'écran : arriver dessus depuis une page défilée oblige le navigateur à ramener `scrollY` (CT-CA-1b). */
 @Component({
   selector: 'qa-summary',
   host: { class: 'qa-page' },

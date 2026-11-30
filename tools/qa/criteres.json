@@ -709,6 +709,8 @@
    "CT-CA-1 ${…} : le bandeau n'est pas dans la copie",
    "CT-CA-1 ${…} : le haut de la page entrante est dans l'écran dès la première image",
    "CT-CA-1 ${…} : une transition a lieu (copie vue)",
+   "CT-CA-1b tour ${…} : la page entrante est à scrollY 0 dès la première image",
+   "CT-CA-1b tour ${…} : le défaut peut se produire (page défilée, bien plus haute que /summary)",
    "copie figée ${…} : l'élément masqué par la feuille du composant l'est encore dans la copie",
    "empilement en avant ${…} : la page entrante couvre la hauteur visible de la copie",
    "marque ${…} : ${…} en sous-page",

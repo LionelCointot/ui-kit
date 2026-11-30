@@ -106,6 +106,7 @@ interface Drag {
  * Transitions entre pages, posée par `lc-app-shell` sur `<main>` : à chaque `LcPageNav.change`, une copie figée de la page quittée (prise au `ResolveEnd`,
  * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : empilement en profondeur (niveau d'URL différent), glissement décalé au même niveau ordonné ; téléphone (< 768 px) : empilement iOS, mais fondu court entre rubriques de même niveau (la cascade de la page entrante attend sa fin : `--lc-page-fade-delay` sur `<main>`) ;
  * même niveau sans ordre : fondu. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
+ * Sur une navigation animée qui n'est ni un retour arrière, ni à fragment, ni `scroll: 'manual'`, le défilement est remis à 0 dès l'insertion de la page (le routeur le fait une image trop tard) ; limite : même si `scrollPositionRestoration` est `'disabled'`.
  * Un hôte de page `inline` (`<ng-component>`) devient `block` le temps de la transition : `translate` ne s'applique pas à un élément `inline`.
  *
  * @internal Posée par `lc-app-shell` seule : exportée par aucun point d'entrée.
@@ -211,13 +212,15 @@ export class LcPageTransitionsDirective {
 
   /**
    * Page entrante, dès son insertion : défilement à 0 avant la première image. Le routeur ne le remet qu'après (`setTimeout` ou image, le premier qui répond) ;
-   * entre-temps le navigateur ramène `scrollY` à la hauteur maximale de la page courte, qui apparaît défilée. Un retour arrière (position mémorisée)
-   * et une adresse à fragment restent au routeur.
+   * entre-temps le navigateur ramène `scrollY` à la hauteur maximale de la page courte, qui apparaît défilée. Un retour arrière (position mémorisée),
+   * une adresse à fragment et `scroll: 'manual'` restent au routeur.
+   * shortcut: remet le défilement à 0 sur une navigation animée même si scrollPositionRestoration est 'disabled' (configuration du routeur non lisible) ; à lever si Angular l'expose.
    */
   private resetScroll(): void {
     const navigation = this.router.lastSuccessfulNavigation();
-    if (navigation?.trigger === 'popstate' || navigation?.finalUrl?.fragment) return;
-    if (this.host.ownerDocument.defaultView?.scrollY) this.host.ownerDocument.defaultView.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    if (navigation?.trigger === 'popstate' || navigation?.finalUrl?.fragment || navigation?.extras.scroll === 'manual') return;
+    const view = this.host.ownerDocument.defaultView;
+    if (view?.scrollY) view.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   }
 
   private run(change: LcPageChange): void {

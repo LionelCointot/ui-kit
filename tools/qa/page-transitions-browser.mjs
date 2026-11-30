@@ -327,11 +327,16 @@ const scenarios = {
     await context.close();
   },
 
-  // CT-CA-7 (correctif du défilement) : d'une page défilée vers une rubrique plus courte, avec un bandeau avant l'outlet, la page entrante est à `scrollY` 0 dès sa première image (le navigateur ne la montre pas
+  // CT-CA-1b (docs/specs/2026-12-cadre-telephone.md, CA-1 : le haut de la page entrante est à l'écran dès la première image ; correctif du défilement) : d'une page défilée vers une rubrique plus courte, avec un bandeau avant l'outlet, la page entrante est à `scrollY` 0 dès sa première image (le navigateur ne la montre pas
   // ramenée à la hauteur de défilement maximale avant que le routeur remette 0). Répété : l'ordre dépend du rythme du navigateur.
   async defilement() {
     const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
     // Le routeur remet le défilement à 0 quand `setTimeout(0)` ou `requestAnimationFrame` répond le premier (RouterScroller.scheduleScrollEvent) : sur un fil chargé, c'est l'image. On force ce cas : minuteries sans délai retardées de 40 ms.
+    await page.goto(`${base}/summary`);
+    await page.waitForSelector('main.lc-shell__main .qa-page');
+    const summaryHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.goto(`${base}/requests`);
+    await page.waitForSelector('main.lc-shell__main .qa-page');
     await page.evaluate(() => { const set = window.setTimeout.bind(window); window.setTimeout = (fn, delay, ...args) => set(fn, delay ? delay : 40, ...args); });
     for (let tour = 1; tour <= 10; tour++) {
       await page.evaluate(() => scrollTo(0, 1500));
@@ -344,9 +349,12 @@ const scenarios = {
         };
         tick();
       });
+      // Le défaut doit pouvoir se produire : page de départ défilée et bien plus haute que /summary. La frame peut gagner la course, un tour vert ne prouve rien seul : les 10 tours servent à cela.
+      const depart = await page.evaluate(() => ({ y: Math.round(scrollY), h: document.documentElement.scrollHeight }));
+      check(depart.y > 0 && depart.h > 1.5 * summaryHeight, `CT-CA-1b tour ${tour} : le défaut peut se produire (page défilée, bien plus haute que /summary)`, JSON.stringify({ ...depart, summaryHeight }));
       await page.evaluate(() => document.querySelector('main #l-summary')?.click()); // `page.click` ramènerait d'abord le lien à l'écran, donc le défilement à 0
       const frames = await page.waitForFunction(() => window.__frames.length >= 30 && window.__frames, null, { timeout: 6000 }).then((h) => h.jsonValue());
-      check(frames.length > 0 && frames.every((f) => f.y === 0 && f.top >= 0 && f.top <= 844), `CT-CA-7 tour ${tour} : la page entrante est à scrollY 0 dès la première image`, JSON.stringify(frames.slice(0, 4)));
+      check(frames.length > 0 && frames.every((f) => f.y === 0 && f.top >= 0 && f.top <= 844), `CT-CA-1b tour ${tour} : la page entrante est à scrollY 0 dès la première image`, JSON.stringify(frames.slice(0, 4)));
       await settled(page);
       await page.goBack();
       await page.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Mes demandes');
