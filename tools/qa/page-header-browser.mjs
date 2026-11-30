@@ -84,6 +84,38 @@ const rest = (page) => page.evaluate(() => {
 }
 
 {
+  // CT-CA-6 : à l'arrêt, un titre trop long de la barre commence au début avec « … » à la fin (jamais centré qui déborde des deux côtés), à 390 px (titre centré) comme à 1280 px (titre à gauche).
+  const atRest = (page) => page.evaluate(() => {
+    const h1 = document.querySelector('h1.lc-page-header__title');
+    const text = h1.querySelector('.lc-marquee__text');
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const t = range.getBoundingClientRect();
+    const h = h1.getBoundingClientRect();
+    return { startGap: Math.round(t.left - h.left), overflow: t.width > h.width + 1, textOverflow: getComputedStyle(h1).textOverflow, running: h1.classList.contains('lc-marquee--running'), translate: getComputedStyle(text).translate, animations: document.getAnimations().filter((a) => a.animationName === 'lc-marquee').length };
+  });
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: 700 }, reducedMotion: 'no-preference' });
+    const page = await context.newPage();
+    await page.goto(`${base}/header-long`);
+    await page.waitForSelector(TITLE);
+    await page.evaluate((text) => { document.querySelector('h1.lc-page-header__title .lc-marquee__text').textContent = text; }, `${LONG} — ${LONG} — ${LONG}`); // trop long même à 1280 px
+    await started(page);
+    await finished(page);
+    await quiet(page);
+    const r = await atRest(page);
+    check(r.overflow && r.startGap === 0 && r.textOverflow === 'ellipsis' && !r.running && r.translate === 'none' && r.animations === 0, `CT-CA-6 ${width} px : à l'arrêt, le titre trop long commence au début de la barre, « … » à la fin`, JSON.stringify(r));
+    // Sans durée de mouvement résolue (jeton absent d'un thème compilé), aucun passage ne démarre : le titre reste au repos, jamais figé dans l'état du passage (texte rogné sans « … »).
+    await page.evaluate(() => document.documentElement.style.setProperty('--lc-sys-duration-title', 'var(--qa-jeton-absent)'));
+    await page.click('h1.lc-page-header__title');
+    await page.waitForTimeout(500);
+    const broken = await atRest(page);
+    check(broken.overflow && broken.startGap === 0 && broken.textOverflow === 'ellipsis' && !broken.running && broken.translate === 'none', `CT-CA-6 ${width} px : sans jeton de durée, le titre reste au repos (début, « … »)`, JSON.stringify(broken));
+    await context.close();
+  }
+}
+
+{
   const { context, page } = await open('/header-long', 'reduce');
   await quiet(page);
   await page.click('h1.lc-page-header__title');

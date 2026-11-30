@@ -13,6 +13,7 @@ const RUNNING = 'lc-marquee--running';
 export class LcMarquee {
   private overflowing = false;
   private width = -1;
+  private text: HTMLElement | null = null;
 
   constructor(private readonly host: HTMLElement, destroyRef: DestroyRef) {
     afterNextRender(() => {
@@ -20,11 +21,16 @@ export class LcMarquee {
       text.className = 'lc-marquee__text';
       text.append(...host.childNodes);
       host.append(text);
+      this.text = text;
       const resize = new ResizeObserver(() => { if (host.clientWidth !== this.width) this.measure(); });
       const mutation = new MutationObserver(() => this.measure());
       resize.observe(host);
       mutation.observe(host, { childList: true, characterData: true, subtree: true });
-      destroyRef.onDestroy(() => { resize.disconnect(); mutation.disconnect(); });
+      // Une police web qui s'applique après la mesure change la largeur du texte sans changer celle de l'hôte.
+      const fonts = host.ownerDocument.fonts;
+      const remeasure = () => this.measure();
+      fonts?.addEventListener('loadingdone', remeasure);
+      destroyRef.onDestroy(() => { resize.disconnect(); mutation.disconnect(); fonts?.removeEventListener('loadingdone', remeasure); });
     });
   }
 
@@ -33,8 +39,11 @@ export class LcMarquee {
     if (!this.overflowing || lcPrefersReducedMotion()) return;
     void this.host.offsetWidth; // l'animation repart de zéro même si elle tournait
     this.host.classList.add(RUNNING);
+    // Sans durée résolue (jeton absent d'un thème compilé), aucun passage ne démarre et aucune fin n'arrivera : le titre ne reste pas figé dans l'état du passage (rogné, sans « … »).
+    if (this.text && getComputedStyle(this.text).animationName === 'none') this.host.classList.remove(RUNNING);
   }
 
+  /** Fin du passage : retour au repos (pas sur l'annulation, qui suit une nouvelle mesure déjà relancée). */
   end(event: AnimationEvent): void {
     if (event.animationName === 'lc-marquee') this.host.classList.remove(RUNNING);
   }
@@ -43,7 +52,8 @@ export class LcMarquee {
   private measure(): void {
     const host = this.host;
     host.classList.remove(RUNNING);
-    const shift = host.scrollWidth - host.clientWidth;
+    // Largeur lue sur le `span` du texte (indépendante de l'alignement de l'hôte) : `scrollWidth` compterait mal un texte centré qui déborde.
+    const shift = (this.text?.getBoundingClientRect().width ?? host.scrollWidth) - host.clientWidth;
     this.width = host.clientWidth;
     this.overflowing = shift > 1;
     host.style.setProperty('--lc-marquee-shift', `${shift}px`);
