@@ -125,6 +125,16 @@ describe('LcPageNav : tabbarHidden (CA-4)', () => {
     await go('/propre');
     expect(atResolve).toBe(true);
   });
+
+  it('une navigation annulée après le ResolveEnd remet la valeur de la page affichée', async () => {
+    const { nav, router, go } = setup();
+    await go('/aide');
+    // Une navigation concurrente annule la première entre sa résolution et son affichage.
+    router.events.subscribe((event) => event instanceof ResolveEnd && event.url === '/propre' && void router.navigateByUrl('/mes-demandes'));
+    await go('/propre');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(nav.tabbarHidden()).toBe(false);
+  });
 });
 
 describe('LcPageNav : titres et pile', () => {
