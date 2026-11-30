@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ResolveEnd, Router } from '@angular/router';
-import { lcAnimate, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
+import { LC_REVEAL_ANIMATION, lcAnimate, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { pathOf } from './page-nav.direction';
 import { LC_PHONE_QUERY } from '../phone-query';
@@ -13,8 +13,9 @@ const VEIL = 'data-lc-page-veil';
 const EDGE = 'data-lc-page-edge';
 /** Posée sur `<main>` pendant un fondu entre rubriques (téléphone) : durée du fondu, ajoutée au délai des cascades (`motion.css`). */
 const FADE_DELAY = '--lc-page-fade-delay';
-/** Animations des cascades d'entrée (`lcReveal`, `lcSplitText`) : celles qui lisent `FADE_DELAY`. */
-const CASCADES = ['lc-reveal-in', 'lc-split-char-in'];
+/** Animations des cascades d'entrée (`lcReveal`, `lcSplitText`) et propriétés des transitions de jauges (`lcFill`, `lcDraw`) : celles qui lisent `FADE_DELAY`. */
+const CASCADES = [LC_REVEAL_ANIMATION, 'lc-split-char-in']; // shortcut: le nom de l'animation des lettres n'a pas de constante (CSS seul), à exporter si une seconde lecture apparaît
+const GAUGES = ['scale', 'stroke-dashoffset'];
 
 /** `value` (« 16px », « 30% ») avec le signe `sign` ; 0 si le token est absent. */
 function signed(value: string, sign: number): string {
@@ -131,6 +132,8 @@ export class LcPageTransitionsDirective {
   private drag: Drag | null = null;
   /** Vrai entre l'engagement du geste et le rendu de la page précédente : la navigation finale ne rejoue pas la transition. */
   private silent = false;
+  /** Change à chaque navigation : seule la fin de la dernière retire `FADE_DELAY`. */
+  private fadeGeneration = 0;
   private finishGesture: () => void = () => {};
 
   constructor() {
@@ -167,10 +170,24 @@ export class LcPageTransitionsDirective {
     return typeof matchMedia === 'function' && matchMedia(LC_PHONE_QUERY).matches;
   }
 
-  /** Retire `FADE_DELAY` une fois les cascades de la page entrante finies : un délai qui change sous une animation en cours la ferait sauter. */
-  private releaseFadeDelay(): void {
-    const cascades = (this.host.getAnimations?.({ subtree: true }) ?? []).filter((a) => a instanceof CSSAnimation && CASCADES.includes(a.animationName));
-    void Promise.allSettled(cascades.map((a) => a.finished)).then(() => this.host.style.removeProperty(FADE_DELAY));
+  /** Téléphone et deux rubriques de même niveau : fondu court, la cascade de la page entrante attend sa fin. */
+  private phoneFade(from: string | null, to: string): boolean {
+    return from !== null && this.phone() && this.nav.levelOf(from) === this.nav.levelOf(to);
+  }
+
+  /** Retire `FADE_DELAY` (et rend la génération courante caduque : la fin d'une navigation précédente ne retire plus celui de la suivante). */
+  private dropFadeDelay(): void {
+    this.fadeGeneration++;
+    this.host.style.removeProperty(FADE_DELAY);
+  }
+
+  /** Retire `FADE_DELAY` une fois les cascades et jauges de la page entrante finies (un délai qui change sous une animation en cours la ferait sauter), si aucune navigation n'a commencé entre-temps. */
+  private releaseFadeDelay(generation: number): void {
+    const waiting = (this.host.getAnimations?.({ subtree: true }) ?? []).filter((a) =>
+      a instanceof CSSAnimation ? CASCADES.includes(a.animationName) : a instanceof CSSTransition && GAUGES.includes(a.transitionProperty));
+    void Promise.allSettled(waiting.map((a) => a.finished)).then(() => {
+      if (generation === this.fadeGeneration) this.host.style.removeProperty(FADE_DELAY);
+    });
   }
 
   /** Zone des pages : celle de `<main>`, mais depuis le haut de la première page (un contenu avant l'outlet la décale). */
@@ -182,12 +199,12 @@ export class LcPageTransitionsDirective {
 
   private capture(url: string): void {
     this.snapshot = null;
-    this.host.style.removeProperty(FADE_DELAY);
+    this.dropFadeDelay();
     if (this.silent || !this.animates() || !this.nav.willTransition()) return;
     const pages = this.pages();
     if (!pages.length) return; // sans page (pas d'outlet enfant direct) : ni copie ni voile
-    // Avant le rendu de la page entrante : ses cascades (`lcReveal`, `lcSplitText`) lisent ce délai en démarrant, elles attendent la fin du fondu.
-    if (this.phone() && this.nav.levelOf(this.router.url) === this.nav.levelOf(url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-exit-duration'));
+    // Avant le rendu de la page entrante : ses cascades (`lcReveal`, `lcSplitText`) et jauges lisent ce délai en démarrant, elles attendent la fin du fondu.
+    if (this.phoneFade(this.router.url, url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-exit-duration'));
     // Seule lecture de position de la transition : avant toute écriture.
     this.snapshot = { rect: this.area(pages), pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
@@ -198,15 +215,19 @@ export class LcPageTransitionsDirective {
     this.snapshot = null;
     this.silent = false;
     this.previous = null;
-    if (change.from === null) return; // premier affichage
+    const generation = this.fadeGeneration;
+    if (change.from === null) return this.dropFadeDelay(); // premier affichage
     if (!change.ownFocus) {
       // Le titre de l'en-tête de page (`lcPageHeaderTitle`, hors de `<main>`) passe avant le `h1` de la page.
       const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-header h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
         .find(Boolean);
       (heading ?? this.host).focus({ preventScroll: true });
     }
-    if (silent) return this.finishGesture(); // le geste a déjà montré la page précédente
-    if (!this.animates()) return;
+    if (silent) {
+      this.dropFadeDelay();
+      return this.finishGesture(); // le geste a déjà montré la page précédente
+    }
+    if (!this.animates()) return this.dropFadeDelay();
 
     this.settle();
     const style = getComputedStyle(this.host);
@@ -214,9 +235,9 @@ export class LcPageTransitionsDirective {
     const forward = change.direction !== 'back';
     const sign = forward ? 1 : -1;
     const phone = this.phone();
-    const sameLevel = this.nav.levelOf(change.from) === this.nav.levelOf(change.to);
+    const phoneFade = this.phoneFade(change.from, change.to);
     // Téléphone : fondu entre rubriques de même niveau, empilement sinon. Ordinateur : empilement en profondeur dès que le niveau d'URL change, glissement décalé au même niveau.
-    const mode = change.direction === 'same' || (phone && sameLevel) ? 'fade' : phone || !sameLevel ? 'stack' : 'slide';
+    const mode = change.direction === 'same' || phoneFade ? 'fade' : phone || this.nav.levelOf(change.from) !== this.nav.levelOf(change.to) ? 'stack' : 'slide';
     const width = `${this.host.getBoundingClientRect().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
     const pages = this.pages();
     const recede = signed(token('--lc-page-stack-recede'), -1);
@@ -241,7 +262,7 @@ export class LcPageTransitionsDirective {
     const rise = (duration: LcMotionToken, easing: LcMotionToken | 'exit') => ({ duration, easing });
     const exitTiming = mode === 'stack' ? rise('--lc-page-stack-duration', '--lc-page-stack-easing') : rise('--lc-page-exit-duration', 'exit');
     // Fondu entre rubriques sur téléphone : court (durée de sortie), la cascade suit (`FADE_DELAY`).
-    const enterTiming = mode === 'stack' ? exitTiming : rise(phone && sameLevel ? '--lc-page-exit-duration' : '--lc-page-enter-duration', '--lc-page-enter-easing');
+    const enterTiming = mode === 'stack' ? exitTiming : rise(phoneFade ? '--lc-page-exit-duration' : '--lc-page-enter-duration', '--lc-page-enter-easing');
     const from = { stack: forward ? `${width} 0` : `${recede} 0`, slide: `${slide.enter} 0` }[mode as 'stack' | 'slide'];
     const entering = pages.map((page) => lcAnimate(page, mode === 'fade' ? [{ opacity: 0 }, { opacity: 1 }] : mode === 'slide' ? [{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }] : [{ translate: from }, { translate: '0 0' }], enterTiming));
 
@@ -276,7 +297,7 @@ export class LcPageTransitionsDirective {
     this.settle = settle;
     void Promise.allSettled(entering.map((animation) => animation.finished)).then(() => {
       if (this.settle === settle) settle();
-      if (this.settle === settle && this.host.style.getPropertyValue(FADE_DELAY)) this.releaseFadeDelay();
+      if (this.settle === settle && this.host.style.getPropertyValue(FADE_DELAY)) this.releaseFadeDelay(generation);
     });
   }
 

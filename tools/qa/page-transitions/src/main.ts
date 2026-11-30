@@ -18,7 +18,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
-import { LcRevealDirective, LcSplitTextDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
+import { LcFillDirective, LcRevealDirective, LcSplitTextDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
 import { LcAppShellComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
 
@@ -98,15 +98,16 @@ export class QaPanels {}
 /** Page d'arrivée en cascade (`lcReveal` en glissement, cartes et indicateurs inclinés, avec et sans `lcStagger`) : /cascade, ouverte en lien direct (aucune transition de page, seule la cascade déborde). */
 @Component({
   selector: 'qa-cascade',
-  imports: [LcRevealDirective, LcSplitTextDirective, LcStaggerDirective],
+  imports: [LcFillDirective, LcRevealDirective, LcSplitTextDirective, LcStaggerDirective],
   host: { class: 'qa-page qa-cascade' },
   template: `
     <h1 tabindex="-1">Cascade</h1>
     <p class="qa-split" lcSplitText="Titre découpé"></p>
+    <div class="qa-gauge" [lcFill]="0.6"></div>
     <div lcStagger>@for (n of items; track n) { <div class="qa-card" lcReveal="right">{{ n }}</div> }</div>
     @for (n of items; track n) { <div class="qa-card" [lcReveal]="n % 2 ? 'card' : 'tilt'">{{ n }}</div> }
   `,
-  styles: '.qa-card { block-size: 3rem; margin: 0 -12px 0.5rem; /* = le padding de .qa-page sur téléphone (styles.css) : les cartes touchent le bord */ background: Canvas; border: 1px solid CanvasText; }',
+  styles: '.qa-gauge { block-size: 8px; background: CanvasText; } .qa-card { block-size: 3rem; margin: 0 -12px 0.5rem; /* = le padding de .qa-page sur téléphone (styles.css) : les cartes touchent le bord */ background: Canvas; border: 1px solid CanvasText; }',
 })
 export class QaCascade {
   protected readonly items = Array.from({ length: 12 }, (_, i) => i + 1);

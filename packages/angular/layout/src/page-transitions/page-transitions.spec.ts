@@ -2,7 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { provideLocationMocks } from '@angular/common/testing';
 import { Component, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, RouterOutlet, type Routes } from '@angular/router';
+import { provideRouter, ResolveEnd, Router, RouterOutlet, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
 
@@ -143,6 +143,30 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
     await go('/a/b'); // niveau différent : empilement, pas de délai
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
+  });
+
+  it('deux navigations enchaînées : la fin de la première ne retire pas le délai posé pour la seconde', async () => {
+    document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
+    const { root, go } = await setup();
+    const main = root.querySelector('main')!;
+    await go('/a');
+    await go('/c'); // première : ses animations ne sont pas finies
+    const router = TestBed.inject(Router);
+    // La première finit entre la capture de la seconde (délai reposé) et son rendu.
+    router.events.subscribe((event) => { if (event instanceof ResolveEnd) for (const animation of played) animation.finish(); });
+    await router.navigateByUrl('/a');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('190ms');
+  });
+
+  it('mouvement réduit : aucun délai posé', async () => {
+    document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') || query.includes('reduce') }));
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/c');
+    expect(root.querySelector('main')!.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
   });
 
   it('sans copie à jouer (même chemin, ?query) : rien ne s\'anime', async () => {
