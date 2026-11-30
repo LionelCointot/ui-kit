@@ -51,6 +51,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-plain" routerLink="/plain">Route sans transition</a> ·
       <a id="l-cascade" routerLink="/cascade">Cascade (même niveau)</a> ·
       <a id="l-header" routerLink="/header">En-tête de page (lcPageHeader)</a> ·
+      <a id="l-header-deep" routerLink="/requests/short/header">En-tête de page en sous-page</a> ·
       <a id="l-own" routerLink="/own-focus">Route qui place son focus (lcOwnFocus)</a> ·
       <a id="l-hidden" routerLink="/requests/immersive">Route sans barre d'onglets (lcTabbar)</a> ·
       <button type="button" id="l-skip" (click)="skip()">Sans changer l'URL (skipLocationChange)</button>
@@ -131,7 +132,7 @@ export class QaCascade {
 /** En-tête de page (`lcPageHeader`, CT-CA-6) : /header (titre court) et /header-long (titre trop large pour 390 px) ; `#set-short` / `#set-long` changent le texte du titre sur place. Pas de `h1` dans la page : le titre est celui de l'en-tête. */
 @Component({
   selector: 'qa-header-page',
-  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective],
+  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, RouterLink],
   host: { class: 'qa-page' },
   template: `
     <ng-template lcPageHeader>
@@ -140,6 +141,7 @@ export class QaCascade {
       <div lcPageHeaderActions><button type="button" aria-label="Informations">i</button></div>
     </ng-template>
     <p><button type="button" id="set-short" (click)="title.set('Électricité')">Titre court</button> <button type="button" id="set-long" (click)="title.set(long)">Titre long</button></p>
+    <p><a id="l-list" routerLink="/requests">Liste</a> · <a id="l-42" routerLink="/requests/42">Demande 42</a></p>
   `,
 })
 export class QaHeaderPage {

@@ -43,6 +43,11 @@
   display: contents;
 }
 
+/* Page quittée : le registre rend le conteneur inerte tout de suite, le rendu suivant le vide. */
+.lc-shell__page-header[inert] {
+  display: none;
+}
+
 .lc-shell__header-content {
   display: flex;
   flex: 1 1 auto;

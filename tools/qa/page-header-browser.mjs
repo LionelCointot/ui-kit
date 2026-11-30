@@ -166,6 +166,31 @@ const rest = (page) => page.evaluate(() => {
   await context.close();
 }
 
+{
+  // CT-CA-5c : d'une page avec en-tête vers une page sans en-tête (son h1 est dans le contenu), en avant puis en retour : à chaque image, au plus un h1 hors copie, hors [inert] et hors [aria-hidden].
+  const sample = (page, action) => page.evaluate(() => { window.__h1 = []; window.__w = true; const tick = () => { window.__h1.push([...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); if (window.__w) requestAnimationFrame(tick); }; tick(); }).then(action).then(async () => {
+    await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
+    return page.evaluate(() => { window.__w = false; return window.__h1; });
+  });
+  const verdict = (label, frames) => {
+    const worst = frames.reduce((m, f) => (f.length > m.length ? f : m), []);
+    check(frames.length > 5 && worst.length <= 1, `CT-CA-5c ${label} : au plus un h1 hors copie à chaque image`, JSON.stringify({ images: frames.length, pire: worst }));
+  };
+  const forward = await open('/header');
+  await quiet(forward.page);
+  verdict('en avant (page avec en-tête vers page sans)', await sample(forward.page, () => forward.page.click('#l-42')));
+  await forward.context.close();
+  const backContext = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'no-preference' });
+  const back = { context: backContext, page: await backContext.newPage() };
+  await back.page.goto(`${base}/requests`); // sans en-tête de page : `open` attendrait le titre de l'en-tête
+  await back.page.waitForSelector('main.lc-shell__main .qa-page');
+  await back.page.click('#l-header-deep');
+  await back.page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+  await quiet(back.page);
+  verdict('en retour (page avec en-tête vers page sans)', await sample(back.page, () => back.page.click('#l-list')));
+  await back.context.close();
+}
+
 await browser.close();
 server.close?.();
 console.log(failures === 0 ? 'Tout est vert.' : `${failures} échec(s).`);
