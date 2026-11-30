@@ -301,6 +301,53 @@ const scenarios = {
     await context.close();
   },
 
+  // CT-CA-1 (spec 2026-12-cadre-telephone, K1) : un contenu placé avant le `router-outlet` n'est pas une page : ni copié, ni animé, ni déplacé ; le haut de la page entrante reste à l'écran.
+  async bandeau() {
+    const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
+    const probe = (link) => page.evaluate((l) => new Promise((resolve) => {
+      const frames = [];
+      const tick = () => {
+        const banner = document.querySelector('main > .qa-banner');
+        const entering = [...document.querySelectorAll('.qa-page')].find((e) => !e.closest('[inert]'));
+        frames.push({ copies: document.querySelectorAll('[inert]').length, inCopy: !!document.querySelector('[inert] .qa-banner'), banner: banner ? Math.round(banner.getBoundingClientRect().height * 100) : null, animated: !!banner && banner.getAnimations().length > 0, top: entering ? entering.getBoundingClientRect().top : null });
+        if (frames.length < 8 || document.getAnimations().length > 0) requestAnimationFrame(tick); else resolve(frames);
+      };
+      document.querySelector(`main ${l}`)?.click();
+      tick();
+    }), link);
+    for (const [label, link] of [['avancer', '#l-42'], ['reculer', '#l-list']]) {
+      const frames = await probe(link);
+      check(frames.some((f) => f.copies > 0), `CT-CA-1 ${label} : une transition a lieu (copie vue)`, JSON.stringify(frames.slice(0, 3)));
+      check(frames.every((f) => !f.inCopy), `CT-CA-1 ${label} : le bandeau n'est pas dans la copie`, `${frames.filter((f) => f.inCopy).length} image(s)`);
+      check(frames.every((f) => !f.animated), `CT-CA-1 ${label} : le bandeau n'est pas animé`, `${frames.filter((f) => f.animated).length} image(s)`);
+      check(new Set(frames.map((f) => f.banner)).size === 1, `CT-CA-1 ${label} : la hauteur du bandeau ne change à aucune image`, JSON.stringify([...new Set(frames.map((f) => f.banner))]));
+      check(frames.every((f) => f.top === null || (f.top >= 0 && f.top <= 844)), `CT-CA-1 ${label} : le haut de la page entrante est dans l'écran dès la première image`, JSON.stringify(frames.map((f) => f.top).slice(0, 4)));
+      await settled(page);
+    }
+    await context.close();
+  },
+
+  // CT-CA-2 (K2) : `lcOwnFocus` -> le kit ne déplace pas le focus ; ailleurs un seul focusin, sur le h1, sans défilement. Les paramètres de requête seuls : CA-32 (scénario `sens`).
+  async focus() {
+    const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
+    const click = (selector) => page.evaluate((s) => document.querySelector(`main ${s}`)?.click(), selector); // `.click()` ne prend pas le focus : seul le kit en place
+    const watch = () => page.evaluate(() => { if (window.__focusin) window.__focusin.length = 0; else { window.__focusin = []; document.addEventListener('focusin', (e) => window.__focusin.push(e.target.tagName), true); } });
+    const result = () => page.evaluate(() => ({ focusin: window.__focusin, active: document.activeElement?.tagName, scroll: Math.round(scrollY) }));
+    await watch();
+    await click('#l-42');
+    await settled(page);
+    const other = await result();
+    check(other.active === 'H1' && other.focusin.length === 1 && other.focusin[0] === 'H1' && other.scroll === 0, 'CT-CA-2 route ordinaire : un seul focusin, sur le h1, défilement inchangé', JSON.stringify(other));
+    await click('#l-list');
+    await settled(page);
+    await watch();
+    await click('#l-own');
+    await settled(page);
+    const own = await result();
+    check(own.focusin.length === 0 && own.active !== 'H1', 'CT-CA-2 route lcOwnFocus : le kit ne place pas le focus', JSON.stringify(own));
+    await context.close();
+  },
+
   // Barre d'onglets du bas : la cascade d'arrivée (`lcReveal` en glissement, cartes inclinées) déborde à droite ; sur mobile la fenêtre de mise en page grandit avec le contenu et la barre fixe la suit.
   // La page ne défile pas et la barre garde sa largeur pendant toute la cascade, mais un contenu large hors animation reste accessible après.
   async barre() {

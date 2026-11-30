@@ -10,6 +10,7 @@
 //   /requests/short (« Courte », niveau 2, `QaShort` : `.qa-page` court, `.qa-hidden` masqué par la feuille du composant, liens `#l-list` et `#l-deeper`) > /requests/short/deeper (« Plus profond », niveau 3, `QaPage`) ; lien `#l-short` sur `QaPage`.
 //   /staff/queue (« Ma file », 2 segments, 3e rubrique : niveau 1) ; /staff/tickets/:id (« Ticket », sans page parente titrée : niveau 3) ; liens #l-queue et #l-ticket.
 //   /cascade (« Cascade », niveau 1, `QaCascade` : cartes pleine largeur (marge négative : elles touchent le bord, donc débordent), 12 cartes `lcReveal="right"` sous `lcStagger`, puis 12 cartes `card` / `tilt` sans `lcStagger`) : scénario `barre`, ouverte en lien direct.
+//   `.qa-banner` : bandeau de 24 px placé AVANT le `router-outlet` (contenu hors page : jamais animé ni copié, CT-CA-1) ; /own-focus (`data: { lcOwnFocus: true }`, CT-CA-2) ; lien #l-own.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject } from '@angular/core';
@@ -44,6 +45,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-query" routerLink="/requests" [queryParams]="{ tab: 2 }">Même page, ?query</a> ·
       <a id="l-fragment" routerLink="/requests" fragment="bas">Même page, fragment</a> ·
       <a id="l-plain" routerLink="/plain">Route sans transition</a> ·
+      <a id="l-own" routerLink="/own-focus">Route qui place son focus (lcOwnFocus)</a> ·
       <button type="button" id="l-skip" (click)="skip()">Sans changer l'URL (skipLocationChange)</button>
     </p>
     @for (n of lines; track n) { <p class="line">{{ title }} - ligne {{ n }}</p> }
@@ -133,6 +135,7 @@ const routes: Routes = [
   { path: 'staff', children: [{ path: 'queue', title: 'Ma file', component: QaPage }, { path: 'tickets/:id', title: 'Ticket', component: QaPage }] },
   { path: 'cascade', title: 'Cascade', component: QaCascade },
   { path: 'plain', title: 'Sans transition', data: { lcPageTransition: false }, component: QaPage },
+  { path: 'own-focus', title: 'Focus propre', data: { lcOwnFocus: true }, component: QaPage },
   { path: 'old-requests', redirectTo: 'requests/42' },
   { path: 'secret', title: 'Secret', component: QaPage, canActivate: [() => inject(Router).parseUrl('/notifications')] },
 ];
@@ -150,6 +153,7 @@ const routes: Routes = [
         <a lcNavItem routerLink="/notifications" primary>Notifications</a>
         <a lcNavItem routerLink="/staff/queue" primary>Ma file</a>
       </lc-nav-list>
+      <div class="qa-banner">Bandeau hors page</div>
       <router-outlet />
     </lc-app-shell>
   `,

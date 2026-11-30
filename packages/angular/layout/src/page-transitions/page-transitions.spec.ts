@@ -1,6 +1,6 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { provideLocationMocks } from '@angular/common/testing';
-import { Component } from '@angular/core';
+import { Component, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterOutlet, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
@@ -15,6 +15,7 @@ const routes: Routes = [
   { path: 'a', component: PageA },
   { path: 'a/b', component: PageB },
   { path: 'c', component: PageB },
+  { path: 'own', component: PageB, data: { lcOwnFocus: true } },
 ];
 
 @Component({
@@ -22,6 +23,19 @@ const routes: Routes = [
   template: '<lc-app-shell navMode="none"><router-outlet /></lc-app-shell>',
 })
 class Host {}
+
+/** Contenu hors page avant l'outlet (K1) : ni copié ni animé. */
+@Component({
+  imports: [LcAppShellComponent, RouterOutlet],
+  template: '<lc-app-shell navMode="none"><div id="bandeau">Bandeau</div><router-outlet /></lc-app-shell>',
+})
+class HostWithBanner {}
+/** Outlet qui n'est pas un enfant direct de `<main>` : aucune page animée. */
+@Component({
+  imports: [LcAppShellComponent, RouterOutlet],
+  template: '<lc-app-shell navMode="none"><div><router-outlet /></div></lc-app-shell>',
+})
+class HostNestedOutlet {}
 
 interface Played { target: Element; keyframes: Keyframe[]; finish: () => void }
 
@@ -49,11 +63,11 @@ describe('lcPageTransitions : copie figée et sens', () => {
     vi.restoreAllMocks();
   });
 
-  async function setup() {
+  async function setup(host: Type<unknown> = Host) {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideLocationMocks(), { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: true, breakpoints: {} }) } }],
     });
-    const fixture = TestBed.createComponent(Host);
+    const fixture = TestBed.createComponent(host);
     const router = TestBed.inject(Router);
     const root = fixture.nativeElement as HTMLElement;
     const destroy = () => fixture.destroy();
@@ -175,5 +189,36 @@ describe('lcPageTransitions : copie figée et sens', () => {
     await go('/a/b'); // le routeur (racine) vit encore : seule la directive est détruite
     expect(played).toEqual([]);
     expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
+  });
+
+  it('contenu placé avant le router-outlet : hors copie, jamais animé ; la page seule l\'est (CA-1)', async () => {
+    const { root, go } = await setup(HostWithBanner);
+    await go('/a');
+    played.length = 0;
+    await go('/a/b');
+    const copy = root.querySelector<HTMLElement>('[data-lc-page-copy]')!;
+    expect(copy.querySelector('#bandeau')).toBeNull();
+    expect(copy.querySelector('h1')?.textContent).toBe('Page A');
+    expect(played.some((animation) => animation.target.id === 'bandeau')).toBe(false);
+    expect(played.some((animation) => animation.target.localName === 'ng-component')).toBe(true);
+  });
+
+  it('sans router-outlet enfant direct de <main> : aucune page animée ni copiée', async () => {
+    const { root, go } = await setup(HostNestedOutlet);
+    await go('/a');
+    played.length = 0;
+    await go('/a/b');
+    expect(played.some((animation) => animation.target.localName === 'ng-component')).toBe(false);
+    expect(root.querySelector('[data-lc-page-copy] h1')).toBeNull();
+  });
+
+  it('focus : le h1 de la page entrante, sauf sur une route lcOwnFocus où le kit n\'y touche pas (CA-2)', async () => {
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/a/b');
+    expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
+    (document.activeElement as HTMLElement).blur();
+    await go('/own');
+    expect(document.activeElement).toBe(document.body);
   });
 });

@@ -19,6 +19,7 @@ const routes: Routes = [
   page('mes-demandes/42', 'Demande 42'),
   page('mes-demandes/43', 'Demande 43'),
   { ...page('muet', 'Muet'), data: { lcPageTransition: false } },
+  { ...page('propre', 'Propre'), data: { lcOwnFocus: true, lcTabbar: 'hidden' } },
 ];
 
 function setup() {
@@ -241,5 +242,16 @@ describe('lcNavStep : titres alignés sur les URL', () => {
   it('popstate vers l’avant : les titres ne bougent pas, seul l’index', () => {
     const back = lcNavStep(start, step('/a', 'popstate', 'A'), []).history;
     expect(lcNavStep(back, step('/b', 'popstate', 'B'), []).history).toEqual({ urls: ['/a', '/b', '/c'], index: 1, titles: ['A', 'B', 'C'] });
+  });
+});
+
+describe('LcPageNav : données de route (LcRouteData)', () => {
+  it('lcOwnFocus est lu sur la route feuille ; absent, il vaut false', async () => {
+    const { nav, go } = setup();
+    await go('/aide');
+    await go('/propre');
+    expect(nav.change()?.ownFocus).toBe(true);
+    await go('/aide');
+    expect(nav.change()?.ownFocus).toBe(false);
   });
 });
