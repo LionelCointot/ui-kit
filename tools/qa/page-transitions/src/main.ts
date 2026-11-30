@@ -13,6 +13,7 @@
 //   /cascade (« Cascade », niveau 1, `QaCascade` : cartes pleine largeur (marge négative : elles touchent le bord, donc débordent), 12 cartes `lcReveal="right"` sous `lcStagger`, puis 12 cartes `card` / `tilt` sans `lcStagger`) : scénario `barre`, ouverte en lien direct.
 //   `.qa-banner` : bandeau de 24 px placé AVANT le `router-outlet` (contenu hors page : jamais animé ni copié, CT-CA-1) ; /own-focus (`data: { lcOwnFocus: true }`, CT-CA-2) ; lien #l-own.
 //   /header (« En-tête », titre « Électricité ») et /header-long (titre long) : `QaHeaderPage` avec `lcPageHeader` (h1 `lcPageHeaderTitle`, sous-titre, actions), boutons `#set-short` / `#set-long` ; scénarios de tools/qa/page-header-browser.mjs (CT-CA-6).
+//   /summary (« Résumé », niveau 1, `QaSummary` : 24 lignes, plus haute que l'écran, bien plus courte que la page quittée) ; lien #l-summary sur `QaPage` (CT-CA-7).
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject, signal } from '@angular/core';
@@ -40,6 +41,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
       <a id="l-panels" routerLink="/requests/panels">Page à panneaux balayables</a> ·
       <a id="l-short" routerLink="/requests/short">Page courte (styles propres)</a> ·
       <a id="l-notif" routerLink="/notifications">Notifications</a> ·
+      <a id="l-summary" routerLink="/summary">Résumé (rubrique plus courte que la page quittée)</a> ·
       <a id="l-queue" routerLink="/staff/queue">Ma file (rubrique à 2 segments)</a> ·
       <a id="l-ticket" routerLink="/staff/tickets/7">Ticket 7 (sans parent)</a> ·
       <a id="l-old" routerLink="/old-requests">Ancien lien (redirection)</a> ·
@@ -63,6 +65,19 @@ export class QaPage {
   protected readonly sound = URL.createObjectURL(silence());
   protected play(): void { void (document.querySelector('main #aud') as HTMLAudioElement | null)?.play(); }
   protected skip(): void { void this.router.navigateByUrl('/notifications', { skipLocationChange: true }); }
+}
+
+/** Rubrique de niveau 1 plus courte que la page quittée mais plus haute que l'écran : arriver dessus depuis une page défilée oblige le navigateur à ramener `scrollY` (CT-CA-7). */
+@Component({
+  selector: 'qa-summary',
+  host: { class: 'qa-page' },
+  template: `
+    <h1 tabindex="-1">Résumé</h1>
+    @for (n of lines; track n) { <p class="line">Résumé - ligne {{ n }}</p> }
+  `,
+})
+export class QaSummary {
+  protected readonly lines = Array.from({ length: 24 }, (_, i) => i + 1);
 }
 
 /** Page courte dont un élément n'est masqué que par la feuille de style du composant (retirée du `<head>` quand la page est détruite) : CA de la copie figée stylée et de la page entrante qui couvre `main`. */
@@ -158,6 +173,7 @@ const routes: Routes = [
     ],
   },
   { path: 'notifications', title: 'Notifications', component: QaPage },
+  { path: 'summary', title: 'Résumé', component: QaSummary },
   // Rubrique à 2 segments et détail sans page parente titrée (ni `staff` ni `tickets` n'ont de titre).
   { path: 'staff', children: [{ path: 'queue', title: 'Ma file', component: QaPage }, { path: 'tickets/:id', title: 'Ticket', component: QaPage }] },
   { path: 'cascade', title: 'Cascade', component: QaCascade },

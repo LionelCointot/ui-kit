@@ -1,6 +1,6 @@
 import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ResolveEnd, Router } from '@angular/router';
+import { NavigationEnd, ResolveEnd, Router } from '@angular/router';
 import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { pathOf } from './page-nav.direction';
@@ -141,6 +141,7 @@ export class LcPageTransitionsDirective {
     let seen = this.nav.change();
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
+      else if (event instanceof NavigationEnd && this.snapshot) this.resetScroll();
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
@@ -206,6 +207,17 @@ export class LcPageTransitionsDirective {
     if (this.phoneFade(this.router.url, url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-exit-duration'));
     // Seule lecture de position de la transition : avant toute écriture.
     this.snapshot = { rect: this.area(pages), pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
+  }
+
+  /**
+   * Page entrante, dès son insertion : défilement à 0 avant la première image. Le routeur ne le remet qu'après (`setTimeout` ou image, le premier qui répond) ;
+   * entre-temps le navigateur ramène `scrollY` à la hauteur maximale de la page courte, qui apparaît défilée. Un retour arrière (position mémorisée)
+   * et une adresse à fragment restent au routeur.
+   */
+  private resetScroll(): void {
+    const navigation = this.router.lastSuccessfulNavigation();
+    if (navigation?.trigger === 'popstate' || navigation?.finalUrl?.fragment) return;
+    if (this.host.ownerDocument.defaultView?.scrollY) this.host.ownerDocument.defaultView.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   }
 
   private run(change: LcPageChange): void {
