@@ -8,6 +8,7 @@ import { LcNavListComponent } from './nav-list.component';
  * L'élément actif reçoit la classe `lc-nav-item--active` et `aria-current` (`ariaCurrentWhenActive`, `"page"` par défaut). Par défaut l'URL décide
  * (`routerLinkActiveOptions`, mêmes types qu'Angular, par exemple `{ exact: true }` ; `null` : jamais actif) ; `[active]` défini
  * (vrai ou faux) devient la seule source et l'URL est ignorée.
+ * Un `button[lcNavItem]` est une action, hors registre de navigation ; il doit porter `type="button"` (aucun défaut posé dans `host`).
  */
 @Component({
   selector: 'a[lcNavItem], button[lcNavItem]',

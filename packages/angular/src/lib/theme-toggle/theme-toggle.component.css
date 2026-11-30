@@ -1,4 +1,5 @@
-/* Présentation `labelled` : celle d'un élément de navigation (`lcNavItem`), à poser dans `[lcShellNav]`. */
+/* Présentation `labelled` : celle d'un élément de navigation (`lcNavItem`), à poser dans `[lcShellNav]`.
+   À garder aligné avec `nav-item.component.css` (présentation d'élément de navigation). */
 .lc-theme-toggle__item {
   display: flex;
   align-items: center;
