@@ -247,13 +247,26 @@ class AppShellPageHeaderDemoComponent {
   }
 }
 
-const PAGE_HEADER_CODE = `<ng-template lcPageHeader>
-  <h1 lcPageHeaderTitle>{{ ticket().subject }}</h1>
-  <span lcPageHeaderSubtitle>Reçue</span>
-  <div lcPageHeaderActions>
-    <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Informations"><lc-icon name="info" /></button>
-  </div>
-</ng-template>`;
+const PAGE_HEADER_CODE = `import { Component, signal } from '@angular/core';
+import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
+
+@Component({
+  selector: 'app-ticket-page',
+  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcButtonComponent, LcIconComponent],
+  template: \`
+    <ng-template lcPageHeader>
+      <h1 lcPageHeaderTitle>{{ subject() }}</h1>
+      <span lcPageHeaderSubtitle>Reçue</span>
+      <div lcPageHeaderActions>
+        <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Informations"><lc-icon name="info" /></button>
+      </div>
+    </ng-template>
+    <p>Contenu de la page.</p>\`,
+})
+export class TicketPageComponent {
+  protected readonly subject = signal('Électricité');
+}`;
 
 /**
  * Page header: a page puts `lcPageHeader` on an `ng-template` and `lc-app-shell` renders it in its header while the page is shown (title centered, subtitle below, actions on the right).
