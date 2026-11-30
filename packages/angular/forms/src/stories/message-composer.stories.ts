@@ -61,7 +61,7 @@ const meta: Meta<PlaygroundArgs> = {
   decorators: [moduleMetadata({ imports: [LcMessageComposerComponent, LcFormFieldComponent, LcButtonComponent, LcIconComponent, StoryMotionNoticeComponent, InternalNoteDemoComponent] })],
   args: {
     value: '', placeholder: 'Écrivez votre message…', ariaLabel: 'Votre message', disabled: false, readonly: false, sending: false,
-    maxLength: 500, minRows: 1, maxRows: 7, enterSends: 'auto', sendIcon: 'send', sendLabel: 'Envoyer', attachments: true,
+    maxLength: 500, minRows: 1, maxRows: 7, compact: false, enterSends: 'auto', sendIcon: 'send', sendLabel: 'Envoyer', attachments: true,
     attachIcon: 'paperclip', accept: 'image/*,.pdf', acceptLabel: '', maxFiles: 10, showSize: true,
   },
   argTypes: {
@@ -108,7 +108,7 @@ export const Playground: Story = {
     template: `
       <div style="max-width:36rem">
         <lc-message-composer [value]="value" [placeholder]="placeholder" [ariaLabel]="ariaLabel" [disabled]="disabled" [readonly]="readonly"
-          [sending]="sending" [maxLength]="maxLength" [minRows]="minRows" [maxRows]="maxRows" [enterSends]="enterSends"
+          [sending]="sending" [maxLength]="maxLength" [minRows]="minRows" [maxRows]="maxRows" [compact]="compact" [enterSends]="enterSends"
           [sendIcon]="sendIcon" [sendLabel]="sendLabel" [attachments]="attachmentSettings" [items]="items"
           (valueChange)="valueChange($event)" (send)="send($event)" (sendBlocked)="sendBlocked($event)" (filesAdded)="filesAdded($event)"
           (rejected)="rejected($event)" (remove)="remove($event)" (retry)="retry($event)" (touch)="touch()" />
@@ -118,6 +118,9 @@ export const Playground: Story = {
 
 /** Empty: the paperclip on the left, the send arrow on the right. */
 export const Empty: Story = fixed([]);
+
+/** `compact`: one rectangle, one line when empty; the paperclip and the send arrow sit flat inside the field, either side of the text, which grows up to `maxRows`. */
+export const Compact: Story = fixed([], 'compact [maxRows]="4"', 'Une première ligne.\nUne deuxième ligne.');
 
 /** Attachments in the three states: done (with a preview), uploading (progress bar), failed ("Réessayer" and "Retirer"). */
 export const WithAttachments: Story = fixed([DONE, UPLOADING, FAILED], '', 'Voici les pièces demandées.');

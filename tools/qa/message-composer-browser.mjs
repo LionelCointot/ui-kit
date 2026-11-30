@@ -1,6 +1,6 @@
 // Acceptation navigateur de docs/specs/2026-11-messagerie.md, PR 1 (lc-message-composer ; Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction).
-//   node tools/qa/message-composer-browser.mjs behaviour|files|style|axe|csp|all
-//   behaviour : CA-C1 C2 C3 C4 C9 C11 C13 C16 · files : C5 C6 C7 C8 C15 C17 C18 S1 S2 S3 S4 S6 + CA-4 (retrait animé, 2026-12-mouvement-complements) · style : C10 (+ réduction, forced-colors) · axe : C12 · csp : S5
+//   node tools/qa/message-composer-browser.mjs behaviour|files|style|axe|csp|compact|all
+//   behaviour : CA-C1 C2 C3 C4 C9 C11 C13 C16 · files : C5 C6 C7 C8 C15 C17 C18 S1 S2 S3 S4 S6 + CA-4 (retrait animé, 2026-12-mouvement-complements) · style : C10 (+ réduction, forced-colors) · axe : C12 · csp : S5 · compact : CT-CA-7 (2026-12-cadre-telephone, K6 ; story QA/Forms/Message composer, Compact)
 // Story : QA/Forms/Message composer (Acceptance, Bare) ; état piloté par window.__composer, événements lus dans window.__qa.events.
 // Écrit AVANT le code (M0) : rouge attendu tant que lc-message-composer manque (en attente du code). Code de sortie 1 au moindre échec.
 // Limites : un dossier est simulé par un fichier de 0 octet (le navigateur n'en fournit pas d'autre au glisser synthétique) ; le geste tactile réel n'est pas essayé.
@@ -562,8 +562,51 @@ async function cspMode() {
   csp = false;
 }
 
+// ---------- compact : CT-CA-7 (docs/specs/2026-12-cadre-telephone.md, K6) ----------
+async function compact() {
+  const geo = (page) => page.evaluate(() => {
+    const ta = Q.ta(), r = Q.rect().getBoundingClientRect(), a = Q.attach().getBoundingClientRect(), s = Q.send().getBoundingClientRect(), t = ta.getBoundingClientRect();
+    const cs = getComputedStyle(ta);
+    const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const inside = (b) => b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5;
+    return { text: t.height, lines: (t.height - pad) / line, line, pad, rect: r.height, attachIn: inside(a), sendIn: inside(s), attachLeft: a.right <= t.left + 0.5, sendRight: s.left >= t.right - 0.5, attachBottom: a.bottom, sendBottom: s.bottom, textBottom: t.bottom, textTop: t.top, attachTop: a.top };
+  });
+  for (const ctxName of ['phone', 'desk']) await withCtx(ctxName, async (c) => {
+    const page = await open(c, 'qa-forms-message-composer--compact');
+    const at = `CT-CA-7 (${ctxName})`;
+    await patch(page, { maxRows: 4 });
+    await rest(page);
+    const one = await geo(page);
+    check(`${at} vide : une ligne`, near(one.lines, 1, 0.1), JSON.stringify(one));
+    check(`${at} boutons dans le rectangle du champ, trombone à gauche et envoi à droite du texte`, one.attachIn && one.sendIn && one.attachLeft && one.sendRight, JSON.stringify(one));
+    check(`${at} la barre n'ajoute pas de rangée : le rectangle ne dépasse pas le bouton de plus que le champ`, one.rect <= Math.max(one.text, one.attachBottom - one.attachTop) + 4, JSON.stringify(one));
+    await page.locator(TA).fill(['a', 'b', 'c'].join('\n'));
+    await rest(page);
+    const three = await geo(page);
+    check(`${at} la hauteur grandit avec le texte (3 lignes)`, near(three.lines, 3, 0.1) && three.text > one.text, JSON.stringify(three));
+    check(`${at} boutons restent dans le rectangle et sur la dernière ligne du champ`, three.attachIn && three.sendIn && near(three.attachBottom, three.sendBottom, 1) && three.attachBottom <= three.textBottom + 1, JSON.stringify(three));
+    await page.locator(TA).fill(Array(20).fill('ligne').join('\n'));
+    await rest(page);
+    const many = await geo(page);
+    check(`${at} la hauteur reste ≤ maxRows (4) lignes avec un long texte`, many.lines <= 4.1 && many.lines >= 3.9, JSON.stringify(many));
+    check(`${at} long texte : boutons toujours dans le rectangle`, many.attachIn && many.sendIn, JSON.stringify(many));
+    await page.locator(TA).fill('');
+    await page.locator(TA).fill('x');
+    await page.keyboard.press('Enter');
+    check(`${at} l'envoi au clavier reste actif`, ctxName === 'phone' || (await ev(page, 'send')).length === 1, JSON.stringify(await ev(page)));
+    await page.close();
+  });
+  await withCtx('desk', async (c) => {
+    const page = await open(c);
+    const g = await page.evaluate(() => { const t = Q.ta().getBoundingClientRect(), a = Q.attach().getBoundingClientRect(), s = Q.send().getBoundingClientRect(); return { below: a.top >= t.bottom - 0.5 && s.top >= t.bottom - 0.5 }; });
+    check('CT-CA-7 sans compact : trombone et envoi restent sous le champ', g.below, JSON.stringify(g));
+    await page.close();
+  });
+}
+
 try {
-  const modes = { behaviour, files, style, axe, csp: cspMode };
+  const modes = { behaviour, files, style, axe, csp: cspMode, compact };
   const [mode = 'all'] = process.argv.slice(2);
   for (const m of mode === 'all' ? Object.keys(modes) : [mode]) { if (!modes[m]) { console.error(`Usage : message-composer-browser.mjs ${Object.keys(modes).join('|')}|all`); failures += 1; break; } console.log(`# ${m}`); try { await modes[m](); } catch (e) { failures += 1; console.log(`KO  ${m} : exception ${String(e.message).split('\n')[0]}`); } }
 } finally { await browser.close(); server.close(); }

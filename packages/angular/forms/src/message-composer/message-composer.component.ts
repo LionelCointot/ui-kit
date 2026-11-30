@@ -170,6 +170,7 @@ const COUNTER_THRESHOLD = 0.9;
   host: {
     class: 'lc-message-composer',
     '[class.lc-message-composer--disabled]': 'disabled()',
+    '[class.lc-message-composer--compact]': 'compact()',
     '(focusout)': 'onFocusOut($event)',
   },
 })
@@ -199,6 +200,8 @@ export class LcMessageComposerComponent implements FormValueControl<string>, LcF
   readonly sending = input(false, { transform: booleanAttribute });
   readonly minRows = input(1);
   readonly maxRows = input(7);
+  /** Présentation d'une ligne : trombone et envoi plats à l'intérieur du champ, de part et d'autre du texte (le champ grandit jusqu'à `maxRows`). */
+  readonly compact = input(false, { transform: booleanAttribute });
   /** `'auto'` : Entrée envoie sur pointeur fin, va à la ligne sur pointeur grossier (lu à chaque touche). */
   readonly enterSends = input<'auto' | boolean>('auto');
   readonly sendIcon = input('send');

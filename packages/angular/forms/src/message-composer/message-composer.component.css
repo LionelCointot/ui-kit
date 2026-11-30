@@ -127,6 +127,54 @@
   margin-inline-start: 0;
 }
 
+/* Compact : une rangée dans le rectangle (trombone, texte, actions, envoi) ; la barre s'efface pour que ses boutons se rangent autour du champ.
+   Les vignettes gardent leur ligne pleine largeur au-dessus. */
+:host(.lc-message-composer--compact) .lc-message-composer__box {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding-inline: var(--lc-sys-space-1);
+}
+
+:host(.lc-message-composer--compact) .lc-message-composer__thumbs {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  padding-inline: var(--lc-sys-space-1);
+}
+
+:host(.lc-message-composer--compact) .lc-message-composer__bar {
+  display: contents;
+}
+
+:host(.lc-message-composer--compact) .lc-message-composer__text {
+  flex: 1 1 0;
+  order: 2;
+  inline-size: auto;
+  padding-inline: var(--lc-sys-space-2);
+}
+
+:host(.lc-message-composer--compact) .lc-message-composer__attach {
+  order: 1;
+}
+
+:host(.lc-message-composer--compact) .lc-message-composer__actions {
+  order: 3;
+  align-self: flex-end;
+  min-block-size: var(--lc-sys-control-height-md);
+}
+
+:host(.lc-message-composer--compact) .lc-message-composer__counter {
+  order: 4;
+  align-self: flex-end;
+  margin: 0;
+  padding-block: var(--lc-sys-space-3);
+}
+
+:host(.lc-message-composer--compact) .lc-message-composer__send {
+  order: 5;
+  margin-inline-start: 0;
+}
+
 /* Attente : anneau de la taille de l'icône, couleur du bouton. */
 .lc-message-composer__ring {
   box-sizing: border-box;

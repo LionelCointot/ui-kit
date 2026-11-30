@@ -57,6 +57,11 @@ declare global {
           <button lcComposerAction type="button" id="qa-action">Action</button>
         </lc-message-composer>
       </lc-form-field>
+    } @else if (variant() === 'compact') {
+      <lc-form-field label="Votre message" hint="Aide du champ">
+        <lc-message-composer compact [(value)]="text" placeholder="Écrivez votre message…" [maxRows]="s().maxRows" [items]="s().items"
+          [disabled]="s().disabled" [attachments]="attach()" (send)="log('send', $event)" (sendBlocked)="log('sendBlocked', $event)" />
+      </lc-form-field>
     } @else {
       <lc-message-composer [(value)]="text" [ariaLabel]="s().ariaLabel" [attachments]="attach()" [disabled]="s().disabled"
         [items]="s().items" (send)="log('send', $event)" (sendBlocked)="log('sendBlocked', $event)" />
@@ -65,7 +70,7 @@ declare global {
   `,
 })
 class ComposerQaComponent {
-  readonly variant = input<'field' | 'bare'>('field');
+  readonly variant = input<'field' | 'bare' | 'compact'>('field');
   protected readonly s = signal<QaState>({ ...DEFAULTS });
   protected readonly attach = computed(() => (this.s().attachments ? { maxFiles: this.s().maxFiles, accept: this.s().accept } : false));
   protected readonly text = signal('');
@@ -94,4 +99,5 @@ export default meta;
 type Story = StoryObj;
 
 export const Acceptance: Story = { render: () => ({ template: `<lc-composer-qa variant="field" />` }) };
+export const Compact: Story = { render: () => ({ template: `<lc-composer-qa variant="compact" />` }) };
 export const Bare: Story = { render: () => ({ template: `<lc-composer-qa variant="bare" />` }) };
