@@ -21,6 +21,10 @@ lc-sheet {
   font-family: var(--lc-sys-font-family-base);
 }
 
+.lc-sheet__dialog--full-height {
+  block-size: var(--lc-sheet-max-height);
+}
+
 .lc-sheet__dialog:focus {
   outline: none;
 }
