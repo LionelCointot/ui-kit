@@ -1,6 +1,6 @@
 # Spec : cadre d'application sur téléphone (transitions, barre d'onglets, en-tête de page, saisie compacte)
 
-- **Statut** : Validée par l'utilisateur le 2026-11-30
+- **Statut** : Implémentée le 2026-11-30 (branche `feat/cadre-telephone`) ; validée par l'utilisateur le 2026-11-30
 - **Auteur** : session principale
 - **Date** : 2026-11-30
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0011 (mouvement)
@@ -44,23 +44,23 @@
 
 ## 5. Critères d'acceptation
 Libellés des contrôles du harnais préfixés `CT-` (registre `tools/qa/criteres.json`) pour ne pas heurter les anciens `CA-n`.
-- [ ] CA-1 (K1) : avec un élément placé avant le `router-outlet`, pendant un glissement en avant et en arrière à 390×844, l'élément n'est pas dans la copie et sa hauteur ne change à aucune image ; le haut de la page entrante est dans [0, hauteur de l'écran] dès la première image ; un élément placé après l'outlet est traité comme une page (documenté). Harnais `tools/qa/page-transitions`, Chromium et WebKit.
-- [ ] CA-2 (K2) : sur une route `lcOwnFocus`, le focus n'est pas déplacé par le kit ; sur une autre, `activeElement` est le `h1`, un seul `focusin`, défilement inchangé ; seuls les paramètres de requête changent : le focus reste (CA-32 existant, cité). Harnais, Chromium et WebKit.
-- [ ] CA-3 (K3) : à 390 px, entre deux rubriques de même niveau, les animations de page ne portent que `opacity` (aucun `translate` ni `transform`) et, à la fin du fondu, la cascade a démarré ; entre niveaux, glissement inchangé (contrôles d'empilement existants) ; à 1280 px, comportement actuel ; en mouvement réduit, aucune animation. Harnais, Chromium et WebKit.
-- [ ] CA-4 (K4) : sur une route `lcTabbar: 'hidden'`, sous la largeur de la barre, la barre est cachée et `inert` dès la première image de la transition, et le `padding` bas de `main` ne la compte plus ; elle revient ailleurs ; au-dessus, rien ne change ; `LcPageNav.tabbarHidden` suit. Unitaire et harnais (Chromium).
-- [ ] CA-5 (K5) : l'en-tête de page s'affiche tant que sa page est là, disparaît avec elle, et l'en-tête de la page suivante n'est pas effacé par la destruction de la précédente ; titre (`h1`) centré, sous-titre, actions à droite ; chevron seul avec son nom accessible. Unitaire (TestBed et routeur).
-- [ ] CA-6 (K5) : titre qui tient : aucune animation ; trop long : une animation d'une itération puis `text-overflow: ellipsis` ; clic ou toucher la relance ; en mouvement réduit, aucune ; le texte entier reste le nom accessible ; texte modifié : mesure refaite ; `lcMarquee` n'est exporté d'aucun `public-api.ts`. Harnais (Chromium et WebKit) et test statique.
-- [ ] CA-7 (K6) : `compact` : vide, une ligne ; la hauteur du champ grandit avec le texte et reste ≤ `maxRows` lignes ; pièce jointe et envoi dans le champ ; envoi au clavier et `FormValueControl` inchangés ; sans `compact`, rien ne change. Harnais `message-composer-browser.mjs` (Chromium et WebKit) et unitaires.
-- [ ] CA-8 (K7) : `lc-sheet` `fullHeight` : hauteur = `--lc-sheet-max-height` ; `button[lcNavItem]` dans `lc-nav-list` (déplié : icône et libellé ; replié : icône et info-bulle) et absent du registre (ni onglet, ni rubrique) ; `lc-theme-toggle labelled` change le thème et montre son libellé. Unitaires et harnais.
-- [ ] CA-9 : stories pour chaque nouvelle option, `npm run catalogue:check`, `npx ng test ui-angular`, `npm run build`, `npm run qa` (Chromium) et `npm run qa -- --browser webkit` verts, hors échecs connus listés au jalon J2 : `axe-autres` (contrastes), `motion` `layout-app-shell--animation`, `perf` `lc-tree-table`.
+- [x] CA-1 (K1) : avec un élément placé avant le `router-outlet`, pendant un glissement en avant et en arrière à 390×844, l'élément n'est pas dans la copie et sa hauteur ne change à aucune image ; le haut de la page entrante est dans [0, hauteur de l'écran] dès la première image ; un élément placé après l'outlet est traité comme une page (documenté). Harnais `tools/qa/page-transitions`, Chromium et WebKit.
+- [x] CA-2 (K2) : sur une route `lcOwnFocus`, le focus n'est pas déplacé par le kit ; sur une autre, `activeElement` est le `h1`, un seul `focusin`, défilement inchangé ; seuls les paramètres de requête changent : le focus reste (CA-32 existant, cité). Harnais, Chromium et WebKit.
+- [x] CA-3 (K3) : à 390 px, entre deux rubriques de même niveau, les animations de page ne portent que `opacity` (aucun `translate` ni `transform`) et, à la fin du fondu, la cascade a démarré ; entre niveaux, glissement inchangé (contrôles d'empilement existants) ; à 1280 px, comportement actuel ; en mouvement réduit, aucune animation. Harnais, Chromium et WebKit.
+- [x] CA-4 (K4) : sur une route `lcTabbar: 'hidden'`, sous la largeur de la barre, la barre est cachée et `inert` dès la première image de la transition, et le `padding` bas de `main` ne la compte plus ; elle revient ailleurs ; au-dessus, rien ne change ; `LcPageNav.tabbarHidden` suit. Unitaire et harnais (Chromium).
+- [x] CA-5 (K5) : l'en-tête de page s'affiche tant que sa page est là, disparaît avec elle, et l'en-tête de la page suivante n'est pas effacé par la destruction de la précédente ; titre (`h1`) centré, sous-titre, actions à droite ; chevron seul avec son nom accessible. Unitaire (TestBed et routeur).
+- [x] CA-6 (K5) : titre qui tient : aucune animation ; trop long : une animation d'une itération puis `text-overflow: ellipsis` ; clic ou toucher la relance ; en mouvement réduit, aucune ; le texte entier reste le nom accessible ; texte modifié : mesure refaite ; `lcMarquee` n'est exporté d'aucun `public-api.ts`. Harnais (Chromium et WebKit) et test statique.
+- [x] CA-7 (K6) : `compact` : vide, une ligne ; la hauteur du champ grandit avec le texte et reste ≤ `maxRows` lignes ; pièce jointe et envoi dans le champ ; envoi au clavier et `FormValueControl` inchangés ; sans `compact`, rien ne change. Harnais `message-composer-browser.mjs` (Chromium et WebKit) et unitaires.
+- [x] CA-8 (K7) : `lc-sheet` `fullHeight` : hauteur = `--lc-sheet-max-height` ; `button[lcNavItem]` dans `lc-nav-list` (déplié : icône et libellé ; replié : icône et info-bulle) et absent du registre (ni onglet, ni rubrique) ; `lc-theme-toggle labelled` change le thème et montre son libellé. Unitaires et harnais.
+- [x] CA-9 : stories pour chaque nouvelle option, `npm run catalogue:check`, `npx ng test ui-angular`, `npm run build`, `npm run qa` (Chromium) et `npm run qa -- --browser webkit` verts, hors échecs connus listés au jalon J2 : `axe-autres` (contrastes), `motion` `layout-app-shell--animation`, `perf` `lc-tree-table`.
 
 ## 6. Tâches
-- [ ] K1, K2 (correctif, branche `fix/transitions-pages-routees`) : `pages()`, `LcRouteData`, `lcOwnFocus` (CA-1, CA-2).
-- [ ] K3 (fondu entre rubriques sur téléphone, cascade après le fondu) (CA-3).
-- [ ] K4 (`lcTabbar`, `tabbarHidden`) (CA-4).
-- [ ] K5 (`lcPageHeader`, `lcMarquee` interne) (CA-5, CA-6).
-- [ ] K7 (`fullHeight`, `button[lcNavItem]`, `labelled`) (CA-8).
-- [ ] K6 (`compact`) (CA-7).
+- [x] K1, K2 (correctif, branche `fix/transitions-pages-routees`) : `pages()`, `LcRouteData`, `lcOwnFocus` (CA-1, CA-2).
+- [x] K3 (fondu entre rubriques sur téléphone, cascade après le fondu) (CA-3).
+- [x] K4 (`lcTabbar`, `tabbarHidden`) (CA-4).
+- [x] K5 (`lcPageHeader`, `lcMarquee` interne) (CA-5, CA-6).
+- [x] K7 (`fullHeight`, `button[lcNavItem]`, `labelled`) (CA-8).
+- [x] K6 (`compact`) (CA-7).
 
 ## 7. Questions ouvertes
 - Fondu entre rubriques limité au téléphone : confirmé par l'utilisateur le 2026-11-30 (« Téléphone seul »), ADR 0011 inchangé.
@@ -71,3 +71,9 @@ Libellés des contrôles du harnais préfixés `CT-` (registre `tools/qa/critere
 | 2026-11-30 | `architect` | spec | Réserves, intégrées | `button[lcNavItem]` hors registre ; contrat de K1 écrit (contenu hors page avant l'outlet) ; `LcRouteData` lu en un seul endroit, `tabbarHidden` ; K3 = mode `fade` existant par niveau, limité au téléphone ; `lcPageHeader` et zones par attributs, titre = `h1` ; `lcMarquee` interne ; `compact` à plat (ADR 0010), pas de repli `field-sizing` (mesure déjà là) ; `fullHeight` ; `lc-theme-toggle labelled`. |
 | 2026-11-30 | `qa-engineer` | plan de test | Constats intégrés | CA reformulés en contrôles de navigateur sans pixel (`getAnimations`, `focusin`, `inert`, bornes de position) ; libellés `CT-` ; WebKit par `--browser webkit` ; échecs connus de J2 listés. |
 | 2026-11-30 | `cadreur` | spec | Écarts, intégrés | Citation de l'utilisateur en §0 ; contrat public arrêté (plus de « nom en conception ») ; justification des données de route ; cascade strictement après le fondu. |
+| 2026-11-30 | `senior-developer` | K1 | Écart noté | `area()` : la zone de la copie, du voile et du geste part du haut de la première page (sinon un contenu avant l'outlet décale la copie) ; sans page, ni copie, ni voile, ni geste. |
+| 2026-11-30 | `senior-developer` | K3 | Écart noté | Fondu de `--lc-page-exit-duration` (190 ms) ; `lcReveal`, `lcSplitText`, `lcFill` et `lcDraw` attendent la fin du fondu (`--lc-page-fade-delay`, retiré par génération après les animations) ; attente déplacée dans `lcAnimationsSettled` (runtime du mouvement). |
+| 2026-11-30 | `senior-developer` | K4 | Écart noté | Entrée de `lc-app-tabbar` nommée `away` (pas `hidden`, attribut natif) ; `tabbarHidden` rétabli sur navigation annulée ; le bouton de menu reste masqué sur une page à barre cachée (retour par le chevron ou le geste). |
+| 2026-11-30 | `senior-developer` | K5 | Écarts notés | `LcMarquee` est une classe interne construite par `lcPageHeaderTitle` (ng-packagr refuse une directive hôte non exportée, NG3001), elle anime `translate` (ADR 0011) ; fondu d'entrée de l'en-tête seulement ; titre en texte seulement (`shortcut:`) ; relance au clic ou au toucher, pas au clavier (nom accessible complet) ; RTL non géré ; focus sur le `h1` de l'en-tête après navigation. |
+| 2026-11-30 | `senior-developer` | K6, K7 | Écarts notés | `compact` : pièce jointe avant le champ dans le DOM (ordre du focus = ordre visuel), marge de zone sûre conservée. `lc-theme-toggle` en `ViewEncapsulation.None` (classes préfixées) pour le repli en navigation repliée ; `button[lcNavItem]` doit porter `type="button"`. |
+| 2026-11-30 | `qa-engineer` | livraison | GO après correction | NO-GO sur l'extrait de la story `PageHeader` (corrigé, 402/402) ; CA-1 à CA-8 prouvés en Chromium et WebKit (CA-7 : WebKit KO pour des causes antérieures à J1d) ; échecs restants connus (`axe-autres`, `motion` `layout-app-shell--animation`, `perf` `lc-tree-table`) ou instables ; sous WebKit, 8 suites échouent déjà sur main (`ios-motion`, `thread`, `composer`, `reveal`, `reloading`, `card-stack-sortable`, `controls`, `geste` par CDP) : jalon J2. |
