@@ -18,17 +18,17 @@ const HEADER_TITLE_SCROLL_PX = 80;
 /**
  * Coquille d'application : lien d'évitement, en-tête, navigation et contenu principal.
  * Navigation latérale (réductible aux icônes) ≥ 1024 px, tiroir en dessous (focus piégé, Échap ferme
- * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). En-tête fourni par la page : `lcPageHeader` (titre, sous-titre, actions ; sur téléphone, le retour devient un chevron seul, le bouton de menu et le contenu `[lcShellHeader]` cèdent la place). Sur ordinateur, l'en-tête garde : menu, `[lcShellHeader]`, puis l'en-tête de page (actions de la page à droite) ; les actions globales de `[lcShellHeader]` restent donc à gauche de l'en-tête de page (limite connue : un seul emplacement de projection). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
+ * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). Barre de page fournie par la page : `lcPageHeader` (retour, titre `h1`, sous-titre, actions), rendue en haut du contenu, avant le `router-outlet`, à toutes les largeurs ; l'en-tête du cadre n'a alors que le menu et `[lcShellHeader]`, et sur téléphone il se cache (inerte) pendant que la barre prend sa place, retour en chevron seul. Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
  */
 @Component({
   selector: 'lc-app-shell',
   imports: [A11yModule, LcAppTabbarComponent, LcButtonComponent, LcIconComponent, LcPageTransitionsDirective, NgTemplateOutlet],
   template: `
     <a class="lc-shell__skip" href="#lc-main" (click)="focusMain($event)">{{ labels.skipToContent }}</a>
-    <header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() ? '' : null">
-      @if (nav.level() > 1) {
-        <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__back" [iconOnly]="!!pageHeader()" [attr.aria-label]="backLabel()" (click)="nav.back()">
-          <lc-icon name="chevron-left" />@if (!pageHeader()) { <span class="lc-shell__back-text">{{ backText() }}</span> }
+    <header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() || (phone() && pageHeader()) ? '' : null">
+      @if (nav.level() > 1 && !pageHeader()) {
+        <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__back" [attr.aria-label]="backLabel()" (click)="nav.back()">
+          <lc-icon name="chevron-left" /><span class="lc-shell__back-text">{{ backText() }}</span>
         </button>
       }
       @if (navMode() !== 'none') {
@@ -48,9 +48,6 @@ const HEADER_TITLE_SCROLL_PX = 80;
       }
       <span class="lc-shell__title" aria-hidden="true" [class.lc-shell__title--shown]="scrolled() && nav.title() !== ''">{{ nav.title() }}</span>
       <div class="lc-shell__header-content"><ng-content select="[lcShellHeader]" /></div>
-      <div #pageHeaderHost class="lc-shell__page-header">
-        @if (pageHeader(); as template) { <ng-container *ngTemplateOutlet="template" /> }
-      </div>
     </header>
     <div class="lc-shell__body">
       @if (navMode() !== 'none') {
@@ -66,6 +63,18 @@ const HEADER_TITLE_SCROLL_PX = 80;
         }
       }
       <main lcPageTransitions class="lc-shell__main" id="lc-main" tabindex="-1" [attr.inert]="modalNav() ? '' : null">
+        <div #pageBarHost class="lc-shell__page-bar-host">
+          @if (pageHeader(); as template) {
+            <div class="lc-shell__page-bar">
+              @if (nav.level() > 1) {
+                <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__bar-back" [iconOnly]="phone()" [attr.aria-label]="backLabel()" (click)="nav.back()">
+                  <lc-icon name="chevron-left" />@if (!phone()) { <span>{{ backText() }}</span> }
+                </button>
+              }
+              <ng-container *ngTemplateOutlet="template" />
+            </div>
+          }
+        </div>
         @if (nav.level() > 1) {
           <div class="lc-shell__edge" data-lc-page-edge></div>
         }
@@ -89,7 +98,7 @@ export class LcAppShellComponent {
   /** Gabarit d'en-tête fourni par la page affichée (`lcPageHeader`). */
   private readonly pageHeaderRegistry = inject(LcPageHeaderRegistry);
   protected readonly pageHeader = this.pageHeaderRegistry.template;
-  private readonly pageHeaderHost = viewChild.required<ElementRef<HTMLElement>>('pageHeaderHost');
+  private readonly pageBarHost = viewChild.required<ElementRef<HTMLElement>>('pageBarHost');
   private readonly menuButton = viewChild('menuButton', { read: ElementRef<HTMLButtonElement> });
 
   /** `auto` : latéral ≥ 1024 px, tiroir en dessous. `none` : ni bouton de menu, ni `<nav>`, ni tiroir (pages sans navigation, comme la connexion). */
@@ -124,7 +133,7 @@ export class LcAppShellComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      this.pageHeaderRegistry.host = this.pageHeaderHost().nativeElement;
+      this.pageHeaderRegistry.host = this.pageBarHost().nativeElement;
       destroyRef.onDestroy(() => { this.pageHeaderRegistry.host = null; });
       const onScroll = () => this.scrolled.set(window.scrollY > HEADER_TITLE_SCROLL_PX);
       window.addEventListener('scroll', onScroll, { passive: true });

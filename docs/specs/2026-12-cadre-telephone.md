@@ -53,12 +53,14 @@ Libellés des contrôles du harnais préfixés `CT-` (registre `tools/qa/critere
 - [x] CA-7 (K6) : `compact` : vide, une ligne ; la hauteur du champ grandit avec le texte et reste ≤ `maxRows` lignes ; pièce jointe et envoi dans le champ ; envoi au clavier et `FormValueControl` inchangés ; sans `compact`, rien ne change. Harnais `message-composer-browser.mjs` (Chromium et WebKit) et unitaires.
 - [x] CA-8 (K7) : `lc-sheet` `fullHeight` : hauteur = `--lc-sheet-max-height` ; `button[lcNavItem]` dans `lc-nav-list` (déplié : icône et libellé ; replié : icône et info-bulle) et absent du registre (ni onglet, ni rubrique) ; `lc-theme-toggle labelled` change le thème et montre son libellé. Unitaires et harnais.
 - [x] CA-9 : stories pour chaque nouvelle option, `npm run catalogue:check`, `npx ng test ui-angular`, `npm run build`, `npm run qa` (Chromium) et `npm run qa -- --browser webkit` verts, hors échecs connus listés au jalon J2 : `axe-autres` (contrastes), `motion` `layout-app-shell--animation`, `perf` `lc-tree-table`.
+- [x] CA-10 (K8) : la barre de page est en haut du contenu, avant l'outlet. Ordinateur (1280 px) : retour « < parent » visible, à gauche du titre, nom accessible, qui ramène au parent ; l'en-tête du cadre n'a que la marque et ses commandes ; titre à gauche, actions à droite. Téléphone (390 px) : en-tête du cadre caché et `inert`, barre en haut, titre centré, retour en chevron seul. Un seul `h1` exposé à chaque image, en avant et au retour. Harnais `tools/qa/page-header-browser.mjs` (Chromium et WebKit).
 
 ## 6. Tâches
 - [x] K1, K2 (correctif, branche `fix/transitions-pages-routees`) : `pages()`, `LcRouteData`, `lcOwnFocus` (CA-1, CA-2).
 - [x] K3 (fondu entre rubriques sur téléphone, cascade après le fondu) (CA-3).
 - [x] K4 (`lcTabbar`, `tabbarHidden`) (CA-4).
 - [x] K5 (`lcPageHeader`, `lcMarquee` interne) (CA-5, CA-6).
+- [x] K8 (barre de page dans le contenu, `lcPageHeader` rendu par le shell en tête de `<main>`, avant l'outlet) (CA-5, CA-6, CA-10). Écarts : le registre garde la pose directe de `inert` / `aria-hidden` (sur un conteneur `lc-shell__page-bar-host`), car le shell ne retire la barre qu'une image après la page suivante (deux `h1` exposés sans elle) ; barre fixe au défilement sur téléphone seulement ; sur téléphone, une page à barre de premier niveau n'a plus de bouton de menu (l'en-tête est caché) : « Plus » de la barre d'onglets, ou retour par la barre.
 - [x] K7 (`fullHeight`, `button[lcNavItem]`, `labelled`) (CA-8).
 - [x] K6 (`compact`) (CA-7).
 

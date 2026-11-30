@@ -3,9 +3,9 @@ import { LcMarquee } from './marquee';
 import { LcPageHeaderRegistry } from './page-header.registry';
 
 /**
- * En-tête fourni par la page : à poser sur un `ng-template` de la page, que `lc-app-shell` rend dans son en-tête tant que la page est affichée.
- * Zones : `lcPageHeaderTitle` (centré, c'est le `h1` de la page : la page n'en a pas d'autre), `lcPageHeaderSubtitle` (dessous), `lcPageHeaderActions` (à droite).
- * Avec un en-tête de page, le bouton retour du shell n'est plus qu'un chevron (nom accessible conservé).
+ * Barre de page fournie par la page : à poser sur un `ng-template` de la page, que `lc-app-shell` rend en haut de son contenu (après le retour, avant la page) tant que la page est affichée.
+ * Zones : `lcPageHeaderTitle` (c'est le `h1` de la page : la page n'en a pas d'autre ; centré sur téléphone, à gauche sur ordinateur), `lcPageHeaderSubtitle` (dessous, ou à la suite), `lcPageHeaderActions` (à droite).
+ * Le retour est dans la barre : « < parent » sur ordinateur, chevron seul sur téléphone (nom accessible conservé), où l'en-tête du cadre se cache.
  *
  * @example
  * <ng-template lcPageHeader>

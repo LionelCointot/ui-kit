@@ -232,8 +232,8 @@ export class LcPageTransitionsDirective {
     const generation = this.fadeGeneration;
     if (change.from === null) return this.dropFadeDelay(); // premier affichage
     if (!change.ownFocus) {
-      // Le titre de l'en-tête de page (`lcPageHeaderTitle`, hors de `<main>`) passe avant le `h1` de la page.
-      const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-header h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
+      // Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page.
+      const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-bar h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
         .find(Boolean);
       (heading ?? this.host).focus({ preventScroll: true });
     }

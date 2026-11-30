@@ -53,7 +53,7 @@ function setup() {
     providers: [provideRouter(routes), { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: false, breakpoints: {} }) } }],
   });
 }
-const headerText = (root: HTMLElement) => root.querySelector('.lc-shell__page-header')?.textContent?.replace(/\s+/g, ' ').trim() || null;
+const headerText = (root: HTMLElement) => root.querySelector('.lc-shell__page-bar')?.textContent?.replace(/\s+/g, ' ').trim() || null;
 
 describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
   beforeEach(setup);
@@ -93,27 +93,49 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     const root = fixture.nativeElement as HTMLElement;
     await router.navigateByUrl('/a');
     await fixture.whenStable();
-    const header = root.querySelector('.lc-shell__page-header')!;
+    const header = root.querySelector('.lc-shell__page-bar')!;
     expect(header.querySelector('h1.lc-page-header__title')?.textContent?.trim()).toBe('Titre A');
     expect(header.querySelector('.lc-page-header__subtitle')?.textContent?.trim()).toBe('Reçue');
     expect(header.querySelector('.lc-page-header__actions button')?.textContent?.trim()).toBe('Cloche');
-    expect(root.querySelector('.lc-shell__header')!.contains(header)).toBe(true);
+    expect(root.querySelector('.lc-shell__main')!.contains(header)).toBe(true);
+    expect(root.querySelector('.lc-shell__header')!.contains(header)).toBe(false);
+    expect(header.parentElement?.nextElementSibling?.tagName).toBe('ROUTER-OUTLET'); // avant l'outlet (K1)
   });
 
-  it('retour : chevron seul avec son nom accessible, texte complet sans en-tête de page', async () => {
+  it('retour : dans la barre, « parent » sur ordinateur, chevron seul sur téléphone, jamais dans l\'en-tête du cadre', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(RoutedHost);
     const root = fixture.nativeElement as HTMLElement;
     const go = async (url: string) => { await router.navigateByUrl(url); await fixture.whenStable(); };
     await go('/p');
-    await go('/p/plain');
-    const back = () => root.querySelector<HTMLElement>('.lc-shell__back')!;
-    expect(back().querySelector('.lc-shell__back-text')?.textContent).toBe('Mes demandes');
-    await go('/p');
     await go('/p/a');
-    expect(back().querySelector('.lc-shell__back-text')).toBeNull();
-    expect(back().querySelector('lc-icon')).not.toBeNull();
-    expect(back().getAttribute('aria-label')).toBe('Retour à Mes demandes');
+    const back = root.querySelector<HTMLElement>('.lc-shell__bar-back')!;
+    expect(back.textContent?.trim()).toBe('Mes demandes');
+    expect(back.getAttribute('aria-label')).toBe('Retour à Mes demandes');
+    expect(root.querySelector('.lc-shell__header .lc-shell__back')).toBeNull();
+    await go('/p/plain');
+    expect(root.querySelector('.lc-shell__bar-back')).toBeNull();
+    expect(root.querySelector('.lc-shell__header .lc-shell__back-text')?.textContent).toBe('Mes demandes');
+  });
+
+  it('téléphone : chevron seul avec son nom accessible, en-tête du cadre inerte', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: true, breakpoints: {} }) } }],
+    });
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(RoutedHost);
+    const root = fixture.nativeElement as HTMLElement;
+    await router.navigateByUrl('/p');
+    await router.navigateByUrl('/p/a');
+    await fixture.whenStable();
+    const back = root.querySelector<HTMLElement>('.lc-shell__bar-back')!;
+    expect(back.textContent?.trim()).toBe('');
+    expect(back.getAttribute('aria-label')).toBe('Retour à Mes demandes');
+    expect(root.querySelector('.lc-shell__header')!.hasAttribute('inert')).toBe(true);
+    await router.navigateByUrl('/p/plain');
+    await fixture.whenStable();
+    expect(root.querySelector('.lc-shell__header')!.hasAttribute('inert')).toBe(false);
   });
 
   it('après navigation, le focus va sur le h1 de l\'en-tête de page', async () => {
@@ -124,7 +146,7 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     await fixture.whenStable();
     await router.navigateByUrl('/a');
     await fixture.whenStable();
-    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.lc-shell__page-header h1'));
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.lc-shell__page-bar h1'));
     fixture.nativeElement.remove();
   });
 
@@ -140,7 +162,7 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     fixture.nativeElement.remove();
   });
 
-  it('la page quittée rend le conteneur inerte et aria-hidden tout de suite, la suivante le rend', () => {
+  it('la page quittée rend le conteneur inerte et aria-hidden tout de suite, la suivante le rend ; une page quittée en retard n\'efface pas la suivante', () => {
     const host = document.createElement('div');
     const registry = TestBed.inject(LcPageHeaderRegistry);
     registry.host = host;
@@ -151,6 +173,7 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     registry.register(b);
     registry.unregister(a); // la précédente, détruite en retard : sans effet
     expect(host.hasAttribute('inert') || host.hasAttribute('aria-hidden')).toBe(false);
+    expect(registry.template()).toBe(b);
     registry.host = null;
   });
 

@@ -39,13 +39,28 @@
   background: var(--lc-shell-header-background, var(--lc-sys-color-surface));
 }
 
-.lc-shell__page-header {
+.lc-shell__page-bar-host {
   display: contents;
 }
 
 /* Page quittée : le registre rend le conteneur inerte tout de suite, le rendu suivant le vide. */
-.lc-shell__page-header[inert] {
+.lc-shell__page-bar-host[inert] {
   display: none;
+}
+
+/* Barre de page (`lcPageHeader`) : en haut du contenu, avant l'outlet ; le placement des zones est dans `styles/ui-angular.css` (elles appartiennent à la page). */
+.lc-shell__page-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-3);
+  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4));
+  padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
+  border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  background: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+}
+
+.lc-shell__bar-back {
+  flex: none;
 }
 
 .lc-shell__header-content {
@@ -176,24 +191,23 @@
     opacity: 1;
   }
 
-  /* En-tête de page (`lcPageHeader`) : trois colonnes, le titre au centre vrai ; le placement des zones est dans `styles/ui-angular.css` (elles appartiennent à la page). */
+  /* Barre de page : l'en-tête du cadre se cache (il est aussi inerte, posé par le shell) sans réserver sa place, la barre reste en haut au défilement, trois colonnes, le titre au centre vrai. */
   :host(.lc-app-shell--page-header) .lc-shell__header {
-    display: grid;
-    grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
-    align-items: center;
+    display: none;
   }
 
-  :host(.lc-app-shell--page-header) .lc-shell__back,
-  :host(.lc-app-shell--page-header) .lc-shell__menu {
+  .lc-shell__page-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--lc-sys-z-sticky);
+    display: grid;
+    grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
+  }
+
+  .lc-shell__bar-back {
     grid-column: 1;
     grid-row: 1 / span 2;
     justify-self: start;
-  }
-
-  :host(.lc-app-shell--page-header.lc-app-shell--sub) .lc-shell__menu,
-  :host(.lc-app-shell--page-header) .lc-shell__header-content,
-  :host(.lc-app-shell--page-header) .lc-shell__title {
-    display: none;
   }
 
   .lc-shell__edge {
@@ -217,13 +231,6 @@
 
   :host(.lc-app-shell--tabbar:not(.lc-app-shell--tabbar-hidden)) .lc-shell__main {
     padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-3));
-  }
-}
-
-/* Ordinateur, avec un en-tête de page : la marque (`[lcShellHeader]`) garde sa largeur, le titre de la page vient après elle dans le DOM. */
-@media (min-width: 768px) {
-  :host(.lc-app-shell--page-header) .lc-shell__header-content {
-    flex: 0 0 auto;
   }
 }
 

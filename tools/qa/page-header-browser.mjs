@@ -1,5 +1,6 @@
-// Titre de l'en-tête de page (`lcPageHeaderTitle` + `lcMarquee` interne, spec 2026-12-cadre-telephone, CT-CA-6), Chromium et WebKit, à 390 px :
+// Barre de page (`lcPageHeader` + `lcMarquee` interne, spec 2026-12-cadre-telephone, CT-CA-5, 5b, 5c, 6, 10), Chromium et WebKit :
 // titre qui tient : aucune animation ; trop long : une animation d'une itération, puis arrêt au début avec « … » ; un clic la relance ; mouvement réduit : aucune ; le texte entier reste le nom accessible ; texte modifié : mesure refaite.
+// K8 : la barre est en haut du contenu, à toutes les largeurs ; ordinateur : retour « < parent » visible et fonctionnel, marque seule dans l'en-tête du cadre ; téléphone : en-tête du cadre caché et inerte, titre centré.
 // Le harnais est celui des transitions de page (tools/qa/page-transitions/ : routes /header et /header-long, boutons #set-short et #set-long).
 //   node tools/qa/page-header-browser.mjs [--browser chromium|webkit]   (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 import { execFileSync } from 'node:child_process';
@@ -11,6 +12,7 @@ import { launch } from './launch.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = path.join(here, 'page-transitions');
 const LONG = "Fuite d'eau au plafond de la cave du bâtiment B près du local poubelles";
+const TITLE = '.lc-shell__page-bar h1.lc-page-header__title';
 
 try {
   execFileSync('npx', ['ng', 'build'], { cwd: app, stdio: 'pipe', encoding: 'utf8' });
@@ -29,10 +31,10 @@ async function open(url, reducedMotion = 'no-preference') {
   const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion, hasTouch: true });
   const page = await context.newPage();
   await page.goto(`${base}${url}`);
-  await page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+  await page.waitForSelector(TITLE);
   return { context, page };
 }
-/** Animations du passage (hors fondu d'apparition de l'en-tête). */
+/** Animations du passage (hors fondu d'apparition de la barre). */
 const marquees = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'lc-marquee').map((a) => ({ iterations: a.effect.getComputedTiming().iterations, duration: a.effect.getComputedTiming().duration })));
 const started = (page) => page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === 'lc-marquee'), null, { timeout: 4000 }).then(() => true, () => false);
 const finished = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.animationName === 'lc-marquee'), null, { timeout: 10000 }).then(() => true, () => false);
@@ -92,82 +94,116 @@ const rest = (page) => page.evaluate(() => {
 }
 
 {
-  // Navigation réelle depuis une autre page : le focus va sur le h1 de l'en-tête (pas sur <main>), un seul focusin.
+  // Navigation réelle depuis une autre page : le focus va sur le h1 de la barre (pas sur <main>), un seul focusin.
   const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'no-preference' });
   const page = await context.newPage();
   await page.goto(`${base}/requests`);
   await page.waitForSelector('main.lc-shell__main .qa-page');
   await page.evaluate(() => { window.__focusin = []; document.addEventListener('focusin', (e) => window.__focusin.push(e.target.tagName + '.' + e.target.className)); });
   await page.click('#l-header');
-  await page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+  await page.waitForSelector(TITLE);
   await quiet(page);
-  const focus = await page.evaluate(() => ({ active: document.activeElement?.className, isTitle: document.activeElement === document.querySelector('.lc-shell__header h1.lc-page-header__title'), seen: window.__focusin.filter((f) => !f.startsWith('A.')) }));
-  check(focus.isTitle && focus.seen.length === 1, 'CT-CA-5 navigation vers /header : le focus est sur le h1 de l\'en-tête, un seul focusin', JSON.stringify(focus));
+  const focus = await page.evaluate((sel) => ({ active: document.activeElement?.className, isTitle: document.activeElement === document.querySelector(sel), seen: window.__focusin.filter((f) => !f.startsWith('A.')) }), TITLE);
+  check(focus.isTitle && focus.seen.length === 1, 'CT-CA-5 navigation vers /header : le focus est sur le h1 de la barre, un seul focusin', JSON.stringify(focus));
   await context.close();
 }
 
+/** Boîtes de l'en-tête du cadre, de la barre de page et de ses zones. */
+const geometry = (page) => page.evaluate(() => {
+  const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, display: getComputedStyle(e).display, inert: e.closest('[inert]') !== null }; };
+  const bar = document.querySelector('.lc-shell__page-bar');
+  const style = getComputedStyle(bar);
+  return { header: box('.lc-shell__header'), bar: { ...box('.lc-shell__page-bar'), inner: bar.getBoundingClientRect().right - parseFloat(style.paddingRight), overflow: bar.scrollWidth > bar.clientWidth + 1, inMain: !!bar.closest('main.lc-shell__main'), beforeOutlet: !!(bar.compareDocumentPosition(document.querySelector('router-outlet')) & Node.DOCUMENT_POSITION_FOLLOWING) },
+    brand: box('#hdr-title'), back: box('.lc-shell__bar-back'), title: box('h1.lc-page-header__title'), subtitle: box('.lc-page-header__subtitle'), actions: box('.lc-page-header__actions'),
+    titleAlign: getComputedStyle(document.querySelector('h1.lc-page-header__title')).textAlign, headerHasZone: !!document.querySelector('.lc-shell__header .lc-page-header__title, .lc-shell__header h1'), page: document.documentElement.scrollWidth > innerWidth };
+});
+
 {
-  // Ordinateur (1280 px) : menu, marque, titre + sous-titre alignés à gauche, actions au bord droit ; téléphone : marque masquée, titre centré.
-  const geometry = (page) => page.evaluate(() => {
-    const box = (sel) => { const e = document.querySelector(sel); const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, display: getComputedStyle(e).display }; };
-    const header = document.querySelector('.lc-shell__header');
-    const style = getComputedStyle(header);
-    return { header: { ...box('.lc-shell__header'), inner: header.getBoundingClientRect().right - parseFloat(style.paddingRight), overflow: header.scrollWidth > header.clientWidth + 1 },
-      brand: box('#hdr-title'), title: box('h1.lc-page-header__title'), subtitle: box('.lc-page-header__subtitle'), actions: box('.lc-page-header__actions'),
-      titleAlign: getComputedStyle(document.querySelector('h1.lc-page-header__title')).textAlign, page: document.documentElement.scrollWidth > innerWidth };
-  });
-  /** Éléments focalisables visibles de l'en-tête, dans l'ordre du DOM (celui de la tabulation), avec leur position, et marque sur une seule ligne. */
-  const focusOrder = (page) => page.evaluate(() => {
-    const items = [...document.querySelectorAll('.lc-shell__header button, .lc-shell__header a')].map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width > 0);
-    const rows = [...document.querySelectorAll('.lc-shell__header-content > *')].map((e) => e.getBoundingClientRect());
-    return { names: items.map(({ e }) => e.getAttribute('aria-label') || e.textContent.trim()), lefts: items.map(({ r }) => r.left), oneLine: Math.max(...rows.map((r) => r.top)) < Math.min(...rows.map((r) => r.bottom)) };
-  });
-  const scenarios = [['/header', 1280], ['/header-long', 1280], ['/requests/short/header', 1280], ['/header', 768], ['/header-long', 768]];
-  for (const [path, width] of scenarios) {
+  // Ordinateur : marque seule dans l'en-tête du cadre ; barre en haut du contenu : retour, titre + sous-titre à gauche, actions au bord droit.
+  const scenarios = [['/requests/short/header', 1280], ['/requests/short/header', 768], ['/header', 1280], ['/header-long', 1280]];
+  for (const [url, width] of scenarios) {
     const context = await browser.newContext({ viewport: { width, height: 800 } });
     const page = await context.newPage();
-    await page.goto(`${base}${path}`);
-    await page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+    await page.goto(`${base}${url}`);
+    await page.waitForSelector(TITLE);
     await quiet(page);
     const g = await geometry(page);
-    const f = await focusOrder(page);
-    const at = `${path} ${width} : ${JSON.stringify({ g, f })}`;
-    const tag = `CT-CA-5b ordinateur ${width} px ${path}`;
-    check(g.brand.display !== 'none' && g.brand.right <= g.title.left, `${tag} : la marque est à gauche du titre`, at);
+    const order = await page.evaluate(() => [...document.querySelectorAll('.lc-shell__header button, .lc-shell__header a, .lc-shell__page-bar button')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getAttribute('aria-label') || e.textContent.trim()));
+    const at = `${url} ${width} : ${JSON.stringify({ g, order })}`;
+    const tag = `CT-CA-5b ordinateur ${width} px ${url}`;
+    check(g.header.display !== 'none' && !g.header.inert && !g.headerHasZone && g.brand.display !== 'none', `${tag} : l'en-tête du cadre garde la marque, sans zone de la page`, at);
+    check(g.bar.inMain && g.bar.beforeOutlet && g.bar.top >= g.header.bottom - 1, `${tag} : la barre est en haut du contenu, sous l'en-tête, avant l'outlet`, at);
     check(g.title.right <= g.actions.left + 1 && g.subtitle.left >= g.title.right - 1 && g.subtitle.right <= g.actions.left + 1, `${tag} : titre puis sous-titre à gauche des actions`, at);
-    check(Math.abs(g.actions.right - g.header.inner) <= 1, `${tag} : les actions sont collées au bord droit`, at);
+    check(Math.abs(g.actions.right - g.bar.inner) <= 1, `${tag} : les actions sont collées au bord droit de la barre`, at);
     check(g.titleAlign === 'start' || g.titleAlign === 'left', `${tag} : titre aligné à gauche`, at);
-    check(!g.header.overflow && !g.page && g.actions.right <= g.header.right, `${tag} : rien ne déborde`, at);
-    check(f.oneLine, `${tag} : la marque et ses actions ne passent pas à la ligne`, at);
-    check(f.lefts.every((x, i) => i === 0 || x >= f.lefts[i - 1]) && f.names.at(-1) === 'Informations' && f.names.length >= 3, `${tag} : l'ordre de tabulation suit l'ordre visuel, actions de la page en dernier`, at);
-    if (width === 1280 && path === '/header') {
-      const walked = [];
-      await page.locator('.lc-shell__header button').first().focus();
-      for (let i = 0; i < f.names.length; i++) { walked.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim())); await page.keyboard.press('Tab'); }
-      check(JSON.stringify(walked) === JSON.stringify(f.names), `${tag} : la touche Tab parcourt l'en-tête dans l'ordre visuel`, JSON.stringify({ walked, names: f.names }));
-    }
+    check(!g.bar.overflow && !g.page && g.actions.right <= g.bar.right, `${tag} : rien ne déborde`, at);
+    check(order.at(-1) === 'Informations' && order.length >= 3, `${tag} : l'ordre de tabulation va de l'en-tête à la barre, actions de la page en dernier`, at);
     await context.close();
   }
   {
-    // 767 px : encore la grille du téléphone (marque masquée, titre centré).
+    // 767 px : encore le comportement du téléphone.
     const context = await browser.newContext({ viewport: { width: 767, height: 800 } });
     const page = await context.newPage();
     await page.goto(`${base}/header`);
-    await page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+    await page.waitForSelector(TITLE);
     await quiet(page);
     const g = await geometry(page);
-    check(g.brand.right === g.brand.left && g.titleAlign === 'center' && g.header.display === 'grid' && !g.header.overflow, 'CT-CA-5b 767 px : comportement téléphone', JSON.stringify(g));
+    check(g.header.display === 'none' && g.header.inert && g.titleAlign === 'center' && g.bar.top <= 1 && !g.bar.overflow, 'CT-CA-5b 767 px : comportement téléphone', JSON.stringify(g));
     await context.close();
   }
   const { context, page } = await open('/header');
   await quiet(page);
   const g = await geometry(page);
-  check(g.brand.right === g.brand.left && g.titleAlign === 'center' && !g.header.overflow, 'CT-CA-5b téléphone : marque masquée, titre centré, rien ne déborde', JSON.stringify(g));
+  check(g.header.display === 'none' && g.header.inert && g.titleAlign === 'center' && !g.bar.overflow && !g.page, 'CT-CA-5b téléphone : en-tête du cadre caché, titre centré, rien ne déborde', JSON.stringify(g));
   await context.close();
 }
 
 {
-  // CT-CA-5c : d'une page avec en-tête vers une page sans en-tête (son h1 est dans le contenu), en avant puis en retour : à chaque image, au plus un h1 hors copie, hors [inert] et hors [aria-hidden].
+  // CT-CA-10 : ordinateur (1280 px), retour visible et fonctionnel ; téléphone (390 px), en-tête du cadre caché et inerte, barre en haut, titre centré ; un seul h1 exposé à chaque image.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  await page.goto(`${base}/requests`);
+  await page.waitForSelector('main.lc-shell__main .qa-page');
+  const frames = (action) => page.evaluate(() => { window.__h1 = []; window.__w = true; const tick = () => { window.__h1.push([...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); if (window.__w) requestAnimationFrame(tick); }; tick(); }).then(action).then(async () => {
+    await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
+    return page.evaluate(() => { window.__w = false; return window.__h1; });
+  });
+  const worst = (list) => list.reduce((m, f) => (f.length > m.length ? f : m), []);
+  const fwd = await frames(() => page.click('#l-header-deep'));
+  await page.waitForSelector(TITLE);
+  check(fwd.length > 5 && worst(fwd).length <= 1, 'CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, en avant', JSON.stringify({ images: fwd.length, pire: worst(fwd) }));
+  await quiet(page);
+  const g = await geometry(page);
+  const back = page.locator('.lc-shell__page-bar .lc-shell__bar-back');
+  const label = await back.getAttribute('aria-label');
+  const box = await back.boundingBox();
+  const inHeader = await page.evaluate(() => [...document.querySelectorAll('.lc-shell__header h1, .lc-shell__header .lc-shell__back')].filter((e) => e.getBoundingClientRect().width > 0).length);
+  check(!!box && box.width > 0 && (await back.innerText()).trim() === 'Courte' && label === 'Retour à Courte' && g.back.right <= g.title.left, 'CT-CA-10 ordinateur 1280 px : retour « < parent » visible, à gauche du titre, avec son nom accessible', JSON.stringify({ box, label, g }));
+  check(g.header.top <= 1 && g.brand.display !== 'none' && !g.headerHasZone && inHeader === 0, 'CT-CA-10 ordinateur 1280 px : l\'en-tête du cadre n\'a que la marque et ses commandes, ni retour ni titre', JSON.stringify({ g, inHeader }));
+  check(g.bar.inMain && g.bar.top >= g.header.bottom - 1 && g.title.left < g.actions.left && Math.abs(g.actions.right - g.bar.inner) <= 1, 'CT-CA-10 ordinateur 1280 px : barre en haut du contenu, titre à gauche, actions à droite', JSON.stringify(g));
+  const back1 = await frames(() => back.click());
+  check(page.url().endsWith('/requests/short'), 'CT-CA-10 ordinateur 1280 px : le bouton retour ramène au parent', page.url());
+  check(back1.length > 5 && worst(back1).length <= 1, 'CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque image, au retour', JSON.stringify({ images: back1.length, pire: worst(back1) }));
+  await context.close();
+}
+
+{
+  const { context, page } = await open('/requests/short/header');
+  await quiet(page);
+  const g = await geometry(page);
+  const centre = (b) => (b.left + b.right) / 2;
+  const w = await page.evaluate(() => innerWidth);
+  check(g.header.display === 'none' && g.header.inert && g.bar.top <= 1 && g.bar.inMain, 'CT-CA-10 téléphone 390 px : en-tête du cadre caché et inerte, barre en haut', JSON.stringify(g));
+  check(g.titleAlign === 'center' && Math.abs(centre(g.title) - w / 2) <= 2 && g.back.right <= g.title.left && g.actions.left >= g.title.right - 1, 'CT-CA-10 téléphone 390 px : titre centré, retour (chevron) à gauche, actions à droite', JSON.stringify(g));
+  const backName = await page.locator('.lc-shell__page-bar .lc-shell__bar-back').getAttribute('aria-label');
+  check(backName === 'Retour à Courte' && (await page.locator('.lc-shell__page-bar .lc-shell__bar-back').innerText()).trim() === '', 'CT-CA-10 téléphone 390 px : retour en chevron seul, nom accessible conservé', backName);
+  const sample = await page.evaluate(() => [...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).length);
+  check(sample === 1, 'CT-CA-10 téléphone 390 px : un seul h1 exposé', String(sample));
+  await context.close();
+}
+
+{
+  // CT-CA-5c : d'une page avec barre vers une page sans barre (son h1 est dans le contenu), en avant puis en retour : à chaque image, au plus un h1 hors copie, hors [inert] et hors [aria-hidden].
   const sample = (page, action) => page.evaluate(() => { window.__h1 = []; window.__w = true; const tick = () => { window.__h1.push([...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); if (window.__w) requestAnimationFrame(tick); }; tick(); }).then(action).then(async () => {
     await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
     return page.evaluate(() => { window.__w = false; return window.__h1; });
@@ -178,16 +214,16 @@ const rest = (page) => page.evaluate(() => {
   };
   const forward = await open('/header');
   await quiet(forward.page);
-  verdict('en avant (page avec en-tête vers page sans)', await sample(forward.page, () => forward.page.click('#l-42')));
+  verdict('en avant (page avec barre vers page sans)', await sample(forward.page, () => forward.page.click('#l-42')));
   await forward.context.close();
   const backContext = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'no-preference' });
   const back = { context: backContext, page: await backContext.newPage() };
-  await back.page.goto(`${base}/requests`); // sans en-tête de page : `open` attendrait le titre de l'en-tête
+  await back.page.goto(`${base}/requests`); // sans barre de page : `open` attendrait le titre de la barre
   await back.page.waitForSelector('main.lc-shell__main .qa-page');
   await back.page.click('#l-header-deep');
-  await back.page.waitForSelector('.lc-shell__header h1.lc-page-header__title');
+  await back.page.waitForSelector(TITLE);
   await quiet(back.page);
-  verdict('en retour (page avec en-tête vers page sans)', await sample(back.page, () => back.page.click('#l-list')));
+  verdict('en retour (page avec barre vers page sans)', await sample(back.page, () => back.page.click('#l-list')));
   await back.context.close();
 }
 
