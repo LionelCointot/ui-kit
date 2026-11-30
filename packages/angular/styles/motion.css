@@ -152,7 +152,7 @@
 
   animation: lc-reveal-in var(--lc-reveal-time) var(--lc-reveal-curve) backwards;
   animation-delay: calc(
-    var(--lc-page-fade-delay, 0ms) + var(--lc-layer) + var(--lc-reveal-offset, 0ms) + min(var(--lc-reveal-rank, 0), var(--lc-sys-motion-stagger-cap)) *
+    var(--lc-layer) + var(--lc-page-fade-delay, 0ms) + var(--lc-reveal-offset, 0ms) + min(var(--lc-reveal-rank, 0), var(--lc-sys-motion-stagger-cap)) *
       var(--lc-stagger-pace, var(--lc-reveal-pace, var(--lc-sys-motion-stagger-normal)))
   );
 }

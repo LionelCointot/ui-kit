@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ResolveEnd, Router } from '@angular/router';
-import { LC_REVEAL_ANIMATION, lcAnimate, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
+import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { pathOf } from './page-nav.direction';
 import { LC_PHONE_QUERY } from '../phone-query';
@@ -16,6 +16,7 @@ const FADE_DELAY = '--lc-page-fade-delay';
 /** Animations des cascades d'entrée (`lcReveal`, `lcSplitText`) et propriétés des transitions de jauges (`lcFill`, `lcDraw`) : celles qui lisent `FADE_DELAY`. */
 const CASCADES = [LC_REVEAL_ANIMATION, 'lc-split-char-in']; // shortcut: le nom de l'animation des lettres n'a pas de constante (CSS seul), à exporter si une seconde lecture apparaît
 const GAUGES = ['scale', 'stroke-dashoffset'];
+const WAITED = [...CASCADES, ...GAUGES];
 
 /** `value` (« 16px », « 30% ») avec le signe `sign` ; 0 si le token est absent. */
 function signed(value: string, sign: number): string {
@@ -183,9 +184,7 @@ export class LcPageTransitionsDirective {
 
   /** Retire `FADE_DELAY` une fois les cascades et jauges de la page entrante finies (un délai qui change sous une animation en cours la ferait sauter), si aucune navigation n'a commencé entre-temps. */
   private releaseFadeDelay(generation: number): void {
-    const waiting = (this.host.getAnimations?.({ subtree: true }) ?? []).filter((a) =>
-      a instanceof CSSAnimation ? CASCADES.includes(a.animationName) : a instanceof CSSTransition && GAUGES.includes(a.transitionProperty));
-    void Promise.allSettled(waiting.map((a) => a.finished)).then(() => {
+    void lcAnimationsSettled(this.host, WAITED).then(() => {
       if (generation === this.fadeGeneration) this.host.style.removeProperty(FADE_DELAY);
     });
   }
