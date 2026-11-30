@@ -333,7 +333,7 @@ const scenarios = {
     const cascade = (page) => page.evaluate(() => new Promise((resolve) => {
       const t0 = performance.now();
       const fadeMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lc-page-exit-duration')); // fondu court = durée de sortie de page
-      const out = { fadeMs, minDelay: Infinity, minSplit: Infinity, count: 0, startedBefore: false, startedAfter: false };
+      const out = { fadeMs, minDelay: Infinity, minSplit: Infinity, minGauge: Infinity, count: 0, startedBefore: false, startedAfter: false };
       const tick = () => {
         const now = performance.now() - t0;
         for (const a of document.getAnimations().filter((x) => x.animationName === 'lc-reveal-in')) {
@@ -343,6 +343,7 @@ const scenarios = {
           if (a.currentTime > delay + 16) { if (now < fadeMs - 100) out.startedBefore = true; else out.startedAfter = true; }
         }
         for (const a of document.getAnimations().filter((x) => x.animationName === 'lc-split-char-in')) out.minSplit = Math.min(out.minSplit, a.effect.getComputedTiming().delay);
+        for (const a of document.getAnimations().filter((x) => x.transitionProperty === 'scale' && x.effect?.target?.classList.contains('qa-gauge'))) out.minGauge = Math.min(out.minGauge, a.effect.getComputedTiming().delay);
         if (now < fadeMs + 600) requestAnimationFrame(tick); else resolve(out);
       };
       document.querySelector('main #l-cascade')?.click();
@@ -355,6 +356,7 @@ const scenarios = {
       const r = await cascade(page);
       check(r.count > 0 && r.minDelay >= r.fadeMs, 'CT-CA-3 390 px, même niveau : le délai de chaque entrée de la cascade inclut la durée du fondu', JSON.stringify(r));
       check(r.minSplit >= r.fadeMs && r.minSplit !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de .lc-split-char inclut la durée du fondu', JSON.stringify(r));
+      check(r.minGauge >= r.fadeMs && r.minGauge !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de la jauge (lcFill) inclut la durée du fondu', JSON.stringify(r));
       check(!r.startedBefore && r.startedAfter, 'CT-CA-3 390 px, même niveau : la cascade ne démarre pas pendant le fondu, elle a démarré à sa fin', JSON.stringify(r));
       await settled(page);
       const left = await page.evaluate(() => document.querySelector('main')?.style.getPropertyValue('--lc-page-fade-delay'));
@@ -372,6 +374,7 @@ const scenarios = {
       await page.click('#l-notif');
       await settled(page);
       const r = await cascade(page);
+      check(r.minGauge < r.fadeMs, 'CT-CA-3 1280 px : le délai de la jauge ne compte pas le fondu', JSON.stringify(r));
       check(r.minSplit < r.fadeMs, 'CT-CA-3 1280 px : le délai de .lc-split-char ne compte pas le fondu', JSON.stringify(r));
       check(r.count > 0 && r.minDelay < r.fadeMs, 'CT-CA-3 1280 px : la cascade n\'attend pas le fondu', JSON.stringify(r));
       await context.close();
