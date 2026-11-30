@@ -48,9 +48,9 @@ const HEADER_TITLE_SCROLL_PX = 80;
       }
       <span class="lc-shell__title" aria-hidden="true" [class.lc-shell__title--shown]="scrolled() && nav.title() !== ''">{{ nav.title() }}</span>
       <div class="lc-shell__header-content"><ng-content select="[lcShellHeader]" /></div>
-      @if (pageHeader(); as template) {
-        <div class="lc-shell__page-header"><ng-container *ngTemplateOutlet="template" /></div>
-      }
+      <div #pageHeaderHost class="lc-shell__page-header">
+        @if (pageHeader(); as template) { <ng-container *ngTemplateOutlet="template" /> }
+      </div>
     </header>
     <div class="lc-shell__body">
       @if (navMode() !== 'none') {
@@ -87,7 +87,9 @@ export class LcAppShellComponent {
   private readonly injector = inject(Injector);
   protected readonly nav = inject(LcPageNav);
   /** Gabarit d'en-tête fourni par la page affichée (`lcPageHeader`). */
-  protected readonly pageHeader = inject(LcPageHeaderRegistry).template;
+  private readonly pageHeaderRegistry = inject(LcPageHeaderRegistry);
+  protected readonly pageHeader = this.pageHeaderRegistry.template;
+  private readonly pageHeaderHost = viewChild.required<ElementRef<HTMLElement>>('pageHeaderHost');
   private readonly menuButton = viewChild('menuButton', { read: ElementRef<HTMLButtonElement> });
 
   /** `auto` : latéral ≥ 1024 px, tiroir en dessous. `none` : ni bouton de menu, ni `<nav>`, ni tiroir (pages sans navigation, comme la connexion). */
@@ -122,6 +124,8 @@ export class LcAppShellComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
+      this.pageHeaderRegistry.host = this.pageHeaderHost().nativeElement;
+      destroyRef.onDestroy(() => { this.pageHeaderRegistry.host = null; });
       const onScroll = () => this.scrolled.set(window.scrollY > HEADER_TITLE_SCROLL_PX);
       window.addEventListener('scroll', onScroll, { passive: true });
       destroyRef.onDestroy(() => window.removeEventListener('scroll', onScroll));

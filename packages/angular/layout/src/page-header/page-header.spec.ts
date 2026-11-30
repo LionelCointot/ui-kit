@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, RouterOutlet, provideRouter, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
+import { LcPageHeaderRegistry } from './page-header.registry';
 import { LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header.directive';
 
 const zones = [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective];
@@ -52,7 +53,7 @@ function setup() {
     providers: [provideRouter(routes), { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: false, breakpoints: {} }) } }],
   });
 }
-const headerText = (root: HTMLElement) => root.querySelector('.lc-shell__page-header')?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+const headerText = (root: HTMLElement) => root.querySelector('.lc-shell__page-header')?.textContent?.replace(/\s+/g, ' ').trim() || null;
 
 describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
   beforeEach(setup);
@@ -137,6 +138,20 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     await fixture.whenStable();
     expect(document.activeElement).toBe(fixture.nativeElement.querySelector('main'));
     fixture.nativeElement.remove();
+  });
+
+  it('la page quittée rend le conteneur inerte et aria-hidden tout de suite, la suivante le rend', () => {
+    const host = document.createElement('div');
+    const registry = TestBed.inject(LcPageHeaderRegistry);
+    registry.host = host;
+    const a = {} as never, b = {} as never;
+    registry.register(a);
+    registry.unregister(a);
+    expect(host.hasAttribute('inert') && host.getAttribute('aria-hidden') === 'true').toBe(true);
+    registry.register(b);
+    registry.unregister(a); // la précédente, détruite en retard : sans effet
+    expect(host.hasAttribute('inert') || host.hasAttribute('aria-hidden')).toBe(false);
+    registry.host = null;
   });
 
   it('la feuille globale centre le titre', () => {
