@@ -11,6 +11,10 @@ const COPY = 'data-lc-page-copy';
 const VEIL = 'data-lc-page-veil';
 /** Bande du bord gauche posée par `lc-app-shell` (< 768 px, niveau ≥ 2) : seul endroit où le geste de retour démarre. */
 const EDGE = 'data-lc-page-edge';
+/** Posée sur `<main>` pendant un fondu entre rubriques (téléphone) : durée du fondu, ajoutée au délai des cascades (`motion.css`). */
+const FADE_DELAY = '--lc-page-fade-delay';
+/** Animations des cascades d'entrée (`lcReveal`, `lcSplitText`) : celles qui lisent `FADE_DELAY`. */
+const CASCADES = ['lc-reveal-in', 'lc-split-char-in'];
 
 /** `value` (« 16px », « 30% ») avec le signe `sign` ; 0 si le token est absent. */
 function signed(value: string, sign: number): string {
@@ -98,7 +102,7 @@ interface Drag {
 
 /**
  * Transitions entre pages, posée par `lc-app-shell` sur `<main>` : à chaque `LcPageNav.change`, une copie figée de la page quittée (prise au `ResolveEnd`,
- * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : empilement en profondeur (niveau d'URL différent), glissement décalé au même niveau ordonné ; téléphone (< 768 px) : empilement iOS ;
+ * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : empilement en profondeur (niveau d'URL différent), glissement décalé au même niveau ordonné ; téléphone (< 768 px) : empilement iOS, mais fondu entre rubriques de même niveau (la cascade de la page entrante attend sa fin : `--lc-page-fade-delay` sur `<main>`) ;
  * même niveau sans ordre : fondu. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
  * Un hôte de page `inline` (`<ng-component>`) devient `block` le temps de la transition : `translate` ne s'applique pas à un élément `inline`.
  *
@@ -159,6 +163,16 @@ export class LcPageTransitionsDirective {
     return pages;
   }
 
+  private phone(): boolean {
+    return typeof matchMedia === 'function' && matchMedia(LC_PHONE_QUERY).matches;
+  }
+
+  /** Retire `FADE_DELAY` une fois les cascades de la page entrante finies : un délai qui change sous une animation en cours la ferait sauter. */
+  private releaseFadeDelay(): void {
+    const cascades = (this.host.getAnimations?.({ subtree: true }) ?? []).filter((a) => a instanceof CSSAnimation && CASCADES.includes(a.animationName));
+    void Promise.allSettled(cascades.map((a) => a.finished)).then(() => this.host.style.removeProperty(FADE_DELAY));
+  }
+
   /** Zone des pages : celle de `<main>`, mais depuis le haut de la première page (un contenu avant l'outlet la décale). */
   private area(pages: readonly Element[]): DOMRect {
     const host = this.host.getBoundingClientRect();
@@ -168,9 +182,12 @@ export class LcPageTransitionsDirective {
 
   private capture(url: string): void {
     this.snapshot = null;
+    this.host.style.removeProperty(FADE_DELAY);
     if (this.silent || !this.animates() || !this.nav.willTransition()) return;
     const pages = this.pages();
     if (!pages.length) return; // sans page (pas d'outlet enfant direct) : ni copie ni voile
+    // Avant le rendu de la page entrante : ses cascades (`lcReveal`, `lcSplitText`) lisent ce délai en démarrant, elles attendent la fin du fondu.
+    if (this.phone() && this.nav.levelOf(this.router.url) === this.nav.levelOf(url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-enter-duration'));
     // Seule lecture de position de la transition : avant toute écriture.
     this.snapshot = { rect: this.area(pages), pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
@@ -194,9 +211,10 @@ export class LcPageTransitionsDirective {
     const token = (name: string) => style.getPropertyValue(name).trim();
     const forward = change.direction !== 'back';
     const sign = forward ? 1 : -1;
-    const phone = typeof matchMedia === 'function' && matchMedia(LC_PHONE_QUERY).matches;
-    // Empilement sur téléphone et dès que le niveau d'URL change (ordinateur : en profondeur) ; glissement décalé au même niveau.
-    const mode = change.direction === 'same' ? 'fade' : phone || (change.from !== null && this.nav.levelOf(change.from) !== this.nav.levelOf(change.to)) ? 'stack' : 'slide';
+    const phone = this.phone();
+    const sameLevel = this.nav.levelOf(change.from) === this.nav.levelOf(change.to);
+    // Téléphone : fondu entre rubriques de même niveau, empilement sinon. Ordinateur : empilement en profondeur dès que le niveau d'URL change, glissement décalé au même niveau.
+    const mode = change.direction === 'same' || (phone && sameLevel) ? 'fade' : phone || !sameLevel ? 'stack' : 'slide';
     const width = `${this.host.getBoundingClientRect().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
     const pages = this.pages();
     const recede = signed(token('--lc-page-stack-recede'), -1);
@@ -255,6 +273,7 @@ export class LcPageTransitionsDirective {
     this.settle = settle;
     void Promise.allSettled(entering.map((animation) => animation.finished)).then(() => {
       if (this.settle === settle) settle();
+      if (this.settle === settle && this.host.style.getPropertyValue(FADE_DELAY)) this.releaseFadeDelay();
     });
   }
 

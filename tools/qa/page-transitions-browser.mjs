@@ -327,6 +327,54 @@ const scenarios = {
     await context.close();
   },
 
+  // CT-CA-3 (spec 2026-12-cadre-telephone, K3) : sur téléphone, deux rubriques de même niveau passent par un fondu (opacité seule) et la cascade de la page entrante démarre à la fin du fondu ;
+  // entre niveaux, l'empilement reste ; à 1280 px, rien ne change (la cascade n'attend pas). Le lien #l-cascade ouvre /cascade (niveau 1, comme /requests et /notifications).
+  async fondu() {
+    const cascade = (page) => page.evaluate(() => new Promise((resolve) => {
+      const t0 = performance.now();
+      const fadeMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lc-page-enter-duration'));
+      const out = { fadeMs, minDelay: Infinity, count: 0, startedBefore: false, startedAfter: false };
+      const tick = () => {
+        const now = performance.now() - t0;
+        for (const a of document.getAnimations().filter((x) => x.animationName === 'lc-reveal-in')) {
+          const delay = a.effect.getComputedTiming().delay;
+          out.count += 1;
+          out.minDelay = Math.min(out.minDelay, delay);
+          if (a.currentTime > delay + 16) { if (now < fadeMs - 100) out.startedBefore = true; else out.startedAfter = true; }
+        }
+        if (now < fadeMs + 600) requestAnimationFrame(tick); else resolve(out);
+      };
+      document.querySelector('main #l-cascade')?.click();
+      tick();
+    }));
+    {
+      const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
+      const c = await capture(page, () => page.click('#l-notif'));
+      check(c.anims.length > 0 && c.anims.every((a) => a.props.length === 1 && a.props[0] === 'opacity'), 'CT-CA-3 390 px, même niveau : les animations de page ne portent que opacity', JSON.stringify(c.anims.map((a) => a.props)));
+      const r = await cascade(page);
+      check(r.count > 0 && r.minDelay >= r.fadeMs, 'CT-CA-3 390 px, même niveau : le délai de chaque entrée de la cascade inclut la durée du fondu', JSON.stringify(r));
+      check(!r.startedBefore && r.startedAfter, 'CT-CA-3 390 px, même niveau : la cascade ne démarre pas pendant le fondu, elle a démarré à sa fin', JSON.stringify(r));
+      await settled(page);
+      const left = await page.evaluate(() => document.querySelector('main')?.style.getPropertyValue('--lc-page-fade-delay'));
+      check(!left, 'CT-CA-3 390 px : le délai de fondu est retiré de <main> après la cascade', JSON.stringify(left));
+      await page.goBack();
+      await settled(page);
+      await page.click('#l-list');
+      await settled(page);
+      const deeper = await capture(page, () => page.click('#l-42'));
+      check(deeper.anims.some((a) => a.props.includes('translate')), 'CT-CA-3 390 px, entre niveaux : l\'empilement (translate) est conservé', JSON.stringify(deeper.anims.map((a) => a.props)));
+      await context.close();
+    }
+    {
+      const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
+      await page.click('#l-notif');
+      await settled(page);
+      const r = await cascade(page);
+      check(r.count > 0 && r.minDelay < r.fadeMs, 'CT-CA-3 1280 px : la cascade n\'attend pas le fondu', JSON.stringify(r));
+      await context.close();
+    }
+  },
+
   // CT-CA-2 (K2) : `lcOwnFocus` -> le kit ne déplace pas le focus ; ailleurs un seul focusin, sur le h1, sans défilement. Les paramètres de requête seuls : CA-32 (scénario `sens`).
   async focus() {
     const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });

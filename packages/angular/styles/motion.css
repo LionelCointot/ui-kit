@@ -110,7 +110,8 @@
   }
 }
 
-/* Classe posée par [lcReveal] jusqu'à animationend. Délai = couche de la page (--lc-layer) + départ (--lc-reveal-offset, hérité, 0 par défaut) + min(rang, plafond) × décalage ; le rythme vient de [lcStagger] (--lc-stagger-pace), puis de la variante (--lc-reveal-pace), `normal` sinon. */
+/* `--lc-page-fade-delay` : posée sur `main` par `lcPageTransitions` pendant un fondu entre rubriques (téléphone) ; la cascade de la page entrante attend la fin du fondu. Absente le reste du temps. */
+/* Classe posée par [lcReveal] jusqu'à animationend. Délai = fondu de page (--lc-page-fade-delay) + couche de la page (--lc-layer) + départ (--lc-reveal-offset, hérité, 0 par défaut) + min(rang, plafond) × décalage ; le rythme vient de [lcStagger] (--lc-stagger-pace), puis de la variante (--lc-reveal-pace), `normal` sinon. */
 .lc-reveal {
   --lc-reveal-x: 0px;
   --lc-reveal-y: var(--lc-sys-motion-offset-sm);
@@ -121,7 +122,7 @@
 
   animation: lc-reveal-in var(--lc-reveal-time) var(--lc-reveal-curve) backwards;
   animation-delay: calc(
-    var(--lc-layer) + var(--lc-reveal-offset, 0ms) + min(var(--lc-reveal-rank, 0), var(--lc-sys-motion-stagger-cap)) *
+    var(--lc-page-fade-delay, 0ms) + var(--lc-layer) + var(--lc-reveal-offset, 0ms) + min(var(--lc-reveal-rank, 0), var(--lc-sys-motion-stagger-cap)) *
       var(--lc-stagger-pace, var(--lc-reveal-pace, var(--lc-sys-motion-stagger-normal)))
   );
 }
@@ -221,7 +222,7 @@ main[data-lc-revealing] {
 .lc-split-char {
   display: inline-block;
   animation: lc-split-char-in var(--lc-title-letter-duration) var(--lc-title-letter-easing) backwards;
-  animation-delay: calc(var(--lc-split-rank, 0) * var(--lc-title-letter-stagger));
+  animation-delay: calc(var(--lc-page-fade-delay, 0ms) + var(--lc-split-rank, 0) * var(--lc-title-letter-stagger));
 }
 
 /* Trait sous le titre de lc-page (.lc-page__line) : se trace depuis la gauche. */
