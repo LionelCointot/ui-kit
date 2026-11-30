@@ -71,7 +71,7 @@ const rest = (page) => page.evaluate(() => {
   check(end.overflow && end.textOverflow === 'ellipsis' && !end.running && end.translate === 'none' && end.display === 'inline', 'CT-CA-6 titre trop long : arrêt au début, text-overflow: ellipsis', JSON.stringify(end));
   await page.click('h1.lc-page-header__title');
   check(await started(page), 'CT-CA-6 un clic relance le passage');
-  await finished(page);
+  check(await finished(page), 'CT-CA-6 le passage relancé au clic se termine');
   const touch = await page.locator('h1.lc-page-header__title').boundingBox();
   await page.touchscreen.tap(touch.x + touch.width / 2, touch.y + touch.height / 2);
   check(await started(page), 'CT-CA-6 un toucher relance le passage');

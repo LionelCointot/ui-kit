@@ -127,6 +127,18 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     fixture.nativeElement.remove();
   });
 
+  it('page avec en-tête, puis page sans h1 : le focus ne retombe pas sur l\'en-tête périmé, il va sur <main>', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(RoutedHost);
+    document.body.append(fixture.nativeElement);
+    await router.navigateByUrl('/a');
+    await fixture.whenStable();
+    await router.navigateByUrl('/plain');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('main'));
+    fixture.nativeElement.remove();
+  });
+
   it('la feuille globale centre le titre', () => {
     const css = readFileSync(resolve(__dirname, '../../../styles/ui-angular.css'), 'utf8');
     expect(css).toMatch(/\.lc-page-header__title \{[^}]*text-align: center;/);
