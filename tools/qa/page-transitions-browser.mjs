@@ -3,7 +3,7 @@
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
 // Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, bureau, telephone, barre, habillage, fuite, entete, sansParent, reduit, geste, gestePanneaux (tous par défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, defilement, bureau, telephone, barre, habillage, fuite, entete, sansParent, reduit, geste, gestePanneaux (tous par défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
 // Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts) et bouton « ‹ titre parent » (T14). La barre d'onglets du bas n'y est vue que par le scénario `barre` (largeur pendant la cascade d'arrivée) ; ses autres cas sont dans app-shell-tabbar.acceptance.qa.stories.ts.
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
@@ -322,6 +322,42 @@ const scenarios = {
       check(frames.every((f) => !f.animated), `CT-CA-1 ${label} : le bandeau n'est pas animé`, `${frames.filter((f) => f.animated).length} image(s)`);
       check(new Set(frames.map((f) => f.banner)).size === 1, `CT-CA-1 ${label} : la hauteur du bandeau ne change à aucune image`, JSON.stringify([...new Set(frames.map((f) => f.banner))]));
       check(frames.every((f) => f.top === null || (f.top >= 0 && f.top <= 844)), `CT-CA-1 ${label} : le haut de la page entrante est dans l'écran dès la première image`, JSON.stringify(frames.map((f) => f.top).slice(0, 4)));
+      await settled(page);
+    }
+    await context.close();
+  },
+
+  // CT-CA-1b (docs/specs/2026-12-cadre-telephone.md, CA-1 : le haut de la page entrante est à l'écran dès la première image ; correctif du défilement) : d'une page défilée vers une rubrique plus courte, avec un bandeau avant l'outlet, la page entrante est à `scrollY` 0 dès sa première image (le navigateur ne la montre pas
+  // ramenée à la hauteur de défilement maximale avant que le routeur remette 0). Répété : l'ordre dépend du rythme du navigateur.
+  async defilement() {
+    const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
+    // Le routeur remet le défilement à 0 quand `setTimeout(0)` ou `requestAnimationFrame` répond le premier (RouterScroller.scheduleScrollEvent) : sur un fil chargé, c'est l'image. On force ce cas : minuteries sans délai retardées de 40 ms.
+    await page.goto(`${base}/summary`);
+    await page.waitForSelector('main.lc-shell__main .qa-page');
+    const summaryHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.goto(`${base}/requests`);
+    await page.waitForSelector('main.lc-shell__main .qa-page');
+    await page.evaluate(() => { const set = window.setTimeout.bind(window); window.setTimeout = (fn, delay, ...args) => set(fn, delay ? delay : 40, ...args); });
+    for (let tour = 1; tour <= 10; tour++) {
+      await page.evaluate(() => scrollTo(0, 1500));
+      await page.evaluate(() => {
+        window.__frames = [];
+        const tick = () => {
+          const entering = [...document.querySelectorAll('.qa-page')].find((e) => !e.closest('[inert]'));
+          if (entering?.querySelector('h1')?.textContent === 'Résumé') window.__frames.push({ y: Math.round(scrollY), top: Math.round(entering.getBoundingClientRect().top) });
+          if (window.__frames.length < 30) requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      // Le défaut doit pouvoir se produire : page de départ défilée et bien plus haute que /summary. La frame peut gagner la course, un tour vert ne prouve rien seul : les 10 tours servent à cela.
+      const depart = await page.evaluate(() => ({ y: Math.round(scrollY), h: document.documentElement.scrollHeight }));
+      check(depart.y > 0 && depart.h > 1.5 * summaryHeight, `CT-CA-1b tour ${tour} : le défaut peut se produire (page défilée, bien plus haute que /summary)`, JSON.stringify({ ...depart, summaryHeight }));
+      await page.evaluate(() => document.querySelector('main #l-summary')?.click()); // `page.click` ramènerait d'abord le lien à l'écran, donc le défilement à 0
+      const frames = await page.waitForFunction(() => window.__frames.length >= 30 && window.__frames, null, { timeout: 6000 }).then((h) => h.jsonValue());
+      check(frames.length > 0 && frames.every((f) => f.y === 0 && f.top >= 0 && f.top <= 844), `CT-CA-1b tour ${tour} : la page entrante est à scrollY 0 dès la première image`, JSON.stringify(frames.slice(0, 4)));
+      await settled(page);
+      await page.goBack();
+      await page.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Mes demandes');
       await settled(page);
     }
     await context.close();

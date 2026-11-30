@@ -591,6 +591,8 @@
  "page-header-browser.mjs": {
   "fixes": [
    "CT-CA-5 navigation vers /header : le focus est sur le h1 de l'en-tête, un seul focusin",
+   "CT-CA-5b 767 px : comportement téléphone",
+   "CT-CA-5b téléphone : marque masquée, titre centré, rien ne déborde",
    "CT-CA-6 le h1 est trouvé par son texte entier",
    "CT-CA-6 le passage relancé au clic se termine",
    "CT-CA-6 le texte entier est le nom accessible (pas d'aria-label)",
@@ -607,7 +609,16 @@
    "CT-CA-6 un clic relance le passage",
    "CT-CA-6 un toucher relance le passage"
   ],
-  "dynamiques": []
+  "dynamiques": [
+   "${…} : l'ordre de tabulation suit l'ordre visuel, actions de la page en dernier",
+   "${…} : la marque est à gauche du titre",
+   "${…} : la marque et ses actions ne passent pas à la ligne",
+   "${…} : la touche Tab parcourt l'en-tête dans l'ordre visuel",
+   "${…} : les actions sont collées au bord droit",
+   "${…} : rien ne déborde",
+   "${…} : titre aligné à gauche",
+   "${…} : titre puis sous-titre à gauche des actions"
+  ]
  },
  "page-transitions-browser.mjs": {
   "fixes": [
@@ -709,6 +720,8 @@
    "CT-CA-1 ${…} : le bandeau n'est pas dans la copie",
    "CT-CA-1 ${…} : le haut de la page entrante est dans l'écran dès la première image",
    "CT-CA-1 ${…} : une transition a lieu (copie vue)",
+   "CT-CA-1b tour ${…} : la page entrante est à scrollY 0 dès la première image",
+   "CT-CA-1b tour ${…} : le défaut peut se produire (page défilée, bien plus haute que /summary)",
    "copie figée ${…} : l'élément masqué par la feuille du composant l'est encore dans la copie",
    "empilement en avant ${…} : la page entrante couvre la hauteur visible de la copie",
    "marque ${…} : ${…} en sous-page",

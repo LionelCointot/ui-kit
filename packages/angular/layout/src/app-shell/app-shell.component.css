@@ -215,6 +215,13 @@
   }
 }
 
+/* Ordinateur, avec un en-tête de page : la marque (`[lcShellHeader]`) garde sa largeur, le titre de la page vient après elle dans le DOM. */
+@media (min-width: 768px) {
+  :host(.lc-app-shell--page-header) .lc-shell__header-content {
+    flex: 0 0 auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lc-shell__title,
   .lc-shell__main {

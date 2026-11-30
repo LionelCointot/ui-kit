@@ -18,7 +18,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
 /**
  * Coquille d'application : lien d'évitement, en-tête, navigation et contenu principal.
  * Navigation latérale (réductible aux icônes) ≥ 1024 px, tiroir en dessous (focus piégé, Échap ferme
- * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). En-tête fourni par la page : `lcPageHeader` (titre, sous-titre, actions ; sur téléphone, le retour devient un chevron seul, le bouton de menu et le contenu `[lcShellHeader]` cèdent la place). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
+ * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). En-tête fourni par la page : `lcPageHeader` (titre, sous-titre, actions ; sur téléphone, le retour devient un chevron seul, le bouton de menu et le contenu `[lcShellHeader]` cèdent la place). Sur ordinateur, l'en-tête garde : menu, `[lcShellHeader]`, puis l'en-tête de page (actions de la page à droite) ; les actions globales de `[lcShellHeader]` restent donc à gauche de l'en-tête de page (limite connue : un seul emplacement de projection). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
  */
 @Component({
   selector: 'lc-app-shell',
@@ -46,11 +46,11 @@ const HEADER_TITLE_SCROLL_PX = 80;
           </button>
         }
       }
+      <span class="lc-shell__title" aria-hidden="true" [class.lc-shell__title--shown]="scrolled() && nav.title() !== ''">{{ nav.title() }}</span>
+      <div class="lc-shell__header-content"><ng-content select="[lcShellHeader]" /></div>
       @if (pageHeader(); as template) {
         <div class="lc-shell__page-header"><ng-container *ngTemplateOutlet="template" /></div>
       }
-      <span class="lc-shell__title" aria-hidden="true" [class.lc-shell__title--shown]="scrolled() && nav.title() !== ''">{{ nav.title() }}</span>
-      <div class="lc-shell__header-content"><ng-content select="[lcShellHeader]" /></div>
     </header>
     <div class="lc-shell__body">
       @if (navMode() !== 'none') {
