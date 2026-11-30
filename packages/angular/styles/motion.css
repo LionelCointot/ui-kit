@@ -282,6 +282,17 @@ main[data-lc-revealing] {
   transform-origin: bottom;
 }
 
+/* Front de remplissage : révèle tout l'élément de gauche à droite d'un seul mouvement, avec la durée et la courbe de `lcFill` ; le contenu ne bouge pas (rayures et arrondis intacts). */
+@keyframes lc-fill-front-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.lc-fill-front {
+  animation: lc-fill-front-in var(--lc-sys-duration-fill) var(--lc-sys-easing-fill) calc(var(--lc-page-fade-delay, 0ms) + var(--lc-layer-gauges, 0ms)) backwards;
+}
+
 .lc-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: calc((1 - var(--lc-progress)) * 1px);
@@ -358,6 +369,7 @@ main[data-lc-revealing] {
   .lc-toast-enter,
   .lc-toast-leave,
   .lc-split-char,
+  .lc-fill-front,
   .lc-pulse {
     animation: none;
   }

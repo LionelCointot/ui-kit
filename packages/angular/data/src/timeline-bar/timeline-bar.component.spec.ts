@@ -307,7 +307,7 @@ describe('LcTimelineBarComponent : ticks', () => {
     it('le bloc se place entre la piste et les bornes, puis la légende', async () => {
       const { element } = await setup({ ticks: [{ at: 2, label: 'Milieu' }], startLabel: 'Début', endLabel: 'Fin' });
       const classes = Array.from(element.children).map((child) => child.className);
-      expect(classes).toEqual(['lc-timeline-bar__track', 'lc-timeline-bar__ticks', 'lc-timeline-bar__bounds', 'lc-timeline-bar__legend']);
+      expect(classes).toEqual(['lc-timeline-bar__track lc-fill-front', 'lc-timeline-bar__ticks', 'lc-timeline-bar__bounds', 'lc-timeline-bar__legend']);
     });
 
     it('le bloc apparaît et disparaît avec l\'entrée ticks', async () => {
@@ -329,7 +329,7 @@ describe('LcTimelineBarComponent : ticks', () => {
       expect(empty.element.innerHTML).toBe(bare.element.innerHTML);
       expect(invalid.element.innerHTML).toBe(bare.element.innerHTML);
       expect(Array.from(bare.element.children).map((child) => child.className)).toEqual([
-        'lc-timeline-bar__track',
+        'lc-timeline-bar__track lc-fill-front',
         'lc-timeline-bar__bounds',
         'lc-timeline-bar__legend',
       ]);
@@ -1118,12 +1118,11 @@ describe('LcTimelineBarComponent : voies (lanes)', () => {
 });
 
 describe('LcTimelineBarComponent : ordre du remplissage', () => {
-  const styleOf = (element: HTMLElement, property: string) => new RegExp(`${property}:\\s*([\\d.]+)`).exec(element.getAttribute('style') ?? '')?.[1];
-
-  it('segments : chacun part où le précédent finit, avec sa part de la barre', async () => {
-    const { segments } = await setup();
-    expect(segments().map((segment) => Number(styleOf(segment, '--lc-timeline-bar-start')))).toEqual([0, 0.25]);
-    expect(segments().map((segment) => Number(styleOf(segment, '--lc-timeline-bar-share')))).toEqual([0.25, 0.75]);
+  it('segments : un seul front sur la piste (classe lc-fill-front), aucun lcFill ni départ par segment', async () => {
+    const { segments, element } = await setup();
+    expect(element.querySelector('.lc-timeline-bar__track')?.classList).toContain('lc-fill-front');
+    expect(segments().some((segment) => segment.classList.contains('lc-fill'))).toBe(false);
+    expect(segments().every((segment) => !/--lc-timeline-bar-/.test(segment.getAttribute('style') ?? ''))).toBe(true);
   });
 
   it('voies : le remplissage part du repère (gauche du repère vers la gauche, droite vers la droite, à cheval proportionnel)', async () => {
