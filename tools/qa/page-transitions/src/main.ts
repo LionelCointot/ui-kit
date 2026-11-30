@@ -16,7 +16,7 @@
 import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
-import { LcRevealDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
+import { LcRevealDirective, LcSplitTextDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
 import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
 
@@ -94,10 +94,11 @@ export class QaPanels {}
 /** Page d'arrivée en cascade (`lcReveal` en glissement, cartes et indicateurs inclinés, avec et sans `lcStagger`) : /cascade, ouverte en lien direct (aucune transition de page, seule la cascade déborde). */
 @Component({
   selector: 'qa-cascade',
-  imports: [LcRevealDirective, LcStaggerDirective],
+  imports: [LcRevealDirective, LcSplitTextDirective, LcStaggerDirective],
   host: { class: 'qa-page qa-cascade' },
   template: `
     <h1 tabindex="-1">Cascade</h1>
+    <p class="qa-split" lcSplitText="Titre découpé"></p>
     <div lcStagger>@for (n of items; track n) { <div class="qa-card" lcReveal="right">{{ n }}</div> }</div>
     @for (n of items; track n) { <div class="qa-card" [lcReveal]="n % 2 ? 'card' : 'tilt'">{{ n }}</div> }
   `,

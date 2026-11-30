@@ -102,7 +102,7 @@ interface Drag {
 
 /**
  * Transitions entre pages, posée par `lc-app-shell` sur `<main>` : à chaque `LcPageNav.change`, une copie figée de la page quittée (prise au `ResolveEnd`,
- * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : empilement en profondeur (niveau d'URL différent), glissement décalé au même niveau ordonné ; téléphone (< 768 px) : empilement iOS, mais fondu entre rubriques de même niveau (la cascade de la page entrante attend sa fin : `--lc-page-fade-delay` sur `<main>`) ;
+ * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : empilement en profondeur (niveau d'URL différent), glissement décalé au même niveau ordonné ; téléphone (< 768 px) : empilement iOS, mais fondu court entre rubriques de même niveau (la cascade de la page entrante attend sa fin : `--lc-page-fade-delay` sur `<main>`) ;
  * même niveau sans ordre : fondu. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
  * Un hôte de page `inline` (`<ng-component>`) devient `block` le temps de la transition : `translate` ne s'applique pas à un élément `inline`.
  *
@@ -187,7 +187,7 @@ export class LcPageTransitionsDirective {
     const pages = this.pages();
     if (!pages.length) return; // sans page (pas d'outlet enfant direct) : ni copie ni voile
     // Avant le rendu de la page entrante : ses cascades (`lcReveal`, `lcSplitText`) lisent ce délai en démarrant, elles attendent la fin du fondu.
-    if (this.phone() && this.nav.levelOf(this.router.url) === this.nav.levelOf(url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-enter-duration'));
+    if (this.phone() && this.nav.levelOf(this.router.url) === this.nav.levelOf(url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-exit-duration'));
     // Seule lecture de position de la transition : avant toute écriture.
     this.snapshot = { rect: this.area(pages), pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
@@ -238,7 +238,8 @@ export class LcPageTransitionsDirective {
 
     const rise = (duration: LcMotionToken, easing: LcMotionToken | 'exit') => ({ duration, easing });
     const exitTiming = mode === 'stack' ? rise('--lc-page-stack-duration', '--lc-page-stack-easing') : rise('--lc-page-exit-duration', 'exit');
-    const enterTiming = mode === 'stack' ? exitTiming : rise('--lc-page-enter-duration', '--lc-page-enter-easing');
+    // Fondu entre rubriques sur téléphone : court (durée de sortie), la cascade suit (`FADE_DELAY`).
+    const enterTiming = mode === 'stack' ? exitTiming : rise(phone && sameLevel ? '--lc-page-exit-duration' : '--lc-page-enter-duration', '--lc-page-enter-easing');
     const from = { stack: forward ? `${width} 0` : `${recede} 0`, slide: `${slide.enter} 0` }[mode as 'stack' | 'slide'];
     const entering = pages.map((page) => lcAnimate(page, mode === 'fade' ? [{ opacity: 0 }, { opacity: 1 }] : mode === 'slide' ? [{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }] : [{ translate: from }, { translate: '0 0' }], enterTiming));
 

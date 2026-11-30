@@ -129,7 +129,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
   });
 
   it('délai de fondu pour les cascades : posé sur <main> entre rubriques de même niveau sur téléphone, retiré à la fin du fondu, absent sur ordinateur (CA-3)', async () => {
-    document.documentElement.style.setProperty('--lc-page-enter-duration', '700ms');
+    document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
     const { root, go } = await setup();
     const main = root.querySelector('main')!;
     await go('/a');
@@ -137,7 +137,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
     await go('/a');
-    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('700ms');
+    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('190ms');
     for (const animation of played) animation.finish();
     await new Promise((resolve) => setTimeout(resolve));
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
