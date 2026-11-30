@@ -34,6 +34,19 @@ describe('LcThemeToggleComponent', () => {
     expect(button().title).toBe(expected);
   });
 
+  it('labelled : icône et libellé du thème courant, nom accessible inchangé, le clic fait tourner le choix', async () => {
+    const { fixture, button, service, t } = await setup();
+    fixture.componentRef.setInput('labelled', true);
+    await fixture.whenStable();
+    expect(button().classList.contains('lc-theme-toggle__item')).toBe(true);
+    expect(button().querySelector('.lc-theme-toggle__label')!.textContent).toBe(t.current(t.system));
+    expect(button().getAttribute('aria-label')).toBe(t.name(t.system, t.light));
+    button().click();
+    await fixture.whenStable();
+    expect(service.choice()).toBe('light');
+    expect(button().querySelector('.lc-theme-toggle__label')!.textContent).toBe(t.current(t.light));
+  });
+
   it('un clic fait tourner clair, sombre, système, clair', async () => {
     const { fixture, button, service, t } = await setup();
     const seen: string[] = [];

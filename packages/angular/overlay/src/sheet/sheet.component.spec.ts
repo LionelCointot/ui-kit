@@ -6,7 +6,7 @@ import { LcSheetComponent } from './sheet.component';
 @Component({
   imports: [LcSheetComponent],
   template: `
-    <lc-sheet [(open)]="open" title="Filtres" [closeLabel]="label" [closeText]="text" (closed)="closed()">
+    <lc-sheet [(open)]="open" title="Filtres" [closeLabel]="label" [closeText]="text" [fullHeight]="full()" (closed)="closed()">
       <p id="content">contenu</p>
       <button lcSheetFooter id="footer">Appliquer</button>
     </lc-sheet>
@@ -15,6 +15,7 @@ import { LcSheetComponent } from './sheet.component';
 class HostComponent {
   readonly open = signal(false);
   label: string | undefined;
+  readonly full = signal(false);
   text: string | undefined;
   readonly closed = vi.fn();
 }
@@ -58,6 +59,13 @@ describe('LcSheetComponent', () => {
     host.open.set(true);
     await stable();
   };
+
+  it('fullHeight : le dialogue porte la classe modificatrice ; sans l\'entrée, rien ne change', async () => {
+    expect(dialog.classList.contains('lc-sheet__dialog--full-height')).toBe(false);
+    host.full.set(true);
+    await stable();
+    expect(dialog.classList.contains('lc-sheet__dialog--full-height')).toBe(true);
+  });
 
   it('ouvre le dialogue modal, avec titre, croix nommée par closeLabel et pied projeté', async () => {
     host.label = 'Fermer sans appliquer';

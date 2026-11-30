@@ -310,10 +310,53 @@ lc-form-field [lcSuffix] {
     --lc-toast-above-tabbar: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-4));
   }
 
+  /* En-tête de page (`lcPageHeader`) : placement dans la grille de l'en-tête du shell (titre au centre, sous-titre dessous, actions à droite). */
+  .lc-app-shell--page-header .lc-page-header__title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .lc-app-shell--page-header .lc-page-header__subtitle {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .lc-app-shell--page-header .lc-page-header__actions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-self: end;
+  }
+
   /* lc-app-shell en sous-page (bouton retour affiché) : la marque de l'application, repérée par `lcShellBrand`, cède la place au titre du retour. */
   .lc-app-shell--sub [lcShellBrand] {
     display: none;
   }
+}
+
+/* En-tête de page (`lcPageHeader`) : zones rendues dans l'en-tête de lc-app-shell. Hors téléphone, elles s'alignent sur la ligne de l'en-tête ; le placement en grille est dans la requête ci-dessus. */
+.lc-page-header__title {
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--lc-sys-font-size-md);
+  font-weight: var(--lc-sys-font-weight-semibold);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-page-header__subtitle {
+  color: var(--lc-sys-color-on-surface-muted);
+  font-size: var(--lc-sys-font-size-sm);
+  text-align: center;
+}
+
+.lc-page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+  margin-inline-start: auto;
 }
 
 /* lc-combobox : le panneau (rôle listbox) vit dans la surcouche CDK, hors du composant. */

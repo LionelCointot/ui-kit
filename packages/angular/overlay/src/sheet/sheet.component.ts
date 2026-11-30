@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LcSheetSample, SHEET_FLICK_WINDOW_MS, sheetShouldDismiss, sheetTranslation } from './sheet-gesture';
 
@@ -34,7 +34,7 @@ interface Drag {
   selector: 'lc-sheet',
   imports: [LcButtonComponent, LcIconComponent],
   template: `
-    <dialog #dialog class="lc-sheet__dialog" [attr.aria-labelledby]="titleId" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
+    <dialog #dialog class="lc-sheet__dialog" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
       <div class="lc-sheet__drag" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerCancel()" (lostpointercapture)="onPointerCancel()">
         <div class="lc-sheet__grip"><span class="lc-sheet__handle" aria-hidden="true"></span></div>
@@ -76,6 +76,8 @@ export class LcSheetComponent {
   readonly closeLabel = input<string>();
   /** Text of the close button (iOS style, before the title, e.g. "Cancel"); replaces the close icon, whose name is then this text. */
   readonly closeText = input<string>();
+  /** Phone sheet always as tall as `--lc-sheet-max-height`; the centred card of wide screens keeps its content height. */
+  readonly fullHeight = input(false, { transform: booleanAttribute });
   /** Emitted once, at the end of the exit, after the `<dialog>` is closed. */
   readonly closed = output<void>();
 

@@ -3,3 +3,4 @@ body { margin: 0; font: 16px/1.4 system-ui, sans-serif; }
 @media (max-width: 767px) { .qa-page { padding: 12px; } }
 .qa-short { min-height: 0; }
 .qa-narrow { max-width: 480px; margin-inline: auto; }
+.qa-banner { block-size: 24px; background: Canvas; border-block-end: 1px solid CanvasText; }

@@ -8,7 +8,7 @@ import { LcMessageComposerComponent, type LcMessageSendBlockedReason } from './m
   imports: [LcMessageComposerComponent],
   template: `
     <lc-message-composer [(value)]="text" ariaLabel="Message" [sending]="sending()" [enterSends]="enterSends()"
-      [items]="items()" [maxLength]="maxLength()" [attachments]="attachments()" [minRows]="1" [maxRows]="3"
+      [items]="items()" [maxLength]="maxLength()" [attachments]="attachments()" [minRows]="1" [maxRows]="3" [compact]="compact()"
       (send)="sent.push($event)" (sendBlocked)="blocked.push($event)" (touch)="touched.push(true)">
       <div lcComposerHeader id="head">En-tête</div>
       @if (action()) { <button lcComposerAction type="button" id="act">Action</button> }
@@ -23,6 +23,7 @@ class HostComponent {
   readonly maxLength = signal<number | undefined>(undefined);
   readonly attachments = signal(true);
   readonly action = signal(true);
+  readonly compact = signal(false);
   readonly sent: { text: string }[] = [];
   readonly blocked: LcMessageSendBlockedReason[] = [];
   readonly touched: true[] = [];
@@ -261,6 +262,48 @@ describe('LcMessageComposerComponent', () => {
     textarea.dispatchEvent(new FocusEvent('blur', { relatedTarget: null }));
     expect(host.touched).toEqual([true, true]);
     fixture.nativeElement.remove();
+  });
+
+  describe('compact', () => {
+    it('pose la présentation sur l\'hôte, et seulement avec compact', async () => {
+      const { fixture, host, element } = await setup();
+      const composer = element.querySelector('lc-message-composer')!;
+      expect(composer.classList.contains('lc-message-composer--compact')).toBe(false);
+      host.compact.set(true);
+      await fixture.whenStable();
+      expect(composer.classList.contains('lc-message-composer--compact')).toBe(true);
+    });
+
+    it('garde l\'envoi au clavier et la valeur : Entrée envoie, value reste au parent', async () => {
+      mockPointer(false);
+      const { fixture, host, type, press } = await setup();
+      host.compact.set(true);
+      await fixture.whenStable();
+      await type('Bonjour');
+      expect(press().defaultPrevented).toBe(true);
+      expect(host.sent).toEqual([{ text: 'Bonjour' }]);
+      expect(host.text()).toBe('Bonjour');
+    });
+
+    it('range le trombone avant le champ dans le DOM (ordre de Tab = ordre affiché), après sans compact', async () => {
+      const { fixture, host, element, textarea } = await setup();
+      const attach = element.querySelector('.lc-message-composer__attach')!;
+      const before = () => !!(attach.compareDocumentPosition(textarea) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(before()).toBe(false);
+      host.compact.set(true);
+      await fixture.whenStable();
+      const moved = element.querySelector('.lc-message-composer__attach')!;
+      expect(!!(moved.compareDocumentPosition(textarea) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+      expect(element.querySelectorAll('.lc-message-composer__attach').length).toBe(1);
+    });
+
+    it('garde le même gabarit : trombone, champ et envoi dans le même rectangle', async () => {
+      const { fixture, host, element } = await setup();
+      host.compact.set(true);
+      await fixture.whenStable();
+      const box = element.querySelector('.lc-message-composer__box')!;
+      for (const selector of ['textarea', '.lc-message-composer__attach', '.lc-message-composer__send']) expect(box.contains(element.querySelector(selector))).toBe(true);
+    });
   });
 
   it('déclare les libellés dans les deux langues', () => {

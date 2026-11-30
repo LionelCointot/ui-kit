@@ -1,11 +1,18 @@
 import { Component, Directive, ElementRef, Injector, afterNextRender, inject, input, signal, DestroyRef } from '@angular/core';
 import { Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
 import { LcButtonComponent, LcNavRegistry } from '@lionelcointot/ui-angular';
-import { LcAppShellComponent, LcPageComponent } from '../public-api';
+import { LcAppShellComponent, LcPageComponent, type LcRouteData } from '../public-api';
 import { LC_PHONE_QUERY } from '../phone-query';
 
-@Component({ imports: [LcPageComponent], template: `<lc-page title="Page"><p>Le contenu de la rubrique.</p></lc-page>` })
+@Component({
+  imports: [LcPageComponent, RouterLink],
+  template: `<lc-page title="Page"><p>Le contenu de la rubrique.</p><p><a routerLink="/tab-focus">Page sans barre d'onglets</a></p></lc-page>`,
+})
 class TabPageComponent {}
+
+/** Route qui cache la barre : `data: { lcTabbar: 'hidden' }` (sur la route feuille), la barre sort vers le bas pendant que la page s'affiche. */
+@Component({ imports: [LcPageComponent, RouterLink], template: `<lc-page title="Sans barre"><p>La barre d'onglets est cachée ici.</p><p><a routerLink="/tab-studio">Retour au Studio</a></p></lc-page>` })
+class TabFocusPageComponent {}
 
 /*
  * Partage du routeur : la story Animation héberge plusieurs démos (d53, d59, d57) et n'a qu'un `Router`. Chaque démo y pose ses routes ; d53 les remplace toutes par
@@ -16,12 +23,15 @@ class TabPageComponent {}
 const PREFIX = 'tab-';
 
 /** Rubriques de la démo d57. */
-export const TABBAR_DEMO_ROUTES: Routes = ['studio', 'planner', 'tasks', 'projects', 'settings'].map((path) => ({
-  path: PREFIX + path,
-  component: TabPageComponent,
-  title: path.charAt(0).toUpperCase() + path.slice(1),
-  data: { lcPageTransition: false },
-}));
+export const TABBAR_DEMO_ROUTES: Routes = [
+  ...['studio', 'planner', 'tasks', 'projects', 'settings'].map((path) => ({
+    path: PREFIX + path,
+    component: TabPageComponent,
+    title: path.charAt(0).toUpperCase() + path.slice(1),
+    data: { lcPageTransition: false },
+  })),
+  { path: PREFIX + 'focus', component: TabFocusPageComponent, title: 'Sans barre', data: { lcPageTransition: false, lcTabbar: 'hidden' } satisfies LcRouteData },
+];
 
 /**
  * Inscrit un lien au registre de navigation, comme le fait `a[lcNavItem]` : `layout` n'importe pas `navigation` (CLAUDE.md), les stories de `layout` non plus.

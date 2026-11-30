@@ -28,8 +28,15 @@
 @media (max-width: 767.98px) {
   .lc-tabbar {
     display: grid;
+    transition: translate var(--lc-sys-duration-move) var(--lc-sys-easing-standard), visibility var(--lc-sys-duration-move) linear;
     animation: lc-tabbar-enter var(--lc-tabbar-enter-duration) var(--lc-tabbar-enter-easing) var(--lc-tabbar-enter-delay) backwards;
   }
+}
+
+/* Route `lcTabbar: 'hidden'` : sortie vers le bas (hauteur, marge et zone sûre, comme `--lc-shell-tabbar-space`), puis invisible pour le lecteur d'écran. */
+:host(.lc-app-tabbar--away) .lc-tabbar {
+  translate: 0 calc(var(--lc-tabbar-height) + var(--lc-sys-space-3) + env(safe-area-inset-bottom));
+  visibility: hidden;
 }
 
 .lc-tabbar__tab {
@@ -120,6 +127,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-tabbar {
     animation: none;
+    transition: none;
   }
 
   :host(.lc-app-tabbar--ready) .lc-tabbar__indicator,

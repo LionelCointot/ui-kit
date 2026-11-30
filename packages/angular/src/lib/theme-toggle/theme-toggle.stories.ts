@@ -13,15 +13,19 @@ const meta: Meta<LcThemeToggleComponent> = {
   title: 'Buttons/Theme toggle',
   component: LcThemeToggleComponent,
   decorators: [moduleMetadata({ imports: [LcThemeToggleComponent, LcButtonComponent, StoryMotionNoticeComponent] })],
-  args: { size: 'medium', fillMode: 'outline' },
-  argTypes: { size: commonArgTypes.size, fillMode: commonArgTypes.fillMode },
+  args: { size: 'medium', fillMode: 'outline', labelled: false },
+  argTypes: {
+    size: commonArgTypes.size,
+    fillMode: commonArgTypes.fillMode,
+    labelled: { control: 'boolean', description: 'Icon and label of the current theme, as a navigation item (for `[lcShellNav]`); `size` and `fillMode` then have no effect.' },
+  },
 };
 export default meta;
 type Story = StoryObj<LcThemeToggleComponent>;
 
 /** Every input is bound: change them in the Controls panel. */
 export const Playground: Story = {
-  render: (args) => ({ props: args, template: `<lc-theme-toggle [size]="size" [fillMode]="fillMode" />` }),
+  render: (args) => ({ props: args, template: `<lc-theme-toggle [size]="size" [fillMode]="fillMode" [labelled]="labelled" />` }),
 };
 
 const ANIMATION_CODE = `import { Component } from '@angular/core';

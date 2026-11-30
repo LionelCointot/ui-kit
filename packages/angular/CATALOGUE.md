@@ -22,7 +22,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-icon` | LcIconComponent | composant | name (requis), size, label | – |
 | `lc-skeleton` | LcSkeletonComponent | composant | shape, lines, width, height | – |
 | `lc-spinner` | LcSpinnerComponent | composant | size, label | – |
-| `lc-theme-toggle` | LcThemeToggleComponent | composant | size, fillMode | – |
+| `lc-theme-toggle` | LcThemeToggleComponent | composant | size, fillMode, labelled | – |
 | `lcDate` | LcDatePipe | pipe | – | – |
 | `lcMoney` | LcMoneyPipe | pipe | – | – |
 | `lcMonths` | LcMonthsPipe | pipe | – | – |
@@ -88,7 +88,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-form-field` | LcFormFieldComponent | composant | label (requis), hint, hintPlacement, errors, required, state, layout, labelHidden | – |
 | `lc-icon-picker` | LcIconPickerComponent | composant | value (model), families, ariaLabel, disabled, id | touch |
 | `lc-list-editor` | LcListEditorComponent | composant | items, savedItems, minActive, withIcons, maxLength, isDuplicate, addLabel, addButtonLabel, addError, emptyText, listLabel, disabled, busy, ariaLabel, id | add, rename, move, toggle, iconRequest |
-| `lc-message-composer` | LcMessageComposerComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, maxLength, placeholder, inputId, ariaLabel, sending, minRows, maxRows, enterSends, sendIcon, sendLabel, attachments, items | send, sendBlocked, filesAdded, rejected, remove, retry, touch |
+| `lc-message-composer` | LcMessageComposerComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, maxLength, placeholder, inputId, ariaLabel, sending, minRows, maxRows, compact, enterSends, sendIcon, sendLabel, attachments, items | send, sendBlocked, filesAdded, rejected, remove, retry, touch |
 | `lc-money-input` | LcMoneyInputComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, min, max, size, fillMode, rounded, placeholder, inputId, ariaLabel, decimals | touch |
 | `lc-number-input` | LcNumberInputComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, min, max, size, fillMode, rounded, placeholder, inputId, ariaLabel, decimals, step, unit, showStepper | touch |
 | `lc-password-input` | LcPasswordInputComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, size, fillMode, rounded, autocomplete, placeholder, inputId, ariaLabel | touch |
@@ -114,6 +114,9 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 |---|---|---|---|---|
 | `[lcCardStackItem]` | LcCardStackItemDirective | directive | – | – |
 | `[lcDisclosureGroup]` | LcDisclosureGroupDirective | directive | exclusive | – |
+| `[lcPageHeaderActions]` | LcPageHeaderActionsDirective | directive | – | – |
+| `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
+| `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | – | – |
 | `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
@@ -125,6 +128,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-page` | LcPageComponent | composant | title (requis), description | – |
 | `lc-stack` | LcStackComponent | composant | direction, gap, align, justify, wrap | – |
 | `ng-template[lcDisclosureContent]` | LcDisclosureContentDirective | directive | – | – |
+| `ng-template[lcPageHeader]` | LcPageHeaderDirective | directive | – | – |
 
 ## `@lionelcointot/ui-angular/navigation`
 
@@ -132,7 +136,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 |---|---|---|---|---|
 | `[lcMenuTriggerFor]` | LcMenuTriggerDirective | directive | lcMenuTriggerFor (requis) | – |
 | `[lcSwipePanel]` | LcSwipePanelDirective | directive | – | – |
-| `a[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment | – |
+| `a[lcNavItem], button[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment | – |
 | `button[lcMenuItem]` | LcMenuItemComponent | composant | icon, destructive | – |
 | `lc-menu` | LcMenuComponent | composant | ariaLabel | opened, closed |
 | `lc-nav-group` | LcNavGroupComponent | composant | label (requis), collapsible, expanded (model) | – |
@@ -153,7 +157,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcTooltip]` | LcTooltipDirective | directive | lcTooltip (requis), lcTooltipPosition | – |
 | `lc-dialog` | LcDialogComponent | composant | title (requis), hideClose | – |
 | `lc-drawer` | LcDrawerComponent | composant | title (requis), hideClose | – |
-| `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText | closed |
+| `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText, fullHeight | closed |
 | `lc-toggletip` | LcToggletipComponent | composant | – | – |
 | `lc-tooltip-panel` | LcTooltipPanelComponent | composant | – | – |
 

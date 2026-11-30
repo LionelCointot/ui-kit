@@ -8,17 +8,32 @@ import { LC_NAV_HISTORY_EMPTY, lcNavStep, lcPathLevel, pathOf, type LcNavStepInp
 /** Attente maximale du retour du navigateur (popstate) après `Location.back()` : au-delà, aucune navigation ne vient (historique vide, saut ignoré). */
 const BACK_WAIT_MS = 1000;
 
+/**
+ * Données de route lues par le cadre d'application, posées sur la route feuille (`data: { … } satisfies LcRouteData`).
+ * `lcPageTransition: false` : navigation sans transition ; `lcOwnFocus: true` : la page place son focus, le kit n'y touche pas ;
+ * `lcTabbar: 'hidden'` : barre d'onglets du téléphone cachée sur cette page (`LcPageNav.tabbarHidden`).
+ */
+export interface LcRouteData {
+  lcPageTransition?: boolean;
+  lcOwnFocus?: boolean;
+  lcTabbar?: 'hidden';
+}
+
 /** Une navigation qui déclenche une transition ; un nouvel objet à chaque fois, y compris deux fois le même sens. */
 export interface LcPageChange {
   readonly direction: LcPageDirection;
   readonly from: string | null;
   readonly to: string;
+  /** Route d'arrivée marquée `lcOwnFocus` : le kit ne place pas le focus. */
+  readonly ownFocus: boolean;
 }
 
 interface Resolved {
   readonly title: string;
   readonly parent: { title: string; url: string } | null;
   readonly transition: boolean;
+  readonly ownFocus: boolean;
+  readonly tabbarHidden: boolean;
 }
 
 const urlOf = (snapshot: ActivatedRouteSnapshot): string =>
@@ -31,10 +46,13 @@ function resolve(root: ActivatedRouteSnapshot, level: number): Resolved {
   // Une route d'ancêtre à chemin vide hérite du titre et a la même URL que la feuille : ce n'est pas une page parente.
   const leafUrl = urlOf(leaf);
   const ancestor = level > 1 ? chain.slice(0, -1).reverse().find((route) => route.title && urlOf(route) !== leafUrl) : undefined;
+  const data: LcRouteData = leaf.data;
   return {
     title: leaf.title ?? '',
     parent: ancestor ? { title: ancestor.title!, url: urlOf(ancestor) } : null,
-    transition: leaf.data['lcPageTransition'] !== false,
+    transition: data.lcPageTransition !== false,
+    ownFocus: data.lcOwnFocus === true,
+    tabbarHidden: data.lcTabbar === 'hidden',
   };
 }
 
@@ -55,12 +73,15 @@ export class LcPageNav {
   private readonly _url = signal('/');
   private readonly _resolved = signal<Resolved | null>(null);
   private readonly _change = signal<LcPageChange | null>(null);
+  private readonly _tabbarHidden = signal(false);
 
   readonly direction = this._direction.asReadonly();
   readonly level = computed(() => this.levelOf(this._url()));
   readonly parent = computed(() => this._resolved()?.parent ?? null);
   readonly title = computed(() => this._resolved()?.title ?? '');
   readonly change = this._change.asReadonly();
+  /** Vrai quand la route feuille résolue porte `lcTabbar: 'hidden'` ; lu au `ResolveEnd`, avant l'affichage de la page, comme `lcPageTransition`. */
+  readonly tabbarHidden = this._tabbarHidden.asReadonly();
   private readonly _previousTitle = signal('');
   /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
   readonly previousTitle = this._previousTitle.asReadonly();
@@ -116,7 +137,11 @@ export class LcPageNav {
         };
       } else if (event instanceof ResolveEnd) {
         resolved = resolve(event.state.root, lcPathLevel(event.urlAfterRedirects));
+        this._tabbarHidden.set(resolved.tabbarHidden);
         this.transitions = !step.skip && resolved.transition && pathOf(event.urlAfterRedirects) !== pathOf(this.router.url);
+      } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
+        // Annulée après le ResolveEnd : la page affichée n'a pas changé, la barre non plus.
+        this._tabbarHidden.set(this._resolved()?.tabbarHidden ?? false);
       } else if (event instanceof NavigationEnd && resolved) {
         const to = pathOf(event.urlAfterRedirects);
         this._url.set(to);
@@ -130,7 +155,7 @@ export class LcPageNav {
         this._previousTitle.set(next.history.titles?.[next.history.index - 1] ?? '');
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);
-        this._change.set({ direction: next.direction, from, to });
+        this._change.set({ direction: next.direction, from, to, ownFocus: resolved.ownFocus });
       }
     });
   }

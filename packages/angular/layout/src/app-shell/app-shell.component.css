@@ -1,4 +1,6 @@
 :host {
+  /* Côté de l'en-tête de page : de quoi loger deux boutons d'icône (actions), le retour en prend un. */
+  --lc-shell-header-side: calc(var(--lc-sys-control-height-md) * 2);
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -35,6 +37,10 @@
   padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   background: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+}
+
+.lc-shell__page-header {
+  display: contents;
 }
 
 .lc-shell__header-content {
@@ -165,6 +171,26 @@
     opacity: 1;
   }
 
+  /* En-tête de page (`lcPageHeader`) : trois colonnes, le titre au centre vrai ; le placement des zones est dans `styles/ui-angular.css` (elles appartiennent à la page). */
+  :host(.lc-app-shell--page-header) .lc-shell__header {
+    display: grid;
+    grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
+    align-items: center;
+  }
+
+  :host(.lc-app-shell--page-header) .lc-shell__back,
+  :host(.lc-app-shell--page-header) .lc-shell__menu {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-self: start;
+  }
+
+  :host(.lc-app-shell--page-header.lc-app-shell--sub) .lc-shell__menu,
+  :host(.lc-app-shell--page-header) .lc-shell__header-content,
+  :host(.lc-app-shell--page-header) .lc-shell__title {
+    display: none;
+  }
+
   .lc-shell__edge {
     position: fixed;
     inset-block: 0;
@@ -184,7 +210,7 @@
     display: none;
   }
 
-  :host(.lc-app-shell--tabbar) .lc-shell__main {
+  :host(.lc-app-shell--tabbar:not(.lc-app-shell--tabbar-hidden)) .lc-shell__main {
     padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-3));
   }
 }

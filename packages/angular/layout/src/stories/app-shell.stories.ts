@@ -1,10 +1,10 @@
 import { provideLocationMocks } from '@angular/common/testing';
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
-import { LcAppShellComponent, LcPageComponent } from '@lionelcointot/ui-angular/layout';
+import { LcAppShellComponent, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { AppShellTabbarDemoComponent } from './app-shell-tabbar-demo.component';
 
 /**
@@ -197,4 +197,87 @@ export const Animation: Story = {
     applicationConfig({ providers: [provideLocationMocks()] }),
   ],
   render: () => ({ template: `<lc-story-motion-notice /><lc-app-shell-header-demo /><lc-app-shell-stack-demo /><lc-app-shell-title-demo /><lc-app-shell-tabbar-demo />` }),
+};
+
+@Component({
+  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcButtonComponent, LcIconComponent, RouterLink],
+  template: `
+    <ng-template lcPageHeader>
+      <h1 lcPageHeaderTitle>{{ subject }}</h1>
+      <span lcPageHeaderSubtitle>Reçue</span>
+      <div lcPageHeaderActions><button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Informations"><lc-icon name="info" /></button></div>
+    </ng-template>
+    <div style="padding:16px">
+      <p>Le titre est celui de la page (<code>h1</code>), centré dans l'en-tête ; trop long, il défile une fois puis s'arrête avec « … » (touchez-le pour le relancer).</p>
+      <p><a routerLink="/requests/short">Titre court</a> · <a routerLink="/requests/long">Titre long</a></p>
+    </div>`,
+})
+class PageHeaderPageComponent {
+  protected readonly subject = inject(ActivatedRoute).snapshot.data['subject'] as string;
+}
+
+@Component({
+  imports: [LcPageComponent, RouterLink],
+  template: `<lc-page title="Mes demandes"><p><a routerLink="/requests/long">Ouvrir une demande</a></p></lc-page>`,
+})
+class PageHeaderListComponent {}
+
+const pageHeaderRoutes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'requests' },
+  {
+    path: 'requests', title: 'Mes demandes',
+    children: [
+      { path: '', component: PageHeaderListComponent },
+      { path: 'short', component: PageHeaderPageComponent, data: { subject: 'Électricité' } },
+      { path: 'long', component: PageHeaderPageComponent, data: { subject: "Fuite d'eau au plafond de la cave du bâtiment B près du local poubelles" } },
+    ],
+  },
+];
+
+@Component({
+  selector: 'lc-app-shell-page-header-demo',
+  imports: [LcAppShellComponent, RouterOutlet],
+  template: `<lc-app-shell navMode="none"><strong lcShellHeader lcShellBrand>Application</strong><router-outlet /></lc-app-shell>`,
+})
+class AppShellPageHeaderDemoComponent {
+  constructor() {
+    const router = inject(Router);
+    router.resetConfig(pageHeaderRoutes); // le routeur global de Storybook masque les routes ajoutées par la story
+    if (!router.navigated || router.url === '/') void router.navigateByUrl('/requests');
+  }
+}
+
+const PAGE_HEADER_CODE = `import { Component, signal } from '@angular/core';
+import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
+
+@Component({
+  selector: 'app-ticket-page',
+  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcButtonComponent, LcIconComponent],
+  template: \`
+    <ng-template lcPageHeader>
+      <h1 lcPageHeaderTitle>{{ subject() }}</h1>
+      <span lcPageHeaderSubtitle>Reçue</span>
+      <div lcPageHeaderActions>
+        <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Informations"><lc-icon name="info" /></button>
+      </div>
+    </ng-template>
+    <p>Contenu de la page.</p>\`,
+})
+export class TicketPageComponent {
+  protected readonly subject = signal('Électricité');
+}`;
+
+/**
+ * Page header: a page puts `lcPageHeader` on an `ng-template` and `lc-app-shell` renders it in its header while the page is shown (title centered, subtitle below, actions on the right).
+ * Below 768 px the back button becomes a chevron alone (it keeps its accessible name); the header fades when the page changes instead of sliding with it.
+ * Open the long title: it scrolls once from right to left, then stops at the start with an ellipsis.
+ */
+export const PageHeader: Story = {
+  parameters: { ...fixedExample, docs: { source: { code: PAGE_HEADER_CODE } } },
+  decorators: [
+    moduleMetadata({ imports: [AppShellPageHeaderDemoComponent] }),
+    applicationConfig({ providers: [provideLocationMocks()] }),
+  ],
+  render: () => ({ template: `<lc-app-shell-page-header-demo />` }),
 };

@@ -13,6 +13,16 @@
   position: relative;
 }
 
+/* `<button lcNavItem>` : même présentation qu'un lien. */
+:host(button) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+}
+
 @media (hover: hover) {
   :host(:hover) {
     background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);

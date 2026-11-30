@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { provideLocationMocks, SpyLocation } from '@angular/common/testing';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, type Routes } from '@angular/router';
+import { ResolveEnd, provideRouter, Router, type Routes } from '@angular/router';
 import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { lcNavStep, lcPathLevel } from './page-nav.direction';
 import { LcPageNav } from './page-nav.service';
@@ -15,10 +15,12 @@ const routes: Routes = [
   { path: 'dossier', title: 'Dossiers', children: [{ path: ':id', title: 'Dossier', children: [page('', undefined), page('histo', 'Histo')] }] },
   { path: 'a', children: [{ path: 'b', title: 'B', children: [page('c', 'C')] }] },
   page('aide', 'Aide'),
+  { ...page('refusee', 'Refusée'), canActivate: [() => false] },
   page('mes-demandes', 'Mes demandes'),
   page('mes-demandes/42', 'Demande 42'),
   page('mes-demandes/43', 'Demande 43'),
   { ...page('muet', 'Muet'), data: { lcPageTransition: false } },
+  { ...page('propre', 'Propre'), data: { lcOwnFocus: true, lcTabbar: 'hidden' } },
 ];
 
 function setup() {
@@ -104,6 +106,35 @@ describe('LcPageNav : niveau', () => {
     expect(nav.level()).toBe(2);
     items.set([{ url: '/a/b' }]);
     expect(nav.level()).toBe(1);
+  });
+});
+
+describe('LcPageNav : tabbarHidden (CA-4)', () => {
+  it('suit la donnée lcTabbar de la route feuille, et revient ailleurs', async () => {
+    const { nav, go } = setup();
+    expect(nav.tabbarHidden()).toBe(false);
+    await go('/propre');
+    expect(nav.tabbarHidden()).toBe(true);
+    await go('/aide');
+    expect(nav.tabbarHidden()).toBe(false);
+  });
+
+  it('change dès le ResolveEnd, avant la fin de la navigation (la barre et la page bougent ensemble)', async () => {
+    const { nav, router, go } = setup();
+    let atResolve: boolean | undefined;
+    router.events.subscribe((event) => event instanceof ResolveEnd && (atResolve = nav.tabbarHidden()));
+    await go('/propre');
+    expect(atResolve).toBe(true);
+  });
+
+  it('une navigation annulée après le ResolveEnd remet la valeur de la page affichée', async () => {
+    const { nav, router, go } = setup();
+    await go('/aide');
+    // Une navigation concurrente annule la première entre sa résolution et son affichage.
+    router.events.subscribe((event) => event instanceof ResolveEnd && event.url === '/propre' && void router.navigateByUrl('/refusee'));
+    await go('/propre');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(nav.tabbarHidden()).toBe(false);
   });
 });
 
@@ -241,5 +272,16 @@ describe('lcNavStep : titres alignés sur les URL', () => {
   it('popstate vers l’avant : les titres ne bougent pas, seul l’index', () => {
     const back = lcNavStep(start, step('/a', 'popstate', 'A'), []).history;
     expect(lcNavStep(back, step('/b', 'popstate', 'B'), []).history).toEqual({ urls: ['/a', '/b', '/c'], index: 1, titles: ['A', 'B', 'C'] });
+  });
+});
+
+describe('LcPageNav : données de route (LcRouteData)', () => {
+  it('lcOwnFocus est lu sur la route feuille ; absent, il vaut false', async () => {
+    const { nav, go } = setup();
+    await go('/aide');
+    await go('/propre');
+    expect(nav.change()?.ownFocus).toBe(true);
+    await go('/aide');
+    expect(nav.change()?.ownFocus).toBe(false);
   });
 });

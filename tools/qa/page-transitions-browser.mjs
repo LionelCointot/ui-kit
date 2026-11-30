@@ -301,6 +301,161 @@ const scenarios = {
     await context.close();
   },
 
+  // CT-CA-1 (spec 2026-12-cadre-telephone, K1) : un contenu placé avant le `router-outlet` n'est pas une page : ni copié, ni animé, ni déplacé ; le haut de la page entrante reste à l'écran.
+  async bandeau() {
+    const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
+    const probe = (link) => page.evaluate((l) => new Promise((resolve) => {
+      const frames = [];
+      const tick = () => {
+        const banner = document.querySelector('main > .qa-banner');
+        const entering = [...document.querySelectorAll('.qa-page')].find((e) => !e.closest('[inert]'));
+        frames.push({ copies: document.querySelectorAll('[inert]').length, inCopy: !!document.querySelector('[inert] .qa-banner'), banner: banner ? Math.round(banner.getBoundingClientRect().height * 100) : null, animated: !!banner && banner.getAnimations().length > 0, top: entering ? entering.getBoundingClientRect().top : null });
+        if (frames.length < 8 || document.getAnimations().length > 0) requestAnimationFrame(tick); else resolve(frames);
+      };
+      document.querySelector(`main ${l}`)?.click();
+      tick();
+    }), link);
+    for (const [label, link] of [['avancer', '#l-42'], ['reculer', '#l-list']]) {
+      const frames = await probe(link);
+      check(frames.some((f) => f.copies > 0), `CT-CA-1 ${label} : une transition a lieu (copie vue)`, JSON.stringify(frames.slice(0, 3)));
+      check(frames.every((f) => !f.inCopy), `CT-CA-1 ${label} : le bandeau n'est pas dans la copie`, `${frames.filter((f) => f.inCopy).length} image(s)`);
+      check(frames.every((f) => !f.animated), `CT-CA-1 ${label} : le bandeau n'est pas animé`, `${frames.filter((f) => f.animated).length} image(s)`);
+      check(new Set(frames.map((f) => f.banner)).size === 1, `CT-CA-1 ${label} : la hauteur du bandeau ne change à aucune image`, JSON.stringify([...new Set(frames.map((f) => f.banner))]));
+      check(frames.every((f) => f.top === null || (f.top >= 0 && f.top <= 844)), `CT-CA-1 ${label} : le haut de la page entrante est dans l'écran dès la première image`, JSON.stringify(frames.map((f) => f.top).slice(0, 4)));
+      await settled(page);
+    }
+    await context.close();
+  },
+
+  // CT-CA-3 (spec 2026-12-cadre-telephone, K3) : sur téléphone, deux rubriques de même niveau passent par un fondu (opacité seule) et la cascade de la page entrante démarre à la fin du fondu ;
+  // entre niveaux, l'empilement reste ; à 1280 px, rien ne change (la cascade n'attend pas). Le lien #l-cascade ouvre /cascade (niveau 1, comme /requests et /notifications).
+  async fondu() {
+    const cascade = (page) => page.evaluate(() => new Promise((resolve) => {
+      const t0 = performance.now();
+      const fadeMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lc-page-exit-duration')); // fondu court = durée de sortie de page
+      const out = { fadeMs, minDelay: Infinity, minSplit: Infinity, minGauge: Infinity, count: 0, startedBefore: false, startedAfter: false };
+      const tick = () => {
+        const now = performance.now() - t0;
+        for (const a of document.getAnimations().filter((x) => x.animationName === 'lc-reveal-in')) {
+          const delay = a.effect.getComputedTiming().delay;
+          out.count += 1;
+          out.minDelay = Math.min(out.minDelay, delay);
+          if (a.currentTime > delay + 16) { if (now < fadeMs - 100) out.startedBefore = true; else out.startedAfter = true; }
+        }
+        for (const a of document.getAnimations().filter((x) => x.animationName === 'lc-split-char-in')) out.minSplit = Math.min(out.minSplit, a.effect.getComputedTiming().delay);
+        for (const a of document.getAnimations().filter((x) => x.transitionProperty === 'scale' && x.effect?.target?.classList.contains('qa-gauge'))) out.minGauge = Math.min(out.minGauge, a.effect.getComputedTiming().delay);
+        if (now < fadeMs + 600) requestAnimationFrame(tick); else resolve(out);
+      };
+      document.querySelector('main #l-cascade')?.click();
+      tick();
+    }));
+    {
+      const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
+      const c = await capture(page, () => page.click('#l-notif'));
+      check(c.anims.length > 0 && c.anims.every((a) => a.props.length === 1 && a.props[0] === 'opacity'), 'CT-CA-3 390 px, même niveau : les animations de page ne portent que opacity', JSON.stringify(c.anims.map((a) => a.props)));
+      const r = await cascade(page);
+      check(r.count > 0 && r.minDelay >= r.fadeMs, 'CT-CA-3 390 px, même niveau : le délai de chaque entrée de la cascade inclut la durée du fondu', JSON.stringify(r));
+      check(r.minSplit >= r.fadeMs && r.minSplit !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de .lc-split-char inclut la durée du fondu', JSON.stringify(r));
+      check(r.minGauge >= r.fadeMs && r.minGauge !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de la jauge (lcFill) inclut la durée du fondu', JSON.stringify(r));
+      check(!r.startedBefore && r.startedAfter, 'CT-CA-3 390 px, même niveau : la cascade ne démarre pas pendant le fondu, elle a démarré à sa fin', JSON.stringify(r));
+      await settled(page);
+      const left = await page.evaluate(() => document.querySelector('main')?.style.getPropertyValue('--lc-page-fade-delay'));
+      check(!left, 'CT-CA-3 390 px : le délai de fondu est retiré de <main> après la cascade', JSON.stringify(left));
+      await page.goBack();
+      await settled(page);
+      await page.click('#l-list');
+      await settled(page);
+      const deeper = await capture(page, () => page.click('#l-42'));
+      check(deeper.anims.some((a) => a.props.includes('translate')), 'CT-CA-3 390 px, entre niveaux : l\'empilement (translate) est conservé', JSON.stringify(deeper.anims.map((a) => a.props)));
+      await context.close();
+    }
+    {
+      const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
+      await page.click('#l-notif');
+      await settled(page);
+      const r = await cascade(page);
+      check(r.minGauge < r.fadeMs, 'CT-CA-3 1280 px : le délai de la jauge ne compte pas le fondu', JSON.stringify(r));
+      check(r.minSplit < r.fadeMs, 'CT-CA-3 1280 px : le délai de .lc-split-char ne compte pas le fondu', JSON.stringify(r));
+      check(r.count > 0 && r.minDelay < r.fadeMs, 'CT-CA-3 1280 px : la cascade n\'attend pas le fondu', JSON.stringify(r));
+      await context.close();
+    }
+  },
+
+  // CT-CA-4 (K4) : sur une route `lcTabbar: 'hidden'`, la barre d'onglets est `inert` dès la première image de la transition, sort hors écran, et le padding bas de `main` ne la compte plus ; elle revient au retour ; au-dessus de 768 px, rien ne change.
+  async barreCachee() {
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const phone = width < 768;
+      const { context, page } = await open('/requests', { viewport: { width, height } });
+      const read = () => page.evaluate(() => {
+        const bar = document.querySelector('lc-app-tabbar');
+        const nav = bar?.querySelector('nav');
+        return {
+          inert: bar?.hasAttribute('inert') ?? null,
+          top: nav ? Math.round(nav.getBoundingClientRect().top) : null,
+          height: nav ? Math.round(nav.getBoundingClientRect().height) : null,
+          visibility: nav ? getComputedStyle(nav).visibility : null,
+          padding: parseFloat(getComputedStyle(document.querySelector('main')).paddingBlockEnd),
+          rootClass: document.documentElement.classList.contains('lc-has-tabbar'),
+        };
+      });
+      await settled(page); // entrée de la barre (translate) finie
+      // Sous WebKit la transition de la barre naît après `settled` : on attend son état final.
+      const barAt = (visibility) => page.waitForFunction((v) => { const n = document.querySelector('lc-app-tabbar nav'); return !!n && getComputedStyle(n).visibility === v && n.getAnimations().length === 0; }, visibility, { timeout: 6000 });
+      const before = await read();
+      // Relevé image par image : état de la barre à la première image où une copie de page (transition) existe.
+      const go = (link) => page.evaluate((l) => new Promise((resolve) => {
+        const frames = [];
+        const tick = () => {
+          const bar = document.querySelector('lc-app-tabbar');
+          frames.push({ copies: document.querySelectorAll('[inert] .qa-page').length, inert: bar?.hasAttribute('inert') ?? null });
+          if (frames.length < 8 || document.getAnimations().length > 0) requestAnimationFrame(tick); else resolve(frames);
+        };
+        document.querySelector(`main ${l}`)?.click();
+        tick();
+      }), link);
+      const frames = await go('#l-hidden');
+      await settled(page);
+      if (phone) await barAt('hidden');
+      const hidden = await read();
+      const first = frames.find((f) => f.copies > 0);
+      if (phone) {
+        check(!before.inert && before.top < height && before.rootClass, 'CT-CA-4 390 px, route ordinaire : barre visible, non inerte', JSON.stringify(before));
+        check(!!first && first.inert === true, 'CT-CA-4 390 px : la barre est inert dès la première image de la transition', JSON.stringify(frames.slice(0, 4)));
+        check(hidden.inert && hidden.top >= height && hidden.visibility === 'hidden', 'CT-CA-4 390 px : la barre est sortie sous l\'écran puis invisible', JSON.stringify(hidden));
+        check(hidden.padding <= before.padding - before.height && !hidden.rootClass, 'CT-CA-4 390 px : le padding bas de main ne compte plus la barre (et :root perd lc-has-tabbar)', JSON.stringify({ before: before.padding, hidden: hidden.padding, bar: before.height }));
+        await page.evaluate(() => document.querySelector('main #l-list')?.click());
+        await settled(page);
+        await barAt('visible');
+        const back = await read();
+        check(!back.inert && back.top < height && back.visibility === 'visible' && back.padding === before.padding && back.rootClass, 'CT-CA-4 390 px : la barre revient sur une route ordinaire, padding rétabli', JSON.stringify(back));
+      } else {
+        check(hidden.padding === before.padding && hidden.top === before.top, 'CT-CA-4 1280 px : rien ne change (padding, barre non affichée)', JSON.stringify({ before, hidden }));
+      }
+      await context.close();
+    }
+  },
+
+  // CT-CA-2 (K2) : `lcOwnFocus` -> le kit ne déplace pas le focus ; ailleurs un seul focusin, sur le h1, sans défilement. Les paramètres de requête seuls : CA-32 (scénario `sens`).
+  async focus() {
+    const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
+    const click = (selector) => page.evaluate((s) => document.querySelector(`main ${s}`)?.click(), selector); // `.click()` ne prend pas le focus : seul le kit en place
+    const watch = () => page.evaluate(() => { if (window.__focusin) window.__focusin.length = 0; else { window.__focusin = []; document.addEventListener('focusin', (e) => window.__focusin.push(e.target.tagName), true); } });
+    const result = () => page.evaluate(() => ({ focusin: window.__focusin, active: document.activeElement?.tagName, scroll: Math.round(scrollY) }));
+    await watch();
+    await click('#l-42');
+    await settled(page);
+    const other = await result();
+    check(other.active === 'H1' && other.focusin.length === 1 && other.focusin[0] === 'H1' && other.scroll === 0, 'CT-CA-2 route ordinaire : un seul focusin, sur le h1, défilement inchangé', JSON.stringify(other));
+    await click('#l-list');
+    await settled(page);
+    await watch();
+    await click('#l-own');
+    await settled(page);
+    const own = await result();
+    check(own.focusin.length === 0 && own.active !== 'H1', 'CT-CA-2 route lcOwnFocus : le kit ne place pas le focus', JSON.stringify(own));
+    await context.close();
+  },
+
   // Barre d'onglets du bas : la cascade d'arrivée (`lcReveal` en glissement, cartes inclinées) déborde à droite ; sur mobile la fenêtre de mise en page grandit avec le contenu et la barre fixe la suit.
   // La page ne défile pas et la barre garde sa largeur pendant toute la cascade, mais un contenu large hors animation reste accessible après.
   async barre() {
