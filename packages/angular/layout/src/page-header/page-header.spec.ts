@@ -138,6 +138,22 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     expect(root.querySelector('.lc-shell__header')!.hasAttribute('inert')).toBe(false);
   });
 
+  it('téléphone, page à barre de premier niveau sans barre d\'onglets : l\'en-tête du cadre n\'est pas caché', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: true, breakpoints: {} }) } }],
+    });
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(RoutedHost);
+    const root = fixture.nativeElement as HTMLElement;
+    await router.navigateByUrl('/a');
+    await fixture.whenStable();
+    const header = root.querySelector('.lc-shell__header')!;
+    expect(root.querySelector('.lc-shell__page-bar')).not.toBeNull();
+    expect(header.hasAttribute('inert')).toBe(false);
+    expect(header.classList.contains('lc-shell__header--away')).toBe(false);
+  });
+
   it('après navigation, le focus va sur le h1 de l\'en-tête de page', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(RoutedHost);

@@ -60,7 +60,7 @@ Libellés des contrôles du harnais préfixés `CT-` (registre `tools/qa/critere
 - [x] K3 (fondu entre rubriques sur téléphone, cascade après le fondu) (CA-3).
 - [x] K4 (`lcTabbar`, `tabbarHidden`) (CA-4).
 - [x] K5 (`lcPageHeader`, `lcMarquee` interne) (CA-5, CA-6).
-- [x] K8 (barre de page dans le contenu, `lcPageHeader` rendu par le shell en tête de `<main>`, avant l'outlet) (CA-5, CA-6, CA-10). Écarts : le registre garde la pose directe de `inert` / `aria-hidden` (sur un conteneur `lc-shell__page-bar-host`), car le shell ne retire la barre qu'une image après la page suivante (deux `h1` exposés sans elle) ; barre fixe au défilement sur téléphone seulement ; sur téléphone, une page à barre de premier niveau n'a plus de bouton de menu (l'en-tête est caché) : « Plus » de la barre d'onglets, ou retour par la barre.
+- [x] K8 (barre de page dans le contenu, `lcPageHeader` rendu par le shell en tête de `<main>`, avant l'outlet) (CA-5, CA-6, CA-10). Écarts : le registre garde la pose directe de `inert` / `aria-hidden` (sur un conteneur `lc-shell__page-bar-host`), car le shell ne retire la barre qu'une image après la page suivante (deux `h1` exposés sans elle) ; barre fixe au défilement sur téléphone seulement ; sur téléphone, l'en-tête du cadre ne se cache que si la navigation reste atteignable sans lui (barre d'onglets visible, ou retour dans la barre, niveau > 1) ; sinon (page à barre de premier niveau sans onglets, ou `lcTabbar: 'hidden'`) il reste, avec son bouton de menu, et la barre s'affiche dessous (sans coller).
 - [x] K7 (`fullHeight`, `button[lcNavItem]`, `labelled`) (CA-8).
 - [x] K6 (`compact`) (CA-7).
 

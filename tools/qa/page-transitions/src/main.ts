@@ -182,6 +182,7 @@ const routes: Routes = [
   { path: 'plain', title: 'Sans transition', data: { lcPageTransition: false }, component: QaPage },
   { path: 'header', title: 'En-tête', component: QaHeaderPage },
   { path: 'header-long', title: 'En-tête long', data: { long: true }, component: QaHeaderPage },
+  { path: 'header-menu', title: 'En-tête sans onglets', data: { lcTabbar: 'hidden' }, component: QaHeaderPage },
   { path: 'own-focus', title: 'Focus propre', data: { lcOwnFocus: true }, component: QaPage },
   { path: 'old-requests', redirectTo: 'requests/42' },
   { path: 'secret', title: 'Secret', component: QaPage, canActivate: [() => inject(Router).parseUrl('/notifications')] },

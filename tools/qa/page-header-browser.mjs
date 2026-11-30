@@ -138,6 +138,15 @@ const geometry = (page) => page.evaluate(() => {
     check(g.titleAlign === 'start' || g.titleAlign === 'left', `${tag} : titre aligné à gauche`, at);
     check(!g.bar.overflow && !g.page && g.actions.right <= g.bar.right, `${tag} : rien ne déborde`, at);
     check(order.at(-1) === 'Informations' && order.length >= 3, `${tag} : l'ordre de tabulation va de l'en-tête à la barre, actions de la page en dernier`, at);
+    if (width === 1280 && url === '/requests/short/header') {
+      // Vrai parcours à la touche Tab depuis le premier bouton de l'en-tête : la navigation latérale s'intercale (ordre du DOM), les commandes de l'en-tête et de la barre restent dans l'ordre visuel.
+      const where = () => page.evaluate(() => { const e = document.activeElement; return { name: e.getAttribute('aria-label') || e.textContent.trim(), zone: e.closest('.lc-shell__header') ? 'header' : e.closest('.lc-shell__page-bar') ? 'bar' : 'other' }; });
+      const walked = [];
+      await page.locator('.lc-shell__header button').first().focus();
+      for (let i = 0; i < order.length + 6; i++) { walked.push(await where()); await page.keyboard.press('Tab'); }
+      const seen = walked.filter((w) => w.zone !== 'other').map((w) => w.name);
+      check(JSON.stringify(seen) === JSON.stringify(order), `${tag} : la touche Tab parcourt l'en-tête puis la barre dans l'ordre visuel`, JSON.stringify({ walked, order }));
+    }
     await context.close();
   }
   {
@@ -199,6 +208,38 @@ const geometry = (page) => page.evaluate(() => {
   check(backName === 'Retour à Courte' && (await page.locator('.lc-shell__page-bar .lc-shell__bar-back').innerText()).trim() === '', 'CT-CA-10 téléphone 390 px : retour en chevron seul, nom accessible conservé', backName);
   const sample = await page.evaluate(() => [...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).length);
   check(sample === 1, 'CT-CA-10 téléphone 390 px : un seul h1 exposé', String(sample));
+  await context.close();
+}
+
+{
+  // CT-CA-10 : téléphone, le menu reste atteignable. Page à barre de premier niveau, barre d'onglets sortie (`lcTabbar: 'hidden'`) : l'en-tête du cadre reste, avec son bouton de menu, la barre dessous.
+  const { context, page } = await open('/header-menu');
+  await quiet(page);
+  const g = await geometry(page);
+  const menu = page.locator('.lc-shell__header .lc-shell__menu');
+  check(g.header.display !== 'none' && !g.header.inert && g.bar.top >= g.header.bottom - 1 && await menu.isVisible(), 'CT-CA-10 téléphone 390 px, premier niveau sans onglets : en-tête du cadre gardé, menu visible, barre dessous', JSON.stringify(g));
+  await menu.click();
+  await page.waitForSelector('.lc-shell__nav--open', { timeout: 3000 }).catch(() => {});
+  check(await menu.getAttribute('aria-expanded') === 'true' && await page.locator('.lc-shell__nav--open').count() === 1, 'CT-CA-10 téléphone 390 px, premier niveau sans onglets : le menu s\'ouvre', await menu.getAttribute('aria-expanded'));
+  await context.close();
+  // Page à barre de premier niveau avec barre d'onglets visible : en-tête caché, « Plus » ouvre la navigation.
+  const tabbed = await open('/header');
+  await quiet(tabbed.page);
+  const more = tabbed.page.locator('lc-app-tabbar button').last();
+  await more.click();
+  await tabbed.page.waitForSelector('.lc-shell__nav--open', { timeout: 3000 }).catch(() => {});
+  check(await tabbed.page.locator('.lc-shell__nav--open').count() === 1 && (await geometry(tabbed.page)).header.inert, 'CT-CA-10 téléphone 390 px, premier niveau avec onglets : en-tête caché, « Plus » ouvre la navigation', '');
+  await tabbed.context.close();
+}
+
+{
+  // CT-CA-10 : téléphone, page longue défilée, la barre reste collée en haut (sticky à travers le conteneur `display: contents`).
+  const { context, page } = await open('/requests/short/header');
+  await page.evaluate(() => { const tall = document.createElement('div'); tall.style.height = '3000px'; document.querySelector('.qa-page').append(tall); window.scrollTo(0, 800); });
+  await quiet(page);
+  const g = await geometry(page);
+  check(await page.evaluate(() => scrollY) > 500 && Math.abs(g.bar.top) <= 1 && g.bar.bottom > 0, 'CT-CA-10 téléphone 390 px : page défilée, la barre reste collée en haut', JSON.stringify(g.bar));
+  if (process.env.QA_SHOT_STICKY) await page.screenshot({ path: process.env.QA_SHOT_STICKY });
   await context.close();
 }
 

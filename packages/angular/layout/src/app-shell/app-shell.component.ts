@@ -25,7 +25,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
   imports: [A11yModule, LcAppTabbarComponent, LcButtonComponent, LcIconComponent, LcPageTransitionsDirective, NgTemplateOutlet],
   template: `
     <a class="lc-shell__skip" href="#lc-main" (click)="focusMain($event)">{{ labels.skipToContent }}</a>
-    <header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() || (phone() && pageHeader()) ? '' : null">
+    <header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" [class.lc-shell__header--away]="headerAway()" [class.lc-shell__header--bar]="!!pageHeader()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() || headerAway() ? '' : null">
       @if (nav.level() > 1 && !pageHeader()) {
         <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__back" [attr.aria-label]="backLabel()" (click)="nav.back()">
           <lc-icon name="chevron-left" /><span class="lc-shell__back-text">{{ backText() }}</span>
@@ -65,7 +65,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
       <main lcPageTransitions class="lc-shell__main" id="lc-main" tabindex="-1" [attr.inert]="modalNav() ? '' : null">
         <div #pageBarHost class="lc-shell__page-bar-host">
           @if (pageHeader(); as template) {
-            <div class="lc-shell__page-bar">
+            <div class="lc-shell__page-bar" [class.lc-shell__page-bar--top]="headerAway()">
               @if (nav.level() > 1) {
                 <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__bar-back" [iconOnly]="phone()" [attr.aria-label]="backLabel()" (click)="nav.back()">
                   <lc-icon name="chevron-left" />@if (!phone()) { <span>{{ backText() }}</span> }
@@ -87,7 +87,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
   `,
   styleUrl: './app-shell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()', '[class.lc-app-shell--sub]': 'nav.level() > 1', '[class.lc-app-shell--page-header]': '!!pageHeader()' },
+  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()', '[class.lc-app-shell--sub]': 'nav.level() > 1' },
 })
 export class LcAppShellComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -129,6 +129,8 @@ export class LcAppShellComponent {
   private readonly tabbar = viewChild(LcAppTabbarComponent);
   protected readonly tabs = computed(() => lcTabbarTabs(this.registry.items()));
   protected readonly hasTabbar = computed(() => this.navMode() !== 'none' && this.navMode() !== 'side' && this.tabs().length > 0);
+  /** Téléphone : l'en-tête du cadre cède sa place à la barre de page, seulement si la navigation reste atteignable sans lui (barre d'onglets visible, ou retour dans la barre) ; sinon il garde son bouton de menu. */
+  protected readonly headerAway = computed(() => this.phone() && !!this.pageHeader() && ((this.hasTabbar() && !this.nav.tabbarHidden()) || this.nav.level() > 1));
 
   constructor() {
     const destroyRef = inject(DestroyRef);

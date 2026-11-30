@@ -191,15 +191,20 @@
     opacity: 1;
   }
 
-  /* Barre de page : l'en-tête du cadre se cache (il est aussi inerte, posé par le shell) sans réserver sa place, la barre reste en haut au défilement, trois colonnes, le titre au centre vrai. */
-  :host(.lc-app-shell--page-header) .lc-shell__header {
+  /* En-tête du cadre cédé à la barre de page (`headerAway`) : masqué sans réserver sa place. Le shell le rend aussi `inert` : c'est ce qui le retire du clavier et des lecteurs d'écran quand la feuille de style manque (environnement sans CSS) et dans les tests. */
+  .lc-shell__header--away {
     display: none;
   }
 
-  .lc-shell__page-bar {
+  /* La barre prend sa place en haut et y reste au défilement ; si l'en-tête est resté (menu seul accès), elle s'affiche dessous, sans coller. */
+  .lc-shell__page-bar--top {
     position: sticky;
     inset-block-start: 0;
     z-index: var(--lc-sys-z-sticky);
+  }
+
+  /* Trois colonnes, le titre au centre vrai. */
+  .lc-shell__page-bar {
     display: grid;
     grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
   }
@@ -224,8 +229,9 @@
    * Barre d'onglets du bas : « Plus » remplace le bouton de menu, et le contenu garde sa place au-dessus de la barre.
    * `--lc-shell-tabbar-space` (espace pris en bas par la barre : hauteur, marge, zone sûre) est définie sur `:root` par `styles/ui-angular.css`,
    * tant que la barre est présente (classe `lc-has-tabbar` posée par le shell) : le toast, qui vit hors de ce composant, la lit aussi.
+   * Exception : une page à barre de premier niveau dont la barre d'onglets est sortie (`lcTabbar: 'hidden'`) garde l'en-tête du cadre, donc son bouton de menu (seul accès à la navigation).
    */
-  :host(.lc-app-shell--tabbar) .lc-shell__menu {
+  :host(.lc-app-shell--tabbar) .lc-shell__header:not(.lc-shell__header--bar) .lc-shell__menu {
     display: none;
   }
 
