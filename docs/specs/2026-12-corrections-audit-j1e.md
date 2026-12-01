@@ -1,6 +1,6 @@
 # Spec : corrections de l'audit du 2026-12-01, bugs visibles (J1e, partie kit)
 
-- **Statut** : En revue
+- **Statut** : Validée (2026-12-01)
 - **Auteur** : session principale
 - **Date** : 2026-12-01
 - **ADR liés** : 0011 (système de mouvement), 0012 (état des composants de données)
@@ -199,7 +199,7 @@ Une tâche correspond à un appel à `senior-developer`. Tout se fait sur la bra
 - **Choix par défaut** : O4 bloque aussi le défilement pour la feuille en carte, à partir de 768 px, comme le fait déjà le dialogue CDK.
 - **Limites** : le défilement au doigt sous la feuille sur iOS réel n'est pas prouvé automatiquement. On le regarde pendant le développement, ce n'est pas un critère.
 - **Dettes** : `page-transitions.directive.ts` reste dense (UK-ANIM-8).
-- **Questions ouvertes** : le retour du focus sur le lien d'origine (O7) remplace le choix actuel (focus sur le `h1`) ; à confirmer par l'utilisateur.
+- **Questions ouvertes** : aucune. 2026-12-01, utilisateur : focus rendu au lien d'origine au retour (O7), repli sur le `h1`.
 
 ## 13. Relectures et écarts
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
@@ -207,5 +207,7 @@ Une tâche correspond à un appel à `senior-developer`. Tout se fait sur la bra
 | 2026-12-01 | `cadreur` | cadrage et spec | ÉCARTS | Retenus : UK-TAB-1 et UK-TAB-2 en J1e (O8) ; corrections de documentation sorties vers J1g ; critères en pixels et en durées reformulés en états ; cas limites rattachés à des critères. Envoyé en J1f : dialogue `small` trop large, qui se corrige avec la fusion du dialogue. Remonté à l'utilisateur : focus au retour (O7). |
 | 2026-12-01 | `qa-engineer` | plan de test | FAIT | Retenus : référence WebKit, suites déjà rouges exclues, critères CA-2, CA-4 à CA-8, CA-10, CA-11 et CA-17 reformulés. Choix de la session principale : on bloque les gestes, pas `scrollTo`. |
 | 2026-12-01 | `ui-ux-designer` | conception | FAIT | Brief intégré au §5.4. Questions tranchées par la session principale : le tri reste possible par la liste « Ordre » de la barre d'outils, et la hauteur du compteur est réservée. |
+
+Spec validée par l'utilisateur le 2026-12-01.
 
 **Écarts constatés à l'implémentation** : aucun pour l'instant.
