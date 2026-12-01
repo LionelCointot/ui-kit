@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, ResolveEnd, Router } from '@angular/router';
-import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
+import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationCount, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { pathOf } from './page-nav.direction';
 import { LC_PHONE_QUERY } from '../phone-query';
@@ -223,7 +223,7 @@ export class LcPageTransitionsDirective {
     // Avant le rendu de la page entrante : ses cascades (`lcReveal`, `lcSplitText`) et jauges lisent ce délai en démarrant, elles attendent la fin du fondu.
     if (this.phoneFade(this.router.url, url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-exit-duration'));
     // Seule lecture de position de la transition : avant toute écriture.
-    const entering = pages[0].getAnimations?.().length;
+    const entering = lcAnimationCount(pages[0]);
     const shown = getComputedStyle(pages[0]);
     this.snapshot = { rect: this.area(pages), start: entering ? { translate: shown.translate, opacity: shown.opacity } : null, pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
@@ -255,9 +255,10 @@ export class LcPageTransitionsDirective {
     if (change.from === null) return this.dropFadeDelay(); // premier affichage
     const href = this.clickedHref;
     this.clickedHref = null;
-    if (change.from !== null && change.direction === 'forward') href ? this.openedBy.set(change.from, href) : this.openedBy.delete(change.from);
+    if (change.direction === 'forward') href ? this.openedBy.set(change.from, href) : this.openedBy.delete(change.from);
     const origin = change.direction === 'back' ? this.openedBy.get(change.to) : undefined;
     const link = origin === undefined ? null : this.pages().map((page) => page.querySelector<HTMLElement>(`a[href="${CSS.escape(origin)}"]`)).find(Boolean);
+    // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).
     if (link) link.focus({ preventScroll: true });
     else if (!change.ownFocus) {
       // Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page.

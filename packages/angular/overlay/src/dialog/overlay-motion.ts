@@ -1,5 +1,5 @@
 import type { OverlayRef } from '@angular/cdk/overlay';
-import { LC_OVERLAY_CLOSING_CLASS, lcAnimate } from '@lionelcointot/ui-angular';
+import { LC_OVERLAY_CLOSING_CLASS, lcAnimate, lcCancelAnimations } from '@lionelcointot/ui-angular';
 
 /** Valeurs aux tokens `--lc-dialog-*`, `--lc-drawer-*` et `--lc-overlay-*` (lus à chaque appel) ; `lcAnimate` ne joue rien sous mouvement réduit. */
 type Kind = 'dialog' | 'drawer';
@@ -24,17 +24,19 @@ const numberToken = (element: Element, name: string): number => parseFloat(getCo
 const slide = (panel: Element, side: 'start' | 'end'): string => `${(side === 'end') === (getComputedStyle(panel).direction !== 'rtl') ? 100 : -100}% 0`;
 
 /** État affiché de `element` (calculé, entrée en cours comprise) pour les propriétés de `fallback` : nombre si le repli en est un, repli quand le calculé est vide ou `none` (propriété non posée). */
-const shown = (element: Element, fallback: Keyframe): Keyframe =>
-  Object.fromEntries(Object.entries(fallback).map(([name, value]) => {
-    const computed = getComputedStyle(element).getPropertyValue(name);
+const shown = (element: Element, fallback: Keyframe): Keyframe => {
+  const style = getComputedStyle(element);
+  return Object.fromEntries(Object.entries(fallback).map(([name, value]) => {
+    const computed = style.getPropertyValue(name);
     return [name, !computed || computed === 'none' ? value : typeof value === 'number' ? parseFloat(computed) : computed];
   }));
+};
 
 function fadeBackdrop(overlayRef: OverlayRef, kind: Kind, entering: boolean): Animation | undefined {
   const backdrop = overlayRef.backdropElement;
   if (!backdrop) return undefined;
   const from = entering ? { opacity: 0 } : shown(backdrop, { opacity: 1 });
-  if (!entering) backdrop.getAnimations?.().forEach((animation) => animation.cancel()); // l'entrée en cours ne doit pas rejouer sous la sortie
+  if (!entering) lcCancelAnimations(backdrop); // l'entrée en cours ne doit pas rejouer sous la sortie
   // Le CDK ne pose `cdk-overlay-backdrop-showing` (opacité 1) qu'à l'image suivante : posée dès l'entrée, la fin de l'animation retombe sur l'état visible.
   if (entering) backdrop.classList.add('cdk-overlay-backdrop-showing');
   return lcAnimate(backdrop, [from, { opacity: entering ? 1 : 0 }], {
@@ -73,7 +75,7 @@ export async function lcOverlayLeave(overlayRef: OverlayRef, kind: Kind, side: '
   const panel = panelOf(overlayRef);
   // Relevé avant de marquer la fermeture et d'annuler l'entrée : la sortie part de ce qui est affiché, sans saut.
   const panelFrom = panel && (kind === 'dialog' ? shown(panel, { opacity: 1, scale: 1 }) : shown(panel, { translate: '0 0' }));
-  panel?.getAnimations?.().forEach((animation) => animation.cancel());
+  if (panel) lcCancelAnimations(panel);
   overlayRef.overlayElement.classList.add(LC_OVERLAY_CLOSING_CLASS);
   const animations = [fadeBackdrop(overlayRef, kind, false)];
   if (panel && kind === 'dialog') {
