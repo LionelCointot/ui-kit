@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { LC_LABELS, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcFlipDirective, LcIconComponent } from '@lionelcointot/ui-angular';
 import { LC_STATUS_ICONS } from '../status-icons';
 import { LcToast, LcToastService } from './toast.service';
 
@@ -10,10 +10,10 @@ import { LcToast, LcToastService } from './toast.service';
  */
 @Component({
   selector: 'lc-toast-outlet',
-  imports: [LcIconComponent],
+  imports: [LcFlipDirective, LcIconComponent],
   template: `
     @if (toasts().length > 0) {
-      <section class="lc-toast-outlet__region" [attr.aria-label]="labels.notifications">
+      <section class="lc-toast-outlet__region" [attr.aria-label]="labels.notifications" [lcFlip]="toasts()">
         @for (toast of toasts(); track toast.id) {
           <div class="lc-toast" [class]="'lc-toast--' + toast.kind" animate.enter="lc-toast-enter" animate.leave="lc-toast-leave"
             (mouseenter)="service.pause(toast.id)" (mouseleave)="service.resume(toast.id)"

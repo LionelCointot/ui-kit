@@ -8,7 +8,7 @@ import { LcFlipDirective } from './flip.directive';
   template: `
     <ul [lcFlip]="items()">
       @for (item of items(); track item) {
-        <li [attr.data-k]="item" [class.lc-leave]="!!leaving() && leaving().includes(item)">{{ item }}</li>
+        <li [attr.data-k]="item" [class.lc-leave]="!!leaving() && leaving().includes(item)" [class.lc-toast-leave]="toastLeaving() === item">{{ item }}</li>
       }
     </ul>
   `,
@@ -16,6 +16,7 @@ import { LcFlipDirective } from './flip.directive';
 class HostComponent {
   readonly items = signal<readonly string[]>(['a', 'b', 'c']);
   readonly leaving = signal('');
+  readonly toastLeaving = signal('');
 }
 
 /** Mise en page simulée : chaque enfant a 10 px de haut, empilés dans l'ordre du DOM (la position se lit dans l'état courant du DOM). */
@@ -96,6 +97,14 @@ describe('LcFlipDirective', () => {
     await frames();
     expect(moved()).toEqual(['c']);
     expect(offsets()).toEqual(['translate(0px, 10px)']);
+  });
+
+  it('un toast sortant (.lc-toast-leave) n\'est pas suivi non plus', () => {
+    const fixture = setup();
+    fixture.componentInstance.toastLeaving.set('b');
+    fixture.componentInstance.items.set(['a', 'b', 'c']);
+    fixture.detectChanges();
+    expect(animate).not.toHaveBeenCalled();
   });
 
   it('des sortants retirés l\'un après l\'autre (même image) font glisser les suivants une seule fois, de toute la distance', async () => {

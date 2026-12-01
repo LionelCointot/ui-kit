@@ -3,7 +3,7 @@ import { type LcFlipPoint, lcFlipPlay, lcFlipRead } from '../runtime/flip';
 
 /**
  * Fait glisser les enfants directs d'un conteneur (lignes, éléments empilés, vignettes qui passent à la ligne) quand la liste qu'il affiche change (tri, filtre, suppression) : chaque élément conservé va de son ancienne place à la nouvelle
- * (`transform`, tokens `--lc-list-move-*`) ; les ajoutés entrent par `lcReveal`, les retirés sortent par leur propre sortie. Les enfants `.lc-leave` (lignes, `lcReveal`) ou `[data-leaving]` (pastilles de `lc-data-table`, qui sortent par leur propre fondu) sont ignorés ;
+ * (`transform`, tokens `--lc-list-move-*`) ; les ajoutés entrent par `lcReveal`, les retirés sortent par leur propre sortie. Les enfants `.lc-leave` (lignes, `lcReveal`), `.lc-toast-leave` (toasts) ou `[data-leaving]` (pastilles de `lc-data-table`, qui sortent par leur propre fondu) sont ignorés ;
  * quand un sortant est enfin retiré (retrait différé, vu par un `MutationObserver`), les suivants glissent.
  *
  * Passer à `lcFlip` la liste **immuable** que parcourt le `@for` (une nouvelle référence à chaque changement : une liste modifiée en place n'est pas détectée), et un `track` stable.
@@ -55,7 +55,7 @@ export class LcFlipDirective implements OnChanges {
   }
 
   private children(): Element[] {
-    return Array.from(this.host.children).filter((child) => !child.matches('[data-leaving], .lc-leave'));
+    return Array.from(this.host.children).filter((child) => !child.matches('[data-leaving], .lc-leave, .lc-toast-leave'));
   }
 
   /** Annule les glissements en cours, lit toutes les positions, puis écrit toutes les animations. */
