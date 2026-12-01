@@ -8,7 +8,7 @@ import {
 } from '@lionelcointot/ui-angular';
 import { LcCellDirective } from '../table/cell.directive';
 import { LcSort, LcTableColumn, nextSort } from '../table/table-model';
-import { LEAVING_ROWS, ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon } from '../table/table-shared';
+import { LEAVING_ROWS, ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon, trackStickyStartSize } from '../table/table-shared';
 import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './tree-table-model';
 
 /**
@@ -195,6 +195,8 @@ export class LcTreeTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => trackStickyStartSize(host, destroyRef));
     afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
       // Ligne parente : la plus proche au-dessus à un niveau moindre ; elle reprend le focus d'une ligne qui se ferme.
       const level = Number(row.getAttribute('aria-level'));
