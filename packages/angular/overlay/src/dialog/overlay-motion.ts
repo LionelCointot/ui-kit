@@ -23,9 +23,12 @@ const numberToken = (element: Element, name: string): number => parseFloat(getCo
 /** Écart de glissement du tiroir : 100 % de sa largeur vers son bord (inversé en écriture de droite à gauche). */
 const slide = (panel: Element, side: 'start' | 'end'): string => `${(side === 'end') === (getComputedStyle(panel).direction !== 'rtl') ? 100 : -100}% 0`;
 
-/** État affiché de `element` (calculé, entrée en cours comprise) pour les propriétés données ; `fallback` quand le style calculé n'en dit rien (jsdom). */
+/** État affiché de `element` (calculé, entrée en cours comprise) pour les propriétés de `fallback` : nombre si le repli en est un, repli quand le calculé est vide ou `none` (propriété non posée). */
 const shown = (element: Element, fallback: Keyframe): Keyframe =>
-  Object.fromEntries(Object.entries(fallback).map(([name, value]) => [name, getComputedStyle(element).getPropertyValue(name) || value]));
+  Object.fromEntries(Object.entries(fallback).map(([name, value]) => {
+    const computed = getComputedStyle(element).getPropertyValue(name);
+    return [name, !computed || computed === 'none' ? value : typeof value === 'number' ? parseFloat(computed) : computed];
+  }));
 
 function fadeBackdrop(overlayRef: OverlayRef, kind: Kind, entering: boolean): Animation | undefined {
   const backdrop = overlayRef.backdropElement;
