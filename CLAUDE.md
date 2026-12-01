@@ -77,6 +77,7 @@ Correctif : `senior-developer` (test qui échoue, puis correctif), puis `code-re
 - Qualité : `review-checklist`, `security-checklist`, `test-strategy`, `simplification-audit` (audit de ce qu'on peut retirer ou simplifier, sur demande ou à la livraison)
 - Méthode (superpowers, recopiés tels quels) : `systematic-debugging`, `verification-before-completion`
 - Outils : `graphify` (graphe du code), `impeccable` (design front : `/impeccable init`, `shape`, `critique`, `audit`, `polish`) ; `ponytail` (mode développeur senior économe, actif par défaut)
+- Rédaction : `humanizer` (blader, recopié tel quel) : retire les tics d'écriture d'IA d'un texte (docs, specs, rapports) sans en changer le fond ; conçu pour l'anglais, relire chiffres, articles et références après usage
 - Global utile : `dataviz` (règles et validation de palette des graphiques)
 
 ## Outils
