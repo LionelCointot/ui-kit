@@ -31,8 +31,10 @@ class LcSheetPresenterComponent {
   private describedBy: string | null | undefined;
   private readonly closedPromise = new Promise<void>((resolve) => (this.sheetClosed = resolve));
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   constructor() {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const host = this.host;
     afterNextRender(() => {
       const dialog = host.querySelector('dialog');
       if (!dialog || !this.role) return;
@@ -53,6 +55,7 @@ class LcSheetPresenterComponent {
   /** Sortie : la feuille se ferme, la promesse se résout à son `closed` (fin de la sortie animée). */
   leave(): Promise<void> {
     this.open.set(false);
+    if (!this.host.querySelector('dialog')?.open) this.sheetClosed(); // pas encore ouvert : la feuille n'émettra jamais `closed`
     return this.closedPromise;
   }
 

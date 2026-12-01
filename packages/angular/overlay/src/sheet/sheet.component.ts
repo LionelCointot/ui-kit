@@ -9,6 +9,13 @@ const isCard = (): boolean => typeof matchMedia === 'function' && matchMedia(CAR
 /** Hors écran, la carte est à mi-écran (shortcut: distance de la carte propre au composant, à passer en token si un thème doit la régler). */
 const OFFSCREEN_CARD = '50dvh';
 
+/** Feuilles affichées : tant qu'il y en a une, le document ne défile plus au geste (`overflow: hidden` sur la racine, dans `sheet.component.css`) ; `scrollTo` reste possible, la position est conservée. */
+let shownSheets = 0;
+const lockPage = (on: boolean): void => {
+  shownSheets += on ? 1 : -1;
+  document.documentElement.toggleAttribute('data-lc-sheet-lock', shownSheets > 0);
+};
+
 interface Drag {
   readonly pointerId: number;
   readonly startY: number;
@@ -92,7 +99,10 @@ export class LcSheetComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => (this.destroyed = true));
+    destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      this.setShown(false);
+    });
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const body = this.body().nativeElement;
@@ -119,7 +129,7 @@ export class LcSheetComponent {
       this.endDrag(dialog);
       dialog.removeAttribute('data-closing');
       if (!reopening) dialog.showModal?.();
-      this.shown = true;
+      this.setShown(true);
       this.play(dialog, [from ?? this.hidden(dialog), this.rest()], 'enter');
       if (!reopening) this.fadeInBackdrop(dialog);
     }, { injector: this.injector });
@@ -137,8 +147,14 @@ export class LcSheetComponent {
     this.finish(dialog);
   }
 
+  private setShown(shown: boolean): void {
+    if (this.shown === shown) return;
+    this.shown = shown;
+    lockPage(shown);
+  }
+
   private finish(dialog: HTMLDialogElement): void {
-    this.shown = false;
+    this.setShown(false);
     dialog.removeAttribute('data-closing');
     dialog.close?.();
     this.slide?.cancel();
@@ -154,7 +170,7 @@ export class LcSheetComponent {
   /** Fermeture que la feuille n'a pas voulue (`dialog.close()` d'ailleurs) : on s'aligne. */
   protected onNativeClose(): void {
     if (!this.shown) return;
-    this.shown = false;
+    this.setShown(false);
     this.token++;
     this.open.set(false);
     this.closed.emit();
