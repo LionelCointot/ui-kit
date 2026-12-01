@@ -15,6 +15,7 @@ const routes: Routes = [
   { path: 'a', component: PageA },
   { path: 'a/b', component: PageB },
   { path: 'c', component: PageB },
+  { path: 'plain', component: PageB, data: { lcPageTransition: false } },
   { path: 'own', component: PageB, data: { lcOwnFocus: true } },
 ];
 
@@ -196,10 +197,33 @@ describe('lcPageTransitions : copie figée et sens', () => {
     await go('/a');
     await go('/a/b');
     await go('/a');
-    expect(root.querySelectorAll('[data-lc-page-copy]').length).toBe(2); // la copie précédente finit sa sortie
+    expect(root.querySelectorAll('[data-lc-page-copy]').length).toBe(1); // celle de la navigation précédente est retirée, pas laissée finir
+    expect(root.querySelectorAll('[data-lc-page-veil]').length).toBe(1);
     played.forEach((animation) => animation.finish());
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
+  });
+
+  it('une 2e navigation vers une route sans transition retire la copie et le voile restants', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/a/b');
+    expect(root.querySelector('[data-lc-page-copy]')).not.toBeNull();
+    await go('/plain');
+    expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
+  });
+
+  it('la page quittée encore en entrée : sa copie repart de la position et de l\'opacité affichées', async () => {
+    (Element.prototype as { getAnimations?: unknown }).getAnimations = () => [{}]; // jsdom n'en a pas ; retiré après le test
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ translate: '120px 0px', opacity: '0.4', getPropertyValue: () => '' } as unknown as CSSStyleDeclaration);
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/a/b');
+    const copy = root.querySelector('[data-lc-page-copy]')!;
+    const exit = played.find((animation) => copy.contains(animation.target))!;
+    expect([exit.keyframes[0]['translate'], exit.keyframes[0]['opacity']]).toEqual(['120px 0px', '0.4']);
+    delete (Element.prototype as { getAnimations?: unknown }).getAnimations;
   });
 
   it('un hôte de page inline (ng-component) devient block pendant la transition', async () => {

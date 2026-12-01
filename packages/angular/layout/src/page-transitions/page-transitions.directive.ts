@@ -74,6 +74,8 @@ function stackVeil(rect: DOMRect, zIndex: number): HTMLElement {
 interface Snapshot {
   readonly rect: DOMRect;
   readonly pages: readonly Element[];
+  /** Position et opacité affichées de la page quittée si elle était encore en entrée : départ de sa copie (sinon sa place finale). */
+  readonly start: Keyframe | null;
   /** Feuilles du `<head>` à la capture : Angular retire celles d'un composant détruit, la copie en a encore besoin pour sa sortie. */
   readonly sheets: readonly Element[];
 }
@@ -142,7 +144,11 @@ export class LcPageTransitionsDirective {
     let seen = this.nav.change();
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
-      else if (event instanceof NavigationEnd && this.snapshot) this.resetScroll();
+      else if (event instanceof NavigationEnd) {
+        if (this.snapshot) this.resetScroll();
+        // shortcut: toute navigation sans transition (aussi un simple changement de `?query`) coupe la sortie en cours ; à affiner si cela se voit.
+        else if (!this.silent && !this.nav.willTransition()) this.clearOverlays();
+      }
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
@@ -155,6 +161,11 @@ export class LcPageTransitionsDirective {
       // Après le rendu de la nouvelle page, avant la peinture.
       afterNextRender(() => this.run(change), { injector: this.injector });
     });
+  }
+
+  /** Retire copies et voiles d'une navigation interrompue : jamais deux à l'écran. */
+  private clearOverlays(): void {
+    for (const node of this.host.querySelectorAll(`[${COPY}], [${VEIL}]`)) node.remove();
   }
 
   private animates(): boolean {
@@ -207,7 +218,9 @@ export class LcPageTransitionsDirective {
     // Avant le rendu de la page entrante : ses cascades (`lcReveal`, `lcSplitText`) et jauges lisent ce délai en démarrant, elles attendent la fin du fondu.
     if (this.phoneFade(this.router.url, url)) this.host.style.setProperty(FADE_DELAY, getComputedStyle(this.host).getPropertyValue('--lc-page-exit-duration'));
     // Seule lecture de position de la transition : avant toute écriture.
-    this.snapshot = { rect: this.area(pages), pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
+    const entering = pages[0].getAnimations?.().length;
+    const shown = getComputedStyle(pages[0]);
+    this.snapshot = { rect: this.area(pages), start: entering ? { translate: shown.translate, opacity: shown.opacity } : null, pages: pages.map(frozenCopy), sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
   }
 
   /**
@@ -241,6 +254,8 @@ export class LcPageTransitionsDirective {
       this.dropFadeDelay();
       return this.finishGesture(); // le geste a déjà montré la page précédente
     }
+    // Copies et voiles d'une navigation interrompue : jamais deux à l'écran, même si la nouvelle route n'a pas de transition.
+    this.clearOverlays();
     if (!this.animates()) return this.dropFadeDelay();
 
     this.settle();
@@ -295,7 +310,8 @@ export class LcPageTransitionsDirective {
       copy.append(inner, ...gone); // retirées avec la copie
       this.host.append(copy);
       const to = mode === 'stack' ? (forward ? `${recede} 0` : `${width} 0`) : `${slide.exit} 0`;
-      const leaving = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : mode === 'slide' ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: to }] : [{ translate: '0 0' }, { translate: to }];
+      const leaving: Keyframe[] = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : mode === 'slide' ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: to }] : [{ translate: '0 0' }, { translate: to }];
+      if (snapshot.start) leaving[0] = { ...leaving[0], ...snapshot.start };
       removeAt(lcAnimate(inner, leaving, exitTiming), copy);
       if (mode === 'stack') {
         const veil = stackVeil(snapshot.rect, forward ? 2 : 1);
