@@ -36,9 +36,11 @@ export function cellText<T>(
 /**
  * Sous 600 px, mesure la 1re colonne de données (la 2e avec `selectable`) et pose sa largeur en `--lc-table-sticky-start-size` sur l'hôte :
  * le calage horizontal s'arrête contre elle, quelle que soit sa largeur. Au-delà de 600 px, rien n'est observé.
+ * shortcut: la cellule observée n'est pas re-choisie si `selectable` change sous 600 px ; à lever si ce cas apparaît.
  */
 export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef): void {
-  if (typeof ResizeObserver === 'undefined') return;
+  if (typeof ResizeObserver === 'undefined' || typeof matchMedia !== 'function') return;
+  // Même seuil que table.component.css (37.5rem).
   const narrow = matchMedia('(max-width: 37.5rem)');
   const token = '--lc-table-sticky-start-size';
   const cell = () => host.querySelector<HTMLElement>(host.classList.contains('lc-table--selectable') ? 'thead th:nth-child(2)' : 'thead th:first-child');
