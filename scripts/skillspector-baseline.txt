@@ -16,6 +16,8 @@ graphify|TM1|SKILL.md|rm -f graphify-out/.graphify_cached.json
 graphify|TM1|SKILL.md|rm -f graphify-out/.graphify_detect.json
 graphify|TM1|SKILL.md|rm -f graphify-out/.needs_update
 graphify|TM1|references/update.md|rm -f graphify-out/.graphify_old.json`
+humanizer|AR2|SKILL.md|without warning
+humanizer|AR2|VERSION|without warning
 impeccable|AR2|reference/critique.md|do not judge
 impeccable|AR2|reference/degraded/finish-reviewer.md|without warning
 impeccable|AR2|reference/new-work.md|Never judge
