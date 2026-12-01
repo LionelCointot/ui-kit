@@ -34,9 +34,8 @@ class LcSheetPresenterComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
-    const host = this.host;
     afterNextRender(() => {
-      const dialog = host.querySelector('dialog');
+      const dialog = this.host.querySelector('dialog');
       if (!dialog || !this.role) return;
       dialog.setAttribute('role', this.role);
       if (this.describedBy) dialog.setAttribute('aria-describedby', this.describedBy);

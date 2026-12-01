@@ -11,9 +11,14 @@ const OFFSCREEN_CARD = '50dvh';
 
 /** Feuilles affichées : tant qu'il y en a une, le document ne défile plus au geste (`overflow: hidden` sur la racine, dans `sheet.component.css`) ; `scrollTo` reste possible, la position est conservée. */
 let shownSheets = 0;
+const GUTTER = '--lc-sheet-lock-gutter';
 const lockPage = (on: boolean): void => {
+  const root = document.documentElement;
   shownSheets += on ? 1 : -1;
-  document.documentElement.toggleAttribute('data-lc-sheet-lock', shownSheets > 0);
+  // Barre mesurée avant `overflow: hidden` : sa largeur est reportée en marge pour que la page ne saute pas.
+  if (on && shownSheets === 1) root.style.setProperty(GUTTER, `${window.innerWidth - root.clientWidth}px`);
+  root.toggleAttribute('data-lc-sheet-lock', shownSheets > 0);
+  if (shownSheets <= 0) root.style.removeProperty(GUTTER);
 };
 
 interface Drag {
