@@ -38,33 +38,24 @@ export function cellText<T>(
  * le calage horizontal s'arrête contre elle, quelle que soit sa largeur. Au-delà de 600 px, rien n'est observé.
  */
 export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef): void {
-  if (typeof ResizeObserver === 'undefined' || typeof CSSStyleSheet === 'undefined') return;
+  if (typeof ResizeObserver === 'undefined') return;
   const narrow = matchMedia('(max-width: 37.5rem)');
-  // Le jeton passe par une feuille adoptée propre au tableau (classe unique), pas par l'attribut `style` : le jeton posé par l'usage sur un parent reste lisible comme repli.
-  const sheet = new CSSStyleSheet();
-  const hostClass = `lc-table--sized-${nextSizedTable++}`;
-  host.classList.add(hostClass);
-  document.adoptedStyleSheets.push(sheet);
+  const token = '--lc-table-sticky-start-size';
   const cell = () => host.querySelector<HTMLElement>(host.classList.contains('lc-table--selectable') ? 'thead th:nth-child(2)' : 'thead th:first-child');
   const observer = new ResizeObserver(() => {
     const size = cell()?.getBoundingClientRect().width;
-    if (size) sheet.replaceSync(`.${hostClass} { --lc-table-sticky-start-size: ${size}px; }`);
+    if (size) host.style.setProperty(token, `${size}px`);
   });
   const sync = () => {
     observer.disconnect();
     const target = narrow.matches ? cell() : null;
     if (target) observer.observe(target);
-    else sheet.replaceSync('');
+    else host.style.removeProperty(token);
   };
   narrow.addEventListener('change', sync);
-  destroyRef.onDestroy(() => {
-    observer.disconnect();
-    narrow.removeEventListener('change', sync);
-    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet);
-  });
+  destroyRef.onDestroy(() => { observer.disconnect(); narrow.removeEventListener('change', sync); });
   sync();
 }
-let nextSizedTable = 0;
 
 /** Lignes en cours de sortie (`animate.leave`) : celles que le clavier et le survol ignorent. */
 export const LEAVING_ROWS = '.lc-leave';
