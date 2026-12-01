@@ -68,8 +68,8 @@ describe('overlay-motion', () => {
     const { ref, container, backdrop, animate } = setup();
     await lcOverlayLeave(ref, 'dialog');
     expect(ref.overlayElement.classList).toContain(LC_OVERLAY_CLOSING_CLASS);
-    expect(animate).toHaveBeenCalledWith([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], expect.objectContaining({ duration: 150, easing: 'ease-in', fill: 'forwards' }));
-    expect(animate).toHaveBeenCalledWith([{ opacity: 1 }, { opacity: 0 }], expect.objectContaining({ duration: 100, fill: 'forwards' }));
+    expect(animate).toHaveBeenCalledWith([{ opacity: '1', scale: 'none' }, { opacity: 0, scale: 0.9 }], expect.objectContaining({ duration: 150, easing: 'ease-in', fill: 'forwards' }));
+    expect(animate).toHaveBeenCalledWith([{ opacity: '1' }, { opacity: 0 }], expect.objectContaining({ duration: 100, fill: 'forwards' }));
     expect(container.animate).toBe(animate);
     expect(backdrop.animate).toBe(animate);
   });
@@ -77,8 +77,20 @@ describe('overlay-motion', () => {
   it.each([['end', 'ltr', '100% 0'], ['start', 'rtl', '100% 0'], ['start', 'ltr', '-100% 0']] as const)('sortie du tiroir côté %s en écriture %s : glisse vers %s, voile aux tokens du tiroir', async (side, direction, to) => {
     const { ref, animate } = setup(direction);
     await lcOverlayLeave(ref, 'drawer', side);
-    expect(animate).toHaveBeenCalledWith([{ translate: '0 0' }, { translate: to }], expect.objectContaining({ duration: 320, easing: 'ease-out', fill: 'forwards' }));
-    expect(animate).toHaveBeenCalledWith([{ opacity: 1 }, { opacity: 0 }], expect.objectContaining({ duration: 200 }));
+    expect(animate).toHaveBeenCalledWith([{ translate: 'none' }, { translate: to }], expect.objectContaining({ duration: 320, easing: 'ease-out', fill: 'forwards' }));
+    expect(animate).toHaveBeenCalledWith([{ opacity: '1' }, { opacity: 0 }], expect.objectContaining({ duration: 200 }));
+  });
+
+  it('sortie en pleine entrée : part de l\'état affiché et annule l\'entrée en cours, panneau et voile', async () => {
+    const { ref, container, backdrop, animate } = setup();
+    container.style.opacity = '0.4';
+    backdrop.style.opacity = '0.3';
+    const cancel = vi.fn();
+    container.getAnimations = backdrop.getAnimations = (() => [{ cancel }]) as never;
+    await lcOverlayLeave(ref, 'dialog');
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledWith([{ opacity: '0.4', scale: 'none' }, expect.anything()], expect.anything());
+    expect(animate).toHaveBeenCalledWith([{ opacity: '0.3' }, { opacity: 0 }], expect.anything());
   });
 
   it('sortie sans panneau ni voile : se résout sans erreur', async () => {

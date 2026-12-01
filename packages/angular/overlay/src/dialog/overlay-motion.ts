@@ -23,12 +23,18 @@ const numberToken = (element: Element, name: string): number => parseFloat(getCo
 /** Écart de glissement du tiroir : 100 % de sa largeur vers son bord (inversé en écriture de droite à gauche). */
 const slide = (panel: Element, side: 'start' | 'end'): string => `${(side === 'end') === (getComputedStyle(panel).direction !== 'rtl') ? 100 : -100}% 0`;
 
+/** État affiché de `element` (calculé, entrée en cours comprise) pour les propriétés données ; `fallback` quand le style calculé n'en dit rien (jsdom). */
+const shown = (element: Element, fallback: Keyframe): Keyframe =>
+  Object.fromEntries(Object.entries(fallback).map(([name, value]) => [name, getComputedStyle(element).getPropertyValue(name) || value]));
+
 function fadeBackdrop(overlayRef: OverlayRef, kind: Kind, entering: boolean): Animation | undefined {
   const backdrop = overlayRef.backdropElement;
   if (!backdrop) return undefined;
+  const from = entering ? { opacity: 0 } : shown(backdrop, { opacity: 1 });
+  if (!entering) backdrop.getAnimations?.().forEach((animation) => animation.cancel()); // l'entrée en cours ne doit pas rejouer sous la sortie
   // Le CDK ne pose `cdk-overlay-backdrop-showing` (opacité 1) qu'à l'image suivante : posée dès l'entrée, la fin de l'animation retombe sur l'état visible.
   if (entering) backdrop.classList.add('cdk-overlay-backdrop-showing');
-  return lcAnimate(backdrop, entering ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], {
+  return lcAnimate(backdrop, [from, { opacity: entering ? 1 : 0 }], {
     duration: BACKDROP[kind][entering ? 'enter' : 'exit'], easing: 'out', fill: entering ? 'backwards' : 'forwards',
   });
 }
@@ -61,15 +67,18 @@ export function lcDrawerEnter(overlayRef: OverlayRef, side: 'start' | 'end'): vo
 
 /** Sortie d'un dialogue ou d'un tiroir ; se résout à la fin des animations (tout de suite sous mouvement réduit). Le panneau et le voile gardent leur état final jusqu'au retrait. */
 export async function lcOverlayLeave(overlayRef: OverlayRef, kind: Kind, side: 'start' | 'end' = 'end'): Promise<void> {
-  overlayRef.overlayElement.classList.add(LC_OVERLAY_CLOSING_CLASS);
   const panel = panelOf(overlayRef);
+  // Relevé avant de marquer la fermeture et d'annuler l'entrée : la sortie part de ce qui est affiché, sans saut.
+  const panelFrom = panel && (kind === 'dialog' ? shown(panel, { opacity: 1, scale: 1 }) : shown(panel, { translate: '0 0' }));
+  panel?.getAnimations?.().forEach((animation) => animation.cancel());
+  overlayRef.overlayElement.classList.add(LC_OVERLAY_CLOSING_CLASS);
   const animations = [fadeBackdrop(overlayRef, kind, false)];
   if (panel && kind === 'dialog') {
-    animations.push(lcAnimate(panel, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: numberToken(panel, '--lc-dialog-exit-scale') }], {
+    animations.push(lcAnimate(panel, [panelFrom!, { opacity: 0, scale: numberToken(panel, '--lc-dialog-exit-scale') }], {
       duration: '--lc-dialog-exit-duration', easing: '--lc-dialog-exit-easing', fill: 'forwards',
     }));
   } else if (panel) {
-    animations.push(lcAnimate(panel, [{ translate: '0 0' }, { translate: slide(panel, side) }], {
+    animations.push(lcAnimate(panel, [panelFrom!, { translate: slide(panel, side) }], {
       duration: '--lc-drawer-exit-duration', easing: '--lc-drawer-exit-easing', fill: 'forwards',
     }));
   }
