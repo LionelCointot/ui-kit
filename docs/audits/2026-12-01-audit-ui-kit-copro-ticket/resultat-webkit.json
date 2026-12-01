@@ -1,0 +1,563 @@
+{
+  "summary": "Passe complémentaire WebKit (iPhone, iPad) sur les animations du ui-kit et la navigation de copro-ticket, avec contre-vérification",
+  "agentCount": 4,
+  "logs": [
+    "wk-copro : 7 constat(s)",
+    "wk-uikit : 8 constat(s)"
+  ],
+  "result": [
+    {
+      "dimension": "wk-uikit",
+      "coverage": "MOTEUR ET LIMITES. Tout a tourné sous Playwright WebKit sur Linux (UA émulé Version/26.6), pas sous Safari iOS. Ne sont pas mesurables ici et ne sont PAS déclarés conformes : rebond (rubber-band) du défilement iOS, barre d'outils dynamique (dvh/svh), clavier virtuel, vrai défilement tactile et inertie, env(safe-area-inset-*) (simulé en réécrivant les feuilles de style), sélecteur de date natif iOS, focus des boutons au clic (Safari réel ne les focalise pas), geste de retour natif de Safari. Le moteur est plus récent que la cible Baseline 2024 : CSS.supports y prouve peu (scrollend, startViewTransition, ancrage, popover y sont présents ; scrollsnapchange et interpolate-size absents ; le kit a un repli de 800 ms pour scrollend, testé en unitaire, donc conforme à ADR 0009). Gestes : événements pointer synthétiques (mousedown réel pour l'identifiant de pointeur, moves horodatés), pas de toucher réel ; test du défilement de fond fait à la molette dans un contexte non mobile (wheel refusé en WebKit mobile) avec 4000 px de contenu injecté.\\n\\nMESURÉ ET CONFORME (WebKit vs Chromium Pixel 7, mouvement réduit inclus). Feuille, dialogue, tiroir (iPhone 15, Échap clavier réel) : ouverture 550 ms en translate + fondu du voile 300 ms, fermeture ~300 ms (WebKit 305-317 ms, Chromium 291-307 ms), même courbe de positions ; le voile est bien animé sur ::backdrop (opacité du dialogue = 1) ; WebKit rapporte seulement pseudoElement vide pour cette animation (artefact de rapport, pas un défaut). Mouvement réduit WebKit : 0 animation, ouverture et fermeture immédiates, y compris dialogue et tiroir. Rafales ouvrir/fermer (6 cycles à 60 ms, ouvrir-fermer-rouvrir) : état final correct (ouvert, focus dans la feuille) sans erreur page. Focus rendu au déclencheur après Échap (feuille, dialogue, tiroir, vrai toucher, WebKit et Chromium). Geste de fermeture (poignée) : 15 % lent -> ressort 500 ms avec dépassement (45 -> 53 px), 45 % lent -> fermeture, flick 80 px à 1 px/ms -> fermeture, vers le haut -> quasi rigide ; chiffres égaux en Chromium. iPad Pro 11 portrait et paysage : feuille en carte (coins 12 px, clic sur le voile ferme) ; iPhone 15 et SE : feuille, coins 24 px, clic sur le voile ne ferme pas ; paysage iPhone 734x343 : feuille de 316 px. Toasts (3 empilés, iPhone 15, SE, iPad) : entrée lc-toast-in, sortie lc-toast-out, zone sûre basse respectée (simulée 34 px), mouvement réduit sans animation. Accordéon, groupe de navigation repliable (grid-template-rows) : même séquence d'animations, hauteurs finales justes, rafale de 5 clics à 40 ms : parité correcte (cancels 11-18, équivalents Chromium), réduit : hauteur 0 immédiate. Onglets glissants : clic et défilement programmé (smooth, instant, 180 puis 360) : sélection et inert suivent le défilement dans les deux moteurs sans scrollsnapchange ; réduit : instantané. FLIP (Trier, Filtrer, Ajouter, rafale 5x à 60 ms) : trajectoires et positions finales identiques à Chromium ; réduit : 0 animation. Bascule de thème : révélation par ::view-transition-new(root) 450 ms (clip-path) en WebKit comme en Chromium, rafale 6x sans rejet de promesse, réduit : bascule instantanée sans transition de vue (la première bascule de la story, système vers clair, est sans effet visible : pas de capture de la révélation). Tableaux : iPhone 15 en cartes (capture artifacts/s14-wk-iPhone15-data-data-table--phone.png ; les chiffres de s14.js sont inutilisables : sélecteur sur une table masquée), iPad 834 px sans défilement horizontal. Champs : aucun champ saisissable sous 16 px dans 140 stories de forms/data-table (iPhone 15 et iPad Pro 11, sauf forms-password-input--sizes, volontairement 14 px) donc pas de zoom au focus attendu. Dates (ADR 0008, statut « Proposée ») : iPhone 15 et iPad Pro 11 reçoivent le champ natif type=date en mode auto (pointer coarse, hover none), conforme ; calendrier forcé (calendar-mode) : panneau dans la fenêtre, animations lc-pop-fade/lc-pop-move, focus sur un jour, Échap rend le focus au bouton, identique en Chromium, réduit sans animation. Combobox : liste ouverte au toucher, 11 options de 44 px, saisie filtre à 4, choix au toucher ferme, tap dehors ferme, iPhone 15 et SE. Balayage des 38 stories d'animation (WebKit normal, réduit, Chromium) : aucune erreur page, aucun animationcancel/transitioncancel, mêmes nombres de départs d'animations dans les deux moteurs ; ce balayage ne déclenche pas les interactions (dialogue, onglets, etc.), d'où les essais ciblés ci-dessus. Des transitionrun sur color à durée quasi nulle apparaissent en mouvement réduit sous WebKit (jusqu'à 150 dans layout-app-shell) sans animation vivante : bruit, non retenu. Le contrôle des éléments restés semi-transparents après les entrées n'a rien relevé en WebKit, mais sans témoin positif : il n'est pas cité comme preuve. NON COUVERT : transitions de page avec routeur réel, délai clic -> URL et clic pendant la transition (la story Storybook n'a pas de routeur effectif ; à faire dans copro-ticket), messagerie, liste triable, pile de cartes, graphiques. Seulement en revue statique : bande du geste de retour. VIDÉOS (WebKit iPhone 15, dans artifacts) : wk-sheet-open-close-drag.webm, wk-accordion.webm, wk-toasts.webm, wk-tabs-swipe.webm, wk-flip.webm (chemin /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/artifacts/) ; bandes et captures : strip-sheet-open-wk.png, s2-wk-open-t*.png, s8-toasts-*.png, s9-*.png, s14-*.png ; scripts s1 à s25 dans le dossier parent. Aucun fichier de /home/user/ui-kit ni de copro-ticket modifié.",
+      "graphify_queries": [
+        "graphify query \"overlay dialog drawer sheet close animation\" (ui-kit : localise lc-sheet, ios-motion-browser.mjs, stories QA des overlays)",
+        "graphify query \"lc-sheet drag gesture pointer touch-action overscroll safe-area\" (ui-kit : sheet.component.ts, sheet-gesture.ts, page-gesture.ts)",
+        "graphify query \"swipe panels tabs lcSwipePanel scroll-snap pointer\" (ui-kit : LcSwipePanelsComponent, storybook-browser.mjs swipe())",
+        "graphify query \"toggletip max-height 100vh\" (ui-kit : toggletip.component.ts ; résultat tronqué, ligne 16 du CSS lue par grep)"
+      ],
+      "missed": "Requêtes graphify lancées. Dans ui-kit : query « lc-sheet showModal autofocus close button scroll lock overscroll », qui a trouvé sheet.component.ts, ios-motion-browser.mjs et storybook-browser.mjs ; explain « LcSheetComponent » (méthodes show, hide et finish, onNativeClose, plus sheet-presenter.ts) ; query « dialog service scrollStrategy block overflow hidden scroll lock » (LcDialogService.openDialog, dialog.service.ts). Dans copro-ticket : query « lc-sheet dialog drawer usage phone app shell scroll » (scroll-restore.ts, dialog-submit.ts, pages staff). Les lectures de code ont ensuite été ciblées.\n\nCe que l'audit n'a pas relevé :\n1. La carte lc-sheet, à partir de 768 px, ne verrouille pas non plus le défilement, alors que le dialogue et le tiroir CDK le verrouillent à la même largeur. Le comportement change donc selon le chemin, pour un même service.\n2. La spec 2026-12-mouvement-v2 se contredit sur CA-34b : ouvert à la ligne 3 et à la ligne 563, retiré par décision à la ligne 405.\n3. onNativeClose laisse data-closing et l'animation de glissement (fill forwards) sans les nettoyer, parce que hide() sort sur token sans appeler finish() ni slide.cancel(). C'est invisible et la réouverture est propre.\n4. La spec v1 promettait pour la feuille une marge haute avec env(safe-area-inset-top). La v2 l'a remplacée par 92dvh sans le noter comme écart.\n5. L'anneau de focus de WebKit apparaît aussi au clic souris et en carte à 1280 px, pas seulement au toucher.\n\nLimites de cette contre-vérification : Playwright WebKit tourne sous Linux, pas Safari iOS. Il n'y a ni rebond, ni barre d'outils dynamique, ni geste depuis le bord, ni zone sûre réelle, ni appui long. Le geste tactile sur le voile n'est reproduit que sous Chromium, avec CDP dispatchTouchEvent ; synthesizeScrollGesture ne faisait même pas défiler le témoin. Aucun ticket n'a été créé dans copro-ticket. Les scripts et captures sont dans /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/ (v1-focus.js, v2-scroll.js, v2b-copro.js, v3-dblesc.js, v4-sticky.js, v4b-dt.js, v5-misc.js, v5b.js, v6-touch.js, v7-toggletip.js, artifacts/).",
+      "findings": [
+        {
+          "id": "wkui-focus-01",
+          "title": "Anneau de focus visible sur la croix de la feuille après ouverture au toucher (WebKit seulement)",
+          "severity": "mineur",
+          "category": "overlays/focus",
+          "status_doc": "nouveau",
+          "webkit_only": true,
+          "locations": [
+            "packages/angular/overlay/src/sheet/sheet.component.ts (showModal, bouton autofocus)",
+            "packages/angular/overlay/src/sheet/sheet.component.css"
+          ],
+          "claim": "Quand la feuille s'ouvre par un toucher, la croix de fermeture reçoit le focus (autofocus) et WebKit lui applique :focus-visible, donc un anneau de 2 px apparaît à chaque ouverture ; Chromium n'en affiche pas.",
+          "evidence": "overlays-sheet--playground, iPhone 15, WebKit : après .tap() activeElement = bouton .lc-sheet__close, matches(':focus-visible') = true, outline 'solid 2px' ; même résultat après .click(). Chromium Pixel 7 après tap : focus-visible = false, outline 'none'. Capture : artifacts/strip-sheet-open-wk.png (anneau bleu autour de la croix aux images à 200 ms et plus). Mouvement réduit : sans objet (style statique). Limite : moteur Playwright WebKit Linux ; Safari iOS réel non essayé (l'heuristique focus-visible de la plateforme peut différer).",
+          "proposal": "Ne pas donner l'autofocus à la croix sur pointeur grossier, ou neutraliser l'anneau tant que la modalité d'entrée n'est pas le clavier, puis confirmer sur iPhone réel.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/artifacts/strip-sheet-open-wk.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/s3.js"
+          ],
+          "verif": {
+            "id": "wkui-focus-01",
+            "verdict": "partiel",
+            "reason": "nouveau. Le constat tient, mais la condition est fausse : il ne dépend pas du toucher. Sous Playwright WebKit (Linux, pas Safari iOS), la croix est autofocus, puis :focus-visible et un contour plein de 2 px rgb(42,120,214) s'affichent dans tous les cas mesurés : toucher iPhone 15 et iPhone SE, clic souris à 393 px, clic souris à 1280 px (carte) et clavier. Chromium (Pixel 7 et 393 px) n'affiche pas l'anneau au toucher ni au clic, seulement au clavier. Le défaut est donc propre à WebKit et vaut pour tout mode d'ouverture. Aucune spec ni ADR n'en parle : mouvement-ios dit « focus initial inchangé » et CA-S9 impose autofocus. La v2 note ligne 534 que « Safari ne donne pas le focus au bouton cliqué », ce qui explique l'heuristique de WebKit.",
+            "worth_fixing": "a_discuter",
+            "evidence": "Script /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/v1-focus.js. Exemples : wk-iphone15 tap {fv:true, outline 'solid 2px'}, wk-desk1280 click {fv:true}, cr-pixel7 tap/click {fv:false, outline none}, cr-pixel7 keyboard {fv:true}. Capture /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/artifacts/v1-wk-iphone15-tap.png (anneau bleu autour du X). Règle en cause : button.component.css:66 :host(:focus-visible) ; autofocus dans sheet.component.ts (template, lignes du bouton lc-sheet__close)."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wkui-scrolllock-01",
+          "title": "Le défilement du fond n'est pas bloqué sous la feuille, le dialogue et le tiroir",
+          "severity": "important",
+          "category": "overlays/scroll",
+          "status_doc": "nouveau",
+          "webkit_only": false,
+          "locations": [
+            "packages/angular/overlay/src/sheet/sheet.component.css (overscroll-behavior: contain sur le corps seulement)",
+            "packages/angular/overlay/src/dialog, packages/angular/overlay/src/drawer"
+          ],
+          "claim": "Aucun verrou de défilement du document sous un overlay modal : une molette (ou un geste sur le voile) fait défiler la page derrière ; seul le corps de la feuille contient son propre défilement (overscroll-behavior: contain tient). Sur iOS le geste tactile sur le voile fait défiler et rebondir la page derrière, effet plus visible qu'avec une molette.",
+          "evidence": "Page de story rendue scrollable (4000 px injectés). Sheet, dialog et drawer, WebKit (contexte non mobile 393x659, car mouse.wheel est refusé en WebKit mobile) et Chromium : html/body overflow inchangés après ouverture (auto/visible), wheel sur le voile : scrollY 0 -> 400 dans les deux moteurs ; 8 wheel dans le corps de la feuille : scrollY reste 400, corps 273 px (feuille) / 901 px (tiroir) : pas de chaînage. Aucun grep de 'scroll lock' ou 'défilement du fond' dans docs/ ni dans le code du kit (scrollStrategies seulement pour tooltip, menu, combobox). Limite : tactile réel non testé ; contexte non mobile avec contenu injecté.",
+          "proposal": "Verrouiller le défilement du document à l'ouverture d'un lc-sheet (overflow hidden sur la racine, restauré à la fermeture, ou overscroll-behavior sur la racine) et le consigner dans une spec ; confirmer au toucher sur iPhone réel.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/s6.js"
+          ],
+          "verif": {
+            "id": "wkui-scrolllock-01",
+            "verdict": "partiel",
+            "reason": "nouveau (ni spec ni ADR n'en parlent). C'est vrai au téléphone, sous 768 px : la feuille, et le dialogue et le tiroir qu'elle présente, ne verrouillent pas le défilement. Une molette sur le voile fait défiler la page derrière de 500 px, sous WebKit comme sous Chromium. Le défaut n'est donc pas propre à WebKit. C'est faux pour le dialogue et le tiroir à partir de 768 px : ils passent par CDK Dialog, dont la stratégie block par défaut pose cdk-global-scrollblock sur <html> (position fixed, défilement 0 après la molette, dans les deux moteurs). La carte lc-sheet à 834 px, elle, n'est pas verrouillée. Le geste tactile sur le voile est reproduit sous Chromium Pixel 7 (CDP dispatchTouchEvent) : la page défile d'environ 352 px, autant que le témoin sans feuille. Sous WebKit, le geste tactile et le rebond iOS ne sont pas mesurables ici. overscroll-behavior: contain du corps tient (corps en butée à 273, scrollY 0 dans les deux moteurs). Cas réel dans copro-ticket : sur /staff/queue au téléphone, la feuille des filtres est ouverte et une molette sur le voile fait défiler le document de 600 px (WK et CR), car c'est le document qui défile (docH 2088 pour vh 659).",
+            "worth_fixing": "oui",
+            "evidence": "Scripts /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/v2-scroll.js (393 et 834 px, contenu haut dans le flux, sans overflow en ligne), v2b-copro.js (copro-ticket /staff/queue), v6-touch.js (geste tactile CDP avec témoin, plus contain). Exemples : wk-393 dialog {nativeDlg:true} molette → 500 ; wk-834 dialog {htmlCls:'cdk-global-scrollblock', htmlPos:'fixed', cdk:true} → 0 ; wk-834 sheet {nativeDlg:true} → 500 ; CR Pixel7 au toucher, feuille ouverte : 800 → 448, témoin 800 → 447. Le défaut CDK : DIALOG_SCROLL_STRATEGY = createBlockScrollStrategy (@angular/cdk/fesm2022/dialog.mjs:416)."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wkui-safearea-01",
+          "title": "Zones sûres : tabbar, toasts et composeur les gèrent, pas les pieds de feuille, dialogue et tiroir ; aucun consommateur ne pose viewport-fit=cover",
+          "severity": "mineur",
+          "category": "layout/safe-area",
+          "status_doc": "decision_a_revoir",
+          "webkit_only": false,
+          "locations": [
+            "packages/angular/overlay/src/sheet/sheet.component.css (aucun env())",
+            "packages/angular/layout/src/app-shell/app-tabbar.component.css:13",
+            "packages/angular/feedback/src/toast/toast-outlet.component.css:6",
+            "packages/angular/forms/src/message-composer/message-composer.component.css:78",
+            "copro-ticket/frontend/src/index.html:8 (viewport sans viewport-fit=cover)"
+          ],
+          "claim": "Le kit utilise env(safe-area-inset-*) à quatre endroits mais pas dans la feuille, le dialogue ni le tiroir (présentés par lc-sheet) ; de plus copro-ticket déclare son viewport sans viewport-fit=cover, donc env() vaut 0 selon la spécification et ces règles sont inertes (latent). Dès que viewport-fit=cover sera ajouté (PWA : manifest.webmanifest existe), les boutons du bas des overlays passeront sous l'indicateur d'accueil.",
+          "evidence": "Simulation, pas une mesure du moteur : env(safe-area-inset-bottom) réécrit en 34 px dans les feuilles de style (script lib.js simulateSafeArea). iPhone 15 WebKit : toasts bottomGap = 34 px (gèrent la zone) ; feuille : dlg.bottom = 659 = innerHeight, padding-bottom 0, bouton Annuler à 12 px du bas ; tiroir et dialogue : 20 px du bas, donc dans la zone de 34 px de l'indicateur. Feuille en paysage iPhone (734x343) : left 0, right 734, sans marge latérale pour l'encoche. Un seul style réécrit contenait des insets pour la feuille (aucun). Mouvement réduit : sans objet. Limite : Playwright n'émule pas env() ; Safari réel non essayé.",
+          "proposal": "Trancher : soit ajouter viewport-fit=cover côté application et max(var(--lc-sys-space-*), env(safe-area-inset-bottom)) au pied et aux côtés de lc-sheet, soit retirer les env() devenus inertes. À consigner dans une spec ou un ADR.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/artifacts/s9-overlays-sheet--playground.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/artifacts/s8-toasts-wk.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/s9.js"
+          ],
+          "verif": {
+            "id": "wkui-safearea-01",
+            "verdict": "confirme",
+            "reason": "nouveau. Tout est vérifié dans le code. On trouve env(safe-area-inset-*) dans quatre fichiers : toast-outlet, app-tabbar, ui-angular.css (--lc-shell-tabbar-space) et message-composer. Il n'y en a aucun dans sheet.component.css, dialog.component.css ni drawer.component.css, et le jeton --lc-sheet-max-height vaut 92dvh, sans zone sûre. copro-ticket/frontend/src/index.html déclare viewport sans viewport-fit=cover, et le manifeste est en display standalone. Les env() du kit et ceux de copro-ticket (staff-ticket-page, request-conversation, summary-bar) valent donc 0 aujourd'hui : c'est latent. La conséquence n'est mesurée qu'en simulation : avec un bas réécrit à 34 px, les boutons du pied de la feuille restent à 12 px du bas de l'écran (padding space-3), donc sous l'indicateur d'accueil dès que cover sera posé. Le seul consommateur vérifié est copro-ticket : syndeo ne consomme pas le kit. À noter : la spec v1 (mouvement-ios, ligne 100) promettait une marge haute « plus env(safe-area-inset-top) » pour la feuille, et la v2 l'a retirée.",
+            "worth_fixing": "a_discuter",
+            "evidence": "Script /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/v5-misc.js, iPhone 15 avec zone sûre simulée : {vh:659, dialogBottom:659, footerPadBottom:'12px', gapToBottom:12}. Recherche « grep safe-area » dans packages/angular : seulement toast-outlet.component.css:6-19, app-tabbar.component.css:13/38, ui-angular.css:309, message-composer.component.css:78/137. packages/tokens/src/components/motion.tokens.json:98 donne max-height 92dvh. Aucune occurrence de viewport-fit dans les deux dépôts (docs et sources)."
+          },
+          "statut": "confirme"
+        },
+        {
+          "id": "wkui-vh-01",
+          "title": "Le toggletip dimensionne sa hauteur max avec 100vh (hauteur de grande fenêtre sur Safari iOS)",
+          "severity": "mineur",
+          "category": "overlays/viewport-units",
+          "status_doc": "nouveau",
+          "webkit_only": true,
+          "locations": [
+            "packages/angular/overlay/src/toggletip/toggletip.component.css:16"
+          ],
+          "claim": "max-height: calc(100vh - 2 * var(--lc-sys-space-2)) ; partout ailleurs le kit emploie 100dvh. Sur Safari iOS 100vh vaut la hauteur sans barre d'outils : le toggletip peut dépasser la zone visible quand la barre d'adresse est affichée.",
+          "evidence": "Constat statique (grep des unités vh dans packages/angular/**/*.css : seule occurrence de 100vh, les autres sont en dvh). Non mesuré : Playwright WebKit n'a pas de barre d'outils dynamique, vh et dvh y sont égaux. Mouvement réduit : sans objet.",
+          "proposal": "Remplacer 100vh par 100dvh dans toggletip.component.css, comme dans le reste du kit (dvh est dans Baseline 2024).",
+          "artifacts": [],
+          "verif": {
+            "id": "wkui-vh-01",
+            "verdict": "refute",
+            "reason": "nouveau pour la ligne de code, mais l'effet annoncé est réfuté par la mesure. La ligne toggletip.component.css:16 contient bien max-height: calc(100vh - 2*space-2), une incohérence avec le 100dvh du reste du kit. Mais ce n'est pas elle qui borne le panneau. Avec 2000 px de contenu injecté à 393x659, le toggletip mesure 495 px, de top 164 à bottom 659 = innerHeight, dans WebKit comme dans Chromium. La hauteur vient de la boîte flexible du CDK (bounding-box style.height 495px, pane max-height 100 %), calculée à partir de la fenêtre (innerHeight). Après retrait de la règle (max-height:none !important), la mesure est identique : 495 px. Sur iOS, innerHeight suit la barre d'outils, donc la règle 100vh n'est pas la contrainte active. Le comportement réel sous Safari iOS (barre dynamique) n'est pas mesurable ici.",
+            "worth_fixing": "non",
+            "evidence": "Script /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/v7-toggletip.js. webkit : {innerHeight:659, tH:495, tBottom:659, maxH:'643px', bbInline:'495px|'}, puis sans max-height {tH:495, maxH:'none'} ; chromium identique. Le directive toggletip.directive.ts:47 utilise flexibleConnectedTo().withPush(true), avec les dimensions flexibles par défaut."
+          },
+          "statut": "refute"
+        },
+        {
+          "id": "wkui-userselect-01",
+          "title": "user-select: none sans préfixe -webkit- (bouton, avatar, cadre de champ)",
+          "severity": "mineur",
+          "category": "css/prefixes",
+          "status_doc": "nouveau",
+          "webkit_only": true,
+          "locations": [
+            "packages/angular/src/lib/button/button.component.css:36",
+            "packages/angular/src/lib/avatar/avatar.component.css:33",
+            "packages/angular/forms/src/shared/field-frame.css:129"
+          ],
+          "claim": "Les trois occurrences de user-select: none n'ont pas de -webkit-user-select ; la fiche locale modern-web-guidance (ui-behaviors/drag.md) recommande les deux. La cible Baseline 2024 contient des Safari antérieurs à la prise en charge du non préfixé, où l'appui long sur un bouton ou un texte du champ pourrait sélectionner le texte.",
+          "evidence": "Non reproduit : le moteur Playwright WebKit (UA Version/26.6) accepte les deux (CSS.supports('user-select','none') et '-webkit-user-select' : true ; computed none). Le constat repose sur la fiche locale et sur la cible ADR 0009, pas sur une mesure. Le geste de la feuille utilise touch-action: none sur la poignée mais aucune règle user-select.",
+          "proposal": "Ajouter -webkit-user-select: none à côté des trois règles, et sur la poignée et l'en-tête de lc-sheet ; à confirmer sur un Safari 17 ou 18 réel avant de passer en revue.",
+          "artifacts": [],
+          "verif": {
+            "id": "wkui-userselect-01",
+            "verdict": "refute",
+            "reason": "nouveau, mais réfuté pour ce qui est livré. Dans les sources (button.component.css:36, avatar.component.css:33, field-frame.css:129), user-select: none n'a effectivement pas de -webkit-. En revanche, la construction Angular ajoute le préfixe. Le paquet dist, la copie installée dans copro-ticket et les styles servis par Storybook contiennent tous '-webkit-user-select:none;user-select:none'. À l'exécution sous WebKit, le bouton lc-button calcule webkitUserSelect 'none'. Le texte cité de modern-web-guidance (drag.md:9 et 118) existe bien, mais il est respecté dans ce qui est livré.",
+            "worth_fixing": "non",
+            "evidence": "Script /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/v5b.js : [{cls:'lc-button…', wus:'none', us:'none', styleHasPrefix:true}]. Grep dans /home/user/ui-kit/dist/ui-angular/fesm2022/lionelcointot-ui-angular.mjs : 2 bouton et 2 avatar en '-webkit-user-select:none;user-select:none' ; lionelcointot-ui-angular-forms.mjs : 10 (field-frame) ; même résultat dans /home/user/copro-ticket/frontend/node_modules/@lionelcointot/ui-angular/fesm2022/."
+          },
+          "statut": "refute"
+        },
+        {
+          "id": "wkui-dblesc-01",
+          "title": "Double Échap rapide : feuille fermée sans animation, avec data-closing, translate et une animation résiduels",
+          "severity": "mineur",
+          "category": "overlays/escape",
+          "status_doc": "deja_documente",
+          "webkit_only": false,
+          "locations": [
+            "packages/angular/overlay/src/sheet/sheet.component.ts (hide, onNativeClose)",
+            "docs/specs/2026-11-mouvement-ios.md écart 6"
+          ],
+          "claim": "Un second Échap à 40 ms ferme le dialogue natif sans passer par la sortie animée (écart 6, écrit pour Chrome, vrai aussi sous WebKit) ; la feuille reste fermée mais garde data-closing, translate '0px <hauteur>px' et une animation 'running' jusqu'à la prochaine ouverture.",
+          "evidence": "overlays-sheet--playground, double Échap clavier à 40 ms : WebKit {open:false, closing:true, translate:'0px 606px', anims:1, h:0} ; Chromium {open:false, closing:true, translate:'0px 772px', anims:1}. Réouverture ensuite correcte dans les deux (open true, closing false, translate none, modal true), Échap simple puis croix fonctionnent ensuite. Dialogue et tiroir : élément retiré du DOM, aucun résidu, réouverture correcte (WebKit, Chromium). Aucun effet visible, closed émis une seule fois non vérifié (sortie non observable depuis la story). Mouvement réduit : non mesuré (la fermeture y est déjà immédiate).",
+          "proposal": "Aucune action urgente ; nettoyer data-closing et l'animation dans onNativeClose si l'on veut un état propre.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/s4.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/s25.js"
+          ],
+          "verif": {
+            "id": "wkui-dblesc-01",
+            "verdict": "partiel",
+            "reason": "deja_documente (écart 6 de 2026-11-mouvement-ios : un second Échap non annulable ferme sans animation). C'est reproduit sous WebKit (393 px et iPhone 15) comme sous Chromium. Avec un second Échap à 40, 150 ou 250 ms, WebKit émet un cancel avec cancelable=false, puis close environ 3 ms après. La feuille disparaît au milieu de la sortie : à 40 ms, translate vaut 28 px sur 644. Même à 250 ms, la fin de la sortie (300 ms) est coupée. Deux détails de l'affirmation sont inexacts. L'animation n'est pas « running jusqu'à la prochaine ouverture » : elle finit sa course, puis reste en 'finished/forwards' avec data-closing et translate '0px 644px' (dialog fermé, donc invisible). La réouverture est propre : data-closing retiré, aucune animation, top 56. Le mouvement réduit n'est pas touché, car le premier Échap ferme tout de suite. La cause dans le code : onNativeClose incrémente token, si bien que hide() sort sans appeler finish(), et ni data-closing ni slide.cancel() ne sont nettoyés. Sur iOS, Échap demande un clavier physique.",
+            "worth_fixing": "non",
+            "evidence": "Script /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/v3-dblesc.js, avec dialog.getAnimations() et les événements cancel/close horodatés. WK gap=40 : '1185 cancel(cancelable=true,prevented=true) | 1231 cancel(cancelable=false) | 1236 close' ; à +80 ms {closing:true, translate:'0px 28.6px', dlgAnims:['running/forwards']} ; à +1,2 s {closing:true, translate:'0px 644px', dlgAnims:['finished/forwards']} ; réouvert {closing:false, dlgAnims:[], top:56}. CR gap=40 : même profil. WK réduit : un seul cancel puis close, aucun reliquat."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wkui-backgesture-01",
+          "title": "Bande du geste de retour du kit face au geste de retour natif de Safari iOS : jamais essayée",
+          "severity": "important",
+          "category": "layout/page-transitions",
+          "status_doc": "deja_documente",
+          "webkit_only": true,
+          "locations": [
+            "packages/angular/layout/src/page-transitions/page-transitions.directive.ts:346-377 (bande data-lc-page-edge, pointeur non souris)",
+            "docs/specs/2026-12-mouvement-v2.md CA-34b (retiré le 2026-11-29)",
+            "docs/adr/0011-systeme-de-mouvement.md (« À surveiller »)"
+          ],
+          "claim": "La directive capture les pointeurs tactiles sur une bande de bord pour son propre retour animé, là où Safari iOS déclenche son retour natif depuis le bord ; double animation ou geste volé possibles. Le critère est ouvert et le test sur iPhone réel n'a jamais eu lieu.",
+          "evidence": "Non mesurable ici : Playwright WebKit Linux n'a ni geste de bord natif ni historique tactile. Relevé statique du code et des specs (CA-34b, cas limite 'Safari iOS' du §6 de mouvement-v2). L'essai de page dans Storybook (layout-app-shell--animation) n'a pas de routeur réel (pathname constant, copie et voile jamais créés) : aucune mesure de transition de page n'est donc présentée ; à faire dans copro-ticket.",
+          "proposal": "Garder CA-34b comme risque iOS ouvert dans la spec ; un passage sur iPhone réel reste la seule preuve possible (écran de copro-ticket avec profondeur de page).",
+          "artifacts": [],
+          "verif": {
+            "id": "wkui-backgesture-01",
+            "verdict": "partiel",
+            "reason": "deja_documente et decision_a_revoir. Le risque est écrit dans l'ADR-0011 (« À surveiller : le geste de retour natif de Safari iOS (double animation possible) ») et dans la spec 2026-12-mouvement-v2, ligne 323. Dire que « le critère est ouvert » est inexact, ou plutôt la spec se contredit : la ligne 405 dit CA-34b « retiré des critères le 2026-11-29, décision de l'utilisateur » (aucun test manuel), alors que le statut (ligne 3) et la ligne 563 disent « CA-34b ouvert / reste ouvert ». « Jamais essayé » ne repose que sur ces documents (ligne 563). Le code est conforme à la description : bande .lc-shell__edge en position fixed au bord gauche, sous 768 px seulement (app-shell.component.css:243), avec pointeurs non souris et setPointerCapture (page-transitions.directive.ts:346-377). Le conflit avec le geste natif n'est pas vérifiable sans iPhone réel : Playwright WebKit n'a ni balayage depuis le bord ni geste système. Nuance : copro-ticket est une PWA en display standalone, où Safari n'a pas de retour par balayage. Le conflit ne concerne que l'usage dans l'onglet du navigateur.",
+            "worth_fixing": "a_discuter",
+            "evidence": "/home/user/ui-kit/docs/specs/2026-12-mouvement-v2.md lignes 3, 323, 358, 405, 457, 563 ; /home/user/ui-kit/docs/adr/0011-systeme-de-mouvement.md (section Conséquences, « À surveiller ») ; /home/user/ui-kit/packages/angular/layout/src/app-shell/app-shell.component.ts:79 (div data-lc-page-edge) ; /home/user/copro-ticket/frontend/public/manifest.webmanifest (display standalone). Aucun script : non mesurable dans cet environnement."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wkui-limits-01",
+          "title": "Limite connue partiellement levée : titre et première colonne collants de lc-table prouvés sous WebKit",
+          "severity": "mineur",
+          "category": "data/table",
+          "status_doc": "deja_documente",
+          "webkit_only": false,
+          "locations": [
+            "CLAUDE.md du ui-kit (« Limites connues », titre des tableaux collant prouvé sous Chromium seulement)",
+            "packages/angular/data/src/data-table/data-table.component.css:185-199"
+          ],
+          "claim": "Le titre (<caption> en position: sticky) et la première colonne de lc-table restent fixes pendant le défilement horizontal sous WebKit comme sous Chromium. Le titre de lc-data-table n'est pas vérifié : il est masqué (position absolute) dans les stories testées.",
+          "evidence": "iPad en largeur 520 px (défilement 486 -> 676 px), data-table--playground : caption et première cellule à left 17 avant, après scrollLeft 150 et en fin de course (190) : identique en WebKit et Chromium ; caption position sticky. data-data-table--playground : caption masquée (absolute) donc non prouvé ; data-tree-table ne déborde pas à 520 px. Pas de surprise sur iPad Pro 11 à 834 px : le tableau (800 px) tient. Mouvement réduit : sans objet.",
+          "proposal": "Mettre à jour la phrase des limites connues (preuve WebKit pour lc-table), garder la réserve pour lc-data-table avec titre visible.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/s16.js"
+          ],
+          "verif": {
+            "id": "wkui-limits-01",
+            "verdict": "confirme",
+            "reason": "deja_documente (la limite du CLAUDE.md du kit est levée en partie pour lc-table). Mesure sous Playwright WebKit (Linux, 520 px, hasTouch) et sous Chromium. Pour lc-table, le titre <caption> en sticky et la première colonne restent fixes (delta 0), pendant qu'une cellule témoin non collante se déplace : -132 px dans data-table--external-sorting (scrollLeft 132) et -116 px dans data-table--selection-and-tones (scrollLeft 118). Les résultats sont identiques dans les deux moteurs. Les autres histoires lc-table ne prouvent rien : témoin immobile, ou première colonne déjà hors champ dans states. Pour lc-data-table, sur 3 des 8 histoires vérifiées à 800 px (playground, active-filters, server-source), le titre porte la classe lc-data-table__hidden en position absolute : il n'est pas vérifiable. Sa première colonne n'est pas collante (delta -150). À 520 px, il n'a pas de défilement horizontal. Mesure faite par scrollLeft programmatique, pas par défilement tactile iOS.",
+            "worth_fixing": "oui",
+            "evidence": "Scripts /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-uikit/verif/v4-sticky.js (avec cellule témoin) et v4b-dt.js. wk external-sorting {cw:486, sw:676, scrollLeft:132, capInfo.pos:'sticky', td0Pos:'sticky', delta:{cap:0, td0:0, ctrl:-132}} ; wk selection-and-tones {delta:{cap:0, td0:0, ctrl:-116}} ; data-data-table 800 px {cap.cls:'lc-data-table__caption lc-data-table__hidden', pos:'absolute', delta:[0,-150,0]}. CSS : data-table.component.css:185-199, table.component.css:31-40. worth_fixing = mettre à jour la ligne « Limites connues » du CLAUDE.md du kit."
+          },
+          "statut": "confirme"
+        }
+      ]
+    },
+    {
+      "dimension": "wk-copro",
+      "coverage": "Moteurs : Playwright 1.63, WebKit (UA Safari 26.6 sous Linux, rendu logiciel) pour iPhone 15, iPhone SE, iPad Pro 11 ; Chromium Pixel 7 comme témoin. Les mesures de fluidité ont été refaites à deviceScaleFactor 1 et avec une boucle rAF nue (perf2.js) pour écarter l'effet de la résolution ×3 et de l'outillage. Comptes : camille.roux pour le dépôt de demande, parcours copropriétaire et geste ; marc.delorme pour la file, le ticket et la feuille de traitement ; ines.carpentier ouverte en reconnaissance seulement ; sophie.bertrand (responsable, compte du jeu demo/directory.json, même mot de passe) UNIQUEMENT parce que marc et inès ne voient ni Paramétrage, ni Ouverture des copropriétés, ni Journal d'audit (garde headOnlyMatch). Aucune écriture dans les paramètres. Données créées : une seule demande n° 10 « Test audit WebKit : ampoule grillée dans le hall » (avec photo PNG), prise en charge par marc.delorme (statut passé de Reçue à Lue) ; la requalification a été ouverte et mesurée mais pas enregistrée. Les autres tickets (dont un « Test d'affichage <img …> ») ne sont pas de moi et n'ont pas été touchés.\\n\\nParcours couverts et sans défaut relevé (WebKit, avec témoin Chromium) : connexion copropriétaire et personnel ; accueil ; liste de demandes en cartes ; détail ; retour par le bouton « Retour à … » et par history.back() (popstate puis replaceState, copie et voile retirés à la fin, aucune animation restée en vol, aucun défilement horizontal) ; dépôt avec photo (sélecteur de fichier, miniature, récapitulatif, envoi) ; file de traitement (tableau en cartes) et feuille « Filtres » ; ticket et feuille d'informations (ouverture 100 à 500 ms, fermeture par Fermer, Échap et history.back(), focus rendu au bouton d'origine, clic sur Fermer à 40, 120, 300 et 700 ms toujours efficace ; le clic sur le fond de la feuille ne ferme pas sur téléphone, ce que le code documente : sheet.component.ts ligne 29) ; onglets Gérer, Demande, Photos, Historique et onglets Listes, Délais, Cabinet du paramétrage (aucun saut, un seul panneau visible) ; notifications ; menu « Plus » avec la bascule de thème ; navigation rapide : rafale de 3 onglets en 120 ms (11 transitioncancel sur les indicateurs, même nombre sous Chromium, état final propre), double clic sur une carte (une seule navigation), clic puis history.back() après 150 ms, retour puis clic après 80 ms (aucune navigation bloquée). Restauration du défilement : accueil défilé à 900 px, onglet, retour = 900 px rétabli (0 → 329 → 900 en 190 ms, comportement identique sous Chromium) ; file du personnel défilée à 400 px, ticket, bouton Retour = 400 px. iPhone SE et iPad Pro 11 : 13 écrans balayés (sweep1.js), pas de défilement horizontal, contenu final à 12 px au-dessus de la barre d'onglets sur iPhone SE. Mouvement réduit WebKit : aucune copie ni voile de page, feuille ouverte à sa position finale à la première image, aucune View Transition ; WebKit y crée en plus une quarantaine de transitions visibility de 0,01 ms sur les icônes SVG (Chromium : aucune), sans effet visible.\\n\\nPetits constats non retenus : transitioncancel sur l'opacité de .lc-shell__title lors d'un changement d'onglet (WebKit seulement, 1 occurrence) ; bruit console « 401 sur /api/v1/me » avant connexion (même chose sous Chromium) ; les « due to access control checks » vus lors de goto() sont des requêtes interrompues par ma navigation, non reproduits ensuite.\\n\\nCe qui n'est pas mesurable ici, à faire sur un iPhone réel : clavier virtuel (recouvrement d'un champ, visualViewport), zone sûre et encoche (env() vaut 0 sous Playwright), geste de retour natif de Safari iOS et sa cohabitation avec la bande de 20 px du kit (ADR 0011 « À surveiller », CA-34b retiré le 2026-11-29 : deja_documente), glisser de la poignée d'une feuille au vrai doigt (setPointerCapture neutralisé dans mes simulations), exactitude de la fluidité (ce WebKit est celui de Linux en rendu logiciel, pas Safari iOS ; les écarts de wk-copro-1 à 3 sont à confirmer par la chronologie de Web Inspector). Constat de méthode : la spec 2026-12-tests-mouvement (O4, lignes 30 et 38) disait WebKit indisponible dans ce conteneur ; il y est disponible, le lanceur tools/qa/launch.mjs --browser webkit peut donc y tourner. Premiers numéros écartés après contrôle : délai clic vers URL de 545 à 883 ms (attente de Playwright, réel 2 à 110 ms), clic « Fermer après 60 ms » sans effet (cible mouvante, réel : efficace), « tap sur le fond » (état de départ pollué ; rejoué proprement).\\n\\nRequêtes graphify : copro-ticket : « navigation transition view transition router animation » ; « view transition navigation animation shell route » ; « safe-area-inset bottom tab bar composer keyboard visualViewport » ; « install prompt button Installer l'application banner » (bande pleine largeur voulue, aucun défaut). ui-kit : « lcPageTransitions page stack clone back gesture » (a localisé page-transitions.directive.ts, lignes lues 1 à 430) ; « lc-sheet backdrop click close dismiss » ; « lc-theme-toggle startViewTransition circular reveal ». Lectures brutes seulement sur des lignes déjà localisées. Documents lus : mouvement-ios (en entier), ADR 0011 (en entier), ADR 0009 (début) et extraits ciblés de 2026-12-mouvement-v2, 2026-12-tests-mouvement et 2026-12-mouvement-complements par grep (pas de relecture intégrale de ces trois derniers). Tous les scripts, vidéos WebKit et témoins Chromium, bandes de captures (strip-*.png) et captures sont sous /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/ et artifacts/ (vidéos : video-resident-wk, video-resident-wkr, video-resident-ch, video-staff-wk, video-staff-wkr, video-staff-ch, video-sheet-wk, video-sheet-wkr, video-sheet-ch, video-sheet-tabs-wk, video-sheet-tabs-ch, video-create-wk, video-create-wkr, video-create-ch, video-qualify-wk, video-theme-wk, video-theme-ch).\"",
+      "graphify_queries": [
+        "copro-ticket: navigation transition view transition router animation",
+        "copro-ticket: view transition navigation animation shell route",
+        "copro-ticket: safe-area-inset bottom tab bar composer keyboard visualViewport",
+        "copro-ticket: install prompt button Installer l'application banner",
+        "ui-kit: lcPageTransitions page stack clone back gesture",
+        "ui-kit: lc-sheet backdrop click close dismiss",
+        "ui-kit: lc-theme-toggle startViewTransition circular reveal"
+      ],
+      "missed": "Graphify queries run first, as required. In ui-kit: 'theme toggle view transition circular reveal' (located theme-toggle-browser.mjs, page-transitions-browser.mjs); 'disclosure grid-template-rows transition' (disclosure.component.ts, disclosure acceptance stories); 'page transitions directive edge swipe reduced motion' (page-transitions.directive.ts, reduced-motion.ts, LcPageTransitionsDirective). In copro-ticket: 'visualViewport keyboard request detail page' (request-detail-page.component.ts, RequestDetailStore); 'new request wizard scroll step' (new-request-page.component.ts .advance/.show, scroll-restore.ts); 'interactive-widget visualViewport keyboard viewport meta' (no useful hit, so I fell back to grep). Cross-cutting point the claims miss: findings 1, 2 and 3 share one cause. Playwright's WebKit 26.6 Linux build pays a paint cost that grows with DSF (DSF 1 roughly halves the gaps), while Chromium at the same DSF 3 (iPhone 15 device) stays at 16-20 ms. It shows up even with no transition (reduced motion) and on a bare page. These three findings therefore show 'WebKit Linux headless', not Safari iOS; only a check on a real iPhone (or the iOS simulator) would settle them. Also seen: in WebKit, transitionrun (176 ms) comes 125 ms before transitionstart (301 ms) on the disclosure, from the same long frame. My scripts (no ticket created) are in /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/verif/ : theme-v.js, disc-v.js, perf2.js, swipe-v.js, create-v.js, create-v2.js.",
+      "findings": [
+        {
+          "id": "wk-copro-1",
+          "title": "Bascule de thème sous WebKit : page figée environ 600 ms, puis changement d'un coup, sans cercle",
+          "severity": "important",
+          "category": "animation-theme",
+          "status_doc": "nouveau",
+          "webkit_only": true,
+          "locations": [
+            "/home/user/ui-kit/packages/angular/src/lib/theme-toggle/theme-toggle.component.ts",
+            "/home/user/ui-kit/docs/specs/2026-12-mouvement-v2.md (d37, CA-29, lignes 246 et 397)",
+            "/home/user/ui-kit/docs/adr/0011-systeme-de-mouvement.md (décision 4)"
+          ],
+          "claim": "WebKit 26.6 expose document.startViewTransition, donc le kit lance la révélation circulaire. Elle ne se voit pas : pendant ≈ 600 ms le thread principal est bloqué, l'ancien thème reste affiché, puis le nouveau apparaît en une seule image. Chromium montre un cercle qui grandit pendant 450 ms.",
+          "evidence": "theme3.js (colorScheme dark, tap sur « Thème », 3 essais de contrôle). WebKit DPR 3 : vt.ready à +31 ms, vt.finished à +780 ms ; animate(clip-path, 450 ms) appelé à t=6182 mais animation.ready et finish tous deux à t=6855 ; clip-path calculé = circle(0px) à 6184 puis none à 6855, aucune valeur intermédiaire ; intervalle setInterval(5 ms) avec un trou de 638 ms au démarrage (donc thread principal bloqué, pas seulement rendu en pause). WebKit DPR 1 : trou de 597 ms, même séquence. Chromium DPR 1 : trou de 18 ms, 30 valeurs de clip-path de 0 px à 526 px, ready à +32 ms, finish à +475 ms. Vidéo : luminance moyenne 32 → 182 en UNE image (25 i/s) sous WebKit, contre 55 → 88 → 125 → 163 → 170 sur 4 images sous Chromium. Mouvement réduit : aucun appel à startViewTransition (conforme à la spec). Triple clic rapide : WebKit enchaîne 2 transitions et finit sur le bon thème ; Chromium n'en lance qu'une (comportement documenté en T12).",
+          "proposal": "La spec ne prévoit le repli instantané que si l'API est absente ; elle ne prévoit pas une API présente mais qui gèle la page. Confirmer sur un iPhone réel (Web Inspector, onglet Chronologie) : la cause peut tenir au rendu logiciel de ce Linux. Si confirmé, garder le repli instantané sous WebKit (détection du moteur ou durée de ready mesurée) et ajouter un test WebKit au banc de theme-toggle-browser.mjs. La spec des tests de mouvement (CA-6) prévoit déjà une première passe WebKit : y ajouter ce cas.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/theme3.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/theme2.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/video-theme-wk/page@ed827c836c95bde1b21a69f9f31ddd7f.webm",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/video-theme-ch/page@bb98823f03ccd1285e01978affddc5a3.webm",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/theme-wk-strip.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/theme-ch-strip.png"
+          ],
+          "verif": {
+            "id": "wk-copro-1",
+            "verdict": "partiel",
+            "reason": "Reproduced in a fresh context, but only in Playwright's WebKit 26.6 Linux build, not on Safari iOS. Classification: nouveau, as a hypothesis to check on a device. ADR 0009/0011 and CA-29 plan the View Transitions path only with a fallback, and nothing in them covers this case. On the app page (iPhone 15, DSF 3) the circle never shows: the clip-path goes from circle(0) straight to none, with ready and finish in the same millisecond. The page freezes for 285 to 524 ms, not about 600 ms: 506 ms on the 5 ms timer and 524 ms on rAF at DSF 3, 285/308 ms at DSF 1. The film strip (theme-wk-strip.png) does show dark, dark, then light in one image, with no circle. Controls: (a) without startViewTransition (addInitScript) the switch costs 17 ms, so the cost comes from the View Transition snapshot, not from applying the theme. (b) Chromium with the same iPhone 15 device (DSF 3) shows 30 clip-path values and an 18 ms rAF gap, so the defect follows the engine, not the pixel density. (c) On a bare page with the same API, WebKit already drops frames (254 ms rAF gap, 5 values, 46 ms timer gap), so the 'main thread blocked' framing only holds on the app page. (d) Under reduced motion there is no View Transition call and the switch is instant, as CA-29 requires. Since the cost grows with DSF and this build has no GPU compositing, nothing proves the same behaviour on an iPhone.",
+            "worth_fixing": "a_discuter",
+            "evidence": "verif/theme-v.js. WebKit vt DSF3: vt ready+39 finished+595, anim ready=finish=6438, maxIntervalGap 506, maxRafGap 524, 3 distinct values. WebKit vt DSF1: gap 285/308, 1 intermediate value. WebKit novt: interval gap 17. WebKit bare page: rafGap 254, 5 values. Chromium iPhone 15 DSF3: 30 values, rafGap 18. Chromium bare page: 30 values, rafGap 17. Film strip artifacts/theme-wk-strip.png checked by eye."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wk-copro-2",
+          "title": "Dépliage de lc-disclosure (grid-template-rows) saccadé sous WebKit : 2 à 5 hauteurs au lieu de 17",
+          "severity": "important",
+          "category": "animation-hauteur",
+          "status_doc": "nouveau",
+          "webkit_only": true,
+          "locations": [
+            "/home/user/ui-kit/packages/angular/layout/src/disclosure/disclosure.component.css",
+            "/home/user/ui-kit/docs/specs/2026-11-mouvement-ios.md (CA-H1, limites section 12 : « prouvés en Chromium seulement »)",
+            "/home/user/copro-ticket/frontend/src/app/features/staff (feuille d'informations du ticket, bouton « Requalifier »)"
+          ],
+          "claim": "Dans la feuille d'informations d'un ticket (personnel), « Requalifier » déplie la zone par une transition sur grid-template-rows. La transition démarre et se termine bien sous WebKit (transitionrun, transitionstart, transitionend au bon moment), mais elle ne rend que quelques images : le dépliage paraît abrupt, ce que la spec iOS voulait justement corriger.",
+          "evidence": "disc1.js, hauteur scrollHeight du corps de la feuille échantillonnée à chaque image. WebKit DPR 1 : 5 hauteurs distinctes en 268 ms (668 → 847 → 1034 → 1246 → 1247). WebKit DPR 3 : 3 hauteurs (668 → 1139 → 1247), transitionstart décalé de 139 ms après transitionrun. Chromium DPR 1 : 17 hauteurs sur 283 ms (694 → 1223, courbe régulière). qual2.js (DPR 3) donnait déjà 509 → 1013 → 1088 sous WebKit contre 485 → 634 → 740 → 814 → 870 → 913 sous Chromium. Les changements d'onglet de la feuille (Gérer, Demande, Photos, Historique) n'ont aucune animation ni saut de hauteur sous WebKit. Confiance moyenne : le coût de mise en page à chaque image est amplifié par le rendu logiciel de ce Linux.",
+          "proposal": "Mesurer sur iPhone réel. Si le saccadé se confirme, essayer une hauteur animée par transform/opacity sur une enveloppe ou limiter la surface relayoutée (contain: layout sur la région), et ajouter un critère WebKit à CA-H1 (nombre de hauteurs distinctes sur la durée).",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/disc1.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/qual2.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/video-sheet-tabs-wk/page@ecdef50ee5ffd6acded887ccf4c53146.webm",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/video-sheet-tabs-ch/page@afdafd45ac1632e0748211d5aa30ee41.webm",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/qualify-wk-requalifier.png"
+          ],
+          "verif": {
+            "id": "wk-copro-2",
+            "verdict": "partiel",
+            "reason": "The few rendered heights reproduce: 3 distinct heights at DSF 3 and 7 at DSF 1, against 19 in Chromium. But the cause is not the grid-template-rows transition. Seeking the paused WebKit transition (currentTime stepped from 0 to 300 ms) gives a monotonic, correct curve: 0, 74, 304, 454 … 747 px. So WebKit interpolates the property properly. What falls is the frame rate: rAF gaps of 136 to 157 ms during the opening at DSF 3, 56 ms at DSF 1. The body's opacity, which runs in parallel, also shows only 3 values, so every animation is starved, not only the height. This points to the paint cost of the headless Linux build, not proven on an iPhone. Classification: nouveau as an observation in this build, not a defect of the kit. The cited limit ('prouvés en Chromium seulement', mouvement-ios spec) covers gesture and hover, not the animated height. The 'visibility décalée non vérifiée sous Safari iOS' limit stays open. Under reduced motion there is no transition and the final state arrives in one image, as CA-R1 requires.",
+            "worth_fixing": "non",
+            "evidence": "verif/disc-v.js. WebKit live DSF3: 16 rAF in 700 ms, maxGap 151, heights 13→638→747. WebKit live DSF1: maxGap 56, 7 heights. Chromium: maxGap 20, 19 heights. WebKit seek: 13 monotonic steps up to 747. Replay of disc1.js wk3: transitionrun 176 / start 301 / end 515 ms."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wk-copro-3",
+          "title": "Transitions de page : démarrage retardé et images longues sous WebKit, surtout sur les pages du personnel (confiance faible)",
+          "severity": "important",
+          "category": "performance-animation",
+          "status_doc": "nouveau",
+          "webkit_only": true,
+          "locations": [
+            "/home/user/ui-kit/packages/angular/layout/src/page-transitions/page-transitions.directive.ts (capture, run, frozenCopy)",
+            "/home/user/copro-ticket/frontend/src/app/features/staff (accueil, file, ticket)",
+            "/home/user/ui-kit/docs/adr/0011-systeme-de-mouvement.md (« À surveiller : le coût de cloneNode »)"
+          ],
+          "claim": "Les 4 transitions testées (fondu entre rubriques 190 ms, empilement avant et retour 500 ms) arrivent à leur fin sans être annulées, mais sous WebKit leur départ est retardé et plusieurs images dépassent 100 ms, surtout dans l'espace du personnel (accueil, file à tableau, ticket). Les premières 50 à 130 ms du mouvement ne sont pas visibles.",
+          "evidence": "anim2.js (hook sur Element.prototype.animate, ready/finish de la copie, du voile et de la page). Empilement avant, WebKit DPR 3 : ready à +129 à +133 ms, finish à +493 à +496 ms ; DPR 1 : ready +86 à +91 ms ; Chromium DPR 1 : ready +37 à +41 ms. Retour : WebKit +49 à +54 ms (DPR 3), +56 à +65 ms (DPR 1), Chromium +12 ms. Fondu 190 ms : ready +85 à +99 ms contre +26 à +32 ms. Aucune animation annulée par une navigation seule. perf2.js (mesure faite dans la page, délai clic vers pushState de 2 à 110 ms, donc le délai de navigation lui-même est bon ; les 545 à 883 ms d'un premier essai venaient de l'attente d'actionabilité de Playwright et sont écartés). Trois itérations des 4 parcours du personnel. WebKit DPR 3 : plus long intervalle entre images 132 à 686 ms, 3 à 14 images > 50 ms, somme 534 à 1697 ms sur 1,6 s (16 à 67 images). WebKit DPR 1 : 87 à 200 ms, 1 à 8 images > 50 ms, somme 87 à 760 ms (36 à 88 images). WebKit DPR 1 mouvement réduit : 53 à 208 ms, somme 53 à 299 ms. Chromium DPR 1 : 21 à 92 ms, 0 à 2 images > 50 ms, somme 0 à 163 ms (90 à 98 images). Au repos (page de connexion), WebKit et Chromium donnent 16 ms par image. Le contrôle DPR 1 réduit l'écart sans l'éliminer ; reste de l'incertitude : WebKit Playwright sous Linux en rendu logiciel n'est pas Safari iOS.",
+          "proposal": "Confirmer sur iPhone avec la chronologie de Web Inspector avant toute correction. Si l'écart tient, pistes : cloneNode de la page quittée lancé après la première image, voile en opacité simple (la couleur relative rgb(from …) est recalculée), moins d'éléments animés en cascade au premier rendu de la page du personnel, ou fondu sans copie quand la page quittée est très grande.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/anim2.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/perf2.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/nav1.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/nav1-wk.json",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/nav1-ch.json",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/video-staff-wk/page@005646a6b46cb57f8d9c81d4d5924f63.webm",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/video-resident-wk/page@2696696e44e19aaa4f51e8b5ec2baf66.webm",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/strip-wk-forward.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/strip-wk-back.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/strip-ch-forward.png"
+          ],
+          "verif": {
+            "id": "wk-copro-3",
+            "verdict": "partiel",
+            "reason": "Long WebKit frames on the staff pages reproduce: maxGap 119 to 437 ms at DSF 3, 96 to 195 ms at DSF 1. Chromium has none, even with the iPhone 15 device at DSF 3 (maxGap 25 to 38 ms, 0 frames over 50 ms). But the attribution to the page-transitions directive (capture, cloneNode, frozenCopy) is refuted. Under reduced motion, capture() returns early on !animates() (no cloneNode, no animation), yet the same long frames remain: maxGap 116 to 345 ms, 1 to 4 frames over 50 ms. These frames are the rendering cost of the new page in this WebKit build, with or without a transition. Click-to-pushState delay is low (1 to 29 ms), so navigation is not late. Only the first painted frame is, which explains the 'départ retardé' observation. I did not re-measure the '50 to 130 ms not visible' figure; it rests only on nav1-wk.json (copyOn 92 to 194 ms against pushState 56 to 83 ms). Classification: deja_documente in substance (ADR 0011, 'À surveiller : le coût de cloneNode'), but these measurements do not show that cost. Not proven on an iPhone.",
+            "worth_fixing": "non",
+            "evidence": "verif/perf2.js. wk3: home->queue maxGap 265/437, queue->home 410/342. wk1: about half. wkr3 (reduced, no transition): 116 to 345. ch3 Pixel 7 and Chromium iPhone 15 DSF3: maxGap at most 41, n>50 = 0. Code: page-transitions.directive.ts lines 160-161 and 204."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wk-copro-4",
+          "title": "Geste de retour par le bord désactivé sous mouvement réduit",
+          "severity": "mineur",
+          "category": "geste-accessibilite",
+          "status_doc": "decision_a_revoir",
+          "webkit_only": false,
+          "locations": [
+            "/home/user/ui-kit/packages/angular/layout/src/page-transitions/page-transitions.directive.ts (animates(), onDown)",
+            "/home/user/ui-kit/docs/adr/0011-systeme-de-mouvement.md (décision 4 : « Tout chemin JavaScript passe par la garde mouvement réduit »)"
+          ],
+          "claim": "Avec prefers-reduced-motion: reduce, la bande de bord [data-lc-page-edge] mesure 0 × 0 et le geste ne démarre plus. Le retour reste possible par le bouton « Retour à … » et par le geste natif de Safari, mais l'application perd son retour au doigt chez les personnes qui ont réglé « Réduire les animations ».",
+          "evidence": "swipe1.js : bande de 20 px × 659 px en mouvement normal (WebKit et Chromium), 0 × 0 en mouvement réduit (WebKit) ; les pointerdown, pointermove et pointerup tactiles simulés ne produisent aucune navigation (chemin inchangé). En mouvement normal : glisser de 330 px engage et navigue vers /requests (popstate puis replaceState une seule fois, copies et voiles retirés à la fin), glisser de 90 px revient en place sans navigation, flick rapide engage. swipe2.js : la page suit le doigt image par image (translate 30, 90, 150, … 300 px) avec recul de la copie de −27,7 % à 0 % et voile de 0,11 à 0 ; mêmes valeurs sous Chromium (écart de largeur seulement). Gestes simulés par PointerEvent tactile avec setPointerCapture neutralisé : preuve du comportement du code, pas du doigt réel.",
+          "proposal": "Décision à confirmer : garder le geste sans animation (la page suit le doigt, puis saut) sous mouvement réduit, ou conserver la désactivation actuelle en la documentant dans la spec v2 et dans le CATALOGUE.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/swipe1.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/swipe2.js"
+          ],
+          "verif": {
+            "id": "wk-copro-4",
+            "verdict": "confirme",
+            "reason": "The fact holds: under reduced motion the [data-lc-page-edge] strip is display:none (0×0), the touch lands on the content, no frozen copy is created and there is no navigation. In normal mode the strip is 20×659 and the gesture navigates. But it is not specific to WebKit (Chromium behaves the same), and it is deliberate: app-shell.component.css hides .lc-shell__edge under @media (prefers-reduced-motion: reduce), onDown returns on !animates(), and the unit test 'mouvement réduit : la bande est masquée par le CSS et le geste ne démarre pas' (page-back-gesture.spec.ts) locks it in. It follows O6 of mouvement-v2 ('aucun mouvement, partout') and ADR 0011 decision 4, and the back button is the WCAG 2.5.1 alternative. Classification: decision_a_revoir. The older mouvement-ios spec (table §4, line 82) promised the opposite for people who reduce motion: 'le geste suit le doigt, sans animation de fin'. Losing back-by-finger is a product choice to confirm with the user, not a bug.",
+            "worth_fixing": "a_discuter",
+            "evidence": "verif/swipe-v.js: webkit normal edge [20,659], copySeen true, navigated true. webkit reduce edge [0,0,'none'], hit on DIV.lc-message-thread__inner, copySeen false, navigated false, 1 'Retour à' button. chromium reduce identical. app-shell.component.css lines 267-276. page-back-gesture.spec.ts line 203."
+          },
+          "statut": "confirme"
+        },
+        {
+          "id": "wk-copro-5",
+          "title": "Assistant « Nouvelle demande » : défilement instantané de 580 px avec rattrapage vers le haut",
+          "severity": "mineur",
+          "category": "contenu-qui-saute",
+          "status_doc": "nouveau",
+          "webkit_only": false,
+          "locations": [
+            "/home/user/copro-ticket/frontend/src/app/features/requests (page de dépôt, étapes Lieu, Gravité, Type, Détails, Récapitulatif)"
+          ],
+          "claim": "Au choix de la première réponse, la page saute en une image de 0 à 629 px puis revient à 580 px dans l'image suivante (non animé). Aux étapes suivantes elle ne bouge plus. Le décalage de rattrapage de 49 px est visible comme un petit retour.",
+          "evidence": "create1.js (échantillon à chaque image de scrollY et du haut du h1). WebKit iPhone 15 : étape 0 : 0 → 629 (t=53 ms) → 580 (t=102 ms), 2 changements ; étapes 1 et 2 : aucun défilement. Chromium Pixel 7 : 0 → 455 → 316 (rattrapage de 139 px). Même schéma en mouvement réduit (WebKit : 629 → 580). Le dépôt complet aboutit : saisie, photo PNG de 64 × 48 envoyée par le sélecteur de fichier, récapitulatif, « Envoyer la demande » crée la demande n° 10 (« Test audit WebKit : ampoule grillée dans le hall ») et ouvre son détail.",
+          "proposal": "Vérifier si le défilement vers le titre de l'étape est calculé avant que la hauteur de la page ne soit définitive (mesure après la sortie de l'ancienne étape) ; viser un défilement lissé (désactivé en mouvement réduit) et une cible unique.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/create1.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/video-create-wk/page@9b0de2cc375f53e47d0425000928325d.webm",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/create-wk-photo.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/create-wk-summary.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/create-wk-done.png"
+          ],
+          "verif": {
+            "id": "wk-copro-5",
+            "verdict": "refute",
+            "reason": "The jump is a test artifact. The first radio sits at top=948 px, below the fold (viewport 659). Playwright's click(force) scrolls it into view (scrollY 629) before the click. Focus then moves to the step title and the page shrinks from 1476 to 1239 px, and the scroll is clamped to its new maximum, 1239 − 659 = 580: that is the 49 px 'rattrapage'. Chromium shows the same pattern (0→455→316), so it is not WebKit-specific either. User-like replay: scroll by hand until the choice is visible, then touchscreen.tap. Result: no scrollY change at all on WebKit or on Chromium, and focus reaches the title 'Gravité' (top 374 px, already visible). Classification: not applicable (no defect).",
+            "worth_fixing": "non",
+            "evidence": "verif/create-v.js reproduces 0→629→580 (WebKit) and 0→455→316 (Chromium), with scrollHeight 1476→1239. verif/create-v2.js: radioTop 948 before scrolling; after a manual scroll to 429 and a tap, scrollY changes [[0,429]] only on WebKit, and [[0,165]] only on Chromium. Code: new-request-page.component.ts line 172 (focus on the title)."
+          },
+          "statut": "refute"
+        },
+        {
+          "id": "wk-copro-6",
+          "title": "Clavier virtuel : interactive-widget ignoré par Safari, repli visualViewport seulement sur la page de détail (non mesuré)",
+          "severity": "mineur",
+          "category": "clavier-virtuel",
+          "status_doc": "deja_documente",
+          "webkit_only": true,
+          "locations": [
+            "/home/user/copro-ticket/frontend/src/index.html (meta viewport, interactive-widget=resizes-content)",
+            "/home/user/copro-ticket/frontend/src/app/features/requests/pages/request-detail-page.component.ts (keyboard, visualViewport)",
+            "/home/user/copro-ticket/frontend/src/app/features/requests/ui/detail/request-conversation.component.ts (data-keyboard)"
+          ],
+          "claim": "WebKit ignore la clé interactive-widget (message console à chaque chargement) : le clavier recouvre la page au lieu de la redimensionner. Le code l'a prévu pour le champ de message des pages de détail (visualViewport) ; les autres formulaires (connexion, dépôt de demande, paramétrage, feuille de traitement) n'ont pas de repli équivalent. L'effet réel sur un champ en bas d'écran n'est pas mesurable ici.",
+          "evidence": "Console WebKit : « Viewport argument key interactive-widget not recognized and ignored » sur toutes les pages. Le commentaire de request-detail-page.component.ts ligne 138 écrit que Safari iOS ignore interactive-widget. Playwright WebKit sous Linux n'ouvre pas de clavier et ne réduit pas visualViewport : aucune mesure de recouvrement possible. Observation statique seulement.",
+          "proposal": "À vérifier à la main sur iPhone : focus du champ « Le problème en quelques mots » (étape Détails) et du champ de connexion avec la barre d'onglets visible ; ajouter si besoin scroll-padding-bottom ou le même repli visualViewport que la page de détail.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/ex-new-final.png"
+          ],
+          "verif": {
+            "id": "wk-copro-6",
+            "verdict": "partiel",
+            "reason": "Facts confirmed: the console message 'Viewport argument key \"interactive-widget\" not recognized and ignored' appears on every load under WebKit. index.html has interactive-widget=resizes-content, and visualViewport is read only in request-detail-page.component.ts (plus data-keyboard in request-conversation). Classification: deja_documente. The comment at line 138 and the design exploration docs/design/explorations/2026-11-suivi-conversation/3-rendu-final.html (lines 1175 and 1278) note that Safari iPhone ignores this key and that the fallback is to be tested on a device. That the other forms 'lack an equivalent fallback' is true but not shown to be a problem: those pages are in normal flow (not the fixed 100dvh height of the detail page), where Safari scrolls the focused field into view itself. The real effect, especially on the processing sheet (lc-sheet), cannot be measured without the iOS virtual keyboard.",
+            "worth_fixing": "non",
+            "evidence": "Console log seen in every WebKit run (theme-v, disc-v…). grep visualViewport frontend/src/app: request-detail-page.component.ts lines 138 and 194, request-conversation.component.ts line 174 only. index.html lines 7-10."
+          },
+          "statut": "partiel"
+        },
+        {
+          "id": "wk-copro-7",
+          "title": "env(safe-area-inset-bottom) utilisé partout sans viewport-fit=cover (application installable en standalone)",
+          "severity": "mineur",
+          "category": "zone-sure",
+          "status_doc": "nouveau",
+          "webkit_only": true,
+          "locations": [
+            "/home/user/copro-ticket/frontend/src/index.html (meta viewport sans viewport-fit)",
+            "/home/user/copro-ticket/frontend/public/manifest.webmanifest (display: standalone)",
+            "/home/user/ui-kit/packages/angular/layout/src/app-shell/app-tabbar.component.css (inset-block-end, translate)",
+            "/home/user/ui-kit/packages/angular/forms/src/message-composer/message-composer.component.css"
+          ],
+          "claim": "La barre d'onglets, le compositeur et les feuilles réservent la zone sûre par env(safe-area-inset-bottom), mais la meta viewport n'a pas viewport-fit=cover : sans cette clé la valeur est 0 et le contenu reste, en principe, dans la zone sûre. Sur iPhone en application installée, ce choix est à confirmer (bande hors zone sûre, couleur de fond, barre de statut).",
+          "evidence": "Lecture du code seulement : meta viewport « width=device-width, initial-scale=1, interactive-widget=resizes-content », manifeste display standalone, env(safe-area-inset-bottom) dans app-tabbar.component.css lignes 13 et 38, message-composer.component.css, request-conversation.component.ts, staff-ticket-page.component.css. Playwright WebKit n'émule aucune encoche : env() vaut 0 partout. Mesures possibles seulement : sur iPhone SE (320 × 568), la barre d'onglets finit à 490 px, le contenu à 478 px (marge de 12 px) ; aucune page n'a de défilement horizontal ; sur iPad Pro 11 (834 px), pas de barre d'onglets, navigation en tiroir.",
+          "proposal": "Décider si l'application doit passer en viewport-fit=cover (alors les env() deviennent actifs et les marges déjà prévues servent) ou retirer les env() inutiles ; vérifier sur iPhone réel, installée et dans un onglet Safari.",
+          "artifacts": [
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/sweep1.js",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/sweep-iPhoneSE-res-home.png",
+            "/tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/wk-copro/artifacts/sweep-iPadPro11-st-queue.png"
+          ],
+          "verif": {
+            "id": "wk-copro-7",
+            "verdict": "non_verifiable",
+            "reason": "File facts are accurate: the viewport meta has no viewport-fit=cover, manifest.webmanifest declares display: standalone, and env(safe-area-inset-bottom) is used by app-tabbar.component.css, ui-angular.css (--lc-shell-tabbar-space), message-composer.component.css, toast-outlet and staff-ticket-page.component.css. The claim itself only states an effect 'à confirmer'. Playwright's WebKit emulates neither a notch, nor the home indicator, nor standalone mode, so the effect cannot be observed here. Without the key, env() is 0 in Safari and the declared fallbacks (max(), calc) keep the layout correct, so nothing is broken in a browser tab. Classification: nouveau (no spec or ADR addresses viewport-fit). To check on a real iPhone with the app installed.",
+            "worth_fixing": "a_discuter",
+            "evidence": "index.html lines 7-10, manifest.webmanifest line 9, grep of safe-area-inset in ui-kit/packages/angular and copro-ticket/frontend/src. No mention of viewport-fit in docs/ of either repo."
+          },
+          "statut": "non_verifiable"
+        }
+      ]
+    }
+  ],
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "WebKit"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Contre-vérification"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "webkit:wk-uikit",
+      "phaseIndex": 1,
+      "phaseTitle": "WebKit",
+      "agentId": "a39d14d40b6c31284",
+      "model": "claude-sonnet-5-5",
+      "state": "done",
+      "startedAt": 1796142425767,
+      "queuedAt": 1796142425752,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "MOTEUR ET LIMITES. Tout a tourné sous Playwright WebKit sur…",
+      "promptPreview": "CADRE (audit, lecture seule) : ne modifie aucun fichier de /home/user/ui-kit ni /home/user/copro-ticket ; écris seulement sous /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/<ton dossier>/. Ne lance ni serveur, ni build, ni install, ni \"npm run e2e\".\nServeurs déjà lancés : Storybook statique du ui-kit http://127.0.0.1:6006 (index.json ; iframe.html?id=<story-id>&vie…",
+      "promptFramed": true,
+      "lastProgressAt": 1796145889692,
+      "tokens": 284682,
+      "toolCalls": 92,
+      "durationMs": 3463924,
+      "resultPreview": "{\"findings\":[{\"id\":\"wkui-focus-01\",\"title\":\"Anneau de focus visible sur la croix de la feuille après ouverture au toucher (WebKit seulement)\",\"severity\":\"mineur\",\"category\":\"overlays/focus\",\"status_doc\":\"nouveau\",\"webkit_only\":true,\"locations\":[\"packages/angular/overlay/src/sheet/sheet.component.ts (showModal, bouton autofocus)\",\"packages/angular/overlay/src/sheet/sheet.component.css\"],\"claim\":\"Qu…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "webkit:wk-copro",
+      "phaseIndex": 1,
+      "phaseTitle": "WebKit",
+      "agentId": "ae1938b8c2a56deef",
+      "model": "claude-sonnet-5-5",
+      "state": "done",
+      "startedAt": 1796142425767,
+      "queuedAt": 1796142425752,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Moteurs : Playwright 1.63, WebKit (UA Safari 26.6 sous Linu…",
+      "promptPreview": "CADRE (audit, lecture seule) : ne modifie aucun fichier de /home/user/ui-kit ni /home/user/copro-ticket ; écris seulement sous /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/<ton dossier>/. Ne lance ni serveur, ni build, ni install, ni \"npm run e2e\".\nServeurs déjà lancés : Storybook statique du ui-kit http://127.0.0.1:6006 (index.json ; iframe.html?id=<story-id>&vie…",
+      "promptFramed": true,
+      "lastProgressAt": 1796144683784,
+      "tokens": 284837,
+      "toolCalls": 89,
+      "durationMs": 2253779,
+      "resultPreview": "{\"findings\":[{\"id\":\"wk-copro-1\",\"title\":\"Bascule de thème sous WebKit : page figée environ 600 ms, puis changement d'un coup, sans cercle\",\"severity\":\"important\",\"category\":\"animation-theme\",\"status_doc\":\"nouveau\",\"webkit_only\":true,\"locations\":[\"/home/user/ui-kit/packages/angular/src/lib/theme-toggle/theme-toggle.component.ts\",\"/home/user/ui-kit/docs/specs/2026-12-mouvement-v2.md (d37, CA-29, lig…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "verif:wk-copro",
+      "phaseIndex": 2,
+      "phaseTitle": "Contre-vérification",
+      "agentId": "ac655c8e8c0d2bf9f",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796144683803,
+      "queuedAt": 1796144683796,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Graphify queries run first, as required. In ui-kit: 'theme …",
+      "promptPreview": "CADRE (audit, lecture seule) : ne modifie aucun fichier de /home/user/ui-kit ni /home/user/copro-ticket ; écris seulement sous /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/<ton dossier>/. Ne lance ni serveur, ni build, ni install, ni \"npm run e2e\".\nServeurs déjà lancés : Storybook statique du ui-kit http://127.0.0.1:6006 (index.json ; iframe.html?id=<story-id>&vie…",
+      "promptFramed": true,
+      "lastProgressAt": 1796145439121,
+      "tokens": 189015,
+      "toolCalls": 38,
+      "durationMs": 755317,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"wk-copro-1\",\"verdict\":\"partiel\",\"reason\":\"Reproduced in a fresh context, but only in Playwright's WebKit 26.6 Linux build, not on Safari iOS. Classification: nouveau, as a hypothesis to check on a device. ADR 0009/0011 and CA-29 plan the View Transitions path only with a fallback, and nothing in them covers this case. On the app page (iPhone 15, DSF 3) the circle never shows: t…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "verif:wk-uikit",
+      "phaseIndex": 2,
+      "phaseTitle": "Contre-vérification",
+      "agentId": "a3ce7f28edd65afdc",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796145889703,
+      "queuedAt": 1796145889699,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Requêtes graphify lancées. Dans ui-kit : query « lc-sheet s…",
+      "promptPreview": "CADRE (audit, lecture seule) : ne modifie aucun fichier de /home/user/ui-kit ni /home/user/copro-ticket ; écris seulement sous /tmp/claude-0/-home-user/94160394-aba4-54e0-adae-092088422530/scratchpad/audit/<ton dossier>/. Ne lance ni serveur, ni build, ni install, ni \"npm run e2e\".\nServeurs déjà lancés : Storybook statique du ui-kit http://127.0.0.1:6006 (index.json ; iframe.html?id=<story-id>&vie…",
+      "promptFramed": true,
+      "lastProgressAt": 1796146879385,
+      "tokens": 200398,
+      "toolCalls": 49,
+      "durationMs": 989682,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"wkui-focus-01\",\"verdict\":\"partiel\",\"reason\":\"nouveau. Le constat tient, mais la condition est fausse : il ne dépend pas du toucher. Sous Playwright WebKit (Linux, pas Safari iOS), la croix est autofocus, puis :focus-visible et un contour plein de 2 px rgb(42,120,214) s'affichent dans tous les cas mesurés : toucher iPhone 15 et iPhone SE, clic souris à 393 px, clic souris à 1280…"
+    }
+  ],
+  "totalTokens": 958932,
+  "totalToolCalls": 268
+}
