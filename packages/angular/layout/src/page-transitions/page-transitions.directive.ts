@@ -116,6 +116,7 @@ interface Drag {
 @Directive({
   selector: '[lcPageTransitions]',
   host: {
+    '(click)': 'noteLink($event)',
     '(pointerdown)': 'onDown($event)',
     '(pointermove)': 'onMove($event)',
     '(pointerup)': 'onUp($event)',
@@ -134,6 +135,10 @@ export class LcPageTransitionsDirective {
   private previous: Previous | null = null;
   private destroyed = false;
   private drag: Drag | null = null;
+  /** `href` du dernier lien cliqué (null : clic ailleurs) ; consommé par la navigation qu'il déclenche. */
+  private clickedHref: string | null = null;
+  /** Lien qui a ouvert la page quittée, par URL de cette page : le focus y revient au retour (le lien se retrouve par son `href`, la page revenue étant recréée). */
+  private readonly openedBy = new Map<string, string>();
   /** Vrai entre l'engagement du geste et le rendu de la page précédente : la navigation finale ne rejoue pas la transition. */
   private silent = false;
   /** Change à chaque navigation : seule la fin de la dernière retire `FADE_DELAY`. */
@@ -236,6 +241,10 @@ export class LcPageTransitionsDirective {
     if (view?.scrollY) view.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   }
 
+  protected noteLink(event: Event): void {
+    this.clickedHref = (event.target as Element).closest('a[href]')?.getAttribute('href') ?? null;
+  }
+
   private run(change: LcPageChange): void {
     const snapshot = this.snapshot;
     const silent = this.silent;
@@ -244,7 +253,13 @@ export class LcPageTransitionsDirective {
     this.previous = null;
     const generation = this.fadeGeneration;
     if (change.from === null) return this.dropFadeDelay(); // premier affichage
-    if (!change.ownFocus) {
+    const href = this.clickedHref;
+    this.clickedHref = null;
+    if (change.from !== null && change.direction === 'forward') href ? this.openedBy.set(change.from, href) : this.openedBy.delete(change.from);
+    const origin = change.direction === 'back' ? this.openedBy.get(change.to) : undefined;
+    const link = origin === undefined ? null : this.pages().map((page) => page.querySelector<HTMLElement>(`a[href="${CSS.escape(origin)}"]`)).find(Boolean);
+    if (link) link.focus({ preventScroll: true });
+    else if (!change.ownFocus) {
       // Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page.
       const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-bar h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
         .find(Boolean);

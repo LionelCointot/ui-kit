@@ -7,7 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
 
 // Logique de la copie et du sens, sous jsdom avec `Element.animate` simulé (les durées et le rendu réel sont dans tools/qa/page-transitions-browser.mjs).
-@Component({ template: '<h1 tabindex="-1">Page A</h1><input id="champ" name="champ"><audio id="son" autoplay></audio>' })
+@Component({ template: '<h1 tabindex="-1">Page A</h1><input id="champ" name="champ"><audio id="son" autoplay></audio><a id="vers-b" href="/a/b">B</a>' })
 class PageA {}
 @Component({ template: '<h1 tabindex="-1">Page B</h1>' })
 class PageB {}
@@ -287,5 +287,20 @@ describe('lcPageTransitions : copie figée et sens', () => {
     (document.activeElement as HTMLElement).blur();
     await go('/own');
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('retour : le focus revient au lien cliqué qui avait ouvert la page quittée, sinon au h1 (CA-14)', async () => {
+    const { root, go } = await setup();
+    await go('/a');
+    const link = () => root.querySelector<HTMLElement>('#vers-b')!;
+    link().addEventListener('click', (event) => event.preventDefault());
+    link().click();
+    await go('/a/b');
+    await go('/a');
+    expect(document.activeElement).toBe(link());
+    // Navigation par programme (aucun clic) : repli sur le h1.
+    await go('/a/b');
+    await go('/a');
+    expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
   });
 });
