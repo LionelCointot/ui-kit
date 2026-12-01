@@ -178,6 +178,43 @@ try {
   await context.close();
 }
 
+// CA-6 [J1e] (spec 2026-12-corrections-audit-j1e, O3) : trois toasts, on ferme le plus récent ; chacun des deux restants glisse (translation initiale non nulle vers 0).
+// CA-17 : en mouvement réduit, aucune animation sur les toasts. Le relevé se fait image par image, de la fermeture à la sortie complète du toast fermé.
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const context = await browser.newContext({ viewport: { width: 800, height: 800 }, reducedMotion });
+  const page = await context.newPage();
+  await page.goto(`${base}/iframe.html?${new URLSearchParams({ id: 'qa-feedback-toast-leave--acceptance', viewMode: 'story' })}`);
+  await page.waitForSelector('#qa-show-3', { timeout: 20000 });
+  await page.click('#qa-show-3');
+  await page.waitForFunction(() => document.querySelectorAll('.lc-toast').length === 3, null, { timeout: 5000 });
+  await page.waitForFunction(() => !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 5000 });
+  const seen = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const toast = (n) => [...document.querySelectorAll('.lc-toast')].find((t) => t.textContent.includes(`Toast ${n}`));
+    const numbers = (v) => (String(v ?? '').match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    const out = { 1: { anims: 0, slides: false }, 2: { anims: 0, slides: false }, gone: false };
+    document.getElementById('qa-dismiss-newest').click();
+    for (let i = 0, extra = 0; i < 400 && extra < 3; i += 1) {
+      for (const n of [1, 2]) {
+        for (const a of toast(n)?.getAnimations() ?? []) {
+          out[n].anims += 1;
+          const kf = a.effect.getKeyframes(), key = (k) => k.translate ?? k.transform;
+          if (numbers(key(kf[0])).some((x) => x !== 0) && numbers(key(kf.at(-1))).every((x) => x === 0)) out[n].slides = true;
+        }
+      }
+      if (!toast(3)) { out.gone = true; extra += 1; }
+      await frame();
+    }
+    return out;
+  });
+  if (reducedMotion === 'reduce') check(seen[1].anims === 0 && seen[2].anims === 0, 'CA-17 [J1e] toasts en mouvement réduit : aucune animation sur les toasts restants (CA-6)', JSON.stringify(seen));
+  else {
+    check(seen.gone, 'CA-6 [J1e] le toast fermé finit par sortir du DOM', JSON.stringify(seen));
+    check(seen[1].slides && seen[2].slides, 'CA-6 [J1e] chacun des deux toasts restants porte une animation de translation initiale non nulle vers 0', JSON.stringify(seen));
+  }
+  await context.close();
+}
+
 await browser.close();
 server?.close();
 process.exit(failures > 0 ? 1 : 0);

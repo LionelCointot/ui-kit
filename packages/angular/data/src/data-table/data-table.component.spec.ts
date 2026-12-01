@@ -3,11 +3,11 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { BehaviorSubject, NEVER, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, NEVER, Observable, Subject, of, throwError } from 'rxjs';
 import { LC_DATE_PICKER } from '@lionelcointot/ui-angular/forms';
 import { LcDataTableComponent } from './data-table.component';
 import * as model from './data-table-model';
-import { LcDataColumn, LcDataSource, LcDateRange, LcDistinctValue, LcTableQuery, lcLocalSource } from './data-table-model';
+import { LcDataColumn, LcDataSource, LcDateRange, LcDistinctValue, LcPage, LcTableQuery, lcLocalSource } from './data-table-model';
 
 interface Row { id: number; name: string; state: string; city: string; date: string; urgent: boolean }
 
@@ -1038,6 +1038,43 @@ describe('LcDataTableComponent', () => {
       expect(menu()).not.toBeNull();
       expect(optionLabels()).toContain('Annecy');
       expect(funnel('city').getAttribute('aria-expanded')).toBe('true');
+    });
+  });
+  // Spec 2026-12-corrections-audit-j1e, O5 : pas de « 0 » pendant l'état squelette (ADR 0012 : `undefined` = squelette, liste vide rendue = état vide).
+  describe('compteur pendant le chargement (CA-12)', () => {
+    const countText = () => el.querySelector('.lc-data-table__count')?.textContent?.trim() ?? '';
+    const sourceOf = (rows$: Subject<LcPage<Row>>): LcDataSource<Row> => ({ rows: () => rows$, distinct: () => NEVER });
+    // Une source qui n'a rien émis laisse une tâche en attente : pas de `whenStable` (voir CA-5), on laisse passer quelques rendus.
+    const settle = async () => {
+      for (let i = 0; i < 3; i++) {
+        fixture.detectChanges();
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+    };
+    const mount = async (rows$: Subject<LcPage<Row>>) => {
+      TestBed.configureTestingModule({ providers: [{ provide: LiveAnnouncer, useValue: { announce: vi.fn().mockResolvedValue(undefined) } }, { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} }) } }] });
+      fixture = TestBed.createComponent(HostComponent);
+      host = fixture.componentInstance;
+      host.source.set(sourceOf(rows$));
+      el = fixture.nativeElement as HTMLElement;
+      await settle();
+    };
+
+    it('CA-12 : tant que la source n\'a rien émis le compteur n\'a pas de texte, il prend son texte avec les premières lignes', async () => {
+      const rows$ = new Subject<LcPage<Row>>();
+      await mount(rows$);
+      expect(countText()).toBe('');
+      rows$.next({ rows: ROWS.slice(0, 3), total: 3 });
+      await settle();
+      expect(countText()).toMatch(/^3\b/);
+    });
+
+    it('CA-12 : une source qui émet une liste vide affiche son compteur', async () => {
+      const rows$ = new Subject<LcPage<Row>>();
+      await mount(rows$);
+      rows$.next({ rows: [], total: 0 });
+      await settle();
+      expect(countText()).toMatch(/^0\b/);
     });
   });
 });

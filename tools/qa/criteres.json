@@ -68,6 +68,16 @@
    "CA-3 ${…}px réduit : money, aucune valeur intermédiaire"
   ]
  },
+ "data-table-narrow-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-10 [J1e]${…} : aucun arrêt de tabulation n'est de 1 px ou moins, masqué, inerte ou sous un aria-hidden",
+   "CA-10 [J1e]${…} : chaque columnheader garde son nom accessible",
+   "CA-10 [J1e]${…} : la tabulation atteint des contrôles du tableau (témoin)",
+   "CA-10 [J1e]${…} : sans erreur de page",
+   "CA-11 [J1e]${…} : ${…} sur ${…} « ${…} » n'ouvre aucun menu de filtre"
+  ]
+ },
  "fill-draw-browser.mjs": {
   "fixes": [
    "CA-12 axe x : la hauteur reste à 1 (scale à deux valeurs)",
@@ -116,6 +126,7 @@
  },
  "flip-browser.mjs": {
   "fixes": [
+   "CA-17 [J1e] toasts en mouvement réduit : aucune animation sur les toasts restants (CA-6)",
    "CA-17 deuxième changement en cours : aucun saut à l'image du changement",
    "CA-17 deuxième changement en cours : état final exact, aucune animation restante",
    "CA-18 lcReveal + lcFlip : déplacement maximal par image ≤ FLIP seul + 0,5 px",
@@ -124,7 +135,9 @@
    "CA-4 lc-list-editor : fin du glissement exactement à la nouvelle place (± 0,5 px)",
    "CA-4 lc-list-editor : la ligne déplacée garde le focus",
    "CA-4 lc-list-editor : la ligne « Troisième » est montée d'un rang",
-   "CA-4 lc-list-editor : les deux lignes déplacées glissent depuis leur ancienne place (± 0,5 px)"
+   "CA-4 lc-list-editor : les deux lignes déplacées glissent depuis leur ancienne place (± 0,5 px)",
+   "CA-6 [J1e] chacun des deux toasts restants porte une animation de translation initiale non nulle vers 0",
+   "CA-6 [J1e] le toast fermé finit par sortir du DOM"
   ],
   "dynamiques": [
    "CA-17 ${…} : chaque ligne finit à sa nouvelle place",
@@ -576,8 +589,19 @@
   ]
  },
  "overlays-motion-browser.mjs": {
-  "fixes": [],
+  "fixes": [
+   "CA-4 [J1e] dialogue : l'entrée est à mi-course quand on la met en pause (opacité entre 0 et 1)",
+   "CA-4 [J1e] dialogue : la sortie démarre à une opacité inférieure ou égale à o",
+   "CA-4 [J1e] dialogue : à Échap, l'opacité calculée est inférieure ou égale à o",
+   "CA-4 [J1e] tiroir : l'entrée est à mi-course quand on la met en pause (décalage non nul)",
+   "CA-4 [J1e] tiroir : la sortie démarre à un décalage supérieur ou égal à d",
+   "CA-4 [J1e] tiroir : à Échap, le décalage calculé reste supérieur ou égal à d",
+   "CA-5 [J1e] toast : au centre du toast sortant, elementFromPoint ne rend ni lui ni l'un de ses descendants",
+   "CA-5 [J1e] toast : la sortie est animée (le toast reste à l'écran pendant sa sortie)"
+  ],
   "dynamiques": [
+   "CA-17 [J1e] ${…} en mouvement réduit : aucune animation de déplacement à l'ouverture ni à la fermeture (CA-4)",
+   "CA-17 [J1e] toast${…} : aucune animation, le toast retiré n'est pas touchable (CA-5)",
    "CA-23 ${…} : origine de transformation = centre du déclencheur",
    "CA-23 ${…} : sans erreur de page",
    "CA-23 ${…} : échelle de départ 0,86 en 500 ms",
@@ -585,7 +609,8 @@
    "CA-23 ${…} px ${…} : pas de lc-sheet (carte ou panneau latéral)",
    "CA-23 ${…} px ${…} : présenté dans un lc-sheet ouvert",
    "CA-23 ${…} px ${…} : sans erreur de page",
-   "CA-23 ${…} px ${…} : Échap résout la confirmation à false"
+   "CA-23 ${…} px ${…} : Échap résout la confirmation à false",
+   "CA-4 [J1e] ${…} : sortie depuis l'état affiché"
   ]
  },
  "page-header-browser.mjs": {
@@ -725,9 +750,19 @@
    "CA-1 ${…} : aucune partie de la page entrante visible avant son glissement",
    "CA-1 ${…} : en-tête et barre latérale immobiles à chaque image",
    "CA-1 ${…} : ni page ni copie ne recouvre la barre latérale ou l'en-tête",
+   "CA-1 [J1e]${…} : ${reduced ? 'aucune copie ni voile' : 'une copie a bien été vue (le relevé n'est pas vide)'}",
+   "CA-1 [J1e]${…} : A -> B -> C -> D en rafale, jamais plus d'une copie de page ni d'un voile à la fois",
+   "CA-1 [J1e]${…} : sans erreur de page",
+   "CA-14 [J1e] retour après une navigation par programme${…} : le focus est sur le h1",
+   "CA-14 [J1e] retour par ${…}${…} : le focus est sur le lien qui avait ouvert la page",
+   "CA-14 [J1e] retour quand le lien n'existe plus${…} : le focus est sur le h1",
+   "CA-17 [J1e] ${…}${…} : aucune copie ni animation de déplacement (CA-2)",
+   "CA-2 [J1e] B ${…} : B n'est pas à sa place finale quand on la met en pause (témoin)",
+   "CA-2 [J1e] B ${…} : la copie de B repart de la position et de l'opacité où B était affichée",
    "CA-3 ${…} px mouvement réduit : focus sur le h1",
    "CA-3 ${…} px mouvement réduit : retour navigateur, une page, aucune animation",
    "CA-3 ${…} px mouvement réduit : une page, aucune copie, aucune animation",
+   "CA-3 [J1e]${…} : route sans transition visée en cours d'entrée, ni copie ni voile une fois la page affichée",
    "CA-31 ${…} : aucun défilement horizontal de la page à chaque image",
    "CA-32 ${…} -> ${…}",
    "CA-33 ${…} : durées = tokens page.exit-duration / page.enter-duration",
@@ -853,6 +888,22 @@
    "CA-9 ${…} : sortie = --lc-sys-duration-exit (${…} ms) et --lc-sys-easing-exit",
    "CA-9 mouvement réduit ${…} : retiré en 70 ms au plus",
    "bloc ${…} interrompu"
+  ]
+ },
+ "sheet-lock-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-7 ${…} px${…} : après la fermeture, scrollY a la même valeur",
+   "CA-7 ${…} px${…} : après la fermeture, une molette fait changer scrollY",
+   "CA-7 ${…} px${…} : molette au-dessus ${…}, scrollY inchangé",
+   "CA-7 ${…} px${…} : sans erreur de page",
+   "CA-7 ${…} px${…} : touche ${…}, scrollY inchangé",
+   "CA-8${…} : après le retour du navigateur, scrollY a la même valeur",
+   "CA-8${…} : la feuille du dessus fermée, la feuille du dessous bloque encore le défilement",
+   "CA-8${…} : les deux feuilles fermées, une molette fait changer scrollY",
+   "CA-9${…} : la promesse closed se résout et l'appelant reprend la main",
+   "CA-9${…} : le document ne contient plus aucun lc-sheet-presenter",
+   "CA-9${…} : sans erreur de page"
   ]
  },
  "split-text-browser.mjs": {
@@ -1089,6 +1140,16 @@
    "erreurs page ${…} reveal",
    "placement ${…} (précondition de CA-7, hors critère)",
    "titre de tableau ${…} : visible en entier après défilement"
+  ]
+ },
+ "table-snap-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-15 [J1e] ${…}${…} : la story ne règle pas --lc-table-sticky-start-size",
+   "CA-15 [J1e] ${…}${…} : sans erreur de page",
+   "CA-15 [J1e] ${…}${…} : scrollLeft vaut 0 à l'ouverture, à 412 px",
+   "CA-16 [J1e] ${…}${…}, 1re colonne ${…} : l'en-tête calé est au bord droit de la 1re colonne (± 1 px), aucun en-tête recouvert",
+   "CA-16 [J1e] ${…}${…}, 1re colonne ${…} : le défilement a eu lieu"
   ]
  },
  "theme-toggle-browser.mjs": {

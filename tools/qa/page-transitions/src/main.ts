@@ -167,6 +167,27 @@ export class QaAsidePage {
   protected readonly name = inject(ActivatedRoute).snapshot.data['name'] as string;
 }
 
+/** /ephemeral (« Éphémère », niveau 1) : liste dont le lien `#l-eph` (vers /requests/42) n'existe qu'à la première visite, et bouton `#l-prog` qui navigue par programme (CA-14 de 2026-12-corrections-audit-j1e). */
+@Component({
+  selector: 'qa-ephemeral',
+  imports: [RouterLink],
+  host: { class: 'qa-page' },
+  template: `
+    <h1 tabindex="-1">Éphémère</h1>
+    @if (firstVisit) { <a id="l-eph" routerLink="/requests/42">Lien éphémère</a> }
+    <button type="button" id="l-prog" (click)="go()">Navigation par programme</button>
+    @for (n of lines; track n) { <p class="line">Éphémère - ligne {{ n }}</p> }
+  `,
+})
+export class QaEphemeral {
+  private static visited = false;
+  private readonly router = inject(Router);
+  protected readonly firstVisit = !QaEphemeral.visited;
+  protected readonly lines = Array.from({ length: 60 }, (_, i) => i + 1);
+  constructor() { QaEphemeral.visited = true; }
+  protected go(): void { void this.router.navigateByUrl('/requests/42'); }
+}
+
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */
 function silence(): Blob {
   const data = new Uint8Array(44 + 8000).fill(128);
@@ -194,6 +215,7 @@ const routes: Routes = [
   },
   { path: 'notifications', title: 'Notifications', component: QaPage },
   { path: 'summary', title: 'Résumé', component: QaSummary },
+  { path: 'ephemeral', title: 'Éphémère', component: QaEphemeral },
   // Rubrique à 2 segments et détail sans page parente titrée (ni `staff` ni `tickets` n'ont de titre).
   { path: 'staff', children: [{ path: 'queue', title: 'Ma file', component: QaPage }, { path: 'tickets/:id', title: 'Ticket', component: QaPage }] },
   { path: 'cascade', title: 'Cascade', component: QaCascade },
