@@ -1,6 +1,6 @@
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ComponentRef, DestroyRef, Directive, effect, ElementRef, inject, input, signal } from '@angular/core';
 import { lcUniqueId } from '@lionelcointot/ui-angular';
 import { positionsFor } from './tooltip-positions';
 
@@ -56,6 +56,7 @@ export class LcTooltipDirective {
   private readonly overlay = inject(Overlay);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private overlayRef?: OverlayRef;
+  private panel?: ComponentRef<LcTooltipPanelComponent>;
   private timer?: ReturnType<typeof setTimeout>;
   protected readonly describedBy = signal<string | null>(null);
 
@@ -65,6 +66,11 @@ export class LcTooltipDirective {
   constructor() {
     // `hide()` annule aussi le délai d'affichage en cours : sinon l'info-bulle s'ouvrirait après la destruction.
     inject(DestroyRef).onDestroy(() => this.hide());
+    // Le texte reste vivant : une bulle ouverte suit `lcTooltip` sans se fermer.
+    effect(() => {
+      const text = this.lcTooltip(); // lu avant le `?.` : sinon, sans panneau, la dépendance n'est jamais suivie
+      this.panel?.instance.text.set(text);
+    });
   }
 
   /** Seulement au focus visible (clavier) : un focus rendu par programme après un clic ou une fermeture de menu n'ouvre rien. */
@@ -88,6 +94,7 @@ export class LcTooltipDirective {
       scrollStrategy: this.overlay.scrollStrategies.close(),
     });
     const ref = this.overlayRef.attach(new ComponentPortal(LcTooltipPanelComponent));
+    this.panel = ref;
     ref.instance.text.set(this.lcTooltip());
     this.describedBy.set(ref.instance.id);
     const tip = ref.location.nativeElement as HTMLElement;
@@ -122,6 +129,7 @@ export class LcTooltipDirective {
     document.removeEventListener('keydown', this.onDocumentKeydown);
     this.overlayRef?.dispose();
     this.overlayRef = undefined;
+    this.panel = undefined;
     this.describedBy.set(null);
   }
 }
