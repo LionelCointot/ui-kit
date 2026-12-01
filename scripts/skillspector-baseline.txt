@@ -1,3 +1,15 @@
+diagram-design|AR2|assets/example-journey-dark.html|NO WARNING
+diagram-design|AR2|assets/example-journey-full.html|NO WARNING
+diagram-design|AR2|assets/example-journey-full.html|no warning
+diagram-design|AR2|assets/example-journey.html|NO WARNING
+diagram-design|P2|assets/example-high-level-dark.html|<!-- Legacy System -->
+diagram-design|P2|assets/example-high-level.html|<!-- ── Legacy System ── -->
+diagram-design|P2|assets/example-sequence-oauth.html|<!-- ================================================================= M1: Client → API GET /resource (before ALT frame)
+diagram-design|P2|assets/example-timeline-dark.html|<!-- Event 1: FEB 2025 · First post (below) -->
+diagram-design|P2|assets/example-timeline-full.html|<!-- Event 1: FEB 2025 · First post (below) -->
+diagram-design|P2|assets/example-timeline.html|<!-- Event 1: FEB 2025 · First post (below) -->
+diagram-design|P2|references/export.md|<!--|<!\[CDATA\[") START_TAG_RE = re.compile( r"<([A-Za-z][\w:.-]*)" r"((?:\s+[^\s\"'<>/=]+(?:\s*=\s*(?:\"[^\"]*\"|'[^']
+diagram-design|PE3|assets/example-sequence-oauth-full.html|access token
 graphify|AR2|SKILL.md|without warning
 graphify|AR2|references/extraction-spec.md|NO warning
 graphify|TM1|SKILL.md|rm -f graphify-out/.graphify_cached.json

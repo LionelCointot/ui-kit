@@ -2,7 +2,7 @@
 
 **The single source of truth for colors, typography, and tokens.** Every diagram draws from this — not from hex values inlined in other reference files. If you want to change the visual skin of Diagram Design, change this file.
 
-Default skin is a cool editorial palette — white-smoke paper, jet-black ink, burnt-tangerine accent, blue-slate muted. It's designed to look good out of the box; swap these values (or run [`onboarding.md`](onboarding.md)) and every new diagram inherits the new skin without touching any type-specific logic.
+Active skin: **ui-kit** (`../ui-kit/DESIGN.md`) — warm neutrals, a single action blue as the focal `accent`, system fonts. Values come from the ui-kit `default` (light) theme; the dark column is derived from the ui-kit `dark` theme (background `#0d0d0d`, surface `#1a1a19`, ink `#f0efec`, primary `#6da7ec`), with `muted`, `soft` and `link` tuned here to clear the contrast contract. Shipped default skin (tangerine, editorial fonts) is recoverable from upstream.
 
 To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
@@ -16,19 +16,19 @@ Every token is referred to by **semantic role**, not by its hex value. Type refe
 
 | Role | Purpose | Default (light) | Default (dark) |
 |---|---|---|---|
-| `paper` | Page background, default node fill | `#f5f5f5` (white-smoke) | `#2d3142` (jet-black) |
-| `paper-2` | Diagram container bg, secondary fill | `#ececec` | `#393e53` |
-| `ink` | Primary text, primary stroke | `#2d3142` (jet-black) | `#f5f5f5` (white-smoke) |
-| `ink-strong` | High-contrast text on warm accent fills | `#111111` | `#111111` |
-| `muted` | Secondary text, default arrow stroke | `#4f5d75` (blue-slate) | `#bfc0c0` (silver) |
-| `soft` | Sublabels, boundary labels | `#5a6580` | `#949eb2` |
-| `rule` | Hairline borders | `rgba(45,49,66,0.12)` | `rgba(245,245,245,0.12)` |
-| `rule-solid` | Stronger borders, baselines | `#bfc0c0` (silver) | `rgba(191,192,192,0.25)` |
-| `accent` | Focal / 1–2 max per diagram | `#bf4520` (burnt-tangerine) | `#f08a59` |
-| `accent-tint` | Fill for accent-bordered boxes | `rgba(191,69,32,0.08)` | `rgba(240,138,89,0.10)` |
-| `link` | HTTP/API calls, external arrows | `#2e5aa8` | `#739fdf` |
+| `paper` | Page background, default node fill | `#f9f9f7` (ui-kit `background`) | `#0d0d0d` |
+| `paper-2` | Diagram container bg, secondary fill | `#f0efec` (`surface-sunken`) | `#1a1a19` |
+| `ink` | Primary text, primary stroke | `#0b0b0b` (`on-surface`) | `#f0efec` |
+| `ink-strong` | High-contrast text on accent fills | `#ffffff` | `#0d0d0d` |
+| `muted` | Secondary text, default arrow stroke | `#52514e` (`on-surface-muted`) | `#b9b8b3` |
+| `soft` | Sublabels, boundary labels | `#6b6a66` (`on-surface-subtle`) | `#9a9994` |
+| `rule` | Hairline borders | `rgba(11,11,11,0.12)` | `rgba(240,239,236,0.12)` |
+| `rule-solid` | Stronger borders, baselines | `#e1e0d9` (`border`) | `rgba(240,239,236,0.25)` |
+| `accent` | Focal / 1–2 max per diagram | `#1c5cab` (`primary`) | `#6da7ec` |
+| `accent-tint` | Fill for accent-bordered boxes | `rgba(28,92,171,0.08)` | `rgba(109,167,236,0.12)` |
+| `link` | HTTP/API calls, external arrows | `#256abf` (`info`) | `#8dbaf2` |
 
-> **Brand palette source:** this skin maps to a five-color brand palette: `jet-black #2d3142`, `silver #bfc0c0`, `white-smoke #f5f5f5`, `atomic-tangerine`, `blue-slate #4f5d75`. The light `accent` is not the raw brand tangerine. Raw atomic-tangerine reads 2.86:1 on `paper`, too faint for an arrow or a label, so the skin uses `#bf4520`, the same hue darkened until it clears 4.5:1 as text. The `soft`, `rule`, and `link` tokens are derived (a darker slate, ink at opacity, and a saturated variant in the blue-slate hue family) to cover roles the brand palette doesn't name directly. Every derived value is held to the contrast contract below.
+> **Source:** ui-kit tokens (`--lc-sys-color-*`), no brand tangerine here. Derived values: dark `muted`/`soft`/`link`, `accent-tint` and the `rgba` rules. Every derived value is held to the contrast contract below.
 
 ### Contrast contract
 
@@ -44,11 +44,11 @@ Every token must clear the threshold for each role it plays, against the backgro
 - **A token used in several roles must pass each one.** `accent` is a stroke in one place and a label in another, so it is held to 4.5:1, not the 3:1 its strokes alone would need. Don't assume a token is non-text because it usually is.
 - **Translucent colors are composited first.** An `rgba()` fill or stroke is blended over `paper` before its ratio is measured. A value that clears the bar at full strength can fail at 0.5 opacity.
 - **Surfaces other than `paper` cost contrast.** Inside an `accent-tint` box or on `paper-2` every ratio drops. Measure text placed there against that surface, not against `paper`.
-- **Current defaults:** light `accent` 4.71:1, `soft` 5.34:1, `link` 6.13:1, `muted` 6.11:1 on `#f5f5f5`; dark `accent` 5.21:1, `soft` 4.78:1, `link` 4.76:1 on `#2d3142`.
+- **Current values (ui-kit skin):** light `accent` 6.29:1, `soft` 5.14:1, `link` 5.12:1, `muted` 7.53:1 on `#f9f9f7`; dark `accent` 7.76:1, `soft` 6.81:1, `link` 9.66:1, `muted` 9.78:1 on `#0d0d0d`; `ink-strong` on the 0.85 `accent` fill 4.80:1 (light), 5.87:1 (dark).
 
 ### Inversion rule (light → dark)
 
-Any `rgba(45,49,66, X)` in light becomes `rgba(245,245,245, X)` in dark. Same opacities, RGB flipped. The accent gets a slight hue-shift brighter to read on dark paper.
+Any `rgba(11,11,11, X)` in light becomes `rgba(240,239,236, X)` in dark. Same opacities, RGB flipped. The accent is the lighter ui-kit blue to read on dark paper.
 
 ### Series palette (multi-series chart types only)
 
@@ -88,12 +88,12 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 
 | Role | Family | Size | Weight | Usage |
 |---|---|---|---|---|
-| `title` | Instrument Serif | 1.75rem | 400 | Page H1 |
-| `node-name` | Geist (sans) | 12px | 600 | Human-readable labels |
-| `sublabel` | Geist Mono | 9px | 400 | Port, protocol, URL, field type |
-| `eyebrow` | Geist Mono | 7–8px | 500, tracked 0.18em, uppercase | Type tags, axis labels |
-| `arrow-label` | Geist Mono | 8px | 400, tracked 0.06em | Arrow annotations |
-| `callout` | Instrument Serif *italic* | 14px | 400 | Editorial asides only |
+| `title` | system-ui | 1.75rem | 600 | Page H1 |
+| `node-name` | system-ui | 12px | 600 | Human-readable labels |
+| `sublabel` | ui-monospace | 9px | 400 | Port, protocol, URL, field type |
+| `eyebrow` | ui-monospace | 7–8px | 500, tracked 0.18em, uppercase | Type tags, axis labels |
+| `arrow-label` | ui-monospace | 8px | 400, tracked 0.06em | Arrow annotations |
+| `callout` | system-ui *italic* | 14px | 400 | Editorial asides only |
 
 ### Font stack
 
@@ -105,11 +105,11 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 
 The font source decides whether a diagram makes any network request. It is a skin setting, so a saved profile carries it too.
 
-Font source: `web`
+Font source: `system`
 
 | Value | What ships | Network |
 |---|---|---|
-| `web` (default) | The Google Fonts `<link>` above; text renders in Instrument Serif, Geist, and Geist Mono | One stylesheet request to `fonts.googleapis.com`, plus the font files |
+| `web` | The Google Fonts `<link>` above; text renders in Instrument Serif, Geist, and Geist Mono | One stylesheet request to `fonts.googleapis.com`, plus the font files |
 | `system` | No font `<link>`; every family stack falls through to the platform's own serif, sans, and monospace faces | None |
 
 Use `system` when the user asks for offline output, system fonts, or no Google Fonts, or when this line says `system`. In `system` mode:
