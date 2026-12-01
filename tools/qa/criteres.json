@@ -1145,7 +1145,7 @@
  "table-snap-browser.mjs": {
   "fixes": [],
   "dynamiques": [
-   "CA-15 [J1e] ${…}${…} : la story ne règle pas --lc-table-sticky-start-size",
+   "CA-15 [J1e] ${…}${…} : la story ne règle pas --lc-table-sticky-start-size (ni source, ni autre élément que l'hôte du tableau)",
    "CA-15 [J1e] ${…}${…} : sans erreur de page",
    "CA-15 [J1e] ${…}${…} : scrollLeft vaut 0 à l'ouverture, à 412 px",
    "CA-16 [J1e] ${…}${…}, 1re colonne ${…} : l'en-tête calé est au bord droit de la 1re colonne (± 1 px), aucun en-tête recouvert",

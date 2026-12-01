@@ -3,6 +3,7 @@
 // plus large ou plus étroite), CA-17 (rejeu avec `reducedMotion: 'reduce'`). Remplace `table-snap.spec.ts`, qui lisait le texte du CSS.
 //   node tools/qa/table-snap-browser.mjs        Storybook statique (STORYBOOK_DIR ou dist/storybook) ; BASE=http://… pour un Storybook déjà lancé
 // Stories : data-table--groups-and-totals, data-tree-table--small-screen, data-table--external-sorting. La largeur de la 1re colonne est imposée par une feuille ajoutée à la page (cas « plus large », « plus étroite »).
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
@@ -14,6 +15,7 @@ const { base } = server;
 const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
+const SOURCES = ['table', 'tree-table'].map((n) => readFileSync(path.join(root, 'packages/angular/data/src/stories', `${n}.stories.ts`), 'utf8')); // le composant peut poser le jeton sur son hôte ; la story, jamais
 const STORIES = ['data-table--groups-and-totals', 'data-tree-table--small-screen', 'data-table--external-sorting'];
 
 async function open(id, reducedMotion) {
@@ -42,9 +44,10 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     {
       const { context, page, errors } = await open(id, reducedMotion);
       const left = await settle(page);
-      const tokens = await page.evaluate(() => document.querySelectorAll('[style*="--lc-table-sticky-start-size"]').length);
+      const strays = await page.evaluate(() => [...document.querySelectorAll('[style*="--lc-table-sticky-start-size"]')].filter((e) => !['LC-TABLE', 'LC-TREE-TABLE'].includes(e.tagName)).length);
+      const inSource = SOURCES.filter((src) => src.includes('--lc-table-sticky-start-size')).length;
       check(left === 0, `CA-15 [J1e] ${id}${mode} : scrollLeft vaut 0 à l'ouverture, à 412 px`, `scrollLeft = ${left}`);
-      check(tokens === 0, `CA-15 [J1e] ${id}${mode} : la story ne règle pas --lc-table-sticky-start-size`, `${tokens} élément(s) le règlent`);
+      check(strays === 0 && inSource === 0, `CA-15 [J1e] ${id}${mode} : la story ne règle pas --lc-table-sticky-start-size (ni source, ni autre élément que l'hôte du tableau)`, `${strays} élément(s) hors hôte, ${inSource} fichier(s) de stories`);
       check(errors.length === 0, `CA-15 [J1e] ${id}${mode} : sans erreur de page`, errors.join(' ; '));
       await context.close();
     }
