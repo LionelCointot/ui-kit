@@ -85,6 +85,8 @@ lc-data-table {
   color: var(--lc-sys-color-on-surface-muted);
   font-size: var(--lc-sys-font-size-sm);
   white-space: nowrap;
+  /* Squelette : pas de texte, la ligne garde sa hauteur (pas de décalage à l'arrivée des lignes). */
+  min-block-size: 1lh;
 }
 
 .lc-data-table__chip {
