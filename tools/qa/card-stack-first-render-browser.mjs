@@ -29,6 +29,11 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   const runs = await page.evaluate(() => window.__runs);
   const height = await page.$eval('#stack', (el) => el.getBoundingClientRect().height);
   check(runs.length === 0, `CA-19 [J1e] premier rendu (${reducedMotion}) : aucun transitionrun sur les cartes sœurs ni leur corps`, JSON.stringify(runs));
+  const m = await page.$eval('#stack', (el) => {
+    const hs = [...el.querySelectorAll('a[href]')].slice(0, 3).map((a) => a.getBoundingClientRect().height);
+    return { gap: parseFloat(getComputedStyle(el).rowGap), block: parseFloat(el.style.getPropertyValue('--lc-card-stack-block-size')), sum: hs.reduce((a, b) => a + b, 0), n: hs.length };
+  });
+  check(m.n === 3 && m.gap > 0 && Math.abs(m.block - (m.sum + 2 * m.gap)) < 1, `CA-19 [J1e] premier rendu (${reducedMotion}) : hauteur et espacement mesurés = 3 cartes + 2 écarts`, JSON.stringify(m));
   check(height > 0, `CA-19 [J1e] premier rendu (${reducedMotion}) : la pile garde une hauteur mesurée`, `hauteur ${height}`);
   await context.close();
 }
