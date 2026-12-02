@@ -55,23 +55,23 @@ const ago = (n: number) => (n === 0 ? 'aujourd\'hui' : n === 1 ? 'hier' : n < 7 
 const shortDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 
 const columns: LcDataColumn<Ticket>[] = [
-  { key: 'title', label: 'Demande', minWidth: '10rem', value: (row) => `${row.title} #${row.id}`,
+  { id: 'title', header: 'Demande', minWidth: '10rem', value: (row) => `${row.title} #${row.id}`,
     filter: { type: 'text', label: 'Sujet ou numéro', hint: 'Ex. : fuite, 1042. Accents et majuscules ne comptent pas.' } },
-  { key: 'copro', label: 'Copropriété', width: '8rem', value: (row) => row.copro, filter: { type: 'multi' } },
-  { key: 'urg', label: 'Urgence', width: '7.5rem', value: (row) => row.urg, filter: { type: 'multi', order: ['Urgente', 'Importante', 'Normale'] } },
-  { key: 'state', label: 'État', width: '6.75rem', value: (row) => row.state,
+  { id: 'copro', header: 'Copropriété', width: '8rem', value: (row) => row.copro, filter: { type: 'multi' } },
+  { id: 'urg', header: 'Urgence', width: '7.5rem', value: (row) => row.urg, filter: { type: 'multi', order: ['Urgente', 'Importante', 'Normale'] } },
+  { id: 'state', header: 'État', width: '6.75rem', value: (row) => row.state,
     filter: { type: 'multi', order: Object.keys(STATES), format: (value) => STATES[value]?.label ?? value, icon: (value) => STATES[value]?.icon ?? null } },
-  { key: 'todo', label: 'À faire', width: '6.5rem', value: (row) => row.todo || 'Rien à faire' },
-  { key: 'last', label: 'Dernière nouvelle', width: '7.5rem', sortable: true, value: (row) => localDateToIso(daysAgo(row.last)),
+  { id: 'todo', header: 'À faire', width: '6.5rem', value: (row) => row.todo || 'Rien à faire' },
+  { id: 'last', header: 'Dernière nouvelle', width: '7.5rem', sortable: true, value: (row) => localDateToIso(daysAgo(row.last)),
     filter: { type: 'single', options: [
       { value: 'today', label: 'Aujourd\'hui', match: (row) => row.last === 0 },
       { value: 'week', label: 'Ces 7 derniers jours', match: (row) => row.last <= 7 },
       { value: 'stale', label: 'Sans nouvelle depuis plus de 7 jours', match: (row) => row.last > 7 },
     ] } },
-  { key: 'mgr', label: 'Assignée à', width: '7.25rem', value: (row) => row.mgr, filter: { type: 'multi', format: (value) => value || 'Non assignée' } },
-  { key: 'recv', label: 'Reçue le', chipLabel: 'Reçue', width: '7.75rem', sortable: true, value: (row) => localDateToIso(daysAgo(row.recv)),
+  { id: 'mgr', header: 'Assignée à', width: '7.25rem', value: (row) => row.mgr, filter: { type: 'multi', format: (value) => value || 'Non assignée' } },
+  { id: 'recv', header: 'Reçue le', chipLabel: 'Reçue', width: '7.75rem', sortable: true, value: (row) => localDateToIso(daysAgo(row.recv)),
     filter: { type: 'dateRange' } },
-  { key: 'open', label: 'Voir la demande', cardOnly: true },
+  { id: 'open', header: 'Voir la demande', cardOnly: true },
 ];
 
 /** Simulated server source: delay, and the `distinct` call of the "Assignée à" column fails on the first call (the second succeeds). */
@@ -180,8 +180,8 @@ const CONTRACTS: readonly Contract[] = [
   { id: 5, label: 'Audit énergétique', status: 'pause' },
 ];
 const CONTRACT_COLUMNS: readonly LcDataColumn<Contract>[] = [
-  { key: 'label', label: 'Contrat', value: (contract) => contract.label },
-  { key: 'status', label: 'Statut', value: (contract) => contract.status, filter: { type: 'multi' } },
+  { id: 'label', header: 'Contrat', value: (contract) => contract.label },
+  { id: 'status', header: 'Statut', value: (contract) => contract.status, filter: { type: 'multi' } },
 ];
 
 /** d08: a filter change empties the table at once, then the rows enter in cascade after `--lc-table-refill-delay`. "Rejouer" applies a filter (all statuses) then removes it. */
@@ -477,8 +477,8 @@ export class ExampleComponent {
     { id: 3, title: 'Préparer la réunion', state: 'En cours' },
   ];
   readonly columns: LcDataColumn<Task>[] = [
-    { key: 'title', label: 'Tâche', value: (task) => task.title },
-    { key: 'state', label: 'État', value: (task) => task.state, filter: { type: 'multi' } },
+    { id: 'title', header: 'Tâche', value: (task) => task.title },
+    { id: 'state', header: 'État', value: (task) => task.state, filter: { type: 'multi' } },
   ];
   readonly trackBy = (task: Task) => task.id;
   readonly query = signal<LcTableQuery>({ filters: {}, sort: null });

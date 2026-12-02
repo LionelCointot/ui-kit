@@ -19,15 +19,15 @@ const ROWS: readonly Row[] = CITIES.map((city, i) => ({
 }));
 
 const COLUMNS: readonly LcDataColumn<Row>[] = [
-  { key: 'name', label: 'Objet', value: (row) => row.name, filter: { type: 'text', label: 'Contient' } },
-  { key: 'state', label: 'État', value: (row) => row.state, filter: { type: 'multi' } },
-  { key: 'city', label: 'Ville', value: (row) => row.city, filter: { type: 'multi' } },
-  { key: 'date', label: 'Reçue le', sortable: true, value: (row) => row.date, filter: { type: 'dateRange' } },
+  { id: 'name', header: 'Objet', value: (row) => row.name, filter: { type: 'text', label: 'Contient' } },
+  { id: 'state', header: 'État', value: (row) => row.state, filter: { type: 'multi' } },
+  { id: 'city', header: 'Ville', value: (row) => row.city, filter: { type: 'multi' } },
+  { id: 'date', header: 'Reçue le', sortable: true, value: (row) => row.date, filter: { type: 'dateRange' } },
   {
-    key: 'urgent', label: 'Urgence', value: (row) => (row.urgent ? 'oui' : 'non'),
+    id: 'urgent', header: 'Urgence', value: (row) => (row.urgent ? 'oui' : 'non'),
     filter: { type: 'single', options: [{ value: 'urgent', label: 'Urgentes', match: (row) => row.urgent }, { value: 'non', label: 'Non urgentes' }] },
   },
-  { key: 'open', label: 'Voir', cardOnly: true },
+  { id: 'open', header: 'Voir', cardOnly: true },
 ];
 
 @Component({

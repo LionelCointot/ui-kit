@@ -164,11 +164,11 @@ class ListPageComponent {
   protected readonly statuses = STATUS;
   protected readonly trackBy = (task: Task) => task.id;
   protected readonly columns: LcDataColumn<Task>[] = [
-    { key: 'title', label: 'Tâche', minWidth: '12rem', sortable: true, value: (task) => task.title },
-    { key: 'domain', label: 'Domaine', width: '8rem', value: (task) => task.domain, filter: { type: 'multi' } },
-    { key: 'status', label: 'Statut', width: '8rem', value: (task) => task.status, filter: { type: 'multi', format: (value) => STATUS[value as Status].label, order: ['progress', 'late', 'done'] } },
-    { key: 'owner', label: 'Responsable', width: '8rem', sortable: true, value: (task) => task.owner, filter: { type: 'multi' } },
-    { key: 'actions', label: 'Actions', width: '4rem', cardOnly: false },
+    { id: 'title', header: 'Tâche', minWidth: '12rem', sortable: true, value: (task) => task.title },
+    { id: 'domain', header: 'Domaine', width: '8rem', value: (task) => task.domain, filter: { type: 'multi' } },
+    { id: 'status', header: 'Statut', width: '8rem', value: (task) => task.status, filter: { type: 'multi', format: (value) => STATUS[value as Status].label, order: ['progress', 'late', 'done'] } },
+    { id: 'owner', header: 'Responsable', width: '8rem', sortable: true, value: (task) => task.owner, filter: { type: 'multi' } },
+    { id: 'actions', header: 'Actions', width: '4rem', cardOnly: false },
   ];
 
   protected open(task: Task): void {

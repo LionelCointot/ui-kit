@@ -3,10 +3,12 @@ import type { LcValueFormat } from '@lionelcointot/ui-angular';
 /** Nombre maximal de lignes affichées sans virtualisation (ADR-0004). */
 export const LC_TABLE_MAX_ROWS = 2000;
 
-export interface LcTableColumn<T> {
+/** Contrat commun des colonnes de `lc-table` et de `lc-data-table`. */
+export interface LcColumnBase<T> {
   readonly id: string;
   readonly header: string;
-  readonly value: (row: T) => unknown;
+  /** Valeur de la cellule : texte par défaut, tri. */
+  readonly value?: (row: T) => unknown;
   /** Défaut 'text'. */
   readonly format?: LcValueFormat;
   /** Défaut 'end' pour money, percent, number et integer, sinon 'start'. */
@@ -14,6 +16,10 @@ export interface LcTableColumn<T> {
   readonly sortable?: boolean;
   /** Largeur CSS, ex. '8rem'. */
   readonly width?: string;
+}
+
+export interface LcTableColumn<T> extends LcColumnBase<T> {
+  readonly value: (row: T) => unknown;
   readonly sticky?: 'start' | 'end';
 }
 

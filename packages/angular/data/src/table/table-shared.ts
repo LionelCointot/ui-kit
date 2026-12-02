@@ -24,13 +24,19 @@ export function cellClass(column: Pick<LcTableColumn<unknown>, 'format' | 'align
   return `lc-table__cell lc-table__cell--${columnAlign(column)}${sticky}`;
 }
 
+/** Valeur d'une cellule : `value(row)`, sinon `row[id]`. */
+export function columnValue<T>(column: { readonly id?: string; readonly value?: (row: T) => unknown }, row: T): unknown {
+  if (column.value) return column.value(row);
+  return column.id === undefined ? undefined : (row as Record<string, unknown> | null | undefined)?.[column.id];
+}
+
 /** Texte affiché d'une cellule : valeur de la colonne formatée. */
 export function cellText<T>(
   formatter: { format(value: unknown, format?: LcValueFormat): string },
-  column: { readonly value?: (row: T) => unknown; readonly format?: LcValueFormat },
+  column: { readonly id?: string; readonly value?: (row: T) => unknown; readonly format?: LcValueFormat },
   row: T,
 ): string {
-  return formatter.format(column.value?.(row), column.format);
+  return formatter.format(columnValue(column, row), column.format);
 }
 
 /**
