@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, effect, inject, input, signal } from '@angular/core';
-import { LC_LABELS, LcButtonComponent, LcIconComponent, LcStaggerDirective, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcIconComponent, LcStaggerBatch, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
 
 /**
@@ -40,10 +40,20 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
   `,
   styleUrl: './dialog.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // Le contenu en `lcReveal` du panneau latéral apparaît en cascade (rang × décalage des tokens), y compris le contenu projeté.
-  hostDirectives: [LcStaggerDirective],
+  // Le contenu en `lcReveal` du panneau latéral apparaît en cascade (rang × décalage des tokens), y compris le contenu projeté ;
+  // centré, le dialogue ne fournit aucun lot : un `lcReveal` retrouve celui d'au-dessus, ou aucun (comme avant la fusion avec le tiroir).
+  providers: [
+    {
+      provide: LcStaggerBatch,
+      useFactory: () => {
+        const placement = inject(LC_DIALOG_CONTEXT, { optional: true })?.placement;
+        return placement === 'start' || placement === 'end' ? new LcStaggerBatch() : inject(LcStaggerBatch, { skipSelf: true, optional: true });
+      },
+    },
+  ],
   host: {
     class: 'lc-dialog',
+    '[style.--lc-stagger-pace]': 'side() ? "var(--lc-sys-motion-stagger-normal)" : null',
     '[class.lc-dialog--side]': '!!side()',
     '[class.lc-dialog--start]': 'side() === "start"',
     '[class.lc-dialog--in-sheet]': '!!sheetTitle',
