@@ -1,11 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
-import { LcFormFieldComponent, LcInputDirective, LcMoneyInputComponent, LcPercentInputComponent, LcNumberInputComponent, LcSegmentedControlComponent, LcSwitchComponent, LcSelectDirective, LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
+import { LcFormFieldComponent, LcInputDirective, LcNumberInputComponent, LcSegmentedControlComponent, LcSwitchComponent, LcSelectDirective, LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
 
 @Component({
   selector: 'lc-forms-demo',
-  imports: [LcFormFieldComponent, LcInputDirective, LcMoneyInputComponent, LcPercentInputComponent, LcNumberInputComponent,
+  imports: [LcFormFieldComponent, LcInputDirective, LcNumberInputComponent,
     LcSegmentedControlComponent, LcSwitchComponent, LcSelectDirective, LcDateInputComponent],
   template: `
     <form style="display:grid;gap:var(--lc-sys-space-4, 16px);max-width:28rem" (submit)="$event.preventDefault()">
@@ -13,10 +13,10 @@ import { LcFormFieldComponent, LcInputDirective, LcMoneyInputComponent, LcPercen
         <input lcInput type="text" [value]="'Refonte du site'" />
       </lc-form-field>
       <lc-form-field label="Budget" required>
-        <lc-money-input [(value)]="budget" />
+        <lc-number-input format="money" [(value)]="budget" />
       </lc-form-field>
       <lc-form-field label="Remise" [errors]="discount() !== null && discount()! > 10 ? ['La remise doit rester inférieure à 10 %'] : []">
-        <lc-percent-input [(value)]="discount" [decimals]="3" />
+        <lc-number-input format="percent" [(value)]="discount" [decimals]="3" />
       </lc-form-field>
       <lc-form-field label="Durée">
         <lc-number-input [(value)]="months" unit="mois" [showStepper]="true" [min]="12" [max]="360" />

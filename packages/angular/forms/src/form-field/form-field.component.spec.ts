@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, form, required } from '@angular/forms/signals';
 import { LcInputDirective } from '../input/input.directive';
-import { LcMoneyInputComponent } from '../numeric/money-input.component';
+import { LcNumberInputComponent } from '../numeric/number-input.component';
 import { LcSegmentedControlComponent } from '../segmented-control/segmented-control.component';
 import { LcFieldStateLike } from './form-field-control';
 import { LcFormFieldComponent } from './form-field.component';
@@ -21,10 +21,10 @@ class NativeHostComponent {
 }
 
 @Component({
-  imports: [LcFormFieldComponent, LcMoneyInputComponent, LcSegmentedControlComponent, FormField],
+  imports: [LcFormFieldComponent, LcNumberInputComponent, LcSegmentedControlComponent, FormField],
   template: `
     <lc-form-field label="Montant" [state]="f.amount()">
-      <lc-money-input [formField]="f.amount" />
+      <lc-number-input format="money" [formField]="f.amount" />
     </lc-form-field>
     <lc-form-field label="Type de taux">
       <lc-segmented-control [formField]="f.rate" [options]="rateOptions" />
@@ -108,7 +108,7 @@ describe('LcFormFieldComponent', () => {
     const fixture = TestBed.createComponent(SignalFormsHostComponent);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    const input = element.querySelector<HTMLInputElement>('lc-money-input input')!;
+    const input = element.querySelector<HTMLInputElement>('lc-number-input input')!;
     const label = element.querySelector('label')!;
     expect(label.getAttribute('for')).toBe(input.id);
     expect(element.querySelector('.lc-form-field__errors')).toBeNull();
