@@ -41,6 +41,15 @@ describe('lcDetachAnimated', () => {
     expect(detach).toHaveBeenCalledOnce();
   });
 
+  // Caractérisation de J1g (T0) : les animations des descendants sont attendues, donc `{ subtree: true }` exactement.
+  it('lit les animations de l\'élément et de ses descendants : getAnimations({ subtree: true })', async () => {
+    const { ref, element } = fakeRef([]);
+    const spy = vi.fn(() => []);
+    element.getAnimations = spy as unknown as typeof element.getAnimations;
+    await lcDetachAnimated(ref);
+    expect(spy).toHaveBeenCalledExactlyOnceWith({ subtree: true });
+  });
+
   it('ignore une animation infinie : détache sans attendre', async () => {
     const infinite = { finished: new Promise<void>(() => undefined), effect: { getComputedTiming: () => ({ endTime: Infinity }) } };
     const { ref, detach } = fakeRef([infinite]);

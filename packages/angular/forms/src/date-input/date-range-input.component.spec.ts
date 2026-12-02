@@ -252,6 +252,64 @@ describe('lc-date-range-input, mode calendrier', () => {
     expect(document.activeElement).toBe(button());
   });
 
+  // Caractérisation de J1g (T0), verte sur main : tests de panneau calqués sur date-input-panel.spec.ts.
+  it('un second clic sur le bouton referme le panneau et rend le focus au bouton', async () => {
+    const { panel, open, button, fixture } = await mount('calendar');
+    await open();
+    expect(panel()).not.toBeNull();
+    button()!.click();
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(button());
+  });
+
+  it('ferme en fondu (lc-overlay--closing puis retrait) ; rouvrir pendant le fondu garde le panneau', async () => {
+    const { panel, open, button, fixture } = await mount('calendar');
+    await open();
+    const pane = document.querySelector<HTMLElement>('.lc-calendar-overlay')!;
+    button()!.click();
+    expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+    expect(panel()).not.toBeNull();
+    button()!.click();
+    await fixture.whenStable();
+    expect(pane.classList.contains('lc-overlay--closing')).toBe(false);
+    expect(panel()).not.toBeNull();
+    expect(document.querySelectorAll('.lc-calendar-overlay')).toHaveLength(1);
+    button()!.click();
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+  });
+
+  it('le panneau se ferme quand le champ passe en lecture seule ou est désactivé, sans voler le focus', async () => {
+    const { el, host, panel, open, fixture } = await mount('calendar');
+    for (const flag of [host.readonly, host.disabled]) {
+      await open();
+      expect(panel()).not.toBeNull();
+      flag.set(true);
+      await fixture.whenStable();
+      expect(panel()).toBeNull();
+      expect(el.contains(document.activeElement)).toBe(false);
+      flag.set(false);
+      await fixture.whenStable();
+    }
+  });
+
+  it('le panneau est détruit avec le champ', async () => {
+    const { fixture, panel, open } = await mount('calendar');
+    await open();
+    fixture.destroy();
+    expect(panel()).toBeNull();
+    expect(document.querySelector('.lc-calendar-overlay')).toBeNull();
+  });
+
+  it('désactivé dès la création : aucun panneau, aucune surcouche', async () => {
+    const { panel, button, fixture } = await mount('calendar', 1280, { disabled: true });
+    expect(button()).toBeNull();
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+    expect(document.querySelector('.lc-calendar-overlay')).toBeNull();
+  });
+
   it('presets = [] masque les raccourcis ; required cache « Effacer la période »', async () => {
     const { panel, open } = await mount('calendar', 1280, { presets: [], required: true });
     await open();
