@@ -1,6 +1,6 @@
 # Spec : trois retouches (barre d'onglets et clavier, bouton « Filtres », contrôle segmenté)
 
-- **Statut** : En revue
+- **Statut** : Livrée sur la branche `feat/retouches-saisie-filtres-segmente`, en attente de l'essai sur téléphone et de la fusion
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** : 0009 (cible navigateurs Baseline 2024), 0010 (options groupées), 0011 (mouvement).
@@ -45,7 +45,7 @@
 ### 5.1 R1 : barre d'onglets pendant la saisie
 - `lc-app-shell` suit le focus du document (`focusin`, `focusout`). Un **champ de saisie** est : un `textarea` ; un `input` dont le type n'est pas `button`, `submit`, `reset`, `checkbox`, `radio`, `range`, `color`, `file`, `image`, `hidden` ; un élément `isContentEditable`. Un champ `readonly` ou `disabled` ne compte pas. Un `select` ne compte pas.
 - Tant qu'un champ de saisie a le focus **et** que la barre d'onglets est affichée (largeur de téléphone), la barre prend l'état « sortie » déjà utilisé par `lcTabbar: 'hidden'` : translation vers le bas, `visibility: hidden`, `inert`.
-- Passer d'un champ à un autre ne fait pas revenir la barre entre les deux : l'état est relu après le changement de focus, pas à chaque `focusout`.
+- Passer d'un champ à un autre ne fait pas revenir la barre entre les deux : `focusout` puis `focusin` arrivent dans la même tâche, aucun rendu ne passe entre eux. Le focus réel (`document.activeElement`) est relu au premier rendu (`autofocus`) et à chaque navigation.
 - **Ce qui ne change pas pendant la saisie** : la place réservée en bas du contenu (`--lc-shell-tabbar-space`, classe `lc-has-tabbar`), la position des toasts, l'en-tête du cadre (`headerAway`). Seule la barre bouge : aucun saut de mise en page sous les doigts.
 - `LcPageNav.tabbarHidden` garde son sens (donnée de route). L'état « saisie en cours » est interne au cadre ; aucune entrée publique nouvelle, aucun réglage.
 - Mouvement : la transition existante de la barre (durée et courbe du thème) ; `prefers-reduced-motion` suit la règle du kit (ADR 0011).
@@ -60,7 +60,7 @@
 - La classe `lc-segmented-control--solid` et les règles de la variante `outline` disparaissent ; les règles de `solid` deviennent les règles de base. Les jetons `--lc-segmented-control-*` qui ne servaient qu'à `outline` sont retirés, les autres gardent leur nom.
 - `indicatorProgress` : la pastille suit la position (comportement de `solid` aujourd'hui).
 - Dans le kit : stories, `theme-builder`, README de `forms`, `CATALOGUE.md` (régénéré), tests.
-- **Rupture pour les consommateurs** : un gabarit qui passe `fillMode` à `lc-segmented-control` ne compile plus ; il retire l'attribut. Un consommateur qui ne le passait pas compile sans changement et change d'apparence.
+- **Rupture pour les consommateurs** : une liaison `[fillMode]` sur `lc-segmented-control` ne compile plus ; un attribut statique `fillMode="…"` compile encore et n'a plus d'effet (à retirer). Un consommateur qui ne passait rien compile sans changement et change d'apparence. Jetons retirés : `--lc-segmented-control-radius`, `--lc-segmented-control-selected-bg`, `--lc-segmented-control-selected-fg`.
 
 ## 6. Cas limites et gestion des erreurs
 - R1, champ dans une surcouche (dialogue, feuille du bas) : même règle, le focus est suivi sur tout le document.
@@ -86,23 +86,29 @@ Deux écouteurs passifs sur le document, posés une fois par cadre et retirés �
 - **Non prouvable ici** : le clavier logiciel d'un vrai iPhone ou Android. L'utilisateur l'essaie sur son téléphone avant la fusion.
 
 ## 10. Critères d'acceptation
-- [ ] **CA-1 (R1)** : à largeur de téléphone, le focus d'un champ de saisie (définition 5.1) fait sortir la barre d'onglets (hors de l'écran, `inert`, cachée du lecteur d'écran) ; la perte du focus la fait revenir.
-- [ ] **CA-2 (R1)** : le focus d'une case à cocher, d'un bouton, d'un `select`, d'un champ `readonly` ou `disabled` ne fait pas sortir la barre.
-- [ ] **CA-3 (R1)** : en passant d'un champ de saisie à un autre, la barre ne revient à aucun moment.
-- [ ] **CA-4 (R1)** : pendant la saisie, la place réservée en bas du contenu, la position des toasts et l'en-tête du cadre ne changent pas ; au-dessus de la largeur de téléphone, rien ne change.
-- [ ] **CA-5 (R1)** : `lcTabbar: 'hidden'` se comporte comme avant.
-- [ ] **CA-6 (R2)** : en rendu étroit, sans colonne filtrable, le bouton « Filtres » n'est pas dans le DOM ; avec au moins une, il y est et ouvre la feuille comme avant.
-- [ ] **CA-7 (R2)** : sans filtre ni tri, la ligne d'outils ne montre que le compteur, sans espace vide au-dessus.
-- [ ] **CA-8 (R3)** : `lc-segmented-control` n'a plus d'entrée `fillMode` ; sans réglage, il a l'apparence de `solid` d'avant (styles calculés de la piste et de la pastille égaux à ceux de `fillMode="solid"` avant le changement).
-- [ ] **CA-9 (R3)** : aucune occurrence de `lc-segmented-control--solid` ni de règle propre à `outline` dans le paquet ; `CATALOGUE.md` est à jour (`catalogue:check`).
-- [ ] **CA-10 (non-régression)** : `npx ng test ui-angular --watch=false`, `npm run build`, `npm run catalogue:check`, `node --test tools/qa/*.test.mjs` et `npm run build-storybook` passent ; aucun test retiré sans son remplaçant, aucun `skip` ni `only`.
-- [ ] **CA-11 (consommateurs)** : le front de copro-ticket se construit et ses tests passent avec ce kit, sans modification (il ne passe `fillMode` à aucun contrôle segmenté) ; l'écart d'apparence y est montré par une capture avant et après.
+- [x] **CA-1 (R1)** : à largeur de téléphone, le focus d'un champ de saisie (définition 5.1) fait sortir la barre d'onglets (hors de l'écran, `inert`, cachée du lecteur d'écran) ; la perte du focus la fait revenir.
+- [x] **CA-2 (R1)** : le focus d'une case à cocher, d'un bouton, d'un `select`, d'un champ `readonly` ou `disabled` ne fait pas sortir la barre.
+- [x] **CA-3 (R1)** : en passant d'un champ de saisie à un autre, la barre ne revient à aucun moment.
+- [x] **CA-4 (R1)** : pendant la saisie, la place réservée en bas du contenu, la position des toasts et l'en-tête du cadre ne changent pas ; au-dessus de la largeur de téléphone, rien ne change.
+- [x] **CA-5 (R1)** : `lcTabbar: 'hidden'` se comporte comme avant.
+- [x] **CA-6 (R2)** : en rendu étroit, sans colonne filtrable, le bouton « Filtres » n'est pas dans le DOM ; avec au moins une, il y est et ouvre la feuille comme avant.
+- [x] **CA-7 (R2)** : sans filtre ni tri, la ligne d'outils ne montre que le compteur, sans espace vide au-dessus.
+- [x] **CA-8 (R3)** : `lc-segmented-control` n'a plus d'entrée `fillMode` ; sans réglage, il a l'apparence de `solid` d'avant (styles calculés de la piste et de la pastille égaux à ceux de `fillMode="solid"` avant le changement).
+- [x] **CA-9 (R3)** : aucune occurrence de `lc-segmented-control--solid` ni de règle propre à `outline` dans le paquet ; `CATALOGUE.md` est à jour (`catalogue:check`).
+- [x] **CA-10 (non-régression, avec deux écarts d'environnement : section 12)** : `npx ng test ui-angular --watch=false`, `npm run build`, `npm run catalogue:check`, `node --test tools/qa/*.test.mjs` et `npm run build-storybook` passent ; aucun test retiré sans son remplaçant, aucun `skip` ni `only`.
+- [x] **CA-11 (consommateurs, capture remplacée : section 12)** : le front de copro-ticket se construit et ses tests passent avec ce kit, sans modification (il ne passe `fillMode` à aucun contrôle segmenté) ; l'écart d'apparence y est montré par une capture avant et après.
 
 ## 11. Découpage en tâches
-- [ ] **T1** : R2, bouton « Filtres » (S, CA-6, CA-7). `fix(data)`.
-- [ ] **T2** : R1, barre d'onglets pendant la saisie (M, CA-1 à CA-5). `fix(layout)`.
-- [ ] **T3** : R3, contrôle segmenté (M, CA-8, CA-9). `feat(forms)!`.
-- [ ] **T4** : non-régression et consommateurs (CA-10, CA-11).
+- [x] **T1** : R2, bouton « Filtres » (S, CA-6, CA-7). `fix(data)`.
+- [x] **T2** : R1, barre d'onglets pendant la saisie (M, CA-1 à CA-5). `fix(layout)`.
+- [x] **T3** : R3, contrôle segmenté (M, CA-8, CA-9). `feat(forms)!`.
+- [x] **T4** : non-régression et consommateurs (CA-10, CA-11).
 
 ## 12. Écarts constatés à l'implémentation
-(à remplir à la livraison)
+- **R1, relecture du focus** : la spec disait « relu après le changement de focus ». Le code pose l'état à chaque `focusin` et `focusout` (même tâche, donc aucun rendu entre les deux) et relit `document.activeElement` au premier rendu et à chaque navigation. Même effet visible, moins de code.
+- **R1, limites connues** : un champ retiré du DOM sans navigation (par un `@if`) alors qu'il a le focus laisse la barre sortie jusqu'au prochain changement de focus ; une navigation vers la même adresse, ou une route `lcPageTransition: false`, ne relit pas le focus ; le clavier d'Android fermé par « retour » sans perte de focus (section 6). Aucune n'empêche de naviguer : toucher hors du champ ramène la barre.
+- **R1, un champ `readonly` ne fait pas sortir la barre**, comme écrit en 5.1 : vérifié aussi dans un consommateur (un faux champ de recherche en lecture seule qui ouvre un dialogue).
+- **R3** : la story `SolidWithIcons` devient `WithIconsFullWidth`. Le jeton interne `--_indicator-radius`, lu par la pastille, est gardé.
+- **CA-10** : 177 fichiers, 2 982 tests verts (7 sautés, comme avant), `npm run build`, `catalogue:check` et `build-storybook` verts sur la tête de la branche. `node --test tools/qa/*.test.mjs` : 99 verts, 2 rouges qui ne viennent pas de ce changement : `motion-probe.test.mjs` (le moteur Chromium attendu par le Playwright du dépôt n'est pas installé sur le poste de vérification) et « CA-8 [J1f-1] » (il lit une copie locale du consommateur, périmée sur ce poste). Les suites navigateur de `tools/qa` (dont la nouvelle `tabbar-typing-browser.mjs`) n'ont pas été relancées sur ce poste pour la même raison de moteur ; à lancer par `npm run qa` avant la fusion sur un poste complet.
+- **CA-11** : copro-ticket (tête de `main`, clone neuf) se construit avec ce kit sans modification, 106 et 18 fichiers de tests verts (2 007 et 197 tests), thèmes vérifiés ; aucun de ses 9 fichiers qui utilisent le contrôle segmenté ne passe `fillMode`. La capture avant et après n'a pas été faite dans copro-ticket : l'écart d'apparence se voit dans Storybook (stories du contrôle segmenté). Un second consommateur, construit avec ce kit, passe ses 191 contrôles de parcours ; la barre y sort à 390 px quand un champ de saisie a le focus (haut de la barre égal à la hauteur de la fenêtre, `inert`) et revient à la perte du focus.
+- **Non prouvé** : le clavier logiciel d'un vrai téléphone (essai de l'utilisateur avant la fusion) ; WebKit.
