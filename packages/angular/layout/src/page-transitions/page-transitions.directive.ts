@@ -257,13 +257,16 @@ export class LcPageTransitionsDirective {
   }
 
   /** Liste rendue après une réponse d'API : le lien d'origine n'est pas encore là au retour ; on le guette (au plus `ORIGIN_LINK_WAIT_MS`, jusqu'au premier geste de l'utilisateur) et il prend le focus à son apparition. */
-  private waitForOriginLink(href: string): void {
+  private waitForOriginLink(href: string, focused: HTMLElement | null): void {
+    this.stopOriginWait();
     const doc = this.host.ownerDocument;
     const observer = new MutationObserver(() => {
       const link = this.originLink(href);
       if (!link) return;
       this.stopOriginWait();
-      link.focus({ preventScroll: true });
+      // Si la page a déplacé le focus elle-même entre-temps (champ de recherche, `lcOwnFocus`), on ne le lui reprend pas.
+      const active = doc.activeElement;
+      if (!active || active === doc.body || active === focused) link.focus({ preventScroll: true });
     });
     const timer = setTimeout(() => this.stopOriginWait(), ORIGIN_LINK_WAIT_MS);
     const stop = () => {
@@ -282,6 +285,7 @@ export class LcPageTransitionsDirective {
   }
 
   private run(change: LcPageChange): void {
+    if (this.destroyed) return;
     const snapshot = this.snapshot;
     const silent = this.silent;
     this.snapshot = null;
@@ -295,14 +299,16 @@ export class LcPageTransitionsDirective {
     const origin = change.direction === 'back' ? this.openedBy.get(change.to) : undefined;
     const link = origin === undefined ? null : this.originLink(origin);
     // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).
+    let focused: HTMLElement | null = null;
     if (link) link.focus({ preventScroll: true });
     else if (!change.ownFocus) {
       // Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page.
       const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-bar h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
         .find(Boolean);
-      (heading ?? this.host).focus({ preventScroll: true });
+      focused = heading ?? this.host;
+      focused.focus({ preventScroll: true });
     }
-    if (origin !== undefined && !link) this.waitForOriginLink(origin);
+    if (origin !== undefined && !link) this.waitForOriginLink(origin, focused);
     if (silent) {
       this.dropFadeDelay();
       return this.finishGesture(); // le geste a déjà montré la page précédente

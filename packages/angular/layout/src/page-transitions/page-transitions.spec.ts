@@ -360,6 +360,47 @@ describe('lcPageTransitions : copie figée et sens', () => {
       expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
     });
 
+    it('la page a déplacé le focus elle-même avant l\'apparition : le lien ne le reprend pas', async () => {
+      const root = await backToLateList();
+      const field = document.createElement('input');
+      root.append(field);
+      field.focus();
+      release();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(field);
+      field.remove();
+    });
+
+    it('destruction pendant l\'attente : un lien qui apparaît ensuite ne prend pas le focus', async () => {
+      const view = await setup();
+      await view.go('/late');
+      release();
+      view.root.querySelector<HTMLElement>('#vers-b')!.click();
+      await view.go('/a/b');
+      await view.go('/late');
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+      view.destroy();
+      release();
+      await Promise.resolve();
+      expect(focus).not.toHaveBeenCalled();
+    });
+
+    it('nouvelle navigation pendant l\'attente : observateur, minuterie et écouteurs sont retirés', async () => {
+      const view = await setup();
+      await view.go('/late');
+      release();
+      view.root.querySelector<HTMLElement>('#vers-b')!.click();
+      await view.go('/a/b');
+      await view.go('/late');
+      const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
+      const clear = vi.spyOn(globalThis, 'clearTimeout');
+      const remove = vi.spyOn(document, 'removeEventListener');
+      await view.go('/c');
+      expect(disconnect).toHaveBeenCalled();
+      expect(clear).toHaveBeenCalled();
+      expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function), true);
+    });
+
     it('rien après le délai : le focus reste sur le h1', async () => {
       const real = globalThis.setTimeout;
       let expire: () => void = () => {};
