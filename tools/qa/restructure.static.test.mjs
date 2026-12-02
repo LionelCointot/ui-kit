@@ -28,6 +28,8 @@ const REMOVED_FILES = [
 /** Colonne de `lc-data-table` encore écrite `{ key, label }` (O5), ou lue par `.key` / `.label` dans le composant. */
 const OLD_COLUMN = /\{\s*key:\s*['"][\w.-]+['"]\s*,\s*label:/;
 const OLD_COLUMN_READ = /\bcolumn(?:\(\))?\.(?:key|label)\b|\.column\.(?:key|label)\b/;
+// La fixture de types CA-5 écrit `{ key, label }` exprès, sous @ts-expect-error : elle prouve que le contrat refuse l'ancienne forme.
+const OLD_COLUMN_FIXTURE = path.join(kit, 'tools', 'qa', 'types', 'column-contract.fixture.ts');
 const usesDataTable = (text) => /\bLcDataColumn\b|<lc-data-table\b/.test(text);
 
 function offenders(files) {
@@ -35,7 +37,7 @@ function offenders(files) {
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
     for (const re of REMOVED) if (re.test(text)) found.push(`${file} : ${re}`);
-    if (usesDataTable(text) && OLD_COLUMN.test(text)) found.push(`${file} : colonne { key, label }`);
+    if (file !== OLD_COLUMN_FIXTURE && usesDataTable(text) && OLD_COLUMN.test(text)) found.push(`${file} : colonne { key, label }`);
     if (/data-table[\\/](?!.*\.spec\.ts$).*\.(ts|html)$/.test(file) && OLD_COLUMN_READ.test(text)) found.push(`${file} : column.key / column.label`);
   }
   return found;

@@ -3,11 +3,12 @@
 import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LcDialogComponent } from './dialog.component';
+import { LcDialogInitialFocusDirective } from './dialog-initial-focus.directive';
 import { LC_DIALOG_DATA, LcDialogRef } from './dialog-ref';
 import { LcDialogService } from './dialog.service';
 
 @Component({
-  imports: [LcDialogComponent],
+  imports: [LcDialogComponent, LcDialogInitialFocusDirective],
   template: `
     <lc-dialog title="Détail">
       <p id="data">{{ data.name }}</p>
