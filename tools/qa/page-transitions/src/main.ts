@@ -188,6 +188,24 @@ export class QaEphemeral {
   protected go(): void { void this.router.navigateByUrl('/requests/42'); }
 }
 
+/** /late (« Liste tardive », niveau 1) : liste dont le lien `#l-delayed` (vers /requests/42) n'est rendu que 800 ms après l'arrivée, comme après une réponse d'API (CA-18 de 2026-12-corrections-audit-j1e). */
+@Component({
+  selector: 'qa-late',
+  imports: [RouterLink],
+  host: { class: 'qa-page' },
+  template: `
+    <h1 tabindex="-1">Liste tardive</h1>
+    @if (ready()) { <a id="l-delayed" routerLink="/requests/42">Lien rendu en retard</a> }
+    @for (n of lines; track n) { <p class="line">Liste tardive - ligne {{ n }}</p> }
+  `,
+})
+export class QaLate {
+  protected readonly ready = signal(false);
+  protected readonly lines = Array.from({ length: 60 }, (_, i) => i + 1);
+  // `qaLateNever` (posé par le test après la 1re visite) : le lien n'est jamais rendu au retour.
+  constructor() { if (!(window as unknown as { qaLateNever?: boolean }).qaLateNever) setTimeout(() => this.ready.set(true), 800); }
+}
+
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */
 function silence(): Blob {
   const data = new Uint8Array(44 + 8000).fill(128);
@@ -215,6 +233,7 @@ const routes: Routes = [
   },
   { path: 'notifications', title: 'Notifications', component: QaPage },
   { path: 'summary', title: 'Résumé', component: QaSummary },
+  { path: 'late', title: 'Liste tardive', component: QaLate },
   { path: 'ephemeral', title: 'Éphémère', component: QaEphemeral },
   // Rubrique à 2 segments et détail sans page parente titrée (ni `staff` ni `tickets` n'ont de titre).
   { path: 'staff', children: [{ path: 'queue', title: 'Ma file', component: QaPage }, { path: 'tickets/:id', title: 'Ticket', component: QaPage }] },
