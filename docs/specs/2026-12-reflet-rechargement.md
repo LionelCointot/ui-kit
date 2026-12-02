@@ -19,7 +19,7 @@
   - [ ] Sécurité : fermé (rien de lu ni d'écrit).
 
 ## 1. Contexte et problème
-Pendant un rechargement (`[stale]="true"` avec une donnée déjà prête), huit composants posent la classe `lc-reloading` : `lc-kpi-card`, `lc-table`, `lc-tree-table`, `lc-description-list`, `lc-timeline-bar`, `lc-sparkline`, `lc-message-thread`, et le cadre des graphiques. `lc-data-table` passe par `lc-table`. `styles/motion.css` dessine alors, en haut du composant, une fine barre indéterminée qui défile vite. L'utilisateur la trouve agitée et éloignée de la donnée.
+Pendant un rechargement (`[stale]="true"` avec une donnée déjà prête), huit composants posent la classe `lc-reloading` : `lc-kpi-card`, `lc-table`, `lc-tree-table`, `lc-description-list`, `lc-timeline-bar`, `lc-sparkline`, `lc-message-thread`, et le cadre des graphiques. `lc-data-table` n'utilise pas `lc-table` et n'a pas d'état de rechargement. `styles/motion.css` dessine alors, en haut du composant, une fine barre indéterminée qui défile vite. L'utilisateur la trouve agitée et éloignée de la donnée.
 
 ## 2. Objectifs
 - **O1** : pendant un rechargement, un reflet clair balaie lentement les valeurs affichées, et non une barre au-dessus du composant.

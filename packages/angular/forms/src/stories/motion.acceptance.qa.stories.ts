@@ -1,11 +1,11 @@
 import { Component, input, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective } from '@lionelcointot/ui-angular/navigation';
 import { LcToggletipComponent, LcToggletipDirective } from '@lionelcointot/ui-angular/overlay';
 import { LcComboboxComponent } from '../combobox/combobox.component';
 import { LcDateInputComponent } from '../date-input/date-input.component';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 import type { LcDateInterval } from '../date-input/date-interval';
 
@@ -66,7 +66,7 @@ const meta: Meta = {
   tags: ['!autodocs'],
   decorators: [
     moduleMetadata({ imports: [MotionPanelComponent, MotionButtonsComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
   args: { control: 'menu', place: 'top' },
 };

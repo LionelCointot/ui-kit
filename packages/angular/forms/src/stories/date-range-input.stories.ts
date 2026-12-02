@@ -1,6 +1,6 @@
 import { Component, booleanAttribute, input, linkedSignal, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { page } from 'vitest/browser';
 // Le projet Vitest « storybook » ne charge pas les feuilles globales d'angular.json : on les charge ici pour mesurer le vrai rendu.
@@ -9,8 +9,8 @@ import '../../../../tokens/dist/css/theme-default.css';
 import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
-import { commonArgTypes, fixedExample } from '@lc/storybook';
-import { LcFormFieldComponent, LcDateRangeInputComponent, LC_DATE_PICKER } from '@lionelcointot/ui-angular/forms';
+import { commonArgTypes, fixedExample, withDatePicker } from '@lc/storybook';
+import { LcFormFieldComponent, LcDateRangeInputComponent } from '@lionelcointot/ui-angular/forms';
 import type { LcDateInterval } from '@lionelcointot/ui-angular/forms';
 
 /** Champ de période posé dans la page ; la valeur est affichée dessous pour la lire dans les stories. */
@@ -91,8 +91,8 @@ export const Playground: Story = {
   }),
 };
 
-const CALENDAR = applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] });
-const NATIVE = applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'native' }] });
+const CALENDAR = withDatePicker('calendar');
+const NATIVE = withDatePicker('native');
 const demo = (attributes = '') => ({ template: `<lc-date-range-input-demo ${attributes} />` });
 const body = () => within(document.body);
 const openedPanel = () => body().findByRole('dialog');

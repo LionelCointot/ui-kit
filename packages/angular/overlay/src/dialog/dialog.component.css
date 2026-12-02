@@ -32,7 +32,8 @@
   padding: var(--lc-sys-space-5) var(--lc-sys-space-6) var(--lc-sys-space-3);
 }
 
-.lc-dialog__title {
+.lc-dialog__title,
+.lc-drawer__title {
   margin: 0;
   font-size: var(--lc-sys-font-size-xl);
   font-weight: var(--lc-sys-font-weight-semibold);
@@ -46,7 +47,8 @@
   padding: 0 var(--lc-sys-space-6) var(--lc-sys-space-4);
 }
 
-.lc-dialog__actions {
+.lc-dialog__actions,
+.lc-drawer__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -54,7 +56,8 @@
   padding: var(--lc-sys-space-3) var(--lc-sys-space-6) var(--lc-sys-space-5);
 }
 
-.lc-dialog__actions:empty {
+.lc-dialog__actions:empty,
+.lc-drawer__actions:empty {
   display: none;
 }
 
@@ -98,13 +101,6 @@
   box-shadow: var(--lc-sys-shadow-1);
 }
 
-.lc-drawer__title {
-  margin: 0;
-  font-size: var(--lc-sys-font-size-xl);
-  font-weight: var(--lc-sys-font-weight-semibold);
-  line-height: var(--lc-sys-font-line-height-tight);
-}
-
 .lc-drawer__close {
   flex: none;
 }
@@ -119,17 +115,8 @@
 .lc-drawer__actions {
   position: sticky;
   inset-block-end: 0;
-  display: flex;
   flex: none;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--lc-sys-space-2);
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-6) var(--lc-sys-space-5);
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-}
-
-.lc-drawer__actions:empty {
-  display: none;
 }
 
 @media (max-width: 767.98px) {

@@ -1,6 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor, within } from 'storybook/test';
 // Vrai clavier et vraie souris (Playwright) : le `userEvent` de `storybook/test` envoie `keyCode` 0, ce qui fausse les preuves de touches.
 import { page, userEvent as real } from 'vitest/browser';
@@ -11,7 +11,7 @@ import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import type { LcDateInterval } from '../date-input/date-interval';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
 // Preuves en navigateur réel de la spec 2026-11-selecteur-de-date, partie période : CA-29 à CA-35, CA-11, CA-18 (période).
@@ -66,7 +66,7 @@ const meta: Meta = {
   tags: ['!autodocs'],
   decorators: [
     moduleMetadata({ imports: [RangeAcceptanceComponent, RangeFormAcceptanceComponent, RangeInFieldComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
   render: (args) => ({ props: args, template: `<lc-range-acceptance [initial]="initial" [box]="box" [min]="min" [max]="max" />` }),
   args: { initial: NOV, box: 'max-width:36rem', min: undefined, max: undefined },
@@ -557,7 +557,7 @@ class RangeInertComponent {
   protected readonly v = NOV;
 }
 export const DesactiveEtLectureSeule: Story = {
-  decorators: [moduleMetadata({ imports: [RangeInertComponent] }), applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [moduleMetadata({ imports: [RangeInertComponent] }), withDatePicker('calendar')],
   render: () => ({ template: `<lc-range-inert />` }),
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(canvasElement.querySelectorAll('input')).toHaveLength(4));
@@ -620,7 +620,7 @@ class RangeFormBoundsComponent {
 
 /** Revue 3 (navigateur) : [formField] avec [min] et [max] : les jours hors bornes restent désactivés dans le panneau. */
 export const FormFieldAvecMinEtMax: Story = {
-  decorators: [moduleMetadata({ imports: [RangeFormBoundsComponent] }), applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [moduleMetadata({ imports: [RangeFormBoundsComponent] }), withDatePicker('calendar')],
   render: () => ({ template: `<lc-range-form-bounds />` }),
   play: async ({ canvasElement }) => {
     await resetViewport();

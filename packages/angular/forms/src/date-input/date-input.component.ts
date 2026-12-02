@@ -1,5 +1,3 @@
-import { OverlayRef } from '@angular/cdk/overlay';
-import { ComponentPortal } from '@angular/cdk/portal';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -9,7 +7,6 @@ import {
   ElementRef,
   Injector,
   booleanAttribute,
-  DestroyRef,
   computed,
   effect,
   forwardRef,
@@ -20,15 +17,12 @@ import {
   model,
   output,
   signal,
-  untracked,
   viewChild,
-  ViewContainerRef,
 } from '@angular/core';
 import { transformedValue } from '@angular/forms/signals';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import {
   LC_DEFAULTS, LC_LABELS, LC_LOCALE, LcFillMode, LcFormatService, LcIconComponent, LcRounded, LcSize, joinIds, lcUniqueId, localDateToIso,
-  lcDetachAnimated,
 } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import {
@@ -36,7 +30,7 @@ import {
   typeDigit, zoneAt, zoneOrder,
 } from './date-mask';
 import { LcCalendarPanelComponent } from './calendar-panel.component';
-import { createCalendarOverlay } from './calendar-overlay';
+import { createCalendarPanel } from './calendar-overlay';
 import { LC_DATE_PART } from './date-range-part';
 import { compareIso, isValidIsoDate, toIsoDate } from './date-math';
 import { LC_DATE_PICKER, resolveDatePickerMode } from './date-picker-mode';
@@ -73,7 +67,7 @@ interface DateEntry {
       <span class="lc-visually-hidden" aria-live="polite">{{ announcement() }}</span>
       @if (!disabled() && !readonly() && !part) {
         <button #calendarButton type="button" class="lc-field__step lc-date-input__button" aria-haspopup="dialog"
-          [attr.aria-expanded]="open()" [attr.aria-label]="buttonName()" (click)="toggle()">
+          [attr.aria-expanded]="calendar.isOpen()" [attr.aria-label]="buttonName()" (click)="calendar.toggle()">
           <lc-icon name="calendar" />
         </button>
       }
@@ -157,12 +151,13 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   // Overlay et LcFormatService ne sont demandés qu'à l'usage : le mode natif n'en construit aucun.
   private readonly injector = inject(Injector);
-  private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly buttonRef = viewChild<ElementRef<HTMLButtonElement>>('calendarButton');
-  private overlayRef?: OverlayRef;
-  /** Panneau ouvert ; créé à l'ouverture, détruit à la fermeture. */
-  private readonly panel = signal<ComponentRef<LcCalendarPanelComponent> | null>(null);
-  protected readonly open = computed(() => this.panel() !== null);
+  protected readonly calendar = createCalendarPanel({
+    origin: () => this.host,
+    button: () => this.buttonRef()?.nativeElement,
+    configure: (panel, first) => this.configurePanel(panel, first),
+    inert: () => this.disabled() || this.readonly(),
+  });
   /** Valeur ISO valide, sinon `null` : une valeur illisible laisse le champ et le panneau vides. */
   private readonly validValue = computed(() => {
     const value = this.value();
@@ -175,19 +170,12 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   constructor() {
     // La zone active reste sélectionnée tant que le champ a le focus, aussi après un rendu ou une valeur posée par le code.
+    // mode natif : pas de champ à zones, ni masque ni panneau du kit
     if (!this.isCalendar) return;
     afterRenderEffect(() => {
       this.mask();
       this.active();
       this.selectActive();
-    });
-    inject(DestroyRef).onDestroy(() => this.overlayRef?.dispose());
-    // Le panneau suit la valeur et les bornes posées par le code ; il se ferme si le champ devient inactif.
-    effect(() => {
-      const panel = this.panel();
-      if (!panel) return;
-      if (this.disabled() || this.readonly()) untracked(() => this.close(false));
-      else this.syncPanel(panel);
     });
     if (isDevMode()) {
       effect(() => {
@@ -203,44 +191,21 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     }
   }
 
-  protected toggle(): void {
-    if (this.panel()) this.close(true);
-    else this.openPanel();
-  }
-
-  private openPanel(): void {
-    if (this.panel() || this.disabled() || this.readonly()) return;
-    this.overlayRef ??= createCalendarOverlay(this.injector, this.host, this.doc, (target) => !!this.buttonRef()?.nativeElement.contains(target), (restore) => this.close(restore));
-    // Réouverture pendant le fondu de fermeture : le rattachement annule le retrait (lcDetachAnimated).
-    if (this.overlayRef.hasAttached()) this.overlayRef.detach();
-    const panel = this.overlayRef.attach(new ComponentPortal(LcCalendarPanelComponent, this.viewContainerRef));
-    this.syncPanel(panel);
-    panel.instance.picked.subscribe((iso) => this.choose(fromIso(iso)));
-    panel.instance.cleared.subscribe(() => this.choose(EMPTY_ZONES));
-    panel.instance.closed.subscribe(() => this.close(true));
-    this.panel.set(panel);
-    panel.instance.focusInitial();
-  }
-
-  private syncPanel(panel: ComponentRef<LcCalendarPanelComponent>): void {
+  private configurePanel(panel: ComponentRef<LcCalendarPanelComponent>, first: boolean): void {
     panel.setInput('selection', { from: this.validValue(), to: null });
     panel.setInput('min', this.min() ?? null);
     panel.setInput('max', this.max() ?? null);
     panel.setInput('required', this.isRequired());
-  }
-
-  private close(restoreFocus: boolean): void {
-    if (!this.panel()) return;
-    this.panel.set(null);
-    if (this.overlayRef) void lcDetachAnimated(this.overlayRef);
-    if (restoreFocus) this.buttonRef()?.nativeElement.focus();
+    if (!first) return;
+    panel.instance.picked.subscribe((iso) => this.choose(fromIso(iso)));
+    panel.instance.cleared.subscribe(() => this.choose(EMPTY_ZONES));
   }
 
   /** Jour choisi ou date effacée : le texte du champ est remis en forme (aussi une date incomplète), le panneau se ferme. */
   private choose(zones: Zones): void {
     this.commit(zones);
     this.refresh(false);
-    this.close(true);
+    this.calendar.close(true);
   }
 
   protected readonly showInvalid = computed(() =>
@@ -300,7 +265,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     if (this.readonly() || key === 'Tab') return;
     if (event.altKey && key === 'ArrowDown') {
       event.preventDefault();
-      this.openPanel();
+      this.calendar.open();
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) {

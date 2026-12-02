@@ -1,6 +1,6 @@
 # Spec : simplifications du kit, sans effet visible (J1g)
 
-- **Statut** : Validée (2026-12-02)
+- **Statut** : Livrée (2026-12-02)
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** : 0002 (CDK), 0008 (champ de date), 0011 (mouvement), 0013 (fusion par mode).
@@ -150,23 +150,23 @@ Plan de `qa-engineer`, 2026-12-02.
 - **Sans affaiblissement** : en T0 puis en fin de lot, listes triées des titres Vitest (`--reporter=json`, champ `fullName`), des ids de stories (`dist/storybook/index.json`) et des étiquettes de `criteres.json`, rangées dans le dossier de session ; le `diff` n'a aucune ligne en moins. Aucun `skip` ni `only`.
 
 ## 10. Critères d'acceptation
-- [ ] **CA-1 (O1)** : les tests de panneau des deux champs passent, y compris les nouveaux côté période. Le test statique prouve que `toggle`, `close` et `overlayRef` ne sont plus déclarés dans les deux composants. `calendar-overlay` n'exporte toujours rien par `public-api` (CA-39). En mode natif, aucune surcouche n'est créée (caractérisation de `date-input.component.spec.ts`).
-- [ ] **CA-2 (O2, O3)** : `numeric-input-base.ts` et `code-select-base.ts` n'existent plus ; le test statique des exports passe. Les tests de `lc-number-input` et `lc-code-select` passent sans changement de titre. Le catalogue est à jour.
-- [ ] **CA-3 (O4)** : le test de l'argument `{ subtree: true }` passe ; `lcAnimationsEnd` n'a plus de paramètre `options` ; les cas de `detach-animated.spec.ts` relevés en T0 passent tous.
-- [ ] **CA-4 (O5)** : le test statique du CSS du dialogue passe. Les styles calculés du titre, des actions et du pied vide sont égaux avant et après, dans les deux mises en page. Les tests du dialogue passent, et `overlays-motion` sous Chromium garde les mêmes critères, tous verts.
-- [ ] **CA-5 (O6)** : le test statique ne trouve aucun `provide: LC_DATE_PICKER` hors de `withDatePicker`. La liste des ids de stories est identique avant et après.
-- [ ] **CA-6 (O7)** : les textes listés en O7 sont corrigés ; `entrypoint-imports.test.mjs` (CA-P7) passe.
-- [ ] **CA-7 (non-régression)** : `npx ng test ui-angular --watch=false`, `npm run build`, `catalogue:check`, `node --test tools/qa/*.test.mjs` et `build-storybook` sont verts. `npm run qa --only` motion et overlays-motion, sous Chromium et WebKit : aucun rouge en plus de la référence de main.
-- [ ] **CA-8 (consommateur)** : `scripts/check.sh` de copro-ticket est vert avec ce kit.
-- [ ] **CA-9** : les listes de titres de tests, d'ids de stories et d'étiquettes de `criteres.json` n'ont aucune ligne en moins ; aucun `skip` ni `only` n'est ajouté.
+- [x] **CA-1 (O1)** : les tests de panneau des deux champs passent, y compris les nouveaux côté période. Le test statique prouve que `toggle`, `close` et `overlayRef` ne sont plus déclarés dans les deux composants. `calendar-overlay` n'exporte toujours rien par `public-api` (CA-39). En mode natif, aucune surcouche n'est créée (caractérisation de `date-input.component.spec.ts`).
+- [x] **CA-2 (O2, O3)** : `numeric-input-base.ts` et `code-select-base.ts` n'existent plus ; le test statique des exports passe. Les tests de `lc-number-input` et `lc-code-select` passent sans changement de titre. Le catalogue est à jour.
+- [x] **CA-3 (O4)** : le test de l'argument `{ subtree: true }` passe ; `lcAnimationsEnd` n'a plus de paramètre `options` ; les cas de `detach-animated.spec.ts` relevés en T0 passent tous.
+- [x] **CA-4 (O5)** : le test statique du CSS du dialogue passe. Les styles calculés du titre, des actions et du pied vide sont égaux avant et après, dans les deux mises en page. Les tests du dialogue passent, et `overlays-motion` sous Chromium garde les mêmes critères, tous verts.
+- [x] **CA-5 (O6)** : le test statique ne trouve aucun `provide: LC_DATE_PICKER` hors de `withDatePicker`. La liste des ids de stories est identique avant et après.
+- [x] **CA-6 (O7)** : les textes listés en O7 sont corrigés ; `entrypoint-imports.test.mjs` (CA-P7) passe.
+- [x] **CA-7 (non-régression)** : `npx ng test ui-angular --watch=false`, `npm run build`, `catalogue:check`, `node --test tools/qa/*.test.mjs` et `build-storybook` sont verts. `npm run qa --only` motion et overlays-motion, sous Chromium et WebKit : aucun rouge en plus de la référence de main.
+- [x] **CA-8 (consommateur)** : `scripts/check.sh` de copro-ticket est vert avec ce kit.
+- [x] **CA-9** : les listes de titres de tests, d'ids de stories et d'étiquettes de `criteres.json` n'ont aucune ligne en moins ; aucun `skip` ni `only` n'est ajouté.
 
 ## 11. Découpage en tâches
 Branche `chore/kit-simplifications-j1g`, une PR, fusionnée avant celle de copro-ticket.
-- [ ] **T0** (`qa-engineer`) : références de main (titres de tests, ids de stories, `criteres.json`, styles calculés du dialogue, rouges de `motion` et `overlays-motion` sous Chromium et WebKit) ; tests de panneau côté période ; test `subtree` ; tests statiques du §9.
-- [ ] **T1** : O1, contrôleur de panneau (M, CA-1).
-- [ ] **T2** : O2 et O3, bases à une sous-classe (S, CA-2).
-- [ ] **T3** : O4 et O5 (S, CA-3, CA-4).
-- [ ] **T4** : O6 et O7 (S, CA-5, CA-6).
+- [x] **T0** (`qa-engineer`) : références de main (titres de tests, ids de stories, `criteres.json`, styles calculés du dialogue, rouges de `motion` et `overlays-motion` sous Chromium et WebKit) ; tests de panneau côté période ; test `subtree` ; tests statiques du §9.
+- [x] **T1** : O1, contrôleur de panneau (M, CA-1).
+- [x] **T2** : O2 et O3, bases à une sous-classe (S, CA-2).
+- [x] **T3** : O4 et O5 (S, CA-3, CA-4).
+- [x] **T4** : O6 et O7 (S, CA-5, CA-6).
 
 ## 12. Risques et questions ouvertes
 - **Risques** :
@@ -180,5 +180,19 @@ Branche `chore/kit-simplifications-j1g`, une PR, fusionnée avant celle de copro
 | 2026-12-02 | `cadreur` | cadrage et spec | ÉCARTS | Retenus : retrait de l'export de `lcAnimationsEnd` abandonné (non demandé) ; source de la ligne 92dvh citée ; chiffre du décorateur précisé ; UK-ARCH-7 noté fait en J1f-1 ; ordre des PR écrit. |
 | 2026-12-02 | `qa-engineer` | plan de test | FAIT | Plan intégré au §9 ; trois tests de panneau de plus côté période ; tests statiques et styles calculés pour les CA « une seule fois » ; listes avant et après. |
 | 2026-12-02 | `architect` | conception | À REVOIR | Retenus : le test `subtree` est une caractérisation (la valeur par défaut était déjà `true`) ; contrôleur créé dans les deux modes, `Overlay` toujours paresseux, un seul objet d'options, `createCalendarOverlay` privée ; consommateurs absents de la machine écrits comme non vérifiables. |
+| 2026-12-02 | `code-reviewer` | code livré | APPROUVÉ AVEC RÉSERVES | Retenus (361941f) : champ `panel` renommé `calendar` ; commentaire du retour du mode natif ; « Comportement commun » corrigé ; en-tête de `ui-angular.css` vers une section de spec ; pied `BREAKING CHANGE` de `lcAnimationsEnd`. |
+| 2026-12-02 | `qa-engineer` | vérification | GO | Toutes les suites vertes, 0 titre, id ou étiquette en moins ; `check.sh` de copro-ticket vert ; réserve WebKit (écarts 5 et 6). |
+| 2026-12-02 | `cadreur` | livraison | ALIGNÉ | Aucun oubli ni ajout hors périmètre ; écarts ci-dessous. |
+| 2026-12-02 | `code-reviewer` | audit de simplification | FAIT | Retenus (40c413e) : marqueurs « rouge sur main » retirés des tests de T0, cast inutile de `lc-code-select`. Reportés : tests du contrôleur de panneau paramétrés sur les deux champs ; `export` de `CalendarPanelOptions` (interne, sans effet). |
 
-**Écarts constatés à l'implémentation** : aucun pour l'instant.
+**Écarts constatés à l'implémentation** :
+1. `date-input.component.ts` garde `if (!this.isCalendar) return;`, contrairement au §5.1 : il protège `afterRenderEffect(selectActive)` (le masque et `entry` n'existent qu'en mode calendrier) et les avertissements du mode calendrier. Le contrôleur de panneau n'est plus derrière ce retour, et CA-1 n'en dépend pas.
+2. CA-5 : 24 occurrences de `provide` migrées, pour les 15 décorateurs comptés au §1.
+3. O7 : la ligne 323 de `mouvement-v2.md` est aussi alignée (oubli de listage).
+4. Le pied `BREAKING CHANGE` du retrait de l'option de `lcAnimationsEnd` est dans le commit de retouche 361941f, pas dans b3d5eca qui porte le changement ; release-please le lit quand même.
+5. CA-7 sous WebKit : `motion` est instable sur main (référence 33 rouges, main rejoué 32, tête 36 puis 35, famille « CA-7/20 entrée pop » variable). La comparaison s'est faite par familles de rouges, pas par listes ; aucune famille nouvelle. Reporté en J2 avec les autres tests instables.
+6. « CA-8a fermeture pendant l'entrée » (date et période, zone d'O1) est rouge sur la tête (passe 2) et sur main rejoué, absent de la référence T0 : instable des deux côtés, à suivre en J2.
+7. Le §9 annonçait « aucun rouge attendu » : les tests statiques de CA-1, CA-2, CA-4 et CA-5 étaient rouges sur main par construction (critères de structure), verts après T1 à T4.
+8. Le rouge Chromium « CA-2 reduced `lc-table` » de la première passe est absent de la seconde et rouge sur main sous WebKit ; le lot ne touche pas `lc-table`.
+9. Les specs historiques citent encore les bases retirées (`2026-11-geographie-curseur-combobox.md:354`, `2026-11-catalogue-composants.md:187`, `2026-11-catalogue-pour-agents.md:83`) : états passés, laissés tels quels.
+10. Les consommateurs absents de la machine (finance-*, simulateur) ne sont pas vérifiés (§12).

@@ -1,5 +1,5 @@
 import { Component, booleanAttribute, input, linkedSignal, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { page } from 'vitest/browser';
 // Le projet Vitest « storybook » ne charge pas les feuilles globales d'angular.json : on les charge ici pour mesurer le vrai rendu.
@@ -8,9 +8,9 @@ import '../../../../tokens/dist/css/theme-default.css';
 import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
-import { StoryMotionNoticeComponent, commonArgTypes, fixedExample, replayable } from '@lc/storybook';
+import { StoryMotionNoticeComponent, commonArgTypes, fixedExample, replayable, withDatePicker } from '@lc/storybook';
 import { LcButtonComponent, LcRevealDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
-import { LcFormFieldComponent, LcDateInputComponent, LC_DATE_PICKER } from '@lionelcointot/ui-angular/forms';
+import { LcFormFieldComponent, LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
 import { LcCalendarPanelComponent } from '../date-input/calendar-panel.component';
 
 @Component({
@@ -70,14 +70,14 @@ export const Playground: Story = {
 export const CalendarMode: Story = {
   parameters: fixedExample,
   render: () => ({ template: '<lc-date-input-demo />' }),
-  decorators: [applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [withDatePicker('calendar')],
 };
 
 /** Real browser: the active segment is selected after each keystroke, and after a value set by code while focused. */
 export const ActiveSegmentSelected: Story = {
   parameters: fixedExample,
   render: () => ({ template: '<lc-date-input-demo />' }),
-  decorators: [applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [withDatePicker('calendar')],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('textbox', { name: /Date de fin/ }) as HTMLInputElement;
@@ -97,7 +97,7 @@ export const ActiveSegmentSelected: Story = {
   },
 };
 
-const CALENDAR = applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] });
+const CALENDAR = withDatePicker('calendar');
 
 /** Champ avec son bouton calendrier et le panneau : la valeur ISO est affichée dessous pour la lire dans les stories. */
 @Component({
@@ -300,7 +300,7 @@ export const CalendarStates: Story = {
 export const NativeMode: Story = {
   parameters: fixedExample,
   render: () => ({ template: '<lc-date-input-demo />' }),
-  decorators: [applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'native' }] })],
+  decorators: [withDatePicker('native')],
 };
 
 const ANIMATION_CODE = `import { Component, signal } from '@angular/core';
@@ -327,7 +327,7 @@ const AGENDA = ['10 h · Session A — Maren', '14 h · Revue client', '17 h 30 
  */
 export const Animation: Story = {
   parameters: { ...fixedExample, docs: { source: { code: ANIMATION_CODE } } },
-  decorators: [applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [withDatePicker('calendar')],
   render: () => ({
     props: {
       date: signal<string | null>('2026-11-12'),

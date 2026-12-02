@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { fixedExample } from '@lc/storybook';
+import { fixedExample, withDatePicker } from '@lc/storybook';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
 import '../../../../tokens/dist/css/lc-tokens.css';
 import '../../../../tokens/dist/css/theme-default.css';
@@ -9,7 +9,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 // `forms` n'importe pas `overlay` dans le code publié : cette story, qui n'est pas publiée, combine les deux par chemin relatif.
-import { LcDateInputComponent, LC_DATE_PICKER } from '@lionelcointot/ui-angular/forms';
+import { LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
 import { LcDialogComponent, LcDialogService } from '@lionelcointot/ui-angular/overlay';
 
 @Component({
@@ -67,7 +67,7 @@ const meta: Meta = {
   title: 'Overlays/Date fields in an overlay',
   decorators: [
     moduleMetadata({ imports: [DateInOverlayDemoComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
   render: () => ({ template: '<lc-date-in-overlay-demo />' }),
 };

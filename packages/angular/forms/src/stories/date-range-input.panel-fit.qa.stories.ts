@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { page, userEvent as real } from 'vitest/browser';
 import '../../../../tokens/dist/css/lc-tokens.css';
@@ -8,7 +8,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import type { LcDateInterval } from '../date-input/date-interval';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
 // Ajustement du panneau de période : titre du mois sur une ligne (police large), panneau poussé dans la fenêtre plutôt que réduit.
@@ -27,7 +27,7 @@ class RangeFitComponent {
 const meta: Meta = {
   title: 'QA/Date range input/Panel fit',
   tags: ['!autodocs'],
-  decorators: [moduleMetadata({ imports: [RangeFitComponent] }), applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [moduleMetadata({ imports: [RangeFitComponent] }), withDatePicker('calendar')],
   render: () => ({ template: `<lc-range-fit />` }),
 };
 export default meta;
