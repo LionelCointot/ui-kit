@@ -233,3 +233,10 @@ Avec une liste chargée par une API après le retour, le lien d'origine n'existe
 - **O7 complété** : si le lien d'origine n'est pas encore dans la page revenue, le kit l'attend (apparition dans le DOM) au plus 3 s et jusqu'au premier geste de l'utilisateur (molette, toucher, touche, pointeur), puis lui rend le focus (`preventScroll`) ; en attendant, le focus reste sur le `h1`.
 - [ ] **CA-18 (O7)** : liste dont les liens sont rendus après la navigation (réponse retardée) : au retour, le focus finit sur le lien d'origine dès qu'il apparaît ; si l'utilisateur agit avant, ou si le lien n'apparaît pas dans les 3 s, le focus reste sur le `h1`.
 - [ ] **T9** : O7 complété (S, couvre CA-18), branche `fix/audit-j1e-focus-async`.
+
+### Complément du 2026-12-02 (bis) : premier rendu de la pile de cartes (trouvé par T3 de copro-ticket, CA-4)
+Cause prouvée dans copro-ticket (`/staff/home`) : `LcCardStackComponent` mesure (`offsetHeight`, `getComputedStyle(host).rowGap`) de façon synchrone dans un `effect` du constructeur ; ce calcul de style forcé arrive avant que les classes des cartes sœurs (`.lc-collapse--open`) soient posées : elles sont d'abord stylées fermées, puis la transition d'ouverture (`grid-template-rows` 0fr → 1fr) se joue au premier rendu et fait glisser la page (≈ 73 px). Essai : mesure différée → plus aucune transition au premier rendu.
+- **O9** : une page qui contient `lc-card-stack` n'anime aucune carte (ni ouverture ni bouton) à son premier rendu.
+- [ ] **CA-19 (O9)** : au premier rendu d'une story qui place `lc-card-stack` à côté de `lc-card` non repliables, aucun `transitionrun` n'est émis sur les cartes sœurs ni sur leur corps ; la pile garde sa hauteur et son espacement mesurés.
+- [ ] **T10** : O9 (S, couvre CA-19), branche `fix/audit-j1e-card-stack` : mesure initiale par `afterNextRender` (ou le `ResizeObserver`), pas dans l'`effect` ; défense éventuelle dans `collapse.css` (pas de transition du corps d'une carte non `collapsible`) à juger par le développeur.
+
