@@ -303,4 +303,15 @@ describe('lcPageTransitions : copie figée et sens', () => {
     await go('/a');
     expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
   });
+
+  it('retour : un lien cliqué sans navigation ne vole pas le focus à une navigation par programme vers une autre URL (CA-14)', async () => {
+    const { root, go } = await setup();
+    await go('/a');
+    const link = root.querySelector<HTMLElement>('#vers-b')!;
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.click();
+    await go('/c');
+    await go('/a');
+    expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
+  });
 });

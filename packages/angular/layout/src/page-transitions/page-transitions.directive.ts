@@ -1,6 +1,6 @@
 import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, ResolveEnd, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, ResolveEnd, Router } from '@angular/router';
 import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationCount, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { pathOf } from './page-nav.direction';
@@ -138,6 +138,7 @@ export class LcPageTransitionsDirective {
   /** `href` du dernier lien cliqué (null : clic ailleurs) ; consommé par la navigation qu'il déclenche. */
   private clickedHref: string | null = null;
   /** Lien qui a ouvert la page quittée, par URL de cette page : le focus y revient au retour (le lien se retrouve par son `href`, la page revenue étant recréée). */
+  // shortcut: une entrée par URL quittée, jamais purgée (la Map reste petite : nombre d'URL distinctes visitées) ; à borner si cela se voit.
   private readonly openedBy = new Map<string, string>();
   /** Vrai entre l'engagement du geste et le rendu de la page précédente : la navigation finale ne rejoue pas la transition. */
   private silent = false;
@@ -148,6 +149,8 @@ export class LcPageTransitionsDirective {
   constructor() {
     let seen = this.nav.change();
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      // Un lien cliqué sans navigation (`target=_blank`, `preventDefault`) ne doit pas servir à une navigation par programme vers une autre URL.
+      if (event instanceof NavigationStart && this.clickedHref !== null && this.router.serializeUrl(this.router.parseUrl(this.clickedHref)) !== event.url) this.clickedHref = null;
       if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
       else if (event instanceof NavigationEnd) {
         if (this.snapshot) this.resetScroll();
@@ -270,7 +273,7 @@ export class LcPageTransitionsDirective {
       this.dropFadeDelay();
       return this.finishGesture(); // le geste a déjà montré la page précédente
     }
-    // Copies et voiles d'une navigation interrompue : jamais deux à l'écran, même si la nouvelle route n'a pas de transition.
+    // Restes d'une transition interrompue : retirés avant d'ajouter la nouvelle copie, jamais deux à l'écran.
     this.clearOverlays();
     if (!this.animates()) return this.dropFadeDelay();
 

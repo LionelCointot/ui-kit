@@ -340,7 +340,6 @@ main[data-lc-revealing] {
 
 .lc-toast-leave {
   animation: lc-toast-out var(--lc-toast-exit-duration) var(--lc-toast-exit-easing) forwards;
-  pointer-events: none;
 }
 
 /* Point « live » : décoratif, jamais seul porteur d'information. Arrêté sous mouvement réduit (opacité haute fixe). */
