@@ -185,6 +185,7 @@ Brief de `ui-ux-designer` (2026-11-21) et maquette `docs/design/explorations/202
 - **Bug trouvé en relecture** : `motion.static.test.mjs` pointait un chemin inexistant pour `ui-angular.css` et ne le contrôlait pas (corrigé en S6).
 
 ## 13. Relectures et écarts
+- 2026-12-02, J1g : option `subtree` de `lcAnimationsEnd` retirée, aucun appelant (les mentions du §5 et de S2 sont historiques).
 - 2026-11-21, `cadreur` : ÉCARTS de rédaction. Retenu : décisions 2 à 18 marquées « acceptées en bloc », décision Q5 de la spec du mouvement citée, seuil de vitesse chiffré, cas limites en critères (S6, S7, H5, F1), tokens ramenés à 7, survol rattaché (O6). Questions Q1 et Q4 posées.
 - 2026-11-21, `qa-engineer` (plan de test) : À PRÉCISER. Retenu : CA-S2, S3, S4, H1 (seuil 25 % par pas de 16,7 ms, mesure par animation en pause), H2, H4, O1, O2, R1, R2, V1, V2 réécrits ; CA-S6, S7, H5, F1 ajoutés ; liste des tests à risque. Tranché par la session principale : requête `(hover: hover)` seule, nombre de règles `:hover` qui ne baisse pas, `closed` émis à la fin de la sortie, pas d'effet élastique vers le haut, seuils du geste en constantes nommées.
 - 2026-11-21, `ui-ux-designer` (brief, maquette) : FAIT. Retenu en 5.1 et 5.4. Questions Q2 et Q3.
