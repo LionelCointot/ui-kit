@@ -27,7 +27,7 @@ import {
 const REVEAL_ROWS = 8;
 
 /** Sous cette largeur (768 px), le tableau passe en cartes : mêmes ruptures que le CSS. */
-const NARROW = '(max-width: 47.99em)';
+const NARROW = '(max-width: 767.98px)';
 
 /** Menu : sous l'entonnoir, calé à droite puis à gauche ; au-dessus s'il manque de place. */
 const MENU_POSITIONS: ConnectedPosition[] = [

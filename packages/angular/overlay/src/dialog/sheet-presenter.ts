@@ -5,7 +5,7 @@ import { LcSheetComponent } from '../sheet/sheet.component';
 import type { LcDialogHandle, LcDialogRef } from './dialog-ref';
 
 /** Sous 768 px (même rupture que la carte de `lc-sheet`), dialogues, confirmations et tiroirs se présentent en feuille du bas (D-19). */
-export const lcSheetPresentation = (): boolean => typeof matchMedia === 'function' && !matchMedia('(min-width: 48em)').matches;
+export const lcSheetPresentation = (): boolean => typeof matchMedia === 'function' && !matchMedia('(min-width: 768px)').matches;
 
 /**
  * Porte le composant ouvert dans un `lc-sheet` rattaché au `body` : la feuille (un `<dialog>` modal natif) donne le focus, l'inertie du reste, Échap, le geste et la sortie animée.

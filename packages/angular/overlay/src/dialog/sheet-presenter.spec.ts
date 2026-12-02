@@ -22,7 +22,7 @@ class DetailComponent {
 }
 
 const phone = (width: number) =>
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: /min-width:\s*48em/.test(query) ? width >= 768 : false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: /min-width:\s*768px/.test(query) ? width >= 768 : false, addEventListener() {}, removeEventListener() {} }));
 
 async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve));

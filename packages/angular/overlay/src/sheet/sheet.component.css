@@ -136,7 +136,7 @@ html[data-lc-sheet-lock] {
 }
 
 /* Grand écran : carte centrée (fiche d'iPad), sans poignée ni geste ; entrée et sortie en translation et fondu (jouées par le composant). */
-@media (min-width: 48em) {
+@media (min-width: 768px) {
   .lc-sheet__dialog {
     inline-size: min(var(--lc-sheet-card-width), 100% - 2 * var(--lc-sys-space-6));
     block-size: auto;

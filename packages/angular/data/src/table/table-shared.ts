@@ -40,8 +40,8 @@ export function cellText<T>(
  */
 export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef): void {
   if (typeof ResizeObserver === 'undefined' || typeof matchMedia !== 'function') return;
-  // Même seuil que table.component.css (37.5rem).
-  const narrow = matchMedia('(max-width: 37.5rem)');
+  // Même seuil que table.component.css (599.98px).
+  const narrow = matchMedia('(max-width: 599.98px)');
   const token = '--lc-table-sticky-start-size';
   const cell = () => host.querySelector<HTMLElement>(host.classList.contains('lc-table--selectable') ? 'thead th:nth-child(2)' : 'thead th:first-child');
   const observer = new ResizeObserver(() => {

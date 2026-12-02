@@ -448,7 +448,7 @@ lc-form-field [lcSuffix] {
   color: inherit;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .lc-combobox-panel__option {
     min-block-size: calc(var(--lc-sys-space-10) + var(--lc-sys-space-1));
   }
