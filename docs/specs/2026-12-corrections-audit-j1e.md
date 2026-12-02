@@ -1,6 +1,6 @@
 # Spec : corrections de l'audit du 2026-12-01, bugs visibles (J1e, partie kit)
 
-- **Statut** : Validée (2026-12-01)
+- **Statut** : Implémentée (PR #17, fusionnée le 2026-12-02)
 - **Auteur** : session principale
 - **Date** : 2026-12-01
 - **ADR liés** : 0011 (système de mouvement), 0012 (état des composants de données)
@@ -165,35 +165,35 @@ Limite : le toucher réel d'iOS (défilement au doigt sous la feuille) n'est pas
 
 ## 10. Critères d'acceptation
 Cochés à la livraison, avec le test qui les prouve.
-- [ ] **CA-1 (O1)** : on navigue de A vers B, puis de B vers C dès que l'animation d'entrée de B a commencé, puis de C vers D de la même façon. Un `MutationObserver` posé avant la 1re navigation ne compte jamais plus d'une copie de page (`[data-lc-page-copy]`) ni plus d'un voile (`[data-lc-page-veil]`) à la fois.
-- [ ] **CA-2 (O1)** : quand B entrait et que la 2e navigation part, la première valeur de `translate` et d'opacité de la copie de B est égale à celle de B lue juste avant, l'animation étant mise en pause. Si B était encore hors champ, sa copie n'est pas à sa place finale.
-- [ ] **CA-3 (O1)** : une 2e navigation vers une route sans transition ne laisse ni copie ni voile dans le document une fois la nouvelle page affichée.
-- [ ] **CA-4 (O2)** : l'entrée d'un dialogue est mise en pause à mi-course, puis on relève l'opacité o du panneau. Dans la même tâche qu'Échap, l'opacité calculée du panneau est inférieure ou égale à o. Pour le tiroir, même chose avec son décalage d : le décalage calculé reste supérieur ou égal à d, sans revenir à 0.
-- [ ] **CA-5 (O3)** : pendant la sortie d'un toast, mise en pause, `elementFromPoint` au centre du toast sortant ne renvoie ni ce toast ni l'un de ses descendants.
-- [ ] **CA-6 (O3)** : dans une pile de trois toasts, on ferme le plus récent. Chacun des deux toasts restants porte une `Animation` en cours, d'une translation initiale non nulle vers 0.
-- [ ] **CA-7 (O4)** : une feuille est ouverte, à 600 px puis à 900 px de large. Une molette au-dessus du fond et au-dessus de la feuille, puis les touches Page suivante et Espace, laissent `scrollY` du document inchangé. Après la fermeture, `scrollY` a la même valeur et une molette le fait changer.
-- [ ] **CA-8 (O4)** : deux feuilles sont empilées. Fermer celle du dessus laisse le défilement bloqué ; fermer celle du dessous, ici par le retour du navigateur, le rétablit.
-- [ ] **CA-9 (O4)** : sur téléphone, `ref.close()` est appelé dans la même tâche que l'ouverture. La promesse `closed` se résout, `confirm()` rend la main, et le document ne contient plus aucun `lc-sheet-presenter`.
-- [ ] **CA-10 (O5)** : sous 768 px, on parcourt `lc-data-table` par Tab. Aucun élément qui reçoit le focus n'a une boîte de 1 px ou moins, `display: none`, `visibility: hidden`, ni un ancêtre `inert` ou `aria-hidden`. Chaque `columnheader` garde son nom accessible.
-- [ ] **CA-11 (O5)** : sous 768 px, Entrée, Espace et Flèche bas sur chaque élément du tableau qui reçoit le focus n'ouvrent aucun menu de filtre.
-- [ ] **CA-12 (O5)** : tant que la source n'a rien émis (état squelette), le compteur n'a pas de texte. Il prend son texte avec les premières lignes. Une source qui émet une liste vide affiche son compteur.
-- [ ] **CA-13 (O6)** : une info-bulle est ouverte, puis la valeur de `lcTooltip` change. Après la détection des changements, le panneau affiche le nouveau texte, et l'info-bulle n'a été ni fermée ni rouverte.
-- [ ] **CA-14 (O7)** : on ouvre une page par un lien d'une liste, puis on revient, par `history.back()` puis par le bouton retour de la page. Le focus est sur ce lien. Si le lien n'existe plus, ou si la navigation a été déclenchée par programme, le focus est sur le `h1`.
-- [ ] **CA-15 (O8)** : à 412 px de large, sur `data-table--groups-and-totals` et `data-tree-table--small-screen`, `scrollLeft` vaut 0 à l'ouverture, sans aucun réglage de jeton dans la story.
-- [ ] **CA-16 (O8)** : après un défilement horizontal calé, aucun en-tête de colonne n'est recouvert par la colonne collante : le bord gauche de l'en-tête calé est au bord droit de la 1re colonne, avec un écart de 1 px au plus. On vérifie avec une 1re colonne plus large que le jeton, puis plus étroite.
-- [ ] **CA-17** : avec `reducedMotion: 'reduce'`, CA-1, CA-3, CA-5, CA-7 à CA-16 sont rejoués et restent vrais. Pour CA-2, CA-4 et CA-6, aucune copie ni aucune animation de déplacement n'est jouée (`getAnimations()` vide).
+- [x] **CA-1 (O1)** : on navigue de A vers B, puis de B vers C dès que l'animation d'entrée de B a commencé, puis de C vers D de la même façon. Un `MutationObserver` posé avant la 1re navigation ne compte jamais plus d'une copie de page (`[data-lc-page-copy]`) ni plus d'un voile (`[data-lc-page-veil]`) à la fois. Preuve : `tools/qa/page-transitions-browser.mjs` (scénario interruption), Chromium et WebKit.
+- [x] **CA-2 (O1)** : quand B entrait et que la 2e navigation part, la première valeur de `translate` et d'opacité de la copie de B est égale à celle de B lue juste avant, l'animation étant mise en pause. Si B était encore hors champ, sa copie n'est pas à sa place finale. Preuve : `page-transitions-browser.mjs` (hors champ, mi-course), Chromium et WebKit.
+- [x] **CA-3 (O1)** : une 2e navigation vers une route sans transition ne laisse ni copie ni voile dans le document une fois la nouvelle page affichée. Preuve : `page-transitions-browser.mjs` (route `/ephemeral`), Chromium et WebKit.
+- [x] **CA-4 (O2)** : l'entrée d'un dialogue est mise en pause à mi-course, puis on relève l'opacité o du panneau. Dans la même tâche qu'Échap, l'opacité calculée du panneau est inférieure ou égale à o. Pour le tiroir, même chose avec son décalage d : le décalage calculé reste supérieur ou égal à d, sans revenir à 0. Preuve : `tools/qa/overlays-motion-browser.mjs`, Chromium et WebKit.
+- [x] **CA-5 (O3)** : pendant la sortie d'un toast, mise en pause, `elementFromPoint` au centre du toast sortant ne renvoie ni ce toast ni l'un de ses descendants. Preuve : `overlays-motion-browser.mjs`, story `qa-feedback-toast-leave--acceptance`, Chromium et WebKit.
+- [x] **CA-6 (O3)** : dans une pile de trois toasts, on ferme le plus récent. Chacun des deux toasts restants porte une `Animation` en cours, d'une translation initiale non nulle vers 0. Preuve : `tools/qa/flip-browser.mjs`, Chromium et WebKit.
+- [x] **CA-7 (O4)** : une feuille est ouverte, à 600 px puis à 900 px de large. Une molette au-dessus du fond et au-dessus de la feuille, puis les touches Page suivante et Espace, laissent `scrollY` du document inchangé. Après la fermeture, `scrollY` a la même valeur et une molette le fait changer. Preuve : `tools/qa/sheet-lock-browser.mjs` (600 et 900 px), Chromium et WebKit.
+- [x] **CA-8 (O4)** : deux feuilles sont empilées. Fermer celle du dessus laisse le défilement bloqué ; fermer celle du dessous, ici par le retour du navigateur, le rétablit. Preuve : `sheet-lock-browser.mjs`, Chromium et WebKit.
+- [x] **CA-9 (O4)** : sur téléphone, `ref.close()` est appelé dans la même tâche que l'ouverture. La promesse `closed` se résout, `confirm()` rend la main, et le document ne contient plus aucun `lc-sheet-presenter`. Preuve : `sheet-lock-browser.mjs` (390 px), Chromium et WebKit.
+- [x] **CA-10 (O5)** : sous 768 px, on parcourt `lc-data-table` par Tab. Aucun élément qui reçoit le focus n'a une boîte de 1 px ou moins, `display: none`, `visibility: hidden`, ni un ancêtre `inert` ou `aria-hidden`. Chaque `columnheader` garde son nom accessible. Preuve : `tools/qa/data-table-narrow-browser.mjs`, Chromium et WebKit.
+- [x] **CA-11 (O5)** : sous 768 px, Entrée, Espace et Flèche bas sur chaque élément du tableau qui reçoit le focus n'ouvrent aucun menu de filtre. Preuve : `data-table-narrow-browser.mjs`, Chromium et WebKit.
+- [x] **CA-12 (O5)** : tant que la source n'a rien émis (état squelette), le compteur n'a pas de texte. Il prend son texte avec les premières lignes. Une source qui émet une liste vide affiche son compteur. Preuve : Vitest `data-table.component.spec.ts`, Chromium et WebKit.
+- [x] **CA-13 (O6)** : une info-bulle est ouverte, puis la valeur de `lcTooltip` change. Après la détection des changements, le panneau affiche le nouveau texte, et l'info-bulle n'a été ni fermée ni rouverte. Preuve : Vitest `tooltip.directive.spec.ts`, Chromium et WebKit.
+- [x] **CA-14 (O7)** : on ouvre une page par un lien d'une liste, puis on revient, par `history.back()` puis par le bouton retour de la page. Le focus est sur ce lien. Si le lien n'existe plus, ou si la navigation a été déclenchée par programme, le focus est sur le `h1`. Preuve : `page-transitions-browser.mjs` (scénario retourFocus), Chromium et WebKit.
+- [x] **CA-15 (O8)** : à 412 px de large, sur `data-table--groups-and-totals` et `data-tree-table--small-screen`, `scrollLeft` vaut 0 à l'ouverture, sans aucun réglage de jeton dans la story. Preuve : `tools/qa/table-snap-browser.mjs`, Chromium et WebKit.
+- [x] **CA-16 (O8)** : après un défilement horizontal calé, aucun en-tête de colonne n'est recouvert par la colonne collante : le bord gauche de l'en-tête calé est au bord droit de la 1re colonne, avec un écart de 1 px au plus. On vérifie avec une 1re colonne plus large que le jeton, puis plus étroite. Preuve : `table-snap-browser.mjs`, Chromium et WebKit.
+- [x] **CA-17** : avec `reducedMotion: 'reduce'`, CA-1, CA-3, CA-5, CA-7 à CA-16 sont rejoués et restent vrais. Pour CA-2, CA-4 et CA-6, aucune copie ni aucune animation de déplacement n'est jouée (`getAnimations()` vide). Preuve : rejeu `reducedMotion: reduce` de chaque suite ci-dessus, Chromium et WebKit (voir écarts).
 
 ## 11. Découpage en tâches
 Une tâche correspond à un appel à `senior-developer`. Tout se fait sur la branche `fix/audit-j1e` du kit, partie de main. Chaque tâche rejoue ses critères avec le mouvement réduit.
-- [ ] **T0** (`qa-engineer`) : référence WebKit sur main, puis tests d'acceptation, qui échouent avant le code.
-- [ ] **T1** : O1, transitions interrompues (M, couvre CA-1, CA-2, CA-3).
-- [ ] **T2** : O7, focus au retour (S, couvre CA-14).
-- [ ] **T3** : O2, sortie du dialogue et du tiroir depuis l'état affiché (S, couvre CA-4).
-- [ ] **T4** : O3, toasts (S, couvre CA-5, CA-6).
-- [ ] **T5** : O4, blocage du défilement et feuille orpheline (M, couvre CA-7, CA-8, CA-9).
-- [ ] **T6** : O5, `lc-data-table` sur téléphone et compteur (S, couvre CA-10, CA-11, CA-12).
-- [ ] **T7** : O6, `lcTooltip` vivante (S, couvre CA-13).
-- [ ] **T8** : O8, calage des tableaux sous 600 px (S, couvre CA-15, CA-16).
+- [x] **T0** (`qa-engineer`) : référence WebKit sur main, puis tests d'acceptation, qui échouent avant le code.
+- [x] **T1** : O1, transitions interrompues (M, couvre CA-1, CA-2, CA-3).
+- [x] **T2** : O7, focus au retour (S, couvre CA-14).
+- [x] **T3** : O2, sortie du dialogue et du tiroir depuis l'état affiché (S, couvre CA-4).
+- [x] **T4** : O3, toasts (S, couvre CA-5, CA-6).
+- [x] **T5** : O4, blocage du défilement et feuille orpheline (M, couvre CA-7, CA-8, CA-9).
+- [x] **T6** : O5, `lc-data-table` sur téléphone et compteur (S, couvre CA-10, CA-11, CA-12).
+- [x] **T7** : O6, `lcTooltip` vivante (S, couvre CA-13).
+- [x] **T8** : O8, calage des tableaux sous 600 px (S, couvre CA-15, CA-16).
 
 ## 12. Risques et questions ouvertes
 - **Choix par défaut** : O4 bloque aussi le défilement pour la feuille en carte, à partir de 768 px, comme le fait déjà le dialogue CDK.
@@ -206,8 +206,24 @@ Une tâche correspond à un appel à `senior-developer`. Tout se fait sur la bra
 |---|---|---|---|---|
 | 2026-12-01 | `cadreur` | cadrage et spec | ÉCARTS | Retenus : UK-TAB-1 et UK-TAB-2 en J1e (O8) ; corrections de documentation sorties vers J1g ; critères en pixels et en durées reformulés en états ; cas limites rattachés à des critères. Envoyé en J1f : dialogue `small` trop large, qui se corrige avec la fusion du dialogue. Remonté à l'utilisateur : focus au retour (O7). |
 | 2026-12-01 | `qa-engineer` | plan de test | FAIT | Retenus : référence WebKit, suites déjà rouges exclues, critères CA-2, CA-4 à CA-8, CA-10, CA-11 et CA-17 reformulés. Choix de la session principale : on bloque les gestes, pas `scrollTo`. |
+| 2026-12-02 | `qa-engineer` | vérification | GO (après 2 NO-GO corrigés) | Régressions `statique` et `ios-motion`, puis test instable de la feuille (fuite de `Element.prototype.animate`) : corrigés. |
+| 2026-12-02 | `code-reviewer` | revue et simplification | APPROUVÉ | Retouches faites ; le reste reporté en J1g. |
+| 2026-12-02 | `ui-ux-designer` | conformité | CONFORME | Captures 390 et 1280 px. |
+| 2026-12-02 | `cadreur` | livraison | ÉCARTS sans bloquant | Écarts ci-dessous ; lien cliqué sans navigation corrigé. |
 | 2026-12-01 | `ui-ux-designer` | conception | FAIT | Brief intégré au §5.4. Questions tranchées par la session principale : le tri reste possible par la liste « Ordre » de la barre d'outils, et la hauteur du compteur est réservée. |
 
 Spec validée par l'utilisateur le 2026-12-01.
 
-**Écarts constatés à l'implémentation** : aucun pour l'instant.
+**Écarts constatés à l'implémentation** (2026-12-02, relevés par `cadreur` et la session principale) :
+- CA-17 : testé par « aucune animation de déplacement » et non par `getAnimations()` vide, car le kit garde des animations factices de 0,01 ms en mouvement réduit.
+- CA-14 : couvert en navigateur seulement (`page-transitions-browser.mjs`), plus un test unitaire du lien cliqué sans navigation ; pas de test Vitest de la mémoire du lien.
+- CA-15 : test corrigé par `qa-engineer` (le composant pose le jeton sur son hôte par `host.style` ; seul le réglage dans les stories est interdit).
+- Story `data-tree-table--small-screen` élargie de deux colonnes pour que CA-16 ait quelque chose à défiler.
+- Ajout de `lib/motion/runtime/element-animations.ts` (`lcAnimationCount`, `lcCancelAnimations`, `@internal`, exportés par l'entrée principale) pour respecter la règle WAAPI du kit (aucun `getAnimations` hors `lib/motion`).
+- O4 : la barre de défilement est mesurée et compensée (`--lc-sheet-lock-gutter`) au lieu de `scrollbar-gutter`, qui décentrait la carte de 7,5 px (régression `ios-motion` trouvée par la QA).
+- `tools/test/motion-tokens-setup.ts` : garde `afterEach` contre la fuite de `Element.prototype.animate` entre fichiers (`ng test` tourne avec `isolate:false`) ; bug préexistant révélé par la branche, aussi nettoyé dans `card-stack.acceptance.spec.ts`.
+- O1 : `clearOverlays()` sur toute navigation sans transition, y compris un simple changement de query (`shortcut:` écrit).
+- O7 : le lien cliqué est oublié dès qu'une navigation ne le vise pas ; la mémoire `openedBy` (une entrée par adresse quittée) n'est pas bornée (`shortcut:` écrit).
+- O8 : la cellule observée n'est pas re-choisie si `selectable` change sous 600 px (`shortcut:` écrit).
+- Reportés en J1g : option `subtree` de `lcAnimationsEnd` sans appelant, doc périmée (`2026-11-mouvement-ios.md:88-89`, `2026-11-composants-import-progressif.md:71`), suppression éventuelle de `lcAnimationCount` (un seul appelant).
+- Reportés en J2 (tests instables sous charge) : `flip` sous WebKit, contrastes `axe` lus pendant un fondu.
