@@ -100,6 +100,121 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
     expect(hasRootClass()).toBe(true);
   });
 
+  describe('saisie en cours : la barre sort pendant le focus d\'un champ (CA-1 à CA-4)', () => {
+    const made: HTMLElement[] = [];
+    afterEach(() => made.splice(0).forEach((node) => node.remove()));
+    const make = (tag: string, attrs: Record<string, string> = {}) => {
+      const node = document.body.appendChild(document.createElement(tag));
+      Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, value));
+      made.push(node);
+      return node;
+    };
+    const tabbarOf = (root: HTMLElement) => root.querySelector('lc-app-tabbar')!;
+    const focusOn = async (fixture: { whenStable(): Promise<unknown> }, node: HTMLElement) => {
+      node.focus();
+      await fixture.whenStable();
+    };
+
+    it.each([['input', { type: 'text' }], ['input', {}], ['input', { type: 'search' }], ['textarea', {}]] as const)('CA-1 : focus d\'un %s %o : barre sortie et inert ; perte du focus : elle revient', async (tag, attrs) => {
+      const { fixture, root } = await setup(four);
+      const field = make(tag, attrs);
+      await focusOn(fixture, field);
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(true);
+      expect(tabbarOf(root).classList.contains('lc-app-tabbar--away')).toBe(true);
+      field.blur();
+      await fixture.whenStable();
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+      expect(tabbarOf(root).classList.contains('lc-app-tabbar--away')).toBe(false);
+    });
+
+    it('CA-1 : élément éditable', async () => {
+      const { fixture, root } = await setup(four);
+      const editable = make('div', { tabindex: '0' });
+      Object.defineProperty(editable, 'isContentEditable', { value: true }); // jsdom ne l'implémente pas
+      await focusOn(fixture, editable);
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(true);
+    });
+
+    it.each([
+      ['checkbox', 'input', { type: 'checkbox' }],
+      ['radio', 'input', { type: 'radio' }],
+      ['bouton', 'button', {}],
+      ['input submit', 'input', { type: 'submit' }],
+      ['select', 'select', {}],
+      ['readonly', 'input', { readonly: '' }],
+      ['textarea readonly', 'textarea', { readonly: '' }],
+    ] as const)('CA-2 : focus d\'un(e) %s : la barre reste', async (_name, tag, attrs) => {
+      const { fixture, root } = await setup(four);
+      await focusOn(fixture, make(tag, attrs));
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+    });
+
+    it('CA-2 : champ disabled : pas de focus, la barre reste', async () => {
+      const { fixture, root } = await setup(four);
+      await focusOn(fixture, make('input', { disabled: '' }));
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+    });
+
+    it('CA-3 : d\'un champ à l\'autre, la barre ne revient à aucun moment', async () => {
+      const { fixture, root } = await setup(four);
+      const first = make('input');
+      const second = make('textarea');
+      await focusOn(fixture, first);
+      const seen: boolean[] = [];
+      const tabbar = tabbarOf(root);
+      new MutationObserver(() => seen.push(tabbar.hasAttribute('inert'))).observe(tabbar, { attributes: true, attributeFilter: ['inert'] });
+      second.focus();
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(seen).not.toContain(false);
+      expect(tabbar.hasAttribute('inert')).toBe(true);
+    });
+
+    it('CA-3 : d\'un champ à un bouton : la barre revient', async () => {
+      const { fixture, root } = await setup(four);
+      await focusOn(fixture, make('input'));
+      await focusOn(fixture, make('button'));
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+    });
+
+    it('un champ retiré du DOM par une navigation (sans focusout) : la barre revient', async () => {
+      const { fixture, root, router } = await setup(four);
+      const field = make('input');
+      await focusOn(fixture, field);
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(true);
+      field.remove(); // le navigateur ne lance pas de focusout pour un élément retiré
+      await router.navigateByUrl('/b');
+      await fixture.whenStable();
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+    });
+
+    it('champ déjà en focus au premier rendu : la barre est sortie', async () => {
+      const field = make('input');
+      field.focus();
+      const { root } = await setup(four);
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(true);
+    });
+
+    it('CA-4 : place réservée, classe de :root et en-tête inchangés pendant la saisie ; rien au-dessus de la largeur de téléphone', async () => {
+      const { fixture, root } = await setup(four);
+      const host = root.querySelector('lc-app-shell')!;
+      const header = root.querySelector('.lc-shell__header')!;
+      const before = [host.className, header.className, hasRootClass(), header.hasAttribute('inert')];
+      await focusOn(fixture, make('input'));
+      expect([host.className, header.className, hasRootClass(), header.hasAttribute('inert')]).toEqual(before);
+      expect(hasRootClass()).toBe(true);
+      width$.next(1280);
+      await fixture.whenStable();
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+    });
+
+    it('CA-4 : largeur d\'ordinateur : focus d\'un champ, rien ne change', async () => {
+      const { fixture, root } = await setup(four, 1280);
+      await focusOn(fixture, make('input'));
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+    });
+  });
+
   it('sans barre : pas de classe lc-has-tabbar sur :root', async () => {
     await setup([entry('/a', 'A', false)]);
     expect(hasRootClass()).toBe(false);

@@ -1,7 +1,7 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { A11yModule } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, isDevMode, model, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, computed, effect, inject, input, isDevMode, model, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, LcNavRegistry, lcUniqueId } from '@lionelcointot/ui-angular';
@@ -15,10 +15,20 @@ import { LC_TABBAR_MAX_TABS, lcPrimaryEntries, lcTabbarTabs } from './tabbar-tab
 /** Défilement (px) au-delà duquel le titre de la page apparaît dans l'en-tête mobile (valeur de d59). */
 const HEADER_TITLE_SCROLL_PX = 80;
 
+const NON_TEXT_INPUT_TYPES = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file', 'image', 'hidden']);
+
+/** Champ où le clavier du téléphone s'ouvre : `textarea`, `input` de saisie ou élément éditable, ni `readonly` ni `disabled`. */
+function isTextField(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target instanceof HTMLTextAreaElement) return !target.readOnly && !target.disabled;
+  if (target instanceof HTMLInputElement) return !target.readOnly && !target.disabled && !NON_TEXT_INPUT_TYPES.has(target.type);
+  return target.isContentEditable;
+}
+
 /**
  * Coquille d'application : lien d'évitement, en-tête, navigation et contenu principal.
  * Navigation latérale (réductible aux icônes) ≥ 1024 px, tiroir en dessous (focus piégé, Échap ferme
- * et rend le focus au bouton de menu). Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). Barre de page fournie par la page : `lcPageHeader` (retour, titre `h1`, sous-titre, actions), rendue en haut du contenu, avant le `router-outlet`, à toutes les largeurs ; l'en-tête du cadre n'a alors que le menu et `[lcShellHeader]`, et sur téléphone il se cache (inerte) pendant que la barre prend sa place, retour en chevron seul. Volet latéral fourni par la page : `lcPageAside`, rendu à droite du contenu, sur toute la hauteur depuis le haut de la barre, au-dessus de 1024 px seulement (largeur `--lc-shell-aside-width`). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
+ * et rend le focus au bouton de menu). Sur téléphone, la barre d'onglets sort (inerte) tant qu'un champ de saisie a le focus ; la place réservée, `lc-has-tabbar` et l'en-tête ne bougent pas. Un seul `lc-app-shell` par document (la barre d'onglets pose la classe `lc-has-tabbar` sur `:root`). Les changements de page de l'application sont animés (`lcPageTransitions`, sans effet sans routeur). Emplacements : `[lcShellHeader]`, `[lcShellNav]`, contenu. Règle du contenu : le `router-outlet` est un enfant direct de ce contenu et **tout contenu hors page se place avant lui** ; seuls les frères qui le suivent (les composants routés) sont animés et copiés par les transitions, et sans outlet aucune page ne l'est. Données de route lues par le cadre, posées sur la route feuille : `LcRouteData` (`lcPageTransition`, `lcOwnFocus`, `lcTabbar: 'hidden'` : sur téléphone, la barre d'onglets sort vers le bas et devient inerte pendant que la page s'affiche, le bas du contenu ne lui réserve plus de place ; elle revient sur une route sans cette donnée). Barre de page fournie par la page : `lcPageHeader` (retour, titre `h1`, sous-titre, actions), rendue en haut du contenu, avant le `router-outlet`, à toutes les largeurs ; l'en-tête du cadre n'a alors que le menu et `[lcShellHeader]`, et sur téléphone il se cache (inerte) pendant que la barre prend sa place, retour en chevron seul. Volet latéral fourni par la page : `lcPageAside`, rendu à droite du contenu, sur toute la hauteur depuis le haut de la barre, au-dessus de 1024 px seulement (largeur `--lc-shell-aside-width`). Un élément de marque posé dans `[lcShellHeader]` et marqué `lcShellBrand` est masqué sur téléphone dans une sous-page (bouton retour affiché), pour laisser la place au titre du retour ; il revient sur les rubriques et sur ordinateur (règle de `styles/ui-angular.css`).
  */
 @Component({
   selector: 'lc-app-shell',
@@ -87,7 +97,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
       </div>
     </div>
     @if (hasTabbar()) {
-      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [away]="nav.tabbarHidden()" [attr.inert]="modalNav() || nav.tabbarHidden() ? '' : null" (moreClick)="navOpen.set(true)" />
+      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [away]="tabbarAway()" [attr.inert]="modalNav() || tabbarAway() ? '' : null" (moreClick)="navOpen.set(true)" />
     }
   `,
   styleUrl: './app-shell.component.css',
@@ -138,11 +148,15 @@ export class LcAppShellComponent {
   private readonly tabbar = viewChild(LcAppTabbarComponent);
   protected readonly tabs = computed(() => lcTabbarTabs(this.registry.items()));
   protected readonly hasTabbar = computed(() => this.navMode() !== 'none' && this.navMode() !== 'side' && this.tabs().length > 0);
+  /** Un champ de saisie a le focus : sur téléphone, la barre sort le temps de la saisie (le clavier prend sa place). Seule la barre bouge : ni `lc-has-tabbar`, ni `headerAway`. */
+  private readonly typing = signal(false);
+  protected readonly tabbarAway = computed(() => this.nav.tabbarHidden() || (this.typing() && this.phone()));
   /** Téléphone : l'en-tête du cadre cède sa place à la barre de page, seulement si la navigation reste atteignable sans lui (barre d'onglets visible, ou retour dans la barre) ; sinon il garde son bouton de menu. */
   protected readonly headerAway = computed(() => this.phone() && !!this.pageHeader() && ((this.hasTabbar() && !this.nav.tabbarHidden()) || this.nav.level() > 1));
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const doc = inject(DOCUMENT);
     afterNextRender(() => {
       this.pageHeaderRegistry.host = this.pageBarHost().nativeElement;
       this.pageHeaderRegistry.aside.host = this.pageAsideHost().nativeElement;
@@ -151,9 +165,20 @@ export class LcAppShellComponent {
       window.addEventListener('scroll', onScroll, { passive: true });
       destroyRef.onDestroy(() => window.removeEventListener('scroll', onScroll));
       onScroll();
+      // D'un champ à l'autre, `focusout` puis `focusin` arrivent dans la même tâche : aucun rendu entre les deux, la barre ne revient pas.
+      const onFocusIn = (event: FocusEvent) => this.typing.set(isTextField(event.target));
+      const onFocusOut = () => this.typing.set(false);
+      doc.addEventListener('focusin', onFocusIn);
+      doc.addEventListener('focusout', onFocusOut);
+      destroyRef.onDestroy(() => { doc.removeEventListener('focusin', onFocusIn); doc.removeEventListener('focusout', onFocusOut); });
+    });
+    // Relit le focus réel au premier rendu (`autofocus`) et à chaque navigation : un champ retiré du DOM par un changement de route ne lance pas de `focusout`.
+    afterRenderEffect(() => {
+      this.nav.change();
+      this.typing.set(isTextField(doc.activeElement));
     });
     // Le toast vit dans une surcouche hors du shell : la classe sur `:root` lui apporte `--lc-shell-tabbar-space` (feuille globale).
-    const root = inject(DOCUMENT).documentElement;
+    const root = doc.documentElement;
     effect(() => root.classList.toggle('lc-has-tabbar', this.hasTabbar() && !this.nav.tabbarHidden()));
     destroyRef.onDestroy(() => root.classList.remove('lc-has-tabbar'));
     effect(() => {

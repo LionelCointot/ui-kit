@@ -237,14 +237,14 @@ describe('LcSegmentedControlComponent indicatorProgress', () => {
 
 @Component({
   imports: [LcSegmentedControlComponent],
-  template: '<lc-segmented-control ariaLabel="Vue" fillMode="solid" [options]="options" [(value)]="value" />',
+  template: '<lc-segmented-control ariaLabel="Vue" [options]="options" [(value)]="value" />',
 })
-class SolidHostComponent {
+class PillHostComponent {
   readonly options: readonly LcOption<string>[] = [{ value: 'a', label: 'A', icon: 'info' }, { value: 'b', label: 'B', icon: 'check' }];
   readonly value = signal<string | null>('a');
 }
 
-describe('LcSegmentedControlComponent fillMode solid', () => {
+describe('LcSegmentedControlComponent : pastille sur piste creusée', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('pose la pastille sur le segment choisi, la fait glisser au choix, garde les icônes', async () => {
@@ -253,11 +253,10 @@ describe('LcSegmentedControlComponent fillMode solid', () => {
       const radio = this.getAttribute('role') === 'radio';
       return { left: b ? 100 : 0, width: radio ? (b ? 60 : 100) : 160 } as DOMRect;
     });
-    const fixture = TestBed.createComponent(SolidHostComponent);
+    const fixture = TestBed.createComponent(PillHostComponent);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     const indicator = element.querySelector<HTMLElement>('.lc-segmented-control__indicator')!;
-    expect(element.querySelector('lc-segmented-control')!.classList).toContain('lc-segmented-control--solid');
     expect([indicator.style.left, indicator.style.width]).toEqual(['0px', '160px']);
     expect(indicator.classList).toContain('lc-segmented-control__indicator--instant');
     const icons = () => fixture.debugElement.queryAll(By.directive(LcIconComponent)).map((debug) => debug.componentInstance.name());
@@ -271,13 +270,14 @@ describe('LcSegmentedControlComponent fillMode solid', () => {
     expect(indicator.hidden).toBe(true);
   });
 
-  it('D-20 : la pastille existe aussi en `outline` (défaut), sous le segment choisi', async () => {
-    const fixture = TestBed.createComponent(SegmentedHostComponent);
+  it('CA-8 : plus d\'entrée fillMode, plus de classe ni de règle propres à une variante', async () => {
+    const fixture = TestBed.createComponent(PillHostComponent);
     await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('lc-segmented-control')!.classList).not.toContain('lc-segmented-control--solid');
-    const indicator = element.querySelector<HTMLElement>('.lc-segmented-control__indicator')!;
-    expect(indicator.hidden).toBe(false);
-    expect(indicator.parentElement!.getAttribute('aria-hidden')).toBe('true');
+    const inputs = (LcSegmentedControlComponent as unknown as { ɵcmp: { inputs: Record<string, unknown> } }).ɵcmp.inputs;
+    expect(Object.keys(inputs)).not.toContain('fillMode');
+    expect((fixture.nativeElement as HTMLElement).querySelector('lc-segmented-control')!.className).not.toMatch(/solid|outline/);
+    const css = [...document.querySelectorAll('style')].map((style) => style.textContent).join('');
+    expect(css).not.toMatch(/lc-segmented-control--(solid|outline)/);
+    expect(css).toMatch(/--_indicator-radius:\s*var\(--_pill-radius\)/); // lu par le clip-path de lcPlaceIndicator : sans lui, la pastille perd ses coins arrondis
   });
 });

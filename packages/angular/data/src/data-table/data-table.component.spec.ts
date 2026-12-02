@@ -33,13 +33,13 @@ const COLUMNS: readonly LcDataColumn<Row>[] = [
 @Component({
   imports: [LcDataTableComponent],
   template: `
-    <lc-data-table caption="Demandes" [source]="source()" [columns]="columns" [trackBy]="trackBy" [(query)]="query" [chips]="chips()"
+    <lc-data-table caption="Demandes" [source]="source()" [columns]="columns()" [trackBy]="trackBy" [(query)]="query" [chips]="chips()"
       (queryChange)="emitted.push($event)" />
   `,
 })
 class HostComponent {
   readonly source = signal<LcDataSource<Row> | readonly Row[]>(ROWS);
-  readonly columns = COLUMNS;
+  readonly columns = signal<readonly LcDataColumn<Row>[]>(COLUMNS);
   readonly trackBy = (row: Row) => row.id;
   readonly query = signal<LcTableQuery>({ filters: {}, sort: null });
   readonly chips = signal<'auto' | 'always' | 'never'>('auto');
@@ -64,7 +64,7 @@ describe('LcDataTableComponent', () => {
   let host: HostComponent;
   let el: HTMLElement;
 
-  async function setup(options: { source?: LcDataSource<Row> | readonly Row[]; query?: LcTableQuery; narrow?: boolean; chips?: 'auto' | 'always' | 'never'; picker?: 'calendar' | 'native' } = {}) {
+  async function setup(options: { source?: LcDataSource<Row> | readonly Row[]; query?: LcTableQuery; narrow?: boolean; columns?: readonly LcDataColumn<Row>[]; chips?: 'auto' | 'always' | 'never'; picker?: 'calendar' | 'native' } = {}) {
     announce = vi.fn().mockResolvedValue(undefined);
     narrow$ = new BehaviorSubject<BreakpointState>({ matches: !!options.narrow, breakpoints: {} });
     TestBed.configureTestingModule({
@@ -82,6 +82,7 @@ describe('LcDataTableComponent', () => {
     if (options.source) host.source.set(options.source);
     if (options.query) host.query.set(options.query);
     if (options.chips) host.chips.set(options.chips);
+    if (options.columns) host.columns.set(options.columns);
     el = fixture.nativeElement as HTMLElement;
     await stable();
   }
@@ -117,6 +118,40 @@ describe('LcDataTableComponent', () => {
   afterEach(() => {
     fixture?.destroy();
     document.querySelectorAll('.cdk-overlay-container, style.qa-narrow').forEach((node) => node.remove());
+  });
+
+  describe('barre d\'outils du téléphone (CA-6, CA-7)', () => {
+    const plain = COLUMNS.map(({ filter, ...column }) => column);
+    const tools = () => el.querySelector('.lc-data-table__tools');
+    const filtersButton = () => el.querySelector('[id$="-filters"]');
+
+    it('CA-6 : sans colonne filtrable, le bouton Filtres n\'est pas dans le DOM', async () => {
+      await setup({ narrow: true, columns: plain });
+      expect(filtersButton()).toBeNull();
+    });
+
+    it('CA-6 : avec une colonne filtrable, il y est', async () => {
+      await setup({ narrow: true });
+      expect(filtersButton()).not.toBeNull();
+    });
+
+    it('CA-6 : le bouton suit les colonnes filtrables', async () => {
+      await setup({ narrow: true, columns: plain });
+      host.columns.set(COLUMNS);
+      await stable();
+      expect(filtersButton()).not.toBeNull();
+    });
+
+    it('CA-7 : tri seul : le sélecteur de tri reste, sans bouton Filtres', async () => {
+      await setup({ narrow: true, columns: plain });
+      expect(tools()!.querySelector('select')).not.toBeNull();
+    });
+
+    it('CA-7 : ni tri ni filtre : aucune ligne d\'outils', async () => {
+      await setup({ narrow: true, columns: plain.map(({ sortable, ...column }) => column) });
+      expect(tools()).toBeNull();
+      expect(el.querySelector('.lc-data-table__count')).not.toBeNull();
+    });
   });
 
   describe('entonnoirs (CA-1, CA-3)', () => {
