@@ -7,7 +7,7 @@ import { LcSegmentedControlComponent } from '@lionelcointot/ui-angular/forms';
 const OPTIONS = [{ value: 'simple', label: 'Simple' }, { value: 'detailed', label: 'Détaillé' }];
 const COLUMNS = ['À faire', 'En cours', 'En revue', 'Terminé'].map((label, index) => ({ value: `column-${index}`, label }));
 
-/** Demo of the `Animation` story (d62): the pill of a four-option control stretches from the first option to the last one, in both fill modes. */
+/** Demo of the `Animation` story (d62): the pill of a four-option control stretches from the first option to the last one. */
 @Component({
   selector: 'lc-segmented-animation-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,8 +18,7 @@ const COLUMNS = ['À faire', 'En cours', 'En revue', 'Terminé'].map((label, ind
       <button lcButton fillMode="outline" size="small" style="margin-bottom:var(--lc-sys-space-4)" (click)="demo.replay(root)">Rejouer</button>
       @for (key of demo.keys(); track key) {
         <div style="display:grid;gap:var(--lc-sys-space-4);justify-items:start">
-          <lc-segmented-control ariaLabel="Colonne" fillMode="solid" [options]="columns" [(value)]="solid" />
-          <lc-segmented-control ariaLabel="Colonne (variante outline)" [options]="columns" [(value)]="outline" />
+          <lc-segmented-control ariaLabel="Colonne" [options]="columns" [(value)]="column" />
         </div>
       }
     </div>
@@ -40,18 +39,11 @@ class SegmentedAnimationDemoComponent {
     play: () => this.narrow.set('column-3'),
   });
   protected readonly columns = COLUMNS;
-  protected readonly solid = signal<string | null>('column-0');
-  protected readonly outline = signal<string | null>('column-0');
+  protected readonly column = signal<string | null>('column-0');
   protected readonly demo = replayable({
     destroyRef: inject(DestroyRef),
-    reset: () => {
-      this.solid.set('column-0');
-      this.outline.set('column-0');
-    },
-    play: () => {
-      this.solid.set('column-3');
-      this.outline.set('column-3');
-    },
+    reset: () => this.column.set('column-0'),
+    play: () => this.column.set('column-3'),
   });
 }
 
@@ -74,8 +66,7 @@ class ControlledDemoComponent {
 }
 
 /**
- * Exclusive choice between a few options, shown as a row of segments (`lc-segmented-control`). A pill slides under the active option in both fill modes: tinted, with a ring on the option (`outline`),
- * or light over a sunken track (`fillMode="solid"`), so the state never relies on colour alone; an option without icon shows a check when active. In controlled mode, a click is only a request (`valueRequest`).
+ * Exclusive choice between a few options, shown as a row of segments (`lc-segmented-control`). A light pill slides under the active option over a sunken track, so the state never relies on colour alone; an option without icon shows a check when active. In controlled mode, a click is only a request (`valueRequest`).
  *
  * Import: `import { LcSegmentedControlComponent } from '@lionelcointot/ui-angular/forms';`
  */
@@ -83,10 +74,9 @@ const meta: Meta<LcSegmentedControlComponent<string>> = {
   title: 'Forms/Segmented control',
   component: LcSegmentedControlComponent,
   decorators: [moduleMetadata({ imports: [LcSegmentedControlComponent, ControlledDemoComponent, SegmentedAnimationDemoComponent] })],
-  args: { ariaLabel: 'Niveau de détail', size: 'medium', fillMode: 'outline', fullWidth: false, disabled: false },
+  args: { ariaLabel: 'Niveau de détail', size: 'medium', fullWidth: false, disabled: false },
   argTypes: {
     size: commonArgTypes.size,
-    fillMode: { control: 'inline-radio', options: ['outline', 'solid'] },
     options: { control: false },
     value: { control: false },
     valueRequest: { action: 'valueRequest' },
@@ -100,7 +90,7 @@ export const Playground: Story = {
   render: (args) => ({
     props: { ...args, options: OPTIONS, selection: signal<string | null>('simple') },
     template: `
-      <lc-segmented-control [options]="options" [(value)]="selection" [ariaLabel]="ariaLabel" [size]="size" [fillMode]="fillMode"
+      <lc-segmented-control [options]="options" [(value)]="selection" [ariaLabel]="ariaLabel" [size]="size"
         [fullWidth]="fullWidth" [disabled]="disabled" />`,
   }),
 };
@@ -117,15 +107,15 @@ export const WithIcons: Story = {
   }),
 };
 
-/** `fillMode="solid"`: sunken track and a raised pill that slides to the chosen segment; each option keeps its icon. */
-export const SolidWithIcons: Story = {
+/** `fullWidth`: the control takes the width of its container; the pill slides to the chosen segment and each option keeps its icon. */
+export const WithIconsFullWidth: Story = {
   parameters: fixedExample,
   render: () => ({
     props: {
       options: [{ value: 'messages', label: 'Échanges', icon: 'message-square' }, { value: 'info', label: 'Informations', icon: 'info' }],
       selection: signal<string | null>('messages'),
     },
-    template: `<lc-segmented-control ariaLabel="Affichage" fillMode="solid" fullWidth [options]="options" [(value)]="selection" />`,
+    template: `<lc-segmented-control ariaLabel="Affichage" fullWidth [options]="options" [(value)]="selection" />`,
   }),
 };
 
@@ -150,7 +140,7 @@ import { LcSegmentedControlComponent } from '@lionelcointot/ui-angular/forms';
 @Component({
   selector: 'app-example',
   imports: [LcSegmentedControlComponent],
-  template: \`<lc-segmented-control ariaLabel="Colonne" fillMode="solid" [options]="columns" [(value)]="column" />\`,
+  template: \`<lc-segmented-control ariaLabel="Colonne" [options]="columns" [(value)]="column" />\`,
 })
 export class ExampleComponent {
   protected readonly columns = [
