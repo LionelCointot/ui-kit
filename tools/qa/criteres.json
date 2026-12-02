@@ -83,7 +83,10 @@
    "CA-10 [J1e]${…} : chaque columnheader garde son nom accessible",
    "CA-10 [J1e]${…} : la tabulation atteint des contrôles du tableau (témoin)",
    "CA-10 [J1e]${…} : sans erreur de page",
-   "CA-11 [J1e]${…} : ${…} sur ${…} « ${…} » n'ouvre aucun menu de filtre"
+   "CA-11 [J1e]${…} : ${…} sur ${…} « ${…} » n'ouvre aucun menu de filtre",
+   "CA-20 [J1e]${…} : avec les premières lignes la légende a son décompte",
+   "CA-20 [J1e]${…} : la source est encore retenue à la lecture, squelette affiché (témoin)",
+   "CA-20 [J1e]${…} : source retenue, la légende n'a que le titre, sans décompte"
   ]
  },
  "fill-draw-browser.mjs": {

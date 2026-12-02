@@ -1076,5 +1076,25 @@ describe('LcDataTableComponent', () => {
       await settle();
       expect(countText()).toMatch(/^0\b/);
     });
+
+    // Spec 2026-12-corrections-audit-j1e, O5, CA-20 : la légende (lue par les lecteurs d'écran) n'annonce pas « 0 résultat » avant la première réponse.
+    const captionText = () => el.querySelector('caption')?.textContent?.trim() ?? '';
+
+    it('CA-20 : tant que la source n\'a rien émis la légende n\'a que le titre, elle prend son décompte avec les premières lignes', async () => {
+      const rows$ = new Subject<LcPage<Row>>();
+      await mount(rows$);
+      expect(captionText()).toBe('Demandes');
+      rows$.next({ rows: ROWS.slice(0, 3), total: 3 });
+      await settle();
+      expect(captionText()).toMatch(/^Demandes : 3 /);
+    });
+
+    it('CA-20 : une source qui émet une liste vide garde « aucune » dans la légende', async () => {
+      const rows$ = new Subject<LcPage<Row>>();
+      await mount(rows$);
+      rows$.next({ rows: [], total: 0 });
+      await settle();
+      expect(captionText()).toMatch(/^Demandes : aucun/i);
+    });
   });
 });

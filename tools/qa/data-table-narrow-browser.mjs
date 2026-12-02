@@ -1,5 +1,5 @@
 // `lc-data-table` sous 768 px, au clavier (spec 2026-12-corrections-audit-j1e, O5) : CA-10 (la tabulation ne tombe que sur des contrôles visibles, les en-têtes gardent leur nom accessible),
-// CA-11 (Entrée, Espace et Flèche bas sur chaque élément focalisable du tableau n'ouvrent aucun menu de filtre), CA-17 (rejeu avec `reducedMotion: 'reduce'`).
+// CA-11 (Entrée, Espace et Flèche bas sur chaque élément focalisable du tableau n'ouvrent aucun menu de filtre), CA-17 (rejeu avec `reducedMotion: 'reduce'`), CA-20 (légende sans décompte tant que la source n'a rien émis).
 //   node tools/qa/data-table-narrow-browser.mjs        Storybook statique (STORYBOOK_DIR ou dist/storybook) ; BASE=http://… pour un Storybook déjà lancé
 // Story : Data/Data table, `data-data-table--phone`, à 390 px. Si la tabulation de WebKit sous Playwright n'atteint pas les contrôles, ces critères restent sous Chromium seulement (écrit au §13 de la spec).
 import path from 'node:path';
@@ -72,6 +72,15 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
       if (opened) await page.keyboard.press('Escape');
     }
   }
+  // CA-20 : source serveur lente (ServerSource, 0,9 s) : avant la première réponse la légende n'a que le titre, ensuite elle a son décompte.
+  await page.goto(`${base}/iframe.html?id=data-data-table--server-source&viewMode=story`);
+  await page.waitForSelector('lc-data-table caption', { state: 'attached', timeout: 20000 });
+  const early = await page.evaluate(() => ({ skeleton: document.querySelectorAll('lc-data-table lc-skeleton').length, caption: document.querySelector('lc-data-table caption')?.textContent?.trim() }));
+  check(early.skeleton > 0, `CA-20 [J1e]${mode} : la source est encore retenue à la lecture, squelette affiché (témoin)`, 'aucun squelette');
+  check(early.caption === 'File des demandes', `CA-20 [J1e]${mode} : source retenue, la légende n'a que le titre, sans décompte`, `« ${early.caption} »`);
+  await page.waitForFunction(() => !document.querySelector('lc-data-table lc-skeleton') && document.querySelector('lc-data-table tbody tr'), null, { timeout: 20000 });
+  const late = await page.evaluate(() => document.querySelector('lc-data-table caption')?.textContent?.trim() ?? '');
+  check(/^File des demandes : \d+ /.test(late), `CA-20 [J1e]${mode} : avec les premières lignes la légende a son décompte`, `« ${late} »`);
   check(errors.length === 0, `CA-10 [J1e]${mode} : sans erreur de page`, errors.join(' ; '));
   await context.close();
 }
