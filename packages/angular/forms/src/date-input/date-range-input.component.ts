@@ -1,15 +1,10 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { OverlayRef } from '@angular/cdk/overlay';
-import { ComponentPortal } from '@angular/cdk/portal';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ComponentRef,
-  DestroyRef,
   ElementRef,
-  Injector,
-  ViewContainerRef,
   booleanAttribute,
   computed,
   effect,
@@ -28,11 +23,10 @@ import { transformedValue } from '@angular/forms/signals';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import {
   LC_LABELS, LC_LOCALE, LcFillMode, LcFormatService, LcIconComponent, LcRounded, LcSize, joinIds, lcUniqueId, localDateToIso,
-  lcDetachAnimated,
 } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import { LcCalendarPanelComponent } from './calendar-panel.component';
-import { createCalendarOverlay } from './calendar-overlay';
+import { createCalendarPanel } from './calendar-overlay';
 import { describeInterval } from './date-describe';
 import { LcDateInputComponent } from './date-input.component';
 import type { LcDateInterval, LcDateIntervalPreset } from './date-interval';
@@ -94,7 +88,7 @@ const PARTS = new WeakMap<object, LcDatePartHost>();
         </div>
         @if (isCalendar && !disabled() && !readonly()) {
           <button #calendarButton type="button" class="lc-date-range-input__button" aria-haspopup="dialog"
-            [attr.aria-expanded]="open()" [attr.aria-label]="buttonName()" (click)="toggle()">
+            [attr.aria-expanded]="panel.isOpen()" [attr.aria-label]="buttonName()" (click)="panel.toggle()">
             <lc-icon name="calendar" />
           </button>
         }
@@ -158,9 +152,7 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
   protected readonly labels = inject(LC_LABELS);
   private readonly locale = inject(LC_LOCALE).locale;
   private readonly doc = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
   private readonly formats = inject(LcFormatService);
-  private readonly viewContainerRef = inject(ViewContainerRef);
   protected readonly isCalendar = resolveDatePickerMode(inject(LC_DATE_PICKER), this.doc) === 'calendar';
   protected readonly toId = lcUniqueId('date-range-to');
   protected readonly noteId = lcUniqueId('date-range-note');
@@ -191,9 +183,12 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
   private readonly breakpoints = this.isCalendar ? inject(BreakpointObserver) : null;
   private readonly viewport = this.breakpoints ? toSignal(this.breakpoints.observe([TWO_MONTHS, PRESETS_COLUMN]), { requireSync: true }) : null;
 
-  private overlayRef?: OverlayRef;
-  private readonly panel = signal<ComponentRef<LcCalendarPanelComponent> | null>(null);
-  protected readonly open = computed(() => this.panel() !== null);
+  protected readonly panel = createCalendarPanel({
+    origin: () => this.group().nativeElement,
+    button: () => this.buttonRef()?.nativeElement,
+    configure: (panel, first) => this.configurePanel(panel, first),
+    inert: () => this.disabled() || this.readonly(),
+  });
 
   protected readonly shortcuts = computed(() => this.presets() ?? kitDatePresets(this.labels));
   /** Raccourcis du mode natif, rognés par `min` / `max` comme dans le panneau ; appelé au rendu : la date du jour n'est jamais figée. */
@@ -268,13 +263,6 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
     effect(() => {
       if (!this.entry().typed) untracked(() => this.forgetEntry());
     });
-    inject(DestroyRef).onDestroy(() => this.overlayRef?.dispose());
-    effect(() => {
-      const panel = this.panel();
-      if (!panel) return;
-      if (this.disabled() || this.readonly()) untracked(() => this.close(false));
-      else this.syncPanel(panel);
-    });
     if (isDevMode()) {
       effect(() => {
         if (this.value() == null) console.warn('[lc-date-range-input] `value` est `undefined` : traité comme une période vide.');
@@ -323,7 +311,7 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
     this.entry.set({ interval, state: null, typed: false });
     this.forgetEntry();
     if (dirty) this.epoch.update((epoch) => epoch + 1);
-    this.close(true);
+    this.panel.close(true);
   }
 
   focus(options?: FocusOptions): void {
@@ -338,29 +326,9 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
 
   // --- Panneau
 
-  protected toggle(): void {
-    if (this.panel()) this.close(true);
-    else this.openPanel();
-  }
-
-  private openPanel(): void {
-    if (this.panel() || this.disabled() || this.readonly()) return;
-    this.overlayRef ??= createCalendarOverlay(this.injector, this.group().nativeElement, this.doc,
-      (target) => !!this.buttonRef()?.nativeElement.contains(target), (restore) => this.close(restore));
-    // Réouverture pendant le fondu de fermeture : le rattachement annule le retrait (lcDetachAnimated).
-    if (this.overlayRef.hasAttached()) this.overlayRef.detach();
-    const panel = this.overlayRef.attach(new ComponentPortal(LcCalendarPanelComponent, this.viewContainerRef));
-    panel.setInput('mode', 'range');
-    this.syncPanel(panel);
-    panel.instance.rangePicked.subscribe((interval) => this.choose(interval));
-    panel.instance.cleared.subscribe(() => this.choose(EMPTY));
-    panel.instance.closed.subscribe(() => this.close(true));
-    this.panel.set(panel);
-    panel.instance.focusInitial();
-  }
-
-  /** Le panneau suit la valeur, les bornes, les raccourcis et la largeur de la fenêtre. */
-  private syncPanel(panel: ComponentRef<LcCalendarPanelComponent>): void {
+  /** Le panneau suit la valeur, les bornes, les raccourcis et la largeur de la fenêtre ; `first` : mode et abonnements, à l'ouverture. */
+  private configurePanel(panel: ComponentRef<LcCalendarPanelComponent>, first: boolean): void {
+    if (first) panel.setInput('mode', 'range');
     const breakpoints = this.viewport!().breakpoints;
     panel.setInput('selection', this.valid());
     panel.setInput('min', this.min() ?? null);
@@ -369,12 +337,8 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
     panel.setInput('presets', this.shortcuts());
     panel.setInput('months', breakpoints[TWO_MONTHS] ? 2 : 1);
     panel.setInput('presetsLayout', breakpoints[PRESETS_COLUMN] ? 'column' : 'grid');
-  }
-
-  private close(restoreFocus: boolean): void {
-    if (!this.panel()) return;
-    this.panel.set(null);
-    if (this.overlayRef) void lcDetachAnimated(this.overlayRef);
-    if (restoreFocus) this.buttonRef()?.nativeElement.focus();
+    if (!first) return;
+    panel.instance.rangePicked.subscribe((interval) => this.choose(interval));
+    panel.instance.cleared.subscribe(() => this.choose(EMPTY));
   }
 }
