@@ -21,6 +21,7 @@ const routes: Routes = [
   page('mes-demandes/42', 'Demande 42'),
   page('mes-demandes/43', 'Demande 43'),
   page('mes-demandes/nouvelle', 'Nouvelle demande'),
+  { path: 'cassee', title: 'Cassée', loadComponent: () => Promise.reject(new Error('chargement refusé')) },
   { ...page('bloquee', 'Bloquée'), canDeactivate: [() => !blocking.on] },
   { ...page('muet', 'Muet'), data: { lcPageTransition: false } },
   { ...page('propre', 'Propre'), data: { lcOwnFocus: true, lcTabbar: 'hidden' } },
@@ -360,5 +361,41 @@ describe('LcPageNav : navigateFrom', () => {
     expect(nav.previousUrl()).toBe('/mes-demandes'); // posée, pas remplacée : [aide, liste, détail]
     expect(location.path()).toBe('/mes-demandes/42');
     warn.mockRestore();
+  });
+
+  it('skipLocationChange : ni adresse, ni historique, ni pile ne bougent', async () => {
+    const { nav, go, location } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    const state = location.getState();
+    await nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42], { skipLocationChange: true });
+    expect(location.path()).toBe('/mes-demandes/nouvelle');
+    expect(location.getState()).toEqual(state);
+    expect(nav.previousUrl()).toBe('/aide');
+  });
+
+  it('remplacée par une autre navigation avant son ResolveEnd : rien n’est posé, la suivante n’est pas réécrite', async () => {
+    const { nav, go, location } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    const first = nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42]);
+    const second = go('/credit');
+    expect(await first).toBe(false);
+    expect(await second).toBe(true);
+    expect(location.path()).toBe('/credit');
+    expect(nav.previousUrl()).toBe('/mes-demandes/nouvelle'); // pile ordinaire : [aide, formulaire, crédit]
+  });
+
+  it('échec du chargement de la route : adresse rétablie par le routeur, pile du kit non réécrite', async () => {
+    const { nav, router, go, location } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    let resolved = false;
+    router.events.subscribe((event) => { if (event instanceof ResolveEnd) resolved = true; });
+    await expect(nav.navigateFrom('/mes-demandes', ['/cassee'])).rejects.toThrow('chargement refusé');
+    expect(resolved).toBe(true); // l'échec vient après le ResolveEnd : l'entrée avait été réécrite
+    expect(location.path()).toBe('/mes-demandes/nouvelle'); // canceledNavigationResolution: 'replace' (défaut)
+    expect(nav.previousUrl()).toBe('/aide');
+    expect(nav.title()).toBe('Nouvelle demande');
   });
 });
