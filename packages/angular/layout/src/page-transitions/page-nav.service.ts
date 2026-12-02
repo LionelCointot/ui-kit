@@ -140,6 +140,7 @@ export class LcPageNav {
    * Rien ne change avant la réussite de la navigation (gardes et résolveurs passés) : refusée ou en erreur, l'adresse, `history.state` et la pile restent intacts.
    * Si l'entrée qui précède la page quittée est déjà `previousUrl`, la navigation remplace la page quittée (`replaceUrl`) ; sinon la page quittée est réécrite en `previousUrl`, sans toucher au reste de l'historique.
    * Le titre de `previousUrl` est celui déjà connu de la pile, sinon le titre statique de la route qui a exactement cette adresse, sinon vide.
+   * Ce titre statique n'est trouvé que pour une route exacte à titre texte : ni segment `:id`, ni `loadChildren` pas encore chargé, ni `redirectTo`, ni titre fonction ou résolveur.
    * `extras.replaceUrl` est ignoré (avertissement en développement) : la méthode choisit seule. `urlUpdateStrategy: 'eager'` n'est pas pris en charge.
    * @returns comme `Router.navigate` : `false` si la navigation est refusée.
    */
@@ -208,7 +209,7 @@ export class LcPageNav {
         resolved = resolve(event.state.root, lcPathLevel(event.urlAfterRedirects));
         this._tabbarHidden.set(resolved.tabbarHidden);
         this.transitions = !step.skip && resolved.transition && pathOf(event.urlAfterRedirects) !== pathOf(this.router.url);
-        // shortcut: `urlUpdateStrategy: 'eager'` met l'adresse à jour avant le ResolveEnd : l'entrée réécrite serait déjà celle d'arrivée ; non pris en charge, à lever si un consommateur l'utilise.
+        // shortcut: `urlUpdateStrategy: 'eager'` met l'adresse à jour avant le ResolveEnd : l'entrée réécrite serait déjà celle d'arrivée ; non pris en charge, à lever si un consommateur l'utilise. Même limite pour `canceledNavigationResolution: 'computed'` : si la navigation échoue après le ResolveEnd, le routeur ne restaure pas l'adresse et l'entrée réécrite reste `previousUrl` (le défaut `'replace'` la rétablit) ; à lever avec ce réglage.
         if (this.posing?.id === event.id && !this.posing.replace && !step.skip) this.location.replaceState(this.posing.url, '', this.location.getState());
       } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
         if (this.posing?.id === event.id) this.posing = null;
