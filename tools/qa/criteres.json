@@ -15,6 +15,13 @@
    "bloc ${…} interrompu"
   ]
  },
+ "card-stack-first-render-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-19 [J1e] premier rendu (${…}) : aucun transitionrun sur les cartes sœurs ni leur corps",
+   "CA-19 [J1e] premier rendu (${…}) : la pile garde une hauteur mesurée"
+  ]
+ },
  "card-stack-sortable-browser.mjs": {
   "fixes": [
    "CA-10 vrai glisser par la poignée : la première ligne passe en dernier, un seul move",

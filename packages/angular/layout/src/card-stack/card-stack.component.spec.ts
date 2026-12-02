@@ -133,3 +133,20 @@ describe('lc-card-stack : geste au doigt', () => {
     expect(host.position()).toBe(1);
   });
 });
+
+describe('lc-card-stack : mesure initiale', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); document.body.replaceChildren(); });
+
+  it('ne force aucun calcul de style avant la fin du premier rendu (O9)', async () => {
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    const fixture = TestBed.createComponent(HostComponent);
+    document.body.append(fixture.nativeElement);
+    const reads: boolean[] = [];
+    const host = fixture.nativeElement.querySelector('lc-card-stack') as HTMLElement;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => { reads.push(host.classList.contains('lc-card-stack--stacked')); return 0; });
+    await fixture.whenStable();
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads[0]).toBe(true);
+  });
+});

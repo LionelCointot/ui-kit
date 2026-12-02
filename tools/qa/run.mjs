@@ -30,7 +30,7 @@ export const suites = [
   browser('page-transitions', qa('page-transitions-browser.mjs'), ['packages/angular/layout/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/page-transitions/**', 'tools/qa/page-transitions-browser.mjs']),
   browser('cadre-telephone', qa('cadre-telephone-browser.mjs'), ['packages/angular/overlay/**', 'packages/angular/navigation/**', 'packages/angular/src/lib/theme-toggle/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/cadre-telephone-browser.mjs']),
   browser('page-header', qa('page-header-browser.mjs'), ['packages/angular/layout/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/page-transitions/**', 'tools/qa/page-header-browser.mjs']),
-  ...['indicators', 'reveal', 'fill-draw', 'count-flash', 'split-text', 'flip', 'theme-toggle', 'overlays-motion', 'sheet-lock', 'table-snap', 'data-table-narrow', 'motion-runtime', 'relief', 'reloading', 'card-stack-sortable'].map((n) => browser(n, qa(`${n}-browser.mjs`), [...KIT, `tools/qa/${n}-browser.mjs`])),
+  ...['indicators', 'reveal', 'fill-draw', 'count-flash', 'split-text', 'flip', 'theme-toggle', 'overlays-motion', 'sheet-lock', 'table-snap', 'data-table-narrow', 'motion-runtime', 'relief', 'reloading', 'card-stack-sortable', 'card-stack-first-render'].map((n) => browser(n, qa(`${n}-browser.mjs`), [...KIT, `tools/qa/${n}-browser.mjs`])),
   ...['dom', 'treegrid', 'filter-date', 'swipe'].map((n) => browser(n, qa('storybook-browser.mjs', n), [...KIT, 'tools/qa/storybook-browser.mjs'])),
   browser('snippets', qa('storybook-snippets.mjs'), [...STORIES, 'tools/qa/storybook-snippets.mjs']),
   browser('controls', qa('storybook-controls.mjs'), [...STORIES, 'tools/qa/storybook-controls.mjs']),
