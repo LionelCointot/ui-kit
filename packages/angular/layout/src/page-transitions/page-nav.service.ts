@@ -1,9 +1,9 @@
 import { Location } from '@angular/common';
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, isDevMode, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, ResolveEnd, Router, type ActivatedRouteSnapshot } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, ResolveEnd, Router, type ActivatedRouteSnapshot, type NavigationExtras, type Routes } from '@angular/router';
 import { LcNavRegistry } from '@lionelcointot/ui-angular';
-import { LC_NAV_HISTORY_EMPTY, lcNavStep, lcPathLevel, pathOf, type LcNavStepInput, type LcPageDirection } from './page-nav.direction';
+import { LC_NAV_HISTORY_EMPTY, lcNavStep, lcPathLevel, pathOf, type LcNavHistory, type LcNavStepInput, type LcPageDirection } from './page-nav.direction';
 
 /** Attente maximale du retour du navigateur (popstate) après `Location.back()` : au-delà, aucune navigation ne vient (historique vide, saut ignoré). */
 const BACK_WAIT_MS = 1000;
@@ -26,6 +26,8 @@ export interface LcPageChange {
   readonly to: string;
   /** Route d'arrivée marquée `lcOwnFocus` : le kit ne place pas le focus. */
   readonly ownFocus: boolean;
+  /** @internal Adresse que `navigateFrom` vient de poser comme entrée précédente : le lien qui l'a ouverte n'est plus l'origine du retour. */
+  readonly posed?: string;
 }
 
 interface Resolved {
@@ -34,6 +36,17 @@ interface Resolved {
   readonly transition: boolean;
   readonly ownFocus: boolean;
   readonly tabbarHidden: boolean;
+}
+
+/** Titre statique de la route qui correspond exactement à `target` (chemin sans `/` de bord) dans la configuration ; `undefined` sans correspondance. */
+function staticTitle(routes: Routes, target: string, prefix = ''): string | undefined {
+  for (const route of routes) {
+    const full = [prefix, route.path].filter(Boolean).join('/');
+    if (full === target && typeof route.title === 'string') return route.title;
+    const found = route.children && staticTitle(route.children, target, full);
+    if (found) return found;
+  }
+  return undefined;
 }
 
 const urlOf = (snapshot: ActivatedRouteSnapshot): string =>
@@ -94,6 +107,8 @@ export class LcPageNav {
   /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
   readonly previousTitle = this._previousTitle.asReadonly();
   private transitions = false;
+  /** Navigation de `navigateFrom` en cours : `id` est celui de la navigation du routeur, connu à son `NavigationStart`. */
+  private posing: { readonly url: string; readonly replace: boolean; id: number | null } | null = null;
   private history = LC_NAV_HISTORY_EMPTY;
 
   /** @internal Niveau d'une adresse selon les rubriques inscrites au registre (lit le signal `items`). */
@@ -118,6 +133,36 @@ export class LcPageNav {
     if (section) return { url: section.url, label: section.label, replace: true };
     return { url: null, label: this._previousTitle(), replace: false };
   });
+
+  /**
+   * Ouvre `commands` en une seule navigation du routeur en posant `previousUrl` comme entrée précédente : le retour (bouton, geste, navigateur) mène ensuite à `previousUrl`, nommé par son titre.
+   * Cas type : un formulaire de création qui ouvre l'objet créé, dont le retour doit mener à la liste et non au formulaire.
+   * Rien ne change avant la réussite de la navigation (gardes et résolveurs passés) : refusée ou en erreur, l'adresse, `history.state` et la pile restent intacts.
+   * Si l'entrée qui précède la page quittée est déjà `previousUrl`, la navigation remplace la page quittée (`replaceUrl`) ; sinon la page quittée est réécrite en `previousUrl`, sans toucher au reste de l'historique.
+   * Le titre de `previousUrl` est celui déjà connu de la pile, sinon le titre statique de la route qui a exactement cette adresse, sinon vide.
+   * Ce titre statique n'est trouvé que pour une route exacte à titre texte : ni segment `:id`, ni `loadChildren` pas encore chargé, ni `redirectTo`, ni titre fonction ou résolveur.
+   * `extras.replaceUrl` est ignoré (avertissement en développement) : la méthode choisit seule. `urlUpdateStrategy: 'eager'` n'est pas pris en charge.
+   * @returns comme `Router.navigate` : `false` si la navigation est refusée.
+   */
+  navigateFrom(previousUrl: string, commands: readonly unknown[], extras: NavigationExtras = {}): Promise<boolean> {
+    const { replaceUrl, ...rest } = extras;
+    if (replaceUrl && isDevMode()) console.warn('LcPageNav.navigateFrom : `replaceUrl` est ignoré, la méthode choisit seule de remplacer ou non l\'entrée courante.');
+    const replace = this.history.urls[this.history.index - 1] === pathOf(previousUrl);
+    const request = { url: previousUrl, replace, id: null as number | null };
+    this.posing = request;
+    const done = this.router.navigate([...commands], replace ? { ...rest, replaceUrl: true } : rest);
+    const clear = () => { if (this.posing === request) this.posing = null; }; // navigation ignorée (même adresse) : aucun événement ne l'efface
+    done.then(clear, clear);
+    return done;
+  }
+
+  /** Pile dont l'entrée courante devient `url` (page quittée réécrite par `navigateFrom`), avec son titre. */
+  private reposed(url: string): LcNavHistory {
+    const { urls, index, titles = urls.map(() => '') } = this.history;
+    const path = pathOf(url);
+    const title = titles[urls.lastIndexOf(path)] || staticTitle(this.router.config, path.replace(/^\/|\/$/g, '')) || '';
+    return { urls: urls.map((u, i) => (i === index ? path : u)), index, titles: titles.map((t, i) => (i === index ? title : t)) };
+  }
 
   /** @internal Vrai entre le `ResolveEnd` et le `NavigationEnd` d'une navigation qui va transitionner : seule règle d'éligibilité, lue par `lcPageTransitions` pour ne copier la page quittée que si une transition suit. */
   willTransition(): boolean {
@@ -153,6 +198,7 @@ export class LcPageNav {
 
     this.router.events.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((event) => {
       if (event instanceof NavigationStart) {
+        if (this.posing?.id === null) this.posing.id = event.id;
         const extras = this.router.currentNavigation()?.extras;
         step = {
           trigger: event.navigationTrigger === 'imperative' ? 'imperative' : 'popstate',
@@ -163,7 +209,10 @@ export class LcPageNav {
         resolved = resolve(event.state.root, lcPathLevel(event.urlAfterRedirects));
         this._tabbarHidden.set(resolved.tabbarHidden);
         this.transitions = !step.skip && resolved.transition && pathOf(event.urlAfterRedirects) !== pathOf(this.router.url);
+        // shortcut: `urlUpdateStrategy: 'eager'` met l'adresse à jour avant le ResolveEnd : l'entrée réécrite serait déjà celle d'arrivée ; non pris en charge, à lever si un consommateur l'utilise. Même limite pour `canceledNavigationResolution: 'computed'` : si la navigation échoue après le ResolveEnd, le routeur ne restaure pas l'adresse et l'entrée réécrite reste `previousUrl` (le défaut `'replace'` la rétablit) ; à lever avec ce réglage.
+        if (this.posing?.id === event.id && !this.posing.replace && !step.skip) this.location.replaceState(this.posing.url, '', this.location.getState());
       } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
+        if (this.posing?.id === event.id) this.posing = null;
         // Annulée après le ResolveEnd : la page affichée n'a pas changé, la barre non plus.
         this._tabbarHidden.set(this._resolved()?.tabbarHidden ?? false);
       } else if (event instanceof NavigationEnd && resolved) {
@@ -173,6 +222,9 @@ export class LcPageNav {
         // skipLocationChange : le navigateur n'a pas bougé, la pile non plus.
         if (step.skip) return;
         const from = this.history.urls[this.history.index] ?? null;
+        const posed = this.posing?.id === event.id ? this.posing : null;
+        if (posed) this.posing = null;
+        if (posed && !posed.replace) this.history = this.reposed(posed.url); // avant lcNavStep : le sens et la pile partent de la liste, `from` reste la page quittée
         // shortcut: après un saut du navigateur vers une URL absente de la pile, la pile et l'index du navigateur divergent ; le sens est jugé au niveau. À lever si une transition est jugée fausse.
         const next = lcNavStep(this.history, { url: to, title: resolved.title, ...step }, this.registry.items().map((item) => item.url));
         this.history = next.history;
@@ -180,7 +232,7 @@ export class LcPageNav {
         this._previousUrl.set(next.history.urls[next.history.index - 1] ?? null);
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);
-        this._change.set({ direction: next.direction, from, to, ownFocus: resolved.ownFocus });
+        this._change.set({ direction: next.direction, from, to, ownFocus: resolved.ownFocus, ...(posed && { posed: pathOf(posed.url) }) });
       }
     });
   }
