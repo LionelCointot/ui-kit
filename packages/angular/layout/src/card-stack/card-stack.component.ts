@@ -106,7 +106,8 @@ export class LcCardStackComponent implements LcCardStackHost {
     effect(() => {
       resize?.disconnect();
       this.cards().slice(0, this.rows()).forEach((card) => resize?.observe(card.element));
-      untracked(() => this.measure());
+      // Après le rendu : lire la mise en page ici forcerait un calcul de style avant la pose des classes des cartes sœurs (elles joueraient leur transition).
+      afterNextRender(() => this.measure(), { injector: this.injector });
     });
     // Cartes retirées ou `rows` changé : la position revient dans les bornes.
     effect(() => {
