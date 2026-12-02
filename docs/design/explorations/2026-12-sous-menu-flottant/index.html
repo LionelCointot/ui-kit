@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu latéral : trois directions pour le panneau des sous-rubriques</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<style>
+  /* Jetons PROPOSÉS pour le futur composant (n'existent pas encore dans le kit) : largeur du panneau et délais. */
+  [data-dir='A'] { --lc-nav-flyout-width: 16rem; --lc-nav-flyout-open-delay: 150ms; --lc-nav-flyout-switch-delay: 0ms; --lc-nav-flyout-close-delay: 300ms; }
+  [data-dir='B'] { --lc-nav-flyout-width: 20rem; --lc-nav-flyout-open-delay: 200ms; --lc-nav-flyout-switch-delay: 250ms; --lc-nav-flyout-close-delay: 150ms; }
+  [data-dir='C'] { --lc-nav-flyout-width: 44rem; --lc-nav-flyout-open-delay: 300ms; --lc-nav-flyout-switch-delay: 300ms; --lc-nav-flyout-close-delay: 400ms; }
+  .dir { --demo-frame-height: 40rem; }
+
+  .page { max-inline-size: 80rem; margin-inline: auto; padding: var(--lc-sys-space-6) var(--lc-sys-space-4); display: flex; flex-direction: column; gap: var(--lc-sys-space-6); }
+  h1 { margin: 0; font-size: var(--lc-sys-font-size-2xl); font-weight: var(--lc-sys-font-weight-semibold); line-height: var(--lc-sys-font-line-height-tight); }
+  h2 { margin: 0; font-size: var(--lc-sys-font-size-lg); font-weight: var(--lc-sys-font-weight-semibold); }
+  p { margin: 0; }
+  .muted { color: var(--lc-sys-color-on-surface-muted); }
+  .controles { display: flex; flex-wrap: wrap; gap: var(--lc-sys-space-2) var(--lc-sys-space-6); font-size: var(--lc-sys-font-size-sm); }
+  .controles label { display: inline-flex; align-items: center; gap: var(--lc-sys-space-2); min-block-size: var(--lc-sys-control-height-md); cursor: pointer; }
+  .controles input { inline-size: var(--lc-sys-icon-size-md); block-size: var(--lc-sys-icon-size-md); accent-color: var(--lc-sys-color-primary); }
+  .dir { display: flex; flex-direction: column; gap: var(--lc-sys-space-3); }
+  .axes { margin: 0; padding-inline-start: var(--lc-sys-space-5); font-size: var(--lc-sys-font-size-sm); color: var(--lc-sys-color-on-surface-muted); }
+  .communes { font-size: var(--lc-sys-font-size-sm); }
+  .communes li { margin-block-end: var(--lc-sys-space-1); }
+
+  /* ---------- Cadre d'application (reprend lc-app-shell) ---------- */
+  .frame { position: relative; display: grid; grid-template-rows: auto 1fr; block-size: var(--demo-frame-height); overflow: hidden; border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); border-radius: var(--lc-sys-radius-lg); background: var(--lc-sys-color-background); color: var(--lc-sys-color-on-surface); }
+  .hd { display: flex; align-items: center; gap: var(--lc-sys-space-3); min-block-size: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4)); padding: var(--lc-sys-space-2) var(--lc-sys-space-4); border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); background: var(--lc-shell-header-background); font-weight: var(--lc-sys-font-weight-semibold); }
+  .bd { display: grid; grid-template-columns: var(--lc-shell-nav-width) 1fr; min-block-size: 0; transition: grid-template-columns var(--lc-shell-nav-duration) var(--lc-sys-easing-emphasized); }
+  .frame.collapsed .bd { grid-template-columns: var(--lc-shell-nav-collapsed-width) 1fr; }
+  .nav { padding: var(--lc-sys-space-3) var(--lc-sys-space-2); border-inline-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); background: var(--lc-shell-nav-background); }
+  .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--lc-sys-space-1); }
+  .ct { padding: var(--lc-sys-space-6); background: var(--lc-shell-content-background); overflow: auto; display: flex; flex-direction: column; gap: var(--lc-sys-space-4); }
+  .ct h3 { margin: 0; font-size: var(--lc-sys-font-size-2xl); font-weight: var(--lc-sys-font-weight-semibold); line-height: var(--lc-sys-font-line-height-tight); }
+  .ct .carte { padding: var(--lc-sys-space-4); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); border-radius: var(--lc-sys-radius-lg); background: var(--lc-sys-color-surface-raised); max-inline-size: 36rem; }
+  .ct .carte h4 { margin: 0 0 var(--lc-sys-space-2); font-size: var(--lc-sys-font-size-lg); font-weight: var(--lc-sys-font-weight-semibold); }
+  .ct .carte ul { margin: 0; padding-inline-start: var(--lc-sys-space-5); color: var(--lc-sys-color-on-surface-muted); }
+
+  /* Rubrique : même présentation que a[lcNavItem] */
+  .item { position: relative; display: flex; align-items: center; gap: var(--lc-sys-space-3); min-block-size: var(--lc-sys-control-height-md); padding: 0 var(--lc-sys-space-3); border-radius: var(--lc-sys-radius-md); color: var(--lc-sys-color-on-surface); font-weight: var(--lc-sys-font-weight-medium); text-decoration: none; cursor: pointer; }
+  .item .ic { flex: none; inline-size: var(--lc-sys-icon-size-md); block-size: var(--lc-sys-icon-size-md); }
+  .lb { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+  .more { flex: none; inline-size: var(--lc-sys-icon-size-sm); block-size: var(--lc-sys-icon-size-sm); color: var(--lc-sys-color-on-surface-subtle); }
+  .badge { padding: 0 var(--lc-sys-space-2); border-radius: var(--lc-sys-radius-full); background: var(--lc-sys-color-secondary-container); color: var(--lc-sys-color-on-secondary-container); font-size: var(--lc-sys-font-size-xs); font-weight: var(--lc-sys-font-weight-medium); }
+  @media (hover: hover) { .item:hover, .pn-link:hover { background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent); } }
+  .item.on { background: var(--lc-sys-color-primary-container); color: var(--lc-sys-color-on-primary-container); }
+  .item[aria-expanded='true']:not(.on) { background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent); }
+  :focus-visible { outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring); outline-offset: var(--lc-sys-focus-ring-offset); }
+  .frame.collapsed .item { justify-content: center; padding: 0; }
+  .frame.collapsed .item .lb, .frame.collapsed .item .badge { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .frame.collapsed .item .more { position: absolute; inset-inline-end: 0; }
+
+  /* ---------- Panneau flottant (futur CDK Overlay) ---------- */
+  .panel { position: absolute; z-index: var(--lc-sys-z-overlay); inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; inline-size: var(--lc-nav-flyout-width); max-inline-size: calc(100% - var(--lc-shell-nav-collapsed-width)); padding-inline-start: var(--lc-sys-space-1); /* pont invisible entre rubrique et panneau */
+    visibility: hidden; opacity: 0; translate: calc(-1 * var(--lc-sys-motion-offset-sm)) 0;
+    transition: opacity var(--lc-overlay-exit-duration) var(--lc-overlay-easing), translate var(--lc-overlay-exit-duration) var(--lc-overlay-easing), visibility 0s linear var(--lc-overlay-exit-duration); }
+  .panel.open { visibility: visible; opacity: 1; translate: 0 0;
+    transition: opacity var(--lc-overlay-enter-duration) var(--lc-overlay-easing), translate var(--lc-overlay-enter-duration) var(--lc-overlay-easing), visibility 0s; }
+  .box { padding: var(--lc-sys-space-2); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); border-radius: var(--lc-sys-radius-lg); background: var(--lc-sys-color-surface-raised); box-shadow: var(--lc-sys-shadow-3); max-block-size: calc(var(--demo-frame-height) - var(--lc-sys-space-4)); overflow: auto; }
+  .pn-title { margin: 0; padding: var(--lc-sys-space-2) var(--lc-sys-space-3); font-size: var(--lc-sys-font-size-sm); font-weight: var(--lc-sys-font-weight-semibold); color: var(--lc-sys-color-on-surface-muted); }
+  [data-title='collapsed'] .pn-title { display: none; }
+  [data-title='collapsed'] .frame.collapsed .pn-title { display: block; }
+  .pn-group { margin: var(--lc-sys-space-2) 0 0; padding: var(--lc-sys-space-2) var(--lc-sys-space-3) var(--lc-sys-space-1); font-size: var(--lc-sys-font-size-sm); font-weight: var(--lc-sys-font-weight-semibold); color: var(--lc-sys-color-on-surface-muted); }
+  .pn-list { list-style: none; margin: 0; padding: 0; }
+  .pn-list li.sep { margin-block-start: var(--lc-sys-space-1); padding-block-start: var(--lc-sys-space-1); border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
+  .pn-link { display: flex; align-items: center; gap: var(--lc-sys-space-3); min-block-size: var(--lc-sys-control-height-sm); padding: 0 var(--lc-sys-space-3); border-radius: var(--lc-sys-radius-md); color: var(--lc-sys-color-on-surface); text-decoration: none; }
+  .pn-link .lb { font-weight: var(--lc-sys-font-weight-regular); }
+  .pn-link.on { background: var(--lc-sys-color-primary-container); color: var(--lc-sys-color-on-primary-container); font-weight: var(--lc-sys-font-weight-medium); }
+  .pn-link.tout { color: var(--lc-sys-color-primary); font-weight: var(--lc-sys-font-weight-medium); }
+  .pn-sep { margin: var(--lc-sys-space-1) var(--lc-sys-space-2); border: 0; border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
+  /* Cartes (direction C) */
+  .cards { list-style: none; margin: 0; padding: 0 0 var(--lc-sys-space-1); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--lc-sys-space-2); }
+  .card { display: flex; flex-direction: column; gap: var(--lc-sys-space-1); block-size: 100%; box-sizing: border-box; padding: var(--lc-sys-space-3); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); border-radius: var(--lc-sys-radius-lg); background: var(--lc-sys-color-surface); color: var(--lc-sys-color-on-surface); text-decoration: none; }
+  .card:hover { background: var(--lc-sys-color-surface-sunken); }
+  .card.on { border-color: var(--lc-sys-color-primary); background: var(--lc-sys-color-primary-container); color: var(--lc-sys-color-on-primary-container); }
+  .card .t { display: flex; justify-content: space-between; align-items: center; gap: var(--lc-sys-space-2); font-weight: var(--lc-sys-font-weight-semibold); }
+  .card .d { font-size: var(--lc-sys-font-size-sm); color: var(--lc-sys-color-on-surface-muted); }
+  .card.on .d { color: inherit; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+
+<main class="page">
+  <h1>Menu latéral : trois directions pour le panneau des sous-rubriques</h1>
+  <p class="muted">Passez la souris sur Messages, Dossiers ou Documents. Au clavier : Tab jusqu'à la rubrique, flèche droite pour ouvrir le panneau, Échap pour le fermer. Tous les libellés et chiffres sont des valeurs d'exemple.</p>
+  <div class="controles">
+    <label><input type="checkbox" id="chk-collapsed"> Menu réduit aux icônes</label>
+    <label><input type="checkbox" id="chk-dark"> Thème sombre</label>
+  </div>
+
+  <section class="dir" data-dir="A" data-title="collapsed" aria-labelledby="t-A">
+    <h2 id="t-A">A. Liste simple, la rubrique ouvre sa page</h2>
+    <ul class="axes">
+      <li>Contenu : une liste de liens, sans compteur ni intitulé.</li>
+      <li>Clic sur la rubrique : ouvre sa page (le panneau est un raccourci).</li>
+      <li>Ouverture : après un court délai ; reste ouvert un instant quand la souris sort ; Échap le ferme.</li>
+    </ul>
+    <div class="frame"></div>
+  </section>
+
+  <section class="dir" data-dir="B" data-title="always" aria-labelledby="t-B">
+    <h2 id="t-B">B. Liste détaillée, la rubrique épingle le panneau</h2>
+    <ul class="axes">
+      <li>Contenu : petits intitulés, compteurs et un lien « Ouvrir la page » en tête.</li>
+      <li>Clic sur la rubrique : épingle le panneau (il reste jusqu'à un nouveau clic, Échap ou un clic ailleurs) ; la page s'ouvre depuis le panneau.</li>
+      <li>Ouverture : survol après délai ; la souris peut couper en diagonale vers le panneau sans le fermer.</li>
+    </ul>
+    <div class="frame"></div>
+  </section>
+
+  <section class="dir" data-dir="C" data-title="always" aria-labelledby="t-C">
+    <h2 id="t-C">C. Panneau large avec les cartes de la rubrique</h2>
+    <ul class="axes">
+      <li>Contenu : les mêmes cartes que la page de la rubrique, avec une phrase d'explication.</li>
+      <li>Clic sur la rubrique : ouvre sa page, où l'on retrouve les mêmes cartes.</li>
+      <li>Ouverture : délai plus long (le panneau est grand), fermeture lente pour traverser sans le perdre.</li>
+    </ul>
+    <div class="frame"></div>
+  </section>
+
+  <section aria-labelledby="t-commun">
+    <h2 id="t-commun">Pour toutes les directions</h2>
+    <ul class="communes">
+      <li>Écran tactile (pas de survol) : le clic ouvre la page de la rubrique, le panneau n'existe pas.</li>
+      <li>Sous 1 024 px (tiroir) et sur téléphone (barre d'onglets) : pas de panneau, les sous-rubriques sont dans la page.</li>
+      <li>Clavier : la rubrique reste un lien atteint par Tab, avec <code>aria-expanded</code> ; la flèche droite ouvre le panneau et y place le focus ; Échap ou la flèche gauche le ferme et rend le focus à la rubrique.</li>
+      <li>Mouvement : fondu et léger glissement (durées et courbe du jeton <code>--lc-overlay-*</code>) ; avec « réduire les animations », aucun mouvement.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const NAV = [
+  { id: 'accueil', label: 'Accueil', icon: 'house' },
+  { id: 'messages', label: 'Messages', icon: 'mail', badge: 3, sub: [
+    { label: 'Boîte de réception', count: 3, desc: 'Les messages que vous avez reçus.' },
+    { label: 'Envoyés', desc: 'Les messages que vous avez écrits.' } ] },
+  { id: 'dossiers', label: 'Dossiers', icon: 'folder', sub: [
+    { label: 'En cours', count: 12, desc: 'Les dossiers sur lesquels on travaille.' },
+    { label: 'À valider', count: 3, desc: 'Les dossiers qui attendent votre accord.' },
+    { label: 'Archivés', desc: 'Les dossiers terminés.' },
+    { label: 'Modèles de dossier', desc: 'Pour démarrer plus vite.' },
+    { label: 'Nouveau dossier', desc: 'Créer un dossier vide.' } ] },
+  { id: 'documents', label: 'Documents', icon: 'file', sub: [
+    { g: 'Fichiers', label: 'Récents', desc: 'Les derniers fichiers ouverts.' },
+    { g: 'Fichiers', label: 'Favoris', desc: 'Vos fichiers mis de côté.' },
+    { g: 'Fichiers', label: 'Partagés avec moi', count: 12, desc: 'Envoyés par vos collègues.' },
+    { g: 'Fichiers', label: 'Brouillons', count: 4, desc: 'Des fichiers à terminer.' },
+    { g: 'Fichiers', label: 'Corbeille', desc: 'Supprimés depuis moins de 30 jours.' },
+    { g: 'Classement', label: 'Par dossier', desc: 'Retrouver un fichier par son dossier.' },
+    { g: 'Classement', label: 'Par type', desc: 'Tableaux, textes, images.' },
+    { g: 'Classement', label: 'Par date', desc: 'Du plus récent au plus ancien.' },
+    { g: 'Classement', label: 'Étiquettes', desc: 'Vos mots-clés personnels.' } ] },
+  { id: 'calendrier', label: 'Calendrier', icon: 'cal' },
+  { id: 'contacts', label: 'Contacts', icon: 'users' },
+  { id: 'rapports', label: 'Rapports', icon: 'chart' },
+  { id: 'reglages', label: 'Réglages', icon: 'sliders' }
+];
+const CFG = {
+  A: { kind: 'list', pin: false, triangle: false },
+  B: { kind: 'detail', pin: true, triangle: true },
+  C: { kind: 'cards', pin: false, triangle: false }
+};
+const svg = (n, c = 'ic') => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const bdg = n => (n ? `<span class="badge">${n}</span>` : '');
+const groups = sub => sub.reduce((a, s, i) => { (a.at(-1)?.g === s.g && i ? a.at(-1) : a[a.push({ g: s.g, items: [] }) - 1]).items.push([s, i]); return a; }, []);
+const inTri = (p, a, b, c) => {
+  const s = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+  const d = [s(p, a, b), s(p, b, c), s(p, c, a)];
+  return !(d.some(x => x < 0) && d.some(x => x > 0));
+};
+const api = {};
+
+function build(section) {
+  const dir = section.dataset.dir, cfg = CFG[dir], frame = section.querySelector('.frame');
+  let page = { id: 'documents', sub: -1 }, openId = null, pinned = false, tOpen = 0, tOpenFor = null, tClose = 0, anchor = null;
+  const hoverCapable = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const delay = n => parseFloat(getComputedStyle(frame).getPropertyValue(n));
+
+  const panelHtml = n => {
+    const pid = `p-${dir}-${n.id}`, link = (s, i) => `<a class="pn-link${page.id === n.id && page.sub === i ? ' on' : ''}" href="#${n.id}-${i}" data-sub="${i}" ${page.id === n.id && page.sub === i ? 'aria-current="page"' : ''}><span class="lb">${s.label}</span>${cfg.kind === 'detail' ? bdg(s.count) : ''}</a>`;
+    let body;
+    if (cfg.kind === 'list') {
+      body = `<ul class="pn-list">${n.sub.map((s, i) => `<li${i && s.g !== n.sub[i - 1].g ? ' class="sep"' : ''}>${link(s, i)}</li>`).join('')}</ul>`;
+    } else if (cfg.kind === 'detail') {
+      body = `<a class="pn-link tout" href="#${n.id}" data-sub="-1"><span class="lb">Ouvrir la page ${n.label}</span>${svg('arrow', 'more')}</a>` +
+        groups(n.sub).map(g => `${g.g ? `<p class="pn-group">${g.g}</p>` : '<hr class="pn-sep">'}<ul class="pn-list">${g.items.map(([s, i]) => `<li>${link(s, i)}</li>`).join('')}</ul>`).join('');
+    } else {
+      body = groups(n.sub).map(g => `${g.g ? `<p class="pn-group">${g.g}</p>` : ''}<ul class="cards">${g.items.map(([s, i]) => `<li><a class="card${page.id === n.id && page.sub === i ? ' on' : ''}" href="#${n.id}-${i}" data-sub="${i}"><span class="t">${s.label}${bdg(s.count)}</span><span class="d">${s.desc}</span></a></li>`).join('')}</ul>`).join('');
+    }
+    return `<div class="panel" id="${pid}" data-for="${n.id}"><nav class="box" aria-label="${n.label}"><p class="pn-title">${n.label}</p>${body}</nav></div>`;
+  };
+
+  const render = () => {
+    const was = document.activeElement?.closest?.('.item')?.dataset.id;
+    frame.innerHTML = `<header class="hd">Mon application</header><div class="bd"><nav class="nav" aria-label="Navigation principale"><ul class="items">${NAV.map(n => `
+      <li><a class="item${page.id === n.id ? ' on' : ''}" href="#${n.id}" data-id="${n.id}" ${n.sub ? `data-has-sub aria-expanded="${openId === n.id}" aria-controls="p-${dir}-${n.id}"` : ''} ${page.id === n.id ? 'aria-current="page"' : ''}>${svg(n.icon)}<span class="lb">${n.label}</span>${bdg(n.badge)}${n.sub ? svg('chev', 'more') : ''}</a></li>`).join('')}</ul></nav>
+      <main class="ct">${content()}</main></div>${NAV.filter(n => n.sub).map(panelHtml).join('')}`;
+    if (openId) place(openId, true);
+    if (was) frame.querySelector(`.item[data-id="${was}"]`)?.focus();
+  };
+  const content = () => {
+    const n = NAV.find(x => x.id === page.id), s = n.sub?.[page.sub];
+    return `<h3>${s ? s.label : n.label}</h3><p class="muted">${s ? `${n.label} › ${s.label}` : 'Page de la rubrique.'}</p>
+      <div class="carte"><h4>Dernières modifications</h4><ul><li>Compte rendu du 12 novembre</li><li>Tableau de suivi</li><li>Note de service</li></ul></div>`;
+  };
+
+  const place = (id, instant) => {
+    const p = frame.querySelector(`.panel[data-for="${id}"]`), it = frame.querySelector(`.item[data-id="${id}"]`), fr = frame.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(frame).getPropertyValue('--lc-sys-space-2')) || 0;
+    p.style.insetInlineStart = `${frame.querySelector('.nav').getBoundingClientRect().right - fr.left}px`;
+    const top = it.getBoundingClientRect().top - fr.top - gap;
+    p.style.insetBlockStart = `${Math.max(gap, Math.min(top, fr.height - p.offsetHeight - gap))}px`;
+  };
+  const open = (id, focus) => {
+    clearTimeout(tOpen); clearTimeout(tClose); tOpen = tClose = 0; tOpenFor = null;
+    if (openId && openId !== id) closeUi();
+    openId = id; place(id);
+    frame.querySelector(`.panel[data-for="${id}"]`).classList.add('open');
+    frame.querySelector(`.item[data-id="${id}"]`).setAttribute('aria-expanded', 'true');
+    if (focus) requestAnimationFrame(() => frame.querySelector(`.panel[data-for="${id}"] a`).focus());
+  };
+  const closeUi = () => frame.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open')) || frame.querySelectorAll('.item[aria-expanded]').forEach(i => i.setAttribute('aria-expanded', 'false'));
+  const close = () => { clearTimeout(tOpen); clearTimeout(tClose); tOpen = tClose = 0; tOpenFor = null; pinned = false; openId = null; closeUi(); };
+  const go = (id, sub) => { page = { id, sub }; close(); render(); };
+
+  // Survol (souris seulement) : délai d'ouverture, tolérance, délai de fermeture.
+  frame.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || pinned || !hoverCapable()) return;
+    const it = e.target.closest('.item'), inPanel = e.target.closest('.panel'), sub = it?.hasAttribute('data-has-sub') ? it.dataset.id : null;
+    if (inPanel || (it && it.dataset.id === openId)) {
+      clearTimeout(tClose); tClose = 0; clearTimeout(tOpen); tOpen = 0; tOpenFor = null;
+      if (it) anchor = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    if (sub) {
+      if (tOpenFor !== sub) { clearTimeout(tOpen); tOpenFor = sub; tOpen = setTimeout(() => open(sub), delay(openId ? '--lc-nav-flyout-switch-delay' : '--lc-nav-flyout-open-delay')); }
+    } else { clearTimeout(tOpen); tOpen = 0; tOpenFor = null; }
+    if (!openId) return;
+    const box = frame.querySelector(`.panel[data-for="${openId}"] .box`).getBoundingClientRect();
+    if (cfg.triangle && anchor && inTri({ x: e.clientX, y: e.clientY }, anchor, { x: box.left, y: box.top }, { x: box.left, y: box.bottom })) { clearTimeout(tClose); tClose = 0; return; }
+    if (!sub && !tClose) tClose = setTimeout(close, delay('--lc-nav-flyout-close-delay'));
+    if (sub) { clearTimeout(tClose); tClose = 0; }
+  });
+  frame.addEventListener('pointerleave', e => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(tOpen); tOpen = 0; tOpenFor = null;
+    if (openId && !pinned && !tClose) tClose = setTimeout(close, delay('--lc-nav-flyout-close-delay'));
+  });
+  document.addEventListener('pointerdown', e => { if (openId && !(frame.contains(e.target) && e.target.closest('.panel, .item'))) close(); });
+
+  frame.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    e.preventDefault();
+    const it = a.closest('.item'), id = it ? it.dataset.id : a.closest('.panel').dataset.for;
+    if (it?.hasAttribute('data-has-sub') && cfg.pin && hoverCapable()) {
+      if (pinned && openId === id) return close();
+      open(id, e.detail === 0); pinned = true; return;
+    }
+    go(id, a.dataset.sub !== undefined ? +a.dataset.sub : -1);
+    frame.querySelector(`.item[data-id="${id}"]`)?.focus();
+  });
+  // Clavier : flèche droite ouvre et entre, Échap ou flèche gauche ferme et rend le focus.
+  frame.addEventListener('keydown', e => {
+    const it = e.target.closest('.item'), pn = e.target.closest('.panel');
+    if (it?.hasAttribute('data-has-sub') && e.key === 'ArrowRight') { e.preventDefault(); open(it.dataset.id, true); pinned = cfg.pin; }
+    else if (e.key === 'Escape' && openId) { const id = openId; close(); frame.querySelector(`.item[data-id="${id}"]`).focus(); }
+    else if (pn && e.key === 'ArrowLeft') { const id = pn.dataset.for; close(); frame.querySelector(`.item[data-id="${id}"]`).focus(); }
+    else if (pn && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const l = [...pn.querySelectorAll('a')], i = l.indexOf(document.activeElement);
+      l[e.key === 'Home' ? 0 : e.key === 'End' ? l.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus();
+    }
+  });
+  frame.addEventListener('focusout', e => {
+    if (openId && !pinned && e.relatedTarget && !e.relatedTarget.closest?.(`.panel[data-for="${openId}"]`) && e.relatedTarget.closest?.('.item')?.dataset.id !== openId) close();
+  });
+
+  render();
+  api[dir] = { open: id => { open(id); }, close, setCollapsed: v => { frame.classList.toggle('collapsed', v); if (openId) setTimeout(() => place(openId), 400); }, frame };
+}
+document.querySelectorAll('.dir').forEach(build);
+document.getElementById('chk-collapsed').addEventListener('change', e => Object.values(api).forEach(a => a.setCollapsed(e.target.checked)));
+document.getElementById('chk-dark').addEventListener('change', e => { document.documentElement.dataset.theme = e.target.checked ? 'dark' : 'default'; });
+window.lcDemo = api;
+</script>
+</body>
+</html>
