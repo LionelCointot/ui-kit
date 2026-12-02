@@ -1178,6 +1178,15 @@
    "titre de tableau ${…} : visible en entier après défilement"
   ]
  },
+ "tabbar-typing-browser.mjs": {
+  "fixes": [
+   "CA-1 au repos : barre dans l'écran",
+   "CA-1 champ de saisie en focus : barre hors de l'écran et inert",
+   "CA-1 focus perdu : barre revenue",
+   "CA-2 case à cocher en focus : la barre reste"
+  ],
+  "dynamiques": []
+ },
  "table-snap-browser.mjs": {
   "fixes": [],
   "dynamiques": [
