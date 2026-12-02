@@ -240,3 +240,9 @@ Cause prouvée dans copro-ticket (`/staff/home`) : `LcCardStackComponent` mesure
 - [ ] **CA-19 (O9)** : au premier rendu d'une story qui place `lc-card-stack` à côté de `lc-card` non repliables, aucun `transitionrun` n'est émis sur les cartes sœurs ni sur leur corps ; la pile garde sa hauteur et son espacement mesurés.
 - [ ] **T10** : O9 (S, couvre CA-19), branche `fix/audit-j1e-card-stack` : mesure initiale par `afterNextRender` (ou le `ResizeObserver`), pas dans l'`effect` ; défense éventuelle dans `collapse.css` (pas de transition du corps d'une carte non `collapsible`) à juger par le développeur.
 
+### Complément du 2026-12-02 (ter) : légende du tableau pendant le chargement (trouvé par T5 de copro-ticket, CA-9)
+Cause prouvée : la légende accessible de `lc-data-table` (`captionText`, rendue dans `<caption>` masqué) écrit le décompte `rows(count())` avec `count = page()?.rows.length ?? 0` même quand `page()` est `undefined` (état squelette) : « aucune demande » est donc lu par les lecteurs d'écran et par `innerText` pendant le chargement. CA-12 ne couvrait que le compteur visible.
+- **O5 complété** : tant que l'état de données vaut squelette, ni la légende accessible ni l'annonce `aria-live` ne contiennent de décompte ; ils le prennent avec les premières lignes ; une source réellement vide garde son décompte (« aucune … »).
+- [ ] **CA-20 (O5)** : avec une source dont la réponse est retenue, le texte de `<caption>` et des zones `aria-live` de `lc-data-table` ne contient aucun décompte de lignes ; après la réponse, il contient le décompte ; une source qui rend une liste vide l'annonce.
+- [ ] **T11** : O5 complété (S, couvre CA-20), branche `fix/audit-j1e-caption`.
+
