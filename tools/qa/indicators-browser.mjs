@@ -3,7 +3,7 @@
 // vérifiée par surcharge du token composant (preuve que le composant lit le token et ne garde pas un nombre en dur).
 //   node tools/qa/indicators-browser.mjs        Storybook statique (STORYBOOK_DIR ou dist/storybook) ; BASE=http://… pour un Storybook déjà lancé
 // Stories : `QA/Motion/Navigation` (Tabs, Nav : `.lc-tabs__indicator`, `.lc-nav-list__indicator`, `.lc-nav-group__toggle`), `QA/Motion/Acceptance` (Buttons : #solid #outline #flat #icon #disabled),
-//   `QA/Motion/Indicators navigation` (TabsCascade, Stepper), `QA/Motion/Indicators forms` (Segmented : `[role=radio]`, `.lc-segmented-control__indicator`, arg fillMode ; Switches : #sw1 #sw2).
+//   `QA/Motion/Indicators navigation` (TabsCascade, Stepper), `QA/Motion/Indicators forms` (Segmented : `[role=radio]`, `.lc-segmented-control__indicator` ; Switches : #sw1 #sw2).
 // Contrat de mesure : la zone visible d'un indicateur est sa boîte (`getBoundingClientRect`) rognée par son `clip-path: inset()` calculé ; ses deux bords sont animés (n'importe quelle technique :
 // left / right, clip-path, custom property…), la mesure ne regarde que les positions aux instants 90, 180, 260, 330 ms (animations mises en pause puis placées à `currentTime`).
 import path from 'node:path';
@@ -193,25 +193,25 @@ const SPECS = {
   tabs: { name: 'lc-tabs', story: 'qa-motion-navigation--tabs', host: 'lc-tabs', indicator: '.lc-tabs__indicator', axis: 'x', edges: EDGES.tabs, token: 'tabs', moves: [{ click: '[role=tab]:has-text("Graphiques")', target: '[role=tab]:has-text("Graphiques")' }, { click: '[role=tab]:has-text("Synthèse")', target: '[role=tab]:has-text("Synthèse")' }] },
   nav: { name: 'lc-nav-list', story: 'qa-motion-navigation--nav', hash: '#/a', host: 'lc-nav-list', indicator: '.lc-nav-list__indicator', axis: 'y', edges: EDGES.nav, token: 'nav-item', moves: [{ click: '#item-c', target: '#item-c' }, { click: '#item-a', target: '#item-a' }] },
 };
-const segmented = (fillMode) => ({ name: `lc-segmented-control ${fillMode}`, story: 'qa-motion-indicators-forms--segmented', args: `fillMode:${fillMode}`, host: 'lc-segmented-control', indicator: '.lc-segmented-control__indicator', axis: 'x', edges: EDGES.segmented, token: 'segmented-control', moves: [{ click: '[role=radio] >> nth=3', target: '[role=radio] >> nth=3' }, { click: '[role=radio] >> nth=1', target: '[role=radio] >> nth=1' }] });
+const segmented = () => ({ name: 'lc-segmented-control', story: 'qa-motion-indicators-forms--segmented', host: 'lc-segmented-control', indicator: '.lc-segmented-control__indicator', axis: 'x', edges: EDGES.segmented, token: 'segmented-control', moves: [{ click: '[role=radio] >> nth=3', target: '[role=radio] >> nth=3' }, { click: '[role=radio] >> nth=1', target: '[role=radio] >> nth=1' }] });
 
 for (const width of [1280, 360]) {
   const tag = `${width} px`;
-  for (const spec of [SPECS.tabs, SPECS.nav, segmented('outline'), segmented('solid')]) {
+  for (const spec of [SPECS.tabs, SPECS.nav, segmented()]) {
     await run(`${spec.name} ${tag}`, () => twoEdges(spec, { width, tag }));
     await run(`${spec.name} réduit ${tag}`, () => twoEdges(spec, { width, tag: `mouvement réduit ${tag}`, reduced: true }));
   }
 }
-for (const spec of [SPECS.tabs, SPECS.nav, segmented('outline'), segmented('solid')]) await run(`${spec.name} tokens`, () => overrideTokens(spec, spec.token, '1280 px'));
+for (const spec of [SPECS.tabs, SPECS.nav, segmented()]) await run(`${spec.name} tokens`, () => overrideTokens(spec, spec.token, '1280 px'));
 await run('premier affichage tabs', () => firstDisplay('lc-tabs', SPECS.tabs.story, 'lc-tabs'));
 await run('premier affichage tabs 360', () => firstDisplay('lc-tabs', SPECS.tabs.story, 'lc-tabs', { width: 360 }));
 await run('premier affichage nav', () => firstDisplay('lc-nav-list', SPECS.nav.story, 'lc-nav-list', { hash: '#/b' }));
-for (const fill of ['outline', 'solid']) for (const width of [1280, 360]) await run(`premier affichage segmenté ${fill} ${width}`, () => firstDisplay(`lc-segmented-control ${fill}`, 'qa-motion-indicators-forms--segmented', 'lc-segmented-control', { args: `fillMode:${fill}`, width }));
+for (const width of [1280, 360]) await run(`premier affichage segmenté ${width}`, () => firstDisplay('lc-segmented-control', 'qa-motion-indicators-forms--segmented', 'lc-segmented-control', { width }));
 
-// ---------- D-20 : pastille du segmenté dans les deux fillMode, sous l'option choisie ; CA-31 : pas de débordement à 360 px ----------
+// ---------- D-20 : pastille du segmenté sous l'option choisie ; CA-31 : pas de débordement à 360 px ----------
 await run('bloc 2', async () => {
-  for (const fill of ['outline', 'solid']) for (const width of [1280, 360]) {
-    const { context, page } = await open('qa-motion-indicators-forms--segmented', { width, args: `fillMode:${fill}` });
+  for (const width of [1280, 360]) {
+    const { context, page } = await open('qa-motion-indicators-forms--segmented', { width });
     const r = await page.evaluate(() => {
       const ind = document.querySelector('.lc-segmented-control__indicator');
       const radio = document.querySelector('[role=radio][aria-checked=true]');
@@ -219,8 +219,8 @@ await run('bloc 2', async () => {
       const doc = document.scrollingElement;
       return { exists: !!ind, display: ind && getComputedStyle(ind).display, vis: ind && window.__t8.vis(ind, 'x'), radio: window.__t8.rect(radio), right: host.right, vw: doc.clientWidth, scroll: doc.scrollWidth };
     });
-    check(r.exists && r.display !== 'none' && near(r.vis[0], r.radio.left, 1) && near(r.vis[1], r.radio.right, 1), `D-20 lc-segmented-control ${fill} ${width} px pastille présente sous l'option choisie`, JSON.stringify(r));
-    check(r.right <= r.vw && r.scroll <= r.vw, `CA-31 lc-segmented-control ${fill} ${width} px ne dépasse pas de l'écran (bord droit ${r.right.toFixed(1)}, largeur ${r.vw}, défilement ${r.scroll})`, JSON.stringify(r));
+    check(r.exists && r.display !== 'none' && near(r.vis[0], r.radio.left, 1) && near(r.vis[1], r.radio.right, 1), `D-20 lc-segmented-control ${width} px pastille présente sous l'option choisie`, JSON.stringify(r));
+    check(r.right <= r.vw && r.scroll <= r.vw, `CA-31 lc-segmented-control ${width} px ne dépasse pas de l'écran (bord droit ${r.right.toFixed(1)}, largeur ${r.vw}, défilement ${r.scroll})`, JSON.stringify(r));
     await context.close();
   }
 });

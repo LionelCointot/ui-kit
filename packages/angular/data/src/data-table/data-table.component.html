@@ -1,20 +1,24 @@
 <!-- Téléphone : bouton du panneau et tri -->
-<div class="lc-data-table__tools">
-  <button lcButton type="button" fillMode="outline" themeColor="neutral" aria-haspopup="dialog" [id]="uid + '-filters'"
-    [attr.aria-label]="text.filtersButtonLabel(activeColumns().length)" (click)="openPanel()">
-    <lc-icon name="funnel" />{{ text.filters(activeColumns().length) }}
-  </button>
-  @if (sortableColumns().length) {
-    <label class="lc-data-table__hidden" [for]="uid + '-sort'">{{ text.sort }}</label>
-    <select class="lc-select lc-data-table__sort-select" [id]="uid + '-sort'" (change)="onSortSelect($any($event.target).value)">
-      <option value="" [selected]="sortValue() === ''">{{ text.defaultOrder }}</option>
-      @for (column of sortableColumns(); track column.id) {
-        <option [value]="column.id + ':asc'" [selected]="sortValue() === column.id + ':asc'">{{ text.sortOption(column.header, 'asc') }}</option>
-        <option [value]="column.id + ':desc'" [selected]="sortValue() === column.id + ':desc'">{{ text.sortOption(column.header, 'desc') }}</option>
-      }
-    </select>
-  }
-</div>
+@if (filterColumns().length || sortableColumns().length) {
+  <div class="lc-data-table__tools">
+    @if (filterColumns().length) {
+      <button lcButton type="button" fillMode="outline" themeColor="neutral" aria-haspopup="dialog" [id]="uid + '-filters'"
+        [attr.aria-label]="text.filtersButtonLabel(activeColumns().length)" (click)="openPanel()">
+        <lc-icon name="funnel" />{{ text.filters(activeColumns().length) }}
+      </button>
+    }
+    @if (sortableColumns().length) {
+      <label class="lc-data-table__hidden" [for]="uid + '-sort'">{{ text.sort }}</label>
+      <select class="lc-select lc-data-table__sort-select" [id]="uid + '-sort'" (change)="onSortSelect($any($event.target).value)">
+        <option value="" [selected]="sortValue() === ''">{{ text.defaultOrder }}</option>
+        @for (column of sortableColumns(); track column.id) {
+          <option [value]="column.id + ':asc'" [selected]="sortValue() === column.id + ':asc'">{{ text.sortOption(column.header, 'asc') }}</option>
+          <option [value]="column.id + ':desc'" [selected]="sortValue() === column.id + ':desc'">{{ text.sortOption(column.header, 'desc') }}</option>
+        }
+      </select>
+    }
+  </div>
+}
 
 <!-- Ordinateur : ligne de résumé, seulement si un filtre est actif -->
 @if (activeColumns().length) {

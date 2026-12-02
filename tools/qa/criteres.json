@@ -196,8 +196,8 @@
    "CA-3 ${…} : durées ≤ 0,01 ms",
    "CA-3 ${…} mouvement réduit : durées et délais ≤ 0,01 ms",
    "CA-3 ${…} mouvement réduit : indicateur sous la cible aussitôt",
-   "CA-31 lc-segmented-control ${…} ${…} px ne dépasse pas de l'écran (bord droit ${…}, largeur ${…}, défilement ${…})",
-   "D-20 lc-segmented-control ${…} ${…} px pastille présente sous l'option choisie",
+   "CA-31 lc-segmented-control ${…} px ne dépasse pas de l'écran (bord droit ${…}, largeur ${…}, défilement ${…})",
+   "D-20 lc-segmented-control ${…} px pastille présente sous l'option choisie",
    "D-21 ${…} : 550 ms, courbe « out » (lcReveal, spec 2026-12-mouvement-v2 §13 « Alignement sur le code du site Talmo »)",
    "D-21 ${…} : trois lignes en cascade, décalage 40 ms (0, 40, 80)",
    "D-21 « ${…} » déjà ouvert : la cascade ne se rejoue pas",
@@ -1177,6 +1177,15 @@
    "placement ${…} (précondition de CA-7, hors critère)",
    "titre de tableau ${…} : visible en entier après défilement"
   ]
+ },
+ "tabbar-typing-browser.mjs": {
+  "fixes": [
+   "CA-1 au repos : barre dans l'écran",
+   "CA-1 champ de saisie en focus : barre hors de l'écran et inert",
+   "CA-1 focus perdu : barre revenue",
+   "CA-2 case à cocher en focus : la barre reste"
+  ],
+  "dynamiques": []
  },
  "table-snap-browser.mjs": {
   "fixes": [],
