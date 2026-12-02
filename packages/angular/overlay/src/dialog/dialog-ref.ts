@@ -5,9 +5,13 @@ import type { Observable } from 'rxjs';
 /** Données passées au composant ouvert par `LcDialogService.open()` (`inject(LC_DIALOG_DATA)`). */
 export const LC_DIALOG_DATA = new InjectionToken<unknown>('LC_DIALOG_DATA');
 
-/** Contexte interne fourni à `lc-dialog` : identifiant du titre (aria-labelledby) et fermeture autorisée. */
+/** Mise en page d'un dialogue : `center` (carte centrée) ou panneau latéral au bord de départ (`start`) ou de fin (`end`, à droite en écriture de gauche à droite). */
+export type LcDialogPlacement = 'center' | 'start' | 'end';
+
+/** Contexte interne fourni à `lc-dialog` : identifiant du titre (aria-labelledby), placement et fermeture autorisée. */
 export interface LcDialogContext {
   readonly titleId: string;
+  readonly placement: LcDialogPlacement;
   readonly dismissible: boolean;
   /** Présent quand le dialogue est présenté en `lc-sheet` (sous 768 px) : la feuille porte le titre, `lc-dialog` y écrit le sien et masque son en-tête. */
   readonly sheetTitle?: WritableSignal<string>;

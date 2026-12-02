@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 import { LcSheetComponent } from '../sheet/sheet.component';
 import type { LcDialogHandle, LcDialogRef } from './dialog-ref';
 
-/** Sous 768 px (même rupture que la carte de `lc-sheet`), dialogues, confirmations et tiroirs se présentent en feuille du bas (D-19). */
+/** Sous 768 px (même rupture que la carte de `lc-sheet`), dialogues, confirmations et panneaux latéraux se présentent en feuille du bas (D-19). */
 export const lcSheetPresentation = (): boolean => typeof matchMedia === 'function' && !matchMedia('(min-width: 768px)').matches;
 
 /**
@@ -67,7 +67,7 @@ class LcSheetPresenterComponent {
 
 export interface LcSheetPresentationOptions<R, Ref extends LcDialogRef<R>> {
   readonly component: Type<unknown>;
-  /** Titre de la feuille : `lc-dialog` et `lc-drawer` y écrivent le leur (`LcDialogContext.sheetTitle`). */
+  /** Titre de la feuille : `lc-dialog` (centré ou latéral) y écrit le sien (`LcDialogContext.sheetTitle`). */
   readonly title: Signal<string>;
   readonly role: 'dialog' | 'alertdialog';
   readonly ariaDescribedBy?: string | null;

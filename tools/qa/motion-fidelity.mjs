@@ -57,7 +57,7 @@ const DEMOS = {
   // d21 : le catalogue enchaîne cinq barres en une cascade ; la story en a trois (lc-timeline-bar) + une (lc-file-upload) + une (lc-message-composer, dont la miniature n'est pas un remplissage) qui repartent chacune de 0. Seule la forme du remplissage se compare ; la barre segmentée (lc-timeline-bar) n'a plus de remplissages mais un seul front sur la piste (clip-path, durée et courbe de lcFill : option front).
   d21: ['feedback-progress-bar--animation', 'lc-timeline-bar, barres de lc-file-upload et lc-message-composer : lcFill', [rejouer('d21', { keep: '\\.lc-fill\\b', shapes: true, front: true })]],
   d24: ['charts-bar-chart--animation', 'lc-chart : re-calcul 480 ms, décalage 20 ms', [catalogueOnly(rejouer('d24'), 'ECharts : entrée initiale des barres en rAF, aucune animation CSS ni WAAPI ; la story ne rejoue que le re-calcul'), sampled('d24', 'Changer la période (échantillonné)', '#d24svg rect', 'attr:height', '#d24btn', 'echarts:bar-height')]],
-  d25: ['overlays-drawer--animation', 'lc-drawer'],
+  d25: ['overlays-dialog-side-panel--animation', 'lc-dialog : panneau latéral'],
   d26: ['overlays-dialog--animation', 'lc-dialog : ouverture depuis le déclencheur', [rejouer('d26', { keep: '^(cdk-dialog-container|div\\.cdk-overlay-backdrop)' })]],
   d28: ['navigation-menu--animation', 'lc-menu, liste de lc-combobox, calendriers : pop depuis l\'ancrage', [acting('d28', 'Ouvrir le menu', '#d28btn')]], // Rejouer du catalogue ouvre puis referme aussitôt (le clic hors du menu le ferme)
   d29: ['feedback-toast--animation', 'lc-toast', [rejouer('d29', { skip: 'trow', early: true })]], // les lignes `.trow` (FLIP du catalogue) ne sont pas le toast

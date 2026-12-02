@@ -149,11 +149,10 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 
 | Sélecteur | Classe | Genre | Entrées | Sorties |
 |---|---|---|---|---|
-| `[lcDrawerInitialFocus]` | LcDrawerInitialFocusDirective | directive | – | – |
+| `[lcDialogInitialFocus]` | LcDialogInitialFocusDirective | directive | – | – |
 | `[lcToggletip]` | LcToggletipDirective | directive | lcToggletip (requis), lcToggletipPosition | – |
 | `[lcTooltip]` | LcTooltipDirective | directive | lcTooltip (requis), lcTooltipPosition | – |
 | `lc-dialog` | LcDialogComponent | composant | title (requis), hideClose | – |
-| `lc-drawer` | LcDrawerComponent | composant | title (requis), hideClose | – |
 | `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText, fullHeight | closed |
 | `lc-toggletip` | LcToggletipComponent | composant | – | – |
 | `lc-tooltip-panel` | LcTooltipPanelComponent | composant | – | – |

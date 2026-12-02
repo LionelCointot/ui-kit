@@ -270,7 +270,7 @@ lc-form-field [lcSuffix] {
   outline: none;
 }
 
-/* ---------- lc-drawer : tiroir latéral (panneau CDK hors du composant) ---------- */
+/* ---------- lc-dialog en panneau latéral (`placement: 'start' | 'end'`, panneau CDK hors du composant) ---------- */
 .lc-drawer-backdrop {
   background: var(--lc-sys-color-backdrop);
 }
@@ -298,7 +298,7 @@ lc-form-field [lcSuffix] {
   outline: none;
 }
 
-/* Plein écran seulement pour un tiroir `dismissible: false` : les autres se présentent en feuille du bas sous 768 px. */
+/* Plein écran seulement pour un panneau latéral `dismissible: false` : les autres se présentent en feuille du bas sous 768 px. */
 @media (max-width: 767.98px) {
   .lc-drawer-panel {
     inline-size: 100vw;

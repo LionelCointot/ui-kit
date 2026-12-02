@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent, LcRevealDirective } from '@lionelcointot/ui-angular';
-import { LcDialogComponent, LcDialogRef, LcDialogService, LcDrawerComponent, LcDrawerRef, LcDrawerService } from '@lionelcointot/ui-angular/overlay';
+import { LcDialogComponent, LcDialogRef, LcDialogService } from '@lionelcointot/ui-angular/overlay';
 
 /**
  * Support des critères CA-23 (origine du dialogue, présentation en `lc-sheet` à 767 / 768 px) et de la cascade du tiroir
  * de la spec 2026-12-mouvement-v2 (tâche T9a) ; piloté par `node tools/qa/overlays-motion-browser.mjs`.
- * Contrat : les lignes du tiroir portent `lcReveal`, c'est `lc-drawer` qui pose le `lcStagger` parent.
+ * Contrat : les lignes du tiroir portent `lcReveal`, c'est `lc-dialog` qui pose le `lcStagger` parent.
  */
 const qa = () => ((window as unknown as { __qa?: Record<string, unknown[]> }).__qa ??= { results: [] });
 
@@ -19,15 +19,15 @@ class QaDialogComponent { protected readonly ref = inject(LcDialogRef); }
 
 @Component({
   selector: 'lc-qa-ov-drawer',
-  imports: [LcDrawerComponent, LcButtonComponent, LcRevealDirective],
+  imports: [LcDialogComponent, LcButtonComponent, LcRevealDirective],
   template: `
-    <lc-drawer title="Tiroir QA">
+    <lc-dialog title="Tiroir QA">
       @for (n of rows; track n) { <p class="qa-row" lcReveal>Ligne {{ n }}</p> }
       <button lcButton id="qa-drawer-ok" type="button" (click)="ref.close('valeur-tiroir')">Valider</button>
-    </lc-drawer>`,
+    </lc-dialog>`,
 })
 class QaDrawerComponent {
-  protected readonly ref = inject(LcDrawerRef);
+  protected readonly ref = inject(LcDialogRef);
   protected readonly rows = [1, 2, 3, 4];
 }
 
@@ -42,9 +42,8 @@ class QaDrawerComponent {
 })
 class QaOverlaysComponent {
   private readonly dialogs = inject(LcDialogService);
-  private readonly drawers = inject(LcDrawerService);
   protected dialog(): void { void this.dialogs.open(QaDialogComponent, { size: 'small' }).closed.then((r) => qa()['results'].push(['dialog', r])); }
-  protected drawer(): void { void this.drawers.open(QaDrawerComponent).closed.then((r) => qa()['results'].push(['drawer', r])); }
+  protected drawer(): void { void this.dialogs.open(QaDrawerComponent, { placement: 'end' }).closed.then((r) => qa()['results'].push(['drawer', r])); }
   protected confirm(): void { void this.dialogs.confirm({ title: 'Supprimer ?', message: 'Irréversible.' }).then((r) => qa()['results'].push(['confirm', r])); }
 }
 

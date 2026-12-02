@@ -193,7 +193,7 @@ main[data-lc-revealing] {
   --lc-reveal-y: 0px;
 }
 
-/* Contenu du tiroir (lignes projetées, hors de l'encapsulation de lc-drawer) : départ après `content-delay` et un rang tous les `content-stagger`, valeurs héritées (un `lcStagger` de l'application garde la priorité, comme pour lc-grid) ; chaque ligne monte de `drawer.content-offset`, courbe `out`. */
+/* Contenu du tiroir (lignes projetées, hors de l'encapsulation de lc-dialog en panneau latéral) : départ après `content-delay` et un rang tous les `content-stagger`, valeurs héritées (un `lcStagger` de l'application garde la priorité, comme pour lc-grid) ; chaque ligne monte de `drawer.content-offset`, courbe `out`. */
 .lc-drawer__content {
   --lc-reveal-offset: var(--lc-drawer-content-delay);
   --lc-stagger-pace: var(--lc-drawer-content-stagger);

@@ -12,8 +12,6 @@ import { LcDateInputComponent } from '../../../forms/src/date-input/date-input.c
 import { LC_DATE_PICKER } from '../../../forms/src/date-input/date-picker-mode';
 import { LcDialogComponent } from '../dialog/dialog.component';
 import { LcDialogService } from '../dialog/dialog.service';
-import { LcDrawerComponent } from '../drawer/drawer.component';
-import { LcDrawerService } from '../drawer/drawer.service';
 
 @Component({
   selector: 'lc-qa-dz-dialog',
@@ -25,8 +23,8 @@ class DialogContentComponent {
 }
 @Component({
   selector: 'lc-qa-dz-drawer',
-  imports: [LcDrawerComponent, LcDateInputComponent],
-  template: `<lc-drawer title="Date du rapport"><lc-date-input ariaLabel="Date" [(value)]="date" /></lc-drawer>`,
+  imports: [LcDialogComponent, LcDateInputComponent],
+  template: `<lc-dialog title="Date du rapport"><lc-date-input ariaLabel="Date" [(value)]="date" /></lc-dialog>`,
 })
 class DrawerContentComponent {
   protected readonly date = signal<string | null>('2026-11-12');
@@ -39,12 +37,11 @@ class DrawerContentComponent {
 })
 class DemoComponent {
   private readonly dialogs = inject(LcDialogService);
-  private readonly drawers = inject(LcDrawerService);
   protected dialog(): void {
     this.dialogs.open(DialogContentComponent, { size: 'small' });
   }
   protected drawer(): void {
-    this.drawers.open(DrawerContentComponent);
+    this.dialogs.open(DrawerContentComponent, { placement: 'end' });
   }
 }
 
@@ -104,6 +101,6 @@ export const ZoneMorteDansUnDialogue: Story = {
 export const ZoneMorteDansUnTiroir: Story = {
   play: async ({ canvasElement }) => {
     await real.click(within(canvasElement).getByRole('button', { name: 'Ouvrir le tiroir' }));
-    await deadZoneInside('lc-drawer');
+    await deadZoneInside('lc-dialog');
   },
 };
