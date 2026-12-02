@@ -159,12 +159,20 @@ export const CompactDensity: Story = {
   }),
 };
 
-/** Below 600 px: sticky first column and whole-column scrolling (`--lc-table-sticky-start-size` = width of the first column). */
+/** Below 600 px: sticky first column and whole-column scrolling. */
 export const SmallScreen: Story = {
   parameters: { ...fixedExample, viewport: { defaultViewport: 'mobile1' } },
   render: () => ({
-    props: base,
-    template: `<div style="--lc-table-sticky-start-size: 9rem"><lc-tree-table caption="Organisation" [data]="data" [columns]="columns"
+    props: {
+      ...base,
+      // Colonnes en plus : le tableau déborde à 412 px, donc il y a quelque chose à caler.
+      columns: [
+        ...columns,
+        { id: 'perMember', header: 'Budget par personne', value: (unit: Unit) => unit.budget / unit.members, format: 'money' },
+        { id: 'reference', header: 'Référence', value: (unit: Unit) => unit.id },
+      ],
+    },
+    template: `<div><lc-tree-table caption="Organisation" [data]="data" [columns]="columns"
       [trackBy]="trackBy" [children]="children" [expandAllInitially]="true" /></div>`,
   }),
 };

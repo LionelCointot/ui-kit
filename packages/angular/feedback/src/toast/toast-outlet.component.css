@@ -38,6 +38,11 @@
   pointer-events: auto;
 }
 
+/* Après `.lc-toast` et même spécificité (attribut d'encapsulation) : `.lc-toast-leave` de motion.css perdrait contre `pointer-events: auto`. */
+.lc-toast.lc-toast-leave {
+  pointer-events: none;
+}
+
 .lc-toast--success {
   --_accent: var(--lc-sys-color-success);
 }

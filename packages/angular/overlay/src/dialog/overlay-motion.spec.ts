@@ -81,6 +81,18 @@ describe('overlay-motion', () => {
     expect(animate).toHaveBeenCalledWith([{ opacity: 1 }, { opacity: 0 }], expect.objectContaining({ duration: 200 }));
   });
 
+  it('sortie en pleine entrée : part de l\'état affiché et annule l\'entrée en cours, panneau et voile', async () => {
+    const { ref, container, backdrop, animate } = setup();
+    container.style.opacity = '0.4';
+    backdrop.style.opacity = '0.3';
+    const cancel = vi.fn();
+    container.getAnimations = backdrop.getAnimations = (() => [{ cancel }]) as never;
+    await lcOverlayLeave(ref, 'dialog');
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledWith([{ opacity: 0.4, scale: 1 }, expect.anything()], expect.anything());
+    expect(animate).toHaveBeenCalledWith([{ opacity: 0.3 }, { opacity: 0 }], expect.anything());
+  });
+
   it('sortie sans panneau ni voile : se résout sans erreur', async () => {
     const ref = { overlayElement: document.createElement('div'), backdropElement: null } as unknown as OverlayRef;
     await expect(lcOverlayLeave(ref, 'dialog')).resolves.toBeUndefined();

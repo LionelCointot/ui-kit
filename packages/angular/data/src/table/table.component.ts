@@ -10,7 +10,7 @@ import { LcCellDirective } from './cell.directive';
 import {
   LC_TABLE_MAX_ROWS, LcSort, LcTableColumn, LcTableGrouping, LcTableSelectable, buildTableModel, nextSort,
 } from './table-model';
-import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon } from './table-shared';
+import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon, trackStickyStartSize } from './table-shared';
 
 let nextId = 0;
 
@@ -233,6 +233,8 @@ export class LcTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => trackStickyStartSize(host, destroyRef));
     afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
       // Ligne de groupe qui précède : son bouton reprend le focus d'une ligne qui se ferme.
       for (let previous = row.previousElementSibling; previous; previous = previous.previousElementSibling) {

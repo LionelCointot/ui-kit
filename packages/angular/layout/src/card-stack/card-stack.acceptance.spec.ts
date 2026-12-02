@@ -65,7 +65,7 @@ async function setup(cards = [0, 1, 2, 3, 4], providers: unknown[] = []) {
 }
 
 describe('lc-card-stack (acceptation)', () => {
-  afterEach(() => { vi.unstubAllGlobals(); document.body.replaceChildren(); });
+  afterEach(() => { vi.unstubAllGlobals(); delete (Element.prototype as unknown as { animate?: unknown }).animate; document.body.replaceChildren(); });
 
   describe('CA-1 : à plat', () => {
     for (const n of [1, 3]) {

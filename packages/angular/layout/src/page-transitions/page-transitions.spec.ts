@@ -7,7 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
 
 // Logique de la copie et du sens, sous jsdom avec `Element.animate` simulé (les durées et le rendu réel sont dans tools/qa/page-transitions-browser.mjs).
-@Component({ template: '<h1 tabindex="-1">Page A</h1><input id="champ" name="champ"><audio id="son" autoplay></audio>' })
+@Component({ template: '<h1 tabindex="-1">Page A</h1><input id="champ" name="champ"><audio id="son" autoplay></audio><a id="vers-b" href="/a/b">B</a>' })
 class PageA {}
 @Component({ template: '<h1 tabindex="-1">Page B</h1>' })
 class PageB {}
@@ -15,6 +15,7 @@ const routes: Routes = [
   { path: 'a', component: PageA },
   { path: 'a/b', component: PageB },
   { path: 'c', component: PageB },
+  { path: 'plain', component: PageB, data: { lcPageTransition: false } },
   { path: 'own', component: PageB, data: { lcOwnFocus: true } },
 ];
 
@@ -196,10 +197,33 @@ describe('lcPageTransitions : copie figée et sens', () => {
     await go('/a');
     await go('/a/b');
     await go('/a');
-    expect(root.querySelectorAll('[data-lc-page-copy]').length).toBe(2); // la copie précédente finit sa sortie
+    expect(root.querySelectorAll('[data-lc-page-copy]').length).toBe(1); // celle de la navigation précédente est retirée, pas laissée finir
+    expect(root.querySelectorAll('[data-lc-page-veil]').length).toBe(1);
     played.forEach((animation) => animation.finish());
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
+  });
+
+  it('une 2e navigation vers une route sans transition retire la copie et le voile restants', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/a/b');
+    expect(root.querySelector('[data-lc-page-copy]')).not.toBeNull();
+    await go('/plain');
+    expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
+  });
+
+  it('la page quittée encore en entrée : sa copie repart de la position et de l\'opacité affichées', async () => {
+    (Element.prototype as { getAnimations?: unknown }).getAnimations = () => [{}]; // jsdom n'en a pas ; retiré après le test
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ translate: '120px 0px', opacity: '0.4', getPropertyValue: () => '' } as unknown as CSSStyleDeclaration);
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/a/b');
+    const copy = root.querySelector('[data-lc-page-copy]')!;
+    const exit = played.find((animation) => copy.contains(animation.target))!;
+    expect([exit.keyframes[0]['translate'], exit.keyframes[0]['opacity']]).toEqual(['120px 0px', '0.4']);
+    delete (Element.prototype as { getAnimations?: unknown }).getAnimations;
   });
 
   it('un hôte de page inline (ng-component) devient block pendant la transition', async () => {
@@ -263,5 +287,31 @@ describe('lcPageTransitions : copie figée et sens', () => {
     (document.activeElement as HTMLElement).blur();
     await go('/own');
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('retour : le focus revient au lien cliqué qui avait ouvert la page quittée, sinon au h1 (CA-14)', async () => {
+    const { root, go } = await setup();
+    await go('/a');
+    const link = () => root.querySelector<HTMLElement>('#vers-b')!;
+    link().addEventListener('click', (event) => event.preventDefault());
+    link().click();
+    await go('/a/b');
+    await go('/a');
+    expect(document.activeElement).toBe(link());
+    // Navigation par programme (aucun clic) : repli sur le h1.
+    await go('/a/b');
+    await go('/a');
+    expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
+  });
+
+  it('retour : un lien cliqué sans navigation ne vole pas le focus à une navigation par programme vers une autre URL (CA-14)', async () => {
+    const { root, go } = await setup();
+    await go('/a');
+    const link = root.querySelector<HTMLElement>('#vers-b')!;
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.click();
+    await go('/c');
+    await go('/a');
+    expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
   });
 });

@@ -104,9 +104,8 @@ tr > :first-child,
   z-index: 1;
 }
 
-/* Petit écran : défilement horizontal par colonne entière (aucune colonne coupée au repos). La première colonne est collante :
-   `--lc-table-sticky-start-size` (largeur de cette colonne, à poser par l'usage) décale la butée pour qu'une colonne calée
-   ne passe pas dessous. */
+/* Petit écran : défilement horizontal calé par colonne. La première colonne est collante : `--lc-table-sticky-start-size` (sa largeur, mesurée
+   par `trackStickyStartSize` ; valeur de repli sinon) décale la butée pour qu'une colonne calée ne passe pas dessous. */
 /* Avec `selectable`, la colonne de cases et la première colonne de données restent collantes : la seconde est décalée de la largeur de la première
    (cible tactile). */
 :host(.lc-table--selectable) tr > :nth-child(2) {
@@ -117,28 +116,16 @@ tr > :first-child,
 
 @media (max-width: 37.5rem) {
   .lc-table__scroll {
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: x proximity;
     scroll-padding-inline-start: var(--lc-table-sticky-start-size, 0px);
   }
 
-  tr > :first-child {
-    inline-size: var(--lc-table-sticky-start-size, auto);
-  }
-
-  tr > :not(:first-child) {
+  tr > * {
     scroll-snap-align: start;
   }
 
   :host(.lc-table--selectable) .lc-table__scroll {
     scroll-padding-inline-start: calc(var(--lc-button-hit-size, 44px) + var(--lc-table-sticky-start-size, 0px));
-  }
-
-  :host(.lc-table--selectable) tr > :first-child {
-    inline-size: auto;
-  }
-
-  :host(.lc-table--selectable) tr > :nth-child(2) {
-    inline-size: var(--lc-table-sticky-start-size, auto);
   }
 }
 

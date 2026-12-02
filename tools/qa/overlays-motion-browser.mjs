@@ -18,8 +18,8 @@ const check = (name, ok, detail = '') => { if (!ok) failures += 1; console.log(`
 const near = (a, b, eps = 0.5) => Math.abs(a - b) <= eps;
 const STORY = 'qa-overlays-motion-v2--overlays';
 
-async function open(width) {
-  const context = await browser.newContext({ viewport: { width, height: 800 } });
+async function open(width, reducedMotion = 'no-preference') {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -95,6 +95,103 @@ for (const [way, button] of [['souris', '#qa-open-dialog'], ['clavier', '#qa-ope
 }
 
 // La cascade du contenu du tiroir (CA-20, §5.4.1) est comparée à la démo d25 par `motion-fidelity.mjs`.
+
+// Spec 2026-12-corrections-audit-j1e, O2 et O3. Le « [J1e] » distingue ces critères de ceux des specs précédentes qui portent le même numéro.
+/** CA-4 [J1e] : entrée mise en pause à mi-course, Échap, puis la sortie part de la valeur affichée (opacité du dialogue, décalage du tiroir). Code exécuté dans la page. */
+const LEAVE_FROM_SHOWN = async ({ okId }) => {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  const overlay = () => document.getAnimations().filter((a) => a.effect?.target?.closest?.('.cdk-overlay-container') && Number.isFinite(a.effect.getComputedTiming().endTime));
+  const ok = () => document.getElementById(okId);
+  const opacityOf = (el) => { let o = 1; for (let n = el; n && !n.classList?.contains('cdk-overlay-container'); n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return o; };
+  const shows = () => overlay().some((a) => a.effect.target.contains(ok() ?? document.body) && a.effect.getKeyframes().some((k) => k.opacity !== undefined || k.translate !== undefined || k.transform !== undefined));
+  for (let i = 0; i < 120 && !(ok() && shows()); i += 1) await frame();
+  const entering = overlay();
+  if (!ok() || entering.length === 0) return { error: 'aucune animation d\'entrée' };
+  const at = (fraction) => entering.forEach((a) => { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * fraction; });
+  at(1);
+  const rest = ok().getBoundingClientRect().left;
+  // « Mi-course » : le premier instant où le panneau est visiblement entre deux états (la courbe d'entrée est rapide au début, la moitié du temps est déjà presque fini).
+  let fraction = 0.5;
+  if (okId === 'qa-dialog-ok') for (fraction = 0.02; fraction < 0.5; fraction += 0.02) { at(fraction); if (opacityOf(ok()) <= 0.7) break; }
+  at(fraction);
+  const mid = { opacity: opacityOf(ok()), left: ok().getBoundingClientRect().left };
+  ok().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  const immediate = { opacity: opacityOf(ok()), left: ok().getBoundingClientRect().left };
+  let started = null;
+  for (let i = 0; i < 60 && !started; i += 1) {
+    const fresh = overlay().filter((a) => !entering.includes(a));
+    if (fresh.length) { fresh.forEach((a) => { a.pause(); a.currentTime = 0; }); started = { opacity: opacityOf(ok()), left: ok().getBoundingClientRect().left }; } else await frame();
+  }
+  return { rest, mid, immediate, started };
+};
+for (const [kind, button, okId] of [['dialogue', '#qa-open-dialog', 'qa-dialog-ok'], ['tiroir', '#qa-open-drawer', 'qa-drawer-ok']]) {
+  const { context, page } = await open(1280);
+  const run = page.evaluate(LEAVE_FROM_SHOWN, { okId });
+  await page.click(button);
+  const r = await run;
+  if (r.error) check(`CA-4 [J1e] ${kind} : sortie depuis l'état affiché`, false, r.error);
+  else {
+    const d = Math.abs(r.mid.left - r.rest);
+    const shownDrop = (v) => Math.abs(v.left - r.rest);
+    if (kind === 'dialogue') {
+      check('CA-4 [J1e] dialogue : l\'entrée est à mi-course quand on la met en pause (opacité entre 0 et 1)', r.mid.opacity > 0.02 && r.mid.opacity < 0.9, `o = ${r.mid.opacity}`);
+      check('CA-4 [J1e] dialogue : à Échap, l\'opacité calculée est inférieure ou égale à o', r.immediate.opacity <= r.mid.opacity + 0.005, `o = ${r.mid.opacity}, après Échap = ${r.immediate.opacity}`);
+      check('CA-4 [J1e] dialogue : la sortie démarre à une opacité inférieure ou égale à o', r.started !== null && r.started.opacity <= r.mid.opacity + 0.005, `o = ${r.mid.opacity}, début de la sortie = ${r.started?.opacity}`);
+    } else {
+      check('CA-4 [J1e] tiroir : l\'entrée est à mi-course quand on la met en pause (décalage non nul)', d > 1, `d = ${d}`);
+      check('CA-4 [J1e] tiroir : à Échap, le décalage calculé reste supérieur ou égal à d', shownDrop(r.immediate) >= d - 0.5, `d = ${d}, après Échap = ${shownDrop(r.immediate)}`);
+      check('CA-4 [J1e] tiroir : la sortie démarre à un décalage supérieur ou égal à d', r.started !== null && shownDrop(r.started) >= d - 0.5, `d = ${d}, début de la sortie = ${r.started && shownDrop(r.started)}`);
+    }
+  }
+  await context.close();
+}
+// CA-17 : mouvement réduit, aucune animation sur le dialogue et le tiroir, ouverture comme fermeture.
+for (const [kind, button, okId] of [['dialogue', '#qa-open-dialog', 'qa-dialog-ok'], ['tiroir', '#qa-open-drawer', 'qa-drawer-ok']]) {
+  const { context, page } = await open(1280, 'reduce');
+  await page.evaluate(() => { window.__max = 0; const loop = () => { window.__max = Math.max(window.__max, document.getAnimations().filter((a) => a.effect?.target?.closest?.('.cdk-overlay-container') && a.effect.getKeyframes().some((k) => ['translate', 'transform', 'scale', 'rotate'].some((p) => k[p] !== undefined))).length); requestAnimationFrame(loop); }; loop(); });
+  await page.click(button);
+  await page.waitForSelector(`#${okId}`, { timeout: 5000 });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => (window.__qa?.results.length ?? 0) > 0, null, { timeout: 5000 });
+  check(`CA-17 [J1e] ${kind} en mouvement réduit : aucune animation de déplacement à l'ouverture ni à la fermeture (CA-4)`, await page.evaluate(() => window.__max) === 0, `${await page.evaluate(() => window.__max)} animation(s) de déplacement en même temps`);
+  await context.close();
+}
+
+// CA-5 [J1e] : le toast qui sort ne reçoit plus de clic ; mouvement réduit : rien ne s'anime et le toast retiré n'est pas touchable.
+const TOAST = 'qa-feedback-toast-leave--acceptance';
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const mode = reducedMotion === 'reduce' ? ' en mouvement réduit' : '';
+  const context = await browser.newContext({ viewport: { width: 800, height: 800 }, reducedMotion });
+  const page = await context.newPage();
+  await page.goto(`${base}/iframe.html?id=${TOAST}&viewMode=story`);
+  await page.waitForSelector('#qa-show-3', { timeout: 20000 });
+  await page.click('#qa-show-3');
+  await page.waitForFunction(() => document.querySelectorAll('.lc-toast').length === 3, null, { timeout: 5000 });
+  await page.waitForFunction(() => !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 5000 });
+  const r = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const leaving = () => [...document.querySelectorAll('.lc-toast')].find((t) => t.textContent.includes('Toast 3'));
+    document.getElementById('qa-dismiss-newest').click();
+    let anims = 0, el = null;
+    for (let i = 0; i < 60; i += 1) {
+      el = leaving();
+      anims = Math.max(anims, document.getAnimations().filter((a) => a.effect?.target?.closest?.('.lc-toast')).length);
+      if (!el || el.getAnimations().length) break;
+      await frame();
+    }
+    if (!el) return { gone: true, anims };
+    el.getAnimations().forEach((a) => { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime / 2; });
+    const box = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return { gone: false, anims, hitsLeaving: !!hit && (hit === el || el.contains(hit)) };
+  });
+  if (reducedMotion === 'reduce') check(`CA-17 [J1e] toast${mode} : aucune animation, le toast retiré n'est pas touchable (CA-5)`, r.anims === 0 && (r.gone || !r.hitsLeaving), JSON.stringify(r));
+  else {
+    check('CA-5 [J1e] toast : la sortie est animée (le toast reste à l\'écran pendant sa sortie)', !r.gone, JSON.stringify(r));
+    check('CA-5 [J1e] toast : au centre du toast sortant, elementFromPoint ne rend ni lui ni l\'un de ses descendants', !r.gone && !r.hitsLeaving, JSON.stringify(r));
+  }
+  await context.close();
+}
 
 await browser.close();
 server.close();

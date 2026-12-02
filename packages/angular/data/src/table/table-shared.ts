@@ -33,6 +33,32 @@ export function cellText<T>(
   return formatter.format(column.value?.(row), column.format);
 }
 
+/**
+ * Sous 600 px, mesure la 1re colonne de données (la 2e avec `selectable`) et pose sa largeur en `--lc-table-sticky-start-size` sur l'hôte :
+ * le calage horizontal s'arrête contre elle, quelle que soit sa largeur. Au-delà de 600 px, rien n'est observé.
+ * shortcut: la cellule observée n'est pas re-choisie si `selectable` change sous 600 px ; à lever si ce cas apparaît.
+ */
+export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef): void {
+  if (typeof ResizeObserver === 'undefined' || typeof matchMedia !== 'function') return;
+  // Même seuil que table.component.css (37.5rem).
+  const narrow = matchMedia('(max-width: 37.5rem)');
+  const token = '--lc-table-sticky-start-size';
+  const cell = () => host.querySelector<HTMLElement>(host.classList.contains('lc-table--selectable') ? 'thead th:nth-child(2)' : 'thead th:first-child');
+  const observer = new ResizeObserver(() => {
+    const size = cell()?.getBoundingClientRect().width;
+    if (size) host.style.setProperty(token, `${size}px`);
+  });
+  const sync = () => {
+    observer.disconnect();
+    const target = narrow.matches ? cell() : null;
+    if (target) observer.observe(target);
+    else host.style.removeProperty(token);
+  };
+  narrow.addEventListener('change', sync);
+  destroyRef.onDestroy(() => { observer.disconnect(); narrow.removeEventListener('change', sync); });
+  sync();
+}
+
 /** Lignes en cours de sortie (`animate.leave`) : celles que le clavier et le survol ignorent. */
 export const LEAVING_ROWS = '.lc-leave';
 

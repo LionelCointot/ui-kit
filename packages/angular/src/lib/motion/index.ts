@@ -10,6 +10,7 @@ export * from './directives/stagger.directive';
 export * from './runtime/animate';
 export * from './runtime/animations-settled';
 export * from './runtime/detach-animated';
+export * from './runtime/element-animations';
 export * from './runtime/flip';
 export * from './runtime/indicator-rect';
 export * from './runtime/motion-tokens';

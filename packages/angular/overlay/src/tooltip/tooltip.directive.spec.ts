@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LcTooltipDirective } from './tooltip.directive';
 
 @Component({ imports: [LcTooltipDirective], template: '<button id="b" lcTooltip="Dupliquer le scénario">Copier</button>' })
 class TooltipHostComponent {}
+
+@Component({ imports: [LcTooltipDirective], template: '<button id="b" [lcTooltip]="text()">Copier</button>' })
+class TooltipLiveTextHostComponent { readonly text = signal('Texte initial'); }
 
 describe('LcTooltipDirective', () => {
   afterEach(() => {
@@ -146,5 +149,24 @@ describe('LcTooltipDirective', () => {
       fixture.detectChanges();
       expect(document.querySelector('[role="tooltip"]')).toBeNull();
     });
+  });
+  // Spec 2026-12-corrections-audit-j1e, O6.
+  it('CA-13 : ouverte, l\'info-bulle affiche le nouveau texte de lcTooltip, sans être fermée ni rouverte', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(TooltipLiveTextHostComponent);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#b')!;
+    vi.spyOn(button, 'matches').mockReturnValue(true);
+    button.focus();
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    const tip = document.querySelector('[role="tooltip"]')!;
+    expect(tip.textContent).toContain('Texte initial');
+    fixture.componentInstance.text.set('Texte modifié');
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(document.querySelector('[role="tooltip"]')).toBe(tip);
+    expect(tip.textContent).toContain('Texte modifié');
+    expect(tip.textContent).not.toContain('Texte initial');
   });
 });

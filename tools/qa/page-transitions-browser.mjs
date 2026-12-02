@@ -140,6 +140,14 @@ const drag = async (page, cdp, points) => {
 const during = (page) => page.evaluate(() => ({ url: location.pathname, copy: document.querySelector('[inert] h1')?.textContent ?? null, inert: !!document.querySelector('[inert]') }));
 
 const scenarios = {
+  // Spec 2026-12-corrections-audit-j1e (O1, O7), en tête pour courir avant le scénario `geste`, qui plante sous WebKit (CDP) : CA-1, CA-2, CA-3 (navigation interrompue), CA-14 (focus au retour) ; CA-17 : chacun rejoué avec `reducedMotion: 'reduce'`. Le « [J1e] » les distingue des critères homonymes des specs précédentes.
+  async interruption() {
+    for (const reduced of [false, true]) await interrupted(reduced);
+  },
+  async retourFocus() {
+    for (const reduced of [false, true]) await focusBack(reduced);
+  },
+
   // CA-32 : sens de chaque cas.
   async sens() {
     const { context, page } = await open();
@@ -747,6 +755,131 @@ async function depth() {
   }
   await settled(page).catch(() => {});
   // Liste -> Réglages (même niveau) : voir `bureau`. Lien direct : aucune animation (voir `sens`).
+  await context.close();
+}
+
+/** La page `title` est la seule page interactive ; avec `animated`, son animation d'entrée existe (on part de là pour interrompre). */
+const arrived = (page, title, animated) => page.waitForFunction(({ title, animated }) => {
+  const now = [...document.querySelectorAll('main .qa-page')].find((p) => !p.closest('[inert]') && p.querySelector('h1')?.textContent === title);
+  return !!now && (!animated || document.getAnimations().some((a) => { const t = a.effect?.target; return t?.closest?.('main') && !t.closest('[inert]') && a.playState === 'running'; }));
+}, { title, animated }, { timeout: 6000 });
+const click = (page, id) => page.evaluate((id) => document.getElementById(id).click(), id); // Playwright attendrait la fin du glissement : on interrompt, justement
+
+/** CA-1, CA-2, CA-3 [J1e] : navigation interrompue par une autre. */
+async function interrupted(reduced) {
+  const mode = reduced ? ' (mouvement réduit)' : '';
+  const reducedMotion = reduced ? 'reduce' : 'no-preference';
+
+  // CA-1 : A -> B -> C -> D, chacune dès que l'entrée de la précédente a commencé ; jamais plus d'une copie ni d'un voile à la fois.
+  {
+    const { context, page, errors } = await open('/requests', { reducedMotion });
+    await page.evaluate(() => {
+      window.__max = { copy: 0, veil: 0 };
+      const count = () => { window.__max.copy = Math.max(window.__max.copy, document.querySelectorAll('[data-lc-page-copy]').length); window.__max.veil = Math.max(window.__max.veil, document.querySelectorAll('[data-lc-page-veil]').length); };
+      new MutationObserver(count).observe(document.documentElement, { childList: true, subtree: true });
+      count();
+    });
+    for (const [id, title] of [['l-42', 'Demande n° 42'], ['l-hist', 'Historique'], ['l-notif', 'Notifications']]) {
+      await click(page, id);
+      await arrived(page, title, !reduced);
+    }
+    await settled(page).catch(() => {});
+    const max = await page.evaluate(() => window.__max);
+    check(max.copy <= 1 && max.veil <= 1, `CA-1 [J1e]${mode} : A -> B -> C -> D en rafale, jamais plus d'une copie de page ni d'un voile à la fois`, JSON.stringify(max));
+    check(reduced ? max.copy === 0 && max.veil === 0 : max.copy >= 1, `CA-1 [J1e]${mode} : ${reduced ? 'aucune copie ni voile' : 'une copie a bien été vue (le relevé n\'est pas vide)'}`, JSON.stringify(max));
+    check(errors.length === 0, `CA-1 [J1e]${mode} : sans erreur de page`, errors.join(' ; '));
+    await context.close();
+  }
+
+  // CA-2 : B entre (hors champ, puis à mi-course), on part vers C : la copie de B repart de la position et de l'opacité où B était affichée.
+  for (const [label, fraction] of [['hors champ', 0], ['à mi-course', 0.5]]) {
+    const { context, page } = await open('/requests', { reducedMotion });
+    await click(page, 'l-42');
+    await arrived(page, 'Demande n° 42', !reduced);
+    const shown = await page.evaluate((fraction) => {
+      const own = () => [...document.querySelectorAll('main .qa-page')].find((p) => !p.closest('[inert]'));
+      const anims = document.getAnimations().filter((a) => { const t = a.effect?.target; return t?.closest?.('main') && !t.closest('[inert]') && Number.isFinite(a.effect.getComputedTiming().endTime); });
+      const read = () => { const h = own().querySelector('h1'); let o = 1; for (let n = h; n && n.tagName !== 'MAIN'; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return { left: h.getBoundingClientRect().left, opacity: o }; };
+      const at = (f) => anims.forEach((a) => { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * f; });
+      at(1); const rest = read(); at(fraction); return { animations: anims.length, rest, before: read() };
+    }, fraction);
+    if (reduced) {
+      await click(page, 'l-hist');
+      await arrived(page, 'Historique', false);
+      const left = await page.evaluate(() => ({ copies: document.querySelectorAll('[data-lc-page-copy]').length, animations: document.getAnimations().filter((a) => a.effect?.target?.closest?.('main') && a.effect.getKeyframes().some((k) => ['translate', 'transform', 'scale', 'rotate'].some((p) => k[p] !== undefined))).map((a) => `${a.effect.target.tagName}.${a.effect.target.className}`) }));
+      check(left.copies === 0 && left.animations.length === 0, `CA-17 [J1e] ${label}${mode} : aucune copie ni animation de déplacement (CA-2)`, JSON.stringify(left));
+    } else {
+      const moved = Math.abs(shown.before.left - shown.rest.left) > 1 || Math.abs(shown.before.opacity - shown.rest.opacity) > 0.01;
+      check(shown.animations > 0 && moved, `CA-2 [J1e] B ${label} : B n'est pas à sa place finale quand on la met en pause (témoin)`, JSON.stringify(shown));
+      const copy = page.evaluate(async () => {
+        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+        for (let i = 0; i < 180; i += 1) {
+          const anims = document.getAnimations().filter((a) => a.effect?.target?.closest?.('[data-lc-page-copy]')?.textContent.includes('Demande n° 42') && Number.isFinite(a.effect.getComputedTiming().endTime));
+          if (anims.length) {
+            anims.forEach((a) => { a.pause(); a.currentTime = 0; });
+            const h = anims[0].effect.target.closest('[data-lc-page-copy]').querySelector('h1');
+            let o = 1;
+            for (let n = h; n && n.tagName !== 'MAIN'; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
+            return { left: h.getBoundingClientRect().left, opacity: o };
+          }
+          await frame();
+        }
+        return null;
+      });
+      await click(page, 'l-hist');
+      const first = await copy;
+      check(first !== null && Math.abs(first.left - shown.before.left) <= 1 && Math.abs(first.opacity - shown.before.opacity) <= 0.01, `CA-2 [J1e] B ${label} : la copie de B repart de la position et de l'opacité où B était affichée`, `B affichée = ${JSON.stringify(shown.before)}, première image de la copie = ${JSON.stringify(first)}`);
+    }
+    await context.close();
+  }
+
+  // CA-3 : après B, une route sans transition : plus aucune copie ni voile dès que la nouvelle page est affichée.
+  {
+    const { context, page } = await open('/requests', { reducedMotion });
+    await click(page, 'l-42');
+    await arrived(page, 'Demande n° 42', !reduced);
+    await click(page, 'l-plain');
+    await arrived(page, 'Sans transition', false);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const left = await page.evaluate(() => ({ copies: document.querySelectorAll('[data-lc-page-copy]').length, veils: document.querySelectorAll('[data-lc-page-veil]').length }));
+    check(left.copies === 0 && left.veils === 0, `CA-3 [J1e]${mode} : route sans transition visée en cours d'entrée, ni copie ni voile une fois la page affichée`, JSON.stringify(left));
+    await context.close();
+  }
+}
+
+/** CA-14 [J1e] : au retour, le focus revient au lien qui a ouvert la page quittée ; sinon au h1. */
+async function focusBack(reduced) {
+  const mode = reduced ? ' (mouvement réduit)' : '';
+  const reducedMotion = reduced ? 'reduce' : 'no-preference';
+  const focusIs = (page, test) => page.waitForFunction(test, null, { timeout: 3000 }).then(() => true, () => false);
+  const opened = async (page, id, title) => { await page.focus(`#${id}`); await page.keyboard.press('Enter'); await arrived(page, title, false); await settled(page).catch(() => {}); };
+  const describe = (page) => page.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id}`);
+
+  for (const [label, viewport, back] of [
+    ['history.back()', { width: 1100, height: 700 }, (page) => page.evaluate(() => history.back())],
+    ['bouton retour de la page', { width: 390, height: 700 }, (page) => page.click('.lc-shell__back')],
+  ]) {
+    const { context, page } = await open('/requests', { reducedMotion, viewport });
+    await opened(page, 'l-43', 'Demande n° 43');
+    await back(page);
+    await arrived(page, 'Mes demandes', false);
+    await settled(page).catch(() => {});
+    const onLink = await focusIs(page, () => document.activeElement?.id === 'l-43');
+    check(onLink, `CA-14 [J1e] retour par ${label}${mode} : le focus est sur le lien qui avait ouvert la page`, `focus : ${await describe(page)}`);
+    await context.close();
+  }
+
+  const { context, page } = await open('/ephemeral', { reducedMotion });
+  await opened(page, 'l-eph', 'Demande n° 42');
+  await page.evaluate(() => history.back());
+  await arrived(page, 'Éphémère', false);
+  await settled(page).catch(() => {});
+  check(await focusIs(page, () => document.activeElement?.tagName === 'H1'), `CA-14 [J1e] retour quand le lien n'existe plus${mode} : le focus est sur le h1`, `focus : ${await describe(page)}`);
+  await opened(page, 'l-prog', 'Demande n° 42');
+  await page.evaluate(() => history.back());
+  await arrived(page, 'Éphémère', false);
+  await settled(page).catch(() => {});
+  check(await focusIs(page, () => document.activeElement?.tagName === 'H1'), `CA-14 [J1e] retour après une navigation par programme${mode} : le focus est sur le h1`, `focus : ${await describe(page)}`);
   await context.close();
 }
 

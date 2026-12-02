@@ -2,6 +2,12 @@ lc-sheet {
   display: contents;
 }
 
+/* Feuille affichée : plus de défilement du document au geste (molette, toucher, touches) ; `--lc-sheet-lock-gutter` (largeur de la barre disparue, mesurée à la pose) garde la page en place. */
+html[data-lc-sheet-lock] {
+  overflow: hidden;
+  padding-inline-end: var(--lc-sheet-lock-gutter, 0px);
+}
+
 /* Feuille du bas : ancrée en bas, de la hauteur de son contenu jusqu'à `--lc-sheet-max-height`. Le glissement (ouverture, fermeture, retour) est joué par le composant (Web Animations). */
 .lc-sheet__dialog {
   box-sizing: border-box;
