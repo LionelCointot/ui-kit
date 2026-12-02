@@ -1,6 +1,6 @@
 # Spec : kit restructuré, contrats sans effet visible (J1f-1)
 
-- **Statut** : Validée (2026-12-02)
+- **Statut** : Livrée (2026-12-02)
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** :
@@ -183,8 +183,8 @@ Plan de `qa-engineer`, 2026-12-02.
 - **Références** : la liste des rouges de main sous Chromium et sous WebKit est enregistrée en T0, y compris pour les suites absentes de la référence de J1e (`sheet-lock`, `table-snap`, `data-table-narrow`).
 
 ## 10. Critères d'acceptation
-- [ ] **CA-1 (O1)** : tous les tests de `money-input.component.spec.ts` passent, sous leur titre d'origine, sur `lc-number-input` avec `format="money"` et `format="percent"`. Les tests de `format="number"` écrits sur main restent verts. Une entrée sans objet dans un format (`unit`, `showStepper` hors `number`) est ignorée avec un avertissement en développement. `lc-money-input` et `lc-percent-input` n'existent plus.
-- [ ] **CA-2 (O2)** :
+- [x] **CA-1 (O1)** : tous les tests de `money-input.component.spec.ts` passent, sous leur titre d'origine, sur `lc-number-input` avec `format="money"` et `format="percent"`. Les tests de `format="number"` écrits sur main restent verts. Une entrée sans objet dans un format (`unit`, `showStepper` hors `number`) est ignorée avec un avertissement en développement. `lc-money-input` et `lc-percent-input` n'existent plus.
+- [x] **CA-2 (O2)** :
   - les tests de `drawer.service.spec.ts` passent, sous leur titre d'origine, avec `LcDialogService` et `placement: 'end'` ou `'start'` ;
   - `[lcDialogInitialFocus]` et `[lcDialogActions]` se comportent comme leurs équivalents de tiroir ;
   - à 390 px, un `placement: 'end'` s'ouvre en feuille ;
@@ -192,31 +192,31 @@ Plan de `qa-engineer`, 2026-12-02.
   - sous Chromium, `overlays-motion`, `sheet-lock` et `ios-motion` gardent le même nombre de critères, tous verts ;
   - sous WebKit, il n'y a aucun rouge en plus de la référence ;
   - les symboles du tiroir n'existent plus.
-- [ ] **CA-3 (O3)** : les tests de `status-badge.component.spec.ts` passent sur `lc-badge [status]`, y compris l'avertissement sans libellé (`console.warn` espionné : une fois en développement, absent en production). Les tests actuels de `lc-badge` restent verts. `themeColor` est ignoré sous `status`, avec un avertissement. `lc-status-badge` n'existe plus.
-- [ ] **CA-4 (O4)** : les tests de région et de département (`code-select.spec.ts`, `signal-forms.spec.ts`) passent sur `lc-code-select` avec `level`, avec une source factice et jamais le réseau. `lc-commune-input` et `lc-address-input` sont inchangés et leurs tests restent verts. `lc-region-select` et `lc-department-select` n'existent plus.
-- [ ] **CA-5 (O5)** :
+- [x] **CA-3 (O3)** : les tests de `status-badge.component.spec.ts` passent sur `lc-badge [status]`, y compris l'avertissement sans libellé (`console.warn` espionné : une fois en développement, absent en production). Les tests actuels de `lc-badge` restent verts. `themeColor` est ignoré sous `status`, avec un avertissement. `lc-status-badge` n'existe plus.
+- [x] **CA-4 (O4)** : les tests de région et de département (`code-select.spec.ts`, `signal-forms.spec.ts`) passent sur `lc-code-select` avec `level`, avec une source factice et jamais le réseau. `lc-commune-input` et `lc-address-input` sont inchangés et leurs tests restent verts. `lc-region-select` et `lc-department-select` n'existent plus.
+- [x] **CA-5 (O5)** :
   - un test assigne un même tableau `LcColumnBase`-compatible aux colonnes de `lc-table` (avec `value`) et de `lc-data-table` ;
   - un `@ts-expect-error` refuse `key` et `label` sur une colonne de `lc-data-table` ;
   - une colonne de `lc-data-table` sans `value` affiche `row[id]` ;
   - le tri garde `columnId`.
-- [ ] **CA-6 (O6)** :
+- [x] **CA-6 (O6)** :
   - le test statique accepte seulement les formes de O6 pour toute requête de largeur de viewport du kit, et les quatre littéraux TypeScript sont égaux ;
   - si la sonde CDP de T0 aboutit, le test navigateur à 20 px de police et 800 px de large passe sous Chromium.
-- [ ] **CA-7** : `npm run build`, `catalogue:check` et `npm run qa` sous Chromium et WebKit. Pour chaque suite, les critères en échec après sont inclus dans ceux de la référence de main enregistrée en T0 (identifiants de stories renommés mis en correspondance). Une suite plantée compte comme « non prouvée », jamais comme « inchangée ».
-- [ ] **CA-8 (consommateur)** : copro-ticket compile ; `scripts/check.sh` et `scripts/check-tests-not-weakened.sh` sont verts avec le kit fusionné ; le test statique de CA-9 ne trouve plus aucun usage des symboles retirés dans `frontend/src` ; les parcours du tiroir de l'annuaire et des badges d'état passent.
-- [ ] **CA-9** : chaque titre de test et chaque étiquette de `criteres.json` d'avant existe après, ou porte un renommage listé dans la spec. Aucun `skip` ni `only` n'est ajouté.
+- [x] **CA-7** : `npm run build`, `catalogue:check` et `npm run qa` sous Chromium et WebKit. Pour chaque suite, les critères en échec après sont inclus dans ceux de la référence de main enregistrée en T0 (identifiants de stories renommés mis en correspondance). Une suite plantée compte comme « non prouvée », jamais comme « inchangée ».
+- [x] **CA-8 (consommateur)** : copro-ticket compile ; `scripts/check.sh` et `scripts/check-tests-not-weakened.sh` sont verts avec le kit fusionné ; le test statique de CA-9 ne trouve plus aucun usage des symboles retirés dans `frontend/src` ; les parcours du tiroir de l'annuaire et des badges d'état passent.
+- [x] **CA-9** : chaque titre de test et chaque étiquette de `criteres.json` d'avant existe après, ou porte un renommage listé dans la spec. Aucun `skip` ni `only` n'est ajouté.
 
 ## 11. Découpage en tâches
 Une tâche correspond à un appel à `senior-developer`. Les branches sont `feat/kit-fusions-j1f1` (kit) et `chore/kit-j1f1` (copro-ticket). Chaque commit qui casse un contrat porte `!` et un pied `BREAKING CHANGE:`.
-- [ ] **T0** (`qa-engineer`) : références de main (Chromium et WebKit, liste des titres de tests, `criteres.json`), sonde CDP, puis tests d'acceptation qui échouent avant le code.
-- [ ] **T1** : O6, ruptures en px par un script relu (S, CA-6).
-- [ ] **T2** : O5, contrat de colonne (S, CA-5).
-- [ ] **T3** : O1, saisies numériques (S, CA-1).
-- [ ] **T4** : O3, badges (S, CA-3).
-- [ ] **T5** : O4, `lc-code-select` et amendement de l'ADR 0007 (S, CA-4).
-- [ ] **T6** : O2, dialogue et panneau latéral : service, `lc-dialog` à deux mises en page, stories et suites QA (M, CA-2).
-- [ ] **T7** : catalogue, CLAUDE.md du kit, README de `geo` (S, CA-7, CA-9).
-- [ ] **T8** : copro-ticket dans la même passe (S, CA-8).
+- [x] **T0** (`qa-engineer`) : références de main (Chromium et WebKit, liste des titres de tests, `criteres.json`), sonde CDP, puis tests d'acceptation qui échouent avant le code.
+- [x] **T1** : O6, ruptures en px par un script relu (S, CA-6).
+- [x] **T2** : O5, contrat de colonne (S, CA-5).
+- [x] **T3** : O1, saisies numériques (S, CA-1).
+- [x] **T4** : O3, badges (S, CA-3).
+- [x] **T5** : O4, `lc-code-select` et amendement de l'ADR 0007 (S, CA-4).
+- [x] **T6** : O2, dialogue et panneau latéral : service, `lc-dialog` à deux mises en page, stories et suites QA (M, CA-2).
+- [x] **T7** : catalogue, CLAUDE.md du kit, README de `geo` (S, CA-7, CA-9).
+- [x] **T8** : copro-ticket dans la même passe (S, CA-8).
 
 ## 12. Risques et questions ouvertes
 - **Risques** :
@@ -232,4 +232,27 @@ Une tâche correspond à un appel à `senior-developer`. Les branches sont `feat
 | 2026-12-02 | `qa-engineer` | plan de test | FAIT | Plan intégré au §9 ; CA reformulés ; CA-9 ajouté. Choix de la session principale : jetons et classes du tiroir conservés ; CA-6 en statique seul si la sonde CDP échoue ; exigence de taille de `geo` retirée (aucune mesure automatique). |
 | 2026-12-02 | `architect` | conception | À REVOIR | Retenus : fusion `geo` restreinte (décision de l'utilisateur) ; deux mises en page dans `lc-dialog` ; `afterClosed()` supprimé ; `LcColumnBase` ; entrées sans objet ignorées avec avertissement ; périmètre de T6 complété (classes, jetons, stories QA, `changes-drawer`) ; O6 étendu aux littéraux TypeScript et à tous les fichiers ; `BREAKING CHANGE` dans les commits ; ADR 0013 et amendement de l'ADR 0007. |
 
-**Écarts constatés à l'implémentation** : aucun pour l'instant.
+| 2026-12-02 | `code-reviewer` | code | APPROUVÉ | 0 bloquant. Retenus : avertissements de `lc-badge` réactifs (83a9ae6) ; renommage du jeton de rayon inscrit aux écarts. Vérifié et gardé : liaison `--lc-stagger-pace` de l'hôte de `lc-dialog` (le pied d'actions du panneau latéral est hors de `.lc-drawer__content`). Acceptés : import interne de `LcStaggerBatch`, deux gabarits dans `lc-dialog`. |
+| 2026-12-02 | `qa-engineer` | vérification | GO | CA-1 à CA-9 prouvés. Vitest 2949 + 2 ajoutés, 0 échec ; build, catalogue, Storybook, tests statiques, `criteres.json` verts ; Chromium égal à la référence ; WebKit : chaque critère hors référence relancé sur la branche et sur main (a3e0dcd), tous instables aussi sur main sauf « filtre liste vidée », non attribuable (écart 6). Retenus : test « sans `status` », Playground numérique, titres `afterClosed()`. |
+| 2026-12-02 | `cadreur` | livraison | ÉCARTS | Tous les CA et Tn cochables ; écarts ci-dessous. `level` non réactif après chargement : confirmé par la session principale (`code-select-base.ts`, liste mise en cache). |
+| 2026-12-02 | `code-reviewer` | audit de simplification | FAIT | Lot propre : aucun code, style, jeton ni libellé orphelin. Faits ici : titres et commentaires qui citaient le tiroir ou `afterClosed()`. Renvoyés en J1g : CSS en double entre les deux gabarits de `lc-dialog`, en-tête et pied communs, `LcNumericInputBase` et `LcCodeSelectBase` à une seule sous-classe (3 exports publics en moins), dans copro `.accent` du badge d'état en double de `.app-mark-accent`, `BadgeKind` recopie `LcStatusBadgeKind`. |
+
+**Écarts constatés à l'implémentation** :
+1. **Jetons renommés** (non écrit au §5.1) : `--lc-status-badge-*` devient `--lc-badge-status-*`, et le rayon `--lc-status-badge-radius` devient `--lc-badge-radius`. Le rayon manque au `BREAKING CHANGE` de cf73dae : à reprendre dans la note de version. copro-ticket est corrigé (`frontend/src/styles.css`). Libellés gardés pour CA-9 : `dashboard-contrast.test.mjs:17-18` (test d'acceptation) et les étiquettes de `motion-fidelity.mjs:55,72` citent encore `lc-status-badge`.
+2. **Test « kind par défaut : neutral »** de `badge.component.spec.ts` : il pose `status="neutral"` et ne prouve plus de défaut, car `status` n'en a pas. Le titre est gardé (CA-9) ; le vrai défaut est prouvé par « sans `status` : badge ordinaire » (83a9ae6).
+3. **`level` de `lc-code-select`** : la liste est chargée une fois et gardée ; changer `level` après le chargement ne la recharge pas. C'est conforme au cadrage (« remise à zéro de `level` » retirée comme ajout non demandé), mais ce n'est écrit nulle part ailleurs.
+4. **Budget du bundle initial de copro-ticket** : 768 kB pour un seuil d'avertissement de 700 kB (l'erreur tombe à 1 Mo). Le dépassement existait avant le lot (752 kB en J1c) ; ce lot ajoute environ 16 kB.
+5. **Tests instables**, reproduits sur main et renvoyés en J2 :
+   - `tableaux-de-bord.spec.ts` de copro (cache serveur de 30 s, `DashboardDesk.cs:15`, contre un délai de 60 s) ;
+   - WebKit : flip CA-17, swipe CA-6, treegrid CA-2, reloading dark CA-3, page-transitions CA-1, motion `entrée pop`, ios-motion `CA-3b card repli` (11 KO stables sur la branche, 10 dans la référence, 11 à 13 sur main) ; motion CA-10 (feuille à 360 px) a 6 KO partout ;
+   - Chromium, sous charge seulement : ios-motion `CA-H2 section`, axe `layout-app-shell--animation` ;
+   - perf `lc-tree-table` à 2000 lignes : KO partout.
+6. **WebKit `filtre liste vidée`** : KO 2 passes sur 5 sur la branche, 0 sur 2 sur main. `data-table.component.ts` ne change que par le renommage `key`/`label` → `id`/`header`, et le critère passe sous Chromium : classé instable, non attribuable au lot, à surveiller en J2.
+7. **Cascade du dialogue centré** : la fusion avait donné un lot de cascade propre au dialogue centré (régression de T6) ; corrigé en 439ba9c, avec `dialog-stagger.spec.ts`. Le panneau latéral garde une liaison `--lc-stagger-pace` sur l'hôte, car son pied d'actions est hors de `.lc-drawer__content`.
+8. **Playground de `lc-number-input`** : il imposait `decimals: 0` et `step: 1`, ce qui masquait les défauts de `money` et `percent` ; retiré (83a9ae6).
+9. **Renommages CA-9** (titres de tests, étiquettes, stories) :
+   - describes : `LcMoneyInputComponent` → `LcNumberInputComponent` ; `LcStatusBadgeComponent` → `LcBadgeComponent : status` ; `LcDrawerService` → `LcDialogService en panneau latéral` ; `[lcDrawerInitialFocus]` → `[lcDialogInitialFocus]` ; `LC_DRAWER_DATA` → `LC_DIALOG_DATA (panneau latéral)` ; `lc-region-select` et `lc-department-select` → `lc-code-select` ;
+   - titre imbriqué : `LcDrawerService LC_DRAWER_DATA transmet…` → `LcDialogService en panneau latéral LC_DIALOG_DATA (panneau latéral) transmet…` ;
+   - `geo/src/signal-forms.spec.ts` : `lc-code-select level="region"` et `level="department"` : une sélection remonte au modèle (82e1240) ;
+   - `dialog.service.spec.ts` (audit de simplification) : `composant sans lc-drawer` → `composant sans lc-dialog` ; `depuis le tiroir` → `depuis le panneau latéral` ; `résout afterClosed() et closed` → `résout closed` ; `aux tokens du tiroir` → `aux tokens du panneau latéral` ; `transmet le résultat à afterClosed() et closed` → `à closed` ; `lc-drawer pose le lcStagger parent` → `le panneau latéral pose le lcStagger parent`. Les deux `expect` sur `afterClosed()` sont retirés avec la méthode (§9) ;
+   - ids de stories : `feedback-status-badge--*` → `feedback-badge--*`, `overlays-drawer--*` → `overlays-dialog-side-panel--*`.

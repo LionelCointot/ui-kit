@@ -6,8 +6,7 @@ Champs de saisie **géographiques français** : région, département, commune, 
 
 | Composant | Valeur du formulaire | Source |
 |---|---|---|
-| `lc-region-select` | code région (`"84"`) | `geo.api.gouv.fr/regions` |
-| `lc-department-select` | code département (`"69"`, `"2A"`, `"974"`), entrée `regionCode` | `geo.api.gouv.fr/departements` |
+| `lc-code-select` | code officiel : région (`level="region"`, `"84"`) ou département (`level="department"`, `"69"`, `"2A"`, `"974"`, entrée `regionCode`) | `geo.api.gouv.fr/regions` ou `/departements` |
 | `lc-commune-input` | `LcCommune` (code INSEE, codes postaux, département, région), entrée `departmentCode` | `geo.api.gouv.fr/communes` |
 | `lc-address-input` | `LcAddress` (libellé, code postal, code INSEE, département, coordonnées), entrées `kind`, `postalCode`, `cityCode` | `data.geopf.fr/geocodage` (API Adresse) |
 
@@ -19,7 +18,7 @@ bootstrapApplication(AppComponent, { providers: [provideLcGeo()] });
 
 ```html
 <lc-form-field label="Département">
-  <lc-department-select [formField]="form.department" />
+  <lc-code-select level="department" [formField]="form.department" />
 </lc-form-field>
 ```
 
@@ -27,8 +26,8 @@ Sans `provideLcGeo()`, les champs restent désactivés et une erreur explicite s
 
 ## Vie privée
 
-- **Régions et départements** : une requête de **liste complète** par session (`GET /regions` pour `lc-region-select`,
-  `GET /departements` seule pour `lc-department-select`), partagée entre tous les champs, puis filtrage **local**. **Aucun texte saisi n'est envoyé.**
+- **Régions et départements (`lc-code-select`)** : une requête de **liste complète** par session (`GET /regions` pour `lc-code-select` en `region`,
+  `GET /departements` seule en `department`), partagée entre tous les champs, puis filtrage **local**. **Aucun texte saisi n'est envoyé.**
 - **Communes et adresses** : le **texte tapé est envoyé** à des services publics (API Découpage administratif de la DINUM,
   API Adresse de la Géoplateforme de l'IGN), après 200 ms de pause dans la frappe. À signaler dans la politique de
   confidentialité de l'application.

@@ -1,5 +1,5 @@
 // Vérifications dans un vrai navigateur (Chromium via Playwright) sur le Storybook statique (`npm run build-storybook`) :
-//   node tools/qa/storybook-browser.mjs axe [fragment-d-id ... | --hors-mouvement]   axe-core sur chaque story, thèmes clair et sombre (même page) ; sans argument : stories de mouvement (`--animation`, `qa-motion`) ; `--hors-mouvement` : status-badge, tree-table, slider, theme-builder…
+//   node tools/qa/storybook-browser.mjs axe [fragment-d-id ... | --hors-mouvement]   axe-core sur chaque story, thèmes clair et sombre (même page) ; sans argument : stories de mouvement (`--animation`, `qa-motion`) ; `--hors-mouvement` : badge, tree-table, slider, theme-builder…
 //   node tools/qa/storybook-browser.mjs perf                      temps de rendu des 2 000 lignes de lc-tree-table (CA-K3.5 ; CA-6 de 2026-12-mouvement-complements : médiane des 5 passes < 500 ms, pire < 1 000 ms)
 //   node tools/qa/storybook-browser.mjs treegrid                  clavier complet de lc-tree-table, focus après re-rendu, tri sur 2 000 lignes
 //   node tools/qa/storybook-browser.mjs filter-date               filtre de période de lc-data-table : calendrier dans le menu (CA-P5), panneau 360 px natif (CA-P10b)
@@ -22,7 +22,7 @@ const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 
 /** `axe` sans argument : les stories de mouvement (ce qu'étaient `axe --animation` et `axe qa-motion`). `axe --hors-mouvement` : les stories des autres lots. */
 const MOTION_AXE_FRAGMENTS = ['--animation', 'qa-motion'];
-const NEW_STORY_FRAGMENTS = ['feedback-status-badge', 'data-tree-table', 'navigation-nav-group', 'bar-chart--by-role', 'area-chart--by-role', 'buttons-button--variants', 'forms-slider', 'theme-builder'];
+const NEW_STORY_FRAGMENTS = ['feedback-badge', 'data-tree-table', 'navigation-nav-group', 'bar-chart--by-role', 'area-chart--by-role', 'buttons-button--variants', 'forms-slider', 'theme-builder'];
 
 /** Rendu fini : police chargée, deux images, plus aucune animation finie en cours (les boucles infinies, comme .lc-pulse, ne finissent jamais : ignorées), sinon axe mesure le contraste d'un texte à mi-fondu. */
 async function settled(page) {
@@ -245,9 +245,9 @@ async function dom(browser, base) {
   {
     const context = await browser.newContext({ forcedColors: 'active', viewport: { width: 1100, height: 800 } });
     const page = await context.newPage();
-    await page.goto(`${base}/iframe.html?id=feedback-status-badge--by-kind&viewMode=story`);
-    await page.waitForSelector('lc-status-badge');
-    const borders = await page.locator('lc-status-badge').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderTopColor));
+    await page.goto(`${base}/iframe.html?id=feedback-badge--by-kind&viewMode=story`);
+    await page.waitForSelector('lc-badge');
+    const borders = await page.locator('lc-badge').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderTopColor));
     check('CA-K1.3 forced-colors : bordure du badge visible (non transparente)', borders.length === 6 && borders.every((color) => color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent'), borders.join(' | '));
     await context.close();
   }
@@ -1782,7 +1782,7 @@ const CA5_INDICATORS = '.lc-tabs__indicator, .lc-nav-list__indicator, .lc-segmen
 const CA5_CONTROLS = 'button[lcbutton], button.lc-button, [lcinput], input, textarea, select, .lc-switch__track'; // lc-switch : la piste change de couleur à la bascule (d46, retour d'état) ; le bouton ne fait que se déplacer (`translate`)
 /** Liste blanche de CA-5 : [propriétés, sélecteur de l'élément animé, préfixe du pseudo-élément animé (absent : l'élément lui-même), 'transition' : transitions seulement]. Tout le reste est un écart. */
 /** Stories dont « Rejouer » n'a volontairement aucun effet visible : exemptées de CA-16b, avec la raison (motion-fidelity.mjs marque d17 « aucun mouvement »). */
-const REPLAY_NO_EFFECT = new Map([['feedback-status-badge--animation', 'd17 lc-status-badge : aucun mouvement, le rejeu ne change rien de visible (voulu)']]);
+const REPLAY_NO_EFFECT = new Map([['feedback-badge--animation', 'd17 lc-badge [status] : aucun mouvement, le rejeu ne change rien de visible (voulu)']]);
 const CA5_ALLOW = [
   [['color', 'backgroundColor', 'borderColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'], CA5_CONTROLS, undefined, 'transition'], // retour d'état des contrôles (survol, focus, appui)
   [['color'], '.lc-flash'], // lcFlash : l'hôte porte `lc-flash` (contrat fixé par la QA de T5, tools/qa/count-flash-browser.mjs)

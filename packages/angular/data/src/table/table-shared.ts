@@ -24,13 +24,19 @@ export function cellClass(column: Pick<LcTableColumn<unknown>, 'format' | 'align
   return `lc-table__cell lc-table__cell--${columnAlign(column)}${sticky}`;
 }
 
+/** Valeur d'une cellule : `value(row)`, sinon `row[id]`. */
+export function columnValue<T>(column: { readonly id?: string; readonly value?: (row: T) => unknown }, row: T): unknown {
+  if (column.value) return column.value(row);
+  return column.id === undefined ? undefined : (row as Record<string, unknown> | null | undefined)?.[column.id];
+}
+
 /** Texte affiché d'une cellule : valeur de la colonne formatée. */
 export function cellText<T>(
   formatter: { format(value: unknown, format?: LcValueFormat): string },
-  column: { readonly value?: (row: T) => unknown; readonly format?: LcValueFormat },
+  column: { readonly id?: string; readonly value?: (row: T) => unknown; readonly format?: LcValueFormat },
   row: T,
 ): string {
-  return formatter.format(column.value?.(row), column.format);
+  return formatter.format(columnValue(column, row), column.format);
 }
 
 /**
@@ -40,8 +46,8 @@ export function cellText<T>(
  */
 export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef): void {
   if (typeof ResizeObserver === 'undefined' || typeof matchMedia !== 'function') return;
-  // Même seuil que table.component.css (37.5rem).
-  const narrow = matchMedia('(max-width: 37.5rem)');
+  // Même seuil que table.component.css (599.98px).
+  const narrow = matchMedia('(max-width: 599.98px)');
   const token = '--lc-table-sticky-start-size';
   const cell = () => host.querySelector<HTMLElement>(host.classList.contains('lc-table--selectable') ? 'thead th:nth-child(2)' : 'thead th:first-child');
   const observer = new ResizeObserver(() => {

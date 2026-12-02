@@ -1,24 +1,23 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LcDepartmentSelectComponent } from './department-select.component';
-import { LcRegionSelectComponent } from './region-select.component';
+import { LcCodeSelectComponent } from './code-select.component';
 import { LcGeoDataSource } from '../geo-data-source';
 import { provideLcGeo } from '../provide-lc-geo';
 import { FAKE_DEPARTMENTS, FakeGeoDataSource } from '../testing/fake-geo-data-source';
-import type { LcDepartment } from '../geo.types';
+import type { LcDepartment, LcRegion } from '../geo.types';
 
 @Component({
-  imports: [LcDepartmentSelectComponent, LcRegionSelectComponent],
+  imports: [LcCodeSelectComponent],
   template: `
-    <lc-department-select ariaLabel="Département" [(value)]="department" [regionCode]="region()" (selectionChange)="changes.push($event)" />
-    <lc-region-select ariaLabel="Région" [(value)]="regionValue" />
+    <lc-code-select level="department" ariaLabel="Département" [(value)]="department" [regionCode]="region()" (selectionChange)="changes.push($event)" />
+    <lc-code-select level="region" ariaLabel="Région" [(value)]="regionValue" />
   `,
 })
 class GeoHostComponent {
   readonly department = signal<string | null>(null);
   readonly regionValue = signal<string | null>(null);
   readonly region = signal<string | null>(null);
-  readonly changes: (LcDepartment | null)[] = [];
+  readonly changes: (LcRegion | LcDepartment | null)[] = [];
 }
 
 describe('champs géographiques (code officiel)', () => {
@@ -178,6 +177,20 @@ describe('champs géographiques (code officiel)', () => {
   });
 });
 
+describe('lc-code-select : regionCode avec level="region"', () => {
+  it('est ignoré avec un avertissement en développement', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({ providers: [{ provide: LcGeoDataSource, useValue: new FakeGeoDataSource() }] });
+    const fixture = TestBed.createComponent(LcCodeSelectComponent);
+    fixture.componentRef.setInput('level', 'region');
+    fixture.componentRef.setInput('regionCode', '84');
+    await fixture.whenStable();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('[lc-code-select]'));
+    fixture.destroy();
+    vi.restoreAllMocks();
+  });
+});
+
 describe('champs géographiques sans source', () => {
   it('sans provideLcGeo : erreur explicite en développement, champ désactivé', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -200,8 +213,8 @@ describe('chargement partagé entre champs (source officielle)', () => {
       return new Response(JSON.stringify([{ code: '69', nom: 'Rhône', codeRegion: '84' }]), { status: 200 });
     });
     @Component({
-      imports: [LcDepartmentSelectComponent],
-      template: `<lc-department-select ariaLabel="A" /><lc-department-select ariaLabel="B" /><lc-department-select ariaLabel="C" />`,
+      imports: [LcCodeSelectComponent],
+      template: `<lc-code-select level="department" ariaLabel="A" /><lc-code-select level="department" ariaLabel="B" /><lc-code-select level="department" ariaLabel="C" />`,
     })
     class TripleComponent {}
     TestBed.configureTestingModule({ providers: [provideLcGeo()] });

@@ -1,4 +1,12 @@
 {
+ "breakpoints-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-6 [J1f-1] ${…} px : la police par défaut du navigateur est bien réglée (témoin)",
+   "CA-6 [J1f-1] ${…} px de police, 800 px de large : lc-data-table n'est pas en cartes (entonnoirs de filtre présents)",
+   "CA-6 [J1f-1] ${…} px de police, 800 px de large : un dialogue s'ouvre en carte, pas en feuille"
+  ]
+ },
  "cadre-telephone-browser.mjs": {
   "fixes": [
    "CT-CA-8 button[lcNavItem] déplié : icône et libellé visibles",

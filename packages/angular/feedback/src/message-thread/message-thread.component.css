@@ -120,12 +120,12 @@
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-message-thread-system-rule-color, var(--lc-sys-color-border));
 }
 
-.lc-message-thread__rule lc-status-badge {
+.lc-message-thread__rule lc-badge {
   flex: 0 1 auto;
   min-inline-size: 0;
 }
 
-.lc-message-thread__rule lc-status-badge time {
+.lc-message-thread__rule lc-badge time {
   margin-inline-start: var(--lc-sys-space-2);
 }
 

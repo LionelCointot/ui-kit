@@ -137,6 +137,61 @@
   --_border: var(--lc-sys-color-highlight);
 }
 
+/* Mode `status` : icône et libellé, couleurs de conteneur par rôle ; le libellé passe à la ligne. */
+:host(.lc-badge--status) {
+  --_bg: var(--lc-badge-status-neutral-bg, var(--lc-sys-color-surface-sunken));
+  --_fg: var(--lc-badge-status-neutral-fg, var(--lc-sys-color-on-surface));
+
+  padding-block: var(--lc-sys-space-1);
+  font-size: var(--lc-badge-status-font-size, var(--lc-sys-font-size-sm));
+  white-space: normal;
+}
+
+:host(.lc-badge--status.lc-badge--small) {
+  padding-block: 0;
+  padding-inline: var(--lc-sys-space-2);
+  font-size: var(--lc-badge-status-font-size-sm, var(--lc-sys-font-size-xs));
+}
+
+:host(.lc-badge--status.lc-badge--large) {
+  font-size: var(--lc-badge-status-font-size-lg, var(--lc-sys-font-size-md));
+}
+
+:host(.lc-badge--status-success) {
+  --_bg: var(--lc-badge-status-success-bg, var(--lc-sys-color-success-container));
+  --_fg: var(--lc-badge-status-success-fg, var(--lc-sys-color-on-success-container));
+}
+
+:host(.lc-badge--status-error) {
+  --_bg: var(--lc-badge-status-error-bg, var(--lc-sys-color-error-container));
+  --_fg: var(--lc-badge-status-error-fg, var(--lc-sys-color-on-error-container));
+}
+
+:host(.lc-badge--status-warning) {
+  --_bg: var(--lc-badge-status-warning-bg, var(--lc-sys-color-warning-container));
+  --_fg: var(--lc-badge-status-warning-fg, var(--lc-sys-color-on-warning-container));
+}
+
+:host(.lc-badge--status-highlight) {
+  --_bg: var(--lc-badge-status-highlight-bg, var(--lc-sys-color-highlight-container));
+  --_fg: var(--lc-badge-status-highlight-fg, var(--lc-sys-color-on-highlight-container));
+}
+
+:host(.lc-badge--status-info) {
+  --_bg: var(--lc-badge-status-info-bg, var(--lc-sys-color-info-container));
+  --_fg: var(--lc-badge-status-info-fg, var(--lc-sys-color-on-info-container));
+}
+
+.lc-badge__icon {
+  flex: none;
+}
+
+.lc-badge__label {
+  min-width: 0;
+  /* Passe à la ligne : le texte entier reste lisible au clavier et au toucher. */
+  overflow-wrap: anywhere;
+}
+
 @media (forced-colors: active) {
   :host {
     border-color: CanvasText;

@@ -5,10 +5,10 @@ import { LcDataTableComponent, type LcDataColumn, type LcTableQuery } from '@lio
 interface Row { id: number; name: string; cat: string; zone: string; date: string }
 const ROWS: readonly Row[] = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, name: `Demande ${i + 1}`, cat: i % 4 === 0 ? 'Alpha' : 'Beta', zone: i % 2 === 0 ? 'Nord' : 'Sud', date: `2026-11-${String(i + 1).padStart(2, '0')}` }));
 const COLUMNS: readonly LcDataColumn<Row>[] = [
-  { key: 'name', label: 'Objet', sortable: true, value: (row) => row.name },
-  { key: 'cat', label: 'Catégorie', value: (row) => row.cat, filter: { type: 'multi' } },
-  { key: 'zone', label: 'Zone', value: (row) => row.zone, filter: { type: 'multi' } },
-  { key: 'date', label: 'Reçue le', value: (row) => row.date, filter: { type: 'dateRange' } },
+  { id: 'name', header: 'Objet', sortable: true, value: (row) => row.name },
+  { id: 'cat', header: 'Catégorie', value: (row) => row.cat, filter: { type: 'multi' } },
+  { id: 'zone', header: 'Zone', value: (row) => row.zone, filter: { type: 'multi' } },
+  { id: 'date', header: 'Reçue le', value: (row) => row.date, filter: { type: 'dateRange' } },
 ];
 
 /** Preuve Chromium du mouvement (specs 2026-11-mouvement T6 et 2026-12-mouvement-v2 T7) : 14 lignes ; `place: bottom` pousse le tableau en bas de l'écran (menu au-dessus). Émissions dans `window.__emitted`.

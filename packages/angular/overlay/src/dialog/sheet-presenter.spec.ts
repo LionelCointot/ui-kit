@@ -1,9 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
-import { LcDrawerComponent } from '../drawer/drawer.component';
-import { LcDrawerRef } from '../drawer/drawer-ref';
-import { LcDrawerService } from '../drawer/drawer.service';
 import { LcDialogComponent } from './dialog.component';
 import { LcDialogRef } from './dialog-ref';
 import { LcDialogService } from './dialog.service';
@@ -16,13 +13,13 @@ class RenameComponent {
   readonly ref = inject<LcDialogRef<string>>(LcDialogRef);
 }
 
-@Component({ imports: [LcDrawerComponent], template: `<lc-drawer title="Détail"><button id="drawer-ok" (click)="ref.close('fait')">Fait</button></lc-drawer>` })
+@Component({ imports: [LcDialogComponent], template: `<lc-dialog title="Détail"><button id="drawer-ok" (click)="ref.close('fait')">Fait</button></lc-dialog>` })
 class DetailComponent {
-  readonly ref = inject<LcDrawerRef<string>>(LcDrawerRef);
+  readonly ref = inject<LcDialogRef<string>>(LcDialogRef);
 }
 
 const phone = (width: number) =>
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: /min-width:\s*48em/.test(query) ? width >= 768 : false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: /min-width:\s*768px/.test(query) ? width >= 768 : false, addEventListener() {}, removeEventListener() {} }));
 
 async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve));
@@ -85,12 +82,11 @@ describe('présentation en lc-sheet sous 768 px (D-19)', () => {
 
   it('un tiroir s\'ouvre aussi en feuille sous 768 px, avec sa référence de tiroir', async () => {
     phone(360);
-    const ref = TestBed.inject(LcDrawerService).open<DetailComponent, unknown, string>(DetailComponent);
+    const ref = TestBed.inject(LcDialogService).open<DetailComponent, unknown, string>(DetailComponent, { placement: 'end' });
     await settle();
-    expect(document.querySelectorAll('lc-sheet lc-drawer.lc-drawer--in-sheet')).toHaveLength(1);
+    expect(document.querySelectorAll('lc-sheet lc-dialog.lc-dialog--in-sheet')).toHaveLength(1);
     expect(document.querySelector('.lc-sheet__title')!.textContent).toBe('Détail');
-    const after = new Promise((resolve) => ref.afterClosed().subscribe(resolve));
     document.querySelector<HTMLButtonElement>('#drawer-ok')!.click();
-    await expect(after).resolves.toBe('fait');
+    await expect(ref.closed).resolves.toBe('fait');
   });
 });

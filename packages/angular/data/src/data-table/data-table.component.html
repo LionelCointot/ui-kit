@@ -8,9 +8,9 @@
     <label class="lc-data-table__hidden" [for]="uid + '-sort'">{{ text.sort }}</label>
     <select class="lc-select lc-data-table__sort-select" [id]="uid + '-sort'" (change)="onSortSelect($any($event.target).value)">
       <option value="" [selected]="sortValue() === ''">{{ text.defaultOrder }}</option>
-      @for (column of sortableColumns(); track column.key) {
-        <option [value]="column.key + ':asc'" [selected]="sortValue() === column.key + ':asc'">{{ text.sortOption(column.label, 'asc') }}</option>
-        <option [value]="column.key + ':desc'" [selected]="sortValue() === column.key + ':desc'">{{ text.sortOption(column.label, 'desc') }}</option>
+      @for (column of sortableColumns(); track column.id) {
+        <option [value]="column.id + ':asc'" [selected]="sortValue() === column.id + ':asc'">{{ text.sortOption(column.header, 'asc') }}</option>
+        <option [value]="column.id + ':desc'" [selected]="sortValue() === column.id + ':desc'">{{ text.sortOption(column.header, 'desc') }}</option>
       }
     </select>
   }
@@ -34,10 +34,10 @@
         @for (chip of chipViews(); track chip.key) {
           <li class="lc-data-table__chip" (animate.leave)="fadeOutChip($event)">
             <button type="button" class="lc-data-table__chip-edit" [id]="uid + '-chip-' + chip.key"
-              [attr.aria-label]="text.editFilter(chip.column.label, chip.summary)" (click)="editChip(chip.column)">
+              [attr.aria-label]="text.editFilter(chip.column.header, chip.summary)" (click)="editChip(chip.column)">
               <span class="lc-data-table__chip-key">{{ chip.label }} :</span><span class="lc-data-table__chip-value">{{ chip.shortSummary }}</span>
             </button>
-            <button type="button" class="lc-data-table__chip-remove" [attr.aria-label]="text.removeFilter(chip.column.label)" (click)="removeChip(chip.key)">
+            <button type="button" class="lc-data-table__chip-remove" [attr.aria-label]="text.removeFilter(chip.column.header)" (click)="removeChip(chip.key)">
               <lc-icon name="x" />
             </button>
           </li>
@@ -57,27 +57,27 @@
   <table class="lc-data-table__table" [style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
     <caption class="lc-data-table__caption" [class.lc-data-table__hidden]="captionHidden()">{{ captionText() }}</caption>
     <colgroup>
-      @for (column of columns(); track column.key) {
+      @for (column of columns(); track column.id) {
         <col [class.lc-data-table__card-only]="column.cardOnly" [style.inline-size]="column.width ?? null" />
       }
     </colgroup>
     <thead>
       <tr>
-        @for (header of headers(); track header.column.key) {
+        @for (header of headers(); track header.column.id) {
           <th scope="col" [class]="'lc-data-table__cell lc-data-table__cell--' + align(header.column)" [class.lc-data-table__card-only]="header.column.cardOnly"
             [class.lc-data-table__th--filtered]="header.active" [attr.aria-sort]="header.ariaSort">
             <!-- Seul le début du libellé peut passer à la ligne : le dernier mot, l'icône de tri et l'entonnoir restent ensemble
                  (un bouton ne se coupe pas : le début du libellé est hors du bouton de tri, cliquable aussi à la souris). -->
             @if (header.column.sortable) {
               <span class="lc-data-table__th-head lc-data-table__th-head--sortable" (click)="toggleSort(header.column)">{{ header.labelHead }}</span><button type="button" class="lc-data-table__sort"
-                [attr.tabindex]="narrow() ? -1 : null" [attr.aria-label]="header.column.label + text.sortHint(header.sortState)" (click)="toggleSort(header.column)">{{ header.labelTail }}<lc-icon [name]="header.sortIcon" /></button>
+                [attr.tabindex]="narrow() ? -1 : null" [attr.aria-label]="header.column.header + text.sortHint(header.sortState)" (click)="toggleSort(header.column)">{{ header.labelTail }}<lc-icon [name]="header.sortIcon" /></button>
             } @else {
               <span class="lc-data-table__th-head">{{ header.labelHead }}</span>{{ header.labelTail }}
             }
             @if (header.column.filter && !narrow()) {
-                <button type="button" class="lc-data-table__funnel" [class.lc-data-table__funnel--on]="header.active" [id]="uid + '-funnel-' + header.column.key"
-                  aria-haspopup="dialog" [attr.aria-expanded]="menuColumn()?.key === header.column.key"
-                  [attr.aria-controls]="menuColumn()?.key === header.column.key ? uid + '-menu' : null"
+                <button type="button" class="lc-data-table__funnel" [class.lc-data-table__funnel--on]="header.active" [id]="uid + '-funnel-' + header.column.id"
+                  aria-haspopup="dialog" [attr.aria-expanded]="menuColumn()?.id === header.column.id"
+                  [attr.aria-controls]="menuColumn()?.id === header.column.id ? uid + '-menu' : null"
                   [attr.aria-label]="header.funnelLabel" [lcTooltip]="header.funnelTip" (click)="toggleMenu(header.column, $any($event.currentTarget))">
                   <lc-icon name="funnel" />
                 </button>
@@ -136,10 +136,10 @@
 
 <!-- Cellules d'une ligne -->
 <ng-template #rowCells let-row>
-  @for (column of columns(); track column.key; let first = $first) {
+  @for (column of columns(); track column.id; let first = $first) {
     <td [class]="'lc-data-table__cell lc-data-table__cell--' + align(column)" [class.lc-data-table__card-only]="column.cardOnly"
-      [class.lc-data-table__title]="first" [attr.data-label]="first || column.cardOnly ? null : column.label">
-      @if (cellTemplates().get(column.key); as template) {
+      [class.lc-data-table__title]="first" [attr.data-label]="first || column.cardOnly ? null : column.header">
+      @if (cellTemplates().get(column.id); as template) {
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: row, column: $any(column) }" />
       } @else {
         {{ cellText(column, row) }}
@@ -156,14 +156,14 @@
     <div class="lc-data-table__menu" role="dialog" aria-modal="false" tabindex="-1" cdkTrapFocus [id]="uid + '-menu'"
       [attr.aria-labelledby]="uid + '-menu-title'" [attr.aria-busy]="menuFilter.loading() || null">
       <div class="lc-data-table__menu-head">
-        <h2 class="lc-data-table__menu-title" [id]="uid + '-menu-title'">{{ text.menuTitle(column.label) }}</h2>
+        <h2 class="lc-data-table__menu-title" [id]="uid + '-menu-title'">{{ text.menuTitle(column.header) }}</h2>
         @if (column.filter?.type === 'multi') {
           <p>{{ text.multiHint }}</p>
         }
       </div>
       <lc-column-filter #menuFilter class="lc-data-table__menu-body" [column]="column" [source]="dataSource()" [context]="query()"
         [applied]="activeColumns().includes(column)" [idPrefix]="uid + '-menu'" [(value)]="menuDraft"
-        (submitted)="applyMenu()" (valuesLoaded)="rememberLabels(column.key, $event)" />
+        (submitted)="applyMenu()" (valuesLoaded)="rememberLabels(column.id, $event)" />
       <div class="lc-data-table__menu-foot">
         <button lcButton type="button" fillMode="outline" themeColor="neutral" [disabled]="!menuCanClear()" (click)="clearMenu()">{{ text.clear }}</button>
         <button lcButton type="button" [disabled]="!menuFilter.canApply()" (click)="applyMenu()">{{ text.apply }}</button>
@@ -176,26 +176,26 @@
 <lc-sheet [(open)]="panelVisible" [title]="text.filters(0)" [closeText]="labels.cancel" (closed)="onPanelClosed()">
   @if (panelOpen()) {
     <div class="lc-data-table__panel-body">
-      @for (section of panelSections(); track section.column.key) {
+      @for (section of panelSections(); track section.column.id) {
         <section class="lc-data-table__section">
           <h3 class="lc-data-table__section-title">
             <button type="button" class="lc-data-table__section-toggle" [attr.aria-expanded]="section.open"
-              [attr.aria-controls]="uid + '-section-' + section.column.key" (click)="toggleSection(section.column.key)">
-              <span>{{ section.column.label }}
+              [attr.aria-controls]="uid + '-section-' + section.column.id" (click)="toggleSection(section.column.id)">
+              <span>{{ section.column.header }}
                 <span class="lc-data-table__section-summary" [class.lc-data-table__section-summary--on]="section.active">{{ section.summary }}</span>
               </span>
               <lc-icon name="chevron-down" />
             </button>
           </h3>
           <div class="lc-data-table__section-body" [class.lc-data-table__section-body--open]="section.open"
-            [id]="uid + '-section-' + section.column.key" [attr.inert]="section.open ? null : ''">
+            [id]="uid + '-section-' + section.column.id" [attr.inert]="section.open ? null : ''">
             <div class="lc-data-table__section-clip">
               <div class="lc-data-table__section-content">
                 @if (section.rendered) {
                   <lc-column-filter lcNativeDatePicker [column]="section.column" [source]="dataSource()" [context]="panelQuery()" [autofocus]="false"
-                    [applied]="activeColumns().includes(section.column)" [idPrefix]="uid + '-panel-' + section.column.key"
-                    [value]="panelDraft()[section.column.key]" (valueChange)="setDraft(section.column.key, $event)"
-                    (valuesLoaded)="rememberLabels(section.column.key, $event)" />
+                    [applied]="activeColumns().includes(section.column)" [idPrefix]="uid + '-panel-' + section.column.id"
+                    [value]="panelDraft()[section.column.id]" (valueChange)="setDraft(section.column.id, $event)"
+                    (valuesLoaded)="rememberLabels(section.column.id, $event)" />
                 }
               </div>
             </div>

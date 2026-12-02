@@ -10,7 +10,7 @@ import {
   type LcDataColumn, type LcDescriptionItem,
 } from '@lionelcointot/ui-angular/data';
 import {
-  LcEmptyStateComponent, LcProgressBarComponent, LcStatusBadgeComponent, LcToastOutletComponent, LcToastService, type LcStatusBadgeKind,
+  LcEmptyStateComponent, LcProgressBarComponent, LcBadgeComponent, LcToastOutletComponent, LcToastService, type LcStatusBadgeKind,
 } from '@lionelcointot/ui-angular/feedback';
 import { LcInputDirective, LcFormFieldComponent, LcSegmentedControlComponent, LcSwitchComponent } from '@lionelcointot/ui-angular/forms';
 import {
@@ -69,7 +69,7 @@ class DemoStore {
 @Component({
   imports: [
     LcPageComponent, LcGridComponent, LcCardComponent, LcCardHeaderComponent, LcKpiCardComponent, LcProgressBarComponent, LcBarChartComponent,
-    LcActivityFeedComponent, LcActivityItemComponent, LcAvatarComponent, LcStatusBadgeComponent,
+    LcActivityFeedComponent, LcActivityItemComponent, LcAvatarComponent, LcBadgeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -107,7 +107,7 @@ class DemoStore {
                 <div style="display:flex;align-items:center;gap:var(--lc-sys-space-3)">
                   <lc-avatar [name]="person.name" />
                   <span style="flex:1">{{ person.name }}<br /><small style="color:var(--lc-sys-color-on-surface-muted)">{{ person.role }}</small></span>
-                  <lc-status-badge [kind]="person.kind" size="small">{{ person.state }}</lc-status-badge>
+                  <lc-badge [status]="person.kind" size="small">{{ person.state }}</lc-badge>
                 </div>
               }
             </div>
@@ -127,7 +127,7 @@ class DashboardPageComponent {
 
 @Component({
   imports: [
-    LcPageComponent, LcDataTableComponent, LcCellDirective, LcStatusBadgeComponent, LcButtonComponent, LcIconComponent,
+    LcPageComponent, LcDataTableComponent, LcCellDirective, LcBadgeComponent, LcButtonComponent, LcIconComponent,
     LcEmptyStateComponent, LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -138,7 +138,7 @@ class DashboardPageComponent {
           <ng-template lcCell="title" let-row>
             <button lcButton type="button" fillMode="flat" themeColor="neutral" size="small" [attr.data-task]="row.id" (click)="open(row)">{{ row.title }}</button>
           </ng-template>
-          <ng-template lcCell="status" let-row><lc-status-badge [kind]="statuses[row.status].kind" size="small">{{ statuses[row.status].label }}</lc-status-badge></ng-template>
+          <ng-template lcCell="status" let-row><lc-badge [status]="statuses[row.status].kind" size="small">{{ statuses[row.status].label }}</lc-badge></ng-template>
           <ng-template lcCell="actions" let-row>
             <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" size="small" [attr.data-menu]="row.id" [lcMenuTriggerFor]="menu" [attr.aria-label]="'Actions : ' + row.title">
               <lc-icon name="ellipsis-vertical" />
@@ -164,11 +164,11 @@ class ListPageComponent {
   protected readonly statuses = STATUS;
   protected readonly trackBy = (task: Task) => task.id;
   protected readonly columns: LcDataColumn<Task>[] = [
-    { key: 'title', label: 'Tâche', minWidth: '12rem', sortable: true, value: (task) => task.title },
-    { key: 'domain', label: 'Domaine', width: '8rem', value: (task) => task.domain, filter: { type: 'multi' } },
-    { key: 'status', label: 'Statut', width: '8rem', value: (task) => task.status, filter: { type: 'multi', format: (value) => STATUS[value as Status].label, order: ['progress', 'late', 'done'] } },
-    { key: 'owner', label: 'Responsable', width: '8rem', sortable: true, value: (task) => task.owner, filter: { type: 'multi' } },
-    { key: 'actions', label: 'Actions', width: '4rem', cardOnly: false },
+    { id: 'title', header: 'Tâche', minWidth: '12rem', sortable: true, value: (task) => task.title },
+    { id: 'domain', header: 'Domaine', width: '8rem', value: (task) => task.domain, filter: { type: 'multi' } },
+    { id: 'status', header: 'Statut', width: '8rem', value: (task) => task.status, filter: { type: 'multi', format: (value) => STATUS[value as Status].label, order: ['progress', 'late', 'done'] } },
+    { id: 'owner', header: 'Responsable', width: '8rem', sortable: true, value: (task) => task.owner, filter: { type: 'multi' } },
+    { id: 'actions', header: 'Actions', width: '4rem', cardOnly: false },
   ];
 
   protected open(task: Task): void {

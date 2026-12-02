@@ -3,7 +3,7 @@
 // Story attendue, dans packages/angular/data/src/stories/reloading.qa.stories.ts (titre « QA/Motion/Reloading ») :
 //   qa-motion-reloading--tous : en `stale` permanent, `lc-kpi-card` (sparkline en `lcKpiVisual`) et sept `lc-kpi-card[data-color]` pleines (une par couleur), `lc-table`, `lc-tree-table`,
 //   `lc-description-list`, `lc-timeline-bar`, `lc-message-thread` (une bulle reçue, une bulle envoyée) et `lc-line-chart`.
-//   qa-motion-reloading--modele : `lc-table#qa-template-table` dont la colonne `status` est une cellule à modèle (`lc-status-badge` et un bloc `.qa-block`), `stale` vrai au départ, `button#qa-stale-toggle`.
+//   qa-motion-reloading--modele : `lc-table#qa-template-table` dont la colonne `status` est une cellule à modèle (`lc-badge` et un bloc `.qa-block`), `stale` vrai au départ, `button#qa-stale-toggle`.
 // Contraste : une zone marquée passe de la couleur du texte (`ink`) à `--lc-shimmer-peak` ; les deux couleurs et leur mélange à 50 % (milieu de la transition) doivent tenir 4,5:1 sur le fond réel de la zone,
 // ce qui borne tout pixel du passage. Relayout : compteur `LayoutCount` de Chromium (CDP) pendant 1,5 s d'animation.
 import path from 'node:path';
@@ -146,7 +146,7 @@ try {
       const page = await open(theme, false, { story: 'modele' });
       const read = () => page.evaluate((shimmer) => {
         const cell = document.querySelector('#qa-template-table tbody td:nth-child(3)');
-        const badge = cell.querySelector('lc-status-badge'), note = cell.querySelector('.qa-note');
+        const badge = cell.querySelector('lc-badge'), note = cell.querySelector('.qa-note');
         return { html: cell.innerHTML, stale: document.querySelector('#qa-template-table').classList.contains('lc-reloading'), marked: cell.querySelectorAll('.lc-reloading__value').length,
           animations: cell.getAnimations({ subtree: true }).filter((a) => a.animationName === shimmer).length,
           colors: [getComputedStyle(cell.querySelector('.qa-block')).color, getComputedStyle(badge).color, getComputedStyle(badge).backgroundColor, getComputedStyle(note).color, getComputedStyle(note).webkitTextFillColor].join('|') };

@@ -1,6 +1,6 @@
 import type { LcStatusBadgeKind } from '../status-icons';
 
-/** Ton d'un repère : les rôles de `lc-status-badge`. */
+/** Ton d'un repère : les rôles de `lc-badge [status]`. */
 export type LcThreadTone = LcStatusBadgeKind;
 
 /** Pièce jointe d'un message du fil ; `previewUrl` est filtrée avant affichage (`isSafePreviewUrl`). */

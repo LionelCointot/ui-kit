@@ -53,6 +53,7 @@ type Args = LcDialogComponent & Required<Pick<LcDialogConfig<unknown>, 'size' | 
 /**
  * Modal dialog opened by `LcDialogService.open(Component, config)`: focus is trapped then restored, Escape closes the top dialog.
  * The opened component places `lc-dialog` in its template for the title, body and actions; `LcDialogService.confirm()` covers the yes/no case.
+ * `placement: 'start' | 'end'` opens a side panel instead of the centred card (see the "Dialog side panel" page).
  *
  * Import: `import { LcDialogComponent, LcDialogService } from '@lionelcointot/ui-angular/overlay';`
  */

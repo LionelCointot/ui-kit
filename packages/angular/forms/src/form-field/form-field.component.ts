@@ -8,7 +8,7 @@ import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFieldStateLike, LcFormFieldCont
  *
  * @example
  * <lc-form-field label="Montant" [state]="form.amount()" [errors]="serverErrors.amount">
- *   <lc-money-input [formField]="form.amount" />
+ *   <lc-number-input format="money" [formField]="form.amount" />
  * </lc-form-field>
  */
 @Component({

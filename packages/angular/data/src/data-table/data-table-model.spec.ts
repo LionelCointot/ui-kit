@@ -15,11 +15,11 @@ const tickets: readonly Ticket[] = [
 ];
 
 const columns: readonly LcDataColumn<Ticket>[] = [
-  { key: 'name', label: 'Objet', value: (row) => row.name, filter: { type: 'text', label: 'Contient' } },
-  { key: 'state', label: 'État', value: (row) => row.state, filter: { type: 'multi' } },
-  { key: 'date', label: 'Reçue le', value: (row) => row.date, filter: { type: 'dateRange' } },
+  { id: 'name', header: 'Objet', value: (row) => row.name, filter: { type: 'text', label: 'Contient' } },
+  { id: 'state', header: 'État', value: (row) => row.state, filter: { type: 'multi' } },
+  { id: 'date', header: 'Reçue le', value: (row) => row.date, filter: { type: 'dateRange' } },
   {
-    key: 'urgent', label: 'Urgence', value: (row) => (row.urgent ? 'oui' : 'non'),
+    id: 'urgent', header: 'Urgence', value: (row) => (row.urgent ? 'oui' : 'non'),
     filter: { type: 'single', options: [{ value: 'urgent', label: 'Urgentes', match: (row) => row.urgent }, { value: 'non', label: 'Non urgentes' }] },
   },
 ];
@@ -80,7 +80,7 @@ describe('data-table-model : valeurs distinctes', () => {
 
   it('colonne inconnue : liste vide ; `format` fournit le libellé', () => {
     expect(localDistinct(tickets, columns, 'nope', query({}))).toEqual([]);
-    const formatted: LcDataColumn<Ticket>[] = [{ key: 'state', label: 'État', value: (row) => row.state, filter: { type: 'multi', format: (v) => v.toUpperCase() } }];
+    const formatted: LcDataColumn<Ticket>[] = [{ id: 'state', header: 'État', value: (row) => row.state, filter: { type: 'multi', format: (v) => v.toUpperCase() } }];
     expect(localDistinct(tickets, formatted, 'state', query({})).find((entry) => entry.value === 'Close')?.label).toBe('CLOSE');
   });
 

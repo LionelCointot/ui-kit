@@ -1,6 +1,6 @@
 /*
  * lc-data-table : sans encapsulation (le menu vit dans un panneau CDK, le SVG des icônes est inséré par lc-icon),
- * toutes les classes sont préfixées `lc-data-table__`. Rupture 48em (768 px), celle du kit.
+ * toutes les classes sont préfixées `lc-data-table__`. Rupture 768 px, celle du kit.
  */
 lc-data-table {
   display: block;
@@ -376,14 +376,14 @@ lc-data-table {
 }
 
 /* ---------- Ordinateur ---------- */
-@media (min-width: 48em) {
+@media (min-width: 768px) {
   .lc-data-table__card-only {
     display: none;
   }
 }
 
 /* ---------- Téléphone : cartes, outils, pastilles ---------- */
-@media (max-width: 47.99em) {
+@media (max-width: 767.98px) {
   .lc-data-table__summary {
     display: none;
   }

@@ -3,7 +3,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vit
 import { LcButtonComponent, type LcThemeColor } from '@lionelcointot/ui-angular';
 import { LcGridComponent } from '@lionelcointot/ui-angular/layout';
 import { LcCellDirective, LcDescriptionListComponent, LcKpiCardComponent, LcTableComponent, LcTimelineBarComponent, LcTreeTableComponent, type LcTableColumn } from '@lionelcointot/ui-angular/data';
-import { LcMessageThreadComponent, LcStatusBadgeComponent, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
+import { LcMessageThreadComponent, LcBadgeComponent, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
 import { LcLineChartComponent, LcSparklineComponent, type LcCartesianData } from '@lionelcointot/ui-angular/charts';
 
 interface Row { id: string; name: string; amount: number; status: string }
@@ -94,12 +94,12 @@ class ReloadingAllComponent {
 @Component({
   selector: 'lc-qa-reloading-template',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LcButtonComponent, LcTableComponent, LcCellDirective, LcStatusBadgeComponent],
+  imports: [LcButtonComponent, LcTableComponent, LcCellDirective, LcBadgeComponent],
   template: `
     <p><button lcButton id="qa-stale-toggle" type="button" (click)="stale.set(!stale())">Basculer</button></p>
     <lc-table id="qa-template-table" caption="Dossiers" [data]="rows" [columns]="columns" [trackBy]="trackBy" [stale]="stale()">
       <ng-template lcCell="status" let-row>
-        <div class="qa-block"><lc-status-badge kind="success">{{ row.status }}</lc-status-badge><p class="qa-note">Note de la ligne {{ row.name }}</p></div>
+        <div class="qa-block"><lc-badge status="success">{{ row.status }}</lc-badge><p class="qa-note">Note de la ligne {{ row.name }}</p></div>
       </ng-template>
     </lc-table>`,
 })

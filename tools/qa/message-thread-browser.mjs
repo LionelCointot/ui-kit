@@ -166,7 +166,7 @@ async function layout() {
     const SYS = 'Demande qualifiée par Marc';
     await put(page, [mk(1), mk(2, { kind: 'system', authorName: 'Marc', text: SYS, s: 60 }), mk(3, { s: 120 })]);
     const r = await page.evaluate((txt) => {
-      const C = Q.content(); const badge = document.querySelector('.lc-message-thread__system lc-status-badge'); // la pastille est la ligne visible ; le texte masqué (sr) est clippé à 1 px
+      const C = Q.content(); const badge = document.querySelector('.lc-message-thread__system lc-badge'); // la pastille est la ligne visible ; le texte masqué (sr) est clippé à 1 px
       const hit = badge && badge.textContent.includes(txt); const tp = badge; const row = badge?.closest('.lc-message-thread__system'); const b = badge && Q.R(badge); const rr = b && { left: b.left, right: b.right };
       return { found: !!hit, leftGap: rr && rr.left - C.left, rightGap: rr && C.right - rr.right, color: tp && getComputedStyle(tp).color, time: !!row?.querySelector('time'), noBdi: !row?.querySelector('bdi'), noAvatar: !row?.querySelector('lc-avatar'), notBubble: !tp?.closest('.lc-message-thread__bubble'), alice: Q.names().filter((x) => x === 'Alice').length, avatars: document.querySelectorAll('lc-avatar').length, marc: Q.names().includes('Marc') };
     }, SYS);

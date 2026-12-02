@@ -10,7 +10,7 @@ import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 // `forms` n'importe pas `overlay` dans le code publié : cette story, qui n'est pas publiée, combine les deux par chemin relatif.
 import { LcDateInputComponent, LC_DATE_PICKER } from '@lionelcointot/ui-angular/forms';
-import { LcDialogComponent, LcDialogService, LcDrawerComponent, LcDrawerService } from '@lionelcointot/ui-angular/overlay';
+import { LcDialogComponent, LcDialogService } from '@lionelcointot/ui-angular/overlay';
 
 @Component({
   selector: 'lc-date-in-dialog-content',
@@ -28,11 +28,11 @@ class DateInDialogContentComponent {
 
 @Component({
   selector: 'lc-date-in-drawer-content',
-  imports: [LcDrawerComponent, LcDateInputComponent],
+  imports: [LcDialogComponent, LcDateInputComponent],
   template: `
-    <lc-drawer title="Date du rapport">
+    <lc-dialog title="Date du rapport">
       <lc-date-input ariaLabel="Date" [(value)]="date" />
-    </lc-drawer>
+    </lc-dialog>
   `,
 })
 class DateInDrawerContentComponent {
@@ -49,20 +49,19 @@ class DateInDrawerContentComponent {
 })
 class DateInOverlayDemoComponent {
   private readonly dialogs = inject(LcDialogService);
-  private readonly drawers = inject(LcDrawerService);
   protected dialog(): void {
     this.dialogs.open(DateInDialogContentComponent, { size: 'small' });
   }
   protected drawer(): void {
-    this.drawers.open(DateInDrawerContentComponent);
+    this.dialogs.open(DateInDrawerContentComponent, { placement: 'end' });
   }
 }
 
 /**
- * A date field (`lc-date-input`) inside a dialog and a drawer: its calendar panel stays above the overlay, traps focus on its own,
+ * A date field (`lc-date-input`) inside a dialog and a side panel (`placement: 'end'`): its calendar panel stays above the overlay, traps focus on its own,
  * and Escape closes the panel before the overlay. Each story opens the overlay and checks this in a real browser.
  *
- * Import: `import { LcDialogService, LcDrawerService } from '@lionelcointot/ui-angular/overlay';` and `import { LcDateInputComponent } from '@lionelcointot/ui-angular/forms';`
+ * Import: `import { LcDialogService } from '@lionelcointot/ui-angular/overlay';` and `import { LcDateInputComponent } from '@lionelcointot/ui-angular/forms';`
  */
 const meta: Meta = {
   title: 'Overlays/Date fields in an overlay',
@@ -117,11 +116,11 @@ export const InADialog: Story = {
   },
 };
 
-/** Real browser: same check inside an `lc-drawer`. */
+/** Real browser: same check inside a side panel (`placement: 'end'`) of `lc-dialog`. */
 export const InADrawer: Story = {
   parameters: fixedExample,
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Ouvrir le tiroir' }));
-    await checkPanelInside('lc-drawer');
+    await checkPanelInside('lc-dialog');
   },
 };

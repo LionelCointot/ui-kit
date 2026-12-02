@@ -13,8 +13,6 @@ import { LC_DATE_PICKER } from '../../../forms/src/date-input/date-picker-mode';
 import { LcDateRangeInputComponent } from '../../../forms/src/date-input/date-range-input.component';
 import { LcDialogComponent } from '../dialog/dialog.component';
 import { LcDialogService } from '../dialog/dialog.service';
-import { LcDrawerComponent } from '../drawer/drawer.component';
-import { LcDrawerService } from '../drawer/drawer.service';
 
 // CA-18 / spec §6 (période) : dans un dialogue et dans un tiroir du kit, Échap ferme le panneau de période seul.
 
@@ -30,8 +28,8 @@ class DialogContentComponent {
 }
 @Component({
   selector: 'lc-qa-range-drawer',
-  imports: [LcDrawerComponent, LcDateRangeInputComponent],
-  template: `<lc-drawer title="Période du rapport"><lc-date-range-input ariaLabel="Période" [(value)]="range" /></lc-drawer>`,
+  imports: [LcDialogComponent, LcDateRangeInputComponent],
+  template: `<lc-dialog title="Période du rapport"><lc-date-range-input ariaLabel="Période" [(value)]="range" /></lc-dialog>`,
 })
 class DrawerContentComponent {
   protected readonly range = signal<LcDateInterval>(START);
@@ -44,12 +42,11 @@ class DrawerContentComponent {
 })
 class DemoComponent {
   private readonly dialogs = inject(LcDialogService);
-  private readonly drawers = inject(LcDrawerService);
   protected dialog(): void {
     this.dialogs.open(DialogContentComponent, { size: 'medium' });
   }
   protected drawer(): void {
-    this.drawers.open(DrawerContentComponent);
+    this.dialogs.open(DrawerContentComponent, { placement: 'end' });
   }
 }
 
@@ -99,6 +96,6 @@ export const EchapDansUnDialogue: Story = {
 export const EchapDansUnTiroir: Story = {
   play: async ({ canvasElement }) => {
     await real.click(within(canvasElement).getByRole('button', { name: 'Ouvrir le tiroir' }));
-    await escapeClosesThePanelOnly('lc-drawer');
+    await escapeClosesThePanelOnly('lc-dialog');
   },
 };

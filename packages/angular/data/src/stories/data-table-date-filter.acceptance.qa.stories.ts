@@ -5,8 +5,8 @@ import { LcDataTableComponent, type LcDataColumn, type LcTableQuery } from '@lio
 interface Row { id: number; name: string; date: string }
 const ROWS: readonly Row[] = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, name: `Demande ${i + 1}`, date: `2026-11-${String(i + 1).padStart(2, '0')}` }));
 const COLUMNS: readonly LcDataColumn<Row>[] = [
-  { key: 'name', label: 'Objet', value: (row) => row.name },
-  { key: 'date', label: 'Reçue le', value: (row) => row.date, filter: { type: 'dateRange' } },
+  { id: 'name', header: 'Objet', value: (row) => row.name },
+  { id: 'date', header: 'Reçue le', value: (row) => row.date, filter: { type: 'dateRange' } },
 ];
 
 /** Preuve Chromium (CA-P5, CA-P10b) : mode `auto` du kit (aucun LC_DATE_PICKER fourni) ; les émissions sont lues dans `window.__emitted`. */

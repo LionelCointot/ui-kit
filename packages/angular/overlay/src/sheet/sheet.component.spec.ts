@@ -231,7 +231,7 @@ describe('LcSheetComponent', () => {
       const event = Object.defineProperty(new Event(type, { bubbles: true }), 'isPrimary', { value: true });
       target.dispatchEvent(event);
     };
-    const card = () => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(min-width: 48em)' }));
+    const card = () => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(min-width: 768px)' }));
 
     it('carte : appui et clic sur le fond ferment', async () => {
       card();

@@ -44,6 +44,7 @@
 
 ## Conséquences
 - Le catalogue perd 6 composants. Les consommateurs sont corrigés dans la même passe. Les renommages sont des changements cassants, signalés dans les commits (`!` ou pied `BREAKING CHANGE:`) pour le CHANGELOG.
+- Les jetons suivent le composant fusionné : `--lc-status-badge-*` devient `--lc-badge-status-*` et `--lc-status-badge-radius` devient `--lc-badge-radius`. Les classes et jetons du tiroir (`lc-drawer-*`, `--lc-drawer-*`) restent, car ils nomment la mise en page du panneau latéral.
 - ADR 0007 est amendé : `lc-code-select` (région, département) renvoie un code, et ses filtres sont inchangés.
 - Ajouter un mode à un composant fusionné touche ce seul composant. Ajouter une famille de valeur différente donne un nouveau composant, pas un nouveau mode.
 - Risque : un composant à mode qui grossit au fil des modes. La règle 1 le borne, et la relecture d'architecture l'applique.

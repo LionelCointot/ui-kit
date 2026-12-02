@@ -1,28 +1,63 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, effect, inject, input } from '@angular/core';
-import { LC_LABELS, LcButtonComponent, LcIconComponent, lcUniqueId } from '@lionelcointot/ui-angular';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, effect, inject, input, signal } from '@angular/core';
+import { LC_LABELS, LcButtonComponent, LcIconComponent, LcStaggerBatch, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
 
 /**
- * Mise en page d'un dialogue : titre (relié par aria-labelledby), contenu défilant,
- * actions (`[lcDialogActions]`, bouton principal à droite) et bouton de fermeture si le dialogue est fermable.
+ * Mise en page d'un dialogue, choisie par le `placement` de `LcDialogService.open()` :
+ * - `center` (défaut) : titre (relié par aria-labelledby), contenu défilant, actions (`[lcDialogActions]`, bouton principal à droite)
+ *   et bouton de fermeture si le dialogue est fermable ;
+ * - `start` ou `end` (panneau latéral) : en-tête collant (titre et bouton de fermeture), corps défilant (ombre interne sous l'en-tête
+ *   quand il défile) et pied collant (`[lcDialogActions]`), le contenu en `lcReveal` apparaissant en cascade.
  */
 @Component({
   selector: 'lc-dialog',
-  imports: [LcButtonComponent, LcIconComponent],
+  imports: [LcButtonComponent, LcIconComponent, NgTemplateOutlet],
   template: `
-    <header class="lc-dialog__header">
-      <h2 class="lc-dialog__title" [id]="titleId">{{ title() }}</h2>
-      @if (closable()) {
-        <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" size="small"
-          [attr.aria-label]="labels.close" (click)="close()"><lc-icon name="x" /></button>
-      }
-    </header>
-    <div class="lc-dialog__content"><ng-content /></div>
-    <footer class="lc-dialog__actions"><ng-content select="[lcDialogActions]" /></footer>
+    <ng-template #body><ng-content /></ng-template>
+    <ng-template #actions><ng-content select="[lcDialogActions]" /></ng-template>
+    @if (side()) {
+      <header class="lc-drawer__header" [class.lc-drawer__header--scrolled]="scrolled()">
+        <h2 class="lc-drawer__title" [id]="titleId">{{ title() }}</h2>
+        @if (closable()) {
+          <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" class="lc-drawer__close"
+            [attr.aria-label]="labels.close" (click)="close()"><lc-icon name="x" /></button>
+        }
+      </header>
+      <div class="lc-drawer__content" (scroll)="onScroll($event)"><ng-container [ngTemplateOutlet]="body" /></div>
+      <footer class="lc-drawer__actions"><ng-container [ngTemplateOutlet]="actions" /></footer>
+    } @else {
+      <header class="lc-dialog__header">
+        <h2 class="lc-dialog__title" [id]="titleId">{{ title() }}</h2>
+        @if (closable()) {
+          <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" size="small"
+            [attr.aria-label]="labels.close" (click)="close()"><lc-icon name="x" /></button>
+        }
+      </header>
+      <div class="lc-dialog__content"><ng-container [ngTemplateOutlet]="body" /></div>
+      <footer class="lc-dialog__actions"><ng-container [ngTemplateOutlet]="actions" /></footer>
+    }
   `,
   styleUrl: './dialog.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-dialog', '[class.lc-dialog--in-sheet]': '!!sheetTitle' },
+  // Le contenu en `lcReveal` du panneau latéral apparaît en cascade (rang × décalage des tokens), y compris le contenu projeté ;
+  // centré, le dialogue ne fournit aucun lot : un `lcReveal` retrouve celui d'au-dessus, ou aucun (comme avant la fusion avec le tiroir).
+  providers: [
+    {
+      provide: LcStaggerBatch,
+      useFactory: () => {
+        const placement = inject(LC_DIALOG_CONTEXT, { optional: true })?.placement;
+        return placement === 'start' || placement === 'end' ? new LcStaggerBatch() : inject(LcStaggerBatch, { skipSelf: true, optional: true });
+      },
+    },
+  ],
+  host: {
+    class: 'lc-dialog',
+    '[style.--lc-stagger-pace]': 'side() ? "var(--lc-sys-motion-stagger-normal)" : null',
+    '[class.lc-dialog--side]': '!!side()',
+    '[class.lc-dialog--start]': 'side() === "start"',
+    '[class.lc-dialog--in-sheet]': '!!sheetTitle',
+  },
 })
 export class LcDialogComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -36,7 +71,10 @@ export class LcDialogComponent {
   readonly hideClose = input(false, { transform: booleanAttribute });
 
   protected readonly titleId = this.context?.titleId ?? lcUniqueId('dialog-title');
+  /** Bord du panneau latéral, `null` pour la carte centrée. */
+  protected readonly side = computed(() => (this.context?.placement === 'start' || this.context?.placement === 'end' ? this.context.placement : null));
   protected readonly closable = computed(() => !this.hideClose() && !!this.dialogRef && (this.context?.dismissible ?? true));
+  protected readonly scrolled = signal(false);
 
   constructor() {
     effect(() => this.sheetTitle?.set(this.title()));
@@ -44,5 +82,9 @@ export class LcDialogComponent {
 
   protected close(): void {
     this.dialogRef?.close();
+  }
+
+  protected onScroll(event: Event): void {
+    this.scrolled.set((event.target as HTMLElement).scrollTop > 0);
   }
 }

@@ -16,7 +16,7 @@ const FILES = [
   'packages/angular/styles/ui-angular.css', // CA-R2 : chemin réel (l'ancien n'existait pas)
   // CA-R2 : fichiers touchés par 2026-11-mouvement-ios.md
   'packages/angular/layout/src/disclosure/disclosure.component.css', 'packages/angular/navigation/src/nav-group/nav-group.component.css', 'packages/angular/layout/src/app-shell/app-shell.component.css',
-  'packages/angular/overlay/src/dialog/dialog.component.css', 'packages/angular/overlay/src/drawer/drawer.component.css',
+  'packages/angular/overlay/src/dialog/dialog.component.css',
   ...git('ls-files', 'packages/angular/overlay/src/sheet').split('\n').filter((f) => /\.(css|ts)$/.test(f) && !/\.(spec|stories)\.ts$/.test(f)),
   ...git('ls-files', 'packages/angular/src/lib/button', 'packages/angular/navigation/src/menu', 'packages/angular/forms/src/combobox', 'packages/angular/forms/src/date-input').split('\n').filter((f) => /\.(css|ts)$/.test(f) && !/\.(spec|stories)\.ts$/.test(f)),
 ];

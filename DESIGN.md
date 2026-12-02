@@ -221,7 +221,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 `lc-dialog` (via `LcDialogService.open`) : titre, contenu, pied d'actions (`[lcDialogActions]`, action principale à droite). `LcDialogService.confirm({ destructive: true })` (actions à fort impact seulement) : `role="alertdialog"`, bouton **Annuler** (outline neutre) à gauche et reçoit le focus initial, bouton de confirmation (`error` si destructif) à droite, pas de croix. `lc-menu` + `button[lcMenuItem]` (`icon`, `destructive`, `lc-divider`).
 
 ### Retours d'état
-`lc-alert`, `lc-toast-outlet`, `lc-error-state` (icône `circle-alert`, bouton « Réessayer »), `lc-empty-state`, `lc-skeleton`, `lc-spinner`, `lc-status-badge`.
+`lc-alert`, `lc-toast-outlet`, `lc-error-state` (icône `circle-alert`, bouton « Réessayer »), `lc-empty-state`, `lc-skeleton`, `lc-spinner`, `lc-badge` avec `status`.
 
 ## Do's and Don'ts
 
@@ -237,7 +237,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 - **Don't** laisser un bouton icône sans nom accessible ; un bouton désactivé sans raison lisible.
 - **Don't** écrire de couleur, taille ou durée en dur ; ne pas utiliser `innerHTML` pour des contenus non fiables.
 - **Don't** écrire de durée ni de courbe de mouvement en dur : elles viennent des rôles `--lc-sys-duration-*` et `--lc-sys-easing-*`. Le mouvement n'ajoute jamais d'information, il montre d'où vient et où va un élément ; avec `prefers-reduced-motion`, aucune animation.
-- **Don't** animer `lc-status-badge`, `lc-tooltip`, le survol d'une ligne ou la sélection d'une date : ils changent d'un coup, exprès, pour ne pas distraire d'une information importante.
+- **Don't** animer `lc-badge [status]`, `lc-tooltip`, le survol d'une ligne ou la sélection d'une date : ils changent d'un coup, exprès, pour ne pas distraire d'une information importante.
 - **Exception** : le point « live » (`.lc-pulse`) boucle sans fin : il est décoratif, jamais seul porteur d'information, et le mouvement réduit l'arrête (WCAG 2.2.2).
 
 ## Actions et icônes

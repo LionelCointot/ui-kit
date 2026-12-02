@@ -3,7 +3,7 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAn
 import { LcSheetSample, SHEET_FLICK_WINDOW_MS, sheetShouldDismiss, sheetTranslation } from './sheet-gesture';
 
 /** Mêmes ruptures que le CSS : au-delà du téléphone, la feuille est une carte centrée. */
-const CARD = '(min-width: 48em)';
+const CARD = '(min-width: 768px)';
 const isCard = (): boolean => typeof matchMedia === 'function' && matchMedia(CARD).matches;
 
 /** Hors écran, la carte est à mi-écran (shortcut: distance de la carte propre au composant, à passer en token si un thème doit la régler). */

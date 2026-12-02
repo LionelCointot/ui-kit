@@ -64,7 +64,7 @@ interface ValueOption {
                 [placeholder]="labels.searchValues" [value]="search()" (input)="search.set($any($event.target).value)" />
             </div>
           }
-          <div class="lc-column-filter__list" role="group" [attr.aria-label]="labels.valuesGroup(column().label)" (keydown)="onListKeydown($event)">
+          <div class="lc-column-filter__list" role="group" [attr.aria-label]="labels.valuesGroup(column().header)" (keydown)="onListKeydown($event)">
             @if (visible().length) {
               <label class="lc-column-filter__option lc-column-filter__option--all">
                 <input type="checkbox" class="lc-checkbox" [checked]="allChecked()" [indeterminate]="someChecked()" [tabIndex]="current() === 0 ? 0 : -1"
@@ -112,7 +112,7 @@ interface ValueOption {
       }
       @case ('single') {
         <fieldset class="lc-column-filter__radios">
-          <legend class="lc-column-filter__hidden">{{ column().label }}</legend>
+          <legend class="lc-column-filter__hidden">{{ column().header }}</legend>
           @for (option of singleOptions(); track option.value) {
             <label class="lc-column-filter__option">
               <input type="radio" class="lc-radio" [name]="idPrefix() + '-single'" [checked]="value() === option.value" (change)="value.set(option.value)" />
@@ -160,8 +160,8 @@ export class LcColumnFilterComponent<T> {
     const column = this.column();
     if (column.filter?.type !== 'multi') return undefined;
     const filters = { ...this.context().filters };
-    delete filters[column.key];
-    return { key: column.key, query: { ...this.context(), filters }, source: this.source() };
+    delete filters[column.id];
+    return { key: column.id, query: { ...this.context(), filters }, source: this.source() };
   }, { equal: (a, b) => a?.source === b?.source && JSON.stringify(a?.query) === JSON.stringify(b?.query) && a?.key === b?.key });
 
   protected readonly values = rxResource({
@@ -196,7 +196,7 @@ export class LcColumnFilterComponent<T> {
   protected readonly someChecked = computed(() => this.visibleChecked() > 0 && !this.allChecked());
 
   private readonly rangeField = viewChild(LcDateRangeInputComponent);
-  protected readonly periodLabel = computed(() => `${this.column().label} : ${this.rootLabels.datePeriod.toLowerCase()}`);
+  protected readonly periodLabel = computed(() => `${this.column().header} : ${this.rootLabels.datePeriod.toLowerCase()}`);
   private readonly range = computed<LcDateRange>(() => (isDateRange(this.value()) ? (this.value() as LcDateRange) : {}));
   protected readonly interval = linkedSignal<LcDateRange, LcDateInterval>({
     source: this.range,
@@ -223,7 +223,7 @@ export class LcColumnFilterComponent<T> {
   constructor() {
     effect(() => {
       const status = this.values.status();
-      const label = untracked(() => this.column().label);
+      const label = untracked(() => this.column().header);
       if (status === 'loading' || status === 'reloading') {
         this.announcer.announce(this.labels.announceLoadingValues(label), 'polite');
       } else if (status === 'resolved') {

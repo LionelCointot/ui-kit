@@ -27,7 +27,7 @@ import {
 const REVEAL_ROWS = 8;
 
 /** Sous cette largeur (768 px), le tableau passe en cartes : mêmes ruptures que le CSS. */
-const NARROW = '(max-width: 47.99em)';
+const NARROW = '(max-width: 767.98px)';
 
 /** Menu : sous l'entonnoir, calé à droite puis à gauche ; au-dessus s'il manque de place. */
 const MENU_POSITIONS: ConnectedPosition[] = [
@@ -134,7 +134,7 @@ export class LcDataTableComponent<T> {
 
   protected readonly filterColumns = computed(() => this.columns().filter((column) => column.filter));
   protected readonly sortableColumns = computed(() => this.columns().filter((column) => column.sortable));
-  protected readonly activeColumns = computed(() => this.filterColumns().filter((column) => isFilterActive(this.query().filters[column.key])));
+  protected readonly activeColumns = computed(() => this.filterColumns().filter((column) => isFilterActive(this.query().filters[column.id])));
   /** Libellés des valeurs `multi` reçus de `distinct` (résumés des pastilles et des entonnoirs). */
   private readonly valueLabels = signal<Readonly<Record<string, ReadonlyMap<string, string>>>>({});
 
@@ -147,34 +147,34 @@ export class LcDataTableComponent<T> {
   });
 
   protected readonly headers = computed<readonly HeaderView<T>[]>(() => this.columns().map((column) => {
-    const value = this.query().filters[column.key];
+    const value = this.query().filters[column.id];
     const active = !!column.filter && isFilterActive(value);
     const sort = this.query().sort;
-    const direction = sort?.columnId === column.key ? sort.direction : null;
+    const direction = sort?.columnId === column.id ? sort.direction : null;
     const sortState = direction ?? 'none';
     const summary = active ? this.summary(column, value) : '';
     const state = !active ? null : column.filter?.type === 'multi' ? this.text.valuesChosen((value as readonly string[]).length) : summary;
-    const cut = column.label.lastIndexOf(' ') + 1;
+    const cut = column.header.lastIndexOf(' ') + 1;
     return {
-      column, active, sortState, labelHead: column.label.slice(0, cut), labelTail: column.label.slice(cut),
+      column, active, sortState, labelHead: column.header.slice(0, cut), labelTail: column.header.slice(cut),
       ariaSort: ariaSort(direction),
       sortIcon: sortIcon(direction),
-      funnelLabel: this.text.filterColumn(column.label, state),
+      funnelLabel: this.text.filterColumn(column.header, state),
       funnelTip: active ? this.text.activeFilterTooltip(this.summary(column, value, true)) : this.text.filterTooltip,
     };
   }));
 
   protected readonly chipViews = computed<readonly ChipView<T>[]>(() => this.activeColumns().map((column) => {
-    const value = this.query().filters[column.key];
+    const value = this.query().filters[column.id];
     return {
-      column, key: column.key, label: column.chipLabel ?? column.label,
+      column, key: column.id, label: column.chipLabel ?? column.header,
       summary: this.summary(column, value), shortSummary: this.summary(column, value, true),
     };
   }));
 
   protected readonly captionText = computed(() => {
     if (!this.loaded()) return this.caption(); // ADR 0012 : pas de décompte avant la première réponse
-    const filters = this.chipViews().map((chip) => `${chip.column.label} (${chip.summary})`).join(', ');
+    const filters = this.chipViews().map((chip) => `${chip.column.header} (${chip.summary})`).join(', ');
     return `${this.caption()} : ${this.text.rows(this.count())}, ${this.text.captionFilters(filters || null)}.`;
   });
 
@@ -191,7 +191,7 @@ export class LcDataTableComponent<T> {
   private readonly menuOverlay = viewChild(CdkConnectedOverlay);
   protected readonly menuCanClear = computed(() => {
     const column = this.menuColumn();
-    return !!column && (isFilterActive(this.query().filters[column.key]) || isFilterActive(this.menuDraft()));
+    return !!column && (isFilterActive(this.query().filters[column.id]) || isFilterActive(this.menuDraft()));
   });
 
   // ---------- Panneau (téléphone) ----------
@@ -218,10 +218,10 @@ export class LcDataTableComponent<T> {
   protected readonly panelCount = computed(() => (this.panelResult.hasValue() ? this.panelResult.value().rows.length : null));
   protected readonly panelHasDraft = computed(() => Object.values(this.panelDraft()).some((value) => isFilterActive(value)));
   protected readonly panelSections = computed(() => this.filterColumns().map((column) => {
-    const value = this.panelDraft()[column.key];
+    const value = this.panelDraft()[column.id];
     const active = isFilterActive(value);
-    const open = this.panelSection() === column.key;
-    return { column, open, rendered: open || this.panelOpened().has(column.key), active, summary: active ? this.summary(column, value) : this.text.all };
+    const open = this.panelSection() === column.id;
+    return { column, open, rendered: open || this.panelOpened().has(column.id), active, summary: active ? this.summary(column, value) : this.text.all };
   }));
 
   /** Début de l'annonce faite quand la page demandée arrive (« Filtre État appliqué. ») ; le nombre de lignes la complète. */
@@ -316,7 +316,7 @@ export class LcDataTableComponent<T> {
 
   // ---------- Tri ----------
   protected toggleSort(column: LcDataColumn<T>): void {
-    this.setQuery({ ...this.query(), sort: nextSort(this.query().sort, column.key) });
+    this.setQuery({ ...this.query(), sort: nextSort(this.query().sort, column.id) });
   }
 
   protected onSortSelect(value: string): void {
@@ -329,12 +329,12 @@ export class LcDataTableComponent<T> {
   protected toggleMenu(column: LcDataColumn<T>, button: HTMLElement): void {
     const closing = this.menuElement()?.classList.contains(LC_OVERLAY_CLOSING_CLASS);
     this.menuElement()?.classList.remove(LC_OVERLAY_CLOSING_CLASS);
-    if (this.menuColumn()?.key === column.key) {
+    if (this.menuColumn()?.id === column.id) {
       if (!closing) this.closeMenu(true);
       return;
     }
     this.menuOrigin.set(button);
-    this.menuDraft.set(this.query().filters[column.key]);
+    this.menuDraft.set(this.query().filters[column.id]);
     this.menuColumn.set(column);
     // Le corps du filtre place lui-même le focus sur sa première commande ; sinon (chargement), le focus va sur le menu.
     afterNextRender(() => {
@@ -346,7 +346,7 @@ export class LcDataTableComponent<T> {
   protected closeMenu(returnFocus: boolean): void {
     const column = this.menuColumn();
     if (!column || this.menuElement()?.classList.contains(LC_OVERLAY_CLOSING_CLASS)) return;
-    if (returnFocus) this.focusLater(`${this.uid}-funnel-${column.key}`);
+    if (returnFocus) this.focusLater(`${this.uid}-funnel-${column.id}`);
     // Fondu de sortie : la colonne reste affichée jusqu'à l'événement `detach` du panneau, qui la vide.
     const overlay = this.menuOverlay()?.overlayRef;
     if (overlay?.hasAttached()) void lcDetachAnimated(overlay);
@@ -377,14 +377,14 @@ export class LcDataTableComponent<T> {
       return;
     }
     const cleared = cleanFilterValue(this.menuDraft()) === undefined;
-    this.setQuery(withFilter(this.query(), column.key, this.menuDraft()), cleared ? this.text.announceCleared(column.label) : this.text.announceApplied(column.label));
+    this.setQuery(withFilter(this.query(), column.id, this.menuDraft()), cleared ? this.text.announceCleared(column.header) : this.text.announceApplied(column.header));
     this.closeMenu(true);
   }
 
   protected clearMenu(): void {
     const column = this.menuColumn();
     if (!column) return;
-    this.setQuery(withFilter(this.query(), column.key, undefined), this.text.announceCleared(column.label));
+    this.setQuery(withFilter(this.query(), column.id, undefined), this.text.announceCleared(column.header));
     this.closeMenu(true);
   }
 
@@ -392,15 +392,15 @@ export class LcDataTableComponent<T> {
   protected clearAll(): void {
     this.slideList(() => this.setQuery({ ...this.query(), filters: {} }, this.text.announceAllCleared));
     const first = this.filterColumns()[0];
-    this.focusLater(this.narrow() || !first ? `${this.uid}-filters` : `${this.uid}-funnel-${first.key}`);
+    this.focusLater(this.narrow() || !first ? `${this.uid}-filters` : `${this.uid}-funnel-${first.id}`);
   }
 
   protected editChip(column: LcDataColumn<T>): void {
     if (this.narrow()) {
-      this.openPanel(column.key);
+      this.openPanel(column.id);
       return;
     }
-    const button = document.getElementById(`${this.uid}-funnel-${column.key}`);
+    const button = document.getElementById(`${this.uid}-funnel-${column.id}`);
     if (button) this.toggleMenu(column, button);
   }
 
@@ -408,8 +408,8 @@ export class LcDataTableComponent<T> {
     const keys = this.chipViews().map((chip) => chip.key);
     const index = keys.indexOf(key);
     const next = keys[index + 1] ?? keys[index - 1];
-    const column = this.columns().find((candidate) => candidate.key === key);
-    this.slideList(() => this.setQuery(withFilter(this.query(), key, undefined), this.text.announceRemoved(column?.label ?? key)));
+    const column = this.columns().find((candidate) => candidate.id === key);
+    this.slideList(() => this.setQuery(withFilter(this.query(), key, undefined), this.text.announceRemoved(column?.header ?? key)));
     this.focusLater(next ? `${this.uid}-chip-${next}` : `${this.uid}-filters`);
   }
 
@@ -456,10 +456,10 @@ export class LcDataTableComponent<T> {
 
   protected applyPanel(): void {
     const inverted = this.filterColumns().find((column) => column.filter?.type === 'dateRange'
-      && isDateRangeInverted(this.panelDraft()[column.key] as LcDateRange | undefined));
+      && isDateRangeInverted(this.panelDraft()[column.id] as LcDateRange | undefined));
     if (inverted) {
-      this.showSection(inverted.key);
-      this.focusLater(`${this.uid}-panel-${inverted.key}-from`);
+      this.showSection(inverted.id);
+      this.focusLater(`${this.uid}-panel-${inverted.id}-from`);
       return;
     }
     this.setQuery({ ...this.query(), filters: this.panelQuery().filters }, this.text.announceFiltersApplied);
@@ -473,7 +473,7 @@ export class LcDataTableComponent<T> {
     if (!filter || value === undefined) return '';
     switch (filter.type) {
       case 'multi': {
-        const known = this.valueLabels()[column.key];
+        const known = this.valueLabels()[column.id];
         const names = (value as readonly string[]).map((entry) => filter.format?.(entry) ?? known?.get(entry) ?? (entry || this.text.emptyValue));
         return short && names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ');
       }

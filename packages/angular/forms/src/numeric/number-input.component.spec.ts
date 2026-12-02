@@ -1,14 +1,59 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LcMoneyInputComponent } from './money-input.component';
 import { LcNumberInputComponent } from './number-input.component';
-import { LcPercentInputComponent } from './percent-input.component';
 
 @Component({
-  imports: [LcMoneyInputComponent, LcPercentInputComponent, LcNumberInputComponent],
+  imports: [LcNumberInputComponent],
+  template: `<lc-number-input [(value)]="count" ariaLabel="Quantité" unit="mois" showStepper [min]="0" [max]="5" />`,
+})
+class NumberFormatHostComponent {
+  readonly count = signal<number | null>(2);
+}
+
+describe('LcNumberInputComponent format="number"', () => {
+  async function setup() {
+    const fixture = TestBed.createComponent(NumberFormatHostComponent);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    return { fixture, element, input: element.querySelector<HTMLInputElement>('input')! };
+  }
+
+  it('affiche l\'unité demandée, sans décimale, avec un clavier numérique', async () => {
+    const { element, input } = await setup();
+    expect(input.value).toBe('2');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    expect(element.querySelector('.lc-field__unit')?.textContent?.trim()).toBe('mois');
+  });
+
+  it('arrondit à l\'entier à la sortie du champ', async () => {
+    const { fixture, input } = await setup();
+    input.dispatchEvent(new Event('focus'));
+    input.value = '3,6';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.count()).toBe(4);
+  });
+
+  it('boutons − et + de pas 1, bornés par min et max ; flèches = ± 1', async () => {
+    const { fixture, element, input } = await setup();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.count()).toBe(3);
+    const [decrease, increase] = Array.from(element.querySelectorAll<HTMLButtonElement>('.lc-field__step'));
+    for (let i = 0; i < 4; i++) increase.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.count()).toBe(5);
+    expect(increase.disabled).toBe(true);
+    expect(decrease.disabled).toBe(false);
+  });
+});
+
+@Component({
+  imports: [LcNumberInputComponent],
   template: `
-    <lc-money-input [(value)]="amount" ariaLabel="Montant" (touch)="touched.set(true)" />
-    <lc-percent-input [(value)]="rate" ariaLabel="Taux" [decimals]="3" />
+    <lc-number-input format="money" [(value)]="amount" ariaLabel="Montant" (touch)="touched.set(true)" />
+    <lc-number-input format="percent" [(value)]="rate" ariaLabel="Taux" [decimals]="3" />
     <lc-number-input [(value)]="months" ariaLabel="Durée" unit="mois" showStepper [min]="1" [max]="3" />
   `,
 })
@@ -19,12 +64,12 @@ class NumericHostComponent {
   readonly touched = signal(false);
 }
 
-describe('LcMoneyInputComponent', () => {
+describe('LcNumberInputComponent', () => {
   async function setup() {
     const fixture = TestBed.createComponent(NumericHostComponent);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    const input = element.querySelector<HTMLInputElement>('lc-money-input input')!;
+    const input = element.querySelector<HTMLInputElement>('input[aria-label="Montant"]')!;
     return { fixture, element, input };
   }
 
@@ -39,7 +84,7 @@ describe('LcMoneyInputComponent', () => {
     expect(input.value).toBe('250 000');
     expect(input.getAttribute('inputmode')).toBe('decimal');
     expect(input.getAttribute('aria-label')).toBe('Montant');
-    const unit = element.querySelector('lc-money-input .lc-field__unit')!;
+    const unit = element.querySelector('input[aria-label="Montant"] ~ .lc-field__unit')!;
     expect(unit.textContent?.trim()).toBe('€');
     expect(input.getAttribute('aria-describedby')).toBe(unit.id);
   });
@@ -71,7 +116,7 @@ describe('LcMoneyInputComponent', () => {
 
   it('reformate le texte à la sortie même quand la valeur saisie est identique à l’ancienne', async () => {
     const { fixture, element, input } = await setup();
-    const rate = element.querySelector<HTMLInputElement>('lc-percent-input input')!;
+    const rate = element.querySelector<HTMLInputElement>('input[aria-label="Taux"]')!;
 
     rate.dispatchEvent(new Event('focus'));
     await type(fixture, rate, '3.5');          // même valeur que 3,5
@@ -122,7 +167,7 @@ describe('LcMoneyInputComponent', () => {
 
   it('pourcentage : flèches = ± pas de 0,05 et décimales configurables', async () => {
     const { fixture, element } = await setup();
-    const input = element.querySelector<HTMLInputElement>('lc-percent-input input')!;
+    const input = element.querySelector<HTMLInputElement>('input[aria-label="Taux"]')!;
     expect(input.value).toBe('3,500');
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
     await fixture.whenStable();
@@ -135,10 +180,10 @@ describe('LcMoneyInputComponent', () => {
 
   it('nombre : boutons − et + étiquetés, bornés par min et max', async () => {
     const { fixture, element } = await setup();
-    const [decrease, increase] = Array.from(element.querySelectorAll<HTMLButtonElement>('lc-number-input .lc-field__step'));
+    const [decrease, increase] = Array.from(element.querySelectorAll<HTMLButtonElement>('lc-number-input:nth-of-type(3) .lc-field__step'));
     expect(decrease.getAttribute('aria-label')).toBe('Diminuer');
     expect(increase.getAttribute('aria-label')).toBe('Augmenter');
-    expect(element.querySelector<HTMLInputElement>('lc-number-input input')!.getAttribute('inputmode')).toBe('numeric');
+    expect(element.querySelector<HTMLInputElement>('input[aria-label="Durée"]')!.getAttribute('inputmode')).toBe('numeric');
     increase.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.months()).toBe(3);
@@ -173,7 +218,7 @@ describe('LcMoneyInputComponent', () => {
 
     it('pourcentage : le texte « 3,500 » devient « 3,5 » au focus et reste entièrement sélectionné', async () => {
       const { fixture, element } = await setup();
-      const rate = element.querySelector<HTMLInputElement>('lc-percent-input input')!;
+      const rate = element.querySelector<HTMLInputElement>('input[aria-label="Taux"]')!;
       rate.focus();
       await fixture.whenStable();
       expect(rate.value).toBe('3,5');
@@ -184,7 +229,7 @@ describe('LcMoneyInputComponent', () => {
 
     it('nombre : même comportement', async () => {
       const { fixture, element } = await setup();
-      const months = element.querySelector<HTMLInputElement>('lc-number-input input')!;
+      const months = element.querySelector<HTMLInputElement>('input[aria-label="Durée"]')!;
       months.focus();
       await fixture.whenStable();
       expect([months.selectionStart, months.selectionEnd]).toEqual([0, months.value.length]);

@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
-import { LcDialogComponent, LcDialogRef, LcDialogService, LcDrawerComponent, LcDrawerRef, LcDrawerService, LcSheetComponent } from '@lionelcointot/ui-angular/overlay';
+import { LcDialogComponent, LcDialogRef, LcDialogService, LcSheetComponent } from '@lionelcointot/ui-angular/overlay';
 
 /** Supports des critères CA-S*, CA-O* (spec 2026-11-mouvement-ios) ; pilotés par `tools/qa/ios-motion-browser.mjs`. Résultats dans `window.__qa`. */
 const qa = () => ((window as unknown as { __qa?: Record<string, unknown[]> }).__qa ??= { closed: [], results: [] });
@@ -15,10 +15,10 @@ class QaDialogComponent { protected readonly ref = inject(LcDialogRef); }
 
 @Component({
   selector: 'lc-qa-ios-drawer',
-  imports: [LcDrawerComponent, LcButtonComponent],
-  template: `<lc-drawer title="Tiroir QA"><p>Contenu</p><button lcButton id="qa-drawer-ok" type="button" (click)="ref.close('valeur-tiroir')">Valider</button></lc-drawer>`,
+  imports: [LcDialogComponent, LcButtonComponent],
+  template: `<lc-dialog title="Tiroir QA"><p>Contenu</p><button lcButton id="qa-drawer-ok" type="button" (click)="ref.close('valeur-tiroir')">Valider</button></lc-dialog>`,
 })
-class QaDrawerComponent { protected readonly ref = inject(LcDrawerRef); }
+class QaDrawerComponent { protected readonly ref = inject(LcDialogRef); }
 
 @Component({
   selector: 'lc-qa-ios',
@@ -37,10 +37,9 @@ class QaIosComponent {
   protected readonly open = signal(false);
   protected readonly lines = Array.from({ length: 60 }, (_, i) => i + 1);
   private readonly dialogs = inject(LcDialogService);
-  private readonly drawers = inject(LcDrawerService);
   protected onClosed(): void { qa()['closed'].push(Date.now()); }
   protected dialog(): void { void this.dialogs.open(QaDialogComponent, { size: 'small' }).closed.then((r) => qa()['results'].push(['dialog', r, Date.now()])); }
-  protected drawer(): void { void this.drawers.open(QaDrawerComponent).closed.then((r) => qa()['results'].push(['drawer', r, Date.now()])); }
+  protected drawer(): void { void this.dialogs.open(QaDrawerComponent, { placement: 'end' }).closed.then((r) => qa()['results'].push(['drawer', r, Date.now()])); }
 }
 
 const meta: Meta = {

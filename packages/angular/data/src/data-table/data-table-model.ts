@@ -2,7 +2,8 @@ import type { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import { localDateToIso, type LcValueFormat } from '@lionelcointot/ui-angular';
 import type { LcDateInterval } from '@lionelcointot/ui-angular/forms';
-import { LcSort, LcTableColumn, sortRows } from '../table/table-model';
+import { LcColumnBase, LcSort, LcTableColumn, sortRows } from '../table/table-model';
+import { columnValue } from '../table/table-shared';
 
 /** Période (dates ISO « AAAA-MM-JJ », incluses) ; une borne absente ne borne pas. */
 export interface LcDateRange {
@@ -31,21 +32,12 @@ export type LcColumnFilter<T> =
   | { readonly type: 'text'; readonly label: string; readonly hint?: string }
   | { readonly type: 'single'; readonly options: readonly LcFilterOption<T>[] };
 
-export interface LcDataColumn<T> {
-  readonly key: string;
-  readonly label: string;
-  /** Valeur de la cellule : texte par défaut, tri et filtres des données locales. */
-  readonly value?: (row: T) => unknown;
-  readonly format?: LcValueFormat;
-  readonly align?: 'start' | 'center' | 'end';
-  /** Largeur fixe (ex. '7rem'). La colonne sans `width` prend le reste. */
-  readonly width?: string;
+export interface LcDataColumn<T> extends LcColumnBase<T> {
   /** Largeur minimale d'une colonne sans `width` : sous la somme des largeurs, le tableau défile dans sa zone. */
   readonly minWidth?: string;
   /** Colonne affichée seulement en cartes (sous 768 px), sans étiquette : pour une action (« Voir la demande »). */
   readonly cardOnly?: boolean;
-  readonly sortable?: boolean;
-  /** Libellé court de la pastille (défaut `label`). */
+  /** Libellé court de la pastille (défaut `header`). */
   readonly chipLabel?: string;
   readonly filter?: LcColumnFilter<T>;
 }
@@ -136,7 +128,7 @@ function cellIsoDate(value: unknown): string {
 export function matchesFilter<T>(row: T, column: LcDataColumn<T>, value: LcFilterValue): boolean {
   const filter = column.filter;
   if (!filter || !isFilterActive(value)) return true;
-  const cell = column.value?.(row);
+  const cell = columnValue(column, row);
   switch (filter.type) {
     case 'multi':
       return (value as readonly string[]).includes(cellString(cell));
@@ -158,14 +150,14 @@ export function matchesFilter<T>(row: T, column: LcDataColumn<T>, value: LcFilte
 export function filterRows<T>(
   rows: readonly T[], columns: readonly LcDataColumn<T>[], filters: LcTableQuery['filters'], except?: string,
 ): readonly T[] {
-  const active = columns.filter((column) => column.key !== except && column.filter && isFilterActive(filters[column.key]));
+  const active = columns.filter((column) => column.id !== except && column.filter && isFilterActive(filters[column.id]));
   if (!active.length) return rows;
-  return rows.filter((row) => active.every((column) => matchesFilter(row, column, filters[column.key])));
+  return rows.filter((row) => active.every((column) => matchesFilter(row, column, filters[column.id])));
 }
 
 /** Tri des lignes selon une colonne (valeurs absentes en dernier, ordre d'origine à égalité). */
 export function sortDataRows<T>(rows: readonly T[], columns: readonly LcDataColumn<T>[], sort: LcSort | null): readonly T[] {
-  const tableColumns: LcTableColumn<T>[] = columns.map((column) => ({ id: column.key, header: column.label, value: column.value ?? (() => undefined) }));
+  const tableColumns: LcTableColumn<T>[] = columns.map((column) => ({ id: column.id, header: column.header, value: (row) => columnValue(column, row) }));
   return sortRows(rows, tableColumns, sort);
 }
 
@@ -189,11 +181,11 @@ export function orderDistinct(values: readonly LcDistinctValue[], order?: readon
 export function localDistinct<T>(
   rows: readonly T[], columns: readonly LcDataColumn<T>[], key: string, query: LcTableQuery,
 ): readonly LcDistinctValue[] {
-  const column = columns.find((candidate) => candidate.key === key);
+  const column = columns.find((candidate) => candidate.id === key);
   if (!column) return [];
   const counts = new Map<string, number>();
   for (const row of filterRows(rows, columns, query.filters, key)) {
-    const value = cellString(column.value?.(row));
+    const value = cellString(columnValue(column, row));
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
   const format = column.filter?.type === 'multi' ? column.filter.format : undefined;

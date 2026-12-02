@@ -59,7 +59,7 @@ export const NUMERIC_INPUT_HOST = {
 };
 
 /**
- * Base commune de `lc-money-input`, `lc-percent-input` et `lc-number-input` :
+ * Base de `lc-number-input` (formats nombre, montant et pourcentage) :
  * - hors focus, valeur formatée selon la locale (« 250 000 ») ; au focus, valeur brute éditable (« 250000 ») ;
  * - virgule ou point comme séparateur décimal, espaces ignorés, collage analysé (« 250 000,50 € »), lettres refusées ;
  * - arrondi à `decimals` à la sortie du champ ; hors bornes, la valeur est conservée (la validation signale l'erreur) ;
@@ -68,7 +68,7 @@ export const NUMERIC_INPUT_HOST = {
  */
 @Directive()
 export abstract class LcNumericInputBase implements FormValueControl<number | null>, LcFormFieldControl {
-  protected readonly format = inject(LcFormatService);
+  protected readonly formatService = inject(LcFormatService);
   protected readonly labels = inject(LC_LABELS);
   private readonly defaults = inject(LC_DEFAULTS);
   protected readonly field = inject(LC_FORM_FIELD, { optional: true });
@@ -95,7 +95,7 @@ export abstract class LcNumericInputBase implements FormValueControl<number | nu
   readonly touch = output<void>();
 
   /** Nombre de décimales conservées à la sortie du champ. */
-  abstract readonly decimals: Signal<number>;
+  protected abstract readonly decimalPlaces: Signal<number>;
   protected abstract readonly unitText: Signal<string | null>;
   protected abstract readonly stepValue: Signal<number | null>;
   protected readonly stepperVisible: Signal<boolean> = signal(false);
@@ -112,7 +112,7 @@ export abstract class LcNumericInputBase implements FormValueControl<number | nu
   private pointerFocusing = false;
 
   protected readonly displayText = computed(() => (this.focused() ? this.draft() : this.formatForDisplay(this.value())));
-  protected readonly inputMode = computed(() => (this.decimals() > 0 ? 'decimal' : 'numeric'));
+  protected readonly inputMode = computed(() => (this.decimalPlaces() > 0 ? 'decimal' : 'numeric'));
   protected readonly showInvalid = computed(() =>
     this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()));
   protected readonly isRequired = computed(() => this.required() || (this.field?.isRequired() ?? false));
@@ -160,7 +160,7 @@ export abstract class LcNumericInputBase implements FormValueControl<number | nu
     this.blurred.set(true);
     const value = this.value();
     if (value !== null) {
-      const rounded = roundTo(value, this.decimals());
+      const rounded = roundTo(value, this.decimalPlaces());
       if (rounded !== value) this.value.set(rounded);
     }
     this.touch.emit();
@@ -174,7 +174,7 @@ export abstract class LcNumericInputBase implements FormValueControl<number | nu
       return;
     }
     this.draft.set(text);
-    const parsed = parseLocaleNumber(text, this.decimals());
+    const parsed = parseLocaleNumber(text, this.decimalPlaces());
     if (parsed === null) {
       this.value.set(null);
     } else if (!Number.isNaN(parsed)) {
@@ -184,7 +184,7 @@ export abstract class LcNumericInputBase implements FormValueControl<number | nu
 
   protected onPaste(event: ClipboardEvent): void {
     event.preventDefault();
-    const parsed = parseLocaleNumber(event.clipboardData?.getData('text') ?? '', this.decimals());
+    const parsed = parseLocaleNumber(event.clipboardData?.getData('text') ?? '', this.decimalPlaces());
     if (parsed === null || Number.isNaN(parsed)) return;
     this.value.set(parsed);
     this.draft.set(this.toEditText(parsed));
@@ -200,7 +200,7 @@ export abstract class LcNumericInputBase implements FormValueControl<number | nu
   protected stepBy(direction: 1 | -1): void {
     const step = this.stepValue();
     if (step === null || this.disabled() || this.readonly() || !this.canStep(direction)) return;
-    let next = roundTo((this.value() ?? 0) + direction * step, this.decimals());
+    let next = roundTo((this.value() ?? 0) + direction * step, this.decimalPlaces());
     const min = this.min();
     const max = this.max();
     if (min !== undefined && next < min) next = min;
@@ -212,11 +212,11 @@ export abstract class LcNumericInputBase implements FormValueControl<number | nu
   /** Hors focus : décimales seulement pour une valeur non entière (250 000 ; 1 234,50). */
   protected formatForDisplay(value: number | null): string {
     if (value === null) return '';
-    return this.format.number(value, Number.isInteger(value) ? 0 : this.decimals());
+    return this.formatService.number(value, Number.isInteger(value) ? 0 : this.decimalPlaces());
   }
 
   private toEditText(value: number | null): string {
-    return value === null ? '' : String(value).replace('.', this.format.decimalSeparator);
+    return value === null ? '' : String(value).replace('.', this.formatService.decimalSeparator);
   }
 
   private canStep(direction: 1 | -1): boolean {

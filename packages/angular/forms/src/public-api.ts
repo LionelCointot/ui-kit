@@ -10,8 +10,6 @@ export * from './select/select.directive';
 export * from './checkbox/checkbox.directive';
 export * from './switch/switch.component';
 export { LcNumericInputBase } from './numeric/numeric-input-base';
-export * from './numeric/money-input.component';
-export * from './numeric/percent-input.component';
 export * from './numeric/number-input.component';
 export * from './date-input/date-input.component';
 export * from './date-input/date-range-input.component';
