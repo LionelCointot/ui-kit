@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor, within } from 'storybook/test';
 // Vrai clavier (Playwright), pas `userEvent` de `storybook/test` ni un KeyboardEvent fabriqué.
 import { userEvent as real } from 'vitest/browser';
@@ -11,7 +11,7 @@ import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 // `forms` n'importe pas `overlay` : cette story, non publiée, combine les deux par chemin relatif.
 import { LcDateInputComponent } from '../../../forms/src/date-input/date-input.component';
-import { LC_DATE_PICKER } from '../../../forms/src/date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 import { LcDialogComponent } from '../dialog/dialog.component';
 import { LcDialogService } from '../dialog/dialog.service';
 
@@ -54,7 +54,7 @@ const meta: Meta = {
   tags: ['!autodocs'],
   decorators: [
     moduleMetadata({ imports: [OverlayDemoComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
   render: () => ({ template: '<lc-qa-overlay-demo />' }),
 };

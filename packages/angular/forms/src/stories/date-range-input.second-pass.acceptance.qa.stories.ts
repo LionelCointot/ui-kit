@@ -1,6 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { page, userEvent as real } from 'vitest/browser';
 import '../../../../tokens/dist/css/lc-tokens.css';
@@ -11,7 +11,7 @@ import '../../../styles/ui-angular.css';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import { LcDateInputComponent } from '../date-input/date-input.component';
 import type { LcDateInterval } from '../date-input/date-interval';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
 // Second passage de vérification de la période (spec 2026-11-selecteur-de-date) : largeurs, collage et remplissage,
@@ -102,7 +102,7 @@ const meta: Meta = {
   tags: ['!autodocs'],
   decorators: [
     moduleMetadata({ imports: [ContextsComponent, FieldsComponent, OrderComponent, UndefinedComponent, PanelComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
 };
 export default meta;
@@ -503,7 +503,7 @@ export const ValeurUndefined: Story = {
 
 /** CA-36 (navigateur) : à 390 px, la rangée de raccourcis du mode natif est régulière (boutons de même largeur et de même hauteur, colonnes alignées) et ne déborde pas. */
 export const RaccourcisNatifsA390px: Story = {
-  decorators: [applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'native' }] })],
+  decorators: [withDatePicker('native')],
   render: () => ({ template: `<lc-sp-contexts where="alone" />` }),
   play: async ({ canvasElement }) => {
     try {

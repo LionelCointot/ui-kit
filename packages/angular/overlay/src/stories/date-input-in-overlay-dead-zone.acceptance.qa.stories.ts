@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent as real } from 'vitest/browser';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
@@ -9,7 +9,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcDateInputComponent } from '../../../forms/src/date-input/date-input.component';
-import { LC_DATE_PICKER } from '../../../forms/src/date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 import { LcDialogComponent } from '../dialog/dialog.component';
 import { LcDialogService } from '../dialog/dialog.service';
 
@@ -48,7 +48,7 @@ class DemoComponent {
 const meta: Meta = {
   title: 'QA/Overlays/Date input dead zone',
   tags: ['!autodocs'],
-  decorators: [moduleMetadata({ imports: [DemoComponent] }), applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [moduleMetadata({ imports: [DemoComponent] }), withDatePicker('calendar')],
   render: () => ({ template: '<lc-qa-dz-demo />' }),
 };
 export default meta;

@@ -9,7 +9,7 @@ import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LC_LOCALE } from '@lionelcointot/ui-angular';
 import { LcDateInputComponent } from '../date-input/date-input.component';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 
 // Preuves en navigateur réel des critères CA-4, CA-5, CA-6 (champ à zones) : sélection réelle et rendu calculé.
 
@@ -27,7 +27,7 @@ const meta: Meta = {
   tags: ['!autodocs'],
   decorators: [
     moduleMetadata({ imports: [AcceptanceComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
   render: () => ({ template: '<lc-date-input-acceptance />' }),
 };
@@ -118,7 +118,7 @@ export const ChampVide: Story = {};
 
 /** Mode natif (navigateur) : l'hôte n'a pas `position: relative` (le style du mode calendrier ne fuit pas). */
 export const HoteNatif: Story = {
-  decorators: [applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'native' }] })],
+  decorators: [withDatePicker('native')],
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector('lc-date-input')!;
     expect(getComputedStyle(host).position).not.toBe('relative');

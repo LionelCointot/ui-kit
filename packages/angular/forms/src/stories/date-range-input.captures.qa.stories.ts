@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import '../../../../tokens/dist/css/lc-tokens.css';
 import '../../../../tokens/dist/css/theme-default.css';
 import '../../../../tokens/dist/css/theme-dark.css';
@@ -7,7 +7,7 @@ import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import type { LcDateInterval } from '../date-input/date-interval';
-import { LC_DATE_PICKER, type LcDatePickerMode } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
 // Stories sans scénario, pour les captures du designer et de l'utilisateur (Playwright pilote la page).
@@ -34,9 +34,8 @@ const meta: Meta = {
 };
 export default meta;
 type Story = StoryObj;
-const withMode = (mode: LcDatePickerMode) => [applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: mode }] })];
 
-export const Vide: Story = { decorators: withMode('calendar') };
-export const AvecValeur: Story = { decorators: withMode('calendar'), args: { initial: { from: '2026-11-12', to: '2026-11-20' } } };
-export const AvecBornes: Story = { decorators: withMode('calendar'), args: { initial: { from: '2026-11-18', to: null }, min: '2026-11-10', max: '2026-11-25' } };
-export const Natif: Story = { decorators: withMode('native'), args: { initial: { from: '2026-11-12', to: null } } };
+export const Vide: Story = { decorators: [withDatePicker('calendar')] };
+export const AvecValeur: Story = { decorators: [withDatePicker('calendar')], args: { initial: { from: '2026-11-12', to: '2026-11-20' } } };
+export const AvecBornes: Story = { decorators: [withDatePicker('calendar')], args: { initial: { from: '2026-11-18', to: null }, min: '2026-11-10', max: '2026-11-25' } };
+export const Natif: Story = { decorators: [withDatePicker('native')], args: { initial: { from: '2026-11-12', to: null } } };

@@ -1,5 +1,5 @@
 import { Component, input, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor, within } from 'storybook/test';
 // Vrai clavier et vraie souris (Playwright) : le `userEvent` de `storybook/test` envoie `keyCode` 0, ce qui fausse les preuves de touches.
 import { page, userEvent as real } from 'vitest/browser';
@@ -9,7 +9,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcDateInputComponent } from '../date-input/date-input.component';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 
 // Preuves en navigateur réel de la spec 2026-11-selecteur-de-date : CA-18, CA-20, CA-25, CA-26, position, fenêtre étroite et basse.
 
@@ -36,7 +36,7 @@ const meta: Meta = {
   tags: ['!autodocs'],
   decorators: [
     moduleMetadata({ imports: [PanelAcceptanceComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
   render: (args) => ({ props: args, template: `<lc-date-panel-acceptance [initial]="initial" [box]="box" />` }),
   args: { initial: '2026-11-12', box: 'max-width:20rem' },

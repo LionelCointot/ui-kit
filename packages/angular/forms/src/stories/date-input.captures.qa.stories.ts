@@ -1,8 +1,8 @@
 import { Component, input } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import { LcDateInputComponent } from '../date-input/date-input.component';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 
 // Stories sans scénario, pour les captures du designer et de l'utilisateur (Playwright pilote la page).
 
@@ -30,7 +30,7 @@ const meta: Meta = {
   tags: ['!autodocs'],
   decorators: [
     moduleMetadata({ imports: [CaptureComponent] }),
-    applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] }),
+    withDatePicker('calendar'),
   ],
   render: (args) => ({ props: args, template: '<lc-date-input-capture [initial]="initial" [min]="min" [max]="max" [states]="states" />' }),
 };

@@ -1,5 +1,5 @@
 import { Component, input, signal } from '@angular/core';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { page, userEvent as real } from 'vitest/browser';
 import '../../../../tokens/dist/css/lc-tokens.css';
@@ -8,7 +8,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcDateInputComponent } from '../date-input/date-input.component';
-import { LC_DATE_PICKER } from '../date-input/date-picker-mode';
+import { withDatePicker } from '@lc/storybook';
 
 // Second passage : double et triple clic, zones mortes, bornes 1000 à 9999, fenêtre basse, retouches du designer (navigateur réel).
 
@@ -32,7 +32,7 @@ class FixesComponent {
 const meta: Meta = {
   title: 'QA/Date input/Acceptance, second pass',
   tags: ['!autodocs'],
-  decorators: [moduleMetadata({ imports: [FixesComponent] }), applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: 'calendar' }] })],
+  decorators: [moduleMetadata({ imports: [FixesComponent] }), withDatePicker('calendar')],
   render: (args) => ({ props: args, template: `<lc-date-panel-fixes [initial]="initial" [min]="min" [max]="max" />` }),
   args: { initial: '2026-11-12' },
 };

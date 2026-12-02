@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import type { ArgTypes } from '@storybook/angular-vite';
+import { applicationConfig, type ArgTypes } from '@storybook/angular-vite';
+import { LC_DATE_PICKER, type LcDatePickerMode } from '../packages/angular/forms/src/date-input/date-picker-mode';
 
 /**
  * Aides partagées par les stories (importées via l'alias `@lc/storybook`, jamais livrées dans le paquet).
@@ -20,6 +21,9 @@ export const commonArgTypes = {
 
 /** Paramètres d'une story d'exemple figée : son gabarit ignore les args, le panneau Controls est donc masqué. */
 export const fixedExample = { controls: { disable: true } } as const;
+
+/** Decorator that forces the date picker mode (`calendar` or `native`) for a story. */
+export const withDatePicker = (mode: LcDatePickerMode) => applicationConfig({ providers: [{ provide: LC_DATE_PICKER, useValue: mode }] });
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
