@@ -295,6 +295,7 @@ export class LcPageTransitionsDirective {
     if (change.from === null) return this.dropFadeDelay(); // premier affichage
     const href = this.clickedHref;
     this.clickedHref = null;
+    if (change.posed !== undefined) this.openedBy.delete(change.posed); // posée par `navigateFrom` : le lien qui l'avait ouverte ne dit rien du retour
     if (change.direction === 'forward') href ? this.openedBy.set(change.from, href) : this.openedBy.delete(change.from);
     const origin = change.direction === 'back' ? this.openedBy.get(change.to) : undefined;
     const link = origin === undefined ? null : this.originLink(origin);
