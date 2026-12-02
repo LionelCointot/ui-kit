@@ -86,6 +86,7 @@
    "CA-11 [J1e]${…} : ${…} sur ${…} « ${…} » n'ouvre aucun menu de filtre",
    "CA-20 [J1e]${…} : avec les premières lignes la légende a son décompte",
    "CA-20 [J1e]${…} : la source est encore retenue à la lecture, squelette affiché (témoin)",
+   "CA-20 [J1e]${…} : source retenue, aucune zone aria-live n'annonce de décompte",
    "CA-20 [J1e]${…} : source retenue, la légende n'a que le titre, sans décompte"
   ]
  },

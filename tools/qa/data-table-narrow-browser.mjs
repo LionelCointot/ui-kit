@@ -75,9 +75,10 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   // CA-20 : source serveur lente (ServerSource, 0,9 s) : avant la première réponse la légende n'a que le titre, ensuite elle a son décompte.
   await page.goto(`${base}/iframe.html?id=data-data-table--server-source&viewMode=story`);
   await page.waitForSelector('lc-data-table caption', { state: 'attached', timeout: 20000 });
-  const early = await page.evaluate(() => ({ skeleton: document.querySelectorAll('lc-data-table lc-skeleton').length, caption: document.querySelector('lc-data-table caption')?.textContent?.trim() }));
+  const early = await page.evaluate(() => ({ skeleton: document.querySelectorAll('lc-data-table lc-skeleton').length, caption: document.querySelector('lc-data-table caption')?.textContent?.trim(), live: [...document.querySelectorAll('[aria-live], [role="status"]')].map((n) => n.textContent.trim()).filter(Boolean).join(' | ') }));
   check(early.skeleton > 0, `CA-20 [J1e]${mode} : la source est encore retenue à la lecture, squelette affiché (témoin)`, 'aucun squelette');
   check(early.caption === 'File des demandes', `CA-20 [J1e]${mode} : source retenue, la légende n'a que le titre, sans décompte`, `« ${early.caption} »`);
+  check(!/\d|aucun/i.test(early.live), `CA-20 [J1e]${mode} : source retenue, aucune zone aria-live n'annonce de décompte`, `« ${early.live} »`);
   await page.waitForFunction(() => !document.querySelector('lc-data-table lc-skeleton') && document.querySelector('lc-data-table tbody tr'), null, { timeout: 20000 });
   const late = await page.evaluate(() => document.querySelector('lc-data-table caption')?.textContent?.trim() ?? '');
   check(/^File des demandes : \d+ /.test(late), `CA-20 [J1e]${mode} : avec les premières lignes la légende a son décompte`, `« ${late} »`);
