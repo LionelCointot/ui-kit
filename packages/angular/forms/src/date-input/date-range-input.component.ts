@@ -88,7 +88,7 @@ const PARTS = new WeakMap<object, LcDatePartHost>();
         </div>
         @if (isCalendar && !disabled() && !readonly()) {
           <button #calendarButton type="button" class="lc-date-range-input__button" aria-haspopup="dialog"
-            [attr.aria-expanded]="panel.isOpen()" [attr.aria-label]="buttonName()" (click)="panel.toggle()">
+            [attr.aria-expanded]="calendar.isOpen()" [attr.aria-label]="buttonName()" (click)="calendar.toggle()">
             <lc-icon name="calendar" />
           </button>
         }
@@ -183,7 +183,7 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
   private readonly breakpoints = this.isCalendar ? inject(BreakpointObserver) : null;
   private readonly viewport = this.breakpoints ? toSignal(this.breakpoints.observe([TWO_MONTHS, PRESETS_COLUMN]), { requireSync: true }) : null;
 
-  protected readonly panel = createCalendarPanel({
+  protected readonly calendar = createCalendarPanel({
     origin: () => this.group().nativeElement,
     button: () => this.buttonRef()?.nativeElement,
     configure: (panel, first) => this.configurePanel(panel, first),
@@ -311,7 +311,7 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
     this.entry.set({ interval, state: null, typed: false });
     this.forgetEntry();
     if (dirty) this.epoch.update((epoch) => epoch + 1);
-    this.panel.close(true);
+    this.calendar.close(true);
   }
 
   focus(options?: FocusOptions): void {

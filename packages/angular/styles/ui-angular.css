@@ -3,7 +3,7 @@
  * (input[lcInput], textarea[lcInput], select[lcSelect], input[type=checkbox][lcCheckbox],
  * input[type=radio][lcRadio]), des éléments projetés dans un composant (lcPrefix, lcSuffix,
  * lcKpiCardLink, lcCardStackItem), des panneaux CDK rendus hors des composants (dialogue et panneau
- * latéral, menu, combobox, calendrier ; voir docs/specs/2026-11-selecteur-de-date.md:102) et de la
+ * latéral, menu, combobox, calendrier ; voir docs/specs/2026-11-selecteur-de-date.md, section 5.1, « Styles ») et de la
  * barre de page (lcPageHeader). Les composants à gabarit portent leurs propres styles encapsulés.
  *
  * À importer après les fichiers de @lionelcointot/ui-tokens (lc-tokens.css, theme-default.css,

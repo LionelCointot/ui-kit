@@ -67,7 +67,7 @@ interface DateEntry {
       <span class="lc-visually-hidden" aria-live="polite">{{ announcement() }}</span>
       @if (!disabled() && !readonly() && !part) {
         <button #calendarButton type="button" class="lc-field__step lc-date-input__button" aria-haspopup="dialog"
-          [attr.aria-expanded]="panel.isOpen()" [attr.aria-label]="buttonName()" (click)="panel.toggle()">
+          [attr.aria-expanded]="calendar.isOpen()" [attr.aria-label]="buttonName()" (click)="calendar.toggle()">
           <lc-icon name="calendar" />
         </button>
       }
@@ -152,7 +152,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   // Overlay et LcFormatService ne sont demandés qu'à l'usage : le mode natif n'en construit aucun.
   private readonly injector = inject(Injector);
   private readonly buttonRef = viewChild<ElementRef<HTMLButtonElement>>('calendarButton');
-  protected readonly panel = createCalendarPanel({
+  protected readonly calendar = createCalendarPanel({
     origin: () => this.host,
     button: () => this.buttonRef()?.nativeElement,
     configure: (panel, first) => this.configurePanel(panel, first),
@@ -170,6 +170,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   constructor() {
     // La zone active reste sélectionnée tant que le champ a le focus, aussi après un rendu ou une valeur posée par le code.
+    // mode natif : pas de champ à zones, ni masque ni panneau du kit
     if (!this.isCalendar) return;
     afterRenderEffect(() => {
       this.mask();
@@ -204,7 +205,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   private choose(zones: Zones): void {
     this.commit(zones);
     this.refresh(false);
-    this.panel.close(true);
+    this.calendar.close(true);
   }
 
   protected readonly showInvalid = computed(() =>
@@ -264,7 +265,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     if (this.readonly() || key === 'Tab') return;
     if (event.altKey && key === 'ArrowDown') {
       event.preventDefault();
-      this.panel.open();
+      this.calendar.open();
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) {

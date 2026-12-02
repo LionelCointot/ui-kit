@@ -47,7 +47,7 @@ const optionalNumber = (value: unknown): number | undefined => (value == null ? 
  * - `percent` : points de pourcentage, 2 décimales, « % », pas 0,05 (3.5 = « 3,5 % »).
  * `decimals` et `step` explicites l'emportent ; `unit` et `showStepper` sont ignorés hors `number` (avertissement en développement).
  *
- * Comportement commun :
+ * Comportement :
  * - hors focus, valeur formatée selon la locale (« 250 000 ») ; au focus, valeur brute éditable (« 250000 ») ;
  * - virgule ou point comme séparateur décimal, espaces ignorés, collage analysé (« 250 000,50 € »), lettres refusées ;
  * - arrondi à `decimals` à la sortie du champ ; hors bornes, la valeur est conservée (la validation signale l'erreur) ;
