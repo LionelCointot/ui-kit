@@ -2,8 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormField, disabled, form } from '@angular/forms/signals';
 import { LcAddressInputComponent } from './address-input/address-input.component';
-import { LcDepartmentSelectComponent } from './code-select/department-select.component';
-import { LcRegionSelectComponent } from './code-select/region-select.component';
+import { LcCodeSelectComponent } from './code-select/code-select.component';
 import { LcCommuneInputComponent } from './commune-input/commune-input.component';
 import { LcGeoDataSource } from './geo-data-source';
 import type { LcAddress, LcCommune } from './geo.types';
@@ -26,10 +25,10 @@ interface GeoModel {
 
 /** Les champs géographiques sont des hôtes de `[formField]` (Signal Forms) : valeur, saisie, désactivation. */
 @Component({
-  imports: [FormField, LcRegionSelectComponent, LcDepartmentSelectComponent, LcCommuneInputComponent, LcAddressInputComponent],
+  imports: [FormField, LcCodeSelectComponent, LcCommuneInputComponent, LcAddressInputComponent],
   template: `
-    <lc-region-select ariaLabel="Région" [formField]="f.region" />
-    <lc-department-select ariaLabel="Département" [formField]="f.department" />
+    <lc-code-select level="region" ariaLabel="Région" [formField]="f.region" />
+    <lc-code-select level="department" ariaLabel="Département" [formField]="f.department" />
     <lc-commune-input ariaLabel="Commune" [debounceMs]="0" [formField]="f.commune" />
     <lc-address-input ariaLabel="Adresse" [debounceMs]="0" [formField]="f.address" />
   `,

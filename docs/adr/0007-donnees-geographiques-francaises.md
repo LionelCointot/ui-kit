@@ -13,7 +13,7 @@ Les projets consommateurs (module Crédit, module Acheter ou louer) demandent au
 1. Nouveau point d'entrée secondaire `@lionelcointot/ui-angular/geo`. Il **importe `forms`** (pour `lc-combobox` et l'enregistrement auprès de `lc-form-field`) : cette exception s'ajoute à la liste du CLAUDE.md. Aucun autre point d'entrée n'importe `geo`.
 2. **Aucune donnée géographique dans le code** : la source officielle fait foi. Régions et départements sont téléchargés une fois par session (liste complète, filtrée localement, sans envoyer de texte saisi). Communes et adresses sont recherchées à la frappe.
 3. Les appels partent **du navigateur** avec `fetch` (pas `HttpClient`), derrière une classe abstraite injectable `LcGeoDataSource`. URL de base configurable, implémentation remplaçable (proxy, faux de test).
-4. Les valeurs de formulaire sont des **codes officiels** (`"69"`, `"84"`) pour régions et départements, et des objets plats sérialisables pour communes et adresses.
+4. Les valeurs de formulaire sont des **codes officiels** (`"69"`, `"84"`) pour régions et départements, portés par un seul composant `lc-code-select` (entrée requise `level` : `region` ou `department`, filtre `regionCode` inchangé ; amendement de l'[ADR 0013](0013-fusion-de-composants-par-mode.md), qui remplace `lc-region-select` et `lc-department-select`), et des objets plats sérialisables pour communes et adresses.
 
 ## Conséquences
 

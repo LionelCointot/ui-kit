@@ -2,32 +2,33 @@ import { signal } from '@angular/core';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
 import { LcFormFieldComponent } from '@lionelcointot/ui-angular/forms';
-import { LcDepartmentSelectComponent, LcRegionSelectComponent, LcGeoDataSource, provideLcGeo } from '@lionelcointot/ui-angular/geo';
+import { LcCodeSelectComponent, LcGeoDataSource, provideLcGeo } from '@lionelcointot/ui-angular/geo';
 import { FakeGeoDataSource } from '../testing/fake-geo-data-source';
 
 /**
- * Selects for French regions (`lc-region-select`) and departments (`lc-department-select`); the form value is the official code (« 69 »).
+ * Select for French regions and departments (`lc-code-select` with `level="region"` or `level="department"`); the form value is the official code (« 69 »).
  * The department list can be restricted to a region.
  *
- * Import: `import { LcDepartmentSelectComponent, LcRegionSelectComponent } from '@lionelcointot/ui-angular/geo';`
+ * Import: `import { LcCodeSelectComponent } from '@lionelcointot/ui-angular/geo';`
  *
  * Live data: this page sends requests to the public geo.api.gouv.fr API (see packages/angular/geo/README.md).
  * Only the `LiveApi` story does so (excluded from the automated tests); the others use a stand-in source with 300 ms of latency.
  */
-const meta: Meta<LcDepartmentSelectComponent> = {
+const meta: Meta<LcCodeSelectComponent> = {
   title: 'Geography/Region and department selects',
-  component: LcDepartmentSelectComponent,
+  component: LcCodeSelectComponent,
   decorators: [
-    moduleMetadata({ imports: [LcDepartmentSelectComponent, LcRegionSelectComponent, LcFormFieldComponent] }),
+    moduleMetadata({ imports: [LcCodeSelectComponent, LcFormFieldComponent] }),
     applicationConfig({ providers: [{ provide: LcGeoDataSource, useValue: new FakeGeoDataSource(300) }] }),
   ],
   argTypes: {
+    level: { control: false },
     size: { control: 'inline-radio', options: ['small', 'medium', 'large'] },
   },
-  args: { disabled: false, readonly: false },
+  args: { level: 'department', disabled: false, readonly: false },
 };
 export default meta;
-type Story = StoryObj<LcDepartmentSelectComponent>;
+type Story = StoryObj<LcCodeSelectComponent>;
 
 /** Every input is bound; type « rho », « 2a » or « 974 ». The value is the official code. */
 export const Playground: Story = {
@@ -36,7 +37,7 @@ export const Playground: Story = {
     template: `
       <div style="max-width:24rem">
         <lc-form-field label="Département" hint="Par numéro ou par nom ; la liste vient de la source de données.">
-          <lc-department-select [(value)]="department" [size]="size" [disabled]="disabled" [readonly]="readonly" />
+          <lc-code-select level="department" [(value)]="department" [size]="size" [disabled]="disabled" [readonly]="readonly" />
         </lc-form-field>
         <p style="margin-top:1rem">Code : {{ department() ?? 'aucun' }}</p>
       </div>`,
@@ -50,7 +51,7 @@ export const Region: Story = {
     props: { region: signal<string | null>('84') },
     template: `
       <div style="max-width:24rem">
-        <lc-form-field label="Région"><lc-region-select [(value)]="region" /></lc-form-field>
+        <lc-form-field label="Région"><lc-code-select level="region" [(value)]="region" /></lc-form-field>
         <p style="margin-top:1rem">Code : {{ region() ?? 'aucun' }}</p>
       </div>`,
   }),
@@ -63,8 +64,8 @@ export const DepartmentByRegion: Story = {
     props: { region: signal<string | null>('84'), department: signal<string | null>('69') },
     template: `
       <div style="display:grid;gap:var(--lc-sys-space-4);max-width:24rem">
-        <lc-form-field label="Région"><lc-region-select [(value)]="region" /></lc-form-field>
-        <lc-form-field label="Département"><lc-department-select [(value)]="department" [regionCode]="region()" /></lc-form-field>
+        <lc-form-field label="Région"><lc-code-select level="region" [(value)]="region" /></lc-form-field>
+        <lc-form-field label="Département"><lc-code-select level="department" [(value)]="department" [regionCode]="region()" /></lc-form-field>
         <p>Région : {{ region() ?? 'aucune' }} · département : {{ department() ?? 'aucun' }}</p>
       </div>`,
   }),
@@ -77,7 +78,7 @@ export const UnknownCode: Story = {
     props: { department: signal<string | null>('975') },
     template: `
       <div style="max-width:24rem">
-        <lc-form-field label="Département"><lc-department-select [(value)]="department" /></lc-form-field>
+        <lc-form-field label="Département"><lc-code-select level="department" [(value)]="department" /></lc-form-field>
       </div>`,
   }),
 };
@@ -89,9 +90,9 @@ export const States: Story = {
     props: { department: signal<string | null>('69') },
     template: `
       <div style="display:grid;gap:var(--lc-sys-space-4);max-width:24rem">
-        <lc-form-field label="Désactivé"><lc-department-select [(value)]="department" disabled /></lc-form-field>
-        <lc-form-field label="Lecture seule"><lc-department-select [(value)]="department" readonly /></lc-form-field>
-        <lc-form-field label="Invalide" [errors]="['Choisissez un département']"><lc-department-select [value]="null" invalid touched /></lc-form-field>
+        <lc-form-field label="Désactivé"><lc-code-select level="department" [(value)]="department" disabled /></lc-form-field>
+        <lc-form-field label="Lecture seule"><lc-code-select level="department" [(value)]="department" readonly /></lc-form-field>
+        <lc-form-field label="Invalide" [errors]="['Choisissez un département']"><lc-code-select level="department" [value]="null" invalid touched /></lc-form-field>
       </div>`,
   }),
 };
@@ -112,7 +113,7 @@ export const NetworkDown: Story = {
     props: { department: signal<string | null>('69') },
     template: `
       <div style="max-width:24rem">
-        <lc-form-field label="Département"><lc-department-select [(value)]="department" /></lc-form-field>
+        <lc-form-field label="Département"><lc-code-select level="department" [(value)]="department" /></lc-form-field>
       </div>`,
   }),
 };
@@ -127,7 +128,7 @@ export const LiveApi: Story = {
     template: `
       <div style="max-width:24rem">
         <lc-form-field label="Département (API officielle)" hint="Requête vers https://geo.api.gouv.fr/departements, sans texte saisi.">
-          <lc-department-select [(value)]="department" />
+          <lc-code-select level="department" [(value)]="department" />
         </lc-form-field>
       </div>`,
   }),

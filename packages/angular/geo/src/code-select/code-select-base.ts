@@ -11,7 +11,7 @@ export interface LcCodedItem {
 }
 
 /**
- * Base de `lc-region-select` et `lc-department-select` : la valeur est un **code officiel** (« 69 », « 84 »), la liste
+ * Base de `lc-code-select` : la valeur est un **code officiel** (« 69 », « 84 »), la liste
  * complète vient de la source de données (une requête par session) et est filtrée localement : aucun texte saisi
  * ne quitte l'appareil. Le chargement démarre à la création pour afficher le libellé de la valeur existante ;
  * tant qu'il n'a pas abouti (ou s'il échoue), la valeur s'affiche par son code brut.

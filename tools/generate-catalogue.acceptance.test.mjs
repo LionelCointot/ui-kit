@@ -232,7 +232,7 @@ const rowOf = (catalogue, cls) => [...catalogue.values()].map((m) => m.get(cls))
 test('CA-6 : lc-money-input, lc-region-select, lc-line-chart listent leurs entrées et sorties héritées', () => {
   const catalogue = parseCatalogue(readFileSync(CATALOGUE, 'utf8'));
   const idx = classIndex();
-  for (const cls of ['LcNumberInputComponent', 'LcRegionSelectComponent', 'LcLineChartComponent']) {
+  for (const cls of ['LcNumberInputComponent', 'LcCodeSelectComponent', 'LcLineChartComponent']) {
     const row = rowOf(catalogue, cls);
     const exp = publicMembers(idx, cls);
     assert.deepEqual(new Set(cellNames(row.inputs)), exp.ins, `${cls} entrées`);
@@ -241,7 +241,7 @@ test('CA-6 : lc-money-input, lc-region-select, lc-line-chart listent leurs entr�
   // Valeurs de la spec.
   const money = cellNames(rowOf(catalogue, 'LcNumberInputComponent').inputs);
   for (const n of ['value', 'disabled', 'min', 'max']) assert.ok(money.includes(n), `number-input : ${n}`);
-  assert.ok(cellNames(rowOf(catalogue, 'LcRegionSelectComponent').outputs).includes('selectionChange'));
+  assert.ok(cellNames(rowOf(catalogue, 'LcCodeSelectComponent').outputs).includes('selectionChange'));
 });
 
 test('CA-7 : pour chaque classe du catalogue, nombre d\'entrées et de sorties = déclarations dans sa source et ses bases', () => {
