@@ -1,6 +1,6 @@
 # Spec : corrections de l'audit du 2026-12-01, bugs visibles (J1e, partie kit)
 
-- **Statut** : Implémentée (PR #17, fusionnée le 2026-12-02)
+- **Statut** : Implémentée (PR #17, fusionnée le 2026-12-02) ; complément T9 en cours (§14)
 - **Auteur** : session principale
 - **Date** : 2026-12-01
 - **ADR liés** : 0011 (système de mouvement), 0012 (état des composants de données)
@@ -227,3 +227,9 @@ Spec validée par l'utilisateur le 2026-12-01.
 - O8 : la cellule observée n'est pas re-choisie si `selectable` change sous 600 px (`shortcut:` écrit).
 - Reportés en J1g : option `subtree` de `lcAnimationsEnd` sans appelant, doc périmée (`2026-11-mouvement-ios.md:88-89`, `2026-11-composants-import-progressif.md:71`), suppression éventuelle de `lcAnimationCount` (un seul appelant).
 - Reportés en J2 (tests instables sous charge) : `flip` sous WebKit, contrastes `axe` lus pendant un fondu.
+
+## 14. Complément du 2026-12-02 (trouvé par les tests d'acceptation de copro-ticket)
+Avec une liste chargée par une API après le retour, le lien d'origine n'existe pas encore au moment où le kit pose le focus : il retombe sur le `h1` (CA-8 de la spec sœur rouge avec le kit corrigé).
+- **O7 complété** : si le lien d'origine n'est pas encore dans la page revenue, le kit l'attend (apparition dans le DOM) au plus 3 s et jusqu'au premier geste de l'utilisateur (molette, toucher, touche, pointeur), puis lui rend le focus (`preventScroll`) ; en attendant, le focus reste sur le `h1`.
+- [ ] **CA-18 (O7)** : liste dont les liens sont rendus après la navigation (réponse retardée) : au retour, le focus finit sur le lien d'origine dès qu'il apparaît ; si l'utilisateur agit avant, ou si le lien n'apparaît pas dans les 3 s, le focus reste sur le `h1`.
+- [ ] **T9** : O7 complété (S, couvre CA-18), branche `fix/audit-j1e-focus-async`.
