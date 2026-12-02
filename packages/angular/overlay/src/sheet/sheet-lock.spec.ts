@@ -61,4 +61,12 @@ describe('blocage du défilement du document par lc-sheet', () => {
     await expect(ref.closed).resolves.toBe('fermé');
     expect(document.querySelectorAll('lc-sheet-presenter')).toHaveLength(0);
   });
+
+  // Le décor global (tools/test/motion-tokens-setup.ts) retire un `animate` oublié sur le prototype par un autre fichier.
+  it('un faux Element.animate laissé par un test ne survit pas au test suivant', () => {
+    (Element.prototype as { animate?: unknown }).animate = vi.fn();
+  });
+  it('… (suite) aucun animate sur le prototype', () => {
+    expect('animate' in Element.prototype).toBe(false);
+  });
 });
