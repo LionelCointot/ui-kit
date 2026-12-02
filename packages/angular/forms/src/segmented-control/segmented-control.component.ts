@@ -16,7 +16,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { LC_DEFAULTS, LcFillMode, LcIconComponent, LcOption, LcSize, joinIds, lcIndicatorRect, lcPlaceIndicator, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_DEFAULTS, LcIconComponent, LcOption, LcSize, joinIds, lcIndicatorRect, lcPlaceIndicator, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 
 interface SegmentView<T> {
@@ -30,7 +30,7 @@ interface SegmentView<T> {
  * Contrôle segmenté (`role="radiogroup"`, options `role="radio"`) : un seul choix parmi quelques options.
  * Focus itinérant : les flèches déplacent le focus et la sélection, Début et Fin vont aux extrémités,
  * Tab sort du groupe. Implémente `FormValueControl<T | null>` (Signal Forms) et `[(value)]`.
- * Une pastille à deux bords glisse sous l'option active, dans les deux variantes : fond teinté et anneau sur l'option (`outline`), ou pastille claire sur une piste creusée (`fillMode="solid"`) :
+ * Une pastille à deux bords glisse sous l'option active, claire sur une piste creusée :
  * l'état ne tient pas à la seule couleur. Une option sans icône porte une coche quand elle est active ; une option avec icône garde son icône. Avec `controlled`, un choix n'est qu'une demande
  * (`valueRequest`) : `value` ne change que quand le parent la modifie (par exemple après confirmation).
  */
@@ -65,7 +65,6 @@ interface SegmentView<T> {
     '[attr.aria-disabled]': "disabled() ? 'true' : null",
     '[class]': "'lc-segmented-control--' + resolvedSize()",
     '[class.lc-segmented-control--full-width]': 'fullWidth()',
-    '[class.lc-segmented-control--solid]': "fillMode() === 'solid'",
     '[class.lc-segmented-control--tracked]': 'indicatorProgress() !== null',
   },
 })
@@ -81,14 +80,12 @@ export class LcSegmentedControlComponent<T> implements FormValueControl<T | null
   /** Identifiants supplémentaires ajoutés à `aria-describedby` du groupe (aide fournie par un composant parent). */
   readonly extraDescribedBy = input<string | null>(null);
   readonly size = input<LcSize | undefined>(undefined);
-  /** `outline` : segments bordés, le choisi est plein. `solid` : piste creusée et pastille levée qui glisse vers le segment choisi. `flat` n'existe pas ici. */
-  readonly fillMode = input<Exclude<LcFillMode, 'flat'>>('outline');
   readonly fullWidth = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly id = input<string>(lcUniqueId('segmented'));
   /**
    * Position réelle de la sélection, de 0 à n - 1 (`progress()` d'un `lc-swipe-panels`) : un fond suit cette position entre les
-   * segments voisins, sans transition, et le segment choisi perd son propre fond. `null` : rendu habituel (en `solid`, la pastille glisse vers le choix).
+   * segments voisins, sans transition, et le segment choisi perd son propre fond. `null` : rendu habituel (la pastille glisse vers le choix).
    */
   readonly indicatorProgress = input<number | null>(null);
   /** Valeur pilotée : un choix émet `valueRequest` sans changer `value` ; l'affichage suit seulement `value`. */
