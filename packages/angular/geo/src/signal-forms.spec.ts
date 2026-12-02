@@ -92,13 +92,13 @@ describe('champs géographiques dans un formulaire Signal Forms ([formField])', 
     expect(input('Adresse').value).toBe(AMIENS.label);
   });
 
-  it('lc-region-select : une sélection remonte au modèle', async () => {
+  it('lc-code-select level="region" : une sélection remonte au modèle', async () => {
     await type('Région', 'corse');
     await pressEnter('Région');
     expect(host.model().region).toBe('94');
   });
 
-  it('lc-department-select : une sélection remonte au modèle', async () => {
+  it('lc-code-select level="department" : une sélection remonte au modèle', async () => {
     await type('Département', 'rho');
     await pressEnter('Département');
     expect(host.model().department).toBe('69');
