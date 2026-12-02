@@ -1,6 +1,6 @@
 # Spec : naviguer en posant la page précédente (retour après création)
 
-- **Statut** : Kit implémenté (PR #21, fusionnée le 2026-12-02) ; consommateur en cours
+- **Statut** : Implémentée (kit PR #21, copro-ticket PR #19, fusionnées le 2026-12-02)
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** : 0011 (mouvement)
@@ -42,7 +42,7 @@
 ## 10. Critères d'acceptation
 - [x] **CA-1** : depuis une page A, `navigateFrom('/liste', ['/liste', 42])` ouvre `/liste/42`. Ensuite, `history.back()` mène à `/liste`, et le bouton retour du kit (`backTarget`) porte le titre de `/liste` et y mène. Aucune autre page que A puis `/liste/42` n'est rendue entre les deux. Preuve : scénario `retourApresCreation` de `tools/qa/page-transitions-browser.mjs`, Chromium (PR #21).
 - [x] **CA-2** : en mouvement réduit, CA-1 reste vrai. Preuve : même scénario en mouvement réduit, Chromium (PR #21).
-- [ ] **CA-3** (consommateur, copro-ticket) : les 4 tests de `retour-apres-depot.spec.ts` passent avec `navigateFrom('/requests', ['/requests', id])` dans `send()`.
+- [x] **CA-3** (consommateur, copro-ticket) : les 4 tests de `retour-apres-depot.spec.ts` passent avec `navigateFrom('/requests', ['/requests', id])` dans `send()`. Preuve : `retour-apres-depot.spec.ts` (4 parcours), `scripts/check.sh` vert (copro-ticket PR #19).
 - [x] **CA-4** : un `canDeactivate` qui refuse laisse l'adresse, `history.state` et la pile du kit inchangés. Preuve : même scénario et `page-nav.spec.ts` (garde, `skipLocationChange`, navigation remplacée, échec après `ResolveEnd`), Chromium (PR #21).
 - [x] **CA-5** : Preuve : même scénario (taille de l’historique, focus sur le `h1`), Chromium (PR #21).
   - en venant de `/liste`, la pile devient [liste, détail], sans doublon ;
@@ -51,7 +51,7 @@
 
 ## 11. Tâches
 - [x] **T1** (kit, branche `feat/page-nav-navigate-from`) : la méthode, son test unitaire et un scénario navigateur dans `tools/qa/page-transitions-browser.mjs` (CA-1, CA-2, CA-4, CA-5), plus le catalogue et la JSDoc.
-- [ ] **T2** (copro-ticket, branche `fix/retour-apres-creation`) : une ligne dans `send()` et la reprise du kit (CA-3).
+- [x] **T2** (copro-ticket, branche `fix/retour-apres-creation`) : une ligne dans `send()` et la reprise du kit (CA-3).
 
 ## 13. Relectures et écarts
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
