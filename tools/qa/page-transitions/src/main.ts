@@ -202,7 +202,8 @@ export class QaEphemeral {
 export class QaLate {
   protected readonly ready = signal(false);
   protected readonly lines = Array.from({ length: 60 }, (_, i) => i + 1);
-  constructor() { setTimeout(() => this.ready.set(true), 800); }
+  // `qaLateNever` (posé par le test après la 1re visite) : le lien n'est jamais rendu au retour.
+  constructor() { if (!(window as unknown as { qaLateNever?: boolean }).qaLateNever) setTimeout(() => this.ready.set(true), 800); }
 }
 
 /** Une seconde de silence (WAV 8 kHz, 8 bits) : de quoi avoir un média en lecture. */

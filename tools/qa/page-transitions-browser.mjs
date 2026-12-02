@@ -914,7 +914,20 @@ async function focusBackLate(reduced) {
   await backToList(page);
   await page.keyboard.press('Shift'); // geste avant l'apparition du lien
   await page.waitForSelector('#l-delayed');
-  check(!(await focusIs(page, onLink, 700)), `CA-18 [J1e]${mode} : un geste avant l'apparition du lien, le focus ne lui est pas pris`, `focus : ${await describe(page)}`);
+  check(!(await focusIs(page, onLink, 700)) && (await page.evaluate(onH1)), `CA-18 [J1e]${mode} : un geste avant l'apparition du lien, le focus ne lui est pas pris`, `focus : ${await describe(page)}`);
+  await context.close();
+
+  ({ context, page } = await open('/late', { reducedMotion }));
+  await page.waitForSelector('#l-delayed');
+  await page.evaluate(() => { window.qaLateNever = true; });
+  await page.focus('#l-delayed');
+  await page.keyboard.press('Enter');
+  await arrived(page, 'Demande n° 42', false);
+  await settled(page).catch(() => {});
+  await page.evaluate(() => history.back());
+  await arrived(page, 'Liste tardive', false);
+  await page.waitForTimeout(3300);
+  check((await page.$('#l-delayed')) === null && (await page.evaluate(onH1)), `CA-18 [J1e]${mode} : le lien n'apparaît pas en 3 s, le focus reste sur le h1`, `focus : ${await describe(page)}`);
   await context.close();
 }
 
