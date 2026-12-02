@@ -17,6 +17,10 @@ const FADE_DELAY = '--lc-page-fade-delay';
 const CASCADES = [LC_REVEAL_ANIMATION, 'lc-split-char-in']; // shortcut: le nom de l'animation des lettres n'a pas de constante (CSS seul), à exporter si une seconde lecture apparaît
 const GAUGES = ['scale', 'stroke-dashoffset'];
 const WAITED = [...CASCADES, ...GAUGES];
+/** Au retour, durée maximale d'attente du lien d'origine quand la liste est rendue après une réponse d'API (au-delà, le focus reste sur le titre). */
+export const ORIGIN_LINK_WAIT_MS = 3000;
+/** Premiers gestes de l'utilisateur : l'attente du lien s'arrête, le focus ne lui est plus pris. */
+const USER_GESTURES = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
 
 /** `value` (« 16px », « 30% ») avec le signe `sign` ; 0 si le token est absent. */
 function signed(value: string, sign: number): string {
@@ -145,6 +149,8 @@ export class LcPageTransitionsDirective {
   /** Change à chaque navigation : seule la fin de la dernière retire `FADE_DELAY`. */
   private fadeGeneration = 0;
   private finishGesture: () => void = () => {};
+  /** Arrête l'attente du lien d'origine en cours (observateur, délai, écoute des gestes), s'il y en a une. */
+  private stopOriginWait: () => void = () => {};
 
   constructor() {
     let seen = this.nav.change();
@@ -160,6 +166,7 @@ export class LcPageTransitionsDirective {
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
+      this.stopOriginWait();
       this.abort();
     });
     effect(() => {
@@ -218,6 +225,7 @@ export class LcPageTransitionsDirective {
   }
 
   private capture(url: string): void {
+    this.stopOriginWait();
     this.snapshot = null;
     this.dropFadeDelay();
     if (this.silent || !this.animates() || !this.nav.willTransition()) return;
@@ -244,11 +252,40 @@ export class LcPageTransitionsDirective {
     if (view?.scrollY) view.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   }
 
+  private originLink(href: string): HTMLElement | null {
+    return this.pages().map((page) => page.querySelector<HTMLElement>(`a[href="${CSS.escape(href)}"]`)).find(Boolean) ?? null;
+  }
+
+  /** Liste rendue après une réponse d'API : le lien d'origine n'est pas encore là au retour ; on le guette (au plus `ORIGIN_LINK_WAIT_MS`, jusqu'au premier geste de l'utilisateur) et il prend le focus à son apparition. */
+  private waitForOriginLink(href: string, focused: HTMLElement | null): void {
+    this.stopOriginWait();
+    const doc = this.host.ownerDocument;
+    const observer = new MutationObserver(() => {
+      const link = this.originLink(href);
+      if (!link) return;
+      this.stopOriginWait();
+      // Si la page a déplacé le focus elle-même entre-temps (champ de recherche, `lcOwnFocus`), on ne le lui reprend pas.
+      const active = doc.activeElement;
+      if (!active || active === doc.body || active === focused) link.focus({ preventScroll: true });
+    });
+    const timer = setTimeout(() => this.stopOriginWait(), ORIGIN_LINK_WAIT_MS);
+    const stop = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      for (const gesture of USER_GESTURES) doc.removeEventListener(gesture, stop, true);
+      this.stopOriginWait = () => {};
+    };
+    observer.observe(this.host, { childList: true, subtree: true });
+    for (const gesture of USER_GESTURES) doc.addEventListener(gesture, stop, { capture: true, passive: true });
+    this.stopOriginWait = stop;
+  }
+
   protected noteLink(event: Event): void {
     this.clickedHref = (event.target as Element).closest('a[href]')?.getAttribute('href') ?? null;
   }
 
   private run(change: LcPageChange): void {
+    if (this.destroyed) return;
     const snapshot = this.snapshot;
     const silent = this.silent;
     this.snapshot = null;
@@ -260,15 +297,18 @@ export class LcPageTransitionsDirective {
     this.clickedHref = null;
     if (change.direction === 'forward') href ? this.openedBy.set(change.from, href) : this.openedBy.delete(change.from);
     const origin = change.direction === 'back' ? this.openedBy.get(change.to) : undefined;
-    const link = origin === undefined ? null : this.pages().map((page) => page.querySelector<HTMLElement>(`a[href="${CSS.escape(origin)}"]`)).find(Boolean);
+    const link = origin === undefined ? null : this.originLink(origin);
     // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).
+    let focused: HTMLElement | null = null;
     if (link) link.focus({ preventScroll: true });
     else if (!change.ownFocus) {
       // Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page.
       const heading = [this.host.ownerDocument.querySelector<HTMLElement>('.lc-shell__page-bar h1.lc-page-header__title'), ...this.pages().map((page) => page.querySelector<HTMLElement>('h1'))]
         .find(Boolean);
-      (heading ?? this.host).focus({ preventScroll: true });
+      focused = heading ?? this.host;
+      focused.focus({ preventScroll: true });
     }
+    if (origin !== undefined && !link) this.waitForOriginLink(origin, focused);
     if (silent) {
       this.dropFadeDelay();
       return this.finishGesture(); // le geste a déjà montré la page précédente

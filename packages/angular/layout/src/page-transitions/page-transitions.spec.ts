@@ -1,17 +1,34 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { provideLocationMocks } from '@angular/common/testing';
-import { Component, type Type } from '@angular/core';
+import { Component, ElementRef, inject, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, ResolveEnd, Router, RouterOutlet, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
+import { ORIGIN_LINK_WAIT_MS } from './page-transitions.directive';
 
 // Logique de la copie et du sens, sous jsdom avec `Element.animate` simulé (les durées et le rendu réel sont dans tools/qa/page-transitions-browser.mjs).
 @Component({ template: '<h1 tabindex="-1">Page A</h1><input id="champ" name="champ"><audio id="son" autoplay></audio><a id="vers-b" href="/a/b">B</a>' })
 class PageA {}
 @Component({ template: '<h1 tabindex="-1">Page B</h1>' })
 class PageB {}
+/** Liste rendue après une réponse d'API : son lien `#vers-b` n'existe qu'au `release()` du test. */
+let release: () => void = () => {};
+@Component({ template: '<h1 tabindex="-1">Page tardive</h1>' })
+class PageLate {
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    release = () => {
+      const link = document.createElement('a');
+      link.id = 'vers-b';
+      link.href = '/a/b';
+      link.addEventListener('click', (event) => event.preventDefault());
+      host.append(link);
+    };
+  }
+}
 const routes: Routes = [
+  { path: 'late', component: PageLate },
   { path: 'a', component: PageA },
   { path: 'a/b', component: PageB },
   { path: 'c', component: PageB },
@@ -313,5 +330,86 @@ describe('lcPageTransitions : copie figée et sens', () => {
     await go('/c');
     await go('/a');
     expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
+  });
+
+  describe('retour : lien d\'origine rendu après la navigation (CA-18)', () => {
+    /** Ouvre `/a/b` depuis le lien de `/late`, puis revient : la liste revenue n'a pas encore son lien. */
+    async function backToLateList() {
+      const view = await setup();
+      await view.go('/late');
+      release();
+      view.root.querySelector<HTMLElement>('#vers-b')!.click();
+      await view.go('/a/b');
+      await view.go('/late');
+      return view.root;
+    }
+
+    it('le focus est d\'abord sur le h1, puis va au lien dès qu\'il apparaît', async () => {
+      const root = await backToLateList();
+      expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
+      release();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(root.querySelector('#vers-b'));
+    });
+
+    it('un geste de l\'utilisateur avant l\'apparition : le focus reste où il est', async () => {
+      const root = await backToLateList();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+      release();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
+    });
+
+    it('la page a déplacé le focus elle-même avant l\'apparition : le lien ne le reprend pas', async () => {
+      const root = await backToLateList();
+      const field = document.createElement('input');
+      root.append(field);
+      field.focus();
+      release();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(field);
+      field.remove();
+    });
+
+    it('destruction pendant l\'attente : un lien qui apparaît ensuite ne prend pas le focus', async () => {
+      const view = await setup();
+      await view.go('/late');
+      release();
+      view.root.querySelector<HTMLElement>('#vers-b')!.click();
+      await view.go('/a/b');
+      await view.go('/late');
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+      view.destroy();
+      release();
+      await Promise.resolve();
+      expect(focus).not.toHaveBeenCalled();
+    });
+
+    it('nouvelle navigation pendant l\'attente : observateur, minuterie et écouteurs sont retirés', async () => {
+      const view = await setup();
+      await view.go('/late');
+      release();
+      view.root.querySelector<HTMLElement>('#vers-b')!.click();
+      await view.go('/a/b');
+      await view.go('/late');
+      const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
+      const clear = vi.spyOn(globalThis, 'clearTimeout');
+      const remove = vi.spyOn(document, 'removeEventListener');
+      await view.go('/c');
+      expect(disconnect).toHaveBeenCalled();
+      expect(clear).toHaveBeenCalled();
+      expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function), true);
+    });
+
+    it('rien après le délai : le focus reste sur le h1', async () => {
+      const real = globalThis.setTimeout;
+      let expire: () => void = () => {};
+      vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms?: number, ...args: unknown[]) => ms === ORIGIN_LINK_WAIT_MS ? ((expire = fn), 0) : real(fn, ms, ...args)) as typeof setTimeout);
+      const root = await backToLateList();
+      expire();
+      release();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
+    });
   });
 });
