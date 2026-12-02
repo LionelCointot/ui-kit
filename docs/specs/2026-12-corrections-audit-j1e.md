@@ -1,6 +1,6 @@
 # Spec : corrections de l'audit du 2026-12-01, bugs visibles (J1e, partie kit)
 
-- **Statut** : Implémentée (PR #17, fusionnée le 2026-12-02) ; complément T9 en cours (§14)
+- **Statut** : Implémentée (PR #17, puis compléments T9, T10, T11 : PR #18, #19, #20, fusionnées le 2026-12-02)
 - **Auteur** : session principale
 - **Date** : 2026-12-01
 - **ADR liés** : 0011 (système de mouvement), 0012 (état des composants de données)
@@ -231,18 +231,18 @@ Spec validée par l'utilisateur le 2026-12-01.
 ## 14. Complément du 2026-12-02 (trouvé par les tests d'acceptation de copro-ticket)
 Avec une liste chargée par une API après le retour, le lien d'origine n'existe pas encore au moment où le kit pose le focus : il retombe sur le `h1` (CA-8 de la spec sœur rouge avec le kit corrigé).
 - **O7 complété** : si le lien d'origine n'est pas encore dans la page revenue, le kit l'attend (apparition dans le DOM) au plus 3 s et jusqu'au premier geste de l'utilisateur (molette, toucher, touche, pointeur), puis lui rend le focus (`preventScroll`) ; en attendant, le focus reste sur le `h1`.
-- [ ] **CA-18 (O7)** : liste dont les liens sont rendus après la navigation (réponse retardée) : au retour, le focus finit sur le lien d'origine dès qu'il apparaît ; si l'utilisateur agit avant, ou si le lien n'apparaît pas dans les 3 s, le focus reste sur le `h1`.
-- [ ] **T9** : O7 complété (S, couvre CA-18), branche `fix/audit-j1e-focus-async`.
+- [x] **CA-18 (O7)** : liste dont les liens sont rendus après la navigation (réponse retardée) : au retour, le focus finit sur le lien d'origine dès qu'il apparaît ; si l'utilisateur agit avant, ou si le lien n'apparaît pas dans les 3 s, le focus reste sur le `h1`. Preuve : `tools/qa/page-transitions-browser.mjs` (scénario retourFocusTardif, 4 cas, mouvement normal et réduit), Vitest `page-transitions.spec.ts`, Chromium et WebKit ; PR #18.
+- [x] **T9** : O7 complété (S, couvre CA-18), branche `fix/audit-j1e-focus-async`.
 
 ### Complément du 2026-12-02 (bis) : premier rendu de la pile de cartes (trouvé par T3 de copro-ticket, CA-4)
 Cause prouvée dans copro-ticket (`/staff/home`) : `LcCardStackComponent` mesure (`offsetHeight`, `getComputedStyle(host).rowGap`) de façon synchrone dans un `effect` du constructeur ; ce calcul de style forcé arrive avant que les classes des cartes sœurs (`.lc-collapse--open`) soient posées : elles sont d'abord stylées fermées, puis la transition d'ouverture (`grid-template-rows` 0fr → 1fr) se joue au premier rendu et fait glisser la page (≈ 73 px). Essai : mesure différée → plus aucune transition au premier rendu.
 - **O9** : une page qui contient `lc-card-stack` n'anime aucune carte (ni ouverture ni bouton) à son premier rendu.
-- [ ] **CA-19 (O9)** : au premier rendu d'une story qui place `lc-card-stack` à côté de `lc-card` non repliables, aucun `transitionrun` n'est émis sur les cartes sœurs ni sur leur corps ; la pile garde sa hauteur et son espacement mesurés.
-- [ ] **T10** : O9 (S, couvre CA-19), branche `fix/audit-j1e-card-stack` : mesure initiale par `afterNextRender` (ou le `ResizeObserver`), pas dans l'`effect` ; défense éventuelle dans `collapse.css` (pas de transition du corps d'une carte non `collapsible`) à juger par le développeur.
+- [x] **CA-19 (O9)** : au premier rendu d'une story qui place `lc-card-stack` à côté de `lc-card` non repliables, aucun `transitionrun` n'est émis sur les cartes sœurs ni sur leur corps ; la pile garde sa hauteur et son espacement mesurés. Preuve : `tools/qa/card-stack-first-render-browser.mjs` (rouge sur l'ancien code, vert avec le correctif), Vitest `card-stack.component.spec.ts`, Chromium et WebKit ; PR #19.
+- [x] **T10** : O9 (S, couvre CA-19), branche `fix/audit-j1e-card-stack` : mesure initiale par `afterNextRender` (ou le `ResizeObserver`), pas dans l'`effect` ; défense éventuelle dans `collapse.css` (pas de transition du corps d'une carte non `collapsible`) à juger par le développeur.
 
 ### Complément du 2026-12-02 (ter) : légende du tableau pendant le chargement (trouvé par T5 de copro-ticket, CA-9)
 Cause prouvée : la légende accessible de `lc-data-table` (`captionText`, rendue dans `<caption>` masqué) écrit le décompte `rows(count())` avec `count = page()?.rows.length ?? 0` même quand `page()` est `undefined` (état squelette) : « aucune demande » est donc lu par les lecteurs d'écran et par `innerText` pendant le chargement. CA-12 ne couvrait que le compteur visible.
 - **O5 complété** : tant que l'état de données vaut squelette, ni la légende accessible ni l'annonce `aria-live` ne contiennent de décompte ; ils le prennent avec les premières lignes ; une source réellement vide garde son décompte (« aucune … »).
-- [ ] **CA-20 (O5)** : avec une source dont la réponse est retenue, le texte de `<caption>` et des zones `aria-live` de `lc-data-table` ne contient aucun décompte de lignes ; après la réponse, il contient le décompte ; une source qui rend une liste vide l'annonce.
-- [ ] **T11** : O5 complété (S, couvre CA-20), branche `fix/audit-j1e-caption`.
+- [x] **CA-20 (O5)** : avec une source dont la réponse est retenue, le texte de `<caption>` et des zones `aria-live` de `lc-data-table` ne contient aucun décompte de lignes ; après la réponse, il contient le décompte ; une source qui rend une liste vide l'annonce. Preuve : `tools/qa/data-table-narrow-browser.mjs` (story `server-source`, rouge sans correctif), Vitest `data-table.component.spec.ts`, Chromium et WebKit ; PR #20.
+- [x] **T11** : O5 complété (S, couvre CA-20), branche `fix/audit-j1e-caption`.
 
