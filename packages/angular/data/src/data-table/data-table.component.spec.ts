@@ -1096,5 +1096,25 @@ describe('LcDataTableComponent', () => {
       await settle();
       expect(captionText()).toMatch(/^Demandes : aucun/i);
     });
+
+    it('CA-20 : un rechargement garde la légende avec l\'ancien décompte (stale, ADR 0012), puis la met à jour à la réponse', async () => {
+      const calls: Subject<LcPage<Row>>[] = [];
+      TestBed.configureTestingModule({ providers: [{ provide: LiveAnnouncer, useValue: { announce: vi.fn().mockResolvedValue(undefined) } }, { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} }) } }] });
+      fixture = TestBed.createComponent(HostComponent);
+      host = fixture.componentInstance;
+      host.source.set({ rows: () => { const rows$ = new Subject<LcPage<Row>>(); calls.push(rows$); return rows$; }, distinct: () => NEVER });
+      el = fixture.nativeElement as HTMLElement;
+      await settle();
+      calls[0].next({ rows: ROWS.slice(0, 3), total: 3 });
+      await settle();
+      expect(captionText()).toMatch(/^Demandes : 3 /);
+      host.query.set({ filters: { urgent: 'non' }, sort: null });
+      await settle();
+      expect(calls).toHaveLength(2);
+      expect(captionText()).toMatch(/^Demandes : 3 /);
+      calls[1].next({ rows: ROWS.slice(0, 2), total: 2 });
+      await settle();
+      expect(captionText()).toMatch(/^Demandes : 2 /);
+    });
   });
 });
