@@ -3,7 +3,7 @@
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
 // Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : sens, copie, defilement, bureau, telephone, barre, habillage, fuite, entete, sansParent, reduit, geste, gestePanneaux (tous par défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : retourApresCreation, sens, copie, defilement, bureau, telephone, barre, habillage, fuite, entete, sansParent, reduit, geste, gestePanneaux (tous par défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
 // Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts) et bouton « ‹ titre parent » (T14). La barre d'onglets du bas n'y est vue que par le scénario `barre` (largeur pendant la cascade d'arrivée) ; ses autres cas sont dans app-shell-tabbar.acceptance.qa.stories.ts.
 // Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
@@ -149,6 +149,10 @@ const scenarios = {
   },
   async retourFocusTardif() {
     for (const reduced of [false, true]) await focusBackLate(reduced);
+  },
+  // Spec 2026-12-retour-page-precedente (`LcPageNav.navigateFrom`) : CA-1, CA-2 (chaque cas rejoué en mouvement réduit), CA-4, CA-5.
+  async retourApresCreation() {
+    for (const reduced of [false, true]) await backAfterCreate(reduced);
   },
 
   // CA-32 : sens de chaque cas.
@@ -929,6 +933,93 @@ async function focusBackLate(reduced) {
   await page.waitForTimeout(3300);
   check((await page.$('#l-delayed')) === null && (await page.evaluate(onH1)), `CA-18 [J1e]${mode} : le lien n'apparaît pas en 3 s, le focus reste sur le h1`, `focus : ${await describe(page)}`);
   await context.close();
+}
+
+/** CA-1, CA-2, CA-4, CA-5 de 2026-12-retour-page-precedente : `navigateFrom('/requests', ['/requests', 42])` depuis le formulaire `/requests/new`. */
+async function backAfterCreate(reduced) {
+  const mode = reduced ? ' (mouvement réduit)' : '';
+  const reducedMotion = reduced ? 'reduce' : 'no-preference';
+  const history = (page) => page.evaluate(() => history.length);
+  const backLabel = (page) => page.evaluate(() => document.querySelector('.lc-shell__back')?.getAttribute('aria-label') ?? null);
+  const focusTag = (page) => page.evaluate(() => document.activeElement?.tagName);
+  // Relevé image par image des pages rendues (hors copies) et des adresses : la liste ne doit jamais apparaître entre le formulaire et la demande.
+  const watch = (page) => page.evaluate(() => {
+    window.__seenTitles = new Set(); window.__seenPaths = new Set(); window.__watch = true;
+    const tick = () => { for (const h of document.querySelectorAll('main .qa-page h1')) if (!h.closest('[inert]')) window.__seenTitles.add(h.textContent); window.__seenPaths.add(location.pathname); if (window.__watch) requestAnimationFrame(tick); };
+    tick();
+  });
+  const seen = (page) => page.evaluate(() => { window.__watch = false; return { titles: [...window.__seenTitles], paths: [...window.__seenPaths] }; });
+
+  // CA-1, CA-5 : depuis une autre page P (Notifications) : pile [P, liste, détail].
+  {
+    const { context, page, errors } = await open('/notifications', { reducedMotion });
+    const start = await history(page);
+    await click(page, 'l-new');
+    await arrived(page, 'Nouvelle demande', false);
+    await settled(page).catch(() => {});
+    await watch(page);
+    await click(page, 'send');
+    await arrived(page, 'Demande n° 42', false);
+    await settled(page).catch(() => {});
+    const flow = await seen(page);
+    check(page.url().endsWith('/requests/42'), `CA-1 [retour]${mode} : navigateFrom ouvre /requests/42`, page.url());
+    check(flow.titles.every((t) => t !== 'Mes demandes') && !flow.paths.includes('/requests'), `CA-1 [retour]${mode} : la liste n'est ni rendue ni affichée dans l'adresse entre le formulaire et la demande`, JSON.stringify(flow));
+    check((await history(page)) === start + 2, `CA-5 [retour]${mode} : depuis P, la pile devient [P, liste, détail]`, `${start} -> ${await history(page)}`);
+    check((await backLabel(page)) === 'Retour à Mes demandes', `CA-1 [retour]${mode} : le bouton retour porte le titre de la liste`, String(await backLabel(page)));
+    await page.evaluate(() => history.back());
+    await arrived(page, 'Mes demandes', false);
+    await settled(page).catch(() => {});
+    check(new URL(page.url()).pathname === '/requests' && (await focusTag(page)) === 'H1', `CA-1 [retour]${mode} : history.back() mène à la liste, focus sur son h1`, `${page.url()} ${await focusTag(page)}`);
+    await page.evaluate(() => history.back());
+    await arrived(page, 'Notifications', false);
+    check(new URL(page.url()).pathname === '/notifications', `CA-5 [retour]${mode} : un second retour mène à P, le formulaire n'est plus dans l'historique`, page.url());
+    check(errors.length === 0, `CA-1 [retour]${mode} : aucune erreur de page`, errors.join(' | '));
+    await context.close();
+  }
+
+  // CA-1, CA-5 : depuis la liste : pile [liste, détail], sans doublon ; le bouton retour du kit mène à la liste, focus sur son h1 (pas sur « Nouvelle demande »).
+  {
+    const { context, page } = await open('/requests', { reducedMotion });
+    const start = await history(page);
+    await page.focus('#l-new');
+    await page.keyboard.press('Enter');
+    await arrived(page, 'Nouvelle demande', false);
+    await settled(page).catch(() => {});
+    await click(page, 'send');
+    await arrived(page, 'Demande n° 42', false);
+    await settled(page).catch(() => {});
+    check((await history(page)) === start + 1, `CA-5 [retour]${mode} : depuis la liste, la pile devient [liste, détail], sans doublon`, `${start} -> ${await history(page)}`);
+    check((await backLabel(page)) === 'Retour à Mes demandes', `CA-1 [retour]${mode} : depuis la liste aussi, le bouton retour porte le titre de la liste`, String(await backLabel(page)));
+    await page.evaluate(() => document.querySelector('.lc-shell__back').click());
+    await arrived(page, 'Mes demandes', false);
+    await settled(page).catch(() => {});
+    check(new URL(page.url()).pathname === '/requests' && (await focusTag(page)) === 'H1', `CA-5 [retour]${mode} : le bouton retour mène à la liste, le focus est sur son h1`, `${page.url()} ${await page.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id}`)}`);
+    await context.close();
+  }
+
+  // CA-4 : navigation refusée par canDeactivate : adresse, history.state et historique inchangés ; la demande suivante réussit normalement.
+  {
+    const { context, page } = await open('/notifications', { reducedMotion });
+    await click(page, 'l-locked');
+    await arrived(page, 'Verrouillée', false);
+    await settled(page).catch(() => {});
+    const snapshot = () => page.evaluate(() => JSON.stringify({ url: location.href, state: history.state, length: history.length, h1: document.querySelector('main h1')?.textContent }));
+    const before = await snapshot();
+    await page.evaluate(() => { window.qaLock = true; });
+    await click(page, 'send');
+    await page.waitForTimeout(400);
+    check((await snapshot()) === before, `CA-4 [retour]${mode} : un canDeactivate qui refuse laisse adresse, history.state et historique inchangés`, `${before} -> ${await snapshot()}`);
+    await page.evaluate(() => { window.qaLock = false; });
+    await click(page, 'send');
+    await arrived(page, 'Demande n° 42', false);
+    await settled(page).catch(() => {});
+    await page.evaluate(() => history.back());
+    await arrived(page, 'Mes demandes', false);
+    await page.evaluate(() => history.back());
+    await arrived(page, 'Notifications', false);
+    check(new URL(page.url()).pathname === '/notifications', `CA-4 [retour]${mode} : après le refus, la demande suivante pose la liste comme attendu`, page.url());
+    await context.close();
+  }
 }
 
 async function reduit(width) {

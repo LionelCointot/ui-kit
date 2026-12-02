@@ -10,6 +10,7 @@ import { LcPageNav } from './page-nav.service';
 @Component({ template: '' })
 class BlankComponent {}
 const page = (path: string, title?: string) => ({ path, component: BlankComponent, ...(title ? { title } : {}) });
+const blocking = { on: false };
 const routes: Routes = [
   { path: 'credit', title: 'Crédit', children: [page('detail', 'Détail'), page('', undefined)] },
   { path: 'dossier', title: 'Dossiers', children: [{ path: ':id', title: 'Dossier', children: [page('', undefined), page('histo', 'Histo')] }] },
@@ -19,6 +20,9 @@ const routes: Routes = [
   page('mes-demandes', 'Mes demandes'),
   page('mes-demandes/42', 'Demande 42'),
   page('mes-demandes/43', 'Demande 43'),
+  page('mes-demandes/nouvelle', 'Nouvelle demande'),
+  { path: 'cassee', title: 'Cassée', loadComponent: () => Promise.reject(new Error('chargement refusé')) },
+  { ...page('bloquee', 'Bloquée'), canDeactivate: [() => !blocking.on] },
   { ...page('muet', 'Muet'), data: { lcPageTransition: false } },
   { ...page('propre', 'Propre'), data: { lcOwnFocus: true, lcTabbar: 'hidden' } },
 ];
@@ -283,5 +287,115 @@ describe('LcPageNav : données de route (LcRouteData)', () => {
     expect(nav.change()?.ownFocus).toBe(true);
     await go('/aide');
     expect(nav.change()?.ownFocus).toBe(false);
+  });
+});
+
+describe('LcPageNav : navigateFrom', () => {
+  it('depuis une autre page P : la pile devient [P, liste, détail], le retour est nommé et mène à la liste', async () => {
+    const { nav, go, location, back } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    expect(await nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42])).toBe(true);
+    expect(location.path()).toBe('/mes-demandes/42');
+    expect(nav.change()).toMatchObject({ from: '/mes-demandes/nouvelle', to: '/mes-demandes/42', direction: 'forward' });
+    expect(nav.backTarget()).toMatchObject({ url: null, label: 'Mes demandes' }); // titre pris dans la configuration statique
+    await back(() => nav.back());
+    expect(location.path()).toBe('/mes-demandes');
+    expect(nav.previousUrl()).toBe('/aide');
+    await back(() => nav.back());
+    expect(location.path()).toBe('/aide'); // le formulaire n'est plus dans l'historique
+  });
+
+  it('depuis la liste : navigation en replaceUrl, pile [liste, détail] sans doublon', async () => {
+    const { nav, go, location, back } = setup();
+    await go('/mes-demandes');
+    await go('/mes-demandes/nouvelle');
+    await nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42]);
+    expect(nav.previousUrl()).toBe('/mes-demandes');
+    await back(() => nav.back());
+    expect(location.path()).toBe('/mes-demandes');
+    expect(nav.previousUrl()).toBeNull();
+  });
+
+  it('le titre déjà connu dans la pile prime sur la configuration', async () => {
+    const { nav, go } = setup();
+    await go('/mes-demandes/43'); // titre « Demande 43 » connu dans la pile
+    await go('/mes-demandes/nouvelle');
+    await nav.navigateFrom('/mes-demandes/43', ['/mes-demandes', 42]);
+    expect(nav.previousTitle()).toBe('Demande 43');
+  });
+
+  it('adresse inconnue de la configuration : titre vide', async () => {
+    const { nav, go } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    await nav.navigateFrom('/inconnue', ['/mes-demandes', 42]);
+    expect(nav.previousUrl()).toBe('/inconnue');
+    expect(nav.previousTitle()).toBe('');
+  });
+
+  it('rien n’est modifié avant la navigation, ni si elle est refusée (CA-4)', async () => {
+    const { nav, go, location } = setup();
+    await go('/aide');
+    await go('/bloquee');
+    blocking.on = true;
+    const state = location.getState();
+    const before = { previous: nav.previousUrl(), title: nav.previousTitle() };
+    expect(await nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42])).toBe(false);
+    expect(location.path()).toBe('/bloquee');
+    expect(location.getState()).toEqual(state);
+    expect({ previous: nav.previousUrl(), title: nav.previousTitle() }).toEqual(before);
+    // La demande est effacée : une navigation ordinaire suivante n'est pas réécrite.
+    blocking.on = false;
+    await go('/credit');
+    expect(nav.previousUrl()).toBe('/bloquee');
+  });
+
+  it('extras.replaceUrl est refusé avec un avertissement', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { nav, go, location } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    await nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42], { replaceUrl: true });
+    expect(warn).toHaveBeenCalledOnce();
+    expect(nav.previousUrl()).toBe('/mes-demandes'); // posée, pas remplacée : [aide, liste, détail]
+    expect(location.path()).toBe('/mes-demandes/42');
+    warn.mockRestore();
+  });
+
+  it('skipLocationChange : ni adresse, ni historique, ni pile ne bougent', async () => {
+    const { nav, go, location } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    const state = location.getState();
+    await nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42], { skipLocationChange: true });
+    expect(location.path()).toBe('/mes-demandes/nouvelle');
+    expect(location.getState()).toEqual(state);
+    expect(nav.previousUrl()).toBe('/aide');
+  });
+
+  it('remplacée par une autre navigation avant son ResolveEnd : rien n’est posé, la suivante n’est pas réécrite', async () => {
+    const { nav, go, location } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    const first = nav.navigateFrom('/mes-demandes', ['/mes-demandes', 42]);
+    const second = go('/credit');
+    expect(await first).toBe(false);
+    expect(await second).toBe(true);
+    expect(location.path()).toBe('/credit');
+    expect(nav.previousUrl()).toBe('/mes-demandes/nouvelle'); // pile ordinaire : [aide, formulaire, crédit]
+  });
+
+  it('échec du chargement de la route : adresse rétablie par le routeur, pile du kit non réécrite', async () => {
+    const { nav, router, go, location } = setup();
+    await go('/aide');
+    await go('/mes-demandes/nouvelle');
+    let resolved = false;
+    router.events.subscribe((event) => { if (event instanceof ResolveEnd) resolved = true; });
+    await expect(nav.navigateFrom('/mes-demandes', ['/cassee'])).rejects.toThrow('chargement refusé');
+    expect(resolved).toBe(true); // l'échec vient après le ResolveEnd : l'entrée avait été réécrite
+    expect(location.path()).toBe('/mes-demandes/nouvelle'); // canceledNavigationResolution: 'replace' (défaut)
+    expect(nav.previousUrl()).toBe('/aide');
+    expect(nav.title()).toBe('Nouvelle demande');
   });
 });
