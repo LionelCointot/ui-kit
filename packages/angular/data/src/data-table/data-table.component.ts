@@ -173,6 +173,7 @@ export class LcDataTableComponent<T> {
   }));
 
   protected readonly captionText = computed(() => {
+    if (!this.loaded()) return this.caption(); // ADR 0012 : pas de décompte avant la première réponse
     const filters = this.chipViews().map((chip) => `${chip.column.label} (${chip.summary})`).join(', ');
     return `${this.caption()} : ${this.text.rows(this.count())}, ${this.text.captionFilters(filters || null)}.`;
   });
