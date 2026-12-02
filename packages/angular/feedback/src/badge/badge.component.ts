@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input, isDevMode } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, effect, inject, input, isDevMode } from '@angular/core';
 import { LC_DEFAULTS, LcFillMode, LcIconComponent, LcSize, LcThemeColor } from '@lionelcointot/ui-angular';
 import { LC_STATUS_ICONS, LcStatusBadgeKind } from '../status-icons';
 
@@ -49,12 +49,14 @@ export class LcBadgeComponent {
 
   constructor() {
     if (isDevMode()) {
-      // shortcut: contrôle une seule fois après le premier rendu, pas à chaque changement d'entrée ; à reprendre si le besoin apparaît.
+      // Le contenu n'est pas un signal : contrôlé une fois après le premier rendu.
       afterNextRender(() => {
-        if (!this.status()) return;
-        if (!this.host.nativeElement.textContent?.trim()) {
+        if (this.status() && !this.host.nativeElement.textContent?.trim()) {
           console.warn('[lc-badge] Le libellé (contenu) est obligatoire avec `status` : le statut ne doit pas reposer sur l\'icône ni la couleur seules.');
         }
+      });
+      effect(() => {
+        if (!this.status()) return;
         if (this.themeColor() !== undefined) console.warn('[lc-badge] `themeColor` est ignoré quand `status` est posé.');
         if (this.fillMode() !== undefined) console.warn('[lc-badge] `fillMode` est ignoré quand `status` est posé.');
       });

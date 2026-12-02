@@ -54,6 +54,14 @@ class StatusBadgeHostComponent {
 @Component({ imports: [LcBadgeComponent], template: '<lc-badge status="neutral">Inconnu</lc-badge>' })
 class DefaultBadgeHostComponent {}
 
+@Component({ imports: [LcBadgeComponent], template: '<lc-badge status="info" [themeColor]="color()">Info</lc-badge>' })
+class IgnoredInputHostComponent {
+  readonly color = signal<LcThemeColor | undefined>(undefined);
+}
+
+@Component({ imports: [LcBadgeComponent], template: '<lc-badge>Ordinaire</lc-badge>' })
+class PlainBadgeHostComponent {}
+
 /** Contenu du SVG d'une icône du jeu par défaut, normalisé par le parseur du navigateur. */
 function svgContent(name: string): string {
   const holder = document.createElement('div');
@@ -97,6 +105,15 @@ describe('LcBadgeComponent : status', () => {
     const fixture = TestBed.createComponent(DefaultBadgeHostComponent);
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('lc-badge')!.classList).toContain('lc-badge--status-neutral');
+  });
+
+  it('sans `status` : badge ordinaire, sans classe `lc-badge--status`', async () => {
+    const fixture = TestBed.createComponent(PlainBadgeHostComponent);
+    await fixture.whenStable();
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('lc-badge')!;
+    expect(badge.classList).not.toContain('lc-badge--status');
+    expect(badge.classList).toContain('lc-badge--neutral');
+    expect(badge.querySelector('lc-icon')).toBeNull();
   });
 
   it('l\'icône est décorative : aria-hidden, le texte porte le nom accessible', async () => {
@@ -154,6 +171,18 @@ describe('LcBadgeComponent : status', () => {
       await fixture.whenStable();
       expect(warn).toHaveBeenCalledTimes(1);
       expect(String(warn.mock.calls[0][0])).toContain('lc-badge');
+    });
+
+    it('une entrée ignorée posée après le premier rendu déclenche un avertissement, une seule fois', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const fixture = TestBed.createComponent(IgnoredInputHostComponent);
+      await fixture.whenStable();
+      expect(warn).not.toHaveBeenCalled();
+      fixture.componentInstance.color.set('success');
+      await fixture.whenStable();
+      await fixture.whenStable();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0][0])).toContain('themeColor');
     });
 
     it('un contenu renseigné ne déclenche aucun avertissement', async () => {

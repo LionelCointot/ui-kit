@@ -14,7 +14,7 @@ const meta: Meta<LcNumberInputComponent> = {
   component: LcNumberInputComponent,
   decorators: [moduleMetadata({ imports: [LcNumberInputComponent, LcFormFieldComponent] })],
   args: {
-    format: 'number', decimals: 0, step: 1, unit: 'mois', showStepper: true, min: 0, max: 360, placeholder: '', size: 'medium', fillMode: 'solid', rounded: 'medium',
+    format: 'number', unit: 'mois', showStepper: true, min: 0, max: 360, placeholder: '', size: 'medium', fillMode: 'solid', rounded: 'medium',
     disabled: false, readonly: false, required: false, invalid: false, touched: false,
   },
   argTypes: { format: { control: 'inline-radio', options: ['number', 'money', 'percent'] }, size: commonArgTypes.size, fillMode: commonArgTypes.fillMode, rounded: commonArgTypes.rounded, min: { control: 'number' }, max: { control: 'number' } },
