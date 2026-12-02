@@ -3,7 +3,7 @@ import { LC_LABELS, LC_LOCALE, LcAvatarComponent, FLIP_THRESHOLD_PX, LcIconCompo
 import { groupThreadMessages, type LcThreadItem, type LcThreadTime } from './message-thread-grouping';
 import { splitLinks, type LcTextPart } from './message-thread-links';
 import { LC_STATUS_ICONS } from '../status-icons';
-import { LcStatusBadgeComponent } from '../status-badge/status-badge.component';
+import { LcBadgeComponent } from '../badge/badge.component';
 import { ArrivalTracker, normalizePageSize } from './message-thread-motion';
 import type { LcStatusBadgeKind } from '../status-icons';
 import type { LcThreadAttachment, LcThreadMessage } from './message-thread.model';
@@ -75,7 +75,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
  */
 @Component({
   selector: 'lc-message-thread',
-  imports: [LcAvatarComponent, LcIconComponent, LcSkeletonComponent, LcStatusBadgeComponent],
+  imports: [LcAvatarComponent, LcIconComponent, LcSkeletonComponent, LcBadgeComponent],
   template: `
     <div #log class="lc-message-thread__log" role="log" [attr.aria-label]="ariaLabel() || labels.threadLabel" [attr.tabindex]="scrolls() ? 0 : null">
       <div #inner class="lc-message-thread__inner">
@@ -98,7 +98,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
               <div class="lc-message-thread__system" [class]="item.message.cssClass ?? ''" [attr.data-key]="item.key">
                 <span class="lc-message-thread__sr">{{ item.sentence }}</span>
                 <div class="lc-message-thread__rule" aria-hidden="true">
-                  <lc-status-badge [kind]="item.tone" [icon]="item.icon" size="small">{{ item.text }}@if (item.time; as t) { <time [attr.datetime]="t.iso">{{ t.text }}</time>}</lc-status-badge>
+                  <lc-badge [status]="item.tone" [icon]="item.icon" size="small">{{ item.text }}@if (item.time; as t) { <time [attr.datetime]="t.iso">{{ t.text }}</time>}</lc-badge>
                 </div>
                 @if (item.detail) { <p class="lc-message-thread__detail" aria-hidden="true">{{ item.detail }}</p> }
                 @if (item.action) { <button type="button" class="lc-message-thread__action" (click)="systemAction.emit(item.message)">{{ item.action }}</button> }

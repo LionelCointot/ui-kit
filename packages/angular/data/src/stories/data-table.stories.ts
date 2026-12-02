@@ -3,7 +3,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vit
 import { Observable, delay, of, throwError } from 'rxjs';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
 import { LcButtonComponent, LcIconComponent, LcRevealDirective, LcStaggerDirective, lcAnimate, lcPrefersReducedMotion, localDateToIso } from '@lionelcointot/ui-angular';
-import { LcStatusBadgeComponent, type LcStatusBadgeKind } from '@lionelcointot/ui-angular/feedback';
+import { LcBadgeComponent, type LcStatusBadgeKind } from '@lionelcointot/ui-angular/feedback';
 import { LcCellDirective, LcDataTableComponent, LcDataColumn, LcDataSource, LcTableQuery, lcLocalSource } from '@lionelcointot/ui-angular/data';
 
 /* Demo data: a request queue (tickets). Dates are relative to today. */
@@ -105,11 +105,11 @@ const template = (bindings: string) => `
       <div class="story-muted">#{{ row.id }}</div>
     </ng-template>
     <ng-template lcCell="urg" let-row>
-      @if (urgency[row.urg]; as kind) { <lc-status-badge [kind]="kind" size="small">{{ row.urg }}</lc-status-badge> }
+      @if (urgency[row.urg]; as kind) { <lc-badge [status]="kind" size="small">{{ row.urg }}</lc-badge> }
       @else { <span class="story-muted">{{ row.urg }}</span> }
     </ng-template>
     <ng-template lcCell="state" let-row>
-      <lc-status-badge [kind]="states[row.state].kind" [icon]="states[row.state].icon" size="small">{{ states[row.state].label }}</lc-status-badge>
+      <lc-badge [status]="states[row.state].kind" [icon]="states[row.state].icon" size="small">{{ states[row.state].label }}</lc-badge>
     </ng-template>
     <ng-template lcCell="last" let-row><span class="story-muted">{{ ago(row.last) }}</span></ng-template>
     <ng-template lcCell="mgr" let-row>@if (row.mgr) { {{ row.mgr }} } @else { <span class="story-muted">Non assignée</span> }</ng-template>
@@ -403,7 +403,7 @@ class TableAnimationDemoComponent {
 const meta: Meta<LcDataTableComponent<Ticket>> = {
   title: 'Data/Data table',
   component: LcDataTableComponent,
-  decorators: [moduleMetadata({ imports: [LcDataTableComponent, LcCellDirective, LcStatusBadgeComponent, LcButtonComponent, LcIconComponent, StoryMotionNoticeComponent, TableAnimationDemoComponent] })],
+  decorators: [moduleMetadata({ imports: [LcDataTableComponent, LcCellDirective, LcBadgeComponent, LcButtonComponent, LcIconComponent, StoryMotionNoticeComponent, TableAnimationDemoComponent] })],
   args: { caption: 'File des demandes', captionHidden: true, chips: 'auto', emptyMessage: 'Aucune demande ne correspond aux filtres.' },
   argTypes: {
     chips: { control: 'inline-radio', options: ['auto', 'always', 'never'] },

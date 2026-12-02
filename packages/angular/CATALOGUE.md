@@ -61,12 +61,11 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 |---|---|---|---|---|
 | `[lcErrorDetails]` | LcErrorDetailsDirective | directive | – | – |
 | `lc-alert` | LcAlertComponent | composant | kind, title, dismissible, live | dismissed |
-| `lc-badge` | LcBadgeComponent | composant | themeColor, fillMode, size | – |
+| `lc-badge` | LcBadgeComponent | composant | themeColor, fillMode, size, status, icon | – |
 | `lc-empty-state` | LcEmptyStateComponent | composant | icon, title (requis), description | – |
 | `lc-error-state` | LcErrorStateComponent | composant | title (requis), description, retryLabel | retry |
 | `lc-message-thread` | LcMessageThreadComponent | composant | messages (requis), loading, stale, emptyMessage, showAvatars, pageSize, ariaLabel | attachmentOpen, systemAction |
 | `lc-progress-bar` | LcProgressBarComponent | composant | value, label | – |
-| `lc-status-badge` | LcStatusBadgeComponent | composant | kind, icon, size | – |
 | `lc-toast-outlet` | LcToastOutletComponent | composant | – | – |
 
 ## `@lionelcointot/ui-angular/forms`

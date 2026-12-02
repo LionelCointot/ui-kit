@@ -52,7 +52,7 @@ const DEMOS = {
   d15: ['data-kpi-card--animation', 'lc-kpi-card : aucun effet au survol', [catalogueOnly(rejouer('d15'), 'tracé de la carte du catalogue absent de lc-kpi-card (lcDraw : d19)')]],
   // d16 : « Rejouer » réinsère la carte (entrée `tilt` et sortie des anciennes), puis change la valeur ; seul le flash est celui du catalogue.
   d16: ['data-kpi-card--animation', 'lc-kpi-card : lcFlash', [rejouer('d16', { keep: 'lc-flash' })]],
-  d17: ['feedback-status-badge--animation', 'lc-status-badge : aucun mouvement'],
+  d17: ['feedback-badge--animation', 'lc-status-badge : aucun mouvement'],
   d19: ['charts-sparkline--animation', 'lc-chart : sparkline 1 000 ms', [catalogueOnly(rejouer('d19'), 'ECharts : tracé par clipPath en rAF, aucune animation CSS ; couvert par l\'échantillonnage'), sampled('d19', 'Rejouer (échantillonné)', '#d19s path.draw', 'css:stroke-dashoffset', undefined, 'echarts:clip-width')]],
   // d21 : le catalogue enchaîne cinq barres en une cascade ; la story en a trois (lc-timeline-bar) + une (lc-file-upload) + une (lc-message-composer, dont la miniature n'est pas un remplissage) qui repartent chacune de 0. Seule la forme du remplissage se compare ; la barre segmentée (lc-timeline-bar) n'a plus de remplissages mais un seul front sur la piste (clip-path, durée et courbe de lcFill : option front).
   d21: ['feedback-progress-bar--animation', 'lc-timeline-bar, barres de lc-file-upload et lc-message-composer : lcFill', [rejouer('d21', { keep: '\\.lc-fill\\b', shapes: true, front: true })]],
@@ -69,7 +69,7 @@ const DEMOS = {
   d39: ['overlays-toggletip--animation', 'lc-toggletip : popover'],
   d41: ['forms-date-input--animation', 'calendrier : anneau de sélection (aucun mouvement), changement de mois'],
   d42: ['feedback-spinner--animation', 'lc-spinner : valeurs recalées sur les tokens'],
-  d44: ['feedback-status-badge--animation', 'lc-status-badge : changement de statut, aucun mouvement'],
+  d44: ['feedback-badge--animation', 'lc-status-badge : changement de statut, aucun mouvement'],
   d45: ['navigation-tabs--animation', 'lc-tabs : cascade du panneau à la première ouverture'],
   d46: ['forms-switch--animation', 'lc-switch : bouton qui glisse', [rejouer('d46', { edges: true, props: '^(left|translate)$' })]],
   // gridTemplateRows : le style calculé est en px et dépend de la hauteur du contenu (68 px pour la story, 31 px pour le catalogue, plancher de 10 px du remplissage), seuls durée, délai et courbe se comparent.
