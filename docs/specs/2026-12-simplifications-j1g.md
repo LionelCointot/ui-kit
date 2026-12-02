@@ -1,6 +1,6 @@
 # Spec : simplifications du kit, sans effet visible (J1g)
 
-- **Statut** : Validée (2026-12-02)
+- **Statut** : Livrée (2026-12-02)
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** : 0002 (CDK), 0008 (champ de date), 0011 (mouvement), 0013 (fusion par mode).
@@ -157,7 +157,7 @@ Plan de `qa-engineer`, 2026-12-02.
 - [x] **CA-5 (O6)** : le test statique ne trouve aucun `provide: LC_DATE_PICKER` hors de `withDatePicker`. La liste des ids de stories est identique avant et après.
 - [x] **CA-6 (O7)** : les textes listés en O7 sont corrigés ; `entrypoint-imports.test.mjs` (CA-P7) passe.
 - [x] **CA-7 (non-régression)** : `npx ng test ui-angular --watch=false`, `npm run build`, `catalogue:check`, `node --test tools/qa/*.test.mjs` et `build-storybook` sont verts. `npm run qa --only` motion et overlays-motion, sous Chromium et WebKit : aucun rouge en plus de la référence de main.
-- [ ] **CA-8 (consommateur)** : `scripts/check.sh` de copro-ticket est vert avec ce kit.
+- [x] **CA-8 (consommateur)** : `scripts/check.sh` de copro-ticket est vert avec ce kit.
 - [x] **CA-9** : les listes de titres de tests, d'ids de stories et d'étiquettes de `criteres.json` n'ont aucune ligne en moins ; aucun `skip` ni `only` n'est ajouté.
 
 ## 11. Découpage en tâches
