@@ -1,6 +1,6 @@
 # ADR-0013 : Fusion de composants par mode
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-02)
 - **Date** : 2026-12-02
 - **Spec** : [2026-12-kit-restructure-j1f1](../specs/2026-12-kit-restructure-j1f1.md)
 

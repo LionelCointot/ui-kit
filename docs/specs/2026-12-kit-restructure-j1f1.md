@@ -1,6 +1,6 @@
 # Spec : kit restructuré, contrats sans effet visible (J1f-1)
 
-- **Statut** : En revue
+- **Statut** : Validée (2026-12-02)
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** :
