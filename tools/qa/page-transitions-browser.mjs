@@ -147,6 +147,9 @@ const scenarios = {
   async retourFocus() {
     for (const reduced of [false, true]) await focusBack(reduced);
   },
+  async retourFocusTardif() {
+    for (const reduced of [false, true]) await focusBackLate(reduced);
+  },
 
   // CA-32 : sens de chaque cas.
   async sens() {
@@ -880,6 +883,38 @@ async function focusBack(reduced) {
   await arrived(page, 'Éphémère', false);
   await settled(page).catch(() => {});
   check(await focusIs(page, () => document.activeElement?.tagName === 'H1'), `CA-14 [J1e] retour après une navigation par programme${mode} : le focus est sur le h1`, `focus : ${await describe(page)}`);
+  await context.close();
+}
+
+/** CA-18 [J1e] : au retour, le lien d'origine rendu après la navigation (réponse d'API) reçoit le focus à son apparition, sauf geste de l'utilisateur d'ici là. */
+async function focusBackLate(reduced) {
+  const mode = reduced ? ' (mouvement réduit)' : '';
+  const reducedMotion = reduced ? 'reduce' : 'no-preference';
+  const focusIs = (page, test, timeout = 3000) => page.waitForFunction(test, null, { timeout }).then(() => true, () => false);
+  const onH1 = () => document.activeElement?.tagName === 'H1';
+  const onLink = () => document.activeElement?.id === 'l-delayed';
+  const describe = (page) => page.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id}`);
+  const backToList = async (page) => {
+    await page.waitForSelector('#l-delayed');
+    await page.focus('#l-delayed');
+    await page.keyboard.press('Enter');
+    await arrived(page, 'Demande n° 42', false);
+    await settled(page).catch(() => {});
+    await page.evaluate(() => history.back());
+    await arrived(page, 'Liste tardive', false);
+  };
+
+  let { context, page } = await open('/late', { reducedMotion });
+  await backToList(page);
+  check(await focusIs(page, onH1, 500), `CA-18 [J1e]${mode} : à l'arrivée, le lien n'est pas rendu, le focus est sur le h1`, `focus : ${await describe(page)}`);
+  check(await focusIs(page, onLink), `CA-18 [J1e]${mode} : le lien rendu plus tard reçoit le focus à son apparition`, `focus : ${await describe(page)}`);
+  await context.close();
+
+  ({ context, page } = await open('/late', { reducedMotion }));
+  await backToList(page);
+  await page.keyboard.press('Shift'); // geste avant l'apparition du lien
+  await page.waitForSelector('#l-delayed');
+  check(!(await focusIs(page, onLink, 700)), `CA-18 [J1e]${mode} : un geste avant l'apparition du lien, le focus ne lui est pas pris`, `focus : ${await describe(page)}`);
   await context.close();
 }
 
