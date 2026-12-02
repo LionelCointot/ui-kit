@@ -21,7 +21,7 @@ class HostComponent {
 
 const panels = () => [...document.querySelectorAll<HTMLElement>('.cdk-overlay-container lc-calendar-panel')];
 
-// Caractérisation de J1g (T0) : comportement de main, à garder après le contrôleur de panneau partagé.
+// Caractérisation de J1g (T0) : garde le comportement du contrôleur de panneau partagé.
 describe('champ simple puis champ période, ouverts l’un après l’autre (mode calendrier)', () => {
   afterEach(() => {
     document.body.replaceChildren();

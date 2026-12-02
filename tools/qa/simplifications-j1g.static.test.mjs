@@ -1,5 +1,4 @@
-// Tests statiques de J1g (docs/specs/2026-12-simplifications-j1g.md, §9, tâche T0). Valeurs attendues : la spec, pas le code.
-// ROUGES SUR MAIN, ATTENDU : ce sont les critères de structure (CA-1, CA-2, CA-4, CA-5), qui passent au vert avec T1 à T4 ; ce n'est pas une régression.
+// Tests statiques de J1g (docs/specs/2026-12-simplifications-j1g.md, §9, tâche T0). Valeurs attendues : la spec, pas le code. Critères de structure (CA-1, CA-2, CA-4, CA-5).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -15,7 +14,7 @@ const walk = (dir, keep) => readdirSync(dir, { withFileTypes: true }).flatMap((e
 const rel = (file) => path.relative(kit, file);
 const noComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-test('[CA-2, rouge sur main] LcNumericInputBase, LcCodeSelectBase et LcCodedItem ne sont plus exportés (public-api et .d.ts du build)', () => {
+test('[CA-2] LcNumericInputBase, LcCodeSelectBase et LcCodedItem ne sont plus exportés (public-api et .d.ts du build)', () => {
   const symbols = /\b(?:LcNumericInputBase|LcCodeSelectBase|LcCodedItem)\b/;
   const api = walk(path.join(kit, 'packages', 'angular'), (n) => n === 'public-api.ts');
   assert.ok(api.length > 0);
@@ -27,7 +26,7 @@ test('[CA-2, rouge sur main] LcNumericInputBase, LcCodeSelectBase et LcCodedItem
   assert.deepEqual(found, []);
 });
 
-test('[CA-1, rouge sur main] date-input et date-range-input ne déclarent ni toggle, ni close, ni overlayRef', () => {
+test('[CA-1] date-input et date-range-input ne déclarent ni toggle, ni close, ni overlayRef', () => {
   // Une déclaration : membre introduit par un modificateur (un appel `this.close(…)` ou un gabarit `x.toggle()` n'en est pas une).
   const declaration = /^\s*(?:(?:private|protected|public|readonly|async)\s+)+(toggle|close|overlayRef)\b\s*[(:=?;]/gm;
   const found = ['date-input.component.ts', 'date-range-input.component.ts'].flatMap((name) => {
@@ -37,7 +36,7 @@ test('[CA-1, rouge sur main] date-input et date-range-input ne déclarent ni tog
   assert.deepEqual(found, []);
 });
 
-test('[CA-4, rouge sur main] dialog.component.css : chaque déclaration commune (titre, actions, :empty) est dans un seul bloc', () => {
+test('[CA-4] dialog.component.css : chaque déclaration commune (titre, actions, :empty) est dans un seul bloc', () => {
   const css = noComments(readFileSync(path.join(kit, 'packages', 'angular', 'overlay', 'src', 'dialog', 'dialog.component.css'), 'utf8'));
   const groups = { titre: /__title\b/, actions: /__actions\b(?!:)/, vide: /__actions:empty/ };
   const seen = {};
@@ -53,7 +52,7 @@ test('[CA-4, rouge sur main] dialog.component.css : chaque déclaration commune 
   assert.deepEqual(repeated, []);
 });
 
-test('[CA-5, rouge sur main] aucun `provide: LC_DATE_PICKER` dans les *.stories.ts hors .storybook/story-helpers.ts, qui porte withDatePicker', () => {
+test('[CA-5] aucun `provide: LC_DATE_PICKER` dans les *.stories.ts hors .storybook/story-helpers.ts, qui porte withDatePicker', () => {
   const helpers = path.join(kit, '.storybook', 'story-helpers.ts');
   const stories = [...walk(path.join(kit, 'packages'), (n) => n.endsWith('.stories.ts')), ...walk(path.join(kit, '.storybook'), (n) => n.endsWith('.stories.ts'))];
   assert.ok(stories.length > 0);

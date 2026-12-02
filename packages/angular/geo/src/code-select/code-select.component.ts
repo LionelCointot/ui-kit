@@ -133,7 +133,7 @@ export class LcCodeSelectComponent extends LcGeoFieldBase<string, CodedItem> {
 
   /** Éléments proposés parmi la liste complète : en `department`, restreints à `regionCode` s'il est défini. */
   private available(all: readonly CodedItem[]): readonly CodedItem[] {
-    const regionCode = this.filterSignature() as string | null;
+    const regionCode = this.filterSignature();
     return regionCode === null ? all : (all as readonly LcDepartment[]).filter((department) => department.regionCode === regionCode);
   }
 

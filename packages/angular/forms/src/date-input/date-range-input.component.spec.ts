@@ -252,7 +252,7 @@ describe('lc-date-range-input, mode calendrier', () => {
     expect(document.activeElement).toBe(button());
   });
 
-  // Caractérisation de J1g (T0), verte sur main : tests de panneau calqués sur date-input-panel.spec.ts.
+  // Caractérisation de J1g (T0) : garde le comportement du contrôleur de panneau partagé (calqué sur date-input-panel.spec.ts).
   it('un second clic sur le bouton referme le panneau et rend le focus au bouton', async () => {
     const { panel, open, button, fixture } = await mount('calendar');
     await open();
