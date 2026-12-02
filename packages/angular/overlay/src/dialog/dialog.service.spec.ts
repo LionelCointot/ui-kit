@@ -297,14 +297,14 @@ describe('LcDialogService en panneau latéral', () => {
       expect(document.activeElement).toBe(opener);
     });
 
-    it('composant sans lc-drawer : nom par ariaLabel, ouverture sans erreur', async () => {
+    it('composant sans lc-dialog : nom par ariaLabel, ouverture sans erreur', async () => {
       service.open(BareComponent, { placement: 'end', ariaLabel: 'Panneau brut' });
       await settle();
       expect(panel().getAttribute('aria-label')).toBe('Panneau brut');
       expect(document.activeElement!.id).toBe('bare');
     });
 
-    it('un dialogue ouvert depuis le tiroir passe au-dessus et Échap le ferme seul', async () => {
+    it('un dialogue ouvert depuis le panneau latéral passe au-dessus et Échap le ferme seul', async () => {
       service.open(PanelWithDialogComponent, { placement: 'end' });
       await settle();
       overlayEl().querySelector<HTMLButtonElement>('#open-dialog')!.click();
@@ -322,7 +322,7 @@ describe('LcDialogService en panneau latéral', () => {
   });
 
   describe('CA-3 : fermeture et résultat', () => {
-    it('Échap ferme et résout afterClosed() et closed avec undefined', async () => {
+    it('Échap ferme et résout closed avec undefined', async () => {
       const ref = await open();
       pressEscape();
       await expect(ref.closed).resolves.toBeUndefined();
@@ -338,7 +338,7 @@ describe('LcDialogService en panneau latéral', () => {
       await expect(ref.closed).resolves.toBe('premier');
     });
 
-    it('la sortie fait glisser le conteneur et le voile aux tokens du tiroir, et attend leur fin', async () => {
+    it('la sortie fait glisser le conteneur et le voile aux tokens du panneau latéral, et attend leur fin', async () => {
       const root = document.documentElement.style;
       for (const [name, value] of Object.entries({ '--lc-drawer-exit-duration': '300ms', '--lc-drawer-exit-easing': 'ease-in', '--lc-drawer-backdrop-exit-duration': '200ms' })) root.setProperty(name, value);
       try {
@@ -383,7 +383,7 @@ describe('LcDialogService en panneau latéral', () => {
       await expect(ref.closed).resolves.toBeUndefined();
     });
 
-    it('close(résultat) transmet le résultat à afterClosed() et closed', async () => {
+    it('close(résultat) transmet le résultat à closed', async () => {
       const ref = await open();
       overlayEl().querySelector<HTMLButtonElement>('#ok')!.click();
       await expect(ref.closed).resolves.toBe('ok');
@@ -406,7 +406,7 @@ describe('LcDialogService en panneau latéral', () => {
   });
 
   describe('cascade du contenu', () => {
-    it('lc-drawer pose le lcStagger parent : les lcReveal de son contenu prennent leur rang (rythme normal)', async () => {
+    it('le panneau latéral pose le lcStagger parent : les lcReveal de son contenu prennent leur rang (rythme normal)', async () => {
       await open();
       const drawer = overlayEl().querySelector<HTMLElement>('lc-dialog')!;
       expect(drawer.style.getPropertyValue('--lc-stagger-pace')).toBe('var(--lc-sys-motion-stagger-normal)');

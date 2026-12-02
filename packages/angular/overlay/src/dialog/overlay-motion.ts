@@ -20,7 +20,7 @@ const panelToEnter = (overlayRef: OverlayRef): HTMLElement | null => {
 
 const numberToken = (element: Element, name: string): number => parseFloat(getComputedStyle(element).getPropertyValue(name));
 
-/** Écart de glissement du tiroir : 100 % de sa largeur vers son bord (inversé en écriture de droite à gauche). */
+/** Écart de glissement du panneau latéral : 100 % de sa largeur vers son bord (inversé en écriture de droite à gauche). */
 const slide = (panel: Element, side: 'start' | 'end'): string => `${(side === 'end') === (getComputedStyle(panel).direction !== 'rtl') ? 100 : -100}% 0`;
 
 /** État affiché de `element` (calculé, entrée en cours comprise) pour les propriétés de `fallback` : nombre si le repli en est un, repli quand le calculé est vide ou `none` (propriété non posée). */
@@ -62,7 +62,7 @@ export function lcDialogEnter(overlayRef: OverlayRef, trigger: Element | null): 
   fadeBackdrop(overlayRef, 'dialog', true);
 }
 
-/** Entrée du tiroir : glissement de toute sa largeur depuis son bord. */
+/** Entrée du panneau latéral : glissement de toute sa largeur depuis son bord. */
 export function lcDrawerEnter(overlayRef: OverlayRef, side: 'start' | 'end'): void {
   const panel = panelToEnter(overlayRef);
   if (!panel) return;
@@ -70,7 +70,7 @@ export function lcDrawerEnter(overlayRef: OverlayRef, side: 'start' | 'end'): vo
   fadeBackdrop(overlayRef, 'drawer', true);
 }
 
-/** Sortie d'un dialogue ou d'un tiroir ; se résout à la fin des animations (tout de suite sous mouvement réduit). Le panneau et le voile gardent leur état final jusqu'au retrait. */
+/** Sortie d'un dialogue, centré ou en panneau latéral ; se résout à la fin des animations (tout de suite sous mouvement réduit). Le panneau et le voile gardent leur état final jusqu'au retrait. */
 export async function lcOverlayLeave(overlayRef: OverlayRef, kind: Kind, side: 'start' | 'end' = 'end'): Promise<void> {
   const panel = panelOf(overlayRef);
   // Relevé avant de marquer la fermeture et d'annuler l'entrée : la sortie part de ce qui est affiché, sans saut.
