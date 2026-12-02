@@ -15,6 +15,16 @@ import { LC_TABBAR_MAX_TABS, lcPrimaryEntries, lcTabbarTabs } from './tabbar-tab
 /** Défilement (px) au-delà duquel le titre de la page apparaît dans l'en-tête mobile (valeur de d59). */
 const HEADER_TITLE_SCROLL_PX = 80;
 
+const NON_TEXT_INPUT_TYPES = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file', 'image', 'hidden']);
+
+/** Champ où le clavier du téléphone s'ouvre : `textarea`, `input` de saisie ou élément éditable, ni `readonly` ni `disabled`. */
+function isTextField(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target instanceof HTMLTextAreaElement) return !target.readOnly && !target.disabled;
+  if (target instanceof HTMLInputElement) return !target.readOnly && !target.disabled && !NON_TEXT_INPUT_TYPES.has(target.type);
+  return target.isContentEditable;
+}
+
 /**
  * Coquille d'application : lien d'évitement, en-tête, navigation et contenu principal.
  * Navigation latérale (réductible aux icônes) ≥ 1024 px, tiroir en dessous (focus piégé, Échap ferme
@@ -87,7 +97,7 @@ const HEADER_TITLE_SCROLL_PX = 80;
       </div>
     </div>
     @if (hasTabbar()) {
-      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [away]="nav.tabbarHidden()" [attr.inert]="modalNav() || nav.tabbarHidden() ? '' : null" (moreClick)="navOpen.set(true)" />
+      <lc-app-tabbar [tabs]="tabs()" [expanded]="navOpen()" [controls]="navId" [away]="tabbarAway()" [attr.inert]="modalNav() || tabbarAway() ? '' : null" (moreClick)="navOpen.set(true)" />
     }
   `,
   styleUrl: './app-shell.component.css',
@@ -138,11 +148,15 @@ export class LcAppShellComponent {
   private readonly tabbar = viewChild(LcAppTabbarComponent);
   protected readonly tabs = computed(() => lcTabbarTabs(this.registry.items()));
   protected readonly hasTabbar = computed(() => this.navMode() !== 'none' && this.navMode() !== 'side' && this.tabs().length > 0);
+  /** Un champ de saisie a le focus : sur téléphone, la barre sort le temps de la saisie (le clavier prend sa place). Seule la barre bouge : ni `lc-has-tabbar`, ni `headerAway`. */
+  private readonly typing = signal(false);
+  protected readonly tabbarAway = computed(() => this.nav.tabbarHidden() || (this.typing() && this.phone()));
   /** Téléphone : l'en-tête du cadre cède sa place à la barre de page, seulement si la navigation reste atteignable sans lui (barre d'onglets visible, ou retour dans la barre) ; sinon il garde son bouton de menu. */
   protected readonly headerAway = computed(() => this.phone() && !!this.pageHeader() && ((this.hasTabbar() && !this.nav.tabbarHidden()) || this.nav.level() > 1));
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const doc = inject(DOCUMENT);
     afterNextRender(() => {
       this.pageHeaderRegistry.host = this.pageBarHost().nativeElement;
       this.pageHeaderRegistry.aside.host = this.pageAsideHost().nativeElement;
@@ -151,6 +165,12 @@ export class LcAppShellComponent {
       window.addEventListener('scroll', onScroll, { passive: true });
       destroyRef.onDestroy(() => window.removeEventListener('scroll', onScroll));
       onScroll();
+      // `relatedTarget` du `focusout` : le champ qui reçoit le focus ; d'un champ à l'autre, la barre ne revient pas entre les deux.
+      const onFocusIn = (event: FocusEvent) => this.typing.set(isTextField(event.target));
+      const onFocusOut = (event: FocusEvent) => this.typing.set(isTextField(event.relatedTarget));
+      doc.addEventListener('focusin', onFocusIn, { passive: true });
+      doc.addEventListener('focusout', onFocusOut, { passive: true });
+      destroyRef.onDestroy(() => { doc.removeEventListener('focusin', onFocusIn); doc.removeEventListener('focusout', onFocusOut); });
     });
     // Le toast vit dans une surcouche hors du shell : la classe sur `:root` lui apporte `--lc-shell-tabbar-space` (feuille globale).
     const root = inject(DOCUMENT).documentElement;

@@ -24,6 +24,7 @@ import { StoryNavDirective, TABBAR_DEMO_ROUTES } from './app-shell-tabbar-demo.c
         <li><a lcStoryNav routerLink="/tab-settings" icon="settings">Settings</a></li>
       </ul>
       <button id="qa-toast" type="button" (click)="toasts.show({ kind: 'success', message: 'Enregistré' })">Toast</button>
+      <input id="qa-field" type="text" aria-label="Champ de saisie" /><input id="qa-check" type="checkbox" aria-label="Case" />
       <router-outlet />
     </lc-app-shell>
     <lc-toast-outlet />`,
