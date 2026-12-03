@@ -9,7 +9,7 @@
 - **Fiche de cadrage du lot** : même branche, `docs/specs/2026-12-lot-saisie-en-tableau-cadrage.md` (sujet 1).
 
 ## 0. Fiche de cadrage
-- **Demande, dans les mots de l'utilisateur** (2026-12-03 ; les six premières sont dans la fiche du lot, la dernière est son dernier message à la session) :
+- **Demande, dans les mots de l'utilisateur** (2026-12-03 ; toutes sont dans la fiche du lot) :
   - Sur les dessins : « ça sera un mélange entre T2 et T3. Globalement, c'est reprendre T2, mais pouvoir replier, déplier, avec généralement une propriété open qui peut être pilotée, et comme ça, on pourra par défaut tout déplier et les personnes pourront replier si jamais sur téléphone pour avoir un seul formulaire à la fois. »
   - Sur le rangement des champs : « ça doit être des flexbox, je suppose, wrapper. Est-ce qu'ils peuvent faire ça automatiquement en fonction de la place disponible »
   - Sur le chevron : « Ben la t4c mais il faudrait aussi que le chevron soit aligné »
@@ -219,7 +219,7 @@ Direction choisie par l'utilisateur : **T4c**. Aucune couleur, taille ni durée 
   - Harnais : au moins cinq lignes (une au contenu long, une en erreur, une vide ajoutée, une repliée), `lc-form-field` et Signal Forms, un `lc-combobox` dans une cellule, une action en bouton à icône seule, gabarits de titre (`.title`) et de résumé imposés, un `lc-card` repliable en élévation 1 sans résumé posé à côté, des témoins de jetons ; `window.__qa` : changements de `collapsedRows` reçus, largeur du conteneur, « marquer tous les champs comme touchés », ajouter et retirer une ligne.
   - Contexte : bureau (fenêtre de 1 280 px, pointeur fin), le tableau dans un `div` dont le harnais fixe la largeur à 390, 799, 800 ou 1 280 px ; taille de texte de 16 px. Jamais par la largeur de la fenêtre.
   - Mouvement : le script enveloppe `Element.prototype.animate` avant le chargement (`addInitScript`) et met en pause, dès sa création, toute animation dont une image clé porte `height` ; il pose ensuite `currentTime` (précédent : `tools/qa/fill-draw-browser.mjs` lignes 37 à 44). Mouvement réduit par `reducedMotion: 'reduce'`, contrastes forcés par `forcedColors: 'active'` (précédent : `tools/qa/message-composer-browser.mjs`).
-  - Chromium, plus un passage WebKit de la suite du mouvement (`--browser webkit`), non bloquant, dont le résultat est écrit dans la spec.
+  - Chromium. Un passage WebKit de la suite du mouvement (`--browser webkit`) est souhaité, non bloquant : **l'environnement de la session n'a que Chromium** (vérifié le 2026-12-03, aucun WebKit installé et son installation n'y est pas permise) ; il se lance sur un poste qui l'a, et tant qu'il ne l'est pas la spec écrit « WebKit : non vérifié ».
 - **Statique** : `table.component.css` et les règles ajoutées à `ui-angular.css` sans couleur, taille ni durée en dur, le seuil `50rem` de la requête étant le seul littéral admis ; classe `lc-form-field__label` toujours définie ; `tools/qa/entrypoint-imports.test.mjs` vert.
 - **Vérifications de livraison, hors critères** : `table.component.spec.ts`, `table-motion.spec.ts`, `table-selection.acceptance.spec.ts` et les stories existantes du tableau n'ont aucune ligne supprimée par rapport à `main` ; `npx ng test ui-angular --watch=false` vert ; `npm run qa` vert ; `npm run catalogue:check` vert ; story de démonstration contrôlée par `ui-ux-designer` contre le dessin ; application consommatrice connue de `lc-table` vérifiée sur un clone neuf avant toute fusion ; mouvement jugé par l'utilisateur sur son téléphone (T1).
 
@@ -290,12 +290,12 @@ Cochés à la livraison, avec le test qui les prouve. « Carte » : ligne de don
 *Qualité*
 - [ ] **CA-46** (O7) : aucune violation axe (`axe-core` embarqué par le script), thèmes clair et sombre, dans sept états : carte ouverte, carte repliée, carte en erreur, chargement, vide (390 px), tableau, tableau avec un champ en erreur (1 280 px).
 - [ ] **CA-47** : tests statiques de la section 9 verts.
-- [ ] **CA-48** (O5) : les captures des stories existantes de `lc-table`, `lc-data-table` et `lc-tree-table` sont identiques avant et après la branche (comparaison faite à la livraison, jointe à la demande de fusion).
+- [ ] **CA-48** (O5) : pour les stories existantes de `lc-table`, `lc-data-table` et `lc-tree-table`, le DOM rendu (`outerHTML` de l'hôte, identifiants générés neutralisés) et les styles calculés d'une cellule d'en-tête, d'une cellule de données et de `.lc-table__scroll` sont identiques sur `main` et sur la branche (comparaison faite à la livraison, jointe à la demande de fusion).
 
 ## 11. Découpage en tâches
 Une tâche = un appel, une branche, puis vérification.
 - [ ] **T0a** : `qa-engineer`, harnais minimal et tests du mouvement (CA-3, CA-11, CA-15 à CA-25), rouges d'abord (S).
-- [ ] **T1** : `senior-developer`, preuve du mouvement dans le vrai composant : `cards`, tête de carte avec titre et résumé, présentation en cartes sans finition, `collapsedRows`, animation de 5.5 ; fait passer T0a au vert sous Chromium et note le résultat sous WebKit (M). **Arrêt : l'utilisateur juge le mouvement sur son téléphone**, sur une page publiée pour lui, avec une vidéo enregistrée par le test (`recordVideo`) et une carte du kit à côté. S'il ne convient pas, retour à la conception avant toute autre tâche.
+- [ ] **T1** : `senior-developer`, preuve du mouvement dans le vrai composant : `cards`, tête de carte avec titre et résumé, présentation en cartes sans finition, `collapsedRows`, animation de 5.5 ; fait passer T0a au vert sous Chromium (WebKit : non vérifié ici, section 9) (M). **Arrêt : l'utilisateur juge le mouvement sur son téléphone**, sur une page publiée pour lui, avec une vidéo enregistrée par le test (`recordVideo`) et une carte du kit à côté. S'il ne convient pas, retour à la conception avant toute autre tâche.
 - [ ] **T0b** : `qa-engineer`, le reste du harnais et des tests (M).
 - [ ] **T2** : `senior-developer`, entrées ignorées et avertissements, `lcCardAction` et son double rendu, focus au passage et au retrait (M ; CA-1, CA-2, CA-5 à CA-7, CA-10, CA-12 à CA-14, CA-28 à CA-30, CA-39, CA-40).
 - [ ] **T3** : `senior-developer`, styles de T4c en cartes, réglages du tableau, libellés, contour d'erreur, mention et libellé « à corriger », squelette et vide (M ; CA-8, CA-9, CA-26, CA-27, CA-31 à CA-38, CA-41 à CA-47).
@@ -303,7 +303,7 @@ Une tâche = un appel, une branche, puis vérification.
 - [ ] **T5** : vérifications de livraison de la section 9, CA-48 ; demande de fusion, sans fusion sans accord de l'utilisateur.
 
 ## 12. Risques et questions ouvertes
-- **Mouvement non prouvé (D4)** : la hauteur d'une ligne de tableau en boîte flexible animée par script, avec rognage, et le résumé animé en même temps, n'ont été essayés dans aucun navigateur. C'est l'objet de T1. Repli si le résumé animé ne tient pas : résumé affiché replié comme déplié (section 8), à proposer à l'utilisateur. Safari sur iPhone ne peut pas être essayé ici : seul l'utilisateur le voit ; WebKit sous Linux en donne une approximation.
+- **Mouvement non prouvé (D4)** : la hauteur d'une ligne de tableau en boîte flexible animée par script, avec rognage, et le résumé animé en même temps, n'ont été essayés dans aucun navigateur. C'est l'objet de T1. Repli si le résumé animé ne tient pas : résumé affiché replié comme déplié (section 8), à proposer à l'utilisateur. Ni Safari sur iPhone ni WebKit ne peuvent être essayés ici : seul l'utilisateur voit le résultat sur son téléphone.
 - **Ordre « lire avant, écrire après le rendu »** : à confirmer en T1 qu'un effet du composant lit bien le DOM avant sa mise à jour dans la version d'Angular installée ; sinon lire dans le gestionnaire du clic et dans un effet sur `collapsedRows` qui précède le rendu.
 - **Rognage pendant l'animation** : rogner en hauteur seulement, pour ne pas couper l'anneau de focus de l'action, qui dépasse vers la marge droite ; à vérifier que les coins arrondis restent propres.
 - **Montrer T1 à l'utilisateur** : le Storybook public n'est publié que depuis `main`. Le moyen de lui donner un lien avant fusion (page statique publiée à part) est à trouver en T1.
@@ -318,7 +318,7 @@ Une tâche = un appel, une branche, puis vérification.
 - **Règle D7 non contrôlée par le kit** : un contrôle nu dans une cellule donne une carte rouge trop tôt et un champ sans libellé en cartes.
 - **Dépendance (D9)** : tant que la spec « erreur de formulaire » n'est pas livrée, « on déplie et on défile à la première erreur » n'est pas tenu par le kit.
 - **Questions pour l'utilisateur, une à la fois, en mots simples** :
-  1. (D3) Sur ce tableau de saisie, on ne pourra pas trier les colonnes, cocher des lignes, ni les regrouper. Vous aviez choisi « le tableau du kit » face à un panneau « sans tri ni cases à cocher » : y tenez-vous pour la saisie ? Je recommande de s'en passer pour l'instant ; on pourra les ajouter plus tard sans rien casser.
+  1. (D3) Sur ce tableau de saisie, on ne pourra pas trier les colonnes, cocher des lignes, ni les regrouper, et il n'aura pas de ligne de total pour l'instant (on en reparle au sujet 4). Vous aviez choisi « le tableau du kit » face à un panneau « sans tri ni cases à cocher » : y tenez-vous pour la saisie ? Je recommande de s'en passer pour l'instant ; on pourra les ajouter plus tard sans rien casser.
   2. (D8) Le bouton qui replie ou déplie toutes les cartes d'un coup n'est pas fourni par le kit : l'application le crée. D'accord ?
   3. (D11) Sur téléphone, « un seul formulaire à la fois » : la personne replie elle-même les autres cartes, le kit n'en referme aucune tout seul. D'accord ?
   - À part, pour le sujet 4 (pas pour cette spec) : le total doit-il rester visible en permanence, ou suffit-il qu'il soit en bas de la liste ?
