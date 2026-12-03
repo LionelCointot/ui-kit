@@ -49,12 +49,12 @@ const INIT = () => {
   window.__q = { ms, flat, raw, px, nums, find, easings, ends };
 };
 
-async function open(id, { reduced = false, touch = false, width = 1100, wait } = {}) {
+async function open(id, { reduced = false, touch = false, width = 1100, wait, theme } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference', ...(touch ? { hasTouch: true, isMobile: true } : {}) });
   await context.addInitScript(INIT);
   const page = await context.newPage();
   page.on('pageerror', (error) => check(false, `${id} erreur de page`, error.message));
-  await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
+  await page.goto(`${base}/iframe.html?id=${id}&viewMode=story${theme ? `&globals=theme:${theme}` : ''}`);
   await page.waitForSelector(wait, { timeout: 20000 });
   return { page, context };
 }
@@ -234,6 +234,38 @@ await section(6, async () => {
   await frames(page, 3);
   const s = await liftState(page);
   check(s.transitions.every((t) => t.duration <= 0.01), 'CA-3 mouvement réduit : .lc-lift sans transition animée', JSON.stringify(s));
+  check(s.ty === 0, 'CA-3 mouvement réduit : .lc-lift ne déplace plus la carte au survol (aucun translateY)', String(s.ty));
+  await context.close();
+});
+// Élévation au survol : le jeton `--lc-lift-shadow` (ombre du système) s'applique au survol, dans les deux thèmes, sans transition (CA-5 : `box-shadow` n'est pas une propriété animable) ; sous mouvement réduit, elle reste.
+for (const [theme, reduced] of [['default', false], ['dark', false], ['dark', true]]) {
+  await section(`7 ${theme}${reduced ? ' mouvement réduit' : ''}`, async () => {
+    const { page, context } = await open(story('pulse-lift'), { wait: '#lift', theme, reduced });
+    const read = () => page.evaluate(() => {
+      const el = document.getElementById('lift');
+      const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow)'; document.body.append(probe);
+      const token = getComputedStyle(probe).boxShadow; probe.remove();
+      return { shadow: getComputedStyle(el).boxShadow, token, transitions: el.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.transitionProperty) };
+    });
+    const rest = await read();
+    await page.locator('#lift').hover();
+    await frames(page, 3);
+    const hover = await read();
+    const label = `élévation au survol (${theme}${reduced ? ', mouvement réduit' : ''})`;
+    check(rest.shadow === 'none' && hover.token !== 'none' && hover.shadow === hover.token, `CA-30 ${label} : ombre du jeton --lc-lift-shadow, aucune au repos`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
+    check(!hover.transitions.includes('box-shadow'), `CA-5 ${label} : box-shadow non animée`, JSON.stringify(hover.transitions));
+    await context.close();
+  });
+}
+await section('8 carte', async () => {
+  const { page, context } = await open('layout-card--animation', { wait: 'lc-card.lc-lift', theme: 'dark' });
+  const card = page.locator('lc-card.lc-lift').first();
+  const shadow = () => card.evaluate((el) => { const p = document.createElement('div'); p.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow)'; document.body.append(p); const t = getComputedStyle(p).boxShadow; p.remove(); return { shadow: getComputedStyle(el).boxShadow, token: t }; });
+  const rest = await shadow();
+  await card.hover();
+  await frames(page, 3);
+  const hover = await shadow();
+  check(hover.shadow.includes(hover.token) && hover.shadow.includes('inset') && hover.shadow !== rest.shadow, 'CA-30 lc-lift sur lc-card : ombre du jeton au survol, filet conservé', JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
   await context.close();
 });
 

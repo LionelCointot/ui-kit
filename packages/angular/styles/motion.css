@@ -362,6 +362,9 @@ main[data-lc-revealing] {
 @media (hover: hover) and (pointer: fine) {
   .lc-lift:hover {
     transform: translateY(var(--lc-lift-offset));
+    /* `lc-card` et `lc-kpi-card` ont leur propre ombre (sous un filet) : ils lisent `--lc-lift-shadow-hover` pour la remplacer au survol sans perdre le filet. */
+    --lc-lift-shadow-hover: var(--lc-lift-shadow);
+    box-shadow: var(--lc-lift-shadow-hover);
     transition-duration: var(--lc-lift-duration);
   }
 }
@@ -382,6 +385,13 @@ main[data-lc-revealing] {
   .lc-draw,
   .lc-lift {
     transition: none;
+  }
+
+  /* Sous mouvement réduit le survol ne déplace plus rien ; l'ombre reste, ce n'est pas un mouvement. */
+  @media (hover: hover) and (pointer: fine) {
+    .lc-lift:hover {
+      transform: none;
+    }
   }
 
   .lc-pulse {

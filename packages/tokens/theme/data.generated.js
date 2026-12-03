@@ -328,6 +328,7 @@ export const MOTION_SCHEMA = [
   {"path":"lift.duration","cssVar":"--lc-lift-duration","type":"duration"},
   {"path":"lift.leave-duration","cssVar":"--lc-lift-leave-duration","type":"duration"},
   {"path":"lift.easing","cssVar":"--lc-lift-easing","type":"cubicBezier"},
+  {"path":"lift.shadow","cssVar":"--lc-lift-shadow","type":"shadow"},
   {"path":"calendar.duration","cssVar":"--lc-calendar-duration","type":"duration"},
   {"path":"calendar.easing","cssVar":"--lc-calendar-easing","type":"cubicBezier"},
   {"path":"calendar.slide-offset","cssVar":"--lc-calendar-slide-offset","type":"dimension","unit":"length"},
