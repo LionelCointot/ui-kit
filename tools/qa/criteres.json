@@ -1286,6 +1286,37 @@
   ],
   "dynamiques": []
  },
+ "table-cards-browser.mjs": {
+  "fixes": [
+   "CA-15 au montage avec la clé r3 dans collapsedRows : la ligne 3 est repliée et aucune animation de hauteur n'est créée",
+   "CA-15 à l'ajout d'une ligne : six lignes et aucune animation de hauteur créée",
+   "CA-16 clic sur le bouton de repli d'une carte fermée : une animation de hauteur sur la ligne, de durée égale à --lc-disclosure-enter-duration (1 ms près)",
+   "CA-16 clic sur le bouton de repli d'une carte ouverte : une animation de hauteur sur la ligne, de durée égale à --lc-disclosure-exit-duration (1 ms près)",
+   "CA-17 ouverture : à currentTime = 0 la hauteur est celle d'avant le clic ; à durée - 1 ms, celle d'une fois l'animation finie",
+   "CA-17 repli : à currentTime = 0 la hauteur est celle d'avant le clic ; à durée - 1 ms, celle d'une fois l'animation finie",
+   "CA-18 ouverture à currentTime = 0 : le haut du premier champ est au niveau ou sous le bas de la ligne (1 px près)",
+   "CA-18 ouverture à la moitié : hauteur strictement entre départ et arrivée, bas du dernier champ sous le bas de la ligne (rogné)",
+   "CA-19 un seul bloc : distance entre le haut du premier champ de la première rangée et celui de la dernière rangée identique à 0, à la moitié et à la fin (1 px près)",
+   "CA-20 ouverture, échantillons 0 25 50 75 100 % : le haut du titre et le centre du chevron évoluent dans un seul sens (1 px près)",
+   "CA-20 à currentTime = 0 le titre et le chevron sont à leur position d'avant le clic (1 px près)",
+   "CA-21 (a) la durée et la courbe de l'animation de la ligne sont celles de la transition du lc-card du harnais",
+   "CA-21 (b) à 25, 50 et 75 % de la durée, la part de hauteur gagnée par la ligne égale celle du lc-card (2 points près)",
+   "CA-22 le rectangle d'un champ qui a le focus, agrandi de son anneau, est contenu dans celui de la carte",
+   "CA-22 une fois l'animation finie : plus de data-lc-toggling, plus d'animation de hauteur, style sans height, overflow visible",
+   "CA-23 mouvement réduit : aucune animation de hauteur créée après le clic ; à l'image suivante aria-expanded et hauteur sont ceux de l'état final",
+   "CA-23 mouvement réduit : la transition-duration calculée du chevron est nulle",
+   "CA-24 second clic : l'opacité du premier champ et celle du résumé sont les mêmes qu'avant le clic (0,02 près)",
+   "CA-24 second clic : à durée - 1 ms, la hauteur est la hauteur repliée (1 px près)",
+   "CA-24 second clic à la moitié de l'ouverture : à currentTime = 0 des nouvelles animations, la hauteur égale celle d'avant le clic",
+   "CA-25 collapsedRows change pour 35 lignes d'un coup : exactement 30 animations de ligne, sur les 30 premières lignes",
+   "CA-25 les 35 lignes sont dans leur état final (repliées, sans data-lc-toggling) une fois les animations finies",
+   "CA-3 conteneur de 799 px : le display calculé d'une ligne de données est flex",
+   "CA-3 conteneur de 800 px : le display calculé d'une ligne de données est table-row"
+  ],
+  "dynamiques": [
+   "${…} : exception"
+  ]
+ },
  "table-snap-browser.mjs": {
   "fixes": [],
   "dynamiques": [
