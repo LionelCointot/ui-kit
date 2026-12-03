@@ -190,6 +190,12 @@ export class LcTableComponent<T> {
     const value = this.selectable();
     return value === false ? null : value === true ? {} : value;
   });
+  /** Cartes repliables : sous 50rem de large, chaque ligne devient une carte que l'on replie et déplie. Sans effet sur le rendu tant que l'entrée est fausse. */
+  readonly cards = input(false, { transform: booleanAttribute });
+  /** Avec `cards` : affiche le bouton « Tout replier / Tout déplier » au-dessus des cartes. */
+  readonly showCollapseAll = input(true, { transform: booleanAttribute });
+  /** Avec `cards` : clés `trackBy` des lignes repliées (nouveau `Set` à chaque changement). Vide : tout est déplié. */
+  readonly collapsedRows = model<ReadonlySet<unknown>>(new Set());
   /** Classes posées sur la ligne de données (pas sur les groupes ni le pied). Pour un fond, poser `--lc-table-row-background` : le survol du kit s'y mélange. */
   readonly rowClass = input<(row: T) => string | readonly string[] | null>();
   readonly groupToggled = output<{ key: string; expanded: boolean }>();
