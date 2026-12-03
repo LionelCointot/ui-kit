@@ -1,82 +1,86 @@
-# Spec : sous-rubriques du menu latéral (à plusieurs niveaux, rendu au choix de l'application)
+# Spec : sous-rubriques du menu latéral (menus en cascade, niveau par niveau sur téléphone)
 
-- **Statut** : Brouillon, deuxième version (réécrite après les réponses de l'utilisateur du 2026-12-02, relue par `architect` et `cadreur`) ; reste le dessin (`ui-ux-designer`), puis la validation de l'utilisateur avant tout code
+- **Statut** : troisième version (2026-12-03), écrite après le refus de la liste dépliée et la validation du dessin en cascade. Code autorisé par l'utilisateur sans relecture de ce texte (citation en section 0) ; la demande de fusion reste ouverte, il décide après essai.
 - **Auteur** : session principale
-- **Date** : 2026-12-02
 - **ADR liés** : 0009 (cible navigateurs, CDK par défaut), 0010 (options groupées), 0011 (mouvement). Aucun ADR nouveau.
-- **Exploration** : `docs/design/explorations/2026-12-sous-menu-flottant/` (trois dessins A, B, C et leur brief).
+- **Dessins** : `docs/design/explorations/2026-12-sous-menu-flottant/` : `K1-cascade-1280.png` (validé), `K2-bord-1024.png`, `K3-reduit-1280.png`, `K4-T1-niveau-par-niveau-390.png` (retenu), `K4-T1-tiroir-768.png`, `K5-sombre-1280.png`, et `brief.md`, section « Menus en cascade ». Les fichiers `A`, `B`, `C` et `N*` sont des pistes refusées, gardées comme trace.
+- **Essai technique** (2026-12-03, Chromium réel, Angular 22 sans zone, CDK 22.2.6) : les panneaux en cascade tiennent sur `@angular/cdk/menu` ; résultats repris en 5.1 et en 12.
 
 ## 0. Fiche de cadrage
-- **Demande, mot pour mot** (utilisateur, 2026-12-02) :
-  - en réponse à une question sur le panneau au survol d'une rubrique, les deux modes étant « panneau au survol » et « page de rubrique au clic » : « Faire evoluer ui lit pour proposer s'2 mode » ;
-  - après avoir vu les trois dessins et sélectionné C dans le formulaire : « Non je voulais pas cliquer sur C », puis : « Vue que c'est un composant generique, si je dis pas de betise on peut donner des items quo oeuvent avoir des sous items etc...avec un template pour le visuel non? Ainsi chaque projet consomateur peuvent si ils le souhaitent customiser le rendu non? »
-  - en réponse à quatre propositions de la première version (rendu par défaut en liste simple ; le clic ouvre toujours la page ; un seul niveau ; réglage pour tout le menu) : « Par rapport au menu, ben oui, c'est une liste simple avec le nom des items et les icônes s'il en a passé. Car pour moi, les items ont un label et une icône classe. Mais je te laisserai regarder en profondeur l'implémentation. Ben, le clic sur le nom de la rubrique ouvre sa page s'il a mis un URL, sinon, ou qu'il a câblé un événement sur le clic qui fait quelque chose, mais s'il a rien fait, il se passe rien. Pour le troisième point, ben, normalement ça se fait de manière automatique, non? Pour les sous-rubriques, ça devrait être un peu récursif ou quelque chose comme ça, non? Après, si la personne met 4000 niveaux, ben c'est son problème. Et le quatrième point, je comprends pas. »
+- **Demande, mot pour mot** (utilisateur) :
+  - 2026-12-02, sur les deux modes « panneau au survol » et « page de rubrique au clic » : « Faire evoluer ui lit pour proposer s'2 mode » ;
+  - 2026-12-02 : « Vue que c'est un composant generique, si je dis pas de betise on peut donner des items quo oeuvent avoir des sous items etc...avec un template pour le visuel non? Ainsi chaque projet consomateur peuvent si ils le souhaitent customiser le rendu non? »
+  - 2026-12-02 : « Par rapport au menu, ben oui, c'est une liste simple avec le nom des items et les icônes s'il en a passé. Car pour moi, les items ont un label et une icône classe. Mais je te laisserai regarder en profondeur l'implémentation. Ben, le clic sur le nom de la rubrique ouvre sa page s'il a mis un URL, sinon, ou qu'il a câblé un événement sur le clic qui fait quelque chose, mais s'il a rien fait, il se passe rien. Pour le troisième point, ben, normalement ça se fait de manière automatique, non? Pour les sous-rubriques, ça devrait être un peu récursif ou quelque chose comme ça, non? Après, si la personne met 4000 niveaux, ben c'est son problème. Et le quatrième point, je comprends pas. »
+  - 2026-12-02, devant le dessin d'une liste dépliée dans un seul panneau : « Ben non, c'est pas trop comme ça que c'est censé présenter. C'est un peu comme quand on est sous macOS ou Windows, on peut avoir une arborescence, mais qui te déplace de gauche à droite. Je sais pas si tu vois ce que je veux dire. C'est comme ça que je voyais la chose. Pas une liste dépliante à l'intérieur du truc. »
+  - 2026-12-02, sur les deux formes sans survol : « Alors, du coup, oui, on va prendre le T1 sur mobile. »
+  - 2026-12-02, devant `K1-cascade-1280.png` : « Ah oui, oui, c'est bien ça, et tu as bien regardé et tu as bien dit euh, qu'il fallait corriger la flèche. Donc pour moi, c'est bon. »
+  - 2026-12-02, sur le travail de la nuit : « Oui, tu peux coder cette nuit et faire les autres points, il me semble. Donc, le menu, ce que tu es en train de faire actuellement, et le point 1 que j'ai oublié. »
 - **Besoin en trois phrases** :
   - Une rubrique du menu latéral peut avoir des sous-rubriques, qui peuvent en avoir à leur tour, sans limite de niveaux.
-  - L'application donne ses sous-rubriques au kit (libellé, icône facultative, adresse ou action, enfants) ; le kit s'occupe d'ouvrir, de fermer, du clavier et de la page en cours.
-  - Chaque application peut fournir son propre gabarit pour dessiner une ligne.
+  - À l'ordinateur, chaque niveau s'ouvre dans son propre panneau, à droite du précédent, comme les menus de macOS ou de Windows ; sur téléphone, le menu montre un niveau à la fois, avec un retour en haut.
+  - L'application donne ses sous-rubriques au kit et peut fournir son gabarit pour dessiner une ligne ; le kit s'occupe d'ouvrir, de fermer, du clavier et de la page en cours.
 - **Ce que l'utilisateur a dit** (rien d'autre n'est décidé par lui) :
-  - le kit propose les deux modes : « panneau au survol » et « page de rubrique au clic » (le menu ne montre pas les sous-rubriques, la page de la rubrique les montre, comme aujourd'hui) ;
-  - des éléments avec des sous-éléments, et un gabarit pour le visuel, que chaque projet peut remplacer ;
-  - rendu par défaut : une liste simple, libellé et icône si elle est fournie ;
-  - clic sur une rubrique : sa page si elle a une adresse, son action si elle en a une, sinon rien ;
-  - sous-rubriques récursives, profondeur libre ;
-  - il n'a pas voulu choisir le dessin C ;
-  - l'utilisateur délègue l'implémentation à la session.
-- **Lecture de la session** : aucun des trois dessins n'est retenu tel quel ; le rendu par défaut qu'il décrit ressemble au dessin A, avec l'icône en plus.
+  - deux modes : « panneau au survol » et « page de rubrique au clic » ;
+  - des éléments avec des sous-éléments, récursifs, profondeur libre, et un gabarit pour le visuel ;
+  - rendu par défaut : libellé, et icône si elle est fournie ;
+  - clic sur le nom : sa page s'il y a une adresse, son action s'il y en a une, sinon rien ;
+  - menus en cascade, de gauche à droite ; pas de liste dépliée dans le panneau ;
+  - sur mobile : T1, niveau par niveau ;
+  - le dessin K1 est bon, une fois la flèche corrigée (les flèches des lignes ouvertes pointent vers la droite, comme les autres).
 - **Décisions de la session, à confirmer par l'utilisateur sur l'essai** :
-  - **S1, accès sans souris** : en mode panneau, une rubrique qui a des sous-rubriques porte une petite flèche qui les ouvre, au clic, au doigt ou au clavier. Raison : au survol seul, elles seraient inatteignables au doigt, au clavier et au lecteur d'écran. **Exception à « s'il a rien fait, il se passe rien »** : une rubrique sans adresse, mais avec des sous-rubriques, les ouvre quand on clique dessus (elle est elle-même la flèche) ; si l'application y a aussi câblé une action, l'action s'exécute en plus.
-  - **S2, un seul panneau** : les niveaux suivants s'affichent en liste imbriquée dans le même panneau, pas en panneaux qui s'ouvrent les uns à côté des autres.
-  - **S3, en mode panneau, là où un panneau flottant ne convient pas** (téléphone, tablette, tiroir, écran tactile) : les sous-rubriques se déplient sous la rubrique, dans le menu. Ce n'est pas un troisième mode.
-  - **S4, gabarit d'une ligne** : le gabarit de l'application dessine l'intérieur d'une ligne (ce qu'on voit d'une sous-rubrique), pas le panneau entier. Le kit garde la liste, l'imbrication, le clavier et la page en cours. Limite : pas de panneau en colonnes ni de grand panneau à cartes (dessin C) ; aucun consommateur n'en demande.
-  - **S5, deux choix pour tout le menu** (le « quatrième point », non compris) : l'application fait deux choix une seule fois, pour tout le menu, et non rubrique par rubrique. Premier choix : le mode (panneau, ou page de rubrique). Second choix : l'aspect d'une ligne. Conséquence : on ne peut pas avoir une rubrique en panneau et une autre sans, dans le même menu.
-  - **S6** : les rubriques du haut s'écrivent comme aujourd'hui ; seules les sous-rubriques se donnent en liste (section 8).
-- **Taille** : Fonctionnalité.
-- **Jalon** : hors plan.
-- **Angles ouverts** :
-  - [x] Architecture : nouvelles entrées publiques sur l'élément et la liste de navigation, panneau en surcouche, dépliage en place, inscription au registre de navigation.
-  - [x] Écran : panneau, liste imbriquée, deux largeurs de menu, tiroir, clair et sombre.
-  - [ ] Sécurité et données : fermé. Aucune donnée, aucun `innerHTML`.
+  - **S1, bouton flèche** : en mode panneau, une rubrique qui a des sous-rubriques est suivie d'un petit bouton flèche. Il les ouvre au clic, au doigt et au clavier. Raison : le survol seul laisse le doigt, le clavier et le lecteur d'écran sans accès. **Exception à « s'il a rien fait, il se passe rien »** : une rubrique ou une ligne sans adresse, mais avec des sous-rubriques, les ouvre quand on clique dessus.
+  - **S2, quelle forme où** : fenêtre d'au moins 1 024 px de large : panneaux en cascade. En dessous (téléphone, tablette, tiroir) : niveau par niveau dans le menu. Un écran tactile large a donc la cascade, ouverte au toucher de la flèche. Ce n'est pas un troisième mode : c'est la forme que prend le mode panneau.
+  - **S3, le kit n'invente aucune ligne** : « Tous les documents », sur les dessins, est une sous-rubrique donnée par l'application. Une ligne qui a une adresse et des enfants est un lien, suivi de sa flèche dans la forme niveau par niveau.
+  - **S4, gabarit d'une ligne** : le gabarit de l'application dessine l'intérieur d'une ligne, pas le panneau. Le kit garde les panneaux, le clavier et la page en cours.
+  - **S5, deux choix pour tout le menu** : le mode (page de rubrique, ou panneau) et l'aspect d'une ligne se choisissent une fois, sur la liste, pas rubrique par rubrique.
+  - **S6** : les rubriques du haut s'écrivent comme aujourd'hui ; seules les sous-rubriques se donnent en liste de données.
+  - **S7, en-tête du niveau sur téléphone** : comme sur le dessin K4, la ligne du haut montre une flèche vers la gauche et le nom du niveau affiché ; la toucher revient au niveau précédent.
+  - **S8, Échap** : ferme un seul niveau à la fois (comportement de la brique d'Angular, et de Windows).
+- **Taille** : Fonctionnalité. **Jalon** : hors plan.
+- **Angles ouverts** : [x] Architecture (entrées publiques nouvelles, première dépendance à `@angular/cdk/menu`). [x] Écran (dessins K1 à K5). [ ] Sécurité et données : fermé, aucune donnée, aucun `innerHTML`.
 
 ## 1. Contexte et problème
-Le menu latéral est déclaratif : chaque rubrique est un `a[lcNavItem]` (lien) ou un `button[lcNavItem]` (action) dans `lc-nav-list`. Un lien s'inscrit au registre `LcNavRegistry`, que lisent `lc-app-shell` et la barre d'onglets ; un bouton ne s'y inscrit pas (`nav-item.component.ts`, constructeur). Une rubrique n'a aucune notion de sous-rubrique : une application qui en a les montre dans la page de la rubrique, ce qui coûte un clic et un chargement de page. `lc-nav-group` (groupe titré, repliable) ne répond pas au besoin : il allonge le menu au lieu de le garder court, et n'a qu'un niveau.
+Le menu latéral est déclaratif : chaque rubrique est un `a[lcNavItem]` (lien) ou un `button[lcNavItem]` (action) dans `lc-nav-list`. Un lien s'inscrit au registre `LcNavRegistry`, que lisent `lc-app-shell` et la barre d'onglets ; un bouton ne s'y inscrit pas. Une rubrique n'a aucune notion de sous-rubrique : une application qui en a les montre dans la page de la rubrique, ce qui coûte un clic et un chargement. `lc-nav-group` (groupe titré, repliable) n'a qu'un niveau et allonge le menu. `lc-menu` (menu d'actions ouvert au clic sous un bouton, avec un fond transparent qui capte le clic extérieur) n'a ni sous-menu, ni lien, ni survol.
 
 ## 2. Objectifs
-- **O1** : une rubrique déclare ses sous-rubriques, à autant de niveaux que l'application veut ; rien ne change pour les applications existantes, qui n'en déclarent pas.
-- **O2** : en mode panneau, à la souris sur un écran large, les sous-rubriques sont atteignables en un geste depuis le menu, sans quitter la page en cours.
-- **O3** : le dessin d'une ligne est remplaçable par l'application, sans réécrire l'ouverture, la fermeture, le clavier ni la page en cours.
-- **O4** : en mode panneau, tout ce que la souris atteint, le clavier, le doigt et le lecteur d'écran l'atteignent aussi, par la flèche de S1.
-- **O5** : sans gabarit, une ligne montre son libellé, et son icône si elle est fournie.
-- **O6** : le clic sur une rubrique ou une sous-rubrique ouvre sa page si elle a une adresse, exécute son action si elle en a une, sinon ne fait rien (exception de S1).
-- **O7** : l'application choisit entre deux modes : page de rubrique (comme aujourd'hui) ou panneau.
+- **O1** : une rubrique déclare ses sous-rubriques, à autant de niveaux que l'application veut ; rien ne change pour une application qui n'en déclare pas.
+- **O2** : à l'ordinateur, chaque niveau s'ouvre dans un panneau à droite du précédent ; à la souris, on atteint une sous-rubrique sans quitter la page en cours.
+- **O3** : sur une fenêtre étroite, le menu montre un niveau à la fois, avec un retour en haut.
+- **O4** : le dessin d'une ligne est remplaçable par l'application, sans réécrire l'ouverture, le clavier ni la page en cours.
+- **O5** : tout ce que la souris atteint, le clavier, le doigt et le lecteur d'écran l'atteignent aussi.
+- **O6** : sans gabarit, une ligne montre son libellé, et son icône si elle est fournie.
+- **O7** : le clic sur une rubrique ou une ligne ouvre sa page si elle a une adresse, exécute son action si elle en a une, sinon ne fait rien (exception de S1).
+- **O8** : l'application choisit entre deux modes : page de rubrique (comme aujourd'hui) ou panneau.
 
 ## 3. Hors périmètre (non-objectifs)
-- Des panneaux en cascade (un par niveau) ; un panneau en colonnes ou à cartes.
-- Intitulés de groupe et compteurs dans le rendu par défaut : le gabarit et `data` les permettent.
-- Un composant « page de rubrique » ou « carte cliquable » : la page de la rubrique reste à l'application.
+- Refonder `lc-menu` sur la brique de menu du CDK : il reste tel quel (section 8).
+- Un composant public « menu en cascade » hors du menu latéral : aucun consommateur.
+- Intitulés de groupe, séparateurs, compteurs dans le rendu par défaut : le gabarit et `data` les permettent.
 - Inscrire les sous-rubriques au registre de navigation, ou les montrer dans la barre d'onglets.
-- Le clic qui épingle le panneau (dessin B) ; une zone de tolérance en triangle pour le trajet du pointeur.
 - Une adresse relative pour une sous-rubrique : `routerLink` y est résolu depuis la racine.
-- Donner tout le menu en données (section 8).
+- Donner tout le menu en données ; un composant « page de rubrique ».
+- Ouvrir d'office les panneaux qui mènent à la page en cours.
 
 ## 4. Utilisateurs et cas d'usage
 **Utilisateur principal** : la personne qui travaille toute la journée dans une application de gestion et passe souvent d'une sous-rubrique à une autre. **Second** : le développeur d'une application, qui déclare ses sous-rubriques une fois et choisit le mode et le dessin d'une ligne.
-**Consommateur identifié** (source : la session, qui tient cette maquette) : une application de gestion en cours de maquettage chez l'utilisateur, dont le menu a neuf rubriques et plusieurs rubriques de plus de deux sous-rubriques ; la session prévoit d'y essayer les deux modes côte à côte, et un gabarit local.
-- À la souris : elle survole « Documents », le panneau s'ouvre, elle clique « Brouillons ».
-- Elle clique « Documents » : sa page s'ouvre si la rubrique a une adresse ; son action s'exécute si elle en a une ; sans adresse, ses sous-rubriques s'ouvrent.
-- Au clavier : Tab jusqu'à la flèche de « Documents », Entrée, flèche bas, Entrée.
-- En mode page de rubrique : le menu est celui d'aujourd'hui, sans flèche ni panneau.
-- Au doigt, dans le tiroir : elle touche le chevron de « Documents », les sous-rubriques se déplient dessous.
+**Consommateur identifié** (source : la session) : une application de gestion en cours de maquettage chez l'utilisateur, dont le menu a neuf rubriques, plusieurs avec plus de deux sous-rubriques ; la session y fera un essai (mode commutable, gabarit local).
+- À la souris : elle survole « Documents », un panneau s'ouvre à droite du menu ; elle survole « Brouillons », un deuxième panneau s'ouvre à droite du premier ; elle clique « En cours ».
+- Au clavier : Tab jusqu'à la flèche de « Documents », Entrée, bas, droite, Entrée.
+- Sur téléphone, dans le tiroir : elle touche la flèche de « Documents » ; la liste est remplacée par les sous-rubriques de « Documents » ; elle touche « Brouillons », puis « En cours ».
+- En mode page de rubrique : le menu est celui d'aujourd'hui.
 
 ## 5. Solution proposée
 ### 5.1 Vue d'ensemble de l'architecture
-- Le niveau 0 reste déclaratif (`a[lcNavItem]`, `button[lcNavItem]`) ; les niveaux suivants sont des données. `lc-app-shell` et la barre d'onglets ne changent pas.
-- **`LcNavSubDirective`**, posée par `hostDirectives` sur `LcNavItemComponent` (aucun import de plus pour le consommateur) : elle n'agit qu'en mode `flyout`, si la rubrique a des sous-rubriques. Elle porte le bouton de dépliage (S1), l'état « ouvert », le survol et ses minuteries, et choisit la forme : panneau en surcouche, ou liste dépliée en place.
-- **`LcNavSubListComponent`** (interne, récursif) : la liste `ul` d'un niveau, ses éléments, leurs enfants, le clavier, la page en cours. Le même composant sert dans le panneau et en place.
-- **`LcNavListComponent`** : le mode, le gabarit d'une ligne, et une seule variable « panneau ouvert » (un panneau à la fois ; quand un panneau est déjà ouvert, le suivant s'ouvre sans délai). Pas de service.
-- Le chevron est un bouton **frère** de la rubrique dans le DOM, jamais imbriqué dans le lien.
-- Surcouche du CDK (`Overlay`, `ComponentPortal`) utilisée directement depuis `navigation`, sans importer le point d'entrée `overlay`, comme `lcMenuTrigger` ; position reliée à la rubrique, à droite du menu (à gauche en écriture de droite à gauche) ; fermeture animée par `lcDetachAnimated`. Ni *anchor positioning* ni `popover` déclaratif (ADR 0009).
-- **Registre de navigation** : inchangé. Une rubrique sans adresse s'écrit `button[lcNavItem]`, qui ne s'inscrit pas (règle d'aujourd'hui) ; elle n'apparaît donc pas dans la barre d'onglets. Un `a[lcNavItem]` qui a des sous-rubriques et pas de `routerLink` avertit en développement et renvoie vers `button` (un `a` sans `href` n'est pas atteignable au clavier).
+- **Ajout, sans toucher à `lc-menu`**. `lc-menu`, `lcMenuItem` et `lcMenuTriggerFor` gardent leur code et leurs tests. Les panneaux en cascade sont construits directement sur `@angular/cdk/menu` (`CdkMenu`, `CdkMenuItem`, `CdkMenuTrigger`, `CdkTargetMenuAim`), paquet déjà installé (`@angular/cdk`), jamais encore importé par le kit. Ils reprennent l'apparence du menu : classe globale `.lc-menu-panel`, mêmes hauteurs de ligne, survol et focus que `lc-menu-item`.
+- **Niveau 0 inchangé** : `nav`, liens et boutons `lcNavItem` ; ni `role="menu"` ni `role="menubar"` sur le menu latéral. Seuls les panneaux portent `role="menu"`, et leurs lignes `role="menuitem"` (posés par le CDK).
+- **Bouton flèche (S1)** : bouton **frère** de la rubrique dans le DOM (jamais dans le lien), créé seulement en mode `flyout` pour une rubrique qui a des sous-rubriques. Il porte le déclencheur du CDK (`aria-haspopup="menu"`, `aria-expanded`). Le survol de la rubrique et le clic d'un `button[lcNavItem]` passent par lui.
+- **Composant interne de panneau, récursif** : rend un niveau (`cdkMenu`) et, pour chaque ligne à enfants, le déclencheur du niveau suivant. Non exporté.
+- **Ce que le CDK fait seul** (prouvé à l'essai) : pile des panneaux, un seul chemin ouvert, ouverture au survol des niveaux 2 et suivants, visée du pointeur en diagonale (`cdkTargetMenuAim`), flèches haut, bas, droite, gauche à partir du niveau 2, Échap, Tab, fermeture au clic extérieur sans fond, navigation d'un `a[cdkMenuItem][routerLink]`, toucher, position des niveaux 2 et suivants avec inversion au bord de la fenêtre.
+- **Ce que le kit écrit** (une vingtaine de lignes à l'essai) : ouverture du premier panneau au survol de la rubrique (150 ms ; tout de suite si un panneau est déjà ouvert), sans que le clic suivant ne le referme ; fermeture 300 ms après la sortie du pointeur de la rubrique et de tous les panneaux ; position du premier panneau (`cdkMenuPosition`) ; flèche droite sur le bouton flèche ; flèche gauche au premier panneau.
+- **Niveau par niveau (S2)** : code nouveau dans `lc-nav-list`, le CDK n'y aide pas. La liste tient une pile de niveaux ; quand elle n'est pas vide, les rubriques projetées sont masquées et la liste rend le niveau du haut de la pile : en-tête de retour, puis les lignes. Aucune surcouche.
+- **Choix de la forme** : au moment d'ouvrir, `matchMedia('(min-width: 1024px)')` (seuil où `lc-app-shell` passe au tiroir). Vrai : cascade. Faux : niveau par niveau. Si la fenêtre change de côté du seuil, les panneaux se ferment et la pile se vide.
+- **Registre de navigation** : inchangé. Un `a[lcNavItem]` avec des sous-rubriques et sans `routerLink` avertit en développement et renvoie vers `button` (un `a` sans `href` n'est pas atteignable au clavier).
+- `navigation` n'importe toujours aucun autre point d'entrée secondaire (ni `overlay` ni `layout`).
 
 ### 5.2 Modèle de données
 ```ts
@@ -94,106 +98,113 @@ export interface LcNavSubItem<T = unknown> {
   readonly data?: T;
 }
 ```
-Une sous-rubrique est rendue en lien si elle a `routerLink`, en bouton si elle a `action` ; si elle n'a que des enfants, elle est le bouton qui les déplie ; sans rien, c'est un texte sans action (« il se passe rien »). Avec `routerLink` et `action` ensemble : l'adresse l'emporte, avertissement en développement.
+`routerLink` et `action` ensemble : l'adresse l'emporte, avertissement en développement. `children` vide vaut absent.
 
 ### 5.3 API / interfaces
 - `a[lcNavItem]`, `button[lcNavItem]` : nouvelle entrée `subItems: readonly LcNavSubItem[]` (défaut : aucune).
-- `lc-nav-list` (S5) : nouvelle entrée `subNav: 'page' | 'flyout'` (défaut `page`) ; nouvelle entrée facultative `subItemTemplate: TemplateRef<LcNavSubItemContext>`, gabarit d'une ligne, dont le contexte donne la sous-rubrique (`$implicit`) et si elle est la page en cours ou l'un de ses ancêtres (`active`).
-- En mode `page`, ou sans `subItems`, la rubrique est exactement celle d'aujourd'hui : `subItems` est ignoré (une application peut lire la même liste pour dessiner sa page de rubrique).
-- Jetons : `--lc-nav-flyout-width`, `--lc-nav-sub-indent`, avec repli sur des jetons `sys`. Les délais d'ouverture et de fermeture sont des constantes nommées de la directive, comme pour `lcTooltip` ; les animations lisent les jetons `--lc-overlay-*` par `lcAnimate`.
-- Libellés (`LC_LABELS`) : nom du bouton de dépliage (« Sous-rubriques de {rubrique} »), nom du panneau, français et anglais.
-- Pas d'objet de réglages : deux entrées sur la liste (ADR 0010, seuil de trois). Si une troisième apparaît (largeur, délais, position), elles se regroupent en `LcNavSubSettings` dans la même passe.
+- `lc-nav-list` (S5) : nouvelle entrée `subNav: 'page' | 'flyout'` (défaut `page`) ; nouvelle entrée facultative `subItemTemplate: TemplateRef<LcNavSubItemContext>`, gabarit de l'intérieur d'une ligne ; contexte : la sous-rubrique (`$implicit`) et `active` (elle est la page en cours, ou l'un de ses ancêtres).
+- En mode `page`, sans `subItems`, ou hors d'une `lc-nav-list` : la rubrique est exactement celle d'aujourd'hui, `subItems` est ignoré (l'application peut lire la même liste pour dessiner sa page de rubrique).
+- Jeton : `--lc-nav-flyout-width` (16 rem par défaut), largeur d'un panneau. Les délais (150 ms, 300 ms) sont des constantes nommées, comme pour `lcTooltip`.
+- Libellés (`LC_LABELS`, français et anglais) : nom du bouton flèche (« Sous-rubriques de {rubrique} »), nom du retour (« {niveau}, retour au niveau précédent »).
+- Pas d'objet de réglages : deux entrées sur la liste (ADR 0010, seuil de trois).
 
 ### 5.4 Interface utilisateur
-- **Rendu par défaut d'une ligne** : l'icône si elle est fournie, puis le libellé. Rien d'autre.
-- **Gabarit de l'application (S4)** : il remplace l'intérieur de la ligne ; le lien ou le bouton, le `li`, l'imbrication et le chevron d'un niveau à enfants restent au kit.
-- Tout ce qui suit vaut en mode `flyout`, pour une rubrique qui a des sous-rubriques.
-- **Clic sur la rubrique** : comportement natif de l'élément. Un lien (`a[lcNavItem]`) navigue et ferme le panneau. Un bouton (`button[lcNavItem]`) ouvre ou referme ses sous-rubriques ; si l'application y a câblé un `(click)`, il s'exécute aussi (le kit ne peut pas savoir s'il existe).
-- **Bouton de dépliage (S1)** : pour un lien, un chevron à droite de la rubrique ; Entrée, Espace ou clic ouvre, et le focus va sur la première ligne. Pour un bouton, la rubrique est elle-même le bouton de dépliage, sans second bouton. Le bouton de dépliage porte `aria-expanded`, et `aria-controls` seulement quand c'est ouvert.
-- **Forme de l'ouverture** :
-  - panneau en surcouche : `(min-width: 1024px) and (hover: hover) and (pointer: fine)` vrai au moment d'ouvrir (le seuil est celui où `lc-app-shell` passe au tiroir), ou menu réduit aux icônes (il n'y a pas la place de déplier) ;
-  - sinon (S3), liste dépliée sous la rubrique, dans le menu.
-- **Menu réduit aux icônes** : le bouton de dépliage reste présent et atteignable au clavier ; sa forme dans une colonne d'icônes est à dessiner (section 12).
-- **Survol (panneau)** : le pointeur reste sur la rubrique le temps du délai d'ouverture (150 ms) ; si un panneau est déjà ouvert, celui de la rubrique survolée le remplace tout de suite. Un espace transparent relie la rubrique au panneau. **Fermeture** : pointeur sorti de la rubrique et du panneau depuis le délai de fermeture (300 ms), Échap, clic sur un lien du panneau, clic ailleurs, défilement du menu. Le focus seul n'ouvre rien.
-- **Niveaux suivants (S2)** : une ligne qui a des enfants porte un chevron ; ses enfants s'affichent dessous, en retrait. Le retrait est plafonné (au-delà de quatre niveaux, il ne grandit plus).
-- **Page en cours** : la ligne dont l'adresse correspond porte `aria-current="page"` et le style de l'élément actif ; ses ancêtres portent `aria-current="true"` et un style d'ancêtre ; à l'ouverture, les branches qui contiennent la page en cours sont dépliées. La rubrique de niveau 0 est active si elle-même ou l'un de ses descendants l'est (sinon l'indicateur glissant de la liste disparaît sur une sous-page).
-- **Clavier, dans les sous-rubriques** : haut et bas parcourent les lignes visibles ; droite déplie une ligne fermée ou va sur son premier enfant ; gauche replie ou remonte au parent ; Début et Fin vont aux extrémités ; Échap ferme le panneau (ou replie la rubrique) et rend le focus au bouton de dépliage ; Tab ou Maj+Tab hors du panneau le ferme et laisse le navigateur continuer depuis la rubrique. Un panneau fermé n'est jamais atteint par Tab.
-- **Attributs** : navigation à dévoilement, ni `role="menu"` ni `role="tree"`. Le panneau est un `nav` nommé d'après la rubrique ; chaque niveau est un `ul`.
-- **Menu réduit aux icônes, mode `flyout`** : le panneau porte en tête le nom de la rubrique (capture `A-1280-icones.png`) ; une rubrique à panneau n'a alors pas de `title`.
-- **Mouvement** : fondu et léger glissement du panneau, dépliage en hauteur en place, jetons du kit ; aucun mouvement avec « réduire les animations » (ADR 0011).
+**Une ligne, dans les deux formes**
+- Rendu par défaut : l'icône si elle est fournie, puis le libellé ; une flèche vers la droite si la ligne a des enfants, **toujours vers la droite**, ouverte ou non. Dès qu'une ligne d'un niveau a une icône, la colonne d'icône est réservée pour toutes les lignes de ce niveau.
+- Gabarit de l'application (S4) : remplace l'icône et le libellé ; la flèche, l'élément (lien ou bouton) et ses attributs restent au kit.
+- Page en cours : la ligne dont l'adresse correspond porte `aria-current="page"` et le fond coloré de l'élément actif. La rubrique de niveau 0 est marquée active si elle-même ou l'un de ses descendants l'est ; par un descendant seul, son `aria-current` vaut `true`.
+- Ligne sans adresse, sans action et sans enfants : présente, mais inerte (`aria-disabled="true"`), le clic ne fait rien et ne ferme rien.
+
+**Forme en cascade (fenêtre d'au moins 1 024 px)**, dessins K1, K2, K3, K5
+- Le premier panneau s'ouvre à droite de la liste de navigation, son haut aligné sur la rubrique ; s'il ne tient pas en hauteur, il remonte pour rester dans la fenêtre. Chaque panneau suivant s'ouvre à droite de sa ligne ; s'il n'a pas la place, à gauche, par-dessus les panneaux précédents (K2).
+- Chemin ouvert : la ligne dont le panneau est ouvert garde un fond léger et un libellé gras, distinct du fond coloré de la page en cours.
+- **Souris** : pointeur sur la rubrique ou sur sa flèche pendant 150 ms : le premier panneau s'ouvre ; si un panneau d'une autre rubrique est ouvert, il est remplacé tout de suite. Pointeur sur une ligne à enfants : son panneau s'ouvre ; un trajet en diagonale vers ce panneau ne l'échange pas contre celui d'une ligne croisée. Pointeur hors de la rubrique et de tous les panneaux pendant 300 ms : tout se ferme. Clic ailleurs : tout se ferme. Le focus seul n'ouvre rien.
+- **Clic** : sur une rubrique-lien, elle navigue et tout se ferme. Sur un `button[lcNavItem]` à sous-rubriques : ouvre ou referme son panneau ; son `(click)` éventuel s'exécute aussi. Sur une ligne avec adresse : navigue, tout se ferme (qu'elle ait des enfants ou non). Sur une ligne avec action : l'action s'exécute une fois, tout se ferme. Sur une ligne qui n'a que des enfants : ouvre son panneau.
+- **Clavier** : la flèche est le seul arrêt de Tab ajouté. Sur la flèche : Entrée, Espace, bas ou droite ouvrent le premier panneau, focus sur sa première ligne. Dans un panneau : haut et bas parcourent, Début et Fin vont aux extrémités ; droite ouvre le panneau d'une ligne à enfants, focus sur sa première ligne ; gauche ferme le panneau et rend le focus à la ligne parente, ou à la flèche depuis le premier panneau ; Entrée active la ligne ; Échap ferme un niveau (S8) et rend le focus de la même façon ; Tab ferme tout et continue après la flèche.
+- **Toucher** (écran tactile large) : toucher la flèche ouvre le premier panneau, toucher une ligne à enfants ouvre le suivant, toucher ailleurs ferme tout.
+- **Menu réduit aux icônes** (K3) : pas de flèche visible dans le rail ; le premier panneau s'ouvre au survol de l'icône et porte en tête le nom de la rubrique. Le bouton flèche reste dans l'ordre de Tab : masqué à l'œil, il apparaît quand il a le focus. Une rubrique à panneau n'a alors pas de `title`.
+- **Mouvement** : apparition des panneaux avec les jetons de surcouche du kit ; rien avec « réduire les animations » (ADR 0011).
+
+**Forme niveau par niveau (fenêtre de moins de 1 024 px)**, dessins K4-T1
+- Toucher la flèche d'une rubrique (ou un `button[lcNavItem]` à sous-rubriques) remplace les rubriques par son niveau : en tête, la ligne de retour (S7 : flèche vers la gauche et nom du niveau affiché, un filet dessous), puis les lignes.
+- Une ligne avec adresse est un lien qui navigue ; avec action, un bouton qui l'exécute ; avec seulement des enfants, un bouton qui entre dans son niveau ; avec adresse et enfants, un lien suivi d'un bouton flèche (S3).
+- Structure : une liste `ul` de liens et de boutons dans le `nav`, sans `role="menu"`. Tab parcourt les lignes ; pas de touches fléchées.
+- **Focus** : en entrant dans un niveau, il va sur la ligne de retour ; au retour, il revient sur l'élément qui avait ouvert le niveau.
+- Après une navigation, le niveau affiché reste affiché tant que la liste existe ; aucun retour automatique au niveau 0.
+- Changement de niveau sans animation propre dans cette version (voir 12).
 
 ## 6. Cas limites et gestion des erreurs
-- Rubrique en bas du menu : le panneau remonte pour rester dans la fenêtre ; plus haut que la fenêtre, il défile.
-- Sous-rubriques qui changent pendant que c'est ouvert : l'affichage suit ; liste devenue vide : il se ferme et le bouton de dépliage disparaît.
-- Zoom à 200 % sur un écran de 1 280 px : la fenêtre passe sous 1 024 px, les sous-rubriques se déplient en place.
-- Écran tactile large avec le menu réduit aux icônes : le panneau s'ouvre au toucher du bouton de dépliage, jamais au survol.
-- Contrastes forcés : bord visible du panneau.
-- Sous-rubrique sans adresse, sans action et sans enfants : texte sans action, non atteignable au clavier.
-- `a[lcNavItem]` avec `subItems` et sans `routerLink` : avertissement en développement.
-- Profondeur : aucune limite dans le code ; seul le retrait est plafonné.
-- Rubrique hors d'une `lc-nav-list` : pas de mode, `subItems` ignoré.
+- Sous-rubriques qui changent pendant que c'est ouvert : l'affichage suit ; liste devenue vide : tout se ferme, la flèche disparaît, la pile se vide.
+- Zoom à 200 % sur un écran de 1 280 px : la fenêtre passe sous 1 024 px, forme niveau par niveau.
+- Écran tactile large, menu réduit aux icônes : une rubrique-lien navigue vers sa page (pas de flèche à toucher) ; une rubrique-bouton ouvre son panneau. **Limite acceptée.**
+- À 1 024 px, le troisième panneau recouvre le premier (K2) ; très étroit, un panneau peut recouvrir son parent. Aucun panneau ne sort de la fenêtre. **Limite acceptée.**
+- Clic sur une rubrique en haut à gauche : exactement un panneau s'ouvre (à l'essai, un panneau pas encore placé pouvait passer sous le pointeur et ouvrir le niveau suivant ; à empêcher et à prouver).
+- Contrastes forcés : bord visible des panneaux.
+- Profondeur : aucune limite dans le code.
+- `aria-current` sur un `menuitem` : conservé dans le DOM ; sa lecture par les lecteurs d'écran n'est pas prouvée. **Limite.**
 
 ## 7. Sécurité, performance, observabilité
 - Aucun `innerHTML` ; le gabarit de l'application est un `TemplateRef` rendu par Angular.
-- La surcouche n'est créée qu'à la première ouverture ; une liste repliée n'est pas rendue. Échap et le clic extérieur passent par les flux du CDK de la surcouche : aucun écouteur sur `document`.
-- WCAG 1.4.13 (contenu au survol) : le panneau peut être survolé, se ferme par Échap sans déplacer le pointeur, et ne disparaît pas tant qu'il est survolé ou qu'il a le focus.
+- Un panneau n'est créé qu'à son ouverture. L'écouteur de sortie du pointeur n'existe sur `document` que tant qu'un panneau est ouvert.
+- WCAG 1.4.13 (contenu au survol) : un panneau peut être survolé, se ferme par Échap sans déplacer le pointeur, et ne disparaît pas tant qu'il est survolé ou qu'il a le focus.
 
 ## 8. Alternatives envisagées
-- **Menu entièrement piloté par des données** (`[items]` sur `lc-nav-list`) : c'est une lecture possible de la demande (« donner des items »). Non retenu (S6) : il faudrait réécrire l'inscription au registre que lisent `lc-app-shell` et la barre d'onglets, et le menu des applications existantes ; le modèle de l'utilisateur ne l'exige pas. **Dette acceptée** : deux écritures pour un même concept (`<a lcNavItem icon routerLink>` au niveau 0, `{ label, icon, routerLink }` ensuite).
-- **Un panneau par niveau, en cascade** : minuteries et positions multipliées, clavier d'arbre de menu, pour une profondeur qu'aucun consommateur n'a. Non retenu (S2).
-- **Gabarit du panneau entier** (première version) : l'application devait refaire la récursion, le clavier et la page en cours, et pouvait casser l'accessibilité. Remplacé par le gabarit d'une ligne (S4).
-- **Action d'une sous-rubrique par une sortie de la rubrique** : ne dit pas quel niveau a été choisi sans que l'application le recherche ; une fonction dans la donnée est plus directe.
-- **Sous-rubriques projetées** (des liens enfants de la rubrique) : un lien dans un lien n'est pas du HTML valide.
-- **Sans bouton de dépliage** (survol et flèche droite seulement, première version) : laissait le doigt et le lecteur d'écran sans accès dès qu'une rubrique n'a pas d'adresse.
-- **`role="menu"`, `role="tree"`** : ils imposent le mode « application » des lecteurs d'écran, pour une simple liste de liens.
-- **Délais en jetons CSS** : aucun précédent dans le kit ; l'info-bulle les tient en constantes.
-- **`lc-nav-group` repliable** : existe déjà, reste disponible ; un seul niveau, et il allonge le menu.
+- **Un seul panneau, niveaux dépliés dedans** (deuxième version de cette spec) : refusé par l'utilisateur (« Pas une liste dépliante à l'intérieur du truc »).
+- **Refonder `lc-menu` sur `@angular/cdk/menu`** (proposition de la contre-expertise `architect`) : non retenu dans cette passe. `lcMenuTriggerFor` ouvre avec un fond transparent qui absorbe le clic extérieur ; le menu du CDK n'a pas de fond, le clic extérieur ferme et atteint ce qui est dessous : le comportement d'un consommateur changerait. À proposer à part, avec ses propres tests.
+- **Un composant public `lc-menu-tree`** : pas de consommateur hors du menu latéral ; le composant de panneau reste interne et pourra être exporté le jour où un besoin apparaît.
+- **Dépliage en place sur téléphone (T2)** : l'utilisateur a choisi T1.
+- **Menu entièrement piloté par des données** : il faudrait réécrire l'inscription au registre et le menu des applications existantes. Dette acceptée : deux écritures (`<a lcNavItem>` au niveau 0, données ensuite).
+- **`role="tree"`, ou navigation à dévoilement dans les panneaux** : le CDK donne le clavier de menu complet ; refaire un autre modèle coûterait le code que l'essai évite.
+- **Choix de la forme par `(hover: hover) and (pointer: fine)`** : un écran tactile large a la place pour la cascade, et le CDK y gère le toucher ; la largeur seule suffit.
 
 ## 9. Plan de test
-- **Unitaires** (Vitest) : rubrique sans `subItems`, et mode `page` avec `subItems` (DOM d'aujourd'hui) ; bouton de dépliage (lien ; bouton, avec et sans `(click)`) ; dépliage en place ; mode `flyout` : ouverture après le délai (horloge simulée), remplacement immédiat, fermetures ; trois niveaux de profondeur, puis douze sans erreur ; clavier, vérification par vérification ; rendu par défaut avec et sans icône ; gabarit d'une ligne avec `data` et `active` ; `aria-current` de la ligne et de ses ancêtres, branches dépliées à l'ouverture, rubrique active par un descendant ; action d'une sous-rubrique ; menu réduit ; pas de panneau quand la media query est fausse (simulée) ; registre de navigation inchangé.
-- **Architecture** : aucun fichier de `navigation/src` n'importe le point d'entrée `overlay`.
-- **Navigateur réel** (`tools/qa`, Chromium et WebKit) : survol réel, trajet du pointeur de la rubrique au panneau sans fermeture, boîte du panneau dans la fenêtre pour chaque rubrique en 1 280 × 720 et 1 024 × 600, dépliage dans le tiroir à 768 px et au doigt (émulation tactile), Tab et Maj+Tab hors du panneau, clair et sombre, « réduire les animations ».
-- **Stories** : Playground et stories d'acceptation (rendu par défaut, gabarit d'une ligne, trois niveaux, menu réduit, rubrique sans adresse).
-- **Consommateurs** : un consommateur existant se construit et passe ses tests sans modification.
+- **Unitaires** (Vitest) : CA-1 ; rendu d'une ligne (icône, colonne réservée, flèche, gabarit, `data`, `active`) ; nature de chaque ligne (lien, bouton, inerte) ; forme choisie selon `matchMedia` simulé ; pile de niveaux (entrer, revenir, focus, vidage) ; page en cours et rubrique active par un descendant ; avertissements de développement ; registre inchangé.
+- **Navigateur réel** (`tools/qa`, Chromium ; WebKit si la suite le permet) : survol et délais, remplacement immédiat, trajet en diagonale, sortie du pointeur, clic extérieur, un seul panneau au clic en haut à gauche, positions à 1 280 × 720 et 1 024 × 600 (boîtes dans la fenêtre, panneau 1 à droite de la liste), clavier complet, toucher (émulation), menu réduit, niveau par niveau à 390 et 768 px, « réduire les animations », clair et sombre.
+- **Architecture** : aucun fichier de `navigation/src` n'importe `overlay` ni `layout`.
+- **Stories** : Playground et stories d'acceptation (rendu par défaut, gabarit, trois niveaux, menu réduit, rubrique sans adresse, fenêtre étroite).
+- **Consommateurs** : un consommateur existant du kit, sur un clone neuf, se construit et passe ses tests sans modification.
 - **Non prouvable ici** : un vrai lecteur d'écran ; un vrai écran tactile ; Safari, qui saute les liens à Tab sans réglage du système.
 
 ## 10. Critères d'acceptation
-Entre parenthèses : l'objectif servi, ou « contrainte » (règle du dépôt).
-- [ ] **CA-1** (O1, O7) : sans `subItems`, ou en mode `page`, le DOM et le comportement d'une rubrique sont ceux d'aujourd'hui (ni chevron, ni `aria-expanded`, ni panneau) ; le registre de navigation reçoit les mêmes inscriptions qu'aujourd'hui.
-- [ ] **CA-2** (O4) : en mode `flyout`, un lien avec `subItems` est suivi d'un bouton de dépliage nommé d'après lui ; Entrée, Espace ou clic ouvre ses sous-rubriques et place le focus sur la première ; le bouton porte `aria-expanded` (faux, puis vrai), et `aria-controls` seulement ouvert.
-- [ ] **CA-3** (O6, S1) : en mode `flyout`, le clic sur un lien navigue ; le clic sur un `button[lcNavItem]` avec `subItems` ouvre puis referme ses sous-rubriques, et son `(click)` éventuel est appelé une fois par clic ; ce bouton porte lui-même `aria-expanded`, sans second bouton.
-- [ ] **CA-4** (O2) : à la souris, le panneau s'ouvre 150 ms après l'arrivée du pointeur sur la rubrique ; il reste ouvert tant que le pointeur est sur la rubrique, sur le panneau ou entre les deux ; il se ferme 300 ms après leur sortie. Un seul panneau à la fois.
-- [ ] **CA-5** (O4, S3) : quand `(min-width: 1024px) and (hover: hover) and (pointer: fine)` est faux et que le menu n'est pas réduit, les sous-rubriques se déplient sous la rubrique, dans le menu et dans le tiroir ; aucun panneau.
-- [ ] **CA-6** (O5) : rendu par défaut : une ligne par sous-rubrique, dans l'ordre donné, icône si fournie puis libellé.
-- [ ] **CA-7** (O6) : une sous-rubrique avec `routerLink` est un lien qui navigue (et ferme le panneau) ; avec `action`, un bouton qui l'appelle une fois (et ferme le panneau) ; avec seulement `children`, le bouton qui les déplie ; sans rien, un texte hors de l'ordre de Tab, dont le clic ne fait rien.
-- [ ] **CA-8** (O1) : trois niveaux donnés sont rendus en trois listes imbriquées dans un seul panneau ; chaque niveau à enfants se déplie et se replie ; douze niveaux se rendent sans erreur.
-- [ ] **CA-9** (O4) **a** : haut et bas parcourent les lignes visibles ; Début et Fin vont aux extrémités. **b** : droite déplie ou descend, gauche replie ou remonte. **c** : Échap ferme et rend le focus au bouton de dépliage. **d** : Tab et Maj+Tab hors du panneau le ferment. **e** : un panneau fermé n'est jamais atteint par Tab ; le focus seul n'ouvre rien.
-- [ ] **CA-10** (O2, O4) : la ligne de la page en cours porte `aria-current="page"`, ses ancêtres `aria-current="true"` ; à l'ouverture, ses branches sont dépliées ; la rubrique de niveau 0 est marquée active quand la page en cours est l'un de ses descendants.
-- [ ] **CA-11** (O3) : un gabarit posé sur la liste remplace l'intérieur de chaque ligne, à tous les niveaux ; il reçoit la sous-rubrique (avec `data`) et `active` ; CA-7 à CA-10 restent vrais avec lui.
-- [ ] **CA-12** (O4) : menu réduit aux icônes : le bouton de dépliage reste atteignable au clavier et ouvre le panneau, qui porte le nom de la rubrique ; au plus une info-bulle visible pour la rubrique.
-- [ ] **CA-13** (O2, contrainte ADR 0011) : pour chaque rubrique, en 1 280 × 720 et 1 024 × 600, la boîte du panneau est dans la fenêtre (mesure en navigateur) ; avec « réduire les animations », aucune transition.
-- [ ] **CA-14** (contrainte) : aucune taille ni couleur en dur (contrôle statique) ; les jetons et les entrées sont décrits dans le README du point d'entrée `navigation` et dans `CATALOGUE.md` ; libellés par `LC_LABELS`.
-- [ ] **CA-15** (O1, non-régression) : `npx ng test ui-angular --watch=false`, `npm run build`, `npm run catalogue:check`, `npm run build-storybook` et `npm run qa` passent ; les tests et les stories existants passent sans modification ; un consommateur existant du kit se construit et passe ses tests sans modification.
+Entre parenthèses : l'objectif servi, ou « contrainte ».
+- [ ] **CA-1** (O1, O8) : sans `subItems`, en mode `page`, ou hors d'une `lc-nav-list`, le DOM et le comportement d'une rubrique et de la liste sont ceux d'aujourd'hui (ni flèche, ni `aria-haspopup`, ni panneau) ; le registre de navigation reçoit les mêmes inscriptions.
+- [ ] **CA-2** (O5, S1) : en mode `flyout`, une rubrique avec `subItems` est suivie d'un bouton flèche, frère dans le DOM, nommé « Sous-rubriques de {rubrique} », avec `aria-haspopup="menu"` et `aria-expanded` (faux, puis vrai ouvert).
+- [ ] **CA-3** (O2) : fenêtre ≥ 1 024 px, trois niveaux donnés : survol de la rubrique, puis d'une ligne à enfants, puis d'une ligne à enfants du deuxième panneau : trois panneaux `role="menu"` distincts sont ouverts ; le bord gauche de chacun est à droite du bord gauche du précédent ; le premier commence au bord droit de la liste de navigation.
+- [ ] **CA-4** (O2) : le premier panneau s'ouvre 150 ms après l'arrivée du pointeur (pas avant) ; avec un panneau déjà ouvert, celui de la rubrique survolée le remplace sans ce délai ; tout se ferme 300 ms après la sortie du pointeur de la rubrique et des panneaux, et rien ne se ferme tant que le pointeur est dans un panneau.
+- [ ] **CA-5** (O2) : trajet en diagonale d'une ligne à enfants vers son panneau, en croisant une ligne voisine à enfants : le panneau visé reste ouvert, celui de la voisine ne s'ouvre pas.
+- [ ] **CA-6** (O7) : clic sur une rubrique-lien : navigation, zéro panneau. Clic sur un `button[lcNavItem]` avec `subItems` : un panneau, puis zéro au clic suivant ; son `(click)` est appelé une fois par clic. Ouverte au survol, une rubrique-bouton cliquée garde son panneau ouvert.
+- [ ] **CA-7** (O7) : dans un panneau, une ligne avec `routerLink` est un lien qui navigue et ferme tout (avec ou sans enfants) ; avec `action`, l'action est appelée une fois et tout se ferme ; avec seulement `children`, le clic ouvre son panneau ; sans rien, `aria-disabled="true"`, le clic ne change rien.
+- [ ] **CA-8** (O5) **a** : sur la flèche, Entrée, Espace, bas et droite ouvrent le premier panneau, focus sur sa première ligne. **b** : haut, bas, Début, Fin dans un panneau. **c** : droite ouvre le niveau suivant, focus sur sa première ligne ; gauche le ferme, focus sur la ligne parente ; gauche au premier panneau ferme tout, focus sur la flèche. **d** : Échap ferme un seul niveau et rend le focus à son parent. **e** : Tab ferme tout ; le focus seul n'ouvre rien ; un panneau fermé n'est jamais atteint par Tab.
+- [ ] **CA-9** (O2, contrainte) : en 1 280 × 720 et 1 024 × 600, pour chaque rubrique et trois niveaux ouverts, chaque panneau est entièrement dans la fenêtre ; un clic sur la flèche de la première rubrique ouvre exactement un panneau ; clic hors des panneaux : zéro panneau, sans élément de fond dans le DOM.
+- [ ] **CA-10** (O6) : rendu par défaut : une ligne par sous-rubrique, dans l'ordre donné, icône si fournie puis libellé ; si une ligne du niveau a une icône, les libellés de ce niveau sont alignés ; une ligne à enfants porte une flèche qui pointe vers la droite, ouverte ou non.
+- [ ] **CA-11** (O4) : un gabarit posé sur la liste remplace l'intérieur de chaque ligne, à tous les niveaux et dans les deux formes ; il reçoit la sous-rubrique (avec `data`) et `active` ; CA-7 et CA-8 restent vrais avec lui.
+- [ ] **CA-12** (O2, O5) : la ligne de la page en cours porte `aria-current="page"` ; la rubrique de niveau 0 est marquée active quand la page en cours est l'un de ses descendants (`aria-current="true"`), et l'indicateur de la liste se pose sur elle.
+- [ ] **CA-13** (O5) : menu réduit, fenêtre ≥ 1 024 px : le survol de l'icône ouvre le premier panneau, qui porte le nom de la rubrique en tête ; le bouton flèche est atteint par Tab et ouvre le panneau ; la rubrique n'a pas de `title`.
+- [ ] **CA-14** (O3) : fenêtre < 1 024 px : activer la flèche ne crée aucun panneau ; les rubriques ne sont plus visibles ni atteignables par Tab ; la liste montre la ligne de retour, qui porte le nom du niveau, puis ses lignes ; le focus est sur la ligne de retour.
+- [ ] **CA-15** (O3) : niveau par niveau, trois niveaux : entrer deux fois puis revenir deux fois rend les rubriques ; à chaque retour le focus revient sur l'élément qui avait ouvert le niveau ; une ligne avec adresse et enfants est un lien suivi d'un bouton flèche ; une ligne avec adresse navigue, une ligne avec action l'appelle une fois.
+- [ ] **CA-16** (O1) : douze niveaux se rendent sans erreur dans les deux formes.
+- [ ] **CA-17** (contrainte) : passer de ≥ 1 024 px à moins (ou l'inverse) ferme les panneaux et vide la pile ; avec « réduire les animations », aucune transition sur les panneaux.
+- [ ] **CA-18** (contrainte) : aucune taille, couleur ni durée en dur dans les styles ; jeton et entrées décrits dans le README de `navigation` et dans `CATALOGUE.md` ; libellés par `LC_LABELS`, français et anglais ; aucun import de `overlay` ni de `layout` depuis `navigation/src`.
+- [ ] **CA-19** (O1, non-régression) : `npx ng test ui-angular --watch=false`, `npm run build`, `npm run catalogue:check`, `npm run build-storybook` et `npm run qa` passent ; les tests et les stories existants passent sans modification (dont `menu.component.spec.ts` et les tests de `nav-item`) ; un consommateur existant se construit et passe ses tests sans modification.
 
 ## 11. Découpage en tâches
-- [ ] **T1** : modèle récursif, entrées `subItems`, `subNav`, `subItemTemplate` ; mode `page` inchangé (CA-1).
-- [ ] **T2** : liste récursive : rendu par défaut, lien, bouton, texte, dépliage des niveaux, page en cours et ancêtres, rubrique active par un descendant (CA-6, CA-7, CA-8, CA-10).
-- [ ] **T3** : bouton de dépliage et dépliage en place, clic de la rubrique (CA-2, CA-3, CA-5).
-- [ ] **T4** : panneau en surcouche : souris, délais, fermetures, positions, un panneau à la fois, menu réduit (CA-4, CA-12, CA-13).
-- [ ] **T5** : clavier (CA-9) ; gabarit d'une ligne, jetons, libellés (CA-11, CA-14).
-- [ ] **T6** : stories, catalogue, README, suite navigateur, non-régression (CA-15).
+- [ ] **T1** : modèle `LcNavSubItem`, entrées `subItems`, `subNav`, `subItemTemplate`, mode `page` inchangé ; rendu d'une ligne ; bouton flèche ; panneaux en cascade sur le CDK (souris, clic, clavier, positions, menu réduit, page en cours) ; libellés et jeton (CA-1 à CA-13, CA-16 pour la cascade, CA-18).
+- [ ] **T2** : forme niveau par niveau dans `lc-nav-list`, choix de la forme et bascule (CA-14, CA-15, CA-16, CA-17).
+- [ ] **T3** : stories, `CATALOGUE.md`, README, non-régression (CA-18, CA-19).
 
 ## 12. Risques et questions ouvertes
-- **S1 à S6 à confirmer** par l'utilisateur, sur l'essai dans une application (mode commutable, gabarit local).
-- **Un arrêt de Tab de plus par rubrique à sous-rubriques** (le chevron) : coût accepté pour l'accès au clavier et au lecteur d'écran.
-- **Seuil de 1 024 px écrit deux fois** (cadre et liste de navigation, qui ne peut pas importer `layout`) : à lever si le cadre publie un jour son état « tiroir ».
-- **Faux départs à la souris** : en traversant le menu en diagonale, une autre rubrique peut prendre le survol ; à juger à l'essai.
-- **Non vérifié à l'écriture de cette version** : `isUrlActive` avec un tableau de segments ; la façon dont `lc-app-shell` rend une rubrique-bouton dans le tiroir.
-- **Dessin** : les captures de l'exploration montrent un seul niveau, sans chevron ni icônes dans le panneau ; à compléter par `ui-ux-designer` (liste imbriquée, chevron, dépliage en place, bouton de dépliage du menu réduit) avant le code.
+- **S1 à S8 à confirmer** par l'utilisateur, sur l'essai.
+- **Première utilisation de `@angular/cdk/menu` dans le kit** : l'essai l'a compilé à la volée, pas par la chaîne de construction du kit ; à prouver par `npm run build` et les suites navigateur.
+- **Niveau par niveau sans glissement** : le dessin suggère un glissement latéral ; cette version change de niveau d'un coup. À ajouter si l'utilisateur le demande à l'essai.
+- **Niveau resté affiché après une navigation** : en rouvrant le tiroir, on retrouve le niveau où l'on était, pas les rubriques. À juger à l'essai.
+- **Fermeture du tiroir** quand on choisit une ligne du niveau : à vérifier dans `lc-app-shell` (il ferme aujourd'hui le tiroir à la navigation ou au clic d'un lien ; une ligne-action ne navigue pas).
+- **Seuil de 1 024 px écrit deux fois** (cadre et liste de navigation, qui ne peut pas importer `layout`).
+- **Un arrêt de Tab de plus par rubrique à sous-rubriques.**
+- **Non prouvé** : lecteur d'écran (annonce des panneaux, `aria-current` sur `menuitem`), vrai écran tactile, WebKit pour le survol.
 
 ## 13. Relectures et écarts
-- **Première version, `cadreur` et `architect`, 2026-12-02** : relectures intégrées, puis rendues caduques par les réponses de l'utilisateur.
-- **Deuxième version, `architect`, 2026-12-02** (sur les réponses de l'utilisateur) : première version « à revoir », contredite sur cinq points. Repris : le clic suit l'élément natif ; fonction `action` dans la donnée ; bouton de dépliage frère de la rubrique, `aria-expanded` sur lui ; dépliage en place là où il n'y a pas de panneau ; un seul panneau, listes imbriquées ; gabarit d'une ligne ; clavier à dévoilement ; `aria-current` des ancêtres et rubrique active par un descendant ; niveau 0 déclaratif, dette des deux écritures ; réglage sur la liste. **Écart avec sa proposition** : la flèche droite depuis la rubrique est retirée (il la disait facultative).
-- **Deuxième version, `cadreur`, 2026-12-02** : à corriger d'abord. Repris : les deux modes de l'utilisateur rétablis (`page`, `flyout`), le dépliage dans le menu n'est plus un mode mais la forme du panneau là où il ne convient pas (S3) ; l'exception de S1 écrite comme telle ; CA-3 rendu vérifiable (un bouton ouvre toujours, son `(click)` s'exécute en plus) ; registre de navigation laissé inchangé ; menu réduit : le bouton de dépliage reste ; objectifs O5 à O7 ; douze niveaux ; `depth` retiré du gabarit ; S5 et S6 reformulées ; ce que l'utilisateur a dit séparé de la lecture de la session. **Non repris** : sortir de la spec les délais, « un seul panneau » et l'en-tête du panneau en menu réduit (ils sont testés par CA-4 et CA-12).
-- `qa-engineer` et `ui-ux-designer` sur cette version : à faire.
+- **Première et deuxième versions, 2026-12-02** (`cadreur`, `architect`) : intégrées, puis rendues caduques par le refus de la liste dépliée. Reste acquis : les deux modes `page` et `flyout`, le gabarit d'une ligne, le modèle récursif, le bouton flèche frère de la rubrique, le registre inchangé, le niveau 0 déclaratif.
+- **Contre-expertise `architect`, 2026-12-02** : amélioration de l'existant sur `@angular/cdk/menu`, pas de nouveau composant public. Écart : `lc-menu` n'est pas refondé dans cette passe (section 8).
+- **Essai technique, 2026-12-03** : huit points mesurés dans Chromium ; non vérifiés par l'essai : styles réels du kit, WebKit, construction AOT, `lcNavItem` combiné au déclencheur.
+- Relectures de cette version : (à remplir)
 - Écarts à la livraison : (à remplir)
