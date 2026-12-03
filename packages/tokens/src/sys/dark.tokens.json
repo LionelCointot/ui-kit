@@ -133,6 +133,11 @@
         "$value": "{ref.color.neutral.850}",
         "$type": "color"
       },
+      "surface-raised-hover": {
+        "$value": "{ref.color.neutral.800}",
+        "$type": "color",
+        "$description": "Raised surface under the pointer (lc-lift): same as surface-raised in light, one step lighter in dark."
+      },
       "surface-sunken": {
         "$value": "#121211",
         "$type": "color"

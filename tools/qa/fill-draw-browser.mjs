@@ -257,17 +257,21 @@ for (const [theme, reduced] of [['default', false], ['dark', false], ['dark', tr
     await context.close();
   });
 }
-await section('8 carte', async () => {
-  const { page, context } = await open('layout-card--animation', { wait: 'lc-card.lc-lift', theme: 'dark' });
-  const card = page.locator('lc-card.lc-lift').first();
-  const shadow = () => card.evaluate((el) => { const p = document.createElement('div'); p.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow)'; document.body.append(p); const t = getComputedStyle(p).boxShadow; p.remove(); return { shadow: getComputedStyle(el).boxShadow, token: t }; });
-  const rest = await shadow();
-  await card.hover();
-  await frames(page, 3);
-  const hover = await shadow();
-  check(hover.shadow.includes(hover.token) && hover.shadow.includes('inset') && hover.shadow !== rest.shadow, 'CA-30 lc-lift sur lc-card : ombre du jeton au survol, filet conservé', JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
-  await context.close();
-});
+for (const theme of ['dark', 'default']) {
+  await section(`8 carte ${theme}`, async () => {
+    const { page, context } = await open('layout-card--animation', { wait: 'lc-card.lc-lift', theme });
+    const card = page.locator('lc-card.lc-lift').first();
+    const read = () => card.evaluate((el) => { const p = document.createElement('div'); p.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow);background:var(--lc-lift-surface)'; document.body.append(p); const c = getComputedStyle(p); const t = { shadow: c.boxShadow, surface: c.backgroundColor }; p.remove(); return { shadow: getComputedStyle(el).boxShadow, bg: getComputedStyle(el).backgroundColor, token: t.shadow, surface: t.surface }; });
+    const rest = await read();
+    await card.hover();
+    await frames(page, 3);
+    const hover = await read();
+    check(hover.shadow.includes(hover.token) && hover.shadow.includes('inset') && hover.shadow !== rest.shadow, `CA-30 lc-lift sur lc-card (${theme}) : ombre du jeton au survol, filet conservé`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
+    check(hover.bg === hover.surface, `CA-30 lc-lift sur lc-card (${theme}) : fond au survol = jeton --lc-lift-surface`, JSON.stringify({ rest: rest.bg, hover: hover.bg, surface: hover.surface }));
+    check(theme === 'dark' ? hover.bg !== rest.bg : hover.bg === rest.bg, `CA-30 lc-lift sur lc-card (${theme}) : fond ${theme === 'dark' ? 'plus clair' : 'inchangé'} au survol`, JSON.stringify({ rest: rest.bg, hover: hover.bg }));
+    await context.close();
+  });
+}
 
 // CA-38 (stories Animation des trois primitives) : vérifié une fois dans `storybook-browser.mjs motion`.
 
