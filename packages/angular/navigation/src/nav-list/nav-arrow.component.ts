@@ -11,7 +11,7 @@ let openRoots = 0;
 /**
  * Bouton flèche d'une rubrique à sous-rubriques, frère de la rubrique (créé par `lcNavItem`). Il porte le déclencheur du CDK ;
  * il porte aussi l'ouverture au survol de sa rubrique (150 ms), la fermeture 300 ms après la sortie du pointeur, et Échap quand le focus est ailleurs.
- * Hors cascade (tiroir, fenêtre étroite), il n'a pas de panneau : son activation ne fait rien.
+ * Hors cascade (tiroir, fenêtre étroite), il n'a pas de panneau : son activation ouvre le niveau dans la liste.
  * @internal
  */
 @Component({
@@ -27,6 +27,7 @@ let openRoots = 0;
     '[attr.aria-label]': 'name()',
     '(pointerenter)': 'enter($event)',
     '(pointerleave)': 'leave()',
+    '(click)': 'enterLevel()',
     '(keydown.arrowright)': 'openFromKey($event)',
   },
 })
@@ -67,7 +68,10 @@ export class LcNavArrowComponent {
     });
     trigger.opened.subscribe(() => this.listen(true));
     trigger.closed.subscribe(() => this.listen(false));
-    inject(DestroyRef).onDestroy(() => this.listen(false));
+    inject(DestroyRef).onDestroy(() => {
+      this.listen(false);
+      this.list.drop(this.host);
+    });
   }
 
   protected rubricLabel(): string {
@@ -78,9 +82,15 @@ export class LcNavArrowComponent {
     return this.labels.navSubItemsOf(this.rubricLabel());
   }
 
-  /** Clic sur une rubrique-bouton : ouvre le panneau (et ne le referme jamais). */
+  /** Hors cascade : remplace les rubriques par le niveau de cette rubrique. */
+  protected enterLevel(): void {
+    if (!this.list.cascade()) this.list.enter({ items: () => this.subItems(), title: this.rubricLabel(), opener: this.host });
+  }
+
+  /** Clic sur une rubrique-bouton : ouvre le panneau (et ne le referme jamais), ou le niveau hors cascade. */
   activate(): void {
     this.leave();
+    if (!this.list.cascade()) return this.enterLevel();
     this.trigger.open();
     this.trigger.focusFirst('mouse');
   }

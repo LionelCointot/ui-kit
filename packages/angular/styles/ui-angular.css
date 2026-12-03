@@ -576,6 +576,11 @@ lc-form-field [lcSuffix] {
   font-weight: var(--lc-sys-font-weight-semibold);
 }
 
+/* Forme niveau par niveau : les rubriques projetées (et leurs boutons flèche) laissent la place au niveau ; `display: none` les sort aussi de l'ordre de Tab. */
+.lc-nav-list--level > :not(.lc-nav-list__level, .lc-nav-list__indicator) {
+  display: none;
+}
+
 .lc-nav-sub-item {
   display: flex;
   align-items: center;

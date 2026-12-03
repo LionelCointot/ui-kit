@@ -1,13 +1,22 @@
 import { CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, afterRenderEffect, booleanAttribute, computed, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { LcIconComponent, LcNavRegistry, lcPlaceIndicator } from '@lionelcointot/ui-angular';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, TemplateRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { LC_LABELS, LcIconComponent, LcNavRegistry, lcPlaceIndicator } from '@lionelcointot/ui-angular';
+import { filter } from 'rxjs';
 import { LcNavMenuAimDirective, LcNavTrigger, lcNavSubActive, lcNavSubCurrent } from './nav-sub';
 import type { LcNavSubItem, LcNavSubItemContext } from './nav-sub.model';
 
 /** Largeur minimale d'un menu fixe sur le côté : en dessous, les sous-rubriques s'affichent niveau par niveau. */
 const CASCADE_QUERY = '(min-width: 1024px)';
+
+/** Un niveau affiché dans la liste (forme niveau par niveau). `opener` : ce qui l'a ouvert, où le focus revient (la flèche de la rubrique, ou l'index de la ligne du niveau parent). */
+interface NavLevel {
+  readonly items: () => readonly LcNavSubItem[];
+  readonly title: string;
+  readonly opener: HTMLElement | number;
+}
 
 /**
  * Liste de navigation : conteneur d'éléments `a[lcNavItem]`. À placer dans un `<nav>` (par exemple
@@ -20,6 +29,40 @@ const CASCADE_QUERY = '(min-width: 1024px)';
   template: `
     <span #indicator class="lc-nav-list__indicator lc-nav-list__indicator--hidden" aria-hidden="true"></span>
     <ng-content />
+
+    <!-- Forme niveau par niveau : les rubriques projetées sont masquées par la feuille globale ; les lignes ne sont jamais des lcNavItem (registre de navigation). -->
+    @if (level(); as level) {
+      <div class="lc-nav-list__level">
+        <button type="button" class="lc-nav-list__back" [attr.aria-label]="labels.navBackFrom(level.title)" (click)="back()">
+          <lc-icon name="chevron-left" aria-hidden="true" />
+          <span class="lc-nav-list__back-label">{{ level.title }}</span>
+        </button>
+        <ul class="lc-nav-list__sub-list">
+          @for (item of level.items(); track $index) {
+            <li>
+              @if (item.routerLink) {
+                <a class="lc-nav-sub-item" [routerLink]="item.routerLink" [class.lc-nav-sub-item--active]="active(item)" [attr.aria-current]="current(item) ? 'page' : null">
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()), arrow: false }" />
+                </a>
+                @if (hasKids(item)) {
+                  <button type="button" class="lc-nav-sub-item__enter" [attr.aria-label]="labels.navSubItemsOf(item.label)" (click)="open(item, $index)">
+                    <lc-icon class="lc-nav-sub-item__arrow" name="chevron-right" aria-hidden="true" />
+                  </button>
+                }
+              } @else if (item.action || hasKids(item)) {
+                <button type="button" class="lc-nav-sub-item" [class.lc-nav-sub-item--active]="active(item)" (click)="press(item, $index)">
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()) }" />
+                </button>
+              } @else {
+                <button type="button" class="lc-nav-sub-item" aria-disabled="true">
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()) }" />
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    }
 
     <!-- Un niveau de panneau, récursif : rendu dans la surcouche du CDK, à l'ouverture seulement ; styles dans la feuille globale. -->
     <ng-template #panel let-items="items" let-title="title" let-level="level">
@@ -47,7 +90,7 @@ const CASCADE_QUERY = '(min-width: 1024px)';
     </ng-template>
 
     <!-- Intérieur d'une ligne : le gabarit de l'application, ou l'icône et le libellé ; la flèche est toujours au kit. -->
-    <ng-template #row let-item let-icons="icons">
+    <ng-template #row let-item let-icons="icons" let-arrow="arrow">
       @if (subItemTemplate(); as template) {
         <ng-container *ngTemplateOutlet="template; context: { $implicit: item, active: active(item) }" />
       } @else {
@@ -58,14 +101,14 @@ const CASCADE_QUERY = '(min-width: 1024px)';
         }
         <span class="lc-nav-sub-item__label">{{ item.label }}</span>
       }
-      @if (hasKids(item)) {
+      @if (hasKids(item) && arrow !== false) {
         <lc-icon class="lc-nav-sub-item__arrow" name="chevron-right" aria-hidden="true" />
       }
     </ng-template>
   `,
   styleUrl: './nav-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-nav-list', '[class.lc-nav-list--collapsed]': 'collapsed()', '[class.lc-nav-list--ready]': 'ready()' },
+  host: { class: 'lc-nav-list', '[class.lc-nav-list--collapsed]': 'collapsed()', '[class.lc-nav-list--ready]': 'ready()', '[class.lc-nav-list--level]': 'levels().length > 0' },
 })
 export class LcNavListComponent {
   /** Mode réduit : seules les icônes sont visibles, le libellé passe en info-bulle native. */
@@ -91,7 +134,57 @@ export class LcNavListComponent {
   /** Panneau du CDK, récursif. @internal */
   readonly panel = viewChild.required<TemplateRef<unknown>>('panel');
 
-  protected hasKids = (item: LcNavSubItem) => (item.children?.length ?? 0) > 0;
+  protected readonly labels = inject(LC_LABELS);
+  private readonly injector = inject(Injector);
+  /** Pile des niveaux affichés (forme niveau par niveau) ; vide : les rubriques. */
+  protected readonly levels = signal<readonly NavLevel[]>([]);
+  protected readonly level = computed(() => this.levels().at(-1));
+
+  /** Ouvre un niveau dans la liste ; le focus va sur sa ligne de retour. @internal */
+  enter(level: Omit<NavLevel, 'opener'> & { opener: HTMLElement }): void {
+    this.push(level);
+  }
+
+  /** Vide la pile si elle a été ouverte par cette flèche (rubrique retirée ou sans sous-rubrique). @internal */
+  drop(opener: HTMLElement): void {
+    if (this.levels()[0]?.opener === opener) this.clear();
+  }
+
+  /** Pile vidée ; un tableau neuf à chaque appel replacerait l'indicateur pour rien, d'où le test. */
+  private clear(): void {
+    if (untracked(this.levels).length) this.levels.set([]);
+  }
+
+  private push(level: NavLevel): void {
+    this.levels.update((levels) => [...levels, level]);
+    this.focusAfterRender(() => this.host.nativeElement.querySelector<HTMLElement>('.lc-nav-list__back'));
+  }
+
+  private focusAfterRender(target: () => HTMLElement | null | undefined): void {
+    afterNextRender(() => target()?.focus(), { injector: this.injector });
+  }
+
+  protected back(): void {
+    const opener = this.levels().at(-1)?.opener;
+    this.levels.update((levels) => levels.slice(0, -1));
+    this.focusAfterRender(() => {
+      if (typeof opener !== 'number') return opener;
+      const row = this.host.nativeElement.querySelectorAll('.lc-nav-list__sub-list > li')[opener];
+      return row?.querySelector<HTMLElement>('.lc-nav-sub-item__enter') ?? row?.querySelector<HTMLElement>('a, button');
+    });
+  }
+
+  /** Ligne d'un niveau : l'action s'exécute (et le niveau reste affiché) ; sans action, la ligne entre dans son niveau. */
+  protected press(item: LcNavSubItem, index: number): void {
+    if (item.action) item.action();
+    else this.open(item, index);
+  }
+
+  protected open(item: LcNavSubItem, index: number): void {
+    this.push({ items: () => item.children ?? [], title: item.label, opener: index });
+  }
+
+  protected hasKids =(item: LcNavSubItem) => (item.children?.length ?? 0) > 0;
   protected hasIcon = (items: readonly LcNavSubItem[]) => items.some((item) => !!item.icon);
   protected active = (item: LcNavSubItem) => lcNavSubActive(item, this.router);
   protected current = (item: LcNavSubItem) => lcNavSubCurrent(item, this.router);
@@ -110,6 +203,17 @@ export class LcNavListComponent {
       query.addEventListener('change', update);
       inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
     }
+    // La forme change, ou la page change : retour aux rubriques.
+    effect(() => {
+      this.cascade();
+      this.clear();
+    });
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => this.clear());
+    // La pile change : les rubriques réapparaissent à la même hauteur ou non, l'indicateur se replace sans glisser.
+    afterRenderEffect(() => {
+      this.levels();
+      this.place(untracked(() => this.activeItem()), true);
+    });
     // Changement d'élément actif : l'indicateur glisse. Bascule `collapsed` : nouvelle mesure sans glissement.
     afterRenderEffect(() => this.place(this.activeItem(), false));
     afterRenderEffect(() => {

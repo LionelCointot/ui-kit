@@ -9,6 +9,83 @@
 }
 
 /*
+ * Forme niveau par niveau : la liste montre le niveau du haut de la pile. Lignes de même hauteur, même survol et même focus que les rubriques
+ * (`.lc-nav-sub-item`, feuille globale) ; les rubriques projetées sont masquées par la feuille globale.
+ */
+.lc-nav-list__level {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-sys-space-1);
+}
+
+.lc-nav-list__back,
+.lc-nav-sub-item__enter {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
+  background: transparent;
+  color: var(--lc-sys-color-on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lc-nav-list__back {
+  gap: var(--lc-sys-space-3);
+  inline-size: 100%;
+  min-block-size: var(--lc-sys-control-height-md);
+  padding: 0 var(--lc-sys-space-3);
+  font-weight: var(--lc-sys-font-weight-semibold);
+  text-align: start;
+}
+
+.lc-nav-list__sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-sys-space-1);
+  margin: 0;
+  padding: var(--lc-sys-space-1) 0 0;
+  border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  list-style: none;
+}
+
+.lc-nav-list__sub-list > li {
+  position: relative;
+}
+
+.lc-nav-list__sub-list .lc-nav-sub-item {
+  border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
+}
+
+/* Bouton qui entre dans le niveau d'une ligne qui a aussi une adresse : superposé à la fin de la ligne. */
+.lc-nav-sub-item__enter {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  justify-content: center;
+  inline-size: var(--lc-sys-control-height-md);
+  padding: 0;
+}
+
+.lc-nav-list__sub-list > li:has(> .lc-nav-sub-item__enter) > .lc-nav-sub-item {
+  padding-inline-end: var(--lc-sys-control-height-md);
+}
+
+@media (hover: hover) {
+  .lc-nav-list__back:hover,
+  .lc-nav-sub-item__enter:hover {
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  }
+}
+
+.lc-nav-list__back:focus-visible,
+.lc-nav-sub-item__enter:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: var(--lc-sys-focus-ring-offset);
+}
+
+/*
  * Fond actif à deux bords : la boîte va du bord haut du fond au bas de la liste (`top` et `height` posés par le composant), le bord bas est rogné par
  * `clip-path`. Le bord avant (vers le bas) prend la durée « avant », l'autre la durée « arrière » décalée ; `data-direction` dit le sens, `forward` par défaut.
  * Une ombre portée (`--lc-nav-item-indicator-shadow`) est rognée avec la boîte : seule une ombre intérieure reste visible.
