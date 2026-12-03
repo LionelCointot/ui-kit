@@ -617,17 +617,20 @@ async function modes() {
     const keys = await page.evaluate(() => window.__qa.keys());
     const lastEvent = () => page.evaluate(() => window.__qa.events.at(-1));
     const name = () => page.evaluate(() => Q.all()?.textContent.trim());
+    // Angular sans zone : le texte change au tick suivant ; attente sur le nom attendu, courte pour échouer par assertion.
+    const named = async (want) => { await page.waitForFunction((w) => Q.all()?.textContent.trim() === w, want, { timeout: 1500 }).catch(() => undefined); return name(); };
     await btn('Tout replier').click({ timeout: 1500 }).catch(() => undefined);
-    const e1 = await lastEvent(), n1 = await name();
+    const e1 = await lastEvent(), n1 = await named('Tout déplier');
     await calm(page, 150);
     await btn('Tout déplier').click({ timeout: 1500 }).catch(() => undefined);
-    const e2 = await lastEvent(), n2 = await name();
+    const e2 = await lastEvent(), n2 = await named('Tout replier');
     check('CA-51 un clic sur « Tout replier » émet exactement les clés des lignes de data et le nom devient « Tout déplier » ; un second clic émet un ensemble vide', JSON.stringify([...(e1 ?? [])].sort()) === JSON.stringify([...keys].sort()) && n1 === 'Tout déplier' && Array.isArray(e2) && e2.length === 0 && n2 === 'Tout replier', j({ clés: keys, e1, n1, e2, n2 }));
     await calm(page, 150);
     await page.evaluate(async (keys) => { window.__qa.setCollapsed(keys.slice(1)); await Q.raf(); await Q.raf(); }, keys);
-    const mixed = await name();
+    const mixed = await named('Tout replier');
     await page.evaluate(async (keys) => { window.__qa.setCollapsed(keys); await Q.raf(); await Q.raf(); window.__qa.addRow(); await Q.raf(); await Q.raf(); }, keys);
     await calm(page, 200);
+    await named('Tout replier');
     const added = await page.evaluate(() => ({ nom: Q.all()?.textContent.trim(), expanded: Q.toggle(Q.rows().at(-1))?.getAttribute('aria-expanded'), rows: Q.rows().length }));
     check('CA-51 une carte ouverte et les autres repliées : « Tout replier » ; une ligne ajoutée après tout replier est dépliée et le nom repasse à « Tout replier »', mixed === 'Tout replier' && added.nom === 'Tout replier' && added.expanded === 'true' && added.rows === 6, j({ mixed, added }));
     // Cas où la barre n'est pas affichée (le bouton n'est pas atteint par Tab non plus).
