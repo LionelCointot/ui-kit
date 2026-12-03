@@ -753,10 +753,10 @@ async function drawing() {
     const toggle = page.locator('lc-table .lc-table__row').nth(2).locator('button.lc-table__card-toggle');
     const cardBg = () => page.evaluate(() => { const row = Q.rows()[2]; return [...Q.cells(row), row].map((el) => getComputedStyle(el).backgroundColor).join('|'); });
     const idle = await cardBg();
-    const base = await page.evaluate(() => { const t = Q.rows()[2].querySelector('button.lc-table__card-toggle'); return { bg: getComputedStyle(t).backgroundColor, h: t.getBoundingClientRect().height, left: t.getBoundingClientRect().left, chevron: Q.r(t.querySelector('.lc-table__card-chevron')).left }; });
+    const base = await page.evaluate(() => { const t = Q.rows()[2].querySelector('button.lc-table__card-toggle'); return { bg: getComputedStyle(t).backgroundColor, h: t.getBoundingClientRect().height, left: t.getBoundingClientRect().left, chevron: Q.trace(t.querySelector('.lc-table__card-chevron')).left }; });
     await toggle.hover();
-    const hover = await page.evaluate(() => { const t = Q.rows()[2].querySelector('button.lc-table__card-toggle'); return { bg: getComputedStyle(t).backgroundColor, left: t.getBoundingClientRect().left, chevron: Q.r(t.querySelector('.lc-table__card-chevron')).left }; });
-    check('CA-37 le bouton de repli fait au moins 44 px de haut ; au survol son fond n\'est plus transparent et sa boîte dépasse celle du chevron, à gauche, de space-2', base.h >= sp.hit && base.bg === 'rgba(0, 0, 0, 0)' && hover.bg !== 'rgba(0, 0, 0, 0)' && Math.abs(hover.chevron - hover.left - sp.s2) <= 1, j({ base, hover, space2: sp.s2 }));
+    const hover = await page.evaluate(() => { const t = Q.rows()[2].querySelector('button.lc-table__card-toggle'); return { bg: getComputedStyle(t).backgroundColor, left: t.getBoundingClientRect().left, chevron: Q.trace(t.querySelector('.lc-table__card-chevron')).left }; });
+    check('CA-37 le bouton de repli fait au moins 44 px de haut ; au survol son fond n\'est plus transparent et sa boîte dépasse le tracé du chevron, à gauche, de space-2', base.h >= sp.hit && base.bg === 'rgba(0, 0, 0, 0)' && hover.bg !== 'rgba(0, 0, 0, 0)' && Math.abs(hover.chevron - hover.left - sp.s2) <= 1, j({ base, hover, space2: sp.s2 }));
     const box = await page.locator('lc-table .lc-table__row').nth(2).boundingBox();
     await page.mouse.move(box.x + 6, box.y + box.height - 4);
     const onCard = await cardBg();

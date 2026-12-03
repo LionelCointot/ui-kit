@@ -1335,7 +1335,7 @@
    "CA-36 deux cartes voisines sont séparées de space-3 ; rayon et fond d'une carte sont ceux du lc-card du harnais",
    "CA-36 les cellules de champ ont un fond transparent et pas de bord ; .lc-table__scroll n'a ni bord ni défilement (overflow visible)",
    "CA-36 une ligne de squelette a la hauteur d'une carte repliée sans résumé (1 px près)",
-   "CA-37 le bouton de repli fait au moins 44 px de haut ; au survol son fond n'est plus transparent et sa boîte dépasse celle du chevron, à gauche, de space-2",
+   "CA-37 le bouton de repli fait au moins 44 px de haut ; au survol son fond n'est plus transparent et sa boîte dépasse le tracé du chevron, à gauche, de space-2",
    "CA-37 pointeur sur une carte hors du bouton : la couleur de fond des cellules et de la carte ne change pas",
    "CA-37 pointeur sur une ligne en tableau : la couleur de fond des cellules ne change pas",
    "CA-38 conteneur de 390 px, 200 caractères sans espace dans un champ : aucun débordement horizontal",
