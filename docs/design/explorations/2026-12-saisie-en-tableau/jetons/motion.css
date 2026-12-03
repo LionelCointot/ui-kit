@@ -1,0 +1,470 @@
+/*
+ * Mouvement du kit : primitives CSS posées par les directives (lcReveal, lcStagger).
+ * Toutes les valeurs viennent des tokens --lc-sys-* ; les directives posent classes et variables, le CSS anime.
+ * Règle de propriété (ADR 0011) : apparition et sortie animent `opacity` et les propriétés individuelles
+ * `translate` / `scale` / `rotate`, jamais `transform` (réservé au FLIP et au survol).
+ * Contrat de la cascade : un compteur (`--lc-reveal-rank`), deux rythmes (`--lc-stagger-pace` de l'ancêtre, puis `--lc-reveal-pace` de la variante), un décalage de couche (`--lc-layer`).
+ */
+
+/* Entrée : état de départ décrit par les variables --lc-reveal-* (une variante les redéfinit) ; l'état final est le style de l'élément. */
+@keyframes lc-reveal-in {
+  from {
+    opacity: 0;
+    translate: var(--lc-reveal-x) var(--lc-reveal-y);
+    scale: var(--lc-reveal-scale);
+    rotate: var(--lc-reveal-rotate);
+  }
+}
+
+/* Barre d'onglets du bas (`lc-app-shell`) : entrée par le bas sur `translate` ; l'offset du token est positif, le départ est vers le bas. */
+@keyframes lc-tabbar-enter {
+  from {
+    translate: 0 var(--lc-tabbar-enter-offset);
+  }
+}
+
+/* Barre du haut (`lc-app-shell`) : entrée au chargement, depuis le haut sur `translate` (offset du token positif). */
+@keyframes lc-topbar-enter {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--lc-topbar-enter-offset));
+  }
+}
+
+/* Contenu projeté de la barre du haut (hors de l'encapsulation du shell) : même entrée que ses boutons, rang plafonné à 5 au-delà du 6e élément ;
+   il se contient dans la barre (replié sur plusieurs lignes, enfants rétrécissables) quelle que soit l'application. */
+.lc-shell__header-content > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lc-shell__header--entering .lc-shell__header-content > * {
+    animation: lc-topbar-enter var(--lc-topbar-enter-duration) var(--lc-sys-easing-out) backwards;
+    animation-delay: calc(var(--lc-topbar-enter-delay) + min(var(--lc-topbar-rank, 0), var(--lc-sys-motion-stagger-cap)) * var(--lc-topbar-enter-stagger));
+  }
+
+  .lc-shell__header-content > :nth-child(2) { --lc-topbar-rank: 1; }
+  .lc-shell__header-content > :nth-child(3) { --lc-topbar-rank: 2; }
+  .lc-shell__header-content > :nth-child(4) { --lc-topbar-rank: 3; }
+  .lc-shell__header-content > :nth-child(5) { --lc-topbar-rank: 4; }
+  .lc-shell__header-content > :nth-child(n + 6) { --lc-topbar-rank: 5; }
+}
+
+@keyframes lc-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* En-tête de page (`lcPageHeader`) : ses zones apparaissent en fondu quand la page change (l'en-tête ne glisse pas avec la page). */
+@keyframes lc-page-header-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Titre trop large (`lcMarquee`, interne) : un passage de droite à gauche sur `translate` (ADR 0011), de la largeur en trop ; la classe est retirée à la fin, le texte revient au début avec « … ». Durée proportionnelle à la longueur (`--lc-marquee-factor`, posé par la directive). */
+@keyframes lc-marquee {
+  to {
+    translate: calc(-1 * var(--lc-marquee-shift)) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lc-page-header__title,
+  .lc-page-header__subtitle,
+  .lc-page-header__actions,
+  .lc-shell__aside {
+    animation: lc-page-header-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
+  }
+
+  .lc-marquee--running {
+    text-overflow: clip;
+  }
+
+  .lc-marquee--running > .lc-marquee__text {
+    display: inline-block;
+    animation: lc-marquee calc(var(--lc-sys-duration-title) * var(--lc-marquee-factor)) var(--lc-sys-easing-inout) forwards;
+  }
+}
+
+/* Pop des panneaux ancrés (menu, combobox, calendriers, toggletip) : fondu court et mouvement avec dépassement, deux animations distinctes.
+   --lc-pop-* posées par la règle des panneaux (ui-angular.css) ; --lc-pop-sign vaut -1 quand le panneau s'ouvre au-dessus. */
+@keyframes lc-pop-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lc-pop-move {
+  from {
+    translate: 0 calc(var(--lc-pop-sign, 1) * var(--lc-pop-offset));
+    scale: var(--lc-pop-scale);
+  }
+}
+
+/* Changement de mois du calendrier : les cellules arrivent du sens de la navigation (--lc-calendar-slide-sign : 1 suivant, -1 précédent). */
+@keyframes lc-calendar-slide {
+  from {
+    opacity: var(--lc-calendar-slide-opacity);
+    translate: calc(var(--lc-calendar-slide-sign, 1) * var(--lc-calendar-slide-offset)) 0;
+  }
+}
+
+/*
+ * Couches de l'entrée d'une page : tant que `lc-page` porte `.lc-page--entering` (le temps de `page.layer-window`), chaque type de composant part après le délai de sa couche.
+ * La classe disparaît ensuite : une ligne ajoutée, un filtre ou une mise à jour n'ont plus aucun délai. Sous mouvement réduit les variables restent indéfinies (délai nul).
+ * Un composant déclare sa couche par `--lc-layer: var(--lc-layer-<couche>)` sur l'élément qui porte `lcReveal` ; les jauges (`lcFill`, `lcDraw`) lisent `--lc-layer-gauges` dans leur `transition-delay`,
+ * `lcFill` y ajoute `min(--lc-fill-rank, plafond) × stagger-normal` : rang posé par la directive elle-même (lot de jauges par élément parent, jamais un rang de carte).
+ */
+@property --lc-layer {
+  syntax: '<time>';
+  inherits: false;
+  initial-value: 0ms;
+}
+
+/* Fin de l'entrée : animation sans effet visible dont `animationend` fait retirer la classe à `lc-page`. */
+@keyframes lc-page-entering {
+  to {
+    --lc-page-entering-tick: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lc-page--entering {
+    animation: lc-page-entering var(--lc-page-layer-window);
+    --lc-layer-kpi: var(--lc-page-layer-kpi);
+    --lc-layer-cards: var(--lc-page-layer-cards);
+    --lc-layer-rows: var(--lc-page-layer-rows);
+    --lc-layer-gauges: var(--lc-page-layer-gauges);
+    --lc-layer-dots: var(--lc-page-layer-dots);
+  }
+}
+
+/* Classe posée par [lcReveal] jusqu'à animationend. Délai = fondu de page (`--lc-page-fade-delay`, posée sur `main` par `lcPageTransitions` pendant un fondu entre rubriques sur téléphone, absente sinon ; même ajout pour `.lc-split-char`, `.lc-fill` et `.lc-draw`) + couche de la page (--lc-layer) + départ (--lc-reveal-offset, hérité, 0 par défaut) + min(rang, plafond) × décalage ; le rythme vient de [lcStagger] (--lc-stagger-pace), puis de la variante (--lc-reveal-pace), `normal` sinon. */
+.lc-reveal {
+  --lc-reveal-x: 0px;
+  --lc-reveal-y: var(--lc-sys-motion-offset-sm);
+  --lc-reveal-scale: 1;
+  --lc-reveal-rotate: 0deg;
+  --lc-reveal-curve: var(--lc-reveal-easing);
+  --lc-reveal-time: var(--lc-reveal-duration);
+
+  animation: lc-reveal-in var(--lc-reveal-time) var(--lc-reveal-curve) backwards;
+  animation-delay: calc(
+    var(--lc-layer) + var(--lc-page-fade-delay, 0ms) + var(--lc-reveal-offset, 0ms) + min(var(--lc-reveal-rank, 0), var(--lc-sys-motion-stagger-cap)) *
+      var(--lc-stagger-pace, var(--lc-reveal-pace, var(--lc-sys-motion-stagger-normal)))
+  );
+}
+
+/* Posé sur `main` par `lcReveal` tant qu'une entrée y joue : le débordement latéral des glissements et rotations ne fait pas défiler la page (ni, sur mobile, grandir la barre d'onglets fixe). Retiré à la fin : rien n'est coupé durablement. */
+main[data-lc-revealing] {
+  overflow-x: clip;
+}
+
+/* Variantes : `rise` (défaut) monte depuis +distance ; les autres redéfinissent le départ. */
+.lc-reveal--drop {
+  --lc-reveal-y: calc(-1 * var(--lc-sys-motion-offset-sm));
+}
+
+.lc-reveal--fade {
+  --lc-reveal-y: 0px;
+}
+
+.lc-reveal--scale {
+  --lc-reveal-y: 0px;
+  --lc-reveal-scale: var(--lc-sys-motion-scale-enter);
+}
+
+.lc-reveal--pop {
+  --lc-reveal-y: 0px;
+  --lc-reveal-scale: var(--lc-sys-motion-scale-pop);
+  --lc-reveal-curve: var(--lc-sys-easing-pop);
+}
+
+.lc-reveal--left {
+  --lc-reveal-x: calc(-1 * var(--lc-sys-motion-offset-sm));
+  --lc-reveal-y: 0px;
+}
+
+.lc-reveal--right {
+  --lc-reveal-x: var(--lc-sys-motion-offset-sm);
+  --lc-reveal-y: 0px;
+}
+
+/* Contenu du tiroir (lignes projetées, hors de l'encapsulation de lc-dialog en panneau latéral) : départ après `content-delay` et un rang tous les `content-stagger`, valeurs héritées (un `lcStagger` de l'application garde la priorité, comme pour lc-grid) ; chaque ligne monte de `drawer.content-offset`, courbe `out`. */
+.lc-drawer__content {
+  --lc-reveal-offset: var(--lc-drawer-content-delay);
+  --lc-stagger-pace: var(--lc-drawer-content-stagger);
+}
+
+.lc-drawer__content .lc-reveal {
+  --lc-reveal-y: var(--lc-drawer-content-offset);
+  --lc-reveal-time: var(--lc-drawer-content-duration);
+}
+
+/* Cartes (cascade du site) : 26 px, échelle 0,985, 800 ms `entrance`, au rythme `cards` sauf `lcStagger` au-dessus. */
+.lc-reveal--card {
+  --lc-reveal-time: var(--lc-reveal-card-duration);
+  --lc-reveal-curve: var(--lc-reveal-card-easing);
+  --lc-reveal-y: var(--lc-sys-motion-offset-lg);
+  --lc-reveal-scale: var(--lc-reveal-card-scale);
+  --lc-reveal-pace: var(--lc-sys-motion-stagger-cards);
+  --lc-layer: var(--lc-layer-cards);
+}
+
+/* Cartes d'indicateurs : l'inclinaison alterne entre frères voisins. */
+.lc-reveal--tilt {
+  --lc-reveal-pace: var(--lc-reveal-tilt-pace);
+  --lc-layer: var(--lc-layer-kpi);
+  --lc-reveal-time: var(--lc-reveal-tilt-duration);
+  --lc-reveal-curve: var(--lc-sys-easing-pop);
+  --lc-reveal-y: var(--lc-sys-motion-offset-xl);
+  --lc-reveal-scale: var(--lc-sys-motion-scale-enter);
+  --lc-reveal-rotate: calc(-1 * var(--lc-sys-motion-rotate-tilt));
+}
+
+.lc-reveal--tilt:nth-child(even) {
+  --lc-reveal-rotate: var(--lc-sys-motion-rotate-tilt);
+}
+
+/* Sortie (animate.leave) : après .lc-reveal, pour l'emporter si l'élément part avant la fin de son entrée ; un élément qui sort n'est plus cliquable. */
+.lc-leave {
+  animation: lc-leave var(--lc-sys-duration-exit) var(--lc-sys-easing-exit) forwards;
+  pointer-events: none;
+}
+
+/* Titre lettre par lettre ([lcSplitText]) : le mot masque, la lettre monte (translate en % de sa propre hauteur) en se redressant, sans fondu. */
+@keyframes lc-split-char-in {
+  from {
+    translate: 0 var(--lc-title-letter-offset);
+    rotate: var(--lc-title-letter-rotate);
+  }
+}
+
+.lc-split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.lc-split-char {
+  display: inline-block;
+  animation: lc-split-char-in var(--lc-title-letter-duration) var(--lc-title-letter-easing) backwards;
+  animation-delay: calc(var(--lc-page-fade-delay, 0ms) + var(--lc-split-rank, 0) * var(--lc-title-letter-stagger));
+}
+
+/* Trait sous le titre de lc-page (.lc-page__line) : se trace depuis la gauche. */
+@keyframes lc-title-line-in {
+  from {
+    scale: 0 1;
+  }
+}
+
+/*
+ * Remplissage et tracé : [lcFill] et [lcDraw] ne posent que --lc-progress (0 à 1) ; la transition anime d'une valeur à l'autre,
+ * et @starting-style la fait partir de zéro à l'apparition. Rendu serveur : la valeur finale seule, sans animation.
+ * Le remplissage anime `scale` (jamais width ni height), à deux valeurs pour que l'autre axe reste à 1.
+ */
+.lc-fill {
+  scale: var(--lc-progress) 1;
+  transform-origin: left;
+  /* Réutilisable par un composant qui a d'autres transitions : `transition: …, var(--lc-fill-transition)`. Décalage = rang d'entrée (lcFillIndex). */
+  --lc-fill-transition: scale var(--lc-sys-duration-fill) var(--lc-sys-easing-fill)
+    calc(var(--lc-page-fade-delay, 0ms) + var(--lc-layer-gauges, 0ms) + min(var(--lc-fill-rank, 0), var(--lc-sys-motion-stagger-cap)) * var(--lc-sys-motion-stagger-normal));
+  transition: var(--lc-fill-transition);
+}
+
+.lc-fill--y {
+  scale: 1 var(--lc-progress);
+  transform-origin: bottom;
+}
+
+/* Front de remplissage : révèle tout l'élément de gauche à droite d'un seul mouvement, avec la durée et la courbe de `lcFill` ; le contenu ne bouge pas (rayures et arrondis intacts). */
+@keyframes lc-fill-front-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* Explicite : sans `to`, la valeur d'arrivée est `none`, qui ne s'interpole pas avec `inset()` (le front restait invisible). */
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.lc-fill-front {
+  animation: lc-fill-front-in var(--lc-sys-duration-fill) var(--lc-sys-easing-fill) calc(var(--lc-page-fade-delay, 0ms) + var(--lc-layer-gauges, 0ms)) backwards;
+}
+
+.lc-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc((1 - var(--lc-progress)) * 1px);
+  transition: stroke-dashoffset var(--lc-sys-duration-draw) var(--lc-sys-easing-draw) calc(var(--lc-page-fade-delay, 0ms) + var(--lc-layer-gauges, 0ms));
+}
+
+@starting-style {
+  .lc-fill {
+    scale: 0 1;
+  }
+
+  .lc-fill--y {
+    scale: 1 0;
+  }
+
+  .lc-draw {
+    stroke-dashoffset: 1px;
+  }
+}
+
+/* Toast : entrée et sortie depuis `toast.*` (Talmo : monte de 30 px en grossissant, repart de 16 px en 250 ms). Posées par `animate.enter` / `animate.leave` de lc-toast-outlet. */
+@keyframes lc-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--lc-toast-enter-offset);
+    scale: var(--lc-toast-enter-scale);
+  }
+}
+
+@keyframes lc-toast-out {
+  to {
+    opacity: 0;
+    translate: 0 var(--lc-toast-exit-offset);
+  }
+}
+
+.lc-toast-enter {
+  animation: lc-toast-in var(--lc-toast-enter-duration) var(--lc-toast-enter-easing) backwards;
+}
+
+.lc-toast-leave {
+  animation: lc-toast-out var(--lc-toast-exit-duration) var(--lc-toast-exit-easing) forwards;
+}
+
+/* Point « live » : décoratif, jamais seul porteur d'information. Arrêté sous mouvement réduit (opacité haute fixe). */
+@keyframes lc-pulse {
+  50% {
+    opacity: var(--lc-live-opacity-to);
+  }
+}
+
+.lc-pulse {
+  opacity: var(--lc-live-opacity-from);
+  animation: lc-pulse var(--lc-live-duration) var(--lc-sys-easing-inout) infinite;
+}
+
+/* Soulèvement au survol : `transform` est la propriété du survol (ADR 0011), le survol exige un pointeur fin. */
+.lc-lift {
+  transition: transform var(--lc-lift-leave-duration) var(--lc-lift-easing);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lc-lift:hover {
+    transform: translateY(var(--lc-lift-offset));
+    transition-duration: var(--lc-lift-duration);
+  }
+}
+
+/* Sans animation, Angular retire l'élément aussitôt et l'entrée n'est jamais jouée. */
+@media (prefers-reduced-motion: reduce) {
+  .lc-reveal,
+  .lc-leave,
+  .lc-toast-enter,
+  .lc-toast-leave,
+  .lc-split-char,
+  .lc-fill-front,
+  .lc-pulse {
+    animation: none;
+  }
+
+  .lc-fill,
+  .lc-draw,
+  .lc-lift {
+    transition: none;
+  }
+
+  .lc-pulse {
+    opacity: var(--lc-live-opacity-to);
+  }
+}
+
+/* Bascule de thème (lc-theme-toggle) : le composant anime lui-même le pseudo-élément « new » en clip-path ; on retire les animations par défaut (groupe, fondus), le temps de la bascule seulement. */
+:root[data-lc-theme-switch]::view-transition-group(root),
+:root[data-lc-theme-switch]::view-transition-old(root),
+:root[data-lc-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/*
+ * Rechargement (`stale` avec donnée prête) : le texte des zones de valeurs (`lc-reloading__value`) « brille » : une bande traverse les lettres elles-mêmes, rien autour.
+ * Texte rempli de son dégradé (`background-clip: text`) ; `-webkit-text-fill-color` (et non `color`) le rend transparent, pour que `currentColor` reste la vraie couleur du texte.
+ * Le dégradé est calé sur l'élément, légèrement oblique (`shimmer-angle`) (un reflet par valeur, de gauche à droite dans son propre texte) : l'élément doit avoir la largeur du texte (span en ligne, `fit-content` pour p et dd).
+ * Toutes les valeurs ont le même départ, donc passent ensemble.
+ * Au passage, le texte prend la teinte `shimmer-color` (une couleur d'accent qui garde 4,5:1 sur les surfaces) ; un composant sur fond coloré la remplace par `--lc-reloading-color`.
+ * `--lc-shimmer-t` (0 à 1, linéaire) place la bande ; elle traverse pendant (1 − pause) du cycle puis attend ; seul le dégradé change, sans relayout. Jetons `--lc-sys-motion-shimmer-*`.
+ */
+@property --lc-shimmer-t {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes lc-reloading-shimmer {
+  to {
+    --lc-shimmer-t: 1;
+  }
+}
+
+.lc-reloading__value {
+  --lc-shimmer-peak: var(--lc-reloading-color, var(--lc-sys-motion-shimmer-color));
+  --lc-shimmer-center: calc((min(1, var(--lc-shimmer-t) / (1 - var(--lc-sys-motion-shimmer-pause))) * (1 + var(--lc-sys-motion-shimmer-width)) - var(--lc-sys-motion-shimmer-width) / 2) * 100%);
+  --lc-shimmer-half: calc(var(--lc-sys-motion-shimmer-width) * 50%);
+  background-image: linear-gradient(
+    var(--lc-sys-motion-shimmer-angle),
+    currentColor calc(var(--lc-shimmer-center) - var(--lc-shimmer-half)),
+    var(--lc-shimmer-peak) calc(var(--lc-shimmer-center) - var(--lc-shimmer-half) * (1 - var(--lc-sys-motion-shimmer-edge))),
+    var(--lc-shimmer-peak) calc(var(--lc-shimmer-center) + var(--lc-shimmer-half) * (1 - var(--lc-sys-motion-shimmer-edge))),
+    currentColor calc(var(--lc-shimmer-center) + var(--lc-shimmer-half))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lc-reloading-shimmer var(--lc-sys-motion-shimmer-duration) linear infinite;
+}
+
+:is(p, dd).lc-reloading__value {
+  inline-size: fit-content;
+}
+
+/* Texte sélectionné pendant le rechargement : le remplissage transparent cacherait les lettres sélectionnées ; paire primary / on-primary du thème (4,5:1 tenu). */
+.lc-reloading__value::selection {
+  background-color: var(--lc-sys-color-primary);
+  color: var(--lc-sys-color-on-primary);
+  -webkit-text-fill-color: var(--lc-sys-color-on-primary);
+}
+
+/* Mouvement réduit : aucune animation, le texte garde sa couleur, teintée à 20 % de celle du reflet : assez pour signaler le rechargement sans mouvement ;
+   la couleur du texte et celle du reflet tiennent 4,5:1 sur le fond, leur mélange aussi (vérifié de 0 à 100 % par la suite `reloading`). */
+@media (prefers-reduced-motion: reduce) {
+  .lc-reloading__value {
+    background: none;
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 80%, var(--lc-shimmer-peak));
+    animation: none;
+  }
+}
+
+/* Contraste forcé : couleurs du système, texte plein, rien d'animé. */
+@media (forced-colors: active) {
+  .lc-reloading__value {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    animation: none;
+  }
+}
+
+/* Mini-graphique (aucun texte à faire briller) : le tracé est atténué pendant le rechargement ; pas de règle de contraste, ce n'est pas du texte. */
+.lc-sparkline.lc-reloading {
+  opacity: var(--lc-sys-motion-reloading-trace-opacity);
+}
