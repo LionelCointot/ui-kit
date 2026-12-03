@@ -1,0 +1,209 @@
+/*
+ * Emplacement de fichier : uniquement des variables CSS (--lc-file-slot-* avec repli sur --lc-sys-*).
+ * Le composant est le conteneur des requêtes : la disposition suit sa largeur, pas celle de la fenêtre. Seuil littéral
+ * (768 px) : une requête de conteneur ne lit pas de variable. Les règles sont sur la ligne, car une requête ne s'applique pas
+ * à son propre conteneur. En dessous du seuil : état et actions, puis nom, fichier, message. Au-dessus : quatre colonnes.
+ */
+:host {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+.lc-file-slot__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'status actions'
+    'label label'
+    'file file'
+    'message message';
+  align-items: center;
+  gap: var(--lc-sys-space-1) var(--lc-sys-space-4);
+  box-sizing: border-box;
+  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  border: var(--lc-sys-border-width-thin) solid transparent;
+  border-radius: var(--lc-sys-radius-lg);
+}
+
+.lc-file-slot__status {
+  --lc-icon-size: var(--lc-sys-icon-size-sm);
+
+  grid-area: status;
+  justify-self: start;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+  box-sizing: border-box;
+  /* Sur la première ligne, la pastille reste proche de la hauteur du bouton pour que leurs hauts se suivent. */
+  min-block-size: calc(var(--lc-sys-control-height-md) - var(--lc-sys-space-1));
+  padding: 0 var(--lc-sys-space-3);
+  border: var(--lc-sys-border-width-thin) solid transparent;
+  border-radius: var(--lc-sys-radius-full);
+  background: var(--lc-file-slot-missing-background, var(--lc-sys-color-warning-container));
+  color: var(--lc-file-slot-missing-color, var(--lc-sys-color-on-warning-container));
+  font-size: var(--lc-sys-font-size-sm);
+  font-weight: var(--lc-sys-font-weight-semibold);
+  line-height: var(--lc-sys-font-line-height-normal);
+  white-space: nowrap;
+}
+
+.lc-file-slot__status--provided {
+  background: var(--lc-file-slot-provided-background, var(--lc-sys-color-success-container));
+  color: var(--lc-file-slot-provided-color, var(--lc-sys-color-on-success-container));
+}
+
+.lc-file-slot__label {
+  grid-area: label;
+  min-inline-size: 0;
+  font-weight: var(--lc-sys-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.lc-file-slot__file {
+  grid-area: file;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--lc-sys-space-2);
+  min-inline-size: 0;
+  color: var(--lc-sys-color-on-surface-muted);
+  font-size: var(--lc-sys-font-size-sm);
+}
+
+.lc-file-slot__name,
+.lc-file-slot__detail {
+  overflow-wrap: anywhere;
+}
+
+.lc-file-slot__name {
+  color: var(--lc-sys-color-on-surface);
+}
+
+/* Plusieurs fichiers : les noms d'abord, le compte dessous, aligné sur les noms. */
+.lc-file-slot__file--names {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.lc-file-slot__names {
+  min-inline-size: 0;
+  color: var(--lc-sys-color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.lc-file-slot__count {
+  grid-column: 2;
+}
+
+.lc-file-slot__drop {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-2);
+  color: var(--lc-sys-color-on-primary-container);
+  font-weight: var(--lc-sys-font-weight-semibold);
+}
+
+.lc-file-slot__actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--lc-sys-space-1);
+  min-inline-size: calc(var(--lc-sys-control-height-md) * 2 + var(--lc-sys-space-1));
+}
+
+.lc-file-slot__live {
+  margin: 0; /* sans la marge négative de lc-visually-hidden : la région ne dépasse pas de l'hôte */
+}
+
+/* « Gérer » tient dans la colonne des actions (deux boutons de 44 px) : les fichiers de lignes voisines restent alignés. */
+.lc-file-slot__choose--manage {
+  gap: var(--lc-sys-space-1);
+  padding-inline: var(--lc-sys-space-2);
+}
+
+.lc-file-slot__message {
+  --lc-icon-size: var(--lc-sys-icon-size-sm);
+
+  grid-area: message;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lc-sys-space-1);
+  margin: 0;
+  color: var(--lc-file-slot-error-color, var(--lc-sys-color-on-error-container));
+  font-size: var(--lc-sys-font-size-sm);
+}
+
+.lc-file-slot__message lc-icon {
+  margin-block-start: calc((1lh - var(--lc-sys-icon-size-sm)) / 2);
+}
+
+/* Ligne survolée par un fichier : mêmes jetons que la zone active de lc-file-upload. La bordure est déjà là (transparente) : rien ne bouge. */
+:host(.lc-file-slot--dragging) .lc-file-slot__row {
+  border-color: var(--lc-file-slot-active-border-color, var(--lc-sys-color-primary));
+  background: var(--lc-file-slot-active-background, var(--lc-sys-color-primary-container));
+}
+
+:host(.lc-file-slot--dragging) .lc-file-slot__label {
+  color: var(--lc-sys-color-on-primary-container);
+}
+
+/* Les enfants ne captent pas le glisser (un bouton inactif avalerait le dépôt) : l'invite reste lisible sous le pointeur. */
+:host(.lc-file-slot--dragging) .lc-file-slot__row > * {
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .lc-file-slot__status {
+    border-color: currentcolor;
+  }
+}
+
+@container (min-width: 768px) {
+  .lc-file-slot__row {
+    grid-template-columns:
+      var(--lc-file-slot-status-width, calc(var(--lc-sys-space-12) * 3 - var(--lc-sys-space-2)))
+      var(--lc-file-slot-label-width, minmax(0, 1fr))
+      minmax(0, 1.4fr)
+      auto;
+    grid-template-areas:
+      'status label file actions'
+      '. message message message';
+    padding-block: var(--lc-sys-space-2);
+  }
+
+  .lc-file-slot__status {
+    min-block-size: 0;
+  }
+
+  .lc-file-slot__file--names {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .lc-file-slot__names {
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lc-file-slot__count {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* Icône seule : le mot reste dans le nom accessible et le title, le bouton devient un carré de la hauteur des champs. */
+  .lc-file-slot__choose--icon-only {
+    inline-size: var(--lc-sys-control-height-md);
+    padding-inline: 0;
+  }
+
+  .lc-file-slot__choose--icon-only .lc-file-slot__word {
+    display: none;
+  }
+}

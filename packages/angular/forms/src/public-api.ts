@@ -26,6 +26,8 @@ export * from './combobox/combobox-option.directive';
 export * from './combobox/combobox.component';
 export * from './slider/slider.component';
 export * from './file-upload/file-upload.component';
+export * from './file-slot/file-slot.component';
+export type { LcFileRefusal } from './shared/file-filter';
 export * from './message-composer/message-composer.component';
 export * from './list-editor/list-editor.component';
 export * from './icon-picker/icon-picker.component';
