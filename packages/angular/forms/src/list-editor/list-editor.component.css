@@ -22,6 +22,7 @@
 .lc-list-editor__row {
   display: flex;
   flex-direction: column;
+  position: relative;
 
   /* Marges verticales portées par `__main` (et `__actions` en colonne) : la zone qui glisse remplit la tuile de haut en bas. */
   padding: 0 var(--lc-sys-space-3);
@@ -40,22 +41,40 @@
   gap: var(--lc-sys-space-1);
   min-inline-size: 0;
   padding-block: var(--lc-sys-space-3) var(--lc-sys-space-2);
+}
+
+/*
+ * Couche de saisie (poignée du CDK) : couvre toute la tuile, sous le contenu. Le contenu laisse passer le pointeur, seules les commandes
+ * le reprennent : le glisser part de tout point de la tuile hors commande (libellé, marges, espace entre les commandes).
+ * Absente d'une ligne au glisser inerte (épinglée, occupée, en renommage).
+ */
+.lc-list-editor__grab {
+  position: absolute;
+  inset: 0;
 
   /* Le CDK pose `touch-action: none` en ligne sur chaque poignée : sans cette règle, le doigt ne ferait jamais défiler la page. */
   touch-action: pan-y !important;
-}
 
-/* Appui long : ni menu ni loupe du système sur une ligne qui glisse ; une ligne en renommage garde la sélection et le collage. */
-.lc-list-editor__row:not(.cdk-drag-disabled) .lc-list-editor__main {
+  /* Appui long : ni menu ni loupe du système. */
   -webkit-touch-callout: none;
 }
 
+.lc-list-editor__main,
+.lc-list-editor__actions {
+  position: relative; /* au-dessus de la couche */
+  pointer-events: none;
+}
+
+.lc-list-editor__row :is(button, input) {
+  pointer-events: auto;
+}
+
 @media (pointer: fine) {
-  .lc-list-editor__row:not(.cdk-drag-disabled) .lc-list-editor__main {
+  .lc-list-editor__grab {
     cursor: grab;
   }
 
-  .lc-list-editor__row.cdk-drag-preview .lc-list-editor__main {
+  .lc-list-editor__row.cdk-drag-preview .lc-list-editor__grab {
     cursor: grabbing;
   }
 }

@@ -153,8 +153,11 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
             [attr.data-id]="row.item.id" (keydown)="onRowKeydown($event, row)"
             cdkDrag cdkDragLockAxis="y" [cdkDragDisabled]="row.dragDisabled" [cdkDragStartDelay]="dragStartDelay()"
             (cdkDragStarted)="dragging.set(true)" (cdkDragEnded)="onDragEnded()">
-            <div class="lc-list-editor__main" cdkDragHandle (pointerdown)="lastPointerType = $event.pointerType"
-              (contextmenu)="onContextMenu($event, row)">
+            @if (!row.dragDisabled) {
+              <div class="lc-list-editor__grab" cdkDragHandle aria-hidden="true" (pointerdown)="lastPointerType = $event.pointerType"
+                (contextmenu)="onContextMenu($event)"></div>
+            }
+            <div class="lc-list-editor__main">
               @if (editing()?.id === row.item.id) {
                 <div class="lc-list-editor__edit">
                   <input #editInput type="text" class="lc-input lc-list-editor__edit-input" autocomplete="off"
@@ -528,8 +531,8 @@ export class LcListEditorComponent implements LcFormFieldControl {
   }
 
   /** Le menu contextuel de l'appui long au toucher ferait avorter le glisser : annulé pour un geste tactile seulement. */
-  protected onContextMenu(event: Event, row: RowView): void {
-    if (this.lastPointerType === 'touch' && !row.dragDisabled) event.preventDefault();
+  protected onContextMenu(event: Event): void {
+    if (this.lastPointerType === 'touch') event.preventDefault(); // la couche n'existe que sur une ligne qui peut glisser
     this.lastPointerType = ''; // un menu ouvert plus tard au clavier ne doit pas être annulé
   }
 
