@@ -34,14 +34,15 @@ export interface NavLevel {
       <div class="lc-nav-list__level">
         <button type="button" class="lc-nav-list__back" [attr.aria-label]="labels.navBackFrom(level.title)" (click)="back()">
           <lc-icon name="chevron-left" aria-hidden="true" />
-          <span class="lc-nav-list__back-label">{{ level.title }}</span>
+          <span>{{ level.title }}</span>
         </button>
+        @let icons = hasIcon(level.items());
         <ul class="lc-nav-list__sub-list">
           @for (item of level.items(); track $index) {
             <li>
               @if (item.routerLink) {
                 <a class="lc-nav-sub-item" [routerLink]="item.routerLink" [class.lc-nav-sub-item--active]="current(item)" [class.lc-nav-sub-item--ancestor]="ancestor(item)" [attr.aria-current]="current(item) ? 'page' : null">
-                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()), arrow: false }" />
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: icons, arrow: false }" />
                 </a>
                 @if (hasKids(item)) {
                   <button type="button" class="lc-nav-sub-item__enter" [attr.aria-label]="labels.navSubItemsOf(item.label)" (click)="open(item, $index)">
@@ -50,11 +51,11 @@ export interface NavLevel {
                 }
               } @else if (item.action || hasKids(item)) {
                 <button type="button" class="lc-nav-sub-item" [class.lc-nav-sub-item--ancestor]="ancestor(item)" (click)="press(item, $index)">
-                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()) }" />
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: icons }" />
                 </button>
               } @else {
                 <button type="button" class="lc-nav-sub-item" aria-disabled="true">
-                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()) }" />
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: icons }" />
                 </button>
               }
             </li>
@@ -94,7 +95,7 @@ export interface NavLevel {
         <ng-container *ngTemplateOutlet="template; context: { $implicit: item, active: active(item) }" />
       } @else {
         @if (item.icon) {
-          <lc-icon class="lc-nav-sub-item__icon" size="medium" [name]="item.icon" />
+          <lc-icon size="medium" [name]="item.icon" />
         } @else if (icons) {
           <span class="lc-nav-sub-item__icon-gap"></span>
         }
@@ -110,7 +111,7 @@ export interface NavLevel {
   host: { class: 'lc-nav-list', '[class.lc-nav-list--collapsed]': 'collapsed()', '[class.lc-nav-list--ready]': 'ready()', '[class.lc-nav-list--level]': 'levels().length > 0' },
 })
 export class LcNavListComponent {
-  /** Mode réduit : seules les icônes sont visibles, le libellé passe en info-bulle native. */
+  /** Mode réduit : seules les icônes sont visibles, le libellé passe en info-bulle native, sauf pour une rubrique à panneau, dont le panneau porte le nom. */
   readonly collapsed = input(false, { transform: booleanAttribute });
 
   /** Sous-rubriques : `page` (défaut, la rubrique est un simple lien, `subItems` est ignoré) ou `flyout` (panneaux en cascade ; niveau par niveau en tiroir ou sous 1 024 px). */
