@@ -90,6 +90,15 @@
   ],
   "dynamiques": []
  },
+ "combobox-free-text-browser.mjs": {
+  "fixes": [
+   "CA-12 : exception",
+   "CA-12 Entrée dans form[formRoot] : le gestionnaire de submit lit la valeur fabriquée",
+   "CA-12 aucune erreur de page",
+   "CA-12 le champ garde le texte tapé"
+  ],
+  "dynamiques": []
+ },
  "count-flash-browser.mjs": {
   "fixes": [
    "CA-14 aucun attribut ARIA ni role ajouté sur les éléments comptés",
