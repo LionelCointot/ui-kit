@@ -60,7 +60,7 @@ function isTextField(target: EventTarget | null): boolean {
         }
       }
       <span class="lc-shell__title" aria-hidden="true" [class.lc-shell__title--shown]="scrolled() && nav.title() !== ''">{{ nav.title() }}</span>
-      <div class="lc-shell__header-content"><ng-content select="[lcShellHeader]" /></div>
+      <div class="lc-shell__header-content" [class.lc-shell__header-content--hidden]="titleReplacesContent()" [attr.inert]="titleReplacesContent() ? '' : null"><ng-content select="[lcShellHeader]" /></div>
     </header>
     <div class="lc-shell__body">
       @if (navMode() !== 'none') {
@@ -144,6 +144,8 @@ export class LcAppShellComponent {
   protected readonly backText = computed(() => this.backTitle() || this.labels.back);
   protected readonly backLabel = computed(() => { const title = this.backTitle(); return title ? this.labels.backTo(title) : this.labels.back; });
   protected readonly scrolled = signal(false);
+  /** Téléphone, titre affiché au défilement : le contenu projeté de l'en-tête n'a plus de place, il est masqué (et inerte) jusqu'au retour en haut. */
+  protected readonly titleReplacesContent = computed(() => this.phone() && this.scrolled() && this.nav.title() !== '');
 
   protected readonly navId = lcUniqueId('shell-nav');
   protected readonly wide = toSignal(this.breakpoints.observe('(min-width: 1024px)').pipe(map((state) => state.matches)), { initialValue: true });

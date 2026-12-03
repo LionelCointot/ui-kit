@@ -55,4 +55,15 @@ describe('LcThemeContrastReportComponent', () => {
     const element = await setup();
     expect(element.querySelector('[role=status]')?.textContent).toContain(`All ${PAIR_COUNT} pairs meet the minimum contrast.`);
   });
+
+  it('nom de la zone : le titre par défaut, ariaLabel pour distinguer plusieurs rapports', async () => {
+    const fixture = TestBed.createComponent(LcThemeContrastReportComponent);
+    fixture.componentRef.setInput('resolved', resolveTheme({ extends: 'default', overrides: {} }));
+    await fixture.whenStable();
+    const section = () => (fixture.nativeElement as HTMLElement).querySelector('section')!;
+    expect(section().getAttribute('aria-label')).toBe('Contraste des couleurs');
+    fixture.componentRef.setInput('ariaLabel', 'Thème sombre');
+    await fixture.whenStable();
+    expect(section().getAttribute('aria-label')).toBe('Thème sombre');
+  });
 });
