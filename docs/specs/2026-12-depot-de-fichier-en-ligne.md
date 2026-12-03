@@ -104,7 +104,7 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - Chaque séparateur « · » est un élément du DOM (`aria-hidden="true"`), absent quand ce qu'il sépare est absent (`detail` vide).
 - **Un seul bouton de choix**, toujours le même élément : son libellé, son icône et son style passent de « Déposer » à « Remplacer » quand un fichier est présent.
 - Boutons du kit (`lcButton`), taille par défaut (44 px) : aucune taille écrite dans le composant.
-- **Ligne survolée par un fichier glissé** (S9, **selon le dessin F2b, à valider**) : l'hôte porte la classe `lc-file-slot--dragging` ; la ligne se signale avec les jetons de la zone active de `lc-file-upload` (`lc-file-upload__zone--active`) et un court texte dit quoi faire (libellés à ajouter d'après le dessin : dépôt, et remplacement quand un fichier est déjà là).
+- **Ligne survolée par un fichier glissé** (S9, selon le dessin F2b, choisi par l'utilisateur) : l'hôte porte la classe `lc-file-slot--dragging` ; la ligne se signale avec les jetons de la zone active de `lc-file-upload` (`lc-file-upload__zone--active`) et un court texte dit quoi faire (libellés à ajouter d'après le dessin : dépôt, et remplacement quand un fichier est déjà là).
 - **Message de refus** : sous la ligne, icône `triangle-alert` et texte, ton d'erreur, `role="alert"`. Sur conteneur large, il commence sous la colonne du nom ; sur conteneur étroit, il prend toute la largeur.
 - **Largeur** (S6) : requête de **conteneur**, `container-type: inline-size` sur l'hôte, règles posées sur `.lc-file-slot__row` (une requête ne s'applique pas à son propre conteneur). Seuil `768px` en valeur littérale (une requête de conteneur ne lit pas de variable ; précédent : `file-upload.component.css:182`).
   - À partir de 768 px : une seule ligne, quatre colonnes ; les largeurs des colonnes d'état et de nom viennent de `--lc-file-slot-status-width` et `--lc-file-slot-label-width` (repli sur des jetons `sys`), pour que des lignes voisines s'alignent sans se connaître.
@@ -221,9 +221,9 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **Même icône** pour « Déposer » et « Remplacer » : sur conteneur large, en icône seule (S5), les deux boutons ne se distinguent plus que par leur style et leur `title`.
 - **Non prouvé à prévoir** : un vrai glisser depuis le bureau (les tests le simulent), WebKit, lecteur d'écran réel, vrai tactile, thème autre que celui du kit (taille des boutons).
 - **Questions pour l'utilisateur, une à la fois, en mots simples** :
-  1. « Sur grand écran, les boutons Déposer et Remplacer : une icône seule, ou le mot écrit ? » (posée)
-  2. « Acceptez-vous un petit composant nouveau pour ces lignes, alors que j'avais annoncé qu'il n'y en aurait pas ? » (annoncé à l'utilisateur ; **encore à poser** tant qu'il n'a pas répondu)
-  3. « Quand un fichier est refusé, la ligne reste-t-elle "Manquant" avec la raison en rouge dessous, comme dessiné ? »
+  1. « Sur grand écran, les boutons Déposer et Remplacer : une icône seule, ou le mot écrit ? » (répondu le 2026-12-03 : réglage de l'application, entrée `iconOnly`)
+  2. « Acceptez-vous un petit composant nouveau pour ces lignes, alors que j'avais annoncé qu'il n'y en aurait pas ? » (répondu le 2026-12-03 : accepté, section 0 bis)
+  3. « Quand un fichier est refusé, la ligne reste-t-elle "Manquant" avec la raison en rouge dessous, comme dessiné ? » (répondu le 2026-12-03 : « Oui, comme dessiné »)
   4. Plus tard, si le besoin vient : « Pendant l'envoi d'un fichier, voulez-vous voir "envoi en cours" sur la ligne ? ». Cela demandera un dessin.
   5. « Votre application a-t-elle besoin de savoir qu'un fichier est en train d'être glissé, avant qu'il soit lâché ? » (S8 ; par défaut : non).
 

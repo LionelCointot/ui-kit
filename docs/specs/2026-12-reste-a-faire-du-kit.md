@@ -42,6 +42,7 @@ Questions posées en mots simples ; réponses rapportées telles quelles.
 
 ### Lot 2, défauts
 - **Focus au toucher** (« on corrige pour qu'il n'y ait plus de contour au doigt, le clavier le garde ? ») : **« Corrige et de manière générale le dialog doit se fermer lorsqu'on clique en dehors »**. Deux choses : pas d'anneau au doigt ; toute fenêtre ou tout panneau du kit (`lc-dialog`, `lc-sheet`…) se ferme au clic ou au toucher en dehors.
+  - Portée de la correction de l'anneau (commit `e8abee8`) : `lc-sheet` et `lc-dialog`, les deux seuls endroits où le kit donnait lui-même le focus à un bouton à l'ouverture. Ailleurs, l'anneau est dessiné par `:focus-visible` (65 règles), que le navigateur ne montre pas après un toucher ; les champs de saisie gardent leur contour au toucher, comme partout. Non vérifié sur un iPhone réel.
 
 - **Saisie de date, chiffre impossible** (règle validée auparavant, reposée) : réponse d'abord « C'est quoi le comportement naturellement des autres picker de date ? » ; après la vérification sous Chromium (le champ natif ramène au maximum et avance), **« Garder la règle du kit »**.
 

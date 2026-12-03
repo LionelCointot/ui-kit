@@ -42,7 +42,7 @@
 - Pile qui boucle (la dernière carte revenant devant la première).
 - Les tuiles de tranche 2 du tableau de bord (jalon J3) : la pile est en place, mais avec 2 tuiles elle reste à plat.
 - Glisser-déposer entre deux listes, ou d'une liste vers ailleurs.
-- Tests visuels par captures (plus tard).
+- Tests visuels par captures (retiré du plan par l'utilisateur le 2026-12-03).
 
 ## 4. Utilisateurs et cas d'usage
 **Utilisateur principal** : la gestionnaire et la responsable du cabinet (tableau de bord), la responsable (Paramétrage).

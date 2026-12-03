@@ -182,7 +182,7 @@ export interface LcThemeDefinition {
 - [x] TB1 ui-tokens : `theme/` (schéma généré, validate, resolve, renderCss, contrast déplacé, dtcg, dérivations), export `./theme`, réutilisation par le CLI, tests
 - [x] TB2 ui-angular : API d'exécution de `LcThemeService`, suivi de `revision` par `LcChartThemeService`, tests
 - [x] TB3 ui-angular : point d'entrée `theme-builder` (editor, contrast-report, preview, builder avec import et export), tests, stories
-- [x] TB4 Storybook : page `Outils/Theme builder`, documentation du catalogue (la publication d'une version mineure reste à faire : release-please, après commit)
+- [x] TB4 Storybook : page `Outils/Theme builder`, documentation du catalogue (publication de versions numérotées : retirée du plan par l'utilisateur le 2026-12-03, « Pas maintenant »)
 
 ## 12. Risques et questions ouvertes
 

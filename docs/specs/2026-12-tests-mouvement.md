@@ -1,6 +1,6 @@
 # Spec : refonte des tests de mouvement (temps contrôlé, comportement, captures, WebKit)
 
-- **Statut** : Implémentée en partie (T1 à T4a), clôturée par l'utilisateur le 2026-11-28 ; T4b, T5 et T6 reportés
+- **Statut** : Implémentée en partie (T1 à T4a), clôturée par l'utilisateur le 2026-11-28 ; T5 retiré par l'utilisateur le 2026-12-03 ; T6 repris au lot 4 de `2026-12-reste-a-faire-du-kit.md` ; reste de T4b : question à l'utilisateur (§ 12)
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-28
 - **ADR liés** : [0011 Système de mouvement](../adr/0011-systeme-de-mouvement.md) (inchangé)
@@ -79,14 +79,14 @@
 - [x] T4a (partiel de T4) boucle générale de `motion` sur la sonde et l'horloge simulée, chaînes relevées tour par tour, quatre stories à la fois (CA-2, CA-3, CA-7). Preuve : 1 514 OK, 0 KO ; `motion` 851 s → 300 s (une passe, machine seule) ; voir « T4a ».
 - [x] T4b (partiel) dédoublonnage de `motion` contre les suites ciblées (2026-11-29, décision de l'utilisateur après audit des tests) : voir « T4b » au §13.
 - [ ] Reportés : panneaux CA-7 / CA-8, listes, indicateurs, tracés, pages, calendrier, téléphone (migration en temps contrôlé) ; matrices de `fidelite` (CA-3).
-- [ ] T5 (reporté) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
+- [ ] T5 (**retiré par décision de l'utilisateur du 2026-12-03 : « Retirer du plan »**, CA-5 avec lui) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
 - [ ] T6 (reporté) mutations de contrôle, trois passages, `tools/qa/README.md` (CA-1, CA-4). M.
 
 ## 12. Risques et questions ouvertes
 
 - **Choix par défaut à confirmer** : stories capturées (annexe) ; tolérance des captures ; réduction de moitié de `motion` (cible chiffrée en T1).
 - **Risques** : volume (≈ 8 600 lignes de tests), atténué par la liste figée des critères, la migration par famille et les mutations ; écarts WebKit inconnus avant la première passe sur Mac.
-- **Questions ouvertes** : aucune.
+- **Question ouverte, à poser à l'utilisateur** : faut-il finir la migration en temps contrôlé des familles reportées de `motion` (§ 11, « Reportés »), pour gagner environ une minute sur une suite de six minutes (CA-7 : 360 s mesurées, cible 300 s), ou l'abandonner ? Recommandation de la session : l'abandonner. Sans réponse : rien ne change.
 
 ## Annexe : stories capturées
 

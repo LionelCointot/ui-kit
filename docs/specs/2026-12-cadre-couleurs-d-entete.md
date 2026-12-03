@@ -142,3 +142,4 @@ Banc : `tools/qa/cadre-couleurs/` (application de harnais sur le modèle de `too
 - Choix du développeur accepté par `architect` : les jetons sont admis dans `packages/tokens/lib/check.mjs` (outil), pas dans `packages/tokens/theme/validate.js` (module partagé avec le navigateur).
 - Accepté : `tools/catalogue-shell-header.md`, note écrite à la main ajoutée au catalogue (précédent : `tools/catalogue-motion-v2.md`) ; elle peut diverger de la JSDoc, `catalogue:check` ne le voit pas.
 - Non vérifié : WebKit, iPhone ; un champ en erreur dans un en-tête coloré ; l'essai dans une application réelle avec un thème construit (le banc le prouve sur le harnais, CA-9b).
+- **Écart au workflow** : le code (T0 à T2) a été écrit dans la nuit du 2026-12-03, avant que l'utilisateur ait validé cette spec et l'ADR 0014 (« Proposée »). Sans le jeton `shell.header-color` dans un thème, rien ne change (CA-1, CA-2) ; la validation et la question Q2 restent à demander.

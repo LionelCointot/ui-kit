@@ -302,7 +302,7 @@ Icône ajoutée aux icônes par défaut : `scale` (Lucide, licence ISC), pour le
 ## 9. Plan de test
 
 - **Unitaires (Vitest)** : `lcNormalizeSearchText` et `lcFilterOptions` (diacritiques, tirets, casse, tri) ; chargement partagé des listes (une seule requête pour trois champs, nouvel essai après échec) ; tri du filtrage local ; `lc-combobox` (sélection, remise à `null` à la saisie, sortie sans proposition, annulation des recherches concurrentes avec un faux `search` contrôlé, états vide et erreur, clavier complet, ARIA) ; `lc-slider` (formats, `showValue: 'input'` synchronisé, `committed`, hors bornes, lecture seule) ; `LcGouvGeoDataSource` avec `fetch` simulé (construction des URL, validation des réponses, 429, délai, cache) ; composants `geo` avec une source factice (restriction par région, code inconnu conservé) ; repères et annotations (options ECharts produites par les builders purs).
-- **Visuel / a11y** : stories Storybook avec contrôle a11y ; captures Playwright quand `test:visual` existera.
+- **Visuel / a11y** : stories Storybook avec contrôle a11y ; captures Playwright : retirées du plan par l'utilisateur le 2026-12-03.
 - **Contrat réel** (manuel, non bloquant en CI) : une story « API réelle » pour vérifier les deux services publics.
 
 ## 10. Critères d'acceptation

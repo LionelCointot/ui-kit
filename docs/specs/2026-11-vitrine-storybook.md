@@ -1,6 +1,6 @@
 # Spec : Vitrine Storybook publiée sur GitHub Pages
 
-- **Statut** : Implémentée (en vérification)
+- **Statut** : Implémentée, close le 2026-12-03 ; CA-7 retiré par l'utilisateur, CA-8 et CA-9 : écarts écrits au § 13
 - **Auteur** : session principale
 - **Date** : 2026-11-20
 - **ADR liés** : à créer si la décision « Compodoc » ou « page d'accueil séparée » est retenue (§ 12)
@@ -108,7 +108,7 @@ Organisation de Kendo reprise : *Get Started* → catégories → par composant 
 
 ## 6. Cas limites
 - Stories `geo` : appellent les API publiques au chargement de la page publiée ; garder `tags: ['!test']` et un bandeau « données réelles, requêtes vers api.gouv.fr ».
-- Base d'URL GitHub Pages (`/<dépôt>/`) : Storybook statique utilise des chemins relatifs ; à vérifier sur le déploiement réel (CA-7).
+- Base d'URL GitHub Pages (`/<dépôt>/`) : Storybook statique utilise des chemins relatifs ; sans objet depuis le retrait de CA-7 (2026-12-03).
 - Dépôt privé : GitHub Pages sur dépôt privé exige un plan payant ; sinon publier depuis un dépôt public ou rendre le dépôt public (§ 12).
 - Taille du build : `charts` (~563 Kio) chargé seulement sur ses pages (découpage Vite par story).
 
