@@ -121,6 +121,7 @@ const WHITELIST = [
   { file: 'forms/src/combobox/combobox.component.css', motif: 'transform numérique', contient: 'rotate(180deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
   { file: 'layout/src/disclosure/disclosure.component.css', motif: 'transform numérique', contient: 'rotate(180deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
   { file: 'layout/src/card/card-header.component.css', motif: 'transform numérique', contient: 'rotate(180deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
+  { file: 'data/src/table/table-cards.css', motif: 'transform numérique', contient: 'rotate(180deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
   { file: 'navigation/src/nav-group/nav-group.component.css', motif: 'transform numérique', contient: 'rotate(90deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
   { file: 'overlay/src/toggletip/toggletip.component.css', motif: 'transform numérique', contient: 'rotate(45deg)', raison: 'forme de la flèche (carré tourné)', tache: 'permanent' },
   // Valeurs à remplacer par des tokens (§5.4.1) : tâche à confirmer par l'orchestrateur quand §11 ne nomme pas le composant.

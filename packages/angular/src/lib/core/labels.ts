@@ -42,6 +42,11 @@ export interface LcLabels {
   readonly selectRow: string;
   readonly selectAll: string;
   readonly selectionCount: (selected: number, total: number) => string;
+  /** Cartes repliables de `lc-table` : mention ajoutée au nom du bouton de repli d'une carte qui contient une erreur. */
+  readonly tableCardNeedsFix: string;
+  /** Cartes repliables de `lc-table` : texte du bouton qui replie ou déplie toutes les cartes. */
+  readonly tableCollapseAll: string;
+  readonly tableExpandAll: string;
   /** Fil d'étapes (`lc-stepper`) : position (« Étape 2 sur 5 »), nom accessible d'une étape cliquable et mentions des étapes en erreur ou facultatives. */
   readonly stepOf: (current: number, total: number) => string;
   /** @deprecated Remplacé par `stepGoTo` (nom accessible d'une étape cliquable du fil d'étapes v2). */
@@ -686,6 +691,9 @@ export const LC_LABELS_FR: LcLabels = {
   selectRow: 'Sélectionner la ligne',
   selectAll: 'Tout sélectionner',
   selectionCount: (selected, total) => `${selected} sélectionnées sur ${total}`,
+  tableCardNeedsFix: ', à corriger',
+  tableCollapseAll: 'Tout replier',
+  tableExpandAll: 'Tout déplier',
   stepOf: (current, total) => `Étape ${current} sur ${total}`,
   stepBack: (name) => `Revenir à : ${name}`,
   stepGoTo: (position, name) => `Aller à l'étape ${position} : ${name}`,
@@ -941,6 +949,9 @@ export const LC_LABELS_EN: LcLabels = {
   selectRow: 'Select row',
   selectAll: 'Select all',
   selectionCount: (selected, total) => `${selected} selected of ${total}`,
+  tableCardNeedsFix: ', to fix',
+  tableCollapseAll: 'Collapse all',
+  tableExpandAll: 'Expand all',
   stepOf: (current, total) => `Step ${current} of ${total}`,
   stepBack: (name) => `Back to: ${name}`,
   stepGoTo: (position, name) => `Go to step ${position}: ${name}`,

@@ -3,6 +3,7 @@
  */
 export * from './table/table-model';
 export * from './table/cell.directive';
+export * from './table/card.directives';
 export * from './table/table.component';
 export * from './data-table/data-table-model';
 export * from './data-table/data-table.component';
