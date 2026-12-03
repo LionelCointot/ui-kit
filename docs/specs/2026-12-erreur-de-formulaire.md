@@ -1,6 +1,6 @@
 # Spec : erreur de formulaire à la validation (ouvrir, défiler, secouer)
 
-- **Statut** : brouillon v1 (2026-12-03), lot 3 de `2026-12-reste-a-faire-du-kit.md`. Décisions de l'utilisateur toutes recueillies (section 0) ; à relire par `architect` et `qa-engineer` avant le code.
+- **Statut** : v2 (2026-12-03), corrections de `architect` portées, lot 3 de `2026-12-reste-a-faire-du-kit.md`. Décisions de l'utilisateur toutes recueillies (section 0) ; à relire par `architect` et `qa-engineer` avant le code.
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs), 0011 (mouvement, mouvement réduit).
 - **Specs liées** : `2026-12-cartes-repliables-dans-le-tableau.md` (D5, D7, D9 : contour d'erreur des cartes déjà livré ; D9 renvoie ici), `2026-12-lot-saisie-en-tableau-cadrage.md` (lignes 37-47 et 62 : recherche et contrat d'erreur de l'architecte).
@@ -18,43 +18,58 @@
 
 ## 1. Solution proposée
 ### 1.1 Secousse commune
-- Classe `lc-shake` dans `packages/angular/styles/motion.css`, jetons `shake.duration` et `shake.distance` dans `motion.tokens.json` (valeurs actuelles de `lc-message-composer` : `sys.duration-normal`, `sys.space-1`), `transform: translateX` seulement ; **aucune animation sous `prefers-reduced-motion: reduce`**.
-- Fonction `lcShake(element)` (point d'entrée principal, à côté du mouvement existant) : retire puis remet la classe pour rejouer, la retire à `animationend`.
-- `lc-message-composer` utilise cette secousse commune ; sa copie privée (`message-composer.component.css` lignes 361-383, jetons `message-composer.shake-*`) disparaît.
+- Classe `lc-shake` dans `packages/angular/styles/motion.css`, jetons du groupe `shake` dans `motion.tokens.json` (`--lc-shake-duration`, `--lc-shake-distance`, valeurs actuelles de `lc-message-composer` : `sys.duration-normal`, `sys.space-1`), `transform: translateX` seulement ; **aucune animation sous `prefers-reduced-motion: reduce`**.
+- Fonction `lcShake(element)` dans le point d'entrée principal, à côté de `runtime/animate` : retire puis remet la classe (reflow entre les deux) pour rejouer ; retire la classe sur `animationend` **et** `animationcancel`, et tout de suite si aucune animation ne démarre (mouvement réduit : `animation-name: none`).
+- `lc-message-composer` utilise cette secousse ; sa copie privée (`message-composer.component.css` lignes 361-383, son `void offsetWidth` dans le `.ts`, son jeton `message-composer.shake-*`) disparaît.
+- Sous mouvement réduit, sans secousse, l'erreur reste signalée par le focus sur le champ et le message de `lc-form-field` relié par `aria-describedby`.
 
 ### 1.2 Révéler la première erreur
-- Directive `LcFormErrorsDirective` du point d'entrée `forms`. **À trancher par `architect`** : sélecteur `form[formRoot]` (se pose seule dès que l'application importe la directive, au plus près du mot « nativement » de l'utilisateur ; recommandé) ou `form[lcFormErrors]` (explicite).
-- Au `submit` du formulaire, après le rendu suivant (les champs fautifs ont alors `aria-invalid="true"`, Signal Forms les marquant touchés à la validation), si le formulaire contient au moins un `[aria-invalid='true']` :
-  1. **Ouvrir** : chaque conteneur repliable du kit qui contient un champ en erreur s'ouvre (`lc-table` en cartes : clé retirée de `collapsedRows` ; `lc-card` repliable : `expanded` vrai ; `lc-disclosure` : `expanded` vrai). Toutes les cartes en erreur s'ouvrent ; dans un `lcDisclosureGroup` `exclusive`, seule celle de la première erreur. Les changements passent par les `model()` existants, donc l'application liée en double sens est à jour.
-  2. **Défiler** jusqu'au premier champ en erreur, dans l'ordre du document, centré dans la vue (`scrollIntoView({ block: 'center' })`, sans glissement sous mouvement réduit).
-  3. **Focus** sur ce champ (`preventScroll: true`, pour ne pas défiler deux fois).
-  4. **Secouer** ce champ seul (son `lc-form-field` s'il y en a un, sinon le contrôle), une fois.
-- Contrat entre la directive et les conteneurs, **à trancher par `architect`** : un événement DOM du kit qui remonte depuis chaque champ en erreur et que les conteneurs écoutent (aucun lien d'import entre `forms`, `layout` et `data`, ce que demande `CLAUDE.md`), ou un jeton d'injection.
-- Fonction publique `lcRevealFirstError(root: Element)` qui fait les étapes 1 à 4, pour une application qui valide sans `<form>` (bouton qui appelle `submit()`). La directive l'appelle.
-- Aucun libellé ajouté ; rien ne se passe quand le formulaire est valide ; rien à la sortie d'un champ.
+- **Directive** `LcFormErrorsDirective`, point d'entrée `forms`, sélecteur **`form[formRoot]`** (décision de l'architecte : le kit n'a que des contrôles Signal Forms ; elle cohabite avec `FormRoot` d'Angular, qui pose `novalidate`, empêche l'envoi natif et appelle `submit()` ; elle injecte `FormRoot`, dont `fieldTree` est public).
+- **Moment** : sur l'événement `submit` du formulaire, attendre que l'état racine (`formRoot.fieldTree()()`) soit stable, `submitting()` et `pending()` faux (validateurs asynchrones et erreurs du serveur posées après l'action compris), puis un rendu ; ensuite seulement lire le DOM. L'état ne sert que de porte ; la vérité reste `aria-invalid` dans le DOM.
+- **Fonction** `lcRevealFirstError(root: Element, options: { injector: Injector }): Promise<boolean>` dans le point d'entrée principal (DOM seul), appelée par la directive et utilisable sans `<form>` ; vrai si une erreur a été révélée ; sans effet côté serveur (`document` absent).
+- **Contrat avec les conteneurs : un événement DOM du kit**, `lc-reveal-error` (`CustomEvent`, `bubbles: true`, non annulable), dont le nom, le type et le détail `{ primary: boolean; opened: boolean }` sont exportés par le point d'entrée principal ; `layout` et `data` les importent de là, aucun import entre points d'entrée secondaires. Chaque conteneur écoute sur son hôte et **n'arrête jamais la propagation** (les conteneurs imbriqués s'ouvrent tous). Un conteneur qui change d'état met `opened = true`.
+  - `lc-card` : si `collapsible()`, `expanded.set(true)`.
+  - `lc-disclosure` : s'ouvre ; dans un `lcDisclosureGroup` `exclusive`, seulement si `primary` (sinon le dernier ouvert fermerait celui de la première erreur).
+  - `lc-table` : seulement en présentation cartes ; retrouve la ligne par `closest('tr.lc-table__row')`, retire sa clé de `collapsedRows` (nouveau `Set`). En tableau large, rien.
+- **Ordre** :
+  1. envoyer `lc-reveal-error` depuis chaque `[aria-invalid='true']` de la racine, dans l'ordre du document, `primary` vrai pour le premier ;
+  2. si un conteneur a mis `opened`, attendre le rendu ;
+  3. élire le premier champ en erreur **visible** (`checkVisibility()`) et non désactivé ; s'il n'y en a pas, s'arrêter ;
+  4. `focus({ preventScroll: true })` ;
+  5. attendre la fin des animations d'ouverture (`Promise.allSettled(root.getAnimations({ subtree: true }).map((a) => a.finished))`), sans quoi la position mesurée est fausse ;
+  6. `scrollIntoView({ block: 'center', behavior: 'instant' })` : défilement **toujours instantané** (`scrollend`, qui dirait quand un défilement doux finit, n'est pas dans Baseline 2024) ;
+  7. `lcShake` sur `closest('lc-form-field')` s'il existe, sinon sur le champ.
+- Deux envois de suite : une révélation en cours n'en lance pas une seconde.
+- Aucun libellé ajouté ; rien quand le formulaire est valide ; rien à la sortie d'un champ.
+- **Décision structurante** : un événement DOM du kit comme contrat entre points d'entrée ; il servira aussi aux onglets et aux feuilles. Écrite ici ; un ADR court suivra si un deuxième usage apparaît.
 
 ### 1.3 Hors périmètre
 - Le texte des erreurs (déjà fait par `lc-form-field`) et les règles de validation (application).
-- Un contenu `lazy` de `lc-disclosure` jamais ouvert : ses champs n'existent pas, ils ne peuvent pas être trouvés.
-- Un contrôle qui ne pose pas `aria-invalid` (`lc-file-upload`) : il n'est ni trouvé ni secoué.
+- Un contenu `lazy` de `lc-disclosure` jamais ouvert, un onglet masqué, ou tout conteneur que le kit n'ouvre pas : ses champs ne sont pas élus.
+- Un contrôle qui ne pose pas `aria-invalid` (`lc-file-upload`) : ni ouvert, ni défilé, ni secoué.
 
 ## 2. Critères d'acceptation
-- [ ] **CA-1** : `lc-shake` déplace l'élément en `translateX` le temps de `--lc-shake-duration`, puis la classe est retirée ; sous `prefers-reduced-motion: reduce`, `animation-name` vaut `none`.
+- [ ] **CA-1** : `lc-shake` déplace l'élément en `translateX` le temps de `--lc-shake-duration`, puis la classe est retirée ; sous `prefers-reduced-motion: reduce`, `animation-name` vaut `none` et la classe est retirée aussitôt.
 - [ ] **CA-2** : `lcShake` appelé deux fois de suite rejoue l'animation (deux `animationstart`).
-- [ ] **CA-3** : `lc-message-composer` refuse un envoi comme avant (CA existants de sa spec verts), avec la classe `lc-shake` ; plus aucune règle `lc-message-composer-shake` dans sa feuille.
+- [ ] **CA-3** : `lc-message-composer` refuse un envoi comme avant (critères existants de sa spec verts), avec `lc-shake` ; plus aucune règle ni jeton de secousse propre au composant.
 - [ ] **CA-4** : formulaire valide envoyé : aucune ouverture, aucun défilement, aucune secousse, le focus ne bouge pas.
-- [ ] **CA-5** : formulaire avec deux champs en erreur, le second dans une carte repliée de `lc-table` et le premier dans une `lc-card` repliée : à l'envoi, les deux s'ouvrent (`collapsedRows` et `expanded` mis à jour côté application), `document.activeElement` est le premier champ en erreur, seul son champ porte `lc-shake`.
-- [ ] **CA-6** : dans un `lcDisclosureGroup` `exclusive`, deux lignes contenant chacune une erreur : seule la première s'ouvre.
-- [ ] **CA-7** (navigateur) : le premier champ en erreur, hors de la vue avant l'envoi, est dans la vue après ; sous mouvement réduit, le défilement est immédiat (`behavior` non `smooth`).
+- [ ] **CA-5** : formulaire avec deux champs en erreur, le premier dans une `lc-card` repliée et le second dans une carte repliée de `lc-table` : à l'envoi, les deux s'ouvrent (`expanded` et `collapsedRows` à jour côté application), `document.activeElement` est le premier champ en erreur, seul son `lc-form-field` porte `lc-shake`.
+- [ ] **CA-6** : `lcDisclosureGroup` `exclusive`, une erreur dans la première ligne et une dans la deuxième : seule la première est ouverte à la fin.
+- [ ] **CA-7** (navigateur) : le premier champ en erreur, hors de la vue avant l'envoi, est dans la vue après ; le défilement a lieu après la fin de l'animation d'ouverture (position finale correcte, champ centré à ± 4 px).
 - [ ] **CA-8** : quitter un champ invalide (`blur`) ne secoue rien et n'ouvre rien.
-- [ ] **CA-9** : `lcRevealFirstError(élément)` fait la même chose sans `<form>`.
-- [ ] **CA-10** (contraintes) : aucun import entre points d'entrée hors des exceptions de `CLAUDE.md` ; aucune durée ni distance en dur ; `npm run catalogue:check` et `npm run tokens:build` passent ; aucun test existant affaibli.
-- [ ] **CA-11** (story) : une story « Erreur à la validation » montre un formulaire avec une `lc-card` repliable, un `lc-table` en cartes et un bouton « Valider ».
+- [ ] **CA-9** : `lcRevealFirstError(élément, { injector })` fait la même chose sans `<form>` et rend vrai ; rend faux sans erreur.
+- [ ] **CA-10** : validateur asynchrone en attente à l'envoi, résolu invalide ensuite : la révélation a lieu après la résolution.
+- [ ] **CA-11** : erreur du serveur posée après l'action : la révélation a lieu.
+- [ ] **CA-12** : carte imbriquée dans une carte, champ en erreur dans la carte intérieure : les deux s'ouvrent.
+- [ ] **CA-13** : un champ en erreur désactivé, ou dans un conteneur que le kit n'ouvre pas, n'est pas élu ; le suivant l'est.
+- [ ] **CA-14** : deux envois d'affilée : un seul défilement, une seule secousse par envoi terminé.
+- [ ] **CA-15** (architecture) : `forms` n'importe ni `layout` ni `data` ; `layout` et `data` n'importent pas `forms` ; le contrat (`lc-reveal-error`) vient du point d'entrée principal ; aucune durée ni distance en dur ; `npm run catalogue:check` et `npm run tokens:build` passent ; aucun test existant affaibli.
+- [ ] **CA-16** (story) : une story « Erreur à la validation » montre un formulaire avec une `lc-card` repliable, un `lc-table` en cartes et un bouton « Valider ».
 
 ## 3. Tâches
-- [ ] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-11.
+- [ ] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-16.
 - [ ] **T1** (`senior-developer`) : secousse commune et reprise dans `lc-message-composer`.
 - [ ] **T2** (`senior-developer`) : directive, fonction, écoute dans les conteneurs, story, catalogue.
 
 ## 4. Relectures et écarts
-- (à remplir)
+- **v1, 2026-12-03, `architect`** : « tient avec corrections » ; portées en v2 : sélecteur `form[formRoot]`, contrat par événement DOM `lc-reveal-error`, attente de l'état stable du `FormRoot` (validateurs asynchrones, erreurs du serveur), focus avant défilement, attente des animations d'ouverture, défilement toujours instantané, champ visible seulement, critères CA-10 à CA-15. Vérifié par la session : `FormRoot.fieldTree` est public, `pending` et `submitting` existent sur l'état d'un champ (`node_modules/@angular/forms/types/signals.d.ts` ligne 823, `_structure-chunk.d.ts` lignes 1333 et 1337) ; `lc-form-field` est en `display: flex`.
