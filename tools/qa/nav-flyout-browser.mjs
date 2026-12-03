@@ -1,0 +1,435 @@
+// Sous-rubriques du menu latéral en navigateur réel (spec 2026-12-sous-rubriques-du-menu, section 9 « Navigateur réel ») : CA-3 à CA-6, CA-8, CA-9, CA-10b et c, CA-12b, CA-13, CA-14b, CA-16 (cascade), CA-17b et c, CA-21, CA-22 ;
+// CA-17a (changement de forme) y est aussi, en plus du test unitaire. Écrit d'après la spec seule, avant le code : il échoue tant que `subItems` et `subNav` n'existent pas (le harnais ne se construit pas).
+// Harnais : tools/qa/nav-flyout/ (contrat en tête de src/main.ts : rubriques, jeu de données, configuration `?shell=side|drawer|auto` et `?collapsed`) ; construit d'abord (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist).
+// S'appuie sur les noms fixés en 5.3 de la spec, les rôles et les attributs ARIA, jamais sur une structure interne.
+//   node tools/qa/nav-flyout-browser.mjs [scénario ...]   scénarios : cascade, clic, clavier, reduit, tactile, etroit, forme, geometrie, profond (tous par défaut)
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { staticServer } from './static-server.mjs';
+import { launch } from './launch.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const app = path.join(here, 'nav-flyout');
+
+try {
+  execFileSync('npx', ['ng', 'build'], { cwd: app, stdio: 'pipe', encoding: 'utf8' });
+} catch (error) {
+  console.log(`KO  construction du harnais (dist/ui-angular et packages/tokens/dist à jour ? \`npm run build\`) : ${`${error.stdout}${error.stderr}`.split('\n').filter((l) => /error|erreur/i.test(l)).slice(0, 3).join(' | ')}`);
+  process.exit(1);
+}
+
+const server = await staticServer(path.join(app, 'dist', 'browser'), { spa: true, base: null });
+const { base } = server;
+const browser = await launch();
+const wanted = process.argv.slice(2);
+let failures = 0;
+const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
+
+const MENU = '[role="menu"]';
+const panelAt = (n) => `${MENU}[data-lc-nav-level="${n}"]`;
+
+/** Page neuve du harnais ; `query` : `?shell=…&collapsed`. Les erreurs de la console sont rassemblées dans `errors`. */
+async function open(url = '/home', query = '', { width = 1280, height = 720, ...context } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'no-preference', ...context });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(4000);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.addInitScript(() => { window.__backdrop = false; new MutationObserver(() => { if (document.querySelector('.cdk-overlay-backdrop')) window.__backdrop = true; }).observe(document, { childList: true, subtree: true }); });
+  await page.goto(`${base}${url}${query}`);
+  await page.waitForSelector('lc-nav-list.lc-nav-list--ready [lcnavitem]');
+  return { ctx, page, errors };
+}
+
+const rub = (page, label) => page.locator('lc-nav-list [lcnavitem]').filter({ hasText: label }).first();
+const arrow = (page, label) => page.locator(`lc-nav-list [lcnavitem]:has-text("${label}") + button.lc-nav-item__arrow`);
+const line = (page, level, label) => page.locator(`${panelAt(level)} .lc-nav-sub-item`).filter({ hasText: label }).first();
+const menuCount = (page) => page.evaluate((s) => document.querySelectorAll(s).length, MENU);
+const waitMenus = (page, n, timeout = 2000) => page.waitForFunction(([s, n]) => document.querySelectorAll(s).length === n, [MENU, n], { timeout }).then(() => true, () => false);
+const menus = (page) => page.evaluate((s) => [...document.querySelectorAll(s)].map((m) => { const r = m.getBoundingClientRect(); return { level: Number(m.dataset.lcNavLevel), label: m.getAttribute('aria-label'), left: r.left, right: r.right, top: r.top, bottom: r.bottom, cls: m.className }; }).sort((a, b) => a.level - b.level), MENU);
+const active = (page) => page.evaluate(() => ({ text: document.activeElement?.textContent?.trim() ?? '', level: document.activeElement?.closest('[role="menu"]')?.dataset.lcNavLevel ?? null, cls: String(document.activeElement?.className ?? '') }));
+const center = async (locator) => { const b = await locator.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+const hover = async (page, locator) => { const [x, y] = await center(locator); await page.mouse.move(x, y); };
+const pathname = (page) => page.evaluate(() => location.pathname);
+/** Survole la rubrique puis attend son premier panneau. */
+const hoverOpen = async (page, label) => { await page.mouse.move(0, 0); await hover(page, rub(page, label)); return waitMenus(page, 1); };
+
+async function cascade() {
+  // CA-3 : trois niveaux au survol, bords gauches croissants, premier panneau au bord droit de la liste
+  {
+    const { ctx, page } = await open();
+    await hoverOpen(page, 'Documents');
+    await hover(page, line(page, 1, 'Brouillons')); await waitMenus(page, 2);
+    await hover(page, line(page, 2, 'Relus')); await waitMenus(page, 3);
+    const m = await menus(page);
+    const listRight = await page.evaluate(() => document.querySelector('lc-nav-list').getBoundingClientRect().right);
+    check(m.length === 3 && m.every((p, i) => p.level === i + 1), 'CA-3 survol de la rubrique puis de deux lignes à enfants : trois [role="menu"] de niveaux 1, 2, 3', JSON.stringify(m.map((p) => p.level)));
+    check(m.length === 3 && m[1].left > m[0].left && m[2].left > m[1].left, 'CA-3 le bord gauche de chaque panneau est à droite de celui du précédent', JSON.stringify(m.map((p) => Math.round(p.left))));
+    check(m.length > 0 && Math.abs(m[0].left - listRight) <= 1, 'CA-3 le bord gauche du premier panneau est au bord droit de lc-nav-list (± 1 px)', `${m[0]?.left} / ${listRight}`);
+    await ctx.close();
+  }
+  // CA-4a : délais d'ouverture
+  {
+    const { ctx, page } = await open();
+    await page.mouse.move(0, 0);
+    await hover(page, rub(page, 'Documents'));
+    await page.waitForTimeout(100);
+    const early = await menuCount(page);
+    await page.waitForTimeout(250);
+    check(early === 0, 'CA-4a aucun panneau 100 ms après l\'arrivée du pointeur sur la rubrique', String(early));
+    check(await menuCount(page) === 1, 'CA-4a un panneau à 300 ms', String(await menuCount(page)));
+    // CA-4b : un panneau ouvert, une autre rubrique à sous-rubriques le remplace en moins de 100 ms
+    await hover(page, rub(page, 'Rapports'));
+    await page.waitForTimeout(100);
+    const m = await menus(page);
+    check(m.length === 1 && m[0].label === 'Rapports', 'CA-4b un panneau étant ouvert, le survol d\'une autre rubrique montre le sien, et lui seul, en moins de 100 ms', JSON.stringify(m.map((p) => p.label)));
+    await ctx.close();
+  }
+  // CA-4c : fermeture 300 ms après la sortie ; rien ne se ferme pointeur immobile dans un panneau
+  {
+    const { ctx, page } = await open();
+    await hoverOpen(page, 'Documents');
+    await page.mouse.move(900, 600);
+    await page.waitForTimeout(200);
+    const at200 = await menuCount(page);
+    await page.waitForTimeout(250);
+    const at450 = await menuCount(page);
+    check(at200 === 1 && at450 === 0, 'CA-4c pointeur sorti de la rubrique et des panneaux : encore ouvert à 200 ms, zéro panneau à 450 ms', `${at200} / ${at450}`);
+    await hoverOpen(page, 'Documents');
+    await hover(page, line(page, 1, 'Modèles'));
+    await page.waitForTimeout(1000);
+    check(await menuCount(page) === 1, 'CA-4c pointeur immobile dans un panneau pendant 1 s : rien ne se ferme', String(await menuCount(page)));
+    await ctx.close();
+  }
+  // CA-4d : Échap, focus ailleurs, pointeur immobile
+  {
+    const { ctx, page } = await open();
+    await hoverOpen(page, 'Documents');
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press('Escape');
+    check(await waitMenus(page, 0, 300), 'CA-4d panneau ouvert au survol, Échap : zéro panneau, sans déplacer le pointeur', String(await menuCount(page)));
+    await ctx.close();
+  }
+  // CA-5 : trajet en diagonale, vingt pas de 15 ms
+  {
+    const { ctx, page } = await open();
+    await hoverOpen(page, 'Documents');
+    await hover(page, line(page, 1, 'Brouillons')); await waitMenus(page, 2);
+    const [x0, y0] = await center(line(page, 1, 'Brouillons'));
+    const [p1, p2] = await menus(page);
+    const [x1, y1] = [p2.left + 30, p2.bottom - 4];
+    const neighbour = await line(page, 1, 'Tous les documents').boundingBox();
+    const crosses = Array.from({ length: 20 }, (_, i) => [x0 + ((x1 - x0) * (i + 1)) / 20, y0 + ((y1 - y0) * (i + 1)) / 20]).some(([x, y]) => x < p1.right && y > neighbour.y && y < neighbour.y + neighbour.height);
+    check(crosses, 'CA-5 (précondition) le trajet croise la ligne voisine à enfants avant de quitter le premier panneau', JSON.stringify({ x0, y0, x1, y1, neighbour, right: p1.right }));
+    for (let i = 1; i <= 20; i++) { await page.mouse.move(x0 + ((x1 - x0) * i) / 20, y0 + ((y1 - y0) * i) / 20); await page.waitForTimeout(15); }
+    const settled = async () => (await menus(page)).map((p) => p.label);
+    const arrival = await settled();
+    await page.waitForTimeout(600);
+    const later = await settled();
+    check([arrival, later].every((l) => l.includes('Brouillons') && !l.includes('Tous les documents')), 'CA-5 à l\'arrivée et 600 ms après, le panneau visé est ouvert et celui de la voisine ne l\'est pas', JSON.stringify([arrival, later]));
+    await ctx.close();
+  }
+}
+
+async function clic() {
+  // CA-6a
+  {
+    const { ctx, page } = await open();
+    await rub(page, 'Documents').click();
+    await page.waitForTimeout(500);
+    check(await pathname(page) === '/docs' && await menuCount(page) === 0, 'CA-6a clic sur une rubrique-lien : navigation, zéro panneau', `${await pathname(page)} / ${await menuCount(page)}`);
+    await ctx.close();
+  }
+  // CA-6b
+  {
+    const { ctx, page } = await open();
+    await rub(page, 'Réglages').click();
+    const first = await waitMenus(page, 1);
+    await rub(page, 'Réglages').click();
+    await page.waitForTimeout(300);
+    const clicks = await page.locator('#click-count').textContent();
+    check(first && await menuCount(page) === 1 && clicks === '2', 'CA-6b clic sur un button[lcNavItem] à sous-rubriques : un panneau ; second clic : toujours un panneau ; (click) appelé une fois par clic', `${first} / ${await menuCount(page)} / ${clicks}`);
+    await ctx.close();
+  }
+  // CA-6c
+  {
+    const { ctx, page } = await open();
+    await hoverOpen(page, 'Documents');
+    await arrow(page, 'Documents').click();
+    await page.waitForTimeout(300);
+    check(await menuCount(page) === 1, 'CA-6c panneau ouvert au survol, clic sur la flèche : toujours un panneau', String(await menuCount(page)));
+    await ctx.close();
+  }
+  // CA-9b et CA-9c
+  {
+    const { ctx, page } = await open();
+    await arrow(page, 'Documents').click();
+    await page.waitForTimeout(50);
+    const soon = await menuCount(page);
+    await page.waitForTimeout(450);
+    check(soon === 1 && await menuCount(page) === 1, 'CA-9b clic sur la flèche de la première rubrique : exactement un panneau, encore un seul 500 ms après', `${soon} / ${await menuCount(page)}`);
+    await page.mouse.click(900, 600);
+    check(await waitMenus(page, 0, 1000), 'CA-9c clic hors des panneaux : zéro panneau', String(await menuCount(page)));
+    check(!(await page.evaluate(() => window.__backdrop)) && await page.locator('.cdk-overlay-backdrop').count() === 0, 'CA-9c aucun .cdk-overlay-backdrop dans le DOM à aucun moment');
+    await ctx.close();
+  }
+}
+
+async function clavier() {
+  const { ctx, page } = await open();
+  const first = arrow(page, 'Documents');
+  // CA-8a
+  for (const key of ['Enter', 'Space', 'ArrowDown', 'ArrowRight']) {
+    await first.focus();
+    await page.keyboard.press(key);
+    const ok = await waitMenus(page, 1);
+    const a = await active(page);
+    check(ok && a.level === '1' && a.text.includes('Brouillons'), `CA-8a sur la flèche, ${key} ouvre le premier panneau, focus sur sa première ligne`, JSON.stringify(a));
+    await page.keyboard.press('Escape');
+    await waitMenus(page, 0);
+  }
+  // CA-8b
+  await first.focus(); await page.keyboard.press('Enter'); await waitMenus(page, 1);
+  const moves = [['ArrowDown', 'Tous les documents'], ['ArrowUp', 'Brouillons'], ['End', 'Lettres'], ['Home', 'Brouillons']];
+  for (const [key, text] of moves) {
+    await page.keyboard.press(key);
+    const a = await active(page);
+    check(a.level === '1' && a.text.includes(text), `CA-8b ${key} déplace le focus sur « ${text} »`, JSON.stringify(a));
+  }
+  // CA-8c
+  await page.keyboard.press('ArrowRight');
+  let a = await active(page);
+  check(await waitMenus(page, 2) && (a = await active(page)).level === '2' && a.text.includes('En cours'), 'CA-8c droite sur une ligne à enfants ouvre le niveau suivant, focus sur sa première ligne', JSON.stringify(a));
+  await page.keyboard.press('ArrowLeft');
+  a = await active(page);
+  check(await waitMenus(page, 1) && (a = await active(page)).level === '1' && a.text.includes('Brouillons'), 'CA-8c gauche ferme le niveau, focus sur la ligne parente', JSON.stringify(a));
+  await page.keyboard.press('ArrowLeft');
+  a = await active(page);
+  check(await waitMenus(page, 0) && (a = await active(page)).cls.includes('lc-nav-item__arrow'), 'CA-8c gauche au premier panneau ferme tout, focus sur la flèche', JSON.stringify(a));
+  // CA-8d
+  await page.keyboard.press('Enter'); await waitMenus(page, 1);
+  await page.keyboard.press('ArrowRight'); await waitMenus(page, 2);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  const three = await waitMenus(page, 3);
+  await page.keyboard.press('Escape');
+  a = await active(page);
+  check(three && await waitMenus(page, 2) && (a = await active(page)).level === '2' && a.text.includes('Relus'), 'CA-8d Échap ferme un seul niveau et rend le focus à son parent', JSON.stringify(a));
+  // CA-8e
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await waitMenus(page, 0);
+  await first.focus(); await page.keyboard.press('Enter'); await waitMenus(page, 1);
+  await page.keyboard.press('Tab');
+  a = await active(page);
+  check(await waitMenus(page, 0) && a.text === 'Rapports', 'CA-8e Tab ferme tout et le focus est sur l\'élément atteignable qui suit la flèche', JSON.stringify(a));
+  await ctx.close();
+  {
+    const { ctx, page } = await open();
+    await page.evaluate(() => document.activeElement?.blur());
+    let bad = null;
+    for (let i = 0; i < 14 && !bad; i++) {
+      await page.keyboard.press('Tab');
+      const inMenu = (await active(page)).level !== null;
+      if (inMenu || await menuCount(page) !== 0) bad = `${i}: ${JSON.stringify(await active(page))}`;
+    }
+    check(!bad, 'CA-8e parcourir la page à Tab, panneaux fermés, n\'ouvre rien et n\'atteint aucune ligne de panneau', String(bad));
+    await ctx.close();
+  }
+}
+
+async function reduit() {
+  // CA-13a, c
+  {
+    const { ctx, page } = await open('/home', '?collapsed');
+    await hoverOpen(page, 'Documents');
+    const [p] = await menus(page);
+    const title = page.locator(`${panelAt(1)} .lc-nav-panel__title`);
+    check(p?.label === 'Documents' && (await title.textContent())?.trim() === 'Documents' && await title.isVisible() && await title.getAttribute('aria-hidden') === 'true', 'CA-13a menu réduit : le survol de l\'icône ouvre le premier panneau, aria-label = nom de la rubrique, .lc-nav-panel__title visible avec ce nom', JSON.stringify(p));
+    check(await rub(page, 'Documents').getAttribute('title') === null && await rub(page, 'Accueil').getAttribute('title') !== null, 'CA-13c la rubrique à panneau n\'a pas d\'attribut title (une rubrique sans sous-rubrique garde le sien)');
+    await ctx.close();
+  }
+  // CA-13b
+  {
+    const { ctx, page } = await open('/home', '?collapsed');
+    await rub(page, 'Documents').focus();
+    await page.keyboard.press('Tab');
+    const state = await page.evaluate(() => {
+      const el = document.activeElement; const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { isArrow: el.classList.contains('lc-nav-item__arrow'), w: r.width, h: r.height, clipPath: s.clipPath, clip: s.clip, visibility: s.visibility, opacity: s.opacity, reachable: hit === el || el.contains(hit) };
+    });
+    check(state.isArrow && state.w >= 8 && state.h >= 8 && state.clipPath === 'none' && state.clip === 'auto' && state.visibility === 'visible' && state.opacity !== '0' && state.reachable, 'CA-13b le bouton flèche est atteint par Tab et a alors une boîte visible (non rognée)', JSON.stringify(state));
+    await page.keyboard.press('Enter');
+    check(await waitMenus(page, 1), 'CA-13b Entrée sur le bouton flèche ouvre le panneau', String(await menuCount(page)));
+    await ctx.close();
+  }
+}
+
+async function tactile() {
+  // CA-21 : 1 280 px, menu réduit, toucher
+  {
+    const { ctx, page } = await open('/home', '?collapsed', { hasTouch: true });
+    const [x, y] = await center(rub(page, 'Documents'));
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(700);
+    check(await pathname(page) === '/docs' && await menuCount(page) === 0, 'CA-21 écran tactile, menu réduit : toucher une rubrique-lien navigue sans ouvrir de panneau', `${await pathname(page)} / ${await menuCount(page)}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/home', '?collapsed', { hasTouch: true });
+    const [x, y] = await center(rub(page, 'Réglages'));
+    await page.touchscreen.tap(x, y);
+    check(await waitMenus(page, 1), 'CA-21 écran tactile, menu réduit : toucher une rubrique-bouton à sous-rubriques ouvre son panneau', String(await menuCount(page)));
+    await ctx.close();
+  }
+}
+
+async function etroit() {
+  // CA-14b : 390 px, tiroir
+  const { ctx, page } = await open('/home', '?shell=auto', { width: 390, height: 800 });
+  await arrow(page, 'Documents').click();
+  await page.waitForSelector('lc-nav-list.lc-nav-list--level');
+  const hidden = await page.evaluate(() => [...document.querySelectorAll('lc-nav-list [lcnavitem]')].map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }));
+  check(hidden.length > 0 && hidden.every(([w, h]) => w === 0 && h === 0), 'CA-14b les rubriques ne sont plus affichées (boîte nulle)', JSON.stringify(hidden));
+  check(await menuCount(page) === 0 && (await active(page)).cls.includes('lc-nav-list__back'), 'CA-14b aucun [role="menu"], et la ligne de retour a le focus', JSON.stringify(await active(page)));
+  let reached = null;
+  for (let i = 0; i < 16 && !reached; i++) {
+    await page.keyboard.press('Tab');
+    reached = await page.evaluate(() => { const e = document.activeElement; return e?.closest('lc-nav-list') && (e.matches('[lcnavitem], .lc-nav-item__arrow')) ? e.textContent.trim() || e.className : null; });
+  }
+  check(!reached, 'CA-14b Tab n\'atteint aucune rubrique du menu', String(reached));
+  await ctx.close();
+}
+
+async function forme() {
+  // CA-17a : seuil de 1 024 px franchi dans les deux sens
+  {
+    const { ctx, page } = await open('/home', '', { width: 1280, height: 700 });
+    await arrow(page, 'Documents').click();
+    const was = await waitMenus(page, 1);
+    await page.setViewportSize({ width: 800, height: 700 });
+    await page.waitForTimeout(300);
+    check(was && await menuCount(page) === 0 && await page.locator('lc-nav-list.lc-nav-list--level').count() === 0, 'CA-17a seuil franchi vers le bas : panneaux fermés et pile vide', `${was} / ${await menuCount(page)}`);
+    await arrow(page, 'Documents').click();
+    await page.waitForSelector('lc-nav-list.lc-nav-list--level');
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await page.waitForTimeout(300);
+    check(await menuCount(page) === 0 && await page.locator('lc-nav-list.lc-nav-list--level').count() === 0 && await page.locator('.lc-nav-list__level').count() === 0, 'CA-17a seuil franchi vers le haut : pile vide, aucun panneau', `${await menuCount(page)}`);
+    await ctx.close();
+  }
+  // CA-17c : tiroir forcé sur une fenêtre large
+  {
+    const { ctx, page } = await open('/home', '?shell=drawer');
+    await arrow(page, 'Documents').click();
+    await page.waitForSelector('lc-nav-list.lc-nav-list--level');
+    check(await menuCount(page) === 0, 'CA-17c navMode="drawer", 1 280 px : activer la flèche ouvre le niveau dans la liste, aucun [role="menu"]', String(await menuCount(page)));
+    await ctx.close();
+  }
+  // CA-17b : mouvement réduit
+  {
+    const { ctx, page } = await open('/home', '', { reducedMotion: 'reduce' });
+    await arrow(page, 'Documents').click();
+    await waitMenus(page, 1);
+    const zero = await page.evaluate((s) => {
+      const el = document.querySelector(s); if (!el) return null;
+      const st = getComputedStyle(el);
+      const ms = (v) => v.split(',').map((x) => (x.trim().endsWith('ms') ? parseFloat(x) : parseFloat(x) * 1000));
+      return [...ms(st.transitionDuration), ...ms(st.animationDuration)].every((d) => d === 0);
+    }, MENU);
+    check(zero === true, 'CA-17b avec « réduire les animations », la durée de transition et d\'animation du panneau est nulle', String(zero));
+    await ctx.close();
+  }
+  // CA-22 : contrastes forcés
+  {
+    const { ctx, page } = await open();
+    await page.emulateMedia({ forcedColors: 'active' });
+    await arrow(page, 'Documents').click();
+    await waitMenus(page, 1);
+    const border = await page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s)).borderTopWidth), MENU);
+    check(border > 0, 'CA-22 en contrastes forcés, un panneau ouvert a un bord d\'épaisseur non nulle', String(border));
+    await ctx.close();
+  }
+  // CA-12b : rubrique active par un descendant, indicateur à la même place
+  {
+    const { ctx, page } = await open('/docs/drafts/reviewed/validated');
+    await page.waitForTimeout(600);
+    const s = await page.evaluate(() => {
+      const item = [...document.querySelectorAll('lc-nav-list [lcnavitem]')].find((e) => e.textContent.trim() === 'Documents');
+      const ind = document.querySelector('.lc-nav-list__indicator'); const a = item.getBoundingClientRect(); const b = ind.getBoundingClientRect();
+      return { active: item.classList.contains('lc-nav-item--active'), current: item.getAttribute('aria-current'), hidden: ind.classList.contains('lc-nav-list__indicator--hidden'), dTop: Math.abs(a.top - b.top), dHeight: Math.abs(a.height - b.height) };
+    });
+    check(s.active && s.current === 'true', 'CA-12b la page en cours étant une sous-rubrique de troisième niveau, sa rubrique porte lc-nav-item--active et aria-current="true"', JSON.stringify(s));
+    check(!s.hidden && s.dTop <= 1 && s.dHeight <= 1, 'CA-12b l\'indicateur de la liste a le même haut et la même hauteur que la rubrique (± 1 px)', JSON.stringify(s));
+    await ctx.close();
+  }
+}
+
+async function geometrie() {
+  // CA-9a : chaque panneau entièrement dans la fenêtre, à 1 280 × 720 et 1 024 × 600
+  for (const [width, height] of [[1280, 720], [1024, 600]]) {
+    for (const label of ['Documents', 'Rapports', 'Réglages', 'Profond']) {
+      const { ctx, page } = await open('/home', '', { width, height });
+      await arrow(page, label).click();
+      await waitMenus(page, 1);
+      for (let level = 1; level < 3; level++) {
+        const next = await page.evaluate((l) => { const last = document.querySelector(`[role="menu"][data-lc-nav-level="${l}"]`); const e = [...last.querySelectorAll('.lc-nav-sub-item')].find((x) => x.querySelector('.lc-nav-sub-item__arrow')); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, level);
+        if (!next) break;
+        await page.mouse.move(...next);
+        if (!await waitMenus(page, level + 1)) break;
+      }
+      const m = await menus(page);
+      const inside = m.every((p) => p.left >= -1 && p.top >= -1 && p.right <= width + 1 && p.bottom <= height + 1);
+      check(m.length >= 2 && inside, `CA-9a ${width} × ${height}, « ${label} » : ${m.length} panneaux ouverts, chacun entièrement dans la fenêtre`, JSON.stringify(m.map((p) => [p.level, Math.round(p.left), Math.round(p.top), Math.round(p.right), Math.round(p.bottom)])));
+      await ctx.close();
+    }
+  }
+  // CA-10b et CA-10c
+  {
+    const { ctx, page } = await open();
+    await arrow(page, 'Documents').click();
+    await waitMenus(page, 1);
+    const x = await page.evaluate(() => {
+      const left = (label) => { const l = [...document.querySelectorAll('[role="menu"][data-lc-nav-level="1"] .lc-nav-sub-item')].find((e) => e.textContent.includes(label)); const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() === label) { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().left; } return null; };
+      return { withIcon: left('Brouillons'), without: left('Modèles'), cls: document.querySelector('[role="menu"][data-lc-nav-level="1"]').className };
+    });
+    check(x.cls.includes('lc-nav-panel--icons') && x.withIcon !== null && Math.abs(x.withIcon - x.without) <= 1, 'CA-10b un niveau dont une ligne a une icône porte lc-nav-panel--icons et ses libellés commencent à la même abscisse (± 1 px)', JSON.stringify(x));
+    const chevron = (await page.locator('#ref-chevron svg').innerHTML());
+    const probe = () => page.evaluate(() => {
+      const row = (label) => [...document.querySelectorAll('[role="menu"][data-lc-nav-level="1"] .lc-nav-sub-item')].find((e) => e.textContent.includes(label));
+      const a = row('Brouillons')?.querySelector('.lc-nav-sub-item__arrow'); const none = row('Modèles')?.querySelector('.lc-nav-sub-item__arrow');
+      return { svg: a?.querySelector('svg')?.innerHTML ?? null, transform: a && getComputedStyle(a).transform, svgTransform: a?.querySelector('svg') && getComputedStyle(a.querySelector('svg')).transform, none: none ?? null };
+    });
+    const closed = await probe();
+    await hover(page, line(page, 1, 'Brouillons')); await waitMenus(page, 2);
+    const opened = await probe();
+    const ok = (s) => s.svg === chevron && s.transform === 'none' && s.svgTransform === 'none' && s.none === null;
+    check(ok(closed) && ok(opened), 'CA-10c une ligne à enfants porte .lc-nav-sub-item__arrow (icône chevron-right), sans rotation, panneau ouvert ou non', JSON.stringify({ closed, opened }).slice(0, 300));
+    await ctx.close();
+  }
+}
+
+async function profond() {
+  // CA-16 (cascade) : douze niveaux au clavier
+  const { ctx, page, errors } = await open();
+  await arrow(page, 'Profond').focus();
+  await page.keyboard.press('Enter');
+  let ok = await waitMenus(page, 1);
+  for (let i = 2; ok && i <= 12; i++) { await page.keyboard.press('ArrowRight'); ok = await waitMenus(page, i); }
+  const last = ok ? await line(page, 12, 'Niveau 12').textContent() : null;
+  check(ok && last?.trim() === 'Niveau 12', 'CA-16 cascade : douze niveaux, on atteint le douzième en ouvrant un niveau après l\'autre, son libellé est affiché', `${ok} / ${last}`);
+  check(errors.length === 0, 'CA-16 cascade : aucune erreur dans la console', errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
+const scenarios = { cascade, clic, clavier, reduit, tactile, etroit, forme, geometrie, profond };
+try {
+  for (const [name, run] of Object.entries(scenarios)) {
+    if (wanted.length > 0 && !wanted.includes(name)) continue;
+    try { await run(); } catch (error) { check(false, `scénario ${name} interrompu`, String(error.message).split('\n')[0]); }
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
+process.exit(failures > 0 ? 1 : 0);
