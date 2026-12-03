@@ -180,6 +180,16 @@ describe('LcComboboxComponent (mode local)', () => {
     expect(fixture.componentInstance.changes).toEqual([DEPARTMENTS[2], null]);
   });
 
+  it('un toucher ou un clic en dehors ferme la liste même si l\'entrée garde le focus (iOS ne la défocalise pas) ; sur l\'entrée, non', async () => {
+    input.focus();
+    await fixture.whenStable();
+    const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+    input.click();
+    expect(pane.classList.contains('lc-overlay--closing')).toBe(false);
+    document.body.click();
+    expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+  });
+
   it('ferme en fondu (lc-overlay--closing puis retrait) ; rouvrir pendant le fondu garde la liste', async () => {
     input.focus();
     await fixture.whenStable();

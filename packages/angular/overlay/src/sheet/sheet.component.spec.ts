@@ -251,13 +251,13 @@ describe('LcSheetComponent', () => {
       expect(host.open()).toBe(true);
     });
 
-    it('téléphone : appui et clic sur le fond ne ferment pas', async () => {
+    it('téléphone : appui et clic sur le fond ferment aussi', async () => {
       vi.stubGlobal('matchMedia', () => ({ matches: false }));
       await openSheet();
       pointer('pointerdown', dialog);
       dialog.click();
       await stable();
-      expect(host.open()).toBe(true);
+      expect(host.open()).toBe(false);
     });
 
     it('téléphone : sélection commencée dans le corps et relâchée sur le fond ne ferme pas', async () => {

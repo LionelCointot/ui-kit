@@ -181,10 +181,9 @@ async function sheet() {
     const s4b = await page.evaluate(() => ({ top: document.querySelector('[data-qa-scroller]').scrollTop, y: Q.ty(document.querySelector('lc-sheet dialog')) }));
     check('CA-24 glisser dans le corps : scrollTop change, la feuille ne bouge pas', s4.has && s4b.top > s4.top && Math.abs(s4b.y) < 0.5, JSON.stringify({ s4, s4b }));
     check('CA-S4 touch-action: none sur poignée et en-tête seulement', s4.ta !== 'none' && s4.handle && s4.head === 'none', JSON.stringify(s4));
-    // CA-S8 à 360 px : le clic sur le fond ne ferme pas.
-    await page.mouse.click(180, 5); await page.waitForTimeout(500);
-    check('CA-S8 360 px : un clic sur le fond ne ferme pas', await isOpen(page));
-    await page.keyboard.press('Escape'); await page.waitForFunction((s) => !document.querySelector(s).open, SD);
+    // CA-S8 à 360 px (décision du 2026-12-03) : le clic sur le fond ferme aussi.
+    await page.mouse.click(180, 5); await page.waitForFunction((s) => !document.querySelector(s).open, SD, { timeout: 3000 }).catch(() => undefined);
+    check('CA-S8 360 px : un clic sur le fond ferme', !(await isOpen(page)));
     await page.close();
   });
 

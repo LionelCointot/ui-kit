@@ -334,6 +334,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   });
 
   private overlayRef?: OverlayRef;
+  private outsideBound = false;
   private abortController?: AbortController;
   private debounceTimer?: ReturnType<typeof setTimeout>;
   private announceTimer?: ReturnType<typeof setTimeout>;
@@ -517,6 +518,13 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       panelClass: 'lc-combobox-overlay',
     });
+    if (!this.outsideBound) {
+      this.outsideBound = true;
+      // iOS ne défocalise pas l'entrée au toucher sur du vide : sans cela la liste resterait ouverte.
+      this.overlayRef.outsidePointerEvents().subscribe((event) => {
+        if (!frame.contains(event.target as Node)) this.closePanel();
+      });
+    }
     this.overlayRef.updateSize({ width: frame.getBoundingClientRect().width });
     // Réouverture pendant le fondu de fermeture : le rattachement annule le retrait (lcDetachAnimated).
     if (this.overlayRef.hasAttached()) this.overlayRef.detach();

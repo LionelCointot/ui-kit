@@ -38,7 +38,7 @@ interface Drag {
  *
  * `open` becomes false as soon as a closing is intended (close button, gesture, Escape, or the parent writing it); the sheet plays its exit, closes the
  * `<dialog>`, then emits `closed` (never if it is reopened during the exit). The parent unmounts the projected content on `closed` only. Closing never
- * applies anything: the parent applies, then writes `open = false`. A click on the backdrop closes it only on wide screens (centred card), never on a phone. Opening puts the focus on the panel itself, not on a button (no focus ring after a touch); Tab then reaches the first control.
+ * applies anything: the parent applies, then writes `open = false`. A click on the backdrop closes it (card and phone alike), unless the press started inside the sheet (text selection, drag). Opening puts the focus on the panel itself, not on a button (no focus ring after a touch); Tab then reaches the first control.
  *
  * Limit: a modal `<dialog>` lives in the top layer, so a CDK overlay opened from inside the sheet (calendar, list) can stay hidden below it.
  */
@@ -184,12 +184,12 @@ export class LcSheetComponent {
     this.closed.emit();
   }
 
-  /** Clic sur le fond (la cible est le `<dialog>` lui-même) : ferme en carte seulement, jamais au téléphone. */
+  /** Clic sur le fond (la cible est le `<dialog>` lui-même) : ferme, carte ou téléphone, si l'appui a commencé sur le fond aussi. */
   protected onDialogClick(event: MouseEvent): void {
     const dialog = this.dialog().nativeElement;
     const pressed = this.downTarget;
     this.downTarget = null;
-    if (event.target === dialog && pressed === dialog && isCard()) this.open.set(false);
+    if (event.target === dialog && pressed === dialog) this.open.set(false);
   }
 
   // ---------- Geste ----------
