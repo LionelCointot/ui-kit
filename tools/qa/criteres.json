@@ -431,6 +431,35 @@
    "CA-V1 toucher puis retrait du focus : « ${…} » garde sa couleur"
   ]
  },
+ "list-editor-tile-browser.mjs": {
+  "fixes": [
+   "CA-11 aucun glisser depuis une ligne en renommage (pas d'aperçu)",
+   "CA-11 aucun move depuis une ligne en renommage",
+   "CA-11 ligne en renommage : curseur par défaut",
+   "CA-11 ligne pinned : curseur par défaut",
+   "CA-11 pointeur fin : curseur grab sur __main d'une ligne mobile",
+   "CA-6 aucune erreur de page",
+   "CA-6 l'ordre affiché suit (Élément 2 en 4e place)",
+   "CA-6 move émis une fois avec le bon index (item-2@3)",
+   "CA-6 pendant le glisser : un aperçu CDK est présent",
+   "CA-6 précondition : une corbeille par ligne ordinaire (removable)",
+   "CA-7 champ de renommage ouvert : aucun aperçu",
+   "CA-7 champ de renommage ouvert : aucun move",
+   "CA-8 appui tenu puis glisser : l'aperçu est présent",
+   "CA-8 glisser immédiat : aucun aperçu, aucun move",
+   "CA-8 glisser vers le haut dès le contact : la page défile (scrollY > 0)",
+   "CA-8 la page n'a pas défilé pendant le glisser tenu",
+   "CA-8 move émis à la pose (item-4@5)",
+   "CA-8 précondition : la page défile"
+  ],
+  "dynamiques": [
+   "${…} : exception",
+   "CA-12 axe ${…} story « Removable »",
+   "CA-7 ${…} : aucun aperçu pendant le mouvement",
+   "CA-7 ${…} : aucun move",
+   "CA-7 ${…} : rien n'est retiré"
+  ]
+ },
  "message-composer-browser.mjs": {
   "fixes": [
    "CA-C1 360 px : ordre DOM vignettes, champ, trombone, actions, envoi",
@@ -1541,6 +1570,7 @@
  },
  "table-sticky-footer-browser.mjs": {
   "fixes": [
+   "CA-10b à 390 px : la bande du total et les cartes sont à au moins 16 px des bords de l'écran",
    "CA-2 sans stickyFooter, position n'est pas sticky",
    "CA-3 stickyHeader : le pied est sous la boîte et ne bouge pas quand la boîte défile",
    "CA-3 stickyHeader : le pied n'est pas dans la boîte qui défile",
@@ -1548,9 +1578,8 @@
    "CA-5 --lc-shell-tabbar-space: 80px sur :root, le bas du pied collé est à 80 px du bas de la fenêtre (± 1 px)",
    "CA-5 dans un vrai lc-app-shell : le pied collé est au-dessus de la barre d'onglets, non vide",
    "CA-5 dans un vrai lc-app-shell : le pied n'est pas recouvert (centre) et la barre non plus",
-   "CA-6 --lc-shell-content-background posé : le fond le suit",
-   "CA-6 --lc-table-footer-background posé : le fond le suit, avant le fond du shell",
-   "CA-6 sans jeton : fond opaque = --lc-sys-color-surface-sunken"
+   "CA-6 --lc-table-footer-background posé : le fond le suit",
+   "CA-6 sans jeton : fond du pied transparent"
   ],
   "dynamiques": [
    "${…} : exception",
@@ -1562,6 +1591,7 @@
    "${…} précondition : le tableau est plus haut que la fenêtre (${…} lignes)",
    "${…} tableau entièrement au-dessus de la vue : le pied aussi",
    "${…} tableau entièrement sous la vue : le pied aussi",
+   "CA-6 à ${…} px : bords gauche et droit du pied = ceux du tableau (± 1 px)",
    "CA-8 axe ${…} story « Sticky footer »"
   ]
  },
