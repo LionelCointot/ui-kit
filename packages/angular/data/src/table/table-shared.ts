@@ -40,7 +40,7 @@ export function cellText<T>(
 }
 
 /**
- * Sous 600 px, mesure la 1re colonne de données (la 2e avec `selectable`) et pose sa largeur en `--lc-table-sticky-start-size` sur l'hôte :
+ * Sous 600 px, mesure la 1re colonne de données (la 2e avec `selectable`, une de plus avec `cards`) et pose sa largeur en `--lc-table-sticky-start-size` sur l'hôte :
  * le calage horizontal s'arrête contre elle, quelle que soit sa largeur. Au-delà de 600 px, rien n'est observé.
  * shortcut: la cellule observée n'est pas re-choisie si `selectable` change sous 600 px ; à lever si ce cas apparaît.
  */
@@ -49,7 +49,8 @@ export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef):
   // Même seuil que table.component.css (599.98px).
   const narrow = matchMedia('(max-width: 599.98px)');
   const token = '--lc-table-sticky-start-size';
-  const cell = () => host.querySelector<HTMLElement>(host.classList.contains('lc-table--selectable') ? 'thead th:nth-child(2)' : 'thead th:first-child');
+  // Avec `cards`, la cellule de tête de carte passe en premier : la première colonne de données est une cellule plus loin.
+  const cell = () => host.querySelector<HTMLElement>(`thead th:nth-child(${1 + Number(host.classList.contains('lc-table--selectable')) + Number(host.classList.contains('lc-table--cards'))})`);
   const observer = new ResizeObserver(() => {
     const size = cell()?.getBoundingClientRect().width;
     if (size) host.style.setProperty(token, `${size}px`);

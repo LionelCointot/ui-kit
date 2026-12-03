@@ -4,13 +4,14 @@ import {
   linkedSignal, model, output, signal, untracked, viewChild,
 } from '@angular/core';
 import {
-  LC_LABELS, LC_MOTION_MAX_ROWS, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState, lcPrefersReducedMotion,
+  LC_LABELS, LC_MOTION_MAX_ROWS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState, lcPrefersReducedMotion,
 } from '@lionelcointot/ui-angular';
 import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective } from './card.directives';
 import { LcCellDirective } from './cell.directive';
 import {
   LC_TABLE_MAX_ROWS, LcSort, LcTableColumn, LcTableGrouping, LcTableSelectable, buildTableModel, nextSort,
 } from './table-model';
+import { focusAfterRowLeaves, followCardsPresentation } from './table-cards-focus';
 import { TOGGLING, type CardStart, playCard, readCardStart } from './table-cards-motion';
 import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon, trackStickyStartSize } from './table-shared';
 
@@ -24,8 +25,13 @@ let nextId = 0;
  */
 @Component({
   selector: 'lc-table',
-  imports: [NgTemplateOutlet, LcFlipDirective, LcIconComponent, LcRevealDirective, LcSkeletonComponent],
+  imports: [NgTemplateOutlet, LcButtonComponent, LcFlipDirective, LcIconComponent, LcRevealDirective, LcSkeletonComponent],
   template: `
+    @if (showAllButton()) {
+      <div class="lc-table__cards-bar">
+        <button type="button" lcButton fillMode="flat" class="lc-table__cards-toggle-all" (click)="toggleAllCards()">{{ allCollapsed() ? labels.tableExpandAll : labels.tableCollapseAll }}</button>
+      </div>
+    }
     <div class="lc-table__scroll" tabindex="0" role="region" [attr.aria-label]="caption()">
       <table class="lc-table__table">
         <caption class="lc-table__caption" [class.lc-table__caption--hidden]="captionHidden()">{{ caption() }}</caption>
@@ -50,6 +56,9 @@ let nextId = 0;
                     <span>{{ column.header }}</span>
                     <lc-icon class="lc-table__sort-icon" [name]="sortIcon(sortDirection(column))" />
                   </button>
+                } @else if (cards() && column === actionCell()?.column) {
+                  <!-- Le titre de la colonne d'action reste lu, masqué à l'œil (la corbeille se passe de titre). -->
+                  <span class="lc-table__sr-only">{{ column.header }}</span>
                 } @else {
                   {{ column.header }}
                 }
@@ -124,6 +133,9 @@ let nextId = 0;
                     @if (cellTemplates().get(column.id); as template) {
                       <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
                     } @else {
+                      @if (cards()) {
+                        <span class="lc-table__cell-label">{{ column.header }}</span>
+                      }
                       <!-- Texte simple seulement : un span en ligne, de la largeur du texte, porte le reflet. Une cellule à modèle (lcCell) garde son DOM et ne brille pas. -->
                       <span [class.lc-reloading__value]="reloading()">{{ cellText(format, column, item.row) }}</span>
                     }
@@ -138,7 +150,7 @@ let nextId = 0;
           }
           }
         </tbody>
-        @if (state() !== 'loading' && footer(); as totals) {
+        @if (state() !== 'loading' && usedFooter(); as totals) {
           <tfoot>
             <tr>
               @if (selectSettings()) {
@@ -160,7 +172,7 @@ let nextId = 0;
     </div>
     @if (selectSettings()) {
       @if (selectSettings()?.selectAllHint; as hint) {
-        <p class="lc-table__notice" [id]="hintId">{{ hint }}</p>
+        <p class="lc-table__notice" [class.lc-table__select-hint]="cards()" [id]="hintId">{{ hint }}</p>
       }
       <p class="lc-table__sr-only" aria-live="polite">{{ announcement() }}</p>
     }
@@ -249,11 +261,20 @@ export class LcTableComponent<T> {
     return { checked: count > 0 && count === this.selectableKeys().length, indeterminate: count > 0 && count < this.selectableKeys().length };
   });
   private readonly warnDuplicateKeys = effect(() => {
-    if (!isDevMode() || !this.selectSettings()) return;
+    if (!isDevMode() || !(this.selectSettings() || this.cards())) return;
     const keyOf = this.trackBy();
     const keys = this.rows().map((row) => keyOf(row));
-    if (new Set(keys).size !== keys.length) console.warn('lc-table: `trackBy` renvoie deux fois la même clé, la sélection est ambiguë.');
+    if (new Set(keys).size !== keys.length) console.warn('lc-table: `trackBy` renvoie deux fois la même clé, la sélection et le repli sont ambigus.');
   });
+  /** Avec `cards` : `groupBy` et `footer` n'ont pas de dessin en cartes, ils sont ignorés ; le titre manque ; une seconde `lcCardAction`. Un avertissement par cause. */
+  private readonly warnCardsUsage = effect(() => {
+    if (!isDevMode() || !this.cards()) return;
+    if (this.groupBy()) console.warn('lc-table: `groupBy` est ignoré avec `cards`.');
+    if (this.footer()) console.warn('lc-table: `footer` est ignoré avec `cards`.');
+    if (this.cardActions().length > 1) console.warn('lc-table: une seule `lcCardAction` est prise en compte, les suivantes sont ignorées.');
+    if (!this.cardTitle()) console.warn('lc-table: `cards` attend un gabarit `lcCardTitle` : sans lui le bouton de repli n\'a pas de nom.');
+  });
+  protected readonly usedFooter = computed(() => (this.cards() ? undefined : this.footer()));
   protected readonly maxRows = LC_TABLE_MAX_ROWS;
   protected readonly cellTemplates = computed(() => new Map(this.cells().map((cell) => [cell.lcCell(), cell.template])));
   private readonly cells = contentChildren(LcCellDirective);
@@ -266,12 +287,17 @@ export class LcTableComponent<T> {
   private readonly revealFrom = linkedSignal<'loading' | 'empty' | 'ready', number>({ source: this.state, computation: () => 0 });
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** Un `ResizeObserver` de plus, seulement avec `cards` : le focus suit le passage d'une présentation à l'autre. */
+  private readonly followPresentation = effect((onCleanup) => {
+    if (this.cards() && typeof ResizeObserver !== 'undefined') onCleanup(followCardsPresentation(this.host));
+  });
   protected readonly cardTitle = contentChild(LcCardTitleDirective);
   protected readonly cardSummary = contentChild(LcCardSummaryDirective);
-  private readonly cardAction = contentChild(LcCardActionDirective);
-  /** Colonne désignée par `lcCardAction` et son gabarit : rendue dans la tête de carte, et dans sa colonne seulement en tableau. */
+  private readonly cardActions = contentChildren(LcCardActionDirective);
+  /** Colonne désignée par `lcCardAction` (la première dans l'ordre du DOM) et son gabarit : rendue dans la tête de carte, et dans sa colonne seulement en tableau. */
   protected readonly actionCell = computed(() => {
-    const cell = this.cardAction()?.cell;
+    const cell = this.cardActions()[0]?.cell;
     const column = cell && this.columns().find((candidate) => candidate.id === cell.lcCell());
     return cell && column ? { template: cell.template, column } : undefined;
   });
@@ -303,6 +329,16 @@ export class LcTableComponent<T> {
 
   protected isCollapsed(row: T): boolean {
     return this.collapsedRows().has(this.trackBy()(row));
+  }
+
+  /** Le bouton « tout » : avec `cards`, au moins deux lignes de données, hors chargement et hors état vide (la barre est cachée en tableau par le CSS). */
+  protected readonly showAllButton = computed(() => this.cards() && this.showCollapseAll() && this.state() === 'ready' && this.dataKeys().length >= 2);
+  /** Toutes les lignes de `data` sont repliées : les clés qui n'y sont plus ne comptent pas. */
+  protected readonly allCollapsed = computed(() => this.dataKeys().every((key) => this.collapsedRows().has(key)));
+
+  /** « Tout déplier » écrit le vide ; « Tout replier » les clés des lignes de `data` (celles de lignes disparues sont purgées). */
+  protected toggleAllCards(): void {
+    this.collapsedRows.set(this.allCollapsed() ? new Set() : new Set(this.dataKeys()));
   }
 
   protected toggleCollapsed(row: T): void {
@@ -353,11 +389,12 @@ export class LcTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const host = this.host;
     afterNextRender(() => trackStickyStartSize(host, destroyRef));
     // Deux images : la première rend le premier rendu, la seconde est la première où l'on peut animer.
     afterNextRender(() => requestAnimationFrame(() => globalThis.requestAnimationFrame?.(() => { this.painted = true; })));
     afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
+      if (this.cards()) return focusAfterRowLeaves(row);
       // Ligne de groupe qui précède : son bouton reprend le focus d'une ligne qui se ferme.
       for (let previous = row.previousElementSibling; previous; previous = previous.previousElementSibling) {
         if (previous.classList.contains('lc-table__group')) return previous.querySelector<HTMLElement>('.lc-table__toggle');
@@ -371,7 +408,7 @@ export class LcTableComponent<T> {
     columns: this.columns(),
     trackBy: this.trackBy(),
     sort: this.sortMode() === 'client' ? this.sort() : null,
-    grouping: this.groupBy(),
+    grouping: this.cards() ? undefined : this.groupBy(),
     expandedOverrides: this.expandedOverrides(),
   }));
 

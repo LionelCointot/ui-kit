@@ -263,6 +263,30 @@ th[aria-sort] .lc-table__sort-icon {
   z-index: 1;
 }
 
+/* Tableau : la case occupe la cellule qui suit la tête (butée à 0), la première colonne de données celle d'après, après la case. */
+@container lc-table (width >= 50rem) {
+  :host(.lc-table--cards.lc-table--selectable) tr > .lc-table__card-header + * {
+    inset-inline-start: 0;
+  }
+
+  :host(.lc-table--cards.lc-table--selectable) tr > .lc-table__card-header + * + * {
+    position: sticky;
+    inset-inline-start: var(--lc-button-hit-size, 44px);
+    z-index: 1;
+  }
+
+  :host(.lc-table--cards.lc-table--sticky-header) thead .lc-table__card-header + *,
+  :host(.lc-table--cards.lc-table--sticky-header.lc-table--selectable) thead .lc-table__card-header + * + * {
+    z-index: 3;
+  }
+}
+
+/* Barre du bouton « Tout replier / Tout déplier » et titre de colonne d'une cellule sans gabarit : cartes seulement. */
+.lc-table__cards-bar,
+.lc-table__cell-label {
+  display: none;
+}
+
 .lc-table__card-chevron {
   transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
 }
@@ -292,8 +316,23 @@ th[aria-sort] .lc-table__sort-icon {
     display: block;
   }
 
-  :host(.lc-table--cards) thead {
+  :host(.lc-table--cards) thead,
+  :host(.lc-table--cards) .lc-table__select-hint {
     display: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__cards-bar {
+    display: flex;
+    margin-block-end: var(--lc-sys-space-2);
+  }
+
+  :host(.lc-table--cards) .lc-table__cell-label {
+    display: block;
+  }
+
+  .lc-table__cards-toggle-all {
+    margin-inline-start: auto;
+    min-block-size: var(--lc-button-hit-size, 44px);
   }
 
   :host(.lc-table--cards) .lc-table__row {
