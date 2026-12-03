@@ -47,6 +47,31 @@
    "bloc ${…} interrompu"
   ]
  },
+ "card-link-browser.mjs": {
+  "fixes": [
+   "CA-2 aucune erreur de page",
+   "CA-3 au repos : aucun décalage",
+   "CA-3 carte sans lien survolée : transform, ombre et fond inchangés",
+   "CA-3 pointeur fin",
+   "CA-3 survol : box-shadow contient l'ombre --lc-lift-shadow et garde le filet inset",
+   "CA-3 survol : le fond change",
+   "CA-3 survol : transform = déplacement --lc-lift-offset",
+   "CA-3 survol quitté : la carte à lien revient au repos",
+   "CA-4 mouvement réduit : aucun transform au survol",
+   "CA-8 la story layout-card--linked-cards existe, nommée « Cartes cliquables »",
+   "CA-8 la story montre une grille de cartes à lien (au moins 3) et une carte sans lien"
+  ],
+  "dynamiques": [
+   "${…} : Tab depuis le bouton met le focus sur l'ancre",
+   "${…} : anneau du kit (outline non nul, couleur --lc-sys-color-focus-ring)",
+   "${…} : exception",
+   "${…} : focus clavier sans soulèvement",
+   "${…} : l'ancre couvre l'hôte (± 1 px)",
+   "CA-2 ${…} : le clic navigue vers href (#opened)",
+   "CA-2 ${…} : le point appartient à l'ancre (elementFromPoint)",
+   "CA-6 axe ${…} story « Cartes cliquables »"
+  ]
+ },
  "card-stack-first-render-browser.mjs": {
   "fixes": [],
   "dynamiques": [
