@@ -1,7 +1,7 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { A11yModule } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, computed, effect, inject, input, isDevMode, model, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, isDevMode, model, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, LcNavRegistry, lcUniqueId } from '@lionelcointot/ui-angular';
@@ -14,6 +14,9 @@ import { LC_TABBAR_MAX_TABS, lcPrimaryEntries, lcTabbarTabs } from './tabbar-tab
 
 /** Défilement (px) au-delà duquel le titre de la page apparaît dans l'en-tête mobile (valeur de d59). */
 const HEADER_TITLE_SCROLL_PX = 80;
+
+/** Hauteur de l'en-tête rendu, écrite sur l'hôte tant que `navSticky` est vrai. */
+const HEADER_HEIGHT_PROPERTY = '--lc-shell-header-height';
 
 const NON_TEXT_INPUT_TYPES = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file', 'image', 'hidden']);
 
@@ -35,7 +38,7 @@ function isTextField(target: EventTarget | null): boolean {
   imports: [A11yModule, LcAppTabbarComponent, LcButtonComponent, LcIconComponent, LcPageTransitionsDirective, NgTemplateOutlet],
   template: `
     <a class="lc-shell__skip" href="#lc-main" (click)="focusMain($event)">{{ labels.skipToContent }}</a>
-    <header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" [class.lc-shell__header--away]="headerAway()" [class.lc-shell__header--bar]="!!pageHeader()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() || headerAway() ? '' : null">
+    <header #header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" [class.lc-shell__header--away]="headerAway()" [class.lc-shell__header--bar]="!!pageHeader()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() || headerAway() ? '' : null">
       @if (nav.level() > 1 && !pageHeader()) {
         <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__back" [attr.aria-label]="backLabel()" (click)="nav.back()">
           <lc-icon name="chevron-left" /><span class="lc-shell__back-text">{{ backText() }}</span>
@@ -64,6 +67,7 @@ function isTextField(target: EventTarget | null): boolean {
         <nav class="lc-shell__nav" [id]="navId" [attr.aria-label]="navLabel() || null"
           [class.lc-shell__nav--drawer]="isDrawer()" [class.lc-shell__nav--open]="navOpen()"
           [class.lc-shell__nav--collapsed]="!isDrawer() && navCollapsed()"
+          [class.lc-shell__nav--sticky]="stickyNav()"
           [cdkTrapFocus]="modalNav()" [cdkTrapFocusAutoCapture]="modalNav()"
           (keydown.escape)="closeDrawer()">
           <ng-content select="[lcShellNav]" />
@@ -118,6 +122,7 @@ export class LcAppShellComponent {
   protected readonly aside = this.pageHeaderRegistry.aside.template;
   protected readonly asideLabel = this.pageHeaderRegistry.asideLabel;
   private readonly pageAsideHost = viewChild.required<ElementRef<HTMLElement>>('pageAsideHost');
+  private readonly header = viewChild<ElementRef<HTMLElement>>('header');
   private readonly menuButton = viewChild('menuButton', { read: ElementRef<HTMLButtonElement> });
 
   /** `auto` : latéral ≥ 1024 px, tiroir en dessous. `none` : ni bouton de menu, ni `<nav>`, ni tiroir (pages sans navigation, comme la connexion). */
@@ -128,6 +133,11 @@ export class LcAppShellComponent {
   readonly navCollapsed = model(false);
   /** `aria-label` du `<nav>`. */
   readonly navLabel = input<string>();
+  /**
+   * Menu latéral qui reste en place sous l'en-tête pendant que la page défile (hauteur de la fenêtre moins celle de l'en-tête, il défile seul s'il est plus haut). Sans effet en tiroir et avec `navMode="none"`.
+   * Limite : un `overflow` posé par l'application sur un ancêtre du cadre (autre que la fenêtre) empêche le collage.
+   */
+  readonly navSticky = input(false, { transform: booleanAttribute });
 
   /** En-tête mobile : titre du parent déclaré, sinon de la page précédente de l'historique (repli `labels.back`), et nom accessible qui le contient. */
   private readonly backTitle = computed(() => this.nav.backTarget().label);
@@ -138,6 +148,9 @@ export class LcAppShellComponent {
   protected readonly navId = lcUniqueId('shell-nav');
   protected readonly wide = toSignal(this.breakpoints.observe('(min-width: 1024px)').pipe(map((state) => state.matches)), { initialValue: true });
   protected readonly isDrawer = computed(() => this.navMode() === 'drawer' || (this.navMode() === 'auto' && !this.wide()));
+
+  /** Menu en place : demandé, sur le côté (ni tiroir, ni `navMode="none"`). */
+  protected readonly stickyNav = computed(() => this.navSticky() && this.navMode() !== 'none' && !this.isDrawer());
 
   /** Tiroir ouvert : le reste de la page est inerte (il l'est aussi pour le clavier et les lecteurs d'écran). */
   protected readonly modalNav = computed(() => this.isDrawer() && this.navOpen());
@@ -171,6 +184,15 @@ export class LcAppShellComponent {
       doc.addEventListener('focusin', onFocusIn);
       doc.addEventListener('focusout', onFocusOut);
       destroyRef.onDestroy(() => { doc.removeEventListener('focusin', onFocusIn); doc.removeEventListener('focusout', onFocusOut); });
+    });
+    // Hauteur de l'en-tête rendu, lue par le menu en place (propriété privée sur l'hôte, jamais de `style` sur le `nav`). Sans `ResizeObserver` (jsdom), le menu colle en haut de la fenêtre.
+    afterRenderEffect((onCleanup) => {
+      const header = this.header()?.nativeElement;
+      if (!this.stickyNav() || !header || typeof ResizeObserver === 'undefined') return;
+      const style = this.host.nativeElement.style;
+      const observer = new ResizeObserver((entries) => style.setProperty(HEADER_HEIGHT_PROPERTY, `${entries[0].borderBoxSize[0].blockSize}px`));
+      observer.observe(header);
+      onCleanup(() => { observer.disconnect(); style.removeProperty(HEADER_HEIGHT_PROPERTY); });
     });
     // Relit le focus réel au premier rendu (`autofocus`) et à chaque navigation : un champ retiré du DOM par un changement de route ne lance pas de `focusout`.
     afterRenderEffect(() => {

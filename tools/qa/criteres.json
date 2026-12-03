@@ -7,6 +7,30 @@
    "CA-6 [J1f-1] ${…} px de police, 800 px de large : un dialogue s'ouvre en carte, pas en feuille"
   ]
  },
+ "cadre-menu-browser.mjs": {
+  "fixes": [
+   "CA-1b sans navSticky, 1280 px : le nav a position: static",
+   "CA-2b menu court, page plus courte que la fenêtre : le nav va jusqu'au bas de la fenêtre (±1 px)",
+   "CA-2b menu court, sans défilement : le nav va du bas de l'en-tête au bas de la fenêtre (±1 px)",
+   "CA-3 la dernière rubrique est dans le nav (±1 px) et dans la fenêtre",
+   "CA-3 le défilement du menu ne fait pas défiler la page (scrollY vaut toujours 2000)",
+   "CA-3 précondition : nav.scrollHeight > nav.clientHeight",
+   "CA-4a précondition : en-tête >= 1,5 fois la hauteur sans ?wide-header",
+   "CA-4b précondition : l'en-tête est passé de une à deux lignes (>= 1,5 fois)",
+   "CA-5c menu réduit et navSticky : la largeur du nav est la largeur réduite",
+   "CA-5d en-tête masqué : le haut du nav est en haut de la fenêtre (±1 px)",
+   "CA-5d précondition : défilé de 2000 px, en-tête du cadre masqué (headerAway)"
+  ],
+  "dynamiques": [
+   "${…} ${…} : la première rubrique est dans le nav et dans la fenêtre",
+   "${…} ${…} : le bas du nav est au bas de la fenêtre (±1 px)",
+   "${…} ${…} : le haut du nav est au bas de l'en-tête (±1 px)",
+   "${…} précondition ${…} : scrollY vaut 2000 après scrollTo",
+   "CA-5a ${…} : même rectangle du nav, tiroir ouvert, avec et sans navSticky",
+   "CA-5a ${…} : position fixed avec et sans navSticky",
+   "CA-6 ${…} : position ${…}, aucun attribut style sur le nav"
+  ]
+ },
  "cadre-telephone-browser.mjs": {
   "fixes": [
    "CT-CA-8 button[lcNavItem] déplié : icône et libellé visibles",
