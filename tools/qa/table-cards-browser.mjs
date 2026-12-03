@@ -1,6 +1,6 @@
-// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-55.
+// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-56.
 //   node tools/qa/table-cards-browser.mjs        (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction)
-// Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa` ; ActionNotLast, ActionNone : harnais de CA-55, six colonnes de 12rem, action déclarée en deuxième).
+// Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa` ; ActionNotLast, ActionNone : harnais de CA-55, six colonnes de 12rem, action déclarée en deuxième ; WidthMinimum, WidthMinimumNoCards : le même avec des champs de saisie, CA-56).
 // Écrit AVANT le code : rouge attendu tant que le mode `cards` n'existe pas. Seul prise sur le DOM : le contrat de structure de la spec (5.3) ; les éléments du harnais (`.title`, `#qa-card`) sont les siens.
 // Mouvement (section 9) : `Element.prototype.animate` est enveloppé avant le chargement ; pendant un clic « tenu » (Q.hold), toute animation créée est mise en pause aussitôt et son `currentTime` est posé par le script.
 // « Animation de la ligne » = créée sur la ligne `.lc-table__row` avec une image clé `height`. Limites : Chromium seulement (WebKit : non vérifié) ; le geste tactile n'est pas essayé.
@@ -967,6 +967,48 @@ async function actionAtEnd() {
   });
 }
 
+// ---------- la largeur déclarée est un minimum avec cards : CA-56 (D15) ----------
+const WMIN = 'qa-data-table-cards--width-minimum', WMIN_PLAIN = 'qa-data-table-cards--width-minimum-no-cards';
+async function widthMinimum() {
+  const cols = (page) => page.evaluate(async () => {
+    await Q.raf();
+    const sc = Q.scroll(), head = document.querySelector('lc-table thead tr');
+    const declared = [...head.children].filter((th) => th.style.width).map((th) => ({ id: th.textContent.trim(), declared: parseFloat(getComputedStyle(th).width) && th.style.width, w: th.getBoundingClientRect().width, min: getComputedStyle(th).minWidth, minI: getComputedStyle(th).minInlineSize }));
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return { thead: getComputedStyle(head.closest('thead')).display, rem, th: declared.map((x) => ({ ...x, px: parseFloat(x.declared) * rem })), scrollW: sc.scrollWidth, clientW: sc.clientWidth, pageW: document.documentElement.scrollWidth, pageC: document.documentElement.clientWidth };
+  });
+  await withCtx('CA-56', DESK, async (c) => {
+    const page = await open(c, WMIN, { width: 900 });
+    const m = await cols(page);
+    check('CA-56 à 900 px avec cards (précondition) : présentation tableau et au moins cinq titres à width déclarée, de plus de 900 px en tout', m.thead !== 'none' && m.th.length >= 5 && m.th.reduce((a, x) => a + x.px, 0) > 900 + 100, j(m));
+    check('CA-56 à 900 px avec cards : chaque titre de colonne a une largeur rendue au moins égale à sa width déclarée (1 px près)', m.th.length > 0 && m.th.every((x) => x.w >= x.px - 1), j(m.th));
+    check('CA-56 à 900 px avec cards : .lc-table__scroll a un scrollWidth supérieur à son clientWidth', m.scrollW > m.clientW, j(m));
+    check('CA-56 à 900 px avec cards : la page ne défile pas en largeur', m.pageW <= m.pageC, j(m));
+    await page.close();
+  });
+  await withCtx('CA-56 sans cards', DESK, async (c) => {
+    const page = await open(c, WMIN_PLAIN, { width: 900 });
+    const m = await cols(page);
+    check('CA-56 à 900 px sans cards (précondition) : présentation tableau et titres à width déclarée', m.thead !== 'none' && m.th.length >= 5, j(m));
+    check('CA-56 à 900 px sans cards : la largeur minimale calculée des titres est celle d\'aujourd\'hui (0px mesuré : aucune largeur minimale posée)', m.th.length > 0 && m.th.every((x) => parseFloat(x.min) === 0 && parseFloat(x.minI) === 0), j(m.th));
+    await page.close();
+  });
+  await withCtx('CA-56 cartes', DESK, async (c) => {
+    const page = await open(c, WMIN, { width: 390 });
+    const r = await page.evaluate(async () => {
+      await Q.raf();
+      const sc = Q.scroll().getBoundingClientRect(), rows = Q.rows();
+      const cells = rows.flatMap((row) => [...row.children]);
+      return { display: rows[0] && getComputedStyle(rows[0]).display, mins: [...new Set(cells.map((x) => `${getComputedStyle(x).minWidth}|${getComputedStyle(x).minInlineSize}`))], over: rows.map((row) => { const b = row.getBoundingClientRect(); return b.left >= sc.left - 0.5 && b.right <= sc.right + 0.5; }) };
+    });
+    const none = (v) => v === 'auto' || parseFloat(v) === 0;
+    check('CA-56 à 390 px (précondition) : présentation en cartes', r.display === 'flex', j(r));
+    check('CA-56 à 390 px en cartes : aucune cellule de ligne n\'a de largeur minimale posée par le tableau (auto ou 0)', r.mins.length > 0 && r.mins.every((x) => x.split('|').every(none)), j(r.mins));
+    check('CA-56 à 390 px en cartes : aucune carte ne dépasse de .lc-table__scroll', r.over.length === 3 && r.over.every(Boolean), j(r.over));
+    await page.close();
+  });
+}
+
 try {
   await presentation();
   await motion();
@@ -977,6 +1019,7 @@ try {
   await errors();
   await axe();
   await actionAtEnd();
+  await widthMinimum();
 } finally { await browser.close(); server.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);

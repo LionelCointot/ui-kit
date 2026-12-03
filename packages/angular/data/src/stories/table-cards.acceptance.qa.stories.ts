@@ -201,11 +201,18 @@ const WIDE_COLUMNS:readonly LcTableColumn<Row>[] = [
  */
 @Component({
   selector: 'lc-qa-table-cards-action',
-  imports: [LcTableComponent, LcCellDirective, LcCardTitleDirective, LcCardActionDirective, LcButtonComponent],
+  imports: [LcTableComponent, LcCellDirective, LcCardTitleDirective, LcCardActionDirective, LcButtonComponent, LcFormFieldComponent, LcInputDirective],
   template: `
     <div id="qa-wrap" [style.width.px]="width()">
-      <lc-table cards [selectable]="select()" caption="Lignes" [data]="rows" [columns]="columns" [trackBy]="trackBy" [selection]="selection()" (selectionChange)="selection.set($event)">
+      <lc-table [cards]="cards()" [selectable]="select()" caption="Lignes" [data]="rows" [columns]="columns" [trackBy]="trackBy" [selection]="selection()" (selectionChange)="selection.set($event)">
         <ng-template lcCardTitle let-row><span class="title">{{ row.title }}</span></ng-template>
+        @if (fields()) {
+          <ng-template lcCell="name" let-row><lc-form-field label="Nom"><input lcInput [value]="row.name" /></lc-form-field></ng-template>
+          <ng-template lcCell="value" let-row><lc-form-field label="Valeur"><input lcInput [value]="row.value" /></lc-form-field></ng-template>
+          <ng-template lcCell="note" let-row><lc-form-field label="Note"><input lcInput [value]="row.note" /></lc-form-field></ng-template>
+          <ng-template lcCell="detail" let-row><lc-form-field label="Détail"><input lcInput [value]="row.detail" /></lc-form-field></ng-template>
+          <ng-template lcCell="title" let-row><lc-form-field label="Titre"><input lcInput [value]="row.title" /></lc-form-field></ng-template>
+        }
         @if (action()) {
           <ng-template lcCell="remove" lcCardAction let-row><button lcButton type="button" [attr.aria-label]="'Retirer ' + row.title">Retirer</button></ng-template>
         } @else {
@@ -217,6 +224,8 @@ const WIDE_COLUMNS:readonly LcTableColumn<Row>[] = [
 class QaTableCardsActionComponent {
   readonly action = input(true);
   readonly select = input(false);
+  readonly cards = input(true);
+  readonly fields = input(false);
   protected readonly width = signal(1280);
   protected readonly selection = signal<ReadonlySet<unknown>>(new Set());
   protected readonly rows = [1, 2, 3].map((n) => row(n));
@@ -252,5 +261,9 @@ export const NoCards: StoryObj = { render: () => ({ template: '<lc-qa-table-card
 export const ActionNotLast: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [select]="true" />' }) };
 /** CA-55 : même harnais sans `lcCardAction` (l'ordre des cellules reste celui de `columns`). */
 export const ActionNone: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [action]="false" />' }) };
+/** CA-56 : cinq champs de saisie à `width` déclarée (12rem), plus l'action ; cartes. */
+export const WidthMinimum: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [fields]="true" />' }) };
+/** CA-56 : même harnais sans `cards`. */
+export const WidthMinimumNoCards: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [fields]="true" [cards]="false" />' }) };
 /** Sans gabarit de résumé, aucune ligne repliée au départ. */
 export const NoSummary: StoryObj = { render: () => ({ template: `<lc-qa-table-cards-rich [summary]="false" [collapsedAtStart]="[]" />` }) };
