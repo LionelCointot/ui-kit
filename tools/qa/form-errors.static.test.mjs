@@ -90,10 +90,10 @@ test('CA-15 le catalogue décrit lcShake et la directive (npm run catalogue:buil
   assert.match(catalogue, /lcShake|lc-shake/);
 });
 
-test('CA-16 une story « Erreur à la validation » : lc-card repliable, lc-table en cartes, bouton « Valider », sous form[formRoot]', () => {
+test('CA-16 une story « On submit » : lc-card repliable, lc-table en cartes, bouton « Valider », sous form[formRoot]', () => {
   const stories = walk(angular).filter((f) => /\.stories\.ts$/.test(f) && !/\.qa\.stories\.ts$/.test(f));
-  const file = stories.find((f) => /name:\s*['"]Erreur à la validation['"]/.test(readFileSync(f, 'utf8')));
-  assert.ok(file, 'aucune story nommée « Erreur à la validation » (propriété name)');
+  const file = stories.find((f) => /name:\s*['"]On submit['"]/.test(readFileSync(f, 'utf8')));
+  assert.ok(file, 'aucune story nommée « On submit » (propriété name)');
   const src = readFileSync(file, 'utf8');
   assert.match(src, /<lc-card[^>]*\bcollapsible\b/);
   assert.match(src, /<lc-table[^>]*\bcards\b/);
