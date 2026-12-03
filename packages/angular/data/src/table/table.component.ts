@@ -107,6 +107,7 @@ let nextId = 0;
                           <ng-container [ngTemplateOutlet]="title.template" [ngTemplateOutletContext]="{ $implicit: item.row }" />
                         }
                       </span>
+                      <span class="lc-table__card-needs-fix">{{ labels.tableCardNeedsFix }}</span>
                       @if (cardSummary(); as summary) {
                         <span class="lc-table__card-summary">
                           <ng-container [ngTemplateOutlet]="summary.template" [ngTemplateOutletContext]="{ $implicit: item.row }" />

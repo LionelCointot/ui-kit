@@ -1233,3 +1233,48 @@ lc-form-field [lcSuffix] {
     text-indent: 0;
   }
 }
+
+/* lc-table avec `cards` : ce qui vise le contenu des gabarits de l'application (libellés de `lc-form-field`, `aria-invalid`, bouton d'action) ne peut pas
+   vivre dans la feuille du composant (encapsulation). Les requêtes portent le nom du conteneur, l'hôte de `lc-table`. */
+@container lc-table (width >= 50rem) {
+  /* Tableau : le libellé de chaque champ est masqué à l'œil et reste son nom accessible (déclarations de `lc-visually-hidden`). */
+  lc-table.lc-table--cards .lc-form-field__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@container lc-table (width < 50rem) {
+  /* Carte qui contient un champ en erreur : le filet fin laisse la place à un contour intérieur plus épais (la hauteur ne change pas, l'ombre de relief reste). */
+  lc-table.lc-table--cards .lc-table__row:has([aria-invalid='true']) {
+    outline: var(--lc-sys-border-width-thick) solid var(--lc-sys-color-error);
+    outline-offset: calc(var(--lc-sys-border-width-thick) * -1);
+    box-shadow: var(--lc-sys-shadow-1);
+  }
+
+  /* Mention « à corriger » : absente du nom du bouton de repli tant qu'aucun champ n'est en erreur, masquée à l'œil et lue ensuite. */
+  lc-table.lc-table--cards .lc-table__row:has([aria-invalid='true']) .lc-table__card-needs-fix {
+    display: inline;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Action à icône seule : la boîte de son icône (pas celle du bouton) tombe sur le bord droit des champs. */
+  lc-table.lc-table--cards .lc-table__card-action .lc-button--icon-only {
+    margin-inline-end: calc((var(--lc-sys-control-height-md) - var(--lc-sys-icon-size-md)) / -2);
+  }
+}

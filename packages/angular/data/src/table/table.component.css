@@ -279,11 +279,22 @@ th[aria-sort] .lc-table__sort-icon {
   :host(.lc-table--cards.lc-table--sticky-header.lc-table--selectable) thead .lc-table__card-header + * + * {
     z-index: 3;
   }
+
+  /* Cellules de saisie : alignées en haut (une raison d'erreur agrandit la ligne sans déplacer les autres champs), texte à la ligne, pas de fond de survol. */
+  :host(.lc-table--cards) td {
+    vertical-align: top;
+    white-space: normal;
+  }
+
+  :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
+    background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+  }
 }
 
-/* Barre du bouton « Tout replier / Tout déplier » et titre de colonne d'une cellule sans gabarit : cartes seulement. */
+/* Barre du bouton « Tout replier / Tout déplier », titre de colonne d'une cellule sans gabarit, mention « à corriger » (ui-angular.css) : cartes seulement. */
 .lc-table__cards-bar,
-.lc-table__cell-label {
+.lc-table__cell-label,
+.lc-table__card-needs-fix {
   display: none;
 }
 
@@ -335,7 +346,8 @@ th[aria-sort] .lc-table__sort-icon {
     min-block-size: var(--lc-button-hit-size, 44px);
   }
 
-  :host(.lc-table--cards) .lc-table__row {
+  :host(.lc-table--cards) .lc-table__row,
+  :host(.lc-table--cards) .lc-table__skeleton-row {
     box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
@@ -348,8 +360,39 @@ th[aria-sort] .lc-table__sort-icon {
     box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-shadow-1);
   }
 
-  :host(.lc-table--cards) .lc-table__row--collapsed {
+  :host(.lc-table--cards) .lc-table__row--collapsed,
+  :host(.lc-table--cards) .lc-table__skeleton-row {
     padding-block-end: var(--lc-sys-space-2);
+  }
+
+  /* Squelette : la surface et la hauteur d'une carte repliée sans résumé. État vide : le message en bloc, sans surface. */
+  :host(.lc-table--cards) .lc-table__skeleton-row > td {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-block-size: var(--lc-button-hit-size, 44px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  :host(.lc-table--cards) .lc-table__empty,
+  :host(.lc-table--cards) .lc-table__empty > td {
+    display: block;
+    border: 0;
+    background: transparent;
+  }
+
+  /* Pas de fond de survol : ni sur la carte ni sur ses cellules. */
+  :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
+    background-color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    :host(.lc-table--cards) .lc-table__row,
+    :host(.lc-table--cards) .lc-table__skeleton-row {
+      border: var(--lc-sys-border-width-thin) solid CanvasText;
+    }
   }
 
   /* Un champ : sa largeur de colonne (posée en ligne sur la cellule) sert de base, 160 px par défaut ; il s'étire pour remplir sa rangée. */
@@ -390,15 +433,21 @@ th[aria-sort] .lc-table__sort-icon {
     display: block;
   }
 
+  /* Le tracé du chevron (pas sa boîte) se cale sur le bord gauche des champs : la boîte recule de la marge propre du tracé (5/24 de l'icône), et l'espace
+     tracé → titre vaut celui du bord de la carte → tracé (space-4). Le bouton a space-2 de marge interne à gauche (fond et anneau décollés du chevron),
+     compensée par une marge négative égale, et autant à droite. */
   .lc-table__card-toggle {
+    --_trace-margin: calc(var(--lc-sys-icon-size-md) * 5 / 24);
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    column-gap: var(--lc-sys-space-2);
+    column-gap: calc(var(--lc-sys-space-4) - var(--_trace-margin));
     flex: 1 1 0;
     min-inline-size: 0;
     min-block-size: var(--lc-button-hit-size, 44px);
-    padding: 0;
+    margin-inline-start: calc(var(--lc-sys-space-2) * -1);
+    padding: 0 var(--lc-sys-space-2);
     border: 0;
     border-radius: var(--lc-sys-radius-sm);
     background: transparent;
@@ -406,6 +455,17 @@ th[aria-sort] .lc-table__sort-icon {
     font: inherit;
     text-align: start;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .lc-table__card-toggle:hover {
+      background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+    }
+  }
+
+  .lc-table__card-toggle:active {
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
   }
 
   .lc-table__card-toggle:focus-visible {
@@ -414,7 +474,9 @@ th[aria-sort] .lc-table__sort-icon {
   }
 
   .lc-table__card-chevron {
+    --lc-icon-size: var(--lc-sys-icon-size-md);
     grid-row: 1 / span 2;
+    margin-inline-start: calc(var(--_trace-margin) * -1);
   }
 
   .lc-table__card-title,
