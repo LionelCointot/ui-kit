@@ -1,13 +1,15 @@
 // docs/specs/2026-12-cartes-repliables-dans-le-tableau.md, CA-47 (statique, section 9) : aucune couleur, taille ni durée en dur dans les feuilles des cartes de lc-table (le seuil 50rem de la requête de conteneur excepté),
 // la requête porte le nom du conteneur, et la classe `lc-form-field__label` que la feuille globale vise existe toujours. `tools/qa/entrypoint-imports.test.mjs` couvre les imports entre points d'entrée.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 const root = resolve(import.meta.dirname, '../..');
 const read = (file) => readFileSync(join(root, 'packages/angular', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const table = read('data/src/table/table.component.css');
+// Les feuilles des cartes de lc-table : table.component.css et, une fois les styles sortis, table-cards.css (absente = ignorée).
+const sheet = (file) => (existsSync(join(root, 'packages/angular', file)) ? read(file) : '');
+const sheets = { 'table.component.css': sheet('data/src/table/table.component.css'), 'table-cards.css': sheet('data/src/table/table-cards.css') };
 const global = read('styles/ui-angular.css');
 
 /** Fin du bloc dont l'accolade ouvrante est en i. */
@@ -30,13 +32,13 @@ const assertPrelude = (block) => {
   assert.deepEqual(literals(prelude.replace(/\b50rem\b/g, '')), [], prelude);
 };
 
-test('CA-47 table.component.css : aucune couleur, taille ni durée en dur (0px, 1px et le repli 44px de la cible tactile exceptés)', () => {
-  assert.deepEqual(literals(body(table)), []);
+test('CA-47 feuilles des cartes de lc-table : aucune couleur, taille ni durée en dur (0px, 1px et le repli 44px de la cible tactile exceptés)', () => {
+  for (const [name, css] of Object.entries(sheets)) assert.deepEqual(literals(body(css)), [], name);
 });
 
-test('CA-47 table.component.css : la requête de conteneur porte le nom lc-table et le seuil 50rem', () => {
-  const blocks = containers(table);
-  assert.ok(blocks.length > 0, 'aucun @container lc-table dans table.component.css');
+test('CA-47 feuilles des cartes de lc-table : chaque requête de conteneur porte le nom lc-table et le seuil 50rem, et il y en a au moins une', () => {
+  const blocks = Object.values(sheets).flatMap(containers);
+  assert.ok(blocks.length > 0, 'aucun @container lc-table dans table.component.css ni table-cards.css');
   for (const block of blocks) assertPrelude(block);
 });
 
