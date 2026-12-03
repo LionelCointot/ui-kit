@@ -43,6 +43,12 @@ async function openStory(browser, base, id, theme, options = {}, withProbe = fal
   return { page, context, errors };
 }
 
+/** Exceptions `color-contrast` par story et par sélecteur (les autres règles restent actives sur ces nœuds). `.lc-theme-contrast__sample` (« Aa », aria-hidden) montre la paire de couleurs évaluée, parfois à un seuil de 3:1 (contraste non textuel) : échantillon décoratif qui illustre, exempté par WCAG 1.4.3 (texte décoratif) ; écart noté dans 2026-11-theme-builder.md §13. */
+const AXE_CONTRAST_EXEMPT = {
+  'tools-theme-builder-parts--contrast-report': ['.lc-theme-contrast__sample'],
+  'tools-theme-builder--playground': ['.lc-theme-contrast__sample'],
+};
+
 async function axeRun(browser, base, entries) {
   let failures = 0;
   for (const [id, title] of entries) {
@@ -61,7 +67,8 @@ async function axeRun(browser, base, entries) {
         }
         await settled(page).catch(() => errors.push('animations finies encore en cours après 15 s'));
       }
-      const result = await page.evaluate(async () => {
+      const exempt = AXE_CONTRAST_EXEMPT[id] ?? [];
+      const result = await page.evaluate(async (exempt) => {
         // L'addon a11y de Storybook peut avoir son propre axe.run en cours (sous charge) : attendre qu'il finisse.
         let run;
         for (let i = 0; !run; i += 1) {
@@ -72,8 +79,10 @@ async function axeRun(browser, base, entries) {
             await new Promise((r) => setTimeout(r, 200));
           }
         }
-        return run.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length, target: violation.nodes[0]?.target?.join(' '), summary: violation.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' | ') }));
-      });
+        const exemptNode = (violation, node) => violation.id === 'color-contrast' && exempt.some((selector) => document.querySelector(node.target.join(' '))?.matches(selector));
+        for (const violation of run.violations) violation.nodes = violation.nodes.filter((node) => !exemptNode(violation, node));
+        return run.violations.filter((violation) => violation.nodes.length > 0).map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length, target: violation.nodes[0]?.target?.join(' '), summary: violation.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' | ') }));
+      }, exempt);
       const ok = result.length === 0 && errors.length === 0;
       if (!ok) failures += 1;
       console.log(`${ok ? 'OK ' : 'KO '} ${theme.padEnd(7)} ${id}${ok ? '' : `\n     ${JSON.stringify(result)}${errors.length ? ` erreurs page: ${errors.join(' ; ')}` : ''}`}`);
