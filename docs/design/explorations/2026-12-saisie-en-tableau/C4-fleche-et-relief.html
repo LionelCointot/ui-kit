@@ -20,7 +20,7 @@
   /* La flèche reste la couleur du texte, comme le chevron de lc-kpi-card (aucune règle de couleur dans le kit). */
   .carte .chev{color:inherit}
   /* Carte sans lien : un <div>, ni flèche, ni soulèvement, ni focus ; seulement le filet. */
-  .carte:not(a){box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-line);cursor:default}
+  .carte:not(a){grid-template-columns:auto minmax(0,1fr);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-line);cursor:default}
   /* État « survol » forcé par une classe pour la capture : même effet que `.lc-lift:hover` du kit. */
   .coque.is-survol{transform:translateY(var(--lc-lift-offset))}
 </style>
@@ -36,7 +36,7 @@
   // Une carte sans lien est un <div> sans coque.
   const SANS_LIEN = 'Affichage';
   const carteC4 = (c, cls = '') => c.titre === SANS_LIEN
-    ? `<div class="carte"><span class="ico">${ic(c.ic, 'grand')}</span><span class="corps"><h3>${c.titre}</h3><p>${c.texte}</p></span><span class="droite"></span></div>`
+    ? `<div class="carte"><span class="ico">${ic(c.ic, 'grand')}</span><span class="corps"><h3>${c.titre}</h3><p>${c.texte}</p></span></div>`
     : `<div class="coque lc-lift${cls.includes('is-survol') ? ' is-survol' : ''}">${carte(c, { chevron: true, cls: cls.replace('is-survol', '') })}</div>`;
   const ex = GROUPES[0].cartes[1];
   document.getElementById('etats').innerHTML = [['Au repos', ''], ['Survol : la carte se lève', 'is-survol'], ['Focus clavier : contour du kit, sans soulèvement', 'is-focus']]
