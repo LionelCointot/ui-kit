@@ -1,6 +1,6 @@
-// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-56.
+// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-57.
 //   node tools/qa/table-cards-browser.mjs        (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction)
-// Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa` ; ActionNotLast, ActionNone : harnais de CA-55, six colonnes de 12rem, action déclarée en deuxième ; WidthMinimum, WidthMinimumNoCards : le même avec des champs de saisie, CA-56).
+// Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa` ; ActionNotLast, ActionNone : harnais de CA-55, six colonnes de 12rem, action déclarée en deuxième ; WidthMinimum, WidthMinimumNoCards : le même avec des champs de saisie, CA-56 ; ActionSmall, ActionMedium, ActionMenu : harnais de CA-57, action seule petite, moyenne, menu).
 // Écrit AVANT le code : rouge attendu tant que le mode `cards` n'existe pas. Seul prise sur le DOM : le contrat de structure de la spec (5.3) ; les éléments du harnais (`.title`, `#qa-card`) sont les siens.
 // Mouvement (section 9) : `Element.prototype.animate` est enveloppé avant le chargement ; pendant un clic « tenu » (Q.hold), toute animation créée est mise en pause aussitôt et son `currentTime` est posé par le script.
 // « Animation de la ligne » = créée sur la ligne `.lc-table__row` avec une image clé `height`. Limites : Chromium seulement (WebKit : non vérifié) ; le geste tactile n'est pas essayé.
@@ -1039,6 +1039,62 @@ async function widthMinimum() {
   });
 }
 
+// ---------- actions de ligne petites : CA-57 (D16) ----------
+const SMALL = 'qa-data-table-cards--action-small', MEDIUM = 'qa-data-table-cards--action-medium', MENU = 'qa-data-table-cards--action-menu';
+async function smallAction() {
+  /** Table à 900 px : hauteur de chaque ligne, centre vertical du bouton d'action et du champ « Nom » de la ligne, position de la cellule d'action. */
+  const table = async (c, id) => {
+    const page = await open(c, id, { width: 900 });
+    const m = await page.evaluate(async () => {
+      await Q.raf();
+      const rows = Q.rows();
+      return {
+        thead: getComputedStyle(document.querySelector('lc-table thead')).display,
+        rows: rows.map((row) => { const td = row.querySelector('td.lc-table__cell--card-action'), b = Q.r(td?.querySelector('button')), f = Q.r(row.querySelector('input')); return { h: row.getBoundingClientRect().height, btn: b?.cy, btnH: b?.h, field: f?.cy, sticky: td && getComputedStyle(td).position, err: !!row.querySelector('.lc-form-field__error, [role=alert]') }; }),
+      };
+    });
+    await page.close();
+    return m;
+  };
+  const cards = async (c, id) => {
+    const page = await open(c, id, { width: 390 });
+    const m = await page.evaluate(async () => { await Q.raf(); const rows = Q.rows(); return { display: getComputedStyle(rows[0]).display, icons: rows.map((row) => Q.r(row.querySelector('td.lc-table__card-header .lc-table__card-action lc-icon'))?.right) }; });
+    await page.close();
+    return m;
+  };
+  await withCtx('CA-57 tableau', DESK, async (c) => {
+    const s = await table(c, SMALL), m = await table(c, MEDIUM);
+    for (const [label, t] of [['petit', s], ['moyen', m]]) {
+      check(`CA-57 à 900 px (précondition, bouton ${label}) : présentation tableau, trois lignes, la cellule d'action est collante, la ligne 2 est plus haute que la ligne 1 (message d'erreur)`, t.thead !== 'none' && t.rows.length === 3 && t.rows.every((r) => r.sticky === 'sticky') && t.rows[1].h > t.rows[0].h + 4, j(t));
+      for (const k of [0, 1]) check(`CA-57 en tableau, bouton ${label}, ligne ${k + 1}${k ? ' avec un champ en erreur' : ''} : le milieu vertical du bouton est celui du champ (1 px près)`, near(t.rows[k].btn, t.rows[k].field), j(t.rows[k]));
+    }
+    check('CA-57 en tableau : avec le petit bouton, aucune ligne n\'est plus haute qu\'avec un bouton moyen (1 px près)', s.rows.length === 3 && s.rows.every((r, k) => r.h <= m.rows[k].h + 1), j({ petit: s.rows.map((r) => r.h), moyen: m.rows.map((r) => r.h) }));
+    check('CA-57 en tableau (témoin) : le petit bouton est plus petit que le moyen', s.rows[0].btnH < m.rows[0].btnH, j({ petit: s.rows[0].btnH, moyen: m.rows[0].btnH }));
+  });
+  await withCtx('CA-57 cartes', DESK, async (c) => {
+    const s = await cards(c, SMALL), m = await cards(c, MEDIUM);
+    check('CA-57 en cartes (390 px) : le bord droit de la boîte de l\'icône est le même avec le petit bouton et avec un bouton moyen (1 px près)', s.display === 'flex' && m.display === 'flex' && s.icons.length === 3 && s.icons.every((x, k) => near(x, m.icons[k])), j({ petit: s.icons, moyen: m.icons }));
+  });
+  for (const [label, width] of [['en tableau (cellule collante, 900 px)', 900], ['en cartes (tête de carte, 390 px)', 390]]) {
+    await withCtx(`CA-57 menu ${label}`, DESK, async (c) => {
+      const page = await open(c, MENU, { width });
+      const trigger = page.getByRole('button', { name: 'Autres actions Ligne 1' });
+      await trigger.click();
+      await page.getByRole('menu').waitFor({ timeout: 3000 }).catch(() => undefined);
+      const o = await page.evaluate(() => {
+        const items = [...document.querySelectorAll('[role=menu] button[lcMenuItem], [role=menu] [role=menuitem]')];
+        const at = (el) => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === el || el.contains(t)); };
+        return { open: !!document.querySelector('[role=menu]'), n: items.length, visible: items.every((i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0 && i.checkVisibility(); }), hit: items.every(at) };
+      });
+      check(`CA-57 menu ${label} : un clic sur le déclencheur seul ouvre le menu, ses deux items sont visibles et reçoivent le clic`, o.open && o.n === 2 && o.visible && o.hit, j(o));
+      await page.getByRole('menuitem', { name: 'Renommer' }).click({ timeout: 3000 }).catch(() => undefined);
+      const picked = await page.evaluate(() => window.__qa.picked);
+      check(`CA-57 menu ${label} : un clic sur un item produit son effet`, picked.join() === 'r1:renommer', j(picked));
+      await page.close();
+    });
+  }
+}
+
 try {
   await presentation();
   await motion();
@@ -1050,6 +1106,7 @@ try {
   await axe();
   await actionAtEnd();
   await widthMinimum();
+  await smallAction();
 } finally { await browser.close(); server.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);

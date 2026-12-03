@@ -5,6 +5,7 @@ import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, type LcSort, type LcTableColumn } from '@lionelcointot/ui-angular/data';
 import { LcComboboxComponent, LcFormFieldComponent, LcInputDirective } from '@lionelcointot/ui-angular/forms';
 import { LcCardComponent, LcCardHeaderComponent } from '@lionelcointot/ui-angular/layout';
+import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective } from '@lionelcointot/ui-angular/navigation';
 
 interface Row { id: string; title: string; summary: string; name: string; value: string; note: string; detail: string }
 const row = (n: number, text = `Texte ${n}`): Row => ({ id: `r${n}`, title: `Ligne ${n}`, summary: `Résumé ${n}`, name: text, value: String(n), note: `Note ${n}`, detail: `Détail ${n}` });
@@ -241,10 +242,59 @@ class QaTableCardsActionComponent {
   }
 }
 
+/**
+ * Harnais de CA-57 (D16) : trois champs de 16rem (plus larges que 900 px : la cellule d'action est collante) et une action ; la ligne 2 a un champ en erreur (message affiché, ligne plus haute).
+ * `kind` : `small` (icône seule `small`), `medium` (icône seule moyenne, témoin), `menu` (déclencheur de menu `small` seul, avec deux items). `window.__qa` : `setWidth(px)`, `picked` (items cliqués).
+ */
+@Component({
+  selector: 'lc-qa-table-cards-small',
+  imports: [LcTableComponent, LcCellDirective, LcCardTitleDirective, LcCardActionDirective, LcButtonComponent, LcIconComponent, LcFormFieldComponent, LcInputDirective, LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective],
+  template: `
+    <div id="qa-wrap" [style.width.px]="width()">
+      <lc-table cards caption="Lignes" [data]="rows" [columns]="columns" [trackBy]="trackBy">
+        <ng-template lcCardTitle let-row><span class="title">{{ row.title }}</span></ng-template>
+        <ng-template lcCell="name" let-row><lc-form-field label="Nom" [errors]="row.id === 'r2' ? ['Valeur refusée'] : []"><input lcInput [value]="row.name" /></lc-form-field></ng-template>
+        <ng-template lcCell="value" let-row><lc-form-field label="Valeur"><input lcInput [value]="row.value" /></lc-form-field></ng-template>
+        <ng-template lcCell="note" let-row><lc-form-field label="Note"><input lcInput [value]="row.note" /></lc-form-field></ng-template>
+        <ng-template lcCell="remove" lcCardAction let-row>
+          @switch (kind()) {
+            @case ('medium') { <button lcButton iconOnly fillMode="flat" themeColor="neutral" type="button" [attr.aria-label]="'Retirer ' + row.title"><lc-icon name="trash-2" /></button> }
+            @case ('menu') {
+              <button lcButton iconOnly fillMode="flat" themeColor="neutral" size="small" type="button" [lcMenuTriggerFor]="menu" [attr.aria-label]="'Autres actions ' + row.title"><lc-icon name="ellipsis-vertical" /></button>
+              <lc-menu #menu ariaLabel="Autres actions">
+                <button lcMenuItem (click)="pick(row.id + ':renommer')">Renommer</button>
+                <button lcMenuItem (click)="pick(row.id + ':supprimer')">Supprimer</button>
+              </lc-menu>
+            }
+            @default { <button lcButton iconOnly fillMode="flat" themeColor="neutral" size="small" type="button" [attr.aria-label]="'Retirer ' + row.title"><lc-icon name="trash-2" /></button> }
+          }
+        </ng-template>
+      </lc-table>
+    </div>`,
+})
+class QaTableCardsSmallComponent {
+  readonly kind = input<'small' | 'medium' | 'menu'>('small');
+  protected readonly width = signal(900);
+  protected readonly rows = [1, 2, 3].map((n) => row(n));
+  protected readonly columns: readonly LcTableColumn<Row>[] = [
+    { id: 'name', header: 'Nom', width: '16rem', value: (r) => r.name },
+    { id: 'value', header: 'Valeur', width: '16rem', value: (r) => r.value },
+    { id: 'note', header: 'Note', width: '16rem', value: (r) => r.note },
+    { id: 'remove', header: 'Action', value: () => '' },
+  ];
+  protected readonly trackBy = (r: Row) => r.id;
+  private readonly picked: string[] = [];
+
+  constructor() {
+    (window as unknown as { __qa: unknown }).__qa = { setWidth: (px: number) => this.width.set(px), picked: this.picked };
+  }
+  protected pick(value: string): void { this.picked.push(value); }
+}
+
 const meta: Meta = {
   title: 'QA/Data/Table cards',
   tags: ['!autodocs'],
-  decorators: [moduleMetadata({ imports: [QaTableCardsComponent, QaTableCardsRichComponent, QaTableCardsActionComponent]})],
+  decorators: [moduleMetadata({ imports: [QaTableCardsComponent, QaTableCardsRichComponent, QaTableCardsActionComponent, QaTableCardsSmallComponent]})],
 };
 export default meta;
 
@@ -266,5 +316,11 @@ export const ActionNone: StoryObj = { render: () => ({ template: '<lc-qa-table-c
 export const WidthMinimum: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [fields]="true" />' }) };
 /** CA-56 : même harnais sans `cards`. */
 export const WidthMinimumNoCards: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [fields]="true" [cards]="false" />' }) };
+/** CA-57 : action seule, icône seule `small`, la ligne 2 a un champ en erreur. */
+export const ActionSmall: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-small />' }) };
+/** CA-57 : même harnais, icône seule de taille moyenne (témoin de comparaison). */
+export const ActionMedium: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-small kind="medium" />' }) };
+/** CA-57 : même harnais, déclencheur de menu `small` seul. */
+export const ActionMenu: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-small kind="menu" />' }) };
 /** Sans gabarit de résumé, aucune ligne repliée au départ. */
 export const NoSummary: StoryObj = { render: () => ({ template: `<lc-qa-table-cards-rich [summary]="false" [collapsedAtStart]="[]" />` }) };

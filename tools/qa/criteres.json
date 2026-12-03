@@ -1393,6 +1393,9 @@
    "CA-56 à 900 px avec cards : la page ne défile pas en largeur",
    "CA-56 à 900 px sans cards (précondition) : présentation tableau et titres à width déclarée",
    "CA-56 à 900 px sans cards : la largeur minimale calculée des titres est celle d'aujourd'hui (0px mesuré : aucune largeur minimale posée)",
+   "CA-57 en cartes (390 px) : le bord droit de la boîte de l'icône est le même avec le petit bouton et avec un bouton moyen (1 px près)",
+   "CA-57 en tableau (témoin) : le petit bouton est plus petit que le moyen",
+   "CA-57 en tableau : avec le petit bouton, aucune ligne n'est plus haute qu'avec un bouton moyen (1 px près)",
    "CA-6 en tableau : l'action est dans sa colonne, sa boîte incluse dans celle de sa cellule",
    "CA-6 en tableau : la tête de carte a un display calculé none dans chaque ligne et dans la rangée de titres",
    "CA-6 en tableau : le bord gauche de la cellule affichée de rang k de chaque ligne est celui du titre affiché de rang k",
@@ -1415,7 +1418,11 @@
    "CA-55 à 900 px ${…} : le titre de la colonne d'action a un position calculé sticky et un inset-inline-end de 0",
    "CA-56 ${…} : la boîte de chaque libellé de champ masqué est dans la boîte de sa cellule (2 px près)",
    "CA-56 ${…} : la page ne défile pas en largeur",
-   "CA-56 à 800 px dans une fenêtre de 900 px, ${…} : présentation tableau, la zone défile en largeur et le tableau a des libellés (précondition)"
+   "CA-56 à 800 px dans une fenêtre de 900 px, ${…} : présentation tableau, la zone défile en largeur et le tableau a des libellés (précondition)",
+   "CA-57 en tableau, bouton ${…}, ligne ${…}${…} : le milieu vertical du bouton est celui du champ (1 px près)",
+   "CA-57 menu ${…} : un clic sur le déclencheur seul ouvre le menu, ses deux items sont visibles et reçoivent le clic",
+   "CA-57 menu ${…} : un clic sur un item produit son effet",
+   "CA-57 à 900 px (précondition, bouton ${…}) : présentation tableau, trois lignes, la cellule d'action est collante, la ligne 2 est plus haute que la ligne 1 (message d'erreur)"
   ]
  },
  "table-snap-browser.mjs": {
