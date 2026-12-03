@@ -25,7 +25,7 @@
 **Propositions du designer dans T4, pas des demandes de l'utilisateur** (à lui faire valider sur le dessin) : le bouton unique « Tout replier / Tout déplier » ; la pastille « À corriger » et le contour sur une carte en erreur ; le contenu du résumé d'une carte repliée (désignation · quantité).
 
 **Questions encore ouvertes, à poser une à la fois** :
-- Sujet 1 : **place du chevron de repli** (l'utilisateur trouve « un peu moche » le chevron à gauche du titre de T4 ; proposé : à droite, à côté de la corbeille, comme dans T3 ; en attente de sa réponse) ; à l'enregistrement, une carte repliée qui contient une erreur s'ouvre-t-elle d'office (recommandé) ; une ligne ajoutée arrive-t-elle ouverte ; total toujours visible ou en bas de liste.
+- Sujet 1 : **place du chevron de repli** (l'utilisateur trouve « un peu moche » le chevron à gauche du titre de T4 ; puis : « le chevron devrait être un peu plus centré parce que la distance entre le chevron et le texte et le chevron avec la bordure de la carte n'est pas équidistante. » ; deux corrections dessinées et montrées, **à choisir** : T4b, chevron à droite après la corbeille ; T4c, chevron à gauche à 20 px de chaque côté) ; à l'enregistrement, une carte repliée qui contient une erreur s'ouvre-t-elle d'office (recommandé) ; une ligne ajoutée arrive-t-elle ouverte ; total toujours visible ou en bas de liste.
 - Sujet 2 : icônes sans texte sur grand écran pour « Déposer » et « Remplacer », ou mot écrit partout (**posée, sans réponse**) ; fichier refusé = « Manquant » avec la raison, ou état « Refusé ».
 - Sujet 3 : le compteur dit-il ce qu'il compte.
 
