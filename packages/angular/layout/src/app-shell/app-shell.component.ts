@@ -181,6 +181,9 @@ export class LcAppShellComponent {
     const root = doc.documentElement;
     effect(() => root.classList.toggle('lc-has-tabbar', this.hasTabbar() && !this.nav.tabbarHidden()));
     destroyRef.onDestroy(() => root.classList.remove('lc-has-tabbar'));
+    // Le menu en tiroir montre ses sous-rubriques niveau par niveau : `lc-nav-list` lit cet état dans le registre.
+    effect(() => this.registry.drawer.set(this.isDrawer()));
+    destroyRef.onDestroy(() => this.registry.drawer.set(false));
     effect(() => {
       if (isDevMode() && lcPrimaryEntries(this.registry.items()).length > LC_TABBAR_MAX_TABS) {
         console.warn(`lc-app-shell : la barre d'onglets affiche les ${LC_TABBAR_MAX_TABS} premières rubriques « primary » ; les suivantes ne sont que dans le tiroir.`);

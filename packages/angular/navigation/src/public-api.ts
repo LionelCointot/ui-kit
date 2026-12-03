@@ -7,6 +7,7 @@ export * from './stepper/stepper.component';
 export * from './stepper/step-action.directive';
 export * from './nav-list/nav-list.component';
 export * from './nav-list/nav-item.component';
+export type { LcNavSubItem, LcNavSubItemContext } from './nav-list/nav-sub.model';
 export * from './nav-group/nav-group.component';
 export * from './menu/menu.component';
 export * from './menu/menu-item.component';

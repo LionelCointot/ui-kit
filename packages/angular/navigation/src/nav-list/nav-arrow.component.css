@@ -1,0 +1,46 @@
+/*
+ * Superposé à la fin de la rangée de sa rubrique, sans ajouter une ligne à la colonne de la liste : la marge négative reprend la hauteur de la rangée
+ * et l'écart (`gap`) de la colonne, que la liste et le groupe fixent à `--lc-sys-space-1`.
+ */
+:host {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  align-self: flex-end;
+  flex: none;
+  inline-size: var(--lc-sys-control-height-md);
+  block-size: var(--lc-sys-control-height-md);
+  margin-block-start: calc(-1 * (var(--lc-sys-control-height-md) + var(--lc-sys-space-1)));
+  padding: 0;
+  border: 0;
+  border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
+  background: transparent;
+  color: var(--lc-sys-color-on-surface);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :host(:hover) {
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  }
+}
+
+:host(:focus-visible) {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: var(--lc-sys-focus-ring-offset);
+}
+
+/* Fond opaque quand le bouton recouvre une rubrique en menu réduit : il reste lisible au focus. */
+:host(.lc-nav-item__arrow--hidden:focus-visible) {
+  background: var(--lc-sys-color-surface-raised);
+}
+
+/*
+ * Menu réduit : masqué par rognage, jamais par `display: none` (le CDK mesure sa boîte pour placer le panneau, et Tab doit l'atteindre).
+ * Sans événement de pointeur tant qu'il n'a pas le focus : il ne cache pas la rubrique sous lui.
+ */
+:host(.lc-nav-item__arrow--hidden:not(:focus-visible)) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}

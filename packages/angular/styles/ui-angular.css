@@ -553,6 +553,102 @@ lc-form-field [lcSuffix] {
   }
 }
 
+/*
+ * Sous-rubriques du menu latéral (lc-nav-list `subNav="flyout"`) : panneaux en cascade, rendus dans la surcouche du CDK sur la base de `.lc-menu-panel`.
+ * Même hauteur de ligne, même survol et même focus que `lc-menu-item`.
+ */
+.lc-nav-panel {
+  animation: lc-pop-fade var(--lc-sys-duration-fast) var(--lc-sys-easing-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-nav-panel {
+    animation: none;
+  }
+}
+
+/* Menu réduit : le premier panneau rappelle le nom de la rubrique dont l'icône est seule à l'écran. */
+.lc-nav-panel__title {
+  margin: 0;
+  padding: var(--lc-sys-space-2) var(--lc-sys-space-3);
+  color: var(--lc-sys-color-on-surface-muted);
+  font-size: var(--lc-sys-font-size-sm);
+  font-weight: var(--lc-sys-font-weight-semibold);
+}
+
+.lc-nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--lc-sys-control-height-md);
+  padding: 0 var(--lc-sys-space-3);
+  border: 0;
+  border-radius: var(--lc-sys-radius-sm);
+  background: transparent;
+  color: var(--lc-sys-color-on-surface);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Le contenu d'une ligne ne reçoit pas le pointeur : le suivi du CDK (visée, ligne survolée) prend le `mouseout` d'un enfant pour une sortie de la ligne. */
+.lc-nav-sub-item > * {
+  pointer-events: none;
+}
+
+/* Colonne d'icône réservée quand une ligne du niveau a une icône : les libellés restent alignés. */
+.lc-nav-sub-item__icon-gap {
+  flex: none;
+  inline-size: var(--lc-sys-icon-size-md);
+}
+
+.lc-nav-sub-item__label {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Toujours vers la droite, panneau ouvert ou non. */
+.lc-nav-sub-item__arrow {
+  margin-inline-start: auto;
+}
+
+@media (hover: hover) {
+  .lc-nav-sub-item:hover {
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  }
+}
+
+.lc-nav-sub-item:focus-visible {
+  background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: calc(var(--lc-sys-focus-ring-width) * -1);
+}
+
+/* Chemin ouvert : fond léger et libellé gras, distincts du fond coloré de la page en cours. */
+.lc-nav-sub-item--open {
+  background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  font-weight: var(--lc-sys-font-weight-semibold);
+}
+
+.lc-nav-sub-item--active {
+  background: var(--lc-nav-item-active-background, var(--lc-sys-color-primary-container));
+  color: var(--lc-nav-item-active-color, var(--lc-sys-color-on-primary-container));
+}
+
+.lc-nav-sub-item[aria-disabled='true'] {
+  opacity: var(--lc-sys-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .lc-nav-sub-item--active {
+    outline: var(--lc-sys-border-width-thick) solid Highlight;
+  }
+}
+
 /* lc-calendar-panel : le panneau (rôle dialog) vit dans la surcouche CDK, hors du composant. Jetons --lc-calendar-*, repli sur --lc-sys-*. */
 .lc-calendar {
   box-sizing: border-box;

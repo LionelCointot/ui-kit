@@ -29,6 +29,9 @@ export class LcNavRegistry {
    */
   readonly items = computed<readonly LcNavEntry[]>(() => [...this.entries().values()]);
 
+  /** Le menu latéral est dans un tiroir (publié par `lc-app-shell`, faux hors d'un cadre) : les sous-rubriques s'y affichent niveau par niveau, jamais en panneaux flottants. @internal */
+  readonly drawer = signal(false);
+
   constructor() {
     afterEveryRender(() => this.publish(this.entries()));
   }

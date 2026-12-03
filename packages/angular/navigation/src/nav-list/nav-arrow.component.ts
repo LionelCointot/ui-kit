@@ -1,0 +1,141 @@
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input } from '@angular/core';
+import { LC_LABELS, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcNavListComponent } from './nav-list.component';
+import { LC_NAV_SUB_CLOSE_DELAY_MS, LC_NAV_SUB_OPEN_DELAY_MS, LcNavTrigger, lcNavSubWarn } from './nav-sub';
+import type { LcNavSubItem } from './nav-sub.model';
+
+/** Nombre de panneaux racine ouverts dans la page : un panneau déjà ouvert fait ouvrir le suivant sans délai. */
+let openRoots = 0;
+
+/**
+ * Bouton flèche d'une rubrique à sous-rubriques, frère de la rubrique (créé par `lcNavItem`). Il porte le déclencheur du CDK ;
+ * il porte aussi l'ouverture au survol de sa rubrique (150 ms), la fermeture 300 ms après la sortie du pointeur, et Échap quand le focus est ailleurs.
+ * Hors cascade (tiroir, fenêtre étroite), il n'a pas de panneau : son activation ne fait rien.
+ * @internal
+ */
+@Component({
+  selector: 'button[lcNavArrow]',
+  imports: [LcIconComponent],
+  hostDirectives: [LcNavTrigger],
+  template: `<lc-icon name="chevron-right" aria-hidden="true" />`,
+  styleUrl: './nav-arrow.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'lc-nav-item__arrow',
+    '[class.lc-nav-item__arrow--hidden]': 'list.collapsed()',
+    '[attr.aria-label]': 'name()',
+    '(pointerenter)': 'enter($event)',
+    '(pointerleave)': 'leave()',
+    '(keydown.arrowright)': 'openFromKey($event)',
+  },
+})
+export class LcNavArrowComponent {
+  /** Rubrique à laquelle le bouton se superpose. */
+  readonly item = input.required<HTMLElement>();
+  readonly subItems = input.required<readonly LcNavSubItem[]>();
+
+  protected readonly list = inject(LcNavListComponent);
+  private readonly trigger = inject(LcNavTrigger, { self: true });
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly doc = inject(DOCUMENT);
+  private readonly labels = inject(LC_LABELS);
+  private openTimer?: ReturnType<typeof setTimeout>;
+  private closeTimer?: ReturnType<typeof setTimeout>;
+  private listening = false;
+
+  constructor() {
+    const trigger = this.trigger;
+    const self = this;
+    // Contexte du premier panneau, relu à chaque rendu du panneau : les sous-rubriques qui changent pendant qu'il est ouvert s'affichent.
+    trigger.menuData = { get items() { return self.subItems(); }, get title() { return self.rubricLabel(); }, level: 1 };
+    trigger.beforeOpen = () => this.place();
+    effect(() => {
+      lcNavSubWarn(this.subItems());
+      // Panneaux seulement en cascade ; la forme change : tout se ferme.
+      const cascade = this.list.cascade();
+      trigger.menuTemplateRef = cascade ? this.list.panel() : null;
+      if (!cascade) trigger.closeAll();
+    });
+    effect((onCleanup) => {
+      const item = this.item();
+      const onEnter = (event: Event) => this.enter(event as PointerEvent);
+      const onLeave = () => this.leave();
+      item.addEventListener('pointerenter', onEnter);
+      item.addEventListener('pointerleave', onLeave);
+      onCleanup(() => { item.removeEventListener('pointerenter', onEnter); item.removeEventListener('pointerleave', onLeave); });
+    });
+    trigger.opened.subscribe(() => this.listen(true));
+    trigger.closed.subscribe(() => this.listen(false));
+    inject(DestroyRef).onDestroy(() => this.listen(false));
+  }
+
+  protected rubricLabel(): string {
+    return this.item().querySelector('.lc-nav-item__label')?.textContent?.trim() ?? '';
+  }
+
+  protected name(): string {
+    return this.labels.navSubItemsOf(this.rubricLabel());
+  }
+
+  /** Clic sur une rubrique-bouton : ouvre le panneau (et ne le referme jamais). */
+  activate(): void {
+    this.leave();
+    this.trigger.open();
+    this.trigger.focusFirst('mouse');
+  }
+
+  protected openFromKey(event: Event): void {
+    event.preventDefault();
+    this.trigger.open();
+    this.trigger.focusFirst('keyboard');
+  }
+
+  protected enter(event: PointerEvent): void {
+    if (event.pointerType === 'touch') return;
+    clearTimeout(this.openTimer);
+    if (this.trigger.isOpen()) return;
+    if (openRoots > 0) this.trigger.open();
+    else this.openTimer = setTimeout(() => this.trigger.open(), LC_NAV_SUB_OPEN_DELAY_MS);
+  }
+
+  /** Annule l'ouverture au survol en attente. */
+  leave(): void {
+    clearTimeout(this.openTimer);
+  }
+
+  /** Premier panneau : bord gauche au bord droit de la liste, haut aligné sur la rubrique ; à gauche de la liste s'il n'a pas la place à droite. */
+  private place(): void {
+    const arrow = this.host.getBoundingClientRect();
+    const list = this.list.host.nativeElement.getBoundingClientRect();
+    const offsetY = this.item().getBoundingClientRect().top - arrow.top;
+    this.trigger.menuPosition = [
+      { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: list.right - arrow.right, offsetY },
+      { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top', offsetX: list.left - arrow.left, offsetY },
+    ];
+  }
+
+  // Ces écouteurs n'existent que tant qu'un panneau de cette rubrique est ouvert.
+  private readonly onOver = (event: Event) => {
+    clearTimeout(this.closeTimer);
+    const target = event.target as Element;
+    if (this.item().contains(target) || this.host.contains(target) || target.closest?.('.lc-nav-panel')) return;
+    // Un panneau qui a le focus ne disparaît pas sous le pointeur (WCAG 1.4.13).
+    this.closeTimer = setTimeout(() => { if (!this.doc.activeElement?.closest('.lc-nav-panel')) this.trigger.closeAll(); }, LC_NAV_SUB_CLOSE_DELAY_MS);
+  };
+
+  // Échap quand le focus n'est pas dans un panneau ; le CDK ferme un seul niveau et marque l'événement quand le focus y est.
+  private readonly onKey = (event: Event) => {
+    if ((event as KeyboardEvent).key === 'Escape' && !event.defaultPrevented) this.trigger.closeAll();
+  };
+
+  private listen(on: boolean): void {
+    if (on === this.listening) return;
+    this.listening = on;
+    openRoots += on ? 1 : -1;
+    const method = on ? 'addEventListener' : 'removeEventListener';
+    this.doc[method]('pointerover', this.onOver);
+    this.doc[method]('keydown', this.onKey);
+    if (!on) clearTimeout(this.closeTimer);
+  }
+}
