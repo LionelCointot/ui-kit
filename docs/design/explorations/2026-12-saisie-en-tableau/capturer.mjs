@@ -5,17 +5,17 @@ import { dirname, join } from 'node:path';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const pages = {
-  T1: 'T1-libelle-au-dessus', T2: 'T2-grille-deux-colonnes', T3: 'T3-resume-depliable',
+  T1: 'T1-libelle-au-dessus', T2: 'T2-grille-deux-colonnes', T3: 'T3-resume-depliable', T4: 'T4-carte-repliable',
   F1: 'F1-ligne-bouton-droite', F2: 'F2-pastille-et-icones', F3: 'F3-deux-etages',
   C1: 'C1-chevron', C2: 'C2-relief', C3: 'C3-bandeau',
 };
 const sombre = ['T2', 'F2', 'C1'];
 const browser = await chromium.launch();
 
-async function prendre(cle, largeur, fichier, { dark = false, selecteur = null, hauteur = 800 } = {}) {
+async function prendre(cle, largeur, fichier, { dark = false, selecteur = null, hauteur = 800, etat = '' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: largeur, height: hauteur }, deviceScaleFactor: 2, hasTouch: largeur < 600 });
   const page = await ctx.newPage();
-  await page.goto('file://' + join(dir, pages[cle] + '.html'));
+  await page.goto('file://' + join(dir, pages[cle] + '.html') + (etat ? '?etat=' + etat : ''));
   if (dark) await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await page.evaluate(() => document.fonts.ready);
   const cible = selecteur ? page.locator(selecteur) : page;
@@ -40,4 +40,9 @@ await prendre('T2', 390, 'T2-sombre-390.png', { dark: true });
 await prendre('F2', 1280, 'F2-sombre-1280.png', { dark: true });
 await prendre('C1', 1280, 'C1-sombre-1280.png', { dark: true });
 await prendre('C1', 1280, 'C1-etats-sombre.png', { dark: true, selecteur: 'section:has(.etats)' });
+for (const l of [390, 600, 780]) await prendre('T4', l, `T4-deplie-${l}.png`);
+await prendre('T4', 390, 'T4-replie-390.png', { etat: 'replie' });
+await prendre('T4', 390, 'T4-une-ouverte-390.png', { etat: 'une' });
+await prendre('T4', 390, 'T4-sombre-390.png', { dark: true });
+await prendre('T4', 390, 'T4-replie-sombre-390.png', { dark: true, etat: 'replie' });
 await browser.close();

@@ -57,3 +57,33 @@ Questions :
 - T : une variante de `lc-table` en cartes demande de montrer le libellé de chaque champ (étiquette de colonne répétée) quand le conteneur est étroit ; elle est à écrire dans `lc-table`, avec la requête de conteneur à 50 rem.
 - F : une ligne compacte serait une variante de `lc-file-upload` (ou un nouveau composant à une ligne) ; le choix dépend de la direction retenue.
 - C : `a[lcCard]` suit le précédent `a[lcKpiCardLink]` (toute la carte est cliquable par un lien étiré, un seul lien par carte).
+
+## T4 : direction retenue par l'utilisateur (mélange de T2 et T3)
+
+Page `T4-carte-repliable.html` ; états au choix par les liens en haut de la page. Images : `T4-deplie-390.png`, `T4-deplie-600.png`, `T4-deplie-780.png` (tout déplié, défaut), `T4-replie-390.png` (tout replié), `T4-une-ouverte-390.png` (une seule ouverte à la fois), `T4-sombre-390.png` et `T4-replie-sombre-390.png` (thème sombre). Le tableau large reste `T-large-1280.png`.
+
+**Ce que l'on voit**
+- Carte dépliée : comme T2 (titre « Ligne n », corbeille en haut à droite, les champs), avec en plus une flèche à gauche du titre. Toucher le titre ou la flèche replie la carte. Ce bouton et la corbeille sont deux boutons séparés, de 44 px chacun.
+- Carte repliée : une seule ligne de résumé sous le titre, par exemple « Câble réseau 5 m · 200 pièces ». Sur téléphone on garde la désignation et la quantité ; dès que la place le permet, le type s'ajoute devant. Un texte trop long se coupe par « … » ; il reste lu en entier par le lecteur d'écran.
+- Carte en erreur : repliée ou dépliée, elle porte la pastille « À corriger » avec une icône et un contour rouge épais. Le mot et l'icône suffisent : la couleur n'est jamais seule.
+- Par défaut tout est déplié. Un bouton « Tout replier » / « Tout déplier » au-dessus de la liste (téléphone et conteneur moyen seulement) replie ou déplie tout d'un coup.
+- Mode « une seule ouverte à la fois » : ouvrir une carte referme les autres, utile sur téléphone. Dans ce mode le bouton « Tout replier » n'a plus de sens et disparaît.
+- Le pied de total et « Ajouter une ligne » sont comme dans T2. Le repli est instantané dans la maquette (seule la flèche pivote, et pas si la personne a demandé moins d'animations) ; le composant du kit, lui, anime la hauteur.
+
+**Comment les champs se rangent seuls**
+Chaque champ a une largeur de départ : petit (n°, quantité) 6 rem, moyen (type, unité, référence) 10 rem, grand (désignation) 16 rem. Les champs se mettent côte à côte tant que la ligne le permet, passent à la ligne sinon, et s'étirent pour remplir la ligne. C'est la technique « flex qui passe à la ligne » (`flex-wrap` avec `flex: 1 1 <largeur>`), retenue plutôt que la grille `auto-fit` : la grille donne la même largeur à tous les champs, alors qu'ici un n° ne doit pas être aussi large qu'une désignation. Preuve : à 390 px on a 2 + 1 + 1 + 2 champs par ligne, à 600 px 3 + 3, à 780 px 4 + 2.
+
+Limites à connaître :
+- Une dernière ligne « orpheline » : à 780 px, unité et quantité occupent seules toute la ligne et deviennent très larges ; à 390 px la référence et la désignation prennent chacune une ligne entière.
+- Les colonnes ne s'alignent pas d'une largeur à l'autre (le même champ n'est pas toujours au même endroit) ; d'une carte à l'autre, à largeur égale, le rangement est identique puisque les champs sont les mêmes.
+- Les largeurs de départ sont des choix à ajuster avec de vraies données (références longues, grandes quantités).
+- Au clavier, la corbeille vient après les champs de sa carte (elle est affichée en haut mais placée après dans la page) ; c'est le même défaut que T2, à corriger dans le vrai composant en la plaçant juste après le bouton de repli.
+
+**Ce que je recommande**
+- Ligne de résumé : désignation et quantité toujours, type en plus quand la place le permet ; l'erreur est dite par « À corriger » et le contour, sans recopier le message (il se lit en dépliant).
+- « Tout replier / Tout déplier » : à garder. Sur téléphone, 5 cartes dépliées font trois écrans ; replier tout donne la vue d'ensemble en un geste, et c'est le seul moyen de tout rouvrir sans 20 touchers si la liste s'allonge. Un seul bouton dont le libellé annonce l'action suivante.
+
+**Questions qui restent**
+1. Au clic sur « Enregistrer » avec une carte en erreur repliée : faut-il l'ouvrir d'office et placer le curseur sur le champ à corriger ? (je le recommande ; non montré)
+2. Ajout d'une ligne : la nouvelle carte arrive-t-elle ouverte, les autres restant comme elles sont ?
+3. Sur téléphone, le mode « une seule ouverte à la fois » doit-il être le défaut, ou le défaut reste-t-il « tout déplié » avec la possibilité de replier ?
