@@ -942,19 +942,18 @@ async function actionAtEnd() {
     check('CA-55 à 900 px, au défilement maximal : elementFromPoint au centre de l\'action rend l\'action', m.tdHit, j(m));
     check('CA-55 à 900 px, au défilement maximal : elementFromPoint au centre du titre de la colonne d\'action rend ce titre', m.thHit, j(m));
 
-    // Filet de début de la zone fixe (D14) : border-inline-start ou ombre intérieure, de la couleur du filet bas des cellules.
+    // Pas de filet de début sur la colonne d'action (D18) : ni border-inline-start, ni ombre intérieure, comme les autres cellules.
     const f = await page.evaluate(() => {
       const row = Q.rows()[0], head = document.querySelector('lc-table thead tr');
       const td = row.querySelector('td.lc-table__cell--card-action'), th = [...head.children].find((x) => /Retirer/.test(x.textContent ?? '') && getComputedStyle(x).display !== 'none');
       const others = (tr, self) => [...tr.children].filter((x) => getComputedStyle(x).display !== 'none' && x !== self && !x.querySelector('input[type=checkbox]'));
-      const line = getComputedStyle(others(row, td).at(-1)).borderBlockEndColor;
-      const read = (el) => { const c = getComputedStyle(el); return { w: parseFloat(c.borderInlineStartWidth), bc: c.borderInlineStartColor, st: c.borderInlineStartStyle, shadow: c.boxShadow }; };
-      return { line, thin: Q.len('--lc-sys-border-width-thin'), td: read(td), th: read(th), others: [...others(row, td), ...others(head, th)].map(read)  };
+      const read = (el) => { const c = getComputedStyle(el); return { w: parseFloat(c.borderInlineStartWidth), st: c.borderInlineStartStyle, shadow: c.boxShadow }; };
+      return { td: read(td), th: read(th), others: [...others(row, td), ...others(head, th)].map(read) };
     });
-    const hasLine = (x) => (x.st !== 'none' && Math.abs(x.w - f.thin) <= 0.5 && x.bc === f.line) || (/inset/.test(x.shadow) && x.shadow.includes(f.line));
-    check('CA-55 à 900 px : la cellule de l\'action a sur son bord de début un filet de border-width-thin et de la couleur du filet bas des cellules (border-inline-start ou ombre intérieure)', hasLine(f.td), j(f));
-    check('CA-55 à 900 px : le titre de la colonne d\'action a sur son bord de début un filet de border-width-thin et de la couleur du filet bas des cellules', hasLine(f.th), j(f));
-    check('CA-55 à 900 px : les autres cellules de la ligne et de la rangée de titres n\'ont pas de filet de début', f.others.length > 0 && f.others.every((x) => !hasLine(x)), j(f));
+    const noLine = (x) => (x.w === 0 || x.st === 'none') && !/inset/.test(x.shadow);
+    check('CA-55 à 900 px : la cellule de l\'action n\'a pas de filet de début (largeur de border-inline-start nulle ou style none, pas d\'ombre intérieure)', noLine(f.td), j(f));
+    check('CA-55 à 900 px : le titre de la colonne d\'action n\'a pas de filet de début (largeur de border-inline-start nulle ou style none, pas d\'ombre intérieure)', noLine(f.th), j(f));
+    check('CA-55 à 900 px : les autres cellules de la ligne et de la rangée de titres n\'ont pas de filet de début', f.others.length > 0 && f.others.every(noLine), j(f));
 
     // Survol et ligne cochée (le harnais a `selectable`) : fond de la cellule collante = fond d'une autre cellule de la même ligne.
     await scrollTo(page, '0');
@@ -1108,7 +1107,7 @@ async function actionWidth() {
       return {
         thead: getComputedStyle(table.querySelector('thead')).display, scrolls: sc.scrollWidth > sc.clientWidth, table: table.getBoundingClientRect().width,
         cols: ths.map((t) => t.getBoundingClientRect().width), action: ths.at(-1).getBoundingClientRect().width, btn: btn?.w, space2: Q.len('--lc-sys-space-2'),
-        rule: parseFloat(getComputedStyle(td).borderInlineStartWidth), rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
         pad: parseFloat(getComputedStyle(last).paddingInlineEnd) + parseFloat(getComputedStyle(td).paddingInlineStart),
         gap: btn?.left - lastField?.right, btnCy: btn?.cy, fieldCy: Q.r(row.querySelector('input'))?.cy,
       };
@@ -1118,13 +1117,13 @@ async function actionWidth() {
   };
   await withCtx('CA-58', DESK, async (c) => {
     for (const [label, width, scrolls] of [['zone qui défile (810 px)', 810, true], ['tableau plus large que les largeurs déclarées (1 600 px)', 1600, false]]) {
-      const m = await measure(c, width), want = m.btn + 2 * m.space2 + m.rule, declared = 16 * m.rem;
+      const m = await measure(c, width), want = m.btn + 2 * m.space2, declared = 16 * m.rem;
       check(`CA-58 ${label} (précondition) : présentation tableau, bouton mesuré, ${scrolls ? 'la zone défile' : 'la zone ne défile pas'}`, m.thead !== 'none' && m.btn > 0 && m.scrolls === scrolls && m.cols.length === 5, j(m));
-      check(`CA-58 ${label} : la colonne d'action mesure le bouton plus space-2 de chaque côté plus le filet (2 px près)`, near(m.action, want, 2), j({ action: m.action, bouton: m.btn, space2: m.space2, filet: m.rule, attendu: want }));
+      check(`CA-58 ${label} : la colonne d'action mesure le bouton plus space-2 de chaque côté, sans filet (2 px près)`, near(m.action, want, 2), j({ action: m.action, bouton: m.btn, space2: m.space2, attendu: want }));
       if (!scrolls) {
         check(`CA-58 ${label} : chaque autre colonne est au moins aussi large que sa largeur déclarée (1 px près)`, m.cols.slice(1, 4).every((w) => w >= declared - 1), j({ cols: m.cols, declared }));
         check(`CA-58 ${label} : la somme des largeurs des colonnes égale la largeur du tableau (2 px près)`, near(m.cols.reduce((a, b) => a + b, 0), m.table, 2), j({ cols: m.cols, table: m.table }));
-        check(`CA-58 ${label} : pas de vide entre le dernier champ et le bouton d'action plus grand que les marges des cellules`, m.gap <= m.pad + m.space2 + m.rule + 2, j({ gap: m.gap, marges: m.pad, space2: m.space2 }));
+        check(`CA-58 ${label} : pas de vide entre le dernier champ et le bouton d'action plus grand que les marges des cellules`, m.gap <= m.pad + m.space2 + 2, j({ gap: m.gap, marges: m.pad, space2: m.space2 }));
       }
       check(`CA-58 ${label} : le bouton reste en face du champ (1 px près)`, near(m.btnCy, m.fieldCy), j({ bouton: m.btnCy, champ: m.fieldCy }));
     }
