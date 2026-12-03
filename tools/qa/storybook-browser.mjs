@@ -22,7 +22,7 @@ const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 
 /** `axe` sans argument : les stories de mouvement (ce qu'étaient `axe --animation` et `axe qa-motion`). `axe --hors-mouvement` : les stories des autres lots. */
 const MOTION_AXE_FRAGMENTS = ['--animation', 'qa-motion'];
-const NEW_STORY_FRAGMENTS = ['feedback-badge', 'data-tree-table', 'navigation-nav-group', 'bar-chart--by-role', 'area-chart--by-role', 'buttons-button--variants', 'forms-slider', 'theme-builder'];
+const NEW_STORY_FRAGMENTS = ['feedback-badge', 'data-tree-table', 'navigation-nav-group', 'navigation-nav-list', 'bar-chart--by-role', 'area-chart--by-role', 'buttons-button--variants', 'forms-slider', 'theme-builder'];
 
 /** Rendu fini : police chargée, deux images, plus aucune animation finie en cours (les boucles infinies, comme .lc-pulse, ne finissent jamais : ignorées), sinon axe mesure le contraste d'un texte à mi-fondu. */
 async function settled(page) {
