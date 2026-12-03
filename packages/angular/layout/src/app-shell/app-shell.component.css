@@ -195,6 +195,11 @@
     flex-basis: 0;
   }
 
+  /* Titre affiché au défilement : le contenu projeté n'a plus de place, il cède (le shell le rend aussi `inert`, hors clavier et lecteurs d'écran). */
+  .lc-shell__header-content--hidden {
+    display: none;
+  }
+
   .lc-shell__back-text {
     overflow: hidden;
     text-overflow: ellipsis;
