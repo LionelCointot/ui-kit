@@ -487,7 +487,8 @@
    "CA-8 glisser vers le haut dès le contact : la page défile (scrollY > 0)",
    "CA-8 la page n'a pas défilé pendant le glisser tenu (scrollY inchangé depuis l'appui)",
    "CA-8 move émis à la pose (item-4@5)",
-   "CA-8 précondition : la page défile"
+   "CA-8 précondition : la page défile",
+   "CA-8 précondition : la page est en haut et immobile avant le second geste"
   ],
   "dynamiques": [
    "${…} : exception",

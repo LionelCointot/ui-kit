@@ -46,6 +46,8 @@ const rowH = (page) => page.evaluate(() => { const r = [...document.querySelecto
 const text = (page, sel) => page.evaluate((s) => document.querySelector(s)?.textContent.trim() ?? null, sel);
 /** Le CDK attend la fin de son repli (~1,5 × la durée) avant d'émettre `dropped` : on attend la disparition de l'aperçu. */
 const settled = async (page) => { await page.waitForSelector('.cdk-drag-preview', { state: 'detached', timeout: 5000 }); await calm(page, 100); };
+/** Attend la fin réelle d'un défilement (inertie comprise) : scrollY identique sur 15 images de suite. */
+const still = (page) => page.evaluate(async () => { let last = -1; let n = 0; const end = performance.now() + 8000; while (n < 15 && performance.now() < end) { await new Promise((r) => requestAnimationFrame(r)); n = scrollY === last ? n + 1 : 0; last = scrollY; } return n >= 15; });
 const preview = (page) => page.evaluate(() => !!document.querySelector('.cdk-drag-preview'));
 const order = (page) => page.evaluate(() => [...document.querySelectorAll('.lc-list-editor__row .lc-list-editor__name')].map((n) => n.textContent.trim()));
 
@@ -136,7 +138,10 @@ await sec('CA-8', async () => {
   await touch('touchEnd', p.x, p.y - 300); await page.waitForTimeout(300);
   check('CA-8 glisser vers le haut dès le contact : la page défile (scrollY > 0)', (await page.evaluate(() => scrollY)) > 0, String(await page.evaluate(() => scrollY)));
   check('CA-8 glisser immédiat : aucun aperçu, aucun move', !during && !(await preview(page)) && (await text(page, '#qa-moves')) === '', `${during} ${await text(page, '#qa-moves')}`);
-  await page.evaluate(() => scrollTo(0, 0)); await calm(page, 100);
+  await still(page); // l'inertie du balayage peut encore faire défiler la page : on l'attend avant de remettre en haut
+  await page.evaluate(() => scrollTo(0, 0));
+  check('CA-8 précondition : la page est en haut et immobile avant le second geste', (await still(page)) && (await page.evaluate(() => scrollY)) === 0, String(await page.evaluate(() => scrollY)));
+  await calm(page, 100);
   const h = await rowH(page); p = await center(page, 'item-4', '.lc-list-editor__name');
   await touch('touchStart', p.x, p.y); await page.waitForTimeout(450); // plus que le délai de 200 ms, sans bouger
   const held = await page.evaluate(() => scrollY); // base : un reste d'inertie du balayage précédent peut avoir bougé la page avant le glisser
@@ -157,6 +162,7 @@ await sec('CA-11', async () => {
   const pinned = await cursor('p');
   check('CA-11 ligne pinned : curseur par défaut', pinned === 'auto' || pinned === 'default', pinned);
   await page.locator('.lc-list-editor__row[data-id="item-2"] [data-command="rename"]').click();
+  await page.waitForSelector('.lc-list-editor__row[data-id="item-2"] .lc-list-editor__edit-input'); await calm(page, 100); // le champ est là : la ligne a fini de se redessiner (sans la couche de saisie)
   const renaming = await cursor('item-2');
   check('CA-11 ligne en renommage : curseur par défaut', renaming === 'auto' || renaming === 'default', renaming);
   const r = await page.evaluate(() => { const b = document.querySelector('.lc-list-editor__row[data-id="item-2"]').getBoundingClientRect(); return { x: b.left + 4, y: b.top + 4 }; });
