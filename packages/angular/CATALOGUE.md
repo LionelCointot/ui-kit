@@ -113,7 +113,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcPageHeaderActions]` | LcPageHeaderActionsDirective | directive | – | – |
 | `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
 | `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | – | – |
-| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel | – |
+| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
 | `lc-card-stack` | LcCardStackComponent | composant | rows, ariaLabel, position (model) | – |
