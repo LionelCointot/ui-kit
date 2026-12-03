@@ -184,10 +184,57 @@ class QaTableCardsRichComponent {
   protected removeRow(key: string): void { this.rows.update((rows) => rows.filter((r) => r.id !== key)); }
 }
 
+/** `width` n'est qu'une largeur préférée (le tableau fait 100 %, le texte passe à la ligne) : un texte en espaces insécables, sans point de coupure, force le défilement horizontal. */
+const wide = (text: string): string => text.replaceAll(' ', ' ').padEnd(26, ' ');
+const WIDE_COLUMNS:readonly LcTableColumn<Row>[] = [
+  { id: 'name', header: 'Nom', width: '12rem', value: (r) => wide(r.name) },
+  { id: 'remove', header: 'Retirer', width: '12rem', value: () => '' },
+  { id: 'value', header: 'Valeur', width: '12rem', value: (r) => wide(r.value) },
+  { id: 'note', header: 'Note', width: '12rem', value: (r) => wide(r.note) },
+  { id: 'detail', header: 'Détail', width: '12rem', value: (r) => wide(r.detail) },
+  { id: 'title', header: 'Titre', width: '12rem', value: (r) => wide(r.title) },
+];
+
+/**
+ * Harnais de CA-55 (D14) : six colonnes de 12rem (1 152 px : plus que 900, moins que 1 280), la colonne « Retirer » déclarée en deuxième ; `action` (faux : aucun `lcCardAction`), `select` (cases).
+ * `window.__qa` : `setWidth(px)`, `setSelection(clés)`.
+ */
+@Component({
+  selector: 'lc-qa-table-cards-action',
+  imports: [LcTableComponent, LcCellDirective, LcCardTitleDirective, LcCardActionDirective, LcButtonComponent],
+  template: `
+    <div id="qa-wrap" [style.width.px]="width()">
+      <lc-table cards [selectable]="select()" caption="Lignes" [data]="rows" [columns]="columns" [trackBy]="trackBy" [selection]="selection()" (selectionChange)="selection.set($event)">
+        <ng-template lcCardTitle let-row><span class="title">{{ row.title }}</span></ng-template>
+        @if (action()) {
+          <ng-template lcCell="remove" lcCardAction let-row><button lcButton type="button" [attr.aria-label]="'Retirer ' + row.title">Retirer</button></ng-template>
+        } @else {
+          <ng-template lcCell="remove" let-row><button lcButton type="button" [attr.aria-label]="'Retirer ' + row.title">Retirer</button></ng-template>
+        }
+      </lc-table>
+    </div>`,
+})
+class QaTableCardsActionComponent {
+  readonly action = input(true);
+  readonly select = input(false);
+  protected readonly width = signal(1280);
+  protected readonly selection = signal<ReadonlySet<unknown>>(new Set());
+  protected readonly rows = [1, 2, 3].map((n) => row(n));
+  protected readonly columns = WIDE_COLUMNS;
+  protected readonly trackBy = (r: Row) => r.id;
+
+  constructor() {
+    (window as unknown as { __qa: unknown }).__qa = {
+      setWidth: (px: number) => this.width.set(px),
+      setSelection: (keys: string[]) => this.selection.set(new Set(keys)),
+    };
+  }
+}
+
 const meta: Meta = {
   title: 'QA/Data/Table cards',
   tags: ['!autodocs'],
-  decorators: [moduleMetadata({ imports: [QaTableCardsComponent, QaTableCardsRichComponent] })],
+  decorators: [moduleMetadata({ imports: [QaTableCardsComponent, QaTableCardsRichComponent, QaTableCardsActionComponent]})],
 };
 export default meta;
 
@@ -201,5 +248,9 @@ export const Form: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-r
 export const Select: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich [select]="true" />' }) };
 /** Le même tableau sans le mode `cards`. */
 export const NoCards: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich [cards]="false" />' }) };
+/** CA-55 : colonne d'action déclarée en deuxième, six colonnes de 14rem, cases. */
+export const ActionNotLast: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [select]="true" />' }) };
+/** CA-55 : même harnais sans `lcCardAction` (l'ordre des cellules reste celui de `columns`). */
+export const ActionNone: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-action [action]="false" />' }) };
 /** Sans gabarit de résumé, aucune ligne repliée au départ. */
 export const NoSummary: StoryObj = { render: () => ({ template: `<lc-qa-table-cards-rich [summary]="false" [collapsedAtStart]="[]" />` }) };

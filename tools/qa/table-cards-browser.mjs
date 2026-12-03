@@ -1,6 +1,6 @@
-// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-54.
+// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-55.
 //   node tools/qa/table-cards-browser.mjs        (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction)
-// Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa`).
+// Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa` ; ActionNotLast, ActionNone : harnais de CA-55, six colonnes de 12rem, action déclarée en deuxième).
 // Écrit AVANT le code : rouge attendu tant que le mode `cards` n'existe pas. Seul prise sur le DOM : le contrat de structure de la spec (5.3) ; les éléments du harnais (`.title`, `#qa-card`) sont les siens.
 // Mouvement (section 9) : `Element.prototype.animate` est enveloppé avant le chargement ; pendant un clic « tenu » (Q.hold), toute animation créée est mise en pause aussitôt et son `currentTime` est posé par le script.
 // « Animation de la ligne » = créée sur la ligne `.lc-table__row` avec une image clé `height`. Limites : Chromium seulement (WebKit : non vérifié) ; le geste tactile n'est pas essayé.
@@ -887,6 +887,85 @@ async function axe() {
   });
 }
 
+// ---------- l'action au bout de la ligne, collante : CA-55 (D14) ----------
+const ACTION = 'qa-data-table-cards--action-not-last', NOACTION = 'qa-data-table-cards--action-none';
+async function actionAtEnd() {
+  /** Mesures de l'action (cellule de .lc-table__cell--card-action, bouton) et de son titre, ligne `i`, dans l'état courant. */
+  const measure = (page, i = 0) => page.evaluate(async (i) => {
+    await Q.raf();
+    const sc = Q.scroll(), rows = Q.rows(), row = rows[i], head = document.querySelector('lc-table thead tr');
+    const shown = (tr) => [...tr.children].filter((x) => getComputedStyle(x).display !== 'none');
+    const td = row.querySelector('td.lc-table__cell--card-action'), btn = td?.querySelector('button');
+    const th = [...head.children].find((x) => /Retirer/.test(x.textContent ?? '') && getComputedStyle(x).display !== 'none');
+    const view = sc.getBoundingClientRect().left + sc.clientLeft + sc.clientWidth;
+    const inside = (target, el) => !!el && !!target && (target === el || el.contains(target));
+    const at = (el) => { const r = el?.getBoundingClientRect(); return r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); };
+    const cs = (el) => el && { position: getComputedStyle(el).position, end: getComputedStyle(el).insetInlineEnd, bg: getComputedStyle(el).backgroundColor };
+    return {
+      thead: getComputedStyle(head.closest('thead')).display, scrollW: sc.scrollWidth, clientW: sc.clientWidth, scrollLeft: sc.scrollLeft, max: sc.scrollWidth - sc.clientWidth,
+      lastIsAction: !!td && shown(row).at(-1) === td, lastTitleIsAction: !!th && shown(head).at(-1) === th,
+      gap: btn && sc.getBoundingClientRect().right - btn.getBoundingClientRect().right,
+      tdRight: td?.getBoundingClientRect().right, thRight: th?.getBoundingClientRect().right, view,
+      td: cs(td), th: cs(th), tdHit: inside(at(btn), btn), thHit: inside(at(th), th),
+      order: shown(row).map((x) => x.textContent.trim()).filter(Boolean),
+    };
+  }, i);
+  const scrollTo = (page, where) => page.evaluate(async (w) => { const sc = Q.scroll(); sc.scrollLeft = w === 'max' ? sc.scrollWidth : 0; await Q.raf(); }, where);
+
+  await withCtx('CA-55', DESK, async (c) => {
+    const page = await open(c, ACTION, { width: 1280 });
+    const sp = await lens(page);
+    const w = await measure(page);
+    check('CA-55 à 1 280 px, en tableau : thead affiché et la zone ne défile pas en trop (précondition)', w.thead !== 'none' && w.scrollW <= w.clientW, j(w));
+    check('CA-55 à 1 280 px : la cellule de l\'action, déclarée en deuxième, est la dernière cellule affichée de la ligne', w.lastIsAction, j(w));
+    check('CA-55 à 1 280 px : le titre de la colonne d\'action est le dernier titre de la rangée de titres', w.lastTitleIsAction, j(w));
+    check('CA-55 à 1 280 px : le bord droit de l\'action est à moins de space-4 du bord droit de .lc-table__scroll', w.gap !== null && w.gap >= -1 && w.gap < sp.s4, j({ gap: w.gap, s4: sp.s4 }));
+
+    await page.evaluate(async () => { window.__qa.setWidth(900); await Q.raf(); await Q.raf(); });
+    await calm(page, 100);
+    const z = await measure(page);
+    check('CA-55 à 900 px (précondition) : thead affiché, donc présentation tableau', z.thead !== 'none', j(z));
+    check('CA-55 à 900 px (précondition) : .lc-table__scroll a un scrollWidth supérieur à son clientWidth', z.scrollW > z.clientW, j(z));
+    for (const where of ['0', 'max']) {
+      await scrollTo(page, where);
+      const m = await measure(page);
+      const l = where === 'max' ? 'au défilement maximal' : 'avec scrollLeft à 0';
+      check(`CA-55 à 900 px ${l} : la cellule de l'action a un position calculé sticky et un inset-inline-end de 0`, m.td?.position === 'sticky' && parseFloat(m.td.end) === 0, j(m));
+      check(`CA-55 à 900 px ${l} : le bord droit de la cellule de l'action est celui de la zone visible (1 px près)`, near(m.tdRight, m.view), j(m));
+      check(`CA-55 à 900 px ${l} : le titre de la colonne d'action a un position calculé sticky et un inset-inline-end de 0`, m.th?.position === 'sticky' && parseFloat(m.th.end) === 0, j(m));
+      check(`CA-55 à 900 px ${l} : le bord droit du titre de la colonne d'action est celui de la zone visible (1 px près)`, near(m.thRight, m.view), j(m));
+    }
+    const m = await measure(page);
+    const opaque = (bg) => !!bg && bg !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(bg);
+    check('CA-55 à 900 px : la couleur de fond calculée de la cellule de l\'action n\'est pas transparente', opaque(m.td?.bg), j(m));
+    check('CA-55 à 900 px : la couleur de fond calculée du titre de la colonne d\'action n\'est pas transparente', opaque(m.th?.bg), j(m));
+    check('CA-55 à 900 px, au défilement maximal : elementFromPoint au centre de l\'action rend l\'action', m.tdHit, j(m));
+    check('CA-55 à 900 px, au défilement maximal : elementFromPoint au centre du titre de la colonne d\'action rend ce titre', m.thHit, j(m));
+
+    // Survol et ligne cochée (le harnais a `selectable`) : fond de la cellule collante = fond d'une autre cellule de la même ligne.
+    await scrollTo(page, '0');
+    const bgs = (k) => page.evaluate((k) => { const row = Q.rows()[k], td = row.querySelector('td.lc-table__cell--card-action'), other = [...row.children].filter((x) => getComputedStyle(x).display !== 'none' && x !== td).at(-1); return { action: td && getComputedStyle(td).backgroundColor, other: other && getComputedStyle(other).backgroundColor }; }, k);
+    const cell = page.locator('lc-table tbody tr.lc-table__row').nth(1).locator('td:not(.lc-table__cell--card-action):not(.lc-table__card-header)').last();
+    const rest = await bgs(1);
+    await cell.hover();
+    const hov = await bgs(1);
+    check('CA-55 ligne survolée : la cellule collante de l\'action a le même fond que les autres cellules de la ligne', !!hov.action && hov.action === hov.other, j({ rest, hov }));
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => window.__qa.setSelection(['r3']));
+    await calm(page, 100);
+    const sel = await bgs(2);
+    check('CA-55 ligne cochée : la cellule collante de l\'action a le même fond que les autres cellules de la ligne', !!sel.action && sel.action === sel.other, j(sel));
+    await page.close();
+  });
+
+  await withCtx('CA-55 sans lcCardAction', DESK, async (c) => {
+    const page = await open(c, NOACTION, { width: 1280 });
+    const m = await measure(page);
+    check('CA-55 sans lcCardAction : l\'ordre des cellules est celui de columns (Nom, Retirer, Valeur, Note, Détail, Titre)', m.order.length === 6 && ['Texte 1', 'Retirer', '1', 'Note 1', 'Détail 1', 'Ligne 1'].every((t, k) => m.order[k].replaceAll('\u00a0', ' ').endsWith(t)), j(m.order));
+    await page.close();
+  });
+}
+
 try {
   await presentation();
   await motion();
@@ -896,6 +975,7 @@ try {
   await drawing();
   await errors();
   await axe();
+  await actionAtEnd();
 } finally { await browser.close(); server.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);

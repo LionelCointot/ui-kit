@@ -1367,6 +1367,19 @@
    "CA-53 fenêtre de 390 px, conteneur de 1 280 px : --lc-table-sticky-start-size vaut la largeur de la première colonne de données (1 px près)",
    "CA-54 ouverture de la ligne repliée en pause à la moitié, puis « Tout replier » : la nouvelle animation de cette ligne, à currentTime = 0, donne la hauteur d'avant le clic (1 px près)",
    "CA-54 « Tout replier » sur 35 lignes dépliées : exactement 30 animations de ligne, sur les 30 premières",
+   "CA-55 ligne cochée : la cellule collante de l'action a le même fond que les autres cellules de la ligne",
+   "CA-55 ligne survolée : la cellule collante de l'action a le même fond que les autres cellules de la ligne",
+   "CA-55 sans lcCardAction : l'ordre des cellules est celui de columns (Nom, Retirer, Valeur, Note, Détail, Titre)",
+   "CA-55 à 1 280 px : la cellule de l'action, déclarée en deuxième, est la dernière cellule affichée de la ligne",
+   "CA-55 à 1 280 px : le bord droit de l'action est à moins de space-4 du bord droit de .lc-table__scroll",
+   "CA-55 à 1 280 px : le titre de la colonne d'action est le dernier titre de la rangée de titres",
+   "CA-55 à 1 280 px, en tableau : thead affiché et la zone ne défile pas en trop (précondition)",
+   "CA-55 à 900 px (précondition) : .lc-table__scroll a un scrollWidth supérieur à son clientWidth",
+   "CA-55 à 900 px (précondition) : thead affiché, donc présentation tableau",
+   "CA-55 à 900 px : la couleur de fond calculée de la cellule de l'action n'est pas transparente",
+   "CA-55 à 900 px : la couleur de fond calculée du titre de la colonne d'action n'est pas transparente",
+   "CA-55 à 900 px, au défilement maximal : elementFromPoint au centre de l'action rend l'action",
+   "CA-55 à 900 px, au défilement maximal : elementFromPoint au centre du titre de la colonne d'action rend ce titre",
    "CA-6 en tableau : l'action est dans sa colonne, sa boîte incluse dans celle de sa cellule",
    "CA-6 en tableau : la tête de carte a un display calculé none dans chaque ligne et dans la rangée de titres",
    "CA-6 en tableau : le bord gauche de la cellule affichée de rang k de chaque ligne est celui du titre affiché de rang k",
@@ -1382,7 +1395,11 @@
    "${…} : exception",
    "CA-29 ${…}",
    "CA-30 en ${…}, retrait par Entrée sur l'action de ${…}",
-   "CA-46 axe, état « ${…} », thème ${…} : aucune violation"
+   "CA-46 axe, état « ${…} », thème ${…} : aucune violation",
+   "CA-55 à 900 px ${…} : la cellule de l'action a un position calculé sticky et un inset-inline-end de 0",
+   "CA-55 à 900 px ${…} : le bord droit de la cellule de l'action est celui de la zone visible (1 px près)",
+   "CA-55 à 900 px ${…} : le bord droit du titre de la colonne d'action est celui de la zone visible (1 px près)",
+   "CA-55 à 900 px ${…} : le titre de la colonne d'action a un position calculé sticky et un inset-inline-end de 0"
   ]
  },
  "table-snap-browser.mjs": {
