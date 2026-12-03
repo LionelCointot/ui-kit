@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { FormRoot } from '@angular/forms/signals';
 import { lcRevealFirstError } from '@lionelcointot/ui-angular';
 
@@ -14,7 +14,13 @@ export class LcFormErrorsDirective {
   private readonly formRoot = inject(FormRoot);
   private readonly injector = inject(Injector);
   private readonly form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
   private revealing = false;
+  private destroyed = false;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => { this.destroyed = true; });
+  }
 
   protected async onSubmit(): Promise<void> {
     if (this.revealing) return; // une révélation en cours n'en lance pas une seconde
@@ -28,8 +34,14 @@ export class LcFormErrorsDirective {
           watch.destroy();
           resolve();
         }, { injector: this.injector });
+        this.destroyRef.onDestroy(resolve); // formulaire détruit pendant l'attente : on repart sans rien lancer
       });
-      await new Promise<void>((resolve) => afterNextRender(() => resolve(), { injector: this.injector }));
+      if (this.destroyed) return;
+      await new Promise<void>((resolve) => {
+        afterNextRender(() => resolve(), { injector: this.injector });
+        this.destroyRef.onDestroy(resolve);
+      });
+      if (this.destroyed) return;
       await lcRevealFirstError(this.form, { injector: this.injector });
     } finally {
       this.revealing = false;
