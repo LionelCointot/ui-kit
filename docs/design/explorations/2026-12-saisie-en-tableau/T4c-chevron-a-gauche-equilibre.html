@@ -15,6 +15,12 @@
 
   /* Large : le tableau reste un tableau ; ni titre de carte, ni commande de repli. */
   .tbl .c-tete,.tbl .outils{display:none}
+  /* La corbeille est 2e dans le code (ordre de tabulation en carte) : en tableau large, des lignes en grille la remettent en dernière colonne. */
+  @container (min-width:50rem){
+    .tbl table,.tbl thead,.tbl tbody{display:block}
+    .tbl thead tr,.tbl tbody tr{display:grid;grid-template-columns:5.5rem 11rem 13rem minmax(0,1fr) 9rem 8rem 4.5rem}
+    .tbl .c-act{order:1}
+  }
 
   /* T4 : carte T2 repliable. Un seul rangement pour les champs : flex-wrap, chaque champ a une largeur de départ (--b) et s'étire pour remplir sa ligne. */
   @container (max-width:49.999rem){
@@ -26,12 +32,12 @@
     /* en-tête : bouton de repli (1 colonne souple) puis corbeille, toujours sur la première ligne */
     .tbl .c-tete{display:block;order:-2;flex:1 1 calc(100% - var(--lc-sys-control-height-md) - var(--lc-sys-space-3) - 1px);min-inline-size:0}
     .tbl .c-act{order:-1;flex:none}
-    /* Espace égal des deux côtés du chevron : le dessin du chevron occupe le tiers de sa boîte, donc la marge visible est la même de part et d'autre dès que « bord de la carte → boîte » (marge de la carte, sans marge propre au bouton) = « boîte → titre » (column-gap). */
-    .tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--lc-sys-space-4);box-sizing:border-box;inline-size:100%;min-block-size:var(--lc-sys-control-height-md);margin:0;padding:var(--lc-sys-space-1) 0;border:0;border-radius:var(--lc-sys-radius-sm);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+    /* Alignement : c'est le tracé du chevron, pas sa boîte, qui se cale sur le bord gauche des champs. Le tracé laisse un cinquième de l'icône de chaque côté (--chev-marge) : la boîte recule d'autant, et l'écart visible chevron → titre vaut la marge de la carte (space-4), comme bord → chevron. */
+    .tete{--chev-marge:calc(var(--lc-sys-icon-size-md) / 5);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:calc(var(--lc-sys-space-4) - var(--chev-marge));box-sizing:border-box;inline-size:100%;min-block-size:var(--lc-sys-control-height-md);margin:0;padding:var(--lc-sys-space-1) 0;border:0;border-radius:var(--lc-sys-radius-sm);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
     @media (hover:hover){.tete:hover .t-titre{text-decoration:underline;text-underline-offset:.2em}}
     .tete:focus-visible{outline:var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);outline-offset:var(--lc-sys-focus-ring-offset)}
     /* le chevron reste sur la ligne du titre, replié comme déplié */
-    .tete .chev{grid-row:1}
+    .tete .chev{grid-row:1;margin-inline-start:calc(-1 * var(--chev-marge))}
     tr[data-ouvert] .tete .chev{transform:rotate(180deg)}
     .t-titre{font-size:var(--lc-sys-font-size-lg);font-weight:var(--lc-sys-font-weight-semibold);line-height:var(--lc-sys-font-line-height-tight)}
     .tete .badge{justify-self:end}
@@ -49,7 +55,8 @@
     .tbl .c-des{--b:16rem}
     .tbl tbody tr:not([data-ouvert]) td:not(.c-tete):not(.c-act){display:none}
     .tbl tbody .lc-input,.tbl tbody .lc-select{min-inline-size:0}
-    .tbl .c-act{margin:0}
+    /* Le dessin de la corbeille s'aligne sur le bord droit des champs : le bouton de 44 px déborde dans la marge de la carte de (bouton − icône) / 2 plus la marge propre du tracé (un douzième de l'icône). */
+    .tbl .c-act{margin:0;margin-inline-end:calc(-1 * ((var(--lc-sys-control-height-md) - var(--lc-sys-icon-size-md)) / 2 + var(--lc-sys-icon-size-md) / 12))}
   }
   /* téléphone : le type est la première valeur sacrifiée, pour que la désignation reste lisible */
   @container (max-width:29.999rem){
@@ -85,13 +92,13 @@
         ${err ? `<span class="badge badge-erreur">${ic('alerte', 'petit')}À corriger</span>` : '<span></span>'}
         <span class="t-resume"><span class="t-type">${l.type}</span><span class="t-des">${l.des}</span><span>${l.qte} ${unite}</span></span>
       </button></td>
+      <td class="c-act"><button type="button" class="btn btn-plat btn-danger btn-icone">${ic('corbeille')}<span class="cache">Retirer la ligne ${k}</span></button></td>
       <td class="c-n"><label class="lib" for="n${k}">N°</label><input class="lc-input" id="n${k}" inputmode="numeric" value="${l.n}"></td>
       <td class="c-type"><label class="lib" for="t${k}">Type</label><select class="lc-select" id="t${k}">${opts(TYPES, l.type)}</select></td>
       <td class="c-ref"><label class="lib" for="r${k}">Référence</label><input class="lc-input${err ? ' lc-input--invalid' : ''}" id="r${k}" value="${l.ref}"${err ? ` aria-invalid="true" aria-describedby="e${k}"` : ''}>${err ? `<p class="erreur" id="e${k}">${ic('alerte', 'petit')}<span>${err}</span></p>` : ''}</td>
       <td class="c-des"><label class="lib" for="d${k}">Désignation</label><input class="lc-input" id="d${k}" value="${l.des}"></td>
       <td class="c-unite"><label class="lib" for="u${k}">Unité</label><select class="lc-select" id="u${k}">${opts(UNITES, l.unite)}</select></td>
       <td class="c-qte"><label class="lib" for="q${k}">Quantité</label><input class="lc-input" id="q${k}" inputmode="numeric" value="${l.qte}"></td>
-      <td class="c-act"><button type="button" class="btn btn-plat btn-danger btn-icone">${ic('corbeille')}<span class="cache">Retirer la ligne ${k}</span></button></td>
     </tr>`;
   }
 
