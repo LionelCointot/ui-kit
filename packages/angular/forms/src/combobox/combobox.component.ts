@@ -116,7 +116,7 @@ const NO_STYLES = { setActiveStyles: () => undefined, setInactiveStyles: () => u
       <input #input class="lc-combobox__input" type="text" role="combobox" autocomplete="off" autocapitalize="off"
         spellcheck="false" aria-autocomplete="list" [id]="inputId()" [value]="text()" [disabled]="disabled()"
         [readOnly]="readonly()" [attr.placeholder]="placeholder() || null" [attr.aria-label]="ariaLabel() || null"
-        [attr.aria-expanded]="open()" [attr.aria-controls]="controlsId()" [attr.aria-activedescendant]="activeId()"
+        [attr.aria-expanded]="expanded()" [attr.aria-controls]="controlsId()" [attr.aria-activedescendant]="activeId()"
         [attr.aria-invalid]="showInvalid() ? 'true' : null" [attr.aria-required]="isRequired() ? 'true' : null"
         [attr.aria-describedby]="describedBy()" [attr.aria-readonly]="readonly() ? 'true' : null"
         (input)="onInput($event)" (focus)="onFocus()" (blur)="onBlur()" (keydown)="onKeydown($event)" (click)="onInputClick()" />
@@ -198,6 +198,13 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   readonly options = input<readonly T[] | null>(null);
   /** Mode asynchrone (exclusif avec `options`) : recherche du texte saisi, annulée par la recherche suivante. */
   readonly search = input<LcComboboxSearch<T> | null>(null);
+  /**
+   * Active le texte libre : fabrique la valeur à partir du texte tapé quand il ne correspond à aucune proposition
+   * (à la sortie du champ et à Entrée sans proposition active). `null` (défaut) : seule une proposition peut être la valeur.
+   * Contrat : `displayWith(customValue(t))` doit rendre `t`, et `trackBy` doit donner une clé stable à la valeur fabriquée.
+   * Aucune proposition n'est active d'office en tapant : Tab sans flèche garde le texte tapé au lieu de prendre la première proposition.
+   */
+  readonly customValue = input<((text: string) => T) | null>(null);
   /** Texte du champ après sélection (obligatoire). */
   readonly displayWith = input.required<(item: T) => string>();
   /** Clé stable d'un élément : égalité de valeur et identifiants d'options (obligatoire). */
@@ -281,6 +288,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   });
   protected readonly minLengthResolved = computed(() => this.settings().minChars);
   protected readonly openOnFocusResolved = computed(() => this.settings().openOnFocus);
+  private readonly freeText = computed(() => this.customValue() !== null);
   private readonly belowMinLength = computed(() => this.query().trim().length < this.minLengthResolved());
 
   private readonly items = computed<readonly T[]>(() => {
@@ -310,18 +318,20 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
       if (status === 'loading' && this.entries().length === 0) return this.labels.comboboxSearching;
       if (status === 'idle') return null;
     }
-    return this.entries().length === 0 ? this.labels.comboboxNoResults : null;
+    return this.entries().length === 0 && !this.freeText() ? this.labels.comboboxNoResults : null;
   });
 
   protected readonly selectedKey = computed(() => {
     const value = this.value();
     return value === null ? null : this.trackBy()(value);
   });
+  /** Avec le texte libre, une liste sans rien à montrer n'est pas « ouverte ». */
+  protected readonly expanded = computed(() => this.open() && (!this.freeText() || this.entries().length > 0 || !!this.panelMessage()));
   protected readonly activeId = computed(() => (this.open() ? (this.entries()[this.activeIndex()]?.id ?? null) : null));
   protected readonly controlsId = computed(() => (this.open() && this.entries().length > 0 ? this.listId : null));
   protected readonly showClear = computed(() => this.clearable() && this.text() !== '' && !this.disabled() && !this.readonly());
   /** Texte saisi sans proposition choisie, une fois le champ quitté. */
-  protected readonly showHint = computed(() => !this.focused() && this.text().trim() !== '' && this.value() === null);
+  protected readonly showHint = computed(() => !this.focused() && this.text().trim() !== '' && this.value() === null && !this.freeText());
   protected readonly showInvalid = computed(() =>
     this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()));
   protected readonly isRequired = computed(() => this.required() || (this.field?.isRequired() ?? false));
@@ -383,7 +393,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     this.focused.set(false);
     this.blurred.set(true);
     this.closePanel();
-    this.selectIfSingleMatch();
+    this.commitText();
     this.touch.emit();
   }
 
@@ -463,11 +473,13 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   }
 
   private onEnter(event: KeyboardEvent): void {
-    if (!this.open()) return;
-    const entry = this.entries()[this.activeIndex()];
-    if (!entry) return;
-    event.preventDefault();
-    this.activate(this.activeIndex());
+    const entry = this.open() ? this.entries()[this.activeIndex()] : undefined;
+    if (entry) {
+      event.preventDefault();
+      this.activate(this.activeIndex());
+    } else if (this.customValue() !== null) {
+      this.commitText();
+    }
   }
 
   private onEscape(event: KeyboardEvent): void {
@@ -489,14 +501,31 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     this.closePanel();
   }
 
-  /** À la sortie du champ : le texte égal à une seule option (comparaison normalisée) la sélectionne. */
-  private selectIfSingleMatch(): void {
-    const typed = lcNormalizeSearchText(this.text());
-    if (!typed || this.value() !== null) return;
-    const displayWith = this.displayWith();
-    const candidates = this.mode() === 'local' ? (this.options() ?? []) : this.remoteItems();
-    const matches = candidates.filter((item) => lcNormalizeSearchText(displayWith(item)) === typed);
-    if (matches.length === 1) this.select(matches[0]);
+  /**
+   * Valide le texte (sortie du champ, Entrée sans proposition active) : vide, `null` ; égal à une seule proposition, celle-ci ;
+   * sinon `customValue(texte)` si l'option est allumée. `selectionChange` n'est émis que si la clé change.
+   */
+  private commitText(): void {
+    const text = this.text().trim();
+    const typed = lcNormalizeSearchText(text);
+    let next: T | null = null;
+    if (typed) {
+      const displayWith = this.displayWith();
+      const candidates = this.mode() === 'local' ? (this.options() ?? []) : this.remoteItems();
+      const matches = candidates.filter((item) => lcNormalizeSearchText(displayWith(item)) === typed);
+      const custom = this.customValue();
+      if (matches.length === 1) next = matches[0];
+      else if (custom) next = custom(text);
+      else return;
+    }
+    if ((next === null ? null : this.trackBy()(next)) !== this.selectedKey()) {
+      this.value.set(next);
+      this.query.set('');
+      this.selectionChange.emit(next);
+    }
+    this.cancelPending();
+    if (this.status() === 'loading') this.status.set('idle');
+    this.closePanel();
   }
 
   private openPanel(): void {
@@ -581,7 +610,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
         this.errorKind.set(isRateLimited(error) ? 'rate-limited' : 'unavailable');
         this.remoteItems.set([]);
         this.status.set('error');
-        this.keyManager.setActiveItem(0);
+        this.keyManager.setActiveItem(this.freeText() ? -1 : 0);
         this.searchFailed.emit(error);
       }
     };
@@ -611,6 +640,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     this.announceTimer = setTimeout(() => {
       if (!this.open() || this.belowMinLength()) return;
       const count = this.items().length;
+      if (count === 0 && this.freeText()) return;
       this.announcement.set(count === 0 ? this.labels.comboboxNoResults : this.labels.comboboxResultsCount(count));
     }, ANNOUNCE_DELAY_MS);
   }
@@ -619,7 +649,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   private initialActiveIndex(): number {
     const entries = this.entries();
     if (entries.length === 0) return -1;
-    if (this.query().trim() !== '') return 0;
+    if (this.query().trim() !== '') return this.freeText() ? -1 : 0;
     const selected = this.selectedKey();
     return selected === null ? -1 : entries.findIndex((entry) => entry.kind === 'option' && entry.key === selected);
   }

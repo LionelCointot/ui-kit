@@ -1,4 +1,5 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { StoryMotionNoticeComponent, commonArgTypes, fixedExample, replayable } from '@lc/storybook';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
@@ -27,6 +28,30 @@ const CITIES: readonly City[] = [
 const display = (city: City) => city.name;
 const trackBy = (city: City) => city.id;
 
+@Component({
+  selector: 'lc-combobox-free-text-demo',
+  imports: [FormRoot, FormField, LcButtonComponent, LcFormFieldComponent, LcComboboxComponent],
+  template: `
+    <form [formRoot]="f" style="max-width:24rem; display:grid; gap:var(--lc-sys-space-4)">
+      <lc-form-field label="Ville" hint="Tapez une ville absente de la liste puis Entrée : le texte est gardé.">
+        <lc-combobox [options]="cities" [displayWith]="display" [trackBy]="trackBy" [customValue]="customValue" [formField]="f.city" />
+      </lc-form-field>
+      <button lcButton type="submit">Envoyer</button>
+      <output id="submitted">{{ submitted() }}</output>
+    </form>`,
+})
+class FreeTextDemoComponent {
+  protected readonly cities = CITIES;
+  protected readonly display = display;
+  protected readonly trackBy = trackBy;
+  protected readonly customValue = (text: string) => ({ id: 'custom:' + text, name: text, country: '' });
+  protected readonly submitted = signal('');
+  private readonly model = signal<{ city: City | null }>({ city: null });
+  protected readonly f = form(this.model, () => undefined, {
+    submission: { action: async () => this.submitted.set(JSON.stringify(this.model().city)) },
+  });
+}
+
 /**
  * Search field with a suggestion list (WAI-ARIA combobox). Two modes: local (`options`, filtered in memory without accents or case)
  * and asynchronous (`search`, debounced and cancellable). The selected item is the `value`; `displayWith` and `trackBy` are required.
@@ -39,7 +64,7 @@ type PlaygroundArgs = LcComboboxComponent<City> & { minChars: number; maxResults
 const meta: Meta<PlaygroundArgs> = {
   title: 'Forms/Combobox',
   component: LcComboboxComponent,
-  decorators: [moduleMetadata({ imports: [LcComboboxComponent, LcComboboxOptionDirective, LcHighlightComponent, LcFormFieldComponent, LcButtonComponent, StoryMotionNoticeComponent] })],
+  decorators: [moduleMetadata({ imports: [LcComboboxComponent, LcComboboxOptionDirective, LcHighlightComponent, LcFormFieldComponent, LcButtonComponent, StoryMotionNoticeComponent, FreeTextDemoComponent] })],
   args: {
     placeholder: 'Rechercher une ville', clearable: true, disabled: false, readonly: false, required: false, invalid: false, touched: false,
     size: 'medium', fillMode: 'solid', rounded: 'medium', maxResults: 50, minChars: 0, openOnFocus: true,
@@ -155,6 +180,13 @@ export const AsyncEmpty: Story = {
         <lc-form-field label="Ville"><lc-combobox [search]="search" [displayWith]="display" [trackBy]="trackBy" [(value)]="city" /></lc-form-field>
       </div>`,
   }),
+};
+
+/** With `customValue`, a text outside the list is kept as the value (on leaving the field or Enter); the form submit sees it. */
+export const FreeText: Story = {
+  name: 'Free text',
+  parameters: fixedExample,
+  render: () => ({ template: '<lc-combobox-free-text-demo />' }),
 };
 
 /** Async mode where the search fails: error state with a retry action. */
