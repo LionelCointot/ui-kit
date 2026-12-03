@@ -1539,6 +1539,32 @@
    "CA-16 [J1e] ${…}${…}, 1re colonne ${…} : le défilement a eu lieu"
   ]
  },
+ "table-sticky-footer-browser.mjs": {
+  "fixes": [
+   "CA-2 sans stickyFooter, position n'est pas sticky",
+   "CA-3 stickyHeader : le pied est sous la boîte et ne bouge pas quand la boîte défile",
+   "CA-3 stickyHeader : le pied n'est pas dans la boîte qui défile",
+   "CA-3 stickyHeader précondition : la boîte déborde (elle défile en dedans)",
+   "CA-5 --lc-shell-tabbar-space: 80px sur :root, le bas du pied collé est à 80 px du bas de la fenêtre (± 1 px)",
+   "CA-5 dans un vrai lc-app-shell : le pied collé est au-dessus de la barre d'onglets, non vide",
+   "CA-5 dans un vrai lc-app-shell : le pied n'est pas recouvert (centre) et la barre non plus",
+   "CA-6 --lc-shell-content-background posé : le fond le suit",
+   "CA-6 --lc-table-footer-background posé : le fond le suit, avant le fond du shell",
+   "CA-6 sans jeton : fond opaque = --lc-sys-color-surface-sunken"
+  ],
+  "dynamiques": [
+   "${…} : exception",
+   "${…} aucune erreur de page",
+   "${…} bas du tableau à l'écran : le pied est à sa place sous la boîte, sans la recouvrir",
+   "${…} défilé à mi-hauteur : le bas du pied est au bas de la fenêtre (± 1 px)",
+   "${…} défilé à mi-hauteur : le pied recouvre les lignes (elementFromPoint au centre)",
+   "${…} le pied est collant (position: sticky)",
+   "${…} précondition : le tableau est plus haut que la fenêtre (${…} lignes)",
+   "${…} tableau entièrement au-dessus de la vue : le pied aussi",
+   "${…} tableau entièrement sous la vue : le pied aussi",
+   "CA-8 axe ${…} story « Sticky footer »"
+  ]
+ },
  "theme-toggle-browser.mjs": {
   "fixes": [
    "CA-20 [data-demo=\"d37\"] contient un lc-theme-toggle",
