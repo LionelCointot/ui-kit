@@ -914,7 +914,6 @@ async function actionAtEnd() {
 
   await withCtx('CA-55', DESK, async (c) => {
     const page = await open(c, ACTION, { width: 1280 });
-    const sp = await lens(page);
     const w = await measure(page);
     check('CA-55 à 1 280 px, en tableau : thead affiché et la zone ne défile pas en trop (précondition)', w.thead !== 'none' && w.scrollW <= w.clientW, j(w));
     check('CA-55 à 1 280 px : la cellule de l\'action, déclarée en deuxième, est la dernière cellule affichée de la ligne', w.lastIsAction, j(w));
@@ -942,6 +941,20 @@ async function actionAtEnd() {
     check('CA-55 à 900 px : la couleur de fond calculée du titre de la colonne d\'action n\'est pas transparente', opaque(m.th?.bg), j(m));
     check('CA-55 à 900 px, au défilement maximal : elementFromPoint au centre de l\'action rend l\'action', m.tdHit, j(m));
     check('CA-55 à 900 px, au défilement maximal : elementFromPoint au centre du titre de la colonne d\'action rend ce titre', m.thHit, j(m));
+
+    // Filet de début de la zone fixe (D14) : border-inline-start ou ombre intérieure, de la couleur du filet bas des cellules.
+    const f = await page.evaluate(() => {
+      const row = Q.rows()[0], head = document.querySelector('lc-table thead tr');
+      const td = row.querySelector('td.lc-table__cell--card-action'), th = [...head.children].find((x) => /Retirer/.test(x.textContent ?? '') && getComputedStyle(x).display !== 'none');
+      const others = (tr, self) => [...tr.children].filter((x) => getComputedStyle(x).display !== 'none' && x !== self && !x.querySelector('input[type=checkbox]'));
+      const line = getComputedStyle(others(row, td).at(-1)).borderBlockEndColor;
+      const read = (el) => { const c = getComputedStyle(el); return { w: parseFloat(c.borderInlineStartWidth), bc: c.borderInlineStartColor, st: c.borderInlineStartStyle, shadow: c.boxShadow }; };
+      return { line, thin: Q.len('--lc-sys-border-width-thin'), td: read(td), th: read(th), others: [...others(row, td), ...others(head, th)].map(read)  };
+    });
+    const hasLine = (x) => (x.st !== 'none' && Math.abs(x.w - f.thin) <= 0.5 && x.bc === f.line) || (/inset/.test(x.shadow) && x.shadow.includes(f.line));
+    check('CA-55 à 900 px : la cellule de l\'action a sur son bord de début un filet de border-width-thin et de la couleur du filet bas des cellules (border-inline-start ou ombre intérieure)', hasLine(f.td), j(f));
+    check('CA-55 à 900 px : le titre de la colonne d\'action a sur son bord de début un filet de border-width-thin et de la couleur du filet bas des cellules', hasLine(f.th), j(f));
+    check('CA-55 à 900 px : les autres cellules de la ligne et de la rangée de titres n\'ont pas de filet de début', f.others.length > 0 && f.others.every((x) => !hasLine(x)), j(f));
 
     // Survol et ligne cochée (le harnais a `selectable`) : fond de la cellule collante = fond d'une autre cellule de la même ligne.
     await scrollTo(page, '0');

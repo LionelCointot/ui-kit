@@ -1,15 +1,13 @@
 // docs/specs/2026-12-cartes-repliables-dans-le-tableau.md, CA-47 (statique, section 9) : aucune couleur, taille ni durée en dur dans les feuilles des cartes de lc-table (le seuil 50rem de la requête de conteneur excepté),
 // la requête porte le nom du conteneur, et la classe `lc-form-field__label` que la feuille globale vise existe toujours. `tools/qa/entrypoint-imports.test.mjs` couvre les imports entre points d'entrée.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 const root = resolve(import.meta.dirname, '../..');
 const read = (file) => readFileSync(join(root, 'packages/angular', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-// Les feuilles des cartes de lc-table : table.component.css et, une fois les styles sortis, table-cards.css (absente = ignorée).
-const sheet = (file) => (existsSync(join(root, 'packages/angular', file)) ? read(file) : '');
-const sheets = { 'table.component.css': sheet('data/src/table/table.component.css'), 'table-cards.css': sheet('data/src/table/table-cards.css') };
+const sheets = { 'table.component.css': read('data/src/table/table.component.css'), 'table-cards.css': read('data/src/table/table-cards.css') };
 const global = read('styles/ui-angular.css');
 
 /** Fin du bloc dont l'accolade ouvrante est en i. */

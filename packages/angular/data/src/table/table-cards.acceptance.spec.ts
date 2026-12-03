@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LcCardActionDirective, LcCardTitleDirective } from './card.directives';
 import { LcCellDirective } from './cell.directive';
@@ -79,7 +79,7 @@ interface Item { id: string; name: string; group: string }
 
 @Component({
   imports: [LcTableComponent, LcCardTitleDirective, LcCellDirective, LcCardActionDirective],
-  template: `<lc-table [cards]="cards()" [showCollapseAll]="showAll()" caption="Lignes" [data]="data()" [columns]="columns" [trackBy]="trackBy" [groupBy]="grouping()" [footer]="footer()"
+  template: `<lc-table [cards]="cards()" [showCollapseAll]="showAll()" caption="Lignes" [data]="data()" [columns]="columns()" [trackBy]="trackBy" [groupBy]="grouping()" [footer]="footer()"
     [selectable]="selectable()" [stickyHeader]="stickyHeader()" [(sort)]="sort" [(selection)]="selection" [(collapsedRows)]="collapsed" (sortChange)="sorts.push($event)" (selectionChange)="selections.push($event)">
     @if (withTitle()) {
       <ng-template lcCardTitle let-row>{{ row.name }}</ng-template>
@@ -105,11 +105,12 @@ class ConfigHost {
   readonly data = signal<readonly Item[]>([{ id: 'c', name: 'Charlie', group: 'G1' }, { id: 'a', name: 'Alpha', group: 'G1' }, { id: 'b', name: 'Bravo', group: 'G2' }]);
   readonly sorts: (LcSort | null)[] = [];
   readonly selections: ReadonlySet<unknown>[] = [];
-  readonly columns: readonly LcTableColumn<Item>[] = [
+  readonly actionColumn = signal<Partial<LcTableColumn<Item>>>({});
+  readonly columns = computed<readonly LcTableColumn<Item>[]>(() => [
     { id: 'name', header: 'Nom', value: (row) => row.name, sortable: true, sticky: 'start' },
-    { id: 'act1', header: 'Action', value: () => '' },
+    { id: 'act1', header: 'Action', value: () => '', ...this.actionColumn() },
     { id: 'act2', header: 'Autre', value: () => '' },
-  ];
+  ]);
   readonly trackBy = (row: Item) => row.id;
 }
 
@@ -177,6 +178,17 @@ describe('lc-table cards : entrées ignorées et avertissements (CA-39, CA-40)',
     expect(dataRows()).toHaveLength(3);
     expect(warnings()).toHaveLength(3);
     expect(new Set(warnings()).size).toBe(3);
+  });
+
+  it('CA-39 (T4b) : une colonne d\'action déclarée sticky: start ou align: center donne un avertissement ; sans ces valeurs, ou avec align: end, aucun', async () => {
+    const actionWarnings = async (column: Partial<LcTableColumn<Item>>) => {
+      const { warnings } = await config((host) => host.actionColumn.set(column));
+      return warnings().filter((message) => /action/i.test(message));
+    };
+    expect(await actionWarnings({ sticky: 'start' }), 'sticky: start').toHaveLength(1);
+    expect(await actionWarnings({ align: 'center' }), 'align: center').toHaveLength(1);
+    expect(await actionWarnings({}), 'ni sticky ni align').toEqual([]);
+    expect(await actionWarnings({ align: 'end' }), 'align: end').toEqual([]);
   });
 
   it('CA-40 : avec cards et sans gabarit lcCardTitle, un avertissement en développement', async () => {
