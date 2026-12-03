@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F2c-C : un résumé dans la ligne, les fichiers dans une feuille</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="F2c-commun.css">
+<style>
+  /* Direction C : la ligne reste une seule rangée de 44 px, pour une ou plusieurs pièces. « Gérer » ouvre une feuille (lc-sheet : carte centrée sur grand écran, feuille du bas sur téléphone) qui contient le lc-file-upload du kit tel quel. */
+  .ic-dossier{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E")}
+  .ic-croix{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")}
+  .f-noms{flex:1 1 0;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--lc-sys-color-on-surface)}
+  .fichier.resume{flex-wrap:nowrap}
+  .btn-gerer{inline-size:100%;padding-inline:var(--lc-sys-space-2);gap:var(--lc-sys-space-1)}
+  @media (min-width:48rem){.btn-gerer{min-inline-size:calc(var(--lc-sys-control-height-md) * 2 + var(--lc-sys-space-1))}}
+  @media (max-width:47.999rem){.btn-gerer{inline-size:auto;padding-inline:var(--lc-sys-space-4)}.fichier.resume{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--lc-sys-space-2);align-items:start}.fichier.resume > .compte{grid-column:2}.f-noms{white-space:normal;overflow-wrap:anywhere}}
+
+  /* Feuille : mêmes règles que lc-sheet (overlay/src/sheet/sheet.component.css:12-30 et 139-150) */
+  .feuille{box-sizing:border-box;inline-size:100%;max-inline-size:none;block-size:fit-content;max-block-size:85dvh;margin:auto 0 0;padding:0;overflow:hidden;border:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);border-block-end:0;border-radius:var(--lc-sys-radius-xl) var(--lc-sys-radius-xl) 0 0;background:var(--lc-sys-color-background);color:var(--lc-sys-color-on-surface);font-family:var(--lc-sys-font-family-base)}
+  .feuille::backdrop{background:var(--lc-sys-color-backdrop)}
+  .feuille[open]{display:flex;flex-direction:column}
+  .f-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--lc-sys-space-2);padding:var(--lc-sys-space-1) var(--lc-sys-space-2) var(--lc-sys-space-1) var(--lc-sys-space-4)}
+  .f-tete h2{margin:0}
+  .f-poignee{display:flex;justify-content:center;padding-block-start:var(--lc-sys-space-2)}
+  .f-poignee span{inline-size:calc(var(--lc-sys-space-8) + var(--lc-sys-space-1));block-size:var(--lc-sys-space-1);border-radius:var(--lc-sys-radius-full);background:var(--lc-sys-color-border)}
+  .f-corps-feuille{overflow:auto;padding:var(--lc-sys-space-2) var(--lc-sys-space-4) var(--lc-sys-space-4);display:flex;flex-direction:column}
+  .f-pied-feuille{display:flex;justify-content:flex-end;padding:var(--lc-sys-space-3) var(--lc-sys-space-4);border-block-start:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);background:var(--lc-sys-color-surface-raised)}
+  @media (min-width:48rem){.feuille{inline-size:min(var(--lc-sheet-card-width, 32rem),100% - 2 * var(--lc-sys-space-6));margin:auto;border-block-end:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-lg);box-shadow:var(--lc-sys-shadow-3)}.f-poignee{display:none}.f-tete{padding-block:var(--lc-sys-space-2)}}
+
+  /* lc-file-upload, recopié du kit (file-upload.component.css:15-35, 73-97, 103-147) */
+  .fu-zone{display:flex;flex-wrap:wrap;align-items:center;gap:var(--lc-sys-space-3)}
+  .fu-indice{color:var(--lc-sys-color-on-surface-muted)}
+  .fu-choisir{inline-size:100%}
+  .fu-limite{margin:var(--lc-sys-space-2) 0 0;color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+  .fu-liste{list-style:none;display:flex;flex-direction:column;gap:var(--lc-sys-space-2);margin:var(--lc-sys-space-3) 0 0;padding:0}
+  .fu-ligne{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:var(--lc-sys-space-3);padding:var(--lc-sys-space-3);border:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-md);background:var(--lc-sys-color-surface-raised)}
+  .fu-apercu{display:flex;align-items:center;justify-content:center;inline-size:calc(var(--lc-sys-space-12) + var(--lc-sys-space-2));block-size:calc(var(--lc-sys-space-12) + var(--lc-sys-space-2));border-radius:var(--lc-sys-radius-sm);background:var(--lc-sys-color-surface-sunken);color:var(--lc-sys-color-on-surface-muted)}
+  .fu-info{display:flex;flex-direction:column;gap:var(--lc-sys-space-1);min-inline-size:0}
+  .fu-nom{font-weight:var(--lc-sys-font-weight-medium);overflow-wrap:anywhere}
+  .fu-meta{color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+  .btn-petit{min-block-size:var(--lc-sys-control-height-md)}
+  @media (hover:none){.btn-petit{min-inline-size:var(--lc-sys-control-height-md)}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Pièces à joindre</h1><p id="compte"></p><p class="dir">Direction F2c-C, résumé et feuille : une rangée par pièce, « Gérer » ouvre la liste des fichiers. Formats acceptés : PDF, JPG ou PNG, 10 Mo au maximum par fichier. Trois lignes acceptent jusqu’à 3 fichiers, les autres 1 (valeurs d’exemple).</p></header>
+  <ul class="docs" id="liste"></ul>
+</main>
+<dialog class="feuille" id="feuille" aria-labelledby="f-titre">
+  <div class="f-poignee" aria-hidden="true"><span></span></div>
+  <header class="f-tete"><h2 id="f-titre"></h2><button type="button" class="btn btn-plat btn-icone" style="color:var(--lc-sys-color-on-surface)" id="f-fermer"></button></header>
+  <div class="f-corps-feuille" id="f-corps"></div>
+  <footer class="f-pied-feuille"><button type="button" class="btn btn-plein" id="f-fin">Terminé</button></footer>
+</dialog>
+<script src="commun.js"></script>
+<script src="F2c-commun.js"></script>
+<script>
+  document.getElementById('f-fermer').innerHTML = `${ic('croix')}<span class="cache">Fermer</span>`;
+  function ligneMulti(d) {
+    const n = d.fichiers.length, limiteId = `limite-${d.id}`;
+    if (n === 0) {
+      // Vide : un geste direct, le sélecteur de fichiers s'ouvre (même icône que « Déposer »).
+      return `<li class="doc" data-id="${d.id}">${pastille(d)}<span class="d-nom">${d.nom}</span><span class="fichier vide">Aucun fichier · jusqu’à ${d.limite}${glisseSpan(d)}</span><div class="d-act"><button type="button" class="btn btn-contour btn-i" title="Ajouter un fichier">${ic('deposer')}<span class="lbl">Ajouter</span><span class="cache"> un fichier : ${d.nom}</span></button></div>${refusHtml(d)}</li>`;
+    }
+    const noms = d.fichiers.map((f) => f.nom).join(', ');
+    const compte = plein(d) ? `${n} sur ${d.limite} · maximum atteint` : `${n} sur ${d.limite} fichiers`;
+    return `<li class="doc" data-id="${d.id}">${pastille(d)}<span class="d-nom">${d.nom}</span><span class="fichier resume">${ic('fichier', 'petit')}<span class="f-noms">${noms}</span><span class="compte">${compte}</span>${glisseSpan(d)}</span><div class="d-act"><button type="button" class="btn btn-contour btn-gerer" data-ouvre="${d.id}">${ic('dossier')}Gérer<span class="cache"> les fichiers : ${d.nom}</span></button></div>${refusHtml(d)}</li>`;
+  }
+  monter(ligneMulti);
+
+  // Feuille : contenu de lc-file-upload (zone, bouton « Choisir des fichiers », phrase de limite, une carte par fichier avec « Retirer »).
+  const feuille = document.getElementById('feuille');
+  function ouvrir(id) {
+    const d = LISTE.find((x) => x.id === id);
+    document.getElementById('f-titre').textContent = d.nom;
+    const bloque = plein(d) ? ` aria-disabled="true" aria-describedby="fu-limite"` : '';
+    const cartes = d.fichiers.map((f) => `<li class="fu-ligne"><div class="fu-apercu">${ic('fichier', 'grand')}</div><div class="fu-info"><span class="fu-nom">${f.nom}</span><span class="fu-meta">${f.taille} · ${f.date}</span></div><button type="button" class="btn btn-contour btn-petit" style="color:var(--lc-sys-color-on-surface);border-color:var(--lc-sys-color-border)" aria-label="Retirer ${f.nom}">Retirer</button></li>`).join('');
+    document.getElementById('f-corps').innerHTML = `
+      <div class="fu-zone"><span class="fu-indice">Glissez vos fichiers ici, ou</span>
+        <button type="button" class="btn btn-contour fu-choisir"${bloque}>${ic('deposer')}Choisir des fichiers</button></div>
+      ${plein(d) ? `<p class="fu-limite" id="fu-limite">${texteLimite(d)}</p>` : ''}
+      <ul class="fu-liste" aria-label="Fichiers sélectionnés">${cartes}</ul>`;
+    feuille.showModal();
+  }
+  document.querySelectorAll('[data-ouvre]').forEach((b) => b.addEventListener('click', () => ouvrir(b.dataset.ouvre)));
+  document.getElementById('f-fermer').addEventListener('click', () => feuille.close());
+  document.getElementById('f-fin').addEventListener('click', () => feuille.close());
+  feuille.addEventListener('click', (e) => { if (e.target === feuille) feuille.close(); });
+  if (new URLSearchParams(location.search).get('etat') === 'panneau') ouvrir('serie2');
+</script>
+</body>
+</html>

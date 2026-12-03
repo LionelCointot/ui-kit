@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F2c : une ligne de dépôt qui accepte plusieurs fichiers</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  /* F2c = F2b + une limite de fichiers par ligne (option, 1 par défaut). Une ligne à limite 1 est exactement F2b. */
+  .docs{list-style:none;margin:0;padding:0;border:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-surface-raised)}
+  .doc{position:relative;display:grid;grid-template-columns:8.5rem minmax(0,1fr) minmax(0,1.4fr) calc(var(--lc-sys-control-height-md) * 2 + var(--lc-sys-space-1));grid-template-areas:"etat nom fic act" ". refus refus refus";align-items:start;gap:var(--lc-sys-space-1) var(--lc-sys-space-4);padding:var(--lc-sys-space-2) var(--lc-sys-space-4);border-block-end:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border)}
+  .doc:last-child{border-block-end:0}
+  /* Première ligne de chaque cellule = une rangée de 44 px : pastille, nom, premier fichier et boutons sont sur le même axe, la ligne grandit vers le bas. */
+  .doc .badge,.d-nom,.fichier,.d-act,.f-ligne,.f-pied{min-block-size:var(--lc-sys-control-height-md)}
+  .doc .badge{grid-area:etat;align-self:start;justify-self:start;margin-block:calc((var(--lc-sys-control-height-md) - 1.5em) / 2);min-block-size:0}
+  .d-nom,.fichier,.d-act,.f-ligne,.f-pied{display:flex;align-items:center}
+  .d-nom{grid-area:nom;font-weight:var(--lc-sys-font-weight-semibold)}
+  .fichier{grid-area:fic;flex-wrap:wrap;gap:0 var(--lc-sys-space-2);min-inline-size:0;color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+  .f-nom{color:var(--lc-sys-color-on-surface);overflow-wrap:anywhere}
+  .d-act{grid-area:act;gap:var(--lc-sys-space-1);justify-content:flex-end;min-inline-size:calc(var(--lc-sys-control-height-md) * 2 + var(--lc-sys-space-1))}
+  .doc .erreur{grid-area:refus;margin:0 0 var(--lc-sys-space-2)}
+
+  /* Plusieurs fichiers : la colonne du fichier et celle des boutons deviennent une pile de lignes qui reprend ces deux colonnes (subgrid). Le « Retirer » de chaque fichier tombe dans la colonne des boutons, au bord droit comme en F2b ; « Ajouter » dans la colonne de « Remplacer ». */
+  .doc.multi{grid-template-areas:"etat nom fic fic" ". refus refus refus"}
+  .doc.multi .fichier{display:grid;grid-template-columns:subgrid;align-items:start;gap:0 var(--lc-sys-space-4)}
+  .f-ligne,.f-pied{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:center}
+  .f-ligne > .f-corps{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--lc-sys-space-2);min-inline-size:0}
+  .f-ligne > .btn,.f-pied > .btn{justify-self:end;grid-column:2}
+  .f-pied{color:var(--lc-sys-color-on-surface-muted)}
+  .f-pied > .btn{grid-column:2;justify-self:start;margin-inline-start:auto}
+  .f-pied .btn-ajout{justify-self:end;margin-inline-end:calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-1))}
+
+  /* Fichier glissé : mêmes jetons que la zone active de lc-file-upload. Le texte d'invite recouvre la colonne du fichier : la ligne ne change pas de hauteur. */
+  .f-glisse{display:none;position:absolute;inset:0;align-items:flex-start;padding-block-start:calc((var(--lc-sys-control-height-md) - 1.5em) / 2);gap:var(--lc-sys-space-2);padding-inline:var(--lc-sys-space-2);border-radius:var(--lc-sys-radius-md);background:var(--lc-sys-color-primary-container);color:var(--lc-sys-color-on-primary-container);font-size:var(--lc-sys-font-size-sm);font-weight:var(--lc-sys-font-weight-semibold)}
+  .fichier{position:relative}
+  .doc.is-glisse{border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-primary-container);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary)}
+  .doc.is-glisse .f-glisse{display:flex}
+  .doc.is-glisse .d-nom{color:var(--lc-sys-color-on-primary-container)}
+  .doc.is-glisse > *{pointer-events:none}
+  /* Limite atteinte, comme lc-file-upload : le bouton reste là mais n'agit plus (aria-disabled, pas de survol) ; le texte de limite est relié au bouton par aria-describedby ; glisser un fichier ne signale rien (le kit met dropEffect à « none »). */
+  .btn[aria-disabled="true"]{cursor:default}
+  .btn[aria-disabled="true"]:hover{background:transparent}
+  .f-limite{color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+
+  @media (min-width:48rem){.lbl{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn-i{inline-size:var(--lc-sys-control-height-md);padding:0}}
+  @media (max-width:47.999rem){
+    .doc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"etat act" "nom nom" "fic fic" "refus refus";padding-block:var(--lc-sys-space-3);row-gap:var(--lc-sys-space-1)}
+    .doc.multi{grid-template-areas:"etat etat" "nom nom" "fic fic" "refus refus"}
+    .doc .badge{margin-block:0}
+    .d-nom{min-block-size:0}
+    /* Le pied n'est plus calé sur les colonnes de la ligne (sinon « Ajouter » élargit la 2e colonne de cette ligne seulement : le nom du fichier, plus étroit, passait sur deux lignes) : texte à gauche, bouton à droite. */
+    .f-pied{display:flex;justify-content:space-between;gap:var(--lc-sys-space-3)}
+    .f-pied .btn-ajout{margin-inline-end:0}
+    .f-ligne > .btn{justify-self:end}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Pièces à joindre</h1><p id="compte"></p><p class="dir">Direction F2c : une ligne peut accepter plusieurs fichiers, la limite est une option (1 par défaut). Ici trois lignes à limite 3, les autres à limite 1 (valeurs d'exemple). Formats acceptés : PDF, JPG ou PNG, 10 Mo au maximum par fichier.</p></header>
+  <ul class="docs" id="liste"></ul>
+</main>
+<script src="commun.js"></script>
+<script>
+  const F = (nom, taille, date) => ({ nom, taille, date });
+  // Chaque ligne : limite de fichiers (1 par défaut) et fichiers déjà déposés.
+  const LISTE = [
+    { id: 'justif', nom: 'Justificatif de domicile', limite: 1, fichiers: [F('justificatif-domicile.pdf', '240 Ko', '12/11/2026')] },
+    { id: 'serie1', nom: 'Photos, première série', limite: 3, fichiers: [] },
+    { id: 'serie2', nom: 'Photos, deuxième série', limite: 3, fichiers: [F('vue-1.jpg', '1,8 Mo', '02/12/2026'), F('vue-2.jpg', '2,1 Mo', '02/12/2026')] },
+    { id: 'serie3', nom: 'Photos, troisième série', limite: 3, fichiers: [F('detail-1.jpg', '900 Ko', '01/12/2026'), F('detail-2.jpg', '1,2 Mo', '01/12/2026'), F('detail-3.jpg', '1,4 Mo', '01/12/2026')] },
+    { id: 'serie4', nom: 'Photos, quatrième série', limite: 3, fichiers: [F('plan-1.jpg', '700 Ko', '30/11/2026'), F('plan-2.jpg', '1,1 Mo', '03/12/2026'), F('plan-3.jpg', '1,6 Mo', '03/12/2026')], refus: 'Une seule place restante : le premier fichier est pris, le second est refusé.' },
+    { id: 'identite', nom: 'Pièce d’identité', limite: 1, fichiers: [] },
+  ];
+  const fourni = (d) => d.fichiers.length > 0;
+  document.getElementById('compte').textContent = `${LISTE.filter(fourni).length} sur ${LISTE.length} fournis`;
+
+  const pastille = (d) => fourni(d)
+    ? `<span class="badge badge-ok">${ic('ok', 'petit')}Fourni</span>`
+    : `<span class="badge badge-manque">${ic('manque', 'petit')}Manquant</span>`;
+
+  function ligne(d) {
+    const n = d.fichiers.length, plein = n >= d.limite, multi = d.limite > 1 && n > 0;
+    const invite = !fourni(d) ? 'Déposez le fichier ici'
+      : d.limite === 1 ? 'Déposez pour remplacer'
+      : plein ? ''
+      : `Déposez pour ajouter (${d.limite - n} place${d.limite - n > 1 ? 's' : ''} libre${d.limite - n > 1 ? 's' : ''})`;
+    const glisse = invite ? `<span class="f-glisse" aria-hidden="true">${ic('deposer', 'petit')}${invite}</span>` : '';
+    // Nom accessible comme le kit (`fileUploadRemove`) : « Retirer <nom du fichier> ».
+    const retirer = (f) => `<button type="button" class="btn btn-plat btn-danger btn-icone" title="Retirer ce fichier">${ic('corbeille')}<span class="cache">Retirer ${f.nom}</span></button>`;
+    const limiteId = `limite-${d.id}`;
+    // Texte du kit (`fileUploadLimitReached`).
+    const texteLimite = `Maximum atteint : ${d.limite} ${d.limite === 1 ? 'fichier' : 'fichiers'}. Vous ne pouvez plus en ajouter.`;
+    let corps, act = '';
+    if (!fourni(d)) {
+      corps = `<span class="fichier"><span>Aucun fichier${d.limite > 1 ? ` · jusqu'à ${d.limite}` : ''}</span>${glisse}</span>`;
+      act = `<div class="d-act"><button type="button" class="btn btn-contour btn-i" title="Déposer un fichier">${ic('deposer')}<span class="lbl">Déposer</span><span class="cache"> : ${d.nom}</span></button></div>`;
+    } else if (!multi) {
+      const f = d.fichiers[0];
+      corps = `<span class="fichier">${ic('fichier', 'petit')}<span class="f-nom">${f.nom}</span><span>${f.taille} · ${f.date}</span>${glisse}</span>`;
+      act = `<div class="d-act"><button type="button" class="btn btn-plat btn-i" title="Remplacer le fichier">${ic('deposer')}<span class="lbl">Remplacer</span><span class="cache"> : ${d.nom}</span></button><button type="button" class="btn btn-plat btn-danger btn-icone" title="Retirer le fichier">${ic('corbeille')}<span class="cache">Retirer : ${d.nom}</span></button></div>`;
+    } else {
+      const lignes = d.fichiers.map((f) => `<li class="f-ligne"><span class="f-corps">${ic('fichier', 'petit')}<span class="f-nom">${f.nom}</span><span>${f.taille} · ${f.date}</span></span>${retirer(f)}</li>`).join('');
+      const pied = plein
+        ? `<li class="f-pied"><span class="f-limite" id="${limiteId}">${texteLimite}</span><button type="button" class="btn btn-plat btn-i btn-ajout" title="Ajouter un fichier" aria-disabled="true" aria-describedby="${limiteId}">${ic('deposer')}<span class="lbl">Ajouter</span><span class="cache"> un fichier : ${d.nom}</span></button></li>`
+        : `<li class="f-pied"><span class="compte">${n} sur ${d.limite} fichiers</span><button type="button" class="btn btn-plat btn-i btn-ajout" title="Ajouter un fichier">${ic('deposer')}<span class="lbl">Ajouter</span><span class="cache"> un fichier : ${d.nom}</span></button></li>`;
+      corps = `<ul class="fichier" aria-label="Fichiers sélectionnés" style="list-style:none;margin:0;padding:0">${lignes}${pied}${glisse}</ul>`;
+    }
+    const refus = d.refus ? `<p class="erreur">${ic('alerte', 'petit')}<span>${d.refus}</span></p>` : '';
+    return `<li class="doc${multi ? ' multi' : ''}${plein && d.limite > 1 ? ' plein' : ''}" data-id="${d.id}">${pastille(d)}<span class="d-nom">${d.nom}</span>${corps}${act}${refus}</li>`;
+  }
+  document.getElementById('liste').innerHTML = LISTE.map(ligne).join('');
+
+  // Vrai glisser (sans lecture de fichier) et états forcés pour les captures : ?etat=glisser
+  const lignes = [...document.querySelectorAll('.doc')];
+  lignes.forEach((li) => {
+    let n = 0;
+    // Limite atteinte : rien ne se signale (comme le kit, qui met dropEffect à « none »).
+    li.addEventListener('dragenter', (e) => { e.preventDefault(); n++; if (!li.classList.contains('plein')) li.classList.add('is-glisse'); });
+    li.addEventListener('dragover', (e) => e.preventDefault());
+    li.addEventListener('dragleave', () => { if (--n <= 0) { n = 0; li.classList.remove('is-glisse'); } });
+    li.addEventListener('drop', (e) => { e.preventDefault(); n = 0; li.classList.remove('is-glisse'); });
+  });
+  if (new URLSearchParams(location.search).get('etat') === 'glisser') {
+    // La ligne à limite atteinte (troisième série) ne se signale pas : on ne force que la deuxième.
+    document.querySelector('[data-id="serie2"]').classList.add('is-glisse');
+  }
+</script>
+</body>
+</html>

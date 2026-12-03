@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4 : une flèche et le soulèvement du kit au survol</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  /* C4 = flèche visible quand la carte est un lien + soulèvement du kit.
+     Aucune règle de mouvement ici : la coque porte la classe `lc-lift` du kit (jetons/motion.css, copie de packages/angular/styles/motion.css :
+     translateY(--lc-lift-offset) au survol d'un pointeur fin, durées --lc-lift-duration / --lc-lift-leave-duration, courbe --lc-lift-easing,
+     transition coupée sous mouvement réduit). Comme lc-kpi-card, la coque se soulève et le lien (a.carte) garde son focus intact. */
+  .coque{display:block;border-radius:var(--lc-sys-radius-xl)}
+  .coque > .carte{block-size:100%}
+  /* La flèche reste la couleur du texte, comme le chevron de lc-kpi-card (aucune règle de couleur dans le kit). */
+  .carte .chev{color:inherit}
+  /* Carte sans lien : un <div>, ni flèche, ni soulèvement, ni focus ; seulement le filet. */
+  .carte:not(a){grid-template-columns:auto minmax(0,1fr);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-line);cursor:default}
+  /* État « survol » forcé par une classe pour la capture : même effet que `.lc-lift:hover` du kit. */
+  .coque.is-survol{transform:translateY(var(--lc-lift-offset))}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Mon espace</h1><p class="dir">Direction C4 : une flèche quand la carte mène quelque part, le soulèvement du kit au survol (valeurs d'exemple). Ouvrez cette page avec une souris pour voir le mouvement.</p></header>
+  <section class="groupe"><h2>Les états, et une carte sans lien</h2><div class="etats" id="etats"></div></section>
+  <div id="grille" style="display:contents"></div>
+</main>
+<script src="commun.js"></script>
+<script>
+  // Une carte sans lien est un <div> sans coque.
+  const SANS_LIEN = 'Affichage';
+  const carteC4 = (c, cls = '') => c.titre === SANS_LIEN
+    ? `<div class="carte"><span class="ico">${ic(c.ic, 'grand')}</span><span class="corps"><h3>${c.titre}</h3><p>${c.texte}</p></span></div>`
+    : `<div class="coque lc-lift${cls.includes('is-survol') ? ' is-survol' : ''}">${carte(c, { chevron: true, cls: cls.replace('is-survol', '') })}</div>`;
+  const ex = GROUPES[0].cartes[1];
+  document.getElementById('etats').innerHTML = [['Au repos', ''], ['Survol : la carte se lève', 'is-survol'], ['Focus clavier : contour du kit, sans soulèvement', 'is-focus']]
+    .map(([t, c]) => `<figure>${carteC4(ex, c)}<figcaption>${t}</figcaption></figure>`).join('')
+    + `<figure>${carteC4(GROUPES[1].cartes[2])}<figcaption>Sans lien : ni flèche, ni soulèvement</figcaption></figure>`;
+  document.getElementById('grille').innerHTML = GROUPES.map((g) => `<section class="groupe"><h2>${g.titre}</h2><div class="grille">${g.cartes.map((c) => carteC4(c)).join('')}</div></section>`).join('');
+</script>
+</body>
+</html>

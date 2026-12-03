@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F2b : même icône pour déposer et remplacer, dépôt par glisser sur la ligne</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  /* F2b = F2 + même icône d'import pour « Déposer » et « Remplacer » + toute la ligne reçoit un fichier glissé. */
+  .docs{list-style:none;margin:0;padding:0;border:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-surface-raised)}
+  .doc{position:relative;display:grid;grid-template-columns:8.5rem minmax(0,1fr) minmax(0,1.4fr) auto;grid-template-areas:"etat nom fic act" ". refus refus refus";align-items:center;gap:var(--lc-sys-space-1) var(--lc-sys-space-4);padding:var(--lc-sys-space-2) var(--lc-sys-space-4);border-block-end:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border)}
+  .doc:last-child{border-block-end:0}
+  .doc .badge{grid-area:etat;justify-self:start}
+  .d-nom{grid-area:nom;font-weight:var(--lc-sys-font-weight-semibold)}
+  .fichier{grid-area:fic;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--lc-sys-space-2);min-inline-size:0;color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+  .f-nom{color:var(--lc-sys-color-on-surface);overflow-wrap:anywhere}
+  .d-act{grid-area:act;display:flex;gap:var(--lc-sys-space-1);justify-content:flex-end;min-inline-size:calc(var(--lc-sys-control-height-md) * 2 + var(--lc-sys-space-1))}
+  .doc .erreur{grid-area:refus;margin:0 0 var(--lc-sys-space-2)}
+
+  /* Fichier glissé au-dessus de la ligne : mêmes jetons que la zone active de lc-file-upload (bordure primaire, fond primary-container). La bordure est un trait intérieur : la ligne ne bouge pas. */
+  .f-glisse{display:none;align-items:center;gap:var(--lc-sys-space-2);color:var(--lc-sys-color-on-primary-container);font-weight:var(--lc-sys-font-weight-semibold)}
+  .doc.is-glisse{border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-primary-container);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary)}
+  .doc.is-glisse .fichier > :not(.f-glisse){display:none}
+  .doc.is-glisse .f-glisse{display:flex}
+  /* « Aucun fichier » est du texte direct de .fichier, pas un élément : on le masque par la taille, et le texte d'invite la reprend. */
+  .doc.is-glisse .fichier{font-size:0}
+  .doc.is-glisse .f-glisse{font-size:var(--lc-sys-font-size-sm)}
+  .doc.is-glisse .d-nom{color:var(--lc-sys-color-on-primary-container)}
+  /* le texte du survol doit passer l'œil même quand le curseur est sur un bouton : les enfants ne captent pas l'événement de glisser */
+  .doc.is-glisse > *{pointer-events:none}
+
+  @media (min-width:48rem){.lbl{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn-i{inline-size:var(--lc-sys-control-height-md);padding:0}}
+  @media (max-width:47.999rem){
+    .doc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"etat act" "nom nom" "fic fic" "refus refus";padding-block:var(--lc-sys-space-3);row-gap:var(--lc-sys-space-1)}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Documents à fournir</h1><p id="compte"></p><p class="dir">Direction F2b : même icône pour déposer et remplacer, la ligne entière reçoit un fichier glissé (valeurs d'exemple). Formats acceptés : PDF, JPG ou PNG, 10 Mo au maximum, un seul fichier par document.</p></header>
+  <ul class="docs" id="liste"></ul>
+</main>
+<script src="commun.js"></script>
+<script>
+  // Ligne « Procuration » : deux fichiers déposés d'un coup, le premier est pris, le second refusé.
+  const LISTE = DOCS.map((d) => d.nom === 'Procuration'
+    ? { nom: d.nom, etat: 'fourni', fichier: 'procuration.pdf', taille: '180 Ko', date: '02/12/2026', refus: 'Un seul fichier par document : le premier est pris, le second est refusé.' }
+    : d);
+  document.getElementById('compte').textContent = `${LISTE.filter((d) => d.etat === 'fourni').length} sur ${LISTE.length} fournis`;
+  document.getElementById('liste').innerHTML = LISTE.map((d) => {
+    const fourni = d.etat === 'fourni';
+    const act = fourni
+      ? `<button type="button" class="btn btn-plat btn-i" title="Remplacer le fichier">${ic('deposer')}<span class="lbl">Remplacer</span><span class="cache"> : ${d.nom}</span></button><button type="button" class="btn btn-plat btn-danger btn-icone" title="Retirer le fichier">${ic('corbeille')}<span class="cache">Retirer : ${d.nom}</span></button>`
+      : `<button type="button" class="btn btn-contour btn-i" title="Déposer un fichier">${ic('deposer')}<span class="lbl">Déposer</span><span class="cache"> : ${d.nom}</span></button>`;
+    const glisse = `<span class="f-glisse" aria-hidden="true">${ic('deposer', 'petit')}${fourni ? 'Déposez pour remplacer' : 'Déposez le fichier ici'}</span>`;
+    return `<li class="doc" data-etat="${d.etat}">${badge(d)}<span class="d-nom">${d.nom}</span>${meta(d).replace(/<\/span>$/, glisse + '</span>')}<div class="d-act">${act}</div>${refus(d)}</li>`;
+  }).join('');
+  // Vrai glisser (sans envoi de fichier) et état forcé pour les captures : ?etat=glisser.
+  const lignes = [...document.querySelectorAll('.doc')];
+  lignes.forEach((li) => {
+    let n = 0;
+    li.addEventListener('dragenter', (e) => { e.preventDefault(); n++; li.classList.add('is-glisse'); });
+    li.addEventListener('dragover', (e) => e.preventDefault());
+    li.addEventListener('dragleave', () => { if (--n <= 0) { n = 0; li.classList.remove('is-glisse'); } });
+    li.addEventListener('drop', (e) => { e.preventDefault(); n = 0; li.classList.remove('is-glisse'); });
+  });
+  if (new URLSearchParams(location.search).get('etat') === 'glisser') {
+    [lignes.find((l) => l.textContent.includes('Contrat signé')), lignes.find((l) => l.textContent.includes('Pièce d’identité'))].forEach((l) => l.classList.add('is-glisse'));
+  }
+</script>
+</body>
+</html>

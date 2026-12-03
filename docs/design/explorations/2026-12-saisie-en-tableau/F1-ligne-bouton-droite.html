@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 : une ligne de liste, le bouton à droite</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  /* F1 : liste classique, un document par ligne : nom et fichier à gauche, état au milieu, boutons à droite. */
+  .docs{list-style:none;margin:0;padding:0;border:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-surface-raised)}
+  .doc{display:grid;grid-template-columns:minmax(0,1fr) 9rem auto;grid-template-areas:"nom etat act" "fic etat act" "refus refus refus";align-items:center;gap:var(--lc-sys-space-1) var(--lc-sys-space-4);padding:var(--lc-sys-space-3) var(--lc-sys-space-4);border-block-end:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border)}
+  .doc:last-child{border-block-end:0}
+  .d-nom{grid-area:nom;font-weight:var(--lc-sys-font-weight-semibold)}
+  .doc .badge{grid-area:etat;justify-self:start}
+  .fichier{grid-area:fic;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--lc-sys-space-2);min-inline-size:0;color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+  .f-nom{color:var(--lc-sys-color-on-surface);overflow-wrap:anywhere}
+  .d-act{grid-area:act;display:flex;gap:var(--lc-sys-space-2)}
+  .doc .erreur{grid-area:refus;margin:0}
+  @media (max-width:47.999rem){
+    .doc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nom etat" "fic fic" "refus refus" "act act";padding-block:var(--lc-sys-space-4)}
+    .d-act .btn{flex:1}
+    .d-act{margin-block-start:var(--lc-sys-space-2)}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Documents à fournir</h1><p id="compte"></p><p class="dir">Direction F1 : une ligne de liste, le bouton à droite (valeurs d'exemple). Formats acceptés : PDF, JPG ou PNG, 10 Mo au maximum.</p></header>
+  <ul class="docs" id="liste"></ul>
+</main>
+<script src="commun.js"></script>
+<script>
+  document.getElementById('compte').textContent = compte();
+  document.getElementById('liste').innerHTML = DOCS.map((d) => {
+    const act = d.etat === 'fourni'
+      ? `<button type="button" class="btn btn-contour">${ic('remplacer')}Remplacer<span class="cache"> : ${d.nom}</span></button><button type="button" class="btn btn-plat btn-danger">${ic('corbeille')}Retirer<span class="cache"> : ${d.nom}</span></button>`
+      : `<button type="button" class="btn btn-plein">${ic('deposer')}Déposer<span class="cache"> : ${d.nom}</span></button>`;
+    return `<li class="doc"><span class="d-nom">${d.nom}</span>${badge(d)}${meta(d)}<div class="d-act">${act}</div>${refus(d)}</li>`;
+  }).join('');
+</script>
+</body>
+</html>

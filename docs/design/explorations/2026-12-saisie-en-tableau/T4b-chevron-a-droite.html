@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T4b : carte repliable, chevron à droite</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  .demo{display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-2) var(--lc-sys-space-4);font-size:var(--lc-sys-font-size-sm)}
+
+  /* Large : le tableau reste un tableau ; ni titre de carte, ni commande de repli. */
+  .tbl .c-tete,.tbl .c-chev,.tbl .outils{display:none}
+  /* La corbeille est 2e dans le code (ordre de tabulation en carte) : en tableau large, des lignes en grille la remettent en dernière colonne. */
+  @container (min-width:50rem){
+    .tbl table,.tbl thead,.tbl tbody{display:block}
+    .tbl thead tr,.tbl tbody tr{display:grid;grid-template-columns:5.5rem 11rem 13rem minmax(0,1fr) 9rem 8rem 4.5rem}
+    .tbl .c-act{order:1}
+  }
+
+  /* T4b : comme T4, mais l'en-tête range le titre à gauche, puis pastille, corbeille et chevron à droite (deux boutons de 44 px). */
+  @container (max-width:49.999rem){
+    .tbl .outils{display:flex;align-items:center;justify-content:space-between;gap:var(--lc-sys-space-3);margin-block-end:var(--lc-sys-space-2);color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+    .tbl tbody tr{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--lc-sys-space-3);padding:var(--lc-sys-space-2) var(--lc-sys-space-4)}
+    .tbl tbody tr[data-ouvert]{padding-block-end:var(--lc-sys-space-4)}
+    .tbl tbody tr:has(.erreur){box-shadow:inset 0 0 0 var(--lc-sys-border-width-thick) var(--lc-sys-color-error),var(--lc-sys-shadow-1)}
+
+    /* en-tête : zone du titre (souple), corbeille, chevron ; toujours sur la première ligne */
+    .tbl .c-tete{display:block;order:-3;flex:1 1 calc(100% - 2 * var(--lc-sys-control-height-md) - 3 * var(--lc-sys-space-3));min-inline-size:0}
+    .tbl .c-act{order:-2;flex:none}
+    /* Le dessin de la corbeille est plus large que celui du chevron : on rapproche un peu les deux boutons (4 px entre les cibles) pour que l'espace visible corbeille → chevron égale chevron → bord de la carte (34 px contre 32 px mesurés à 390 px). */
+    .tbl .c-chev{display:block;order:-1;flex:none;margin-inline-start:calc(-1 * var(--lc-sys-space-2))}
+    .tete{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--lc-sys-space-2);box-sizing:border-box;inline-size:100%;min-block-size:var(--lc-sys-control-height-md);margin:0;padding:var(--lc-sys-space-1) 0;border:0;border-radius:var(--lc-sys-radius-sm);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+    @media (hover:hover){.tete:hover .t-titre{text-decoration:underline;text-underline-offset:.2em}}
+    .tete:focus-visible{outline:var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);outline-offset:var(--lc-sys-focus-ring-offset)}
+    tr[data-ouvert] .c-chev .ic{transform:rotate(180deg)}
+    .t-titre{font-size:var(--lc-sys-font-size-lg);font-weight:var(--lc-sys-font-weight-semibold);line-height:var(--lc-sys-font-line-height-tight)}
+    .tete .badge{justify-self:end}
+    .t-resume{grid-column:1 / -1;display:flex;gap:var(--lc-sys-space-2);min-inline-size:0;font-size:var(--lc-sys-font-size-sm);color:var(--lc-sys-color-on-surface-muted)}
+    .t-resume > span{flex:none;white-space:nowrap}
+    .t-resume > span + span::before{content:"·" / "";margin-inline-end:var(--lc-sys-space-2)}
+    .t-resume > .t-des{flex:0 1 auto;min-inline-size:3ch;overflow:hidden;text-overflow:ellipsis}
+    tr[data-ouvert] .t-resume{display:none}
+    .tbl tbody tr:has(.erreur) .t-resume{color:var(--lc-sys-color-on-surface)}
+
+    /* champs : largeur de départ par taille, retour à la ligne automatique, étirement pour remplir */
+    .tbl tbody td:not(.c-tete):not(.c-act):not(.c-chev){flex:1 1 var(--b,10rem);min-inline-size:0}
+    .tbl .c-n,.tbl .c-qte{--b:6rem}
+    .tbl .c-type,.tbl .c-unite,.tbl .c-ref{--b:10rem}
+    .tbl .c-des{--b:16rem}
+    .tbl tbody tr:not([data-ouvert]) td:not(.c-tete):not(.c-act):not(.c-chev){display:none}
+    .tbl tbody .lc-input,.tbl tbody .lc-select{min-inline-size:0}
+    .tbl .c-act{margin:0}
+  }
+  /* téléphone : le type est la première valeur sacrifiée, pour que la désignation reste lisible */
+  @container (max-width:29.999rem){
+    .t-resume > .t-type{display:none}
+    .t-resume > .t-des::before{content:none}
+  }
+  @media (prefers-reduced-motion:no-preference){.c-chev .ic{transition:transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard)}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Articles à livrer</h1><p class="dir">Direction T4b : carte repliable, chevron à droite (valeurs d'exemple)</p></header>
+  <nav class="demo" aria-label="États montrés par la maquette">
+    <span class="dir">États montrés :</span>
+    <a href="?etat=deplie">Tout déplié (défaut)</a>
+    <a href="?etat=replie">Tout replié</a>
+    <a href="?etat=une">Une seule ouverte à la fois</a>
+  </nav>
+  <div id="tableau"></div>
+</main>
+<script src="commun.js"></script>
+<script>
+  const etat = new URLSearchParams(location.search).get('etat') || 'deplie';
+  const exclusif = etat === 'une';
+  const ouvertes = etat === 'deplie' ? LIGNES.map((_, i) => i + 1) : etat === 'une' ? [2] : [];
+
+  // Ordre du code = ordre de tabulation : repli, corbeille, puis les champs.
+  // Le chevron est un second bouton pour la souris et le doigt (même action que la zone du titre) : hors tabulation et caché des lecteurs d'écran, la zone du titre porte le rôle.
+  function ligneT4b(l, i) {
+    const k = i + 1, err = l.erreur, ouvert = ouvertes.includes(k);
+    const unite = l.unite.toLowerCase() + (l.qte > 1 ? 's' : '');
+    return `<tr${ouvert ? ' data-ouvert' : ''}>
+      <td class="c-tete"><button type="button" class="tete" aria-expanded="${ouvert}">
+        <span class="t-titre">Ligne ${k}</span>
+        ${err ? `<span class="badge badge-erreur">${ic('alerte', 'petit')}À corriger</span>` : '<span></span>'}
+        <span class="t-resume"><span class="t-type">${l.type}</span><span class="t-des">${l.des}</span><span>${l.qte} ${unite}</span></span>
+      </button></td>
+      <td class="c-act"><button type="button" class="btn btn-plat btn-danger btn-icone">${ic('corbeille')}<span class="cache">Retirer la ligne ${k}</span></button></td>
+      <td class="c-chev"><button type="button" class="btn btn-plat btn-icone chev-btn" tabindex="-1" aria-hidden="true">${ic('chev-d')}</button></td>
+      <td class="c-n"><label class="lib" for="n${k}">N°</label><input class="lc-input" id="n${k}" inputmode="numeric" value="${l.n}"></td>
+      <td class="c-type"><label class="lib" for="t${k}">Type</label><select class="lc-select" id="t${k}">${opts(TYPES, l.type)}</select></td>
+      <td class="c-ref"><label class="lib" for="r${k}">Référence</label><input class="lc-input${err ? ' lc-input--invalid' : ''}" id="r${k}" value="${l.ref}"${err ? ` aria-invalid="true" aria-describedby="e${k}"` : ''}>${err ? `<p class="erreur" id="e${k}">${ic('alerte', 'petit')}<span>${err}</span></p>` : ''}</td>
+      <td class="c-des"><label class="lib" for="d${k}">Désignation</label><input class="lc-input" id="d${k}" value="${l.des}"></td>
+      <td class="c-unite"><label class="lib" for="u${k}">Unité</label><select class="lc-select" id="u${k}">${opts(UNITES, l.unite)}</select></td>
+      <td class="c-qte"><label class="lib" for="q${k}">Quantité</label><input class="lc-input" id="q${k}" inputmode="numeric" value="${l.qte}"></td>
+    </tr>`;
+  }
+
+  const cible = document.getElementById('tableau');
+  cible.innerHTML = `<div class="tbl">
+    <div class="outils"><span>${LIGNES.length} lignes</span>${exclusif ? '' : '<button type="button" class="btn btn-plat" id="tout"></button>'}</div>
+    <div class="tbl-in"><table>
+      <caption class="sr">Articles à livrer</caption>
+      <thead><tr><th class="c-tete"></th><th class="c-act"><span class="sr">Retirer</span></th><th class="c-chev"></th><th class="c-n">N°</th><th class="c-type">Type</th><th class="c-ref">Référence</th><th>Désignation</th><th class="c-unite">Unité</th><th class="c-qte">Quantité</th></tr></thead>
+      <tbody>${LIGNES.map(ligneT4b).join('')}</tbody>
+      <tfoot><tr><td colspan="9"><p class="pied" role="status">${ic('alerte')}<span>Total 950 sur 1 000 : il manque 50</span></p></td></tr></tfoot>
+    </table></div></div>
+  <div class="actions"><button type="button" class="btn btn-contour">${ic('plus')}Ajouter une ligne</button></div>`;
+
+  const lignes = [...cible.querySelectorAll('tbody tr')];
+  const tout = document.getElementById('tout');
+  const regler = (tr, o) => { tr.toggleAttribute('data-ouvert', o); tr.querySelector('.tete').setAttribute('aria-expanded', o); };
+  const majTout = () => { if (tout) tout.textContent = lignes.some((t) => t.hasAttribute('data-ouvert')) ? 'Tout replier' : 'Tout déplier'; };
+  lignes.forEach((tr) => {
+    const bascule = () => {
+      const o = !tr.hasAttribute('data-ouvert');
+      if (exclusif && o) lignes.forEach((t) => regler(t, false));
+      regler(tr, o); majTout();
+    };
+    tr.querySelector('.tete').addEventListener('click', bascule);
+    tr.querySelector('.chev-btn').addEventListener('click', bascule);
+  });
+  tout?.addEventListener('click', () => { const o = !lignes.some((t) => t.hasAttribute('data-ouvert')); lignes.forEach((t) => regler(t, o)); majTout(); });
+  majTout();
+</script>
+</body>
+</html>

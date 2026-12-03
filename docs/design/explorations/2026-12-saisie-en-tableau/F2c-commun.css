@@ -1,0 +1,30 @@
+/* Base commune des trois directions F2c : les lignes à un seul fichier reprennent F2b à l'identique (mêmes règles, recopiées de F2b-meme-icone-et-glisser.html). Chaque direction ajoute seulement ce qui concerne la ligne à plusieurs fichiers (.multi). */
+.docs{list-style:none;margin:0;padding:0;border:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-surface-raised)}
+.doc{position:relative;display:grid;grid-template-columns:8.5rem minmax(0,1fr) minmax(0,1.4fr) auto;grid-template-areas:"etat nom fic act" ". refus refus refus";align-items:center;gap:var(--lc-sys-space-1) var(--lc-sys-space-4);padding:var(--lc-sys-space-2) var(--lc-sys-space-4);border-block-end:var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border)}
+.doc:last-child{border-block-end:0}
+.doc .badge{grid-area:etat;justify-self:start}
+.d-nom{grid-area:nom;font-weight:var(--lc-sys-font-weight-semibold)}
+.fichier{grid-area:fic;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--lc-sys-space-2);min-inline-size:0;color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+.f-nom{color:var(--lc-sys-color-on-surface);overflow-wrap:anywhere}
+.d-act{grid-area:act;display:flex;gap:var(--lc-sys-space-1);justify-content:flex-end;min-inline-size:calc(var(--lc-sys-control-height-md) * 2 + var(--lc-sys-space-1))}
+.doc .erreur{grid-area:refus;margin:0 0 var(--lc-sys-space-2)}
+
+/* Fichier glissé au-dessus de la ligne (comme F2b : mêmes jetons que la zone active de lc-file-upload) */
+.f-glisse{display:none;align-items:center;gap:var(--lc-sys-space-2);color:var(--lc-sys-color-on-primary-container);font-weight:var(--lc-sys-font-weight-semibold)}
+.doc.is-glisse{border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-primary-container);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary)}
+.doc.is-glisse .fichier > :not(.f-glisse){display:none}
+.doc.is-glisse .f-glisse{display:flex}
+.doc.is-glisse .fichier{font-size:0}
+.doc.is-glisse .f-glisse{font-size:var(--lc-sys-font-size-sm)}
+.doc.is-glisse .d-nom{color:var(--lc-sys-color-on-primary-container)}
+.doc.is-glisse > *{pointer-events:none}
+
+/* Bouton d'ajout à la limite : comme le kit, il reste là, grisé (opacité de l'état désactivé) et n'agit plus. Le kit fait la même chose : button.component.css:72-76 */
+.btn[aria-disabled="true"]{opacity:var(--lc-sys-state-disabled-opacity);cursor:not-allowed}
+.btn[aria-disabled="true"]:hover{background:transparent}
+.compte,.f-limite{color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
+
+@media (min-width:48rem){.lbl{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn-i{inline-size:var(--lc-sys-control-height-md);padding:0}}
+@media (max-width:47.999rem){
+  .doc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"etat act" "nom nom" "fic fic" "refus refus";padding-block:var(--lc-sys-space-3);row-gap:var(--lc-sys-space-1)}
+}
