@@ -60,7 +60,7 @@ export const CollapsibleCards: Story = {
           <lc-form-field label="Note"><input lcInput [value]="row.note" /></lc-form-field>
         </ng-template>
         <ng-template lcCell="remove" lcCardAction let-row>
-          <button lcButton iconOnly fillMode="flat" themeColor="neutral" type="button" [attr.aria-label]="'Retirer ' + row.title" (click)="rows = without(rows, row.id)"><lc-icon name="trash-2" /></button>
+          <button lcButton iconOnly size="small" fillMode="flat" themeColor="neutral" type="button" [attr.aria-label]="'Retirer ' + row.title" (click)="rows = without(rows, row.id)"><lc-icon name="trash-2" /></button>
         </ng-template>
       </lc-table>
     </div>`,
