@@ -92,7 +92,7 @@ export interface NavLevel {
     <!-- Intérieur d'une ligne : le gabarit de l'application, ou l'icône et le libellé ; la flèche est toujours au kit. -->
     <ng-template #row let-item let-icons="icons" let-arrow="arrow">
       @if (subItemTemplate(); as template) {
-        <ng-container *ngTemplateOutlet="template; context: { $implicit: item, active: active(item) }" />
+        <ng-container *ngTemplateOutlet="template; context: { $implicit: item, active: active(item), icons: !!icons }" />
       } @else {
         @if (item.icon) {
           <lc-icon size="medium" [name]="item.icon" />

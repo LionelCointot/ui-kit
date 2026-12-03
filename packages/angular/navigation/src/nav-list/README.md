@@ -24,7 +24,7 @@ const docs: readonly LcNavSubItem[] = [
 - `lc-nav-list` : `subNav: 'page' | 'flyout'` (défaut `page` : `subItems` est ignoré, la rubrique est un simple lien) ; `subItemTemplate: TemplateRef<LcNavSubItemContext>`, gabarit de l'intérieur d'une ligne, à tous les niveaux (non défini : icône et libellé). La flèche, l'élément (lien ou bouton) et ses attributs restent au kit.
 - `a[lcNavItem]`, `button[lcNavItem]` : `subItems: readonly LcNavSubItem[]`, utilisé seulement dans une liste en `flyout`. Un lien avec `subItems` doit avoir un `routerLink` (avertissement en développement) ; sans adresse, utiliser `button[lcNavItem]`.
 - `LcNavSubItem` : `label`, `icon?`, `routerLink?` (chaîne ou segments, résolue depuis la racine), `action?`, `children?`, `data?` (propre à l'application, lue par son gabarit seulement). Adresse et action ensemble : l'adresse l'emporte. `children: []` vaut absent.
-- `LcNavSubItemContext` : `$implicit` (la sous-rubrique, avec `data`) et `active` (page en cours ou l'un de ses ancêtres).
+- `LcNavSubItemContext` : `$implicit` (la sous-rubrique, avec `data`), `active` (page en cours ou l'un de ses ancêtres) et `icons` (une ligne du même niveau ou panneau a une icône : le gabarit réserve la place de l'icône par `.lc-nav-sub-item__icon-gap` sur les lignes qui n'en ont pas).
 - Libellés (`LC_LABELS`) : `navSubItemsOf(nom)` (nom du bouton flèche), `navBackFrom(nom)` (nom de la ligne de retour).
 
 ## Deux formes
