@@ -172,7 +172,7 @@ async function style() {
     await patch(page, { width: w, slots: ALL });
     const sizes = await page.evaluate(() => [...document.querySelectorAll('lc-file-slot button')].map((b) => { const r = b.getBoundingClientRect(); return { n: (b.getAttribute('aria-label') ?? b.textContent).trim(), w: r.width, h: r.height }; }));
     const small = sizes.filter((s) => s.w < 44 || s.h < 44);
-    check(`CA-18 ${w} px : chaque bouton mesure au moins 44 × 44 px (${sizes.length} boutons)`, sizes.length >= 6 && small.length === 0, JSON.stringify(small));
+    check(`CA-18 ${w} px : chaque bouton mesure au moins 44 × 44 px (${sizes.length} boutons : Remplacer, Retirer, Déposer, Gérer, Ajouter)`, sizes.length === 5 && small.length === 0, JSON.stringify(small));
   }));
 
   // CA-20 : contrastes forcés.

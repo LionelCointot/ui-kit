@@ -268,7 +268,7 @@ describe('lc-file-slot : acceptation (CA-n de docs/specs/2026-12-depot-de-fichie
     it('CA-14 chaque libellé ajouté existe en français et en anglais', () => {
       const keys = ['fileSlotMissing', 'fileSlotProvided', 'fileSlotEmpty', 'fileSlotChoose', 'fileSlotReplace', 'fileSlotChooseFor', 'fileSlotReplaceFor',
         'fileSlotAdd', 'fileSlotAddFor', 'fileSlotUpTo', 'fileSlotCount', 'fileSlotCountFull', 'fileSlotManage', 'fileSlotManageFor'] as const;
-      for (const labels of [LC_LABELS_FR, LC_LABELS_EN] as Record<string, unknown>[]) {
+      for (const labels of [LC_LABELS_FR, LC_LABELS_EN] as unknown as Record<string, unknown>[]) {
         for (const key of keys) {
           const v = labels[key];
           expect(v, key).toBeDefined();

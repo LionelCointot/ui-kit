@@ -142,7 +142,7 @@
    "${…} : exception",
    "<expr> tag",
    "CA-17 ${…} px (iconOnly vrai) : innerText ${…}, title = mot, « Retirer » titré",
-   "CA-18 ${…} px : chaque bouton mesure au moins 44 × 44 px (${…} boutons)",
+   "CA-18 ${…} px : chaque bouton mesure au moins 44 × 44 px (${…} boutons : Remplacer, Retirer, Déposer, Gérer, Ajouter)",
    "CA-19 axe ${…} px ${…} : exception",
    "CA-19 axe ${…} px ${…} story « Situations »"
   ]
