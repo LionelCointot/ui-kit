@@ -1,7 +1,7 @@
 // Acceptation navigateur de docs/specs/2026-12-carte-cliquable.md (lc-card + a[lcCardLink] ; Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction).
 //   node tools/qa/card-link-browser.mjs
 //   CA-2 (clic partout dans la carte) · CA-3 (survol, pointeur fin) · CA-4 (mouvement réduit, focus clavier) · CA-6 (axe, clair et sombre) · CA-8 (story « Cartes cliquables »)
-// Harnais : story QA/Layout/Linked card (id qa-layout-linked-card--acceptance, packages/angular/layout/src/stories/card-link.acceptance.qa.stories.ts) : lc-button#before, lc-card#linked (a[lcCardLink][href="#opened"]), lc-card#plain.
+// Harnais : story QA/Layout/Linked card (id qa-layout-linked-card--acceptance, packages/angular/layout/src/stories/card-link.acceptance.qa.stories.ts) : button#before[lcButton], lc-card#linked (a[lcCardLink][href="#opened"]), lc-card#plain.
 // Story du produit lue (écrite par le développeur) : layout-card--linked-cards, nommée « Cartes cliquables » (export LinkedCards de card.stories.ts) : grille de lc-card à a[lcCardLink] et au moins une lc-card sans lien.
 // Valeurs attendues : jetons --lc-lift-* et --lc-sys-color-focus-ring lus dans le navigateur par un élément témoin, jamais recopiés.
 // Écrit AVANT le code (T0) : rouge attendu tant que LcCardLinkDirective manque. Code de sortie 1 au moindre échec. Limite : Chromium seul.
