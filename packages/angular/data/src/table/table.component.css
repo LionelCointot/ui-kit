@@ -286,6 +286,11 @@ th[aria-sort] .lc-table__sort-icon {
     white-space: normal;
   }
 
+  /* La case (zone de frappe de 44 px) prend le même espacement haut que les champs : elle est centrée sur la hauteur d'un champ. L'en-tête garde son centrage. */
+  :host(.lc-table--cards) tbody .lc-table__select {
+    padding-block: var(--_cell-padding-block);
+  }
+
   :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
     background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
   }

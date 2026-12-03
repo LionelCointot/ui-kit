@@ -1,4 +1,5 @@
 // Focus de `lc-table` avec `cards` : au passage d'une présentation à l'autre et au retrait d'une ligne (spec 5.5). Hors API publique.
+// Contrat du focus : champs et boutons (`button, input, select, textarea, [tabindex]`) ; les liens et les `contenteditable` ne sont pas cherchés.
 const FOCUSABLE = 'button, input, select, textarea, [tabindex]';
 
 const reachable = (el: HTMLElement) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.checkVisibility();

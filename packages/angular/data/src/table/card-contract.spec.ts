@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LC_LABELS, LC_LABELS_EN } from '@lionelcointot/ui-angular';
 import { LcTableComponent } from './table.component';
 
-describe('lc-table : contrat des cartes repliables (squelette)', () => {
+describe('lc-table : contrat des cartes repliables', () => {
   it('a des valeurs par défaut sans effet sur le rendu', () => {
     const fixture = TestBed.createComponent(LcTableComponent);
     fixture.componentRef.setInput('data', []);

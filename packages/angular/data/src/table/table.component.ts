@@ -12,7 +12,7 @@ import {
   LC_TABLE_MAX_ROWS, LcSort, LcTableColumn, LcTableGrouping, LcTableSelectable, buildTableModel, nextSort,
 } from './table-model';
 import { focusAfterRowLeaves, followCardsPresentation } from './table-cards-focus';
-import { TOGGLING, type CardStart, playCard, readCardStart } from './table-cards-motion';
+import { TOGGLING, type CardStart, playCard, readCardEnd, readCardStart } from './table-cards-motion';
 import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon, trackStickyStartSize } from './table-shared';
 
 let nextId = 0;
@@ -313,24 +313,25 @@ export class LcTableComponent<T> {
 
   /** Clés des lignes de données, dans l'ordre. */
   private readonly dataKeys = computed(() => {
+    if (!this.cards()) return [];
     const keyOf = this.trackBy();
     return this.model().items.flatMap((item) => (item.kind === 'row' ? [keyOf(item.row)] : []));
   });
   /** Clés des lignes que le DOM montre : lues par l'effet qui précède le rendu, quand `dataKeys` a déjà changé. */
   private renderedKeys: readonly unknown[] = [];
-  private readonly trackRenderedKeys = afterRenderEffect(() => { this.renderedKeys = this.dataKeys(); });
+  private readonly trackRenderedKeys = afterRenderEffect(() => { if (this.cards()) this.renderedKeys = this.dataKeys(); });
   private previousCollapsed: ReadonlySet<unknown> | undefined;
   /** Animations en cours par ligne ; une animation plus récente de la même ligne remplace la précédente. */
-  private readonly playing = new Map<HTMLElement, Animation[]>();
+  private readonly playing = new WeakMap<HTMLElement, Animation[]>();
 
-  /** Un seul chemin pour le clic et pour une écriture de `collapsedRows` par l'application (spec 5.5). */
+  /** Un seul chemin pour le clic et pour une écriture de `collapsedRows` par l'application (spec 5.5). Sans `cards`, rien n'est lu ni posé. */
   private readonly animateCards = effect(() => {
+    if (!this.cards()) { this.previousCollapsed = undefined; return; }
     const next = this.collapsedRows();
-    const cards = this.cards();
     untracked(() => {
       const previous = this.previousCollapsed;
-      this.previousCollapsed = cards ? next : undefined;
-      if (cards && previous && previous !== next && this.painted && !lcPrefersReducedMotion()) this.startCardMotion(previous, next);
+      this.previousCollapsed = next;
+      if (previous && previous !== next && this.painted && !lcPrefersReducedMotion()) this.startCardMotion(previous, next);
     });
   });
 
@@ -376,7 +377,10 @@ export class LcTableComponent<T> {
   }
 
   private playCards(starts: readonly CardStart[]): void {
-    const played = starts.filter(({ row }) => row.isConnected).map((start) => ({ row: start.row, animations: playCard(start) }));
+    // Toutes les lectures d'arrivée d'abord, puis toutes les animations : aucune mise en page forcée entre deux lignes.
+    const connected = starts.filter(({ row }) => row.isConnected);
+    const ends = connected.map(readCardEnd);
+    const played = connected.map((start, index) => ({ row: start.row, animations: playCard(start, ends[index]) }));
     for (const { row, animations } of played) {
       this.playing.set(row, animations);
       row.setAttribute(TOGGLING, '');
@@ -396,10 +400,12 @@ export class LcTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    const host = this.host;
-    afterNextRender(() => trackStickyStartSize(host, destroyRef));
-    // Deux images : la première rend le premier rendu, la seconde est la première où l'on peut animer.
-    afterNextRender(() => requestAnimationFrame(() => globalThis.requestAnimationFrame?.(() => { this.painted = true; })));
+    afterNextRender(() => trackStickyStartSize(this.host, destroyRef));
+    // Deux images : la première rend le premier rendu, la seconde est la première où l'on peut animer. Sans `cards` (ou activé plus tard), rien à attendre.
+    afterNextRender(() => {
+      if (this.cards()) requestAnimationFrame(() => requestAnimationFrame(() => { this.painted = true; }));
+      else this.painted = true;
+    });
     afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
       if (this.cards()) return focusAfterRowLeaves(row);
       // Ligne de groupe qui précède : son bouton reprend le focus d'une ligne qui se ferme.

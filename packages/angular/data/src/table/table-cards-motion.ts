@@ -42,12 +42,22 @@ export function readCardStart(row: HTMLElement, opening: boolean): CardStart {
   };
 }
 
-/** Anime ensemble la ligne (hauteur, rognée), le résumé (hauteur et opacité) et les champs (opacité et glissement) : mêmes durée et courbe que `lc-card`. */
-export function playCard(start: CardStart): Animation[] {
+/** Hauteurs d'arrivée, lues une fois l'état appliqué. Lecture seule : à faire pour toutes les lignes avant de créer la moindre animation. */
+export interface CardEnd {
+  readonly height: number;
+  readonly summaryHeight: number;
+}
+
+export function readCardEnd({ row }: CardStart): CardEnd {
+  return { height: row.getBoundingClientRect().height, summaryHeight: row.querySelector<HTMLElement>(SUMMARY)?.getBoundingClientRect().height ?? 0 };
+}
+
+/** Anime ensemble la ligne (hauteur, rognée), le résumé (hauteur et opacité) et les champs (opacité et glissement) : mêmes durée et courbe que `lc-card`. Aucune lecture du DOM. */
+export function playCard(start: CardStart, end: CardEnd): Animation[] {
   const { row, opening } = start;
   const summary = row.querySelector<HTMLElement>(SUMMARY);
-  const endHeight = row.getBoundingClientRect().height;
-  const endSummaryHeight = summary?.getBoundingClientRect().height ?? 0;
+  const endHeight = end.height;
+  const endSummaryHeight = end.summaryHeight;
   const play = (element: Element, keyframes: Keyframe[]) => lcAnimate(element, keyframes, {
     duration: opening ? '--lc-disclosure-enter-duration' : '--lc-disclosure-exit-duration', easing: 'standard', fill: 'both',
   });
