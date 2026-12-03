@@ -196,6 +196,13 @@ export class LcAppShellComponent {
       observer.observe(header);
       onCleanup(() => { observer.disconnect(); style.removeProperty(HEADER_HEIGHT_PROPERTY); });
     });
+    // Un champ retiré du DOM alors qu'il a le focus (un `@if`) ne lance pas de `focusout` : tant que la saisie est en cours, les retraits du DOM relisent le focus.
+    effect((onCleanup) => {
+      if (!this.typing() || typeof MutationObserver === 'undefined') return;
+      const observer = new MutationObserver(() => { if (!isTextField(doc.activeElement)) this.typing.set(false); });
+      observer.observe(doc.body, { childList: true, subtree: true });
+      onCleanup(() => observer.disconnect());
+    });
     // Relit le focus réel au premier rendu (`autofocus`) et à chaque navigation : un champ retiré du DOM par un changement de route ne lance pas de `focusout`.
     afterRenderEffect(() => {
       this.nav.change();

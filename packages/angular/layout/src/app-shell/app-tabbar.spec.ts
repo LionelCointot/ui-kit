@@ -127,6 +127,17 @@ describe('LcAppShellComponent : barre d\'onglets (CA-36)', () => {
       expect(tabbarOf(root).classList.contains('lc-app-tabbar--away')).toBe(false);
     });
 
+    it('un champ retiré du DOM alors qu\'il a le focus (un `@if`) : la barre revient, sans navigation', async () => {
+      const { fixture, root } = await setup(four);
+      const field = make('input', { type: 'text' });
+      await focusOn(fixture, field);
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(true);
+      field.remove();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await fixture.whenStable();
+      expect(tabbarOf(root).hasAttribute('inert')).toBe(false);
+    });
+
     it('CA-1 : élément éditable', async () => {
       const { fixture, root } = await setup(four);
       const editable = make('div', { tabindex: '0' });
