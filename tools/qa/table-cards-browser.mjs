@@ -994,12 +994,12 @@ async function widthMinimum() {
       const m = await page.evaluate(() => {
         const sc = Q.scroll(), view = sc.getBoundingClientRect().left + sc.clientLeft + sc.clientWidth, d = document.documentElement;
         const labels = [...document.querySelectorAll('lc-table .lc-form-field__label')];
-        return { table: getComputedStyle(sc.querySelector('thead')).display, scrollW: sc.scrollWidth, clientW: sc.clientWidth, scrollLeft: sc.scrollLeft, pageW: d.scrollWidth, pageC: d.clientWidth, view, labels: labels.length, maxRight: Math.max(...labels.map((l) => l.getBoundingClientRect().right)) };
+        return { table: getComputedStyle(sc.querySelector('thead')).display, scrollW: sc.scrollWidth, clientW: sc.clientWidth, scrollLeft: sc.scrollLeft, pageW: d.scrollWidth, pageC: d.clientWidth, view, labels: labels.length, outside: labels.filter((l) => { const a = l.getBoundingClientRect(), t = l.closest('td').getBoundingClientRect(); return a.left < t.left - 2 || a.right > t.right + 2 || a.top < t.top - 2 || a.bottom > t.bottom + 2; }).length };
       });
       const l = where === 'max' ? 'au défilement maximal' : 'avec scrollLeft à 0';
       check(`CA-56 à 800 px dans une fenêtre de 900 px, ${l} : présentation tableau, la zone défile en largeur et le tableau a des libellés (précondition)`, m.table !== 'none' && m.scrollW > m.clientW && m.labels > 0 && (where === '0' || m.scrollLeft > 0), j(m));
       check(`CA-56 ${l} : la page ne défile pas en largeur`, m.pageW <= m.pageC, j(m));
-      check(`CA-56 ${l} : aucun libellé de champ masqué n'a son bord droit au-delà de la zone visible de .lc-table__scroll (1 px près)`, m.labels > 0 && m.maxRight <= m.view + 1, j(m));
+      check(`CA-56 ${l} : la boîte de chaque libellé de champ masqué est dans la boîte de sa cellule (2 px près)`, m.labels > 0 && m.outside === 0, j(m));
     }
     await page.close();
   });

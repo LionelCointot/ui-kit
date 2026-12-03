@@ -1410,7 +1410,7 @@
    "CA-55 à 900 px ${…} : le bord droit de la cellule de l'action est celui de la zone visible (1 px près)",
    "CA-55 à 900 px ${…} : le bord droit du titre de la colonne d'action est celui de la zone visible (1 px près)",
    "CA-55 à 900 px ${…} : le titre de la colonne d'action a un position calculé sticky et un inset-inline-end de 0",
-   "CA-56 ${…} : aucun libellé de champ masqué n'a son bord droit au-delà de la zone visible de .lc-table__scroll (1 px près)",
+   "CA-56 ${…} : la boîte de chaque libellé de champ masqué est dans la boîte de sa cellule (2 px près)",
    "CA-56 ${…} : la page ne défile pas en largeur",
    "CA-56 à 800 px dans une fenêtre de 900 px, ${…} : présentation tableau, la zone défile en largeur et le tableau a des libellés (précondition)"
   ]
