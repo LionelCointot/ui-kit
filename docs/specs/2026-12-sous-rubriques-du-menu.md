@@ -3,7 +3,7 @@
 - **Statut** : troisième version (2026-12-03), écrite après le refus de la liste dépliée et la validation du dessin en cascade, puis corrigée après relecture par `architect`, `cadreur` et `qa-engineer` (section 13). Code autorisé par l'utilisateur sans relecture de ce texte (citation en section 0) . **Fusionnée dans `main` ; S1 à S11 validés tels quels par l'utilisateur le 2026-12-03.**
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs, CDK par défaut), 0010 (options groupées), 0011 (mouvement). Aucun ADR nouveau.
-- **Dessins** : `docs/design/explorations/2026-12-sous-menu-flottant/` : `K1-cascade-1280.png` (validé), `K2-bord-1024.png`, `K3-reduit-1280.png`, `K4-T1-niveau-par-niveau-390.png` (retenu), `K4-T1-tiroir-768.png`, `K5-sombre-1280.png`, et `brief.md`, section « Menus en cascade ». Les fichiers `A`, `B`, `C` et `N*` sont des pistes refusées, gardées comme trace.
+- **Dessins** : `docs/design/explorations/2026-12-sous-menu-flottant/` (supprimé le 2026-12-03, voir l'historique git) : `K1-cascade-1280.png` (validé), `K2-bord-1024.png`, `K3-reduit-1280.png`, `K4-T1-niveau-par-niveau-390.png` (retenu), `K4-T1-tiroir-768.png`, `K5-sombre-1280.png`, et `brief.md`, section « Menus en cascade ». Les fichiers `A`, `B`, `C` et `N*` sont des pistes refusées, gardées comme trace.
 - **Essai technique** (2026-12-03, Chromium réel, Angular 22 sans zone, CDK 22.2.6) : les panneaux en cascade tiennent sur `@angular/cdk/menu` ; résultats repris en 5.1 et en 12.
 
 ## 0. Fiche de cadrage

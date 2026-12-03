@@ -1,6 +1,6 @@
 # Spec : composants de pilotage d'une tâche (tiroir, journal, ligne dépliable, icônes d'état)
 
-- **Statut** : Implémentée en partie : le tiroir est fondu dans `lc-dialog`, `lc-disclosure` et les icônes sont livrés ; `lc-log-view` (T23a, CA-5 à CA-8) n'est pas livré
+- **Statut** : Implémentée en partie : le tiroir est fondu dans `lc-dialog`, `lc-disclosure` et les icônes sont livrés ; `lc-log-view` (T23a, CA-5 à CA-8) est retiré par décision du 2026-11-22
 - **Auteur** : `senior-developer` (brouillon tiré du brief du projet consommateur)
 - **Date** : 2026-11-13
 - **Source** : `qa-platform/docs/design/2026-11-pilotage-shape.md` §10.2 à §10.5 ; tâches T22 et T23 de `qa-platform/docs/specs/2026-11-pilotage-depuis-le-tableau-de-bord.md`
@@ -47,10 +47,10 @@ Brief du designer appliqué ; pas de nouvelle direction visuelle.
 - [x] CA-2 : le panneau a `role="dialog"`, `aria-modal="true"` et un nom accessible (titre ou `ariaLabel`) ; le focus est piégé, va au premier contrôle ou à `[lcDrawerInitialFocus]`, puis revient à l'élément ouvrant.
 - [x] CA-3 : Échap, le voile (si `closeOnBackdrop`) et le bouton de fermeture ferment et résolvent `afterClosed()` avec le résultat ; `disableClose` les neutralise et masque le bouton.
 - [x] CA-4 : sous 768 px le tiroir est plein écran ; l'animation d'entrée est coupée sous `prefers-reduced-motion` ; `forced-colors` : filet visible.
-- [ ] CA-5 : `lc-log-view` est `role="log"` focusable, nommé par `ariaLabel`, `aria-live` = `live` (`off` par défaut) ; lignes en police à chasse fixe ; état vide.
-- [ ] CA-6 : un ajout en bas suit la fin tant que `following` est vrai ; un défilement vers le haut le passe à faux et affiche « Revenir en bas » ; ce bouton, la touche Fin ou l'arrivée en bas le rétablit.
-- [ ] CA-7 : au-delà de `maxLines`, les plus anciennes lignes sont retirées et « n lignes plus anciennes masquées » s'affiche ; la copie reprend les lignes présentes avec leur préfixe et émet `copied`.
-- [ ] CA-8 : les lignes `err` et `info` portent un préfixe texte en plus de la couleur ; contraste AA clair et sombre.
+- [ ] CA-5 : `lc-log-view` est `role="log"` focusable, nommé par `ariaLabel`, `aria-live` = `live` (`off` par défaut) ; lignes en police à chasse fixe ; état vide. — retiré par décision du 2026-11-22 (`lc-log-view`, écart de cette spec)
+- [ ] CA-6 : un ajout en bas suit la fin tant que `following` est vrai ; un défilement vers le haut le passe à faux et affiche « Revenir en bas » ; ce bouton, la touche Fin ou l'arrivée en bas le rétablit. — retiré par décision du 2026-11-22 (`lc-log-view`, écart de cette spec)
+- [ ] CA-7 : au-delà de `maxLines`, les plus anciennes lignes sont retirées et « n lignes plus anciennes masquées » s'affiche ; la copie reprend les lignes présentes avec leur préfixe et émet `copied`. — retiré par décision du 2026-11-22 (`lc-log-view`, écart de cette spec)
+- [ ] CA-8 : les lignes `err` et `info` portent un préfixe texte en plus de la couleur ; contraste AA clair et sombre. — retiré par décision du 2026-11-22 (`lc-log-view`, écart de cette spec)
 - [x] CA-9 : `lc-disclosure` : bouton avec `aria-expanded` et `aria-controls` ; région `role="group"` `aria-labelledby` du résumé ; `expandedChange` à chaque bascule ; les actions ne sont jamais dans le bouton ; plusieurs ouverts en même temps.
 - [x] CA-10 : `lazy` ne rend le contenu qu'au premier dépliage ; replié = `hidden` + `inert` ; `headingLevel` enveloppe l'en-tête d'un titre ; `disabled` empêche la bascule.
 - [x] CA-11 : les icônes `play`, `square`, `circle-dashed`, `clock` sont résolues par `lc-icon`.
@@ -58,7 +58,7 @@ Brief du designer appliqué ; pas de nouvelle direction visuelle.
 
 ## 11. Découpage en tâches
 - [x] T22 : `lc-drawer` et `LcDrawerService` (M, CA-1 à CA-4) : livré sous la forme d'un placement de `lc-dialog` (`start` ou `end`, `LcDialogService`), sans `lc-drawer` à part
-- [ ] T23a : `lc-log-view` (M, CA-5 à CA-8)
+- [ ] T23a : `lc-log-view` (M, CA-5 à CA-8) — retiré par décision du 2026-11-22 (aucun consommateur ; écart de cette spec, section 12)
 - [x] T23b : `lc-disclosure` (S, CA-9, CA-10)
 - [x] T23c : icônes (S, CA-11)
 - [x] T23d : exports, stories, build (S, CA-12)

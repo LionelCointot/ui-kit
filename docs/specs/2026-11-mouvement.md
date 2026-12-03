@@ -7,7 +7,7 @@
 - **Date** : 2026-11-21
 - **ADR liés** : [0001 Tokens](../adr/0001-design-tokens.md) · [0009 Cible navigateurs](../adr/0009-cible-navigateurs-et-primitives-natives.md) (inchangé : Baseline 2024 conservée)
 - **Consommateurs** : simulateur immobilier (premier consommateur du kit) ; tous les projets qui utilisent `lc-tabs`, `lc-nav-list`, `button[lcButton]`, `lc-menu`, `lc-combobox`, `lc-date-input`, `lc-data-table`
-- **Maquette** : [`docs/design/explorations/2026-11-mouvement/index.html`](../design/explorations/2026-11-mouvement/index.html)
+- **Maquette** : `docs/design/explorations/2026-11-mouvement/index.html` (supprimé le 2026-12-03, voir l'historique git)
 
 ## 0. Fiche de cadrage
 - **Demande, dans les mots de l'utilisateur** :
