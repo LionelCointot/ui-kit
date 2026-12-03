@@ -1,6 +1,6 @@
 # Spec : dépôt d'un fichier sur une ligne (`lc-file-slot`)
 
-- **Statut** : brouillon v3 (2026-12-03), réduit à ce que le dessin F2 montre, après deux tours de relecture (`architect`, `qa-engineer`, `cadreur`). **À valider par l'utilisateur avant tout code.**
+- **Statut** : brouillon v4 (2026-12-03). v3 : réduit à ce que le dessin F2 montre, après deux tours de relecture (`architect`, `qa-engineer`, `cadreur`). v4 : deux demandes de l'utilisateur ajoutées (même icône pour « Remplacer », dépôt par glisser) ; l'état de glisser est en cours de dessin (`F2b`). **À valider par l'utilisateur, dessin F2b compris, avant tout code.**
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0013 (fusion de composants par mode). Aucun ADR nouveau.
 - **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `F2-pastille-et-icones.html`, `F2-1280.png`, `F2-390.png`, `F2-sombre-1280.png`, `brief.md`.
@@ -10,11 +10,12 @@
   - 2026-12-02 : « j'aimerais que tu me fasses les évolutions nécessaires dans UIKit et après, ils font les maquettes. »
   - 2026-12-03 : « [le kit] expose des composants génériques, comme un peu Kendo UI. Après, ces composants, ils ont des modèles que tu passes, des templates, afin de faire correspondre au projet. »
   - 2026-12-03, sur les trois directions dessinées : « Pour l'autre, F2, c'est très bien. »
+  - 2026-12-03, après lecture du résumé de la v3 : « pour f2 je mettrais pas un icône refresh mais comme le "importer", de plus il faudrait supporter le drop ça serait possible ? Je pense que c'est un composant ui kit il faudrait qu'il émette des événements de drag afin que notre application puisse y réagir non ? »
 - **Besoin en deux phrases** :
   - Quand une page attend plusieurs fichiers, un par emplacement nommé, chaque emplacement tient sur une ligne : son état écrit, son nom, le fichier déposé, et les actions (déposer, remplacer, retirer).
   - `lc-file-upload` ne change pas.
 - **D'où vient le besoin (consommateur identifié)** : une application consommatrice du kit attend plusieurs documents, un fichier chacun ; elle empile aujourd'hui un `lc-file-upload` complet (zone de dépôt et liste) par document, la page est longue et l'on ne voit pas d'un regard ce qui manque.
-- **Décision de l'utilisateur** : la direction F2 (« F2, c'est très bien »). Rien d'autre n'a été dit par lui sur ce sujet.
+- **Décisions de l'utilisateur** : la direction F2 (« F2, c'est très bien ») ; « Remplacer » porte la même icône que « Déposer » (l'import), pas une flèche circulaire ; la ligne accepte un fichier déposé par glisser. Il parle de la ligne comme d'« un composant ui kit » : la session le lit comme l'acceptation de S1, **à lui faire confirmer**.
 - **Décisions de la session, à confirmer par l'utilisateur** :
   - **S1, un composant nouveau.** Il lui avait été annoncé qu'aucun composant nouveau ne serait créé. La session change d'avis : cette ligne devient un petit composant à part, `lc-file-slot`, parce que la greffer sur le composant de dépôt actuel le rendrait confus (sept de ses réglages n'auraient plus d'effet : `items`, `multiple`, `maxFiles`, `chooseIcon`, `errorPlaceholderIcon`, `fullWidthMobile`, `removeLabelVisible` ; ADR 0013, condition 3). Le composant actuel ne change pas. L'utilisateur peut refuser : on resterait sur l'existant, avec un résultat moins propre.
   - **S2** : une ligne = un `lc-file-slot`. La liste, son titre, son compteur (« 3 sur 6 fournis »), son texte d'aide (formats acceptés), son cadre et les traits entre les lignes sont à l'application.
@@ -23,6 +24,8 @@
   - **S5** : sur conteneur large, « Déposer » et « Remplacer » sont en icône seule, comme dessiné. **Question posée à l'utilisateur, sans réponse à ce jour** : icône seule, ou mot écrit partout. Isolé en 5.4 et en CA-17 : sa réponse change une ligne.
   - **S6** : la largeur qui fait basculer la disposition est celle du **conteneur** (768 px), pas celle de la fenêtre comme dans le dessin : la ligne se range bien aussi dans une colonne étroite d'un grand écran.
   - **S7** : un refus répété est annoncé de nouveau aux lecteurs d'écran (5.5). Détail technique, sans question pour l'utilisateur.
+  - **S8, « émettre des événements de drag »** : le composant traite lui-même le glisser (il se signale, filtre le fichier) et rend le résultat par les mêmes sorties que le choix au bouton, `fileAdded` et `rejected` ; c'est ce que fait `lc-file-upload` (`file-upload.component.ts:316-356`). Il n'ajoute pas de sortie « glisser en cours » : les événements natifs `dragenter`, `dragover`, `dragleave` et `drop` remontent de l'hôte, l'application peut les écouter sur `<lc-file-slot>` si elle en a l'usage. Réponse donnée à l'utilisateur en mots simples ; à revoir s'il nomme un usage que cela ne couvre pas.
+  - **S9** : l'aspect de la ligne survolée par un fichier et son texte ne sont pas dans F2 : dessin `F2b` demandé, à lui montrer avant tout code.
 - **Taille** : Fonctionnalité (petite). **Jalon** : lot « saisie en tableau ».
 - **Angles ouverts** : [x] Architecture (composant nouveau, entrées publiques). [x] Écran (dessin choisi : F2). [ ] Sécurité et données : fermé, le composant n'envoie rien, ne crée aucune adresse d'objet et rend tout texte reçu comme du texte (CA-13).
 
@@ -37,7 +40,6 @@
 ## 3. Hors périmètre
 Ce que F2 ne dessine pas n'est pas fait. Chaque point ci-dessous demandera d'abord un dessin.
 - **Les états d'un envoi** (en attente, envoi en cours avec barre, échec avec « Réessayer ») : l'application passe le fichier au composant quand elle le tient pour fourni.
-- **Le glisser-déposer sur la ligne** : on choisit le fichier par le bouton.
 - Un état « Refusé » (S4) ; un libellé d'état au choix de l'application (« Facultatif ») ; le poids masqué.
 - Une limite de poids dans le kit : le filtre ne connaît que le type (`shared/file-filter.ts`) ; l'application refuse le reste et passe sa raison.
 - La liste, son titre, son compteur, son cadre, ses traits (S2) ; l'aperçu d'image ; plusieurs fichiers par emplacement ; les directions F1 et F3.
@@ -49,7 +51,7 @@ Une personne doit fournir plusieurs fichiers attendus : elle voit ce qui manque,
 ## 5. Solution proposée
 ### 5.1 Vue d'ensemble
 - Nouveau composant `lc-file-slot` (`LcFileSlotComponent`), dans `packages/angular/forms/src/file-slot/` : `file-slot.component.ts`, `.css`, `.spec.ts` (développeur), `file-slot.acceptance.spec.ts` (QA), story. Exporté par `forms/src/public-api.ts`, avec le type `LcFileRefusal` de `shared/file-filter.ts`, qui n'est pas exporté sous ce nom aujourd'hui (`export type { LcFileRefusal, LcFileRejectionReason } from './shared/file-filter'`).
-- Il réutilise `filterFiles` et `fileSizeText` de `forms/src/shared/` et n'importe ni `file-upload/` ni un autre point d'entrée. Aucun code de `lc-file-upload` n'est recopié.
+- Il réutilise `filterFiles`, `fileSizeText`, `dragHasFiles`, `dragLeftZone` et `droppedFiles` de `forms/src/shared/` et n'importe ni `file-upload/` ni un autre point d'entrée. Aucun code de `lc-file-upload` n'est recopié.
 - Il rend **une ligne** : état, nom de l'emplacement, fichier, actions ; dessous, la raison du refus. Pas de zone de dépôt, pas de liste, ni cadre ni trait.
 - Ce n'est pas un contrôle de formulaire : l'application tient le fichier, comme pour `lc-file-upload`.
 - Une icône ajoutée au jeu par défaut du kit : `circle-minus` (Lucide, comme les autres) : le fichier `default-icons.ts` est généré par `tools/generate-icons.mjs`, on ajoute le nom à sa liste et on régénère, sans modifier le fichier à la main ; le jeu a `circle-alert`, `circle-check`, `circle-dashed`, `circle-x`, `minus`, mais pas celle du dessin. Les autres icônes citées en 5.4 existent.
@@ -75,8 +77,8 @@ export interface LcFileSlotFile {
 
 | Sortie | Charge | Quand |
 |---|---|---|
-| `fileAdded` | `File` | Un fichier choisi passe le filtre (premier dépôt comme remplacement). |
-| `rejected` | `LcFileRefusal[]` | Le fichier choisi n'est pas d'un type accepté (`reason: 'type'`). |
+| `fileAdded` | `File` | Un fichier choisi au bouton ou déposé par glisser passe le filtre (premier dépôt comme remplacement). |
+| `rejected` | `LcFileRefusal[]` | Fichiers écartés : type non accepté (`type`), ou fichiers en trop d'un dépôt de plusieurs (`count`). |
 | `remove` | aucune | Clic sur « Retirer ». |
 
 Six entrées à plat, de fonctions différentes : rien à grouper (ADR 0010).
@@ -87,11 +89,12 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 | Situation | État (pastille : icône + texte) | Fichier | Actions |
 |---|---|---|---|
 | `file` nul | « Manquant », ton d'avertissement, icône `circle-minus` (cercle barré d'un trait, comme dessiné ; **à ajouter** au jeu d'icônes du kit) | « Aucun fichier » | « Déposer » (contour, icône `upload`) |
-| `file` présent | « Fourni », ton de succès, icône `circle-check` | icône `file-text`, nom · poids · `detail` | « Remplacer » (à plat, icône `refresh-cw`), « Retirer » (à plat, ton d'erreur, icône `trash-2`, icône seule) |
+| `file` présent | « Fourni », ton de succès, icône `circle-check` | icône `file-text`, nom · poids · `detail` | « Remplacer » (à plat, icône `upload`, la même que « Déposer » : demande de l'utilisateur), « Retirer » (à plat, ton d'erreur, icône `trash-2`, icône seule) |
 
 - Chaque séparateur « · » est un élément du DOM (`aria-hidden="true"`), absent quand ce qu'il sépare est absent (`detail` vide).
 - **Un seul bouton de choix**, toujours le même élément : son libellé, son icône et son style passent de « Déposer » à « Remplacer » quand un fichier est présent.
 - Boutons du kit (`lcButton`), taille par défaut (44 px) : aucune taille écrite dans le composant.
+- **Ligne survolée par un fichier glissé** (S9, **selon le dessin F2b, à valider**) : l'hôte porte la classe `lc-file-slot--dragging` ; la ligne se signale avec les jetons de la zone active de `lc-file-upload` (`lc-file-upload__zone--active`) et un court texte dit quoi faire (libellés à ajouter d'après le dessin : dépôt, et remplacement quand un fichier est déjà là).
 - **Message de refus** : sous la ligne, icône `triangle-alert` et texte, ton d'erreur, `role="alert"`. Sur conteneur large, il commence sous la colonne du nom ; sur conteneur étroit, il prend toute la largeur.
 - **Largeur** (S6) : requête de **conteneur**, `container-type: inline-size` sur l'hôte, règles posées sur `.lc-file-slot__row` (une requête ne s'applique pas à son propre conteneur). Seuil `768px` en valeur littérale (une requête de conteneur ne lit pas de variable ; précédent : `file-upload.component.css:182`).
   - À partir de 768 px : une seule ligne, quatre colonnes ; les largeurs des colonnes d'état et de nom viennent de `--lc-file-slot-status-width` et `--lc-file-slot-label-width` (repli sur des jetons `sys`), pour que des lignes voisines s'alignent sans se connaître.
@@ -101,15 +104,17 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 
 ### 5.5 Comportement
 - **Choix** : le bouton ouvre le sélecteur natif (`input[type=file]` sans `multiple`, avec `accept`). Le champ natif est vidé après chaque choix : le même fichier peut être rechoisi.
-- **Filtre** : `filterFiles` ; un fichier d'un type non accepté part dans `rejected`, sinon dans `fileAdded`.
+- **Filtre** : `filterFiles` avec une seule place ; un fichier d'un type non accepté part dans `rejected`, sinon dans `fileAdded`.
+- **Dépôt par glisser** : la ligne entière est la cible. Elle se signale (`lc-file-slot--dragging`) tant que des fichiers la survolent (`dragHasFiles`), pas pour du texte ou un lien ; un passage du pointeur sur un descendant ne retire pas le signal (`dragLeftZone`). Au lâcher : les dossiers sont écartés (`droppedFiles`), puis le premier fichier d'un type accepté, dans l'ordre du dépôt, est émis par `fileAdded`, les autres par `rejected` (`type` ou `count`). Un fichier déjà présent n'empêche pas le dépôt : c'est un remplacement. `dragover` et `drop` de fichiers sont toujours `preventDefault`, même inactif, pour que le navigateur n'ouvre pas le fichier à la place de la page. Pas de `skipEmpty` : un fichier vide déposé est traité comme un autre.
 - **Focus** : le bouton de choix ne change pas d'élément, le focus y reste après un choix. Après « Retirer », quand `file` devient nul, le focus va sur le bouton de choix.
 - **Annonces** : une région `aria-live="polite"` annonce un fichier fourni (`file` passe de nul à présent, ou change de nom : `fileUploadAnnounceDone`) et un retrait (`fileUploadAnnounceRemoved`). Le message de refus n'y est pas : il s'annonce par son `role="alert"`.
-- **Refus répété (S7)** : chaque choix qui émet `fileAdded` ou `rejected` est une tentative. À chaque tentative, l'élément d'alerte est détruit et recréé dans le même rendu (compteur interne, `@for` à un élément suivi par ce compteur), avec le message courant. Un refus identique au précédent est donc un nœud nouveau, annoncé de nouveau. La tentative compte même quand elle émet `fileAdded`, parce que le refus dessiné (fichier trop lourd) est décidé par l'application après `fileAdded`. Contrat : l'application pose ou efface `rejectionMessage` dans le gestionnaire de la sortie, sans attendre.
+- **Refus répété (S7)** : chaque choix ou dépôt qui émet `fileAdded` ou `rejected` est une tentative. À chaque tentative, l'élément d'alerte est détruit et recréé dans le même rendu (compteur interne, `@for` à un élément suivi par ce compteur), avec le message courant. Un refus identique au précédent est donc un nœud nouveau, annoncé de nouveau. La tentative compte même quand elle émet `fileAdded`, parce que le refus dessiné (fichier trop lourd) est décidé par l'application après `fileAdded`. Contrat : l'application pose ou efface `rejectionMessage` dans le gestionnaire de la sortie, sans attendre.
 
 ## 6. Cas limites
 - Nom de fichier ou d'emplacement très long (80 caractères, sans espace) : il passe à la ligne ou se coupe, rien ne déborde, les actions restent visibles.
 - `rejectionMessage` non nul avec un fichier présent (remplacement refusé) : l'état reste « Fourni », le message est affiché.
-- `disabled` : boutons inactifs, aucune sortie.
+- `disabled` : boutons inactifs, dépôt ignoré (sans signal), aucune sortie.
+- Dépôt de texte ou de lien : ignoré, la ligne ne se signale pas. Dossier déposé : ignoré.
 - Sélecteur natif annulé : aucune sortie, l'alerte n'est pas recréée.
 
 ## 7. Sécurité, performance, accessibilité
@@ -119,7 +124,8 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 
 ## 8. Alternatives envisagées
 - **Mode `layout="row"` de `lc-file-upload`** (v1) : écarté, ADR 0013 condition 3.
-- **Reprendre les états d'envoi et le glisser-déposer de `lc-file-upload`** (v2) : écarté, non dessinés et sans demande ; ils doublaient la taille du composant.
+- **Reprendre les états d'envoi de `lc-file-upload`** (v2) : écarté, non dessinés et sans demande. Le glisser-déposer, écarté en v3 pour la même raison, revient en v4 à la demande de l'utilisateur.
+- **Une sortie « glisser en cours »** : pas d'usage nommé ; les événements natifs remontent déjà de l'hôte (S8).
 - **Une entrée qui rend toute la liste** : le kit porterait le titre et le compteur, qui sont à l'application.
 - **`rejectionMessage` en objet** (une identité nouvelle par refus) : plus lourd pour l'application qu'une chaîne.
 - **Deux boutons distincts « Déposer » et « Remplacer »** : le focus se perdrait au changement d'état.
@@ -161,6 +167,12 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - [ ] **CA-19** (O2) : axe sans violation (contrastes compris) sur la story des situations, en clair et en sombre, à 1 280 px et à 390 px.
 - [ ] **CA-20** (O2) : en contrastes forcés (`matchMedia('(forced-colors: active)').matches` vrai), `__status` a une bordure de largeur non nulle, de style autre que `none` et de couleur non transparente, et contient un `lc-icon` de rectangle non nul ; `__message` aussi contient un `lc-icon` de rectangle non nul.
 
+**Dépôt par glisser (ajoutés en v4)**
+- [ ] **CA-25** (5.5) : avec `accept=".pdf"`, un dépôt de `a.png`, `b.pdf`, `c.pdf` émet `fileAdded` avec `b.pdf`, et `rejected` avec `a.png` (`type`) et `c.pdf` (`count`). Même dépôt avec un fichier déjà présent : même résultat.
+- [ ] **CA-26** (5.5) : `dragenter` dont les types contiennent `Files` : l'hôte porte `lc-file-slot--dragging` ; avec `text/plain` ou `text/uri-list` seulement : il ne la porte pas. Un `dragleave` vers un descendant la laisse ; un `dragleave` sorti de la ligne ou un `drop` la retire.
+- [ ] **CA-27** (5.5) : `dragover` et `drop` de fichiers ont `defaultPrevented` vrai, y compris avec `disabled` ; avec `disabled`, un dépôt n'émet rien et l'hôte ne porte jamais `lc-file-slot--dragging`.
+- [ ] **CA-28** (S9, navigateur, **selon F2b**) : la ligne survolée par un fichier a une bordure et un fond différents du repos (valeurs calculées), et le texte d'invite du dessin est visible ; une ligne voisine ne change pas.
+
 **Livraison**
 - [ ] **CA-21** (contraintes) : `LcFileSlotComponent`, `LcFileSlotFile` et `LcFileRefusal` s'importent du point d'entrée `forms` ; `file-slot/` n'importe ni `file-upload/` ni un autre point d'entrée ; aucune couleur ni taille en dur dans sa feuille de style, hors la condition `@container` ; `npm run catalogue:check` passe ; `lc-icon name="circle-minus"` se rend sans avertissement d'icône inconnue.
 - [ ] **CA-22** (stories) : une story « Liste » rend six `lc-file-slot` dans une liste écrite par la story, avec au moins un « Manquant », un « Fourni » et un `role="alert"` ; une story « Situations » rend : vide, fourni, vide avec refus, fourni avec refus, inactif.
@@ -168,7 +180,7 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - [ ] **CA-24** (non-régression) : `npx ng test ui-angular --watch=false`, `npm test --workspace @lionelcointot/ui-tokens`, `npm run build`, `npm run build-storybook` passent.
 
 ## 11. Découpage en tâches
-- [ ] **T0** (`qa-engineer`) : tests d'acceptation de CA-1 à CA-22, avec la story-harnais. **Pas avant** la validation de la spec par l'utilisateur et sa réponse à S5. À savoir : tant que le composant n'existe pas, l'import du test unitaire d'acceptation casse la compilation de toute la suite `ng test ui-angular` ; « échoue pour la bonne raison » ne se constate que sur la branche, avant T1.
+- [ ] **T0** (`qa-engineer`) : tests d'acceptation de CA-1 à CA-22 et de CA-25 à CA-28, avec la story-harnais (le dépôt se simule par un faux `DataTransfer`, précédent : `message-composer.acceptance.spec.ts`). **Pas avant** la validation de la spec et du dessin F2b par l'utilisateur, et sa réponse à S5. À savoir : tant que le composant n'existe pas, l'import du test unitaire d'acceptation casse la compilation de toute la suite `ng test ui-angular` ; « échoue pour la bonne raison » ne se constate que sur la branche, avant T1.
 - [ ] **T1** (`senior-developer`) : composant, styles, libellés, stories, exports, catalogue.
 
 ## 12. Risques et questions ouvertes
@@ -176,14 +188,17 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **Refus répété** : la ré-annonce suppose que l'application pose `rejectionMessage` dans le gestionnaire de la sortie, sans attendre ; si elle le pose plus tard sans l'avoir effacé, l'ancien message est annoncé une fois de trop. Annonce réelle non prouvée (lecteur d'écran).
 - **`title` sur icône seule** (si S5 est confirmé) : invisible au clavier et au toucher ; le nom accessible reste complet.
 - **Sans états d'envoi** : pendant un envoi long, la ligne ne dit rien ; l'application peut l'écrire dans `detail` en attendant un dessin.
-- **Non prouvé à prévoir** : WebKit, lecteur d'écran réel, vrai tactile, thème autre que celui du kit (taille des boutons).
+- **Même icône** pour « Déposer » et « Remplacer » : sur conteneur large, en icône seule (S5), les deux boutons ne se distinguent plus que par leur style et leur `title`.
+- **Non prouvé à prévoir** : un vrai glisser depuis le bureau (les tests le simulent), WebKit, lecteur d'écran réel, vrai tactile, thème autre que celui du kit (taille des boutons).
 - **Questions pour l'utilisateur, une à la fois, en mots simples** :
   1. « Sur grand écran, les boutons Déposer et Remplacer : une icône seule, ou le mot écrit ? » (posée)
   2. « Acceptez-vous un petit composant nouveau pour ces lignes, alors que j'avais annoncé qu'il n'y en aurait pas ? » (annoncé à l'utilisateur ; **encore à poser** tant qu'il n'a pas répondu)
   3. « Quand un fichier est refusé, la ligne reste-t-elle "Manquant" avec la raison en rouge dessous, comme dessiné ? »
-  4. Plus tard, si le besoin vient : « Pendant l'envoi d'un fichier, voulez-vous voir "envoi en cours" sur la ligne ? » ; « Voulez-vous pouvoir glisser un fichier sur la ligne ? ». Chacune demandera un dessin.
+  4. Plus tard, si le besoin vient : « Pendant l'envoi d'un fichier, voulez-vous voir "envoi en cours" sur la ligne ? ». Cela demandera un dessin.
+  5. « Votre application a-t-elle besoin de savoir qu'un fichier est en train d'être glissé, avant qu'il soit lâché ? » (S8 ; par défaut : non).
 
 ## 13. Relectures et écarts
 - **v1, 2026-12-03** : `architect` « tient avec corrections », S1 à inverser (composant séparé) ; `qa-engineer` « testable avec corrections » ; `cadreur` « conforme avec corrections » (décisions attribuées à tort à l'utilisateur).
 - **v2, 2026-12-03** : les trois rendent « avec corrections ». `cadreur` et `architect` : la v2 portait ce que F2 ne dessine pas (états d'envoi, « Réessayer », glisser-déposer, `statusLabel`, `showSize`) ; retiré en v3. `architect` : type `LcFileRefusal` non exporté, requête de conteneur sur un élément interne, seuil littéral, libellés existants à reprendre, alerte recréée par un compteur. `qa-engineer` : critères réécrits en mesures, classes des parties, story-harnais, commandes de livraison ; sa remarque sur le focus perdu par un bouton inactif pendant l'envoi tombe avec les états d'envoi.
 - **v3, 2026-12-03** : contrôle final du `cadreur`, « conforme avec corrections », portées ici : icône de « Manquant » reprise du dessin, `fileUploadRemoveShort` cité, `title` en mot seul dit comme choix de la session. Non relue en v3 par `architect` ni `qa-engineer` : la v3 retire du périmètre et applique leurs corrections ; `qa-engineer` la relira en ouvrant T0.
+- **v4, 2026-12-03** : même icône pour « Remplacer » et dépôt par glisser, à la demande de l'utilisateur ; le texte du dépôt reprend les corrections que `architect` et `qa-engineer` avaient données sur la v2 (dossiers par `droppedFiles`, `preventDefault` même inactif, signal observable par une classe). Non relue en v4 ; dessin F2b en cours.
