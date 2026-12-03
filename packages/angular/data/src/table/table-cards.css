@@ -1,0 +1,258 @@
+/* Cartes repliables (`cards`) : l'hôte est le conteneur de la requête, seulement avec `cards` ; sans `cards`, rien de ce qui suit ne s'applique. */
+:host(.lc-table--cards) {
+  container: lc-table / inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* En tableau, la tête de carte n'est pas affichée ; la première colonne de données reste collante comme avant. */
+.lc-table__card-header {
+  display: none;
+}
+
+:host(.lc-table--cards) .lc-table__card-header + * {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+/* Tableau : la case occupe la cellule qui suit la tête (butée à 0), la première colonne de données celle d'après, après la case. */
+@container lc-table (width >= 50rem) {
+  :host(.lc-table--cards.lc-table--selectable) tr > .lc-table__card-header + * {
+    inset-inline-start: 0;
+  }
+
+  :host(.lc-table--cards.lc-table--selectable) tr > .lc-table__card-header + * + * {
+    position: sticky;
+    inset-inline-start: var(--lc-button-hit-size, 44px);
+    z-index: 1;
+  }
+
+  :host(.lc-table--cards.lc-table--sticky-header) thead .lc-table__card-header + *,
+  :host(.lc-table--cards.lc-table--sticky-header.lc-table--selectable) thead .lc-table__card-header + * + * {
+    z-index: 3;
+  }
+
+  /* Cellules de saisie : alignées en haut (une raison d'erreur agrandit la ligne sans déplacer les autres champs), texte à la ligne, pas de fond de survol. */
+  :host(.lc-table--cards) td {
+    vertical-align: top;
+    white-space: normal;
+  }
+
+  /* La case (zone de frappe de 44 px) prend le même espacement haut que les champs : elle est centrée sur la hauteur d'un champ. L'en-tête garde son centrage. */
+  :host(.lc-table--cards) tbody .lc-table__select {
+    padding-block: var(--_cell-padding-block);
+  }
+
+  :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
+    background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+  }
+}
+
+/* Barre du bouton « Tout replier / Tout déplier », titre de colonne d'une cellule sans gabarit, mention « à corriger » (ui-angular.css) : cartes seulement. */
+.lc-table__cards-bar,
+.lc-table__cell-label,
+.lc-table__card-needs-fix {
+  display: none;
+}
+
+.lc-table__card-chevron {
+  transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
+}
+
+.lc-table__row:not(.lc-table__row--collapsed) .lc-table__card-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-table__card-chevron {
+    transition: none;
+  }
+}
+
+@container lc-table (width < 50rem) {
+  :host(.lc-table--cards) .lc-table__scroll {
+    max-block-size: none;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__table,
+  :host(.lc-table--cards) tbody,
+  :host(.lc-table--cards) .lc-table__caption {
+    display: block;
+  }
+
+  :host(.lc-table--cards) thead,
+  :host(.lc-table--cards) .lc-table__select-hint {
+    display: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__cards-bar {
+    display: flex;
+    margin-block-end: var(--lc-sys-space-2);
+  }
+
+  :host(.lc-table--cards) .lc-table__cell-label {
+    display: block;
+  }
+
+  .lc-table__cards-toggle-all {
+    margin-inline-start: auto;
+    min-block-size: var(--lc-button-hit-size, 44px);
+  }
+
+  :host(.lc-table--cards) .lc-table__row,
+  :host(.lc-table--cards) .lc-table__skeleton-row {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lc-sys-space-3);
+    margin-block-end: var(--lc-sys-space-3);
+    padding: var(--lc-sys-space-2) var(--lc-sys-space-4) var(--lc-sys-space-4);
+    border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
+    background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
+    box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-shadow-1);
+  }
+
+  :host(.lc-table--cards) .lc-table__row--collapsed,
+  :host(.lc-table--cards) .lc-table__skeleton-row {
+    padding-block-end: var(--lc-sys-space-2);
+  }
+
+  /* Squelette : la surface et la hauteur d'une carte repliée sans résumé. État vide : le message en bloc, sans surface. */
+  :host(.lc-table--cards) .lc-table__skeleton-row > td {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-block-size: var(--lc-button-hit-size, 44px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  :host(.lc-table--cards) .lc-table__empty,
+  :host(.lc-table--cards) .lc-table__empty > td {
+    display: block;
+    border: 0;
+    background: transparent;
+  }
+
+  /* Pas de fond de survol : ni sur la carte ni sur ses cellules. */
+  :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
+    background-color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    :host(.lc-table--cards) .lc-table__row,
+    :host(.lc-table--cards) .lc-table__skeleton-row {
+      border: var(--lc-sys-border-width-thin) solid CanvasText;
+    }
+  }
+
+  /* Un champ : sa largeur de colonne (posée en ligne sur la cellule) sert de base, 160 px par défaut ; il s'étire pour remplir sa rangée. */
+  :host(.lc-table--cards) .lc-table__row > td {
+    position: static;
+    flex: 1 1 calc(var(--lc-sys-space-10) * 4);
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    white-space: normal;
+  }
+
+  /* Tête : le bouton de repli, puis l'action, sa sœur (jamais dedans). */
+  :host(.lc-table--cards) .lc-table__row > .lc-table__card-header {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: var(--lc-sys-space-3);
+  }
+
+  :host(.lc-table--cards) .lc-table__row > .lc-table__select,
+  :host(.lc-table--cards) .lc-table__row > .lc-table__cell--card-action {
+    display: none;
+  }
+
+  /* Carte repliée : tête seule. Pendant le mouvement (`data-lc-toggling`), champs et résumé restent affichés pour que la ligne les rogne. */
+  :host(.lc-table--cards) .lc-table__row--collapsed:not([data-lc-toggling]) > td:not(.lc-table__card-header) {
+    display: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__card-summary {
+    display: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__row--collapsed .lc-table__card-summary,
+  :host(.lc-table--cards) .lc-table__row[data-lc-toggling] .lc-table__card-summary {
+    display: block;
+  }
+
+  /* Le tracé du chevron (pas sa boîte) se cale sur le bord gauche des champs : la boîte recule de la marge propre du tracé (5/24 de l'icône), et l'espace
+     tracé → titre vaut celui du bord de la carte → tracé (space-4). Le bouton a space-2 de marge interne à gauche (fond et anneau décollés du chevron),
+     compensée par une marge négative égale, et autant à droite. */
+  .lc-table__card-toggle {
+    --_trace-margin: calc(var(--lc-sys-icon-size-md) * 5 / 24);
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: calc(var(--lc-sys-space-4) - var(--_trace-margin));
+    flex: 1 1 0;
+    min-inline-size: 0;
+    min-block-size: var(--lc-button-hit-size, 44px);
+    margin-inline-start: calc(var(--lc-sys-space-2) * -1);
+    padding: 0 var(--lc-sys-space-2);
+    border: 0;
+    border-radius: var(--lc-sys-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .lc-table__card-toggle:hover {
+      background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+    }
+  }
+
+  .lc-table__card-toggle:active {
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
+  }
+
+  .lc-table__card-toggle:focus-visible {
+    outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+    outline-offset: var(--lc-sys-focus-ring-offset);
+  }
+
+  .lc-table__card-chevron {
+    --lc-icon-size: var(--lc-sys-icon-size-md);
+    grid-row: 1 / span 2;
+    margin-inline-start: calc(var(--_trace-margin) * -1);
+  }
+
+  .lc-table__card-title,
+  .lc-table__card-summary {
+    grid-column: 2;
+    min-inline-size: 0;
+  }
+
+  .lc-table__card-title {
+    font-size: var(--lc-sys-font-size-lg);
+    font-weight: var(--lc-sys-font-weight-semibold);
+  }
+
+  .lc-table__card-summary {
+    overflow: hidden;
+    color: var(--lc-sys-color-on-surface-muted);
+    font-size: var(--lc-sys-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

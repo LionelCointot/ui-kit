@@ -187,7 +187,7 @@ let nextId = 0;
       <p class="lc-table__notice" role="status">{{ labels.truncatedRows(maxRows) }}</p>
     }
   `,
-  styleUrl: './table.component.css',
+  styleUrls: ['./table.component.css', './table-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-table',
