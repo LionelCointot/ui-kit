@@ -48,6 +48,6 @@ test('CA-18c : navSubItemsOf et navBackFrom existent en français et en anglais'
 
 test('CA-18d : le README de navigation décrit les entrées, les types et les noms de classes', () => {
   const readme = readFileSync(join(nav, 'nav-list/README.md'), 'utf8');
-  const names = ['subItems', 'subNav', 'subItemTemplate', 'LcNavSubItem', 'LcNavSubItemContext', 'lc-nav-item__arrow', 'lc-nav-panel', 'lc-nav-panel--icons', 'lc-nav-panel__title', 'lc-nav-sub-item', '`--open`', '`--active`', 'lc-nav-sub-item__arrow', 'lc-nav-list--level', 'lc-nav-list__level', 'lc-nav-list__back', 'lc-nav-list__sub-list', 'lc-nav-sub-item__enter'];
+  const names = ['subItems', 'subNav', 'subItemTemplate', 'LcNavSubItem', 'LcNavSubItemContext', 'lc-nav-item__arrow', 'lc-nav-panel', 'lc-nav-panel--icons', 'lc-nav-panel__title', 'lc-nav-sub-item', 'lc-nav-sub-item--open', 'lc-nav-sub-item--active', 'lc-nav-sub-item--ancestor', 'lc-nav-sub-item__arrow', 'lc-nav-list--level', 'lc-nav-list__level', 'lc-nav-list__back', 'lc-nav-list__sub-list', 'lc-nav-sub-item__enter'];
   for (const n of names) assert.ok(readme.includes(n), `README : « ${n} » absent`);
 });

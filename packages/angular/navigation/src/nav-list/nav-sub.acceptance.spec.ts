@@ -215,18 +215,29 @@ describe('CA-12 : page en cours', () => {
   const deep = '/docs/drafts/reviewed/validated';
   const reach = async (m: Mounted) => { await open(m); await press(m, 'Brouillons'); await press(m, 'Relus'); };
 
-  it.each(forms)('CA-12a : la ligne de la page en cours porte aria-current="page" et lc-nav-sub-item--active ; ses ancêtres --active ; %s', async (_n, isWide) => {
+  it.each(forms)('CA-12a : la ligne de la page en cours porte aria-current="page" et lc-nav-sub-item--active, elle seule ; %s', async (_n, isWide) => {
     const m = await mount({ wide: isWide, url: deep });
     await open(m);
-    expect(line(m, 'Brouillons').classList.contains('lc-nav-sub-item--active')).toBe(true);
-    expect(line(m, 'Modèles').classList.contains('lc-nav-sub-item--active')).toBe(false);
     await press(m, 'Brouillons');
-    expect(line(m, 'Relus').classList.contains('lc-nav-sub-item--active')).toBe(true);
-    expect(line(m, 'En cours').classList.contains('lc-nav-sub-item--active')).toBe(false);
     await press(m, 'Relus');
     const current = line(m, 'Validés');
     expect(current.classList.contains('lc-nav-sub-item--active')).toBe(true);
     expect(current.getAttribute('aria-current') ?? control(current).getAttribute('aria-current')).toBe('page');
+    expect(all('.lc-nav-sub-item--active')).toHaveLength(1);
+  });
+
+  it.each(forms)('CA-12d : les ancêtres portent lc-nav-sub-item--ancestor et pas --active ; les autres lignes aucun des deux ; %s', async (_n, isWide) => {
+    const m = await mount({ wide: isWide, url: deep });
+    await open(m);
+    for (const l of ['Brouillons', 'Tous les documents', 'Modèles', 'Lettres', 'Archives']) expect(line(m, l).classList.contains('lc-nav-sub-item--active'), l).toBe(false);
+    expect(line(m, 'Brouillons').classList.contains('lc-nav-sub-item--ancestor')).toBe(true);
+    for (const l of ['Tous les documents', 'Modèles', 'Lettres', 'Archives']) expect(line(m, l).classList.contains('lc-nav-sub-item--ancestor'), l).toBe(false);
+    await press(m, 'Brouillons');
+    expect(line(m, 'Relus').classList.contains('lc-nav-sub-item--ancestor')).toBe(true);
+    expect(line(m, 'Relus').classList.contains('lc-nav-sub-item--active')).toBe(false);
+    expect(line(m, 'En cours').classList.contains('lc-nav-sub-item--ancestor')).toBe(false);
+    await press(m, 'Relus');
+    expect(line(m, 'Validés').classList.contains('lc-nav-sub-item--ancestor')).toBe(false);
   });
 
   it('CA-12b (partie DOM) : la rubrique active par un descendant seulement porte lc-nav-item--active et aria-current="true"', async () => {

@@ -2,7 +2,7 @@
 // CA-17a (changement de forme) y est aussi, en plus du test unitaire. Écrit d'après la spec seule, avant le code : il échoue tant que `subItems` et `subNav` n'existent pas (le harnais ne se construit pas).
 // Harnais : tools/qa/nav-flyout/ (contrat en tête de src/main.ts : rubriques, jeu de données, configuration `?shell=side|drawer|auto` et `?collapsed`) ; construit d'abord (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist).
 // S'appuie sur les noms fixés en 5.3 de la spec, les rôles et les attributs ARIA, jamais sur une structure interne.
-//   node tools/qa/nav-flyout-browser.mjs [scénario ...]   scénarios : cascade, clic, clavier, reduit, reduitClavier, rangee, tactile, etroit, forme, geometrie, profond (tous par défaut)
+//   node tools/qa/nav-flyout-browser.mjs [scénario ...]   scénarios : cascade, chemin, passage, clic, clavier, reduit, reduitClavier, rangee, tactile, etroit, forme, geometrie, profond (tous par défaut)
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,10 +69,11 @@ async function cascade() {
     await hover(page, line(page, 1, 'Brouillons')); await waitMenus(page, 2);
     await hover(page, line(page, 2, 'Relus')); await waitMenus(page, 3);
     const m = await menus(page);
-    const listRight = await page.evaluate(() => document.querySelector('lc-nav-list').getBoundingClientRect().right);
+    const ref = await page.evaluate(() => { const l = document.querySelector('lc-nav-list'); const r = (l.closest('nav') ?? l).getBoundingClientRect().right; const rb = [...l.querySelectorAll('[lcnavitem]')].find((e) => e.textContent.trim() === 'Documents').getBoundingClientRect().top; const first = document.querySelector('[role="menu"][data-lc-nav-level="1"] .lc-nav-sub-item')?.getBoundingClientRect().top; return { right: r, rubTop: rb, firstTop: first }; });
     check(m.length === 3 && m.every((p, i) => p.level === i + 1), 'CA-3 survol de la rubrique puis de deux lignes à enfants : trois [role="menu"] de niveaux 1, 2, 3', JSON.stringify(m.map((p) => p.level)));
-    check(m.length === 3 && m[1].left > m[0].left && m[2].left > m[1].left, 'CA-3 le bord gauche de chaque panneau est à droite de celui du précédent', JSON.stringify(m.map((p) => Math.round(p.left))));
-    check(m.length > 0 && Math.abs(m[0].left - listRight) <= 1, 'CA-3 le bord gauche du premier panneau est au bord droit de lc-nav-list (± 1 px)', `${m[0]?.left} / ${listRight}`);
+    check(m.length === 3 && m.slice(1).every((p, i) => p.left >= m[i].right - 0.5 && p.left <= m[i].right + 8), 'CA-3 le bord gauche de chaque panneau est au bord droit du précédent ou à sa droite, à 8 px au plus, sans recouvrement', JSON.stringify(m.map((p) => [Math.round(p.left), Math.round(p.right)])));
+    check(m.length > 0 && Math.abs(m[0].left - ref.right) <= 1, 'CA-3 le bord gauche du premier panneau est au bord droit du nav qui contient la liste (± 1 px)', `${m[0]?.left} / ${ref.right}`);
+    check(ref.firstTop !== undefined && Math.abs(ref.firstTop - ref.rubTop) <= 2, 'CA-3 le haut de la première ligne du premier panneau est celui de la rubrique (± 2 px)', JSON.stringify(ref));
     await ctx.close();
   }
   // CA-4a : délais d'ouverture
@@ -307,8 +308,9 @@ async function rangee() {
     check(g.isArrow && g.inGroup && g.insideRow && g.dy <= 1 && g.overlapsOther === 0 && g.dRight <= 16, 'rubrique dans lc-nav-group : la flèche est superposée à la fin de sa rangée (centre ± 1 px, dans la rangée, sur aucune autre rubrique)', JSON.stringify(g));
     await hoverOpen(page, 'Dans le groupe');
     const [p] = await menus(page);
-    const listRight = await page.evaluate(() => document.querySelector('lc-nav-list').getBoundingClientRect().right);
-    check(p && Math.abs(p.top - g.aTop) <= 1 && Math.abs(p.left - listRight) <= 1 && p.label === 'Dans le groupe', 'rubrique dans lc-nav-group : le panneau s\'ouvre au survol, haut aligné sur la rubrique, bord gauche au bord droit de la liste (± 1 px)', JSON.stringify({ p, aTop: g.aTop, listRight }));
+    const listRight = await page.evaluate(() => { const l = document.querySelector('lc-nav-list'); return (l.closest('nav') ?? l).getBoundingClientRect().right; });
+    const firstTop = await page.evaluate(() => document.querySelector('[role="menu"] .lc-nav-sub-item')?.getBoundingClientRect().top);
+    check(p && Math.abs(firstTop - g.aTop) <= 2 && Math.abs(p.left - listRight) <= 1 && p.label === 'Dans le groupe', 'rubrique dans lc-nav-group : le panneau s\'ouvre au survol, haut de la première ligne aligné sur la rubrique (± 2 px), bord gauche au bord droit du nav (± 1 px)', JSON.stringify({ p, firstTop, aTop: g.aTop, listRight }));
     await ctx.close();
   }
   // Libellé long : une ligne, points de suspension, rien ne déborde
@@ -517,6 +519,92 @@ async function geometrie() {
   }
 }
 
+async function chemin() {
+  // CA-12d : seule la page en cours a le fond coloré, survolée ou non ; les ancêtres sont colorés en libellé seulement
+  {
+    const { ctx, page } = await open('/docs/drafts/reviewed/validated');
+    await hoverOpen(page, 'Documents');
+    await hover(page, line(page, 1, 'Brouillons')); await waitMenus(page, 2);
+    await hover(page, line(page, 2, 'Relus')); await waitMenus(page, 3);
+    const read = () => page.evaluate(() => [...document.querySelectorAll('[role="menu"] .lc-nav-sub-item')].map((e) => ({ t: e.textContent.trim(), bg: getComputedStyle(e).backgroundColor, active: e.classList.contains('lc-nav-sub-item--active'), anc: e.classList.contains('lc-nav-sub-item--ancestor') })));
+    const clear = (bg) => bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent';
+    const rows = await read();
+    const cur = rows.find((r) => r.t === 'Validés');
+    const others = rows.filter((r) => r.t !== 'Validés');
+    check(cur && !clear(cur.bg) && cur.active, 'CA-12d la ligne de la page en cours a un fond coloré', JSON.stringify(cur));
+    check(!others.some((r) => r.bg === cur?.bg), 'CA-12d aucune autre ligne du chemin ouvert n\'a ce fond (ancêtres ouverts et survolée comprises)', JSON.stringify(others.filter((r) => r.bg === cur?.bg)));
+    check(['Brouillons', 'Relus'].every((t) => rows.find((r) => r.t === t)?.anc && !rows.find((r) => r.t === t).active), 'CA-12d les ancêtres portent --ancestor et pas --active', JSON.stringify(rows.filter((r) => r.anc || r.active)));
+    await hover(page, line(page, 3, 'Validés')); await page.waitForTimeout(250);
+    const hov = (await read()).find((r) => r.t === 'Validés');
+    check(hov?.bg === cur?.bg, 'CA-12d la ligne de la page en cours garde le même fond survolée', `${cur?.bg} / ${hov?.bg}`);
+    await ctx.close();
+  }
+}
+
+async function passage() {
+  // Passage rapide de la rubrique A au panneau de la rubrique B : un seul chemin ouvert
+  {
+    const { ctx, page } = await open();
+    await hoverOpen(page, 'Documents');
+    await hover(page, line(page, 1, 'Brouillons')); await waitMenus(page, 2);
+    const [x, y] = await center(rub(page, 'Rapports'));
+    const [x0, y0] = await center(line(page, 2, 'En cours'));
+    for (let i = 1; i <= 8; i++) { await page.mouse.move(x0 + ((x - x0) * i) / 8, y0 + ((y - y0) * i) / 8); await page.waitForTimeout(10); }
+    await waitMenus(page, 1);
+    await page.waitForTimeout(600);
+    const m = await menus(page);
+    check(m.length === 1 && m[0].label === 'Rapports', 'passage de la rubrique A (deux panneaux ouverts) à la rubrique B : un seul chemin ouvert, celui de B', JSON.stringify(m.map((p) => [p.level, p.label])));
+    // A vers B en moins de 150 ms, sans pause : jamais deux panneaux de rubriques différentes
+    await page.mouse.move(0, 0);
+    await hoverOpen(page, 'Documents');
+    const seen = [];
+    await hover(page, rub(page, 'Rapports'));
+    for (let i = 0; i < 20; i++) { seen.push((await menus(page)).map((p) => p.label).join('|')); await page.waitForTimeout(25); }
+    check(seen.every((s) => !s.includes('Documents') || !s.includes('Rapports')) && seen.at(-1) === 'Rapports', 'passage direct de A à B : jamais les deux rubriques ouvertes en même temps, B seule à la fin', JSON.stringify([...new Set(seen)]));
+    await ctx.close();
+  }
+  // Premier rendu à 390 px puis activation de la flèche : jamais de panneau, une pile à un niveau ; recensement des panneaux entre le chargement et l'activation
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'no-preference' });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(4000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.addInitScript(() => { window.__menuSeen = 0; new MutationObserver(() => { if (document.querySelector('[role="menu"]')) window.__menuSeen += 1; }).observe(document, { childList: true, subtree: true }); });
+    await page.goto(`${base}/home?shell=drawer`);
+    await page.waitForSelector('lc-nav-list.lc-nav-list--ready [lcnavitem]');
+    await arrow(page, 'Documents').click();
+    await page.waitForSelector('lc-nav-list.lc-nav-list--level');
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => ({ seen: window.__menuSeen, menus: document.querySelectorAll('[role="menu"]').length, back: document.querySelector('button.lc-nav-list__back')?.textContent.trim(), rows: document.querySelectorAll('ul.lc-nav-list__sub-list .lc-nav-sub-item').length, hScroll: document.documentElement.scrollWidth > innerWidth }));
+    check(r.seen === 0 && r.menus === 0 && r.back === 'Documents' && r.rows === 5 && !r.hScroll && errors.length === 0, 'premier rendu à 390 px puis activation de la flèche : aucun [role="menu"] à aucun moment, niveau « Documents » à cinq lignes, pas de défilement horizontal, console propre', JSON.stringify({ ...r, errors: errors.slice(0, 2) }));
+    await ctx.close();
+  }
+  // Troisième panneau à 1 024 px : dans la fenêtre, et le chemin reste ouvert quand le pointeur va du deuxième au troisième
+  {
+    const { ctx, page } = await open('/home', '', { width: 1024, height: 700 });
+    await hoverOpen(page, 'Documents');
+    await hover(page, line(page, 1, 'Brouillons')); await waitMenus(page, 2);
+    await hover(page, line(page, 2, 'Relus')); await waitMenus(page, 3);
+    await page.waitForTimeout(600);
+    const m = await menus(page);
+    check(m.length === 3 && m.every((p) => p.left >= 0 && p.right <= 1024), 'CA-9a 1 024 px : trois panneaux, chacun entièrement dans la fenêtre', JSON.stringify(m.map((p) => [p.level, Math.round(p.left), Math.round(p.right)])));
+    await hover(page, line(page, 3, 'Validés'));
+    await page.waitForTimeout(700);
+    check(await menuCount(page) === 3, '1 024 px : pointeur sur le troisième panneau, le chemin reste ouvert (pas de trou entre les panneaux)', String(await menuCount(page)));
+    // trajet du deuxième au troisième panneau, par la ligne parente
+    await hover(page, line(page, 2, 'Rejetés')); await page.waitForTimeout(100);
+    await hover(page, line(page, 2, 'Relus')); await waitMenus(page, 3);
+    const [a] = await center(line(page, 2, 'Relus')), [, ay] = await center(line(page, 2, 'Relus'));
+    const p3 = (await menus(page))[2];
+    for (let i = 1; i <= 12; i++) { await page.mouse.move(a + ((p3.left + 20 - a) * i) / 12, ay); await page.waitForTimeout(15); }
+    await page.waitForTimeout(700);
+    check(await menuCount(page) === 3, '1 024 px : trajet horizontal de la ligne parente au troisième panneau, les trois panneaux restent ouverts', String(await menuCount(page)));
+    await ctx.close();
+  }
+}
+
 async function profond() {
   // CA-16 (cascade) : douze niveaux au clavier
   const { ctx, page, errors } = await open();
@@ -530,7 +618,7 @@ async function profond() {
   await ctx.close();
 }
 
-const scenarios = { cascade, clic, clavier, reduit, reduitClavier, rangee, tactile, etroit, forme, geometrie, profond };
+const scenarios = { cascade, chemin, passage, clic, clavier, reduit, reduitClavier, rangee, tactile, etroit, forme, geometrie, profond };
 try {
   for (const [name, run] of Object.entries(scenarios)) {
     if (wanted.length > 0 && !wanted.includes(name)) continue;
