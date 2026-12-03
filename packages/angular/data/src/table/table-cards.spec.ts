@@ -143,6 +143,15 @@ describe('lc-table cards : colonne d\'action', () => {
     for (const cell of [heads[0], heads[1], cells[0], cells[1]]) expect(cell.classList.contains('lc-table__cell--sticky-end')).toBe(false);
   });
 
+  it('seule la colonne d\'action porte lc-table__cell--card-action (titre et cellule), pas une autre colonne collante en fin', async () => {
+    const { heads, cells } = await mountAction((host) => {
+      (host as unknown as { columns: LcTableColumn<Row>[] }).columns = [...host.columns.map((c) => (c.id === 'n' ? { ...c, sticky: 'end' as const } : c))];
+    });
+    const marked = (list: Element[]) => list.map((cell) => cell.classList.contains('lc-table__cell--card-action'));
+    expect(marked(heads)).toEqual([false, false, true]);
+    expect(marked(cells)).toEqual([false, false, true]);
+  });
+
   it('sans cards : ordre et classes inchangés', async () => {
     const { heads, cells } = await mountAction((host) => host.cards.set(false));
     expect(heads.map((th) => th.textContent?.trim())).toEqual(['Id', 'Action', 'Nom']);

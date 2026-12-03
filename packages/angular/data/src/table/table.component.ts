@@ -56,7 +56,7 @@ let nextId = 0;
               </th>
             }
             @for (column of renderedColumns(); track column.id) {
-              <th scope="col" [class]="cellClass(column)" [style.width]="column.width ?? null" [style.min-width]="cards() ? (column.width ?? null) : null" [attr.aria-sort]="ariaSort(sortDirection(column))">
+              <th scope="col" [class]="cellClass(column)" [class.lc-table__cell--card-action]="cards() && column.id === actionCell()?.column.id" [style.width]="column.width ?? null" [style.min-width]="cards() ? (column.width ?? null) : null" [attr.aria-sort]="ariaSort(sortDirection(column))">
                 @if (column.sortable) {
                   <button type="button" class="lc-table__sort" (click)="toggleSort(column)">
                     <span>{{ column.header }}</span>
