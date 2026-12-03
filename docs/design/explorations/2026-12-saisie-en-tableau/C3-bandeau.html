@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C3 : un bandeau d'accent sur le bord</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  /* C3 : un bandeau de couleur d'action apparaît sur le bord de départ au survol et au focus clavier. */
+  .carte{overflow:hidden}
+  .carte::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;inline-size:var(--lc-sys-space-1);background:var(--lc-sys-color-primary);opacity:0;transform:scaleX(0);transform-origin:left;transition:opacity var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),transform var(--lc-sys-duration-fast) var(--lc-sys-easing-standard)}
+  @media (hover:hover){.carte:hover{background:color-mix(in srgb,var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity)*100%),var(--lc-sys-color-surface-raised))}.carte:hover::before{opacity:1;transform:none}}
+  .carte.is-survol,.carte.is-focus{background:color-mix(in srgb,var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity)*100%),var(--lc-sys-color-surface-raised))}
+  .carte.is-survol::before,.carte.is-focus::before,.carte:focus-visible::before,.carte:active::before,.carte.is-enfonce::before{opacity:1;transform:none}
+  .carte:focus-visible{background:color-mix(in srgb,var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity)*100%),var(--lc-sys-color-surface-raised))}
+  .carte:active,.carte.is-enfonce{background:color-mix(in srgb,var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-pressed-opacity)*100%),var(--lc-sys-color-surface-raised))}
+  .carte:active::before,.carte.is-enfonce::before{inline-size:var(--lc-sys-space-2)}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Mon espace</h1><p class="dir">Direction C3 : un bandeau d'accent sur le bord au survol et au focus (valeurs d'exemple)</p></header>
+  <section class="groupe"><h2>Les quatre états</h2><div class="etats" id="etats"></div></section>
+  <div id="grille" style="display:contents"></div>
+</main>
+<script src="commun.js"></script>
+<script>
+  const ex = GROUPES[0].cartes[1];
+  document.getElementById('etats').innerHTML = [['Au repos', ''], ['Survol', 'is-survol'], ['Focus clavier', 'is-focus'], ['Enfoncé', 'is-enfonce']]
+    .map(([t, c]) => `<figure>${carte(ex, { cls: c })}<figcaption>${t}</figcaption></figure>`).join('');
+  document.getElementById('grille').innerHTML = grille({});
+</script>
+</body>
+</html>

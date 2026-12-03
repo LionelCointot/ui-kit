@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saisie en tableau, emplacement de fichier et carte cliquable : directions au choix</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  .dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--lc-sys-space-4)}
+  .dirs a{display:flex;flex-direction:column;gap:var(--lc-sys-space-2);padding:var(--lc-sys-space-4);border-radius:var(--lc-sys-radius-xl);background:var(--lc-sys-color-surface-raised);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-line),var(--lc-sys-shadow-1);color:inherit;text-decoration:none}
+  .dirs a:focus-visible{outline:var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);outline-offset:var(--lc-sys-focus-ring-offset)}
+  .dirs span{font-size:var(--lc-sys-font-size-sm);color:var(--lc-sys-color-on-surface-muted)}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Trois sujets, deux ou trois directions chacun</h1><p class="dir">Chaque page est autonome et se redimensionne ; les images (.png) sont dans ce dossier. Valeurs d'exemple. Voir brief.md pour les comparaisons.</p></header>
+  <section class="groupe"><h2>Tableau de saisie qui passe en cartes</h2><div class="dirs">
+    <a href="T1-libelle-au-dessus.html"><strong>T1. Le libellé au-dessus de chaque champ</strong><span>Une carte par ligne, un champ par rangée.</span></a>
+    <a href="T2-grille-deux-colonnes.html"><strong>T2. Une carte compacte avec un titre</strong><span>Champs deux par deux, retrait en haut à droite.</span></a>
+    <a href="T3-resume-depliable.html"><strong>T3. Une ligne de résumé qui s'ouvre</strong><span>La carte se replie en une ligne ; on l'ouvre pour saisir.</span></a>
+  </div></section>
+  <section class="groupe"><h2>Emplacement de fichier compact</h2><div class="dirs">
+    <a href="F1-ligne-bouton-droite.html"><strong>F1. Ligne de liste, bouton à droite</strong><span>Nom et fichier à gauche, état puis boutons à droite.</span></a>
+    <a href="F2-pastille-et-icones.html"><strong>F2. Pastille d'état en tête, actions en icônes</strong><span>Colonnes alignées, la plus compacte.</span></a>
+    <a href="F3-deux-etages.html"><strong>F3. Deux étages par document</strong><span>Nom et état, puis fichier et boutons.</span></a>
+  </div></section>
+  <section class="groupe"><h2>Carte cliquable</h2><div class="dirs">
+    <a href="C1-chevron.html"><strong>C1. Un chevron discret à droite</strong><span>Un signe visible au repos, aussi au toucher.</span></a>
+    <a href="C2-relief.html"><strong>C2. La carte se soulève au survol</strong><span>Rien au repos ; ombre, bord et titre souligné au survol.</span></a>
+    <a href="C3-bandeau.html"><strong>C3. Un bandeau d'accent sur le bord</strong><span>Un trait de couleur au survol et au focus.</span></a>
+  </div></section>
+</main>
+</body>
+</html>

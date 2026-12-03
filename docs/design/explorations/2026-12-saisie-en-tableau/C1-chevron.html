@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1 : un chevron discret à droite</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  /* C1 : le chevron est visible au repos (indice « ceci mène ailleurs », aussi au toucher) ; il avance et prend la couleur d'action au survol. */
+  .carte .chev{color:var(--lc-sys-color-on-surface-subtle);transition:transform var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard)}
+  @media (hover:hover){.carte:hover{background:color-mix(in srgb,var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity)*100%),var(--lc-sys-color-surface-raised))}.carte:hover .chev{transform:translateX(var(--lc-sys-space-1));color:var(--lc-sys-color-primary)}}
+  .carte.is-survol{background:color-mix(in srgb,var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity)*100%),var(--lc-sys-color-surface-raised))}
+  .carte.is-survol .chev{transform:translateX(var(--lc-sys-space-1));color:var(--lc-sys-color-primary)}
+  .carte:active,.carte.is-enfonce{background:color-mix(in srgb,var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-pressed-opacity)*100%),var(--lc-sys-color-surface-raised));transform:scale(.99)}
+  .carte:active .chev,.carte.is-enfonce .chev{color:var(--lc-sys-color-primary)}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Mon espace</h1><p class="dir">Direction C1 : un chevron discret à droite (valeurs d'exemple)</p></header>
+  <section class="groupe" id="etats-bloc"><h2>Les quatre états</h2><div class="etats" id="etats"></div></section>
+  <div id="grille" style="display:contents"></div>
+</main>
+<script src="commun.js"></script>
+<script>
+  const ex = GROUPES[0].cartes[1];
+  document.getElementById('etats').innerHTML = [['Au repos', ''], ['Survol', 'is-survol'], ['Focus clavier', 'is-focus'], ['Enfoncé', 'is-enfonce']]
+    .map(([t, c]) => `<figure>${carte(ex, { chevron: true, cls: c })}<figcaption>${t}</figcaption></figure>`).join('');
+  document.getElementById('grille').innerHTML = grille({ chevron: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3 : une ligne de résumé qui s'ouvre</title>
+<link rel="stylesheet" href="jetons/lc-tokens.css">
+<link rel="stylesheet" href="jetons/theme-default.css">
+<link rel="stylesheet" href="jetons/theme-dark.css">
+<link rel="stylesheet" href="jetons/base.css">
+<link rel="stylesheet" href="jetons/ui-angular.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  /* T3 : carte repliée en une ligne de résumé ; elle s'ouvre au toucher. Une ligne en erreur est ouverte d'office. */
+  @container (max-width:49.999rem){
+    .tbl tbody tr{display:flex;flex-direction:column;gap:var(--lc-sys-space-3);padding:0}
+    .tbl .resume{position:static;display:block;inline-size:auto;block-size:auto;overflow:visible;clip-path:none;white-space:normal}
+    .tbl tr:not([data-ouvert]) td:not(.resume){display:none}
+    .tbl tr[data-ouvert] td:not(.resume){margin-inline:var(--lc-sys-space-4)}
+    .tbl tr[data-ouvert] td:last-child{margin-block-end:var(--lc-sys-space-4)}
+    .tbl .c-n .lc-input,.tbl .c-qte .lc-input{max-inline-size:10rem}
+    .tbl .c-act .btn{inline-size:100%}
+    .tbl .c-act .cache{position:static;inline-size:auto;block-size:auto;overflow:visible;clip-path:none}
+    .resume-btn{display:flex;align-items:center;gap:var(--lc-sys-space-3);inline-size:100%;min-block-size:4rem;padding:var(--lc-sys-space-3) var(--lc-sys-space-4);border:0;border-radius:var(--lc-sys-radius-xl);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+    .r-n{flex:none;display:grid;place-items:center;inline-size:2rem;block-size:2rem;border-radius:var(--lc-sys-radius-full);background:var(--lc-sys-color-surface-sunken);font-weight:var(--lc-sys-font-weight-semibold);font-size:var(--lc-sys-font-size-sm)}
+    .r-txt{flex:1;min-inline-size:0;display:flex;flex-direction:column}
+    .r-txt strong{font-weight:var(--lc-sys-font-weight-semibold)}
+    .r-txt span{display:flex;align-items:center;gap:var(--lc-sys-space-1);font-size:var(--lc-sys-font-size-sm);color:var(--lc-sys-color-on-surface-muted)}
+    .tbl tr:has(.erreur) .r-txt span{color:var(--lc-sys-color-on-error-container)}
+    .chev{transition:transform var(--lc-sys-duration-fast) var(--lc-sys-easing-standard)}
+    tr[data-ouvert] .chev{transform:rotate(180deg)}
+    tr[data-ouvert] .resume-btn{border-end-start-radius:0;border-end-end-radius:0}
+  }
+  @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete"><h1>Articles à livrer</h1><p class="dir">Direction T3 : une ligne de résumé qui s'ouvre (valeurs d'exemple)</p></header>
+  <div id="tableau"></div>
+</main>
+<script src="commun.js"></script>
+<script>monterTableau(document.getElementById('tableau'), { resume: true, ouvertes: [3] });</script>
+</body>
+</html>
