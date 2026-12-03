@@ -42,10 +42,10 @@
   .doc.is-glisse .f-glisse{display:flex}
   .doc.is-glisse .d-nom{color:var(--lc-sys-color-on-primary-container)}
   .doc.is-glisse > *{pointer-events:none}
-  /* Limite atteinte : la ligne se signale en erreur (bordure et fond d'erreur) et dit pourquoi rien ne sera ajouté. */
-  .doc.is-glisse.is-plein{background:var(--lc-sys-color-error-container);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-error)}
-  .doc.is-plein .f-glisse{background:var(--lc-sys-color-error-container);color:var(--lc-sys-color-on-error-container)}
-  .doc.is-plein .d-nom{color:var(--lc-sys-color-on-error-container)}
+  /* Limite atteinte, comme lc-file-upload : le bouton reste là mais n'agit plus (aria-disabled, pas de survol) ; le texte de limite est relié au bouton par aria-describedby ; glisser un fichier ne signale rien (le kit met dropEffect à « none »). */
+  .btn[aria-disabled="true"]{cursor:default}
+  .btn[aria-disabled="true"]:hover{background:transparent}
+  .f-limite{color:var(--lc-sys-color-on-surface-muted);font-size:var(--lc-sys-font-size-sm)}
 
   @media (min-width:48rem){.lbl{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.btn-i{inline-size:var(--lc-sys-control-height-md);padding:0}}
   @media (max-width:47.999rem){
@@ -53,6 +53,8 @@
     .doc.multi{grid-template-areas:"etat etat" "nom nom" "fic fic" "refus refus"}
     .doc .badge{margin-block:0}
     .d-nom{min-block-size:0}
+    /* Le pied n'est plus calé sur les colonnes de la ligne (sinon « Ajouter » élargit la 2e colonne de cette ligne seulement : le nom du fichier, plus étroit, passait sur deux lignes) : texte à gauche, bouton à droite. */
+    .f-pied{display:flex;justify-content:space-between;gap:var(--lc-sys-space-3)}
     .f-pied .btn-ajout{margin-inline-end:0}
     .f-ligne > .btn{justify-self:end}
   }
@@ -86,10 +88,14 @@
     const n = d.fichiers.length, plein = n >= d.limite, multi = d.limite > 1 && n > 0;
     const invite = !fourni(d) ? 'Déposez le fichier ici'
       : d.limite === 1 ? 'Déposez pour remplacer'
-      : plein ? `Limite atteinte : ${d.limite} fichiers sur ${d.limite}. Retirez-en un pour en ajouter.`
+      : plein ? ''
       : `Déposez pour ajouter (${d.limite - n} place${d.limite - n > 1 ? 's' : ''} libre${d.limite - n > 1 ? 's' : ''})`;
-    const glisse = `<span class="f-glisse" aria-hidden="true">${ic('deposer', 'petit')}${invite}</span>`;
-    const retirer = (f) => `<button type="button" class="btn btn-plat btn-danger btn-icone" title="Retirer ce fichier">${ic('corbeille')}<span class="cache">Retirer ${f.nom} : ${d.nom}</span></button>`;
+    const glisse = invite ? `<span class="f-glisse" aria-hidden="true">${ic('deposer', 'petit')}${invite}</span>` : '';
+    // Nom accessible comme le kit (`fileUploadRemove`) : « Retirer <nom du fichier> ».
+    const retirer = (f) => `<button type="button" class="btn btn-plat btn-danger btn-icone" title="Retirer ce fichier">${ic('corbeille')}<span class="cache">Retirer ${f.nom}</span></button>`;
+    const limiteId = `limite-${d.id}`;
+    // Texte du kit (`fileUploadLimitReached`).
+    const texteLimite = `Maximum atteint : ${d.limite} ${d.limite === 1 ? 'fichier' : 'fichiers'}. Vous ne pouvez plus en ajouter.`;
     let corps, act = '';
     if (!fourni(d)) {
       corps = `<span class="fichier"><span>Aucun fichier${d.limite > 1 ? ` · jusqu'à ${d.limite}` : ''}</span>${glisse}</span>`;
@@ -101,9 +107,9 @@
     } else {
       const lignes = d.fichiers.map((f) => `<li class="f-ligne"><span class="f-corps">${ic('fichier', 'petit')}<span class="f-nom">${f.nom}</span><span>${f.taille} · ${f.date}</span></span>${retirer(f)}</li>`).join('');
       const pied = plein
-        ? `<li class="f-pied"><span class="compte">${n} sur ${d.limite} : limite atteinte</span></li>`
+        ? `<li class="f-pied"><span class="f-limite" id="${limiteId}">${texteLimite}</span><button type="button" class="btn btn-plat btn-i btn-ajout" title="Ajouter un fichier" aria-disabled="true" aria-describedby="${limiteId}">${ic('deposer')}<span class="lbl">Ajouter</span><span class="cache"> un fichier : ${d.nom}</span></button></li>`
         : `<li class="f-pied"><span class="compte">${n} sur ${d.limite} fichiers</span><button type="button" class="btn btn-plat btn-i btn-ajout" title="Ajouter un fichier">${ic('deposer')}<span class="lbl">Ajouter</span><span class="cache"> un fichier : ${d.nom}</span></button></li>`;
-      corps = `<ul class="fichier" style="list-style:none;margin:0;padding:0">${lignes}${pied}${glisse}</ul>`;
+      corps = `<ul class="fichier" aria-label="Fichiers sélectionnés" style="list-style:none;margin:0;padding:0">${lignes}${pied}${glisse}</ul>`;
     }
     const refus = d.refus ? `<p class="erreur">${ic('alerte', 'petit')}<span>${d.refus}</span></p>` : '';
     return `<li class="doc${multi ? ' multi' : ''}${plein && d.limite > 1 ? ' plein' : ''}" data-id="${d.id}">${pastille(d)}<span class="d-nom">${d.nom}</span>${corps}${act}${refus}</li>`;
@@ -114,13 +120,15 @@
   const lignes = [...document.querySelectorAll('.doc')];
   lignes.forEach((li) => {
     let n = 0;
-    li.addEventListener('dragenter', (e) => { e.preventDefault(); n++; li.classList.add('is-glisse'); if (li.classList.contains('plein')) li.classList.add('is-plein'); });
+    // Limite atteinte : rien ne se signale (comme le kit, qui met dropEffect à « none »).
+    li.addEventListener('dragenter', (e) => { e.preventDefault(); n++; if (!li.classList.contains('plein')) li.classList.add('is-glisse'); });
     li.addEventListener('dragover', (e) => e.preventDefault());
-    li.addEventListener('dragleave', () => { if (--n <= 0) { n = 0; li.classList.remove('is-glisse', 'is-plein'); } });
-    li.addEventListener('drop', (e) => { e.preventDefault(); n = 0; li.classList.remove('is-glisse', 'is-plein'); });
+    li.addEventListener('dragleave', () => { if (--n <= 0) { n = 0; li.classList.remove('is-glisse'); } });
+    li.addEventListener('drop', (e) => { e.preventDefault(); n = 0; li.classList.remove('is-glisse'); });
   });
   if (new URLSearchParams(location.search).get('etat') === 'glisser') {
-    ['serie2', 'serie3'].forEach((id) => { const l = document.querySelector(`[data-id="${id}"]`); l.classList.add('is-glisse'); if (l.classList.contains('plein')) l.classList.add('is-plein'); });
+    // La ligne à limite atteinte (troisième série) ne se signale pas : on ne force que la deuxième.
+    document.querySelector('[data-id="serie2"]').classList.add('is-glisse');
   }
 </script>
 </body>
