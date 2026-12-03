@@ -1,6 +1,6 @@
 # Spec : pied libre de `lc-table`, toujours visible en option
 
-- **Statut** : v1 (2026-12-03), lot 3 de `2026-12-reste-a-faire-du-kit.md`, sujet 4 de `2026-12-lot-saisie-en-tableau-cadrage.md`. À relire par `architect` avant le code.
+- **Statut** : v2 (2026-12-03), corrections de `architect` portées ; lot 3 de `2026-12-reste-a-faire-du-kit.md`, sujet 4 de `2026-12-lot-saisie-en-tableau-cadrage.md`.
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs : `position: sticky`, Baseline), 0010 (une entrée booléenne, à plat), 0013 (pied ignoré en cartes, point 2 : levé ici pour le pied libre).
 - **Specs liées** : `2026-12-cartes-repliables-dans-le-tableau.md` (D3 : le pied attendait la réponse sur le total), cadrage section 4 (options A, B, C).
@@ -18,19 +18,24 @@
 
 ## 1. Solution (option C du cadrage, avec A pour « toujours visible »)
 - **Gabarit** `ng-template[lcTableFooter]` (directive `LcTableFooterDirective`, point d'entrée `data`) : contenu libre écrit par l'application (le total, son écart, sa couleur, `role="status"` si elle veut une annonce). Rendu par `lc-table` **après** la boîte qui défile, dans `div.lc-table__footer`, **dans les deux présentations** (tableau et cartes). Sans gabarit, rien n'est rendu.
-- **Entrée** `stickyFooter = input(false, booleanAttribute)` : le pied libre colle au bas de la zone qui défile de la page tant que le tableau est à l'écran (`position: sticky`, `inset-block-end`) ; il suit le tableau et s'en va avec lui. Décalage du bas : `max(var(--lc-shell-tabbar-space, 0px), env(safe-area-inset-bottom, 0px))`, pour rester au-dessus de la barre d'onglets et de la zone sûre de l'iPhone. `data` ne dépend pas de `layout` : seul le nom de la variable CSS est partagé.
-- **Fond** du pied (pour que les lignes ne se voient pas dessous pendant le défilement) : jeton `--lc-table-footer-background`, repli sur `--lc-sys-color-background` ; marge intérieure en `--lc-sys-space-*`. Aucune couleur, taille ni durée en dur.
+- **Entrée** `stickyFooter = input(false, booleanAttribute)`, **pour le pied libre seulement** (le `tfoot` de `footer` ne colle jamais ; JSDoc l'écrit) : le pied libre colle au bas de la zone qui défile de la page tant que le tableau est à l'écran (`position: sticky`, `inset-block-end`) ; il suit le tableau et s'en va avec lui. Décalage du bas : `max(var(--lc-shell-tabbar-space, 0px), env(safe-area-inset-bottom, 0px))`, pour rester au-dessus de la barre d'onglets et de la zone sûre de l'iPhone. `data` ne dépend pas de `layout` : seul le nom de la variable CSS est partagé.
+- **Zone qui défile** (vérifié par `architect` à la lecture du CSS) : dans `lc-app-shell`, c'est la fenêtre (`.lc-shell__body` et `.lc-shell__main` sans `overflow`) ; dans `lc-table`, seule `.lc-table__scroll` a un `overflow`, et le pied est à côté d'elle.
+- **Limite**, écrite dans la JSDoc et en commentaire CSS : si un ancêtre de `lc-table` a un `overflow` autre que `visible` (carte, dialogue, volet), le pied colle au bas de cet ancêtre, ou se comporte comme un pied normal ; jamais d'erreur.
+- **Fond opaque** du pied (les lignes ne se voient pas dessous) : jeton `--lc-table-footer-background`, repli sur `--lc-shell-content-background` puis `--lc-sys-color-surface-sunken` (le fond de `<main>` du shell, `app-shell.component.css` ligne 149), pour que la bande se fonde dans la page comme sur T4c ; hors du shell, l'application pose le jeton. Pas de filet par défaut (T4c n'en a pas) : jeton `--lc-table-footer-border-color`, `transparent` par défaut, pour un filet haut. Marge intérieure en `--lc-sys-space-*` ; `z-index: var(--lc-sys-z-sticky)` quand il colle (colonnes collantes et lignes animées passent dessous). Aucune couleur, taille ni durée en dur.
+- **États** : le pied libre est rendu dans tous les états (`loading`, vide compris) ; son contenu est celui de l'application, qui décide.
 - **Pied par colonnes existant** (`footer`) : inchangé (en tableau seulement, ignoré en cartes avec son avertissement). Les deux peuvent coexister en tableau : `tfoot` dans la boîte, pied libre sous elle.
+- **ADR 0013, point 2** : le pied libre, et lui seul, est rendu en cartes ; `footer` reste ignoré en cartes (CA-7). Écrit ici, sans amender l'ADR.
 - Le kit ne calcule rien et n'ajoute aucun libellé ; la JSDoc conseille `role="status"` pour un contenu qui change.
 - **Hors périmètre** : la couleur du verdict, le calcul du total (application) ; un `tfoot` collant (option A seule) ; `lc-data-table` et `lc-tree-table`.
 
 ## 2. Critères d'acceptation
 - [ ] **CA-1** : avec un `ng-template lcTableFooter`, `lc-table` rend son contenu dans `.lc-table__footer`, après `.lc-table__scroll`, en tableau et avec `cards` ; sans gabarit, aucun `.lc-table__footer`.
-- [ ] **CA-2** : sans `stickyFooter`, le pied n'est pas collant (`position` calculée différente de `sticky`).
-- [ ] **CA-3** (navigateur) : avec `stickyFooter`, un tableau plus haut que la fenêtre, défilé à mi-hauteur : le bas du pied est au bas de la fenêtre (± 1 px) ; défilé jusqu'à la fin du tableau : le pied est à sa place sous le tableau ; tableau entièrement hors de la vue : le pied aussi.
-- [ ] **CA-4** (navigateur) : même essai en cartes, à 390 px de large.
-- [ ] **CA-5** (navigateur) : avec `:root.lc-has-tabbar` et `--lc-shell-tabbar-space` posée, le bas du pied collé est à `--lc-shell-tabbar-space` du bas de la fenêtre (± 1 px).
-- [ ] **CA-6** : le fond du pied suit `--lc-table-footer-background` quand l'application le pose, sinon `--lc-sys-color-background`.
+- [ ] **CA-2** : sans `stickyFooter`, `getComputedStyle(pied).position` n'est pas `sticky` ; avec, il l'est. Le `tfoot` de `footer` n'est jamais collant.
+- [ ] **CA-3** (navigateur, fenêtre de hauteur fixée, nombre de lignes compté pour dépasser) : avec `stickyFooter`, défilé à mi-hauteur : le bas du pied est au bas de la fenêtre (± 1 px) et `elementFromPoint` au centre du pied rend le pied ou un descendant (il recouvre les lignes) ; défilé jusqu'à la fin du tableau : le pied est à sa place sous le tableau ; tableau entièrement hors de la vue : le pied aussi. Même essai avec `stickyHeader` (boîte bornée qui défile en dedans) : le pied reste sous la boîte.
+- [ ] **CA-4** (navigateur) : même essai en cartes, à 390 px de large, hauteur fixée et nombre de cartes compté.
+- [ ] **CA-5** (navigateur) : à 390 px, avec `--lc-shell-tabbar-space` posée sur `:root`, le bas du pied collé est à cette distance du bas de la fenêtre (± 1 px) ; et dans un vrai `lc-app-shell` avec sa barre d'onglets, le pied collé est au-dessus de la barre, ni caché ni recouvert.
+- [ ] **CA-6** : le fond du pied est opaque et suit `--lc-table-footer-background` quand l'application le pose, sinon `--lc-shell-content-background`, sinon `--lc-sys-color-surface-sunken`.
+- [ ] **CA-6b** : en état `loading` et en état vide, le pied libre est rendu.
 - [ ] **CA-7** : le pied par colonnes (`footer`) garde son rendu et son avertissement en cartes (tests existants verts, aucun affaibli).
 - [ ] **CA-8** (navigateur) : axe sans violation sur la story, en clair et en sombre.
 - [ ] **CA-9** (contraintes) : `LcTableFooterDirective` s'importe de `data` ; aucun import nouveau entre points d'entrée ; `npm run catalogue:check` et `npm run tokens:build` passent.
@@ -41,4 +46,4 @@
 - [ ] **T1** (`senior-developer`) : directive, rendu, entrée, styles, jeton, story, export, catalogue.
 
 ## 4. Relectures et écarts
-- (à remplir)
+- **v1, 2026-12-03, `architect`** : « tient avec corrections » ; portées en v2 : fond opaque fondu dans la page (repli sur le fond du shell, pas sur `background`), filet en option, `z-index` collant, limite des ancêtres à `overflow`, `stickyFooter` pour le pied libre seulement, états `loading` et vide, CA-2 à CA-5 précisés (vrai shell, `stickyHeader`, mesures déterministes), point 2 de l'ADR 0013. Écart à la recommandation : pas de filet par défaut, parce que le dessin choisi (T4c) n'en a pas ; un jeton le permet.
