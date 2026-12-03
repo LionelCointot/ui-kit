@@ -105,3 +105,83 @@ describe('sous-rubriques du menu : correctifs de revue', () => {
     expect(document.activeElement).toBe(other);
   });
 });
+
+@Component({
+  imports: [LcNavListComponent, LcNavItemComponent],
+  template: `
+    <ng-template #tpl let-item let-icons="icons"><span class="probe">{{ item.label }}:{{ icons }}</span></ng-template>
+    <lc-nav-list subNav="flyout" [subItemTemplate]="tpl">
+      <button lcNavItem type="button" [subItems]="mixed">Mixte</button>
+      <button lcNavItem type="button" [subItems]="plain">Nu</button>
+    </lc-nav-list>
+  `,
+})
+class IconsHost {
+  readonly mixed: readonly LcNavSubItem[] = [{ label: 'Avec', icon: 'home', routerLink: '/a' }, { label: 'Sans', routerLink: '/b' }];
+  readonly plain: readonly LcNavSubItem[] = [{ label: 'Rien', routerLink: '/c' }];
+}
+
+describe('gabarit de ligne : réserve d\'icône du niveau', () => {
+  afterEach(() => { vi.unstubAllGlobals(); document.body.replaceChildren(); });
+
+  it('le contexte dit si une ligne du niveau a une icône, pour que l\'application aligne les libellés', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: BlankComponent }])] });
+    const fixture = TestBed.createComponent(IconsHost);
+    const settle = async () => { await fixture.whenStable(); await new Promise((r) => setTimeout(r, 0)); await fixture.whenStable(); };
+    await settle();
+    const probes = () => [...document.querySelectorAll('.lc-nav-panel .probe')].map((e) => e.textContent);
+    const rubric = (label: string) => [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('button[lcnavitem]')].find((e) => e.textContent?.includes(label))!;
+    rubric('Mixte').click();
+    await settle();
+    expect(probes()).toEqual(['Avec:true', 'Sans:true']);
+    rubric('Nu').click();
+    await settle();
+    expect(probes()).toEqual(['Rien:false']);
+  });
+});
+
+@Component({
+  imports: [LcNavListComponent, LcNavItemComponent],
+  template: `
+    <lc-nav-list subNav="flyout" class="un"><button lcNavItem type="button" [subItems]="kids">{{ title() }}</button></lc-nav-list>
+    <lc-nav-list subNav="flyout" class="deux"><button lcNavItem type="button" [subItems]="kids">Autre</button></lc-nav-list>
+  `,
+})
+class TwoListsHost {
+  readonly title = signal('Premier');
+  readonly kids: readonly LcNavSubItem[] = [{ label: 'K1', routerLink: '/k1' }];
+}
+
+describe('flèche des sous-rubriques : plusieurs listes et libellé changeant', () => {
+  async function mount() {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: BlankComponent }])] });
+    const fixture = TestBed.createComponent(TwoListsHost);
+    const settle = async () => { await fixture.whenStable(); await new Promise((r) => setTimeout(r, 0)); await fixture.whenStable(); };
+    await settle();
+    return { fixture, settle, root: fixture.nativeElement as HTMLElement };
+  }
+  afterEach(() => { vi.unstubAllGlobals(); document.body.replaceChildren(); });
+
+  it('un seul chemin ouvert pour toute la page : ouvrir une rubrique d\'une autre liste ferme la première', async () => {
+    const { settle, root } = await mount();
+    const rubric = (list: string) => root.querySelector<HTMLElement>(`.${list} button[lcnavitem]`)!;
+    rubric('un').click();
+    await settle();
+    expect([...document.querySelectorAll('[role="menu"]')].map((m) => m.getAttribute('aria-label'))).toEqual(['Premier']);
+    rubric('deux').click();
+    await settle();
+    expect([...document.querySelectorAll('[role="menu"]')].map((m) => m.getAttribute('aria-label'))).toEqual(['Autre']);
+  });
+
+  it('le nom de la flèche suit le libellé de la rubrique quand il change seul', async () => {
+    const { fixture, settle, root } = await mount();
+    const arrow = () => root.querySelector('.un .lc-nav-item__arrow')!.getAttribute('aria-label');
+    const before = arrow();
+    expect(before).toContain('Premier');
+    fixture.componentInstance.title.set('Renommé');
+    await settle();
+    expect(arrow()).toContain('Renommé');
+  });
+});

@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input, signal } from '@angular/core';
 import { LC_LABELS, LcIconComponent } from '@lionelcointot/ui-angular';
 import { LcNavListComponent } from './nav-list.component';
 import { LC_NAV_SUB_CLOSE_DELAY_MS, LC_NAV_SUB_OPEN_DELAY_MS, LcNavTrigger, lcNavSubWarn } from './nav-sub';
@@ -44,6 +44,8 @@ export class LcNavArrowComponent {
   private openTimer?: ReturnType<typeof setTimeout>;
   private closeTimer?: ReturnType<typeof setTimeout>;
   private listening = false;
+  /** Libellé de la rubrique, relu quand le texte projeté change seul. */
+  private readonly rubric = signal('');
 
   constructor() {
     const trigger = this.trigger;
@@ -57,6 +59,14 @@ export class LcNavArrowComponent {
       const cascade = this.list.cascade();
       trigger.menuTemplateRef = cascade ? this.list.panel() : null;
       if (!cascade) trigger.closeAll();
+    });
+    effect((onCleanup) => {
+      const item = this.item();
+      const read = () => this.rubric.set(this.rubricLabel());
+      read();
+      const observer = new MutationObserver(read);
+      observer.observe(item, { childList: true, characterData: true, subtree: true });
+      onCleanup(() => observer.disconnect());
     });
     effect((onCleanup) => {
       const item = this.item();
@@ -78,9 +88,8 @@ export class LcNavArrowComponent {
     return this.item().querySelector('.lc-nav-item__label')?.textContent?.trim() ?? '';
   }
 
-  // shortcut: le nom lit le libellé dans le DOM et n'est pas réévalué quand le texte projeté change seul ; à lever avec un MutationObserver si un libellé de rubrique devient dynamique.
   protected name(): string {
-    return this.labels.navSubItemsOf(this.rubricLabel());
+    return this.labels.navSubItemsOf(this.rubric());
   }
 
   /** Hors cascade : remplace les rubriques par le niveau de cette rubrique. */
