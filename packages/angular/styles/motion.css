@@ -354,6 +354,12 @@ main[data-lc-revealing] {
   animation: lc-pulse var(--lc-live-duration) var(--lc-sys-easing-inout) infinite;
 }
 
+/* Non héritée : une carte imbriquée dans un élément soulevé garde son ombre normale. */
+@property --lc-lift-shadow-hover {
+  syntax: '*';
+  inherits: false;
+}
+
 /* Soulèvement au survol : `transform` est la propriété du survol (ADR 0011), le survol exige un pointeur fin. */
 .lc-lift {
   transition: transform var(--lc-lift-leave-duration) var(--lc-lift-easing);
@@ -362,8 +368,8 @@ main[data-lc-revealing] {
 @media (hover: hover) and (pointer: fine) {
   .lc-lift:hover {
     transform: translateY(var(--lc-lift-offset));
-    /* `lc-card` et `lc-kpi-card` ont leur propre ombre (sous un filet) : ils lisent `--lc-lift-shadow-hover` pour la remplacer au survol sans perdre le filet. Leur fond au survol (mélange avec `--lc-lift-surface-mix`) est dans leur propre feuille. Ni l'un ni l'autre n'est animé (CA-5). */
-    --lc-lift-shadow-hover: var(--lc-lift-shadow);    box-shadow: var(--lc-lift-shadow-hover);
+    /* Seuls `lc-card` et `lc-kpi-card` lisent cette variable (feuilles des composants) pour remplacer leur ombre sans perdre le filet ; tout autre élément `lc-lift` ne reçoit que le soulèvement. Leur fond au survol est dans leur propre feuille. Pas animée (CA-5). */
+    --lc-lift-shadow-hover: var(--lc-lift-shadow);
     transition-duration: var(--lc-lift-duration);
   }
 }

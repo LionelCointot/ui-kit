@@ -252,7 +252,7 @@ for (const [theme, reduced] of [['default', false], ['dark', false], ['dark', tr
     await frames(page, 3);
     const hover = await read();
     const label = `élévation au survol (${theme}${reduced ? ', mouvement réduit' : ''})`;
-    check(rest.shadow === 'none' && hover.token !== 'none' && hover.shadow === hover.token, `CA-30 ${label} : ombre du jeton --lc-lift-shadow, aucune au repos`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
+    check(rest.shadow === 'none' && hover.token !== 'none' && hover.shadow === 'none', `CA-30 ${label} : un élément lc-lift qui n'est pas une carte ne gagne aucune ombre au survol`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
     check(!hover.transitions.includes('box-shadow'), `CA-5 ${label} : box-shadow non animée`, JSON.stringify(hover.transitions));
     await context.close();
   });
@@ -270,6 +270,9 @@ for (const [theme, consumer] of [['dark', false], ['default', false], ['dark', t
     const hover = await read();
     const label = `lc-lift sur lc-card (${theme}${consumer ? ', thème qui ne redéfinit que surface-raised' : ''})`;
     check(hover.shadow.includes(hover.token) && hover.shadow.includes('inset') && hover.shadow !== rest.shadow, `CA-30 ${label} : ombre du jeton au survol, filet conservé`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
+    // `--lc-lift-shadow-hover` n'est pas héritée : un descendant (une carte imbriquée) ne la voit pas et garde son ombre normale.
+    const nested = await card.evaluate((el) => { const d = document.createElement('div'); d.style.cssText = 'box-shadow:var(--lc-lift-shadow-hover, none)'; el.append(d); const v = { inherited: getComputedStyle(d).getPropertyValue('--lc-lift-shadow-hover').trim(), shadow: getComputedStyle(d).boxShadow }; d.remove(); return v; });
+    check(nested.inherited === '' && nested.shadow === 'none', `CA-30 ${label} : l'ombre de survol n'est pas héritée par un descendant (carte imbriquée)`, JSON.stringify(nested));
     check(!!hover.mix && hover.bg !== rest.bg, `CA-30 ${label} : fond différent au survol (jeton --lc-lift-surface-mix)`, JSON.stringify({ rest: rest.bg, hover: hover.bg, mix: hover.mix }));
     await context.close();
   });

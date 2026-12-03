@@ -118,6 +118,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   readonly controlId = computed(() => this.inputId());
   readonly labelable = true;
 
+  private repeated = false;
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly isCalendar = resolveDatePickerMode(inject(LC_DATE_PICKER), this.doc) === 'calendar';
@@ -356,8 +357,6 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     this.repeated = !this.repeated;
     this.announcement.set(this.repeated ? `${text} ` : text);
   }
-
-  private repeated = false;
 
   private selectActive(): void {
     const el = this.inputRef().nativeElement;
