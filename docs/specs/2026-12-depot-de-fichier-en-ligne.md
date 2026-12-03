@@ -80,12 +80,12 @@ export interface LcFileSlotFile {
 
 Six entrées à plat, de fonctions différentes : rien à grouper (ADR 0010).
 
-Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing` (« Manquant »), `fileSlotProvided` (« Fourni »), `fileSlotEmpty` (« Aucun fichier »), `fileSlotChoose` (« Déposer »), `fileSlotReplace` (« Remplacer »), `fileSlotChooseFor(label)` (« Déposer : {label} »), `fileSlotReplaceFor(label)` (« Remplacer : {label} »). Repris tels quels : `fileUploadRemove(label)` (« Retirer {label} »), `fileUploadAnnounceDone(nom)`, `fileUploadAnnounceRemoved(nom)`.
+Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing` (« Manquant »), `fileSlotProvided` (« Fourni »), `fileSlotEmpty` (« Aucun fichier »), `fileSlotChoose` (« Déposer »), `fileSlotReplace` (« Remplacer »), `fileSlotChooseFor(label)` (« Déposer : {label} »), `fileSlotReplaceFor(label)` (« Remplacer : {label} »). Repris tels quels : `fileUploadRemove(label)` (« Retirer {label} »), `fileUploadRemoveShort` (« Retirer »), `fileUploadAnnounceDone(nom)`, `fileUploadAnnounceRemoved(nom)`.
 
 ### 5.4 Interface (F2)
 | Situation | État (pastille : icône + texte) | Fichier | Actions |
 |---|---|---|---|
-| `file` nul | « Manquant », ton d'avertissement, icône `triangle-alert` | « Aucun fichier » | « Déposer » (contour, icône `upload`) |
+| `file` nul | « Manquant », ton d'avertissement, icône `circle-minus` (cercle barré d'un trait, comme dessiné) | « Aucun fichier » | « Déposer » (contour, icône `upload`) |
 | `file` présent | « Fourni », ton de succès, icône `circle-check` | icône `file-text`, nom · poids · `detail` | « Remplacer » (à plat, icône `refresh-cw`), « Retirer » (à plat, ton d'erreur, icône `trash-2`, icône seule) |
 
 - Chaque séparateur « · » est un élément du DOM (`aria-hidden="true"`), absent quand ce qu'il sépare est absent (`detail` vide).
@@ -95,7 +95,7 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **Largeur** (S6) : requête de **conteneur**, `container-type: inline-size` sur l'hôte, règles posées sur `.lc-file-slot__row` (une requête ne s'applique pas à son propre conteneur). Seuil `768px` en valeur littérale (une requête de conteneur ne lit pas de variable ; précédent : `file-upload.component.css:182`).
   - À partir de 768 px : une seule ligne, quatre colonnes ; les largeurs des colonnes d'état et de nom viennent de `--lc-file-slot-status-width` et `--lc-file-slot-label-width` (repli sur des jetons `sys`), pour que des lignes voisines s'alignent sans se connaître.
   - En dessous : état et actions sur la première ligne, puis le nom, puis le fichier, puis le message.
-- **Variante à trancher (S5)** : à partir de 768 px, le mot de « Déposer » et de « Remplacer » est masqué à l'œil (il reste dans le nom accessible) ; le bouton de choix porte à toutes les largeurs un `title` égal à son mot, « Retirer » un `title` égal à `fileUploadRemoveShort`. Si l'utilisateur préfère le mot écrit partout : le masquage et CA-17 tombent, rien d'autre.
+- **Variante à trancher (S5)** : à partir de 768 px, le mot de « Déposer » et de « Remplacer » est masqué à l'œil (il reste dans le nom accessible) ; le bouton de choix porte à toutes les largeurs un `title` égal à son mot, « Retirer » un `title` égal à `fileUploadRemoveShort` (choix de la session : le dessin écrit des phrases, « Déposer un fichier » ; le mot seul évite trois libellés de plus). Si l'utilisateur préfère le mot écrit partout : le masquage et CA-17 tombent, rien d'autre.
 - Jetons du kit seulement ; thèmes clair et sombre ; contrastes forcés (la pastille garde son icône et un contour).
 
 ### 5.5 Comportement
@@ -178,11 +178,11 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **Non prouvé à prévoir** : WebKit, lecteur d'écran réel, vrai tactile, thème autre que celui du kit (taille des boutons).
 - **Questions pour l'utilisateur, une à la fois, en mots simples** :
   1. « Sur grand écran, les boutons Déposer et Remplacer : une icône seule, ou le mot écrit ? » (posée)
-  2. « Acceptez-vous un petit composant nouveau pour ces lignes, alors que j'avais annoncé qu'il n'y en aurait pas ? » (dit à l'utilisateur, sans réponse)
+  2. « Acceptez-vous un petit composant nouveau pour ces lignes, alors que j'avais annoncé qu'il n'y en aurait pas ? » (annoncé à l'utilisateur ; **encore à poser** tant qu'il n'a pas répondu)
   3. « Quand un fichier est refusé, la ligne reste-t-elle "Manquant" avec la raison en rouge dessous, comme dessiné ? »
   4. Plus tard, si le besoin vient : « Pendant l'envoi d'un fichier, voulez-vous voir "envoi en cours" sur la ligne ? » ; « Voulez-vous pouvoir glisser un fichier sur la ligne ? ». Chacune demandera un dessin.
 
 ## 13. Relectures et écarts
 - **v1, 2026-12-03** : `architect` « tient avec corrections », S1 à inverser (composant séparé) ; `qa-engineer` « testable avec corrections » ; `cadreur` « conforme avec corrections » (décisions attribuées à tort à l'utilisateur).
 - **v2, 2026-12-03** : les trois rendent « avec corrections ». `cadreur` et `architect` : la v2 portait ce que F2 ne dessine pas (états d'envoi, « Réessayer », glisser-déposer, `statusLabel`, `showSize`) ; retiré en v3. `architect` : type `LcFileRefusal` non exporté, requête de conteneur sur un élément interne, seuil littéral, libellés existants à reprendre, alerte recréée par un compteur. `qa-engineer` : critères réécrits en mesures, classes des parties, story-harnais, commandes de livraison ; sa remarque sur le focus perdu par un bouton inactif pendant l'envoi tombe avec les états d'envoi.
-- **v3** : pas encore relue.
+- **v3, 2026-12-03** : contrôle final du `cadreur`, « conforme avec corrections », portées ici : icône de « Manquant » reprise du dessin, `fileUploadRemoveShort` cité, `title` en mot seul dit comme choix de la session. Non relue en v3 par `architect` ni `qa-engineer` : la v3 retire du périmètre et applique leurs corrections ; `qa-engineer` la relira en ouvrant T0.
