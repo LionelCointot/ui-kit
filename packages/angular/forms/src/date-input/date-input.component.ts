@@ -349,12 +349,15 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     el.value = this.mask().text;
     this.selectActive();
     if (!announce || this.doc.activeElement !== el) return;
-    this.announcement.set(
-      clamped
-        ? this.labels.dateDayClamped(clamped.day, this.monthName(clamped.month))
-        : this.zoneAnnouncement(this.zones(), this.active()),
-    );
+    const text = clamped
+      ? this.labels.dateDayClamped(clamped.day, this.monthName(clamped.month))
+      : this.zoneAnnouncement(this.zones(), this.active());
+    // Une annonce identique ne changerait pas le texte de la zone `aria-live` et ne serait pas relue : une espace insécable en fin de texte alterne à chaque annonce.
+    this.repeated = !this.repeated;
+    this.announcement.set(this.repeated ? `${text} ` : text);
   }
+
+  private repeated = false;
 
   private selectActive(): void {
     const el = this.inputRef().nativeElement;

@@ -40,6 +40,17 @@ describe('lc-date-input, champ à zones (mode calendrier)', () => {
     return { fixture, host: fixture.componentInstance, input, key, keys, selected };
   }
 
+  it('une annonce identique répétée change le texte de la zone d\'annonce, pour que le lecteur d\'écran la relise', async () => {
+    const { fixture, key } = await setup();
+    const live = () => fixture.nativeElement.querySelector('[aria-live]') as HTMLElement;
+    await key('Backspace');
+    const first = live().textContent!;
+    await key('Backspace');
+    expect(first.trim()).not.toBe('');
+    expect(live().textContent!.trim()).toBe(first.trim());
+    expect(live().textContent).not.toBe(first);
+  });
+
   it('un champ texte numérique, vide : jj/mm/aaaa avec la première zone sélectionnée', async () => {
     const { input, selected } = await setup();
     expect(input.type).toBe('text');
