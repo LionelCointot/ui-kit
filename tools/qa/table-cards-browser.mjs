@@ -904,7 +904,7 @@ async function actionAtEnd() {
     return {
       thead: getComputedStyle(head.closest('thead')).display, scrollW: sc.scrollWidth, clientW: sc.clientWidth, scrollLeft: sc.scrollLeft, max: sc.scrollWidth - sc.clientWidth,
       lastIsAction: !!td && shown(row).at(-1) === td, lastTitleIsAction: !!th && shown(head).at(-1) === th,
-      gap: btn && sc.getBoundingClientRect().right - btn.getBoundingClientRect().right,
+      btnRight: btn?.getBoundingClientRect().right, content: td && td.getBoundingClientRect().right - parseFloat(getComputedStyle(td).paddingInlineEnd) - parseFloat(getComputedStyle(td).borderInlineEndWidth),
       tdRight: td?.getBoundingClientRect().right, thRight: th?.getBoundingClientRect().right, view,
       td: cs(td), th: cs(th), tdHit: inside(at(btn), btn), thHit: inside(at(th), th),
       order: shown(row).map((x) => x.textContent.trim()).filter(Boolean),
@@ -919,7 +919,8 @@ async function actionAtEnd() {
     check('CA-55 à 1 280 px, en tableau : thead affiché et la zone ne défile pas en trop (précondition)', w.thead !== 'none' && w.scrollW <= w.clientW, j(w));
     check('CA-55 à 1 280 px : la cellule de l\'action, déclarée en deuxième, est la dernière cellule affichée de la ligne', w.lastIsAction, j(w));
     check('CA-55 à 1 280 px : le titre de la colonne d\'action est le dernier titre de la rangée de titres', w.lastTitleIsAction, j(w));
-    check('CA-55 à 1 280 px : le bord droit de l\'action est à moins de space-4 du bord droit de .lc-table__scroll', w.gap !== null && w.gap >= -1 && w.gap < sp.s4, j({ gap: w.gap, s4: sp.s4 }));
+    check('CA-55 à 1 280 px : le bord droit de la boîte de l\'action est celui de la boîte de contenu de sa cellule (1 px près)', near(w.btnRight, w.content), j(w));
+    check('CA-55 à 1 280 px : le bord droit de la cellule de l\'action est celui de la zone visible de .lc-table__scroll (1 px près)', near(w.tdRight, w.view), j(w));
 
     await page.evaluate(async () => { window.__qa.setWidth(900); await Q.raf(); await Q.raf(); });
     await calm(page, 100);
