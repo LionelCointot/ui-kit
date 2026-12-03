@@ -58,3 +58,4 @@
 
 ## 4. Relectures et écarts
 - **v1, 2026-12-03, `architect`** : « tient avec corrections » ; portées en v2 : Entrée panneau fermé, une seule fonction de validation du texte, ordre valeur puis `touch`, envoi à prouver en navigateur, `initialActiveIndex` et « Réessayer » non actifs d'office, panneau vide et annonce tus, garde de `showHint`, consommateur nommé, lecture de `customValue` à l'événement, critères CA-9 à CA-13. Vérifié par la session : `aria-autocomplete="list"` (ligne 117), `setActiveItem(0)` après erreur (ligne 584).
+- **Code, 2026-12-03, `code-reviewer`** : APPROUVÉ, deux remarques mineures ; la première (commentaire sur l'annulation de la recherche quand le panneau est déjà fermé) est portée, la seconde (forme du `if`) laissée. Vérifié par la session : 74 tests du composant, 989 tests de `forms` et `geo`, `catalogue:check`, suite navigateur `combobox-free-text` (CA-12 : le `submit` lit bien la valeur fabriquée). Non vérifié : WebKit, lecteur d'écran.
