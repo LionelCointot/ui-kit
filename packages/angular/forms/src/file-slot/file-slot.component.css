@@ -37,8 +37,6 @@
   align-items: center;
   gap: var(--lc-sys-space-1);
   box-sizing: border-box;
-  /* Sur la première ligne, la pastille reste proche de la hauteur du bouton pour que leurs hauts se suivent. */
-  min-block-size: calc(var(--lc-sys-control-height-md) - var(--lc-sys-space-1));
   padding: 0 var(--lc-sys-space-3);
   border: var(--lc-sys-border-width-thin) solid transparent;
   border-radius: var(--lc-sys-radius-full);
@@ -67,10 +65,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--lc-sys-space-2);
   min-inline-size: 0;
   color: var(--lc-sys-color-on-surface-muted);
   font-size: var(--lc-sys-font-size-sm);
+}
+
+.lc-file-slot__file > lc-icon {
+  margin-inline-end: var(--lc-sys-space-2);
+}
+
+/* Poids et détail : chacun porte son « · » dans le même élément, qui ne se coupe jamais entre le « · » et ce qui le suit. */
+.lc-file-slot__part {
+  margin-inline-start: var(--lc-sys-space-1);
+  overflow-wrap: anywhere;
+}
+
+.lc-file-slot__sep {
+  margin-inline-end: var(--lc-sys-space-1);
 }
 
 .lc-file-slot__name,
@@ -87,6 +98,11 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
+  column-gap: var(--lc-sys-space-2);
+}
+
+.lc-file-slot__file--names > lc-icon {
+  margin-inline-end: 0;
 }
 
 .lc-file-slot__names {
@@ -173,10 +189,6 @@
       'status label file actions'
       '. message message message';
     padding-block: var(--lc-sys-space-2);
-  }
-
-  .lc-file-slot__status {
-    min-block-size: 0;
   }
 
   .lc-file-slot__file--names {

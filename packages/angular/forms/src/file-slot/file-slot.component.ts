@@ -58,12 +58,10 @@ export interface LcFileSlotFile {
           <span class="lc-file-slot__count">{{ countText() }}</span>
         } @else {
           <lc-icon name="file-text" />
-          <span class="lc-file-slot__name">{{ first().name }}</span>
-          <span class="lc-file-slot__sep" aria-hidden="true">·</span>
-          <span>{{ first().size }}</span>
+          <span class="lc-file-slot__name">{{ first().cleanName }}</span>
+          <span class="lc-file-slot__part"><span class="lc-file-slot__sep" aria-hidden="true">·</span>{{ first().sizeText }}</span>
           @if (first().detail) {
-            <span class="lc-file-slot__sep" aria-hidden="true">·</span>
-            <span class="lc-file-slot__detail">{{ first().detail }}</span>
+            <span class="lc-file-slot__part"><span class="lc-file-slot__sep" aria-hidden="true">·</span><span class="lc-file-slot__detail">{{ first().detail }}</span></span>
           }
         }
       </span>
@@ -107,7 +105,7 @@ export class LcFileSlotComponent {
 
   /** Nom de l'emplacement : affiché, nom accessible du groupe, repris dans le nom accessible des boutons. */
   readonly label = input.required<string>();
-  /** Fichiers fournis, tenus à jour par l'application. */
+  /** Fichiers fournis, tenus à jour par l'application : au plus `maxFiles` éléments. */
   readonly files = input<readonly LcFileSlotFile[]>([]);
   /** Nombre de fichiers que l'emplacement attend, au moins 1. Au-delà de 1, la ligne résume les fichiers et « Gérer » émet `manage`. */
   readonly maxFiles = input(1, { transform: (value: number) => Math.max(1, Math.floor(value) || 1) });
@@ -145,7 +143,7 @@ export class LcFileSlotComponent {
   protected readonly first = computed(() => {
     const file = this.files()[0];
     const detail = file.detail?.trim();
-    return { name: cleanFileName(file.name), size: fileSizeText(file.size, this.labels.fileSizeUnits, (v) => this.format.number(v)), detail };
+    return { cleanName: cleanFileName(file.name), sizeText: fileSizeText(file.size, this.labels.fileSizeUnits, (v) => this.format.number(v)), detail };
   });
   protected readonly names = computed(() => this.files().map((file) => cleanFileName(file.name)).join(', '));
   protected readonly countText = computed(() => {
@@ -188,8 +186,10 @@ export class LcFileSlotComponent {
   constructor() {
     // Après « Retirer », le bouton disparaît avec le fichier : le focus passe au bouton de choix (sinon il tomberait sur <body>).
     afterRenderEffect(() => {
-      if (!this.removing || this.provided()) return;
+      const provided = this.provided(); // relu à chaque changement de `files` : une demande de retrait ignorée par l'application ne dure pas
+      if (!this.removing) return;
       this.removing = false;
+      if (provided) return;
       const active = this.document.activeElement;
       if (!active || active === this.document.body || this.host.contains(active)) this.chooseButton().nativeElement.focus();
     });
