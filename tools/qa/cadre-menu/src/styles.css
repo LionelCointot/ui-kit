@@ -1,0 +1,4 @@
+body { margin: 0; font: 16px/1.4 system-ui, sans-serif; }
+.qa-row { block-size: 40px; display: flex; align-items: center; }
+.qa-hdr-item { flex: none; inline-size: 110px; block-size: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.qa-filler { display: block; }
