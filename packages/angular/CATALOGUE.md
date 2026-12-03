@@ -113,7 +113,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcPageHeaderActions]` | LcPageHeaderActionsDirective | directive | – | – |
 | `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
 | `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | – | – |
-| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel | – |
+| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
 | `lc-card-stack` | LcCardStackComponent | composant | rows, ariaLabel, position (model) | – |
@@ -133,11 +133,11 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 |---|---|---|---|---|
 | `[lcMenuTriggerFor]` | LcMenuTriggerDirective | directive | lcMenuTriggerFor (requis) | – |
 | `[lcSwipePanel]` | LcSwipePanelDirective | directive | – | – |
-| `a[lcNavItem], button[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment | – |
+| `a[lcNavItem], button[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment, subItems | – |
 | `button[lcMenuItem]` | LcMenuItemComponent | composant | icon, destructive | – |
 | `lc-menu` | LcMenuComponent | composant | ariaLabel | opened, closed |
 | `lc-nav-group` | LcNavGroupComponent | composant | label (requis), collapsible, expanded (model) | – |
-| `lc-nav-list` | LcNavListComponent | composant | collapsed | – |
+| `lc-nav-list` | LcNavListComponent | composant | collapsed, subNav, subItemTemplate | – |
 | `lc-stepper` | LcStepperComponent | composant | steps (requis), ariaLabel (requis), compact, linear, orientation, variant | stepSelect, directionChange |
 | `lc-swipe-panels` | LcSwipePanelsComponent | composant | activeIndex (model), layout, chain | – |
 | `lc-tab` | LcTabComponent | composant | id (requis), label (requis), disabled, icon | – |

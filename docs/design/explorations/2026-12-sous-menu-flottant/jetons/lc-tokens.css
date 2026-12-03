@@ -1,0 +1,423 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root {
+  --lc-ref-color-neutral-0: #ffffff;
+  --lc-ref-color-neutral-25: #fcfcfb;
+  --lc-ref-color-neutral-50: #f9f9f7;
+  --lc-ref-color-neutral-100: #f0efec;
+  --lc-ref-color-neutral-150: #e1e0d9;
+  --lc-ref-color-neutral-200: #c3c2b7;
+  --lc-ref-color-neutral-300: #a3a29a;
+  --lc-ref-color-neutral-400: #898781;
+  --lc-ref-color-neutral-500: #6b6a66;
+  --lc-ref-color-neutral-600: #52514e;
+  --lc-ref-color-neutral-700: #383835;
+  --lc-ref-color-neutral-800: #2c2c2a;
+  --lc-ref-color-neutral-850: #232322;
+  --lc-ref-color-neutral-900: #1a1a19;
+  --lc-ref-color-neutral-950: #0d0d0d;
+  --lc-ref-color-neutral-1000: #0b0b0b;
+  --lc-ref-color-blue-100: #cde2fb;
+  --lc-ref-color-blue-150: #b7d3f6;
+  --lc-ref-color-blue-200: #9ec5f4;
+  --lc-ref-color-blue-250: #86b6ef;
+  --lc-ref-color-blue-300: #6da7ec;
+  --lc-ref-color-blue-350: #5598e7;
+  --lc-ref-color-blue-400: #3987e5;
+  --lc-ref-color-blue-450: #2a78d6;
+  --lc-ref-color-blue-500: #256abf;
+  --lc-ref-color-blue-550: #1c5cab;
+  --lc-ref-color-blue-600: #184f95;
+  --lc-ref-color-blue-650: #104281;
+  --lc-ref-color-blue-700: #0d366b;
+  --lc-ref-color-green-100: #dcf3dc;
+  --lc-ref-color-green-500: #0ca30c;
+  --lc-ref-color-green-600: #008300;
+  --lc-ref-color-green-700: #006300;
+  --lc-ref-color-amber-50: #fffbe6;
+  --lc-ref-color-amber-100: #fdf0d0;
+  --lc-ref-color-amber-150: #ffe98f;
+  --lc-ref-color-amber-200: #ffdf6e;
+  --lc-ref-color-amber-400: #fab219;
+  --lc-ref-color-amber-600: #c98500;
+  --lc-ref-color-amber-800: #5c3c00;
+  --lc-ref-color-red-100: #fbe1e1;
+  --lc-ref-color-red-400: #e66767;
+  --lc-ref-color-red-500: #e34948;
+  --lc-ref-color-red-600: #d03b3b;
+  --lc-ref-color-red-700: #a82c2c;
+  --lc-ref-color-purple-100: #e9e6fa;
+  --lc-ref-color-purple-200: #d8d3fb;
+  --lc-ref-color-purple-400: #9085e9;
+  --lc-ref-color-purple-550: #6250d6;
+  --lc-ref-color-purple-700: #4a3aa8;
+  --lc-ref-color-purple-800: #3b1c8c;
+  --lc-ref-color-purple-850: #2b1066;
+  --lc-ref-color-purple-900: #26214f;
+  --lc-ref-color-chart-light-1: #2a78d6;
+  --lc-ref-color-chart-light-2: #eb6834;
+  --lc-ref-color-chart-light-3: #1baf7a;
+  --lc-ref-color-chart-light-4: #eda100;
+  --lc-ref-color-chart-light-5: #e87ba4;
+  --lc-ref-color-chart-light-6: #008300;
+  --lc-ref-color-chart-light-7: #6250d6;
+  --lc-ref-color-chart-light-8: #e34948;
+  --lc-ref-color-chart-dark-1: #3987e5;
+  --lc-ref-color-chart-dark-2: #d95926;
+  --lc-ref-color-chart-dark-3: #199e70;
+  --lc-ref-color-chart-dark-4: #c98500;
+  --lc-ref-color-chart-dark-5: #d55181;
+  --lc-ref-color-chart-dark-6: #008300;
+  --lc-ref-color-chart-dark-7: #9085e9;
+  --lc-ref-color-chart-dark-8: #e66767;
+  --lc-ref-color-chart-status-good: #0ca30c;
+  --lc-ref-color-chart-status-warning: #fab219;
+  --lc-ref-color-chart-status-serious: #ec835a;
+  --lc-ref-color-chart-status-critical: #d03b3b;
+  --lc-ref-color-chart-diverging-neutral-light: #f0efec;
+  --lc-ref-color-chart-diverging-neutral-dark: #383835;
+  --lc-ref-color-orange-100: #f1ded7;
+  --lc-ref-color-orange-200: #e6bdac;
+  --lc-ref-color-orange-300: #dc987d;
+  --lc-ref-color-orange-400: #d4714a;
+  --lc-ref-color-orange-500: #cb4c19;
+  --lc-ref-color-orange-600: #9a3913;
+  --lc-ref-color-orange-700: #6b280d;
+  --lc-ref-space-0: 0;
+  --lc-ref-space-1: 4px;
+  --lc-ref-space-2: 8px;
+  --lc-ref-space-3: 12px;
+  --lc-ref-space-4: 16px;
+  --lc-ref-space-5: 20px;
+  --lc-ref-space-6: 24px;
+  --lc-ref-space-8: 32px;
+  --lc-ref-space-10: 40px;
+  --lc-ref-space-12: 48px;
+  --lc-ref-space-16: 64px;
+  --lc-ref-radius-none: 0;
+  --lc-ref-radius-sm: 4px;
+  --lc-ref-radius-md: 8px;
+  --lc-ref-radius-lg: 12px;
+  --lc-ref-radius-xl: 16px;
+  --lc-ref-radius-full: 9999px;
+  --lc-ref-font-family-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --lc-ref-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --lc-ref-font-size-xs: 0.75rem;
+  --lc-ref-font-size-sm: 0.875rem;
+  --lc-ref-font-size-md: 1rem;
+  --lc-ref-font-size-lg: 1.125rem;
+  --lc-ref-font-size-xl: 1.25rem;
+  --lc-ref-font-size-2xl: 1.5rem;
+  --lc-ref-font-size-3xl: 1.875rem;
+  --lc-ref-font-weight-regular: 400;
+  --lc-ref-font-weight-medium: 500;
+  --lc-ref-font-weight-semibold: 600;
+  --lc-ref-font-weight-bold: 700;
+  --lc-ref-font-line-height-tight: 1.25;
+  --lc-ref-font-line-height-normal: 1.5;
+  --lc-ref-font-line-height-relaxed: 1.7;
+  --lc-ref-duration-fast: 150ms;
+  --lc-ref-duration-exit: 200ms;
+  --lc-ref-duration-normal: 250ms;
+  --lc-ref-duration-enter: 450ms;
+  --lc-ref-duration-move: 500ms;
+  --lc-ref-duration-long: 600ms;
+  --lc-ref-duration-view: 700ms;
+  --lc-ref-duration-title: 850ms;
+  --lc-ref-duration-draw: 1100ms;
+  --lc-ref-duration-fill: 950ms;
+  --lc-ref-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --lc-ref-easing-emphasized: cubic-bezier(0.3, 0, 0, 1);
+  --lc-ref-easing-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --lc-ref-easing-fill: cubic-bezier(0.16, 1, 0.3, 1);
+  --lc-ref-easing-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --lc-ref-easing-pop: cubic-bezier(0.34, 1.7, 0.64, 1);
+  --lc-ref-easing-pop-strong: cubic-bezier(0.34, 2, 0.64, 1);
+  --lc-ref-easing-title: cubic-bezier(0.22, 1, 0.36, 1);
+  --lc-ref-easing-draw: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --lc-ref-easing-inout: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --lc-ref-easing-exit: cubic-bezier(0.42, 0, 1, 1);
+  --lc-ref-easing-stack: cubic-bezier(0.32, 0.72, 0, 1);
+  --lc-ref-motion-offset-sm: 8px;
+  --lc-ref-motion-offset-md: 16px;
+  --lc-ref-motion-offset-lg: 26px;
+  --lc-ref-motion-offset-xl: 40px;
+  --lc-ref-motion-stagger-fine: 12ms;
+  --lc-ref-motion-stagger-normal: 40ms;
+  --lc-ref-motion-stagger-cards: 60ms;
+  --lc-ref-motion-stagger-chars: 22ms;
+  --lc-ref-motion-stagger-cap: 8; /** Maximum rank counted in a cascade (unitless): later items share the last delay. */
+  --lc-ref-motion-scale-pop: 0.94;
+  --lc-ref-motion-scale-enter: 0.95;
+  --lc-ref-motion-rotate-tilt: 2.5deg;
+  --lc-ref-motion-rotate-char: 6deg;
+  --lc-button-press-scale: 0.97;
+  --lc-button-press-duration: 100ms;
+  --lc-calendar-slide-offset: 18px;
+  --lc-calendar-slide-opacity: 0.14; /** Opacity of the cells at the start of a month change. */
+  --lc-calendar-row-stagger: 30ms;
+  --lc-card-stack-scale: 0.06; /** Scale reduction per stack level (unitless number). */
+  --lc-chart-sparkline-duration: 1300ms;
+  --lc-chart-update-stagger: 20ms;
+  --lc-kpi-card-value-letter-spacing: 0em;
+  --lc-message-composer-border-style: solid; /** Style of the composer border (solid; dashed is set by the application, not animated). */
+  --lc-message-composer-thumb-width: 7rem; /** Width of an attachment thumbnail. */
+  --lc-message-composer-thumb-preview-height: 4.5rem; /** Height of the preview area of an attachment thumbnail. */
+  --lc-message-composer-remove-size: 1.75rem; /** Visible diameter of the remove button of a thumbnail (the click area stays sys.control-height-md). */
+  --lc-message-composer-enter-scale: 0.96; /** Scale an attachment thumbnail starts from when it fades in (unitless number). */
+  --lc-message-thread-bubble-border-width: 0; /** Set by the application on a message class (internal note: dashed). */
+  --lc-message-thread-bubble-border-style: solid;
+  --lc-message-thread-bubble-border-color: transparent;
+  --lc-message-thread-bubble-max-width: 26rem;
+  --lc-message-thread-bubble-max-share: 0.8;
+  --lc-message-thread-avatar-size: 2rem;
+  --lc-message-thread-thumb-width: 6rem;
+  --lc-message-thread-thumb-height: 4.5rem;
+  --lc-message-thread-enter-duration: 550ms; /** Tuned to the spring of enter-easing. */
+  --lc-message-thread-enter-easing: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.088 30.6%, 1.03 37.7%, 1.008 41.4%, 0.993 45.8%, 0.988 50%, 0.993 59.8%, 1.002 75.4%, 1); /** iOS-style spring (linear(), Baseline 2023); component token, no sys spring (exception to decision 27 of the motion spec). */
+  --lc-message-thread-enter-scale: 0.6;
+  --lc-reveal-duration: 550ms; /** Entry of the base variants of lcReveal (Talmo: 550 ms). */
+  --lc-reveal-tilt-pace: 70ms; /** Gap between two tilt entries in a row (Talmo KPI: stagger .07). */
+  --lc-reveal-card-duration: 800ms; /** Entry of the card variant of lcReveal (Talmo cards: 800 ms, expo.out); the card cascade runs at the cards pace. */
+  --lc-reveal-card-scale: 0.985; /** Scale the card variant starts from (unitless number). */
+  --lc-tabs-indicator-front-duration: 380ms;
+  --lc-tabs-indicator-back-duration: 400ms;
+  --lc-tabs-indicator-back-delay: 80ms;
+  --lc-nav-item-indicator-front-duration: 380ms;
+  --lc-nav-item-indicator-back-duration: 400ms;
+  --lc-nav-item-indicator-back-delay: 80ms;
+  --lc-nav-item-indicator-shadow: none;
+  --lc-segmented-control-indicator-front-duration: 300ms;
+  --lc-segmented-control-indicator-back-duration: 410ms;
+  --lc-segmented-control-indicator-back-delay: 75ms;
+  --lc-segmented-control-pill-shadow: 0 1px 2px rgba(11, 11, 11, 0.1);
+  --lc-tabbar-enter-delay: 200ms;
+  --lc-tabbar-enter-offset: 90px;
+  --lc-tabbar-height: 66px; /** Bottom tab bar height (Talmo site). */
+  --lc-tabbar-label-size: 0.6875rem; /** Tab label size (11 px): readable; short labels (tabLabel) keep five tabs on one line at 390 px. */
+  --lc-tabbar-indicator-radius: 16px; /** Corner radius of the active pill (Talmo site). */
+  --lc-list-move-duration: 420ms;
+  --lc-page-exit-duration: 190ms;
+  --lc-page-stack-recede: 30%; /** Share of its width the previous page recedes by while the new one stacks on top. */
+  --lc-page-layer-kpi: 100ms; /** Delay of the KPI cards while a page enters (median of the Talmo pages). */
+  --lc-page-layer-cards: 120ms;
+  --lc-page-layer-rows: 400ms; /** Rows and lists. */
+  --lc-page-layer-dots: 800ms; /** Status dots. */
+  --lc-page-layer-window: 1500ms; /** How long lc-page counts as entering; longer than the latest layer delay plus its cascade (800 ms + 8 ranks). */
+  --lc-page-stack-dim: 0.12; /** Veil opacity over the receding page (unitless number). */
+  --lc-sheet-top-radius: 24px; /** Top corners of the bottom sheet on phones. */
+  --lc-sheet-max-height: 92dvh; /** Maximum height of the bottom sheet on phones. */
+  --lc-sheet-enter-duration: 550ms;
+  --lc-sheet-exit-duration: 300ms;
+  --lc-sheet-spring-easing: cubic-bezier(0.34, 1.56, 0.64, 1); /** Spring back with a 10 % overshoot (back.out(1.6) of the catalogue, CA-24); sys pop overshoots by 14 %. */
+  --lc-sheet-backdrop-enter-duration: 300ms; /** Backdrop fade-in when the sheet opens (d54). */
+  --lc-sheet-backdrop-enter-easing: cubic-bezier(0, 0, 0.58, 1);
+  --lc-sheet-card-width: 35rem; /** Width of the centred card the sheet becomes on wide screens. */
+  --lc-sheet-card-max-height: 80dvh; /** Maximum height of that card; the body scrolls beyond it. */
+  --lc-dialog-enter-scale: 0.86; /** Scale a dialog starts from when it opens (unitless number). */
+  --lc-dialog-exit-scale: 0.94;
+  --lc-drawer-exit-duration: 320ms;
+  --lc-drawer-backdrop-enter-duration: 300ms;
+  --lc-drawer-content-offset: 14px; /** Rise of the content lines of the drawer (Talmo: y 14 px). */
+  --lc-drawer-content-delay: 120ms; /** Start of the content cascade, after the panel begins to slide. */
+  --lc-popover-enter-offset: -3.7px;
+  --lc-menu-enter-duration: 400ms;
+  --lc-menu-enter-scale: 0.92;
+  --lc-menu-enter-offset: -6px; /** Vertical start of the pop, towards the anchor (the sign flips when the panel opens above). */
+  --lc-toast-enter-offset: 30px;
+  --lc-toast-enter-scale: 0.94;
+  --lc-toast-exit-easing: cubic-bezier(0.55, 0.085, 0.68, 0.53); /** power2.in (Talmo). */
+  --lc-switch-duration: 465ms;
+  --lc-steps-bar-duration: 800ms;
+  --lc-steps-bar-stagger: 117ms;
+  --lc-steps-dot-scale: 0.6; /** Scale a step bullet pops in from (unitless number). */
+  --lc-count-up-duration: 1200ms; /** Counter run time of lcCountUp (Talmo: 1.2 s, power3.out = easing-out). */
+  --lc-title-letter-offset: 115%; /** Distance each letter travels from, as a share of its own height. */
+  --lc-title-line-delay: 320ms; /** Delay after the first letter starts. */
+  --lc-live-duration: 2000ms;
+  --lc-live-opacity-from: 0.1;
+  --lc-live-opacity-to: 0.45;
+  --lc-lift-offset: -4px;
+  --lc-topbar-enter-offset: 10px;
+  --lc-topbar-enter-stagger: 30ms;
+  --lc-topbar-enter-delay: 80ms; /** Start of the load-time entrance of the top bar (Talmo site). */
+  --lc-disclosure-enter-duration: 300ms;
+  --lc-disclosure-exit-duration: 100ms;
+  --lc-disclosure-offset: -5px;
+  --lc-theme-toggle-easing: cubic-bezier(0.65, 0, 0.35, 1);
+  --lc-spinner-duration: 700ms;
+  --lc-spinner-pulse-duration: 1500ms; /** Pulse that replaces the rotation under reduced motion. */
+  --lc-progress-bar-indeterminate-duration: 1500ms; /** Loop of the indeterminate band. */
+  --lc-table-refill-delay: 200ms; /** Pause between the list being emptied by a filter change and the cascade of the new rows. */
+  --lc-table-shadow: none;
+  --lc-skeleton-duration: 1500ms;
+  --lc-shell-nav-duration: 350ms;
+  --lc-shell-nav-width: 16rem;
+  --lc-shell-nav-collapsed-width: 4.5rem;
+  --lc-swipe-panels-gutter: 0; /** Inline padding of each panel in strip layout. 0 by default; use sys.space.4 when the strip touches the screen edge, to leave the iOS back gesture at the left edge. */
+  --lc-truncate-speed: 96; /** Scroll speed of a truncated text on hover, in pixels per second (unitless number). */
+  --lc-button-height-sm: var(--lc-sys-control-height-sm);
+  --lc-button-height-md: var(--lc-sys-control-height-md);
+  --lc-button-height-lg: var(--lc-sys-control-height-lg);
+  --lc-button-spinner-duration: var(--lc-spinner-duration);
+  --lc-calendar-shadow: var(--lc-sys-shadow-3);
+  --lc-card-line-color: var(--lc-sys-color-line);
+  --lc-chart-marker-color: var(--lc-sys-chart-ink-muted);
+  --lc-input-height: var(--lc-sys-control-height-md);
+  --lc-kpi-card-shadow: var(--lc-sys-shadow-1);
+  --lc-kpi-card-border-color: var(--lc-sys-color-line);
+  --lc-message-composer-border-width: var(--lc-sys-border-width-thin);
+  --lc-message-composer-indeterminate-duration: var(--lc-progress-bar-indeterminate-duration);
+  --lc-tabbar-indicator-front-duration: var(--lc-segmented-control-indicator-front-duration);
+  --lc-tabbar-indicator-back-duration: var(--lc-segmented-control-indicator-back-duration);
+  --lc-tabbar-indicator-back-delay: var(--lc-segmented-control-indicator-back-delay);
+  --lc-disclosure-chevron-duration: var(--lc-disclosure-enter-duration);
+  --lc-file-upload-indeterminate-duration: var(--lc-progress-bar-indeterminate-duration);
+  --lc-table-filter-spinner-duration: var(--lc-spinner-duration); /** Rotation of the loading indicator in a column filter. */
+  --lc-button-radius: var(--lc-sys-radius-md);
+  --lc-button-font-weight: var(--lc-sys-font-weight-semibold);
+  --lc-button-padding-inline-sm: var(--lc-sys-space-3);
+  --lc-button-padding-inline-md: var(--lc-sys-space-4);
+  --lc-button-padding-inline-lg: var(--lc-sys-space-5);
+  --lc-calendar-cell-size: var(--lc-sys-space-10);
+  --lc-calendar-padding: var(--lc-sys-space-3);
+  --lc-calendar-month-gap: var(--lc-sys-space-6);
+  --lc-calendar-presets-width: calc(var(--lc-sys-space-16) * 3);
+  --lc-calendar-radius: var(--lc-sys-radius-md);
+  --lc-calendar-background: var(--lc-sys-color-surface-raised);
+  --lc-calendar-border: var(--lc-sys-color-border);
+  --lc-calendar-text: var(--lc-sys-color-on-surface);
+  --lc-calendar-weekday-text: var(--lc-sys-color-on-surface-muted);
+  --lc-calendar-day-hover-bg: var(--lc-sys-color-surface-sunken);
+  --lc-calendar-day-disabled-text: var(--lc-sys-color-on-surface-subtle);
+  --lc-calendar-selected-bg: var(--lc-sys-color-primary);
+  --lc-calendar-selected-text: var(--lc-sys-color-on-primary);
+  --lc-calendar-range-bg: var(--lc-sys-color-primary-container);
+  --lc-calendar-range-text: var(--lc-sys-color-on-primary-container);
+  --lc-calendar-range-preview-edge: var(--lc-sys-color-primary);
+  --lc-calendar-today-mark: var(--lc-sys-color-primary);
+  --lc-calendar-today-mark-size: var(--lc-sys-space-1);
+  --lc-calendar-title-border: var(--lc-sys-color-border-strong);
+  --lc-calendar-focus-ring: var(--lc-sys-color-focus-ring);
+  --lc-calendar-zone-bg: var(--lc-sys-color-primary);
+  --lc-calendar-zone-text: var(--lc-sys-color-on-primary);
+  --lc-calendar-slide-duration: var(--lc-sys-duration-enter);
+  --lc-card-stack-gap: var(--lc-sys-space-4); /** Gap between two rows of a card stack. */
+  --lc-card-stack-peek: var(--lc-sys-space-2); /** Edge of a stacked card left visible under the last row, per stack level (2 levels at most). */
+  --lc-card-radius: var(--lc-sys-radius-xl);
+  --lc-card-background: var(--lc-sys-color-surface-raised);
+  --lc-chart-update-duration: var(--lc-sys-duration-view);
+  --lc-input-radius: var(--lc-sys-radius-md);
+  --lc-input-background: var(--lc-sys-color-surface-raised);
+  --lc-input-border: var(--lc-sys-color-border-strong);
+  --lc-input-border-invalid: var(--lc-sys-color-error);
+  --lc-kpi-card-radius: var(--lc-sys-radius-xl);
+  --lc-kpi-card-background: var(--lc-sys-color-surface-raised);
+  --lc-kpi-card-color: var(--lc-sys-color-on-surface);
+  --lc-kpi-card-label-color: var(--lc-sys-color-on-surface-muted);
+  --lc-kpi-card-label-weight: var(--lc-sys-font-weight-regular);
+  --lc-kpi-card-value-weight: var(--lc-sys-font-weight-bold);
+  --lc-message-composer-border-color: var(--lc-sys-color-border-strong); /** Same default as the fields (lcInput): sys.color.border-strong. */
+  --lc-message-composer-background: var(--lc-sys-color-surface-raised);
+  --lc-message-composer-shake-distance: var(--lc-sys-space-1);
+  --lc-message-composer-shake-duration: var(--lc-sys-duration-normal);
+  --lc-message-thread-bubble-background-mine: var(--lc-sys-color-primary-container);
+  --lc-message-thread-bubble-color-mine: var(--lc-sys-color-on-primary-container);
+  --lc-message-thread-bubble-background-other: var(--lc-sys-color-secondary-container);
+  --lc-message-thread-bubble-color-other: var(--lc-sys-color-on-secondary-container);
+  --lc-message-thread-bubble-radius: calc(var(--lc-sys-radius-lg) * 1.5);
+  --lc-message-thread-bubble-radius-tight: var(--lc-sys-radius-sm); /** Author-side corners between two bubbles of a group. */
+  --lc-message-thread-bubble-padding-block: var(--lc-sys-space-2);
+  --lc-message-thread-bubble-padding-inline: var(--lc-sys-space-3);
+  --lc-message-thread-bubble-gap: var(--lc-sys-space-1);
+  --lc-message-thread-group-gap: var(--lc-sys-space-4);
+  --lc-message-thread-thread-padding: var(--lc-sys-space-4);
+  --lc-message-thread-day-background: var(--lc-sys-color-surface-sunken);
+  --lc-message-thread-day-color: var(--lc-sys-color-on-surface-muted);
+  --lc-message-thread-meta-color: var(--lc-sys-color-on-surface-muted);
+  --lc-message-thread-system-rule-color: var(--lc-sys-color-border);
+  --lc-message-thread-system-gap: var(--lc-sys-space-1);
+  --lc-message-thread-system-detail-color: var(--lc-sys-color-on-surface-muted);
+  --lc-message-thread-enter-fade-duration: var(--lc-sys-duration-normal);
+  --lc-message-thread-enter-stagger: var(--lc-sys-motion-stagger-normal);
+  --lc-reveal-easing: var(--lc-sys-easing-out);
+  --lc-reveal-tilt-duration: var(--lc-sys-duration-title); /** Entry of the tilt variant (Talmo KPI: 850 ms), with the overshoot curve of the pop variant. */
+  --lc-reveal-card-easing: var(--lc-sys-easing-entrance);
+  --lc-tabs-indicator-front-easing: var(--lc-sys-easing-title);
+  --lc-tabs-indicator-back-easing: var(--lc-sys-easing-inout);
+  --lc-nav-item-indicator-front-easing: var(--lc-sys-easing-title);
+  --lc-nav-item-indicator-back-easing: var(--lc-sys-easing-inout);
+  --lc-segmented-control-indicator-front-easing: var(--lc-sys-easing-out);
+  --lc-segmented-control-indicator-back-easing: var(--lc-sys-easing-inout);
+  --lc-tabbar-enter-duration: var(--lc-sys-duration-view);
+  --lc-tabbar-enter-easing: var(--lc-sys-easing-entrance); /** expo.out of the Talmo site. */
+  --lc-overlay-enter-duration: var(--lc-sys-duration-normal);
+  --lc-overlay-exit-duration: var(--lc-sys-duration-fast);
+  --lc-overlay-easing: var(--lc-sys-easing-standard);
+  --lc-chip-enter-duration: var(--lc-sys-duration-fast);
+  --lc-list-move-easing: var(--lc-sys-easing-draw);
+  --lc-slide-enter-duration: var(--lc-sys-duration-move);
+  --lc-slide-exit-duration: var(--lc-sys-duration-normal);
+  --lc-page-exit-offset: var(--lc-sys-motion-offset-md);
+  --lc-page-enter-duration: var(--lc-sys-duration-view);
+  --lc-page-enter-easing: var(--lc-sys-easing-entrance);
+  --lc-page-enter-offset: var(--lc-sys-motion-offset-lg);
+  --lc-page-stack-duration: var(--lc-sys-duration-move);
+  --lc-page-stack-easing: var(--lc-sys-easing-stack);
+  --lc-page-layer-gauges: var(--lc-sys-duration-move); /** Bars and gauges (lcFill, lcDraw). */
+  --lc-sheet-radius: var(--lc-sys-radius-lg);
+  --lc-sheet-enter-easing: var(--lc-sys-easing-entrance);
+  --lc-sheet-exit-easing: var(--lc-sys-easing-exit);
+  --lc-sheet-spring-duration: var(--lc-sys-duration-move); /** Return to place after a release that does not close the sheet. */
+  --lc-dialog-enter-duration: var(--lc-sys-duration-move);
+  --lc-dialog-enter-easing: var(--lc-sys-easing-pop);
+  --lc-dialog-exit-duration: var(--lc-sys-duration-exit);
+  --lc-dialog-exit-easing: var(--lc-sys-easing-exit);
+  --lc-drawer-enter-duration: var(--lc-sys-duration-long);
+  --lc-drawer-enter-easing: var(--lc-sys-easing-entrance);
+  --lc-drawer-exit-easing: var(--lc-sys-easing-exit);
+  --lc-drawer-backdrop-exit-duration: var(--lc-sys-duration-exit);
+  --lc-drawer-content-duration: var(--lc-sys-duration-move); /** Entry of each content line (Talmo: 500 ms, power3.out). */
+  --lc-drawer-content-stagger: var(--lc-sys-motion-stagger-normal); /** Gap between two content lines (Talmo: 40 ms). */
+  --lc-popover-enter-duration: var(--lc-sys-duration-enter);
+  --lc-popover-enter-easing: var(--lc-sys-easing-pop);
+  --lc-popover-enter-scale: var(--lc-sys-motion-scale-enter);
+  --lc-popover-exit-duration: var(--lc-sys-duration-fast);
+  --lc-menu-enter-easing: var(--lc-sys-easing-pop);
+  --lc-menu-exit-duration: var(--lc-sys-duration-fast);
+  --lc-toast-enter-duration: var(--lc-sys-duration-move);
+  --lc-toast-enter-easing: var(--lc-sys-easing-pop);
+  --lc-toast-exit-duration: var(--lc-sys-duration-normal);
+  --lc-toast-exit-offset: var(--lc-sys-motion-offset-md); /** Vertical travel of the exit (Talmo: y 16 px). */
+  --lc-toast-tabbar-gap: var(--lc-sys-motion-offset-md); /** Space left between a toast and the bottom tab bar on phones. */
+  --lc-switch-easing: var(--lc-sys-easing-pop);
+  --lc-switch-track-duration: var(--lc-sys-duration-exit);
+  --lc-steps-dot-duration: var(--lc-sys-duration-long);
+  --lc-steps-dot-easing: var(--lc-sys-easing-pop-strong);
+  --lc-steps-dot-delay: var(--lc-sys-motion-stagger-normal);
+  --lc-flash-duration: var(--lc-sys-duration-fill);
+  --lc-flash-easing: var(--lc-sys-easing-title);
+  --lc-title-letter-duration: var(--lc-sys-duration-title);
+  --lc-title-letter-easing: var(--lc-sys-easing-title);
+  --lc-title-letter-rotate: var(--lc-sys-motion-rotate-char);
+  --lc-title-letter-stagger: var(--lc-sys-motion-stagger-chars);
+  --lc-title-line-duration: var(--lc-sys-duration-view);
+  --lc-title-line-easing: var(--lc-sys-easing-inout);
+  --lc-lift-duration: var(--lc-sys-duration-enter); /** Rise on hover (Talmo site: 450 ms). */
+  --lc-lift-leave-duration: var(--lc-sys-duration-move); /** Return when the pointer leaves (Talmo site: 500 ms). */
+  --lc-lift-easing: var(--lc-sys-easing-out);
+  --lc-topbar-enter-duration: var(--lc-sys-duration-move);
+  --lc-theme-toggle-duration: var(--lc-sys-duration-enter);
+  --lc-table-header-background: var(--lc-sys-color-surface-sunken);
+  --lc-table-line-color: var(--lc-sys-color-border);
+  --lc-shell-header-background: var(--lc-sys-color-surface-raised);
+  --lc-shell-nav-background: var(--lc-sys-color-surface);
+  --lc-shell-content-background: var(--lc-sys-color-surface-sunken);
+  --lc-swipe-panels-gap: var(--lc-sys-space-4); /** Gap between panels in columns layout. */
+  --lc-calendar-duration: var(--lc-overlay-enter-duration);
+  --lc-calendar-easing: var(--lc-overlay-easing);
+  --lc-tabbar-indicator-front-easing: var(--lc-segmented-control-indicator-front-easing);
+  --lc-tabbar-indicator-back-easing: var(--lc-segmented-control-indicator-back-easing);
+}

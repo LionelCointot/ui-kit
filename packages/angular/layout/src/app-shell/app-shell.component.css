@@ -109,6 +109,14 @@
   inline-size: var(--lc-shell-nav-collapsed-width, calc(var(--lc-sys-space-16) + var(--lc-sys-space-2)));
 }
 
+/* Menu en place (`navSticky`) : collé sous l'en-tête, il va jusqu'en bas de la fenêtre. `--lc-shell-header-height` est interne : écrite par le composant, ce n'est pas un réglage (une valeur posée par l'application est écrasée) ; le repli `0px` est exigé par `calc()`. */
+.lc-shell__nav--sticky {
+  position: sticky;
+  inset-block-start: var(--lc-shell-header-height, 0px);
+  align-self: flex-start;
+  block-size: calc(100dvh - var(--lc-shell-header-height, 0px));
+}
+
 .lc-shell__nav--drawer {
   position: fixed;
   inset-block: 0;

@@ -42,6 +42,26 @@ export const Playground: Story = {
   }),
 };
 
+/** `navSticky`: the side menu stays in place under the header while the page scrolls (scroll the preview). An `overflow` set by the application on an ancestor of the frame prevents it. */
+export const StickyNavigation: Story = {
+  parameters: fixedExample,
+  args: { navMode: 'side', navSticky: true },
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-app-shell [navMode]="navMode" [navSticky]="navSticky" navLabel="Navigation principale">
+        <strong lcShellHeader>Application</strong>
+        <ul lcShellNav style="margin:0;padding:0;list-style:none">
+          <li><a href="#">Première page</a></li>
+          <li><a href="#">Seconde page</a></li>
+        </ul>
+        <div style="padding:var(--lc-sys-space-4);min-height:300dvh">
+          <p>Contenu long : le menu reste visible pendant le défilement.</p>
+        </div>
+      </lc-app-shell>`,
+  }),
+};
+
 /** `navMode="none"`: no menu button, navigation or drawer; the header and the full-width content remain. */
 export const WithoutNavigation: Story = {
   parameters: fixedExample,

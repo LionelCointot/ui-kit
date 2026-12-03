@@ -50,6 +50,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Le bouton flèche se superpose à la fin de la rangée : le libellé lui laisse sa place. */
+:host(.lc-nav-item--has-sub) {
+  padding-inline-end: var(--lc-sys-control-height-md);
+}
+
 :host(.lc-nav-item--collapsed) {
   justify-content: center;
   padding: 0;
