@@ -22,7 +22,7 @@ let nextId = 0;
  * avec sous-totaux, ligne de totaux, en-tête et première colonne collants. Limité à 2 000 lignes (ADR-0004).
  * Cellules personnalisées par `<ng-template lcCell="idColonne" let-row>`.
  * Mode `cards` (lignes de saisie) : sous 50rem de large, chaque ligne devient une carte repliable (animée) ; au-dessus, le tableau habituel. Gabarits : `lcCardTitle` (titre, dans le bouton de repli ;
- * attendu), `lcCardSummary` (résumé, visible carte repliée ; facultatif) et `lcCardAction` posé sur le `lcCell` de la colonne d'action (une seule). État : `[(collapsedRows)]` (clés `trackBy` repliées ; vide :
+ * attendu), `lcCardSummary` (résumé, visible carte repliée ; facultatif) et `lcCardAction` posé sur le `lcCell` de la colonne d'action (une seule ; en tableau elle est rendue en dernier, collante en fin, quelle que soit sa place dans `columns`). État : `[(collapsedRows)]` (clés `trackBy` repliées ; vide :
  * tout déplié), bouton « Tout replier / Tout déplier » masquable par `showCollapseAll`. Règle : chaque contrôle d'une cellule est dans un `lc-form-field`, dont le libellé sert de titre du champ
  * en cartes et reste le nom du contrôle, masqué à l'œil, en tableau ; sans `lc-form-field`, un champ en erreur ne peut pas se signaler par le contour de la carte et reste sans libellé en cartes.
  * Une carte qui contient un `[aria-invalid='true']` prend un contour d'erreur et la mention « à corriger » dans le nom de son bouton. `groupBy` et `footer` sont ignorés en cartes (avertissement
@@ -55,14 +55,14 @@ let nextId = 0;
                 </label>
               </th>
             }
-            @for (column of columns(); track column.id) {
+            @for (column of renderedColumns(); track column.id) {
               <th scope="col" [class]="cellClass(column)" [style.width]="column.width ?? null" [attr.aria-sort]="ariaSort(sortDirection(column))">
                 @if (column.sortable) {
                   <button type="button" class="lc-table__sort" (click)="toggleSort(column)">
                     <span>{{ column.header }}</span>
                     <lc-icon class="lc-table__sort-icon" [name]="sortIcon(sortDirection(column))" />
                   </button>
-                } @else if (cards() && column === actionCell()?.column) {
+                } @else if (cards() && column.id === actionCell()?.column.id) {
                   <!-- Le titre de la colonne d'action reste lu, masqué à l'œil (la corbeille se passe de titre). -->
                   <span class="lc-table__sr-only">{{ column.header }}</span>
                 } @else {
@@ -135,8 +135,8 @@ let nextId = 0;
                     </label>
                   </td>
                 }
-                @for (column of columns(); track column.id) {
-                  <td [class]="cellClass(column)" [class.lc-table__cell--card-action]="cards() && column === actionCell()?.column" [style.flex-basis]="cards() ? (column.width ?? null) : null">
+                @for (column of renderedColumns(); track column.id) {
+                  <td [class]="cellClass(column)" [class.lc-table__cell--card-action]="cards() && column.id === actionCell()?.column.id" [style.flex-basis]="cards() ? (column.width ?? null) : null">
                     @if (cellTemplates().get(column.id); as template) {
                       <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
                     } @else {
@@ -307,6 +307,12 @@ export class LcTableComponent<T> {
     const cell = this.cardActions()[0]?.cell;
     const column = cell && this.columns().find((candidate) => candidate.id === cell.lcCell());
     return cell && column ? { template: cell.template, column } : undefined;
+  });
+  /** Colonnes dessinées (titres et cellules). Avec `cards` et `lcCardAction` : la colonne d'action en dernier, collante en fin et calée en fin (D14) ; sinon `columns` tel quel. */
+  protected readonly renderedColumns = computed(() => {
+    const action = this.cards() ? this.actionCell()?.column : undefined;
+    const columns = this.columns();
+    return action ? [...columns.filter((column) => column !== action), { ...action, sticky: 'end' as const, align: 'end' as const }] : columns;
   });
   /** Faux jusqu'à la première image dessinée : un changement de `collapsedRows` fait avant ne s'anime pas (le premier rendu). */
   private painted = false;

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LcCardTitleDirective } from './card.directives';
+import { LcCardActionDirective, LcCardTitleDirective } from './card.directives';
+import { LcCellDirective } from './cell.directive';
 import { firstReachable } from './table-cards-focus';
 import { LcTableColumn } from './table-model';
 import { LcTableComponent } from './table.component';
@@ -88,5 +89,70 @@ describe('firstReachable', () => {
     } finally {
       delete proto.checkVisibility;
     }
+  });
+});
+
+@Component({
+  imports: [LcTableComponent, LcCardTitleDirective, LcCardActionDirective, LcCellDirective],
+  template: `<lc-table [cards]="cards()" caption="Lignes" [data]="data" [columns]="columns" [trackBy]="trackBy">
+    <ng-template lcCardTitle let-row>{{ row.id }}</ng-template>
+    <ng-template lcCell="act" lcCardAction let-row><button type="button">Agir {{ row.id }}</button></ng-template>
+  </lc-table>`,
+})
+class ActionHost {
+  readonly cards = signal(true);
+  readonly data: readonly Row[] = [{ id: 'a' }];
+  readonly columns: readonly LcTableColumn<Row>[] = [
+    { id: 'id', header: 'Id', value: (row) => row.id },
+    { id: 'act', header: 'Action', value: () => '' },
+    { id: 'n', header: 'Nom', value: (row) => `n${row.id}` },
+  ];
+  readonly trackBy = (row: Row) => row.id;
+}
+
+@Component({
+  imports: [LcTableComponent, LcCardTitleDirective, LcCellDirective],
+  template: `<lc-table cards caption="Lignes" [data]="data" [columns]="columns" [trackBy]="trackBy">
+    <ng-template lcCardTitle let-row>{{ row.id }}</ng-template>
+    <ng-template lcCell="act" let-row><button type="button">Agir {{ row.id }}</button></ng-template>
+  </lc-table>`,
+})
+class NoActionHost extends ActionHost {}
+
+describe('lc-table cards : colonne d\'action', () => {
+  function order(el: HTMLElement) {
+    const q = (selector: string) => [...el.querySelectorAll(selector)].filter((cell) => !cell.classList.contains('lc-table__card-header'));
+    return { heads: q('thead th'), cells: q('tbody td') };
+  }
+  const mountAction = async (setup: (host: ActionHost) => void = () => undefined, type: typeof ActionHost = ActionHost) => {
+    const fixture = TestBed.createComponent(type);
+    setup(fixture.componentInstance);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return order(fixture.nativeElement);
+  };
+
+  it('avec cards et lcCardAction : l\'action, déclarée en 2e, est dernière (titre et cellule), collante en fin et alignée en fin', async () => {
+    const { heads, cells } = await mountAction();
+    expect(heads.map((th) => th.textContent?.trim())).toEqual(['Id', 'Nom', 'Action']);
+    expect(cells.map((td) => td.textContent?.trim())).toEqual(['Ida', 'Nomna', 'Agir a']);
+    for (const cell of [heads[2], cells[2]]) {
+      expect(cell.classList.contains('lc-table__cell--sticky-end')).toBe(true);
+      expect(cell.classList.contains('lc-table__cell--end')).toBe(true);
+    }
+    for (const cell of [heads[0], heads[1], cells[0], cells[1]]) expect(cell.classList.contains('lc-table__cell--sticky-end')).toBe(false);
+  });
+
+  it('sans cards : ordre et classes inchangés', async () => {
+    const { heads, cells } = await mountAction((host) => host.cards.set(false));
+    expect(heads.map((th) => th.textContent?.trim())).toEqual(['Id', 'Action', 'Nom']);
+    expect(cells.map((td) => td.textContent?.trim())).toEqual(['a', 'Agir a', 'na']);
+    expect([...heads, ...cells].some((cell) => cell.classList.contains('lc-table__cell--sticky-end'))).toBe(false);
+  });
+
+  it('avec cards mais sans lcCardAction : ordre de columns, aucune classe collante', async () => {
+    const { heads, cells } = await mountAction(undefined, NoActionHost);
+    expect(heads.map((th) => th.textContent?.trim())).toEqual(['Id', 'Action', 'Nom']);
+    expect([...heads, ...cells].some((cell) => cell.classList.contains('lc-table__cell--sticky-end'))).toBe(false);
   });
 });
