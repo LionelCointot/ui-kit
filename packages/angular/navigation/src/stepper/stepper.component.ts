@@ -20,7 +20,7 @@ export interface LcStep {
   readonly invalid?: boolean;
   /** Étape désactivée : jamais cliquable, opacité réduite. */
   readonly disabled?: boolean;
-  /** Raison pour laquelle l'étape n'est pas disponible (« Bientôt ») : se comporte comme `disabled`, le texte remplace la mention « Facultative » et est lu après « à corriger ». */
+  /** Raison pour laquelle l'étape n'est pas disponible (« Bientôt ») : se comporte comme `disabled` (un texte d'espaces seulement ne désactive rien). Avec `optional`, la mention visible est ce texte seul ; le lecteur d'écran lit le texte (après « à corriger » s'il y a lieu), puis « facultative ». */
   readonly unavailable?: string;
   /** Nom d'une icône du registre, affichée à la place du numéro (ni la coche d'une étape faite, ni l'icône d'erreur). */
   readonly icon?: string;
@@ -240,9 +240,10 @@ export class LcStepperComponent {
   protected readonly views = computed<readonly StepView[]>(() =>
     this.steps().map((step, index) => {
       const position = index + 1;
-      const off = !!step.disabled || !!step.unavailable;
+      const unavailable = step.unavailable?.trim();
+      const off = !!step.disabled || !!unavailable;
       const clickable = !off && (this.linear() ? step.state === 'done' : true);
-      const hiddenSuffix = [step.invalid ? this.labels.stepInvalid : '', step.unavailable ?? '', step.optional ? this.labels.stepOptionalHidden : ''].filter(Boolean).join(' ');
+      const hiddenSuffix = [step.invalid ? this.labels.stepInvalid : '', unavailable ?? '', step.optional ? this.labels.stepOptionalHidden : ''].filter(Boolean).join(' ');
       const glyph: StepGlyph = step.invalid ? 'error' : step.state === 'done' ? 'check' : step.icon ? 'icon' : 'number';
       return {
         step,
@@ -251,7 +252,7 @@ export class LcStepperComponent {
         glyph,
         hiddenSuffix,
         off,
-        note: step.unavailable || (step.optional ? this.labels.stepOptional : ''),
+        note: unavailable || (step.optional ? this.labels.stepOptional : ''),
         buttonName: `${this.labels.stepGoTo(position, step.label)} ${hiddenSuffix}`.trim(),
       };
     }),

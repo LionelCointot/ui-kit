@@ -59,12 +59,12 @@
   -webkit-touch-callout: none;
 }
 
-.lc-list-editor__main,
-.lc-list-editor__actions {
+.lc-list-editor__row:has(> .lc-list-editor__grab) :is(.lc-list-editor__main, .lc-list-editor__actions) {
   position: relative; /* au-dessus de la couche */
   pointer-events: none;
 }
 
+/* Un contrôle nouveau qui n'est ni `button` ni `input` doit être ajouté ici. */
 .lc-list-editor__row :is(button, input) {
   pointer-events: auto;
 }

@@ -26,7 +26,7 @@ npm i @lionelcointot/ui-tokens @lionelcointot/ui-angular   # registre GitHub Pac
 <lc-form-field label="Prix du bien"><lc-number-input format="money" [(value)]="price" /></lc-form-field>
 ```
 
-Un thème produit se décrit dans un fichier `*.tokens.json`, puis se compile avec `npx lc-tokens build --theme finance.tokens.json --name finance --out theme-finance.css`.
+Un thème produit se décrit dans un fichier `*.tokens.json`, puis se compile avec `npx lc-tokens build --theme finance.tokens.json --name finance --out theme-finance.css`. Pour poser le thème sous un autre sélecteur que `[data-theme="<nom>"]` : `npx lc-tokens build --theme finance.tokens.json --selector 'html[data-theme]' --out theme-finance.css` (avec `--selector`, `--name` est facultatif).
 
 ## Documentation
 
