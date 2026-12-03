@@ -1237,7 +1237,12 @@ lc-form-field [lcSuffix] {
 /* lc-table avec `cards` : ce qui vise le contenu des gabarits de l'application (libellés de `lc-form-field`, `aria-invalid`, bouton d'action) ne peut pas
    vivre dans la feuille du composant (encapsulation). Les requêtes portent le nom du conteneur, l'hôte de `lc-table`. */
 @container lc-table (width >= 50rem) {
-  /* Tableau : le libellé de chaque champ est masqué à l'œil et reste son nom accessible (déclarations de `lc-visually-hidden`). */
+  /* Tableau : le libellé de chaque champ est masqué à l'œil et reste son nom accessible (déclarations de `lc-visually-hidden`).
+     Le champ est son bloc conteneur : sans lui, le libellé sortirait de la zone défilante et élargirait la page. */
+  lc-table.lc-table--cards lc-form-field {
+    position: relative;
+  }
+
   lc-table.lc-table--cards .lc-form-field__label {
     position: absolute;
     inline-size: 1px;
