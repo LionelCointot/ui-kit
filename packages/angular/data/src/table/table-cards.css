@@ -54,6 +54,13 @@
   :host(.lc-table--cards) .lc-table__cell--sticky-end {
     border-inline-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   }
+
+  /* Colonne d'action au plus près de son bouton : space-2 de marge de chaque côté ; `width: 1%` la réduit à son contenu (les autres colonnes se partagent le reste, chacune au moins à sa largeur déclarée). */
+  :host(.lc-table--cards) th.lc-table__cell--sticky-end,
+  :host(.lc-table--cards) td.lc-table__cell--sticky-end {
+    width: 1%;
+    padding-inline: var(--lc-sys-space-2);
+  }
 }
 
 /* Barre du bouton « Tout replier / Tout déplier », titre de colonne d'une cellule sans gabarit, mention « à corriger » (ui-angular.css) : cartes seulement. */
