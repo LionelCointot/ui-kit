@@ -38,7 +38,7 @@ interface Drag {
  *
  * `open` becomes false as soon as a closing is intended (close button, gesture, Escape, or the parent writing it); the sheet plays its exit, closes the
  * `<dialog>`, then emits `closed` (never if it is reopened during the exit). The parent unmounts the projected content on `closed` only. Closing never
- * applies anything: the parent applies, then writes `open = false`. A click on the backdrop closes it only on wide screens (centred card), never on a phone.
+ * applies anything: the parent applies, then writes `open = false`. A click on the backdrop closes it only on wide screens (centred card), never on a phone. Opening puts the focus on the panel itself, not on a button (no focus ring after a touch); Tab then reaches the first control.
  *
  * Limit: a modal `<dialog>` lives in the top layer, so a CDK overlay opened from inside the sheet (calendar, list) can stay hidden below it.
  */
@@ -46,17 +46,17 @@ interface Drag {
   selector: 'lc-sheet',
   imports: [LcButtonComponent, LcIconComponent],
   template: `
-    <dialog #dialog class="lc-sheet__dialog" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
+    <dialog #dialog class="lc-sheet__dialog" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
       <div class="lc-sheet__drag" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerCancel()" (lostpointercapture)="onPointerCancel()">
         <div class="lc-sheet__grip"><span class="lc-sheet__handle" aria-hidden="true"></span></div>
         <header class="lc-sheet__header" [class.lc-sheet__header--text]="!!closeText()">
           @if (closeText(); as text) {
-            <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-sheet__close" autofocus (click)="open.set(false)">{{ text }}</button>
+            <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-sheet__close" (click)="open.set(false)">{{ text }}</button>
           }
           <h2 class="lc-sheet__title" [id]="titleId">{{ title() }}</h2>
           @if (!closeText()) {
-            <button lcButton type="button" fillMode="flat" themeColor="neutral" [iconOnly]="true" class="lc-sheet__close" autofocus
+            <button lcButton type="button" fillMode="flat" themeColor="neutral" [iconOnly]="true" class="lc-sheet__close"
               [attr.aria-label]="closeLabel() ?? labels.close" (click)="open.set(false)"><lc-icon name="x" /></button>
           }
         </header>
@@ -125,7 +125,7 @@ export class LcSheetComponent {
 
   private show(): void {
     this.token++;
-    // Une fois le contenu projeté rendu : `showModal()` donne le focus au contrôle `autofocus`.
+    // Une fois le contenu projeté rendu : le focus va au panneau (`tabindex="-1"`), jamais à un bouton, que WebKit entoure d'un anneau même au toucher.
     afterNextRender(() => {
       if (!this.open()) return;
       const dialog = this.dialog().nativeElement;
@@ -133,7 +133,10 @@ export class LcSheetComponent {
       const from = reopening ? this.current(dialog) : undefined;
       this.endDrag(dialog);
       dialog.removeAttribute('data-closing');
-      if (!reopening) dialog.showModal?.();
+      if (!reopening) {
+        dialog.showModal?.();
+        dialog.focus(); // `showModal()` choisirait le premier bouton
+      }
       this.setShown(true);
       this.play(dialog, [from ?? this.hidden(dialog), this.rest()], 'enter');
       if (!reopening) this.fadeInBackdrop(dialog);

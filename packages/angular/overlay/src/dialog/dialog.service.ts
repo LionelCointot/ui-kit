@@ -104,6 +104,8 @@ export class LcDialogService {
       ariaDescribedBy: config.ariaDescribedBy ?? null,
       // Échap et fond gérés ici (sortie animée) : le CDK ne sait pas séparer Échap et clic sur le fond, ni jouer la sortie.
       disableClose: true,
+      // Le focus va au conteneur, jamais au premier bouton (pas d'anneau au toucher) ; `[lcDialogInitialFocus]` le reprend ci-dessous.
+      autoFocus: 'dialog',
       ...(side
         ? {
           positionStrategy: this.sidePosition(side),
@@ -121,7 +123,11 @@ export class LcDialogService {
       throw new Error('[LcDialogService] Le dialogue n\'a pas pu être créé.');
     }
     // Après le rendu : le dialogue est en place, l'origine se mesure dans son repère.
-    afterNextRender(() => (side ? lcDrawerEnter(cdkRef.overlayRef, side) : lcDialogEnter(cdkRef.overlayRef, trigger)), { injector: this.injector });
+    afterNextRender(() => {
+      cdkRef.overlayRef.overlayElement.querySelector<HTMLElement>('[cdkFocusInitial]')?.focus();
+      if (side) lcDrawerEnter(cdkRef.overlayRef, side);
+      else lcDialogEnter(cdkRef.overlayRef, trigger);
+    }, { injector: this.injector });
     return lcRef;
   }
 }

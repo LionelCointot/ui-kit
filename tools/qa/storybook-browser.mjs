@@ -1080,7 +1080,7 @@ async function motionPhone(context, base, reduced, tag, check) {
     const { page, errors } = await start();
     await openPanel(page);
     await entry(page, way);
-    check(await page.evaluate(() => document.activeElement?.closest('.lc-sheet__header') !== null && document.querySelector('lc-sheet dialog').open), `CA-10 ${tag} ${way} focus initial dans le dialogue (croix autofocus)`);
+    check(await page.evaluate(() => document.activeElement === document.querySelector('lc-sheet dialog') && document.querySelector('lc-sheet dialog').open), `CA-10 ${tag} ${way} focus initial sur le panneau (pas sur un bouton)`);
     if (way === 'croix') await page.click(`${DIALOG} .lc-sheet__close`); else await page.keyboard.press('Escape');
     const emissions = await exit(page, way);
     check(emissions === 0, `CA-10 ${tag} ${way} aucun filtre appliqué`, `émissions=${emissions}`);

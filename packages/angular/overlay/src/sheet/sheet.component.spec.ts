@@ -87,7 +87,7 @@ describe('LcSheetComponent', () => {
     expect(slides[1].options.pseudoElement).toBe('::backdrop');
   });
 
-  it('closeText : bouton texte en tête de l\'en-tête, avant le titre, nommé par son texte, autofocus, ferme ; sans closeText la croix reste', async () => {
+  it('closeText : bouton texte en tête de l\'en-tête, avant le titre, nommé par son texte, sans autofocus, ferme ; sans closeText la croix reste', async () => {
     host.text = 'Annuler';
     host.label = 'Fermer sans appliquer';
     await openSheet();
@@ -97,7 +97,7 @@ describe('LcSheetComponent', () => {
     expect(close.textContent!.trim()).toBe('Annuler');
     expect(close.querySelector('lc-icon')).toBeNull();
     expect(close.hasAttribute('aria-label')).toBe(false);
-    expect(close.hasAttribute('autofocus')).toBe(true);
+    expect(close.hasAttribute('autofocus')).toBe(false);
     close.click();
     expect(host.open()).toBe(false);
   });
@@ -132,11 +132,11 @@ describe('LcSheetComponent', () => {
     expect(dialog.close).toHaveBeenCalledOnce();
   });
 
-  it('un clic sur le fond ne ferme pas la feuille (téléphone)', async () => {
+  it('focus à l\'ouverture : sur le panneau (tabindex -1), pas sur un bouton (anneau de focus au toucher, WebKit) ; Tab mène au premier contrôle', async () => {
     await openSheet();
-    dialog.click();
-    await stable();
-    expect(host.open()).toBe(true);
+    expect(dialog.getAttribute('tabindex')).toBe('-1');
+    expect(dialog.querySelector('[autofocus]')).toBeNull();
+    expect(document.activeElement).toBe(dialog);
   });
 
   it('rouvrir pendant la sortie annule la fermeture : data-closing retiré, ni close() ni closed', async () => {
@@ -255,6 +255,15 @@ describe('LcSheetComponent', () => {
       vi.stubGlobal('matchMedia', () => ({ matches: false }));
       await openSheet();
       pointer('pointerdown', dialog);
+      dialog.click();
+      await stable();
+      expect(host.open()).toBe(true);
+    });
+
+    it('téléphone : sélection commencée dans le corps et relâchée sur le fond ne ferme pas', async () => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      await openSheet();
+      pointer('pointerdown', dialog.querySelector('.lc-sheet__body')!);
       dialog.click();
       await stable();
       expect(host.open()).toBe(true);
