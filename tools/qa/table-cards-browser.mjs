@@ -986,6 +986,23 @@ async function widthMinimum() {
     check('CA-56 à 900 px avec cards : la page ne défile pas en largeur', m.pageW <= m.pageC, j(m));
     await page.close();
   });
+  // Fenêtre de 900 px, conteneur de 800 px : la page a de la place à droite, un débordement de la zone défilante la fait défiler (dans une fenêtre de 1 280 px il ne se verrait pas).
+  await withCtx('CA-56 libellés masqués', { viewport: { width: 900, height: 800 } }, async (c) => {
+    const page = await open(c, WMIN, { width: 800 });
+    for (const where of ['0', 'max']) {
+      await page.evaluate(async (w) => { const sc = Q.scroll(); sc.scrollLeft = w === 'max' ? sc.scrollWidth : 0; await Q.raf(); await Q.raf(); }, where);
+      const m = await page.evaluate(() => {
+        const sc = Q.scroll(), view = sc.getBoundingClientRect().left + sc.clientLeft + sc.clientWidth, d = document.documentElement;
+        const labels = [...document.querySelectorAll('lc-table .lc-form-field__label')];
+        return { table: getComputedStyle(sc.querySelector('thead')).display, scrollW: sc.scrollWidth, clientW: sc.clientWidth, scrollLeft: sc.scrollLeft, pageW: d.scrollWidth, pageC: d.clientWidth, view, labels: labels.length, maxRight: Math.max(...labels.map((l) => l.getBoundingClientRect().right)) };
+      });
+      const l = where === 'max' ? 'au défilement maximal' : 'avec scrollLeft à 0';
+      check(`CA-56 à 800 px dans une fenêtre de 900 px, ${l} : présentation tableau, la zone défile en largeur et le tableau a des libellés (précondition)`, m.table !== 'none' && m.scrollW > m.clientW && m.labels > 0 && (where === '0' || m.scrollLeft > 0), j(m));
+      check(`CA-56 ${l} : la page ne défile pas en largeur`, m.pageW <= m.pageC, j(m));
+      check(`CA-56 ${l} : aucun libellé de champ masqué n'a son bord droit au-delà de la zone visible de .lc-table__scroll (1 px près)`, m.labels > 0 && m.maxRight <= m.view + 1, j(m));
+    }
+    await page.close();
+  });
   await withCtx('CA-56 sans cards', DESK, async (c) => {
     const page = await open(c, WMIN_PLAIN, { width: 900 });
     const m = await cols(page);

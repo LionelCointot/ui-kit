@@ -204,7 +204,7 @@ const WIDE_COLUMNS:readonly LcTableColumn<Row>[] = [
   imports: [LcTableComponent, LcCellDirective, LcCardTitleDirective, LcCardActionDirective, LcButtonComponent, LcFormFieldComponent, LcInputDirective],
   template: `
     <div id="qa-wrap" [style.width.px]="width()">
-      <lc-table [cards]="cards()" [selectable]="select()" caption="Lignes" [data]="rows" [columns]="columns" [trackBy]="trackBy" [selection]="selection()" (selectionChange)="selection.set($event)">
+      <lc-table [cards]="cards()" [selectable]="select()" caption="Lignes" [data]="rows" [columns]="columns()" [trackBy]="trackBy" [selection]="selection()" (selectionChange)="selection.set($event)">
         <ng-template lcCardTitle let-row><span class="title">{{ row.title }}</span></ng-template>
         @if (fields()) {
           <ng-template lcCell="name" let-row><lc-form-field label="Nom"><input lcInput [value]="row.name" /></lc-form-field></ng-template>
@@ -229,7 +229,8 @@ class QaTableCardsActionComponent {
   protected readonly width = signal(1280);
   protected readonly selection = signal<ReadonlySet<unknown>>(new Set());
   protected readonly rows = [1, 2, 3].map((n) => row(n));
-  protected readonly columns = WIDE_COLUMNS;
+  /** Avec des champs : 16rem par colonne, pour que les libellés masqués (position absolue, hors du défilement) tombent au-delà d'une fenêtre de 900 px. */
+  protected readonly columns = computed(() => (this.fields() ? WIDE_COLUMNS.map((c) => ({ ...c, width: '16rem' })) : WIDE_COLUMNS));
   protected readonly trackBy = (r: Row) => r.id;
 
   constructor() {
