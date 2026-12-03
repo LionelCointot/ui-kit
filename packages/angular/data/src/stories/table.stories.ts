@@ -1,6 +1,10 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
-import { LcCellDirective, LcTableComponent, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTableFooterDirective, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
+import { LcAlertComponent } from '@lionelcointot/ui-angular/feedback';
+import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
+import { LcNavItemComponent } from '@lionelcointot/ui-angular/navigation';
 
 interface Order { id: number; quarter: number; week: string; orders: number; revenue: number; returns: number; status: string }
 
@@ -174,5 +178,68 @@ export const States: Story = {
       <section><h3>Vide</h3><div data-qa-state="empty"><lc-table caption="Commandes, aucune" [data]="null" [columns]="columns" [trackBy]="trackBy" /></div></section>
       <section><h3>Rechargement</h3><div data-qa-state="stale"><lc-table caption="Commandes en rechargement" [data]="three" [columns]="columns" [trackBy]="trackBy" [stale]="true" /></div></section>
       <section><h3>Trois lignes</h3><div data-qa-state="three"><lc-table caption="Commandes, trois lignes" [data]="three" [columns]="columns" [trackBy]="trackBy" /></div></section></div>`,
+  }),
+};
+
+interface Line { id: string; title: string; summary: string; label: string; quantity: number; amount: number }
+
+const lines: Line[] = Array.from({ length: 30 }, (_, index) => ({
+  id: `l${index + 1}`, title: `Ligne ${index + 1}`, summary: `${index + 1} unité(s), ${(index + 1) * 12} €`,
+  label: `Article ${index + 1}`, quantity: index + 1, amount: (index + 1) * 12,
+}));
+const lineColumns: LcTableColumn<Line>[] = [
+  { id: 'label', header: 'Article', width: '10rem', value: (row) => row.label },
+  { id: 'quantity', header: 'Quantité', width: '6rem', value: (row) => row.quantity, format: 'integer' },
+  { id: 'amount', header: 'Montant', width: '8rem', value: (row) => row.amount, format: 'money' },
+];
+const lineTrackBy = (row: Line) => row.id;
+const linesTotal = lines.reduce((total, line) => total + line.amount, 0);
+
+type FooterArgs = LcTableComponent<Line> & { rowCount: number };
+const footerArgs = { cards: true, stickyHeader: false, stickyFooter: true };
+const footerArgTypes = { cards: { control: 'boolean' }, stickyHeader: { control: 'boolean' }, stickyFooter: { control: 'boolean' } } as const;
+const footerTable = `<lc-table caption="Lignes de la commande" [cards]="cards" [stickyHeader]="stickyHeader" [stickyFooter]="stickyFooter" [data]="lines" [columns]="columns" [trackBy]="trackBy" [(collapsedRows)]="collapsed">
+        <ng-template lcCardTitle let-row>{{ row.title }}</ng-template>
+        <ng-template lcCardSummary let-row>{{ row.summary }}</ng-template>
+        <ng-template lcTableFooter>
+          <lc-alert kind="warning"><span role="status">Total : {{ total }} €, au-dessus du plafond de 300 €.</span></lc-alert>
+        </ng-template>
+      </lc-table>`;
+const footerProps = (args: Partial<FooterArgs>) => ({ ...args, lines, columns: lineColumns, trackBy: lineTrackBy, total: linesTotal, collapsed: new Set<unknown>(lines.map(lineTrackBy)) });
+
+/**
+ * Free footer (`lcTableFooter`) kept in view with `stickyFooter`: the band under the cards (or the table) sticks to the bottom of the page while the table is on screen, and leaves with it.
+ * Scroll the preview; try `cards` and `stickyHeader` in the Controls panel. An ancestor with `overflow` other than `visible` becomes the scrolling area of the footer.
+ */
+export const StickyFooter: StoryObj<FooterArgs> = {
+  name: 'Sticky footer',
+  args: footerArgs,
+  argTypes: footerArgTypes,
+  decorators: [moduleMetadata({ imports: [LcTableComponent, LcCardTitleDirective, LcCardSummaryDirective, LcTableFooterDirective, LcAlertComponent] })],
+  parameters: { controlsCheck: { stateDependent: ['cards', 'stickyHeader', 'stickyFooter'] } },
+  // `footerTable` : lc-table cards + stickyFooter, avec le gabarit ng-template lcTableFooter (bande d'alerte du total) sous les cartes repliées, comme T4c.
+  render: (args) => ({ props: footerProps(args), template: footerTable }),
+};
+
+/** The same table in a real `lc-app-shell`: below 768 px the sticky footer stays above the tab bar (`--lc-shell-tabbar-space`) and the safe area. Narrow the window to a phone width. */
+export const StickyFooterInShell: StoryObj<FooterArgs> = {
+  name: 'Sticky footer in shell',
+  args: footerArgs,
+  argTypes: footerArgTypes,
+  decorators: [moduleMetadata({ imports: [LcTableComponent, LcCardTitleDirective, LcCardSummaryDirective, LcTableFooterDirective, LcAlertComponent, LcAppShellComponent, LcNavItemComponent, RouterLink, RouterOutlet] })],
+  parameters: { layout: 'fullscreen', controlsCheck: { stateDependent: ['cards', 'stickyHeader', 'stickyFooter'] } },
+  render: (args) => ({
+    props: footerProps(args),
+    template: `<lc-app-shell>
+      <strong lcShellHeader>Application</strong>
+      <ul lcShellNav style="margin:0;padding:0;list-style:none">
+        <li><a lcNavItem routerLink="/commandes" icon="house" primary>Commandes</a></li>
+        <li><a lcNavItem routerLink="/lignes" icon="list-checks" primary>Lignes</a></li>
+        <li><a lcNavItem routerLink="/agenda" icon="calendar" primary>Agenda</a></li>
+        <li><a lcNavItem routerLink="/reglages" icon="settings">Réglages</a></li>
+      </ul>
+      ${footerTable}
+      <router-outlet />
+    </lc-app-shell>`,
   }),
 };
