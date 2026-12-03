@@ -31,7 +31,7 @@ async function mount() {
     await fixture.whenStable();
     return event;
   };
-  return { host: fixture.componentInstance, el, fire };
+  return { host: fixture.componentInstance, el, fire, settle: () => fixture.whenStable() };
 }
 
 describe('lc-card et lc-reveal-error', () => {
@@ -44,8 +44,9 @@ describe('lc-card et lc-reveal-error', () => {
   });
 
   it('une carte déjà ouverte reste ouverte et laisse detail.opened à faux', async () => {
-    const { host, fire } = await mount();
+    const { host, fire, settle } = await mount();
     host.outer.set(true);
+    await settle(); // le model() lié du conteneur n'est à jour qu'après la détection
     const event = await fire('shallow');
     expect(host.outer()).toBe(true);
     expect(event.detail.opened).toBe(false);

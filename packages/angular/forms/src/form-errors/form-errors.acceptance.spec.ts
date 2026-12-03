@@ -51,7 +51,8 @@ async function mount(init: (h: HostComponent) => void = () => undefined) {
   init(fixture.componentInstance);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
-  const settle = async () => { for (let i = 0; i < 6; i += 1) { await fixture.whenStable(); await new Promise((r) => setTimeout(r, 0)); } };
+  // pas de whenStable : le resource du validateur asynchrone (CA-10) reste en attente et le bloquerait
+  const settle = async () => { for (let i = 0; i < 8; i += 1) { fixture.detectChanges(); await new Promise((r) => setTimeout(r, 0)); } };
   await settle();
   const shaken = new Set<string>();
   let adds = 0;

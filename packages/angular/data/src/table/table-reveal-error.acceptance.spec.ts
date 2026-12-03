@@ -40,7 +40,7 @@ async function mount(cards = true) {
     await fixture.whenStable();
     return event;
   };
-  return { host: fixture.componentInstance, fire };
+  return { host: fixture.componentInstance, fire, settle: () => fixture.whenStable() };
 }
 
 describe('lc-table cards et lc-reveal-error', () => {
@@ -58,8 +58,9 @@ describe('lc-table cards et lc-reveal-error', () => {
   });
 
   it('une ligne déjà dépliée : rien n\'est émis, opened faux', async () => {
-    const { host, fire } = await mount();
+    const { host, fire, settle } = await mount();
     host.collapsed.set(new Set(['a', 'c']));
+    await settle(); // le model() lié du conteneur n'est à jour qu'après la détection
     host.emitted.length = 0;
     const event = await fire('q-b');
     expect(host.emitted).toHaveLength(0);

@@ -45,8 +45,8 @@ class QaFormErrorsComponent {
   protected readonly collapsed = signal<ReadonlySet<unknown>>(new Set(['r1', 'r2', 'r3']));
   protected readonly model = signal<Model>({ name: '', rows: [{ id: 'r1', qty: '1' }, { id: 'r2', qty: '' }, { id: 'r3', qty: '3' }] });
   protected readonly f = form(this.model, (p) => {
-    required(p.name);
-    applyEach(p.rows, (r) => required(r.qty));
+    required(p.name, { message: 'Nom requis' });
+    applyEach(p.rows, (r) => required(r.qty, { message: 'Quantité requise' }));
   }, { submission: { action: async () => { this.qa.submits += 1; return undefined; } } });
   protected rowField(row: Row) { return this.f.rows[this.model().rows.findIndex((r) => r.id === row.id)].qty; }
 
