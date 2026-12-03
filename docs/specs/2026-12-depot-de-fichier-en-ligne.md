@@ -1,6 +1,6 @@
 # Spec : dépôt d'un fichier sur une ligne (`lc-file-slot`)
 
-- **Statut** : brouillon v4 (2026-12-03). v3 : réduit à ce que le dessin F2 montre, après deux tours de relecture (`architect`, `qa-engineer`, `cadreur`). v4 : deux demandes de l'utilisateur ajoutées (même icône pour « Remplacer », dépôt par glisser) ; l'état de glisser est en cours de dessin (`F2b`). **À valider par l'utilisateur, dessin F2b compris, avant tout code.**
+- **Statut** : v5 (2026-12-03), décisions de l'utilisateur toutes recueillies (section 0 bis) ; à réaliser au lot 3 de `2026-12-reste-a-faire-du-kit.md`. v3 : réduit à ce que le dessin F2 montre, après deux tours de relecture (`architect`, `qa-engineer`, `cadreur`). v4 : même icône pour « Remplacer », dépôt par glisser (dessin `F2b`). v5 : composant à part accepté, icône seule ou mot écrit en réglage, limite de fichiers par emplacement en réglage avec la direction C (résumé dans la ligne, fichiers gérés par l'application dans un panneau).
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0013 (fusion de composants par mode). Aucun ADR nouveau.
 - **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `F2-pastille-et-icones.html`, `F2-1280.png`, `F2-390.png`, `F2-sombre-1280.png`, `brief.md`.
@@ -28,6 +28,16 @@
   - **S9** : l'aspect de la ligne survolée par un fichier et son texte ne sont pas dans F2 : dessin `F2b` demandé, à lui montrer avant tout code.
 - **Taille** : Fonctionnalité (petite). **Jalon** : lot « saisie en tableau ».
 - **Angles ouverts** : [x] Architecture (composant nouveau, entrées publiques). [x] Écran (dessin choisi : F2). [ ] Sécurité et données : fermé, le composant n'envoie rien, ne crée aucune adresse d'objet et rend tout texte reçu comme du texte (CA-13).
+
+## 0 bis. Décisions de l'utilisateur pour la v5 (2026-12-03)
+Elles remplacent ce qui, plus haut ou plus bas, dit « à confirmer » ou « à trancher ».
+- **S1, composant à part** : accepté, mot pour mot « Oui, on pourrait faire un composant, je ne sais pas comment on pourrait l'appeler génériquement, mais oui » (après les images de la page « Questions en images »). Nom : `lc-file-slot`.
+- **S4, refus** : « Oui, comme dessiné » : l'emplacement reste « Manquant », la raison dessous.
+- **S5, icône seule ou mot écrit** : « Encore une fois c'est spécifique ça » : **réglage de l'application**, entrée `iconOnly` (vrai par défaut, comme dessiné). Vrai : à partir de 768 px de conteneur, le mot de « Déposer », « Remplacer » et « Ajouter » est masqué à l'œil (il reste dans le nom accessible et dans `title`) ; en dessous, le mot est écrit. Faux : le mot est écrit à toutes les largeurs.
+- **F2b** (ligne survolée par un fichier glissé) : montré à l'utilisateur avec la page « Questions en images », retenu.
+- **Limite de fichiers par emplacement** : « Ben c'est configurable non ? On choisit la limite (qui actuellement est un, non ?) » : entrée `maxFiles`, 1 par défaut.
+- **Plusieurs fichiers sur une ligne** : « La C » : **direction F2c-C**, résumé dans la ligne, fichiers gérés dans un panneau (`F2c-C-resume-et-panneau.html`, `F2c-C-*.png`). Le panneau (`lc-sheet` contenant `lc-file-upload`) est composé par l'application : `forms` n'importe aucun autre point d'entrée (`CLAUDE.md`, « À ne pas faire ») ; `lc-file-slot` émet `manage`, l'application ouvre son panneau. La story montre cette composition.
+- **Règle générale** (`2026-12-reste-a-faire-du-kit.md` section 1) : le composant décrit un comportement (un emplacement qui attend un ou plusieurs fichiers), jamais un usage ; durée, icône, libellés métier et limite viennent de l'application.
 
 ## 1. Contexte et problème
 `lc-file-upload` rend une zone de dépôt avec un bouton, puis la liste des fichiers (`file-upload.component.ts`, gabarit lignes 81-150). Il convient à « des pièces jointes », pas à « six fichiers attendus, un par emplacement » : six zones font plusieurs écrans.
@@ -102,6 +112,26 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **Variante à trancher (S5)** : à partir de 768 px, le mot de « Déposer » et de « Remplacer » est masqué à l'œil (il reste dans le nom accessible) ; le bouton de choix porte à toutes les largeurs un `title` égal à son mot, « Retirer » un `title` égal à `fileUploadRemoveShort` (choix de la session : le dessin écrit des phrases, « Déposer un fichier » ; le mot seul évite trois libellés de plus). Si l'utilisateur préfère le mot écrit partout : le masquage et CA-17 tombent, rien d'autre.
 - Jetons du kit seulement ; thèmes clair et sombre ; contrastes forcés (la pastille garde son icône et un contour).
 
+### 5.4 bis Changements de la v5 (priment sur 5.2 à 5.4)
+- **Modèle** : `LcFileSlotFile` gagne `readonly detail?: string` (texte libre de l'application, par exemple une date, affiché après le poids). L'entrée `file` devient **`files: readonly LcFileSlotFile[]`** (défaut `[]`) ; l'entrée `detail` disparaît (portée par chaque fichier). Dans les critères, « `file` nul » se lit `files` vide, « `file` présent » se lit un fichier.
+- **Nouvelles entrées** : `maxFiles: number` (défaut `1`, au moins 1) ; `iconOnly: boolean` (défaut `true`, voir 0 bis S5).
+- **Sorties** : `fileAdded: File` devient **`filesAdded: File[]`** (même nom que `lc-file-upload`) ; `rejected` inchangée ; `remove` porte le `LcFileSlotFile` retiré (mode à un fichier) ; nouvelle **`manage`** (sans charge) : clic sur « Gérer ».
+- **`maxFiles` = 1** : tout ce qui précède (F2, F2b), à l'identique.
+- **`maxFiles` > 1** (dessin F2c-C) :
+  - `files` vide : pastille « Manquant » ; zone fichier « Aucun fichier · jusqu'à {maxFiles} » ; un bouton « Ajouter » (contour, icône `upload`), qui ouvre le sélecteur natif **avec `multiple`**.
+  - au moins un fichier : pastille « Fourni » (la limite est un maximum, pas un minimum) ; zone fichier : icône `file-text`, les noms séparés par « , » sur une seule ligne coupée par des points de suspension sur conteneur large (retour à la ligne sur conteneur étroit), puis le compte « {n} sur {max} fichiers », ou « {n} sur {max} · maximum atteint » à la limite ; un bouton **« Gérer »** (contour, icône `folder-open`, mot toujours écrit, nom accessible « Gérer les fichiers : {label} ») qui émet `manage`. Pas de corbeille dans la ligne : on retire dans le panneau de l'application.
+  - Filtre au choix et au dépôt : `filterFiles` avec la place restante (`maxFiles − files.length`) ; ce qui dépasse part dans `rejected` (`count`). À la limite, un dépôt est refusé en entier (`count`).
+  - Invite de glisser (F2b) : selon les places libres, textes du dessin (`F2c-commun.js`, fonction `invite`).
+- **Libellés ajoutés**, en français et en anglais, en plus de 5.3 : `fileSlotAdd` (« Ajouter »), `fileSlotAddFor(label)`, `fileSlotUpTo(max)` (« Aucun fichier · jusqu'à {max} »), `fileSlotCount(n, max)`, `fileSlotCountFull(n, max)`, `fileSlotManage` (« Gérer »), `fileSlotManageFor(label)`, et ceux de l'invite de glisser.
+- **Icône** : `circle-minus` à ajouter au jeu par défaut (5.1) ; `folder-open` et `upload` existent déjà.
+- **Story « Plusieurs fichiers »** : six emplacements dont trois à `maxFiles = 3` (vide, 2 sur 3, 3 sur 3), comme `F2c-commun.js` ; « Gérer » ouvre un `lc-sheet` qui contient un `lc-file-upload` tenu par la story, ce qui montre la composition attendue de l'application.
+- **Critères ajoutés** :
+  - [ ] **CA-29** (`maxFiles` = 3, `files` vide) : texte « Aucun fichier · jusqu'à 3 », un seul bouton, nom accessible `fileSlotAddFor(label)`, son `input[type=file]` a `multiple`.
+  - [ ] **CA-30** (`maxFiles` = 3, deux fichiers) : pastille « Fourni », les deux noms, « 2 sur 3 fichiers », un seul bouton « Gérer », dont le clic émet `manage` une fois ; aucune corbeille dans la ligne. Trois fichiers : « 3 sur 3 · maximum atteint ».
+  - [ ] **CA-31** (`maxFiles` = 3, un fichier) : un dépôt de trois fichiers acceptés émet `filesAdded` avec les deux premiers et `rejected` avec le troisième (`count`) ; à trois fichiers, un dépôt émet seulement `rejected`.
+  - [ ] **CA-32** (S5) : `iconOnly` faux : à 1 280 px, `innerText` du bouton de choix vaut son mot. `iconOnly` vrai : CA-17.
+  - [ ] **CA-33** (`maxFiles` > 1) : CA-15 et CA-16 tiennent aussi pour une ligne à plusieurs fichiers, avec des noms longs.
+
 ### 5.5 Comportement
 - **Choix** : le bouton ouvre le sélecteur natif (`input[type=file]` sans `multiple`, avec `accept`). Le champ natif est vidé après chaque choix : le même fichier peut être rechoisi.
 - **Filtre** : `filterFiles` avec une seule place ; un fichier d'un type non accepté part dans `rejected`, sinon dans `fileAdded`.
@@ -162,7 +192,7 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 **Navigateur**
 - [ ] **CA-15** (O1) : hôte de 1 280 px, deux lignes voisines (une fournie, une vide avec un refus) : dans chaque ligne, les centres verticaux de `__status`, `__label`, `__file` et `__actions` diffèrent de 4 px au plus ; d'une ligne à l'autre, les bords gauches de `__status`, `__label` et `__file` diffèrent de 1 px au plus ; le bord gauche de `__message` égale celui de `__label` (± 1 px) ; `scrollWidth <= clientWidth` sur l'hôte et sur le document.
 - [ ] **CA-16** (O1) : hôte de 390 px : `|haut(__status) − haut(__actions)| ≤ 4`, `haut(__label) ≥ bas(__status)`, `haut(__file) ≥ bas(__label)`, `haut(__message) ≥ bas(__file)` ; le bord gauche de `__message` égale celui de `__status` (± 1 px) ; avec des noms de 80 caractères sans espace, le rectangle de chaque descendant est inclus dans celui de l'hôte (± 0,5 px) et chaque bouton est entièrement dans la fenêtre. À 767 px, mêmes mesures qu'à 390 px ; à 768 px, mêmes mesures qu'à 1 280 px.
-- [ ] **CA-17** (S5, **à trancher**) : à partir de 768 px, `innerText` du bouton de choix vaut `''` ; en dessous, il vaut son mot (« Déposer » ou « Remplacer ») ; à toutes les largeurs, son `title` vaut son mot et celui de « Retirer » vaut `fileUploadRemoveShort`.
+- [ ] **CA-17** (S5, avec `iconOnly` vrai, le défaut) : à partir de 768 px, `innerText` du bouton de choix vaut `''` ; en dessous, il vaut son mot (« Déposer » ou « Remplacer ») ; à toutes les largeurs, son `title` vaut son mot et celui de « Retirer » vaut `fileUploadRemoveShort`.
 - [ ] **CA-18** (O2) : à 1 280 px et à 390 px, sous le thème du kit, chaque `button` mesure au moins 44 px de large et de haut.
 - [ ] **CA-19** (O2) : axe sans violation (contrastes compris) sur la story des situations, en clair et en sombre, à 1 280 px et à 390 px.
 - [ ] **CA-20** (O2) : en contrastes forcés (`matchMedia('(forced-colors: active)').matches` vrai), `__status` a une bordure de largeur non nulle, de style autre que `none` et de couleur non transparente, et contient un `lc-icon` de rectangle non nul ; `__message` aussi contient un `lc-icon` de rectangle non nul.
@@ -180,8 +210,8 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - [ ] **CA-24** (non-régression) : `npx ng test ui-angular --watch=false`, `npm test --workspace @lionelcointot/ui-tokens`, `npm run build`, `npm run build-storybook` passent.
 
 ## 11. Découpage en tâches
-- [ ] **T0** (`qa-engineer`) : tests d'acceptation de CA-1 à CA-22 et de CA-25 à CA-28, avec la story-harnais (le dépôt se simule par un faux `DataTransfer`, précédent : `message-composer.acceptance.spec.ts`). **Pas avant** la validation de la spec et du dessin F2b par l'utilisateur, et sa réponse à S5. À savoir : tant que le composant n'existe pas, l'import du test unitaire d'acceptation casse la compilation de toute la suite `ng test ui-angular` ; « échoue pour la bonne raison » ne se constate que sur la branche, avant T1.
-- [ ] **T1** (`senior-developer`) : composant, styles, libellés, stories, exports, catalogue.
+- [ ] **T0** (`qa-engineer`) : tests d'acceptation de CA-1 à CA-22 et de CA-25 à CA-33, avec la story-harnais (le dépôt se simule par un faux `DataTransfer`, précédent : `message-composer.acceptance.spec.ts`). Décisions de l'utilisateur recueillies (0 bis). À savoir : tant que le composant n'existe pas, l'import du test unitaire d'acceptation casse la compilation de toute la suite `ng test ui-angular` ; « échoue pour la bonne raison » ne se constate que sur la branche, avant T1.
+- [ ] **T1** (`senior-developer`) : composant, styles, libellés, icône `circle-minus`, stories, exports, catalogue.
 
 ## 12. Risques et questions ouvertes
 - **Composant nouveau** pour un seul consommateur identifié à ce jour (section 0).
@@ -201,4 +231,5 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **v1, 2026-12-03** : `architect` « tient avec corrections », S1 à inverser (composant séparé) ; `qa-engineer` « testable avec corrections » ; `cadreur` « conforme avec corrections » (décisions attribuées à tort à l'utilisateur).
 - **v2, 2026-12-03** : les trois rendent « avec corrections ». `cadreur` et `architect` : la v2 portait ce que F2 ne dessine pas (états d'envoi, « Réessayer », glisser-déposer, `statusLabel`, `showSize`) ; retiré en v3. `architect` : type `LcFileRefusal` non exporté, requête de conteneur sur un élément interne, seuil littéral, libellés existants à reprendre, alerte recréée par un compteur. `qa-engineer` : critères réécrits en mesures, classes des parties, story-harnais, commandes de livraison ; sa remarque sur le focus perdu par un bouton inactif pendant l'envoi tombe avec les états d'envoi.
 - **v3, 2026-12-03** : contrôle final du `cadreur`, « conforme avec corrections », portées ici : icône de « Manquant » reprise du dessin, `fileUploadRemoveShort` cité, `title` en mot seul dit comme choix de la session. Non relue en v3 par `architect` ni `qa-engineer` : la v3 retire du périmètre et applique leurs corrections ; `qa-engineer` la relira en ouvrant T0.
+- **v5, 2026-12-03** : décisions de l'utilisateur portées (0 bis, 5.4 bis). Non relue en v5 : `qa-engineer` la relit en ouvrant T0 ; la règle de la branche (une évolution, ses tests rapides, validation complète à la fin des 4 lots) s'applique.
 - **v4, 2026-12-03** : même icône pour « Remplacer » et dépôt par glisser, à la demande de l'utilisateur ; le texte du dépôt reprend les corrections que `architect` et `qa-engineer` avaient données sur la v2 (dossiers par `droppedFiles`, `preventDefault` même inactif, signal observable par une classe). Non relue en v4 ; dessin F2b en cours.
