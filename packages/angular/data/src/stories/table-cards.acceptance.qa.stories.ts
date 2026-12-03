@@ -1,8 +1,9 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, Injector, computed, inject, input, runInInjectionContext, signal, type WritableSignal } from '@angular/core';
+import { FormField, form, required, type FieldTree } from '@angular/forms/signals';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { LcButtonComponent } from '@lionelcointot/ui-angular';
-import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, type LcTableColumn } from '@lionelcointot/ui-angular/data';
-import { LcFormFieldComponent, LcInputDirective } from '@lionelcointot/ui-angular/forms';
+import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, type LcSort, type LcTableColumn } from '@lionelcointot/ui-angular/data';
+import { LcComboboxComponent, LcFormFieldComponent, LcInputDirective } from '@lionelcointot/ui-angular/forms';
 import { LcCardComponent, LcCardHeaderComponent } from '@lionelcointot/ui-angular/layout';
 
 interface Row { id: string; title: string; summary: string; name: string; value: string; note: string; detail: string }
@@ -77,10 +78,116 @@ class QaTableCardsComponent {
   }
 }
 
+interface Model { name: string; value: string; note: string; detail: string }
+interface RichRow { id: string; title: string; summary: string; free: string; fail: WritableSignal<boolean>; f: FieldTree<Model> }
+const CHOICES = ['Alpha', 'Bravo', 'Charlie'];
+const RICH_COLUMNS = (select: boolean): readonly LcTableColumn<RichRow>[] => [
+  { id: 'name', header: 'Nom', width: '8rem', value: (r) => r.f.name().value(), sortable: select, sticky: select ? 'start' : undefined },
+  { id: 'value', header: 'Valeur', width: '6rem', value: (r) => r.f.value().value() },
+  { id: 'note', header: 'Note', width: '10rem', value: (r) => r.f.note().value() },
+  { id: 'detail', header: 'Détail', width: '10rem', value: (r) => r.f.detail().value() },
+  { id: 'choice', header: 'Choix', width: '10rem', value: () => '' },
+  { id: 'free', header: 'Libre', width: '8rem', value: (r) => r.free },
+  { id: 'remove', header: 'Retirer', value: () => '' },
+];
+
+/**
+ * Harnais riche (T0b) : cinq lignes aux champs Signal Forms dans `lc-form-field` (la 1 au contenu long, la 2 en erreur, la 4 repliée dès le montage), un `lc-combobox`, une cellule sans
+ * `lc-form-field` (colonne « Libre »), une action en bouton à icône seule qui retire sa ligne, un `lc-card` repliable en élévation 1 à côté. Les lignes ajoutées par `addRow` ont un champ requis vide jamais touché.
+ * `window.__qa` : `events` (collapsedRows reçus), `sorts`, `selections`, `setWidth(px)`, `addRow()`, `removeRow(clé)`, `reduceTo(n)`, `load(n)`, `setCollapsed(clés)`, `setError(clé, bool)`,
+ * `touchAll()`, `setSort(colonne, sens | null)`, `setSelection(clés)`, `setCaptionHidden(bool)`, `setLoading(bool)`, `setEmpty(bool)`, `keys()`.
+ * Entrées : `select` (cases, tri sur « Nom », colonne « Nom » collante, `stickyHeader`), `cards` (faux : le même tableau sans le mode), `summary` (faux : aucun gabarit de résumé).
+ */
+@Component({
+  selector: 'lc-qa-table-cards-rich',
+  imports: [LcTableComponent, LcCellDirective, LcCardTitleDirective, LcCardSummaryDirective, LcCardActionDirective, LcFormFieldComponent, LcInputDirective, FormField, LcComboboxComponent, LcButtonComponent, LcIconComponent, LcCardComponent, LcCardHeaderComponent],
+  template: `
+    <div id="qa-wrap" [style.width.px]="width()">
+      <lc-table [cards]="cards()" [selectable]="select()" [stickyHeader]="select()" caption="Lignes" [captionHidden]="captionHidden()" [loading]="loading()" [data]="empty() ? [] : rows()" [columns]="columns()" [trackBy]="trackBy"
+        [collapsedRows]="collapsed()" (collapsedRowsChange)="onCollapsed($event)" [sort]="sort()" (sortChange)="onSort($event)" [selection]="selection()" (selectionChange)="onSelection($event)">
+        <ng-template lcCardTitle let-row><span class="title">{{ row.title }}</span></ng-template>
+        @if (summary()) {
+          <ng-template lcCardSummary let-row><span class="summary">{{ row.summary }}</span></ng-template>
+        }
+        <ng-template lcCell="name" let-row><lc-form-field label="Nom" [errors]="row.fail() ? ['Valeur refusée'] : []"><input lcInput [formField]="row.f.name" /></lc-form-field></ng-template>
+        <ng-template lcCell="value" let-row><lc-form-field label="Valeur"><input lcInput [formField]="row.f.value" /></lc-form-field></ng-template>
+        <ng-template lcCell="note" let-row><lc-form-field label="Note"><input lcInput [formField]="row.f.note" /></lc-form-field></ng-template>
+        <ng-template lcCell="detail" let-row><lc-form-field label="Détail"><input lcInput [formField]="row.f.detail" /></lc-form-field></ng-template>
+        <ng-template lcCell="choice" let-row><lc-form-field label="Choix"><lc-combobox [options]="choices" [displayWith]="same" [trackBy]="same" /></lc-form-field></ng-template>
+        <ng-template lcCell="remove" lcCardAction let-row>
+          <button lcButton iconOnly type="button" [attr.aria-label]="'Retirer ' + row.title" (click)="removeRow(row.id)"><lc-icon name="trash-2" /></button>
+        </ng-template>
+      </lc-table>
+    </div>
+    <div style="inline-size: 24rem; margin-block-start: 1rem">
+      <lc-card id="qa-card" collapsible [expanded]="false" elevation="1">
+        <lc-card-header title="Carte du kit" />
+        <lc-form-field label="Nom"><input lcInput value="Texte" /></lc-form-field>
+      </lc-card>
+    </div>`,
+})
+class QaTableCardsRichComponent {
+  readonly select = input(false);
+  readonly cards = input(true);
+  readonly summary = input(true);
+  readonly collapsedAtStart = input<readonly string[]>(['r4']);
+  private readonly injector = inject(Injector);
+  protected readonly width = signal(390);
+  protected readonly captionHidden = signal(false);
+  protected readonly loading = signal(false);
+  protected readonly empty = signal(false);
+  protected readonly rows = signal<readonly RichRow[]>([]);
+  protected readonly collapsed = signal<ReadonlySet<unknown>>(new Set());
+  protected readonly sort = signal<LcSort | null>(null);
+  protected readonly selection = signal<ReadonlySet<unknown>>(new Set());
+  protected readonly choices = CHOICES;
+  protected readonly same = (s: string) => s;
+  protected readonly trackBy = (r: RichRow) => r.id;
+  private count = 0;
+  protected readonly columns = computed(() => RICH_COLUMNS(this.select()));
+
+  private make(n: number, text: string, fail = false): RichRow {
+    const f = runInInjectionContext(this.injector, () => form(signal<Model>({ name: text, value: String(n), note: `Note ${n}`, detail: `Détail ${n}` }), (p) => required(p.name, { message: 'Obligatoire' })));
+    return { id: `r${n}`, title: `Ligne ${n}`, summary: `Résumé ${n}`, free: `Libre ${n}`, fail: signal(fail), f };
+  }
+
+  constructor() {
+    this.rows.set([1, 2, 3, 4, 5].map((n) => this.make(n, n === 1 ? 'x'.repeat(120) : `Texte ${n}`, n === 2)));
+    this.count = 5;
+    queueMicrotask(() => this.collapsed.set(new Set(this.collapsedAtStart())));
+    const find = (key: string) => this.rows().find((r) => r.id === key);
+    (window as unknown as { __qa: unknown }).__qa = {
+      events: [] as string[][], sorts: [] as unknown[], selections: [] as string[][],
+      setWidth: (px: number) => this.width.set(px),
+      addRow: () => this.rows.update((rows) => [...rows, this.make(++this.count, '')]),
+      removeRow: (key: string) => this.rows.update((rows) => rows.filter((r) => r.id !== key)),
+      reduceTo: (n: number) => this.rows.update((rows) => rows.slice(0, n)),
+      load: (n: number) => { this.count = n; this.rows.set(Array.from({ length: n }, (_, i) => this.make(i + 1, `Texte ${i + 1}`))); },
+      setCollapsed: (keys: string[]) => this.collapsed.set(new Set(keys)),
+      setError: (key: string, on: boolean) => find(key)?.fail.set(on),
+      touchAll: () => this.rows().forEach((r) => r.f().markAsTouched()),
+      setSort: (columnId: string, direction: 'asc' | 'desc' | null) => this.sort.set(direction ? { columnId, direction } : null),
+      setSelection: (keys: string[]) => this.selection.set(new Set(keys)),
+      setCaptionHidden: (on: boolean) => this.captionHidden.set(on),
+      setLoading: (on: boolean) => this.loading.set(on),
+      setEmpty: (on: boolean) => this.empty.set(on),
+      keys: () => this.rows().map((r) => r.id),
+    };
+  }
+
+  private record(list: 'events' | 'sorts' | 'selections', value: unknown): void {
+    (window as unknown as Record<'__qa', Record<string, unknown[]>>).__qa[list].push(value);
+  }
+  protected onCollapsed(value: ReadonlySet<unknown>): void { this.collapsed.set(value); this.record('events', [...value].map(String)); }
+  protected onSort(value: LcSort | null): void { this.sort.set(value); this.record('sorts', value); }
+  protected onSelection(value: ReadonlySet<unknown>): void { this.selection.set(value); this.record('selections', [...value].map(String)); }
+  protected removeRow(key: string): void { this.rows.update((rows) => rows.filter((r) => r.id !== key)); }
+}
+
 const meta: Meta = {
   title: 'QA/Data/Table cards',
   tags: ['!autodocs'],
-  decorators: [moduleMetadata({ imports: [QaTableCardsComponent] })],
+  decorators: [moduleMetadata({ imports: [QaTableCardsComponent, QaTableCardsRichComponent] })],
 };
 export default meta;
 
@@ -88,3 +195,11 @@ export default meta;
 export const Acceptance: StoryObj = { render: () => ({ template: '<lc-qa-table-cards />' }) };
 /** La ligne 3 est repliée dès le montage. */
 export const Collapsed: StoryObj = { render: () => ({ template: `<lc-qa-table-cards [collapsedAtStart]="['r3']" />` }) };
+/** Harnais riche, cartes, 390 px : lignes 1 (texte long), 2 (en erreur), 4 (repliée). */
+export const Form: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich />' }) };
+/** Harnais riche avec cases, tri sur « Nom », colonne « Nom » collante et `stickyHeader`. */
+export const Select: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich select />' }) };
+/** Le même tableau sans le mode `cards`. */
+export const NoCards: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich [cards]="false" />' }) };
+/** Sans gabarit de résumé, aucune ligne repliée au départ. */
+export const NoSummary: StoryObj = { render: () => ({ template: `<lc-qa-table-cards-rich [summary]="false" [collapsedAtStart]="[]" />` }) };
