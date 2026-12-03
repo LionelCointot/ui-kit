@@ -43,6 +43,10 @@
 
   /* Le CDK pose `touch-action: none` en ligne sur chaque poignée : sans cette règle, le doigt ne ferait jamais défiler la page. */
   touch-action: pan-y !important;
+}
+
+/* Appui long : ni menu ni loupe du système sur une ligne qui glisse ; une ligne en renommage garde la sélection et le collage. */
+.lc-list-editor__row:not(.cdk-drag-disabled) .lc-list-editor__main {
   -webkit-touch-callout: none;
 }
 
@@ -196,13 +200,15 @@
     gap: var(--lc-sys-space-4);
   }
 
+  /* `__main` reste étiré sur toute la hauteur (zone de glisser) ; son contenu est centré, comme les commandes. */
   .lc-list-editor__main {
+    justify-content: center;
     padding-block: var(--lc-sys-space-3);
   }
 
   .lc-list-editor__actions {
     flex: none;
-    padding-block-end: 0;
+    padding-block: var(--lc-sys-space-3);
   }
 }
 

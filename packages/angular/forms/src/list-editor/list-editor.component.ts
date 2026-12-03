@@ -154,7 +154,7 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
             cdkDrag cdkDragLockAxis="y" [cdkDragDisabled]="row.dragDisabled" [cdkDragStartDelay]="dragStartDelay()"
             (cdkDragStarted)="dragging.set(true)" (cdkDragEnded)="onDragEnded()">
             <div class="lc-list-editor__main" cdkDragHandle (pointerdown)="lastPointerType = $event.pointerType"
-              (contextmenu)="onContextMenu($event)">
+              (contextmenu)="onContextMenu($event, row)">
               @if (editing()?.id === row.item.id) {
                 <div class="lc-list-editor__edit">
                   <input #editInput type="text" class="lc-input lc-list-editor__edit-input" autocomplete="off"
@@ -528,8 +528,9 @@ export class LcListEditorComponent implements LcFormFieldControl {
   }
 
   /** Le menu contextuel de l'appui long au toucher ferait avorter le glisser : annulé pour un geste tactile seulement. */
-  protected onContextMenu(event: Event): void {
-    if (this.lastPointerType === 'touch') event.preventDefault();
+  protected onContextMenu(event: Event, row: RowView): void {
+    if (this.lastPointerType === 'touch' && !row.dragDisabled) event.preventDefault();
+    this.lastPointerType = ''; // un menu ouvert plus tard au clavier ne doit pas être annulé
   }
 
   protected startEdit(row: RowView): void {
