@@ -1,0 +1,49 @@
+# Spec : étape indisponible de `lc-stepper`, sélecteur de `lc-tokens build`
+
+- **Statut** : v1 (2026-12-03) ; lot 3 de `2026-12-reste-a-faire-du-kit.md` (les deux petites évolutions « restent à programmer » de `2026-12-lot-saisie-en-tableau-cadrage.md` section 5).
+- **Auteur** : session principale
+- **ADR liés** : 0010 (une entrée de plus, à plat).
+
+## 0. Fiche de cadrage
+- **Demande, mot pour mot** (2026-12-03) : « J'aimerais savoir qu'est-ce qui reste à faire… dans UIKit. J'aimerais qu'il n'y ait plus rien à faire sur ce système ».
+- **Deux besoins, chacun avec un consommateur identifié** (une application qui porte aujourd'hui un contournement) :
+  1. une étape d'un parcours que l'on ne peut pas encore ouvrir doit **dire pourquoi** (« Bientôt », « Après l'étape 2 ») : aujourd'hui `LcStep.disabled` grise l'étape sans un mot, ni à l'écran ni au lecteur d'écran (`stepper.component.ts` ligne 238 : le texte lu ne connaît que `invalid` et `optional`) ; l'application détourne le libellé « Facultative » ;
+  2. une application construit son thème par `lc-tokens build`, puis **remplace à la main le sélecteur** dans le CSS produit (elle veut son thème sur `html`, quel que soit `data-theme`) : `bin/lc-tokens.mjs` ligne 44 fige `[data-theme="<nom>"]`.
+- **Taille** : deux tâches. **Angles** : écran léger pour 1 (une ligne de texte, style de la mention « Facultative ») ; aucun pour 2. Sécurité : sans objet (outil de build sur le poste du développeur).
+- **Troisième sujet de la même liste, non traité ici** : les cartes de `lc-data-table` par largeur de conteneur (section 4).
+
+## 1. Solution
+### 1.1 `LcStep.unavailable`
+- Champ nouveau `readonly unavailable?: string` : le texte, donné par l'application, qui dit pourquoi l'étape n'est pas disponible. Chaîne vide ou absente : rien ne change.
+- Une étape `unavailable` se comporte comme une étape `disabled` (jamais cliquable, `aria-disabled="true"`, même aspect), que `disabled` soit posé ou non.
+- Le texte est **affiché** sous le nom, à la place et avec le style de la mention « Facultative » (une seule mention par étape : `unavailable` l'emporte sur `optional`), et **lu** : il s'ajoute au texte masqué de l'étape (`hiddenSuffix`), après « à corriger » et avant « facultative ». La mention visible est `aria-hidden`, comme « Facultative », pour ne pas être lue deux fois.
+- Les deux formes (`default` et `rail`). Aucun libellé nouveau dans `LC_LABELS`, aucune couleur, taille ni durée.
+
+### 1.2 `lc-tokens build --selector`
+- Option nouvelle `--selector '<sélecteur CSS>'` : le bloc du thème est écrit sous ce sélecteur au lieu de `[data-theme="<nom>"]`.
+- Avec `--selector`, `--name` devient facultatif (il ne sert plus qu'au message de fin). Sans `--selector`, rien ne change (`--name` obligatoire, mêmes règles).
+- Sélecteur refusé, avec un message clair et un code de sortie 1, s'il est vide ou contient `{`, `}` ou `;`.
+- L'aide (`USAGE`) et le commentaire de tête du fichier citent l'option. `check` n'est pas concerné.
+
+## 2. Critères d'acceptation
+- [ ] **CA-1** : une étape avec `unavailable: 'Bientôt'` et sans `disabled` : pas de bouton, `aria-disabled="true"`, même classe d'état qu'une étape `disabled` ; un clic n'émet rien, en `linear` comme sans.
+- [ ] **CA-2** : le texte « Bientôt » est affiché sous le nom, dans l'élément de la mention (`.lc-stepper__optional`), `aria-hidden="true"` ; le texte masqué de l'étape contient « Bientôt ». Formes `default` et `rail`.
+- [ ] **CA-3** : `unavailable` avec `optional` : une seule mention visible, « Bientôt » ; le texte masqué contient « Bientôt » puis le libellé masqué de « facultative ». Avec `invalid` : « à corriger » d'abord.
+- [ ] **CA-4** : `unavailable: ''` ou absent : rendu et texte lu identiques à aujourd'hui (tests existants de `lc-stepper` verts, aucun affaibli).
+- [ ] **CA-5** : story `name: 'Unavailable step'` dans les stories de `lc-stepper` ; `npm run catalogue:check` passe (le champ apparaît dans le catalogue si les champs de `LcStep` y sont listés).
+- [ ] **CA-6** : `lc-tokens build --theme t.tokens.json --selector 'html[data-theme]' --out t.css` : le CSS produit commence son bloc par `html[data-theme] {` et ne contient pas `[data-theme="` ; code de sortie 0, sans `--name`.
+- [ ] **CA-7** : sans `--selector` : sortie identique à aujourd'hui pour un même thème (`[data-theme="<nom>"] {`), et `--name` reste exigé.
+- [ ] **CA-8** : `--selector ''`, `--selector 'a{'`, `--selector 'a;b'`, `--selector 'a}'` : code de sortie 1, message qui nomme l'option, aucun fichier écrit.
+- [ ] **CA-9** : l'aide affichée (commande sans argument valable) cite `--selector`.
+
+## 3. Tâches
+- [ ] **T0** (`qa-engineer`) : CA-1 à CA-9 (Vitest pour le stepper ; test du paquet `tokens` pour la commande, thèmes en dossier temporaire, sur le modèle de `theme-cli.test.mjs`).
+- [ ] **T1** (`senior-developer`) : `LcStep.unavailable`, story, catalogue.
+- [ ] **T2** (`senior-developer`) : `--selector`.
+
+## 4. Non traité : cartes de `lc-data-table` par largeur de conteneur
+- Aujourd'hui `lc-data-table` passe en cartes sous 768 px **de fenêtre** (`data-table.component.ts` ligne 30, `data-table.component.css` ligne 386) ; `lc-table` le fait sur la largeur de **son conteneur** (`table-cards.css` ligne 82).
+- Le changement n'est pas neutre pour une application en service : dans un cadre avec menu latéral, un tableau large de 600 px sur une fenêtre de 900 px passerait en cartes alors qu'il reste un tableau aujourd'hui. Le bouton « Filtres » et sa feuille plein écran dépendent du même seuil.
+- **Question pour l'utilisateur** (à poser avec deux captures) : le tableau à filtres doit-il passer en cartes selon la place qu'il a vraiment (comme `lc-table`), ou seulement sur téléphone (comme aujourd'hui) ? Sans réponse : pas de changement.
+
+## 5. Relectures et écarts

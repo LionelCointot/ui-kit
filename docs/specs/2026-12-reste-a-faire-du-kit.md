@@ -46,7 +46,7 @@ Questions posées en mots simples ; réponses rapportées telles quelles.
 - **Saisie de date, chiffre impossible** (règle validée auparavant, reposée) : réponse d'abord « C'est quoi le comportement naturellement des autres picker de date ? » ; après la vérification sous Chromium (le champ natif ramène au maximum et avance), **« Garder la règle du kit »**.
 
 ### Cadre de l'application
-- **Couleurs de la barre du haut** (Q1 de `2026-12-cadre-couleurs-d-entete.md`) : **« Ben c'est du style non? C'est purement du thème normalement »**. Les couleurs de l'en-tête viennent du thème (jetons de composant `--lc-shell-header-*`, repli sur `sys`) ; tout ce que l'en-tête contient suit seul ; l'application n'écrit plus de style. Q2 (barre de page sous l'en-tête) : réponse illisible (« So ») ; tranché par la session dans le même esprit : jeton du thème, par défaut aux couleurs de la page.
+- **Couleurs de la barre du haut** (Q1 de `2026-12-cadre-couleurs-d-entete.md`) : **« Ben c'est du style non? C'est purement du thème normalement »**. Les couleurs de l'en-tête viennent du thème (jetons de composant `--lc-shell-header-*`, repli sur `sys`) ; tout ce que l'en-tête contient suit seul ; l'application n'écrit plus de style. Q2 (barre de page sous l'en-tête) : réponse illisible (« So ») ; **à reposer**. En attendant, la barre garde le comportement d'aujourd'hui (elle suit l'en-tête) : spec v3, sections 1.2 et 4.
 - **Menu à sous-rubriques (S1 à S11) et menu en place (S1, option éteinte par défaut)** : **« Validé tel quel »**. Sujets fermés.
 
 ### Lot 4, outillage
