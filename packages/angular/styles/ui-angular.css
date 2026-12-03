@@ -207,6 +207,21 @@ lc-form-field [lcSuffix] {
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
 
+/* ---------- a[lcCardLink] : toute la carte lc-card (position: relative) est la zone cliquable de l'ancre ---------- */
+.lc-card-link {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Focus de l'ancre dessiné sur la carte entière. */
+.lc-card-link:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: var(--lc-sys-focus-ring-offset);
+}
+
 /* ---------- lc-card-stack : cartes projetées [lcCardStackItem] ; la pile règle leur transform et leur opacity ---------- */
 .lc-card-stack--stacked > .lc-card-stack__item {
   position: absolute;

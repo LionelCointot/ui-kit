@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, contentChild, input, model } from '@angular/core';
 import type { LcSpace } from '@lionelcointot/ui-angular';
-import { LcRevealDirective, lcRevealHost, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LcIconComponent, LcRevealDirective, lcRevealHost, lcUniqueId } from '@lionelcointot/ui-angular';
 import { lcSpaceVar } from '../space';
+import { LcCardLinkDirective } from './card-link.directive';
 
 /**
  * Carte : surface avec élévation. Avec `collapsible`, l'en-tête (`lc-card-header`) devient un bouton
  * (`aria-expanded`, `aria-controls`) qui replie le contenu et le pied.
  * En relief (élévation 1 et 2), le bord est un filet translucide posé en `inset` : un contenu opaque qui touche le bord (en-tête coloré) le masque.
+ * Avec une ancre `a[lcCardLink]`, toute la carte est cliquable : flèche en fin de ligne, soulèvement au survol (`lc-lift`) sans rien à écrire.
  * Elle entre seule (`lcReveal` `card`, rang d'après `lcStagger` ou ses frères) : rien à écrire côté application.
  */
 @Component({
@@ -21,7 +23,12 @@ import { lcSpaceVar } from '../space';
         </div>
       </div>
     </div>
+    <ng-content select="a[lcCardLink]" />
+    @if (link()) {
+      <lc-icon class="lc-card__chevron" name="chevron-right" aria-hidden="true" />
+    }
   `,
+  imports: [LcIconComponent],
   styleUrls: ['../disclosure/collapse.css', './card.component.css'],
   providers: lcRevealHost('card'),
   hostDirectives: [{ directive: LcRevealDirective, inputs: ['lcReveal', 'lcRevealIndex'] }],
@@ -29,6 +36,8 @@ import { lcSpaceVar } from '../space';
   host: {
     class: 'lc-card',
     '[class]': "'lc-card--elevation-' + elevation()",
+    '[class.lc-card--linked]': '!!link()',
+    '[class.lc-lift]': '!!link()',
     '[style.--_padding]': 'paddingValue()',
   },
 })
@@ -37,6 +46,7 @@ export class LcCardComponent {
   readonly padding = input<LcSpace>('5');
   readonly collapsible = input(false, { transform: booleanAttribute });
   readonly expanded = model(true);
+  protected readonly link = contentChild(LcCardLinkDirective);
 
   /** Identifiant du corps, relié par `aria-controls` depuis l'en-tête. */
   readonly bodyId = lcUniqueId('card-body');

@@ -29,6 +29,24 @@
   }
 }
 
+/* Forme lien : l'ancre (feuille globale) couvre la carte ; la flèche est en fin de ligne, centrée en hauteur, de la couleur du texte, et le contenu lui laisse la place. */
+:host(.lc-card--linked) {
+  position: relative;
+}
+
+:host(.lc-card--linked) .lc-card__content {
+  padding-inline-end: calc(var(--_padding) + var(--lc-sys-icon-size-md) + var(--lc-sys-space-2));
+}
+
+.lc-card__chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--_padding);
+  translate: 0 -50%;
+  color: inherit;
+  pointer-events: none;
+}
+
 /* Le contenu d'une carte repart au rythme `normal` : celui des cartes d'une grille (`--lc-stagger-pace` hérité) ne vaut que pour la carte. */
 .lc-card__body {
   --lc-stagger-pace: var(--lc-sys-motion-stagger-normal);

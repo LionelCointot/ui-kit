@@ -7,6 +7,7 @@ export * from './grid/grid.component';
 export * from './grid/grid-item.component';
 export * from './card/card.component';
 export * from './card/card-header.component';
+export { LcCardLinkDirective } from './card/card-link.directive';
 export * from './divider/divider.component';
 export * from './page/page.component';
 export * from './app-shell/app-shell.component';
