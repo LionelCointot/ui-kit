@@ -2,7 +2,7 @@
   display: block;
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
-  background: var(--lc-lift-surface-hover, var(--lc-card-background, var(--lc-sys-color-surface-raised)));
+  background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
   color: var(--lc-sys-color-on-surface);
 }
 
@@ -20,6 +20,13 @@
 
 :host(:not(.lc-card--elevation-0)) {
   border-width: 0;
+}
+
+/* Soulevée au survol (`lc-lift`) : le fond propre de la carte, mélangé à la couleur de texte, pour qu'il se voie aussi en thème sombre ; pas d'animation (CA-5). */
+@media (hover: hover) and (pointer: fine) {
+  :host(.lc-lift:hover) {
+    background: color-mix(in oklab, var(--lc-card-background, var(--lc-sys-color-surface-raised)), var(--lc-sys-color-on-surface) var(--lc-lift-surface-mix));
+  }
 }
 
 /* Le contenu d'une carte repart au rythme `normal` : celui des cartes d'une grille (`--lc-stagger-pace` hérité) ne vaut que pour la carte. */

@@ -203,7 +203,7 @@
     "duration": { "$value": "{sys.duration.enter}", "$type": "duration", "$description": "Rise on hover (Talmo site: 450 ms)." },
     "leave-duration": { "$value": "{sys.duration.move}", "$type": "duration", "$description": "Return when the pointer leaves (Talmo site: 500 ms)." },
     "easing": { "$value": "{sys.easing.out}", "$type": "cubicBezier" },
-    "surface": { "$value": "{sys.color.surface-raised-hover}", "$type": "color", "$description": "Background of a raised card on hover: unchanged in light, one step lighter in dark (the shadow alone is invisible there)." },
+    "surface-mix": { "$value": "8%", "$type": "dimension", "$description": "Share of the on-surface text colour mixed into a raised card's own background on hover (color-mix): lighter in dark, slightly darker in light, whatever the theme defines. The shadow alone is invisible in dark." },
     "shadow": { "$value": "{sys.shadow.3}", "$type": "shadow", "$description": "Elevation on hover: the sky-high shadow of the theme, visible in light and dark; not animated (CA-5), kept under reduced motion." }
   },
   "calendar": {

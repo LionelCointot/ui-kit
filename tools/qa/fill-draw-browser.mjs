@@ -257,18 +257,20 @@ for (const [theme, reduced] of [['default', false], ['dark', false], ['dark', tr
     await context.close();
   });
 }
-for (const theme of ['dark', 'default']) {
-  await section(`8 carte ${theme}`, async () => {
+// Fond au survol : mélange du fond propre de la carte avec la couleur de texte (`--lc-lift-surface-mix`), donc valable pour tout thème ; `consumer` redéfinit seulement `surface-raised`, comme un thème d'application.
+for (const [theme, consumer] of [['dark', false], ['default', false], ['dark', true]]) {
+  await section(`8 carte ${theme}${consumer ? ' thème d\'application' : ''}`, async () => {
     const { page, context } = await open('layout-card--animation', { wait: 'lc-card.lc-lift', theme });
+    if (consumer) await page.addStyleTag({ content: ':root, :root[data-lc-theme] { --lc-sys-color-surface-raised: rgb(48, 16, 32); }' });
     const card = page.locator('lc-card.lc-lift').first();
-    const read = () => card.evaluate((el) => { const p = document.createElement('div'); p.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow);background:var(--lc-lift-surface)'; document.body.append(p); const c = getComputedStyle(p); const t = { shadow: c.boxShadow, surface: c.backgroundColor }; p.remove(); return { shadow: getComputedStyle(el).boxShadow, bg: getComputedStyle(el).backgroundColor, token: t.shadow, surface: t.surface }; });
+    const read = () => card.evaluate((el) => { const p = document.createElement('div'); p.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow)'; document.body.append(p); const token = getComputedStyle(p).boxShadow; p.remove(); return { shadow: getComputedStyle(el).boxShadow, bg: getComputedStyle(el).backgroundColor, token, mix: getComputedStyle(document.documentElement).getPropertyValue('--lc-lift-surface-mix').trim() }; });
     const rest = await read();
     await card.hover();
     await frames(page, 3);
     const hover = await read();
-    check(hover.shadow.includes(hover.token) && hover.shadow.includes('inset') && hover.shadow !== rest.shadow, `CA-30 lc-lift sur lc-card (${theme}) : ombre du jeton au survol, filet conservé`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
-    check(hover.bg === hover.surface, `CA-30 lc-lift sur lc-card (${theme}) : fond au survol = jeton --lc-lift-surface`, JSON.stringify({ rest: rest.bg, hover: hover.bg, surface: hover.surface }));
-    check(theme === 'dark' ? hover.bg !== rest.bg : hover.bg === rest.bg, `CA-30 lc-lift sur lc-card (${theme}) : fond ${theme === 'dark' ? 'plus clair' : 'inchangé'} au survol`, JSON.stringify({ rest: rest.bg, hover: hover.bg }));
+    const label = `lc-lift sur lc-card (${theme}${consumer ? ', thème qui ne redéfinit que surface-raised' : ''})`;
+    check(hover.shadow.includes(hover.token) && hover.shadow.includes('inset') && hover.shadow !== rest.shadow, `CA-30 ${label} : ombre du jeton au survol, filet conservé`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
+    check(!!hover.mix && hover.bg !== rest.bg, `CA-30 ${label} : fond différent au survol (jeton --lc-lift-surface-mix)`, JSON.stringify({ rest: rest.bg, hover: hover.bg, mix: hover.mix }));
     await context.close();
   });
 }

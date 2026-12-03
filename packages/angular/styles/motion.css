@@ -362,10 +362,8 @@ main[data-lc-revealing] {
 @media (hover: hover) and (pointer: fine) {
   .lc-lift:hover {
     transform: translateY(var(--lc-lift-offset));
-    /* `lc-card` et `lc-kpi-card` ont leur propre ombre (sous un filet) : ils lisent `--lc-lift-shadow-hover` pour la remplacer au survol sans perdre le filet, et `--lc-lift-surface-hover` pour leur fond (une ombre seule ne se voit pas en thème sombre). Ni l'un ni l'autre n'est animé (CA-5). */
-    --lc-lift-shadow-hover: var(--lc-lift-shadow);
-    --lc-lift-surface-hover: var(--lc-lift-surface);
-    box-shadow: var(--lc-lift-shadow-hover);
+    /* `lc-card` et `lc-kpi-card` ont leur propre ombre (sous un filet) : ils lisent `--lc-lift-shadow-hover` pour la remplacer au survol sans perdre le filet. Leur fond au survol (mélange avec `--lc-lift-surface-mix`) est dans leur propre feuille. Ni l'un ni l'autre n'est animé (CA-5). */
+    --lc-lift-shadow-hover: var(--lc-lift-shadow);    box-shadow: var(--lc-lift-shadow-hover);
     transition-duration: var(--lc-lift-duration);
   }
 }

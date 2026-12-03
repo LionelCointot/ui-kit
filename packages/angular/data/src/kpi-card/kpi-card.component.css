@@ -7,8 +7,15 @@
   border-radius: var(--lc-kpi-card-radius, var(--lc-sys-radius-xl));
   /* Filet en première couche du box-shadow, comme lc-card : il ne déplace pas la mise en page. */
   box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)), var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1)));
-  background: var(--lc-lift-surface-hover, var(--lc-kpi-card-background, var(--lc-sys-color-surface-raised)));
+  background: var(--lc-kpi-card-background, var(--lc-sys-color-surface-raised));
   color: var(--lc-kpi-card-color, var(--lc-sys-color-on-surface));
+}
+
+/* Soulevée au survol (`lc-lift`) : le fond propre de la carte, mélangé à sa couleur de texte, pour qu'il se voie aussi en thème sombre ; pas d'animation (CA-5). */
+@media (hover: hover) and (pointer: fine) {
+  :host(.lc-lift:hover) {
+    background: color-mix(in oklab, var(--lc-kpi-card-background, var(--lc-sys-color-surface-raised)), var(--lc-kpi-card-color, var(--lc-sys-color-on-surface)) var(--lc-lift-surface-mix));
+  }
 }
 
 p {
