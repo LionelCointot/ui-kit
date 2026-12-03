@@ -27,6 +27,9 @@
   .doc.is-glisse{border-radius:var(--lc-sys-radius-lg);background:var(--lc-sys-color-primary-container);box-shadow:inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary)}
   .doc.is-glisse .fichier > :not(.f-glisse){display:none}
   .doc.is-glisse .f-glisse{display:flex}
+  /* « Aucun fichier » est du texte direct de .fichier, pas un élément : on le masque par la taille, et le texte d'invite la reprend. */
+  .doc.is-glisse .fichier{font-size:0}
+  .doc.is-glisse .f-glisse{font-size:var(--lc-sys-font-size-sm)}
   .doc.is-glisse .d-nom{color:var(--lc-sys-color-on-primary-container)}
   /* le texte du survol doit passer l'œil même quand le curseur est sur un bouton : les enfants ne captent pas l'événement de glisser */
   .doc.is-glisse > *{pointer-events:none}
