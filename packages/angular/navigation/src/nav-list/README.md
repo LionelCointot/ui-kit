@@ -35,7 +35,7 @@ const docs: readonly LcNavSubItem[] = [
 ## Classes
 - Flèche d'une rubrique : `button.lc-nav-item__arrow` (frère qui suit la rubrique) ; rubrique à sous-rubriques : `lc-nav-item--has-sub`.
 - Panneau : `.lc-menu-panel.lc-nav-panel[role="menu"]`, `data-lc-nav-level`, `lc-nav-panel--icons` (colonne d'icône réservée), `.lc-nav-panel__title` (menu réduit).
-- Ligne, dans les deux formes : `.lc-nav-sub-item`, `--open`, `--active`, flèche `.lc-nav-sub-item__arrow`, colonne d'icône `.lc-nav-sub-item__icon-gap`, libellé `.lc-nav-sub-item__label` (une ligne, coupé par des points de suspension).
+- Ligne, dans les deux formes : `.lc-nav-sub-item`, `.lc-nav-sub-item--open` (son panneau est ouvert : fond léger, gras), `.lc-nav-sub-item--active` (la page en cours, seule ligne à fond coloré), `.lc-nav-sub-item--ancestor` (ancêtre de la page en cours : libellé en couleur principale, sans fond), flèche `.lc-nav-sub-item__arrow`, colonne d'icône `.lc-nav-sub-item__icon-gap`, libellé `.lc-nav-sub-item__label` (une ligne, coupé par des points de suspension).
 - Niveau par niveau : `lc-nav-list--level`, `.lc-nav-list__level`, `button.lc-nav-list__back`, `ul.lc-nav-list__sub-list`, `button.lc-nav-sub-item__enter` (ligne qui a une adresse et des enfants : lien suivi de ce bouton).
 - Styles des panneaux et des lignes : `styles/ui-angular.css` (feuille globale) ; aucun jeton nouveau.
 
@@ -43,5 +43,8 @@ const docs: readonly LcNavSubItem[] = [
 - Les sous-rubriques ne sont pas inscrites au registre de navigation (ni onglets, ni niveaux) ; une adresse relative n'est pas résolue (depuis la racine seulement).
 - Menu réduit, écran tactile large : une rubrique-lien navigue (pas de flèche à toucher) ; une rubrique-bouton ouvre son panneau.
 - Au-delà de trois niveaux, ou fenêtre très étroite, les panneaux se recouvrent ; pas de glissement animé entre deux niveaux ; la lecture d'`aria-current` sur un `menuitem` par les lecteurs d'écran n'est pas prouvée. WebKit et un vrai lecteur d'écran n'ont pas été essayés.
+- Le premier panneau est écrit pour un menu à gauche de la page (panneau à droite de la colonne, à gauche seulement faute de place) ; un menu à droite ou en écriture de droite à gauche n'est pas essayé.
+- L'intérieur d'une ligne (gabarit `subItemTemplate`) ne reçoit pas le pointeur : n'y mettre aucun élément cliquable, la ligne entière est l'élément (lien ou bouton).
+- La sous-classe du déclencheur du CDK (`LcNavTrigger`) est validée avec le CDK 22.2 ; une mise à jour du CDK demande de rejouer `node tools/qa/nav-flyout-browser.mjs`.
 - Le tiroir de `lc-app-shell` n'est pas fermé au choix d'une ligne : c'est l'application qui le ferme (`[(navOpen)]`).
 - Contrôle navigateur : `node tools/qa/nav-flyout-browser.mjs` (après `npm run build`).

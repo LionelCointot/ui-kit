@@ -1,7 +1,6 @@
 import { CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, TemplateRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, TemplateRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { LC_LABELS, LcIconComponent, LcNavRegistry, lcPlaceIndicator } from '@lionelcointot/ui-angular';
 import { filter } from 'rxjs';
@@ -12,7 +11,7 @@ import type { LcNavSubItem, LcNavSubItemContext } from './nav-sub.model';
 const CASCADE_QUERY = '(min-width: 1024px)';
 
 /** Un niveau affiché dans la liste (forme niveau par niveau). `opener` : ce qui l'a ouvert, où le focus revient (la flèche de la rubrique, ou l'index de la ligne du niveau parent). */
-interface NavLevel {
+export interface NavLevel {
   readonly items: () => readonly LcNavSubItem[];
   readonly title: string;
   readonly opener: HTMLElement | number;
@@ -41,7 +40,7 @@ interface NavLevel {
           @for (item of level.items(); track $index) {
             <li>
               @if (item.routerLink) {
-                <a class="lc-nav-sub-item" [routerLink]="item.routerLink" [class.lc-nav-sub-item--active]="active(item)" [attr.aria-current]="current(item) ? 'page' : null">
+                <a class="lc-nav-sub-item" [routerLink]="item.routerLink" [class.lc-nav-sub-item--active]="current(item)" [class.lc-nav-sub-item--ancestor]="ancestor(item)" [attr.aria-current]="current(item) ? 'page' : null">
                   <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()), arrow: false }" />
                 </a>
                 @if (hasKids(item)) {
@@ -50,7 +49,7 @@ interface NavLevel {
                   </button>
                 }
               } @else if (item.action || hasKids(item)) {
-                <button type="button" class="lc-nav-sub-item" [class.lc-nav-sub-item--active]="active(item)" (click)="press(item, $index)">
+                <button type="button" class="lc-nav-sub-item" [class.lc-nav-sub-item--ancestor]="ancestor(item)" (click)="press(item, $index)">
                   <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(level.items()) }" />
                 </button>
               } @else {
@@ -74,13 +73,13 @@ interface NavLevel {
         @for (item of items; track $index) {
           @if (item.routerLink) {
             <a cdkMenuItem lcNavTrigger #t="lcNavTrigger" class="lc-nav-sub-item" [routerLink]="item.routerLink" [class.lc-nav-sub-item--open]="t.isOpen()"
-              [class.lc-nav-sub-item--active]="active(item)" [attr.aria-current]="current(item) ? 'page' : null"
+              [class.lc-nav-sub-item--active]="current(item)" [class.lc-nav-sub-item--ancestor]="ancestor(item)" [attr.aria-current]="current(item) ? 'page' : null"
               [cdkMenuTriggerFor]="hasKids(item) ? panel : null" [cdkMenuTriggerData]="{ items: item.children, title: item.label, level: level + 1 }" (click)="pick(item, t)">
               <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(items) }" />
             </a>
           } @else {
             <button cdkMenuItem lcNavTrigger #t="lcNavTrigger" type="button" class="lc-nav-sub-item" [class.lc-nav-sub-item--open]="t.isOpen()"
-              [class.lc-nav-sub-item--active]="active(item)" [cdkMenuItemDisabled]="!item.action && !hasKids(item)"
+              [class.lc-nav-sub-item--ancestor]="ancestor(item)" [cdkMenuItemDisabled]="!item.action && !hasKids(item)"
               [cdkMenuTriggerFor]="hasKids(item) ? panel : null" [cdkMenuTriggerData]="{ items: item.children, title: item.label, level: level + 1 }" (click)="pick(item, t)">
               <ng-container *ngTemplateOutlet="row; context: { $implicit: item, icons: hasIcon(items) }" />
             </button>
@@ -140,22 +139,22 @@ export class LcNavListComponent {
   protected readonly levels = signal<readonly NavLevel[]>([]);
   protected readonly level = computed(() => this.levels().at(-1));
 
-  /** Ouvre un niveau dans la liste ; le focus va sur sa ligne de retour. @internal */
-  enter(level: Omit<NavLevel, 'opener'> & { opener: HTMLElement }): void {
-    this.push(level);
-  }
-
   /** Vide la pile si elle a été ouverte par cette flèche (rubrique retirée ou sans sous-rubrique). @internal */
   drop(opener: HTMLElement): void {
     if (this.levels()[0]?.opener === opener) this.clear();
   }
 
-  /** Pile vidée ; un tableau neuf à chaque appel replacerait l'indicateur pour rien, d'où le test. */
+  /** Pile vidée ; un tableau neuf à chaque appel replacerait l'indicateur pour rien, d'où le test. Le focus qui était dans le niveau revient à la flèche qui l'a ouvert, si elle existe encore. */
   private clear(): void {
-    if (untracked(this.levels).length) this.levels.set([]);
+    const opener = untracked(this.levels)[0]?.opener;
+    if (opener === undefined) return;
+    const inLevel = this.host.nativeElement.querySelector('.lc-nav-list__level')?.contains(this.host.nativeElement.ownerDocument.activeElement);
+    this.levels.set([]);
+    if (inLevel && typeof opener !== 'number') this.focusAfterRender(() => (opener.isConnected ? opener : null));
   }
 
-  private push(level: NavLevel): void {
+  /** Ouvre un niveau dans la liste ; le focus va sur sa ligne de retour. @internal */
+  push(level: NavLevel): void {
     this.levels.update((levels) => [...levels, level]);
     this.focusAfterRender(() => this.host.nativeElement.querySelector<HTMLElement>('.lc-nav-list__back'));
   }
@@ -184,10 +183,12 @@ export class LcNavListComponent {
     this.push({ items: () => item.children ?? [], title: item.label, opener: index });
   }
 
-  protected hasKids =(item: LcNavSubItem) => (item.children?.length ?? 0) > 0;
+  protected hasKids = (item: LcNavSubItem) => (item.children?.length ?? 0) > 0;
   protected hasIcon = (items: readonly LcNavSubItem[]) => items.some((item) => !!item.icon);
   protected active = (item: LcNavSubItem) => lcNavSubActive(item, this.router);
   protected current = (item: LcNavSubItem) => lcNavSubCurrent(item, this.router);
+  /** Ancêtre de la page en cours (qui n'est pas elle-même la page en cours). */
+  protected ancestor = (item: LcNavSubItem) => this.active(item) && !this.current(item);
 
   /** Activation d'une ligne : l'action s'exécute, et une ligne qui mène quelque part (adresse ou action) ferme tout, même si elle a des enfants. */
   protected pick(item: LcNavSubItem, trigger: LcNavTrigger): void {
@@ -196,27 +197,29 @@ export class LcNavListComponent {
   }
 
   constructor() {
-    if (typeof matchMedia === 'function') {
-      const query = matchMedia(CASCADE_QUERY);
-      const update = () => this.wide.set(query.matches);
+    // Largeur et page ne comptent qu'en `flyout` : sinon ni écouteur, ni abonnement.
+    effect((onCleanup) => {
+      if (this.subNav() !== 'flyout') return;
+      const query = typeof matchMedia === 'function' ? matchMedia(CASCADE_QUERY) : null;
+      const update = () => this.wide.set(query?.matches ?? true);
       update();
-      query.addEventListener('change', update);
-      inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
-    }
+      query?.addEventListener('change', update);
+      const navigation = this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => this.clear());
+      onCleanup(() => {
+        query?.removeEventListener('change', update);
+        navigation.unsubscribe();
+      });
+    });
     // La forme change, ou la page change : retour aux rubriques.
     effect(() => {
       this.cascade();
       this.clear();
     });
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => this.clear());
-    // La pile change : les rubriques réapparaissent à la même hauteur ou non, l'indicateur se replace sans glisser.
+    // Changement d'élément actif : l'indicateur glisse.
+    afterRenderEffect(() => this.place(this.activeItem(), false));
+    // La pile change (les rubriques réapparaissent à la même hauteur ou non) ou bascule `collapsed` : nouvelle mesure, sans glissement.
     afterRenderEffect(() => {
       this.levels();
-      this.place(untracked(() => this.activeItem()), true);
-    });
-    // Changement d'élément actif : l'indicateur glisse. Bascule `collapsed` : nouvelle mesure sans glissement.
-    afterRenderEffect(() => this.place(this.activeItem(), false));
-    afterRenderEffect(() => {
       this.collapsed();
       this.place(untracked(() => this.activeItem()), true);
     });

@@ -151,6 +151,11 @@ const WHITELIST = [
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'durée en TypeScript', contient: 'SHOW_DELAY_MS', raison: 'délai d\'affichage de l\'info-bulle (comportement)', tache: 'permanent' },
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'durée en TypeScript', contient: 'HIDE_GRACE_MS', raison: 'délai de grâce avant masquage de l\'info-bulle (comportement)', tache: 'permanent' },
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'setTimeout', contient: 'this.timer', raison: 'délais d\'affichage et de masquage de l\'info-bulle (comportement)', tache: 'permanent' },
+  { file: 'navigation/src/nav-list/nav-sub.ts', motif: 'durée en TypeScript', contient: 'LC_NAV_SUB_OPEN_DELAY_MS', raison: 'délai d\'ouverture du panneau du menu au survol (comportement)', tache: 'permanent' },
+  { file: 'navigation/src/nav-list/nav-sub.ts', motif: 'durée en TypeScript', contient: 'LC_NAV_SUB_CLOSE_DELAY_MS', raison: 'délai de fermeture du panneau du menu après la sortie du pointeur (comportement)', tache: 'permanent' },
+  { file: 'navigation/src/nav-list/nav-sub.ts', motif: 'setTimeout', contient: 'this.timer', raison: 'attente de la visée du pointeur avant de changer de panneau (comportement)', tache: 'permanent' },
+  { file: 'navigation/src/nav-list/nav-arrow.component.ts', motif: 'setTimeout', contient: 'this.openTimer', raison: 'délai d\'ouverture du panneau au survol (comportement)', tache: 'permanent' },
+  { file: 'navigation/src/nav-list/nav-arrow.component.ts', motif: 'setTimeout', contient: 'this.closeTimer', raison: 'délai de fermeture du panneau après la sortie du pointeur (comportement)', tache: 'permanent' },
   { file: 'theme-builder/src/shared/file-io.ts', motif: 'setTimeout', contient: 'view.setTimeout', raison: 'libération de l\'URL d\'un export de fichier', tache: 'permanent' },
 ];
 

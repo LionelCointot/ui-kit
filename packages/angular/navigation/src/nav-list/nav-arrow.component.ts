@@ -5,8 +5,8 @@ import { LcNavListComponent } from './nav-list.component';
 import { LC_NAV_SUB_CLOSE_DELAY_MS, LC_NAV_SUB_OPEN_DELAY_MS, LcNavTrigger, lcNavSubWarn } from './nav-sub';
 import type { LcNavSubItem } from './nav-sub.model';
 
-/** Nombre de panneaux racine ouverts dans la page : un panneau déjà ouvert fait ouvrir le suivant sans délai. */
-let openRoots = 0;
+/** Rubriques dont le premier panneau est ouvert, dans toute la page : un seul chemin ouvert à la fois, et un panneau déjà ouvert fait ouvrir le suivant sans délai. */
+const openRoots = new Set<LcNavArrowComponent>();
 
 /**
  * Bouton flèche d'une rubrique à sous-rubriques, frère de la rubrique (créé par `lcNavItem`). Il porte le déclencheur du CDK ;
@@ -78,13 +78,14 @@ export class LcNavArrowComponent {
     return this.item().querySelector('.lc-nav-item__label')?.textContent?.trim() ?? '';
   }
 
+  // shortcut: le nom lit le libellé dans le DOM et n'est pas réévalué quand le texte projeté change seul ; à lever avec un MutationObserver si un libellé de rubrique devient dynamique.
   protected name(): string {
     return this.labels.navSubItemsOf(this.rubricLabel());
   }
 
   /** Hors cascade : remplace les rubriques par le niveau de cette rubrique. */
   protected enterLevel(): void {
-    if (!this.list.cascade()) this.list.enter({ items: () => this.subItems(), title: this.rubricLabel(), opener: this.host });
+    if (!this.list.cascade()) this.list.push({ items: () => this.subItems(), title: this.rubricLabel(), opener: this.host });
   }
 
   /** Clic sur une rubrique-bouton : ouvre le panneau (et ne le referme jamais), ou le niveau hors cascade. */
@@ -105,7 +106,7 @@ export class LcNavArrowComponent {
     if (event.pointerType === 'touch') return;
     clearTimeout(this.openTimer);
     if (this.trigger.isOpen()) return;
-    if (openRoots > 0) this.trigger.open();
+    if (openRoots.size > 0) this.trigger.open();
     else this.openTimer = setTimeout(() => this.trigger.open(), LC_NAV_SUB_OPEN_DELAY_MS);
   }
 
@@ -114,15 +115,11 @@ export class LcNavArrowComponent {
     clearTimeout(this.openTimer);
   }
 
-  /** Premier panneau : bord gauche au bord droit de la liste, haut aligné sur la rubrique ; à gauche de la liste s'il n'a pas la place à droite. */
+  /** Premier panneau : bord gauche au bord droit du `nav` de la liste (à défaut, de la liste), première ligne à la hauteur de la rubrique ; à gauche s'il n'a pas la place à droite. */
   private place(): void {
-    const arrow = this.host.getBoundingClientRect();
-    const list = this.list.host.nativeElement.getBoundingClientRect();
-    const offsetY = this.item().getBoundingClientRect().top - arrow.top;
-    this.trigger.menuPosition = [
-      { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: list.right - arrow.right, offsetY },
-      { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top', offsetX: list.left - arrow.left, offsetY },
-    ];
+    const list = this.list.host.nativeElement;
+    this.trigger.alignTo = this.item();
+    this.trigger.placeBeside((list.closest('nav') ?? list).getBoundingClientRect(), this.item().getBoundingClientRect().top - this.host.getBoundingClientRect().top);
   }
 
   // Ces écouteurs n'existent que tant qu'un panneau de cette rubrique est ouvert.
@@ -142,7 +139,10 @@ export class LcNavArrowComponent {
   private listen(on: boolean): void {
     if (on === this.listening) return;
     this.listening = on;
-    openRoots += on ? 1 : -1;
+    if (on) {
+      for (const other of [...openRoots]) other.trigger.closeAll();
+      openRoots.add(this);
+    } else openRoots.delete(this);
     const method = on ? 'addEventListener' : 'removeEventListener';
     this.doc[method]('pointerover', this.onOver);
     this.doc[method]('keydown', this.onKey);

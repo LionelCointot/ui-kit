@@ -1,5 +1,5 @@
 import { CdkMenuTrigger, MENU_AIM, MENU_TRIGGER, PARENT_OR_NEW_MENU_STACK_PROVIDER, TargetMenuAim } from '@angular/cdk/menu';
-import { Directive, Injectable, afterNextRender, forwardRef, isDevMode } from '@angular/core';
+import { Directive, ElementRef, Injectable, OnDestroy, afterNextRender, forwardRef, inject, isDevMode } from '@angular/core';
 import { IsActiveMatchOptions, Router, isActive as isUrlActive } from '@angular/router';
 import type { LcNavSubItem } from './nav-sub.model';
 
@@ -50,8 +50,22 @@ export function lcNavSubWarn(items: readonly LcNavSubItem[]): void {
   ],
 })
 export class LcNavTrigger extends CdkMenuTrigger {
-  /** Appelé avant chaque ouverture : pose `menuPosition` (le CDK ne relit la position qu'à la création de la surcouche, qu'on refait donc). */
-  beforeOpen?: () => void;
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** Appelé avant chaque ouverture : pose `menuPosition` (le CDK ne relit la position qu'à la création de la surcouche, qu'on refait donc). Par défaut : à côté du panneau de la ligne. */
+  beforeOpen: () => void = () => this.placeBeside((this.element.closest('.lc-nav-panel') ?? this.element).getBoundingClientRect());
+
+  /** Élément dont le haut doit être celui de la première ligne du panneau (premier panneau : la rubrique) ; sans lui, le haut du panneau est celui du déclencheur. */
+  alignTo?: HTMLElement;
+
+  /** Panneau collé au bord droit de `column` sans le recouvrir ; à gauche de `column` s'il n'a pas la place à droite. */
+  placeBeside(column: DOMRect, offsetY = 0): void {
+    const own = this.element.getBoundingClientRect();
+    this.menuPosition = [
+      { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: column.right - own.right, offsetY },
+      { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top', offsetX: column.left - own.left, offsetY },
+    ];
+  }
 
   closeAll(options?: { focusParentTrigger?: boolean }): void {
     this.menuStack.closeAll(options);
@@ -67,18 +81,37 @@ export class LcNavTrigger extends CdkMenuTrigger {
 
   override open(): void {
     if (this.isOpen() || !this.menuTemplateRef) return;
-    if (this.beforeOpen) {
-      this.beforeOpen();
-      this.overlayRef?.dispose();
-      this.overlayRef = null;
-    }
+    this.beforeOpen();
+    this.overlayRef?.dispose();
+    this.overlayRef = null;
     super.open();
-    const pane = this.overlayRef?.overlayElement;
+    const pane = this.pane();
     if (!pane) return;
     pane.style.pointerEvents = 'none';
-    afterNextRender(() => (pane.style.pointerEvents = ''), { injector: this.injector });
+    // shortcut: repose sur l'ordre des rappels de rendu (celui du CDK, qui place le panneau, passe avant celui-ci) ; à revoir si une mise à jour du CDK change cet ordre.
+    afterNextRender(() => {
+      pane.style.pointerEvents = '';
+      this.alignFirstLine(pane);
+    }, { injector: this.injector });
+  }
+
+  /** Passer par une méthode évite le rétrécissement de type à `null` après `this.overlayRef = null`. */
+  private pane(): HTMLElement | undefined {
+    return this.overlayRef?.overlayElement;
+  }
+
+  /** Le panneau a ses marges : une fois placé, on mesure sa première ligne et on décale d'autant. */
+  private alignFirstLine(pane: HTMLElement): void {
+    const line = this.alignTo && pane.querySelector('.lc-nav-sub-item');
+    if (!line || !this.alignTo || !this.menuPosition) return;
+    const delta = this.alignTo.getBoundingClientRect().top - line.getBoundingClientRect().top;
+    // La surcouche et les positions sont recréées à chaque ouverture : le décalage ne s'accumule pas.
+    for (const position of this.menuPosition) position.offsetY = (position.offsetY ?? 0) + delta;
+    this.overlayRef?.updatePosition();
   }
 }
+
+type AimArgs = Parameters<TargetMenuAim['initialize']>;
 
 interface Point {
   readonly x: number;
@@ -91,18 +124,30 @@ interface Point {
  * mais sur les deux derniers mouvements : celui du CDK veut trois points échantillonnés un sur trois, et manque un trajet court. @internal
  */
 @Injectable()
-export class LcNavMenuAim {
-  private tracker!: Parameters<TargetMenuAim['initialize']>[1];
+export class LcNavMenuAim implements OnDestroy {
+  private tracker!: AimArgs[1];
   private last?: Point;
   private before?: Point;
   private timer?: ReturnType<typeof setTimeout>;
 
-  initialize(menu: Parameters<TargetMenuAim['initialize']>[0], tracker: Parameters<TargetMenuAim['initialize']>[1]): void {
+  private stopTracking?: () => void;
+
+  initialize(menu: AimArgs[0], tracker: AimArgs[1]): void {
     this.tracker = tracker;
-    menu.nativeElement.addEventListener('mousemove', (event) => {
+    const element = menu.nativeElement;
+    const onMove = (event: MouseEvent) => {
       this.before = this.last;
       this.last = { x: event.clientX, y: event.clientY };
-    });
+    };
+    element.addEventListener('mousemove', onMove);
+    this.stopTracking = () => element.removeEventListener('mousemove', onMove);
+  }
+
+  /** Panneau détruit pendant l'attente : rien ne doit plus partir sur un déclencheur détruit. */
+  ngOnDestroy(): void {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.stopTracking?.();
   }
 
   toggle(doToggle: () => void): void {

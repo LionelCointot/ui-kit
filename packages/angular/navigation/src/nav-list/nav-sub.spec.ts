@@ -98,6 +98,19 @@ describe('LcNavMenuAim', () => {
     expect(toggle).toHaveBeenCalledTimes(1);
   });
 
+  it('destruction pendant l\'attente : le changement ne part pas, et l\'écouteur est retiré', () => {
+    const { aim, panel } = setup([[10, 100], [30, 110]]);
+    const toggle = vi.fn();
+    aim.toggle(toggle);
+    const remove = vi.spyOn(HTMLElement.prototype, 'removeEventListener');
+    aim.ngOnDestroy();
+    expect(remove).toHaveBeenCalledWith('mousemove', expect.any(Function));
+    vi.advanceTimersByTime(LC_NAV_SUB_CLOSE_DELAY_MS);
+    expect(toggle).not.toHaveBeenCalled();
+    expect(panel.isConnected).toBe(true);
+    remove.mockRestore();
+  });
+
   it('une ligne croisée pendant l\'attente la remplace, et le pointeur sorti du menu l\'annule', () => {
     const { aim, tracker } = setup([[10, 100], [30, 110]]);
     const first = vi.fn();

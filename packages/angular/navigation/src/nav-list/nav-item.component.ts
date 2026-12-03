@@ -121,11 +121,9 @@ export class LcNavItemComponent {
       if (!this.arrow) {
         this.arrow = container.createComponent(LcNavArrowComponent);
         this.arrow.setInput('item', element);
+        if (isDevMode() && element.tagName === 'A' && !this.link) console.warn("[lcNavItem] un lien avec `subItems` sans `routerLink` : utiliser un `button[lcNavItem]`.");
       }
       this.arrow.setInput('subItems', this.subItems());
-    });
-    effect(() => {
-      if (isDevMode() && this.flyout() && element.tagName === 'A' && !this.link) console.warn("[lcNavItem] un lien avec `subItems` sans `routerLink` : utiliser un `button[lcNavItem]`.");
     });
 
     // Inscription au registre de navigation : un bouton est une action, ni rubrique, ni onglet, ni niveau.

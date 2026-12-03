@@ -644,7 +644,13 @@ lc-form-field [lcSuffix] {
   font-weight: var(--lc-sys-font-weight-semibold);
 }
 
-.lc-nav-sub-item--active {
+/* Ancêtre de la page en cours : libellé dans la couleur principale, sans fond. */
+.lc-nav-sub-item--ancestor {
+  color: var(--lc-sys-color-primary);
+}
+
+/* Page en cours : la seule ligne à fond coloré, qu'elle garde au survol et au focus (le sélecteur double passe devant `:hover` et `:focus-visible`). */
+.lc-nav-sub-item.lc-nav-sub-item--active {
   background: var(--lc-nav-item-active-background, var(--lc-sys-color-primary-container));
   color: var(--lc-nav-item-active-color, var(--lc-sys-color-on-primary-container));
 }
@@ -655,7 +661,7 @@ lc-form-field [lcSuffix] {
 }
 
 @media (forced-colors: active) {
-  .lc-nav-sub-item--active {
+  .lc-nav-sub-item.lc-nav-sub-item--active {
     outline: var(--lc-sys-border-width-thick) solid Highlight;
   }
 }
