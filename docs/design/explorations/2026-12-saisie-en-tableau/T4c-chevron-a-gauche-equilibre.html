@@ -33,16 +33,17 @@
     .tbl .c-tete{display:block;order:-2;flex:1 1 calc(100% - var(--lc-sys-control-height-md) - var(--lc-sys-space-3) - 1px);min-inline-size:0}
     .tbl .c-act{order:-1;flex:none}
     /* Alignement : c'est le tracé du chevron, pas sa boîte, qui se cale sur le bord gauche des champs. Le tracé laisse un cinquième de l'icône de chaque côté (--chev-marge) : la boîte recule d'autant, et l'écart visible chevron → titre vaut la marge de la carte (space-4), comme bord → chevron. */
-    .tete{--chev-marge:calc(var(--lc-sys-icon-size-md) / 5);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:calc(var(--lc-sys-space-4) - var(--chev-marge));box-sizing:border-box;inline-size:100%;min-block-size:var(--lc-sys-control-height-md);margin:0;padding:var(--lc-sys-space-1) 0;border:0;border-radius:var(--lc-sys-radius-sm);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+    .tete{--chev-marge:calc(var(--lc-sys-icon-size-md) / 5);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:calc(var(--lc-sys-space-4) - var(--chev-marge));box-sizing:border-box;inline-size:100%;min-block-size:var(--lc-sys-control-height-md);margin:0;padding:var(--lc-sys-space-1) 0;border:0;border-radius:var(--lc-sys-radius-sm);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
     @media (hover:hover){.tete:hover .t-titre{text-decoration:underline;text-underline-offset:.2em}}
     .tete:focus-visible{outline:var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);outline-offset:var(--lc-sys-focus-ring-offset)}
     /* le chevron reste sur la ligne du titre, replié comme déplié */
     .tete .chev{grid-row:1 / span 2;align-self:center;margin-inline-start:calc(-1 * var(--chev-marge))}
     tr[data-ouvert] .tete .chev{transform:rotate(180deg)}
     /* déplié : une seule rangée (pas de résumé), sinon la rangée vide du dessous prendrait la moitié de la hauteur minimale */
-    tr[data-ouvert] .tete .chev,tr[data-ouvert] .tete .badge{grid-row:1}
+    tr[data-ouvert] .tete .chev{grid-row:1}
     .t-titre{font-size:var(--lc-sys-font-size-lg);font-weight:var(--lc-sys-font-weight-semibold);line-height:var(--lc-sys-font-line-height-tight)}
-    .tete .badge{grid-column:3;grid-row:1 / span 2;align-self:center;justify-self:end}
+    /* titre puis pastille sur une rangée, centrés entre eux ; un titre long garde sa place, la pastille passe dessous */
+    .t-ligne{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:var(--lc-sys-space-1) var(--lc-sys-space-2);min-inline-size:0}
     .t-resume{grid-column:2;display:flex;gap:var(--lc-sys-space-2);min-inline-size:0;font-size:var(--lc-sys-font-size-sm);color:var(--lc-sys-color-on-surface-muted)}
     .t-resume > span{flex:none;white-space:nowrap}
     .t-resume > span + span::before{content:"·" / "";margin-inline-end:var(--lc-sys-space-2)}
@@ -90,8 +91,7 @@
     const unite = l.unite.toLowerCase() + (l.qte > 1 ? 's' : '');
     return `<tr${ouvert ? ' data-ouvert' : ''}>
       <td class="c-tete"><button type="button" class="tete" aria-expanded="${ouvert}">
-        ${ic('chev-d', 'chev')}<span class="t-titre">Ligne ${k}</span>
-        ${err ? `<span class="badge badge-erreur">${ic('alerte', 'petit')}À corriger</span>` : '<span></span>'}
+        ${ic('chev-d', 'chev')}<span class="t-ligne"><span class="t-titre">Ligne ${k}</span>${err ? `<span class="badge badge-erreur">${ic('alerte', 'petit')}À corriger</span>` : ''}</span>
         <span class="t-resume"><span class="t-type">${l.type}</span><span class="t-des">${l.des}</span><span>${l.qte} ${unite}</span></span>
       </button></td>
       <td class="c-act"><button type="button" class="btn btn-plat btn-danger btn-icone">${ic('corbeille')}<span class="cache">Retirer la ligne ${k}</span></button></td>
