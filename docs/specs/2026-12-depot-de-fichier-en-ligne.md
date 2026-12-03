@@ -52,6 +52,7 @@ Une personne doit fournir plusieurs fichiers attendus : elle voit ce qui manque,
 - Il réutilise `filterFiles` et `fileSizeText` de `forms/src/shared/` et n'importe ni `file-upload/` ni un autre point d'entrée. Aucun code de `lc-file-upload` n'est recopié.
 - Il rend **une ligne** : état, nom de l'emplacement, fichier, actions ; dessous, la raison du refus. Pas de zone de dépôt, pas de liste, ni cadre ni trait.
 - Ce n'est pas un contrôle de formulaire : l'application tient le fichier, comme pour `lc-file-upload`.
+- Une icône ajoutée au jeu par défaut du kit : `circle-minus` (`packages/angular/src/lib/icon/default-icons.ts`, `icon-catalog.ts`, `icon-labels.ts`), de la même source que les autres ; le jeu a `circle-alert`, `circle-check`, `circle-dashed`, `circle-x`, `minus`, mais pas celle du dessin. Les autres icônes citées en 5.4 existent.
 - Classes des parties (contrat des tests) : `lc-file-slot__row`, `__status`, `__label`, `__file`, `__actions`, `__message`.
 
 ### 5.2 Modèle de données
@@ -85,7 +86,7 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 ### 5.4 Interface (F2)
 | Situation | État (pastille : icône + texte) | Fichier | Actions |
 |---|---|---|---|
-| `file` nul | « Manquant », ton d'avertissement, icône `circle-minus` (cercle barré d'un trait, comme dessiné) | « Aucun fichier » | « Déposer » (contour, icône `upload`) |
+| `file` nul | « Manquant », ton d'avertissement, icône `circle-minus` (cercle barré d'un trait, comme dessiné ; **à ajouter** au jeu d'icônes du kit) | « Aucun fichier » | « Déposer » (contour, icône `upload`) |
 | `file` présent | « Fourni », ton de succès, icône `circle-check` | icône `file-text`, nom · poids · `detail` | « Remplacer » (à plat, icône `refresh-cw`), « Retirer » (à plat, ton d'erreur, icône `trash-2`, icône seule) |
 
 - Chaque séparateur « · » est un élément du DOM (`aria-hidden="true"`), absent quand ce qu'il sépare est absent (`detail` vide).
@@ -161,7 +162,7 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - [ ] **CA-20** (O2) : en contrastes forcés (`matchMedia('(forced-colors: active)').matches` vrai), `__status` a une bordure de largeur non nulle, de style autre que `none` et de couleur non transparente, et contient un `lc-icon` de rectangle non nul ; `__message` aussi contient un `lc-icon` de rectangle non nul.
 
 **Livraison**
-- [ ] **CA-21** (contraintes) : `LcFileSlotComponent`, `LcFileSlotFile` et `LcFileRefusal` s'importent du point d'entrée `forms` ; `file-slot/` n'importe ni `file-upload/` ni un autre point d'entrée ; aucune couleur ni taille en dur dans sa feuille de style, hors la condition `@container` ; `npm run catalogue:check` passe.
+- [ ] **CA-21** (contraintes) : `LcFileSlotComponent`, `LcFileSlotFile` et `LcFileRefusal` s'importent du point d'entrée `forms` ; `file-slot/` n'importe ni `file-upload/` ni un autre point d'entrée ; aucune couleur ni taille en dur dans sa feuille de style, hors la condition `@container` ; `npm run catalogue:check` passe ; `lc-icon name="circle-minus"` se rend sans avertissement d'icône inconnue.
 - [ ] **CA-22** (stories) : une story « Liste » rend six `lc-file-slot` dans une liste écrite par la story, avec au moins un « Manquant », un « Fourni » et un `role="alert"` ; une story « Situations » rend : vide, fourni, vide avec refus, fourni avec refus, inactif.
 - [ ] **CA-23** (O3, vérification de livraison) : `git diff $(git merge-base main HEAD) --stat -- packages/angular/forms/src/file-upload` est vide ; `git diff $(git merge-base main HEAD) --diff-filter=DM --stat -- '*.spec.ts' 'tools/qa/*.test.mjs'` ne montre aucun test existant modifié ni retiré (hors `criteres.json` et `run.mjs`, complétés).
 - [ ] **CA-24** (non-régression) : `npx ng test ui-angular --watch=false`, `npm test --workspace @lionelcointot/ui-tokens`, `npm run build`, `npm run build-storybook` passent.
