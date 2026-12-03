@@ -46,11 +46,18 @@ Questions du designer, à poser une à la fois : nombre de lignes habituel (1) ;
 - **Proposition à contester** : entrée `removable` (bouton de retrait par ligne, sortie `remove` ; l'application retire ou republie `items`), refus par élément (`LcListEditorItem` : retrait impossible et sa raison, sur le modèle de `lockedReason`), et un moyen de masquer l'interrupteur quand l'activation n'a pas de sens. Trois réglages d'une même fonction : objet de réglages (ADR 0010) ?
 - **Alternative** : ne rien ajouter ; un seul consommateur connu, qui garde sa liste maison. La règle du dépôt (« pas de composant sans consommateur identifié ») n'interdit pas une option, mais le doute profite à ne rien faire.
 
-## 3. Ordre proposé
+## 3. Relecture de l'architecte (2026-12-03) : trois fois « ne rien ajouter maintenant »
+- **Sujet 4 : option B, le kit ne fait rien.** `.lc-table__scroll` est le défileur le plus proche : même borné en hauteur, rien de ce qui est dans le tableau ne peut coller au bas de la fenêtre. L'option A ne fait rien sur un tableau de trois ou quatre lignes et impose `stickyHeader` ; l'option C garde le même problème de boîte. Une ligne de verdict placée après `lc-table` par l'application colle à la fenêtre, survit au passage en cartes, et porte un texte et une couleur qui sont les siens. À faire côté kit : montrer ce motif dans les stories du tableau. Si l'utilisateur répond « en bas de liste suffit », le `tfoot` actuel convient.
+- **Sujet 5 : ne rien ajouter, garder `<datalist>`.** Le refus du texte hors liste est voulu aujourd'hui (`showHint`, `combobox.component.ts:324` ; `selectIfSingleMatch`, lignes 492-499). Si on le faisait : une seule entrée `customValue: (text: string) => T`, pas de booléen. Piège : Entrée choisit la première proposition (`initialActiveIndex`, ligne 614 ; `onEnter`, lignes 464-470), donc taper « Par » puis Entrée donnerait « Paris » ; il faut une ligne « Utiliser “Par” » dans la liste et la prise en compte à la perte du focus. Coût moyen, clavier fragile, un seul consommateur.
+- **Sujet 6 : ne rien ajouter tant qu'un deuxième besoin n'existe pas.** Le composant est « sans suppression » par conception ; `locked` ne porte pas un refus de retrait. Si on le faisait : `removable` et `withToggle` à plat, `LcListEditorItem.removeBlockedReason`, sortie `remove`, focus et annonce sur le motif existant, garde sur `minActive`. Coût moyen pour un seul consommateur dont la liste maison fonctionne.
+- **Questions pour l'utilisateur**, en mots simples : le total doit-il rester visible même sur une longue liste (4) ; la liste de suggestions du navigateur, moins jolie et pas aux couleurs du kit, gêne-t-elle vraiment (5) ; la liste maison de retrait pose-t-elle un vrai problème ou est-elle seulement moins propre (6).
+- Non vérifié par l'architecte : le pied en cartes (sujet 1 pas encore écrit), l'état des tests du combobox et de la liste.
+
+## 4. Ordre proposé
 1. Sujets 3 (carte cliquable) et 2 (dépôt compact), dès le choix du dessin : petits, indépendants.
 2. Sujet 1 (cartes de `lc-table`), puis sujet 4 selon la réponse sur le total.
-3. Sujets 5 et 6 après relecture de l'architecte et accord de l'utilisateur ; chacun peut se conclure par « ne rien ajouter ».
+3. Sujets 4, 5 et 6 : rien, sauf réponse contraire de l'utilisateur aux questions de la section 3.
 
-## 4. Hors périmètre
+## 5. Hors périmètre
 - Les cartes de `lc-data-table` par requête de conteneur (seuil de 768 px figé aujourd'hui) : sujet voisin, à traiter après le sujet 1 pour réutiliser son mécanisme.
 - Tout vocabulaire de métier : les libellés d'état, les verdicts et les noms de colonnes viennent de l'application.
