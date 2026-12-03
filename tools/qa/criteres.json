@@ -122,6 +122,31 @@
    "CA-20 [J1e]${…} : source retenue, la légende n'a que le titre, sans décompte"
   ]
  },
+ "file-slot-browser.mjs": {
+  "fixes": [
+   "CA-20 contrastes forcés : pastille bordée (largeur, style, couleur) avec une icône visible, message avec icône",
+   "CA-22 story « Liste » : six lc-file-slot dans une liste, au moins un Manquant, un Fourni et une alerte",
+   "CA-22 story « Situations » : vide, fourni, vide avec refus, fourni avec refus, inactif",
+   "CA-28 la ligne voisine ne change pas",
+   "CA-28 le texte d'invite du dessin F2b apparaît (le texte de la ligne change)",
+   "CA-28 ligne survolée : bordure et fond différents du repos, classe lc-file-slot--dragging",
+   "CA-32 iconOnly faux, 1280 px : le bouton de choix écrit son mot",
+   "CA-4 le bouton de choix déclenche un filechooser, sans multiple, accept = l'entrée",
+   "CA-5 / CA-6 un fichier choisi émet filesAdded une fois (ligne 2, a.pdf)",
+   "CA-6 après le choix, input.value === ''",
+   "CA-6 aucune erreur de page",
+   "CA-6 le même fichier choisi deux fois émet filesAdded deux fois",
+   "animations finies encore en cours après 15 s"
+  ],
+  "dynamiques": [
+   "${…} : exception",
+   "<expr> tag",
+   "CA-17 ${…} px (iconOnly vrai) : innerText ${…}, title = mot, « Retirer » titré",
+   "CA-18 ${…} px : chaque bouton mesure au moins 44 × 44 px (${…} boutons)",
+   "CA-19 axe ${…} px ${…} : exception",
+   "CA-19 axe ${…} px ${…} story « Situations »"
+  ]
+ },
  "fill-draw-browser.mjs": {
   "fixes": [
    "CA-12 axe x : la hauteur reste à 1 (scale à deux valeurs)",
@@ -134,6 +159,7 @@
    "CA-13 lcDraw 0.7 : état final stroke-dashoffset = 1 − 0.7 = 0.3",
    "CA-13 lcDraw : pathLength = 1",
    "CA-13 lcDraw au chargement : --lc-progress = 0.7",
+   "CA-3 mouvement réduit : .lc-lift ne déplace plus la carte au survol (aucun translateY)",
    "CA-3 mouvement réduit : .lc-lift sans transition animée",
    "CA-3 réduit : aucune animation (> 0,01 ms) en cours après l'apparition",
    "CA-3 réduit : changement de valeur immédiat, sans animation",
@@ -165,6 +191,11 @@
    "CA-12/13 ${…} changement 0.7 → 0.3 : de ${…} à ${…}",
    "CA-12/13 ${…} changement : durée et courbe = tokens",
    "CA-13 ${…} apparition : stroke-dashoffset de 1 à 0.3",
+   "CA-30 ${…} : fond différent au survol (jeton --lc-lift-surface-mix)",
+   "CA-30 ${…} : l'ombre de survol n'est pas héritée par un descendant (carte imbriquée)",
+   "CA-30 ${…} : ombre du jeton au survol, filet conservé",
+   "CA-30 ${…} : un élément lc-lift qui n'est pas une carte ne gagne aucune ombre au survol",
+   "CA-5 ${…} : box-shadow non animée",
    "bloc ${…} interrompu"
   ]
  },
