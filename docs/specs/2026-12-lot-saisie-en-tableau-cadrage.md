@@ -1,6 +1,6 @@
 # Cadrage (brouillon, sans code) : lot « saisie en tableau »
 
-- **Statut** : **brouillon de cadrage, aucun code, en attente des choix de l'utilisateur** (2026-12-03). Ce document ne remplace pas les specs : chaque sujet aura la sienne (skill `spec-writer`, critères `CA-n`) une fois son choix fait.
+- **Statut** : **brouillon de cadrage, aucun code** ; les trois choix sur dessin sont faits (2026-12-03, section 1). Ce document ne remplace pas les specs : chaque sujet aura la sienne (skill `spec-writer`, critères `CA-n`) une fois son choix fait.
 - **Auteur** : session principale
 - **Dessins** : `docs/design/explorations/2026-12-saisie-en-tableau/` (brief du `ui-ux-designer` : `brief.md`)
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0012 (état des composants de données)
@@ -10,19 +10,26 @@
   - 2026-12-02 : « j'aimerais que tu me fasses les évolutions nécessaires dans UIKit et après, ils font les maquettes. »
   - 2026-12-03 : « [le kit] expose des composants génériques, comme un peu Kendo UI. Après, ces composants, ils ont des modèles que tu passes, des templates, afin de faire correspondre au projet. »
   - 2026-12-03 : « finis le lot 2, puis après tu feras le lot 1. »
-- **Besoin en deux phrases** : Une application saisit plusieurs lignes d'un coup dans un tableau, avec un total à contrôler, des documents attendus à déposer et des listes courtes à compléter ; aujourd'hui elle contourne le kit à six endroits. Le kit ne reçoit aucun composant nouveau : des options sur les composants existants, que l'application règle par ses modèles et ses gabarits.
+- **Besoin en deux phrases** : Une application saisit plusieurs lignes d'un coup dans un tableau, avec un total à contrôler, des documents attendus à déposer et des listes courtes à compléter ; aujourd'hui elle contourne le kit à six endroits. Le kit reçoit des options sur les composants existants, que l'application règle par ses modèles et ses gabarits, et un seul composant nouveau, petit (`lc-file-slot`, sujet 2) : l'architecte a écarté le mode de `lc-file-upload` annoncé d'abord (ADR 0013).
 - **Conclusion de la contre-expertise (`architect`, 2026-12-03)** : `lc-table` avec ses gabarits de cellule (`lcCell`) et son pied suffit déjà pour un tableau de saisie ; il manque seulement ce qui suit.
 - **Taille** : cinq petites évolutions indépendantes, une spec et une demande de fusion chacune.
 - **Angles ouverts** : écran (sujets 1 à 3, dessins faits) ; architecture (sujets 4 à 6, à relire).
 
-## 1. Sujets qui attendent un choix sur dessin
-| Sujet | Composant | Ce qui manque | Directions dessinées | Conseil du designer |
+## 1. Sujets choisis sur dessin (2026-12-03)
+| Sujet | Composant | Choix de l'utilisateur, mot pour mot | Ce que cela donne | Suite |
 |---|---|---|---|---|
-| 1. Tableau en cartes sur conteneur étroit | `lc-table` (`data`) | Sous une largeur de conteneur (50 rem), chaque ligne devient une carte, chaque cellule sous le nom de sa colonne. | T1 un champ sous l'autre · T2 carte compacte, deux par deux · T3 résumé dépliable | T2 |
-| 2. Dépôt de fichier sur une ligne | `lc-file-upload` (`forms`) | Une variante compacte : une ligne par document attendu, état écrit (`statusLabel` existe déjà). | F1 boutons écrits · F2 état en tête, icônes · F3 petite carte | F2 |
-| 3. Carte entièrement cliquable | `lc-card` (`layout`) | `a[lcCard]`, sur le précédent `a[lcKpiCardLink]` (lien étiré, un seul lien par carte). | C1 chevron · C2 relief au survol · C3 trait au survol | C1 |
+| 1. Tableau en cartes sur conteneur étroit | `lc-table` (`data`) | « ça sera un mélange entre T2 et T3. Globalement, c'est reprendre T2, mais pouvoir replier, déplier, avec généralement une propriété open qui peut être pilotée, et comme ça, on pourra par défaut tout déplier et les personnes pourront replier si jamais sur téléphone pour avoir un seul formulaire à la fois. » Et sur le rangement des champs : « ça doit être des flexbox, je suppose, wrapper. Est-ce qu'ils peuvent faire ça automatiquement en fonction de la place disponible » | Dessin **T4** (`T4-carte-repliable.html`) : carte compacte repliable, état ouvert piloté par l'application, tout déplié par défaut, champs rangés seuls (`flex-wrap`, largeur de colonne = largeur minimale du champ). | Dessin montré à l'utilisateur, **à valider** ; puis spec. |
+| 2. Dépôt de fichier sur une ligne | nouveau `lc-file-slot` (`forms`) | « Pour l'autre, F2, c'est très bien. » | F2 : état en tête, puis nom, fichier, actions. | Spec v2 sur la branche `feat/file-upload-ligne-compacte` (`docs/specs/2026-12-depot-de-fichier-en-ligne.md`). |
+| 3. Carte entièrement cliquable | `lc-card` (`layout`) | « la flèche, si il y a, on va dire, un lien, donc ça veut dire qui emmène quelque part, c'est bien qu'il y ait une flèche, mais j'aimerais juste une petite animation lorsqu'on passe sa souris dessus. Donc au survol, la carte se lève un peu, quoi. » | C1 (flèche visible dès que la carte mène quelque part) **plus** le relief au survol de C2, animé ; animation coupée si l'utilisateur a demandé moins de mouvement. | **Dessin dû** : ce mélange n'est pas dessiné ; il est promis à l'utilisateur avant tout code. Puis spec `a[lcCard]`. |
 
-Questions du designer, à poser une à la fois : nombre de lignes habituel (1) ; total toujours visible ou en bas de liste (1) ; fichier refusé = « Manquant » avec la raison, ou troisième état (2) ; icônes sans texte sur grand écran (2) ; usage surtout au téléphone ou à la souris (3) ; compteur qui dit ce qu'il compte (3).
+**Propositions du designer dans T4, pas des demandes de l'utilisateur** (à lui faire valider sur le dessin) : le bouton unique « Tout replier / Tout déplier » ; la pastille « À corriger » et le contour sur une carte en erreur ; le contenu du résumé d'une carte repliée (désignation · quantité).
+
+**Questions encore ouvertes, à poser une à la fois** :
+- Sujet 1 : à l'enregistrement, une carte repliée qui contient une erreur s'ouvre-t-elle d'office (recommandé) ; une ligne ajoutée arrive-t-elle ouverte ; total toujours visible ou en bas de liste.
+- Sujet 2 : icônes sans texte sur grand écran pour « Déposer » et « Remplacer », ou mot écrit partout (**posée, sans réponse**) ; fichier refusé = « Manquant » avec la raison, ou état « Refusé ».
+- Sujet 3 : le compteur dit-il ce qu'il compte.
+
+**À corriger dans le vrai composant par rapport au dessin T4** : la corbeille vient juste après le bouton de repli dans l'ordre de tabulation (dans la maquette, elle vient après les champs) ; le repli est animé (motif `collapse.css` existant).
 
 ## 2. Sujets sans dessin, à relire par `architect` avant spec
 ### 4. Total qui reste visible (pied de `lc-table`)
@@ -55,7 +62,7 @@ Cet avis revient sur la première contre-expertise du même jour, qui listait ce
 - Non vérifié par l'architecte : le pied en cartes (sujet 1 pas encore écrit), l'état des tests du combobox et de la liste.
 
 ## 4. Ordre proposé
-1. Sujets 3 (carte cliquable) et 2 (dépôt compact), dès le choix du dessin : petits, indépendants.
+1. Sujet 2 (dépôt sur une ligne) d'abord, puis sujet 3 (carte cliquable, après son dessin) : petits, indépendants.
 2. Sujet 1 (cartes de `lc-table`), puis sujet 4 selon la réponse sur le total.
 3. Sujets 4, 5 et 6 : rien, sauf réponse contraire de l'utilisateur aux questions de la section 3.
 
