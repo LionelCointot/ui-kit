@@ -86,7 +86,8 @@ const DEMOS = {
   d60: ['feedback-toast--animation', 'téléphone : lc-toast au-dessus de la barre d\'onglets', [rejouer('d60', { skip: 'm-pop', quiet: 3600, live: true })]],
   d61: ['forms-date-input--animation', 'calendrier : glissement du changement de mois'],
   // d62 : `color` ignoré (edges) : le catalogue anime la couleur du texte (300 ms), le kit ne transitionne que l'indicateur (left, width, clip-path), voir segmented-control.component.css
-  d62: ['forms-segmented-control--animation', 'lc-segmented-control : pastille à deux bords', [rejouer('d62', { edges: true })]],
+  // d62 : depuis 777cc33 (une seule apparence) la story montre un contrôle, le catalogue deux jeux : `distinct` compare un exemplaire par (délai, durée, courbe, valeurs) des deux côtés, sans décalage d'indice ; les deux bords (--lc-m-pill-l, --lc-m-pill-r) restent comparés
+  d62: ['forms-segmented-control--animation', 'lc-segmented-control : pastille à deux bords', [rejouer('d62', { edges: true, distinct: true })]],
   // d63 : le « Rejouer » du catalogue rejoue la barre du bas, la feuille et son voile à 390 px (d54 à d57), pas le contrôle segmenté, que la spec ne traite qu'en largeur (pas de débordement à 360 px).
   d63: ['forms-segmented-control--animation', 'lc-segmented-control à 360 px', [catalogueOnly(rejouer('d63'), 'le catalogue rejoue la barre du bas et la feuille (d54 à d57), le contrôle segmenté n\'a pas de mouvement propre')]],
 };
