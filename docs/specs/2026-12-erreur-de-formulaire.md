@@ -34,9 +34,9 @@
 - **Ordre** :
   1. envoyer `lc-reveal-error` depuis chaque `[aria-invalid='true']` de la racine, dans l'ordre du document, `primary` vrai pour le premier ;
   2. si un conteneur a mis `opened`, attendre le rendu ;
-  3. élire le premier champ en erreur **visible** (`checkVisibility()`) et non désactivé ; s'il n'y en a pas, s'arrêter ;
-  4. `focus({ preventScroll: true })` ;
-  5. attendre la fin des animations d'ouverture (`Promise.allSettled(root.getAnimations({ subtree: true }).map((a) => a.finished))`), sans quoi la position mesurée est fausse ;
+  3. attendre la fin des animations d'ouverture (`Promise.allSettled(root.getAnimations({ subtree: true }).map((a) => a.finished))`, répété tant que de nouvelles apparaissent), sans quoi la position mesurée est fausse ;
+  4. élire le premier champ en erreur **visible** (`checkVisibility()`) et non désactivé ; s'il n'y en a pas, s'arrêter ;
+  5. `focus({ preventScroll: true })` (après l'attente : prouvé en navigateur à T2, un champ tout juste ouvert refuse le focus tant que `visibility` suit la transition de ses parents, même sous mouvement réduit) ;
   6. `scrollIntoView({ block: 'center', behavior: 'instant' })` : défilement **toujours instantané** (`scrollend`, qui dirait quand un défilement doux finit, n'est pas dans Baseline 2024) ;
   7. `lcShake` sur `closest('lc-form-field')` s'il existe, sinon sur le champ.
 - Deux envois de suite : une révélation en cours n'en lance pas une seconde.
