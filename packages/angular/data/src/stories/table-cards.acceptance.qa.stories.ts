@@ -198,7 +198,7 @@ export const Collapsed: StoryObj = { render: () => ({ template: `<lc-qa-table-ca
 /** Harnais riche, cartes, 390 px : lignes 1 (texte long), 2 (en erreur), 4 (repliée). */
 export const Form: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich />' }) };
 /** Harnais riche avec cases, tri sur « Nom », colonne « Nom » collante et `stickyHeader`. */
-export const Select: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich select />' }) };
+export const Select: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich [select]="true" />' }) };
 /** Le même tableau sans le mode `cards`. */
 export const NoCards: StoryObj = { render: () => ({ template: '<lc-qa-table-cards-rich [cards]="false" />' }) };
 /** Sans gabarit de résumé, aucune ligne repliée au départ. */

@@ -1,15 +1,18 @@
-// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md, tâche T0a (le mouvement) : CA-3, CA-15 à CA-25.
+// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-54.
 //   node tools/qa/table-cards-browser.mjs        (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction)
-// Story : QA/Data/Table cards (Acceptance : cinq lignes ouvertes ; Collapsed : la ligne 3 repliée dès le montage) ; `window.__qa` : events, setWidth, addRow, load, setCollapsed.
+// Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa`).
 // Écrit AVANT le code : rouge attendu tant que le mode `cards` n'existe pas. Seul prise sur le DOM : le contrat de structure de la spec (5.3) ; les éléments du harnais (`.title`, `#qa-card`) sont les siens.
 // Mouvement (section 9) : `Element.prototype.animate` est enveloppé avant le chargement ; pendant un clic « tenu » (Q.hold), toute animation créée est mise en pause aussitôt et son `currentTime` est posé par le script.
 // « Animation de la ligne » = créée sur la ligne `.lc-table__row` avec une image clé `height`. Limites : Chromium seulement (WebKit : non vérifié) ; le geste tactile n'est pas essayé.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 import { launch } from './launch.mjs';
 
+const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook');
 const server = await staticServer(dir, { base: null });
@@ -77,14 +80,44 @@ const INIT = () => {
     await Q.raf();
     return { before, dur, easing: anims[0].anim.effect.getTiming().easing, count: anims.length, samples, after: Q.measure(row), toggling: row.hasAttribute('data-lc-toggling') };
   };
+  // ---- T0b : mesures communes (harnais riche, contrat de structure de la spec 5.3 seulement) ----
+  const probe = (css) => { const p = document.createElement('div'); p.style.cssText = `position:absolute;${css}`; document.body.append(p); const cs = getComputedStyle(p); const out = { b: parseFloat(cs.blockSize), color: cs.color }; p.remove(); return out; };
+  Q.len = (token) => probe(`block-size:var(${token})`).b;
+  Q.color = (token) => probe(`color:var(${token})`).color;
+  const shown = (el) => !!el && getComputedStyle(el).display !== 'none';
+  Q.cells = (row) => [...row.children].filter((c) => !c.classList.contains('lc-table__card-header') && !c.classList.contains('lc-table__cell--card-action') && shown(c));
+  Q.control = (td) => td.querySelector('lc-combobox') ?? td.querySelector('input');
+  Q.r = (el) => { const b = el?.getBoundingClientRect(); return b ? { left: b.left, right: b.right, top: b.top, bottom: b.bottom, w: b.width, h: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2 } : null; };
+  /** Rangées de champs d'une carte : cellules affichées groupées par haut, la première de chaque rangée en tête. */
+  Q.rangs = (row) => {
+    const out = [];
+    for (const td of Q.cells(row)) { const t = td.getBoundingClientRect().top; let g = out.find((x) => Math.abs(x.top - t) <= 2); if (!g) out.push((g = { top: t, cells: [] })); g.cells.push(td); }
+    out.forEach((g) => g.cells.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left));
+    return out;
+  };
+  /** Tracé d'une icône SVG : sa géométrie (getBBox ramené à la taille rendue) agrandie d'un demi-trait. Le chevron est symétrique : le demi-tour d'une carte ouverte ne change pas ses bords. */
+  Q.trace = (icon) => {
+    const svg = icon?.querySelector('svg'), path = svg?.querySelector('path');
+    if (!path) return null;
+    const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / vb.width, bb = path.getBBox(), sw = parseFloat(getComputedStyle(path).strokeWidth);
+    return { left: r.left + (bb.x - sw / 2 - vb.x) * k, right: r.left + (bb.x + bb.width + sw / 2 - vb.x) * k };
+  };
+  Q.reachable = (el) => el.tabIndex >= 0 && !el.disabled && el.checkVisibility();
+  /** Premier élément atteignable d'une ligne, dans l'ordre du DOM. */
+  Q.firstReachable = (row) => [...row.querySelectorAll('button, input, [tabindex]')].find(Q.reachable) ?? null;
+  Q.describe = (el) => (el ? `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}${el.getAttribute?.('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}` : 'null');
+  Q.all = () => document.querySelector('button.lc-table__cards-toggle-all');
+  Q.scroll = () => document.querySelector('.lc-table__scroll');
 };
 
-async function open(ctx, id = ACCEPTANCE) {
+async function open(ctx, id = ACCEPTANCE, { init, width } = {}) {
   const page = await ctx.newPage();
   await page.addInitScript(HOLD);
+  if (init) await page.addInitScript(init);
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
   await page.waitForFunction(() => window.__qa, null, { timeout: 15000 });
   await page.evaluate(INIT);
+  if (width) await page.evaluate(async (w) => { window.__qa.setWidth(w); await Q.raf(); await Q.raf(); }, width);
   await calm(page, 100);
   return page;
 }
@@ -270,9 +303,596 @@ async function motion() {
   }));
 }
 
+// ====================== T0b : le reste des critères (harnais riche : QA/Data/Table cards, Form · Select · NoCards · NoSummary) ======================
+const FORM = 'qa-data-table-cards--form', SELECT = 'qa-data-table-cards--select', NOCARDS = 'qa-data-table-cards--no-cards', NOSUMMARY = 'qa-data-table-cards--no-summary';
+// Posé avant le chargement : compte les ResizeObserver construits par le code du tableau (une trame de la pile dans table.component ou table-shared) ; ceux de Storybook et des autres composants sont exclus.
+const ROINIT = () => {
+  const ro = (window.__ro = { tables: 0, created: 0 }), Original = window.ResizeObserver;
+  window.ResizeObserver = class extends Original {
+    constructor(callback) { super(callback); ro.created += 1; if (/table[.-](component|shared)/.test(new Error().stack ?? '')) ro.tables += 1; }
+  };
+};
+const setWidth = async (page, px) => { await page.evaluate(async (w) => { window.__qa.setWidth(w); await Q.raf(); await Q.raf(); }, px); await calm(page, 100); };
+const lens = (page) => page.evaluate(() => ({ s2: Q.len('--lc-sys-space-2'), s3: Q.len('--lc-sys-space-3'), s4: Q.len('--lc-sys-space-4'), thick: Q.len('--lc-sys-border-width-thick'), error: Q.color('--lc-sys-color-error'), hit: Q.len('--lc-button-hit-size') || 44 }));
+/** Parcours au clavier depuis le début du document ; les éléments atteints sont gardés dans window.__seq. */
+async function tabWalk(page, max = 90) {
+  await page.evaluate(() => { document.activeElement?.blur?.(); window.__seq = []; });
+  for (let n = 0; n < max; n++) {
+    await page.keyboard.press('Tab');
+    const done = await page.evaluate(() => { const a = document.activeElement; if (!a || a === document.body || a === document.documentElement || window.__seq.includes(a)) return true; window.__seq.push(a); return false; });
+    if (done) break;
+  }
+}
+const rowSel = 'lc-table .lc-table__row';
+
+// ---------- présentation et état : CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26, CA-27 ----------
+async function presentationMore() {
+  await withCtx('CA-2', DESK, async (c) => {
+    const read = async (id) => { const page = await open(c, id, { init: ROINIT }); const r = await page.evaluate(() => ({ observers: window.__ro.tables, tous: window.__ro.created, display: getComputedStyle(document.querySelector('lc-table tbody tr')).display, containerType: getComputedStyle(document.querySelector('lc-table')).containerType })); await page.close(); return r; };
+    const plain = await read(NOCARDS), cards = await read(FORM);
+    check('CA-2 sans cards, conteneur de 390 px : une ligne de données est table-row, l\'hôte a container-type normal et un seul ResizeObserver est construit par le code du tableau', plain.display === 'table-row' && plain.containerType === 'normal' && plain.observers === 1, j(plain));
+    check('CA-2 avec cards : deux ResizeObserver sont construits par le code du tableau (celui d\'aujourd\'hui et celui de l\'hôte)', cards.display === 'flex' && cards.observers === 2, j(cards));
+  });
+
+  await withCtx('CA-4', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await setWidth(page, 600);
+    const d = await page.evaluate(() => ({ view: innerWidth, row: getComputedStyle(Q.rows()[0]).display }));
+    check('CA-4 fenêtre de 1 280 px, conteneur de 600 px : le display calculé d\'une ligne de données est flex (cartes)', d.view === 1280 && d.row === 'flex', j(d));
+    await page.close();
+  });
+
+  await withCtx('CA-5', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await page.locator(rowSel).nth(2).locator('input').first().fill('saisie');
+    await page.evaluate(() => { window.__keep = Q.rows()[2].querySelector('input'); });
+    await setWidth(page, 800);
+    const mid = await page.evaluate(() => ({ display: getComputedStyle(Q.rows()[2]).display }));
+    await setWidth(page, 390);
+    const r = await page.evaluate(() => ({ display: getComputedStyle(Q.rows()[2]).display, same: window.__keep === Q.rows()[2].querySelector('input'), connected: window.__keep.isConnected, value: window.__keep.value }));
+    check('CA-5 un champ saisi, gardé en référence : même nœud et même valeur après 390 px, 800 px, puis 390 px', mid.display === 'table-row' && r.display === 'flex' && r.same && r.connected && r.value === 'saisie', j({ mid, ...r }));
+    await page.close();
+  });
+
+  await withCtx('CA-6', DESK, async (c) => {
+    const page = await open(c, FORM, { width: 1280 });
+    const r = await page.evaluate(() => {
+      const rows = Q.rows(), head = [...document.querySelectorAll('lc-table thead tr')][0];
+      const shownCells = (tr) => [...tr.children].filter((x) => getComputedStyle(x).display !== 'none');
+      const hidden = (el) => el && getComputedStyle(el).display === 'none';
+      const headCells = shownCells(head);
+      const lefts = rows.map((row) => shownCells(row).map((x) => x.getBoundingClientRect().left));
+      const actionTitle = [...head.children].find((th) => /Retirer/.test(th.textContent ?? ''));
+      const inner = actionTitle && [actionTitle, ...actionTitle.querySelectorAll('*')].reverse().find((e) => e.textContent.trim() === 'Retirer');
+      const ib = inner?.getBoundingClientRect();
+      const act = rows.map((row) => { const td = row.querySelector('td.lc-table__cell--card-action'), b = td?.querySelector('button')?.getBoundingClientRect(), t = td?.getBoundingClientRect(); return !!b && !!t && b.left >= t.left - 0.5 && b.right <= t.right + 0.5 && b.top >= t.top - 0.5 && b.bottom <= t.bottom + 0.5; });
+      return {
+        display: getComputedStyle(rows[0]).display, rows: rows.length,
+        headerHidden: hidden(head.querySelector('.lc-table__card-header')), rowsHidden: rows.map((row) => hidden(row.querySelector('td.lc-table__card-header'))),
+        aligned: lefts.map((l) => l.length === headCells.length && l.every((x, k) => Math.abs(x - headCells[k].getBoundingClientRect().left) <= 1)),
+        act, actionTitle: ib ? { w: ib.width, h: ib.height, text: inner.textContent.trim() } : null,
+      };
+    });
+    check('CA-6 en tableau : la tête de carte a un display calculé none dans chaque ligne et dans la rangée de titres', r.display === 'table-row' && r.rows === 5 && r.headerHidden === true && r.rowsHidden.every(Boolean), j(r));
+    check('CA-6 en tableau : le bord gauche de la cellule affichée de rang k de chaque ligne est celui du titre affiché de rang k', r.aligned.length === 5 && r.aligned.every(Boolean), j(r.aligned));
+    check('CA-6 en tableau : l\'action est dans sa colonne, sa boîte incluse dans celle de sa cellule', r.act.length === 5 && r.act.every(Boolean), j(r.act));
+    check('CA-6 en tableau : le titre de la colonne d\'action a une boîte d\'au plus 1 px sur 1 px et un texte non vide', !!r.actionTitle && r.actionTitle.w <= 1 && r.actionTitle.h <= 1 && r.actionTitle.text.length > 0, j(r.actionTitle));
+    await page.close();
+  });
+
+  await withCtx('CA-7', DESK, async (c) => {
+    const page = await open(c, FORM, { width: 1280 });
+    await tabWalk(page);
+    const r = await page.evaluate(() => { const row = Q.rows()[3], inputs = [...row.querySelectorAll('td input')]; return { collapsed: row.classList.contains('lc-table__row--collapsed'), display: getComputedStyle(row).display, n: inputs.length, visible: inputs.every((i) => i.checkVisibility() && i.getBoundingClientRect().height > 0), reached: inputs.filter((i) => window.__seq.includes(i)).length }; });
+    check('CA-7 en tableau, la ligne 4 dont la clé est dans collapsedRows : tous ses champs sont visibles et atteints par Tab', r.collapsed && r.display === 'table-row' && r.n >= 5 && r.visible && r.reached === r.n, j(r));
+    await page.close();
+  });
+
+  await withCtx('CA-8', DESK, async (c) => {
+    const page = await open(c, FORM, { width: 1280 });
+    const names = [['textbox', 'Nom'], ['textbox', 'Valeur'], ['textbox', 'Note'], ['textbox', 'Détail'], ['combobox', 'Choix']];
+    const found = {};
+    for (const [role, name] of names) found[name] = await page.getByRole(role, { name, exact: true }).count();
+    const r = await page.evaluate(() => { const labels = [...document.querySelectorAll('lc-table tbody .lc-form-field__label')]; return { n: labels.length, small: labels.filter((l) => { const b = l.getBoundingClientRect(); return b.width <= 1 && b.height <= 1 && getComputedStyle(l).display !== 'none'; }).length }; });
+    check('CA-8 en tableau : chaque .lc-form-field__label a une boîte d\'au plus 1 px sur 1 px sans être en display: none', r.n === 25 && r.small === r.n, j(r));
+    check('CA-8 en tableau : chaque contrôle est trouvé par son rôle et son libellé comme nom accessible (cinq lignes)', names.every(([, name]) => found[name] === 5), j(found));
+    await setWidth(page, 390);
+    const cards = await page.evaluate(() => Q.rows().filter((row) => !row.classList.contains('lc-table__row--collapsed')).map((row) => Q.cells(row).filter((td) => td.querySelector('.lc-form-field__label')).map((td) => { const l = td.querySelector('.lc-form-field__label').getBoundingClientRect(), k = Q.control(td).getBoundingClientRect(); return l.height > 1 && l.bottom <= k.top + 0.5; })).flat());
+    check('CA-8 en cartes : chaque libellé est visible, son bord bas au-dessus du bord haut de son contrôle', cards.length === 20 && cards.every(Boolean), j(cards));
+    await page.close();
+  });
+
+  await withCtx('CA-9', DESK, async (c) => {
+    const page = await open(c, FORM, { width: 1280 });
+    const snap = () => page.evaluate(() => { const row = Q.rows()[1]; return { invalid: row.querySelectorAll('[aria-invalid="true"]').length, display: getComputedStyle(row).display, tops: [...row.children].filter((td) => getComputedStyle(td).display !== 'none').map((td) => (Q.control(td) ?? td.querySelector('button'))?.getBoundingClientRect().top).filter((t) => t !== undefined), widths: [...document.querySelectorAll('lc-table thead th')].map((th) => Math.round(th.getBoundingClientRect().width * 10) / 10) }; });
+    const withError = await snap();
+    await page.evaluate(() => window.__qa.setError('r2', false));
+    await calm(page, 100);
+    const without = await snap();
+    check('CA-9 en tableau, ligne en erreur : le haut du contrôle en erreur, des autres contrôles et du bouton d\'action sont égaux (1 px près)', withError.invalid === 1 && withError.display === 'table-row' && withError.tops.length >= 6 && withError.tops.every((t) => Math.abs(t - withError.tops[0]) <= 1), j(withError));
+    check('CA-9 en tableau : la largeur de chaque colonne est la même avec et sans erreur sur la ligne (1 px près)', withError.invalid === 1 && without.invalid === 0 && withError.widths.length === without.widths.length && withError.widths.every((w, k) => Math.abs(w - without.widths[k]) <= 1), j({ avec: withError.widths, sans: without.widths }));
+    await page.close();
+  });
+
+  await withCtx('CA-10', DESK, async (c) => {
+    const page = await open(c, FORM);
+    const r = await page.evaluate(() => {
+      const widths = [128, 96, 160, 160, 160, 128].map((px) => px * parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
+      const rows = Q.rows().filter((row) => !row.classList.contains('lc-table__row--collapsed'));
+      const a = rows.map((row) => Q.cells(row).map((td, k) => td.getBoundingClientRect().width >= widths[k] - 0.5));
+      const b = rows.map((row) => { const t = Q.r(row.querySelector('button.lc-table__card-toggle')), act = Q.r(row.querySelector('td.lc-table__card-header .lc-table__card-action button')), col = row.querySelector('td.lc-table__cell--card-action'); return { centre: !!act && Math.abs(act.cy - t.cy) <= 1, droite: !!act && act.left >= t.right - 0.5, colonne: !!col && getComputedStyle(col).display === 'none' }; });
+      const textRect = (root, want) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() === want) { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getBoundingClientRect(); } return null; };
+      const free = Q.cells(rows[0]).at(-1), title = textRect(free, 'Libre'), value = textRect(free, 'Libre 1'), td = free.getBoundingClientRect();
+      return { a, b, free: { title: title && { top: title.top, bottom: title.bottom }, value: value && { top: value.top }, cell: !!td } };
+    });
+    check('CA-10 (a) en cartes : chaque cellule de champ a une largeur au moins égale à la width de sa colonne', r.a.length === 4 && r.a.every((cells) => cells.length === 6 && cells.every(Boolean)), j(r.a));
+    check('CA-10 (b) l\'action de la tête a le même centre vertical que le bouton de repli, son bord gauche à droite du bord droit du bouton, et la cellule de la colonne d\'action est display: none', r.b.length === 4 && r.b.every((x) => x.centre && x.droite && x.colonne), j(r.b));
+    check('CA-10 (c) une cellule sans lc-form-field affiche le titre de sa colonne au-dessus de sa valeur', !!r.free.title && !!r.free.value && r.free.title.bottom <= r.free.value.top + 0.5, j(r.free));
+    await page.close();
+  });
+
+  await withCtx('CA-12', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await page.evaluate(() => window.__qa.setCollapsed([]));
+    await calm(page, 150);
+    const r = await page.evaluate(() => Q.rows().map((row) => ({ expanded: Q.toggle(row).getAttribute('aria-expanded'), fields: Q.cells(row).length, controls: [...row.querySelectorAll('td input')].filter((i) => i.getBoundingClientRect().height > 0).length })));
+    check('CA-12 collapsedRows vide : tous les champs de toutes les cartes sont visibles et chaque bouton de repli porte aria-expanded="true"', r.length === 5 && r.every((x) => x.expanded === 'true' && x.fields === 6 && x.controls >= 5), j(r));
+    await page.close();
+  });
+
+  await withCtx('CA-13', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 200);
+    await tabWalk(page);
+    const r = await page.evaluate(() => { const row = Q.rows()[3], inputs = [...row.querySelectorAll('td input')]; return { collapsed: row.classList.contains('lc-table__row--collapsed'), expanded: Q.toggle(row).getAttribute('aria-expanded'), toggling: row.hasAttribute('data-lc-toggling'), inputs: inputs.length, reached: inputs.filter((i) => window.__seq.includes(i)).length, visible: inputs.filter((i) => i.checkVisibility()).length }; });
+    const roles = {};
+    for (const name of ['Nom', 'Valeur', 'Note', 'Détail']) roles[name] = await page.getByRole('textbox', { name, exact: true }).count();
+    check('CA-13 une clé dans collapsedRows, animation finie : aria-expanded="false", aucun champ de la carte dans la séquence de Tab', r.collapsed && r.expanded === 'false' && !r.toggling && r.inputs >= 5 && r.reached === 0 && r.visible === 0, j(r));
+    check('CA-13 aucun contrôle de la carte repliée n\'est trouvé par son rôle (quatre cartes ouvertes sur cinq)', Object.values(roles).every((n) => n === 4), j(roles));
+    await page.close();
+  });
+
+  await withCtx('CA-14', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 200);
+    const state = () => page.evaluate(() => ({ events: window.__qa.events.length, collapsed: Q.rows().map((row) => Q.toggle(row).getAttribute('aria-expanded')) }));
+    const before = await state();
+    await setWidth(page, 800);
+    await setWidth(page, 390);
+    const after = await state();
+    check('CA-14 un passage de 390 à 800 px puis un retour n\'ajoute rien aux changements de collapsedRows reçus ; la carte repliée avant l\'est après', before.events === 0 && after.events === 0 && before.collapsed[3] === 'false' && after.collapsed.join() === before.collapsed.join(), j({ before, after }));
+    await page.close();
+  });
+
+  await withCtx('CA-26', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 200);
+    const r = await page.evaluate(() => { const t = (row) => getComputedStyle(row.querySelector('.lc-table__card-chevron')).transform; const m = (s) => s.match(/matrix\(([^)]+)\)/)?.[1].split(',').map(Number); return { collapsed: t(Q.rows()[3]), open: t(Q.rows()[0]), m: m(t(Q.rows()[0])) }; });
+    check('CA-26 la transformation du chevron d\'une carte repliée est none ; celle d\'une carte ouverte est une matrice dont a et d valent -1 (0,01 près)', r.collapsed === 'none' && !!r.m && near(r.m[0], -1, 0.01) && near(r.m[3], -1, 0.01), j(r));
+    await page.close();
+  });
+
+  await withCtx('CA-27', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await page.evaluate(() => Q.toggle(Q.rows()[3]).click());
+    await page.waitForFunction(() => Q.toggle(Q.rows()[3]).getAttribute('aria-expanded') === 'true' && !Q.rows()[3].hasAttribute('data-lc-toggling'), null, { timeout: 4000 }).catch(() => undefined);
+    const box = page.locator(rowSel).nth(3).locator('[role=combobox]');
+    await box.scrollIntoViewIfNeeded();
+    await box.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.waitForSelector('[role=listbox]', { timeout: 3000 }).catch(() => undefined);
+    await calm(page, 200);
+    const r = await page.evaluate(() => {
+      const panel = document.querySelector('[role=listbox]'), row = Q.rows()[3], ctl = row.querySelector('lc-combobox'), p = Q.r(panel), k = Q.r(ctl);
+      if (!panel || !p) return { open: false };
+      const hit = document.elementFromPoint(p.cx, p.cy);
+      return { open: true, outside: !row.contains(panel), inView: p.top >= 0 && p.bottom <= innerHeight && p.left >= 0 && p.right <= innerWidth, hit: !!hit && panel.contains(hit), touch: Math.min(Math.abs(p.top - k.bottom), Math.abs(p.bottom - k.top)) };
+    });
+    check('CA-27 carte qui vient de s\'ouvrir : la liste du lc-combobox n\'est pas dans la ligne, est dans la fenêtre, reçoit le point central et touche le contrôle (2 px près)', r.open && r.outside && r.inView && r.hit && r.touch <= 2, j(r));
+    await page.close();
+  });
+}
+
+// ---------- focus et clavier : CA-28 à CA-30 ----------
+async function keyboard() {
+  await withCtx('CA-28', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 200);
+    await tabWalk(page);
+    const r = await page.evaluate(() => {
+      const seq = window.__seq, i = seq.indexOf(Q.scroll()), before = i < 0 ? [] : seq.slice(0, i), after = (i < 0 ? seq : seq.slice(i + 1)).filter((x) => x.closest('lc-table'));
+      const exp = [];
+      for (const row of Q.rows()) {
+        exp.push(row.querySelector('button.lc-table__card-toggle'), row.querySelector('td.lc-table__card-header .lc-table__card-action button'));
+        if (!row.classList.contains('lc-table__row--collapsed')) for (const td of Q.cells(row)) exp.push(...td.querySelectorAll('input'));
+      }
+      return { scrollIndex: i, avant: before.map(Q.describe), tout: Q.describe(Q.all()), beforeOk: before.length === 1 && before[0] === Q.all(), afterOk: after.length === exp.length && after.every((x, k) => x === exp[k]), reçu: after.slice(0, 12).map(Q.describe), attendu: exp.slice(0, 12).map(Q.describe), n: [after.length, exp.length] };
+    });
+    check('CA-28 en cartes, avant .lc-table__scroll : le seul arrêt du tableau est « Tout replier »', r.scrollIndex >= 0 && r.beforeOk, j({ scrollIndex: r.scrollIndex, avant: r.avant, tout: r.tout }));
+    check('CA-28 en cartes, après .lc-table__scroll : par carte bouton de repli, action, champs de la carte ouverte dans l\'ordre des colonnes ; carte repliée : bouton de repli, action', r.scrollIndex >= 0 && r.afterOk, j({ n: r.n, reçu: r.reçu, attendu: r.attendu }));
+    await page.close();
+  });
+
+  await withCtx('CA-28 tableau', DESK, async (c) => {
+    const page = await open(c, SELECT, { width: 1280 });
+    await calm(page, 200);
+    await tabWalk(page);
+    const r = await page.evaluate(() => {
+      const seq = window.__seq, i = seq.indexOf(Q.scroll()), after = (i < 0 ? seq : seq.slice(i + 1)).filter((x) => x.closest('lc-table'));
+      const exp = [...document.querySelectorAll('lc-table thead th')].filter((th) => getComputedStyle(th).display !== 'none').flatMap((th) => [...th.querySelectorAll('input, button')]);
+      for (const row of Q.rows()) for (const td of [...row.children].filter((x) => getComputedStyle(x).display !== 'none')) exp.push(...td.querySelectorAll('input, button'));
+      return { display: getComputedStyle(Q.rows()[0]).display, scrollIndex: i, avant: i, afterOk: after.length === exp.length && after.every((x, k) => x === exp[k]), reçu: after.slice(0, 10).map(Q.describe), attendu: exp.slice(0, 10).map(Q.describe), n: [after.length, exp.length], boutonTout: seq.some((x) => x === Q.all()) };
+    });
+    check('CA-28 en tableau, variante avec cases et tri, après .lc-table__scroll : boutons de tri et case d\'en-tête, puis par ligne la case, les champs dans l\'ordre des colonnes, l\'action à sa place', r.display === 'table-row' && r.scrollIndex === 0 && r.afterOk && !r.boutonTout, j(r));
+    await page.close();
+  });
+
+  // CA-29 : le focus suit le passage d'une présentation à l'autre.
+  const focusCase = async (label, id, from, to, focus, target) => withCtx(`CA-29 ${label}`, DESK, async (c) => {
+    const page = await open(c, id, { width: from });
+    await calm(page, 150);
+    const focused = await page.evaluate(focus);
+    await setWidth(page, to);
+    const ok = await page.waitForFunction(`(${target})() === document.activeElement`, null, { timeout: 2500 }).then(() => true).catch(() => false);
+    const got = await page.evaluate(`(() => ({ actif: Q.describe(document.activeElement), attendu: Q.describe((${target})()) }))()`);
+    check(`CA-29 ${label}`, focused === true && ok, j({ focusInitial: focused, ...got }));
+    await page.close();
+  });
+  await focusCase('cartes vers tableau : focus sur le bouton de repli d\'une ligne, le focus va sur le premier élément atteignable de cette ligne', FORM, 390, 1280,
+    () => { Q.toggle(Q.rows()[1]).focus(); return document.activeElement === Q.toggle(Q.rows()[1]); }, () => Q.firstReachable(Q.rows()[1]));
+  await focusCase('cartes vers tableau : focus sur l\'action de la tête, le focus va sur l\'action de la colonne de cette ligne', FORM, 390, 1280,
+    () => { const b = Q.rows()[1].querySelector('td.lc-table__card-header .lc-table__card-action button'); b.focus(); return document.activeElement === b; }, () => Q.rows()[1].querySelector('td.lc-table__cell--card-action button'));
+  await focusCase('tableau vers cartes : focus sur l\'action de la colonne, le focus va sur l\'action de la tête', FORM, 1280, 390,
+    () => { const b = Q.rows()[1].querySelector('td.lc-table__cell--card-action button'); b.focus(); return document.activeElement === b; }, () => Q.rows()[1].querySelector('td.lc-table__card-header .lc-table__card-action button'));
+  await focusCase('tableau vers cartes : focus sur un champ d\'une ligne repliée, le focus va sur le bouton de repli de cette ligne', FORM, 1280, 390,
+    () => { const i = Q.rows()[3].querySelector('td input'); i.focus(); return document.activeElement === i; }, () => Q.toggle(Q.rows()[3]));
+  await focusCase('tableau vers cartes : focus sur la case à cocher d\'une ligne, le focus va sur le bouton de repli de cette ligne', SELECT, 1280, 390,
+    () => { const i = Q.rows()[2].querySelector('input[type=checkbox]'); i.focus(); return document.activeElement === i; }, () => Q.toggle(Q.rows()[2]));
+  await focusCase('cartes vers tableau : focus sur « Tout replier », le focus va sur .lc-table__scroll', FORM, 390, 1280,
+    () => { Q.all()?.focus(); return document.activeElement === Q.all(); }, () => Q.scroll());
+  await focusCase('tableau vers cartes : focus sur un bouton de tri, le focus va sur .lc-table__scroll', SELECT, 1280, 390,
+    () => { const b = document.querySelector('thead th button'); b.focus(); return document.activeElement === b; }, () => Q.scroll());
+
+  // CA-30 : retrait d'une ligne qui a le focus.
+  for (const [mode, width] of [['cartes', 390], ['tableau', 1280]]) {
+    for (const [label, index, only, want] of [['une ligne du milieu : le focus va sur la ligne suivante', 1, false, 'next'], ['la dernière ligne : le focus va sur la précédente', 4, false, 'prev'], ['la seule ligne : le focus va sur .lc-table__scroll', 0, true, 'scroll']]) {
+      await withCtx(`CA-30 ${mode} ${label}`, DESK, async (c) => {
+        const page = await open(c, FORM, { width });
+        await calm(page, 150);
+        if (only) { await page.evaluate(async () => { window.__qa.reduceTo(1); await Q.raf(); await Q.raf(); }); await calm(page, 150); }
+        const start = await page.evaluate(({ index, width }) => {
+          const rows = Q.rows(), row = rows[index], sel = width < 800 ? 'td.lc-table__card-header .lc-table__card-action button' : 'td.lc-table__cell--card-action button', b = row.querySelector(sel);
+          window.__gone = { row, next: rows[index + 1] ?? null, prev: rows[index - 1] ?? null };
+          b.focus();
+          return { rows: rows.length, focus: document.activeElement === b };
+        }, { index, width });
+        await page.keyboard.press('Enter');
+        const left = await page.waitForFunction(() => !window.__gone.row.isConnected, null, { timeout: 4000 }).then(() => true).catch(() => false);
+        await calm(page, 150);
+        const r = await page.evaluate((want) => { const g = window.__gone, target = want === 'scroll' ? Q.scroll() : Q.firstReachable(want === 'next' ? g.next : g.prev); return { cible: Q.describe(target), actif: Q.describe(document.activeElement), ok: !!target && document.activeElement === target }; }, want);
+        check(`CA-30 en ${mode}, retrait par Entrée sur l'action de ${label}`, start.focus && left && r.ok, j({ ...start, sortie: left, ...r }));
+        await page.close();
+      });
+    }
+  }
+}
+
+// ---------- état et mode : CA-50, CA-51, CA-53, CA-54 ----------
+async function modes() {
+  await withCtx('CA-50', DESK, async (c) => {
+    const page = await open(c, SELECT, { width: 1280 });
+    await page.evaluate(async () => { window.__qa.setSort('name', 'asc'); window.__qa.setSelection(['r3']); await Q.raf(); await Q.raf(); });
+    await calm(page, 150);
+    const read = () => page.evaluate(() => ({ display: getComputedStyle(Q.rows()[0]).display, order: Q.rows().map((row) => row.querySelector('.title')?.textContent), expanded: Q.rows().map((row) => Q.toggle(row)?.getAttribute('aria-expanded')), checked: Q.rows().map((row) => row.querySelector('input[type=checkbox]')?.checked), thead: getComputedStyle(document.querySelector('thead')).display, events: window.__qa.events.length, sorts: window.__qa.sorts.length, selections: window.__qa.selections.length }));
+    const table = await read();
+    await setWidth(page, 390);
+    const cards = await read();
+    await tabWalk(page);
+    const reach = await page.evaluate(() => ({ boxes: window.__seq.filter((x) => x.matches('input[type=checkbox]')).length, sorts: window.__seq.filter((x) => x.closest('thead')).length }));
+    const roles = { checkbox: await page.getByRole('checkbox').count(), tri: await page.getByRole('button', { name: 'Nom', exact: true }).count() };
+    await setWidth(page, 1280);
+    const back = await read();
+    const order = ['Ligne 2', 'Ligne 3', 'Ligne 4', 'Ligne 5', 'Ligne 1'];
+    check('CA-50 variante avec cases et tri, triée, r3 cochée, r4 repliée : en tableau l\'ordre est celui du tri', table.display === 'table-row' && table.order.join() === order.join() && table.checked.join() === 'false,true,false,false,false', j(table));
+    check('CA-50 passage en cartes : thead est display: none, les cartes sont dans l\'ordre trié, la carte repliée est à sa place dans cet ordre', cards.display === 'flex' && cards.thead === 'none' && cards.order.join() === order.join() && cards.expanded.join() === 'true,true,false,true,true', j(cards));
+    check('CA-50 en cartes : aucune case ni bouton de tri atteint par Tab ni trouvé par getByRole', cards.display === 'flex' && reach.boxes === 0 && reach.sorts === 0 && roles.checkbox === 0 && roles.tri === 0, j({ reach, roles }));
+    check('CA-50 retour en tableau : même tri, même ligne cochée, et rien n\'a été émis sur sort ni selection', back.display === 'table-row' && back.order.join() === order.join() && back.checked.join() === 'false,true,false,false,false' && back.sorts === 0 && back.selections === 0 && back.events === 0, j(back));
+    await page.close();
+  });
+
+  await withCtx('CA-51', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 200);
+    const btn = (name) => page.getByRole('button', { name, exact: true });
+    const geom = (hiddenCaption) => page.evaluate(async (hidden) => {
+      window.__qa.setCaptionHidden(hidden); await Q.raf(); await Q.raf();
+      const b = Q.all(), rb = Q.r(b), rows = Q.rows(), s = Q.r(Q.scroll()), first = Q.r(rows[0]), bar = document.querySelector('.lc-table__cards-bar');
+      return b ? { visible: b.checkVisibility(), h: rb.h, droit: rb.right - first.right, sous: s.top - rb.bottom, avant: rb.bottom <= first.top + 0.5, bar: !!bar } : { visible: false };
+    }, hiddenCaption);
+    const sp = await lens(page);
+    const shownTitle = await geom(false), hiddenTitle = await geom(true);
+    const ok = (g) => g.visible && g.h >= 44 && Math.abs(g.droit) <= 1 && Math.abs(g.sous - sp.s2) <= 1 && g.avant;
+    check('CA-51 en cartes, titre affiché : « Tout replier » est affiché au-dessus de la première carte, d\'au moins 44 px, bord droit égal à celui des cartes, à space-2 de la zone du tableau', ok(shownTitle), j({ ...shownTitle, space2: sp.s2 }));
+    check('CA-51 en cartes, titre masqué : même chose', ok(hiddenTitle), j({ ...hiddenTitle, space2: sp.s2 }));
+    const keys = await page.evaluate(() => window.__qa.keys());
+    const lastEvent = () => page.evaluate(() => window.__qa.events.at(-1));
+    const name = () => page.evaluate(() => Q.all()?.textContent.trim());
+    await btn('Tout replier').click().catch(() => undefined);
+    const e1 = await lastEvent(), n1 = await name();
+    await calm(page, 150);
+    await btn('Tout déplier').click().catch(() => undefined);
+    const e2 = await lastEvent(), n2 = await name();
+    check('CA-51 un clic sur « Tout replier » émet exactement les clés des lignes de data et le nom devient « Tout déplier » ; un second clic émet un ensemble vide', JSON.stringify([...(e1 ?? [])].sort()) === JSON.stringify([...keys].sort()) && n1 === 'Tout déplier' && Array.isArray(e2) && e2.length === 0 && n2 === 'Tout replier', j({ clés: keys, e1, n1, e2, n2 }));
+    await calm(page, 150);
+    await page.evaluate(async (keys) => { window.__qa.setCollapsed(keys.slice(1)); await Q.raf(); await Q.raf(); }, keys);
+    const mixed = await name();
+    await page.evaluate(async (keys) => { window.__qa.setCollapsed(keys); await Q.raf(); await Q.raf(); window.__qa.addRow(); await Q.raf(); await Q.raf(); }, keys);
+    await calm(page, 200);
+    const added = await page.evaluate(() => ({ nom: Q.all()?.textContent.trim(), expanded: Q.toggle(Q.rows().at(-1))?.getAttribute('aria-expanded'), rows: Q.rows().length }));
+    check('CA-51 une carte ouverte et les autres repliées : « Tout replier » ; une ligne ajoutée après tout replier est dépliée et le nom repasse à « Tout replier »', mixed === 'Tout replier' && added.nom === 'Tout replier' && added.expanded === 'true' && added.rows === 6, j({ mixed, added }));
+    // Cas où la barre n'est pas affichée (le bouton n'est pas atteint par Tab non plus).
+    const hidden = {};
+    const state = async (key, fn) => { await page.evaluate(fn); await calm(page, 150); await tabWalk(page); hidden[key] = await page.evaluate(() => { const b = Q.all(); return { affiche: !!b && b.checkVisibility() && b.closest('.lc-table__cards-bar')?.checkVisibility() !== false, tab: window.__seq.includes(b) }; }); };
+    await state('tableau', async () => { window.__qa.load(3); window.__qa.setWidth(1280); await Q.raf(); await Q.raf(); });
+    await state('chargement', async () => { window.__qa.setWidth(390); window.__qa.setLoading(true); await Q.raf(); await Q.raf(); });
+    await state('vide', async () => { window.__qa.setLoading(false); window.__qa.setEmpty(true); await Q.raf(); await Q.raf(); });
+    await state('une seule ligne', async () => { window.__qa.setEmpty(false); window.__qa.reduceTo(1); await Q.raf(); await Q.raf(); });
+    await state('retrait jusqu\'à une ligne', async () => { window.__qa.load(2); await Q.raf(); await Q.raf(); window.__qa.removeRow('r2'); await Q.raf(); await Q.raf(); });
+    await page.evaluate(async () => { window.__qa.load(3); await Q.raf(); await Q.raf(); });
+    await calm(page, 150);
+    const shownAgain = await page.evaluate(() => { const b = Q.all(); return !!b && b.checkVisibility(); });
+    check('CA-51 le bouton est affiché avec trois lignes en cartes, et ne l\'est ni atteint par Tab en tableau, pendant le chargement, dans l\'état vide, avec une seule ligne, après un retrait qui n\'en laisse qu\'une', shownAgain && Object.values(hidden).every((x) => !x.affiche && !x.tab), j({ shownAgain, hidden }));
+    await page.close();
+  });
+
+  await withCtx('CA-53', { viewport: { width: 390, height: 800 } }, async (c) => {
+    const page = await open(c, SELECT, { width: 1280 });
+    await calm(page, 200);
+    const r = await page.evaluate(() => {
+      const row = Q.rows()[0], box = row.querySelector('input[type=checkbox]').closest('td'), first = box.nextElementSibling, cs = (el) => getComputedStyle(el);
+      const heads = [...document.querySelectorAll('lc-table thead th')].filter((th) => cs(th).display !== 'none');
+      const nameHead = heads.find((th) => /Nom/.test(th.textContent));
+      return {
+        display: cs(row).display, box: { pos: cs(box).position, inset: cs(box).insetInlineStart }, first: { pos: cs(first).position, inset: cs(first).insetInlineStart, hit: Q.len('--lc-button-hit-size') || 44 },
+        heads: heads.map((th) => cs(th).position), size: cs(document.querySelector('lc-table')).getPropertyValue('--lc-table-sticky-start-size').trim(), nameW: nameHead.getBoundingClientRect().width, max: cs(Q.scroll()).maxBlockSize, win: innerWidth,
+      };
+    });
+    check('CA-53 en tableau : la cellule de case est sticky avec inset-inline-start 0', r.display === 'table-row' && r.win === 390 && r.box.pos === 'sticky' && parseFloat(r.box.inset) === 0, j(r.box));
+    check('CA-53 en tableau : la première cellule de données est sticky, inset-inline-start égal à --lc-button-hit-size ; les titres de colonne sont sticky', r.first.pos === 'sticky' && near(parseFloat(r.first.inset), r.first.hit, 0.5) && r.heads.length >= 6 && r.heads.every((p) => p === 'sticky'), j({ first: r.first, titres: r.heads }));
+    check('CA-53 fenêtre de 390 px, conteneur de 1 280 px : --lc-table-sticky-start-size vaut la largeur de la première colonne de données (1 px près)', near(parseFloat(r.size), r.nameW, 1), j({ var: r.size, largeur: r.nameW }));
+    await setWidth(page, 390);
+    const cards = await page.evaluate(() => ({ display: getComputedStyle(Q.rows()[0]).display, max: getComputedStyle(Q.scroll()).maxBlockSize }));
+    check('CA-53 en cartes : .lc-table__scroll a un max-block-size calculé none', cards.display === 'flex' && cards.max === 'none', j(cards));
+    check('CA-53 en tableau avec stickyHeader : .lc-table__scroll a un max-block-size borné (témoin positif de la ligne précédente)', r.max !== 'none', j({ max: r.max }));
+    await page.close();
+  });
+
+  await withCtx('CA-54', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await page.evaluate(async () => { window.__qa.load(35); await Q.raf(); await Q.raf(); });
+    await calm(page, 300);
+    const r = await page.evaluate(async () => {
+      const all = Q.all(); if (!all) return { error: 'bouton « Tout replier » absent' };
+      const list = await Q.hold(() => all.click()), rows = Q.rows();
+      const idx = [...new Set(list.filter((x) => x.el.classList?.contains('lc-table__row') && x.props.includes('height')).map((x) => rows.indexOf(x.el)))].sort((a, b) => a - b);
+      list.forEach((x) => x.anim.finish());
+      return { rows: rows.length, count: idx.length, idx };
+    });
+    check('CA-54 « Tout replier » sur 35 lignes dépliées : exactement 30 animations de ligne, sur les 30 premières', r.error === undefined && r.rows === 35 && r.count === 30 && r.idx.every((x, k) => x === k), j(r));
+    await calm(page, 300);
+    const p2 = await open(c, FORM);
+    const m = await p2.evaluate(async () => {
+      const all = Q.all(); if (!all) return { error: 'bouton « Tout replier » absent' };
+      const row = Q.rows()[3], first = await Q.hold(() => Q.toggle(row).click()), anims = Q.heightAnims(first, row);
+      if (!anims.length) return { error: 'aucune animation à l\'ouverture' };
+      Q.setT(first, anims[0].anim.effect.getTiming().duration / 2);
+      const mid = row.getBoundingClientRect().height, second = await Q.hold(() => all.click()), a2 = Q.heightAnims(second, row);
+      if (!a2.length) return { error: 'aucune animation de la ligne au clic sur « Tout replier »', mid };
+      Q.setT(second, 0);
+      return { mid, start: row.getBoundingClientRect().height };
+    });
+    check('CA-54 ouverture de la ligne repliée en pause à la moitié, puis « Tout replier » : la nouvelle animation de cette ligne, à currentTime = 0, donne la hauteur d\'avant le clic (1 px près)', m.error === undefined && near(m.start, m.mid), j(m));
+    await p2.close();
+    await page.close();
+  });
+}
+
+// ---------- dessin en cartes : CA-31 à CA-38 ----------
+async function drawing() {
+  await withCtx('dessin', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 250);
+    const sp = await lens(page);
+    const g = await page.evaluate(() => {
+      const rows = Q.rows(), open = rows.filter((row) => !row.classList.contains('lc-table__row--collapsed'));
+      const chev = (row) => Q.trace(row.querySelector('.lc-table__card-chevron')), ctl = (td) => Q.r(Q.control(td));
+      const first = open.map((row) => ({ trace: chev(row), debuts: Q.rangs(row).map((g) => g.cells[0]).filter((td) => Q.control(td)).map((td) => ctl(td).left) }));
+      const gaps = rows.map((row) => { const t = chev(row), r = row.getBoundingClientRect(), title = row.querySelector('.title')?.getBoundingClientRect(); return t && title ? { gauche: t.left - r.left, droite: title.left - t.right } : null; });
+      const ends = open.map((row) => ({ icon: Q.r(row.querySelector('td.lc-table__card-header .lc-table__card-action lc-icon'))?.right, bouts: Q.rangs(row).map((g) => g.cells.at(-1)).filter((td) => Q.control(td)).map((td) => ctl(td).right) }));
+      const centres = [open[0], rows[3]].map((row) => ({ bouton: Q.r(row.querySelector('button.lc-table__card-toggle'))?.cy, chevron: Q.r(row.querySelector('.lc-table__card-chevron'))?.cy, action: Q.r(row.querySelector('td.lc-table__card-header .lc-table__card-action button'))?.cy }));
+      const spacing = (row) => { const t = Q.r(row.querySelector('button.lc-table__card-toggle')), r = Q.r(row), cells = Q.cells(row).map((td) => Q.r(td)), a = Q.r(row.querySelector('td.lc-table__card-header .lc-table__card-action button')); return { toggleBottom: t.bottom, haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right, tTop: t.top, tRight: t.right, cells: cells.length ? { top: Math.min(...cells.map((x) => x.top)), bottom: Math.max(...cells.map((x) => x.bottom)), left: Math.min(...cells.map((x) => x.left)), right: Math.max(...cells.map((x) => x.right)) } : null, actionLeft: a?.left }; };
+      const card = document.querySelector('#qa-card'), cc = getComputedStyle(card), rc = getComputedStyle(rows[0]);
+      const cellStyles = Q.cells(open[0]).map((td) => { const s = getComputedStyle(td); return { bg: s.backgroundColor, border: ['Top', 'Right', 'Bottom', 'Left'].map((k) => parseFloat(s[`border${k}Width`])).join() }; });
+      const sc = getComputedStyle(Q.scroll());
+      return {
+        display: getComputedStyle(rows[0]).display, first, gaps, ends, centres, open3: spacing(rows[2]), closed: spacing(rows[3]),
+        between: [Q.r(rows[1]).top - Q.r(rows[0]).bottom, Q.r(rows[2]).top - Q.r(rows[1]).bottom],
+        surface: { rayon: [rc.borderTopLeftRadius, cc.borderTopLeftRadius], fond: [rc.backgroundColor, cc.backgroundColor] }, cellStyles,
+        scroll: { border: ['Top', 'Right', 'Bottom', 'Left'].map((k) => parseFloat(sc[`border${k}Width`])).join(), overflow: [sc.overflowX, sc.overflowY] },
+      };
+    });
+    check('CA-31 en cartes : le bord gauche du tracé du chevron est celui du contrôle qui commence chaque rangée de champs (1 px près)', g.display === 'flex' && g.first.length === 4 && g.first.every((x) => x.trace && x.debuts.length >= 2 && x.debuts.every((d) => Math.abs(d - x.trace.left) <= 1)), j(g.first));
+    check('CA-32 la distance du bord gauche de la carte au tracé du chevron égale celle du bord droit du tracé au bord gauche de .title (1 px près)', g.display === 'flex' && g.gaps.length === 5 && g.gaps.every((x) => x && Math.abs(x.gauche - x.droite) <= 1), j(g.gaps));
+    check('CA-33 action en bouton à icône seule : le bord droit de la boîte de l\'icône est celui du contrôle qui termine une rangée de champs (1 px près)', g.display === 'flex' && g.ends.length === 4 && g.ends.every((x) => x.icon !== undefined && x.bouts.length >= 1 && x.bouts.every((b) => Math.abs(b - x.icon) <= 1)), j(g.ends));
+    check('CA-34 carte repliée (titre et résumé) puis carte ouverte : le centre vertical du chevron et celui de l\'action sont à 1 px au plus de celui du bouton de repli', g.centres.length === 2 && g.centres.every((x) => x.bouton !== undefined && Math.abs(x.chevron - x.bouton) <= 1 && Math.abs(x.action - x.bouton) <= 1), j(g.centres));
+    const o = g.open3, k = g.closed;
+    check('CA-35 carte ouverte : bouton de repli à space-3 du premier champ, champs à space-4 du bas, de la gauche et de la droite de la carte ; bouton de repli et action séparés de space-3', !!o.cells && Math.abs(o.cells.top - o.toggleBottom - sp.s3) <= 1 && Math.abs(o.bas - o.cells.bottom - sp.s4) <= 1 && Math.abs(o.cells.left - o.gauche - sp.s4) <= 1 && Math.abs(o.droite - o.cells.right - sp.s4) <= 1 && Math.abs(o.actionLeft - o.tRight - sp.s3) <= 1, j({ o, sp }));
+    check('CA-35 carte repliée : space-2 entre le bord de la carte et la boîte du bouton de repli, au-dessus comme au-dessous', Math.abs(k.tTop - k.haut - sp.s2) <= 1 && Math.abs(k.bas - k.toggleBottom - sp.s2) <= 1, j({ k, sp }));
+    check('CA-36 deux cartes voisines sont séparées de space-3 ; rayon et fond d\'une carte sont ceux du lc-card du harnais', g.between.every((x) => Math.abs(x - sp.s3) <= 1) && g.surface.rayon[0] === g.surface.rayon[1] && g.surface.fond[0] === g.surface.fond[1], j({ ...g.surface, between: g.between, s3: sp.s3 }));
+    check('CA-36 les cellules de champ ont un fond transparent et pas de bord ; .lc-table__scroll n\'a ni bord ni défilement (overflow visible)', g.cellStyles.length === 6 && g.cellStyles.every((x) => x.bg === 'rgba(0, 0, 0, 0)' && x.border === '0,0,0,0') && g.scroll.border === '0,0,0,0' && g.scroll.overflow.every((x) => x === 'visible'), j({ cellules: g.cellStyles[0], scroll: g.scroll }));
+    await page.close();
+  });
+
+  await withCtx('CA-36 squelette', DESK, async (c) => {
+    const page = await open(c, NOSUMMARY);
+    await calm(page, 200);
+    await page.evaluate(() => Q.toggle(Q.rows()[0]).click());
+    await page.waitForFunction(() => Q.toggle(Q.rows()[0]).getAttribute('aria-expanded') === 'false' && !Q.rows()[0].hasAttribute('data-lc-toggling'), null, { timeout: 4000 }).catch(() => undefined);
+    const collapsed = await page.evaluate(() => ({ h: Q.rows()[0].getBoundingClientRect().height, summary: Q.rows()[0].querySelector('.lc-table__card-summary')?.getBoundingClientRect().height ?? 0, expanded: Q.toggle(Q.rows()[0]).getAttribute('aria-expanded') }));
+    await page.evaluate(async () => { window.__qa.setLoading(true); await Q.raf(); await Q.raf(); });
+    await calm(page, 200);
+    const sk = await page.evaluate(() => { const tr = document.querySelector('lc-table tbody tr'); return { rows: document.querySelectorAll('lc-table tbody tr').length, h: tr?.getBoundingClientRect().height, display: tr && getComputedStyle(tr).display }; });
+    check('CA-36 une ligne de squelette a la hauteur d\'une carte repliée sans résumé (1 px près)', collapsed.expanded === 'false' && collapsed.summary === 0 && sk.rows === 3 && near(sk.h, collapsed.h, 1), j({ repliée: collapsed, squelette: sk }));
+    await page.close();
+  });
+
+  await withCtx('CA-37', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 250);
+    const sp = await lens(page);
+    const toggle = page.locator('lc-table .lc-table__row').nth(2).locator('button.lc-table__card-toggle');
+    const cardBg = () => page.evaluate(() => { const row = Q.rows()[2]; return [...Q.cells(row), row].map((el) => getComputedStyle(el).backgroundColor).join('|'); });
+    const idle = await cardBg();
+    const base = await page.evaluate(() => { const t = Q.rows()[2].querySelector('button.lc-table__card-toggle'); return { bg: getComputedStyle(t).backgroundColor, h: t.getBoundingClientRect().height, left: t.getBoundingClientRect().left, chevron: Q.r(t.querySelector('.lc-table__card-chevron')).left }; });
+    await toggle.hover();
+    const hover = await page.evaluate(() => { const t = Q.rows()[2].querySelector('button.lc-table__card-toggle'); return { bg: getComputedStyle(t).backgroundColor, left: t.getBoundingClientRect().left, chevron: Q.r(t.querySelector('.lc-table__card-chevron')).left }; });
+    check('CA-37 le bouton de repli fait au moins 44 px de haut ; au survol son fond n\'est plus transparent et sa boîte dépasse celle du chevron, à gauche, de space-2', base.h >= sp.hit && base.bg === 'rgba(0, 0, 0, 0)' && hover.bg !== 'rgba(0, 0, 0, 0)' && Math.abs(hover.chevron - hover.left - sp.s2) <= 1, j({ base, hover, space2: sp.s2 }));
+    const box = await page.locator('lc-table .lc-table__row').nth(2).boundingBox();
+    await page.mouse.move(box.x + 6, box.y + box.height - 4);
+    const onCard = await cardBg();
+    check('CA-37 pointeur sur une carte hors du bouton : la couleur de fond des cellules et de la carte ne change pas', base.h >= sp.hit && hover.bg !== 'rgba(0, 0, 0, 0)' && onCard === idle, j({ idle, onCard }));
+    await setWidth(page, 1280);
+    const rowBg = () => page.evaluate(() => [...Q.rows()[2].children].map((td) => getComputedStyle(td).backgroundColor).join('|'));
+    await page.mouse.move(2, 2);
+    const tIdle = await rowBg();
+    const cell = await page.locator('lc-table .lc-table__row').nth(2).locator('td').nth(3).boundingBox();
+    await page.mouse.move(cell.x + cell.width - 3, cell.y + cell.height - 3);
+    const tHover = await rowBg();
+    const mode = await page.evaluate(() => getComputedStyle(Q.rows()[2]).display);
+    check('CA-37 pointeur sur une ligne en tableau : la couleur de fond des cellules ne change pas', mode === 'table-row' && tIdle === tHover, j({ mode, tIdle, tHover }));
+    await page.close();
+  });
+
+  await withCtx('CA-38', DESK, async (c) => {
+    const measure = (page) => page.evaluate(() => { const wrap = document.querySelector('#qa-wrap').getBoundingClientRect(); const over = [...document.querySelectorAll('lc-table *')].filter((e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > wrap.right + 1 && e.checkVisibility()).map(Q.describe).slice(0, 4); return { display: getComputedStyle(Q.rows()[0]).display, over, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, toggle: Q.rows().filter((row) => !row.classList.contains('lc-table__row--collapsed')).map((row) => row.querySelector('button.lc-table__card-toggle').getBoundingClientRect().height) }; });
+    const page = await open(c, FORM);
+    await page.locator(rowSel).nth(2).locator('input').first().fill('y'.repeat(200));
+    await calm(page, 150);
+    const a = await measure(page);
+    check('CA-38 conteneur de 390 px, 200 caractères sans espace dans un champ : aucun débordement horizontal', a.display === 'flex' && a.over.length === 0 && a.page <= 0, j(a));
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await calm(page, 200);
+    const b = await measure(page);
+    check('CA-38 taille de texte de la page à 200 %, conteneur de 390 px : aucun débordement horizontal, bouton de repli d\'au moins 44 px de haut', b.display === 'flex' && b.over.length === 0 && b.page <= 0 && b.toggle.length >= 4 && b.toggle.every((h) => h >= 44), j(b));
+    await page.close();
+  });
+}
+
+// ---------- erreur : CA-41 à CA-46 ----------
+async function errors() {
+  await withCtx('CA-41', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 250);
+    const sp = await lens(page);
+    const read = (index) => page.evaluate((i) => { const row = Q.rows()[i], cs = getComputedStyle(row); return { display: cs.display, invalid: row.querySelectorAll('[aria-invalid="true"]').length, style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), color: cs.outlineColor, h: row.getBoundingClientRect().height }; }, index);
+    const asOpen = await read(1);
+    // Le contrôle perd aria-invalid par le script (le message sous le champ reste) : seule la hauteur due au message est neutralisée.
+    const strip = await page.evaluate(() => { const row = Q.rows()[1], el = row.querySelector('[aria-invalid="true"]'); el?.removeAttribute('aria-invalid'); return !!el; });
+    const without = await read(1);
+    await page.evaluate(() => Q.rows()[1].querySelector('input[class*="lc-input"], input').setAttribute('aria-invalid', 'true'));
+    const again = await read(1);
+    check('CA-41 carte ouverte avec un champ en erreur : outline de l\'épaisseur de border-width-thick et de la couleur de color-error', asOpen.display === 'flex' && asOpen.invalid === 1 && asOpen.style !== 'none' && near(asOpen.width, sp.thick, 0.1) && asOpen.color === sp.error, j({ asOpen, thick: sp.thick, error: sp.error }));
+    check('CA-41 l\'outline disparaît quand aria-invalid disparaît, revient avec lui, et la hauteur de la carte ne change pas', strip && without.invalid === 0 && (without.style === 'none' || without.width === 0) && again.invalid === 1 && again.style !== 'none' && near(again.h, without.h, 0.5) && near(asOpen.h, without.h, 0.5), j({ asOpen, without, again }));
+    await page.evaluate(async () => { window.__qa.setCollapsed(['r2']); await Q.raf(); await Q.raf(); });
+    await calm(page, 200);
+    const folded = await read(1);
+    check('CA-41 carte repliée avec un champ en erreur : même outline', folded.display === 'flex' && folded.invalid === 1 && folded.style !== 'none' && near(folded.width, sp.thick, 0.1) && folded.color === sp.error, j({ folded, thick: sp.thick }));
+    await page.close();
+  });
+
+  await withCtx('CA-42', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 250);
+    const count = (name) => page.getByRole('button', { name }).count();
+    const error = await count(/^Ligne 2, à corriger/), plain = await count(/^Ligne 3(?!.*à corriger)/), anyFix = await count(/à corriger/);
+    check('CA-42 la carte qui contient une erreur : son bouton de repli est trouvé par le nom « Ligne 2, à corriger » ; les autres n\'ont pas « à corriger » dans leur nom', error === 1 && plain === 1 && anyFix === 1, j({ error, plain, anyFix }));
+    await page.evaluate(async () => { window.__qa.setCollapsed(['r2']); await Q.raf(); await Q.raf(); });
+    await calm(page, 200);
+    const withSummary = await count(/^Ligne 2, à corriger.*Résumé 2$/);
+    check('CA-42 carte repliée en erreur : le nom est « Ligne 2, à corriger » suivi du résumé', withSummary === 1, j({ withSummary }));
+    await page.close();
+  });
+
+  await withCtx('CA-43', DESK, async (c) => {
+    const page = await open(c, FORM, { width: 1280 });
+    const r = await page.evaluate(() => { const o = (row) => { const cs = getComputedStyle(row); return `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}`; }; return { display: getComputedStyle(Q.rows()[1]).display, invalid: Q.rows()[1].querySelectorAll('[aria-invalid="true"]').length, error: o(Q.rows()[1]), plain: o(Q.rows()[2]) }; });
+    check('CA-43 en tableau, la ligne qui contient [aria-invalid="true"] a le même outline calculé qu\'une ligne sans erreur', r.display === 'table-row' && r.invalid === 1 && r.error === r.plain, j(r));
+    await page.close();
+  });
+
+  await withCtx('CA-44', DESK, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 250);
+    const sp = await lens(page);
+    await page.evaluate(async () => { window.__qa.addRow(); await Q.raf(); await Q.raf(); });
+    await calm(page, 250);
+    const read = () => page.evaluate(() => { const row = Q.rows()[5], cs = getComputedStyle(row); return { rows: Q.rows().length, name: row.querySelector('input').value, invalid: row.querySelectorAll('[aria-invalid="true"]').length, style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) }; });
+    const fresh = await read();
+    await page.evaluate(async () => { window.__qa.touchAll(); await Q.raf(); await Q.raf(); });
+    await calm(page, 150);
+    const touched = await read();
+    check('CA-44 une ligne ajoutée dont un champ requis est vide et jamais touché : aucun [aria-invalid="true"] et pas de contour', fresh.rows === 6 && fresh.name === '' && fresh.invalid === 0 && (fresh.style === 'none' || fresh.width === 0), j(fresh));
+    check('CA-44 après « marquer tous les champs comme touchés » : la ligne a aria-invalid et le contour (épaisseur de border-width-thick)', touched.invalid >= 1 && touched.style !== 'none' && near(touched.width, sp.thick, 0.1), j({ touched, thick: sp.thick }));
+    await page.close();
+  });
+
+  await withCtx('CA-45', { ...DESK, forcedColors: 'active' }, async (c) => {
+    const page = await open(c, FORM);
+    await calm(page, 250);
+    const r = await page.evaluate(() => { const o = (row) => getComputedStyle(row); return { forced: matchMedia('(forced-colors: active)').matches, display: o(Q.rows()[1]).display, invalid: Q.rows()[1].querySelectorAll('[aria-invalid="true"]').length, style: o(Q.rows()[1]).outlineStyle, outline: parseFloat(o(Q.rows()[1]).outlineWidth), border: parseFloat(o(Q.rows()[2]).borderTopWidth) }; });
+    check('CA-45 contrastes forcés actifs : la carte en erreur a un outline de style différent de none et d\'épaisseur strictement supérieure à l\'épaisseur de bord d\'une carte sans erreur', r.forced && r.display === 'flex' && r.invalid === 1 && r.style !== 'none' && r.outline > r.border, j(r));
+    await page.close();
+  });
+}
+
+// ---------- axe : CA-46 ----------
+async function axe() {
+  await withCtx('CA-46', DESK, async (c) => {
+    const states = [
+      ['carte ouverte', FORM, async () => { window.__qa.setError('r2', false); window.__qa.setCollapsed([]); }],
+      ['carte repliée', FORM, async () => { window.__qa.setError('r2', false); window.__qa.setCollapsed(window.__qa.keys()); }],
+      ['carte en erreur', FORM, async () => { window.__qa.setCollapsed([]); }],
+      ['chargement', FORM, async () => { window.__qa.setLoading(true); }],
+      ['vide', FORM, async () => { window.__qa.setEmpty(true); }],
+      ['tableau', FORM, async () => { window.__qa.setError('r2', false); window.__qa.setWidth(1280); }],
+      ['tableau avec un champ en erreur', FORM, async () => { window.__qa.setWidth(1280); }],
+    ];
+    for (const [label, id, prepare] of states) {
+      const page = await open(c, id);
+      await page.addScriptTag({ content: axeSource });
+      await page.evaluate(prepare);
+      await calm(page, 250);
+      const checkRows = await page.evaluate(() => ({ rows: Q.rows().length, display: Q.rows()[0] && getComputedStyle(Q.rows()[0]).display, skeleton: document.querySelectorAll('lc-table lc-skeleton').length, empty: !!document.querySelector('lc-table tbody tr:not(.lc-table__row)') }));
+      for (const theme of ['clair', 'sombre']) {
+        if (theme === 'sombre') { await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.style.colorScheme = 'dark'; }); await calm(page, 250); }
+        const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('#storybook-root'), { resultTypes: ['violations'] })).violations.map((x) => ({ id: x.id, nodes: x.nodes.length, cible: x.nodes[0]?.target?.join(' '), résumé: x.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' | ') })));
+        const reached = label === 'chargement' ? checkRows.skeleton > 0 : label === 'vide' ? checkRows.rows === 0 && checkRows.empty : label.startsWith('tableau') ? checkRows.display === 'table-row' : checkRows.display === 'flex';
+        check(`CA-46 axe, état « ${label} », thème ${theme} : aucune violation`, reached && v.length === 0, j({ atteint: reached, état: checkRows, violations: v }));
+      }
+      await page.close();
+    }
+  });
+}
+
 try {
   await presentation();
   await motion();
+  await presentationMore();
+  await keyboard();
+  await modes();
+  await drawing();
+  await errors();
+  await axe();
 } finally { await browser.close(); server.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);
