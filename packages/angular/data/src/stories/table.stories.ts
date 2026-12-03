@@ -3,7 +3,7 @@ import { fixedExample } from '@lc/storybook';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTableFooterDirective, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
 import { LcAlertComponent } from '@lionelcointot/ui-angular/feedback';
-import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
+import { LcAppShellComponent, LcPageComponent } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent } from '@lionelcointot/ui-angular/navigation';
 
 interface Order { id: number; quarter: number; week: string; orders: number; revenue: number; returns: number; status: string }
@@ -221,7 +221,7 @@ export const StickyFooter: StoryObj<FooterArgs> = {
   argTypes: footerArgTypes,
   decorators: [moduleMetadata({ imports: [LcTableComponent, LcCardTitleDirective, LcCardSummaryDirective, LcTableFooterDirective, LcAlertComponent] })],
   parameters: { controlsCheck: { stateDependent: ['cards', 'stickyHeader', 'stickyFooter'] } },
-  // Bande `lcTableFooter` sans jeton de fond : CA-6 (qa) attend ici le repli `surface-sunken`.
+  // `footerTable` porte le gabarit `lcTableFooter` ; sans fond, seule la bande du total se voit sur les lignes.
   render: (args) => ({ props: footerProps(args), template: footerTable }),
 };
 
@@ -230,7 +230,7 @@ export const StickyFooterInShell: StoryObj<FooterArgs> = {
   name: 'Sticky footer in shell',
   args: footerArgs,
   argTypes: footerArgTypes,
-  decorators: [moduleMetadata({ imports: [LcTableComponent, LcCardTitleDirective, LcCardSummaryDirective, LcTableFooterDirective, LcAlertComponent, LcAppShellComponent, LcNavItemComponent, RouterLink, RouterOutlet] })],
+  decorators: [moduleMetadata({ imports: [LcTableComponent, LcCardTitleDirective, LcCardSummaryDirective, LcTableFooterDirective, LcAlertComponent, LcAppShellComponent, LcPageComponent, LcNavItemComponent, RouterLink, RouterOutlet] })],
   parameters: { layout: 'fullscreen', controlsCheck: { stateDependent: ['cards', 'stickyHeader', 'stickyFooter'] } },
   render: (args) => ({
     props: footerProps(args),
@@ -242,7 +242,9 @@ export const StickyFooterInShell: StoryObj<FooterArgs> = {
         <li><a lcNavItem routerLink="/agenda" icon="calendar" primary>Agenda</a></li>
         <li><a lcNavItem routerLink="/reglages" icon="settings">Réglages</a></li>
       </ul>
-      ${footerTable}
+      <lc-page title="Lignes de commande">
+        ${footerTable}
+      </lc-page>
       <router-outlet />
     </lc-app-shell>`,
   }),

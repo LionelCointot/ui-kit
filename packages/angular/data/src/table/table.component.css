@@ -245,11 +245,11 @@ th[aria-sort] .lc-table__sort-icon {
   font-size: var(--lc-sys-font-size-sm);
 }
 
-/* Pied libre (`lcTableFooter`) : frère de la boîte qui défile, jamais dedans. Fond opaque : les lignes ne se voient pas dessous. */
+/* Pied libre (`lcTableFooter`) : frère de la boîte qui défile, jamais dedans. Sans fond par défaut (les lignes passent dessous quand il colle) : `--lc-table-footer-background` pour une application qui veut une bande. Aucune marge sur les côtés : ses bords sont ceux du tableau. */
 .lc-table__footer {
   margin-block-start: var(--lc-sys-space-2);
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
-  background: var(--lc-table-footer-background, var(--lc-shell-content-background, var(--lc-sys-color-surface-sunken)));
+  padding-block: var(--lc-sys-space-3);
+  background: var(--lc-table-footer-background, transparent);
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-table-footer-border-color, transparent);
 }
 
