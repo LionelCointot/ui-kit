@@ -246,6 +246,38 @@
    "erreurs de page ${…}"
   ]
  },
+ "form-errors-browser.mjs": {
+  "fixes": [
+   "CA-1 aucune erreur de page",
+   "CA-1 la classe est retirée à la fin de l'animation",
+   "CA-1 la classe lc-shake est posée pendant la secousse",
+   "CA-1 mouvement réduit : animation-name vaut none",
+   "CA-1 mouvement réduit : lcShake ne laisse ni classe ni animation",
+   "CA-1 mouvement réduit à l'envoi : aucune secousse, le focus est sur le champ, relié à son message par aria-describedby",
+   "CA-1 précondition : jetons --lc-shake-duration et --lc-shake-distance définis",
+   "CA-1 secousse : une animation, durée = --lc-shake-duration, amplitude = --lc-shake-distance, translateX seulement",
+   "CA-14 deux envois d'affilée : un seul défilement et une seule secousse",
+   "CA-2 lcShake appelé deux fois de suite (le second pendant la première secousse) : deux animationstart",
+   "CA-4 aucun défilement, aucune secousse, le focus ne bouge pas",
+   "CA-4 aucune ouverture (carte et lignes repliées comme au départ)",
+   "CA-4 formulaire valide : l'action est appelée une fois",
+   "CA-5 aucune erreur de page",
+   "CA-5 document.activeElement est le premier champ en erreur (Nom)",
+   "CA-5 en tableau large : collapsedRows n'est pas modifié, la carte du kit s'ouvre et reçoit le focus",
+   "CA-5 la carte repliée s'ouvre (expanded vrai côté application)",
+   "CA-5 la ligne de tableau en erreur (r2) s'ouvre, les lignes valides restent repliées",
+   "CA-5 seul le lc-form-field du premier champ est secoué",
+   "CA-7 la position ne bouge plus ensuite (position finale)",
+   "CA-7 le défilement a lieu après la fin de l'animation d'ouverture (aucune animation finie en cours à l'appel de scrollIntoView)",
+   "CA-7 le premier champ en erreur est centré dans la vue (± 4 px) une fois les animations finies",
+   "CA-7 précondition : carte repliée, hors de la vue avant l'envoi",
+   "CA-8 précondition : le champ quitté est invalide et touché (aria-invalid)",
+   "CA-8 quitter un champ invalide : ni secousse, ni défilement, ni ouverture de ligne"
+  ],
+  "dynamiques": [
+   "${…} : exception"
+  ]
+ },
  "indicators-browser.mjs": {
   "fixes": [
    "CA-3 D-21 mouvement réduit : aucune cascade",
@@ -476,7 +508,7 @@
    "CA-C8 le message disparaît à la saisie, à l'ajout et au retrait",
    "CA-C8 le message est sous le rectangle",
    "CA-C8 message sous le rectangle en role=alert avec nom et raison ; rejected émis",
-   "CA-C8 refus : secousse en transform, durée --lc-message-composer-shake-duration, amplitude --lc-message-composer-shake-distance",
+   "CA-C8 refus : secousse en transform, durée --lc-shake-duration, amplitude --lc-shake-distance",
    "CA-C8 réduction des animations : durée nulle (getAnimations), message affiché",
    "CA-C8 un message par raison (type et count) dans un seul role=alert",
    "CA-C9 sending : aria-disabled=true, aria-busy, le focus reste sur l'envoi",

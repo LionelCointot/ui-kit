@@ -349,9 +349,9 @@ async function files() {
     // CA-C8 : refus.
     await reset(page);
     await page.evaluate(() => { window.__t = []; });
-    const t8 = await page.evaluate(() => ({ dur: Q.ms('--lc-message-composer-shake-duration'), dist: Q.px('--lc-message-composer-shake-distance') }));
+    const t8 = await page.evaluate(() => ({ dur: Q.ms('--lc-shake-duration'), dist: Q.px('--lc-shake-distance') }));
     const sh = await page.evaluate(async () => { const dt = Q.dt([Q.file('x.txt', { type: 'text/plain' })]); Q.fire(Q.ta(), 'drop', dt); await Q.raf(); const a = Q.host().getAnimations({ subtree: true }).concat(Q.host().parentElement.getAnimations()).filter((x) => (x.transitionProperty ?? x.animationName) !== undefined && /transform|shake/i.test(x.transitionProperty ?? x.animationName)); const tg = a[0]?.effect.target; let max = 0; const d = a[0]?.effect.getComputedTiming().duration; if (a[0]) for (let ms = 0; ms <= d; ms += d / 40) { a[0].pause(); a[0].currentTime = ms; max = Math.max(max, Math.abs(new DOMMatrix(getComputedStyle(tg).transform).m41)); } return { n: a.length, d, max, al: Q.alert()?.getAttribute('role'), text: Q.alert()?.textContent }; });
-    check('CA-C8 refus : secousse en transform, durée --lc-message-composer-shake-duration, amplitude --lc-message-composer-shake-distance', sh.n > 0 && near(sh.d, t8.dur, 0.5) && near(sh.max, t8.dist, 0.6), JSON.stringify({ sh, t8 }));
+    check('CA-C8 refus : secousse en transform, durée --lc-shake-duration, amplitude --lc-shake-distance', sh.n > 0 && near(sh.d, t8.dur, 0.5) && near(sh.max, t8.dist, 0.6), JSON.stringify({ sh, t8 }));
     check('CA-C8 message sous le rectangle en role=alert avec nom et raison ; rejected émis', sh.al === 'alert' && /x\.txt/.test(sh.text) && (await ev(page, 'rejected')).length === 1, JSON.stringify(sh));
     const below = await page.evaluate(() => Q.alert().getBoundingClientRect().top >= Q.rect().getBoundingClientRect().bottom - 0.5);
     check('CA-C8 le message est sous le rectangle', below);

@@ -281,7 +281,7 @@ describe('LcMessageComposerComponent : pièces jointes', () => {
       expect(alert.textContent).toContain('b.png');
       expect(alert.querySelector('script')).toBeNull();
       expect(host.refused[0].map((r) => r.reason).sort()).toEqual(['count', 'type']);
-      expect(box.classList.contains('lc-message-composer__box--shake')).toBe(true);
+      expect(box.classList.contains('lc-shake')).toBe(true); // secousse commune (erreur-de-formulaire CA-3)
     });
 
     it('le refus par type dit quels fichiers sont acceptés, ou reprend acceptLabel', async () => {

@@ -60,7 +60,7 @@ describe('@keyframes, .animate( et getAnimations hors des emplacements autorisé
     'src/lib/spinner/spinner.component.css': ['lc-spinner-spin', 'lc-spinner-pulse'], // boucle de chargement
     'src/lib/button/button.component.css': ['lc-button-spin'], // bouton en chargement
     'feedback/src/progress-bar/progress-bar.component.css': ['lc-progress-slide'], // bande indéterminée, gardée
-    'forms/src/message-composer/message-composer.component.css': ['lc-message-composer-spin', 'lc-message-composer-slide', 'lc-message-composer-shake'], // bande indéterminée, rotation d'envoi et secousse de refus, gardées (la barre de progression passe par lcFill)
+    'forms/src/message-composer/message-composer.component.css': ['lc-message-composer-spin', 'lc-message-composer-slide'], // bande indéterminée et rotation d'envoi, gardées (la barre de progression passe par lcFill) ; la secousse de refus est la secousse commune lc-shake (erreur-de-formulaire CA-3)
     'forms/src/file-upload/file-upload.component.css': ['lc-file-upload-slide'], // bande indéterminée, gardée
     'data/src/data-table/column-filter.component.css': ['lc-column-filter-spin'], // indicateur de chargement
     'styles/ui-angular.css': ['lc-truncate-scroll'], // défilement du texte tronqué au survol (T12)
