@@ -32,7 +32,11 @@ describe('LcAppShellComponent : contenu projeté de l\'en-tête quand le titre e
     return { content, scrollTo };
   }
 
-  afterEach(() => Reflect.deleteProperty(window, 'scrollY'));
+  const originalScrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+  afterEach(() => {
+    if (originalScrollY) Object.defineProperty(window, 'scrollY', originalScrollY);
+    else Reflect.deleteProperty(window, 'scrollY');
+  });
 
   it('téléphone : masqué et inerte quand le titre est affiché, de retour en haut', async () => {
     const { content, scrollTo } = await setup(true);
