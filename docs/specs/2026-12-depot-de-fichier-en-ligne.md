@@ -52,7 +52,7 @@ Une personne doit fournir plusieurs fichiers attendus : elle voit ce qui manque,
 - Il réutilise `filterFiles` et `fileSizeText` de `forms/src/shared/` et n'importe ni `file-upload/` ni un autre point d'entrée. Aucun code de `lc-file-upload` n'est recopié.
 - Il rend **une ligne** : état, nom de l'emplacement, fichier, actions ; dessous, la raison du refus. Pas de zone de dépôt, pas de liste, ni cadre ni trait.
 - Ce n'est pas un contrôle de formulaire : l'application tient le fichier, comme pour `lc-file-upload`.
-- Une icône ajoutée au jeu par défaut du kit : `circle-minus` (`packages/angular/src/lib/icon/default-icons.ts`, `icon-catalog.ts`, `icon-labels.ts`), de la même source que les autres ; le jeu a `circle-alert`, `circle-check`, `circle-dashed`, `circle-x`, `minus`, mais pas celle du dessin. Les autres icônes citées en 5.4 existent.
+- Une icône ajoutée au jeu par défaut du kit : `circle-minus` (Lucide, comme les autres) : le fichier `default-icons.ts` est généré par `tools/generate-icons.mjs`, on ajoute le nom à sa liste et on régénère, sans modifier le fichier à la main ; le jeu a `circle-alert`, `circle-check`, `circle-dashed`, `circle-x`, `minus`, mais pas celle du dessin. Les autres icônes citées en 5.4 existent.
 - Classes des parties (contrat des tests) : `lc-file-slot__row`, `__status`, `__label`, `__file`, `__actions`, `__message`.
 
 ### 5.2 Modèle de données
