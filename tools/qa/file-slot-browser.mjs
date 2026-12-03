@@ -56,6 +56,7 @@ const measure = (page) => page.evaluate(() => {
     doc: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     rows: [...document.querySelectorAll('lc-file-slot')].map((h) => ({
       host: R(h), scroll: h.scrollWidth <= h.clientWidth,
+      choose: R(h.querySelector('.lc-file-slot__actions button')),
       ...Object.fromEntries(['status', 'label', 'file', 'actions', 'message'].map((p) => [p, R(h.querySelector(`.lc-file-slot__${p}`))])),
       outside: [...h.querySelectorAll('*')].filter((e) => !e.matches('input[type="file"]')).filter((e) => { const b = e.getBoundingClientRect(); const hb = h.getBoundingClientRect(); return (b.width || b.height) && (b.left < hb.left - 0.5 || b.right > hb.right + 0.5); }).map((e) => e.className || e.tagName),
       offscreen: [...h.querySelectorAll('button')].filter((b) => { const x = b.getBoundingClientRect(); return x.left < 0 || x.right > innerWidth; }).length,
@@ -81,7 +82,7 @@ function narrow(m, tag) { // CA-16 : pile verticale
   const bad = [];
   m.rows.forEach((r, i) => {
     if (!r.status || !r.actions) { bad.push(`ligne ${i} : partie absente`); return; }
-    if (Math.abs(r.status.t - r.actions.t) > 4) bad.push(`ligne ${i} : état ${r.status.t} / actions ${r.actions.t}`);
+    if (!r.choose || Math.abs(r.status.cy - r.choose.cy) > 4) bad.push(`ligne ${i} : centre de l'état ${r.status.cy} / du bouton de choix ${r.choose?.cy}`);
     if (r.label.t < r.status.b - 0.5) bad.push(`ligne ${i} : label ${r.label.t} < bas de l'état ${r.status.b}`);
     if (r.file.t < r.label.b - 0.5) bad.push(`ligne ${i} : fichier ${r.file.t} < bas du label ${r.label.b}`);
     if (r.message) {
@@ -147,7 +148,7 @@ async function style() {
     const isWide = w >= 768;
     const layout = (m, tag) => (isWide ? wide(m, tag) : narrow(m, tag));
     await patch(page, { width: w, slots: PAIR });
-    layout(await measure(page), `CA-${isWide ? 15 : 16} ${w} px : ${isWide ? 'une ligne, colonnes alignées, message sous le nom' : 'pile verticale, message sous le fichier'}`);
+    layout(await measure(page), `CA-${isWide ? 15 : 16} ${w} px : ${isWide ? 'une ligne, colonnes alignées, message sous le nom' : 'pile verticale (état et bouton de choix centrés l’un sur l’autre), message sous le fichier'}`);
     await patch(page, { slots: PAIR_LONG });
     layout(await measure(page), `CA-${isWide ? 15 : 16} ${w} px, noms de 80 caractères sans espace : rien ne déborde, boutons dans la fenêtre`);
     await patch(page, { slots: MULTI_LONG });
