@@ -273,12 +273,14 @@ export class LcTableComponent<T> {
     const keys = this.rows().map((row) => keyOf(row));
     if (new Set(keys).size !== keys.length) console.warn('lc-table: `trackBy` renvoie deux fois la même clé, la sélection et le repli sont ambigus.');
   });
-  /** Avec `cards` : `groupBy` et `footer` n'ont pas de dessin en cartes, ils sont ignorés ; le titre manque ; une seconde `lcCardAction`. Un avertissement par cause. */
+  /** Avec `cards` : `groupBy` et `footer` n'ont pas de dessin en cartes, ils sont ignorés ; le titre manque ; une seconde `lcCardAction` ; `sticky: 'start'` ou un `align` autre que `end` sur la colonne d'action. Un avertissement par cause. */
   private readonly warnCardsUsage = effect(() => {
     if (!isDevMode() || !this.cards()) return;
     if (this.groupBy()) console.warn('lc-table: `groupBy` est ignoré avec `cards`.');
     if (this.footer()) console.warn('lc-table: `footer` est ignoré avec `cards`.');
     if (this.cardActions().length > 1) console.warn('lc-table: une seule `lcCardAction` est prise en compte, les suivantes sont ignorées.');
+    const action = this.actionCell()?.column;
+    if (action && (action.sticky === 'start' || (action.align && action.align !== 'end'))) console.warn('lc-table: la colonne d\'action de `cards` est toujours collante en fin et alignée en fin : `sticky` et `align` y sont ignorés.');
     if (!this.cardTitle()) console.warn('lc-table: `cards` attend un gabarit `lcCardTitle` : sans lui le bouton de repli n\'a pas de nom.');
   });
   protected readonly usedFooter = computed(() => (this.cards() ? undefined : this.footer()));
@@ -308,7 +310,8 @@ export class LcTableComponent<T> {
     const column = cell && this.columns().find((candidate) => candidate.id === cell.lcCell());
     return cell && column ? { template: cell.template, column } : undefined;
   });
-  /** Colonnes dessinées (titres et cellules). Avec `cards` et `lcCardAction` : la colonne d'action en dernier, collante en fin et calée en fin (D14) ; sinon `columns` tel quel. */
+  /** Colonnes dessinées (titres et cellules). Avec `cards` et `lcCardAction` : la colonne d'action en dernier, collante en fin et calée en fin (D14) ; sinon `columns` tel quel.
+   * Les boucles du pied et des groupes lisent `columns()` : elles sont inertes avec `cards`. Le gabarit `lcCell` de l'action reçoit en `column` cette copie (`sticky: 'end'`, `align: 'end'`), pas l'objet de l'application. */
   protected readonly renderedColumns = computed(() => {
     const action = this.cards() ? this.actionCell()?.column : undefined;
     const columns = this.columns();

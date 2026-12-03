@@ -44,8 +44,15 @@
     padding-block: var(--_cell-padding-block);
   }
 
-  :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
-    background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+  @media (hover: hover) {
+    :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
+      background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+    }
+  }
+
+  /* Colonne collante de fin (l'action) : un filet sur son bord de début la sépare des champs qui défilent dessous. */
+  :host(.lc-table--cards) .lc-table__cell--sticky-end {
+    border-inline-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   }
 }
 
@@ -142,8 +149,10 @@
   }
 
   /* Pas de fond de survol : ni sur la carte ni sur ses cellules. */
-  :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
-    background-color: transparent;
+  @media (hover: hover) {
+    :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
+      background-color: transparent;
+    }
   }
 
   @media (forced-colors: active) {

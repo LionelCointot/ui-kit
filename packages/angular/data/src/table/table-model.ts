@@ -14,7 +14,7 @@ export interface LcColumnBase<T> {
   /** Défaut 'end' pour money, percent, number et integer, sinon 'start'. */
   readonly align?: 'start' | 'center' | 'end';
   readonly sortable?: boolean;
-  /** Largeur CSS, ex. '8rem'. */
+  /** Largeur CSS, ex. '8rem'. Avec `cards` de `lc-table`, c'est la largeur du champ : `flex-basis` en cartes, largeur minimale en tableau. */
   readonly width?: string;
 }
 
