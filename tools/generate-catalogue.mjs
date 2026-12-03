@@ -178,7 +178,7 @@ async function build() {
   const { baseValues } = await import(pathToFileURL(path.join(ROOT, 'packages/tokens/theme/index.js')).href);
   const components = JSON.parse(readFileSync(path.join(ROOT, 'packages/tokens/src/components/motion.tokens.json'), 'utf8'));
   // Tokens supprimés ou renommés : note écrite à la main, ajoutée telle quelle à la fin du catalogue.
-  return renderCatalogue(version, entryPoints) + renderMotionTokens(baseValues('default'), components) + '\n' + readFileSync(path.join(ROOT, 'tools', 'catalogue-motion-v2.md'), 'utf8');
+  return renderCatalogue(version, entryPoints) + renderMotionTokens(baseValues('default'), components) + '\n' + readFileSync(path.join(ROOT, 'tools', 'catalogue-motion-v2.md'), 'utf8') + readFileSync(path.join(ROOT, 'tools', 'catalogue-shell-header.md'), 'utf8');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

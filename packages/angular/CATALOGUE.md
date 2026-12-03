@@ -258,3 +258,11 @@ Valeurs qui changent par héritage des rôles (le nom du jeton composant ne boug
 - `lcShake(element)` (principal) et la classe `lc-shake` : secousse horizontale commune (`--lc-shake-duration`, `--lc-shake-distance`), aucune animation sous `prefers-reduced-motion: reduce` ; rejouable, retirée à la fin. `lc-message-composer` l'emploie pour un fichier refusé.
 - `LcFormErrorsDirective` (`form[formRoot]`, point d'entrée `forms`) : à un envoi refusé (après validateurs asynchrones et erreurs du serveur), ouvre ce qui est replié, donne le focus au premier champ en erreur visible, le centre dans la vue et le secoue. Rien à la sortie d'un champ. `lcRevealFirstError(racine, { injector })` (principal) fait la même chose sans `<form>`.
 - Contrat avec les conteneurs : l'événement DOM `LC_REVEAL_ERROR` (`'lc-reveal-error'`, détail `LcRevealErrorDetail` : `primary`, `opened`) part de chaque champ `aria-invalid="true"` ; `lc-card` (`collapsible`), `lc-disclosure` (en accordéon, seulement pour la première erreur) et `lc-table` (présentation `cards`) s'ouvrent, mettent `opened` à vrai et ne coupent pas la propagation.
+
+## Couleurs de l'en-tête de `lc-app-shell` (propriétés CSS données par le thème)
+
+Jetons `shell.header-*` du fichier de thème de l'application, émis par `lc-tokens build` ; le kit ne leur donne pas de valeur, sauf au fond. Détail : JSDoc de `lc-app-shell`, ADR 0014.
+- `--lc-shell-header-background` : fond de l'en-tête et de la barre de page.
+- `--lc-shell-header-color` : texte et icônes ; sa présence active la portée de couleurs locale de l'en-tête et de la barre de page (surfaces, texte, filets, anneau de focus déduits du fond et du texte) ; sans elle, rien ne change ; sans effet en contrastes forcés.
+- `--lc-shell-header-accent` : fond du bouton plein de l'en-tête (défaut : l'accent de la page).
+- `--lc-shell-header-on-accent` : texte sur cet accent (défaut : celui de la page).

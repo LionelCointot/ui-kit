@@ -1307,3 +1307,71 @@ lc-form-field [lcSuffix] {
     margin-inline-end: calc((var(--lc-sys-control-height-sm) - var(--lc-sys-icon-size-sm)) / -2);
   }
 }
+
+/* lc-scope:start */
+/*
+ * Portée de couleurs locale de l'en-tête et de la barre de page de lc-app-shell (ADR 0014, docs/specs/2026-12-cadre-couleurs-d-entete.md).
+ * Déclencheur : `--lc-shell-header-color`, que le kit ne déclare pas. Sans lui chaque déclaration retombe sur l'alias de la page (`--_page-*`) et `color` reste hérité : rien ne change.
+ * Spécificité nulle (`:where()`) : une feuille d'application qui redéfinit déjà ces rôles sur l'en-tête garde la main. Pas de portée en contrastes forcés.
+ * Liste fermée des jetons de composant lus dans l'en-tête (`input`) : un jeton de couleur de plus, ou un composant de plus, s'y ajoute (ADR 0014, règle 5).
+ */
+@media (forced-colors: none) {
+  /* Rôles de la page copiés sur l'hôte (une propriété ne peut pas se référencer elle-même) ; forces des mélanges (outil : packages/tokens/lib/scope-mix.mjs). */
+  :where(lc-app-shell) {
+    --_mix-sunken: 12%;
+    --_mix-muted: 15%;
+    --_mix-subtle: 30%;
+    --_mix-border: 25%;
+    --_mix-border-strong: 65%;
+    --_page-surface: var(--lc-sys-color-surface);
+    --_page-surface-raised: var(--lc-sys-color-surface-raised);
+    --_page-surface-sunken: var(--lc-sys-color-surface-sunken);
+    --_page-on-surface: var(--lc-sys-color-on-surface);
+    --_page-on-surface-muted: var(--lc-sys-color-on-surface-muted);
+    --_page-on-surface-subtle: var(--lc-sys-color-on-surface-subtle);
+    --_page-border: var(--lc-sys-color-border);
+    --_page-line: var(--lc-sys-color-line);
+    --_page-border-strong: var(--lc-sys-color-border-strong);
+    --_page-primary: var(--lc-sys-color-primary);
+    --_page-primary-container: var(--lc-sys-color-primary-container);
+    --_page-on-primary: var(--lc-sys-color-on-primary);
+    --_page-on-primary-container: var(--lc-sys-color-on-primary-container);
+    --_page-focus-ring: var(--lc-sys-color-focus-ring);
+    --_page-input-background: var(--lc-input-background);
+    --_page-input-border: var(--lc-input-border);
+    --_page-input-border-invalid: var(--lc-input-border-invalid);
+
+    /* Teintes : invalides tant que `--lc-shell-header-color` manque. Le fond et l'accent passent par un mélange à 0 % vers le texte (calc(… * 0), sans pourcentage écrit) pour dépendre du déclencheur sans changer de valeur. */
+    --_t-fg: var(--lc-shell-header-color);
+    --_t-surface: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+    --_t-sunken: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-sunken));
+    --_t-muted: color-mix(in srgb, var(--_t-fg), var(--lc-shell-header-background) var(--_mix-muted));
+    --_t-subtle: color-mix(in srgb, var(--_t-fg), var(--lc-shell-header-background) var(--_mix-subtle));
+    --_t-border: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-border));
+    --_t-border-strong: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-border-strong));
+    --_t-primary: color-mix(in srgb, var(--lc-shell-header-accent, var(--_page-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+    --_t-on-primary: color-mix(in srgb, var(--lc-shell-header-on-accent, var(--_page-on-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+  }
+
+  :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar) {
+    --lc-sys-color-surface: var(--_t-surface, var(--_page-surface));
+    --lc-sys-color-surface-raised: var(--_t-surface, var(--_page-surface-raised));
+    --lc-sys-color-surface-sunken: var(--_t-sunken, var(--_page-surface-sunken));
+    --lc-sys-color-on-surface: var(--_t-fg, var(--_page-on-surface));
+    --lc-sys-color-on-surface-muted: var(--_t-muted, var(--_page-on-surface-muted));
+    --lc-sys-color-on-surface-subtle: var(--_t-subtle, var(--_page-on-surface-subtle));
+    --lc-sys-color-border: var(--_t-border, var(--_page-border));
+    --lc-sys-color-line: var(--_t-border, var(--_page-line));
+    --lc-sys-color-border-strong: var(--_t-border-strong, var(--_page-border-strong));
+    --lc-sys-color-primary: var(--_t-primary, var(--_page-primary));
+    --lc-sys-color-primary-container: var(--_t-primary, var(--_page-primary-container));
+    --lc-sys-color-on-primary: var(--_t-on-primary, var(--_page-on-primary));
+    --lc-sys-color-on-primary-container: var(--_t-on-primary, var(--_page-on-primary-container));
+    --lc-sys-color-focus-ring: var(--_t-fg, var(--_page-focus-ring));
+    --lc-input-background: var(--_t-surface, var(--_page-input-background));
+    --lc-input-border: var(--_t-border-strong, var(--_page-input-border));
+    --lc-input-border-invalid: var(--_page-input-border-invalid);
+    color: var(--_t-fg);
+  }
+}
+/* lc-scope:end */
