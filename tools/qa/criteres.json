@@ -1422,7 +1422,13 @@
    "CA-57 en tableau, bouton ${…}, ligne ${…}${…} : le milieu vertical du bouton est celui du champ (1 px près)",
    "CA-57 menu ${…} : un clic sur le déclencheur seul ouvre le menu, ses deux items sont visibles et reçoivent le clic",
    "CA-57 menu ${…} : un clic sur un item produit son effet",
-   "CA-57 à 900 px (précondition, bouton ${…}) : présentation tableau, trois lignes, la cellule d'action est collante, la ligne 2 est plus haute que la ligne 1 (message d'erreur)"
+   "CA-57 à 900 px (précondition, bouton ${…}) : présentation tableau, trois lignes, la cellule d'action est collante, la ligne 2 est plus haute que la ligne 1 (message d'erreur)",
+   "CA-58 ${…} (précondition) : présentation tableau, bouton mesuré, ${…}",
+   "CA-58 ${…} : chaque autre colonne est au moins aussi large que sa largeur déclarée (1 px près)",
+   "CA-58 ${…} : la colonne d'action mesure le bouton plus space-2 de chaque côté plus le filet (2 px près)",
+   "CA-58 ${…} : la somme des largeurs des colonnes égale la largeur du tableau (2 px près)",
+   "CA-58 ${…} : le bouton reste en face du champ (1 px près)",
+   "CA-58 ${…} : pas de vide entre le dernier champ et le bouton d'action plus grand que les marges des cellules"
   ]
  },
  "table-snap-browser.mjs": {

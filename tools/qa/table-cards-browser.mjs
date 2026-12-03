@@ -1,4 +1,4 @@
-// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-57.
+// Acceptation navigateur de docs/specs/2026-12-cartes-repliables-dans-le-tableau.md : T0a (le mouvement) CA-3, CA-15 à CA-25 ; T0b (le reste) CA-2, CA-4 à CA-10, CA-12 à CA-14, CA-26 à CA-38, CA-41 à CA-46, CA-50 à CA-58.
 //   node tools/qa/table-cards-browser.mjs        (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction)
 // Stories : QA/Data/Table cards (Acceptance, Collapsed : harnais du mouvement ; Form, Select, NoCards, NoSummary : harnais riche, voir son commentaire pour `window.__qa` ; ActionNotLast, ActionNone : harnais de CA-55, six colonnes de 12rem, action déclarée en deuxième ; WidthMinimum, WidthMinimumNoCards : le même avec des champs de saisie, CA-56 ; ActionSmall, ActionMedium, ActionMenu : harnais de CA-57, action seule petite, moyenne, menu).
 // Écrit AVANT le code : rouge attendu tant que le mode `cards` n'existe pas. Seul prise sur le DOM : le contrat de structure de la spec (5.3) ; les éléments du harnais (`.title`, `#qa-card`) sont les siens.
@@ -1095,6 +1095,42 @@ async function smallAction() {
   }
 }
 
+// ---------- colonne d'action étroite : CA-58 (D17) ----------
+async function actionWidth() {
+  /** Table à `width` px : largeurs des colonnes, de la colonne d'action, du bouton, du filet, de l'espace `space-2`, défilement, écart champ-action. */
+  const measure = async (c, width) => {
+    const page = await open(c, SMALL, { width });
+    const m = await page.evaluate(async () => {
+      await Q.raf();
+      const sc = Q.scroll(), table = sc.querySelector('table'), ths = [...table.querySelectorAll('thead th')], row = Q.rows()[0];
+      const td = row.querySelector('td.lc-table__cell--card-action'), btn = Q.r(td?.querySelector('button')), tds = [...row.children].filter((x) => getComputedStyle(x).display !== 'none');
+      const last = tds.at(-2), lastField = Q.r(last?.querySelector('input'));
+      return {
+        thead: getComputedStyle(table.querySelector('thead')).display, scrolls: sc.scrollWidth > sc.clientWidth, table: table.getBoundingClientRect().width,
+        cols: ths.map((t) => t.getBoundingClientRect().width), action: ths.at(-1).getBoundingClientRect().width, btn: btn?.w, space2: Q.len('--lc-sys-space-2'),
+        rule: parseFloat(getComputedStyle(td).borderInlineStartWidth), rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        pad: parseFloat(getComputedStyle(last).paddingInlineEnd) + parseFloat(getComputedStyle(td).paddingInlineStart),
+        gap: btn?.left - lastField?.right, btnCy: btn?.cy, fieldCy: Q.r(row.querySelector('input'))?.cy,
+      };
+    });
+    await page.close();
+    return m;
+  };
+  await withCtx('CA-58', DESK, async (c) => {
+    for (const [label, width, scrolls] of [['zone qui défile (810 px)', 810, true], ['tableau plus large que les largeurs déclarées (1 600 px)', 1600, false]]) {
+      const m = await measure(c, width), want = m.btn + 2 * m.space2 + m.rule, declared = 16 * m.rem;
+      check(`CA-58 ${label} (précondition) : présentation tableau, bouton mesuré, ${scrolls ? 'la zone défile' : 'la zone ne défile pas'}`, m.thead !== 'none' && m.btn > 0 && m.scrolls === scrolls && m.cols.length === 5, j(m));
+      check(`CA-58 ${label} : la colonne d'action mesure le bouton plus space-2 de chaque côté plus le filet (2 px près)`, near(m.action, want, 2), j({ action: m.action, bouton: m.btn, space2: m.space2, filet: m.rule, attendu: want }));
+      if (!scrolls) {
+        check(`CA-58 ${label} : chaque autre colonne est au moins aussi large que sa largeur déclarée (1 px près)`, m.cols.slice(1, 4).every((w) => w >= declared - 1), j({ cols: m.cols, declared }));
+        check(`CA-58 ${label} : la somme des largeurs des colonnes égale la largeur du tableau (2 px près)`, near(m.cols.reduce((a, b) => a + b, 0), m.table, 2), j({ cols: m.cols, table: m.table }));
+        check(`CA-58 ${label} : pas de vide entre le dernier champ et le bouton d'action plus grand que les marges des cellules`, m.gap <= m.pad + m.space2 + m.rule + 2, j({ gap: m.gap, marges: m.pad, space2: m.space2 }));
+      }
+      check(`CA-58 ${label} : le bouton reste en face du champ (1 px près)`, near(m.btnCy, m.fieldCy), j({ bouton: m.btnCy, champ: m.fieldCy }));
+    }
+  });
+}
+
 try {
   await presentation();
   await motion();
@@ -1107,6 +1143,7 @@ try {
   await actionAtEnd();
   await widthMinimum();
   await smallAction();
+  await actionWidth();
 } finally { await browser.close(); server.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);
