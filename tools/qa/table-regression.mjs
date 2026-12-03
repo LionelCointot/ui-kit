@@ -2,7 +2,7 @@
 //   node tools/qa/table-regression.mjs <Storybook construit de main> <Storybook construit de la branche>      (ex. dist/storybook de chaque arbre, après `npm run build-storybook`)
 // Les stories sont prises dans `index.json` de main (titres Data/Table, Data/Data table, Data/Tree table) ; chacune doit exister dans la branche. Mouvement réduit, 1 280 px, attente d'un état calme.
 // Comparé, pour chaque hôte `lc-table`, `lc-data-table`, `lc-tree-table` de la story : son `outerHTML` (attributs d'Angular et identifiants générés neutralisés) et les styles calculés (toutes les propriétés) d'une cellule d'en-tête
-// (premier `th`), d'une cellule de données (premier `td` du corps) et de `.lc-table__scroll`. KO : écart, story absente de l'une des deux, hôte absent, erreur de page, ou aucune story comparée. Sortie jointe à la demande de fusion.
+// (premier `th`) ; les nœuds commentaire sont retirés avant la comparaison du HTML, tous les écarts d'un hôte sont affichés, d'une cellule de données (premier `td` du corps) et de `.lc-table__scroll`. KO : écart, story absente de l'une des deux, hôte absent, erreur de page, ou aucune story comparée. Sortie jointe à la demande de fusion.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { staticServer } from './static-server.mjs';
@@ -24,7 +24,11 @@ const SNAPSHOT = () => {
   const styles = (el) => { if (!el) return null; const cs = getComputedStyle(el), out = {}; for (const name of cs) out[name] = cs.getPropertyValue(name); return out; };
   const hosts = [...document.querySelectorAll('#storybook-root lc-table, #storybook-root lc-data-table, #storybook-root lc-tree-table')];
   return hosts.map((host) => {
-    let html = host.outerHTML;
+    // Les commentaires `<!---->` sont des ancres des blocs @if : sans boîte, sans effet sur les sélecteurs (CA-48, amendement du 2026-12-03).
+    const clone = host.cloneNode(true);
+    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_COMMENT);
+    for (const node of [...(function* () { while (walker.nextNode()) yield walker.currentNode; })()]) node.remove();
+    let html = clone.outerHTML;
     const ids = [...new Set([host, ...host.querySelectorAll('[id]')].map((e) => e.id).filter((id) => /\d/.test(id)))].sort((a, b) => b.length - a.length);
     ids.forEach((id, k) => { html = html.split(id).join(`ID${k}`); });
     html = html.replace(/\s(?:_ngcontent|_nghost)-[\w-]+=""/g, '').replace(/\sng-version="[^"]*"/g, '').replace(/\sng-reflect-[\w-]+="[^"]*"/g, '');
@@ -46,7 +50,16 @@ async function snapshot(server, id) {
   } finally { await context.close(); }
 }
 
-const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `à l'index ${i} : « ${a.slice(Math.max(0, i - 40), i + 60)} » contre « ${b.slice(Math.max(0, i - 40), i + 60)} »`; };
+/** Tous les écarts HTML, balise par balise (plus longue suite commune), en « - main » / « + branche ». */
+const allDiffs = (a, b) => {
+  const x = a.split(/(?<=>)/), y = b.split(/(?<=>)/), w = y.length + 1, t = new Uint32Array((x.length + 1) * w);
+  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) t[i * w + j] = x[i] === y[j] ? t[(i + 1) * w + j + 1] + 1 : Math.max(t[(i + 1) * w + j], t[i * w + j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < x.length || j < y.length) {
+    if (i < x.length && j < y.length && x[i] === y[j]) { i++; j++; } else if (j < y.length && (i === x.length || t[i * w + j + 1] >= t[(i + 1) * w + j])) out.push(`+ ${y[j++].slice(0, 160)}`); else out.push(`- ${x[i++].slice(0, 160)}`);
+  }
+  return out;
+};
 const diffStyles = (a, b) => (a === null || b === null ? (a === b ? [] : ['présent d\'un seul côté']) : Object.keys({ ...a, ...b }).filter((k) => a[k] !== b[k]).map((k) => `${k} : ${a[k]} contre ${b[k]}`));
 
 let failures = 0, compared = 0, hostsCompared = 0;
@@ -63,7 +76,7 @@ try {
       if (!other) return;
       hostsCompared += 1;
       if (host.tag !== other.tag) problems.push(`hôte ${k} : ${host.tag} contre ${other.tag}`);
-      if (host.html !== other.html) problems.push(`hôte ${k} (${host.tag}) HTML ${firstDiff(host.html, other.html)}`);
+      if (host.html !== other.html) problems.push(`hôte ${k} (${host.tag}) HTML, ${allDiffs(host.html, other.html).length} écart(s) : ${allDiffs(host.html, other.html).join(' ')}`);
       for (const part of ['head', 'cell', 'scroll']) { const d = diffStyles(host[part], other[part]); if (d.length) problems.push(`hôte ${k} styles ${part} : ${d.slice(0, 5).join(' ; ')}${d.length > 5 ? ` (+${d.length - 5})` : ''}`); }
     });
     compared += 1;

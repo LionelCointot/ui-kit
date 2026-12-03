@@ -182,6 +182,7 @@ describe('lc-table cards : entrées ignorées et avertissements (CA-39, CA-40)',
 
   it('CA-39 (T4b) : une colonne d\'action déclarée sticky: start ou align: center donne un avertissement ; sans ces valeurs, ou avec align: end, aucun', async () => {
     const actionWarnings = async (column: Partial<LcTableColumn<Item>>) => {
+      vi.restoreAllMocks(); // `config` réarme l'espion à chaque appel : sans cela les avertissements s'accumulent d'un cas à l'autre
       const { warnings } = await config((host) => host.actionColumn.set(column));
       return warnings().filter((message) => /action/i.test(message));
     };
