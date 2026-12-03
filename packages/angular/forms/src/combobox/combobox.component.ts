@@ -523,6 +523,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
       this.query.set('');
       this.selectionChange.emit(next);
     }
+    // Le panneau peut être déjà fermé (Entrée après Échap) : `closePanel` n'annulerait alors pas la recherche.
     this.cancelPending();
     if (this.status() === 'loading') this.status.set('idle');
     this.closePanel();
