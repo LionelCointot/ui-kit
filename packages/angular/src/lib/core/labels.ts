@@ -16,6 +16,9 @@ export interface LcLabels {
   readonly backTo: (title: string) => string;
   readonly openNavigation: string;
   readonly closeNavigation: string;
+  /** Menu latéral : nom du bouton qui ouvre les sous-rubriques d'une rubrique, et de la ligne qui revient au niveau précédent (`name` : la rubrique, ou le niveau affiché). */
+  readonly navSubItemsOf: (name: string) => string;
+  readonly navBackFrom: (name: string) => string;
   /** Barre d'onglets de `lc-app-shell` : nom du repère de navigation et onglet qui ouvre le tiroir. */
   readonly primaryNavigation: string;
   readonly moreNavigation: string;
@@ -660,6 +663,8 @@ export const LC_LABELS_FR: LcLabels = {
   backTo: (title) => `Retour à ${title}`,
   openNavigation: 'Ouvrir la navigation',
   closeNavigation: 'Fermer la navigation',
+  navSubItemsOf: (name) => `Sous-rubriques de ${name}`,
+  navBackFrom: (name) => `${name}, retour au niveau précédent`,
   primaryNavigation: 'Navigation principale',
   moreNavigation: 'Plus',
   other: 'Autres',
@@ -913,6 +918,8 @@ export const LC_LABELS_EN: LcLabels = {
   backTo: (title) => `Back to ${title}`,
   openNavigation: 'Open navigation',
   closeNavigation: 'Close navigation',
+  navSubItemsOf: (name) => `Sub-items of ${name}`,
+  navBackFrom: (name) => `${name}, back to the previous level`,
   primaryNavigation: 'Main navigation',
   moreNavigation: 'More',
   other: 'Other',

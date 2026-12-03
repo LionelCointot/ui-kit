@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, booleanAttribute, computed, effect, inject, input, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ComponentRef, DestroyRef, ElementRef, ViewContainerRef, afterRenderEffect, booleanAttribute, computed, effect, inject, input, isDevMode, untracked } from '@angular/core';
 import { IsActiveMatchOptions, Router, RouterLink, isActive as isUrlActive } from '@angular/router';
 import { LcIconComponent, LcNavRegistry } from '@lionelcointot/ui-angular';
+import { LcNavArrowComponent } from './nav-arrow.component';
 import { LcNavListComponent } from './nav-list.component';
+import { lcNavSubActive } from './nav-sub';
+import type { LcNavSubItem } from './nav-sub.model';
 
 /**
  * Élément de navigation : `<a lcNavItem routerLink="/credit" icon="landmark">Crédit</a>`.
@@ -9,6 +12,8 @@ import { LcNavListComponent } from './nav-list.component';
  * (`routerLinkActiveOptions`, mêmes types qu'Angular, par exemple `{ exact: true }` ; `null` : jamais actif) ; `[active]` défini
  * (vrai ou faux) devient la seule source et l'URL est ignorée.
  * Un `button[lcNavItem]` est une action, hors registre de navigation ; il doit porter `type="button"` (aucun défaut posé dans `host`).
+ * `subItems` : sous-rubriques, utilisées seulement dans une `lc-nav-list` en `subNav="flyout"` ; la rubrique est alors suivie d'un bouton flèche et active
+ * quand l'une de ses sous-rubriques est la page en cours (`aria-current="true"`).
  */
 @Component({
   selector: 'a[lcNavItem], button[lcNavItem]',
@@ -27,10 +32,13 @@ import { LcNavListComponent } from './nav-list.component';
   host: {
     class: 'lc-nav-item',
     '[class.lc-nav-item--active]': 'isActive()',
-    '[attr.aria-current]': 'isActive() ? ariaCurrentWhenActive() : null',
+    '[attr.aria-current]': 'ariaCurrent()',
     '[class.lc-nav-item--indicated]': '!!list',
+    '[class.lc-nav-item--has-sub]': 'flyout()',
     '[class.lc-nav-item--collapsed]': 'list?.collapsed()',
-    '[attr.title]': 'list?.collapsed() ? label() : null',
+    // Une rubrique à panneau n'a pas d'info-bulle en menu réduit : le panneau porte son nom.
+    '[attr.title]': 'list?.collapsed() && !flyout() ? label() : null',
+    '(click)': 'onClick()',
   },
 })
 export class LcNavItemComponent {
@@ -79,11 +87,44 @@ export class LcNavItemComponent {
         : options;
     return isUrlActive(tree, this.router, match)();
   });
-  protected readonly isActive = computed(() => this.active() ?? this.routeActive());
+  /** Sous-rubriques (récursives) ; sans effet hors d'une `lc-nav-list` en `subNav="flyout"`. */
+  readonly subItems = input<readonly LcNavSubItem[]>([]);
+  protected readonly flyout = computed(() => this.list?.subNav() === 'flyout' && this.subItems().length > 0);
+  /** Active par l'une de ses sous-rubriques (calculé en mode `flyout` seulement). */
+  private readonly descendantActive = computed(() => this.flyout() && this.subItems().some((item) => lcNavSubActive(item, this.router)));
+  protected readonly isActive = computed(() => this.active() ?? (this.routeActive() || this.descendantActive()));
+  /** `ariaCurrentWhenActive` si active par elle-même, `'true'` si elle ne l'est que par une sous-rubrique. */
+  protected readonly ariaCurrent = computed(() => {
+    if (!this.isActive()) return null;
+    return (this.active() ?? this.routeActive()) ? this.ariaCurrentWhenActive() : 'true';
+  });
+  private arrow?: ComponentRef<LcNavArrowComponent>;
+
+  /** Clic sur une rubrique-bouton à sous-rubriques : ouvre son panneau ; sur un lien : l'ouverture au survol en attente est annulée (la page change). */
+  protected onClick(): void {
+    if (this.element.nativeElement.tagName === 'BUTTON') this.arrow?.instance.activate();
+    else this.arrow?.instance.leave();
+  }
 
   constructor() {
     const element = this.element.nativeElement;
     const destroyRef = inject(DestroyRef);
+    const container = inject(ViewContainerRef);
+
+    // Bouton flèche : frère juste après la rubrique, seulement pour une rubrique qui a des sous-rubriques en mode `flyout`.
+    afterRenderEffect(() => {
+      if (!this.flyout()) {
+        this.arrow?.destroy();
+        this.arrow = undefined;
+        return;
+      }
+      if (!this.arrow) {
+        this.arrow = container.createComponent(LcNavArrowComponent);
+        this.arrow.setInput('item', element);
+        if (isDevMode() && element.tagName === 'A' && !this.link) console.warn("[lcNavItem] un lien avec `subItems` sans `routerLink` : utiliser un `button[lcNavItem]`.");
+      }
+      this.arrow.setInput('subItems', this.subItems());
+    });
 
     // Inscription au registre de navigation : un bouton est une action, ni rubrique, ni onglet, ni niveau.
     // shortcut: le libellé n'est relu que quand l'adresse, `icon` ou `primary` changent, pas quand le texte projeté change seul ;
