@@ -31,11 +31,15 @@
 
 /* Forme lien : l'ancre (feuille globale) couvre la carte ; la flèche est en fin de ligne, centrée en hauteur, de la couleur du texte, et le contenu lui laisse la place. */
 :host(.lc-card--linked) {
+  /* Place de la flèche, réservée à droite de l'en-tête (qui lit la variable), du contenu et du pied. */
+  --_chevron-room: calc(var(--_padding) + var(--lc-sys-icon-size-md) + var(--lc-sys-space-2));
+
   position: relative;
 }
 
-:host(.lc-card--linked) .lc-card__content {
-  padding-inline-end: calc(var(--_padding) + var(--lc-sys-icon-size-md) + var(--lc-sys-space-2));
+:host(.lc-card--linked) .lc-card__content,
+:host(.lc-card--linked) .lc-card__footer {
+  padding-inline-end: var(--_chevron-room);
 }
 
 .lc-card__chevron {

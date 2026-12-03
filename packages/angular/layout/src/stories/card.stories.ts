@@ -101,7 +101,7 @@ export const InDialog: Story = {
   }),
 };
 
-/** Cartes cliquables : une ancre `a[lcCardLink]` projetée dans la carte la rend cliquable en entier, avec une flèche et un soulèvement au survol (rien à ajouter). Une carte sans ancre reste inchangée. Le nom de l'ancre est son texte ou son `aria-label`. */
+/** Cartes cliquables : une ancre `a[lcCardLink]` projetée dans la carte la rend cliquable en entier, avec une flèche et un soulèvement au survol (rien à ajouter). Une carte sans ancre reste inchangée. Une carte liée ne contient aucun élément interactif (incompatible avec `collapsible`) ; à l'élévation 0, le soulèvement n'a pas d'ombre, seulement le déplacement et le fond. Le nom de l'ancre est son texte ou son `aria-label`. */
 export const LinkedCards: Story = {
   name: 'Cartes cliquables',
   parameters: fixedExample,

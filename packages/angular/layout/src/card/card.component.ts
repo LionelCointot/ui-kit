@@ -9,6 +9,7 @@ import { LcCardLinkDirective } from './card-link.directive';
  * (`aria-expanded`, `aria-controls`) qui replie le contenu et le pied.
  * En relief (élévation 1 et 2), le bord est un filet translucide posé en `inset` : un contenu opaque qui touche le bord (en-tête coloré) le masque.
  * Avec une ancre `a[lcCardLink]`, toute la carte est cliquable : flèche en fin de ligne, soulèvement au survol (`lc-lift`) sans rien à écrire.
+ * Une carte liée ne contient aucun élément interactif (l'ancre la recouvre) : elle est incompatible avec `collapsible`. À l'élévation 0, le soulèvement n'a pas d'ombre : déplacement et fond seulement.
  * Elle entre seule (`lcReveal` `card`, rang d'après `lcStagger` ou ses frères) : rien à écrire côté application.
  */
 @Component({
