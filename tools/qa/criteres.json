@@ -1304,7 +1304,7 @@
    "CA-22 le rectangle d'un champ qui a le focus, agrandi de son anneau, est contenu dans celui de la carte",
    "CA-22 une fois l'animation finie : plus de data-lc-toggling, plus d'animation de hauteur, style sans height, overflow visible",
    "CA-23 mouvement réduit : aucune animation de hauteur créée après le clic ; à l'image suivante aria-expanded et hauteur sont ceux de l'état final",
-   "CA-23 mouvement réduit : la transition-duration calculée du chevron est nulle",
+   "CA-23 mouvement réduit : la transition-duration calculée du chevron est d'au plus 0,01 ms (règle globale du kit, base.css)",
    "CA-24 second clic : l'opacité du premier champ et celle du résumé sont les mêmes qu'avant le clic (0,02 près)",
    "CA-24 second clic : à durée - 1 ms, la hauteur est la hauteur repliée (1 px près)",
    "CA-24 second clic à la moitié de l'ouverture : à currentTime = 0 des nouvelles animations, la hauteur égale celle d'avant le clic",

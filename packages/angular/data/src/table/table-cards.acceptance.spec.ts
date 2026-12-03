@@ -61,11 +61,14 @@ describe('lc-table cards : acceptation de l\'état replié', () => {
   });
 
   it('CA-11 : avec une autre clé déjà repliée, le clic ajoute seulement la clé de sa ligne, dans un nouveau Set', async () => {
-    const { host, click } = await mount();
+    const { fixture, host, click } = await mount();
     host.collapsed.set(new Set(['c']));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const before = host.collapsed(); // la référence lue AVANT le clic
     await click(0);
     expect(host.emitted).toHaveLength(1);
-    expect(host.emitted[0]).not.toBe(host.collapsed.asReadonly()());
+    expect(host.emitted[0]).not.toBe(before);
     expect([...host.emitted[0]].sort()).toEqual(['a', 'c']);
   });
 });

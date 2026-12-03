@@ -212,12 +212,13 @@ async function motion() {
       const before = row.getBoundingClientRect().height;
       const list = await Q.hold(() => Q.toggle(row)?.click());
       const next = { expanded: Q.toggle(row)?.getAttribute('aria-expanded'), h: row.getBoundingClientRect().height };
-      await new Promise((res) => setTimeout(res, 600));
+      for (let n = 0; n < 120 && (row.hasAttribute('data-lc-toggling') || row.getAnimations().length > 0); n++) await new Promise((res) => requestAnimationFrame(res)); // l'état est final quand data-lc-toggling a disparu et que la ligne n'a plus d'animation
+      await Q.raf();
       const chev = row.querySelector('.lc-table__card-chevron');
       return { before, anims: Q.heightAnims(list, row).length, next, settled: row.getBoundingClientRect().height, chevron: chev ? getComputedStyle(chev).transitionDuration : null };
     });
     check('CA-23 mouvement réduit : aucune animation de hauteur créée après le clic ; à l\'image suivante aria-expanded et hauteur sont ceux de l\'état final', r.error === undefined && r.anims === 0 && r.next?.expanded === 'true' && r.next.h > r.before + 1 && near(r.next.h, r.settled), j(r));
-    check('CA-23 mouvement réduit : la transition-duration calculée du chevron est nulle', typeof r.chevron === 'string' && r.chevron.split(',').every((d) => parseFloat(d) === 0), j({ chevron: r.chevron }));
+    check('CA-23 mouvement réduit : la transition-duration calculée du chevron est d\'au plus 0,01 ms (règle globale du kit, base.css)', typeof r.chevron === 'string' && r.chevron.split(',').every((d) => (/ms$/.test(d.trim()) ? parseFloat(d) : parseFloat(d) * 1000) <= 0.01), j({ chevron: r.chevron }));
     await page.close();
   }));
 
