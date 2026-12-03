@@ -37,11 +37,13 @@
     @media (hover:hover){.tete:hover .t-titre{text-decoration:underline;text-underline-offset:.2em}}
     .tete:focus-visible{outline:var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);outline-offset:var(--lc-sys-focus-ring-offset)}
     /* le chevron reste sur la ligne du titre, replié comme déplié */
-    .tete .chev{grid-row:1;margin-inline-start:calc(-1 * var(--chev-marge))}
+    .tete .chev{grid-row:1 / span 2;align-self:center;margin-inline-start:calc(-1 * var(--chev-marge))}
     tr[data-ouvert] .tete .chev{transform:rotate(180deg)}
+    /* déplié : une seule rangée (pas de résumé), sinon la rangée vide du dessous prendrait la moitié de la hauteur minimale */
+    tr[data-ouvert] .tete .chev,tr[data-ouvert] .tete .badge{grid-row:1}
     .t-titre{font-size:var(--lc-sys-font-size-lg);font-weight:var(--lc-sys-font-weight-semibold);line-height:var(--lc-sys-font-line-height-tight)}
-    .tete .badge{justify-self:end}
-    .t-resume{grid-column:2 / -1;display:flex;gap:var(--lc-sys-space-2);min-inline-size:0;font-size:var(--lc-sys-font-size-sm);color:var(--lc-sys-color-on-surface-muted)}
+    .tete .badge{grid-column:3;grid-row:1 / span 2;align-self:center;justify-self:end}
+    .t-resume{grid-column:2;display:flex;gap:var(--lc-sys-space-2);min-inline-size:0;font-size:var(--lc-sys-font-size-sm);color:var(--lc-sys-color-on-surface-muted)}
     .t-resume > span{flex:none;white-space:nowrap}
     .t-resume > span + span::before{content:"·" / "";margin-inline-end:var(--lc-sys-space-2)}
     .t-resume > .t-des{flex:0 1 auto;min-inline-size:3ch;overflow:hidden;text-overflow:ellipsis}
@@ -56,7 +58,7 @@
     .tbl tbody tr:not([data-ouvert]) td:not(.c-tete):not(.c-act){display:none}
     .tbl tbody .lc-input,.tbl tbody .lc-select{min-inline-size:0}
     /* Le dessin de la corbeille s'aligne sur le bord droit des champs : le bouton de 44 px déborde dans la marge de la carte de (bouton − icône) / 2 plus la marge propre du tracé (un douzième de l'icône). */
-    .tbl .c-act{margin:0;margin-inline-end:calc(-1 * ((var(--lc-sys-control-height-md) - var(--lc-sys-icon-size-md)) / 2 + var(--lc-sys-icon-size-md) / 12))}
+    .tbl .c-act{align-self:center;margin:0;margin-inline-end:calc(-1 * ((var(--lc-sys-control-height-md) - var(--lc-sys-icon-size-md)) / 2 + var(--lc-sys-icon-size-md) / 12))}
   }
   /* téléphone : le type est la première valeur sacrifiée, pour que la désignation reste lisible */
   @container (max-width:29.999rem){
