@@ -113,6 +113,21 @@ describe('lc-list-editor : retrait et tuile (acceptation)', () => {
       expect(document.activeElement).toBe(trash('Premier'));
     });
 
+    it('CA-4c : suivante locked : focus sur la corbeille de la ligne d\'après', async () => {
+      const { trash, click, set, without } = await setup({ removable: true });
+      await click(trash('Premier')!); // la suivante, « Deuxième », est locked
+      await set({ items: without('a') });
+      expect(document.activeElement).toBe(trash('Troisième'));
+    });
+
+    it('CA-4c : suivante locked et rien après : focus sur la corbeille de la précédente', async () => {
+      const items: LcListEditorItem[] = [{ id: 'p', label: 'Avant', active: true }, { id: 'a', label: 'Milieu', active: true }, { id: 'l', label: 'Fin', active: true, locked: true }];
+      const { trash, click, set, without } = await setup({ removable: true }, items);
+      await click(trash('Milieu')!);
+      await set({ items: without('a') });
+      expect(document.activeElement).toBe(trash('Avant'));
+    });
+
     it('items republié avec l\'élément : le focus ne bouge pas', async () => {
       const { trash, click, set, fixture } = await setup({ removable: true });
       const btn = trash('Premier')!;

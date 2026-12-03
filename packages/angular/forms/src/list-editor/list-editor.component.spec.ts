@@ -780,9 +780,9 @@ describe('LcListEditorComponent', () => {
       expect(status()).toBe('Premier dropped, position 2 of 4.');
     });
 
-    it('les 23 libellés ont la même forme en français et en anglais', () => {
+    it('les 25 libellés ont la même forme en français et en anglais', () => {
       const keys = Object.keys(LC_LABELS_FR).filter((key) => key.startsWith('listEditor'));
-      expect(keys.length).toBe(23);
+      expect(keys.length).toBe(25);
       expect(Object.keys(LC_LABELS_EN).filter((key) => key.startsWith('listEditor')).sort()).toEqual(keys.sort());
     });
 
