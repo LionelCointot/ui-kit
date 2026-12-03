@@ -558,6 +558,8 @@ lc-form-field [lcSuffix] {
  * Même hauteur de ligne, même survol et même focus que `lc-menu-item`.
  */
 .lc-nav-panel {
+  /* Un libellé plus long est coupé par des points de suspension, le panneau ne s'élargit pas. */
+  max-inline-size: calc(var(--lc-sys-space-16) * 5);
   animation: lc-pop-fade var(--lc-sys-duration-fast) var(--lc-sys-easing-out);
 }
 
@@ -610,9 +612,13 @@ lc-form-field [lcSuffix] {
   inline-size: var(--lc-sys-icon-size-md);
 }
 
+/* Une ligne tient sur une ligne : le libellé trop long est coupé par des points de suspension. */
 .lc-nav-sub-item__label {
   flex: 1;
   min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Toujours vers la droite, panneau ouvert ou non. */

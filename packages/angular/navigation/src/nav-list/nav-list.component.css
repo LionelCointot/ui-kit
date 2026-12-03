@@ -63,9 +63,10 @@
   position: absolute;
   inset-block: 0;
   inset-inline-end: 0;
-  justify-content: center;
+  /* La flèche est à la même place que celle d'une ligne sans adresse : fin de la ligne moins son remplissage. */
+  justify-content: flex-end;
   inline-size: var(--lc-sys-control-height-md);
-  padding: 0;
+  padding: 0 var(--lc-sys-space-3);
 }
 
 .lc-nav-list__sub-list > li:has(> .lc-nav-sub-item__enter) > .lc-nav-sub-item {
