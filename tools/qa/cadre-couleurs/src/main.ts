@@ -4,7 +4,7 @@
 //   ?v=--nom=valeur            propriété personnalisée posée sur <html> (répétable ; valeur encodée : `%23101828`)
 //   ?css=/chemin.css           feuille ajoutée en dernier dans <head>, attendue avant le rendu (le banc la sert par page.route)
 //   ?bar                       barre de page `lcPageHeader` (titre `h1`)    ?sub   adresse à deux segments : avec ?bar et un téléphone, la barre remplace l'en-tête
-// Éléments de l'en-tête (`[lcShellHeader]`) : .qa-text, .qa-muted, .qa-flat (bouton plat), .qa-solid (bouton plein), input.qa-input (modifiable), .qa-avatar, .qa-menu-trigger ; menu : button[lcMenuItem].
+// Éléments de l'en-tête (`[lcShellHeader]`) : .qa-text, .qa-muted, .qa-flat (bouton plat), .qa-solid (bouton plein), input.qa-input (modifiable), input.qa-input-page (même champ dans la page, hors de l'en-tête), .qa-avatar, .qa-menu-trigger ; menu : button[lcMenuItem].
 import { Component, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
@@ -48,6 +48,7 @@ class QaPage {}
       </div>
       @if (bar) { <ng-template lcPageHeader><h1 lcPageHeaderTitle>Titre de la page</h1></ng-template> }
       <p>Contenu de la page.</p>
+      <input lcInput class="qa-input-page" aria-label="Champ de la page" />
     </lc-app-shell>
   `,
 })

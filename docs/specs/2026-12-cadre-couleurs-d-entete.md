@@ -28,7 +28,7 @@
 |---|---|---|---|
 | `shell.header-background` | `--lc-shell-header-background` | fond de l'en-tête | oui (existant, inchangé) |
 | `shell.header-color` | `--lc-shell-header-color` | texte et icônes ; **sa présence déclenche la portée** | non |
-| `shell.header-accent` | `--lc-shell-header-accent` | fond des éléments d'accent (bouton plein, avatar) | non |
+| `shell.header-accent` | `--lc-shell-header-accent` | fond des éléments d'accent (bouton plein) | non |
 | `shell.header-on-accent` | `--lc-shell-header-on-accent` | texte sur cet accent | non |
 
 - « Non » : le kit ne lui donne pas de valeur sur `:root` (précédents : `--lc-table-footer-*`, `--lc-shell-aside-width`) ; ces propriétés sont écrites dans la JSDoc de `lc-app-shell` et reprises par le catalogue.
@@ -85,7 +85,7 @@ Banc : `tools/qa/cadre-couleurs/` (application de harnais sur le modèle de `too
 - [ ] **CA-2** (application qui porte déjà son contournement) : avec la feuille `tools/qa/cadre-couleurs/contournement.css` chargée après `ui-angular.css` (elle redéfinit les treize rôles et `color` sur `.lc-shell__header, .lc-shell__page-bar--top`, mélanges 12, 15, 30, 25, 65 %, valeurs de démonstration, noms génériques), sans `shell.header-color` : mêmes valeurs calculées que la référence capturée avec cette feuille, champ modifiable compris.
 - [ ] **CA-3** : avec le fond et le texte de démonstration, dans l'en-tête : chaque rôle vaut l'attendu du tableau 1.2 (mélanges calculés dans le test, ± 2 par canal) ; `color` calculé du texte de l'en-tête = la couleur.
 - [ ] **CA-4** : contraste d'au moins 4,5 (calculé après composition sur le fond de l'en-tête) pour le texte, le texte discret et le texte du champ modifiable, fond du champ compris, dans les deux sens (fond `#101828` et texte `#f8fafc` ; fond `#f8fafc` et texte `#101828`) ; après un vrai `Tab`, l'anneau de focus a la couleur de l'en-tête (± 2).
-- [ ] **CA-5** : le bouton plein et l'avatar prennent l'accent et le texte sur accent de démonstration ; sans eux, `primary-container` et `on-primary-container` de la page.
+- [ ] **CA-5** : le bouton plein prend l'accent et le texte sur accent de démonstration ; sans eux, `primary-container` et `on-primary-container` de la page. L'avatar ne lit pas les rôles d'accent (sa teinte est mélangée à `surface-raised`, son texte vient de `on-surface`) : il suit le fond et le texte de l'en-tête et reste lisible (contraste d'au moins 4,5).
 - [ ] **CA-6** : un menu ouvert depuis l'en-tête (rendu dans le `body`) lit les rôles de la page.
 - [ ] **CA-7** (barre de page) : à 360 px (barre qui remplace l'en-tête) et à 1280 px, portée déclenchée : la barre a les mêmes rôles que l'en-tête et son fond.
 - [ ] **CA-8** : sous `forced-colors: active`, les rôles lus dans l'en-tête sont égaux à ceux de l'hôte et `color` n'est pas la couleur du thème.
@@ -133,3 +133,5 @@ Banc : `tools/qa/cadre-couleurs/` (application de harnais sur le modèle de `too
 **v2, `qa-engineer`, 2026-12-03 (testable avec corrections)** ; portées en v3 : fichier de référence capturé et commité avant T1 ; harnais `tools/qa/cadre-couleurs/` et feuille de contournement à noms génériques ; valeurs de démonstration ; CA-9 scindé ; CA-14 (alignement) ; formulation de CA-8. Écart à la recommandation : la story pose les propriétés sur un conteneur (pas de thème de démonstration construit dans Storybook), la chaîne étant prouvée par CA-9b.
 
 **v3, session** : `color` reposé sans repli (sans déclencheur, il reste hérité) ; CA-1 mesure aussi un thème qui pose un jeton du champ, et CA-2 un champ modifiable (une redéclaration nue dans la portée l'emporterait sur une valeur héritée, quelle que soit sa spécificité).
+
+**Tests, `qa-engineer`, 2026-12-03** : `lc-avatar` ne lit ni `primary` ni `primary-container` : CA-5 corrigé (l'avatar suit le fond et le texte, pas l'accent). Contrats posés par les tests, écrits en tête de chaque fichier : repères `/* lc-scope:start */` et `/* lc-scope:end */` dans `styles/ui-angular.css`, constante `SCOPE_MIX` dans `packages/tokens/lib/scope-mix.mjs`, lignes de rapport de `lc-tokens check` (`shell.header-color / shell.header-background`, `shell.header-color-muted / …`, `shell.header-on-accent / shell.header-accent`). CA-8 ne prouve que la valeur lue des rôles sous contrastes forcés, pas le rendu.

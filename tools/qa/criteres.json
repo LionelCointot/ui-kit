@@ -7,6 +7,37 @@
    "CA-6 [J1f-1] ${…} px de police, 800 px de large : un dialogue s'ouvre en carte, pas en feuille"
   ]
  },
+ "cadre-couleurs-browser.mjs": {
+  "fixes": [
+   "CA-1 la référence couvre tous les cas",
+   "CA-11 portée déclenchée : fond du champ de l'en-tête = fond local",
+   "CA-11 portée déclenchée : fond du champ hors de l'en-tête = celui de la page",
+   "CA-11 sans déclencheur : fond du champ de l'en-tête = celui de la page",
+   "CA-5 avatar : texte lisible sur son fond (contraste d'au moins 4,5)",
+   "CA-5 bouton plein : accent et texte sur accent de démonstration",
+   "CA-5 sans accent : bouton plein aux rôles primary-container et on-primary-container de la page",
+   "CA-6 entrée du menu : texte de la page",
+   "CA-6 menu hors de l'en-tête : rôles de la page",
+   "CA-6 précondition : la portée est active dans l'en-tête",
+   "CA-8 contrastes forcés : `color` de l'en-tête n'est pas la couleur du thème",
+   "CA-8 contrastes forcés : rôles de l'en-tête égaux à ceux de l'hôte",
+   "CA-8 précondition : forced-colors est actif",
+   "CA-8 précondition : sans contrastes forcés, la portée est active",
+   "CA-9b le thème de démonstration se construit (lc-tokens build)",
+   "CA-9b thème construit, chargé seul : rôles et couleur de l'en-tête = tableau 1.2 (CA-3)"
+  ],
+  "dynamiques": [
+   "${…} ${…} : valeurs égales à la référence",
+   "CA-1 ${…} : rôles et couleur de l'en-tête et de la barre de page égaux à ceux de l'hôte",
+   "CA-14 ${…} : contraste de lc-tokens check et du navigateur à moins de 0,1",
+   "CA-3 ${…}/1280 : rôles et couleur de l'en-tête = tableau 1.2",
+   "CA-4 ${…} : anneau de focus (Tab) de la couleur de l'en-tête",
+   "CA-4 ${…} : contraste du ${…} d'au moins 4,5",
+   "CA-7 ${…} : la barre de page a le fond de l'en-tête",
+   "CA-7 ${…} : la barre de page a les rôles de l'en-tête",
+   "CA-7 ${…} : la barre de page a les rôles du tableau 1.2 (et pas ceux de la page)"
+  ]
+ },
  "cadre-menu-browser.mjs": {
   "fixes": [
    "CA-1b sans navSticky, 1280 px : le nav a position: static",
