@@ -245,6 +245,159 @@ th[aria-sort] .lc-table__sort-icon {
   font-size: var(--lc-sys-font-size-sm);
 }
 
+/* Cartes repliables (`cards`) : l'hôte est le conteneur de la requête, seulement avec `cards` ; sans `cards`, rien de ce qui suit ne s'applique. */
+:host(.lc-table--cards) {
+  container: lc-table / inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* En tableau, la tête de carte n'est pas affichée ; la première colonne de données reste collante comme avant. */
+.lc-table__card-header {
+  display: none;
+}
+
+:host(.lc-table--cards) .lc-table__card-header + * {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+.lc-table__card-chevron {
+  transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
+}
+
+.lc-table__row:not(.lc-table__row--collapsed) .lc-table__card-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-table__card-chevron {
+    transition: none;
+  }
+}
+
+@container lc-table (width < 50rem) {
+  :host(.lc-table--cards) .lc-table__scroll {
+    max-block-size: none;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__table,
+  :host(.lc-table--cards) tbody,
+  :host(.lc-table--cards) .lc-table__caption {
+    display: block;
+  }
+
+  :host(.lc-table--cards) thead {
+    display: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__row {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lc-sys-space-3);
+    margin-block-end: var(--lc-sys-space-3);
+    padding: var(--lc-sys-space-2) var(--lc-sys-space-4) var(--lc-sys-space-4);
+    border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
+    background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
+    box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-shadow-1);
+  }
+
+  :host(.lc-table--cards) .lc-table__row--collapsed {
+    padding-block-end: var(--lc-sys-space-2);
+  }
+
+  /* Un champ : sa largeur de colonne (posée en ligne sur la cellule) sert de base, 160 px par défaut ; il s'étire pour remplir sa rangée. */
+  :host(.lc-table--cards) .lc-table__row > td {
+    position: static;
+    flex: 1 1 calc(var(--lc-sys-space-10) * 4);
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    white-space: normal;
+  }
+
+  /* Tête : le bouton de repli, puis l'action, sa sœur (jamais dedans). */
+  :host(.lc-table--cards) .lc-table__row > .lc-table__card-header {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: var(--lc-sys-space-3);
+  }
+
+  :host(.lc-table--cards) .lc-table__row > .lc-table__select,
+  :host(.lc-table--cards) .lc-table__row > .lc-table__cell--card-action {
+    display: none;
+  }
+
+  /* Carte repliée : tête seule. Pendant le mouvement (`data-lc-toggling`), champs et résumé restent affichés pour que la ligne les rogne. */
+  :host(.lc-table--cards) .lc-table__row--collapsed:not([data-lc-toggling]) > td:not(.lc-table__card-header) {
+    display: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__card-summary {
+    display: none;
+  }
+
+  :host(.lc-table--cards) .lc-table__row--collapsed .lc-table__card-summary,
+  :host(.lc-table--cards) .lc-table__row[data-lc-toggling] .lc-table__card-summary {
+    display: block;
+  }
+
+  .lc-table__card-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--lc-sys-space-2);
+    flex: 1 1 0;
+    min-inline-size: 0;
+    min-block-size: var(--lc-button-hit-size, 44px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--lc-sys-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .lc-table__card-toggle:focus-visible {
+    outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+    outline-offset: var(--lc-sys-focus-ring-offset);
+  }
+
+  .lc-table__card-chevron {
+    grid-row: 1 / span 2;
+  }
+
+  .lc-table__card-title,
+  .lc-table__card-summary {
+    grid-column: 2;
+    min-inline-size: 0;
+  }
+
+  .lc-table__card-title {
+    font-size: var(--lc-sys-font-size-lg);
+    font-weight: var(--lc-sys-font-weight-semibold);
+  }
+
+  .lc-table__card-summary {
+    overflow: hidden;
+    color: var(--lc-sys-color-on-surface-muted);
+    font-size: var(--lc-sys-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 @media (forced-colors: active) {
   .lc-table__scroll,
   th,

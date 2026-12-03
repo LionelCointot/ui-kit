@@ -1,15 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, computed, contentChildren, effect, inject, input, isDevMode, linkedSignal, model, output, signal,
-  viewChild,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, booleanAttribute, computed, contentChild, contentChildren, effect, inject, input, isDevMode,
+  linkedSignal, model, output, signal, untracked, viewChild,
 } from '@angular/core';
 import {
-  LC_LABELS, LC_MOTION_MAX_ROWS, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState,
+  LC_LABELS, LC_MOTION_MAX_ROWS, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState, lcPrefersReducedMotion,
 } from '@lionelcointot/ui-angular';
+import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective } from './card.directives';
 import { LcCellDirective } from './cell.directive';
 import {
   LC_TABLE_MAX_ROWS, LcSort, LcTableColumn, LcTableGrouping, LcTableSelectable, buildTableModel, nextSort,
 } from './table-model';
+import { TOGGLING, type CardStart, playCard, readCardStart } from './table-cards-motion';
 import { ariaSort, cellClass, cellText, dropLeavingRows, guardLeavingRows, sortDirection, sortIcon, trackStickyStartSize } from './table-shared';
 
 let nextId = 0;
@@ -29,6 +31,9 @@ let nextId = 0;
         <caption class="lc-table__caption" [class.lc-table__caption--hidden]="captionHidden()">{{ caption() }}</caption>
         <thead>
           <tr>
+            @if (cards()) {
+              <th scope="col" class="lc-table__card-header"></th>
+            }
             @if (selectSettings()) {
               <th scope="col" class="lc-table__cell lc-table__select">
                 <label class="lc-table__select-hit">
@@ -82,7 +87,30 @@ let nextId = 0;
                 }
               </tr>
             } @else {
-              <tr [class]="rowClasses(item.row)" [lcReveal]="entryRank(index) === null ? null : ''" [lcRevealIndex]="entryRank(index) ?? undefined">
+              <tr [class]="rowClasses(item.row)" [class.lc-table__row]="cards()" [class.lc-table__row--collapsed]="cards() && isCollapsed(item.row)"
+                [lcReveal]="entryRank(index) === null ? null : ''" [lcRevealIndex]="entryRank(index) ?? undefined">
+                @if (cards()) {
+                  <td class="lc-table__card-header">
+                    <button type="button" class="lc-table__card-toggle" [attr.aria-expanded]="!isCollapsed(item.row)" (click)="toggleCollapsed(item.row)">
+                      <lc-icon class="lc-table__card-chevron" name="chevron-down" aria-hidden="true" />
+                      <span class="lc-table__card-title">
+                        @if (cardTitle(); as title) {
+                          <ng-container [ngTemplateOutlet]="title.template" [ngTemplateOutletContext]="{ $implicit: item.row }" />
+                        }
+                      </span>
+                      @if (cardSummary(); as summary) {
+                        <span class="lc-table__card-summary">
+                          <ng-container [ngTemplateOutlet]="summary.template" [ngTemplateOutletContext]="{ $implicit: item.row }" />
+                        </span>
+                      }
+                    </button>
+                    @if (actionCell(); as action) {
+                      <span class="lc-table__card-action">
+                        <ng-container [ngTemplateOutlet]="action.template" [ngTemplateOutletContext]="{ $implicit: item.row, column: action.column }" />
+                      </span>
+                    }
+                  </td>
+                }
                 @if (selectSettings()) {
                   <td class="lc-table__cell lc-table__select">
                     <label class="lc-table__select-hit">
@@ -92,7 +120,7 @@ let nextId = 0;
                   </td>
                 }
                 @for (column of columns(); track column.id) {
-                  <td [class]="cellClass(column)">
+                  <td [class]="cellClass(column)" [class.lc-table__cell--card-action]="cards() && column === actionCell()?.column" [style.flex-basis]="cards() ? (column.width ?? null) : null">
                     @if (cellTemplates().get(column.id); as template) {
                       <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item.row, column: column }" />
                     } @else {
@@ -144,6 +172,7 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-table',
+    '[class.lc-table--cards]': 'cards()',
     '[class.lc-table--sticky-header]': 'stickyHeader()',
     '[class.lc-table--selectable]': 'selectSettings()',
     '[class.lc-table--compact]': "density() === 'compact'",
@@ -236,11 +265,98 @@ export class LcTableComponent<T> {
   /** Première ligne de la cascade d'entrée : 0 à l'arrivée des données, sous l'en-tête d'un groupe qui s'ouvre. */
   private readonly revealFrom = linkedSignal<'loading' | 'empty' | 'ready', number>({ source: this.state, computation: () => 0 });
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+  private readonly injector = inject(Injector);
+  protected readonly cardTitle = contentChild(LcCardTitleDirective);
+  protected readonly cardSummary = contentChild(LcCardSummaryDirective);
+  private readonly cardAction = contentChild(LcCardActionDirective);
+  /** Colonne désignée par `lcCardAction` et son gabarit : rendue dans la tête de carte, et dans sa colonne seulement en tableau. */
+  protected readonly actionCell = computed(() => {
+    const cell = this.cardAction()?.cell;
+    const column = cell && this.columns().find((candidate) => candidate.id === cell.lcCell());
+    return cell && column ? { template: cell.template, column } : undefined;
+  });
+  /** Faux jusqu'à la première image dessinée : un changement de `collapsedRows` fait avant ne s'anime pas (le premier rendu). */
+  private painted = false;
+
+  /** Clés des lignes de données, dans l'ordre. */
+  private readonly dataKeys = computed(() => {
+    const keyOf = this.trackBy();
+    return this.model().items.flatMap((item) => (item.kind === 'row' ? [keyOf(item.row)] : []));
+  });
+  /** Clés des lignes que le DOM montre : lues par l'effet qui précède le rendu, quand `dataKeys` a déjà changé. */
+  private renderedKeys: readonly unknown[] = [];
+  private readonly trackRenderedKeys = afterRenderEffect(() => { this.renderedKeys = this.dataKeys(); });
+  private previousCollapsed: ReadonlySet<unknown> | undefined;
+  /** Animations en cours par ligne ; une animation plus récente de la même ligne remplace la précédente. */
+  private readonly playing = new Map<HTMLElement, Animation[]>();
+
+  /** Un seul chemin pour le clic et pour une écriture de `collapsedRows` par l'application (spec 5.5). */
+  private readonly animateCards = effect(() => {
+    const next = this.collapsedRows();
+    const cards = this.cards();
+    untracked(() => {
+      const previous = this.previousCollapsed;
+      this.previousCollapsed = cards ? next : undefined;
+      if (cards && previous && previous !== next && this.painted && !lcPrefersReducedMotion()) this.startCardMotion(previous, next);
+    });
+  });
+
+  protected isCollapsed(row: T): boolean {
+    return this.collapsedRows().has(this.trackBy()(row));
+  }
+
+  protected toggleCollapsed(row: T): void {
+    const key = this.trackBy()(row);
+    const next = new Set(this.collapsedRows());
+    if (!next.delete(key)) next.add(key);
+    this.collapsedRows.set(next);
+  }
+
+  /** 1. Avant le rendu, en un seul lot de lectures : état de départ des lignes déjà à l'écran dont l'état change (les `LC_MOTION_MAX_ROWS` premières) ; puis arrête leurs animations.
+   * 2. Après le rendu : `playCards`. Les lignes au-delà du plafond, ou les lignes en tableau, prennent leur état final sans mouvement. */
+  private startCardMotion(previous: ReadonlySet<unknown>, next: ReadonlySet<unknown>): void {
+    const rows = Array.from(this.body().nativeElement.querySelectorAll<HTMLElement>(':scope > tr.lc-table__row:not(.lc-leave)'));
+    // En tableau, aucune lecture de plus : la présentation se lit sur le `display` calculé de la ligne.
+    if (!rows[0] || getComputedStyle(rows[0]).display !== 'flex') return;
+    const kept = new Set(untracked(this.dataKeys));
+    const starts: CardStart[] = [];
+    const instant: HTMLElement[] = [];
+    rows.forEach((row, index) => {
+      const key = this.renderedKeys[index];
+      const wasCollapsed = previous.has(key);
+      if (wasCollapsed === next.has(key) || !kept.has(key)) return;
+      if (starts.length < LC_MOTION_MAX_ROWS) starts.push(readCardStart(row, wasCollapsed));
+      else instant.push(row);
+    });
+    [...starts.map((start) => start.row), ...instant].forEach((row) => this.stopCardMotion(row));
+    if (starts.length) afterNextRender(() => this.playCards(starts), { injector: this.injector });
+  }
+
+  private playCards(starts: readonly CardStart[]): void {
+    const played = starts.filter(({ row }) => row.isConnected).map((start) => ({ row: start.row, animations: playCard(start) }));
+    for (const { row, animations } of played) {
+      this.playing.set(row, animations);
+      row.setAttribute(TOGGLING, '');
+      // Annuler une animation qui vient de finir (remplissage « both ») rend l'état de la ligne dans le même tour que le retrait de l'attribut : pas d'image intermédiaire.
+      Promise.all(animations.map((animation) => animation.finished)).then(() => {
+        if (this.playing.get(row) !== animations) return;
+        this.stopCardMotion(row);
+      }, () => undefined);
+    }
+  }
+
+  private stopCardMotion(row: HTMLElement): void {
+    this.playing.get(row)?.forEach((animation) => animation.cancel());
+    this.playing.delete(row);
+    row.removeAttribute(TOGGLING);
+  }
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     afterNextRender(() => trackStickyStartSize(host, destroyRef));
+    // Deux images : la première rend le premier rendu, la seconde est la première où l'on peut animer.
+    afterNextRender(() => requestAnimationFrame(() => globalThis.requestAnimationFrame?.(() => { this.painted = true; })));
     afterNextRender(() => guardLeavingRows(this.body().nativeElement, destroyRef, (row) => {
       // Ligne de groupe qui précède : son bouton reprend le focus d'une ligne qui se ferme.
       for (let previous = row.previousElementSibling; previous; previous = previous.previousElementSibling) {
