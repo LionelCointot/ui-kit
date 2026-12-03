@@ -1,0 +1,49 @@
+# Cadrage : finir tout ce qui reste à faire dans le kit
+
+- **Statut** : cadrage, décisions de l'utilisateur recueillies le 2026-12-03 ; aucune spec de détail encore écrite.
+- **Branche** : `feat/reste-a-faire-du-kit`, une seule pour les 4 lots ; fusion sur `main` à la fin des 4 lots, avec la validation complète (suite longue, verdict de `qa-engineer`).
+- **Inventaire de départ** : relevé le 2026-12-03 sur `main` 6236915 (specs, `CLAUDE.md`, branches non fusionnées), vérifié dans le code quand c'est écrit « vérifié ».
+
+## 0. Demande, mot pour mot
+
+- « J'aimerais savoir qu'est-ce qui reste à faire, qui a été commencé ou à développer, spécifié dans UIKit. J'aimerais qu'il n'y ait plus rien à faire sur ce système »
+- « Alors on fusionnera sur main a la fin des 4 lot pour aller plus vite. Pose moi toute les question Maintenant »
+- Règle générale, voir section 1.
+
+## 1. Règle : des composants génériques, jamais un usage
+
+Mot pour mot : « quand on développe dans UIKit, toujours avoir cette réflexion de composants génériques. Je m'explique. Si je veux un bouton longue presse pour supprimer, et donc par exemple, on reste appuyé 1 seconde pour confirmer la suppression, au lieu d'un clic direct, et ben ce sera un composant générique longue presse, où on peut déterminer la durée, son icône, et automatiquement, comme ça, c'est totalement générique, si on veut en faire pour supprimer, pour accepter, ou que sais-je. »
+
+Lecture : un composant du kit décrit un **comportement** (appui long, emplacement de fichier, liste modifiable), jamais un usage (supprimer, bâtiment, lot). Ce qui dépend de l'application (durée, icône, libellé, couleur, icône seule ou mot écrit) est un réglage. Écrit aussi dans `CLAUDE.md`, section « À ne pas faire ».
+
+## 2. Les 4 lots
+
+1. **Ménage des documents** : statuts et cases des specs livrées, branches de documentation à ramener, promesses retirées (section 3, lot 4).
+2. **Défauts notés, non corrigés** : soulèvement `lc-lift` (mouvement réduit, thème sombre), focus au toucher, saisie de date partielle, alignement des lignes du menu, petits défauts relevés dans les écarts des specs.
+3. **Saisie en tableau** : emplacement de fichier, carte cliquable, erreur de formulaire, total visible, texte libre, retrait dans une liste.
+4. **Outillage** : tests de mouvement restants, contrôle d'accessibilité de Storybook, nettoyages de tests.
+
+## 3. Décisions de l'utilisateur (2026-12-03)
+
+Questions posées en mots simples ; réponses rapportées telles quelles.
+
+### Lot 3, saisie en tableau
+- **Total** (« le total doit-il rester toujours visible à l'écran pendant qu'on fait défiler, ou suffit-il qu'il soit en bas de la liste ? ») : **« Toujours visible »**.
+- **Texte libre dans `lc-combobox`** (« doit-on pouvoir taper une valeur qui n'est pas dans la liste ? ») : **« C'est en options à activer ou non »**. Option générique, éteinte par défaut.
+- **Erreur de formulaire** (« qui fait secouer le champ en erreur, et ouvrir la carte, défiler jusqu'à lui ? ») : **« Le kit tout seul mais les validator c'est l'application qui les donne non? »**. Oui : l'application donne les règles de validation ; le kit montre seul le contour, le message, la secousse, ouvre la carte et défile jusqu'à la première erreur.
+- **Refus d'un fichier** (« la ligne reste « Manquant » avec la raison en rouge dessous, comme dessiné ? ») : **« Oui, comme dessiné »**.
+- **Icône seule ou mot écrit sur « Déposer » / « Remplacer »** : **« Encore une fois c'est spécifique ça »**. Lu comme : réglage de l'application, pas un choix du kit.
+- **Retrait dans `lc-list-editor`** et **composant `lc-file-slot` à part** : l'utilisateur ne comprend pas sans images (« Il faut que tu me donnes des exemples, des images, car je comprends pas » ; « c'est du métier ça non? »). **À reposer avec des images**, sans exemple de métier.
+
+### Lot 2, défauts
+- **Focus au toucher** (« on corrige pour qu'il n'y ait plus de contour au doigt, le clavier le garde ? ») : **« Corrige et de manière générale le dialog doit se fermer lorsqu'on clique en dehors »**. Deux choses : pas d'anneau au doigt ; toute fenêtre ou tout panneau du kit (`lc-dialog`, `lc-sheet`…) se ferme au clic ou au toucher en dehors.
+
+### Cadre de l'application
+- **Couleurs de la barre du haut** (Q1 de `2026-12-cadre-couleurs-d-entete.md`) : **« Ben c'est du style non? C'est purement du thème normalement »**. Les couleurs de l'en-tête viennent du thème (jetons de composant `--lc-shell-header-*`, repli sur `sys`) ; tout ce que l'en-tête contient suit seul ; l'application n'écrit plus de style. Q2 (barre de page sous l'en-tête) : réponse illisible (« So ») ; tranché par la session dans le même esprit : jeton du thème, par défaut aux couleurs de la page.
+- **Menu à sous-rubriques (S1 à S11) et menu en place (S1, option éteinte par défaut)** : **« Validé tel quel »**. Sujets fermés.
+
+### Lot 4, outillage
+- **Versions numérotées publiées (release-please)** : **« Pas maintenant »**. Promesse retirée de `CLAUDE.md` et des specs.
+- **Tests lancés par GitHub à chaque envoi** : **« Non, on les lance nous »**.
+- **Tests de captures au pixel et contrôle du CSS (stylelint)** : **« Retirer du plan »**.
+- **Vitrine Storybook sur GitHub Pages** : **« Pas besoin »**. Promesse retirée ; le workflow `storybook-pages.yml` est à retirer ou à laisser inactif (à trancher au lot 1, le plus petit changement).
