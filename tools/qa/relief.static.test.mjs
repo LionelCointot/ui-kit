@@ -35,9 +35,45 @@ test('CA-8 : lc-kpi-card lit chacun de ses jetons de style, avec repli sur sys',
   }
 });
 
+// Un color-mix( dont chaque terme est un var(--lc-…) (repli éventuel : un autre var(--lc-…)) n'est pas une couleur en dur : on retire son seul « color-mix( ».
+// Tout le reste (hex, rgb, nom de couleur, terme littéral, y compris dans un repli de var) reste refusé.
+export const withoutTokenMixes = (code) => {
+  let out = '';
+  for (let i = 0; i < code.length; ) {
+    const at = code.indexOf('color-mix(', i);
+    if (at < 0) return out + code.slice(i);
+    let depth = 0, end = at + 9;
+    for (; end < code.length; end++) {
+      if (code[end] === '(') depth++;
+      else if (code[end] === ')' && --depth === 0) break;
+    }
+    let args = code.slice(at + 10, end);
+    for (let prev = ''; prev !== args; ) { prev = args; args = args.replace(/var\(--lc-[\w-]+\s*\)/g, 'T').replace(/var\(--lc-[\w-]+\s*,\s*T\s*\)/g, 'T'); }
+    const ok = /^\s*in\s+[\w-]+(\s+(shorter|longer|increasing|decreasing)\s+hue)?\s*,\s*T(\s+(T|\d+%))?\s*,\s*T(\s+(T|\d+%))?\s*$/.test(args);
+    out += code.slice(i, at) + (ok ? '' : 'color-mix(') + code.slice(at + 10, end + 1);
+    i = end + 1;
+  }
+  return out;
+};
+
+test('CA-8 : le filtre accepte un color-mix de jetons et refuse tout littéral, même dans un color-mix', () => {
+  const colour = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|color-mix)\(/i;
+  const ok = 'background: color-mix(in oklab, var(--lc-a, var(--lc-sys-b)), var(--lc-sys-c) var(--lc-lift-surface-mix));';
+  assert.doesNotMatch(withoutTokenMixes(ok), colour);
+  for (const bad of [
+    'color-mix(in oklab, var(--lc-a), #fff 8%)',
+    'color-mix(in oklab, var(--lc-a), rgb(0 0 0) 8%)',
+    'color-mix(in oklab, var(--lc-a), oklch(0.2 0 0))',
+    'color-mix(in oklab, var(--lc-a), red 8%)',
+    'color-mix(in oklab, var(--lc-a, #fff), var(--lc-b))',
+    'color-mix(in oklab, var(--lc-a, red), var(--lc-b))',
+    'color-mix(in oklab, var(--color-a), var(--lc-b))',
+  ]) assert.match(withoutTokenMixes(bad), colour, bad);
+});
+
 test('CA-8 : aucune couleur ni taille en dur dans lc-card et lc-kpi-card (le filet 1px et la cible 44px exceptés)', () => {
   for (const [name, sheet] of [['card', card], ['kpi-card', kpi]]) {
-    const code = sheet.replace(/@(media|container)[^{]*/g, '');
+    const code = withoutTokenMixes(sheet.replace(/@(media|container)[^{]*/g, ''));
     assert.doesNotMatch(code, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|color-mix)\(/i, `${name} : couleur en dur`);
     assert.doesNotMatch(code, /(?<![\w.-])(?!1px\b|44px\b)\d*\.?\d+(px|rem|em)\b/, `${name} : taille en dur`);
   }
