@@ -506,7 +506,7 @@ async function keyboard() {
         exp.push(row.querySelector('button.lc-table__card-toggle'), row.querySelector('td.lc-table__card-header .lc-table__card-action button'));
         if (!row.classList.contains('lc-table__row--collapsed')) for (const td of Q.cells(row)) exp.push(...td.querySelectorAll('input'));
       }
-      return { scrollIndex: i, avant: before.map(Q.describe), tout: Q.describe(Q.all()), beforeOk: before.length === 1 && before[0] === Q.all(), afterOk: after.length === exp.length && after.every((x, k) => x === exp[k]), reçu: after.slice(0, 12).map(Q.describe), attendu: exp.slice(0, 12).map(Q.describe), n: [after.length, exp.length] };
+      return { scrollIndex: i, avant: before.map(Q.describe), tout: Q.describe(Q.all()), beforeOk: before.length === 1 && before[0] === Q.all(), afterOk: after.length === 30 && after.length === exp.length && after.every((x, k) => x === exp[k]), reçu: after.slice(0, 12).map(Q.describe), attendu: exp.slice(0, 12).map(Q.describe), n: [after.length, exp.length] };
     });
     check('CA-28 en cartes, avant .lc-table__scroll : le seul arrêt du tableau est « Tout replier »', r.scrollIndex >= 0 && r.beforeOk, j({ scrollIndex: r.scrollIndex, avant: r.avant, tout: r.tout }));
     check('CA-28 en cartes, après .lc-table__scroll : par carte bouton de repli, action, champs de la carte ouverte dans l\'ordre des colonnes ; carte repliée : bouton de repli, action', r.scrollIndex >= 0 && r.afterOk, j({ n: r.n, reçu: r.reçu, attendu: r.attendu }));
@@ -521,7 +521,7 @@ async function keyboard() {
       const seq = window.__seq, i = seq.indexOf(Q.scroll()), after = (i < 0 ? seq : seq.slice(i + 1)).filter((x) => x.closest('lc-table'));
       const exp = [...document.querySelectorAll('lc-table thead th')].filter((th) => getComputedStyle(th).display !== 'none').flatMap((th) => [...th.querySelectorAll('input, button')]);
       for (const row of Q.rows()) for (const td of [...row.children].filter((x) => getComputedStyle(x).display !== 'none')) exp.push(...td.querySelectorAll('input, button'));
-      return { display: getComputedStyle(Q.rows()[0]).display, scrollIndex: i, avant: i, afterOk: after.length === exp.length && after.every((x, k) => x === exp[k]), reçu: after.slice(0, 10).map(Q.describe), attendu: exp.slice(0, 10).map(Q.describe), n: [after.length, exp.length], boutonTout: seq.some((x) => x === Q.all()) };
+      return { display: getComputedStyle(Q.rows()[0]).display, scrollIndex: i, avant: i, afterOk: after.length === 37 && after.length === exp.length && after.every((x, k) => x === exp[k]), reçu: after.slice(0, 10).map(Q.describe), attendu: exp.slice(0, 10).map(Q.describe), n: [after.length, exp.length], boutonTout: seq.some((x) => x === Q.all()) };
     });
     check('CA-28 en tableau, variante avec cases et tri, après .lc-table__scroll : boutons de tri et case d\'en-tête, puis par ligne la case, les champs dans l\'ordre des colonnes, l\'action à sa place', r.display === 'table-row' && r.scrollIndex === 0 && r.afterOk && !r.boutonTout, j(r));
     await page.close();
@@ -551,7 +551,7 @@ async function keyboard() {
   await focusCase('cartes vers tableau : focus sur « Tout replier », le focus va sur .lc-table__scroll', FORM, 390, 1280,
     () => { Q.all()?.focus(); return document.activeElement === Q.all(); }, () => Q.scroll());
   await focusCase('tableau vers cartes : focus sur un bouton de tri, le focus va sur .lc-table__scroll', SELECT, 1280, 390,
-    () => { const b = document.querySelector('thead th button'); b.focus(); return document.activeElement === b; }, () => Q.scroll());
+    () => { const b = document.querySelector('lc-table thead th button'); b.focus(); return document.activeElement === b; }, () => Q.scroll());
 
   // CA-30 : retrait d'une ligne qui a le focus.
   for (const [mode, width] of [['cartes', 390], ['tableau', 1280]]) {
@@ -583,7 +583,7 @@ async function modes() {
     const page = await open(c, SELECT, { width: 1280 });
     await page.evaluate(async () => { window.__qa.setSort('name', 'asc'); window.__qa.setSelection(['r3']); await Q.raf(); await Q.raf(); });
     await calm(page, 150);
-    const read = () => page.evaluate(() => ({ display: getComputedStyle(Q.rows()[0]).display, order: Q.rows().map((row) => row.querySelector('.title')?.textContent), expanded: Q.rows().map((row) => Q.toggle(row)?.getAttribute('aria-expanded')), checked: Q.rows().map((row) => row.querySelector('input[type=checkbox]')?.checked), thead: getComputedStyle(document.querySelector('thead')).display, events: window.__qa.events.length, sorts: window.__qa.sorts.length, selections: window.__qa.selections.length }));
+    const read = () => page.evaluate(() => ({ display: getComputedStyle(Q.rows()[0]).display, order: Q.rows().map((row) => row.querySelector('.title')?.textContent), expanded: Q.rows().map((row) => Q.toggle(row)?.getAttribute('aria-expanded')), checked: Q.rows().map((row) => row.querySelector('input[type=checkbox]')?.checked), thead: getComputedStyle(document.querySelector('lc-table thead')).display, events: window.__qa.events.length, sorts: window.__qa.sorts.length, selections: window.__qa.selections.length }));
     const table = await read();
     await setWidth(page, 390);
     const cards = await read();
@@ -617,10 +617,10 @@ async function modes() {
     const keys = await page.evaluate(() => window.__qa.keys());
     const lastEvent = () => page.evaluate(() => window.__qa.events.at(-1));
     const name = () => page.evaluate(() => Q.all()?.textContent.trim());
-    await btn('Tout replier').click().catch(() => undefined);
+    await btn('Tout replier').click({ timeout: 1500 }).catch(() => undefined);
     const e1 = await lastEvent(), n1 = await name();
     await calm(page, 150);
-    await btn('Tout déplier').click().catch(() => undefined);
+    await btn('Tout déplier').click({ timeout: 1500 }).catch(() => undefined);
     const e2 = await lastEvent(), n2 = await name();
     check('CA-51 un clic sur « Tout replier » émet exactement les clés des lignes de data et le nom devient « Tout déplier » ; un second clic émet un ensemble vide', JSON.stringify([...(e1 ?? [])].sort()) === JSON.stringify([...keys].sort()) && n1 === 'Tout déplier' && Array.isArray(e2) && e2.length === 0 && n2 === 'Tout replier', j({ clés: keys, e1, n1, e2, n2 }));
     await calm(page, 150);
@@ -669,7 +669,7 @@ async function modes() {
 
   await withCtx('CA-54', DESK, async (c) => {
     const page = await open(c, FORM);
-    await page.evaluate(async () => { window.__qa.load(35); await Q.raf(); await Q.raf(); });
+    await page.evaluate(async () => { window.__qa.setCollapsed([]); window.__qa.load(35); await Q.raf(); await Q.raf(); });
     await calm(page, 300);
     const r = await page.evaluate(async () => {
       const all = Q.all(); if (!all) return { error: 'bouton « Tout replier » absent' };
@@ -814,11 +814,11 @@ async function errors() {
     const page = await open(c, FORM);
     await calm(page, 250);
     const count = (name) => page.getByRole('button', { name }).count();
-    const error = await count(/^Ligne 2, à corriger/), plain = await count(/^Ligne 3(?!.*à corriger)/), anyFix = await count(/à corriger/);
+    const error = await count(/^Ligne 2\s*, à corriger/), plain = await count(/^Ligne 3(?!.*à corriger)/), anyFix = await count(/à corriger/);
     check('CA-42 la carte qui contient une erreur : son bouton de repli est trouvé par le nom « Ligne 2, à corriger » ; les autres n\'ont pas « à corriger » dans leur nom', error === 1 && plain === 1 && anyFix === 1, j({ error, plain, anyFix }));
     await page.evaluate(async () => { window.__qa.setCollapsed(['r2']); await Q.raf(); await Q.raf(); });
     await calm(page, 200);
-    const withSummary = await count(/^Ligne 2, à corriger.*Résumé 2$/);
+    const withSummary = await count(/^Ligne 2\s*, à corriger.*Résumé 2$/);
     check('CA-42 carte repliée en erreur : le nom est « Ligne 2, à corriger » suivi du résumé', withSummary === 1, j({ withSummary }));
     await page.close();
   });

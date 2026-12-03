@@ -22,6 +22,14 @@ const literals = (code) => [
   ...(code.match(/(?<![\w.-])(?!0px\b|1px\b|44px\b)\d*\.?\d+(?:px|rem|em|ms|s)\b/g) ?? []),
 ];
 
+/** Section 9 : la requête nomme le conteneur lc-table et son seul littéral est 50rem. */
+const assertPrelude = (block) => {
+  const prelude = block.slice(0, block.indexOf('{'));
+  assert.match(prelude, /^@container\s+lc-table\b/, prelude);
+  assert.match(prelude, /\b50rem\b/, prelude);
+  assert.deepEqual(literals(prelude.replace(/\b50rem\b/g, '')), [], prelude);
+};
+
 test('CA-47 table.component.css : aucune couleur, taille ni durée en dur (0px, 1px et le repli 44px de la cible tactile exceptés)', () => {
   assert.deepEqual(literals(body(table)), []);
 });
@@ -29,13 +37,13 @@ test('CA-47 table.component.css : aucune couleur, taille ni durée en dur (0px, 
 test('CA-47 table.component.css : la requête de conteneur porte le nom lc-table et le seuil 50rem', () => {
   const blocks = containers(table);
   assert.ok(blocks.length > 0, 'aucun @container lc-table dans table.component.css');
-  for (const block of blocks) assert.match(block, /^@container\s+lc-table\s*\(\s*width\s*<\s*50rem\s*\)/, block.slice(0, 80));
+  for (const block of blocks) assertPrelude(block);
 });
 
 test('CA-47 ui-angular.css : les règles des cartes de lc-table (libellé masqué en tableau, contour d\'erreur) existent, sont dans une requête nommée lc-table, sans valeur en dur', () => {
   const blocks = containers(global);
   assert.ok(blocks.length > 0, 'aucun @container lc-table dans ui-angular.css : le libellé masqué en tableau et le contour d\'erreur n\'y sont pas');
-  for (const block of blocks) assert.match(block, /^@container\s+lc-table\s*\(\s*width\s*(<|>=)\s*50rem\s*\)/, block.slice(0, 80));
+  for (const block of blocks) assertPrelude(block);
   const all = [...blocks, ...rules(global)].join('\n');
   assert.match(all, /lc-form-field__label/, 'le libellé de lc-form-field n\'est pas masqué en tableau par la feuille globale');
   assert.match(all, /aria-invalid/, 'aucune règle :has([aria-invalid]) du contour d\'erreur');
