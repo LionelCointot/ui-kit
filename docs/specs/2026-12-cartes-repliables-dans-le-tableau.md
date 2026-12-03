@@ -1,38 +1,41 @@
 # Spec : cartes repliables dans `lc-table` (lignes de saisie sur conteneur étroit)
 
-- **Statut** : brouillon v1 (2026-12-03), à relire par `cadreur`, `architect`, `qa-engineer` et `ui-ux-designer`, puis à valider par l'utilisateur. Aucun code.
+- **Statut** : brouillon v2 (2026-12-03). La v1 a été relue par `cadreur`, `architect`, `qa-engineer` et `ui-ux-designer` (section 13) : quatre avis « avec corrections », portées ici. La v2 n'a pas été relue en entier. À valider par l'utilisateur. Aucun code.
 - **Auteur** : session principale
 - **Date** : 2026-12-03
 - **ADR liés** : 0001 (jetons), 0009 (cible navigateurs), 0010 (options groupées), 0011 (mouvement), 0013 (entrée sans objet dans un mode : ignorée, avertissement en développement). Aucun ADR nouveau.
-- **Remplace** : la spec `2026-12-lignes-de-saisie-repliables.md` (branche `feat/disclosure-colonnes`, non fusionnée), dont l'utilisateur a refusé la base. Sa matière utile est reprise ici : dessin T4c, alignements, contour d'erreur, mention « à corriger », façon de mesurer.
-- **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `T4c-chevron-a-gauche-equilibre.html`, `commun.css`, `T4c-*.png`, `T-large-1280.png`.
+- **Remplace** : la spec `2026-12-lignes-de-saisie-repliables.md` (branche `feat/disclosure-colonnes`, non fusionnée), fondée sur `lc-disclosure`, voie que l'utilisateur a écartée. Sa matière utile est reprise ici.
+- **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `T4c-chevron-a-gauche-equilibre.html`, `commun.css`, `brief.md`, `T4c-*.png`, `T-large-1280.png`.
 - **Fiche de cadrage du lot** : même branche, `docs/specs/2026-12-lot-saisie-en-tableau-cadrage.md` (sujet 1).
 
 ## 0. Fiche de cadrage
-- **Demande, dans les mots de l'utilisateur** (2026-12-03) :
+- **Demande, dans les mots de l'utilisateur** (2026-12-03 ; les six premières sont dans la fiche du lot, la dernière est son dernier message à la session) :
   - Sur les dessins : « ça sera un mélange entre T2 et T3. Globalement, c'est reprendre T2, mais pouvoir replier, déplier, avec généralement une propriété open qui peut être pilotée, et comme ça, on pourra par défaut tout déplier et les personnes pourront replier si jamais sur téléphone pour avoir un seul formulaire à la fois. »
   - Sur le rangement des champs : « ça doit être des flexbox, je suppose, wrapper. Est-ce qu'ils peuvent faire ça automatiquement en fonction de la place disponible »
   - Sur le chevron : « Ben la t4c mais il faudrait aussi que le chevron soit aligné »
   - Sur l'erreur : « Je ne mettrai pas de pastille, car le contour rouge suffit et l'erreur du formulaire avec la raison sur la case en question est suffisante »
-  - Sur le composant de base, à la question « on part du panneau repliable plutôt que du tableau du kit ? » : « Ben il faudrait le tableau du kit et evoluer pour que les cartes aient l'animation »
-  - Sur l'essai des cartes (page d'essai hors dépôt, une zone de repli par champ) : « Voila l'animation un peu bugger », puis « Non lais t'empete pas on verra avec le vrai composant ».
+  - Sur le composant de base, à la question « on part du panneau repliable (sans tri ni cases à cocher) plutôt que du tableau du kit ? » : « Ben il faudrait le tableau du kit et evoluer pour que les cartes aient l'animation »
+  - Sur l'essai des cartes (page hors dépôt, une zone de repli par champ) : « Voila l'animation un peu bugger », puis « Non lais t'empete pas on verra avec le vrai composant » ; et : « Il y a une animation aur la carte normalement quand on deplie ».
   - Sur la suite : « On va donc d'abord faire les evolution de ui kit dans un premeir temps en le faisant relire poar l'equipe d'agent ».
-- **Besoin en trois phrases** : une application saisit plusieurs lignes de même forme (quelques champs par ligne, une action de retrait). Sur un conteneur large, c'est un tableau ; sur un conteneur étroit, chaque ligne du même tableau devient une carte que l'on replie et déplie, avec le mouvement des cartes du kit. Une carte qui contient un champ en erreur se signale seule, par son contour.
-- **D'où vient le besoin (consommateur identifié)** : une application consommatrice du kit a un écran de saisie en tableau qu'elle rend aujourd'hui sans le kit (fiche de cadrage du lot, section 0).
-- **Décisions de l'utilisateur** : les cartes vivent dans `lc-table`, que le kit fait évoluer pour que leur repli soit animé ; direction T4c (chevron à gauche du titre, aligné, corbeille à droite) ; état ouvert pilotable ; tout déplié par défaut ; pas de pastille d'erreur, un contour rouge sur la carte et la raison sous le champ ; l'ouverture des cartes en erreur à la validation est livrée en deux étapes (« Oui, en deux étapes ») : elle vient avec la spec « erreur de formulaire » ; le mouvement se juge sur le vrai composant.
-- **Décisions de la session** (aucune n'a été demandée telle quelle). **À confirmer par l'utilisateur : D3, D6, D8. Tranchées par la session : les autres.**
+- **Besoin en trois phrases** : une application saisit plusieurs lignes de même forme (quelques champs par ligne, une action de retrait). Sur un conteneur large, c'est un tableau ; sur un conteneur étroit, chaque ligne du même tableau devient une carte que l'on replie et déplie, avec l'animation des cartes du kit. Une carte qui contient un champ en erreur se signale seule, par son contour.
+- **D'où vient le besoin (consommateur identifié)** : une application consommatrice du kit a un écran de saisie en tableau qu'elle rend aujourd'hui sans le kit (fiche du lot, section 0).
+- **Décisions de l'utilisateur** : les cartes vivent dans `lc-table`, que le kit fait évoluer pour que leur repli soit animé ; direction T4c (chevron à gauche du titre, aligné, corbeille à droite) ; état ouvert pilotable ; tout déplié par défaut ; pas de pastille d'erreur, un contour rouge sur la carte et la raison sous le champ ; à la validation, « on scroll à la première erreur et on déplie », livré en deux étapes (sa réponse : « Oui, en deux étapes ») ; le mouvement se juge sur le vrai composant.
+- **Décisions de la session** (aucune n'a été demandée telle quelle). **À confirmer par l'utilisateur : D3, D8, D11. À lui montrer sur le vrai composant : D10, D13. Tranchées par la session : les autres.**
   - **D1. Un mode, pas un composant.** `lc-table` reçoit une entrée `cards`. Sans elle, rien ne change, ni à l'écran ni dans le DOM.
-  - **D2. Le passage en cartes dépend de la largeur du tableau, pas de celle de la fenêtre, à un seuil fixe de 50rem** (celui du dessin : `T4c-chevron-a-gauche-equilibre.html` lignes 19 et 26). Il n'est pas réglable : une requête de conteneur ne lit pas de variable, et aucun consommateur ne demande un autre seuil.
-  - **D3. Avec `cards`, le tableau n'a ni tri, ni groupes, ni cases à cocher, ni pied, ni en-tête ou colonne collants**, dans les deux présentations. En cartes, la rangée de titres de colonnes n'est pas affichée : le tri n'aurait pas de bouton, et une case ou un sous-total n'ont pas de place dessinée dans T4c. Ces entrées sont ignorées, avec un avertissement en développement (ADR 0013, point 2).
-  - **D4. La carte se dévoile d'un seul bloc, de haut en bas**, comme `lc-card` repliable, avec les mêmes jetons (`disclosure.*`). C'est la leçon de l'essai refusé par l'utilisateur, où chaque rangée de champs s'ouvrait de son côté. Le moyen proposé (5.5) n'est pas prouvé : **la première tâche le prouve dans le vrai composant et l'utilisateur le juge sur son téléphone avant le reste** (T1).
+  - **D2. Le passage en cartes dépend de la largeur du tableau, pas de celle de la fenêtre, à un seuil fixe de 50rem**, celui du dessin choisi (`T4c-chevron-a-gauche-equilibre.html` lignes 19 et 26). Il n'est pas réglable : une requête de conteneur ne lit pas de variable, et aucun consommateur ne demande un autre seuil. Écart connu : `lc-data-table` passe en cartes sous 768 px de fenêtre (`data-table.component.css` ligne 386), le point de rupture « téléphone » du kit ; ici c'est la place réellement disponible qui compte, parce que les lignes portent des champs.
+  - **D3. Avec `cards`, le tableau n'a ni tri, ni groupes, ni cases à cocher, ni en-tête ou colonne collants**, dans les deux présentations : en cartes, la rangée de titres n'est pas affichée, et un comportement qui changerait avec la largeur surprendrait. Ces entrées sont ignorées, avec un avertissement en développement (ADR 0013, point 2). Les remettre plus tard serait un ajout, sans casse. **Le pied (`footer`) est ignoré lui aussi dans cette livraison, sans préjuger du total** : la question « total toujours visible, ou en bas de liste ? » appartient au sujet 4 du lot et n'a pas de réponse.
+  - **D4. La carte se dévoile d'un seul bloc, de haut en bas**, comme `lc-card` repliable, avec les mêmes jetons (`disclosure.*`). Sur l'essai, chaque rangée de champs s'ouvrait de son côté (lecture image par image de la vidéo de l'utilisateur, par la session). Le moyen proposé (5.5) n'est pas prouvé : **la première tâche de code le prouve dans le vrai composant et l'utilisateur le juge sur son téléphone avant le reste** (T1).
   - **D5. Le contour d'erreur et la mention « à corriger » ne valent qu'en cartes.** En tableau, tous les champs sont visibles et portent leur propre signal.
-  - **D6. En cartes, l'action (la corbeille) est atteinte au clavier après les champs de sa carte**, alors qu'elle est dessinée en haut à droite. C'est l'ordre des colonnes du tableau, gardé tel quel.
+  - **D6. L'action (la corbeille) est atteinte au clavier juste après le bouton de repli**, comme le dessin et la fiche du lot le demandent (`brief.md` ligne 99 ; fiche, ligne 72). Pour cela, en cartes, elle est rendue dans la tête de carte (5.1) ; en tableau, elle garde sa place de colonne.
   - **D7. Chaque contrôle d'une cellule est posé dans un `lc-form-field`.** Règle d'usage, écrite dans la documentation et montrée par les stories : c'est lui qui retarde `aria-invalid` jusqu'à ce que le champ soit touché, et qui fournit le libellé.
-  - **D8. Restent à l'application** : le bouton « Tout replier / Tout déplier » (elle écrit `collapsedRows`), l'ajout et le retrait de lignes, le texte du titre et du résumé d'une carte.
-  - **D9. Ouverture des cartes en erreur à la validation, défilement, focus, secousse** : spec « erreur de formulaire », qui retirera des clés de `collapsedRows`. Livré ici : une carte repliée qui contient une erreur garde son contour et reste fermée.
-  - **D10. Au survol, le bouton de repli prend le fond léger des boutons du tableau** (`table.component.css` lignes 221 à 226) ; le dessin soulignait le titre. Seul écart visible avec T4c, à signaler à l'utilisateur.
+  - **D8. Reste à l'application** : le bouton « Tout replier / Tout déplier » (elle écrit `collapsedRows`). Le dessin en montre un, ainsi qu'un compteur de lignes et un total : le kit n'en produit aucun ici.
+  - **D9. Ouverture des cartes en erreur à la validation, défilement, focus, secousse** : spec « erreur de formulaire », qui retirera des clés de `collapsedRows`. **Entre les deux livraisons, une carte repliée qui contient une erreur garde son contour et reste fermée.** Les deux specs sont livrées avant que l'application consommatrice s'en serve.
+  - **D10. Au survol, le bouton de repli prend le fond léger de l'en-tête de `lc-card`** (`card-header.component.css` lignes 41 à 45) ; le dessin soulignait le titre (ligne 37). Écart visible avec T4c.
+  - **D11. « Un seul formulaire à la fois » est lu comme un geste de la personne** (elle replie les autres cartes), pas comme une fermeture automatique. Le kit n'a pas d'entrée « une seule carte ouverte » ; l'application peut le faire en écrivant `collapsedRows`.
+  - **D12. L'état est une liste de lignes repliées (`collapsedRows`)**, à la place de « une propriété open » par ligne : le tableau ne connaît pas d'objet « ligne » côté application, et une liste vide donne « tout déplié par défaut » sans rien écrire.
+  - **D13. La mention « à corriger » dans le nom du bouton, et un contour plus épais que le filet d'une carte**, s'ajoutent au « contour rouge » demandé : un signal ne doit pas reposer sur la seule couleur. La corbeille s'aligne par la boîte de son icône, pas par son tracé (moins de 2 px d'écart avec le dessin, ligne 60) : le kit ne connaît pas l'icône que l'application y met.
 - **Taille** : Fonctionnalité.
-- **Jalon** : lot « saisie en tableau », sujet 1. **Laissé à d'autres specs** : « erreur de formulaire » (D9) ; `lc-file-slot` (sujet 2) ; la carte cliquable (sujet 3) ; le total visible (sujet 4) ; un mode cartes pour `lc-data-table` et `lc-tree-table`.
+- **Jalon** : lot « saisie en tableau », sujet 1. **Laissé à d'autres specs** : « erreur de formulaire » (D9) ; `lc-file-slot` (sujet 2) ; la carte cliquable (sujet 3) ; le total (sujet 4) ; un mode cartes par largeur de conteneur pour `lc-data-table` et `lc-tree-table`.
 - **Angles ouverts** :
   - [x] Architecture : entrées publiques nouvelles sur un composant existant, DOM modifié quand le mode est actif.
   - [x] Écran : dessin choisi par l'utilisateur (T4c).
@@ -41,30 +44,27 @@
 ## 1. Contexte et problème
 - `lc-table` est un `<table>` natif (`packages/angular/data/src/table/table.component.ts` ligne 27 et suivantes) : une ligne par donnée (ligne 85), une cellule par colonne, remplie par un gabarit `ng-template[lcCell]` quand l'application en donne un (lignes 96 à 98, `cell.directive.ts` ligne 13). Il sait trier, grouper, cocher, totaliser (entrées lignes 173 à 187).
 - Il n'a aucun mode cartes : `table.component.css` ne contient aucune règle `@container` ; sous 600 px de fenêtre, il défile horizontalement, calé par colonne (lignes 117 à 130). Des champs de saisie y sont inutilisables sur téléphone.
-- Les replis du kit sont animés par `collapse.css` (`packages/angular/layout/src/disclosure/collapse.css`), qui demande une enveloppe unique autour du contenu. Les cellules d'une ligne de tableau sont des sœurs : il n'y a pas d'enveloppe unique possible sans casser le tableau.
-- Essai du 2026-12-03 (page hors dépôt, Chromium puis iPhone de l'utilisateur) : un vrai `<table>` dont les lignes passent en `display: flex` sous un seuil de conteneur donne bien des cartes, y compris sous Safari sur iPhone (vidéo de l'utilisateur). Avec une enveloppe de repli par cellule, le repli est animé mais chaque rangée de champs s'ouvre de son côté : refusé (« un peu bugger »).
+- Les replis du kit sont animés par `collapse.css` (`packages/angular/layout/src/disclosure/collapse.css`), qui demande une enveloppe unique autour du contenu. Les cellules d'une ligne de tableau sont des sœurs : pas d'enveloppe unique sans casser le tableau.
+- Essai du 2026-12-03 (page hors dépôt) : un vrai `<table>` dont les lignes passent en `display: flex` sous un seuil de conteneur donne bien des cartes, sous Chromium et sous Safari sur l'iPhone de l'utilisateur (sa vidéo). Avec une enveloppe de repli par cellule, le repli est animé mais l'utilisateur l'a jugé « un peu bugger » ; l'essai n'a pas été corrigé, à sa demande.
 
 ## 2. Objectifs
-- **O1** : un seul arbre d'éléments, donc des champs créés une seule fois : tableau quand le conteneur est large, cartes repliables quand il est étroit, sans rien recréer au passage.
-- **O2** : le repli d'une carte a le mouvement des cartes du kit : un seul bloc qui se dévoile de haut en bas, mêmes durées, même courbe.
+- **O1** : un seul arbre d'éléments pour les champs, créés une seule fois : tableau quand le conteneur est large, cartes repliables quand il est étroit, sans rien recréer au passage.
+- **O2** : le repli d'une carte a le mouvement des cartes du kit : un seul bloc qui se dévoile de haut en bas, mêmes durées, même courbe, sans saut au début, à la fin, ni dans la tête de carte.
 - **O3** : l'état replié est piloté par l'application ; tout est déplié par défaut ; un changement de présentation ne le modifie pas.
 - **O4** : une carte qui contient un champ en erreur le signale seule, sans entrée de l'application, sans pastille.
-- **O5** : rien ne change, ni à l'écran ni dans le DOM, pour un `lc-table` sans `cards`.
+- **O5** : rien ne change, ni à l'écran ni dans le DOM, pour un `lc-table` sans `cards`, ni pour `lc-data-table` et `lc-tree-table`.
 - **O6** : en cartes, les alignements de T4c demandés par l'utilisateur sont tenus et mesurés.
-- **O7** : utilisable au clavier et au lecteur d'écran dans les deux présentations, dans les limites écrites en D6 et en section 12.
+- **O7** : utilisable au clavier et au lecteur d'écran dans les deux présentations, dans les limites écrites en section 12.
 
 ## 3. Hors périmètre (non-objectifs)
-- `lc-data-table` et `lc-tree-table` : aucune modification, y compris des aides partagées (`table-shared.ts` : aucune signature ne change).
+- `lc-data-table` et `lc-tree-table` : aucune modification, y compris du type de colonne partagé (`LcTableColumn`, `tree-table.component.ts` ligne 128), de la directive `lcCell` (partagée par les trois tableaux) et des aides de `table-shared.ts` (aucune signature ne change).
 - Tri, groupes, sélection, pied, en-tête et colonnes collants dans un tableau qui a `cards` (D3).
-- Le déclencheur « validation refusée » : ouverture des cartes en erreur, défilement, focus, secousse (D9).
-- Le bouton « Tout replier / Tout déplier », l'ajout et le retrait de lignes, « une seule carte ouverte à la fois » en entrée du kit (l'application peut le faire en écrivant `collapsedRows`).
-- Un seuil réglable (D2).
-- Des rôles ARIA de tableau forcés en cartes (section 12).
+- Le déclencheur « validation refusée » (D9).
+- Le bouton « Tout replier / Tout déplier », le compteur de lignes, le total, l'ajout et le retrait de lignes, « une seule carte ouverte » en entrée du kit (D8, D11).
+- Un seuil réglable (D2) ; des rôles ARIA de tableau forcés en cartes (section 12).
 - Tout vocabulaire de métier.
 
 ## 4. Utilisateurs et cas d'usage
-**Utilisateur principal** : la personne qui saisit plusieurs lignes dans une application consommatrice, sur ordinateur ou sur téléphone. **Non confirmé par l'utilisateur du projet** pour ce kit générique : c'est l'application qui connaît son public.
-
 | Acteur | Cas d'usage | Résultat attendu |
 |---|---|---|
 | Personne qui saisit, grand écran | Remplir plusieurs lignes à la suite | Un tableau : colonnes alignées sous leurs titres, rien à déplier |
@@ -74,14 +74,16 @@
 
 ## 5. Solution proposée
 ### 5.1 Vue d'ensemble
-- Point d'entrée `data`, composant `lc-table`. Aucun import nouveau entre points d'entrée : la feuille `collapse.css` de `layout` n'est pas reprise ; seuls ses jetons le sont (`--lc-disclosure-*`, des variables globales).
-- Avec `cards`, chaque ligne de données reçoit en tête une cellule de plus, la **tête de carte** (un bouton de repli : chevron, puis le gabarit de titre) ; la rangée de titres reçoit une cellule vide en regard.
-- **Présentation en tableau** (conteneur de 50rem ou plus) : la tête de carte n'est pas affichée (`display: none`, cellule d'en-tête comprise) ; le tableau est le tableau natif d'aujourd'hui ; l'état replié n'a aucun effet.
-- **Présentation en cartes** (conteneur de moins de 50rem) : par une requête de conteneur, le tableau et son corps passent en blocs, la rangée de titres est masquée à l'œil, chaque ligne devient une boîte flexible qui passe à la ligne (`display: flex; flex-wrap: wrap`). La tête de carte prend la première rangée ; la cellule de la colonne d'action remonte à sa droite (`order`) ; les autres cellules sont les champs, rangés seuls. Une carte repliée n'affiche que sa première rangée.
-- Aucune enveloppe n'est ajoutée dans les cellules : les gabarits `lcCell` sont rendus au même endroit, une seule fois (O1).
-- Le seuil est une requête de conteneur : précédent `packages/angular/forms/src/file-upload/file-upload.component.css` ligne 182. Le conteneur interrogé est l'hôte (aujourd'hui c'est `.lc-table__scroll` qui porte `container-type`, `table.component.css` ligne 9 ; un élément ne peut pas se styler d'après sa propre largeur, et le cadre de `.lc-table__scroll` doit changer en cartes).
-- **Où vivent les styles** : `table.component.css` pour tout ce qui vise les éléments du gabarit du tableau ; `packages/angular/styles/ui-angular.css` pour ce qui vise le contenu des gabarits `lcCell` (il porte la portée de style de l'application) : masquage du libellé de `lc-form-field` en tableau, et les règles `:has([aria-invalid='true'])` (contour, mention).
-- **ADR 0013** : pas de fusion de composants ; une entrée qui active un mode. Les entrées sans objet dans ce mode sont ignorées avec un avertissement en développement (D3).
+- Point d'entrée `data`, composant `lc-table`. Aucun import nouveau entre points d'entrée : la feuille `collapse.css` de `layout` n'est pas reprise, seuls ses jetons le sont (`--lc-disclosure-*`).
+- Avec `cards`, chaque ligne de données reçoit en tête une cellule de plus, la **tête de carte** : un bouton de repli (chevron, titre, mention, résumé), puis l'action. La rangée de titres reçoit une cellule vide en regard. Les lignes de squelette et d'état vide n'en ont pas, et leur `colspan` ne la compte pas.
+- **Présentation en tableau** (hôte de 50rem ou plus) : la tête de carte n'est pas affichée (`display: none`, cellule d'en-tête comprise) ; c'est le tableau natif ; l'état replié n'a aucun effet.
+- **Présentation en cartes** (hôte de moins de 50rem) : le tableau et son corps passent en blocs, la rangée de titres est masquée à l'œil, chaque ligne de données devient une boîte flexible qui passe à la ligne. La tête de carte prend toute la première rangée ; la cellule de la colonne d'action n'est pas affichée (l'action est dans la tête) ; les autres cellules sont les champs, rangés seuls. Une carte repliée n'affiche que sa tête.
+- **L'action est rendue deux fois** (le même gabarit, une fois dans la tête de carte, une fois dans sa colonne), une seule instance étant affichée selon la présentation. C'est ce qui donne l'ordre au clavier de D6 sans déplacer de cellule. Réservé à une action sans état propre (un bouton) : un champ de saisie n'y a pas sa place.
+- Aucune enveloppe n'est ajoutée dans les cellules de champ : leurs gabarits `lcCell` sont rendus au même endroit, une seule fois (O1).
+- **Seuil** : requête de conteneur nommée, `@container lc-table (width < 50rem)`. Le conteneur est l'hôte, et seulement avec `cards` : `:host(.lc-table--cards)` reçoit `container-type: inline-size`, `container-name`, `inline-size: 100%` et `min-inline-size: 0` (précédent : `packages/angular/forms/src/file-upload/file-upload.component.css` lignes 8 à 13 et 182). Raisons : `.lc-table__scroll`, qui porte `container-type` aujourd'hui (`table.component.css` ligne 9), a une bordure qui fausserait le seuil de deux pixels (ligne 10), et un élément ne peut pas se styler d'après sa propre largeur ; sans `cards`, l'hôte ne devient pas un conteneur (O5). `.lc-table__scroll` garde son `container-type` : le `100cqw` du titre (ligne 36) continue de le viser.
+- **Où vivent les styles** : `table.component.css` pour les éléments du gabarit du tableau ; `packages/angular/styles/ui-angular.css` pour ce qui vise le contenu des gabarits de l'application : masquage du libellé de `lc-form-field` en tableau, et toutes les règles `:has([aria-invalid='true'])` (contour, mention). Dans les deux feuilles, la requête porte le nom du conteneur.
+- **Règles existantes à lever** : en cartes, sur les cellules, `padding`, `border-block-end`, `background` et `white-space: nowrap` (`table.component.css` lignes 52 à 60), la première colonne collante (lignes 94 à 99), le calage du défilement sous 600 px (lignes 117 à 130) ; dans les deux présentations avec `cards`, le fond de survol des lignes (lignes 156 à 160) et `nowrap`. Les règles de carte visent une classe nouvelle des lignes de données, pas `tr` (les lignes de squelette et d'état vide sont aussi des `tr`).
+- **ADR 0013** : pas de fusion de composants ; une entrée qui active un mode et rend sept entrées sans objet (D3), ignorées avec un avertissement en développement.
 - **Ce qui est prouvé** (essais hors dépôt, Chromium, plus l'iPhone de l'utilisateur pour le premier point) : lignes de `<table>` en cartes par requête de conteneur ; contour d'erreur par `outline` à décalage négatif (suit le rayon, ne change pas la hauteur, reste dessiné en contrastes forcés) ; un texte en `display: none`, rendu « masqué à l'œil » par `:has([aria-invalid='true'])`, entre dans le nom accessible du bouton et en sort. **Ce qui ne l'est pas** : le mouvement de 5.5 ; le vrai composant Angular ; `lcReveal`, `lcFlip` et la sortie `.lc-leave` sur une ligne en boîte flexible ; WebKit et Firefox pour tout sauf le premier point ; le lecteur d'écran.
 
 ### 5.2 Modèle de données
@@ -94,196 +96,237 @@ N/A : aucune donnée. Un état nouveau, `collapsedRows`, tenu par l'application.
 |---|---|---|
 | `lc-table` : `cards` | `input(false, { transform: booleanAttribute })` | Active le mode : cartes repliables quand le tableau fait moins de 50rem de large, tableau sinon. |
 | `lc-table` : `collapsedRows` | `model<ReadonlySet<unknown>>(new Set())` | Clés `trackBy` des lignes repliées (nouveau `Set` à chaque changement, comme `selection`, `table.component.ts` ligne 187). Vide : tout est déplié. Sans effet à l'écran en tableau. |
-| `ng-template[lcCardHeader]` | directive, contexte `{ $implicit: row, expanded: boolean }` | Contenu du bouton de repli d'une carte : titre, et résumé si l'application en met un. Absent : le texte de la première colonne qui n'est pas l'action. |
-| `LcTableColumn.cardAction` | `boolean`, défaut `false` | En cartes, la cellule de cette colonne est placée dans la première rangée, à droite du bouton de repli, sans libellé. Une seule colonne peut le porter. |
-| `LC_LABELS.tableCardNeedsFix` | « à corriger » (anglais fourni) | Ajouté au nom du bouton de repli d'une carte qui contient une erreur. |
+| `ng-template[lcCardTitle]` | directive, contexte `{ $implicit: row }` | Titre de la carte, dans le bouton de repli. Attendu avec `cards` : sans lui, avertissement en développement et bouton sans nom. |
+| `ng-template[lcCardSummary]` | directive, contexte `{ $implicit: row }`, facultative | Résumé de la carte, sous le titre, affiché seulement quand la carte est repliée ; le tableau anime son apparition et sa disparition. |
+| `ng-template[lcCell][lcCardAction]` | directive sans entrée, posée sur le gabarit `lcCell` d'une colonne | Désigne la colonne d'action. Une seule ; une seconde est ignorée avec un avertissement. |
+| `LC_LABELS.tableCardNeedsFix` | « , à corriger » (anglais fourni) | Ajouté après le titre dans le nom du bouton de repli d'une carte qui contient une erreur. |
 
-- Entrées plates : deux entrées et un champ de colonne, pas d'objet de réglages (ADR 0010 : à partir de trois entrées d'une même fonction).
-- **Réemplois, sans ajout** : la largeur de départ d'un champ en cartes est `width` de sa colonne (`table-model.ts` ligne 18), avec un défaut exprimé en jetons d'espacement (équivalent de 160 px) ; le champ s'étire pour remplir sa rangée. Le libellé d'un champ en cartes est celui de son `lc-form-field` ; pour une cellule sans `lc-form-field`, le kit affiche le titre de la colonne au-dessus de la valeur.
-- **Ignorées avec `cards`, avertissement en développement** (une fois par cause) : `groupBy`, `footer`, `selectable`, `stickyHeader`, `sortable` et `sticky` d'une colonne, une seconde colonne `cardAction`. `sort` et `selection` ne sont alors jamais écrits.
-- **Inchangé** : tout le reste (`data`, `columns`, `trackBy`, `caption`, `captionHidden`, `loading`, `stale`, `emptyMessage`, `rowClass`, `density`, `lcCell`).
+- Entrées plates : deux entrées d'une même fonction, pas d'objet de réglages (ADR 0010). Le nom `lcCardHeader` est écarté : `lc-card-header` existe dans `layout` (`card-header.component.ts` ligne 7).
+- `lcCardAction` est une directive à part, que seul `lc-table` lit : ni `LcCellDirective` ni `LcTableColumn` ne changent (O5).
+- **Réemplois, sans ajout** : la largeur de départ d'un champ en cartes est `width` de sa colonne (`table-model.ts` ligne 18), posée aussi sur la cellule (aujourd'hui seulement sur le titre de colonne, `table.component.ts` ligne 42), avec un défaut exprimé en jetons d'espacement (équivalent de 160 px) ; le champ s'étire pour remplir sa rangée. Le libellé d'un champ en cartes est celui de son `lc-form-field` ; pour une cellule sans `lc-form-field`, le tableau affiche le titre de la colonne au-dessus de la valeur. Le titre (`header`) de la colonne d'action est masqué à l'œil en tableau et reste lu.
+- **Ignorées avec `cards`, un avertissement en développement par cause** : `groupBy`, `footer`, `selectable`, `stickyHeader`, `sortable` et `sticky` d'une colonne, une seconde `lcCardAction`. `sort` et `selection` ne sont alors jamais écrits. Mise en œuvre attendue : des valeurs « effectives » calculées une fois (pas de tests semés dans le gabarit), un seul effet pour les avertissements.
+- **Inchangé** : `data`, `columns`, `trackBy`, `caption`, `captionHidden`, `loading`, `stale`, `emptyMessage`, `rowClass`, `density` (sans effet en cartes), `lcCell`.
 - **Contrat de structure pour les tests** (non public) :
-  - hôte : classe `lc-table--cards` quand le mode est actif ;
-  - tête de carte : `td.lc-table__card-header`, premier enfant de chaque ligne de données ; son bouton `button.lc-table__card-toggle` porte `aria-expanded` ; chevron `.lc-table__card-chevron` ; mention `.lc-table__card-needs-fix`, dans le bouton, après le contenu du gabarit ;
-  - cellule d'action : `td.lc-table__cell--card-action` ;
+  - hôte : classe `lc-table--cards` quand le mode est actif ; ligne de données : classe `lc-table__row` ;
+  - tête de carte : `td.lc-table__card-header`, premier enfant de chaque ligne de données ; bouton `button.lc-table__card-toggle` (`aria-expanded`), qui contient dans l'ordre `.lc-table__card-chevron`, `.lc-table__card-title`, `.lc-table__card-needs-fix`, `.lc-table__card-summary` ; action `.lc-table__card-action`, après le bouton ;
+  - cellule de la colonne d'action : `td.lc-table__cell--card-action` ;
   - ligne repliée : classe `lc-table__row--collapsed` ; ligne dont le repli est en cours d'animation : attribut `data-lc-toggling` ;
   - la présentation se lit par le `display` calculé d'une ligne de données : `table-row` en tableau, `flex` en cartes ;
+  - l'animation de la ligne est celle dont une image clé porte `height` ;
   - le contour d'erreur est porté par la ligne (`tr`), par la propriété `outline`.
 - **Exemple d'usage** (noms d'exemple) :
 ```html
 <lc-table cards caption="Lignes" [data]="rows()" [columns]="columns" [trackBy]="rowId" [(collapsedRows)]="collapsed">
-  <ng-template lcCardHeader let-row let-expanded="expanded">
-    <span class="title">{{ row.title }}</span>
-    @if (!expanded) { <span class="summary">{{ row.summary }}</span> }
-  </ng-template>
+  <ng-template lcCardTitle let-row>{{ row.title }}</ng-template>
+  <ng-template lcCardSummary let-row>{{ row.summary }}</ng-template>
   <ng-template lcCell="code" let-row>
     <lc-form-field label="Code"><input lcInput [formField]="row.form.code" /></lc-form-field>
   </ng-template>
-  <ng-template lcCell="remove" let-row>
+  <ng-template lcCell="remove" lcCardAction let-row>
     <button lcButton … [attr.aria-label]="'Retirer ' + row.title" (click)="remove(row)">…</button>
   </ng-template>
 </lc-table>
-<!-- columns : [{ id: 'code', header: 'Code', width: '6rem', value: … }, …, { id: 'remove', header: '', cardAction: true, value: … }] -->
+<!-- columns : [{ id: 'code', header: 'Code', width: '6rem', value: … }, …, { id: 'remove', header: 'Retirer', value: … }] -->
 ```
 
 ### 5.4 Interface utilisateur
-Direction choisie par l'utilisateur : **T4c**. Aucune couleur, taille ni durée en dur : tout passe par les jetons.
+Direction choisie par l'utilisateur : **T4c**. Aucune couleur, taille ni durée en dur : tout passe par les jetons. Écarts avec le dessin : D10 (survol) et D13 (corbeille alignée par sa boîte).
 
 **Présentation en cartes**
-- **Cadre du tableau** : le cadre, le fond et le défilement de `.lc-table__scroll` disparaissent (les cartes ont leur ombre, qu'un défilement rognerait) ; le titre du tableau (`caption`) reste au-dessus, en bloc.
-- **Surface** : chaque ligne est une carte aux jetons de `lc-card` en élévation 1, avec leurs replis (`--lc-card-radius`, `--lc-card-background`, `--lc-card-line-color`, `--lc-sys-shadow-1` : `packages/angular/layout/src/card/card.component.css` lignes 13 à 15) ; en contrastes forcés, un vrai bord (même fichier, lignes 42 à 47). Cartes séparées par `space-3`. Pas de fond de survol sur la carte.
-- **Marges** (dessin : lignes 28 et 29) : `space-4` à gauche et à droite ; carte repliée, `space-2` au-dessus et au-dessous de la première rangée ; carte ouverte, `space-3` entre la première rangée et le premier champ, `space-4` sous les champs.
-- **Première rangée** : le bouton de repli (chevron à gauche, puis le gabarit de titre), puis la cellule d'action à droite. Le bouton occupe toute la largeur restante ; cible tactile de 44 px au moins.
-- **Alignement demandé par l'utilisateur** (dessin : lignes 35 à 40, 59 et 60) :
-  - le **tracé** du chevron (le dessin de l'icône avec son trait, pas sa boîte) est sur la même verticale que le bord gauche des champs ; la marge propre du tracé vaut 5/24 de la taille de l'icône (`packages/angular/src/lib/icon/default-icons.ts` ligne 28 : `m6 9 6 6 6-6` dans une boîte de 24, trait de 2) ; la boîte du chevron recule d'autant ;
+- **Cadre du tableau** : le cadre, le fond et le défilement de `.lc-table__scroll` disparaissent (les cartes ont leur ombre, qu'un défilement rognerait) ; le titre du tableau (`caption`) reste au-dessus, en bloc, aligné sur le bord gauche des cartes.
+- **Surface** : chaque ligne est une carte aux jetons de `lc-card` en élévation 1, avec leurs replis (`--lc-card-radius`, `--lc-card-background`, `--lc-card-line-color`, `--lc-sys-shadow-1` : `packages/angular/layout/src/card/card.component.css` lignes 13 à 15) ; en contrastes forcés, un vrai bord (lignes 42 à 47). Cartes séparées par `space-3`. Pas de fond de survol sur la carte.
+- **Marges** (dessin : lignes 28 et 29) : `space-4` à gauche et à droite ; carte repliée, `space-2` au-dessus et au-dessous de la tête ; carte ouverte, `space-3` entre la tête et le premier champ, `space-4` sous les champs.
+- **Tête de carte** : le bouton de repli, qui prend toute la largeur restante, puis l'action à droite, séparée par `space-3` (dessin : ligne 33). Bouton : 44 px de haut au moins.
+- **Alignement demandé par l'utilisateur** (dessin : lignes 35 à 40) :
+  - le **tracé** du chevron (le dessin de l'icône avec son trait, pas sa boîte) est sur la même verticale que le bord gauche des contrôles ; la marge propre du tracé vaut 5/24 de la taille de l'icône (`packages/angular/src/lib/icon/default-icons.ts` ligne 28) ; la boîte du chevron recule d'autant ;
   - l'espace entre le bord de la carte et le bord gauche du tracé est égal à l'espace entre le bord droit du tracé et le début du titre ;
-  - un bouton à icône seule du kit (`lc-button--icon-only`, `packages/angular/src/lib/button/button.component.ts` ligne 32) placé dans la cellule d'action dépasse vers la marge droite pour que la boîte de son icône tombe sur le bord droit des champs ;
+  - un bouton à icône seule du kit (`lc-button--icon-only`, `packages/angular/src/lib/button/button.component.ts` ligne 32) posé comme action dépasse vers la marge droite pour que la boîte de son icône tombe sur le bord droit des contrôles (D13) ;
   - le chevron et l'action sont centrés en hauteur sur le bouton de repli, replié comme déplié.
-- **Survol et focus du bouton de repli** : fond léger au survol (D10) ; anneau de focus du kit ; le bouton garde `space-2` de marge interne, compensée par une marge négative égale, pour que le fond et l'anneau ne collent pas au chevron.
-- **Sens du chevron** : celui de `lc-card` et du dessin, vers le bas replié, demi-tour déplié, en `--lc-disclosure-chevron-duration`.
-- **Champs** : rangés seuls, chacun avec sa largeur de départ, étirés pour remplir leur rangée, séparés par `space-3`. Libellé visible au-dessus du contrôle. Le texte d'une cellule passe à la ligne (la règle `white-space: nowrap` du tableau, `table.component.css` ligne 59, est levée en cartes).
+- **États du bouton de repli** : survol, fond léger (D10) ; appui, fond `state-pressed-opacity` (comme `button.component.css` lignes 51 à 53), sans surbrillance du système au toucher ; focus visible, anneau du kit à décalage positif (comme `card-header.component.css` lignes 63 à 66). Le bouton a `space-2` de marge interne à gauche et à droite seulement, compensée par une marge négative égale : le fond et l'anneau ne collent pas au chevron, et les `space-2` au-dessus et au-dessous restent ceux de la carte.
+- **Chevron** : celui de `lc-card` et du dessin, vers le bas replié, demi-tour déplié, en `--lc-disclosure-chevron-duration` dans les deux sens ; sans transition sous mouvement réduit.
+- **Titre et résumé** : contenu de l'application. La story de démonstration reprend le dessin (lignes 44 à 50) : titre en `font-size-lg` et `semibold` ; résumé en `font-size-sm` atténué, sur une ligne, coupé par des points de suspension.
+- **Champs** : rangés seuls, chacun avec sa largeur de départ, étirés pour remplir leur rangée, séparés par `space-3`, alignés en haut. Libellé du kit, visible au-dessus du contrôle. Le texte passe à la ligne.
 - **Carte en erreur** : le filet fin de la carte disparaît et un contour intérieur le remplace, d'épaisseur `border-width-thick` et de couleur `color-error` : `outline` à décalage négatif égal à son épaisseur, sur la ligne ; l'ombre de relief reste ; la hauteur ne change pas. Ouverte comme repliée. Pas de pastille.
-- **Mention « à corriger »** : dans le bouton de repli, en `display: none` ; quand la carte contient `[aria-invalid='true']`, elle devient masquée à l'œil et lue : « Ligne 3, à corriger ».
-- **Titre et résumé** : contenu de l'application. La story de démonstration reprend le dessin (lignes 44, 45 et 49) : titre en `font-size-lg` et `semibold`, résumé en `font-size-sm` atténué, absent quand la carte est ouverte.
+- **Mention « à corriger »** : dans le bouton de repli, juste après le titre, en `display: none` ; quand la carte contient `[aria-invalid='true']`, elle devient masquée à l'œil et lue : « Ligne 3, à corriger ».
 
-**Présentation en tableau** : le tableau d'aujourd'hui (cadre, rangée de titres, filets). Le libellé de chaque `lc-form-field` posé dans une cellule est masqué à l'œil et reste le nom accessible du contrôle. La cellule d'action est à sa place de colonne. Ni tête de carte, ni contour d'erreur de ligne, ni mention.
+**Présentation en tableau** : le tableau d'aujourd'hui (cadre, rangée de titres, filets), avec trois réglages propres aux champs : cellules alignées en haut (une raison d'erreur agrandit la ligne sans déplacer les autres champs ni l'action) ; le texte passe à la ligne (une raison d'erreur n'élargit pas sa colonne) ; pas de fond de survol sur les lignes. Le libellé de chaque `lc-form-field` posé dans une cellule est masqué à l'œil et reste le nom accessible du contrôle ; la règle reprend les déclarations de `lc-visually-hidden` (`packages/tokens/src/base.css` ligne 31) avec un sélecteur plus fort que celui de `form-field.component.css` ligne 8. Ni tête de carte, ni contour d'erreur de ligne, ni mention.
 
-**États** : chargement, trois lignes de squelette, en blocs en cartes ; vide, le message d'aujourd'hui, en bloc ; ni l'un ni l'autre n'a de tête de carte.
+**États** : chargement, trois lignes de squelette ; en cartes, chacune a la surface et la hauteur d'une carte repliée. Vide : le message d'aujourd'hui ; en cartes, en bloc, sans surface.
 
 ### 5.5 Comportement
 - **Repli par l'utilisateur** : un clic sur le bouton de repli ajoute ou retire la clé de la ligne dans `collapsedRows` (nouveau `Set`). Rien d'autre n'écrit `collapsedRows` dans le kit.
-- **Mouvement (D4, moyen proposé, à prouver en T1)** : en cartes, les cellules de champ d'une carte repliée ne sont pas affichées. Au changement d'état d'une ligne, le composant mesure sa hauteur avant, applique l'état, mesure sa hauteur après, puis anime la hauteur de la ligne de l'une à l'autre, la ligne rognant son contenu pendant ce temps (les champs restent affichés jusqu'à la fin d'un repli). Les champs s'estompent et glissent de `--lc-disclosure-offset`, comme le corps de `collapse.css`. Durées `--lc-disclosure-enter-duration` à l'ouverture, `--lc-disclosure-exit-duration` au repli, courbe `--lc-sys-easing-standard` : celles de `lc-card` (`motion.tokens.json` lignes 226 à 231). L'animation passe par l'aide du kit qui lit les jetons (`lcAnimate`, `packages/angular/src/lib/motion/runtime/animate.ts` ligne 21). Hors animation, la ligne n'a ni hauteur imposée ni rognage : un anneau de focus ou une raison d'erreur ne sont jamais coupés.
-  - Un clic pendant une animation repart de la hauteur courante.
+- **Un seul chemin** pour le clic et pour une écriture de `collapsedRows` par l'application : le composant compare l'ancien et le nouvel ensemble et traite les lignes qui changent d'état et qui étaient déjà à l'écran. Une ligne qui arrive déjà repliée, ou le premier rendu, ne s'animent pas.
+- **Mouvement (D4, moyen proposé, à prouver en T1)**, pour chaque ligne concernée en cartes :
+  1. lire sa hauteur courante et celle de son résumé, puis arrêter l'animation en cours s'il y en a une ;
+  2. appliquer l'état (les champs d'une carte repliée et le résumé d'une carte ouverte ne sont pas affichés) et lire les hauteurs d'arrivée ;
+  3. poser `data-lc-toggling` : tant qu'il est là, champs et résumé restent affichés et la ligne rogne ce qui dépasse en hauteur ;
+  4. animer ensemble, avec la même durée et la même courbe : la hauteur de la ligne, de la valeur lue en 1 à celle lue en 2 ; la hauteur et l'opacité du résumé (il se replie quand la carte s'ouvre, et inversement), ce qui fait glisser le titre et le chevron au lieu de les faire sauter ; l'opacité et le glissement des champs (`--lc-disclosure-offset`) ;
+  5. à la fin, retirer `data-lc-toggling` : la ligne n'a plus ni hauteur imposée ni rognage.
+  - Conséquence voulue : à l'ouverture, la tête de carte occupe toute la hauteur de départ, aucun champ ne dépasse à la première image ; les champs se dévoilent de haut en bas à mesure que la ligne grandit et que le résumé se replie.
+  - Durées `--lc-disclosure-enter-duration` à l'ouverture, `--lc-disclosure-exit-duration` au repli, courbe `--lc-sys-easing-standard` : celles de `lc-card` (`packages/tokens/src/components/motion.tokens.json` lignes 226 à 231). L'animation passe par l'aide du kit qui lit les jetons (`lcAnimate`, `packages/angular/src/lib/motion/runtime/animate.ts` ligne 21) ; hauteur et rognage sont dans les images clés, pas dans le style de la ligne.
+  - Un clic pendant une animation repart des valeurs courantes de hauteur, d'opacité et de glissement.
   - Sous mouvement réduit : aucun mouvement, l'état final à l'image suivante.
-  - Un changement de `collapsedRows` par l'application anime de la même façon les lignes concernées, dans la limite de `LC_MOTION_MAX_ROWS` lignes par changement ; au-delà, sans mouvement.
-  - En tableau : aucune mesure, aucune animation.
+  - Plus de `LC_MOTION_MAX_ROWS` lignes (30) changées d'un coup par l'application : état final sans mouvement pour les suivantes.
+  - En tableau : aucune lecture, aucune animation. La présentation se lit sur le `display` calculé de la ligne, jamais sur une largeur recopiée en JavaScript.
+  - Précédent pour l'ordre « lire avant, écrire après le rendu » : `lcFlip` (`packages/angular/src/lib/motion/directives/flip.directive.ts`).
 - **Passage d'une présentation à l'autre** : instantané, par CSS. `collapsedRows` n'est pas modifié et n'émet rien.
-- **Focus au passage** : si le bouton de repli a le focus quand le tableau passe en présentation tableau, il cesse d'être affiché et le focus se perdrait (vérifié sur l'essai) : le composant le pose alors sur le premier élément atteignable de la même ligne. Si un champ a le focus dans une ligne qui redevient une carte repliée : le focus va sur le bouton de repli de cette ligne. Un seul `ResizeObserver`, sur l'hôte, et seulement avec `cards`.
-- **Retrait d'une ligne qui a le focus** (la corbeille vient d'être activée) : le focus va sur le premier élément atteignable de la ligne suivante, à défaut de la précédente, à défaut sur la zone du tableau (`.lc-table__scroll`, déjà atteignable : `table.component.ts` ligne 27). Avec `cards` seulement, par la fonction que le tableau passe déjà à `guardLeavingRows` (ligne 238), sans changer sa signature.
-- **Ordre de tabulation** : en cartes, bouton de repli, champs de la carte ouverte dans l'ordre des colonnes, action à sa place de colonne (D6) ; aucun champ d'une carte repliée. En tableau, l'ordre des colonnes.
+- **Focus au passage** : un `ResizeObserver` sur l'hôte, seulement avec `cards`, agit quand le `display` des lignes change. Si l'élément qui a le focus n'est plus affiché (bouton de repli ou action de la tête en passant au tableau ; action de colonne ou champ d'une carte repliée en passant aux cartes), le focus va : sur l'autre instance de l'action si c'était l'action ; sinon, vers le tableau, sur le premier élément atteignable de la ligne ; vers les cartes, sur le bouton de repli de la ligne.
+- **Retrait d'une ligne qui a le focus** (la corbeille vient d'être activée), dans les deux présentations, avec `cards` : le focus va sur le premier élément atteignable de la ligne suivante qui ne sort pas elle-même, à défaut de la précédente, à défaut sur la zone du tableau (`.lc-table__scroll`, déjà atteignable : `table.component.ts` ligne 27). Par la fonction que le tableau passe déjà à `guardLeavingRows` (ligne 238), sans changer sa signature.
+- **Ordre de tabulation** : en cartes, bouton de repli, action, puis champs de la carte ouverte dans l'ordre des colonnes ; aucun champ d'une carte repliée. En tableau, l'ordre des colonnes.
 - **Entrée, déplacement et sortie des lignes** : `lcReveal`, `lcFlip` et `.lc-leave` restent en place dans les deux présentations.
 
 ## 6. Cas limites et gestion des erreurs
 - **Largeur exactement à 50rem** : tableau.
-- **Aucune colonne `cardAction`** : la première rangée ne contient que le bouton de repli.
-- **Pas de gabarit `lcCardHeader`** : le bouton contient le texte de la première colonne qui n'est pas l'action.
-- **Clé de `collapsedRows` qui ne correspond à aucune ligne** : ignorée, sans avertissement (une ligne retirée laisse sa clé ; l'application nettoie si elle veut).
-- **`trackBy` qui renvoie deux fois la même clé** : les deux lignes se replient ensemble ; avertissement en développement, comme pour la sélection (`table.component.ts` lignes 216 à 221).
-- **Ligne ajoutée** : dépliée (sa clé n'est pas dans `collapsedRows`).
-- **Contrôle posé hors de `lc-form-field`** : il porte `aria-invalid` dès qu'il est invalide, sans attendre d'être touché ; une ligne vide tout juste ajoutée aurait le contour d'erreur aussitôt. D'où D7 ; le kit ne peut pas l'empêcher.
-- **Contrôle qui ne pose pas `aria-invalid`** (`lc-file-upload` : classe d'hôte seulement) : il ne déclenche pas le contour de la carte.
-- **Carte repliée qui contient une erreur** : contour et mention présents, carte fermée (D9).
-- **Panneau flottant ouvert depuis un champ (liste, calendrier)** : il vit hors du tableau (panneaux CDK), le rognage pendant l'animation ne le touche pas.
-- **Texte très long, zoom du texte** : les champs rétrécissent (`min-inline-size: 0`), aucun débordement horizontal de la page en cartes.
-- **Plus de 2 000 lignes** : limite existante du tableau, inchangée. Le mode est pensé pour quelques dizaines de lignes.
+- **Aucune `lcCardAction`** : la tête de carte ne contient que le bouton de repli.
+- **Aucun `lcCardSummary`** : la tête a la même hauteur repliée et dépliée.
+- **Clé de `collapsedRows` qui ne correspond à aucune ligne** : ignorée, sans avertissement.
+- **`trackBy` qui renvoie deux fois la même clé** : les deux lignes se replient ensemble ; l'avertissement existant (`table.component.ts` lignes 216 à 221, aujourd'hui limité à la sélection) vaut aussi avec `cards`.
+- **Ligne ajoutée** : dépliée, sans animation de repli.
+- **Ligne ajoutée ou retirée pendant une animation de repli** : `lcFlip` lit alors des positions en cours de route ; à vérifier en T1 (section 12).
+- **Contrôle posé hors de `lc-form-field`** : il porte `aria-invalid` dès qu'il est invalide ; une ligne vide tout juste ajoutée aurait le contour d'erreur aussitôt, et pas de libellé en cartes. D'où D7 ; le kit ne peut pas l'empêcher.
+- **Contrôle qui ne pose pas `aria-invalid`** (`lc-file-upload` : classe d'hôte seulement) : il ne déclenche pas le contour.
+- **Aide sous un champ (`hint` de `lc-form-field`)** : elle reste visible en tableau et agrandit sa ligne ; à l'application de s'en passer dans un tableau.
+- **Panneau flottant ouvert depuis un champ (liste, calendrier)** : il vit hors du tableau (panneaux CDK) ; le rognage pendant l'animation ne le touche pas.
+- **Texte très long, texte agrandi** : les champs rétrécissent (`min-inline-size: 0`), aucun débordement horizontal de la page en cartes.
+- **Plus de 2 000 lignes** : limite existante, inchangée. Le mode est pensé pour quelques dizaines de lignes.
 
 ## 7. Sécurité, performance, observabilité
 - **Sécurité et données** : N/A, aucune donnée, aucun appel réseau, pas de `innerHTML`.
-- **Performance** : aucune mesure hors d'un changement d'état ; deux lectures de hauteur par ligne qui change ; un `ResizeObserver` par tableau qui a `cards`, aucun sinon ; l'observation de la première colonne collante (`trackStickyStartSize`, ligne 237) n'est pas lancée avec `cards`.
-- **Accessibilité** : en tableau, un vrai tableau, chaque contrôle nommé par son libellé masqué à l'œil. En cartes, le bouton de repli porte `aria-expanded` et son nom vient du gabarit de titre ; pas d'`aria-controls` (les champs sont plusieurs cellules) ; les champs repliés ne sont ni atteignables ni lus. Le contour d'erreur n'est jamais le seul signal : raison sous le champ, `aria-invalid` sur le champ, contour plus épais et pas seulement d'une autre couleur, mention dans le nom du bouton.
+- **Performance** : aucune lecture hors d'un changement d'état ; par ligne qui change, quatre lectures de hauteur et une animation par cellule de champ ; un `ResizeObserver` de plus par tableau qui a `cards`, aucun sinon.
+- **Accessibilité** : en tableau, un vrai tableau, chaque contrôle nommé par son libellé masqué à l'œil. En cartes, le bouton de repli porte `aria-expanded` et son nom vient du titre ; pas d'`aria-controls` (les champs sont plusieurs cellules) ; les champs repliés ne sont ni atteignables ni lus. Le contour d'erreur n'est jamais le seul signal : raison sous le champ, `aria-invalid` sur le champ, contour plus épais et pas seulement d'une autre couleur, mention dans le nom du bouton.
 - **Couplage à surveiller** : le masquage du libellé en tableau vise la classe `lc-form-field__label` de `forms` depuis la feuille globale, sans import (`form-field.component.ts` ligne 18). Un test statique échoue si cette classe disparaît.
 
 ## 8. Alternatives envisagées
 | Option | Avantages | Inconvénients | Retenue ? |
 |---|---|---|---|
-| `lcDisclosureGroup` avec une présentation en colonnes (spec précédente) | Repli animé existant | Pas le tableau du kit ; refusée par l'utilisateur | Non |
-| Une enveloppe `collapse.css` par cellule | CSS seul, prouvé sous Chromium | Chaque rangée de champs s'ouvre de son côté ; l'anneau de focus est rogné ; `data` devrait recopier une feuille de `layout` ; refusé par l'utilisateur sur l'essai | Non |
+| `lcDisclosureGroup` avec une présentation en colonnes (spec précédente) | Repli animé existant | Pas le tableau du kit ; écartée par l'utilisateur | Non |
+| Une enveloppe `collapse.css` par cellule | CSS seul, prouvé sous Chromium | Chaque rangée de champs s'ouvre de son côté ; l'anneau de focus est rogné ; `data` devrait recopier une feuille de `layout` ; jugé « un peu bugger » par l'utilisateur | Non |
 | Deux gabarits : en cartes, tous les champs dans une seule cellule avec une enveloppe unique | Mouvement identique à `lc-card`, CSS seul | Champs recréés au passage du seuil (saisie en cours et focus perdus) ; seuil à connaître en JavaScript | Non |
-| Hauteur de la ligne animée par le composant, un seul rognage | Un seul bloc, de haut en bas ; aucune enveloppe ; gabarits rendus une fois | Un peu de JavaScript ; non prouvé avant T1 | **Oui** |
-| Seuil réglable par une entrée | Souple | Une requête de conteneur ne lit pas de variable : il faudrait mesurer en JavaScript ; aucune demande | Non (D2) |
-| Objet de réglages `cards: boolean \| LcTableCards` | Extensible | Un seul réglage aujourd'hui (la colonne d'action), mieux porté par la colonne | Non |
-| Libellé de chaque champ affiché par le tableau (titre de colonne), `labelHidden` posé une fois pour toutes par l'application | Aucune règle de la feuille globale vers `forms` | Le libellé visible ne serait plus celui du champ (clic sur le libellé, marque « obligatoire ») | Non |
-| Tri, sélection, groupes, pied gardés en cartes | Tableau complet | À dessiner et à décider ; hors du besoin de saisie | Non (D3) |
+| Hauteur de la ligne animée par le composant, un seul rognage | Un seul bloc, de haut en bas ; aucune enveloppe ; champs rendus une fois | Du JavaScript ; non prouvé avant T1 | **Oui** |
+| Résumé laissé à l'application (`@if` dans son gabarit) | Un gabarit de moins | La tête change de hauteur d'un coup : titre, chevron et champs sautent (`ui-ux-designer`) | Non |
+| Résumé affiché replié comme déplié | Rien ne saute, rien à animer | Écart avec le dessin (ligne 49) ; redit les champs visibles | Non, repli possible si T1 échoue |
+| Action à sa place de colonne, atteinte après les champs en cartes | Un seul rendu | Contraire au dessin et à la fiche du lot (D6) | Non |
+| Cellule d'action déplacée en deuxième position dans le DOM | Un seul rendu | En tableau, elle deviendrait la première colonne | Non |
+| `cardAction` sur le type de colonne ou sur `lcCell` | Pas de directive nouvelle | Les deux sont partagés avec `lc-data-table` et `lc-tree-table`, où le champ serait sans effet | Non |
+| Seuil réglable par une entrée | Souple | Mesure en JavaScript ; aucune demande | Non (D2) |
+| Tri, sélection, groupes gardés en tableau seulement | Tableau plus complet sur grand écran | Comportement qui change avec la largeur ; à dessiner en cartes | Non (D3) |
 | État Signal Forms de la ligne pour le contour | Pas de `:has()` | `touched` et `status` d'un parent agrègent les enfants : carte rouge dès qu'un champ est quitté et qu'un autre, intact, est invalide (vérifié pour la spec précédente) | Non |
+| Corbeille alignée par son tracé, par une variable publique | Au pixel du dessin | Un nom public de plus pour moins de 2 px (`architect`, spec précédente) | Non (D13) |
 
 ## 9. Plan de test
-- **Unitaires** (`senior-developer`, Vitest, `table.component.spec.ts`, complété sans toucher aux tests présents) : `collapsedRows`, avertissements, cellule de tête rendue seulement avec `cards`.
-- **Acceptation unitaire** (`qa-engineer`, `packages/angular/data/src/table/table-cards.acceptance.spec.ts`) : DOM sans `cards`, modèle `collapsedRows`, entrées ignorées.
-- **Acceptation en navigateur** (`qa-engineer`) : story-harnais `packages/angular/data/src/stories/table-cards.acceptance.qa.stories.ts` (au moins cinq lignes : une au contenu long, une en erreur, une vide ajoutée, une repliée ; `lc-form-field` et Signal Forms ; une colonne d'action en bouton à icône seule ; un `lc-card` repliable en élévation 1 posé à côté ; des témoins de jetons ; `window.__qa` : changements de `collapsedRows` reçus, largeur du conteneur, « marquer tous les champs comme touchés », retirer une ligne) ; `tools/qa/table-cards-browser.mjs`, inscrit dans `tools/qa/run.mjs`, `tools/qa/criteres.json` régénéré ; Chromium ; conteneur de 390, 799, 800 et 1 280 px pour une taille de texte de 16 px ; contrastes forcés par `forcedColors: 'active'`.
-- **Statique** : pas de couleur, taille ni durée en dur dans les lignes ajoutées ; classe `lc-form-field__label` toujours définie ; `tools/qa/entrypoint-imports.test.mjs` vert.
+- **Vitest** (jsdom ne mesure rien : DOM et émissions seulement) : unitaires de `senior-developer` dans `table.component.spec.ts`, complété sans toucher aux tests présents ; acceptation de `qa-engineer` dans `packages/angular/data/src/table/table-cards.acceptance.spec.ts` (CA-1, CA-11, CA-39, CA-40).
+- **Navigateur** (`qa-engineer`, tout le reste) : story-harnais `packages/angular/data/src/stories/table-cards.acceptance.qa.stories.ts` (précédent : `table-motion.acceptance.qa.stories.ts`) et `tools/qa/table-cards-browser.mjs`, inscrit dans `tools/qa/run.mjs`, `tools/qa/criteres.json` régénéré.
+  - Harnais : au moins cinq lignes (une au contenu long, une en erreur, une vide ajoutée, une repliée), `lc-form-field` et Signal Forms, un `lc-combobox` dans une cellule, une action en bouton à icône seule, gabarits de titre (`.title`) et de résumé imposés, un `lc-card` repliable en élévation 1 sans résumé posé à côté, des témoins de jetons ; `window.__qa` : changements de `collapsedRows` reçus, largeur du conteneur, « marquer tous les champs comme touchés », ajouter et retirer une ligne.
+  - Contexte : bureau (fenêtre de 1 280 px, pointeur fin), le tableau dans un `div` dont le harnais fixe la largeur à 390, 799, 800 ou 1 280 px ; taille de texte de 16 px. Jamais par la largeur de la fenêtre.
+  - Mouvement : le script enveloppe `Element.prototype.animate` avant le chargement (`addInitScript`) et met en pause, dès sa création, toute animation dont une image clé porte `height` ; il pose ensuite `currentTime` (précédent : `tools/qa/fill-draw-browser.mjs` lignes 37 à 44). Mouvement réduit par `reducedMotion: 'reduce'`, contrastes forcés par `forcedColors: 'active'` (précédent : `tools/qa/message-composer-browser.mjs`).
+  - Chromium, plus un passage WebKit de la suite du mouvement (`--browser webkit`), non bloquant, dont le résultat est écrit dans la spec.
+- **Statique** : `table.component.css` et les règles ajoutées à `ui-angular.css` sans couleur, taille ni durée en dur, le seuil `50rem` de la requête étant le seul littéral admis ; classe `lc-form-field__label` toujours définie ; `tools/qa/entrypoint-imports.test.mjs` vert.
 - **Vérifications de livraison, hors critères** : `table.component.spec.ts`, `table-motion.spec.ts`, `table-selection.acceptance.spec.ts` et les stories existantes du tableau n'ont aucune ligne supprimée par rapport à `main` ; `npx ng test ui-angular --watch=false` vert ; `npm run qa` vert ; `npm run catalogue:check` vert ; story de démonstration contrôlée par `ui-ux-designer` contre le dessin ; application consommatrice connue de `lc-table` vérifiée sur un clone neuf avant toute fusion ; mouvement jugé par l'utilisateur sur son téléphone (T1).
 
 ## 10. Critères d'acceptation
-Cochés à la livraison, avec le test qui les prouve. « Carte » : ligne de données en présentation cartes. « Témoin » : élément de test stylé avec le jeton cité, dont on lit la valeur calculée. « Tracé » d'une icône : la boîte de sa géométrie (`getBBox()`, ramenée à la taille rendue) agrandie d'un demi-trait. « À 1 px près » partout où une position est comparée.
+Cochés à la livraison, avec le test qui les prouve. « Carte » : ligne de données en présentation cartes. « Contrôle » : l'élément de saisie (`input`, `select`…), pas sa cellule. « Témoin » : élément de test stylé avec le jeton cité, dont on lit la valeur calculée. « Tracé » d'une icône : la boîte de sa géométrie (`getBBox()`, ramenée à la taille rendue) agrandie d'un demi-trait. « Animation de la ligne » : celle dont une image clé porte `height`. « À 1 px près » partout où une position est comparée. Conteneur de 390 px pour « en cartes », de 1 280 px pour « en tableau », sauf mention.
 
 *Sans le mode*
-- [ ] **CA-1** (O5) : sans `cards`, le DOM rendu ne contient aucun élément `.lc-table__card-header`, l'hôte ne porte pas `lc-table--cards`, aucun `ResizeObserver` de plus n'est construit qu'aujourd'hui ; conteneur de 390 px : le `display` calculé d'une ligne de données est `table-row`.
+- [ ] **CA-1** (O5, Vitest) : sans `cards`, le DOM rendu ne contient aucun élément `.lc-table__card-header` ni classe `lc-table__row`, et l'hôte ne porte pas `lc-table--cards`.
+- [ ] **CA-2** (O5) : sans `cards`, conteneur de 390 px : le `display` calculé d'une ligne de données est `table-row`, le `container-type` calculé de l'hôte est `normal`, et un seul `ResizeObserver` est construit au montage (espion posé avant le chargement) ; avec `cards`, deux.
 
 *Présentation*
-- [ ] **CA-2** (O1) : avec `cards`, conteneur de 799 px : `display` calculé d'une ligne de données `flex` ; 800 px : `table-row`.
-- [ ] **CA-3** (O1) : fenêtre de 1 280 px, tableau dans un conteneur de 600 px : cartes.
-- [ ] **CA-4** (O1) : un champ dans lequel on a saisi du texte garde sa valeur, et c'est le même nœud du DOM, après un passage de cartes à tableau puis un retour.
-- [ ] **CA-5** (O1) : en tableau, `.lc-table__card-header` a un `display` calculé `none` dans chaque ligne et dans la rangée de titres ; le bord gauche de la cellule de rang k de chaque ligne est égal à celui du titre de rang k.
-- [ ] **CA-6** (O3) : en tableau, une ligne dont la clé est dans `collapsedRows` a tous ses champs visibles et atteignables par Tab.
-- [ ] **CA-7** (O7) : en tableau, `.lc-form-field__label` de chaque champ a une boîte d'au plus 1 px sur 1 px sans être en `display: none`, et le contrôle est trouvé par son rôle et ce libellé comme nom accessible ; en cartes, ce libellé est visible, au-dessus du contrôle.
-- [ ] **CA-8** (O1) : en cartes, conteneur de 390 px : chaque champ a une largeur au moins égale à la `width` de sa colonne, ou occupe toute la rangée ; la cellule d'action est sur la première rangée, à droite du bouton de repli ; une cellule sans `lc-form-field` affiche le titre de sa colonne au-dessus de sa valeur.
-- [ ] **CA-9** (O1) : en cartes, conteneur de 390 px, 200 caractères sans espace saisis dans un champ texte : aucun débordement horizontal de la page.
+- [ ] **CA-3** (O1) : avec `cards`, hôte sans marge ni bordure : conteneur de 799 px, `display` calculé d'une ligne de données `flex` ; 800 px, `table-row`.
+- [ ] **CA-4** (O1) : fenêtre de 1 280 px, conteneur de 600 px : cartes.
+- [ ] **CA-5** (O1) : un champ dans lequel on a saisi du texte, gardé en référence par le test, est le même nœud et a la même valeur après un passage de 390 à 800 px puis un retour.
+- [ ] **CA-6** (O1) : en tableau, `.lc-table__card-header` a un `display` calculé `none` dans chaque ligne et dans la rangée de titres ; le bord gauche de la cellule de rang k de chaque ligne est égal à celui du titre de rang k ; l'action est dans sa colonne, sa boîte incluse dans celle de sa cellule ; le titre de la colonne d'action a une boîte d'au plus 1 px sur 1 px et un texte non vide.
+- [ ] **CA-7** (O3) : en tableau, une ligne dont la clé est dans `collapsedRows` a tous ses champs visibles et atteignables par Tab.
+- [ ] **CA-8** (O7) : en tableau, `.lc-form-field__label` de chaque champ a une boîte d'au plus 1 px sur 1 px sans être en `display: none`, et le contrôle est trouvé par son rôle et ce libellé comme nom accessible ; en cartes, ce libellé est visible, son bord bas au-dessus du bord haut du contrôle.
+- [ ] **CA-9** (O1) : en tableau, la ligne en erreur : le bord haut du contrôle en erreur, celui des autres contrôles de la ligne et celui du bouton d'action sont égaux ; la largeur de la colonne en erreur est la même que sur une ligne sans erreur.
+- [ ] **CA-10** (O1) : en cartes : (a) chaque cellule de champ a une largeur au moins égale à la `width` de sa colonne ; (b) l'action de la tête a le même centre vertical que le bouton de repli et son bord gauche est à droite du bord droit du bouton ; la cellule de la colonne d'action a un `display` calculé `none` ; (c) une cellule sans `lc-form-field` affiche le titre de sa colonne au-dessus de sa valeur.
 
-*État et repli*
-- [ ] **CA-10** (O3) : `collapsedRows` vide : en cartes, tous les champs de toutes les cartes sont visibles et chaque bouton de repli porte `aria-expanded="true"`.
-- [ ] **CA-11** (O3) : un clic sur le bouton de repli d'une carte ouverte émet un nouveau `Set` qui contient la clé `trackBy` de sa ligne, et seulement elle en plus ; un second clic l'en retire.
-- [ ] **CA-12** (O3) : `collapsedRows` posé par l'application avec la clé d'une ligne : sa carte est repliée (`aria-expanded="false"`, aucun champ de la carte dans la séquence de Tab ni dans l'arbre d'accessibilité).
-- [ ] **CA-13** (O3) : un passage de cartes à tableau puis un retour n'ajoute rien aux changements de `collapsedRows` reçus par le harnais ; une carte repliée avant l'est après.
-- [ ] **CA-14** (O2) : après un clic sur le bouton de repli d'une carte fermée, la ligne a une animation de `height` en cours (`getAnimations()`), de la durée d'un témoin `--lc-disclosure-enter-duration` ; mise en pause à la moitié, la hauteur de la ligne est strictement entre sa hauteur repliée et sa hauteur finale, et le bas du dernier champ est sous le bas de la ligne (il est rogné). Au repli : durée d'un témoin `--lc-disclosure-exit-duration`.
-- [ ] **CA-15** (O2) : pendant cette ouverture, mise en pause à la moitié : le haut du premier champ de la première rangée de champs et le haut du premier champ de la dernière rangée sont à leur position finale à 1 px près, compte non tenu du glissement `--lc-disclosure-offset` (un seul bloc dévoilé de haut en bas, pas une ouverture rangée par rangée).
-- [ ] **CA-16** (O2) : même ouverture, comparée au `lc-card` repliable du harnais au contenu de même hauteur : à 25 %, 50 % et 75 % de la durée, la hauteur visible ajoutée est la même fraction de la hauteur finale, à 2 points de pourcentage près.
-- [ ] **CA-17** (O2) : une fois l'animation finie, la ligne n'a ni hauteur imposée (`style` sans `height`) ni rognage (`overflow` calculé `visible`) ; un champ qui a le focus a son anneau entièrement dans la boîte de la carte.
-- [ ] **CA-18** (O2) : sous mouvement réduit, `getAnimations()` de la ligne est vide après le clic et l'état final est atteint à l'image suivante.
-- [ ] **CA-19** (O2) : un second clic à la moitié de l'ouverture : la hauteur de la ligne à l'image suivante diffère d'au plus 2 px de celle d'avant le clic (pas de saut), puis elle décroît jusqu'à la hauteur repliée.
-- [ ] **CA-20** (O6) : la transformation calculée du chevron d'une carte repliée est `none` ; celle d'une carte ouverte, transition finie, est un demi-tour.
+*État*
+- [ ] **CA-11** (O3, Vitest) : `collapsedRows` vide par défaut ; un clic sur le bouton de repli d'une ligne émet un nouveau `Set` qui contient sa clé `trackBy`, et seulement elle en plus ; un second clic l'en retire.
+- [ ] **CA-12** (O3) : `collapsedRows` vide : en cartes, tous les champs de toutes les cartes sont visibles et chaque bouton de repli porte `aria-expanded="true"`.
+- [ ] **CA-13** (O3) : `collapsedRows` posé par l'application avec la clé d'une ligne : une fois l'animation finie, sa carte porte `aria-expanded="false"`, aucun de ses champs n'est dans la séquence de Tab, et `getByRole` ne trouve aucun de ses contrôles.
+- [ ] **CA-14** (O3) : un passage de 390 à 800 px puis un retour n'ajoute rien aux changements de `collapsedRows` reçus par le harnais ; une carte repliée avant l'est après.
+- [ ] **CA-15** (O2) : au montage avec une clé déjà dans `collapsedRows`, et à l'ajout d'une ligne, aucune animation de la ligne n'est créée.
+
+*Mouvement*
+- [ ] **CA-16** (O2) : clic sur le bouton de repli d'une carte fermée : une animation de la ligne est créée, de durée (`effect.getTiming().duration`) égale à un témoin `--lc-disclosure-enter-duration` à 1 ms près ; au repli, à un témoin `--lc-disclosure-exit-duration`.
+- [ ] **CA-17** (O2, raccords) : pour l'ouverture comme pour le repli : à `currentTime = 0`, la hauteur de la ligne est celle d'avant le clic ; à `currentTime = durée`, celle qu'elle a une fois l'animation finie.
+- [ ] **CA-18** (O2) : à l'ouverture, à `currentTime = 0`, le haut du premier champ est au niveau ou au-dessous du bas de la ligne (aucun champ ne dépasse sous la tête) ; à la moitié de la durée, la hauteur de la ligne est strictement entre ses hauteurs de départ et d'arrivée, et le bas du dernier champ est sous le bas de la ligne (il est rogné).
+- [ ] **CA-19** (O2, un seul bloc) : à l'ouverture, à la moitié et à la fin, la distance verticale entre le haut du premier champ de la première rangée et le haut du premier champ de la dernière rangée est la même.
+- [ ] **CA-20** (O2) : à l'ouverture, entre `currentTime = 0`, la moitié et la fin, le haut du titre et le centre du chevron se déplacent de façon monotone (aucun saut : à `currentTime = 0`, ils sont à leur position d'avant le clic).
+- [ ] **CA-21** (O2, comme `lc-card`) : (a) la durée et la courbe de l'animation de la ligne sont celles de la transition de hauteur du `lc-card` du harnais ; (b) carte sans résumé et `lc-card` aux mêmes champs : à 25 %, 50 % et 75 % de la durée, la part de hauteur déjà gagnée (hauteur courante moins hauteur repliée, sur hauteur finale moins hauteur repliée) est la même, à 2 points près.
+- [ ] **CA-22** (O2) : une fois l'animation finie : plus d'attribut `data-lc-toggling`, plus d'animation de la ligne, `style` de la ligne sans `height`, `overflow` calculé `visible` ; pour un champ qui a le focus, son rectangle agrandi de l'épaisseur et du décalage calculés de son anneau est contenu dans celui de la carte.
+- [ ] **CA-23** (O2) : sous mouvement réduit, aucune animation de la ligne n'est créée après le clic ; à l'image suivante, `aria-expanded` et la hauteur sont ceux de l'état final ; la `transition-duration` calculée du chevron est nulle.
+- [ ] **CA-24** (O2) : ouverture en pause à la moitié, hauteur h ; second clic ; la nouvelle animation de la ligne, en pause à `currentTime = 0`, donne une hauteur égale à h ; à sa fin, la hauteur repliée. L'opacité calculée du premier champ est la même avant et après ce second clic.
+- [ ] **CA-25** (O2) : `collapsedRows` change pour 35 lignes d'un coup : au plus 30 animations de ligne sont créées, et les 35 lignes sont dans leur état final une fois celles-ci finies.
+- [ ] **CA-26** (O6) : la transformation calculée du chevron d'une carte repliée est `none` ; celle d'une carte ouverte, transition finie, est une matrice dont les termes a et d valent −1 à 0,01 près.
+- [ ] **CA-27** (O2) : pendant une ouverture en pause à la moitié, ouvrir la liste du `lc-combobox` d'une autre carte : son panneau est entièrement visible ; même chose une fois l'animation finie, dans la carte qui vient de s'ouvrir.
 
 *Focus et clavier*
-- [ ] **CA-21** (O7, D6) : séquence de Tab en cartes : bouton de repli, champs de la carte ouverte dans l'ordre des colonnes, action ; pour une carte repliée : bouton de repli, action.
-- [ ] **CA-22** (O7) : focus sur le bouton de repli d'une ligne, passage en tableau : `document.activeElement` est le premier élément atteignable de cette ligne. Focus sur un champ d'une ligne dont la clé est dans `collapsedRows`, passage en cartes : il est sur le bouton de repli de cette ligne (attendu par `waitForFunction`).
-- [ ] **CA-23** (O7) : l'action d'une ligne a le focus, l'application retire cette ligne : le focus arrive sur le premier élément atteignable de la ligne suivante ; pour la dernière ligne, de la précédente ; pour la seule ligne, sur `.lc-table__scroll`.
+- [ ] **CA-28** (O7, D6) : séquence de Tab en cartes : bouton de repli, action, champs de la carte ouverte dans l'ordre des colonnes ; pour une carte repliée : bouton de repli, action. En tableau : champs dans l'ordre des colonnes, l'action à sa place.
+- [ ] **CA-29** (O7) : attendu par `waitForFunction` dans chaque cas. Focus sur le bouton de repli d'une ligne, passage en tableau : `document.activeElement` est le premier élément atteignable de cette ligne. Focus sur l'action de la tête, passage en tableau : il est sur l'action de la colonne de cette ligne, et inversement. Focus sur un champ d'une ligne dont la clé est dans `collapsedRows`, passage en cartes : il est sur le bouton de repli de cette ligne.
+- [ ] **CA-30** (O7) : en cartes comme en tableau, l'action d'une ligne a le focus, l'application retire cette ligne : une fois la sortie finie, le focus est sur le premier élément atteignable de la ligne suivante ; pour la dernière ligne, de la précédente ; pour la seule ligne, sur `.lc-table__scroll`.
 
-*Dessin*
-- [ ] **CA-24** (O6) : en cartes, pour chaque carte, le bord gauche du tracé du chevron est égal au bord gauche des champs.
-- [ ] **CA-25** (O6) : la distance entre le bord gauche de la carte et le bord gauche du tracé du chevron est égale à la distance entre le bord droit de ce tracé et le bord gauche du contenu du gabarit de titre.
-- [ ] **CA-26** (O6) : pour une action en bouton à icône seule du kit, le bord droit de la boîte de l'icône est égal au bord droit des champs ; en tableau, aucun dépassement hors de sa cellule.
-- [ ] **CA-27** (O6) : carte repliée avec titre et résumé, puis carte ouverte : le centre vertical du chevron et celui de l'action diffèrent d'au plus 1 px du centre du bouton de repli.
-- [ ] **CA-28** (O6) : carte ouverte sans erreur : écart entre le bas du bouton de repli et le haut du premier champ, celui d'un témoin `space-3` ; entre le bas des champs et le bord de la carte, `space-4` ; marges gauche et droite des champs, `space-4`. Carte repliée : écart entre le bord de la carte et le bouton de repli, au-dessus comme au-dessous, `space-2`.
-- [ ] **CA-29** (O6) : deux cartes voisines sont séparées par l'écart d'un témoin `space-3` ; le rayon et la couleur de fond calculés d'une carte sont ceux du `lc-card` en élévation 1 du harnais ; en cartes, `.lc-table__scroll` n'a ni bord ni défilement (`overflow` calculé `visible`).
-- [ ] **CA-30** (D10) : le bouton de repli fait au moins 44 px de haut ; pointeur dessus, sa couleur de fond calculée n'est plus transparente et sa boîte dépasse celle du chevron, à gauche, de la largeur d'un témoin `space-2`.
+*Dessin (en cartes)*
+- [ ] **CA-31** (O6) : pour chaque carte, le bord gauche du tracé du chevron est égal au bord gauche du contrôle qui commence chaque rangée de champs.
+- [ ] **CA-32** (O6) : la distance entre le bord gauche de la carte et le bord gauche du tracé du chevron est égale à la distance entre le bord droit de ce tracé et le bord gauche de `.title`.
+- [ ] **CA-33** (O6, D13) : pour une action en bouton à icône seule du kit, le bord droit de la boîte de l'icône est égal au bord droit du contrôle qui termine une rangée de champs.
+- [ ] **CA-34** (O6) : carte repliée avec titre et résumé, puis carte ouverte : le centre vertical du chevron et celui de l'action diffèrent d'au plus 1 px du centre du bouton de repli.
+- [ ] **CA-35** (O6) : carte ouverte sans erreur : écart entre le bas de la boîte du bouton de repli et le haut de la première cellule de champ, celui d'un témoin `space-3` ; entre le bas des cellules de champ et le bord de la carte, `space-4` ; entre les bords gauche et droit de la carte et ceux des cellules de champ, `space-4`. Carte repliée : écart entre le bord de la carte et la boîte du bouton de repli, au-dessus comme au-dessous, `space-2`. Écart entre le bouton de repli et l'action : `space-3`.
+- [ ] **CA-36** (O6) : deux cartes voisines sont séparées par l'écart d'un témoin `space-3` ; le rayon et la couleur de fond calculés d'une carte sont ceux du `lc-card` du harnais ; les cellules de champ ont un fond transparent et pas de bord ; `.lc-table__scroll` n'a ni bord ni défilement (`overflow` calculé `visible`) ; une ligne de squelette a la hauteur d'une carte repliée sans résumé.
+- [ ] **CA-37** (D10) : le bouton de repli fait au moins 44 px de haut ; pointeur dessus, sa couleur de fond calculée n'est plus transparente et sa boîte dépasse celle du chevron, à gauche, de la largeur d'un témoin `space-2` ; pointeur sur une carte hors du bouton, puis sur une ligne en tableau : la couleur de fond des cellules ne change pas.
+- [ ] **CA-38** (O1) : conteneur de 390 px, 200 caractères sans espace saisis dans un champ texte : aucun débordement horizontal de la page. Taille de texte de la page à 200 %, conteneur de 390 px : aucun débordement horizontal, bouton de repli d'au moins 44 px de haut.
 
-*Erreur*
-- [ ] **CA-31** (O4) : en cartes, une ligne qui contient `[aria-invalid="true"]` a un `outline` dont l'épaisseur est celle d'un témoin `border-width-thick` et la couleur celle d'un témoin `color-error`, ouverte comme repliée ; sa hauteur est la même que sans erreur ; l'`outline` disparaît quand l'attribut disparaît ; aucune entrée de l'application n'intervient.
-- [ ] **CA-32** (O4) : en cartes, le bouton de repli d'une telle carte est trouvé par son rôle avec un nom accessible qui se termine par « à corriger » ; sans erreur, son nom ne le contient pas.
-- [ ] **CA-33** (D5) : en tableau, la ligne qui contient `[aria-invalid="true"]` a le même `outline` calculé qu'une ligne sans erreur.
-- [ ] **CA-34** (O4, D7) : dans le harnais, une ligne ajoutée dont un champ requis est vide et jamais touché, posé dans `lc-form-field`, n'a aucun `[aria-invalid="true"]` et sa carte n'a pas le contour ; après « marquer tous les champs comme touchés », elle l'a.
-- [ ] **CA-35** (O4) : contrastes forcés actifs (vérifié par `matchMedia`) : la carte en erreur a un `outline` de style différent de `none` et d'épaisseur strictement supérieure à l'épaisseur de bord d'une carte sans erreur.
+*Entrées ignorées*
+- [ ] **CA-39** (D3, Vitest) : avec `cards` et `groupBy`, `footer`, `selectable`, `stickyHeader`, une colonne `sortable`, une colonne `sticky`, deux `lcCardAction` : le DOM ne contient ni ligne de groupe, ni `tfoot`, ni case à cocher, ni bouton de tri, et une seule action par ligne dans la tête ; un avertissement par cause en développement ; `sort` et `selection` ne sont jamais écrits.
+- [ ] **CA-40** (Vitest) : avec `cards`, sans gabarit `lcCardTitle` : un avertissement en développement ; avec deux lignes de même clé `trackBy` : l'avertissement existant.
 
-*Entrées ignorées et qualité*
-- [ ] **CA-36** (D3, unitaire) : avec `cards` et `groupBy`, `footer`, `selectable`, `stickyHeader`, une colonne `sortable`, une colonne `sticky` : le DOM ne contient ni ligne de groupe, ni `tfoot`, ni case à cocher, ni bouton de tri ; un avertissement par cause en développement ; `sort` et `selection` ne sont jamais écrits.
-- [ ] **CA-37** (O7) : aucune violation axe, thèmes clair et sombre, dans cinq états : carte ouverte, carte repliée, carte en erreur (390 px), tableau, tableau avec un champ en erreur (1 280 px).
-- [ ] **CA-38** : aucune couleur, taille ni durée en dur dans les lignes ajoutées aux feuilles de style (test statique) ; la classe `lc-form-field__label` est définie dans `form-field.component.css` (test statique) ; aucun import nouveau entre points d'entrée (`entrypoint-imports.test.mjs`).
+*Erreur (en cartes, sauf mention)*
+- [ ] **CA-41** (O4) : une ligne qui contient `[aria-invalid="true"]` a un `outline` dont l'épaisseur est celle d'un témoin `border-width-thick` et la couleur celle d'un témoin `color-error`, ouverte comme repliée ; sa hauteur est la même que sans erreur ; l'`outline` disparaît quand l'attribut disparaît ; aucune entrée de l'application n'intervient.
+- [ ] **CA-42** (O4) : libellés français : le bouton de repli d'une telle carte est trouvé par son rôle avec le nom accessible « <titre>, à corriger » suivi du résumé s'il y en a un ; sans erreur, son nom ne contient pas « à corriger ».
+- [ ] **CA-43** (D5) : en tableau, la ligne qui contient `[aria-invalid="true"]` a le même `outline` calculé qu'une ligne sans erreur.
+- [ ] **CA-44** (O4, D7) : une ligne ajoutée dont un champ requis est vide et jamais touché, posé dans `lc-form-field`, n'a aucun `[aria-invalid="true"]` et sa carte n'a pas le contour ; après « marquer tous les champs comme touchés », elle l'a.
+- [ ] **CA-45** (O4) : contrastes forcés actifs (vérifié par `matchMedia`) : la carte en erreur a un `outline` de style différent de `none` et d'épaisseur strictement supérieure à l'épaisseur de bord d'une carte sans erreur.
+
+*Qualité*
+- [ ] **CA-46** (O7) : aucune violation axe (`axe-core` embarqué par le script), thèmes clair et sombre, dans sept états : carte ouverte, carte repliée, carte en erreur, chargement, vide (390 px), tableau, tableau avec un champ en erreur (1 280 px).
+- [ ] **CA-47** : tests statiques de la section 9 verts.
+- [ ] **CA-48** (O5) : les captures des stories existantes de `lc-table`, `lc-data-table` et `lc-tree-table` sont identiques avant et après la branche (comparaison faite à la livraison, jointe à la demande de fusion).
 
 ## 11. Découpage en tâches
 Une tâche = un appel, une branche, puis vérification.
-- [ ] **T1** : `senior-developer`, preuve du mouvement dans le vrai composant : `cards`, tête de carte, présentation en cartes sans finition, `collapsedRows`, animation de 5.5, une story avec un `lc-card` repliable à côté (M ; vise CA-2, CA-11, CA-14 à CA-19). **Arrêt : l'utilisateur juge le mouvement sur son téléphone.** S'il ne convient pas, retour à la conception avant toute autre tâche.
-- [ ] **T0** : `qa-engineer`, story-harnais et tests d'acceptation de CA-1 à CA-38 (M). Après T1, parce que le contrat de structure de 5.3 dépend du moyen prouvé.
-- [ ] **T2** : `senior-developer`, entrées ignorées et avertissements, gabarit `lcCardHeader` et son défaut, `cardAction`, focus au passage et au retrait (M ; CA-1, CA-4 à CA-6, CA-10 à CA-13, CA-21 à CA-23, CA-36).
-- [ ] **T3** : `senior-developer`, styles de T4c en cartes, libellés, contour d'erreur, mention et libellé « à corriger » (M ; CA-7 à CA-9, CA-20, CA-24 à CA-35, CA-37, CA-38).
+- [ ] **T0a** : `qa-engineer`, harnais minimal et tests du mouvement (CA-3, CA-11, CA-15 à CA-25), rouges d'abord (S).
+- [ ] **T1** : `senior-developer`, preuve du mouvement dans le vrai composant : `cards`, tête de carte avec titre et résumé, présentation en cartes sans finition, `collapsedRows`, animation de 5.5 ; fait passer T0a au vert sous Chromium et note le résultat sous WebKit (M). **Arrêt : l'utilisateur juge le mouvement sur son téléphone**, sur une page publiée pour lui, avec une vidéo enregistrée par le test (`recordVideo`) et une carte du kit à côté. S'il ne convient pas, retour à la conception avant toute autre tâche.
+- [ ] **T0b** : `qa-engineer`, le reste du harnais et des tests (M).
+- [ ] **T2** : `senior-developer`, entrées ignorées et avertissements, `lcCardAction` et son double rendu, focus au passage et au retrait (M ; CA-1, CA-2, CA-5 à CA-7, CA-10, CA-12 à CA-14, CA-28 à CA-30, CA-39, CA-40).
+- [ ] **T3** : `senior-developer`, styles de T4c en cartes, réglages du tableau, libellés, contour d'erreur, mention et libellé « à corriger », squelette et vide (M ; CA-8, CA-9, CA-26, CA-27, CA-31 à CA-38, CA-41 à CA-47).
 - [ ] **T4** : `senior-developer`, story de démonstration, documentation du composant (règle D7), catalogue (`npm run catalogue:build`), ligne de cette spec dans `CLAUDE.md` (S).
-- [ ] **T5** : vérifications de livraison de la section 9 ; demande de fusion, sans fusion sans accord de l'utilisateur.
+- [ ] **T5** : vérifications de livraison de la section 9, CA-48 ; demande de fusion, sans fusion sans accord de l'utilisateur.
 
 ## 12. Risques et questions ouvertes
-- **Mouvement non prouvé (D4)** : la hauteur d'une ligne de tableau en boîte flexible animée par script, avec rognage, n'a été essayée dans aucun navigateur. C'est l'objet de T1. Safari sur iPhone ne peut pas être essayé ici : seul l'utilisateur le voit.
+- **Mouvement non prouvé (D4)** : la hauteur d'une ligne de tableau en boîte flexible animée par script, avec rognage, et le résumé animé en même temps, n'ont été essayés dans aucun navigateur. C'est l'objet de T1. Repli si le résumé animé ne tient pas : résumé affiché replié comme déplié (section 8), à proposer à l'utilisateur. Safari sur iPhone ne peut pas être essayé ici : seul l'utilisateur le voit ; WebKit sous Linux en donne une approximation.
+- **Ordre « lire avant, écrire après le rendu »** : à confirmer en T1 qu'un effet du composant lit bien le DOM avant sa mise à jour dans la version d'Angular installée ; sinon lire dans le gestionnaire du clic et dans un effet sur `collapsedRows` qui précède le rendu.
+- **Rognage pendant l'animation** : rogner en hauteur seulement, pour ne pas couper l'anneau de focus de l'action, qui dépasse vers la marge droite ; à vérifier que les coins arrondis restent propres.
 - **Montrer T1 à l'utilisateur** : le Storybook public n'est publié que depuis `main`. Le moyen de lui donner un lien avant fusion (page statique publiée à part) est à trouver en T1.
+- **`lcReveal`, `lcFlip`, `.lc-leave` sur une ligne en boîte flexible** : animations par images clés sur d'autres propriétés que la hauteur (`packages/angular/styles/motion.css` lignes 10 et 54) ; à vérifier en T1, y compris un ajout ou un retrait de ligne pendant un repli.
+- **Double rendu de l'action** : deux instances du même gabarit par ligne ; un état propre à l'une (un menu ouvert) ne passe pas à l'autre au changement de présentation.
 - **Lecteur d'écran en cartes** : quand `display` change, les navigateurs cessent en général d'annoncer un tableau ; la personne entend alors une suite de boutons et de champs nommés. Non vérifié au lecteur d'écran. Forcer des rôles de tableau en cartes n'est pas retenu.
-- **Ordre de tabulation en cartes (D6)** : l'action est dessinée en haut à droite et atteinte après les champs. Écart assumé au critère 2.4.3 des WCAG ; le corriger demanderait de déplacer la cellule dans le DOM, donc dans le tableau.
-- **`lcReveal`, `lcFlip`, `.lc-leave` sur une ligne en boîte flexible** : animations par images clés sur d'autres propriétés que la hauteur (`motion.css` lignes 10 et 54) ; à vérifier en T1 qu'elles ne se gênent pas avec l'animation de hauteur.
-- **Première colonne collante** : la règle `tr > :first-child` (`table.component.css` ligne 94) viserait la tête de carte ; à neutraliser avec `cards`.
-- **Styles** : à confirmer au premier test que les règles de la feuille globale l'emportent sur `form-field.component.css` pour masquer le libellé en tableau, et que la requête de conteneur sur l'hôte ne change pas `100cqw` du titre (`table.component.css` ligne 36).
-- **Seuil en rem** : il suit la taille du texte de la page ; les tests fixent 16 px.
+- **Styles** : à confirmer au premier test que la règle globale l'emporte sur `form-field.component.css` pour masquer le libellé en tableau, et que l'encapsulation d'Angular ne gêne pas la requête de conteneur nommée dans `table.component.css`.
+- **Seuil en rem** : il suit la taille du texte de la page ; les tests fixent 16 px, sauf CA-38.
+- **`width` d'une colonne** sert à la fois à la colonne du tableau et à la largeur de départ du champ en cartes : une colonne souple en tableau (sans `width`) prend le défaut en cartes.
 - **Coins du contour** : `outline` suit le rayon sous Chromium ; non vérifié sous WebKit et Firefox.
-- **Sens du chevron et `DESIGN.md`** : `DESIGN.md` ligne 272 décrit un chevron de droite vers le bas pour les lignes dépliables, alors que `lc-disclosure` et `lc-card` font un demi-tour. Écart existant, hors de cette spec.
+- **Sens du chevron et `DESIGN.md`** : `DESIGN.md` ligne 272 range `lc-table` parmi les chevrons de droite vers le bas (ses lignes de groupe) ; les cartes suivent la ligne 271 (`lc-card`). À préciser dans `DESIGN.md` à la livraison.
 - **Règle D7 non contrôlée par le kit** : un contrôle nu dans une cellule donne une carte rouge trop tôt et un champ sans libellé en cartes.
 - **Dépendance (D9)** : tant que la spec « erreur de formulaire » n'est pas livrée, « on déplie et on défile à la première erreur » n'est pas tenu par le kit.
 - **Questions pour l'utilisateur, une à la fois, en mots simples** :
-  1. (D3) Ce tableau de saisie n'aura ni tri, ni cases à cocher, ni groupes, ni ligne de total. D'accord ?
-  2. (D6) Au clavier, sur téléphone ou fenêtre étroite, on arrive sur « Retirer » après les champs de la carte, alors qu'il est dessiné en haut à droite. Acceptable ?
-  3. (D8) Le bouton « Tout replier / Tout déplier » : je le laisse à l'application. D'accord ?
+  1. (D3) Sur ce tableau de saisie, on ne pourra pas trier les colonnes, cocher des lignes, ni les regrouper. Vous aviez choisi « le tableau du kit » face à un panneau « sans tri ni cases à cocher » : y tenez-vous pour la saisie ? Je recommande de s'en passer pour l'instant ; on pourra les ajouter plus tard sans rien casser.
+  2. (D8) Le bouton qui replie ou déplie toutes les cartes d'un coup n'est pas fourni par le kit : l'application le crée. D'accord ?
+  3. (D11) Sur téléphone, « un seul formulaire à la fois » : la personne replie elle-même les autres cartes, le kit n'en referme aucune tout seul. D'accord ?
+  - À part, pour le sujet 4 (pas pour cette spec) : le total doit-il rester visible en permanence, ou suffit-il qu'il soit en bas de la liste ?
+  - À lui montrer sur le vrai composant, sans question préalable : le survol du bouton de repli (D10), la mention « à corriger » et l'épaisseur du contour (D13).
 
 ## 13. Relectures
-À remplir.
+- **v1, 2026-12-03, quatre relectures indépendantes, toutes « avec corrections », portées dans la v2.**
+  - `cadreur` (conforme avec corrections) : l'ordre au clavier de la v1 (action après les champs) contredisait la fiche du lot et le dessin → D6 réécrite ; le pied retiré sans réponse sur le total → D3 précisée, question renvoyée au sujet 4 ; trois décisions de la session absentes de la liste → D11, D12, D13 ; « refusé par l'utilisateur » inexact pour l'essai → reformulé ; seuil à justifier face aux 768 px du kit → D2 ; état intermédiaire de D9 écrit.
+  - `architect` (tient avec corrections) : seuil faux de deux pixels si la requête vise `.lc-table__scroll` → conteneur nommé sur l'hôte, conditionnel ; `cardAction` sur le type de colonne débordait sur les deux autres tableaux → directive `lcCardAction` à part ; `lcCardHeader` en collision avec `lc-card-header` → `lcCardTitle` ; ordre des opérations de l'animation, un seul chemin clic et application, attribut `data-lc-toggling`, règles de cellule à lever, sélecteur du libellé, avertissement des clés en double, valeurs « effectives » pour D3, `colspan` → 5.1, 5.3, 5.5, 6. Son avis sur D3 : juste, pas trop large.
+  - `qa-engineer` (testable avec corrections) : mesure du mouvement par enveloppe de `animate` et filtre sur `height` ; raccords de début et de fin ; second clic mesuré en pause ; contexte bureau et largeur de conteneur ; critères scindés et précisés ; répartition Vitest / navigateur ; tests du mouvement écrits avant T1 (T0a) ; passage WebKit et vidéo pour l'arrêt de T1 ; trous comblés (premier rendu, plafond de 30 lignes, squelette et vide, panneau flottant, non-régression) → sections 9, 10, 11.
+  - `ui-ux-designer` (fidèle avec corrections) : la tête de carte sautait à l'ouverture et au repli parce que le résumé changeait d'un coup → gabarit `lcCardSummary` animé par le tableau, CA-18 et CA-20 ; second clic : opacité et glissement repris aussi ; mention placée après le titre, avec sa virgule ; marge négative du bouton sur les côtés seulement, anneau à décalage positif, écart avec l'action ; appui et toucher ; tableau : alignement en haut, retour à la ligne, pas de survol ; titre de la colonne d'action ; squelette en cartes ; texte agrandi ; chevron sous mouvement réduit → 5.4, 5.5, 6, 10. Non repris : corbeille alignée par son tracé (D13, décision de l'architecte sur la spec précédente).
