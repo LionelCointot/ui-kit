@@ -245,8 +245,11 @@
   "file-upload": {
     "indeterminate-duration": { "$value": "{progress-bar.indeterminate-duration}", "$type": "duration" }
   },
+  "shake": {
+    "duration": { "$value": "{sys.duration.normal}", "$type": "duration" },
+    "distance": { "$value": "{sys.space.1}", "$type": "dimension" }
+  },
   "message-composer": {
-    "shake-duration": { "$value": "{sys.duration.normal}", "$type": "duration" },
     "indeterminate-duration": { "$value": "{progress-bar.indeterminate-duration}", "$type": "duration" }
   },
   "table": {

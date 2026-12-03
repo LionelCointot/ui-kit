@@ -214,7 +214,8 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `spinner` : `duration` 700ms · `pulse-duration` 1500ms
 - `progress-bar` : `indeterminate-duration` 1500ms
 - `file-upload` : `indeterminate-duration` → progress-bar-indeterminate-duration
-- `message-composer` : `shake-duration` → sys-duration-normal · `indeterminate-duration` → progress-bar-indeterminate-duration
+- `shake` : `duration` → sys-duration-normal · `distance` → sys-space-1
+- `message-composer` : `indeterminate-duration` → progress-bar-indeterminate-duration
 - `table` : `filter-spinner-duration` → spinner-duration · `refill-delay` 200ms
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms

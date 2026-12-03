@@ -483,3 +483,26 @@ main[data-lc-revealing] {
 .lc-sparkline.lc-reloading {
   opacity: var(--lc-sys-motion-reloading-trace-opacity);
 }
+
+/* Secousse commune (`lcShake`) : refus d'un envoi ou d'une saisie ; `transform` permis ici (aucun autre mouvement ne tourne en même temps sur l'élément). */
+.lc-shake {
+  animation: lc-shake var(--lc-shake-duration, var(--lc-sys-duration-normal)) linear;
+}
+
+@keyframes lc-shake {
+  20%,
+  60% {
+    transform: translateX(calc(-1 * var(--lc-shake-distance, var(--lc-sys-space-1))));
+  }
+
+  40%,
+  80% {
+    transform: translateX(var(--lc-shake-distance, var(--lc-sys-space-1)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-shake {
+    animation: none;
+  }
+}
