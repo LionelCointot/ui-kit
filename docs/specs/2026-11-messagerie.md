@@ -1,6 +1,6 @@
 # Spec : Messagerie générique (zone de saisie, puis fil de messages)
 
-- **Statut** : PR 1 livrée (2026-11-21) ; M6 (copro-ticket) et PR 2 à venir
+- **Statut** : livrée (PR 1 le 2026-11-21, puis `lc-message-thread`) ; reste M6, côté copro-ticket
 - **Auteur** : session principale
 - **Date** : 2026-11-21
 - **ADR liés** : 0009 (cible navigateurs, CDK par défaut)

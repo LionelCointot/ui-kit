@@ -1,6 +1,6 @@
 # Spec : sélection et classes de ligne dans `lc-table`, info-bulle cliquable, texte tronqué qui défile (K1 à K4)
 
-- **Statut** : Validée le 2026-11-20 par l'utilisateur (« Oui »), en cours de réalisation
+- **Statut** : Validée le 2026-11-20 par l'utilisateur (« Oui »), implémentée
 - **Date** : 2026-11-20
 - **Source** : maquettes `copro-ticket/docs/design/explorations/2026-11-import-progressif/` (direction B : `b-deux-colonnes.html`, `b-detail.html`, `b-detail-copro.html`) ; spec `copro-ticket/docs/specs/2026-11-import-progressif.md`, section 5.4
 - **Liés** : `2026-11-catalogue-composants.md`, `2026-11-composants-suivi-de-demandes.md` (D4 tri de colonne, D5 info-bulle), `DESIGN.md`
@@ -140,7 +140,7 @@ Outillage : `npx ng test ui-angular` tourne sous jsdom (pas de mise en page, pas
 - [x] K2 (fait le 2026-11-20 : QA GO, revue appliquée ; preuves `toggletip.acceptance.spec.ts`, `toggletip.directive.spec.ts`, captures à 360 px) : positions partagées avec `lcTooltip`, `lc-toggletip`, tests, story (M).
 - [x] K3 (fait le 2026-11-20 : QA GO, revue appliquée ; preuves `truncate.acceptance.spec.ts`, `truncate.directive.spec.ts`, captures) : `lcTruncate`, token `--lc-truncate-speed`, tests, story (S).
 - [x] K4 (fait le 2026-11-20, `rowClass`) : `rowClass` dans `lc-table`, tests, story (S).
-- [ ] K5 : catalogue, publication locale pour copro-ticket (`deps:refresh`) (S).
+- [x] K5 : catalogue, publication locale pour copro-ticket (`deps:refresh`) (S). ; `lcTruncate` et `lc-toggletip` sont livrés (publication locale : les applications recopient le kit voisin)
 
 ## 12. Risques et questions ouvertes
 - **Choix par défaut à confirmer** :

@@ -1,6 +1,6 @@
 # Spec : composants et extensions pour un tableau de bord de suivi (K1 à K9)
 
-- **Statut** : Implémentée (tests à écrire par `qa-engineer`)
+- **Statut** : Implémentée (les tests de `tree-table` et de `nav-group` existent)
 - **Date** : 2026-11-11
 - **Source** : demande du projet consommateur (spec « composants et extensions à ajouter au ui-kit », K1 à K9, critères `CA-K…`). Cette page ne reprend que ce qui est livré et les écarts constatés.
 - **Liés** : `2026-11-catalogue-composants.md`, `2026-11-graphiques.md`, `2026-11-socle-tokens-themes.md`, ADR 0002, 0005, 0006

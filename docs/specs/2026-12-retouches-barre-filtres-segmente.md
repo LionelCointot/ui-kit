@@ -1,6 +1,6 @@
 # Spec : trois retouches (barre d'onglets et clavier, bouton « Filtres », contrôle segmenté)
 
-- **Statut** : Livrée sur la branche `feat/retouches-saisie-filtres-segmente`, essai sur téléphone fait par l'utilisateur le 2026-12-02 (iPhone : la barre se retire quand le clavier s'ouvre), en attente de la fusion
+- **Statut** : Livrée sur la branche `feat/retouches-saisie-filtres-segmente`, essai sur téléphone fait par l'utilisateur le 2026-12-02 (iPhone : la barre se retire quand le clavier s'ouvre), fusionnée dans `main` (PR #24)
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** : 0009 (cible navigateurs Baseline 2024), 0010 (options groupées), 0011 (mouvement).

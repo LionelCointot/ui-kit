@@ -1,6 +1,6 @@
 # Spec : sous-rubriques du menu latéral (menus en cascade, niveau par niveau sur téléphone)
 
-- **Statut** : troisième version (2026-12-03), écrite après le refus de la liste dépliée et la validation du dessin en cascade, puis corrigée après relecture par `architect`, `cadreur` et `qa-engineer` (section 13). Code autorisé par l'utilisateur sans relecture de ce texte (citation en section 0) ; la demande de fusion reste ouverte, il décide après essai.
+- **Statut** : troisième version (2026-12-03), écrite après le refus de la liste dépliée et la validation du dessin en cascade, puis corrigée après relecture par `architect`, `cadreur` et `qa-engineer` (section 13). Code autorisé par l'utilisateur sans relecture de ce texte (citation en section 0) . **Fusionnée dans `main` ; S1 à S11 validés tels quels par l'utilisateur le 2026-12-03.**
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs, CDK par défaut), 0010 (options groupées), 0011 (mouvement). Aucun ADR nouveau.
 - **Dessins** : `docs/design/explorations/2026-12-sous-menu-flottant/` : `K1-cascade-1280.png` (validé), `K2-bord-1024.png`, `K3-reduit-1280.png`, `K4-T1-niveau-par-niveau-390.png` (retenu), `K4-T1-tiroir-768.png`, `K5-sombre-1280.png`, et `brief.md`, section « Menus en cascade ». Les fichiers `A`, `B`, `C` et `N*` sont des pistes refusées, gardées comme trace.
@@ -221,7 +221,7 @@ Entre parenthèses : l'objectif servi, ou « contrainte ». Jeu de données comm
 - [x] **T3** : stories, `CATALOGUE.md`, README, non-régression (CA-18, CA-19).
 
 ## 12. Risques et questions ouvertes
-- **S1 à S11 à confirmer** par l'utilisateur, sur l'essai.
+- **S1 à S11** : Décision de l'utilisateur du 2026-12-03 (`2026-12-reste-a-faire-du-kit.md` §3) : « Validé tel quel ».
 - **Première utilisation de `@angular/cdk/menu` dans le kit** : l'essai l'a compilé à la volée, pas par la chaîne de construction du kit ; à prouver par `npm run build` et les suites navigateur.
 - **Niveau par niveau sans glissement** : le dessin suggère un glissement latéral ; cette version change de niveau d'un coup. À ajouter si l'utilisateur le demande à l'essai.
 - **Ligne à adresse et à enfants sur téléphone** (lien suivi d'une flèche) : cas non dessiné.
@@ -257,4 +257,4 @@ Entre parenthèses : l'objectif servi, ou « contrainte ». Jeu de données comm
 10. **Risque levé** : la première utilisation de `@angular/cdk/menu` passe par la chaîne de construction du kit (`npm run build`) et par les suites navigateur.
 11. **Vérifié hors critères** : une application qui consomme le kit, sur un clone neuf avec le kit de cette branche : installation, thèmes, construction et tests unitaires passent ; ses parcours de bout en bout n'ont pas tourné (pas de serveur d'API dans l'environnement).
 12. **Limite constatée à l'essai dans une application** : un gabarit de ligne fourni par l'application ne sait pas si les lignes voisines ont une icône (son contexte ne donne que la ligne et `active`). Dans un niveau où certaines lignes ont une icône et d'autres non, les libellés ne s'alignent pas, alors que le rendu par défaut réserve la place. En cascade, la classe `lc-nav-panel--icons` du panneau permet de le rattraper par une règle de style ; niveau par niveau, rien ne le permet. Correction proposée, non faite : ajouter `icons` au contexte du gabarit.
-13. **Toujours non prouvé** : WebKit, lecteur d'écran, vrai écran tactile (seule l'émulation de Chromium), sens d'écriture de droite à gauche. S1 à S11 restent à confirmer par l'utilisateur sur l'essai.
+13. **Toujours non prouvé** : WebKit, lecteur d'écran, vrai écran tactile (seule l'émulation de Chromium), sens d'écriture de droite à gauche. S1 à S11 sont validés tels quels par l'utilisateur (2026-12-03, `2026-12-reste-a-faire-du-kit.md` §3).

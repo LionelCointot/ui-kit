@@ -1,6 +1,6 @@
 # Spec : cadre de l'application, menu latéral qui reste en place
 
-- **Statut** : **implémentée le 2026-12-03** (T0 et T1), demande de fusion ouverte, non fusionnée ; S1 reste à confirmer par l'utilisateur. Deuxième version (2026-12-03), corrigée après relecture par `architect` et `qa-engineer` (section 10). Code autorisé par l'utilisateur sans relecture de ce texte (citation en section 0) ; la demande de fusion reste ouverte tant qu'il n'a pas vu le résultat.
+- **Statut** : **implémentée le 2026-12-03** (T0 et T1) et fusionnée dans `main` ; S1 validé par l'utilisateur le 2026-12-03. Deuxième version (2026-12-03), corrigée après relecture par `architect` et `qa-engineer` (section 10). Code autorisé par l'utilisateur sans relecture de ce texte (citation en section 0) ; la demande de fusion reste ouverte tant qu'il n'a pas vu le résultat.
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs Baseline 2024), 0010 (options groupées : une entrée seule reste à plat). Aucun ADR nouveau.
 - **Specs voisines** : `2026-12-cadre-couleurs-d-entete.md` (brouillon sans code, sorti de cette passe) ; `2026-12-sous-rubriques-du-menu.md` (autre branche, non fusionnée : elle touche aussi `app-shell.component.ts`, `tools/qa/run.mjs` et `tools/qa/criteres.json` ; git fusionne les deux sans conflit, et une fusion d'essai hors dépôt est verte : construction, 3 066 tests unitaires, les deux suites navigateur, liste des critères, catalogue).
@@ -67,7 +67,7 @@
 - [x] **T1** (`senior-developer`) : entrée `navSticky`, mesure de l'en-tête, styles, documentation, une story « menu en place » (CA-1 à CA-8).
 
 ## 9. Risques et questions ouvertes
-- **S1 à confirmer** par l'utilisateur.
+- **S1** : Décision de l'utilisateur du 2026-12-03 (`2026-12-reste-a-faire-du-kit.md` §3) : « Validé tel quel ».
 - **Un `overflow` posé par l'application sur un ancêtre du cadre** empêche le collage : documenté, non testable par le kit.
 - **Non prouvé** : WebKit.
 

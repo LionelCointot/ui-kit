@@ -1,6 +1,6 @@
 # Spec : tableau de données filtrable par colonne (`lc-data-table`)
 
-- **Statut** : En revue
+- **Statut** : Implémentée (livrée ; critères et tâches non recochés un par un)
 - **Auteur** : senior-developer (traduction de la maquette validée)
 - **Date** : 2026-11-17
 - **ADR liés** : ADR-0002 (comportement : CDK), ADR-0004 (2 000 lignes sans virtualisation)

@@ -1,6 +1,6 @@
 # Spec (brouillon, sans code) : cadre de l'application, couleurs de l'en-tête
 
-- **Statut** : **brouillon, aucun code, en attente d'une décision de l'utilisateur** (2026-12-03). Sorti de la passe « menu latéral qui reste en place » (`2026-12-cadre-menu-en-place.md`) après relecture par `architect` et `qa-engineer` : ce n'est pas un ajout de jetons, c'est un motif nouveau.
+- **Statut** : **décidé, à réécrire au lot 2 ou 3** (2026-12-03) : Q1 et Q2 sont tranchées (voir ci-dessous), la proposition technique n'est pas réécrite ; aucun code. Sorti de la passe « menu latéral qui reste en place » (`2026-12-cadre-menu-en-place.md`) après relecture par `architect` et `qa-engineer` : ce n'est pas un ajout de jetons, c'est un motif nouveau.
 - **Auteur** : session principale
 - **ADR liés** : 0001 (tokens à trois couches). **ADR nouveau à écrire avant le code** : « portée de couleurs locale d'un composant » (numéro suivant).
 
@@ -13,6 +13,7 @@
   - Rien ne change pour une application qui n'emploie pas les propriétés nouvelles, **y compris celles qui portent déjà leur propre contournement**.
 - **D'où vient le besoin** : deux applications qui consomment le kit redéfinissent aujourd'hui, dans leur propre feuille de style, une douzaine de jetons `sys` sur `.lc-shell__header`.
 - **Questions pour l'utilisateur** (une seule décision suffit pour lancer) :
+  - **Réponse de l'utilisateur (2026-12-03, `2026-12-reste-a-faire-du-kit.md` §3)** : « Ben c'est du style non? C'est purement du thème normalement ». Les couleurs de l'en-tête viennent du thème (jetons de composant) ; la barre de page a son jeton, par défaut aux couleurs de la page.
   - **Q1** : faire porter ces couleurs par le kit (cette spec), ou laisser chaque application garder ses quelques lignes de style ? Le gain est de la propreté, pas une fonction nouvelle à l'écran.
   - **Q2**, si oui : hors téléphone, la barre de page est sous l'en-tête. Doit-elle rester aux couleurs de la page (proposé), ou prendre celles de l'en-tête ?
 

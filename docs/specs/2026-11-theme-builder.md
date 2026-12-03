@@ -213,5 +213,5 @@ export interface LcThemeDefinition {
 | Copier | non précisé | copie le DTCG (`.tokens.json`) | format relu par « Importer » |
 | Storybook | une story par composant | `Outils/Theme builder` (plein écran, base suivant la barre d'outils au chargement) et `Outils/Composants du theme builder` (4 stories) ; alias Vite explicite pour `@lionelcointot/ui-tokens/theme` | — |
 | Critère 1 (100 ms) | mesure | vérifié manuellement (Playwright sur le Storybook construit) : couleur des boutons mise à jour à l'image suivante ; pas de mesure automatisée | — |
-| Version mineure | publication | non faite (release-please après commit) | hors périmètre de cette tâche |
+| Version mineure | publication | retirée pour l'instant (pas de versions publiées, décision du 2026-12-03) | hors périmètre de cette tâche |
 | Contraste axe de la pastille du rapport | axe sans exception | `color-contrast` exempté par story (`tools/qa/storybook-browser.mjs`, `AXE_CONTRAST_EXEMPT`) sur `.lc-theme-contrast__sample` seulement | la pastille « Aa » (`aria-hidden`) illustre la paire évaluée, parfois à 3:1 (non textuel) : échantillon décoratif, exempt de WCAG 1.4.3 ; les autres règles axe restent actives |

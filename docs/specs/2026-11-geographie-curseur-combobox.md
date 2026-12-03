@@ -1,6 +1,6 @@
 # Spec : liste filtrable, saisie géographique française, curseur et repères de graphique
 
-- **Statut** : En revue
+- **Statut** : Implémentée (livrée)
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-09
 - **ADR liés** : [0002 Comportement CDK et sélecteurs](../adr/0002-comportement-cdk-et-selecteurs.md) · [0003 ECharts](../adr/0003-bibliotheque-graphiques-echarts.md) · [0007 Données géographiques françaises](../adr/0007-donnees-geographiques-francaises.md) (nouveau)
@@ -317,7 +317,7 @@ Icône ajoutée aux icônes par défaut : `scale` (Lucide, licence ISC), pour le
 - [x] Panneau, clavier et ARIA conformes au tableau §5.3.1 (tests unitaires) ; contrôle a11y Storybook sans violation.
 - [x] `lc-slider` avec `unit="%"` et la valeur 60 : `aria-valuetext` vaut « 60 % » ; avec `unit="€"` et 1500 : « 1 500 € » ; en `showValue: 'input'`, taper 42 dans le champ couplé met le curseur à 42.
 - [x] `lc-line-chart` avec un `marker` affiche la ligne et son étiquette, et la vue tableau contient la ligne « Repère ».
-- [x] Aucun `innerHTML` ajouté (vérification par recherche dans le diff) ; aucune couleur en dur (stylelint).
+- [x] Aucun `innerHTML` ajouté (vérification par recherche dans le diff) ; aucune couleur en dur (vérifié à la relecture).
 - [x] Build, tests, Storybook statique et a11y passent ; taille du point d'entrée `geo` < 10 Kio minifiés (**non tenu en minifié brut**, voir §13).
 
 ## 11. Découpage en tâches

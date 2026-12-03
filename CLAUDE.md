@@ -8,16 +8,16 @@ Bibliothèque de composants Angular et de design tokens, **générique**, réuti
 ## Stack
 - Langage / runtime : TypeScript (strict), Node.js ≥ 24.15 (Angular CLI 22 refuse les versions antérieures)
 - Framework(s) : Angular 22 (standalone, signaux, zoneless), Angular CDK 22 ; Style Dictionary 5 (tokens DTCG) ; Apache ECharts 6 (point d'entrée `charts`, dépendance optionnelle) ; AG Grid Community 36 (`data-grid`, phase 5, optionnelle)
-- Outillage : Storybook 10, Vitest, Playwright, ng-packagr, workspaces npm ; prévus, pas encore en place : tests visuels, ESLint, stylelint
+- Outillage : Storybook 10, Vitest, Playwright, ng-packagr, workspaces npm
 - Base de données : aucune
-- Déploiement : paquets npm `@lionelcointot/ui-tokens` et `@lionelcointot/ui-angular` sur GitHub Packages (release-please) ; Storybook publié sur GitHub Pages (`.github/workflows/storybook-pages.yml`)
+- Déploiement : aucun pour l'instant : les paquets `@lionelcointot/ui-tokens` et `@lionelcointot/ui-angular` ne sont pas publiés, les applications recopient le kit voisin (`deps:refresh`) ; ni release-please, ni Storybook sur GitHub Pages (décisions du 2026-12-03)
 
 ## Commandes
 - Tout installer / lancer Storybook (Node installé au besoin) : `installer.command` / `lancer.command` (macOS), `.cmd` (Windows), `bash installer.command` (Linux) ; équivalent : `bash scripts/dev/bootstrap.sh install|start`. Configuration : `dev.config.json`
 - Installer : `npm ci`
 - Lancer en dev : `npm run storybook`
-- Tests : `npx ng test ui-angular --watch=false` (Vitest) ; tout (unitaires, statiques, navigateur) : `npm run qa` (`--failed`, `--changed` : `tools/qa/README.md`) ; pas encore : `test:visual` (Playwright), `lint` (ESLint, stylelint)
-- Storybook statique : `npm run build-storybook` (sortie `dist/storybook`) ; vitrine publique sans QA : `npm run build-storybook:public` (publiée sur GitHub Pages par la CI) ; contrôles des Playground : `node tools/qa/storybook-controls.mjs`. Règles des stories : `docs/storybook/CONVENTIONS.md`
+- Tests : `npx ng test ui-angular --watch=false` (Vitest) ; tout (unitaires, statiques, navigateur) : `npm run qa` (`--failed`, `--changed` : `tools/qa/README.md`)
+- Storybook statique : `npm run build-storybook` (sortie `dist/storybook`) ; contrôles des Playground : `node tools/qa/storybook-controls.mjs`. Règles des stories : `docs/storybook/CONVENTIONS.md`
 - Build : `npm run build` (tokens puis bibliothèque)
 - Catalogue des composants (livré dans le paquet) : `npm run catalogue:build` régénère `packages/angular/CATALOGUE.md` · `npm run catalogue:check` échoue s'il est périmé · tests `npm run catalogue:test`
 - Tokens : `npm run tokens:build` · `npx lc-tokens check --theme <fichier.tokens.json>` · tests `npm test --workspace @lionelcointot/ui-tokens`
