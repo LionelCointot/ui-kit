@@ -57,7 +57,7 @@ export default meta;
 
 /** The card and the second table row start collapsed and hold an empty required field: press "Valider". */
 export const OnSubmit: StoryObj = {
-  name: 'Erreur à la validation',
+  name: 'On submit',
   parameters: fixedExample,
   render: () => ({ template: `<lc-form-errors-demo />` }),
 };
