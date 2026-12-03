@@ -1,7 +1,7 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { A11yModule } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, booleanAttribute, Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, computed, effect, inject, input, isDevMode, model, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, isDevMode, model, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, LcNavRegistry, lcUniqueId } from '@lionelcointot/ui-angular';
@@ -67,7 +67,7 @@ function isTextField(target: EventTarget | null): boolean {
         <nav class="lc-shell__nav" [id]="navId" [attr.aria-label]="navLabel() || null"
           [class.lc-shell__nav--drawer]="isDrawer()" [class.lc-shell__nav--open]="navOpen()"
           [class.lc-shell__nav--collapsed]="!isDrawer() && navCollapsed()"
-          [class.lc-shell__nav--sticky]="navSticky() && !isDrawer()"
+          [class.lc-shell__nav--sticky]="stickyNav()"
           [cdkTrapFocus]="modalNav()" [cdkTrapFocusAutoCapture]="modalNav()"
           (keydown.escape)="closeDrawer()">
           <ng-content select="[lcShellNav]" />
@@ -149,6 +149,9 @@ export class LcAppShellComponent {
   protected readonly wide = toSignal(this.breakpoints.observe('(min-width: 1024px)').pipe(map((state) => state.matches)), { initialValue: true });
   protected readonly isDrawer = computed(() => this.navMode() === 'drawer' || (this.navMode() === 'auto' && !this.wide()));
 
+  /** Menu en place : demandé, sur le côté (ni tiroir, ni `navMode="none"`). */
+  protected readonly stickyNav = computed(() => this.navSticky() && this.navMode() !== 'none' && !this.isDrawer());
+
   /** Tiroir ouvert : le reste de la page est inerte (il l'est aussi pour le clavier et les lecteurs d'écran). */
   protected readonly modalNav = computed(() => this.isDrawer() && this.navOpen());
 
@@ -185,9 +188,9 @@ export class LcAppShellComponent {
     // Hauteur de l'en-tête rendu, lue par le menu en place (propriété privée sur l'hôte, jamais de `style` sur le `nav`). Sans `ResizeObserver` (jsdom), le menu colle en haut de la fenêtre.
     afterRenderEffect((onCleanup) => {
       const header = this.header()?.nativeElement;
-      if (!this.navSticky() || !header || typeof ResizeObserver === 'undefined') return;
+      if (!this.stickyNav() || !header || typeof ResizeObserver === 'undefined') return;
       const style = this.host.nativeElement.style;
-      const observer = new ResizeObserver(() => style.setProperty(HEADER_HEIGHT_PROPERTY, `${header.getBoundingClientRect().height}px`));
+      const observer = new ResizeObserver((entries) => style.setProperty(HEADER_HEIGHT_PROPERTY, `${entries[0].borderBoxSize[0].blockSize}px`));
       observer.observe(header);
       onCleanup(() => { observer.disconnect(); style.removeProperty(HEADER_HEIGHT_PROPERTY); });
     });
