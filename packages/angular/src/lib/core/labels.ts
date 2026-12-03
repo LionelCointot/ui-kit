@@ -77,6 +77,25 @@ export interface LcLabels {
   readonly fileUploadProgress: (name: string) => string;
   readonly fileUploadAnnounceDone: (name: string) => string;
   readonly fileUploadAnnounceRemoved: (name: string) => string;
+  /** Emplacement de fichier (`lc-file-slot`) : état, boutons, compte, invite de glisser. */
+  readonly fileSlotMissing: string;
+  readonly fileSlotProvided: string;
+  readonly fileSlotEmpty: string;
+  readonly fileSlotChoose: string;
+  readonly fileSlotReplace: string;
+  readonly fileSlotChooseFor: (label: string) => string;
+  readonly fileSlotReplaceFor: (label: string) => string;
+  readonly fileSlotAdd: string;
+  readonly fileSlotAddFor: (label: string) => string;
+  readonly fileSlotUpTo: (max: number) => string;
+  readonly fileSlotCount: (count: number, max: number) => string;
+  readonly fileSlotCountFull: (count: number, max: number) => string;
+  readonly fileSlotManage: string;
+  readonly fileSlotManageFor: (label: string) => string;
+  readonly fileSlotDropOne: string;
+  readonly fileSlotDropMany: string;
+  readonly fileSlotDropReplace: string;
+  readonly fileSlotDropAdd: (free: number) => string;
   readonly composerSend: string;
   readonly composerAttach: string;
   readonly composerDrop: string;
@@ -716,6 +735,24 @@ export const LC_LABELS_FR: LcLabels = {
   fileUploadProgress: (name) => `Envoi de ${name}`,
   fileUploadAnnounceDone: (name) => `${name} : envoi terminé`,
   fileUploadAnnounceRemoved: (name) => `${name} retiré`,
+  fileSlotMissing: 'Manquant',
+  fileSlotProvided: 'Fourni',
+  fileSlotEmpty: 'Aucun fichier',
+  fileSlotChoose: 'Déposer',
+  fileSlotReplace: 'Remplacer',
+  fileSlotChooseFor: (label) => `Déposer : ${label}`,
+  fileSlotReplaceFor: (label) => `Remplacer : ${label}`,
+  fileSlotAdd: 'Ajouter',
+  fileSlotAddFor: (label) => `Ajouter un fichier : ${label}`,
+  fileSlotUpTo: (max) => `Aucun fichier · jusqu'à ${max}`,
+  fileSlotCount: (count, max) => `${count} sur ${max} fichiers`,
+  fileSlotCountFull: (count, max) => `${count} sur ${max} · maximum atteint`,
+  fileSlotManage: 'Gérer',
+  fileSlotManageFor: (label) => `Gérer les fichiers : ${label}`,
+  fileSlotDropOne: 'Déposez le fichier ici',
+  fileSlotDropMany: 'Déposez les fichiers ici',
+  fileSlotDropReplace: 'Déposez pour remplacer',
+  fileSlotDropAdd: (free) => `Déposez pour ajouter (${free} place${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''})`,
   composerSend: 'Envoyer',
   composerAttach: 'Joindre un fichier',
   composerDrop: 'Déposez vos fichiers ici',
@@ -974,6 +1011,24 @@ export const LC_LABELS_EN: LcLabels = {
   fileUploadProgress: (name) => `Uploading ${name}`,
   fileUploadAnnounceDone: (name) => `${name}: upload complete`,
   fileUploadAnnounceRemoved: (name) => `${name} removed`,
+  fileSlotMissing: 'Missing',
+  fileSlotProvided: 'Provided',
+  fileSlotEmpty: 'No file',
+  fileSlotChoose: 'Upload',
+  fileSlotReplace: 'Replace',
+  fileSlotChooseFor: (label) => `Upload: ${label}`,
+  fileSlotReplaceFor: (label) => `Replace: ${label}`,
+  fileSlotAdd: 'Add',
+  fileSlotAddFor: (label) => `Add a file: ${label}`,
+  fileSlotUpTo: (max) => `No file · up to ${max}`,
+  fileSlotCount: (count, max) => `${count} of ${max} files`,
+  fileSlotCountFull: (count, max) => `${count} of ${max} · maximum reached`,
+  fileSlotManage: 'Manage',
+  fileSlotManageFor: (label) => `Manage files: ${label}`,
+  fileSlotDropOne: 'Drop the file here',
+  fileSlotDropMany: 'Drop the files here',
+  fileSlotDropReplace: 'Drop to replace',
+  fileSlotDropAdd: (free) => `Drop to add (${free} free ${free > 1 ? 'places' : 'place'})`,
   composerSend: 'Send',
   composerAttach: 'Attach a file',
   composerDrop: 'Drop your files here',

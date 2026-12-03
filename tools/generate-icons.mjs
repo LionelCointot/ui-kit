@@ -31,6 +31,8 @@ const ICONS = [
   'list', 'list-checks', 'file-text', 'wrench',
   // Ajouts : aperçu indisponible et état désactivé (dépôt de fichiers, listes modifiables).
   'image-off', 'circle-off',
+  // Ajout : emplacement de fichier manquant (lc-file-slot).
+  'circle-minus',
   // Ajouts : filtres de colonne du tableau filtrable (entonnoir, effacement, aucun résultat).
   'funnel', 'funnel-x', 'search-x',
   // Ajout : personne retirée (écran « Ouverture des copropriétés » de copro-ticket).
