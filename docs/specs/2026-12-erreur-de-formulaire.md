@@ -64,7 +64,7 @@
 - [ ] **CA-13** : un champ en erreur désactivé, ou dans un conteneur que le kit n'ouvre pas, n'est pas élu ; le suivant l'est.
 - [ ] **CA-14** : deux envois d'affilée : un seul défilement, une seule secousse par envoi terminé.
 - [ ] **CA-15** (architecture) : `forms` n'importe ni `layout` ni `data` ; le code de révélation de `layout` et `data` n'importe pas `forms` (l'exception `data` → `forms` du filtre de période, inscrite dans `CLAUDE.md`, reste) ; le contrat (`lc-reveal-error`) vient du point d'entrée principal ; aucune durée ni distance en dur ; `npm run catalogue:check` et `npm run tokens:build` passent ; aucun test existant affaibli.
-- [ ] **CA-16** (story) : une story « Erreur à la validation » montre un formulaire avec une `lc-card` repliable, un `lc-table` en cartes et un bouton « Valider ».
+- [ ] **CA-16** (story) : une story `name: 'On submit'` (« à la validation » ; nom anglais, convention de `docs/storybook/CONVENTIONS.md`, corrigé après la relecture du code) montre un formulaire avec une `lc-card` repliable, un `lc-table` en cartes et un bouton « Valider ».
 
 ## 3. Tâches
 - [ ] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-16.
