@@ -20,7 +20,7 @@ interface ContrastRow extends LcContrastResult {
   selector: 'lc-theme-contrast-report',
   imports: [LcBadgeComponent, LcIconComponent],
   template: `
-    <section class="lc-theme-contrast" [attr.aria-label]="labels.themeBuilder.contrastTitle">
+    <section class="lc-theme-contrast" [attr.aria-label]="ariaLabel() || labels.themeBuilder.contrastTitle">
       <h3 class="lc-theme-contrast__title">{{ labels.themeBuilder.contrastTitle }}</h3>
       <p class="lc-theme-contrast__summary" role="status">{{ summary() }}</p>
       <div class="lc-theme-contrast__scroll">
@@ -65,6 +65,9 @@ export class LcThemeContrastReportComponent {
 
   /** Valeurs résolues du thème : variable CSS → valeur (`resolveTheme`). */
   readonly resolved = input.required<Readonly<Record<string, string>>>();
+
+  /** Nom accessible de la zone (défaut : le titre) ; à distinguer quand une page montre plusieurs rapports (thème clair et thème sombre). */
+  readonly ariaLabel = input<string>();
 
   protected readonly rows = computed<readonly ContrastRow[]>(() =>
     checkContrast(this.resolved()).map((result) => ({

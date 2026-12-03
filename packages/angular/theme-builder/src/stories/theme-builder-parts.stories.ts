@@ -47,7 +47,7 @@ export const ContrastReport: Story = {
   parameters: fixedExample,
   render: () => ({
     props: { ok: resolveTheme({ extends: 'default', overrides: {} }), weak: resolveTheme({ extends: 'default', overrides: { 'color.primary': '#9ab6d9' } }) },
-    template: `<lc-theme-contrast-report [resolved]="ok" /><hr /><lc-theme-contrast-report [resolved]="weak" />`,
+    template: `<lc-theme-contrast-report [resolved]="ok" ariaLabel="Contraste du thème conforme" /><hr /><lc-theme-contrast-report [resolved]="weak" ariaLabel="Contraste du thème à primaire trop clair" />`,
   }),
 };
 
