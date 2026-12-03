@@ -183,7 +183,7 @@ Brief de `ui-ux-designer` (2026-11-21) et maquette `docs/design/explorations/202
 ## 12. Risques et questions ouvertes
 - **Questions tranchées** (2026-11-21, décision 21) : Q1 500 ms, Q2 fond qui s'éclaircit, Q3 40 px, Q4 contrôle statique gardé.
 - **Tests existants à réécrire** (comportement changé volontairement) : `disclosure.component.spec.ts` (≈ 10 assertions sur `region.hidden`), `nav-group.component.spec.ts` (≈ 10, CA-K8.2), `dialog.service.spec.ts` et `drawer.service.spec.ts` (`close()` devient asynchrone), `storybook-browser.mjs` (mutations sur `hidden` des sections, fondu de la feuille).
-- **Limites** : geste et survol prouvés en Chromium seulement (pointeur simulé, `hasTouch`), pas sur un vrai téléphone ; `visibility` décalée non vérifiée sous Safari iOS ; les pastilles voisines se décalent horizontalement d'un coup ; appareils hybrides (tactile et souris) : la requête suit le dispositif principal.
+- **Limites** : geste et survol prouvés en Chromium seulement (pointeur simulé, `hasTouch`), pas sur un vrai téléphone ; `visibility` décalée non vérifiée sous Safari iOS ; les pastilles voisines se décalent horizontalement d'un coup (examiné le 2026-12-03, non corrigé : un FLIP horizontal de rangées qui reviennent à la ligne n'est pas un petit changement sûr) ; appareils hybrides (tactile et souris) : la requête suit le dispositif principal.
 - **Bug trouvé en relecture** : `motion.static.test.mjs` pointait un chemin inexistant pour `ui-angular.css` et ne le contrôlait pas (corrigé en S6).
 
 ## 13. Relectures et écarts
