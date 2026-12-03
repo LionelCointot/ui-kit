@@ -44,6 +44,8 @@ async function open(opts, { args = '', theme = 'default' } = {}) {
 const center = (page, id, sel) => page.evaluate(([i, s]) => { const r = document.querySelector(`.lc-list-editor__row[data-id="${i}"] ${s}`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, [id, sel]);
 const rowH = (page) => page.evaluate(() => { const r = [...document.querySelectorAll('.lc-list-editor__row')]; return r[1].getBoundingClientRect().top - r[0].getBoundingClientRect().top; });
 const text = (page, sel) => page.evaluate((s) => document.querySelector(s)?.textContent.trim() ?? null, sel);
+/** Le CDK attend la fin de son repli (~1,5 × la durée) avant d'émettre `dropped` : on attend la disparition de l'aperçu. */
+const settled = async (page) => { await page.waitForSelector('.cdk-drag-preview', { state: 'detached', timeout: 5000 }); await calm(page, 100); };
 const preview = (page) => page.evaluate(() => !!document.querySelector('.cdk-drag-preview'));
 const order = (page) => page.evaluate(() => [...document.querySelectorAll('.lc-list-editor__row .lc-list-editor__name')].map((n) => n.textContent.trim()));
 
@@ -55,7 +57,7 @@ await sec('CA-6', async () => {
   await page.mouse.move(from.x, from.y); await page.mouse.down();
   await page.mouse.move(from.x, from.y + h, { steps: 8 }); await page.mouse.move(from.x, from.y + 2 * h, { steps: 8 });
   check('CA-6 pendant le glisser : un aperçu CDK est présent', await preview(page));
-  await page.mouse.up(); await calm(page, 100);
+  await page.mouse.up(); await settled(page);
   check('CA-6 move émis une fois avec le bon index (item-2@3)', (await text(page, '#qa-moves')) === 'item-2@3', await text(page, '#qa-moves'));
   check('CA-6 l\'ordre affiché suit (Élément 2 en 4e place)', (await order(page))[3] === 'Élément 2', (await order(page)).join(','));
   check('CA-6 aucune erreur de page', page.errors.length === 0, page.errors.join(' | '));
@@ -85,7 +87,7 @@ await sec('CA-7', async () => {
 
 // CA-8 : toucher réel (CDP). Délai réduit à 200 ms par l'URL.
 await sec('CA-8', async () => {
-  const { page, ctx } = await open({ viewport: { width: 390, height: 600 }, hasTouch: true, isMobile: true }, { args: 'touchDragDelay:200' });
+  const { page, ctx } = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }, { args: 'touchDragDelay:200' });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
   const tall = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, vh: innerHeight }));
@@ -100,10 +102,11 @@ await sec('CA-8', async () => {
   await page.evaluate(() => scrollTo(0, 0)); await calm(page, 100);
   const h = await rowH(page); p = await center(page, 'item-4', '.lc-list-editor__name');
   await touch('touchStart', p.x, p.y); await page.waitForTimeout(450); // plus que le délai de 200 ms, sans bouger
+  const held = await page.evaluate(() => scrollY); // base : un reste d'inertie du balayage précédent peut avoir bougé la page avant le glisser
   for (let i = 1; i <= 10; i++) await touch('touchMove', p.x, p.y + (i * 2 * h) / 10);
   check('CA-8 appui tenu puis glisser : l\'aperçu est présent', await preview(page));
-  check('CA-8 la page n\'a pas défilé pendant le glisser tenu', (await page.evaluate(() => scrollY)) === 0, String(await page.evaluate(() => scrollY)));
-  await touch('touchEnd', p.x, p.y + 2 * h); await calm(page, 100);
+  check('CA-8 la page n\'a pas défilé pendant le glisser tenu (scrollY inchangé depuis l\'appui)', (await page.evaluate(() => scrollY)) === held, `${held} -> ${await page.evaluate(() => scrollY)}`);
+  await touch('touchEnd', p.x, p.y + 2 * h); await settled(page);
   check('CA-8 move émis à la pose (item-4@5)', (await text(page, '#qa-moves')) === 'item-4@5', await text(page, '#qa-moves'));
   await ctx.close();
 });

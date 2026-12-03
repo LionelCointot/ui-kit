@@ -448,7 +448,7 @@
    "CA-8 appui tenu puis glisser : l'aperçu est présent",
    "CA-8 glisser immédiat : aucun aperçu, aucun move",
    "CA-8 glisser vers le haut dès le contact : la page défile (scrollY > 0)",
-   "CA-8 la page n'a pas défilé pendant le glisser tenu",
+   "CA-8 la page n'a pas défilé pendant le glisser tenu (scrollY inchangé depuis l'appui)",
    "CA-8 move émis à la pose (item-4@5)",
    "CA-8 précondition : la page défile"
   ],
