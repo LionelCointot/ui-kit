@@ -20,8 +20,8 @@ export async function validateThemeFile(baseTheme, themeFile) {
   // Les jetons d'en-tête ne sont pas des surcharges de `sys` : admis ici, en littéraux, sans passer par le schéma du navigateur.
   const shellEntries = Object.entries(definition.overrides).filter(([tokenPath]) => SHELL_HEADER_TOKENS.includes(tokenPath));
   const overrides = Object.fromEntries(Object.entries(definition.overrides).filter(([tokenPath]) => !SHELL_HEADER_TOKENS.includes(tokenPath)));
-  const shellIssues = shellEntries.filter(([, value]) => !isValidValue('color', value, new Set()))
-    .map(([tokenPath]) => ({ path: tokenPath, code: 'invalid-value', message: `Valeur refusée pour « ${tokenPath} » (une couleur littérale est attendue, pas une référence).` }));
+  const shellIssues = shellEntries.filter(([, value]) => !isValidValue('color', value, new Set()) || !parseColor(value))
+    .map(([tokenPath]) => ({ path: tokenPath, code: 'invalid-value', message: `Valeur refusée pour « ${tokenPath} » (couleur opaque attendue, en littéral : ni référence, ni transparence).` }));
   return [...validateTheme({ ...definition, overrides }, { identity: false }).errors, ...shellIssues];
 }
 
@@ -39,9 +39,12 @@ function shellHeaderPairs(resolved) {
   const background = resolved.get('shell.header-background');
   const [accent, onAccent] = [resolved.get('shell.header-accent'), resolved.get('shell.header-on-accent')];
   const pairs = [['shell.header-color', text, 'shell.header-background', background]];
-  const muted = background === undefined ? null : mixToward(text, background, SCOPE_MIX.muted);
+  const muted = mixToward(text, background, SCOPE_MIX.muted);
   if (muted) pairs.push(['shell.header-color-muted', muted, 'shell.header-background', background]);
-  if (accent !== undefined && onAccent !== undefined) pairs.push(['shell.header-on-accent', onAccent, 'shell.header-accent', accent]);
+  // Comme le CSS : un seul des deux posé, l'absent prend la valeur de la page.
+  if (accent !== undefined || onAccent !== undefined) {
+    pairs.push(['shell.header-on-accent', onAccent ?? resolved.get('sys.color.on-primary-container'), 'shell.header-accent', accent ?? resolved.get('sys.color.primary-container')]);
+  }
   return pairs.flatMap(([foregroundPath, foregroundValue, backgroundPath, backgroundValue]) => {
     const ratio = contrastRatio(foregroundValue, backgroundValue);
     return ratio === null ? [] : [{ foregroundPath, backgroundPath, foregroundValue, backgroundValue, ratio, minimum: MIN_TEXT_CONTRAST, ok: ratio >= MIN_TEXT_CONTRAST }];
