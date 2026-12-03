@@ -34,11 +34,11 @@ const MAX_SETTLE_PASSES = 20;
 /**
  * Attend la fin des animations finies sous `root`, tant qu'il en apparaît de nouvelles (au plus `MAX_SETTLE_PASSES` passes) : sans cela la position mesurée est celle d'avant la fin de l'ouverture,
  * et un champ qui vient de s'ouvrir refuse le focus tant que sa `visibility` suit la transition de son parent (une image par niveau, même sous mouvement réduit).
- * Les animations infinies (indicateurs de chargement) ne finissent jamais : exclues.
+ * Les animations infinies (indicateurs de chargement) et celles en pause ne finissent jamais : exclues.
  */
 async function settle(root: Element): Promise<void> {
   for (let pass = 0; pass < MAX_SETTLE_PASSES; pass += 1) {
-    const running = (root.getAnimations?.({ subtree: true }) ?? []).filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+    const running = (root.getAnimations?.({ subtree: true }) ?? []).filter((animation) => animation.playState !== 'paused' && animation.effect?.getComputedTiming().endTime !== Infinity);
     if (running.length === 0) return;
     await Promise.allSettled(running.map((animation) => animation.finished));
   }

@@ -22,8 +22,9 @@ export function lcShake(element: HTMLElement): void {
   element.addEventListener('animationend', onEnd);
   element.addEventListener('animationcancel', onEnd);
   requestAnimationFrame(() => {
-    // Aucune animation démarrée (mouvement réduit) : pas d'événement de fin à attendre. Les transitions en cours de l'élément ne comptent pas.
-    const started = element.getAnimations?.().some((a) => typeof CSSTransition === 'undefined' || !(a instanceof CSSTransition));
+    // La secousse n'a pas démarré (mouvement réduit) : pas d'événement de fin à attendre. Seule la secousse compte, pas les autres animations de l'élément.
+    // Sans `getAnimations` (jsdom) on ne sait pas : la classe reste jusqu'à l'événement de fin.
+    const started = element.getAnimations?.().some(isShake);
     if (started === false && active.get(element) === stop) stop();
   });
 }
