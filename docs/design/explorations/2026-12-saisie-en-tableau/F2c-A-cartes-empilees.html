@@ -31,6 +31,8 @@
     .doc.multi .d-nom,.doc.multi .fichier{min-block-size:0}
     .doc.multi .d-act{align-self:start}
     .zone-cartes{margin-block-start:var(--lc-sys-space-2)}
+    /* Téléphone : le poids et la date sont toujours sous le nom, dans toutes les cartes (sinon ils passent dessous seulement quand le nom est long) ; la hauteur de carte est celle de la corbeille de 44 px. */
+    .cf-corps{flex-direction:column;align-items:flex-start;gap:0;padding-block:var(--lc-sys-space-1)}
   }
 </style>
 </head>
