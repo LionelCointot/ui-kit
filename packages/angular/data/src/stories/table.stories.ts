@@ -202,10 +202,14 @@ const footerTable = `<lc-table caption="Lignes de la commande" [cards]="cards" [
         <ng-template lcCardTitle let-row>{{ row.title }}</ng-template>
         <ng-template lcCardSummary let-row>{{ row.summary }}</ng-template>
         <ng-template lcTableFooter>
-          <lc-alert kind="warning"><span role="status">Total : {{ total }} €, au-dessus du plafond de 300 €.</span></lc-alert>
+          <lc-alert kind="warning"><span role="status">Total {{ total }} sur {{ ceiling }} : il reste {{ remaining }}.</span></lc-alert>
         </ng-template>
       </lc-table>`;
-const footerProps = (args: Partial<FooterArgs>) => ({ ...args, lines, columns: lineColumns, trackBy: lineTrackBy, total: linesTotal, collapsed: new Set<unknown>(lines.map(lineTrackBy)) });
+const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const linesCeiling = Math.ceil(linesTotal / 1000) * 1000;
+const footerProps = (args: Partial<FooterArgs>) => ({
+  ...args, lines, columns: lineColumns, trackBy: lineTrackBy,
+  total: euros.format(linesTotal), ceiling: euros.format(linesCeiling), remaining: euros.format(linesCeiling - linesTotal), collapsed: new Set<unknown>(lines.map(lineTrackBy)) });
 
 /**
  * Free footer (`lcTableFooter`) kept in view with `stickyFooter`: the band under the cards (or the table) sticks to the bottom of the page while the table is on screen, and leaves with it.
@@ -217,7 +221,7 @@ export const StickyFooter: StoryObj<FooterArgs> = {
   argTypes: footerArgTypes,
   decorators: [moduleMetadata({ imports: [LcTableComponent, LcCardTitleDirective, LcCardSummaryDirective, LcTableFooterDirective, LcAlertComponent] })],
   parameters: { controlsCheck: { stateDependent: ['cards', 'stickyHeader', 'stickyFooter'] } },
-  // `footerTable` : lc-table cards + stickyFooter, avec le gabarit ng-template lcTableFooter (bande d'alerte du total) sous les cartes repliées, comme T4c.
+  // Bande `lcTableFooter` sans jeton de fond : CA-6 (qa) attend ici le repli `surface-sunken`.
   render: (args) => ({ props: footerProps(args), template: footerTable }),
 };
 
