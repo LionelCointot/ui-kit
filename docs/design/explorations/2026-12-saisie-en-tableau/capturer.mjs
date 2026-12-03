@@ -8,7 +8,7 @@ const pages = {
   T1: 'T1-libelle-au-dessus', T2: 'T2-grille-deux-colonnes', T3: 'T3-resume-depliable', T4: 'T4-carte-repliable',
   F1: 'F1-ligne-bouton-droite', F2: 'F2-pastille-et-icones', F3: 'F3-deux-etages',
   C1: 'C1-chevron', C2: 'C2-relief', C3: 'C3-bandeau', C4: 'C4-fleche-et-relief',
-  F2b: 'F2b-meme-icone-et-glisser', T4b: 'T4b-chevron-a-droite', T4c: 'T4c-chevron-a-gauche-equilibre',
+  F2b: 'F2b-meme-icone-et-glisser', F2c: 'F2c-plusieurs-fichiers', T4b: 'T4b-chevron-a-droite', T4c: 'T4c-chevron-a-gauche-equilibre',
 };
 const sombre = ['T2', 'F2', 'C1'];
 const browser = await chromium.launch();
@@ -58,6 +58,10 @@ await prendre('F2b', 1280, 'F2b-1280.png');
 await prendre('F2b', 1280, 'F2b-glisser-1280.png', { etat: 'glisser' });
 await prendre('F2b', 390, 'F2b-390.png');
 await prendre('F2b', 1280, 'F2b-sombre-glisser-1280.png', { dark: true, etat: 'glisser' });
+await prendre('F2c', 1280, 'F2c-1280.png');
+await prendre('F2c', 390, 'F2c-390.png');
+await prendre('F2c', 1280, 'F2c-sombre-1280.png', { dark: true });
+await prendre('F2c', 1280, 'F2c-glisser-1280.png', { etat: 'glisser' });
 await prendre('T4c', 390, 'T4c-replie-390.png', { etat: 'replie' });
 await prendre('T4c', 390, 'T4c-deplie-390.png');
 await prendre('T4c', 390, 'T4c-une-ouverte-390.png', { etat: 'une' });
