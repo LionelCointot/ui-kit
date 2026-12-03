@@ -22,7 +22,7 @@ let nextId = 0;
  * avec sous-totaux, ligne de totaux, en-tête et première colonne collants. Limité à 2 000 lignes (ADR-0004).
  * Cellules personnalisées par `<ng-template lcCell="idColonne" let-row>`.
  * Mode `cards` (lignes de saisie) : sous 50rem de large, chaque ligne devient une carte repliable (animée) ; au-dessus, le tableau habituel. Gabarits : `lcCardTitle` (titre, dans le bouton de repli ;
- * attendu), `lcCardSummary` (résumé, visible carte repliée ; facultatif) et `lcCardAction` posé sur le `lcCell` de la colonne d'action (une seule ; en tableau elle est rendue en dernier, collante en fin, quelle que soit sa place dans `columns`). État : `[(collapsedRows)]` (clés `trackBy` repliées ; vide :
+ * attendu), `lcCardSummary` (résumé, visible carte repliée ; facultatif) et `lcCardAction` posé sur le `lcCell` de la colonne d'action (une seule ; en tableau elle est rendue en dernier, collante en fin, quelle que soit sa place dans `columns`). Avec `cards`, la `width` d'une colonne est aussi sa largeur minimale en tableau. État : `[(collapsedRows)]` (clés `trackBy` repliées ; vide :
  * tout déplié), bouton « Tout replier / Tout déplier » masquable par `showCollapseAll`. Règle : chaque contrôle d'une cellule est dans un `lc-form-field`, dont le libellé sert de titre du champ
  * en cartes et reste le nom du contrôle, masqué à l'œil, en tableau ; sans `lc-form-field`, un champ en erreur ne peut pas se signaler par le contour de la carte et reste sans libellé en cartes.
  * Une carte qui contient un `[aria-invalid='true']` prend un contour d'erreur et la mention « à corriger » dans le nom de son bouton. `groupBy` et `footer` sont ignorés en cartes (avertissement
@@ -56,7 +56,7 @@ let nextId = 0;
               </th>
             }
             @for (column of renderedColumns(); track column.id) {
-              <th scope="col" [class]="cellClass(column)" [style.width]="column.width ?? null" [attr.aria-sort]="ariaSort(sortDirection(column))">
+              <th scope="col" [class]="cellClass(column)" [style.width]="column.width ?? null" [style.min-width]="cards() ? (column.width ?? null) : null" [attr.aria-sort]="ariaSort(sortDirection(column))">
                 @if (column.sortable) {
                   <button type="button" class="lc-table__sort" (click)="toggleSort(column)">
                     <span>{{ column.header }}</span>

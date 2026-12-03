@@ -103,7 +103,7 @@ class ActionHost {
   readonly cards = signal(true);
   readonly data: readonly Row[] = [{ id: 'a' }];
   readonly columns: readonly LcTableColumn<Row>[] = [
-    { id: 'id', header: 'Id', value: (row) => row.id },
+    { id: 'id', header: 'Id', width: '12rem', value: (row) => row.id },
     { id: 'act', header: 'Action', value: () => '' },
     { id: 'n', header: 'Nom', value: (row) => `n${row.id}` },
   ];
@@ -154,5 +154,13 @@ describe('lc-table cards : colonne d\'action', () => {
     const { heads, cells } = await mountAction(undefined, NoActionHost);
     expect(heads.map((th) => th.textContent?.trim())).toEqual(['Id', 'Action', 'Nom']);
     expect([...heads, ...cells].some((cell) => cell.classList.contains('lc-table__cell--sticky-end'))).toBe(false);
+  });
+
+  it('la width d\'une colonne est aussi sa largeur minimale avec cards, pas sans', async () => {
+    const withCards = await mountAction();
+    expect((withCards.heads[0] as HTMLElement).style.minWidth).toBe('12rem');
+    expect((withCards.heads[1] as HTMLElement).style.minWidth).toBe('');
+    const without = await mountAction((host) => host.cards.set(false));
+    expect((without.heads[0] as HTMLElement).style.minWidth).toBe('');
   });
 });
