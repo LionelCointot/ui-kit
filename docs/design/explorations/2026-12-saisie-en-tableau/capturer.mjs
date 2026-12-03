@@ -62,5 +62,6 @@ await prendre('T4c', 390, 'T4c-replie-390.png', { etat: 'replie' });
 await prendre('T4c', 390, 'T4c-deplie-390.png');
 await prendre('T4c', 390, 'T4c-une-ouverte-390.png', { etat: 'une' });
 await prendre('T4c', 780, 'T4c-deplie-780.png');
+await prendre('T4c', 390, 'T4c-erreur-ouverte-390.png', { etat: 'erreur' });
 await prendre('T4c', 390, 'T4c-replie-sombre-390.png', { dark: true, etat: 'replie' });
 await browser.close();

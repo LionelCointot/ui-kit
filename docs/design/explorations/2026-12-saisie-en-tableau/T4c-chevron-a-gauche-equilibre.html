@@ -42,8 +42,6 @@
     /* déplié : une seule rangée (pas de résumé), sinon la rangée vide du dessous prendrait la moitié de la hauteur minimale */
     tr[data-ouvert] .tete .chev{grid-row:1}
     .t-titre{font-size:var(--lc-sys-font-size-lg);font-weight:var(--lc-sys-font-weight-semibold);line-height:var(--lc-sys-font-line-height-tight)}
-    /* titre puis pastille sur une rangée, centrés entre eux ; un titre long garde sa place, la pastille passe dessous */
-    .t-ligne{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:var(--lc-sys-space-1) var(--lc-sys-space-2);min-inline-size:0}
     .t-resume{grid-column:2;display:flex;gap:var(--lc-sys-space-2);min-inline-size:0;font-size:var(--lc-sys-font-size-sm);color:var(--lc-sys-color-on-surface-muted)}
     .t-resume > span{flex:none;white-space:nowrap}
     .t-resume > span + span::before{content:"·" / "";margin-inline-end:var(--lc-sys-space-2)}
@@ -77,6 +75,7 @@
     <a href="?etat=deplie">Tout déplié (défaut)</a>
     <a href="?etat=replie">Tout replié</a>
     <a href="?etat=une">Une seule ouverte à la fois</a>
+    <a href="?etat=erreur">Seule la ligne en erreur ouverte</a>
   </nav>
   <div id="tableau"></div>
 </main>
@@ -84,14 +83,14 @@
 <script>
   const etat = new URLSearchParams(location.search).get('etat') || 'deplie';
   const exclusif = etat === 'une';
-  const ouvertes = etat === 'deplie' ? LIGNES.map((_, i) => i + 1) : etat === 'une' ? [2] : [];
+  const ouvertes = etat === 'deplie' ? LIGNES.map((_, i) => i + 1) : etat === 'une' ? [2] : etat === 'erreur' ? [3] : []; // « erreur » : seule la ligne en erreur est ouverte (capture)
 
   function ligneT4(l, i) {
     const k = i + 1, err = l.erreur, ouvert = ouvertes.includes(k);
     const unite = l.unite.toLowerCase() + (l.qte > 1 ? 's' : '');
     return `<tr${ouvert ? ' data-ouvert' : ''}>
       <td class="c-tete"><button type="button" class="tete" aria-expanded="${ouvert}">
-        ${ic('chev-d', 'chev')}<span class="t-ligne"><span class="t-titre">Ligne ${k}</span>${err ? `<span class="badge badge-erreur">${ic('alerte', 'petit')}À corriger</span>` : ''}</span>
+        ${ic('chev-d', 'chev')}<span class="t-titre">Ligne ${k}${err ? '<span class="cache">, à corriger</span>' : ''}</span>
         <span class="t-resume"><span class="t-type">${l.type}</span><span class="t-des">${l.des}</span><span>${l.qte} ${unite}</span></span>
       </button></td>
       <td class="c-act"><button type="button" class="btn btn-plat btn-danger btn-icone">${ic('corbeille')}<span class="cache">Retirer la ligne ${k}</span></button></td>
