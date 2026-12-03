@@ -34,24 +34,38 @@ Maquette : `index.html` (ouvrir dans un navigateur ; les jetons du kit sont copi
 ## Recommandation : A
 C'est la plus simple et la moins risquée : le clic garde son sens actuel, le panneau ne coûte à l'application qu'une liste de liens, et la même règle vaut sur tablette. Le menu réduit y fonctionne avec le nom de la rubrique en titre. Si les listes longues gênent, on peut lui emprunter à B les petits intitulés et les compteurs sans changer le reste. Je déconseille B tant que la rubrique doit rester un lien (clic qui n'ouvre pas la page) et C tant que les phrases des cartes ne sont pas fournies par l'application.
 
-## Sous-rubriques à plusieurs niveaux
+## Menus en cascade
 
-Maquette : `niveaux.html` (états empilés, libellés d'exemple). Captures à 1 280 px : `N1-variante-1-1280.png`, `N1-variante-2-1280.png`, `N1-sombre-1280.png` (variante 2, thème sombre) ; bouton de dépliage : `N2-chevron-1280.png` ; tiroir : `N3-tiroir-768.png`, `N3-tiroir-390.png` ; menu réduit : `N4-reduit-1280.png`. Rendu commun : une ligne = icône facultative + libellé ; une ligne à enfants porte un chevron (à droite, un quart de tour à l'ouverture) ; page en cours = fond coloré et gras, ancêtres = gras (jamais la couleur seule), rubrique du haut surlignée. Mouvement prévu : dépliage en hauteur et rotation du chevron, jetons du kit ; aucun mouvement avec « réduire les animations ».
+Le propriétaire a refusé la piste « un seul panneau, niveaux dépliés à l'intérieur » (`niveaux.html`, `N*.png`, laissés en place comme trace de la piste refusée) :
+> « Ben non, c'est pas trop comme ça que c'est censé présenter. C'est un peu comme quand on est sous macOS ou Windows, on peut avoir une arborescence, mais qui te déplace de gauche à droite. […] Pas une liste dépliante à l'intérieur du truc. »
 
-### Variante 1 : simple retrait
-- Chaque niveau est décalé d'un retrait (`--lc-nav-sub-indent`) ; rien d'autre. La plus proche de « liste simple », aucun élément de plus à dessiner.
-- Limite : à trois niveaux, on rattache un enfant à son parent surtout par la graisse du parent et l'alignement ; la ligne en cours déborde un peu à gauche de ses voisines.
+Maquette : `cascade.html` (jetons du kit, libellés d'exemple, `?theme=dark` pour le sombre). Lignes et panneaux reprennent `lc-menu-item` et `.lc-menu-panel` : 44 px, survol à 8 %, focus en creux, panneau surélevé.
 
-### Variante 2 : filet vertical
-- Un filet (jeton `border-strong`) relie les enfants à leur parent, aligné sous l'icône du parent. La hiérarchie se lit d'un coup d'œil, y compris au-delà de quatre niveaux où le retrait est plafonné.
-- Limite : un peu plus chargée ; le filet et le retrait mangent ~1,5 rem de largeur par niveau (« Tous les documents » passe sur une ligne à 16 rem, de justesse).
+### Ce que montrent les scènes
+- **K1, 1 280 px** : « Documents » survolée, trois panneaux côte à côte. Chemin ouvert (Documents, Brouillons, Modèles) : fond léger et gras ; page en cours : fond coloré. Chevron seulement sur les lignes qui ont des enfants. Colonne d'icône réservée dès qu'une ligne du panneau en a une.
+- **K2, 1 024 px** : le troisième panneau n'a plus la place à droite ; il s'ouvre à gauche de sa ligne, devant le premier panneau (cadre en pointillés = place manquante). Focus clavier montré sur « Formulaires ».
+- **K3, menu réduit** : la rubrique est une icône, le premier panneau porte son nom en tête, la suite est identique.
+- **K4, sans survol** : T1 et T2 ci-dessous. **K5** : thème sombre de K1.
+
+### T1 : niveau par niveau (`K4-T1-niveau-par-niveau-390.png`, `K4-T1-tiroir-768.png`)
+- Toucher une ligne à enfants fait glisser la liste, remplacée par ses enfants ; en tête, une ligne « ‹ Brouillons » pour revenir. Première ligne du niveau : la page du parent (« Tous les brouillons »).
+- Forces : même sens gauche-droite que sur ordinateur ; liste courte, jamais de défilement long ; profondeur sans limite ; cibles de 44 px.
+- Limites : on perd la vue d'ensemble (où suis-je ?) ; plus de code (pile de niveaux, focus, mouvement) ; le chemin n'est visible que par l'intitulé de la ligne de retour.
+
+### T2 : dépliage en place (`K4-T2-depliage-390.png`)
+- Les enfants s'ouvrent sous la ligne, avec un filet vertical et le chevron qui tourne ; rubrique avec adresse = lien + bouton chevron à côté.
+- Forces : tout le chemin reste sous les yeux ; aucun mouvement de page ; code déjà prévu.
+- Limites : c'est la « liste dépliante » que le propriétaire a refusée sur ordinateur ; la liste dépasse vite l'écran (menu qui défile) ; retrait mangé à chaque niveau.
 
 ### Recommandation
-Variante 2 : la lecture de la branche en cours est plus sûre, surtout dans le tiroir à 390 px, et le coût est une bordure. Si le propriétaire préfère la sobriété absolue, la variante 1 reste correcte jusqu'à trois niveaux.
+T1 au téléphone et au tiroir : c'est la transposition directe de ce qu'il demande (on se déplace de gauche à droite, pas de liste dépliante), et c'est le seul des deux qui reste lisible à 390 px sur trois niveaux. T2 reste correct si le coût de code de T1 pose problème, mais il contredit son refus.
 
-### Ce que le dessin change dans la spec
-1. **Menu réduit (CA-12)** : la colonne mesure 4,5 rem ; une cible de 44 × 44 px pour le chevron n'y tient pas à côté de l'icône. Dessiné : pastille de ~20 px de large sur toute la hauteur de la ligne (44 px), soit 20 × 44 px (conforme au minimum WCAG 2.5.8 de 24 px à une marge près, pas aux 44 px du doigt). Décision à prendre : accepter cette cible étroite (sur écran tactile large, c'est le seul cas), ou ouvrir le panneau d'une rubrique réduite au toucher de l'icône quand elle n'a pas d'adresse. À écrire dans la spec §5.4 et CA-12.
-2. **Icônes facultatives** : les lignes sans icône ne réservent pas de colonne ; le libellé s'aligne alors à gauche des lignes avec icône du même niveau (visible sur « Corbeille »). Soit le kit réserve la colonne dès qu'un frère a une icône, soit on l'accepte ; à trancher en §5.4 (CA-6).
-3. **Rubrique du haut active par un descendant** (CA-10) : vérifié visuellement, elle prend le fond « actif » ; la ligne en cours dans le panneau prend le même fond, ce qui fait deux surfaces colorées : sobre mais à garder en tête.
-4. **Tiroir** : la liste dépliée est plus longue que l'écran ; le menu doit défiler (rien dans la spec ne le dit). Lignes de 44 px (`control-height-md`) dans le tiroir, 36 px dans le panneau à la souris.
-5. **Jetons** : `--lc-nav-flyout-width` (16 rem) et `--lc-nav-sub-indent` (`space-4`) suffisent ; aucun autre jeton nouveau.
+### Ce que le dessin pose à la spec
+1. **Bord de fenêtre** : règle d'inversion à écrire (un panneau s'ouvre à gauche si la place à droite manque) ; il cache alors le panneau précédent sous lui. Faut-il aussi gérer le bas de fenêtre (panneau décalé vers le haut) ? Non dessiné.
+2. **Icônes facultatives** : colonne réservée par panneau (pas par menu) ; à confirmer.
+3. **Menu réduit** : pas de chevron dans le rail ; le premier panneau s'ouvre au survol de l'icône. Au toucher d'une icône sans adresse, que se passe-t-il ?
+4. **Libellé de retour de T1** : « ‹ Brouillons » nomme le niveau actuel, pas la destination ; alternative « ‹ Documents ». À trancher. Rubrique avec adresse et enfants : sa page est la première ligne (« Tous les brouillons »).
+5. **Trajet en diagonale** : une zone de tolérance en triangle (comme B) évite de fermer un panneau en passant sur la ligne voisine ; à prévoir, non dessinée. Délais : ceux de la direction A (150 ms, 300 ms).
+6. **Profondeur** : 3 niveaux dessinés ; limite à fixer (le panneau de cascade au-delà de 4 sort de l'écran).
+7. **Jeton à ajouter** : `--lc-nav-flyout-width` (16 rem) ; plus de retrait `--lc-nav-sub-indent` pour la cascade (il ne sert qu'à T2).
+8. **Chemin ouvert** : fond à 12 % + gras, distinct du fond coloré de la page en cours (« Documents » du menu porte le fond coloré).
