@@ -84,6 +84,15 @@ Limites à connaître :
 - Ligne de résumé : désignation et quantité toujours, type en plus quand la place le permet ; l'erreur est dite par « À corriger » et le contour, sans recopier le message (il se lit en dépliant).
 - « Tout replier / Tout déplier » : à garder. Sur téléphone, 5 cartes dépliées font trois écrans ; replier tout donne la vue d'ensemble en un geste, et c'est le seul moyen de tout rouvrir sans 20 touchers si la liste s'allonge. Un seul bouton dont le libellé annonce l'action suivante.
 
+**Variantes de l'en-tête de T4** (seul l'en-tête change ; images `T4b-*.png` et `T4c-*.png`, à 390 px)
+
+| Variante | Ce que l'on voit | Ce qu'on y gagne | Ce qu'on y perd |
+|---|---|---|---|
+| **T4b** `T4b-chevron-a-droite.html` | Titre au bord gauche, aligné avec les champs ; à droite, dans l'ordre, pastille « À corriger », corbeille, chevron au bout. Toute la zone du titre (hors corbeille) replie ; le chevron est un second bouton de 44 px pour la souris et le doigt, hors tabulation. Au clavier : repli, corbeille, puis les champs (défaut de T4 corrigé). | Titre et champs alignés comme T2 ; le chevron au bout comme T3. | Deux cibles côte à côte (4 px entre elles) : un doigt peut viser la corbeille en voulant replier. La corbeille, qui détruit, est plus proche du geste le plus fréquent que dans T4. |
+| **T4c** `T4c-chevron-a-gauche-equilibre.html` | T4 avec le chevron à gauche, mais l'espace visible est égal des deux côtés du dessin (bord de la carte → chevron = chevron → titre) et le chevron reste sur la ligne du titre, replié ou déplié. | Corrige le défaut signalé sans changer la logique de T4. | La corbeille garde le défaut de T4 au clavier (après les champs) ; le titre est décalé du bord gauche par le chevron, donc non aligné avec les champs. |
+
+Ce que la maquette ne prouve pas : le défaut de tabulation est corrigé pour les cartes ; en tableau large la corbeille est remise en dernière colonne par une grille CSS (essai à 1 280 px seulement) ; le chevron de T4b est caché des lecteurs d'écran, c'est la zone du titre qui porte l'état « replié / déplié » ; non essayé au lecteur d'écran.
+
 **Questions qui restent**
 1. Au clic sur « Enregistrer » avec une carte en erreur repliée : faut-il l'ouvrir d'office et placer le curseur sur le champ à corriger ? (je le recommande ; non montré)
 2. Ajout d'une ligne : la nouvelle carte arrive-t-elle ouverte, les autres restant comme elles sont ?

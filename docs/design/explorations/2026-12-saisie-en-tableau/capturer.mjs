@@ -8,6 +8,7 @@ const pages = {
   T1: 'T1-libelle-au-dessus', T2: 'T2-grille-deux-colonnes', T3: 'T3-resume-depliable', T4: 'T4-carte-repliable',
   F1: 'F1-ligne-bouton-droite', F2: 'F2-pastille-et-icones', F3: 'F3-deux-etages',
   C1: 'C1-chevron', C2: 'C2-relief', C3: 'C3-bandeau', C4: 'C4-fleche-et-relief',
+  T4b: 'T4b-chevron-a-droite', T4c: 'T4c-chevron-a-gauche-equilibre',
 };
 const sombre = ['T2', 'F2', 'C1'];
 const browser = await chromium.launch();
@@ -48,4 +49,12 @@ await prendre('T4', 390, 'T4-replie-sombre-390.png', { dark: true, etat: 'replie
 await prendre('C4', 1280, 'C4-etats.png', { selecteur: 'section:has(.etats)' });
 await prendre('C4', 1280, 'C4-etats-sombre.png', { dark: true, selecteur: 'section:has(.etats)' });
 await prendre('C4', 390, 'C4-390.png');
+await prendre('T4b', 390, 'T4b-deplie-390.png');
+await prendre('T4b', 390, 'T4b-replie-390.png', { etat: 'replie' });
+await prendre('T4b', 390, 'T4b-une-ouverte-390.png', { etat: 'une' });
+await prendre('T4b', 780, 'T4b-deplie-780.png');
+await prendre('T4b', 390, 'T4b-replie-sombre-390.png', { dark: true, etat: 'replie' });
+await prendre('T4c', 390, 'T4c-replie-390.png', { etat: 'replie' });
+await prendre('T4c', 390, 'T4c-deplie-390.png');
+await prendre('T4c', 390, 'T4c-une-ouverte-390.png', { etat: 'une' });
 await browser.close();
