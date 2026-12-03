@@ -2,7 +2,7 @@
 // CA-17a (changement de forme) y est aussi, en plus du test unitaire. Écrit d'après la spec seule, avant le code : il échoue tant que `subItems` et `subNav` n'existent pas (le harnais ne se construit pas).
 // Harnais : tools/qa/nav-flyout/ (contrat en tête de src/main.ts : rubriques, jeu de données, configuration `?shell=side|drawer|auto` et `?collapsed`) ; construit d'abord (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist).
 // S'appuie sur les noms fixés en 5.3 de la spec, les rôles et les attributs ARIA, jamais sur une structure interne.
-//   node tools/qa/nav-flyout-browser.mjs [scénario ...]   scénarios : cascade, clic, clavier, reduit, tactile, etroit, forme, geometrie, profond (tous par défaut)
+//   node tools/qa/nav-flyout-browser.mjs [scénario ...]   scénarios : cascade, clic, clavier, reduit, reduitClavier, rangee, tactile, etroit, forme, geometrie, profond (tous par défaut)
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,7 +47,12 @@ const rub = (page, label) => page.locator('lc-nav-list [lcnavitem]').filter({ ha
 const arrow = (page, label) => page.locator(`lc-nav-list [lcnavitem]:has-text("${label}") + button.lc-nav-item__arrow`);
 const line = (page, level, label) => page.locator(`${panelAt(level)} .lc-nav-sub-item`).filter({ hasText: label }).first();
 const menuCount = (page) => page.evaluate((s) => document.querySelectorAll(s).length, MENU);
-const waitMenus = (page, n, timeout = 2000) => page.waitForFunction(([s, n]) => document.querySelectorAll(s).length === n, [MENU, n], { timeout }).then(() => true, () => false);
+/** Attend `n` panneaux ; si n > 0, attend aussi que le dernier soit placé (rectangle stable d'une image à l'autre, opaque) : le CDK le monte avant de le placer, et un pointeur amené sur sa position provisoire (en haut à gauche) rate la ligne visée. */
+const waitMenus = async (page, n, timeout = 2000) => {
+  const counted = await page.waitForFunction(([s, n]) => document.querySelectorAll(s).length === n, [MENU, n], { timeout }).then(() => true, () => false);
+  if (!counted || n === 0) return counted;
+  return page.waitForFunction(([s]) => { const m = [...document.querySelectorAll(s)].at(-1); if (!m) return false; const r = m.getBoundingClientRect(); const k = [r.left, r.top, r.right, r.bottom].join(); const same = window.__navPlaced === k; window.__navPlaced = k; return same && getComputedStyle(m).opacity === '1'; }, [MENU], { timeout }).then(() => true, () => false);
+};
 const menus = (page) => page.evaluate((s) => [...document.querySelectorAll(s)].map((m) => { const r = m.getBoundingClientRect(); return { level: Number(m.dataset.lcNavLevel), label: m.getAttribute('aria-label'), left: r.left, right: r.right, top: r.top, bottom: r.bottom, cls: m.className }; }).sort((a, b) => a.level - b.level), MENU);
 const active = (page) => page.evaluate(() => ({ text: document.activeElement?.textContent?.trim() ?? '', level: document.activeElement?.closest('[role="menu"]')?.dataset.lcNavLevel ?? null, cls: String(document.activeElement?.className ?? '') }));
 const center = async (locator) => { const b = await locator.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -266,6 +271,63 @@ async function reduit() {
   }
 }
 
+async function reduitClavier() {
+  // Menu réduit au clavier de bout en bout (CA-13b prolongé : Entrée, bas dans le panneau, droite, Échap deux fois, focus rendu à la flèche visible)
+  const { ctx, page } = await open('/home', '?collapsed');
+  await rub(page, 'Documents').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const opened = await waitMenus(page, 1);
+  let a = await active(page);
+  const title = await page.locator(`${panelAt(1)} .lc-nav-panel__title`).isVisible();
+  check(opened && title && a.level === '1' && a.text.includes('Brouillons'), 'menu réduit au clavier : Entrée sur la flèche ouvre le panneau titré, focus sur sa première ligne', JSON.stringify({ opened, title, a }));
+  await page.keyboard.press('ArrowRight');
+  check(await waitMenus(page, 2) && (a = await active(page)).level === '2' && a.text.includes('En cours'), 'menu réduit au clavier : droite ouvre le niveau 2, focus sur sa première ligne', JSON.stringify(a));
+  await page.keyboard.press('Escape');
+  check(await waitMenus(page, 1) && (a = await active(page)).level === '1' && a.text.includes('Brouillons'), 'menu réduit au clavier : Échap ferme un niveau, focus rendu à la ligne parente', JSON.stringify(a));
+  await page.keyboard.press('Escape');
+  await waitMenus(page, 0);
+  const back = await page.evaluate(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); return { arrow: e.classList.contains('lc-nav-item__arrow'), w: r.width, h: r.height, clip: getComputedStyle(e).clipPath }; });
+  check(back.arrow && back.w >= 8 && back.h >= 8 && back.clip === 'none', 'menu réduit au clavier : Échap au premier panneau rend le focus à la flèche, de nouveau visible', JSON.stringify(back));
+  await page.keyboard.press('Tab');
+  check((await active(page)).text === 'Rapports' || (await active(page)).text.includes('Rapports') || await page.evaluate(() => document.activeElement.previousElementSibling?.textContent.trim() === 'Rapports'), 'menu réduit au clavier : Tab suivant passe à la rubrique suivante', JSON.stringify(await active(page)));
+  await ctx.close();
+}
+
+async function rangee() {
+  // Rubrique rangée dans un lc-nav-group : la flèche se superpose à la bonne rangée, le panneau s'aligne sur elle
+  {
+    const { ctx, page } = await open();
+    const g = await page.evaluate(() => {
+      const item = [...document.querySelectorAll('lc-nav-list [lcnavitem]')].find((e) => e.textContent.trim() === 'Dans le groupe');
+      const arrow = item.nextElementSibling; const a = item.getBoundingClientRect(); const b = arrow.getBoundingClientRect();
+      const others = [...document.querySelectorAll('lc-nav-list [lcnavitem]')].filter((e) => e !== item).map((e) => e.getBoundingClientRect()).filter((r) => b.top < r.bottom - 1 && b.bottom > r.top + 1);
+      return { isArrow: arrow.matches('button.lc-nav-item__arrow'), inGroup: !!item.closest('lc-nav-group'), dy: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)), insideRow: b.top >= a.top - 1 && b.bottom <= a.bottom + 1, dRight: Math.abs(a.right - b.right), overlapsOther: others.length, aTop: a.top };
+    });
+    check(g.isArrow && g.inGroup && g.insideRow && g.dy <= 1 && g.overlapsOther === 0 && g.dRight <= 16, 'rubrique dans lc-nav-group : la flèche est superposée à la fin de sa rangée (centre ± 1 px, dans la rangée, sur aucune autre rubrique)', JSON.stringify(g));
+    await hoverOpen(page, 'Dans le groupe');
+    const [p] = await menus(page);
+    const listRight = await page.evaluate(() => document.querySelector('lc-nav-list').getBoundingClientRect().right);
+    check(p && Math.abs(p.top - g.aTop) <= 1 && Math.abs(p.left - listRight) <= 1 && p.label === 'Dans le groupe', 'rubrique dans lc-nav-group : le panneau s\'ouvre au survol, haut aligné sur la rubrique, bord gauche au bord droit de la liste (± 1 px)', JSON.stringify({ p, aTop: g.aTop, listRight }));
+    await ctx.close();
+  }
+  // Libellé long : une ligne, points de suspension, rien ne déborde
+  {
+    const { ctx, page } = await open();
+    await arrow(page, 'Rapports').click();
+    await waitMenus(page, 1);
+    const l = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('[role="menu"][data-lc-nav-level="1"] .lc-nav-sub-item')];
+      const long = rows.find((r) => r.textContent.includes('extrêmement')); const short = rows.find((r) => r.textContent.includes('Annuels'));
+      const w = document.createTreeWalker(long, NodeFilter.SHOW_TEXT); let el = null; for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.includes('extrêmement')) el = n.parentElement;
+      const cs = getComputedStyle(el); const menu = long.closest('[role="menu"]').getBoundingClientRect(); const r = long.getBoundingClientRect();
+      return { ellipsis: cs.textOverflow === 'ellipsis', nowrap: cs.whiteSpace === 'nowrap', cut: el.scrollWidth > el.clientWidth, sameHeight: Math.abs(r.height - short.getBoundingClientRect().height) <= 1, inside: r.right <= menu.right + 1 && menu.right <= innerWidth + 1 };
+    });
+    check(l.ellipsis && l.nowrap && l.cut && l.sameHeight && l.inside, 'cascade : un libellé de sous-rubrique trop long tient sur une ligne, coupé par des points de suspension, sans déborder du panneau', JSON.stringify(l));
+    await ctx.close();
+  }
+}
+
 async function tactile() {
   // CA-21 : 1 280 px, menu réduit, toucher
   {
@@ -300,6 +362,38 @@ async function etroit() {
   }
   check(!reached, 'CA-14b Tab n\'atteint aucune rubrique du menu', String(reached));
   await ctx.close();
+  // Focus rendu au retour d'un niveau 2, navigateur réel (CA-15a prolongé)
+  {
+    const { ctx, page } = await open('/home', '?shell=auto', { width: 390, height: 800 });
+    await arrow(page, 'Documents').click();
+    await page.waitForSelector('lc-nav-list.lc-nav-list--level');
+    await page.locator('lc-nav-list .lc-nav-list__sub-list button').filter({ hasText: 'Brouillons' }).click();
+    await page.waitForFunction(() => document.querySelector('.lc-nav-list__back')?.textContent.includes('Brouillons'));
+    const inLevel2 = await active(page);
+    await page.locator('.lc-nav-list__back').click();
+    await page.waitForFunction(() => document.querySelector('.lc-nav-list__back')?.textContent.includes('Documents'));
+    const afterFirst = await active(page);
+    await page.locator('.lc-nav-list__back').click();
+    await page.waitForSelector('lc-nav-list:not(.lc-nav-list--level)');
+    const afterSecond = await active(page);
+    check(inLevel2.cls.includes('lc-nav-list__back') && afterFirst.text.includes('Brouillons') && afterSecond.cls.includes('lc-nav-item__arrow'), 'CA-15a navigateur réel, 390 px : en entrant dans le niveau 2 le focus va sur le retour ; au retour il revient sur la ligne qui l\'avait ouvert, puis sur la flèche de la rubrique', JSON.stringify({ inLevel2, afterFirst, afterSecond }));
+    await ctx.close();
+  }
+  // Libellé long, niveau par niveau : une ligne, points de suspension, pas de défilement horizontal
+  {
+    const { ctx, page } = await open('/home', '?shell=auto', { width: 390, height: 800 });
+    await arrow(page, 'Rapports').click();
+    await page.waitForSelector('lc-nav-list.lc-nav-list--level');
+    const l = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('.lc-nav-list__sub-list .lc-nav-sub-item')];
+      const long = rows.find((r) => r.textContent.includes('extrêmement')); const short = rows.find((r) => r.textContent.includes('Annuels'));
+      const w = document.createTreeWalker(long, NodeFilter.SHOW_TEXT); let el = null; for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.includes('extrêmement')) el = n.parentElement;
+      const cs = getComputedStyle(el); const list = document.querySelector('lc-nav-list');
+      return { ellipsis: cs.textOverflow === 'ellipsis', cut: el.scrollWidth > el.clientWidth, sameHeight: Math.abs(long.getBoundingClientRect().height - short.getBoundingClientRect().height) <= 1, noHScroll: list.scrollWidth <= list.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth };
+    });
+    check(l.ellipsis && l.cut && l.sameHeight && l.noHScroll, 'niveau par niveau, 390 px : un libellé de sous-rubrique trop long tient sur une ligne, coupé par des points de suspension, sans défilement horizontal', JSON.stringify(l));
+    await ctx.close();
+  }
 }
 
 async function forme() {
@@ -308,11 +402,13 @@ async function forme() {
     const { ctx, page } = await open('/home', '', { width: 1280, height: 700 });
     await arrow(page, 'Documents').click();
     const was = await waitMenus(page, 1);
+    await page.mouse.move(600, 650); // le pointeur quitte la flèche : sinon la rubrique qui réapparaît dessous le ferait rouvrir un panneau au survol
     await page.setViewportSize({ width: 800, height: 700 });
     await page.waitForTimeout(300);
     check(was && await menuCount(page) === 0 && await page.locator('lc-nav-list.lc-nav-list--level').count() === 0, 'CA-17a seuil franchi vers le bas : panneaux fermés et pile vide', `${was} / ${await menuCount(page)}`);
     await arrow(page, 'Documents').click();
     await page.waitForSelector('lc-nav-list.lc-nav-list--level');
+    await page.mouse.move(600, 650);
     await page.setViewportSize({ width: 1280, height: 700 });
     await page.waitForTimeout(300);
     check(await menuCount(page) === 0 && await page.locator('lc-nav-list.lc-nav-list--level').count() === 0 && await page.locator('.lc-nav-list__level').count() === 0, 'CA-17a seuil franchi vers le haut : pile vide, aucun panneau', `${await menuCount(page)}`);
@@ -331,13 +427,15 @@ async function forme() {
     const { ctx, page } = await open('/home', '', { reducedMotion: 'reduce' });
     await arrow(page, 'Documents').click();
     await waitMenus(page, 1);
-    const zero = await page.evaluate((s) => {
+    await page.waitForTimeout(400);
+    const r = await page.evaluate((s) => {
       const el = document.querySelector(s); if (!el) return null;
       const st = getComputedStyle(el);
       const ms = (v) => v.split(',').map((x) => (x.trim().endsWith('ms') ? parseFloat(x) : parseFloat(x) * 1000));
-      return [...ms(st.transitionDuration), ...ms(st.animationDuration)].every((d) => d === 0);
+      return { names: st.animationName, running: el.getAnimations({ subtree: true }).length, durations: [...ms(st.transitionDuration), ...ms(st.animationDuration)] };
     }, MENU);
-    check(zero === true, 'CA-17b avec « réduire les animations », la durée de transition et d\'animation du panneau est nulle', String(zero));
+    const ok = r !== null && r.names.split(',').every((n) => n.trim() === 'none') && r.running === 0 && r.durations.every((d) => d <= 0.0101);
+    check(ok, 'CA-17b avec « réduire les animations », un panneau ouvert n\'a aucune animation en cours (animation-name none, getAnimations vide) et ses durées ne dépassent pas 0,01 ms', JSON.stringify(r));
     await ctx.close();
   }
   // CA-22 : contrastes forcés
@@ -350,17 +448,27 @@ async function forme() {
     check(border > 0, 'CA-22 en contrastes forcés, un panneau ouvert a un bord d\'épaisseur non nulle', String(border));
     await ctx.close();
   }
-  // CA-12b : rubrique active par un descendant, indicateur à la même place
+  // CA-12b : rubrique active par un descendant (adresse qui ne prolonge pas la page), zone visible de l'indicateur à la même place
+  {
+    const { ctx, page } = await open('/elsewhere/target');
+    await page.waitForFunction(() => { const i = document.querySelector('.lc-nav-list__indicator'); return i && !i.classList.contains('lc-nav-list__indicator--hidden') && i.getAnimations().length === 0; }, null, { timeout: 4000 }).catch(() => {});
+    const s = await page.evaluate(() => {
+      const item = [...document.querySelectorAll('lc-nav-list [lcnavitem]')].find((e) => e.textContent.trim() === 'Dossiers');
+      const ind = document.querySelector('.lc-nav-list__indicator'); const a = item.getBoundingClientRect(); const b = ind.getBoundingClientRect();
+      const m = /inset\(([^)]*?)(?: round [^)]*)?\)/.exec(getComputedStyle(ind).clipPath);
+      const v = m ? m[1].trim().split(/\s+/).map(parseFloat) : [0];
+      const [top, , bottom] = v.length === 1 ? [v[0], 0, v[0]] : v.length === 2 ? [v[0], v[1], v[0]] : v;
+      return { active: item.classList.contains('lc-nav-item--active'), current: item.getAttribute('aria-current'), hidden: ind.classList.contains('lc-nav-list__indicator--hidden'), clip: getComputedStyle(ind).clipPath, dTop: Math.abs(a.top - (b.top + top)), dHeight: Math.abs(a.height - (b.height - top - bottom)) };
+    });
+    check(s.active && s.current === 'true', 'CA-12b la page en cours étant une sous-rubrique de troisième niveau dont l\'adresse ne prolonge pas celle de sa rubrique, la rubrique porte lc-nav-item--active et aria-current="true"', JSON.stringify(s));
+    check(!s.hidden && s.dTop <= 1 && s.dHeight <= 1, 'CA-12b la zone visible de l\'indicateur (sa boîte rognée par clip-path) a le même haut et la même hauteur que la rubrique (± 1 px)', JSON.stringify(s));
+    await ctx.close();
+  }
+  // CA-12b : adresse de la rubrique préfixe de la page : active par elle-même, aria-current = page
   {
     const { ctx, page } = await open('/docs/drafts/reviewed/validated');
-    await page.waitForTimeout(600);
-    const s = await page.evaluate(() => {
-      const item = [...document.querySelectorAll('lc-nav-list [lcnavitem]')].find((e) => e.textContent.trim() === 'Documents');
-      const ind = document.querySelector('.lc-nav-list__indicator'); const a = item.getBoundingClientRect(); const b = ind.getBoundingClientRect();
-      return { active: item.classList.contains('lc-nav-item--active'), current: item.getAttribute('aria-current'), hidden: ind.classList.contains('lc-nav-list__indicator--hidden'), dTop: Math.abs(a.top - b.top), dHeight: Math.abs(a.height - b.height) };
-    });
-    check(s.active && s.current === 'true', 'CA-12b la page en cours étant une sous-rubrique de troisième niveau, sa rubrique porte lc-nav-item--active et aria-current="true"', JSON.stringify(s));
-    check(!s.hidden && s.dTop <= 1 && s.dHeight <= 1, 'CA-12b l\'indicateur de la liste a le même haut et la même hauteur que la rubrique (± 1 px)', JSON.stringify(s));
+    const s = await rub(page, 'Documents').evaluate((e) => ({ active: e.classList.contains('lc-nav-item--active'), current: e.getAttribute('aria-current') }));
+    check(s.active && s.current === 'page', 'CA-12b si l\'adresse de la rubrique est un préfixe de la page, la rubrique est active par elle-même (aria-current="page")', JSON.stringify(s));
     await ctx.close();
   }
 }
@@ -422,7 +530,7 @@ async function profond() {
   await ctx.close();
 }
 
-const scenarios = { cascade, clic, clavier, reduit, tactile, etroit, forme, geometrie, profond };
+const scenarios = { cascade, clic, clavier, reduit, reduitClavier, rangee, tactile, etroit, forme, geometrie, profond };
 try {
   for (const [name, run] of Object.entries(scenarios)) {
     if (wanted.length > 0 && !wanted.includes(name)) continue;

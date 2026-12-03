@@ -156,12 +156,13 @@ describe.each(forms)('CA-7 et CA-11 : actions d\'une ligne, %s', (_name, isWide)
       }
     });
 
-    it(title('CA-7b', 'une ligne avec action l\'appelle une fois et ferme tout'), async () => {
+    it(title('CA-7b', 'une ligne avec action l\'appelle une fois ; cascade : ferme tout ; niveau par niveau : le niveau reste affiché (spec 5.4, CA-15b)'), async () => {
       const action = vi.fn();
       const m = await go(action);
       await press(m, 'Lettres');
       expect(action).toHaveBeenCalledTimes(1);
-      expect(isClosed(m)).toBe(true);
+      if (isWide) expect(isClosed(m)).toBe(true);
+      else expect(inLevel(m)).toBe(true);
     });
 
     it(title('CA-7c', 'une ligne avec seulement des enfants : le clic ouvre son niveau'), async () => {
