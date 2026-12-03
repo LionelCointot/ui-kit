@@ -32,6 +32,14 @@ class SliderInFieldComponent {
   readonly value = signal<number | null>(1500);
 }
 
+@Component({
+  imports: [LcSliderComponent],
+  template: `<lc-slider ariaLabel="Part" [value]="40" [disabled]="disabled()" />`,
+})
+class SliderDisabledHostComponent {
+  readonly disabled = signal(false);
+}
+
 /** Les espaces de la locale (fines insécables) deviennent des espaces simples pour comparer. */
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s/g, ' ');
 
@@ -204,6 +212,16 @@ describe('LcSliderComponent', () => {
       expect(host.value()).toBe(60);
       expect(range().value).toBe('60');
       expect(host.committed).toEqual([]);
+    });
+
+    it('désactivé : la valeur affichée porte aria-disabled (axe la tient pour inactive), absent sinon', async () => {
+      const fixture = TestBed.createComponent(SliderDisabledHostComponent);
+      await fixture.whenStable();
+      const value = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-slider__value')!;
+      expect(value().getAttribute('aria-disabled')).toBeNull();
+      fixture.componentInstance.disabled.set(true);
+      await fixture.whenStable();
+      expect(value().getAttribute('aria-disabled')).toBe('true');
     });
 
     it('expose --lc-slider-fill (pourcentage calculé)', async () => {

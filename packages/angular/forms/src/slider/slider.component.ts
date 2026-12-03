@@ -78,7 +78,7 @@ interface MarkView {
       </div>
       @switch (showValue()) {
         @case ('label') {
-          <span class="lc-slider__value" aria-hidden="true">{{ valueLabel() }}</span>
+          <span class="lc-slider__value" aria-hidden="true" [attr.aria-disabled]="disabled() ? 'true' : null">{{ valueLabel() }}</span>
         }
         @case ('input') {
           <lc-number-input class="lc-slider__number" [value]="value()" (valueChange)="onNumberInput($event)" (touch)="onNumberTouch()"
