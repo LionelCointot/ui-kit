@@ -1,11 +1,11 @@
 // Acceptation navigateur de docs/specs/2026-12-pied-de-tableau-visible.md (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction).
 //   node tools/qa/table-sticky-footer-browser.mjs
-//   CA-2 (position sticky ou non) · CA-3 (tableau) · CA-4 (cartes, 390 px) · CA-5 (--lc-shell-tabbar-space, puis vrai lc-app-shell) · CA-6 (fond opaque et chaîne de jetons) · CA-8 (axe, clair et sombre).
+//   CA-2 (position sticky ou non) · CA-3 (tableau) · CA-4 (cartes, 390 px) · CA-5 (--lc-shell-tabbar-space, puis vrai lc-app-shell) · CA-6 (fond transparent, jeton, bords) · CA-10b (marges de page dans la story du shell) · CA-8 (axe, clair et sombre).
 // Stories exigées (Data/Table) :
 //   'Sticky footer' (id data-table--sticky-footer) : un lc-table avec cards, stickyFooter et un ng-template[lcTableFooter] (texte « Total »), 30 lignes au départ ; args (contrôles) cards (vrai), stickyHeader (faux), stickyFooter (vrai),
 //     pilotables par l'URL (`&args=cards:false;stickyHeader:true`) ; le tableau est le seul contenu de la page (la fenêtre défile).
 //   'Sticky footer in shell' (id data-table--sticky-footer-in-shell) : le même tableau (cards, stickyFooter, 30 lignes) dans un vrai lc-app-shell avec au moins 3 entrées principales (barre d'onglets sous 768 px).
-// Valeurs attendues : hauteur de fenêtre fixée par la suite, géométrie lue sur le DOM, fond attendu lu par un élément témoin (chaîne de jetons de la spec).
+// Valeurs attendues : hauteur de fenêtre fixée par la suite, géométrie lue sur le DOM, jeton de fond posé par la suite.
 // Écrit AVANT le code (T0) : rouge attendu tant que lcTableFooter, stickyFooter et les stories manquent. Code de sortie 1 au moindre échec. Limite : Chromium seul.
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
@@ -129,19 +129,30 @@ await sec('CA-5 shell', async () => {
   await ctx.close();
 });
 
-// CA-6 : fond opaque et chaîne de jetons ; le témoin porte la chaîne de la spec.
+// CA-6 (v3) : fond transparent sans jeton, jeton suivi, bords du pied = bords du tableau.
 await sec('CA-6', async () => {
   const { page, ctx } = await open({ viewport: { width: 1280, height: 600 } });
   const bg = () => page.evaluate(() => getComputedStyle(document.querySelector('lc-table .lc-table__footer')).backgroundColor);
-  const probe = (chain) => page.evaluate((c) => { const p = document.createElement('div'); p.style.cssText = `position:absolute;background:${c}`; document.body.append(p); const v = getComputedStyle(p).backgroundColor; p.remove(); return v; }, chain);
-  const opaque = (c) => /^rgb\(/.test(c) || /,\s*1\)$/.test(c);
-  const root = (name, v) => page.evaluate(([n, x]) => (x ? document.documentElement.style.setProperty(n, x) : document.documentElement.style.removeProperty(n)), [name, v]);
-  const sunken = await probe('var(--lc-sys-color-surface-sunken)');
-  check('CA-6 sans jeton : fond opaque = --lc-sys-color-surface-sunken', opaque(await bg()) && (await bg()) === sunken, `${await bg()} / ${sunken}`);
-  await root('--lc-shell-content-background', 'rgb(4, 5, 6)');
-  check('CA-6 --lc-shell-content-background posé : le fond le suit', (await bg()) === 'rgb(4, 5, 6)', await bg());
-  await root('--lc-table-footer-background', 'rgb(1, 2, 3)');
-  check('CA-6 --lc-table-footer-background posé : le fond le suit, avant le fond du shell', (await bg()) === 'rgb(1, 2, 3)', await bg());
+  const transparent = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+  check('CA-6 sans jeton : fond du pied transparent', transparent(await bg()), await bg());
+  await page.evaluate(() => document.documentElement.style.setProperty('--lc-table-footer-background', 'rgb(1, 2, 3)'));
+  check('CA-6 --lc-table-footer-background posé : le fond le suit', (await bg()) === 'rgb(1, 2, 3)', await bg());
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 600 });
+    const e = await page.evaluate(() => { const f = document.querySelector('lc-table .lc-table__footer').getBoundingClientRect(); const s = document.querySelector('lc-table .lc-table__scroll').getBoundingClientRect(); return { fl: f.left, fr: f.right, sl: s.left, sr: s.right }; });
+    check(`CA-6 à ${w} px : bords gauche et droit du pied = ceux du tableau (± 1 px)`, near(e.fl, e.sl) && near(e.fr, e.sr), JSON.stringify(e));
+  }
+  await ctx.close();
+});
+
+// CA-10b : story du shell à 390 px, la bande du total et les cartes à au moins 16 px des bords de l'écran.
+await sec('CA-10b', async () => {
+  const { page, ctx } = await open({ viewport: { width: 390, height: 700 } }, { id: SHELL });
+  const r = await page.evaluate(() => {
+    const boxes = [document.querySelector('lc-table .lc-table__footer'), ...document.querySelectorAll('lc-table tbody tr')].map((el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: innerWidth - b.right, w: b.width }; });
+    return { n: boxes.length, min: Math.min(...boxes.map((b) => Math.min(b.l, b.r))) };
+  });
+  check('CA-10b à 390 px : la bande du total et les cartes sont à au moins 16 px des bords de l\'écran', r.n > 1 && r.min >= 16 - 0.5, JSON.stringify(r));
   await ctx.close();
 });
 
