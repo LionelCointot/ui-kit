@@ -138,6 +138,7 @@ const WHITELIST = [
   { file: 'feedback/src/toast/toast.service.ts', motif: 'durée en TypeScript', contient: 'DEFAULT_DURATION_MS', raison: 'durée de vie du toast (conservée par §5.2), pas une durée de mouvement', tache: 'permanent' },
   { file: 'feedback/src/message-thread/message-thread-grouping.ts', motif: 'durée en TypeScript', contient: 'GROUP_GAP_MS', raison: 'écart de regroupement des messages (donnée, pas un mouvement)', tache: 'permanent' },
   { file: 'geo/src/geo-options.ts', motif: 'durée en TypeScript', contient: 'timeoutMs', raison: 'délai d\'expiration réseau', tache: 'permanent' },
+  { file: 'forms/src/list-editor/list-editor.component.ts', motif: 'durée en TypeScript', contient: 'LC_LIST_EDITOR_TOUCH_DRAG_DELAY', raison: 'seuil de geste (ADR 0011 décision 6)', tache: 'permanent' },
   { file: 'forms/src/combobox/combobox.component.ts', motif: 'durée en TypeScript', contient: 'ANNOUNCE_DELAY_MS', raison: 'délai d\'annonce au lecteur d\'écran', tache: 'permanent' },
   { file: 'forms/src/combobox/combobox.component.ts', motif: 'durée en TypeScript', contient: 'DEFAULT_DEBOUNCE_MS', raison: 'temporisation de la saisie', tache: 'permanent' },
   { file: 'forms/src/combobox/combobox.component.ts', motif: 'setTimeout', contient: 'debounceTimer', raison: 'temporisation de la saisie', tache: 'permanent' },

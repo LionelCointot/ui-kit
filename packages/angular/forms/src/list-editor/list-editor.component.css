@@ -22,20 +22,38 @@
 .lc-list-editor__row {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-sys-space-2);
-  padding: var(--lc-sys-space-3);
+
+  /* Marges verticales portées par `__main` (et `__actions` en colonne) : la zone qui glisse remplit la tuile de haut en bas. */
+  padding: 0 var(--lc-sys-space-3);
   border: var(--lc-sys-border-width-thin) solid var(--lc-list-editor-row-border-color, var(--lc-sys-color-border));
   border-radius: var(--lc-list-editor-row-radius, var(--lc-sys-radius-md));
   background: var(--lc-list-editor-row-background, var(--lc-sys-color-surface-raised));
 }
 
+/* Zone qui glisse la tuile (poignée du CDK, comme le bouton de poignée) : tout sauf les commandes. */
 .lc-list-editor__main {
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
+  align-self: stretch;
   gap: var(--lc-sys-space-1);
   min-inline-size: 0;
+  padding-block: var(--lc-sys-space-3) var(--lc-sys-space-2);
+
+  /* Le CDK pose `touch-action: none` en ligne sur chaque poignée : sans cette règle, le doigt ne ferait jamais défiler la page. */
+  touch-action: pan-y !important;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: fine) {
+  .lc-list-editor__row:not(.cdk-drag-disabled) .lc-list-editor__main {
+    cursor: grab;
+  }
+
+  .lc-list-editor__row.cdk-drag-preview .lc-list-editor__main {
+    cursor: grabbing;
+  }
 }
 
 .lc-list-editor__name-line {
@@ -84,6 +102,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lc-sys-space-1) var(--lc-sys-space-2);
+  padding-block-end: var(--lc-sys-space-3);
 }
 
 .lc-list-editor__edit,
@@ -177,8 +196,13 @@
     gap: var(--lc-sys-space-4);
   }
 
+  .lc-list-editor__main {
+    padding-block: var(--lc-sys-space-3);
+  }
+
   .lc-list-editor__actions {
     flex: none;
+    padding-block-end: 0;
   }
 }
 

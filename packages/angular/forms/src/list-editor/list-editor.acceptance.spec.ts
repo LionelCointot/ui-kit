@@ -35,7 +35,7 @@ async function setup(items = base()) {
   const root = fixture.nativeElement as HTMLElement;
   const rows = () => Array.from(root.querySelectorAll<HTMLElement>('.lc-list-editor__row'));
   const labels = () => rows().map((r) => r.querySelector('.lc-list-editor__name')!.textContent!.trim());
-  const handle = (i: number) => rows()[i].querySelector<HTMLElement>('.cdk-drag-handle');
+  const handle = (i: number) => rows()[i].querySelector<HTMLElement>('.cdk-drag-handle[data-command="handle"]');
   const status = () => root.querySelector('[role=status]')?.textContent?.trim() ?? '';
   const press = async (target: Element, key: string, init: KeyboardEventInit = {}) => {
     target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
