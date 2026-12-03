@@ -4,6 +4,7 @@
  */
 export * from './form-field/form-field-control';
 export * from './form-field/affixes';
+export * from './form-errors/form-errors.directive';
 export * from './form-field/form-field.component';
 export * from './input/input.directive';
 export * from './select/select.directive';

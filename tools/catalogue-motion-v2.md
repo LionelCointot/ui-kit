@@ -28,3 +28,9 @@ Valeurs qui changent par héritage des rôles (le nom du jeton composant ne boug
 - `--lc-slide-exit-duration` 200 → 250 ms (`duration-normal`).
 - `--lc-overlay-enter-duration` 200 → 250 ms (`duration-normal`), `--lc-overlay-exit-duration` 100 → 150 ms (`duration-fast`), `--lc-chip-enter-duration` 100 → 150 ms.
 - Spinner 900 → 700 ms (`--lc-spinner-duration`), y compris le spinner du bouton (`--lc-button-spinner-duration`) et celui du filtre de colonne (`--lc-table-filter-spinner-duration`), qui suivent le spinner. Squelette, bandes indéterminées (`--lc-progress-bar-indeterminate-duration`, reprise par `file-upload` et `message-composer`), appui du bouton et largeur de la barre latérale gardent leur valeur actuelle.
+
+## Erreur de formulaire à la validation
+
+- `lcShake(element)` (principal) et la classe `lc-shake` : secousse horizontale commune (`--lc-shake-duration`, `--lc-shake-distance`), aucune animation sous `prefers-reduced-motion: reduce` ; rejouable, retirée à la fin. `lc-message-composer` l'emploie pour un fichier refusé.
+- `LcFormErrorsDirective` (`form[formRoot]`, point d'entrée `forms`) : à un envoi refusé (après validateurs asynchrones et erreurs du serveur), ouvre ce qui est replié, donne le focus au premier champ en erreur visible, le centre dans la vue et le secoue. Rien à la sortie d'un champ. `lcRevealFirstError(racine, { injector })` (principal) fait la même chose sans `<form>`.
+- Contrat avec les conteneurs : l'événement DOM `LC_REVEAL_ERROR` (`'lc-reveal-error'`, détail `LcRevealErrorDetail` : `primary`, `opened`) part de chaque champ `aria-invalid="true"` ; `lc-card` (`collapsible`), `lc-disclosure` (en accordéon, seulement pour la première erreur) et `lc-table` (présentation `cards`) s'ouvrent, mettent `opened` à vrai et ne coupent pas la propagation.

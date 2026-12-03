@@ -15,5 +15,6 @@ export * from './runtime/flip';
 export * from './runtime/indicator-rect';
 export * from './runtime/motion-tokens';
 export * from './runtime/reduced-motion';
+export * from './runtime/reveal-error';
 export * from './runtime/shake';
 export * from './runtime/stagger';

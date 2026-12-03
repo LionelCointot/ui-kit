@@ -4,7 +4,7 @@ import {
   linkedSignal, model, output, signal, untracked, viewChild,
 } from '@angular/core';
 import {
-  LC_LABELS, LC_MOTION_MAX_ROWS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState, lcPrefersReducedMotion,
+  LC_LABELS, LC_MOTION_MAX_ROWS, LC_REVEAL_ERROR, type LcRevealErrorDetail, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState, lcPrefersReducedMotion,
 } from '@lionelcointot/ui-angular';
 import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective } from './card.directives';
 import { LcCellDirective } from './cell.directive';
@@ -358,6 +358,19 @@ export class LcTableComponent<T> {
     this.collapsedRows.set(this.allCollapsed() ? new Set() : new Set(this.dataKeys()));
   }
 
+  /** Erreur de formulaire dans une ligne repliée : en présentation cartes seulement (le bouton de repli n'est visible que là), la ligne se déplie. L'événement continue de monter. */
+  private revealRow(event: CustomEvent<LcRevealErrorDetail>): void {
+    const row = (event.target as Element).closest<HTMLElement>('tr.lc-table__row');
+    if (!this.cards() || !row?.querySelector('.lc-table__card-toggle')?.checkVisibility()) return;
+    const rows = Array.from(this.body().nativeElement.querySelectorAll(':scope > tr.lc-table__row:not(.lc-leave)'));
+    const key = this.renderedKeys[rows.indexOf(row)];
+    if (!this.collapsedRows().has(key)) return;
+    const next = new Set(this.collapsedRows());
+    next.delete(key);
+    this.collapsedRows.set(next);
+    event.detail.opened = true;
+  }
+
   protected toggleCollapsed(row: T): void {
     const key = this.trackBy()(row);
     const next = new Set(this.collapsedRows());
@@ -409,6 +422,7 @@ export class LcTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    this.host.addEventListener(LC_REVEAL_ERROR, (event) => this.revealRow(event as CustomEvent<LcRevealErrorDetail>));
     afterNextRender(() => trackStickyStartSize(this.host, destroyRef));
     // Deux images : la première rend le premier rendu, la seconde est la première où l'on peut animer. Sans `cards` (ou activé plus tard), rien à attendre.
     afterNextRender(() => {

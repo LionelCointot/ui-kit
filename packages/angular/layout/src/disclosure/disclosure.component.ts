@@ -3,7 +3,7 @@ import {
   ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, TemplateRef, booleanAttribute, computed, contentChild,
   effect, inject, input, linkedSignal, model, untracked, viewChild,
 } from '@angular/core';
-import { LcIconComponent, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_REVEAL_ERROR, LcIconComponent, lcUniqueId, type LcRevealErrorDetail } from '@lionelcointot/ui-angular';
 
 export type LcDisclosureHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -116,6 +116,13 @@ export class LcDisclosureComponent {
   protected readonly rendered = computed(() => this.opened() || !this.lazy());
 
   constructor() {
+    // Une erreur de formulaire dans la ligne l'ouvre ; en accordéon, seule la ligne de la première erreur (sinon la dernière ouverte fermerait les autres). L'événement continue de monter.
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.addEventListener(LC_REVEAL_ERROR, (event) => {
+      const detail = (event as CustomEvent<LcRevealErrorDetail>).detail;
+      if (this.expanded() || (this.group?.exclusive() && !detail.primary)) return;
+      this.expanded.set(true);
+      detail.opened = true;
+    });
     const group = this.group;
     if (!group) return;
     inject(DestroyRef).onDestroy(group.register(this));

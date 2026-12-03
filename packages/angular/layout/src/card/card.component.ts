@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, contentChild, input, model } from '@angular/core';
-import type { LcSpace } from '@lionelcointot/ui-angular';
-import { LcIconComponent, LcRevealDirective, lcRevealHost, lcUniqueId } from '@lionelcointot/ui-angular';
+import { ChangeDetectionStrategy, Component, ElementRef, booleanAttribute, computed, contentChild, inject, input, model } from '@angular/core';
+import type { LcRevealErrorDetail, LcSpace } from '@lionelcointot/ui-angular';
+import { LC_REVEAL_ERROR, LcIconComponent, LcRevealDirective, lcRevealHost, lcUniqueId } from '@lionelcointot/ui-angular';
 import { lcSpaceVar } from '../space';
 import { LcCardLinkDirective } from './card-link.directive';
 
@@ -52,6 +52,15 @@ export class LcCardComponent {
   /** Identifiant du corps, relié par `aria-controls` depuis l'en-tête. */
   readonly bodyId = lcUniqueId('card-body');
   protected readonly paddingValue = computed(() => lcSpaceVar(this.padding()));
+
+  constructor() {
+    // Une erreur de formulaire dans une carte repliée l'ouvre ; l'événement continue de monter (les cartes imbriquées s'ouvrent toutes).
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.addEventListener(LC_REVEAL_ERROR, (event) => {
+      if (!this.collapsible() || this.expanded()) return;
+      this.expanded.set(true);
+      (event as CustomEvent<LcRevealErrorDetail>).detail.opened = true;
+    });
+  }
 
   toggle(): void {
     this.expanded.update((value) => !value);
