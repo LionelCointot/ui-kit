@@ -1793,6 +1793,7 @@ const CA5_ALLOW = [
   [['color'], '.lc-tabbar__tab', undefined, 'transition'], // le texte de l'onglet bascule d'un bloc (durée 0, délai) quand le bord de la pastille le recouvre
   [['clipPath'], CA5_INDICATORS], // pastilles à deux bords
   [['clipPath'], ':root', '::view-transition'],
+  [['clipPath'], '.lc-fill-front'], // lcFill (demande n° 15) : front de remplissage de lc-progress-bar, lc-timeline-bar, file-upload, message-composer (spec mouvement-v2 §5.4.1)
   [['width', 'height', 'left', 'top', 'insetInlineStart', 'insetBlockStart'], CA5_INDICATORS],
 ];
 // Animations finies en cours : une animation infinie (`.lc-pulse`, spinner, squelette) ne se termine jamais, une animation `fill: forwards` terminée reste dans `getAnimations()` : ni l'une ni l'autre n'est attendue.
