@@ -3,7 +3,7 @@
 - **Statut** : à réaliser (lot 3 de `2026-12-reste-a-faire-du-kit.md`), 2026-12-03. Dessin C4 validé par l'utilisateur.
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs), 0011 (mouvement : `transform` au survol, coupé sous mouvement réduit).
-- **Dessin** : `docs/design/explorations/2026-12-saisie-en-tableau/C4-fleche-et-relief.html`, `C4-etats.png`, `C4-etats-sombre.png`, `C4-390.png`.
+- **Dessin** : `docs/design/explorations/2026-12-saisie-en-tableau/C4-fleche-et-relief.html`, `C4-etats.png`, `C4-etats-sombre.png`, `C4-390.png`. (dossier supprimé le 2026-12-04, voir l'historique git)
 
 ## 0. Fiche de cadrage
 - **Demande, mot pour mot** (2026-12-03) : « la flèche, si il y a, on va dire, un lien, donc ça veut dire qui emmène quelque part, c'est bien qu'il y ait une flèche, mais j'aimerais juste une petite animation lorsqu'on passe sa souris dessus. Donc au survol, la carte se lève un peu, quoi. » Puis : « Ben normalement pour la carte c4 ui kit propose déjà l'animation non ? » (oui : `lc-lift`), et « C4 me convient ».

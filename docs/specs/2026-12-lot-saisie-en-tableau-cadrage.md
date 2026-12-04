@@ -2,7 +2,7 @@
 
 - **Statut** : **brouillon de cadrage, aucun code** ; les trois choix sur dessin sont faits (2026-12-03, section 1). Ce document ne remplace pas les specs : chaque sujet aura la sienne (skill `spec-writer`, critères `CA-n`) une fois son choix fait.
 - **Auteur** : session principale
-- **Dessins** : `docs/design/explorations/2026-12-saisie-en-tableau/` (brief du `ui-ux-designer` : `brief.md`)
+- **Dessins** : `docs/design/explorations/2026-12-saisie-en-tableau/` (brief du `ui-ux-designer` : `brief.md`) (dossier supprimé le 2026-12-04, voir l'historique git)
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0012 (état des composants de données)
 
 ## 0. Fiche de cadrage

@@ -3,7 +3,7 @@
 - **Statut** : v5 (2026-12-03), décisions de l'utilisateur toutes recueillies (section 0 bis) ; à réaliser au lot 3 de `2026-12-reste-a-faire-du-kit.md`. v3 : réduit à ce que le dessin F2 montre, après deux tours de relecture (`architect`, `qa-engineer`, `cadreur`). v4 : même icône pour « Remplacer », dépôt par glisser (dessin `F2b`). v5 : composant à part accepté, icône seule ou mot écrit en réglage, limite de fichiers par emplacement en réglage avec la direction C (résumé dans la ligne, fichiers gérés par l'application dans un panneau).
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0013 (fusion de composants par mode). Aucun ADR nouveau.
-- **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `F2-pastille-et-icones.html`, `F2-1280.png`, `F2-390.png`, `F2-sombre-1280.png`, `brief.md`.
+- **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `F2-pastille-et-icones.html`, `F2-1280.png`, `F2-390.png`, `F2-sombre-1280.png`, `brief.md`. (dossier supprimé le 2026-12-04, voir l'historique git)
 
 ## 0. Fiche de cadrage
 - **Demande, mot pour mot** (utilisateur) :

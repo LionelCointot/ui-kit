@@ -5,7 +5,7 @@
 - **Date** : 2026-12-03
 - **ADR liés** : 0001 (jetons), 0009 (cible navigateurs), 0010 (options groupées), 0011 (mouvement), 0013 (entrée sans objet dans un mode : ignorée, avertissement en développement). Aucun ADR nouveau.
 - **Remplace** : la spec `2026-12-lignes-de-saisie-repliables.md` (branche `feat/disclosure-colonnes`, non fusionnée), fondée sur `lc-disclosure`, voie que l'utilisateur a écartée. Sa matière utile est reprise ici.
-- **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `T4c-chevron-a-gauche-equilibre.html`, `commun.css`, `brief.md`, `T4c-*.png`, `T-large-1280.png`.
+- **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `T4c-chevron-a-gauche-equilibre.html`, `commun.css`, `brief.md`, `T4c-*.png`, `T-large-1280.png`. (dossier supprimé le 2026-12-04, voir l'historique git)
 - **Fiche de cadrage du lot** : même branche, `docs/specs/2026-12-lot-saisie-en-tableau-cadrage.md` (sujet 1).
 
 ## 0. Fiche de cadrage

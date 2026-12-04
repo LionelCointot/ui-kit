@@ -4,7 +4,7 @@
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs : `position: sticky`, Baseline), 0010 (une entrée booléenne, à plat), 0013 (pied ignoré en cartes, point 2 : levé ici pour le pied libre).
 - **Specs liées** : `2026-12-cartes-repliables-dans-le-tableau.md` (D3 : le pied attendait la réponse sur le total), cadrage section 4 (options A, B, C).
-- **Dessin** : `docs/design/explorations/2026-12-saisie-en-tableau/T4c-chevron-a-gauche-equilibre.html` ligne 113 et `T4c-replie-390.png` (choisi par l'utilisateur) : la bande du total sous les cartes.
+- **Dessin** : `docs/design/explorations/2026-12-saisie-en-tableau/T4c-chevron-a-gauche-equilibre.html` ligne 113 et `T4c-replie-390.png` (choisi par l'utilisateur) : la bande du total sous les cartes. (dossier supprimé le 2026-12-04, voir l'historique git)
 
 ## 0. Fiche de cadrage
 - **Demande, mot pour mot** (2026-12-03), à la question « le total doit-il rester toujours visible à l'écran pendant qu'on fait défiler, ou suffit-il qu'il soit en bas de la liste ? » : **« Toujours visible »**.
