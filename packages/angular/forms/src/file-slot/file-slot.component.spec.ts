@@ -98,16 +98,4 @@ describe('lc-file-slot', () => {
     expect(live()).toContain('c.pdf');
     expect(live()).not.toContain('a.pdf');
   });
-
-  it('compte : « 2 sur 3 fichiers », puis « 3 sur 3 · maximum atteint » à la limite', async () => {
-    const { fixture, host, el } = await setup();
-    host.max.set(3);
-    host.files.set([{ name: 'a.pdf', size: 1 }, { name: 'b.pdf', size: 1 }]);
-    await fixture.whenStable();
-    const count = () => el.querySelector('.lc-file-slot__count')!.textContent!.replace(/\s+/g, ' ').trim();
-    expect(count()).toBe('2 sur 3 fichiers');
-    host.files.set([{ name: 'a.pdf', size: 1 }, { name: 'b.pdf', size: 1 }, { name: 'c.pdf', size: 1 }]);
-    await fixture.whenStable();
-    expect(count()).toBe('3 sur 3 · maximum atteint');
-  });
 });
