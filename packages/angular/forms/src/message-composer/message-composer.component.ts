@@ -83,7 +83,7 @@ const COUNTER_THRESHOLD = 0.9;
   imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective, NgTemplateOutlet],
   template: `
     <div class="lc-message-composer__header"><ng-content select="[lcComposerHeader]" /></div>
-    <div #box class="lc-message-composer__box" [attr.aria-disabled]="disabled() ? 'true' : null" [class.lc-message-composer__box--invalid]="showInvalid()"
+    <div #box class="lc-message-composer__box" [attr.role]="disabled() ? 'group' : null" [attr.aria-disabled]="disabled() ? 'true' : null" [class.lc-message-composer__box--invalid]="showInvalid()"
       [class.lc-message-composer__box--dragging]="dragging()"
       (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
       @if (thumbs().length > 0) {

@@ -235,6 +235,11 @@
     flex: none;
     padding-block: var(--lc-sys-space-3);
   }
+
+  /* Les commandes sont calées à droite : la place de la poignée ne sert plus, elle prendrait de la largeur au texte. */
+  .lc-list-editor__handle-gap {
+    display: none;
+  }
 }
 
 @media (forced-colors: active) {
