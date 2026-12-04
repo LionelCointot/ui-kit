@@ -4,9 +4,16 @@ const root = document.documentElement.style;
 root.setProperty('--lc-count-up-duration', '1200ms');
 root.setProperty('--lc-sys-easing-out', 'cubic-bezier(0.215, 0.61, 0.355, 1)');
 
-// jsdom n'a pas `Element.animate` et les tests ne sont pas isolés : un faux posé sur le prototype (`vi.fn()` rend `undefined`) sans être retiré casse les feuilles (`hide()`) du fichier suivant du même worker.
+// Les tests ne sont pas isolés : un faux posé sur un prototype (`Element.animate`, `scrollIntoView`, `getAnimations`, `checkVisibility`, `scrollBy`, `scrollTo`) et non rétabli reste actif pour le fichier suivant du même worker
+// (par exemple `vi.fn()` rend `undefined` et casse les feuilles, `hide()`). On rétablit après chaque test l'original, ou l'absence de la fonction dans jsdom.
 import { afterEach } from 'vitest';
+const faked = ['animate', 'getAnimations', 'checkVisibility', 'scrollIntoView', 'scrollBy', 'scrollTo'];
+const originals = [Element.prototype, HTMLElement.prototype].map((proto) => [proto, faked.map((name) => [name, Object.getOwnPropertyDescriptor(proto, name)] as const)] as const);
 afterEach(() => {
-  delete (Element.prototype as { animate?: unknown }).animate;
-  delete (HTMLElement.prototype as { animate?: unknown }).animate;
+  for (const [proto, members] of originals) {
+    for (const [name, descriptor] of members) {
+      if (descriptor) Object.defineProperty(proto, name, descriptor);
+      else delete (proto as unknown as Record<string, unknown>)[name];
+    }
+  }
 });

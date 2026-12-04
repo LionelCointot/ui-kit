@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
+import { axeRun } from './axe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -509,7 +510,8 @@ async function axe() {
     try {
       const page = await open(c, ACC, { theme }); await patch(page, { height: null }); await put(page, TWELVE); await page.waitForTimeout(300);
       await page.addScriptTag({ content: axeSource });
-      const res = await page.evaluate(async () => { const run = await window.axe.run(document.querySelector('#storybook-root'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] }, resultTypes: ['violations'] }); const l = Q.log(); return { v: run.violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length, t: x.nodes[0]?.target?.join(' ') })), role: l?.getAttribute('role'), name: (l?.getAttribute('aria-label') ?? l?.getAttribute('aria-labelledby') ?? '').trim(), scroll: document.documentElement.scrollWidth <= innerWidth, n: Q.bubbles().length }; });
+      const v = await axeRun(page, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] }, resultTypes: ['violations'] });
+      const res = await page.evaluate((v) => { const l = Q.log(); return { v, role: l?.getAttribute('role'), name: (l?.getAttribute('aria-label') ?? l?.getAttribute('aria-labelledby') ?? '').trim(), scroll: document.documentElement.scrollWidth <= innerWidth, n: Q.bubbles().length }; }, v);
       check(`CA-T11 axe ${w} px ${theme.padEnd(7)} : aucune violation, role="log" nommé, aucune erreur`, res.v.length === 0 && res.role === 'log' && res.name.length > 0 && res.scroll && res.n >= 9 && page.errors.length === 0, JSON.stringify({ ...res, errors: page.errors }));
     } catch (e) { check(`CA-T11 axe ${w} px ${theme} : exception`, false, String(e.message).split('\n')[0]); } finally { await c.close(); }
   }

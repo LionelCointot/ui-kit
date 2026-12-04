@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 import { launch } from './launch.mjs';
+import { axeRun } from './axe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -198,7 +199,8 @@ await sec('CA-14', async () => {
 for (const theme of ['default', 'dark']) {
   await sec(`CA-12 ${theme}`, async () => {
     const { page, ctx } = await open({ viewport: { width: 1280, height: 800 } }, { theme });
-    const res = await page.evaluate(async (src) => { (0, eval)(src); const run = await window.axe.run(document.querySelector('#storybook-root'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] }); return run.violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length, t: x.nodes[0]?.target?.join(' ') })); }, axeSource);
+    await page.evaluate(axeSource);
+    const res = await axeRun(page, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] });
     check(`CA-12 axe ${theme.padEnd(7)} story « Removable »`, res.length === 0 && page.errors.length === 0, JSON.stringify({ res, errors: page.errors }));
     await ctx.close();
   });

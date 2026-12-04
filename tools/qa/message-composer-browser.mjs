@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm, removal, removalChecks } from './wait.mjs';
 import { launch } from './launch.mjs';
+import { axeRun } from './axe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -535,7 +536,7 @@ async function axe() {
     try {
       const page = await open(c, STORY, theme); await make(page); await page.evaluate(() => window.Q.settle()); await rest(page);
       await page.addScriptTag({ content: axeSource });
-      const res = await page.evaluate(async () => { const run = await window.axe.run(document.querySelector('#storybook-root'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] }); return { v: run.violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length, t: x.nodes[0]?.target?.join(' ') })), scroll: document.documentElement.scrollWidth <= innerWidth }; });
+      const res = { v: await axeRun(page, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] }), scroll: await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) };
       check(`CA-C12 axe ${w} px ${theme.padEnd(7)} « ${name} »`, res.v.length === 0 && res.scroll && page.errors.length === 0, JSON.stringify({ ...res, errors: page.errors }));
     } catch (e) { check(`CA-C12 axe ${w} px ${theme} « ${name} » : exception`, false, String(e.message).split('\n')[0]); } finally { await c.close(); }
   }

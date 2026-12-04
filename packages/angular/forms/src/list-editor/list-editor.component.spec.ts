@@ -542,13 +542,16 @@ describe('LcListEditorComponent', () => {
       control(0, 'rename').focus();
       const outside = document.createElement('input');
       document.body.appendChild(outside);
-      const pressed = press(control(0, 'rename'), 'ArrowDown', { altKey: true });
-      outside.focus();
-      await pressed;
-      await settle();
-      expect(host.moved.length).toBe(1);
-      expect(document.activeElement).toBe(outside);
-      outside.remove();
+      try {
+        const pressed = press(control(0, 'rename'), 'ArrowDown', { altKey: true });
+        outside.focus();
+        await pressed;
+        await settle();
+        expect(host.moved.length).toBe(1);
+        expect(document.activeElement).toBe(outside);
+      } finally {
+        outside.remove();
+      }
     });
   });
 

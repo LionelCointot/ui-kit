@@ -17,7 +17,8 @@ const first = (re) => (line) => line.match(re)?.[1] ?? null;
 const STORY_ID = '([a-z0-9]+(?:-[a-z0-9]+)*--[a-z0-9-]+)(?=\\s|$)';
 const BLOCKS = [[/CA-40|couche/, 'layers'], [/grilles/, 'grids'], [/CA-25/, 'toast'], [/tabbar/, 'tabbar'], [/CA-36/, 'ca36'], [/^KO\s+d05/, 'topbar'], [/démo/, 'demo']];
 const axeId = first(/^KO\s+(?:default|dark)\s+(\S+)/);
-const browser = (nom, cmd, surveille, more = {}) => ({ nom, groupe: 'nav', cmd, surveille, ...more });
+const AXE_SCRIPTS = /(?:storybook|card-link|list-editor-tile|table-sticky-footer|file-slot|message-composer|message-thread|table-cards|motion-final)-?(?:browser)?\.mjs$/; // scripts qui importent tools/qa/axe.mjs
+const browser = (nom, cmd, surveille, more = {}) => ({ nom, groupe: 'nav', cmd, surveille: cmd.some((a) => AXE_SCRIPTS.test(a)) ? [...surveille, 'tools/qa/axe.mjs'] : surveille, ...more });
 export const suites = [
   browser('motion', qa('storybook-browser.mjs', 'motion'), [...KIT, 'tools/qa/storybook-browser.mjs', 'docs/design/**'], { filtrable: true, id: first(new RegExp(`^KO\\s+CA-(?:3|5|16[abc]|31)\\b.*?\\b(?:normal|reduced) \\d+px ${STORY_ID}`)) }),
   browser('axe', qa('storybook-browser.mjs', 'axe'), [...KIT, 'tools/qa/storybook-browser.mjs'], { filtrable: true, id: axeId }),

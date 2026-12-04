@@ -15,13 +15,14 @@ const LONG = "Fuite d'eau au plafond de la cave du bâtiment B près du local po
 const TITLE = '.lc-shell__page-bar h1.lc-page-header__title';
 
 try {
-  execFileSync('npx', ['ng', 'build'], { cwd: app, stdio: 'pipe', encoding: 'utf8' });
+  // Sortie propre à ce banc : page-transitions-browser construit le même harnais en parallèle, et deux `ng build` dans le même `dist` se vident l'un l'autre.
+  execFileSync('npx', ['ng', 'build', '--output-path', 'dist/page-header'], { cwd: app, stdio: 'pipe', encoding: 'utf8' });
 } catch (error) {
   console.log(`KO  construction du harnais (dist/ui-angular et packages/tokens/dist à jour ? \`npm run build\`) : ${`${error.stdout}${error.stderr}`.split('\n').filter((l) => /error|erreur/i.test(l)).slice(0, 3).join(' | ')}`);
   process.exit(1);
 }
 
-const server = await staticServer(path.join(app, 'dist', 'browser'), { spa: true, base: null });
+const server = await staticServer(path.join(app, 'dist', 'page-header', 'browser'), { spa: true, base: null });
 const { base } = server;
 const browser = await launch();
 let failures = 0;

@@ -46,3 +46,9 @@ test('--changed : un changement de configuration relance les suites navigateur',
   assert.ok(changedSuites(['package-lock.json']).includes('motion'));
   assert.ok(changedSuites(['angular.json']).includes('snippets'));
 });
+
+test('--changed : axe.mjs relance les suites qui l\'importent, pas les autres', () => {
+  const c = changedSuites(['tools/qa/axe.mjs']);
+  assert.ok(c.includes('axe') && c.includes('card-link'));
+  assert.ok(!c.includes('page-header'));
+});

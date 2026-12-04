@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
 import { freezeClock, installProbe, probe } from './motion-probe.mjs';
+import { axeRun as axeIn } from './axe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -77,21 +78,13 @@ async function axeRun(browser, base, entries) {
         await settled(page).catch(() => errors.push('animations finies encore en cours après 15 s'));
       }
       const exempt = AXE_CONTRAST_EXEMPT[id] ?? [];
-      const result = await page.evaluate(async (exempt) => {
-        // L'addon a11y de Storybook peut avoir son propre axe.run en cours (sous charge) : attendre qu'il finisse.
-        let run;
-        for (let i = 0; !run; i += 1) {
-          try {
-            run = await window.axe.run(document.querySelector('#storybook-root'), { resultTypes: ['violations'] });
-          } catch (error) {
-            if (i >= 50 || !String(error?.message).includes('already running')) throw error;
-            await new Promise((r) => setTimeout(r, 200));
-          }
-        }
+      // L'addon a11y de Storybook peut avoir son propre axe.run en cours (sous charge) : axeIn attend qu'il finisse.
+      const result = await axeIn(page, { resultTypes: ['violations'] }, `(run) => {
+        const exempt = ${JSON.stringify(exempt)};
         const exemptNode = (violation, node) => violation.id === 'color-contrast' && exempt.some((selector) => document.querySelector(node.target.join(' '))?.matches(selector));
         for (const violation of run.violations) violation.nodes = violation.nodes.filter((node) => !exemptNode(violation, node));
-        return run.violations.filter((violation) => violation.nodes.length > 0).map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length, target: violation.nodes[0]?.target?.join(' '), summary: violation.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' | ') }));
-      }, exempt);
+        return run.violations.filter((violation) => violation.nodes.length > 0).map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length, target: violation.nodes[0]?.target?.join(' '), summary: violation.nodes[0]?.failureSummary?.split('\\n').slice(0, 3).join(' | ') }));
+      }`);
       const ok = result.length === 0 && errors.length === 0;
       if (!ok) failures += 1;
       console.log(`${ok ? 'OK ' : 'KO '} ${theme.padEnd(7)} ${id}${ok ? '' : `\n     ${JSON.stringify(result)}${errors.length ? ` erreurs page: ${errors.join(' ; ')}` : ''}`}`);

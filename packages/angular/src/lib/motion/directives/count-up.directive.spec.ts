@@ -31,7 +31,7 @@ describe('LcCountUpDirective', () => {
     vi.useFakeTimers({ toFake: ['performance', 'requestAnimationFrame', 'cancelAnimationFrame'] });
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })));
   });
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
 
   it('formate la valeur selon le format, entier ou fonction', () => {
     const { ref, element } = mount(5);

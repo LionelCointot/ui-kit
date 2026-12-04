@@ -228,10 +228,13 @@ describe('LcMessageComposerComponent : pièces jointes', () => {
       const other = document.createElement('input');
       other.type = 'file';
       document.body.append(other);
-      const event = dragEvent('drop', [png()]);
-      other.dispatchEvent(event);
-      expect(event.defaultPrevented).toBe(false);
-      other.remove();
+      try {
+        const event = dragEvent('drop', [png()]);
+        other.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      } finally {
+        other.remove();
+      }
     });
   });
 
