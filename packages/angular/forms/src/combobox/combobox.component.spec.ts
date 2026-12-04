@@ -211,7 +211,7 @@ describe('LcComboboxComponent (mode local)', () => {
       expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
     });
 
-    it('un appui dans le cadre sans click, puis un appui et un click dehors, ferme la liste', async () => {
+    it('le dernier appui décide : un appui dans le cadre, puis un appui et un click dehors, ferme la liste', async () => {
       input.focus();
       await fixture.whenStable();
       const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
@@ -219,6 +219,47 @@ describe('LcComboboxComponent (mode local)', () => {
       press(document.body);
       document.body.click();
       expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+    });
+
+    it('un appui dehors dont un écouteur arrête la propagation ferme quand même la liste', async () => {
+      input.focus();
+      await fixture.whenStable();
+      const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      const other = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#other')!;
+      other.addEventListener('pointerdown', (event) => event.stopPropagation());
+      press(input);
+      press(other);
+      document.body.click();
+      expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+    });
+
+    it('deux champs : un appui et un clic dans le champ B ferment la liste de A', async () => {
+      input.focus();
+      await fixture.whenStable();
+      const paneA = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      const fixtureB = TestBed.createComponent(ComboboxHostComponent);
+      await fixtureB.whenStable();
+      const inputB = (fixtureB.nativeElement as HTMLElement).querySelector('input')!;
+      press(inputB);
+      inputB.click();
+      expect(paneA.classList.contains('lc-overlay--closing')).toBe(true);
+      fixtureB.destroy();
+    });
+
+    it('un appui et un clic sur le bouton d\'effacement ne ferment pas la liste', async () => {
+      input.focus();
+      await type('rho');
+      key(input, 'Enter');
+      await fixture.whenStable();
+      input.blur();
+      input.focus();
+      await fixture.whenStable();
+      const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      const clear = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.lc-combobox__clear')!;
+      press(clear);
+      clear.click();
+      await fixture.whenStable();
+      expect(pane.classList.contains('lc-overlay--closing')).toBe(false);
     });
   });
 

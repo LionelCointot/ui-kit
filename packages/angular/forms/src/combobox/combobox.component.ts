@@ -1,7 +1,7 @@
 import { ActiveDescendantKeyManager, Highlightable } from '@angular/cdk/a11y';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -182,7 +182,6 @@ const NO_STYLES = { setActiveStyles: () => undefined, setInactiveStyles: () => u
     '[class.lc-combobox--disabled]': 'disabled()',
     '[class.lc-combobox--readonly]': 'readonly()',
     '[class.lc-combobox--open]': 'open()',
-    '(document:pointerdown)': 'onDocumentPointerDown($event)',
   },
 })
 export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFormFieldControl {
@@ -349,14 +348,26 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   /** Le dernier appui a commencé dans le cadre. */
   private pressedInside = false;
   private abortController?: AbortController;
+  private readonly pointerListeners = new AbortController();
   private debounceTimer?: ReturnType<typeof setTimeout>;
   private announceTimer?: ReturnType<typeof setTimeout>;
   private readonly keyManager = new ActiveDescendantKeyManager<ComboboxEntry<T>>(this.entries, this.injector).withWrap();
 
   constructor() {
     this.keyManager.change.subscribe((index) => this.activeIndex.set(index));
+    // Natif, en capture, dès le premier rendu (le cadre existe, pas avant) : aucune détection de changement par appui dans la page,
+    // un stopPropagation ailleurs ne le prive pas de l'appui, et la liste s'ouvre au focus, après le pointerdown du premier clic.
+    const document = inject(DOCUMENT);
+    afterNextRender(() =>
+      document.addEventListener(
+        'pointerdown',
+        (event) => (this.pressedInside = this.frameRef().nativeElement.contains(event.target as Node)),
+        { capture: true, signal: this.pointerListeners.signal },
+      ),
+    );
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => {
+      this.pointerListeners.abort();
       this.cancelPending();
       clearTimeout(this.announceTimer);
       this.keyManager.destroy();
@@ -565,11 +576,6 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     if (this.overlayRef.hasAttached()) this.overlayRef.detach();
     this.overlayRef.attach(new TemplatePortal(this.panelRef(), this.viewContainerRef));
     this.open.set(true);
-  }
-
-  /** Appelé par l'hôte ; protégé pour le gabarit de l'hôte. */
-  protected onDocumentPointerDown(event: PointerEvent): void {
-    this.pressedInside = this.frameRef().nativeElement.contains(event.target as Node);
   }
 
   private closePanel(): void {
