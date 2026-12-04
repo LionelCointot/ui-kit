@@ -292,7 +292,7 @@ async function collapse() {
         const body = region.firstElementChild?.firstElementChild; const bodyY = () => { const v = getComputedStyle(body).translate; return v === 'none' ? 0 : parseFloat(v.split(' ')[1] ?? '0'); };
         const top0 = gap(), h0 = region.getBoundingClientRect().height;
         t.click(); await Q.until(() => (t.getAttribute('aria-expanded') === 'true') === isOpen); await Q.raf();
-        out.expanded = t.getAttribute('aria-expanded'); out.inert = region.inert; out.vis = getComputedStyle(region).visibility;
+        out.expanded = t.getAttribute('aria-expanded'); out.inert = region.inert; Q.at(box, 1); out.vis = getComputedStyle(region).visibility; // instant posé : à 0 ms la transition de visibility donne encore hidden
         const all = Q.anims(box);
         const gr = all.filter((x) => x.prop === 'grid-template-rows');
         out.gr = gr.map((x) => ({ d: x.t.duration, e: x.ease })); out.easeTok = Q.ease('--lc-sys-easing-standard');
@@ -314,7 +314,7 @@ async function collapse() {
       check(`CA-H1 ${name} ouverture : transition grid-template-rows en --lc-disclosure-enter-duration (300 ms), courbe easing-standard`, o.gr.length > 0 && o.gr.every((x) => near(x.d, o.dur, 0.5) && sameEase(x.e, o.easeTok)), JSON.stringify({ gr: o.gr, dur: o.dur, e: o.easeTok }));
       const total = o.topEnd - o.top0;
       check(`CA-H1 ${name} ouverture : hauteur 0 → finale (± 1), voisin monotone, ≤ 25 % par pas`, total > 5 && o.hStart <= 1 && near(o.hEnd, total, 1) && mono(o.tops, 1, total), JSON.stringify({ total, hStart: o.hStart, hEnd: o.hEnd, tops: o.tops.map(Math.round) }));
-      check(`CA-H2 ${name} ouverture : visible dès la première image, aria-expanded=true, pas inert`, o.vis === 'visible' && o.expanded === 'true' && !o.inert, JSON.stringify({ vis: o.vis, exp: o.expanded, inert: o.inert }));
+      check(`CA-H2 ${name} ouverture : visible dès le début de l'ouverture (à 1 ms), aria-expanded=true, pas inert`, o.vis === 'visible' && o.expanded === 'true' && !o.inert, JSON.stringify({ vis: o.vis, exp: o.expanded, inert: o.inert }));
       check(`CA-H1 ${name} ouverture : le contenu s'estompe (0 → 1) et glisse de --lc-disclosure-offset (−5 px) à 0 pendant la même durée`, o.body.length === 2 && o.body.every((x) => near(x.d, o.dur, 0.5) && sameEase(x.e, o.easeTok)) && near(o.body0.o, 0, 0.02) && near(o.body0.y, o.offset, 0.5) && near(o.bodyEnd.o, 1, 0.02) && near(o.bodyEnd.y, 0, 0.5), JSON.stringify({ body: o.body, body0: o.body0, bodyEnd: o.bodyEnd, offset: o.offset }));
       check(`CA-H3 ${name} chevron : transition en --lc-disclosure-chevron-duration (300 ms), rotation ${k.deg}°, une seule icône`, o.chev.length > 0 && o.chev.every((d) => near(d, o.chevDur, 0.5)) && o.angle === k.deg && o.icons === 1 && o.svg0 === o.svg1, JSON.stringify({ chev: o.chev, angle: o.angle, icons: o.icons, mêmeIcône: o.svg0 === o.svg1 }));
       const cl = await run(false);

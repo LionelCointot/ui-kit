@@ -442,7 +442,7 @@
    "CA-H1 ${…} ouverture : transition grid-template-rows en --lc-disclosure-enter-duration (300 ms), courbe easing-standard",
    "CA-H1 ${…} repli : durée du repli < durée d'ouverture, le contenu s'estompe (1 → 0) et remonte à --lc-disclosure-offset",
    "CA-H1 ${…} repli : transition grid-template-rows en --lc-disclosure-exit-duration (100 ms, plus court que l'ouverture), hauteur finale → 0, voisin monotone ≤ 25 % par pas",
-   "CA-H2 ${…} ouverture : visible dès la première image, aria-expanded=true, pas inert",
+   "CA-H2 ${…} ouverture : visible dès le début de l'ouverture (à 1 ms), aria-expanded=true, pas inert",
    "CA-H2 ${…} repli : inert dès le repli, contenu masqué après (visibility:hidden ou opacité 0), aria-expanded=false",
    "CA-H2 ${…} replié : Tab n’entre jamais dans la région, absente de l’instantané d’accessibilité",
    "CA-H3 ${…} chevron : transition en --lc-disclosure-chevron-duration (300 ms), rotation ${…}°, une seule icône",
