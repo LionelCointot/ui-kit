@@ -62,7 +62,7 @@
 
 ## 10. Critères d'acceptation
 
-- [ ] CA-1 (O1) : `npm run qa` trois fois de suite, puis chaque suite seule : mêmes verdicts ; seuls KO admis, nommés : `axe-autres` (contrastes du curseur désactivé et du theme-builder).
+- [x] CA-1 (O1) : `npm run qa` trois fois de suite, puis chaque suite seule : mêmes verdicts ; seuls KO admis, nommés : `axe-autres` (contrastes du curseur désactivé et du theme-builder). Tenu le 2026-12-04 à `28ee0ac` : trois passes complètes vertes de suite (51 suites sur 51, aucun KO, y compris `axe-autres`) ; chaque suite seule : cinq tours de `--only` sur `2195bc4` (44 suites en navigateur), tous verts (`2026-12-reste-a-faire-du-kit.md`, section 4).
 - [ ] CA-2 (O1) : aucun test de mouvement (hors `perf`) ne compare un temps écoulé en millisecondes : durées et progressions lues sur `getComputedTiming()` ou l'horloge simulée.
 - [ ] CA-3 (O2) : aucune lecture de chaîne `transform` / `translate` dans `tools/qa/`.
 - [x] CA-4 (O2) : les mutations de contrôle du §9 font chacune échouer le test attendu ; le changement de forme n'en fait échouer aucun.
@@ -80,7 +80,7 @@
 - [x] T4b (partiel) dédoublonnage de `motion` contre les suites ciblées (2026-11-29, décision de l'utilisateur après audit des tests) : voir « T4b » au §13.
 - [ ] Reportés : panneaux CA-7 / CA-8, listes, indicateurs, tracés, pages, calendrier, téléphone (migration en temps contrôlé) ; matrices de `fidelite` (CA-3).
 - [ ] T5 (**retiré par décision de l'utilisateur du 2026-12-03 : « Retirer du plan »**, CA-5 avec lui) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
-- [ ] T6 (reporté) mutations de contrôle (**fait le 2026-12-04, §13**), trois passages (**lancés le 2026-12-04, non tenus** : neuf passes en trois séries, aucune série de trois verdicts identiques ; `2026-12-reste-a-faire-du-kit.md`, section 4), `tools/qa/README.md` (CA-1, CA-4). M.
+- [ ] T6 (reporté) mutations de contrôle (**fait le 2026-12-04, §13**), trois passages (**tenus le 2026-12-04** : trois passes vertes de suite à `28ee0ac`, après les séries qui ont corrigé les défauts de banc trouvés ; `2026-12-reste-a-faire-du-kit.md`, section 4), `tools/qa/README.md` (CA-1, CA-4). M.
 
 ## 12. Risques et questions ouvertes
 

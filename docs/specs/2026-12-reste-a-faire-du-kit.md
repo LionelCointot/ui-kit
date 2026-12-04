@@ -84,3 +84,35 @@ Conséquences :
 - **Pas de fusion sans accord** : la règle de fusion sans demande vaut « si tout est bon » ; une passe rouge sur trois à la dernière version ne le permet pas. La demande de fusion est ouverte avec ces preuves.
 - `2026-12-tests-mouvement.md`, CA-1 et T6 (« trois passages de suite, mêmes verdicts ») : non tenus, aucune des trois séries n'a trois passes identiques ; cases laissées ouvertes.
 - Non vérifié nulle part : Safari et WebKit, iPhone réel, pavé tactile réel, lecteur d'écran.
+
+### Séries suivantes (depuis `91550db`) et verdict final (2026-12-04)
+
+Mêmes passes complètes (`node tools/qa/run.mjs --rebuild`), chaque série à une version figée. Les passes de cette partie sont numérotées dans leur série.
+
+| Série | Version | Passes | Résultat | Cause établie, commit qui corrige |
+| --- | --- | --- | --- | --- |
+| 4 | `f8945bf` | 2 | `outils` rouge 2 fois ; `perf` rouge 1 fois (médiane 542 ms) | `outils` : le spec de `lc-file-upload` avait été modifié, la garde CA-C5 l'exige à l'identique ; corrigé par `1af7df5`. `perf` : voir série 5. |
+| 5 | `1af7df5` | 3 | `perf` rouge 3 fois (médianes 562, 567, 500 ms, seuil 500 ms) | Le seuil absolu de 500 ms dépend de la machine : médianes de 382 à 443 ms aux neuf premières passes, de 500 à 567 ms ici, sans changement du composant. Critère changé en rapport à une référence mesurée sur la même page, avec l'accord de l'utilisateur (`5cbef2c`, `d4e2c1d`, `58dfa14`). |
+| 6 | `58dfa14` | 3 | 1 et 2 vertes ; passe 3 : `motion` rouge, contrôle CA-2 « mouvement réduit, ouverture » (relevé `[3,3,3,3,3,3,3,3]`) | Le contrôle exigeait les lignes dans les 6 premières images, donc du temps réel. Sans animation, les lignes sont arrivées plus tard : défaut de test. Corrigé par `b34f6ea`, puis `66aa81e` (état de départ relevé avant l'action). |
+| 7 | `66aa81e` | 3 | 1 et 3 vertes ; passe 2 : `ios-motion` rouge, `CA-H2 section ouverture` (`visibility: hidden`) | Le relevé lisait la visibilité à la première image, parfois à 0 ms, où la transition de `visibility` vaut encore `hidden`. Défaut de test ; le composant est correct. Corrigé par `2195bc4`, écart écrit par `28ee0ac`. |
+| 8 | `28ee0ac` | 3 | 1, 2 et 3 vertes : 51 suites sur 51 chaque fois, 0 KO | Aucune. |
+
+Preuves de la série 8 (journaux hors dépôt, dossier du banc) : `HEAD` = `28ee0ac` vérifié par le lanceur avant chaque passe ; `unit` : 208 fichiers, 3 253 tests passés, 7 ignorés (hérités, `check-tests-not-weakened.sh origin/main` vert), 0 échec, aux trois passes ; `perf` : médianes 558, 604 et 629 ms contre des références de 240, 272 et 267 ms, soit 2,33, 2,22 et 2,36 fois (seuil 3 fois), pire passe 709 ms au plus (garde-fou 1 000 ms) ; `motion` et `treegrid` : les quatre contrôles CA-2 « mouvement réduit » verts aux trois passes ; `ios-motion` : les trois lignes `CA-H2 … ouverture` vertes aux trois passes. Contrôle complémentaire : cinq tours des 44 suites en navigateur (`--only`, sans reconstruction) sur `2195bc4`, tous verts ; `28ee0ac` n'en diffère que par une phrase d'une spec. Contrôles rapides relancés au verdict : 136 tests des outils verts, 210 tests des jetons verts, `criteres.mjs --check` vert, `catalogue:check` vert, `check-tests-not-weakened.sh origin/main` vert.
+
+Les trois changements de mesure, jugés par `qa-engineer` :
+
+- **Vitesse du grand tableau (CA-6 mouvement, CA-K3.5 tableau de bord)** : acceptable, décidé par l'utilisateur. Détecte encore un tableau plus de trois fois plus lent que la référence de la même page, et toute passe au-dessus de 1 000 ms. Ne détecte plus : une lenteur absolue sous 1 000 ms, ni une lenteur qui touche aussi la référence. Le texte « 500 ms » des deux critères n'est plus prouvé tel quel ; les specs portent le nouveau texte. Marge mesurée : 2,2 à 2,4 fois pour 3.
+- **Mouvement réduit, CA-2 (quatre contrôles)** : acceptable. Détectent encore toute animation, toute ligne sortante et toute valeur intermédiaire du nombre de lignes. Ne détectent plus une apparition tardive faite en une étape et sans animation (angle mort écrit dans `2026-12-mouvement-complements.md`).
+- **`CA-H2 ouverture` à 1 ms** : acceptable, écart n° 15 de `2026-11-mouvement-ios.md`. Prouve « visible dès le début de l'ouverture ». Ne prouve plus « visible à la toute première image » : une région encore masquée pendant une image seulement ne serait pas vue. Le texte du critère est écarté dans l'écart écrit.
+
+**Verdict : GO** pour la fusion, sur ce que le testeur a lu et relancé : trois passes complètes vertes de suite à la version finale, aucun test désactivé ni assoupli dans le diff, tous les critères cochés prouvés, sous réserve des points ci-dessous. L'accord de l'utilisateur reste nécessaire.
+
+- Vérification de l'application consommatrice sur clones neufs à `28ee0ac` (faite par la session principale après ce verdict) : construction du kit, installation, contrôle du thème, construction de l'application et tests (2 007 et 197 passés, 0 échec), tous verts.
+- `2026-12-tests-mouvement.md`, CA-1 et T6 : tenus au vu des trois passes de la série 8 (mêmes verdicts, aucun KO, y compris `axe-autres`) ; « chaque suite seule » est couvert par les cinq tours de `--only`.
+
+Non vérifié :
+
+- Safari et WebKit, iPhone réel, pavé tactile réel, lecteur d'écran.
+- Une autre machine : toutes les passes ont tourné sur la même, dont la vitesse a varié d'une série à l'autre.
+- La source de la région `status` laissée par un autre fichier de test : le test du toggletip (CA-K2-2) est limité à son conteneur d'overlay, la fuite n'a pas été trouvée. Le test passe, la cause reste inconnue.
+- Les journaux des séries 4 à 8 sont hors dépôt ; seuls les résumés ci-dessus sont versionnés.
