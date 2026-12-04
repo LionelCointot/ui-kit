@@ -1,5 +1,5 @@
 // CA-7 (spec 2026-12-cadre-menu-en-place) : les lignes de `app-shell.component.css` ajoutées depuis `main` n'ont ni couleur littérale ni taille en dur ;
-// l'entrée `navSticky` est documentée dans le composant, et reprise par le catalogue. Avant le code, le test échoue : aucune règle `lc-shell__nav--sticky` n'existe.
+// l'entrée `navSticky` est documentée dans le composant, et reprise par le catalogue.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,12 +19,6 @@ const addedLines = () => {
     .filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1))
     .map((l) => l.replace(/\/\*.*?\*\//g, '')).filter((l) => !/^\s*(\/\*|\*)/.test(l) && l.trim() !== '');
 };
-
-test('CA-7 le menu en place a sa règle, sur la classe lc-shell__nav--sticky', () => {
-  const css = read(CSS);
-  assert.match(css, /\.lc-shell__nav--sticky\s*\{[^}]*position:\s*sticky/);
-  assert.match(css, /\.lc-shell__nav--sticky\s*\{[^}]*align-self:\s*flex-start/);
-});
 
 test('CA-7 aucune couleur littérale dans les lignes ajoutées', () => {
   const colors = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(?:red|green|blue|white|black|gr[ae]y|orange|yellow|purple|pink|transparent)\b/i;

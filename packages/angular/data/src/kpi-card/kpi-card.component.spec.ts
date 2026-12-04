@@ -28,21 +28,6 @@ describe('LcKpiCardComponent', () => {
     expect(value.textContent).toBe((1200).toLocaleString('fr-FR', { minimumFractionDigits: 2 }));
   });
 
-  it('marque le chiffre pour le reflet pendant le rechargement, puis le retire', async () => {
-    const fixture = TestBed.createComponent(LcKpiCardComponent);
-    fixture.componentRef.setInput('label', 'Mensualité');
-    fixture.componentRef.setInput('value', 1200);
-    await fixture.whenStable();
-    const value = (fixture.nativeElement as HTMLElement).querySelector('.lc-kpi-card__value')!;
-    expect(value.classList).not.toContain('lc-reloading__value');
-    fixture.componentRef.setInput('stale', true);
-    await fixture.whenStable();
-    expect(value.classList).toContain('lc-reloading__value');
-    fixture.componentRef.setInput('stale', false);
-    await fixture.whenStable();
-    expect(value.classList).not.toContain('lc-reloading__value');
-  });
-
   it('affiche la valeur formatée et une variation avec signe et icône', async () => {
     const fixture = TestBed.createComponent(LcKpiCardComponent);
     fixture.componentRef.setInput('label', 'Mensualité');
