@@ -1,6 +1,6 @@
 # Spec : Retrait des tests en double
 
-- **Statut** : En cours
+- **Statut** : Livrée
 - **Auteur** : session principale
 - **Date** : 2026-12-04
 - **ADR liés** : aucun
@@ -36,7 +36,7 @@ Dans le doute, le test reste, et la raison est écrite dans le tableau de la sec
 - [x] CA-2 : chaque ligne « à retirer » de l'audit qui n'a pas été retirée figure au tableau avec la raison.
 - [x] CA-3 : le nombre de tests unitaires et le nombre de tests statiques baissent exactement du nombre de tests retirés ; aucun test restant ne change de verdict.
 - [x] CA-4 : `node tools/qa/criteres.mjs --check` est vert après régénération, et aucun identifiant `CA-…` n'a disparu de la liste.
-- [ ] CA-5 : une passe complète `node tools/qa/run.mjs --rebuild` verte, et l'application consommatrice verte sur clones neufs.
+- [x] CA-5 : une passe complète `node tools/qa/run.mjs --rebuild` verte, et l'application consommatrice verte sur clones neufs.
 
 ## 5. Tableau des retraits
 Bilan : **16 tests retirés** (2 unitaires, 14 statiques) sur 56 lignes examinées ; les autres restent, avec leur raison. L'audit estimait 55 retraits : à la lecture du code, la plupart des tests proposés prouvaient une chose que rien d'autre ne prouve.
@@ -111,3 +111,17 @@ Les bancs en navigateur cités comme preuve ont été lus, puis confirmés par l
 | table-sticky-footer.static : CA-10 story « Sticky footer » emploie 3 mots | GARDÉ | Le contenu est prouvé par `table-sticky-footer-browser.mjs:84-85` (CA-3, CA-4), mais le nom `Sticky footer` et l'identifiant CA-10 ne sont prouvés qu'ici (le banc ne porte que CA-10b). |
 | stepper-unavailable.spec.ts : CA-5 story « Unavailable step » | GARDÉ | `stepper-unavailable-browser.mjs:34` ouvre la story par son identifiant (`navigation-stepper--unavailable-step`, venu du nom d'export) mais ne lit pas `name: 'Unavailable step'`, exigé par la case CA-5. |
 | table.component.spec.ts : CA-D4 les deux boutons sont positionnés (`position:relative`, `min-block-size`) | GARDÉ | Le test voisin (zone de 44 px) ne lit que `position:absolute` du pseudo-élément, pas `position:relative` du bouton qui l'ancre, ni `min-block-size`. Aucun banc ne mesure la zone (recherche de `hit-size` et `lc-table__sort` : seulement des clics). |
+
+## 6. Vérification (2026-12-04)
+- **Passe complète** `node tools/qa/run.mjs --rebuild` sur `cd11fcc` : 51 suites, aucune en échec, 1 009 s. La suite `unit` y compte 208 fichiers, 3 251 tests passés, 7 ignorés.
+- **Bancs cités comme preuve de remplacement**, lus verts dans les journaux de cette passe : `reveal` (CA-8, animation d'entrée), `cadre-menu` (CA-1b position static, CA-2a menu en place après 2 000 px de défilement, CA-6 position sticky), `table-cards` (CA-8, 25 libellés masqués), `card-link` (CA-8, story nommée), `page-header` (CT-CA-5b à 390 et 767 px, CT-CA-10 à 390 px : titre centré), `fidelite` (d08 et d29).
+- **Application consommatrice** sur clones neufs, avec le kit à `6d96b36` : installation, build du kit, thème, build et tests verts (2 007 et 197 tests). Entre `6d96b36` et `cd11fcc` : deux commentaires de tests et deux lignes de spec, aucun code.
+- **`code-reviewer`** : approuvé ; les 16 preuves de remplacement relues une à une ; trois remarques mineures (commentaires et une spec qui citaient des tests retirés), corrigées dans `cd11fcc`.
+- **`qa-engineer`** : GO, sur les journaux et les contrôles rapides.
+
+## 7. Écarts et limites
+- Trois retraits proposés ont été refusés à la relecture et les tests remis : `safe-text.spec.ts` « même origine seulement » (test de sécurité), `motion-reveal.static` « lcFlip sans règle FLIP » et `restructure.static` CA-8 (preuve restante partielle).
+- Pour quatre retraits, la preuve restante est plus indirecte que le test retiré : elle mesure l'effet en navigateur au lieu de lire le texte du code (`form-errors` écouteurs, `toast`, `d08`, `cadre-menu`). Pour d08 et d29, le journal du banc de fidélité dit seulement « OK » ; la comparaison de la courbe se lit dans le code du banc (`tools/qa/motion-fidelity.mjs:363`), pas dans le journal.
+- CA-2 : vérifié contre les trois fichiers de l'audit, qui ne sont pas versionnés.
+- Non vérifié : Safari et WebKit, une autre machine. Les 25 lignes « assouplir » de l'audit restent à faire, sur demande.
+
