@@ -1,4 +1,4 @@
-// docs/specs/2026-12-erreur-de-formulaire.md, CA-1 (feuille et jetons), CA-3 (plus de secousse propre au composant), CA-15 (architecture) et CA-16 (story), écrit avant le code : rouge attendu.
+// docs/specs/2026-12-erreur-de-formulaire.md, CA-1 (feuille et jetons), CA-3 (plus de secousse propre au composant), CA-15 (architecture) et CA-16 (story), contrôles statiques.
 // Imports entre points d'entrée : `entrypoint-imports.test.mjs` couvre déjà la liste des exceptions ; `npm run catalogue:check` et `npm run tokens:build` se lancent à part (CA-15, vérification).
 // Noms attendus : LC_REVEAL_ERROR (= 'lc-reveal-error'), LcRevealErrorDetail, lcShake, lcRevealFirstError (principal) ; LcFormErrorsDirective (forms) ; classe lc-shake ; jetons --lc-shake-duration, --lc-shake-distance.
 import assert from 'node:assert/strict';

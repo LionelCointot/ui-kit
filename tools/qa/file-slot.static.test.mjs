@@ -1,5 +1,5 @@
 // docs/specs/2026-12-depot-de-fichier-en-ligne.md, contrôles statiques de T0 : CA-13 (pas d'innerHTML), CA-14 (aucune chaîne visible en dur dans le gabarit), CA-21 (imports, feuille sans valeur en dur, export).
-// Écrits avant le code : rouges tant que packages/angular/forms/src/file-slot/ n'existe pas. `tools/qa/entrypoint-imports.test.mjs` couvre déjà les imports entre points d'entrée en général.
+// Contrôles sur packages/angular/forms/src/file-slot/. `tools/qa/entrypoint-imports.test.mjs` couvre déjà les imports entre points d'entrée en général.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';

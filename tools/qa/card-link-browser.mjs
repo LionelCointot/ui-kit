@@ -33,7 +33,7 @@ async function open(opts, id = HARNESS, theme = 'default') {
   const page = await ctx.newPage(); page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
-  await page.waitForSelector('lc-card a[lcCardLink]', { state: 'attached', timeout: 15000 }); // en attente du code : la directive n'existe pas encore
+  await page.waitForSelector('lc-card a[lcCardLink]', { state: 'attached', timeout: 15000 }); // attend le rendu de la directive
   await calm(page, 100);
   return { page, ctx };
 }

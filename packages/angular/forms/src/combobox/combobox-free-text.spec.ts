@@ -1,5 +1,5 @@
 // Acceptation de docs/specs/2026-12-combobox-texte-libre.md (CA-1 à CA-11, CA-13, CA-14). CA-12 : tools/qa/combobox-free-text-browser.mjs ; CA-15 : npm run catalogue:check.
-// Écrit AVANT le code : `customValue` n'existe pas encore, il est donc posé par `setInput` / `inputBinding` (nom en chaîne) pour que le fichier compile et que seuls les tests de l'option échouent.
+// `customValue` est posé par `setInput` / `inputBinding` (nom en chaîne), comme à l'écriture du test avant le code.
 import { EnvironmentInjector, ApplicationRef, ComponentRef, createComponent, inputBinding, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormField, form } from '@angular/forms/signals';

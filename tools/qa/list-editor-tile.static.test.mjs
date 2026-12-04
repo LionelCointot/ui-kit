@@ -1,5 +1,5 @@
 // docs/specs/2026-12-liste-retrait-et-tuile.md : CA-9 (constante dans la liste blanche du contrôle des valeurs en dur), CA-13 (story « Removable », catalogue).
-// Écrit AVANT le code : rouge tant que la constante, l'entrée de liste blanche et la story manquent. `npm run catalogue:check` (fraîcheur) se lance à part.
+// Contrôle la constante, l'entrée de liste blanche et la story. `npm run catalogue:check` (fraîcheur) se lance à part.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';

@@ -1,4 +1,4 @@
-// docs/specs/2026-12-pied-de-tableau-visible.md, CA-9 (export du point d'entrée data) et CA-10 (story « Sticky footer » de Data/Table). Écrit AVANT le code : rouge tant que la directive et la story manquent.
+// docs/specs/2026-12-pied-de-tableau-visible.md, CA-9 (export du point d'entrée data) et CA-10 (story « Sticky footer » de Data/Table). Vérifie que la directive et la story existent.
 // Les autres volets de CA-9 : entrypoint-imports.test.mjs (aucun import nouveau entre points d'entrée), `npm run catalogue:check`, `npm run tokens:build`.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

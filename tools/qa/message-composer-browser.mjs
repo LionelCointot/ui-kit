@@ -2,7 +2,7 @@
 //   node tools/qa/message-composer-browser.mjs behaviour|files|style|axe|csp|compact|all
 //   behaviour : CA-C1 C2 C3 C4 C9 C11 C13 C16 · files : C5 C6 C7 C8 C15 C17 C18 S1 S2 S3 S4 S6 + CA-4 (retrait animé, 2026-12-mouvement-complements) · style : C10 (+ réduction, forced-colors) · axe : C12 · csp : S5 · compact : CT-CA-7 (2026-12-cadre-telephone, K6 ; story QA/Forms/Message composer, Compact)
 // Story : QA/Forms/Message composer (Acceptance, Bare) ; état piloté par window.__composer, événements lus dans window.__qa.events.
-// Écrit AVANT le code (M0) : rouge attendu tant que lc-message-composer manque (en attente du code). Code de sortie 1 au moindre échec.
+// Écrit avant le code (M0). Code de sortie 1 au moindre échec.
 // Limites : un dossier est simulé par un fichier de 0 octet (le navigateur n'en fournit pas d'autre au glisser synthétique) ; le geste tactile réel n'est pas essayé.
 // CSP (CA-S5) : l'en-tête CSP de la spec est servi avec toutes les réponses (mode csp). Storybook et Angular violent eux-mêmes cette CSP (scripts et styles
 //   en ligne, eval ; script-src est donc élargi à 'unsafe-inline' 'unsafe-eval', seule différence avec la CSP de la spec) : ces violations sont mesurées une fois l'histoire affichée (référence), et seules les violations NOUVELLES pendant les gestes du composant,
@@ -80,7 +80,7 @@ async function open(ctx, id = STORY, theme = 'default') {
   page.on('console', (m) => page.logs.push(`${m.type()}: ${m.text()}`));
   await page.addInitScript(() => { window.__alerted = false; window.alert = () => { window.__alerted = true; }; window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.effectiveDirective}|${e.blockedURI}|${e.target?.closest?.('lc-message-composer') ? 'composant' : 'hors composant'}`)); });
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
-  await page.waitForSelector('lc-message-composer', { state: 'attached', timeout: 15000 }); // en attente du code : le composant n'existe pas encore
+  await page.waitForSelector('lc-message-composer', { state: 'attached', timeout: 15000 }); // attend le rendu du composant
   await page.evaluate(INIT);
   await page.evaluate(() => window.Q.reset());
   await rest(page);

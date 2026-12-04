@@ -5,8 +5,7 @@ import type { LcFileUploadItem } from '../file-upload/file-upload.component';
 import { LcMessageComposerComponent } from '../message-composer/message-composer.component';
 
 // Fixture de la spec 2026-11-messagerie (M0, tests d'acceptation) : pilotée par `node tools/qa/message-composer-browser.mjs`, sans `play`.
-// Écrite avant le code : le composant est attendu dans ../message-composer/message-composer.component (LcMessageComposerComponent) ;
-// en attente du code, la construction de Storybook échoue sur cet import.
+// Écrite avant le code ; importe ../message-composer/message-composer.component (LcMessageComposerComponent).
 // Fenêtre : window.__composer = { patch(partiel), value(), set(texte), destroy() } ; window.__qa.events = [{ type, detail }] (send, sendBlocked, filesAdded, rejected, remove, retry).
 
 interface QaState {

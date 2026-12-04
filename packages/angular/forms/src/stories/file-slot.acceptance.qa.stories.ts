@@ -3,7 +3,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vit
 import { LcFileSlotComponent, type LcFileSlotFile } from '../file-slot/file-slot.component';
 
 // Harnais de la spec 2026-12-depot-de-fichier-en-ligne (T0), piloté par `node tools/qa/file-slot-browser.mjs`, sans `play`.
-// Écrit avant le code : en attente de ../file-slot/file-slot.component (LcFileSlotComponent), la construction de Storybook échoue sur cet import.
+// Écrit avant le code ; importe ../file-slot/file-slot.component (LcFileSlotComponent).
 // Fenêtre : window.__slot = { patch(partiel), reset() } ; window.__qa.events = [{ type, slot, detail }] (filesAdded, rejected, remove, manage).
 // Le harnais fixe la largeur de CHAQUE hôte `lc-file-slot` (state.width, en px) : la requête de conteneur se mesure sur l'hôte.
 

@@ -35,6 +35,7 @@
 - [ ] **CA-7** : sans `--selector` : sortie identique à aujourd'hui pour un même thème (`[data-theme="<nom>"] {`), et `--name` reste exigé.
 - [ ] **CA-8** : `--selector ''`, `--selector 'a{'`, `--selector 'a;b'`, `--selector 'a}'` : code de sortie 1, message qui nomme l'option, aucun fichier écrit.
 - [ ] **CA-9** : l'aide affichée (commande sans argument valable) cite `--selector`.
+- [x] **CA-10** : en navigateur, la mention « Bientôt » de l'étape indisponible est lisible : opacité effective 1 (produit des opacités jusqu'à l'hôte), couleur calculée égale à celle de « Facultative » d'une étape normale, cercle et nom restant estompés ; clair et sombre, forme `default` à 1 280 px (`tools/qa/stepper-unavailable-browser.mjs`, suite `stepper-unavailable` ; refait échouer l'ancien défaut : opacité 0,38).
 
 ## 3. Tâches
 - [ ] **T0** (`qa-engineer`) : CA-1 à CA-9 (Vitest pour le stepper ; test du paquet `tokens` pour la commande, thèmes en dossier temporaire, sur le modèle de `theme-cli.test.mjs`).
@@ -47,3 +48,5 @@
 - **Question pour l'utilisateur** (à poser avec deux captures) : le tableau à filtres doit-il passer en cartes selon la place qu'il a vraiment (comme `lc-table`), ou seulement sur téléphone (comme aujourd'hui) ? Sans réponse : pas de changement.
 
 ## 5. Relectures et écarts
+- **Limites de CA-10** : la story « Unavailable step » ne montre que la forme `default` (la forme `rail` n'a pas de story avec une étape indisponible ; mesuré à la main le 2026-12-04 sur la story `navigation-stepper--rail-desktop`, en posant les classes `--disabled` et `--unavailable` sur une étape : l'étape passe à l'opacité 1, son cercle, son nom, ses actions et le trait de liaison à 0,38, soit le même rendu qu'une étape désactivée ; aucun banc ne le rejoue). Sur téléphone (forme compacte) seule l'étape en cours est affichée : la raison d'une étape fermée n'y est donc pas visible ; elle reste lue par le lecteur d'écran (non vérifié).
+

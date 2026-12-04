@@ -36,7 +36,7 @@ async function open(opts, { id = STORY, args = '', theme = 'default', wait = FOO
   const page = await ctx.newPage(); page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}${args ? `&args=${args}` : ''}`);
-  await page.waitForSelector(wait, { state: 'attached', timeout: 15000 }); // en attente du code : lcTableFooter et la story n'existent pas encore
+  await page.waitForSelector(wait, { state: 'attached', timeout: 15000 }); // attend le rendu de lcTableFooter et de la story
   await calm(page, 100);
   return { page, ctx };
 }

@@ -41,7 +41,7 @@ async function open(ctx, id = HARNESS, theme = 'default') {
   const page = await ctx.newPage(); page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
-  await page.waitForSelector('lc-file-slot', { state: 'attached', timeout: 15000 }); // en attente du code : le composant n'existe pas encore
+  await page.waitForSelector('lc-file-slot', { state: 'attached', timeout: 15000 }); // attend le rendu du composant
   if (id === HARNESS) await page.evaluate(() => window.__slot.reset());
   await rest(page);
   return page;

@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import { LcMessageComposerComponent } from './message-composer.component';
 
-// Acceptation de docs/specs/2026-11-messagerie.md (M0), écrite avant le code : rouge attendu, en attente du code (message-composer.component.ts).
+// Acceptation de docs/specs/2026-11-messagerie.md (M0), écrite avant le code (message-composer.component.ts).
 // Le comportement réel (Entrée, dépôt, hauteur, axe, CSP) est dans tools/qa/message-composer-browser.mjs.
 
 @Component({

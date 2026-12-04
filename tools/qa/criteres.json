@@ -1247,6 +1247,16 @@
    "bloc ${…} interrompu"
   ]
  },
+ "stepper-unavailable-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "${…} la mention a la couleur de « Facultative » d'une étape normale",
+   "${…} la mention est à pleine opacité (produit des opacités jusqu'à l'hôte = 1)",
+   "${…} la mention « Bientôt » est affichée",
+   "${…} le cercle de l'étape reste estompé (--lc-sys-state-disabled-opacity)",
+   "${…} le nom de l'étape reste estompé"
+  ]
+ },
  "storybook-browser.mjs": {
   "fixes": [
    "* : déplie tous les frères repliés du niveau, focus conservé",

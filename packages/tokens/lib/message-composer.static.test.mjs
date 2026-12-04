@@ -1,4 +1,4 @@
-// docs/specs/2026-11-messagerie.md (M0, écrit avant le code ; rouge attendu, « en attente du code ») : CA-C1, C5, C10, C12, S6 et architecture, par contrôles statiques.
+// docs/specs/2026-11-messagerie.md (M0) : CA-C1, C5, C10, C12, S6 et architecture, par contrôles statiques.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { LC_LABELS } from '@lionelcointot/ui-angular';
 import { LcStep, LcStepperComponent } from './stepper.component';
 
-// Le champ `unavailable` n'existe pas encore dans LcStep : intersection locale, sans affaiblir les assertions.
+// Intersection locale héritée du test écrit avant le code (`unavailable` est déclaré dans LcStep).
 type Step = LcStep & { readonly unavailable?: string };
 
 const base = (extra: Partial<Step> = {}): readonly Step[] => [
