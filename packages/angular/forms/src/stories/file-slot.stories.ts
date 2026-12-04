@@ -85,6 +85,8 @@ export class FileSlotDemoComponent {
   }
 }
 
+// Code affiché de « List » et « Several files » : version simplifiée de `lc-file-slot-demo` ci-dessus (deux emplacements, un seul
+// message de refus). Écrit à la main : à tenir à jour quand la démonstration change, aucun test ne les compare.
 const FILE_SLOT_CODE = `import { Component, computed, signal } from '@angular/core';
 import { LcFileSlotComponent, LcFileUploadComponent, type LcFileRefusal, type LcFileSlotFile, type LcFileUploadItem } from '@lionelcointot/ui-angular/forms';
 import { LcSheetComponent } from '@lionelcointot/ui-angular/overlay';

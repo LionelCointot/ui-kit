@@ -357,9 +357,9 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     this.keyManager.change.subscribe((index) => this.activeIndex.set(index));
     // Natif, en capture, dès le premier rendu (le cadre existe, pas avant) : aucune détection de changement par appui dans la page,
     // un stopPropagation ailleurs ne le prive pas de l'appui, et la liste s'ouvre au focus, après le pointerdown du premier clic.
-    const document = inject(DOCUMENT);
+    const doc = inject(DOCUMENT);
     afterNextRender(() =>
-      document.addEventListener(
+      doc.addEventListener(
         'pointerdown',
         (event) => (this.pressedInside = this.frameRef().nativeElement.contains(event.target as Node)),
         { capture: true, signal: this.pointerListeners.signal },

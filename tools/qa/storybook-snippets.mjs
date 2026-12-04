@@ -148,7 +148,7 @@ while (remaining.length) {
       files: remaining.map((file) => path.relative(workDir, file)),
     }),
   );
-  const { stdout, stderr } = await promisify(execFile)(ngc, ['-p', path.join(workDir, 'tsconfig.json')], { cwd: root, maxBuffer: 64 * 1024 * 1024 }).catch((error) => error);
+  const { stdout, stderr, code: exitCode } = await promisify(execFile)(ngc, ['-p', path.join(workDir, 'tsconfig.json')], { cwd: root, maxBuffer: 64 * 1024 * 1024 }).catch((error) => error);
   const output = `${stdout ?? ''}${stderr ?? ''}`;
   // Une erreur par fichier d'extrait : on garde celles qui le citent (les sources du kit sont compilées avec, mais ne sont pas jugées ici).
   const errors = new Map();
@@ -167,8 +167,15 @@ while (remaining.length) {
     console.log(`ÉCHEC de la compilation elle-même :\n${otherErrors.slice(0, 5).join('\n')}\n`);
     process.exit(1);
   }
+  // ngc en échec sans aucune erreur reconnue (plantage, format de sortie changé) : ne pas compter les extraits comme compilés.
+  if (errors.size === 0 && exitCode) {
+    console.log(`ÉCHEC de la compilation elle-même : ngc s'arrête (code ${exitCode}) sans erreur reconnue\n${output.slice(0, 500)}\n`);
+    process.exit(1);
+  }
   if (errors.size === 0) break;
-  remaining = remaining.filter((file) => !errors.has(files.get(file)));
+  const next = remaining.filter((file) => !errors.has(files.get(file)));
+  if (next.length === remaining.length) break; // garde : aucune erreur ne désigne un extrait restant, rien à retirer
+  remaining = next;
 }
 
 const total = ids.length;
