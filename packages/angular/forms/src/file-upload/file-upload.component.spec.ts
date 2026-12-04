@@ -519,38 +519,37 @@ describe('LcFileUploadComponent', () => {
     const three = () => [item('a'), item('b'), item('c')];
     const without = (id: string) => three().filter((i) => i.id !== id);
 
-    const externals: HTMLElement[] = [];
-    afterEach(() => externals.splice(0).forEach((node) => node.remove()));
-
     async function removeAndRerender(id: string, remaining: LcFileUploadItem[], index: number, focusRemove = true) {
       const ctx = await setup((h) => { h.items.set(three()); });
       const external = document.createElement('input');
       document.body.appendChild(external);
-      externals.push(external);
       if (focusRemove) ctx.removeButtons()[index].focus();
       else external.focus();
       ctx.removeButtons()[index].click();
       ctx.host.items.set(remaining);
       await ctx.settle();
-      return { ...ctx, external };
+      return { ...ctx, external, cleanup: () => external.remove() };
     }
 
     it('retrait d\'une ligne du milieu : le focus va à la ligne suivante', async () => {
-      const { removeButtons } = await removeAndRerender('b', without('b'), 1);
+      const { removeButtons, cleanup } = await removeAndRerender('b', without('b'), 1);
       expect(document.activeElement).toBe(removeButtons()[1]);
       expect(removeButtons()[1].getAttribute('aria-label')).toBe('Retirer c.pdf');
+      cleanup();
     });
 
     it('retrait de la première ligne : le focus va à la nouvelle première', async () => {
-      const { removeButtons } = await removeAndRerender('a', without('a'), 0);
+      const { removeButtons, cleanup } = await removeAndRerender('a', without('a'), 0);
       expect(document.activeElement).toBe(removeButtons()[0]);
       expect(removeButtons()[0].getAttribute('aria-label')).toBe('Retirer b.pdf');
+      cleanup();
     });
 
     it('retrait de la dernière ligne : le focus va à la précédente', async () => {
-      const { removeButtons } = await removeAndRerender('c', without('c'), 2);
+      const { removeButtons, cleanup } = await removeAndRerender('c', without('c'), 2);
       expect(document.activeElement).toBe(removeButtons()[1]);
       expect(removeButtons()[1].getAttribute('aria-label')).toBe('Retirer b.pdf');
+      cleanup();
     });
 
     it('retrait de la seule ligne : le focus va au bouton de choix', async () => {
@@ -563,8 +562,9 @@ describe('LcFileUploadComponent', () => {
     });
 
     it('le focus n\'est pas volé s\'il était ailleurs', async () => {
-      const { external } = await removeAndRerender('b', without('b'), 1, false);
+      const { external, cleanup } = await removeAndRerender('b', without('b'), 1, false);
       expect(document.activeElement).toBe(external);
+      cleanup();
     });
 
     it('sans retrait demandé, une ligne qui disparaît ne déplace pas le focus', async () => {
