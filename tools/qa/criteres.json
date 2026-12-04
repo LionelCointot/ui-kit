@@ -650,7 +650,7 @@
    "CA-T13 lot de 12 : pas égal plafonné (≤ enter-stagger), total ≤ 300 ms",
    "CA-T13 lot de 5 : cinq entrées décalées d'un pas égal min(enter-stagger, 300/(n-1)) (± 1 ms), 300 ms au plus au total",
    "CA-T13 message retiré pendant son entrée : ni élément ni animation restants, les autres intacts",
-   "CA-T13 ni saut des bulles déjà affichées (moins d'une bubble-gap : l'entrée en cours et le glissement se composent à 1 px près), ni trou positif à l'arrivée du second",
+   "CA-T13 ni saut des bulles déjà affichées (± 1 px, l'entrée du premier en cours à 60, 100, 150 et 200 ms), ni trou positif à l'arrivée du second",
    "CA-T13 un second message 100 ms après le premier ne relance pas l'entrée du premier (même animation, même avancement)",
    "CA-T15/T17 adresse de 200 000 caractères, mot de 3 000, 12 pièces jointes à 360 px : aucun défilement horizontal, aucune bulle qui déborde",
    "CA-T16 aucun caractère de contrôle ni bidi dans le DOM, les attributs (aria-label, title…) ; nom nettoyé dans <bdi>",
