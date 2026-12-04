@@ -1,5 +1,5 @@
 // CA-7 (spec 2026-12-cadre-menu-en-place) : les lignes de `app-shell.component.css` ajoutées depuis `main` n'ont ni couleur littérale ni taille en dur ;
-// l'entrée `navSticky` est documentée dans le composant, et reprise par le catalogue. Avant le code, le test échoue : aucune règle `lc-shell__nav--sticky` n'existe.
+// l'entrée `navSticky` est documentée dans le composant, et reprise par le catalogue.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

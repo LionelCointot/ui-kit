@@ -1,4 +1,4 @@
-// docs/specs/2026-12-carte-cliquable.md, CA-7 et CA-8 (statique), contrôle que la directive est exportée par `layout`.
+// docs/specs/2026-12-carte-cliquable.md, CA-7 (statique ; CA-8 est prouvé par `card-link-browser.mjs`), contrôle que la directive est exportée par `layout`.
 // Imports entre points d'entrée : `entrypoint-imports.test.mjs` couvre déjà `layout` ; catalogue : `npm run catalogue:check`.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
