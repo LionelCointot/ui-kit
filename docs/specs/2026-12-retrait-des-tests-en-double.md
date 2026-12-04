@@ -117,11 +117,11 @@ Les bancs en navigateur cités comme preuve ont été lus, puis confirmés par l
 - **Bancs cités comme preuve de remplacement**, lus verts dans les journaux de cette passe : `reveal` (CA-8, animation d'entrée), `cadre-menu` (CA-1b position static, CA-2a menu en place après 2 000 px de défilement, CA-6 position sticky), `table-cards` (CA-8, 25 libellés masqués), `card-link` (CA-8, story nommée), `page-header` (CT-CA-5b à 390 et 767 px, CT-CA-10 à 390 px : titre centré), `fidelite` (d08 et d29).
 - **Application consommatrice** sur clones neufs, avec le kit à `6d96b36` : installation, build du kit, thème, build et tests verts (2 007 et 197 tests). Entre `6d96b36` et `cd11fcc` : deux commentaires de tests et deux lignes de spec, aucun code.
 - **`code-reviewer`** : approuvé ; les 16 preuves de remplacement relues une à une ; trois remarques mineures (commentaires et une spec qui citaient des tests retirés), corrigées dans `cd11fcc`.
-- **`qa-engineer`** : GO, sur les journaux et les contrôles rapides.
+- **`qa-engineer`** : GO, sur les journaux et les contrôles rapides ; CA-3, CA-4 et CA-5 prouvés, CA-1 et CA-2 prouvés en partie (voir section 7).
 
 ## 7. Écarts et limites
 - Trois retraits proposés ont été refusés à la relecture et les tests remis : `safe-text.spec.ts` « même origine seulement » (test de sécurité), `motion-reveal.static` « lcFlip sans règle FLIP » et `restructure.static` CA-8 (preuve restante partielle).
 - Pour quatre retraits, la preuve restante est plus indirecte que le test retiré : elle mesure l'effet en navigateur au lieu de lire le texte du code (`form-errors` écouteurs, `toast`, `d08`, `cadre-menu`). Pour d08 et d29, le journal du banc de fidélité dit seulement « OK » ; la comparaison de la courbe se lit dans le code du banc (`tools/qa/motion-fidelity.mjs:363`), pas dans le journal.
-- CA-2 : vérifié contre les trois fichiers de l'audit, qui ne sont pas versionnés.
+- CA-2 : rapproché ligne à ligne par la session principale avec les trois fichiers de l'audit (4, 11 et 41 tests proposés au retrait), qui ne sont pas versionnés : chaque test proposé a sa ligne au tableau (13 et 43 lignes). Le testeur n'avait pas l'audit et a rendu CA-1 et CA-2 « prouvés en partie » ; CA-1 s'appuie sur la relecture des 16 preuves par `code-reviewer`.
 - Non vérifié : Safari et WebKit, une autre machine. Les 25 lignes « assouplir » de l'audit restent à faire, sur demande.
 
