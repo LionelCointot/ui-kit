@@ -1,6 +1,6 @@
 // Acceptation navigateur de docs/specs/2026-12-liste-retrait-et-tuile.md (Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction).
 //   node tools/qa/list-editor-tile-browser.mjs
-//   CA-6 (glisser à la souris, départ sur le libellé) · CA-6b (390 px : départ dans l'espace vide, entre commandes, marge ; les commandes gardent leur effet) · CA-7 (commandes : aucun glisser) · CA-8 (toucher, CDP : défilement puis appui long) · CA-11 (curseurs, renommage) · CA-12 (axe, clair et sombre).
+//   CA-6 (glisser à la souris, départ sur le libellé) · CA-6b (390 px : départ dans l'espace vide, entre commandes, marge ; les commandes gardent leur effet) · CA-7 (commandes : aucun glisser) · CA-8 (toucher, CDP : défilement puis appui long) · CA-11 (curseurs, renommage) · CA-12 (axe, clair et sombre) · CA-14 (ligne épinglée : place de la poignée, alignement des commandes).
 // Story exigée (Forms/List editor) : `name: 'Removable'`, id `forms-list-editor--removable`, que le développeur crée :
 //   - un lc-list-editor `removable`, ariaLabel renseigné, SEUL contenu de la page (la fenêtre défile, pas de conteneur à hauteur fixe) ;
 //   - args (contrôles) pilotables par l'URL (`&args=touchDragDelay:200`) : `removable` (vrai par défaut), `touchDragDelay` (nombre, défaut du composant : 300) ;
@@ -116,6 +116,7 @@ await sec('CA-7', async () => {
     check(`CA-7 ${name} : rien n'est retiré`, (await text(page, '#qa-removes')) === '', await text(page, '#qa-removes'));
   }
   await page.locator('.lc-list-editor__row[data-id="item-5"] [data-command="rename"]').click();
+  await page.waitForSelector('.lc-list-editor__row[data-id="item-5"] .lc-list-editor__edit-input'); // le champ est rendu après le clic : sans attente, la mesure tombait parfois sur un champ absent
   const p = await center(page, 'item-5', '.lc-list-editor__edit-input');
   await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + 60, { steps: 10 });
   check('CA-7 champ de renommage ouvert : aucun aperçu', !(await preview(page)));
@@ -171,6 +172,26 @@ await sec('CA-11', async () => {
   await page.mouse.up(); await calm(page, 100);
   check('CA-11 aucun move depuis une ligne en renommage', (await text(page, '#qa-moves')) === '', await text(page, '#qa-moves'));
   await ctx.close();
+});
+
+// CA-14 : la place vide de la poignée d'une ligne épinglée (`__handle-gap`) tient la largeur d'un bouton à 390 px, disparaît dès 768 px ; les commandes restent alignées à droite.
+await sec('CA-14', async () => {
+  for (const [width, gapShown] of [[390, true], [1280, false]]) {
+    const { page, ctx } = await open({ viewport: { width, height: 900 } });
+    const m = await page.evaluate(() => {
+      const right = (row) => [...row.querySelectorAll('.lc-list-editor__actions button')].at(-1).getBoundingClientRect().right;
+      const gap = document.querySelector('.lc-list-editor__row[data-id="p"] .lc-list-editor__handle-gap');
+      const rows = (id) => document.querySelector(`.lc-list-editor__row[data-id="${id}"]`);
+      return { has: !!gap, boxes: gap?.getClientRects().length, display: gap && getComputedStyle(gap).display, w: gap?.getBoundingClientRect().width, handle: rows('item-1').querySelector('[data-command="handle"]').getBoundingClientRect().width, pinnedRight: right(rows('p')), otherRight: right(rows('item-1')) };
+    });
+    check(`CA-14 ${width} px : la ligne épinglée a sa place de poignée`, m.has, JSON.stringify(m));
+    if (gapShown) check('CA-14 390 px : la place a la largeur du bouton de poignée (± 1 px)', Math.abs(m.w - m.handle) <= 1 && m.w > 0, `${m.w} vs ${m.handle}`);
+    else {
+      check('CA-14 1280 px : la place n\'a pas de boîte (display: none)', m.display === 'none' && m.boxes === 0, JSON.stringify(m));
+      check('CA-14 1280 px : dernier bouton de la ligne épinglée aligné sur les autres lignes (± 1 px)', Math.abs(m.pinnedRight - m.otherRight) <= 1, `${m.pinnedRight} vs ${m.otherRight}`);
+    }
+    await ctx.close();
+  }
 });
 
 // CA-12 : axe sur la story, en clair et en sombre.

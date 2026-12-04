@@ -469,6 +469,9 @@
    "CA-11 ligne en renommage : curseur par défaut",
    "CA-11 ligne pinned : curseur par défaut",
    "CA-11 pointeur fin : curseur grab sous le libellé d'une ligne mobile",
+   "CA-14 1280 px : dernier bouton de la ligne épinglée aligné sur les autres lignes (± 1 px)",
+   "CA-14 1280 px : la place n'a pas de boîte (display: none)",
+   "CA-14 390 px : la place a la largeur du bouton de poignée (± 1 px)",
    "CA-6 aucune erreur de page",
    "CA-6 l'ordre affiché suit (Élément 2 en 4e place)",
    "CA-6 move émis une fois avec le bon index (item-2@3)",
@@ -493,6 +496,7 @@
   "dynamiques": [
    "${…} : exception",
    "CA-12 axe ${…} story « Removable »",
+   "CA-14 ${…} px : la ligne épinglée a sa place de poignée",
    "CA-6b ${…} : le glisser part (aperçu présent)",
    "CA-6b ${…} : le point n'est sur aucune commande",
    "CA-6b ${…} : point introuvable",

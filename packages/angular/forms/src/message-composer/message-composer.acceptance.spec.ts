@@ -24,9 +24,10 @@ class SignalFormsHostComponent {
 
 @Component({
   imports: [LcMessageComposerComponent],
-  template: `<lc-message-composer [(value)]="text" [ariaLabel]="label()" />`,
+  template: `<lc-message-composer [(value)]="text" [ariaLabel]="label()" [disabled]="disabled()" />`,
 })
 class BareHostComponent {
+  readonly disabled = signal(false);
   readonly text = signal('');
   readonly label = signal<string | undefined>(undefined);
 }
@@ -81,5 +82,18 @@ describe('CA-C13 : lc-message-composer, contrôle de formulaire', () => {
     await fixture.whenStable();
     fixture.debugElement.query(By.directive(LcMessageComposerComponent)).componentInstance.focus();
     expect(document.activeElement).toBe((fixture.nativeElement as HTMLElement).querySelector('textarea'));
+  });
+
+  it('CA-C13 désactivé : la zone de saisie est un groupe aria-disabled ; actif : ni rôle ni aria-disabled', async () => {
+    const fixture = TestBed.createComponent(BareHostComponent);
+    fixture.componentInstance.label.set('Message');
+    const box = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-message-composer__box')!;
+    await fixture.whenStable();
+    expect(box().hasAttribute('role')).toBe(false);
+    expect(box().hasAttribute('aria-disabled')).toBe(false);
+    fixture.componentInstance.disabled.set(true);
+    await fixture.whenStable();
+    expect(box().getAttribute('role')).toBe('group');
+    expect(box().getAttribute('aria-disabled')).toBe('true');
   });
 });

@@ -58,6 +58,7 @@
 - [ ] **CA-11** (navigateur, pointeur fin) : curseur `grab` sur `__main` d'une ligne mobile ; curseur par défaut sur une ligne `pinned` et sur une ligne en renommage ; aucun glisser depuis une ligne en renommage.
 - [ ] **CA-12** (navigateur) : axe sans violation sur la story, clair et sombre.
 - [ ] **CA-13** : `npm run catalogue:check` passe ; libellés français et anglais présents ; story `name: 'Removable'` dans `Forms/List editor`.
+- [x] **CA-14** (navigateur, 2026-12-04) : sur une ligne `pinned`, la place vide de la poignée a la largeur d'un bouton à 390 px et disparaît dès 768 px ; le dernier bouton reste aligné sur celui des autres lignes à 1 280 px (± 1 px).
 
 ## 3. Tâches
 - [ ] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-13.
