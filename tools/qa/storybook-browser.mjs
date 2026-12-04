@@ -1,6 +1,6 @@
 // Vérifications dans un vrai navigateur (Chromium via Playwright) sur le Storybook statique (`npm run build-storybook`) :
 //   node tools/qa/storybook-browser.mjs axe [fragment-d-id ... | --hors-mouvement]   axe-core sur chaque story, thèmes clair et sombre (même page) ; sans argument : stories de mouvement (`--animation`, `qa-motion`) ; `--hors-mouvement` : badge, tree-table, slider, theme-builder…
-//   node tools/qa/storybook-browser.mjs perf                      temps de rendu des 2 000 lignes de lc-tree-table (CA-K3.5 ; CA-6 de 2026-12-mouvement-complements : médiane des 5 passes ≤ 3 × celle de la copie de son DOM, posée dans la même page, pire passe < 1 000 ms)
+//   node tools/qa/storybook-browser.mjs perf                      temps de rendu des 2 000 lignes de lc-tree-table (CA-K3.5 ; CA-6 de 2026-12-mouvement-complements : médiane des 5 passes ≤ 3 × celle d'un clonage de son DOM rendu (copie en `display: none`, sans mise en page ni peinture) dans la même page, pire passe < 1 000 ms)
 //   node tools/qa/storybook-browser.mjs treegrid                  clavier complet de lc-tree-table, focus après re-rendu, tri sur 2 000 lignes
 //   node tools/qa/storybook-browser.mjs filter-date               filtre de période de lc-data-table : calendrier dans le menu (CA-P5), panneau 360 px natif (CA-P10b)
 //   node tools/qa/storybook-browser.mjs motion [fragment-d-id ...]                  mouvement (spec 2026-11-mouvement) : appui du bouton, lcReveal, entrée et sortie des panneaux ; contextes normal, réduction, forced-colors, 360 et 1280 px ; puis, sur chaque story d'animation de l'index, toute animation (CSSTransition, CSSAnimation, WAAPI) : CA-3, CA-5, CA-31 de 2026-12-mouvement-v2, puis CA-16a à CA-16c de 2026-11-mouvement (ouverture sans erreur, « Rejouer », bandeau de réduction)
@@ -98,7 +98,7 @@ async function axeRun(browser, base, entries) {
 /** Rapport maximal médiane du composant / médiane de la référence (mesuré au repos le 2026-12-04, 10 lancements : 2,07 à 2,62 ; marge de 14 % sur 2,62 ; `perf` tourne seul, jamais en parallèle ; voir les écarts de 2026-12-mouvement-complements.md). */
 const PERF_MAX_RATIO = 3;
 
-/** Temps de rendu des 2 000 lignes visibles de lc-tree-table, relatif à la copie de son DOM rendu, posée et peinte par le navigateur seul dans la même page juste après (CA-K3.5, CA-6 de 2026-12-mouvement-complements : médiane ≤ PERF_MAX_RATIO × référence ; pire passe < 1 000 ms). */
+/** Temps de rendu des 2 000 lignes visibles de lc-tree-table, relatif au clonage de son DOM rendu (copie en `display: none`, sans mise en page ni peinture) dans la même page juste après (CA-K3.5, CA-6 de 2026-12-mouvement-complements : médiane ≤ PERF_MAX_RATIO × référence ; pire passe < 1 000 ms). */
 async function perf(browser, base) {
   const id = 'data-tree-table--truncated-beyond-two-thousand';
   const measures = [];
@@ -128,20 +128,24 @@ async function perf(browser, base) {
     const rows = done - first;
     if (run === 0) console.log(`mode développement Angular : ${devMode} ; création des lignes : ${Math.round(created - first)} ms, mise en page et peinture : ${Math.round(done - created)} ms`);
     const count = await page.locator('tbody tr[aria-level]').count();
-    // Référence : même page, même instant, le même balisage et les mêmes styles (copie du composant rendu, original masqué), posés par le navigateur seul, sans Angular.
+    // Référence : même page, même instant. Copie du DOM rendu (`cloneNode`, sans Angular), volontairement en `display: none` : elle mesure la vitesse de la machine pour créer 2 000 lignes de DOM (sans mise en page ni peinture), étalon qui laisse le rapport voir une régression du JavaScript, de la mise en page ou de la peinture du composant. L'original est masqué avant la copie.
     const reference = await page.evaluate(async () => {
       const host = document.querySelector('lc-tree-table');
+      if (!host) return null;
       host.style.display = 'none';
       const t0 = performance.now();
-      host.after(host.cloneNode(true));
+      const copy = host.cloneNode(true);
+      copy.style.display = 'none';
+      host.after(copy);
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return performance.now() - t0;
     });
+    if (reference === null) { console.log('KO  CA-6 lc-tree-table absent de la story : référence impossible'); await context.close(); return 1; }
     measures.push({ ms: Math.round(rows), ref: Math.round(reference), rows: count });
     await context.close();
   }
   console.log(`rendu de lc-tree-table (2 000 lignes visibles), 5 passes à froid : ${measures.map((m) => `${m.ms} ms`).join(', ')} ; lignes : ${measures[0].rows}`);
-  console.log(`référence (copie du DOM rendu, sans Angular, même page), 5 passes : ${measures.map((m) => `${m.ref} ms`).join(', ')}`);
+  console.log(`référence (clonage du DOM rendu en display: none, même page), 5 passes : ${measures.map((m) => `${m.ref} ms`).join(', ')}`);
   const med = (values) => [...values].sort((a, b) => a - b)[2];
   const [median, refMedian, worst] = [med(measures.map((m) => m.ms)), med(measures.map((m) => m.ref)), Math.max(...measures.map((m) => m.ms))];
   const ratio = median / refMedian;
