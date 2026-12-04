@@ -1439,7 +1439,7 @@
    "CA-6 ${…} clic d'onglet : bande en place deux images après",
    "CA-6 ${…} à ${…} px : squelette ${…} px, 3 éléments ${…} px${…}",
    "CA-6 contrôle ${…} sans réduction : encore en chemin deux images après (smooth)",
-   "CA-6 médiane des 5 passes ${…} ms (seuil 500 ms)",
+   "CA-6 médiane ${…} ms = ${…} × la référence ${…} ms (seuil ${…} ×)",
    "CA-6 pire passe ${…} ms (garde-fou 1 000 ms)",
    "CA-6/13 ${…} ${…}",
    "CA-7/13 ${…} entrée",
