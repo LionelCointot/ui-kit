@@ -182,6 +182,7 @@ const NO_STYLES = { setActiveStyles: () => undefined, setInactiveStyles: () => u
     '[class.lc-combobox--disabled]': 'disabled()',
     '[class.lc-combobox--readonly]': 'readonly()',
     '[class.lc-combobox--open]': 'open()',
+    '(document:pointerdown)': 'onDocumentPointerDown($event)',
   },
 })
 export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFormFieldControl {
@@ -345,6 +346,8 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
 
   private overlayRef?: OverlayRef;
   private outsideBound = false;
+  /** Le dernier appui a commencé dans le cadre. */
+  private pressedInside = false;
   private abortController?: AbortController;
   private debounceTimer?: ReturnType<typeof setTimeout>;
   private announceTimer?: ReturnType<typeof setTimeout>;
@@ -551,8 +554,10 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     if (!this.outsideBound) {
       this.outsideBound = true;
       // iOS ne défocalise pas l'entrée au toucher sur du vide : sans cela la liste resterait ouverte.
-      this.overlayRef.outsidePointerEvents().subscribe((event) => {
-        if (!frame.contains(event.target as Node)) this.closePanel();
+      // On juge l'appui, pas la cible du click : si le panneau, pas encore placé, recouvre le champ au relâchement,
+      // le navigateur vise l'ancêtre commun (body) et fermerait la liste au clic qui l'ouvre.
+      this.overlayRef.outsidePointerEvents().subscribe(() => {
+        if (!this.pressedInside) this.closePanel();
       });
     }
     this.overlayRef.updateSize({ width: frame.getBoundingClientRect().width });
@@ -560,6 +565,11 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     if (this.overlayRef.hasAttached()) this.overlayRef.detach();
     this.overlayRef.attach(new TemplatePortal(this.panelRef(), this.viewContainerRef));
     this.open.set(true);
+  }
+
+  /** Appelé par l'hôte ; protégé pour le gabarit de l'hôte. */
+  protected onDocumentPointerDown(event: PointerEvent): void {
+    this.pressedInside = this.frameRef().nativeElement.contains(event.target as Node);
   }
 
   private closePanel(): void {
