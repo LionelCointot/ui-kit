@@ -331,9 +331,9 @@ const focusKey = '(() => { const a = document.activeElement; const r = a?.closes
 /**
  * Relevé image par image des lignes d'un tableau pendant `action` (CA-2, CA-5 de 2026-12-mouvement-complements) : lignes sortantes (`lc-leave` ou `data-leaving`) et leur `inert`,
  * focus, lignes à `tabindex="0"`, squelette, chaque animation de ligne vue (clé = texte de la première cellule, sortante ou non, propriétés, délai, durée, première et dernière image clé).
- * `action` peut poser `window.__rows.mark` (instant) ; fin du relevé : 10 images sans ligne sortante ni animation en cours.
+ * `action` peut poser `window.__rows.mark` (instant) ; fin du relevé : 10 images sans ligne sortante ni animation en cours, et, si `finalCount` est donné, le nombre de lignes final atteint (attente bornée à 5 s, sans erreur : le contrôle dit KO).
  */
-async function rowFrames(page, host, action) {
+async function rowFrames(page, host, action, finalCount) {
   await page.evaluate(({ host, focusKey }) => {
     const rec = (window.__rows = { stop: false, frames: [], anims: [], seen: new WeakSet(), mark: null, who0: eval(focusKey) });
     const isLeaving = (r) => r.classList.contains('lc-leave') || r.hasAttribute('data-leaving');
@@ -358,8 +358,11 @@ async function rowFrames(page, host, action) {
   }, { host, focusKey });
   await action();
   await page.waitForFunction(() => { const f = window.__rows.frames; return f.length > 20 && f.slice(-10).every((x) => x.leaving === 0 && x.running === 0); }, null, { timeout: 15000 });
+  if (finalCount !== undefined) await page.waitForFunction((n) => window.__rows.frames.at(-1).count === n, finalCount, { polling: 'raf', timeout: 5000 }).catch(() => undefined);
   return page.evaluate(() => { window.__rows.stop = true; const { frames, anims, who0, mark } = window.__rows; return { frames, anims, who0, mark }; });
 }
+/** Mouvement réduit : le nombre de lignes passe de `from` à `to` en une seule étape (aucune image intermédiaire) et y reste, sans compter d'images (la vitesse de la machine ne change pas le verdict). */
+const oneStep = (r, from, to) => { const i = r.frames.findIndex((f) => f.count === to); return i > 0 && r.frames.every((f, j) => f.count === (j < i ? from : to)); };
 const multipleOf = (delay, step) => Math.abs(delay - Math.round(delay / step) * step) <= 1.5;
 
 /** Clavier complet du treegrid dans Chromium (focus réel, lignes re-rendues après dépliage ou repli). */
@@ -555,10 +558,10 @@ async function treeMotion(browser, base, chk) {
   {
     const { page, context } = await first('data-tree-table--all-expanded', { reducedMotion: 'reduce' });
     const total = await rowsNow(page);
-    const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'));
-    chk(r.anims.length === 0 && r.frames.every((f) => f.leaving === 0) && r.frames.slice(0, 6).some((f) => f.count === total - 6), 'CA-2 treegrid mouvement réduit, repli : aucune animation, lignes retirées immédiatement', JSON.stringify({ animations: r.anims.length, comptes: r.frames.slice(0, 8).map((f) => f.count), total }));
-    const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'));
-    chk(o.anims.length === 0 && o.frames.slice(0, 6).some((f) => f.count === total), 'CA-2 treegrid mouvement réduit, dépli : aucune animation, lignes affichées immédiatement', JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count), total }));
+    const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'), total - 6);
+    chk(r.anims.length === 0 && r.frames.every((f) => f.leaving === 0) && oneStep(r, total, total - 6), 'CA-2 treegrid mouvement réduit, repli : aucune animation, lignes retirées immédiatement', JSON.stringify({ animations: r.anims.length, comptes: r.frames.slice(0, 8).map((f) => f.count), total }));
+    const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'), total);
+    chk(o.anims.length === 0 && oneStep(o, total - 6, total), 'CA-2 treegrid mouvement réduit, dépli : aucune animation, lignes affichées immédiatement', JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count), total }));
     await context.close();
   }
 }
@@ -934,8 +937,7 @@ async function motionPage(context, base, id, args = '', hash = '') {
 /** `lc-table` (2026-12-mouvement-complements) : CA-2 groupes (story QA/Motion/Table, Grouped : Alpha 8 lignes, Beta 40, Gamma 6, repliés au départ) et CA-5 cascade (Flat : 50 lignes, `#qa-reload` repasse par le squelette). */
 async function motionTables(context, base, reduced, tag, check) {
   const HOST = 'lc-table';
-  const toggle = async (page, i) => { const b = page.locator(`${HOST} button.lc-table__toggle`).nth(i); await b.focus(); return rowFrames(page, HOST, () => b.click()); }; // focus d'abord : le relevé compare le focus à celui d'avant l'action
-  const within = (r, count, frames = 6) => { const i = r.frames.findIndex((f) => f.count === count); return i >= 0 && i <= frames; }; // « immédiat » : la bonne quantité de lignes dans les 6 premières images
+  const toggle = async (page, i, finalCount) => { const b = page.locator(`${HOST} button.lc-table__toggle`).nth(i); await b.focus(); return rowFrames(page, HOST, () => b.click(), finalCount); }; // focus d'abord : le relevé compare le focus à celui d'avant l'action
   const rowsNow = (page) => page.locator(`${HOST} tbody tr`).count();
   {
     const { page, errors } = await motionPage(context, base, 'qa-motion-table--grouped');
@@ -945,9 +947,9 @@ async function motionTables(context, base, reduced, tag, check) {
     const reveals = (r, rows) => r.anims.filter((a) => !a.leaving && a.props.includes('opacity') && (rows ? a.key.startsWith(rows) : true));
     const stays = (r, label) => check(r.frames.every((f) => f.active === r.who0 && !f.activeLeaving), `CA-2 ${tag} ${label} : le focus reste sur le bouton du groupe à chaque image`, JSON.stringify([...new Set(r.frames.map((f) => f.active))].slice(0, 3)));
     // Ouverture d'Alpha : 8 lignes en cascade.
-    const o = await toggle(page, 0);
+    const o = await toggle(page, 0, reduced ? 3 + 8 : undefined);
     if (reduced) {
-      check(o.anims.length === 0 && within(o, 3 + 8), `CA-2 ${tag} mouvement réduit, ouverture : aucune animation, lignes affichées immédiatement`, JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count) }));
+      check(o.anims.length === 0 && oneStep(o, 3, 3 + 8), `CA-2 ${tag} mouvement réduit, ouverture : aucune animation, lignes affichées immédiatement`, JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count) }));
     } else {
       const e = reveals(o, 'Alpha ');
       check(e.length === 8 && e.every((a) => multipleOf(a.delay, stagger)) && new Set(e.map((a) => a.delay)).size >= 2, `CA-2 ${tag} ouverture d'un groupe : les 8 lignes entrent en cascade, délais multiples de ${stagger} ms`, JSON.stringify(e.map((a) => [a.key, a.delay])));
@@ -955,10 +957,10 @@ async function motionTables(context, base, reduced, tag, check) {
     }
     // Repli d'Alpha : sortie lc-leave, glissement du groupe suivant.
     const betaBefore = await topOfRow(page, HOST, 'Beta');
-    const c = await toggle(page, 0);
+    const c = await toggle(page, 0, reduced ? 3 : undefined);
     const betaAfter = await topOfRow(page, HOST, 'Beta');
     if (reduced) {
-      check(c.anims.length === 0 && c.frames.every((f) => f.leaving === 0) && within(c, 3), `CA-2 ${tag} mouvement réduit, repli : aucune animation, lignes retirées immédiatement`, JSON.stringify({ animations: c.anims.length, comptes: c.frames.slice(0, 8).map((f) => f.count) }));
+      check(c.anims.length === 0 && c.frames.every((f) => f.leaving === 0) && oneStep(c, 3 + 8, 3), `CA-2 ${tag} mouvement réduit, repli : aucune animation, lignes retirées immédiatement`, JSON.stringify({ animations: c.anims.length, comptes: c.frames.slice(0, 8).map((f) => f.count) }));
     } else {
       const out = c.frames.filter((f) => f.leaving > 0), lv = c.anims.filter((a) => a.leaving);
       check(out.length >= 5 && Math.max(...c.frames.map((f) => f.leaving)) === 8 && lv.length === 8 && lv.every((a) => Math.abs(a.duration - exit) <= 0.5), `CA-2 ${tag} repli d'un groupe : 8 lignes lc-leave pendant ${exit} ms (duration-exit) puis retirées`, JSON.stringify({ images: out.length, anims: lv.map((a) => [a.key, a.duration]), count: c.frames.at(-1).count }));
