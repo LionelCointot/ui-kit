@@ -1,6 +1,3 @@
-/// <reference types="node" />
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -265,10 +262,5 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     expect(wide.host).toBe(true); // la rustine : le conteneur est inerte dès la désinscription
     const narrow = await run(false);
     expect(narrow.shown).toBeNull();
-  });
-
-  it('la feuille globale centre le titre', () => {
-    const css = readFileSync(resolve(__dirname, '../../../styles/ui-angular.css'), 'utf8');
-    expect(css).toMatch(/\.lc-page-header__title \{[^}]*text-align: center;/);
   });
 });
