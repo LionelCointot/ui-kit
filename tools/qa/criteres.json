@@ -963,7 +963,8 @@
    "CT-CA-10 téléphone ${…} px : titre et sous-titre entièrement dans la barre (bords haut et bas), même dans un <main> flex",
    "CT-CA-5c ${…} : au plus un h1 hors copie à chaque image",
    "CT-CA-6 ${…} px : sans jeton de durée, le titre reste au repos (début, « … »)",
-   "CT-CA-6 ${…} px : à l'arrêt, le titre trop long commence au début de la barre, « … » à la fin"
+   "CT-CA-6 ${…} px : à l'arrêt, le titre trop long commence au début de la barre, « … » à la fin",
+   "attente de ${…} : le changement n'a pas commencé ou ne s'est pas calmé en 6 s"
   ]
  },
  "page-transitions-browser.mjs": {
