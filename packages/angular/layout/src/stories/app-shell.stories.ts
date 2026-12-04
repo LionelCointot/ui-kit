@@ -329,16 +329,28 @@ export const PageHeader: Story = {
 })
 class AppShellThemedHeaderDemoComponent {}
 
-const THEMED_HEADER_CODE = `<!-- In a theme file (*.tokens.json) built by lc-tokens: shell.header-background, shell.header-color, shell.header-accent, shell.header-on-accent (literal colors). Here the same four properties are set on a container. -->
-<div style="--lc-shell-header-background:#101828;--lc-shell-header-color:#f8fafc;--lc-shell-header-accent:#f59e0b;--lc-shell-header-on-accent:#111827">
-  <lc-app-shell navMode="none">
-    <strong lcShellHeader>Application</strong>
-    <button lcShellHeader lcButton type="button" fillMode="flat" themeColor="neutral">Aide</button>
-    <button lcShellHeader lcButton type="button">Nouveau</button>
-    <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" style="flex:0 1 calc(var(--lc-sys-space-16) * 4);margin-inline-start:auto" />
-    <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" />
-  </lc-app-shell>
-</div>`;
+const THEMED_HEADER_CODE = `import { Component } from '@angular/core';
+import { LcAvatarComponent, LcButtonComponent } from '@lionelcointot/ui-angular';
+import { LcInputDirective } from '@lionelcointot/ui-angular/forms';
+import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
+
+// In a theme file (*.tokens.json) built by lc-tokens: shell.header-background, shell.header-color, shell.header-accent,
+// shell.header-on-accent (literal colors). Here the same four properties are set on a container.
+@Component({
+  selector: 'app-root',
+  imports: [LcAppShellComponent, LcButtonComponent, LcAvatarComponent, LcInputDirective],
+  template: \`
+    <div style="--lc-shell-header-background:#101828;--lc-shell-header-color:#f8fafc;--lc-shell-header-accent:#f59e0b;--lc-shell-header-on-accent:#111827">
+      <lc-app-shell navMode="none">
+        <strong lcShellHeader>Application</strong>
+        <button lcShellHeader lcButton type="button" fillMode="flat" themeColor="neutral">Aide</button>
+        <button lcShellHeader lcButton type="button">Nouveau</button>
+        <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" style="flex:0 1 calc(var(--lc-sys-space-16) * 4);margin-inline-start:auto" />
+        <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" />
+      </lc-app-shell>
+    </div>\`,
+})
+export class AppComponent {}`;
 
 /**
  * Header colors given by the theme: `--lc-shell-header-background`, `--lc-shell-header-color` (its presence turns the local color scope on), `--lc-shell-header-accent` and `--lc-shell-header-on-accent`.
