@@ -23,7 +23,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
-import { LC_LABELS, LcButtonComponent, LcFillDirective, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, isSafePreviewUrl, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcFillDirective, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, isSafePreviewUrl, joinIds, lcShake, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import type { LcFileUploadItem } from '../file-upload/file-upload.component';
 import { neighbourAfterRemoval } from '../shared/focus-after-removal';
@@ -46,9 +46,6 @@ export interface LcComposerAttachments {
 
 /** Pourquoi un envoi n'a pas été émis : rien à envoyer, envoi en cours (ou déjà parti), pièce jointe en cours d'envoi. */
 export type LcMessageSendBlockedReason = 'empty' | 'sending' | 'uploading';
-
-/** Classe posée un instant sur le rectangle pour la secousse d'un refus. */
-const SHAKE_CLASS = 'lc-message-composer__box--shake';
 
 /** Une vignette, prête à afficher : nom nettoyé, adresse d'aperçu admise, textes issus des libellés partagés avec `lc-file-upload`. */
 interface ThumbView {
@@ -86,10 +83,9 @@ const COUNTER_THRESHOLD = 0.9;
   imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective, NgTemplateOutlet],
   template: `
     <div class="lc-message-composer__header"><ng-content select="[lcComposerHeader]" /></div>
-    <div #box class="lc-message-composer__box" [class.lc-message-composer__box--invalid]="showInvalid()"
+    <div #box class="lc-message-composer__box" [attr.role]="disabled() ? 'group' : null" [attr.aria-disabled]="disabled() ? 'true' : null" [class.lc-message-composer__box--invalid]="showInvalid()"
       [class.lc-message-composer__box--dragging]="dragging()"
-      (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
-      (animationend)="onBoxAnimationEnd($event)">
+      (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
       @if (thumbs().length > 0) {
         <ul class="lc-message-composer__thumbs" role="list" [lcFlip]="thumbs()" [attr.aria-label]="labels.composerAttachments">
           @for (thumb of thumbs(); track thumb.item.id; let index = $index) {
@@ -472,11 +468,6 @@ export class LcMessageComposerComponent implements FormValueControl<string>, LcF
     if (this.canAttach()) this.addFiles(droppedFiles(event.dataTransfer));
   }
 
-  protected onBoxAnimationEnd(event: AnimationEvent): void {
-    const box = this.box().nativeElement;
-    if (event.target === box) this.renderer.removeClass(box, SHAKE_CLASS);
-  }
-
   protected onRemove(id: string, index: number, event: Event): void {
     this.removal = { id, index, row: (event.currentTarget as Element).closest('li') };
     this.clearRefusals();
@@ -498,20 +489,12 @@ export class LcMessageComposerComponent implements FormValueControl<string>, LcF
     if (accepted.length) this.filesAdded.emit(accepted);
     if (refused.length) {
       this.rejected.emit(refused);
-      this.shake();
+      lcShake(this.box().nativeElement);
     }
   }
 
   private clearRefusals(): void {
     if (this.refusals().length > 0) this.refusals.set([]);
-  }
-
-  /** Relance la secousse même si la précédente n'est pas finie (la classe est retirée, le style recalculé, puis reposée). */
-  private shake(): void {
-    const box = this.box().nativeElement;
-    this.renderer.removeClass(box, SHAKE_CLASS);
-    void box.offsetWidth;
-    this.renderer.addClass(box, SHAKE_CLASS);
   }
 
   /** « Entrée envoie » : lu à chaque appui, jamais figé (le pointeur peut changer avec un clavier branché). */

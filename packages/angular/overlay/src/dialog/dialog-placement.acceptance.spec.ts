@@ -56,7 +56,7 @@ describe('CA-2 [J1f-1] placement du dialogue', () => {
     document.body.replaceChildren();
   });
 
-  // `placement` n'existe pas encore dans `LcDialogConfig` : le littéral est passé tel quel, sans type propre.
+  // Le littéral de configuration est passé tel quel, sans type propre (écrit avant le code).
   const open = async (config: Record<string, unknown> = {}) => {
     const ref = service.open<PanelComponent, unknown, string>(PanelComponent, { data: { name: 'Tâche A' }, ...config } as never);
     await settle();

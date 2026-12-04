@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// CLI des thèmes produit : lc-tokens build | check --theme <fichier.tokens.json> [--name <nom>] [--extends default|dark] [--out <fichier.css>]
+// CLI des thèmes produit : lc-tokens build | check --theme <fichier.tokens.json> [--name <nom>] [--selector <sélecteur CSS, remplace [data-theme="<nom>"] ; --name devient facultatif>] [--extends default|dark] [--out <fichier.css>]
 import path from 'node:path';
 import { buildCss, productThemeFilter } from '../lib/tokens.mjs';
 import { checkTheme } from '../lib/check.mjs';
@@ -7,7 +7,8 @@ import { THEME_NAME_PATTERN } from '../theme/index.js';
 
 const USAGE = `Usage :
   lc-tokens check --theme <fichier.tokens.json> [--extends default|dark]
-  lc-tokens build --theme <fichier.tokens.json> --name <nom> --out <fichier.css> [--extends default|dark]`;
+  lc-tokens build --theme <fichier.tokens.json> --name <nom> --out <fichier.css> [--extends default|dark]
+  lc-tokens build --theme <fichier.tokens.json> --selector '<sélecteur CSS>' --out <fichier.css> [--name <nom>] [--extends default|dark]`;
 
 function parseArguments(argv) {
   const [command, ...rest] = argv;
@@ -33,20 +34,24 @@ try {
     process.exit(1);
   }
   if (command === 'build') {
-    if (!options.name || !options.out) throw new Error(USAGE);
-    if (!THEME_NAME_PATTERN.test(options.name) || ['default', 'dark'].includes(options.name)) {
+    const custom = options.selector !== undefined;
+    if (!options.out || (!custom && !options.name)) throw new Error(USAGE);
+    if (custom && (!options.selector.trim() || /[{};]/.test(options.selector))) {
+      throw new Error('--selector doit être un sélecteur CSS non vide, sans « { », « } » ni « ; ».');
+    }
+    if (options.name && (!THEME_NAME_PATTERN.test(options.name) || ['default', 'dark'].includes(options.name))) {
       throw new Error('Le nom du thème doit commencer par une lettre minuscule, puis lettres minuscules, chiffres ou tirets (48 caractères au plus), hors « default » et « dark ».');
     }
     const out = path.resolve(options.out);
     await buildCss({
       baseTheme: options.extends,
       themeFile,
-      selector: `[data-theme="${options.name}"]`,
+      selector: custom ? options.selector : `[data-theme="${options.name}"]`,
       buildPath: path.dirname(out),
       destination: path.basename(out),
       filter: productThemeFilter(themeFile),
     });
-    console.log(`Thème « ${options.name} » écrit dans ${out}`);
+    console.log(`Thème${options.name ? ` « ${options.name} »` : ''} écrit dans ${out}`);
   } else {
     console.log('Thème valide.');
   }

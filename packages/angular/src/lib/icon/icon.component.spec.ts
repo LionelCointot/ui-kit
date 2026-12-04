@@ -120,7 +120,7 @@ describe('LcIconComponent', () => {
         'activity', 'arrow-down', 'arrow-right', 'arrow-right-left', 'arrow-up', 'arrow-up-down', 'bell', 'bell-off',
         'brick-wall', 'bug', 'building', 'building-2', 'calculator', 'calendar', 'car', 'chart-line', 'check',
         'chevron-down', 'chevron-left', 'chevron-right', 'chevron-up', 'circle-alert', 'circle-check',
-        'circle-dashed', 'circle-help', 'circle-off', 'circle-x', 'clock', 'copy', 'door-open', 'download',
+        'circle-dashed', 'circle-help', 'circle-minus', 'circle-off', 'circle-x', 'clock', 'copy', 'door-open', 'download',
         'droplet', 'droplets', 'ellipsis-vertical', 'external-link', 'eye', 'eye-off', 'fence', 'file-text', 'flame',
         'folder-open', 'funnel', 'funnel-x', 'git-branch', 'git-commit-horizontal', 'grip-vertical', 'hammer',
         'history', 'hourglass', 'house', 'image', 'image-off', 'image-plus', 'inbox', 'info', 'key-round', 'lamp',

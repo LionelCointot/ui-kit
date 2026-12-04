@@ -1,6 +1,6 @@
 # Spec : refonte des tests de mouvement (temps contrôlé, comportement, captures, WebKit)
 
-- **Statut** : Implémentée en partie (T1 à T4a), clôturée par l'utilisateur le 2026-11-28 ; T4b, T5 et T6 reportés
+- **Statut** : Implémentée en partie (T1 à T4a), clôturée par l'utilisateur le 2026-11-28 ; T5 retiré par l'utilisateur le 2026-12-03 ; T6 repris au lot 4 de `2026-12-reste-a-faire-du-kit.md` ; reste de T4b : question à l'utilisateur (§ 12)
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-28
 - **ADR liés** : [0011 Système de mouvement](../adr/0011-systeme-de-mouvement.md) (inchangé)
@@ -62,10 +62,10 @@
 
 ## 10. Critères d'acceptation
 
-- [ ] CA-1 (O1) : `npm run qa` trois fois de suite, puis chaque suite seule : mêmes verdicts ; seuls KO admis, nommés : `axe-autres` (contrastes du curseur désactivé et du theme-builder).
+- [ ] CA-1 (O1) : `npm run qa` trois fois de suite, puis chaque suite seule : mêmes verdicts ; seuls KO admis, nommés : `axe-autres` (contrastes du curseur désactivé et du theme-builder). Tenu en partie le 2026-12-04 à `28ee0ac` : trois passes complètes vertes de suite (51 suites sur 51, aucun KO, y compris `axe-autres`). « Chaque suite seule » n'a pas été lancé tel quel : 44 suites en navigateur ont tourné ensemble, cinq fois de suite (`--only`, à `2195bc4`), toutes vertes ; `unit`, `statique`, `outils`, `axe`, `axe-autres`, `snippets` et `controls` n'ont tourné que dans les passes complètes (`2026-12-reste-a-faire-du-kit.md`, section 4).
 - [ ] CA-2 (O1) : aucun test de mouvement (hors `perf`) ne compare un temps écoulé en millisecondes : durées et progressions lues sur `getComputedTiming()` ou l'horloge simulée.
 - [ ] CA-3 (O2) : aucune lecture de chaîne `transform` / `translate` dans `tools/qa/`.
-- [ ] CA-4 (O2) : les mutations de contrôle du §9 font chacune échouer le test attendu ; le changement de forme n'en fait échouer aucun.
+- [x] CA-4 (O2) : les mutations de contrôle du §9 font chacune échouer le test attendu ; le changement de forme n'en fait échouer aucun.
 - [ ] ~~CA-5~~ (retiré des critères le 2026-11-29, décision de l'utilisateur : « je veux aucun test manuel à part pour vérifier pendant le développement » ; regard de l'utilisateur pendant le développement seulement) ; texte d'origine : les captures de référence des stories de l'annexe (0, 50, 100 %), générées sur Linux / Chrome, sont montrées à l'utilisateur et validées ; une différence au-delà de la tolérance fait échouer la suite `captures`.
 - [ ] CA-6 (O4) : `--browser webkit` fonctionne sur toutes les suites sauf `fidelite` ; sans WebKit, le lanceur annonce « non lancé » ; la première passe WebKit (sur le Mac de l'utilisateur) rend une liste de KO classés (suite, cause), traitée à part.
 - [ ] CA-7 (O5) : la liste des critères extraite après la refonte est identique à `tools/qa/criteres.json` ; la durée de `motion` est réduite d'au moins moitié par rapport à la mesure faite en T1 (cible chiffrée en T1).
@@ -79,14 +79,14 @@
 - [x] T4a (partiel de T4) boucle générale de `motion` sur la sonde et l'horloge simulée, chaînes relevées tour par tour, quatre stories à la fois (CA-2, CA-3, CA-7). Preuve : 1 514 OK, 0 KO ; `motion` 851 s → 300 s (une passe, machine seule) ; voir « T4a ».
 - [x] T4b (partiel) dédoublonnage de `motion` contre les suites ciblées (2026-11-29, décision de l'utilisateur après audit des tests) : voir « T4b » au §13.
 - [ ] Reportés : panneaux CA-7 / CA-8, listes, indicateurs, tracés, pages, calendrier, téléphone (migration en temps contrôlé) ; matrices de `fidelite` (CA-3).
-- [ ] T5 (reporté) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
-- [ ] T6 (reporté) mutations de contrôle, trois passages, `tools/qa/README.md` (CA-1, CA-4). M.
+- [ ] T5 (**retiré par décision de l'utilisateur du 2026-12-03 : « Retirer du plan »**, CA-5 avec lui) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
+- [ ] T6 (reporté) mutations de contrôle (**fait le 2026-12-04, §13**), trois passages (**tenus le 2026-12-04** : trois passes vertes de suite à `28ee0ac`, après les séries qui ont corrigé les défauts de banc trouvés ; `2026-12-reste-a-faire-du-kit.md`, section 4), `tools/qa/README.md` (CA-1, CA-4). M.
 
 ## 12. Risques et questions ouvertes
 
 - **Choix par défaut à confirmer** : stories capturées (annexe) ; tolérance des captures ; réduction de moitié de `motion` (cible chiffrée en T1).
 - **Risques** : volume (≈ 8 600 lignes de tests), atténué par la liste figée des critères, la migration par famille et les mutations ; écarts WebKit inconnus avant la première passe sur Mac.
-- **Questions ouvertes** : aucune.
+- **Question ouverte, à poser à l'utilisateur** : faut-il finir la migration en temps contrôlé des familles reportées de `motion` (§ 11, « Reportés »), pour gagner environ une minute sur une suite de six minutes (CA-7 : 360 s mesurées, cible 300 s), ou l'abandonner ? Recommandation de la session : l'abandonner. Sans réponse : rien ne change.
 
 ## Annexe : stories capturées
 
@@ -142,6 +142,7 @@ Le KO est **dans le composant**, pas dans le test. Reproduction : `motionList` s
 - **Hors T3, laissé à T4** : `indicators-browser.mjs` et `fill-draw-browser.mjs` n'ont ni compteur, ni flash, ni graphique (WAAPI : famille indicateurs) ; la boucle générale de `storybook-browser.mjs motion` contient les stories `layout-count-up--animation` et `layout-flash--animation` (CA-3, 5, 16, 31) avec les autres : à migrer avec cette boucle.
 - **Durée de `count-flash`** (seule, Chrome 158 par le canal du préchargement) : avant 19 s (2 passes, dont 1 KO de faux échec) ; après 15 s (6 passes, 14 à 16 s ; 14 à 17 s sous charge).
 - **Écart, correctif dans la suite** : `page.clock.pauseAt(Date.now() + 100)` échoue (« Cannot fast-forward to the past ») si la machine tarde plus de 100 ms entre la lecture et l'arrêt : vu une fois sur 4 passes (2 blocs KO). `freeze()` relit avec des marges de 200 ms, 1 s puis 5 s. `motion-fidelity.mjs` (T2) garde la marge de 100 ms : même risque sous forte charge, à corriger avec T4 ou T6.
+- **Écart réglé (relu le 2026-12-04)** : `motion-fidelity.mjs` n'a plus la marge de 100 ms : il utilise `freezeClock` de `tools/qa/motion-probe.mjs` (marges de 200 ms, 1 s puis 5 s) ; `grep -rn pauseAt tools/qa/` ne trouve plus que cette aide.
 
 ### Mesures et écarts T4a (2026-11-28)
 
@@ -186,5 +187,22 @@ Décision de l'utilisateur après audit des tests. Branche `test/qa-faux-echecs`
 - **`page-transitions`** : le scénario `geste` (CA-34a) est joué par défaut (il était hors défaut : `npm run qa` ne le jouait jamais).
 - **Écart, `layout-app-shell--animation` CA-31 (« Rejouer » n°3 et n°4) : vrai défaut du composant, test inchangé.** Après « Rejouer » n°2 (page d'une demande, bouton retour `‹ Mes demandes` de 180 px) puis n°3 (défilement de 120 px : le titre vient dans l'en-tête), `span.lc-shell__title--shown` occupe 208-326 px et `div.lc-shell__header-content` (« Application ») est réduit à 6 px (338-344) : son texte déborde, `scrollWidth` 428 pour 360. Le débordement n'existe pas avant le défilement ; il persiste pour « Rejouer » n°4. À corriger dans `lc-app-shell` (en-tête mobile).
 - **Décision de l'utilisateur, 2026-12-03, sur cet écart** (question posée : que doit faire l'en-tête quand le titre apparaît au défilement ? réponse : « Masquer le contenu ») : sur téléphone, pendant que le titre est affiché dans l'en-tête au défilement, le contenu projeté de l'en-tête (`[lcShellHeader]`) est masqué ; il revient quand on remonte en haut. Plus rien ne déborde. Correctif dans `lc-app-shell` (branche `fix/qa-kit-au-vert`), CA-31 inchangé.
-- **Écart, CA-T13 du fil de messages** : quand un message arrive pendant l'entrée du précédent, la bulle précédente se décale de 0,7 à 2 px (relevés +1,99 et −0,68 px) : composition de l'entrée en cours et du glissement. Le test borne le saut à une `bubble-gap` ; à examiner côté composant.
+- **Écart, CA-T13 du fil de messages** : quand un message arrive pendant l'entrée du précédent, la bulle précédente se décale de 0,7 à 2 px (relevés +1,99 et −0,68 px) : composition de l'entrée en cours et du glissement. Le test borne le saut à une `bubble-gap` ; à examiner côté composant. **Corrigé le 2026-12-03** : le glissement animait `transform: translateY`, appliqué dans le repère mis à l'échelle par l'entrée en cours, ce qui raccourcissait le décalage de delta × (scale − 1) ; il anime désormais `translate`. Le test est resserré à ± 1 px, l'entrée du premier figée à 60, 100, 150 et 200 ms (avant correctif : −15,2 px à 60 ms, +3,9 px à 150 ms, +1,5 px à 200 ms ; après : aucun saut).
 - **Mesure T4b** (`motion` seule, même machine, l'une après l'autre) : avant 361 s et 1 512 OK, après 360 s et 1 494 OK (18 vérifications de moins, 2 KO identiques : le défaut de `lc-app-shell` ci-dessus). Le dédoublonnage ne réduit pas la durée : elle vient de l'ouverture de chaque story (≈ 25 s par contexte) et des sections hors boucle (panneaux, listes). **CA-7 (≤ 300 s) reste non tenu** sur cette machine ; il demande la migration des sections restantes.
+
+### Mutations de contrôle (T6, 2026-12-04)
+Copie jetable du dépôt (worktree à `HEAD`, supprimée ensuite), un Storybook construit par mutation, la suite la plus étroite qui doit la voir, lancée depuis le dépôt avec `STORYBOOK_DIR`. Tableau complet, libellés exacts et façon de rejouer : `tools/qa/README.md`, « Mutations de contrôle ».
+
+| Mutation | Suite | KO | Verdict |
+|---|---|---|---|
+| Durée doublée (feuille) | `ios-motion … sheet` | 12 | échoue : OK |
+| Courbe linéaire | idem | 4 | échoue : OK |
+| Distance de glissement nulle | idem | 3 | échoue : OK |
+| Sortie retirée | idem | 7 | échoue : OK |
+| Cascade sans décalage (`motion.css`) | `indicators` | 2 | échoue : OK |
+| Cascade sans décalage (rang de `lcReveal`) | `reveal` | 6 | échoue : OK ; `indicators` ne la voit pas : la mutation visait la mauvaise couche pour cette suite, pas un trou (les onglets posent leur rang eux-mêmes, `tabs.component.ts` `revealPanel`) |
+| Focus non rendu | `ios-motion … sheet` | 1 | échoue : OK |
+| Changement de forme sans effet | idem | 0 | aucun échec, comme exigé : OK |
+
+Aucun trou : aucun test ajouté ni resserré pour les mutations. Limites : la durée est doublée par `updateTiming` sur l'animation de la feuille, pas sur un jeton (un jeton se compile dans `packages/tokens/dist` : reconstruction hors de cette passe) ; les trois passages complets de T6 (CA-1) restent à faire.
+

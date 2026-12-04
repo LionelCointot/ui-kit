@@ -358,29 +358,12 @@
   margin: 0;
 }
 
-.lc-message-composer__box--shake {
-  animation: lc-message-composer-shake var(--lc-message-composer-shake-duration, var(--lc-sys-duration-normal)) linear;
-}
-
-@keyframes lc-message-composer-shake {
-  20%,
-  60% {
-    transform: translateX(calc(-1 * var(--lc-message-composer-shake-distance, var(--lc-sys-space-1))));
-  }
-
-  40%,
-  80% {
-    transform: translateX(var(--lc-message-composer-shake-distance, var(--lc-sys-space-1)));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .lc-message-composer__box {
     transition: none;
   }
 
-  .lc-message-composer__ring,
-  .lc-message-composer__box--shake {
+  .lc-message-composer__ring {
     animation: none;
   }
 

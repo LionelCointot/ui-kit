@@ -354,6 +354,12 @@ main[data-lc-revealing] {
   animation: lc-pulse var(--lc-live-duration) var(--lc-sys-easing-inout) infinite;
 }
 
+/* Non héritée : une carte imbriquée dans un élément soulevé garde son ombre normale. */
+@property --lc-lift-shadow-hover {
+  syntax: '*';
+  inherits: false;
+}
+
 /* Soulèvement au survol : `transform` est la propriété du survol (ADR 0011), le survol exige un pointeur fin. */
 .lc-lift {
   transition: transform var(--lc-lift-leave-duration) var(--lc-lift-easing);
@@ -362,6 +368,8 @@ main[data-lc-revealing] {
 @media (hover: hover) and (pointer: fine) {
   .lc-lift:hover {
     transform: translateY(var(--lc-lift-offset));
+    /* Seuls `lc-card` et `lc-kpi-card` lisent cette variable (feuilles des composants) pour remplacer leur ombre sans perdre le filet ; tout autre élément `lc-lift` ne reçoit que le soulèvement. Leur fond au survol est dans leur propre feuille. Pas animée (CA-5). */
+    --lc-lift-shadow-hover: var(--lc-lift-shadow);
     transition-duration: var(--lc-lift-duration);
   }
 }
@@ -382,6 +390,13 @@ main[data-lc-revealing] {
   .lc-draw,
   .lc-lift {
     transition: none;
+  }
+
+  /* Sous mouvement réduit le survol ne déplace plus rien ; l'ombre reste, ce n'est pas un mouvement. */
+  @media (hover: hover) and (pointer: fine) {
+    .lc-lift:hover {
+      transform: none;
+    }
   }
 
   .lc-pulse {
@@ -467,4 +482,27 @@ main[data-lc-revealing] {
 /* Mini-graphique (aucun texte à faire briller) : le tracé est atténué pendant le rechargement ; pas de règle de contraste, ce n'est pas du texte. */
 .lc-sparkline.lc-reloading {
   opacity: var(--lc-sys-motion-reloading-trace-opacity);
+}
+
+/* Secousse commune (`lcShake`) : refus d'un envoi ou d'une saisie ; `transform` permis ici (aucun autre mouvement ne tourne en même temps sur l'élément). */
+.lc-shake {
+  animation: lc-shake var(--lc-shake-duration, var(--lc-sys-duration-normal)) linear;
+}
+
+@keyframes lc-shake {
+  20%,
+  60% {
+    transform: translateX(calc(-1 * var(--lc-shake-distance, var(--lc-sys-space-1))));
+  }
+
+  40%,
+  80% {
+    transform: translateX(var(--lc-shake-distance, var(--lc-sys-space-1)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-shake {
+    animation: none;
+  }
 }

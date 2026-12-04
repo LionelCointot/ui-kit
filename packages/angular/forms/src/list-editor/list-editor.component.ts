@@ -45,6 +45,8 @@ export interface LcListEditorItem {
   readonly busy?: boolean;
   /** Erreur de cette ligne (par exemple venue du serveur), affichée sous elle. */
   readonly error?: string;
+  /** Avec `removable` : raison du refus du retrait, affichée sous le libellé ; la corbeille de la ligne est alors inerte. */
+  readonly removeRefusedReason?: string;
 }
 
 export interface LcListEditorMove {
@@ -56,6 +58,9 @@ export interface LcListEditorRename {
   readonly id: string;
   readonly label: string;
 }
+export interface LcListEditorRemove {
+  readonly id: string;
+}
 export interface LcListEditorIconRequest {
   readonly id: string;
 }
@@ -64,12 +69,20 @@ export interface LcListEditorToggle {
   readonly active: boolean;
 }
 
-type Command = 'handle' | 'rename' | 'toggle';
+/**
+ * Appui long au toucher avant que la tuile se déplace (ms) : plus court, le doigt qui fait défiler la page déplacerait la ligne ;
+ * plus long, le geste semble ne rien faire. Seuil de geste, pas un mouvement (ADR 0011 décision 6) ; réglable par `touchDragDelay`.
+ */
+export const LC_LIST_EDITOR_TOUCH_DRAG_DELAY = 300;
+
+type Command = 'handle' | 'rename' | 'toggle' | 'remove';
 
 /** Ce qui est attendu de l'application après une action de l'utilisateur : sert au focus et à l'annonce. */
 type Pending =
   | { readonly kind: 'toggle'; readonly id: string; readonly active: boolean }
-  | { readonly kind: 'add'; readonly count: number };
+  | { readonly kind: 'add'; readonly count: number }
+  /** `focusOrder` : lignes qui ont une corbeille, suivantes puis précédentes, de la plus proche à la plus lointaine. */
+  | { readonly kind: 'remove'; readonly id: string; readonly focusOrder: readonly string[] };
 
 interface RowView {
   readonly item: LcListEditorItem;
@@ -89,6 +102,10 @@ interface RowView {
   readonly iconName: string | null;
   readonly changeIconLabel: string;
   readonly toggleLabel: string;
+  readonly removeLabel: string;
+  /** Raison du refus du retrait (`removeRefusedReason`), ou `null`. */
+  readonly removeReason: string | null;
+  readonly removeReasonId: string;
 }
 
 const sameText = (existing: string, candidate: string) => existing.trim().toLocaleLowerCase() === candidate.trim().toLocaleLowerCase();
@@ -104,9 +121,12 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
 }
 
 /**
- * Liste ordonnée modifiable : ajout, renommage en place, activation et réordonnancement (pas de suppression).
- * L'application garde la vérité : le composant émet des demandes (`add`, `rename`, `move`, `toggle`) et affiche `items`.
- * Réordonnancement : glisser la poignée de la ligne (CDK), ou au clavier Espace sur la poignée pour saisir, flèches haut et bas
+ * Liste ordonnée modifiable : ajout, renommage en place, activation, réordonnancement et, avec `removable`, retrait.
+ * L'application garde la vérité : le composant émet des demandes (`add`, `rename`, `move`, `toggle`, `remove`) et affiche `items`.
+ * Retrait : une corbeille par ligne non protégée ; `remove` (`{ id }`) ne retire rien, l'application republie `items` sans l'élément
+ * (le focus passe alors à la ligne voisine) ou refuse en ne changeant rien ; `removeRefusedReason` rend la corbeille d'une ligne inerte.
+ * Réordonnancement : glisser la tuile entière de la ligne (CDK ; au doigt, après un appui de `touchDragDelay` ms, sinon la page défile)
+ * ou sa poignée, ou au clavier Espace sur la poignée pour saisir, flèches haut et bas
  * pour déplacer, Espace pour poser, Échap pour annuler ; Alt + flèche depuis n'importe quel contrôle de la ligne la déplace
  * d'un cran et la pose. `move` (`{ id, index }`, index dans `items`) n'est émis qu'à la pose ; l'ordre affiché suit tout de suite,
  * jusqu'au prochain `items` : si l'application refuse un `move`, elle republie une **copie** de `items` (`[...items]`) ; la même
@@ -131,8 +151,12 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
         @for (row of rows(); track row.item.id) {
           <li #rowItem class="lc-list-editor__row" [class.lc-list-editor__row--inactive]="!row.item.active && !row.locked"
             [attr.data-id]="row.item.id" (keydown)="onRowKeydown($event, row)"
-            cdkDrag cdkDragLockAxis="y" [cdkDragDisabled]="row.dragDisabled"
+            cdkDrag cdkDragLockAxis="y" [cdkDragDisabled]="row.dragDisabled" [cdkDragStartDelay]="dragStartDelay()"
             (cdkDragStarted)="dragging.set(true)" (cdkDragEnded)="onDragEnded()">
+            @if (!row.dragDisabled) {
+              <div class="lc-list-editor__grab" cdkDragHandle aria-hidden="true" (pointerdown)="lastPointerType = $event.pointerType"
+                (contextmenu)="onContextMenu($event)"></div>
+            }
             <div class="lc-list-editor__main">
               @if (editing()?.id === row.item.id) {
                 <div class="lc-list-editor__edit">
@@ -173,6 +197,9 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
               @if (row.locked && row.item.lockedReason) {
                 <span class="lc-list-editor__detail">{{ row.item.lockedReason }}</span>
               }
+              @if (row.removeReason) {
+                <span class="lc-list-editor__detail" [id]="row.removeReasonId">{{ row.removeReason }}</span>
+              }
               @if (row.keepActive) {
                 <span class="lc-list-editor__detail" [id]="row.reasonId">{{ labels.listEditorMinActive(minActive()) }}</span>
               }
@@ -188,6 +215,8 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
                   (keydown)="onHandleKeydown($event, row)" (blur)="onHandleBlur()">
                   <lc-icon name="grip-vertical" />
                 </button>
+              } @else {
+                <span class="lc-list-editor__handle-gap" aria-hidden="true"></span>
               }
               @if (withIcons()) {
                 <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="icon"
@@ -206,6 +235,14 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
                   [attr.aria-disabled]="row.blocked || row.keepActive ? 'true' : null"
                   [extraDescribedBy]="row.keepActive ? row.reasonId : null" [attr.aria-label]="row.toggleLabel"
                   (checkedChange)="onToggle(row, $event, toggleSwitch)">{{ labels.listEditorActive }}</button>
+              }
+              @if (removable() && !row.locked) {
+                <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="remove"
+                  [disabled]="disabled()" [attr.aria-disabled]="row.blocked || row.removeReason ? 'true' : null"
+                  [attr.aria-describedby]="row.removeReason ? row.removeReasonId : null"
+                  [attr.aria-label]="row.removeLabel" (click)="onRemove(row)">
+                  <lc-icon name="trash-2" />
+                </button>
               }
             </div>
           </li>
@@ -263,6 +300,10 @@ export class LcListEditorComponent implements LcFormFieldControl {
   readonly savedItems = input<readonly LcListEditorItem[] | null>(null);
   /** Nombre minimal d'éléments actifs (les protégés comptent) ; au minimum, l'interrupteur du dernier actif est inerte. 0 : aucune règle. */
   readonly minActive = input(0);
+  /** Une corbeille par ligne non protégée : elle émet `remove`, et c'est l'application qui retire l'élément de `items`. */
+  readonly removable = input(false, { transform: booleanAttribute });
+  /** Appui long au toucher (ms) avant que la tuile se déplace ; une valeur non finie ou négative revient à `LC_LIST_EDITOR_TOUCH_DRAG_DELAY`. */
+  readonly touchDragDelay = input(LC_LIST_EDITOR_TOUCH_DRAG_DELAY);
   /** Montre l'icône de chaque ligne (`LcListEditorItem.icon`) et un bouton « Changer l'icône de … » qui émet `iconRequest`. */
   readonly withIcons = input(false, { transform: booleanAttribute });
   /** Longueur maximale d'un libellé ; `null` : sans limite. */
@@ -294,6 +335,8 @@ export class LcListEditorComponent implements LcFormFieldControl {
   readonly toggle = output<LcListEditorToggle>();
   /** L'utilisateur veut changer l'icône d'une ligne : l'application ouvre son sélecteur (`lc-icon-picker`) puis met `items` à jour. */
   readonly iconRequest = output<LcListEditorIconRequest>();
+  /** Retrait demandé (`removable`) : l'application republie `items` sans l'élément, ou refuse en ne changeant rien. */
+  readonly remove = output<LcListEditorRemove>();
 
   readonly controlId = computed(() => this.id());
   readonly labelable = false;
@@ -320,6 +363,14 @@ export class LcListEditorComponent implements LcFormFieldControl {
   /** Glisser du CDK en cours : il possède alors `transform`, donc `lcFlip` est coupé. */
   protected readonly dragging = signal(false);
   protected readonly noFlip: readonly unknown[] = [];
+  /** Souris et stylet : départ immédiat ; doigt : après l'appui long. */
+  protected readonly dragStartDelay = computed(() => {
+    const delay = this.touchDragDelay();
+    return { touch: Number.isFinite(delay) && delay >= 0 ? delay : LC_LIST_EDITOR_TOUCH_DRAG_DELAY, mouse: 0 };
+  });
+  /** Ligne en renommage : son glisser est inerte (comparé par identifiant, donc pas recalculé à chaque frappe). */
+  private readonly renamingId = computed(() => this.editing()?.id ?? null);
+  protected lastPointerType = '';
 
   private readonly addInput = viewChild.required<ElementRef<HTMLInputElement>>('addInput');
   private readonly rowElements = viewChildren('rowItem', { read: ElementRef<HTMLElement> });
@@ -346,7 +397,7 @@ export class LcListEditorComponent implements LcFormFieldControl {
         locked,
         pinned: !!item.pinned,
         blocked,
-        dragDisabled: blocked || !!item.pinned,
+        dragDisabled: blocked || !!item.pinned || item.id === this.renamingId(),
         keepActive: !locked && item.active && activeCount <= this.minActive(),
         reasonId: `${this.id()}-reason-${index}`,
         dragLabel: this.labels.listEditorDragHandle(item.label),
@@ -355,6 +406,9 @@ export class LcListEditorComponent implements LcFormFieldControl {
         iconName: this.withIcons() && item.icon && resolveIcon(item.icon, this.iconSets) ? item.icon : null,
         changeIconLabel: this.labels.listEditorChangeIcon(item.label),
         toggleLabel: this.labels.listEditorToggle(item.label),
+        removeLabel: this.labels.listEditorRemove(item.label),
+        removeReason: item.removeRefusedReason || null,
+        removeReasonId: `${this.id()}-remove-reason-${index}`,
       };
     });
   });
@@ -371,6 +425,10 @@ export class LcListEditorComponent implements LcFormFieldControl {
       if (pending.kind === 'add') {
         const added = items.find((item) => !previous.source.some((before) => before.id === item.id));
         return added ? this.labels.listEditorAnnounceAdded(added.label, items.indexOf(added) + 1) : previous.value;
+      }
+      if (pending.kind === 'remove') {
+        const removed = previous.source.find((before) => before.id === pending.id);
+        return removed && !items.some((item) => item.id === pending.id) ? this.labels.listEditorRemoved(removed.label) : previous.value;
       }
       const item = items.find((candidate) => candidate.id === pending.id);
       if (!item) return previous.value;
@@ -389,6 +447,13 @@ export class LcListEditorComponent implements LcFormFieldControl {
       if (!pending) return;
       if (pending.kind === 'toggle') {
         if (items.find((item) => item.id === pending.id)?.active === pending.active) this.pending = null;
+      } else if (pending.kind === 'remove') {
+        // Republié sans l'élément : le focus va à la corbeille voisine, sinon au champ d'ajout. Republié avec : rien ne bouge.
+        this.pending = null;
+        if (items.some((item) => item.id === pending.id)) return;
+        const next = pending.focusOrder.find((id) => items.some((item) => item.id === id));
+        if (next) this.focusCommand(next, 'remove');
+        else this.focusAddInput();
       } else if (items.length > pending.count) {
         this.pending = null;
         this.draft.set('');
@@ -447,6 +512,30 @@ export class LcListEditorComponent implements LcFormFieldControl {
 
   protected requestIcon(row: RowView): void {
     if (!row.blocked) this.iconRequest.emit({ id: row.item.id });
+  }
+
+  /** Retrait : la demande part, et on retient les voisines pour y reporter le focus quand l'application aura republié `items`. */
+  protected onRemove(row: RowView): void {
+    if (row.blocked || row.removeReason) return;
+    const id = row.item.id;
+    const items = this.order();
+    const at = items.findIndex((item) => item.id === id);
+    const hasTrash = (item: LcListEditorItem) => !item.locked;
+    const focusOrder = [...items.slice(at + 1).filter(hasTrash), ...items.slice(0, at).filter(hasTrash).reverse()].map((item) => item.id);
+    if (this.editing()?.id === id) {
+      this.editing.set(null);
+      this.editError.set(null);
+    }
+    if (this.grab()?.id === id) this.grab.set(null);
+    if (this.refocus?.id === id) this.refocus = null;
+    this.pending = { kind: 'remove', id, focusOrder };
+    this.remove.emit({ id });
+  }
+
+  /** Le menu contextuel de l'appui long au toucher ferait avorter le glisser : annulé pour un geste tactile seulement. */
+  protected onContextMenu(event: Event): void {
+    if (this.lastPointerType === 'touch') event.preventDefault(); // la couche n'existe que sur une ligne qui peut glisser
+    this.lastPointerType = ''; // un menu ouvert plus tard au clavier ne doit pas être annulé
   }
 
   protected startEdit(row: RowView): void {

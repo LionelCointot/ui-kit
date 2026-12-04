@@ -1022,11 +1022,14 @@ async function backAfterCreate(reduced) {
   }
 }
 
+// Deux images : une transition de 0,01 ms (mouvement réduit, ex. l'anneau de focus) a alors fini ; une vraie animation de page (centaines de ms) serait encore là.
+const frames = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 async function reduit(width) {
   {
     const { context, page } = await open('/requests', { reducedMotion: 'reduce', viewport: { width, height: 700 } });
     await page.evaluate(() => document.getElementById('l-42').click());
     await page.waitForTimeout(30);
+    await frames(page);
     const first = await state(page);
     check(first.pages === 1 && first.copies === 0 && first.animations === 0, `CA-3 ${width} px mouvement réduit : une page, aucune copie, aucune animation`, JSON.stringify(first));
     check(first.focus.startsWith('H1:Demande'), `CA-3 ${width} px mouvement réduit : focus sur le h1`, first.focus);
@@ -1034,6 +1037,7 @@ async function reduit(width) {
     await page.waitForTimeout(30);
     await page.goBack();
     await page.waitForTimeout(30);
+    await frames(page);
     const last = await state(page);
     check(last.pages === 1 && last.copies === 0 && last.animations === 0, `CA-3 ${width} px mouvement réduit : retour navigateur, une page, aucune animation`, JSON.stringify(last));
     await context.close();

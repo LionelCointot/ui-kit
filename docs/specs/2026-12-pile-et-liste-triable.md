@@ -14,7 +14,7 @@
 - **Décisions prises pendant le cadrage** (utilisateur, 2026-11-29) :
   - jalon J1b ouvert « maintenant », avant J2 ;
   - usage de la pile : bloc « À traiter » (« il y a la place pour 3 lignes mais s'il y en a plus ça va s'empiler sur la 3e ligne ») ;
-  - mécanique : ni A, ni B, ni C ; « il faut pousser ceux du haut et défiler comme un carrousel mais vers le haut » : direction D (`docs/design/explorations/2026-12-pile-de-cartes/d-carrousel-vertical.html`) ;
+  - mécanique : ni A, ni B, ni C ; « il faut pousser ceux du haut et défiler comme un carrousel mais vers le haut » : direction D (`docs/design/explorations/2026-12-pile-de-cartes/d-carrousel-vertical.html` (supprimé le 2026-12-03, voir l'historique git)) ;
   - hauteur du bloc fixe ;
   - pas de glisser à la souris pour la pile (molette, doigt, clavier) ;
   - liste triable : poignée, et au clavier Espace saisit, les flèches déplacent, Espace pose ;
@@ -42,7 +42,7 @@
 - Pile qui boucle (la dernière carte revenant devant la première).
 - Les tuiles de tranche 2 du tableau de bord (jalon J3) : la pile est en place, mais avec 2 tuiles elle reste à plat.
 - Glisser-déposer entre deux listes, ou d'une liste vers ailleurs.
-- Tests visuels par captures (plus tard).
+- Tests visuels par captures (retiré du plan par l'utilisateur le 2026-12-03).
 
 ## 4. Utilisateurs et cas d'usage
 **Utilisateur principal** : la gestionnaire et la responsable du cabinet (tableau de bord), la responsable (Paramétrage).
@@ -97,7 +97,7 @@
   - « Autre » est `locked` et `pinned` ; `move()` devient `moveItemInArray(editable(), from, event.index)` : l'index complet égale celui de `editable()` puisque « Autre » est dernière ; l'API reçoit l'ordre complet comme aujourd'hui.
 
 ### 5.4 Interface
-Direction choisie par l'utilisateur : **D**, `docs/design/explorations/2026-12-pile-de-cartes/d-carrousel-vertical.html`, avec la hauteur fixe. Les directions A, B et C sont dans le même dossier. L'éditeur de liste n'a pas de maquette : comportement décrit en §5.2.
+Direction choisie par l'utilisateur : **D**, `docs/design/explorations/2026-12-pile-de-cartes/d-carrousel-vertical.html` (supprimé le 2026-12-03, voir l'historique git), avec la hauteur fixe. Les directions A, B et C sont dans le même dossier. L'éditeur de liste n'a pas de maquette : comportement décrit en §5.2.
 
 ## 6. Cas limites et gestion des erreurs
 - Cartes ajoutées ou retirées pendant que la pile est avancée : la position est ramenée dans les bornes, et la pile revient à plat si les cartes sont `rows` ou moins.

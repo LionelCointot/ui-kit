@@ -1,6 +1,6 @@
 # Spec : composants et extensions pour un tableau de bord de suivi (K1 à K9)
 
-- **Statut** : Implémentée (tests à écrire par `qa-engineer`)
+- **Statut** : Implémentée (les tests de `tree-table` et de `nav-group` existent)
 - **Date** : 2026-11-11
 - **Source** : demande du projet consommateur (spec « composants et extensions à ajouter au ui-kit », K1 à K9, critères `CA-K…`). Cette page ne reprend que ce qui est livré et les écarts constatés.
 - **Liés** : `2026-11-catalogue-composants.md`, `2026-11-graphiques.md`, `2026-11-socle-tokens-themes.md`, ADR 0002, 0005, 0006
@@ -32,7 +32,7 @@ Libellés ajoutés à `LC_LABELS` (fr, en) : `noValue`, `pagination`, `previousP
 | K2 : aperçu du theme builder | — | la galerie montre aussi `highlight` (`LcThemePreviewSamples.highlight`) | elle énumère `LcThemeColor` |
 | K3 : filtre | ancêtres dépliés | un filtre déplie automatiquement jusqu'à la première bascule de l'utilisateur, puis `expanded` fait foi (un nouveau filtre repart du dépliage automatique) | pas de nœud impossible à replier |
 | K3 : focus | `FocusKeyManager` | focus sur la ligne (un seul arrêt de tabulation) ; le bouton de dépliage est `aria-hidden`, `tabindex=-1` (souris) ; un contrôle focalisable placé dans un gabarit de cellule reste un arrêt de tabulation | motif treegrid à focus de ligne |
-| K3 : performance (CA-K3.5) | rendu < 500 ms | clavier géré par délégation d'évènements sur `tbody` (flèches, Début, Fin calculés sur l'index de la ligne) sans `FocusKeyManager` ni `viewChildren` ; 2 000 lignes : ~145 ms (5 passes à froid, `tools/qa/storybook-browser.mjs perf`) | une requête de vue sur 2 000 lignes coûtait ~1,2 s (collecte O(n²)) ; deux lignes de même `trackBy` gardent la même clé mais un seul arrêt de tabulation (index), avec avertissement en développement |
+| K3 : performance (CA-K3.5) | rendu < 500 ms ; depuis le 2026-12-04, relatif : médiane ≤ 3 × celle d'un clonage de son DOM rendu en `display: none` dans la même page, pire passe < 1 000 ms (`2026-12-mouvement-complements.md`, écarts) | clavier géré par délégation d'évènements sur `tbody` (flèches, Début, Fin calculés sur l'index de la ligne) sans `FocusKeyManager` ni `viewChildren` ; 2 000 lignes : ~145 ms (5 passes à froid, `tools/qa/storybook-browser.mjs perf`) | une requête de vue sur 2 000 lignes coûtait ~1,2 s (collecte O(n²)) ; deux lignes de même `trackBy` gardent la même clé mais un seul arrêt de tabulation (index), avec avertissement en développement |
 | K3 : libellés | `expandRow`, `collapseRow` | retirés de `LC_LABELS` | le bouton de dépliage est `aria-hidden` : l'état est annoncé par `aria-expanded` de la ligne |
 | Graphiques : axe entier | — | `yAxis.format: 'integer'` impose `minInterval: 1` sur l'axe des valeurs (courbes, aires, barres) : pas de graduation 0,2 ou 0,4 | demande de la revue design du dashboard (axes de comptes) ; option générique, sans nouvelle entrée |
 | K4 : `pageChange` | `output` explicite | sortie implicite du `model` `page` | Angular refuse le doublon (NG1054) |

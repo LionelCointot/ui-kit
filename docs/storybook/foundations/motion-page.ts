@@ -305,14 +305,14 @@ class DocTextComponent {
         </tbody>
       </table>
     </div>
-    <pre><code>{{ settingExample }}</code></pre>
+    <pre tabindex="0"><code>{{ settingExample }}</code></pre>
     <h3>Pour les personnes qui utilisent une application</h3>
     <p class="lead">Le kit suit déjà le réglage d’accessibilité du système : quand il est activé, toutes les animations s’arrêtent d’elles-mêmes, sans rien configurer. Où le trouver : iPhone et iPad, Réglages › Accessibilité › Mouvement › Réduire les animations ; Mac, Réglages Système › Accessibilité › Affichage › Réduire les animations ; Windows, Paramètres › Accessibilité › Effets visuels › Effets d’animation (désactivé) ; Android, Paramètres › Accessibilité › Supprimer les animations.</p>
     <h3>Pour voir le résultat pendant le développement</h3>
     <p class="lead">Dans les outils de développement du navigateur, simulez le réglage sans toucher à l’appareil : Chrome et Edge, panneau Rendering, « Emulate CSS media feature prefers-reduced-motion » ; Firefox, onglet Inspecteur, bouton de simulation « prefers-reduced-motion » ; Safari, menu Développement › Options d’accessibilité. Les durées passent à zéro : chaque démonstration de cette page affiche aussitôt son état final.</p>
     <h3>Pour couper le mouvement chez tout le monde</h3>
     <p class="lead">Seulement si votre produit veut couper le mouvement pour tous, quel que soit le réglage du système : mettez les durées à <code>0ms</code> dans le fichier de thème ou dans la feuille de style globale. Les courbes et les distances n’ont pas à changer.</p>
-    <pre><code>{{ offCss }}</code></pre>
+    <pre tabindex="0"><code>{{ offCss }}</code></pre>
 
     <h2>Recettes</h2>
     <p class="lead">Deux gestes que le kit ne fournit pas, écrits avec <code>lcAnimate</code> : il lit la durée et la courbe dans les mêmes réglages que le reste, et ne joue rien quand l’utilisateur a réduit les animations.</p>
@@ -333,7 +333,7 @@ class DocTextComponent {
         </div>
       </section>
     </div>
-    <pre><code>{{ dragCode }}</code></pre>
+    <pre tabindex="0"><code>{{ dragCode }}</code></pre>
   `,
   styles: [
     PAGE_STYLES,

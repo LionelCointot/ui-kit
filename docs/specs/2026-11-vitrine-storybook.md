@@ -1,6 +1,6 @@
 # Spec : Vitrine Storybook publiée sur GitHub Pages
 
-- **Statut** : Implémentée (en vérification)
+- **Statut** : Implémentée, close le 2026-12-03 ; CA-7 retiré par l'utilisateur, CA-8 et CA-9 : écarts écrits au § 13
 - **Auteur** : session principale
 - **Date** : 2026-11-20
 - **ADR liés** : à créer si la décision « Compodoc » ou « page d'accueil séparée » est retenue (§ 12)
@@ -108,7 +108,7 @@ Organisation de Kendo reprise : *Get Started* → catégories → par composant 
 
 ## 6. Cas limites
 - Stories `geo` : appellent les API publiques au chargement de la page publiée ; garder `tags: ['!test']` et un bandeau « données réelles, requêtes vers api.gouv.fr ».
-- Base d'URL GitHub Pages (`/<dépôt>/`) : Storybook statique utilise des chemins relatifs ; à vérifier sur le déploiement réel (CA-7).
+- Base d'URL GitHub Pages (`/<dépôt>/`) : Storybook statique utilise des chemins relatifs ; sans objet depuis le retrait de CA-7 (2026-12-03).
 - Dépôt privé : GitHub Pages sur dépôt privé exige un plan payant ; sinon publier depuis un dépôt public ou rendre le dépôt public (§ 12).
 - Taille du build : `charts` (~563 Kio) chargé seulement sur ses pages (découpage Vite par story).
 
@@ -137,7 +137,7 @@ Organisation de Kendo reprise : *Get Started* → catégories → par composant 
 - [x] CA-4 (`node tools/qa/storybook-controls.mjs` : 60 Playground, 275 contrôles, 0 échec ; contrôles dépendant d'un état déclarés par story) : Chaque page composant a une story *Aire de jeu* ; chaque contrôle qu'elle affiche modifie le rendu (test Playwright).
 - [x] CA-5 (`parameters: fixedExample` sur les exemples figés ; relu par `code-reviewer`, pas d'outil automatique) : Aucune autre story n'affiche de contrôle sans effet (`controls.disable` ou contrôles liés).
 - [x] CA-6 (`docs/storybook/foundations/foundation-pages.ts` lit `baseValues()`) : Pages *Démarrer* et *Fondations* présentes ; les valeurs de tokens sont lues depuis `packages/tokens`, pas recopiées.
-- [ ] CA-7 (workflow et badge livrés ; publication non constatée : Pages à activer, dépôt privé) : Une fusion sur `main` publie le site sur GitHub Pages ; l'URL est dans le `README.md` (badge) ; une PR lance le build sans déployer.
+- [ ] CA-7 (**retiré par décision de l'utilisateur du 2026-12-03 : « Pas besoin »** ; workflow supprimé) : Une fusion sur `main` publie le site sur GitHub Pages ; l'URL est dans le `README.md` (badge) ; une PR lance le build sans déployer.
 - [ ] CA-8 (thème du kit livré ; écart : la bascule de la barre d'outils ne change que l'aperçu) : Thème Storybook aux couleurs du kit, bascule clair / sombre appliquée au manager et à l'aperçu.
 - [ ] CA-9 (non fait : `a11y.test` reste à `todo`, voir § 13) : Addon a11y : aucune violation sérieuse ou critique sur les stories publiques (`a11y.test: 'error'` pour le build public).
 - [x] CA-10 (2026-11-20 : stories 77 fichiers / 441 tests, unitaires 85 fichiers / 1 900 tests, `npm run build` OK) : `npx ng test ui-angular --watch=false` et les tests de stories passent, stories de QA comprises.
@@ -180,7 +180,7 @@ Jalon 1 (T1–T2) : site en ligne, propre, sans QA — quelques heures. Jalon 2 
 - **Mode public** : activé par le nom du script npm (`*:public`, valable sous Windows) ou `STORYBOOK_PUBLIC=1` ; un `ng run …:build-storybook` direct publie la QA.
 - **T3** : une seule direction d'accueil réalisée, pas de maquettes comparées ni de test `novice-user`.
 - **CA-8** : les pages de documentation suivent le thème du système ; la bascule de la barre d'outils ne change que l'aperçu des composants.
-- **CA-9** : non fait. Passer `a11y.test` à `error` demande d'abord de corriger les violations existantes (avertissements visibles dans l'onglet Accessibility).
+- **CA-9** : non fait. Passer `a11y.test` à `error` demande d'abord de corriger les violations existantes (avertissements visibles dans l'onglet Accessibility). **Mesure du 2026-12-04** (`node tools/qa/storybook-browser.mjs axe -`, 601 stories, clair et sombre, Chromium) : 1 189 contrôles verts, 13 en échec sur 7 stories, corrigés (`4e6ec9a`, `387ab6a`) sauf deux limites assumées : la story de test `qa-forms-message-composer--bare`, volontairement sans nom accessible (CA-C13 de la messagerie), et les cases de mois du calendrier (nom lu complet, texte affiché abrégé). `a11y.test` reste à `todo` : le contrôle se fait par cette commande (`tools/qa/README.md`), pas par l'addon. Non vérifié : lecteur d'écran, WebKit.
 - **CA-3** : `lc-chart` (options ECharts brutes) documenté sous `Charts/Custom chart`, ajouté après coup ; `LcConfirmDialogComponent` est documenté par `LcDialogService.confirm()`.
 - **Défauts trouvés et corrigés** : démo Checkbox (`errors` attend `{ message }`), contrôle `themeColor` affiché à tort sur les champs de date et numériques, trois erreurs de type dans les stories (le build Storybook ne vérifie pas les types : `npx tsc -p .storybook/tsconfig.json --noEmit`).
 - **Démo du tableau filtrable** : données de gestion de copropriété gardées (pas de vocabulaire de prêt).

@@ -1,4 +1,4 @@
-// docs/specs/2026-11-messagerie.md (M0, écrit avant le code ; rouge attendu, « en attente du code ») : CA-C1, C5, C10, C12, S6 et architecture, par contrôles statiques.
+// docs/specs/2026-11-messagerie.md (M0) : CA-C1, C5, C10, C12, S6 et architecture, par contrôles statiques.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -20,10 +20,10 @@ const bare = (v) => { let s = v.replace(/\/\*[\s\S]*?\*\//g, ''); for (let p; p 
 test('CA-C10 : tokens du composant (valeurs par défaut de la spec 5.2)', () => {
   const f = path.join(PACKAGE_ROOT, 'src/components/message-composer.tokens.json');
   assert.ok(existsSync(f), 'message-composer.tokens.json absent : en attente du code');
-  // Les tokens de mouvement (shake-duration…) vivent dans components/motion.tokens.json.
+  // Les tokens de mouvement vivent dans components/motion.tokens.json ; la secousse est commune (groupe shake, erreur-de-formulaire CA-3).
   const t = { ...JSON.parse(readFileSync(f, 'utf8'))['message-composer'], ...JSON.parse(readFileSync(path.join(PACKAGE_ROOT, 'src/components/motion.tokens.json'), 'utf8'))['message-composer'] };
   // Le nom CSS fait foi (--lc-sys-border-width-thin) : le chemin DTCG sépare ses segments par des points.
-  const expected = { 'border-style': 'solid', 'border-width': 'sys-border-width-thin', background: 'sys-color-surface-raised', 'shake-distance': 'sys-space-1', 'shake-duration': 'sys-duration-normal' };
+  const expected = { 'border-style': 'solid', 'border-width': 'sys-border-width-thin', background: 'sys-color-surface-raised' };
   for (const [k, v] of Object.entries(expected)) assert.equal(k === 'border-style' ? t?.[k]?.$value : t?.[k]?.$value?.replace(/^\{|\}$/g, '').replaceAll('.', '-'), v, k);
   assert.match(t?.['border-color']?.$value ?? '', /^\{sys\.color\./, 'border-color : repli sys.color.border-strong');
 });

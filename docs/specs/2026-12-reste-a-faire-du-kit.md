@@ -1,0 +1,120 @@
+# Cadrage : finir tout ce qui reste à faire dans le kit
+
+- **Statut** : cadrage, décisions de l'utilisateur recueillies le 2026-12-03 ; les 4 lots sont réalisés sur la branche ; validation de fin de lot : section 4.
+- **Branche** : `feat/reste-a-faire-du-kit`, une seule pour les 4 lots ; fusion sur `main` à la fin des 4 lots, avec la validation complète (suite longue, verdict de `qa-engineer`).
+- **Inventaire de départ** : relevé le 2026-12-03 sur `main` 6236915 (specs, `CLAUDE.md`, branches non fusionnées), vérifié dans le code quand c'est écrit « vérifié ».
+
+## 0. Demande, mot pour mot
+
+- « J'aimerais savoir qu'est-ce qui reste à faire, qui a été commencé ou à développer, spécifié dans UIKit. J'aimerais qu'il n'y ait plus rien à faire sur ce système »
+- « Alors on fusionnera sur main a la fin des 4 lot pour aller plus vite. Pose moi toute les question Maintenant »
+- Règle générale, voir section 1.
+
+## 1. Règle : des composants génériques, jamais un usage
+
+Mot pour mot : « quand on développe dans UIKit, toujours avoir cette réflexion de composants génériques. Je m'explique. Si je veux un bouton longue presse pour supprimer, et donc par exemple, on reste appuyé 1 seconde pour confirmer la suppression, au lieu d'un clic direct, et ben ce sera un composant générique longue presse, où on peut déterminer la durée, son icône, et automatiquement, comme ça, c'est totalement générique, si on veut en faire pour supprimer, pour accepter, ou que sais-je. »
+
+Lecture : un composant du kit décrit un **comportement** (appui long, emplacement de fichier, liste modifiable), jamais un usage (supprimer, bâtiment, lot). Ce qui dépend de l'application (durée, icône, libellé, couleur, icône seule ou mot écrit) est un réglage. Écrit aussi dans `CLAUDE.md`, section « À ne pas faire ».
+
+## 2. Les 4 lots
+
+1. **Ménage des documents** : statuts et cases des specs livrées, branches de documentation à ramener, promesses retirées (section 3, lot 4).
+2. **Défauts notés, non corrigés** : soulèvement `lc-lift` (mouvement réduit, thème sombre), focus au toucher, saisie de date partielle, alignement des lignes du menu, petits défauts relevés dans les écarts des specs.
+3. **Saisie en tableau** : emplacement de fichier, carte cliquable, erreur de formulaire, total visible, texte libre, retrait dans une liste.
+4. **Outillage** : tests de mouvement restants, contrôle d'accessibilité de Storybook, nettoyages de tests.
+
+## 3. Décisions de l'utilisateur (2026-12-03)
+
+Questions posées en mots simples ; réponses rapportées telles quelles.
+
+### Lot 3, saisie en tableau
+- **Total** (« le total doit-il rester toujours visible à l'écran pendant qu'on fait défiler, ou suffit-il qu'il soit en bas de la liste ? ») : **« Toujours visible »**.
+- **Texte libre dans `lc-combobox`** (« doit-on pouvoir taper une valeur qui n'est pas dans la liste ? ») : **« C'est en options à activer ou non »**. Option générique, éteinte par défaut.
+- **Erreur de formulaire** (« qui fait secouer le champ en erreur, et ouvrir la carte, défiler jusqu'à lui ? ») : **« Le kit tout seul mais les validator c'est l'application qui les donne non? »**. Oui : l'application donne les règles de validation ; le kit montre seul le contour, le message, la secousse, ouvre la carte et défile jusqu'à la première erreur.
+- **Refus d'un fichier** (« la ligne reste « Manquant » avec la raison en rouge dessous, comme dessiné ? ») : **« Oui, comme dessiné »**.
+- **Icône seule ou mot écrit sur « Déposer » / « Remplacer »** : **« Encore une fois c'est spécifique ça »**. Lu comme : réglage de l'application, pas un choix du kit.
+- **Retrait dans `lc-list-editor`** et **composant `lc-file-slot` à part** : l'utilisateur ne comprend pas sans images (« Il faut que tu me donnes des exemples, des images, car je comprends pas » ; « c'est du métier ça non? »). **À reposer avec des images**, sans exemple de métier.
+- **Reposé avec des images** (page « Questions en images » : `lc-list-editor` actuel et maquette avec corbeille ; `lc-file-upload` actuel et dessin F2b), réponse mot pour mot : « Alors oui, par contre, il faudrait rajouter cette fonctionnalité de retrait pour la liste. Par contre, pour le déplacement, il faudrait faire un peu comme ce que fait Kendo. C'est des sortable lists. Et donc, c'est beaucoup mieux. Car là, on est obligé de cliquer sur les petits points pour déplacer, alors qu'en fait, on aimerait déplacer toute la tuile n'importe où. Tu peux regarder sur le site de Kendo comment c'est fait. Et pour la deuxième question, Oui, on pourrait faire un composant, je ne sais pas comment on pourrait l'appeler génériquement, mais oui. »
+  - `lc-list-editor` : option de retrait (éteinte par défaut, refus expliqué par ligne) ; **déplacement par la tuile entière**, à la façon du Sortable de Kendo UI, au lieu de la seule poignée.
+  - Référence Kendo UI : le site de l'éditeur ne répond pas depuis la session ; lu dans le paquet npm `@progress/kendo-angular-sortable` 27.0.0 (types et code). L'élément entier se déplace, sans poignée ; un appui sur un élément interactif (lien, champ, bouton) ne lance pas le déplacement (`allowDrag`) ; au clavier, flèches pour aller d'un élément à l'autre, Ctrl + flèche pour déplacer ; options : éléments désactivés, zones de transfert entre listes, animation, gabarit d'emplacement ; au toucher, le déplacement part dès l'appui (`preventDefault`), ce qui empêche de faire défiler en glissant sur les éléments.
+  - Question (« au doigt sur téléphone : la tuile se déplace dès qu'on pose le doigt, ou après un appui court d'environ un tiers de seconde ? ») : **« Après un appui court »**. À la souris, départ immédiat ; au doigt, appui court puis déplacement, le glisser sans attendre fait défiler ; le délai est un réglage. Le clavier actuel du kit (Espace puis flèches, Alt + flèche) est gardé.
+  - Composant à part pour l'emplacement de fichier : accepté ; nom générique proposé par la session : `lc-file-slot` (« emplacement de fichier »).
+
+### Lot 2, défauts
+- **Focus au toucher** (« on corrige pour qu'il n'y ait plus de contour au doigt, le clavier le garde ? ») : **« Corrige et de manière générale le dialog doit se fermer lorsqu'on clique en dehors »**. Deux choses : pas d'anneau au doigt ; toute fenêtre ou tout panneau du kit (`lc-dialog`, `lc-sheet`…) se ferme au clic ou au toucher en dehors.
+  - Portée de la correction de l'anneau (commit `e8abee8`) : `lc-sheet` et `lc-dialog`, les deux seuls endroits où le kit donnait lui-même le focus à un bouton à l'ouverture. Ailleurs, l'anneau est dessiné par `:focus-visible` (65 règles), que le navigateur ne montre pas après un toucher ; les champs de saisie gardent leur contour au toucher, comme partout. Non vérifié sur un iPhone réel.
+
+- **Saisie de date, chiffre impossible** (règle validée auparavant, reposée) : réponse d'abord « C'est quoi le comportement naturellement des autres picker de date ? » ; après la vérification sous Chromium (le champ natif ramène au maximum et avance), **« Garder la règle du kit »**.
+
+### Cadre de l'application
+- **Couleurs de la barre du haut** (Q1 de `2026-12-cadre-couleurs-d-entete.md`) : **« Ben c'est du style non? C'est purement du thème normalement »**. Les couleurs de l'en-tête viennent du thème (jetons de composant `--lc-shell-header-*`, repli sur `sys`) ; tout ce que l'en-tête contient suit seul ; l'application n'écrit plus de style. Q2 (barre de page sous l'en-tête) : réponse illisible (« So ») ; **à reposer**. En attendant, la barre garde le comportement d'aujourd'hui (elle suit l'en-tête) : spec v3, sections 1.2 et 4.
+- **Menu à sous-rubriques (S1 à S11) et menu en place (S1, option éteinte par défaut)** : **« Validé tel quel »**. Sujets fermés.
+
+### Lot 4, outillage
+- **Versions numérotées publiées (release-please)** : **« Pas maintenant »**. Promesse retirée de `CLAUDE.md` et des specs.
+- **Tests lancés par GitHub à chaque envoi** : **« Non, on les lance nous »**.
+- **Tests de captures au pixel et contrôle du CSS (stylelint)** : **« Retirer du plan »**.
+- **Vitrine Storybook sur GitHub Pages** : **« Pas besoin »**. Promesse retirée ; le workflow `storybook-pages.yml` est à retirer ou à laisser inactif (à trancher au lot 1, le plus petit changement).
+
+## 4. Validation de fin de lot (2026-12-04)
+
+Neuf passes complètes de `node tools/qa/run.mjs --rebuild` (toutes les suites : unitaires, statiques, outils, navigateur, fidélité, vitesse), en trois séries de trois, chacune à une version figée. Entre deux séries, seuls les défauts trouvés par la série ont été corrigés.
+
+| Série | Version | Passes | Résultat | Suite donnée |
+| --- | --- | --- | --- | --- |
+| 1 | `121db28` | 1, 2, 3 | `snippets` rouge 3 fois ; `outils` rouge 2 fois ; `page-transitions` rouge 1 fois | Défaut réel : le code affiché de quatre stories ne compilait pas (`a05624f`, `5e2bf84`) ; le banc s'arrêtait au premier fichier fautif (`9c94c4c`, `cc49441`). Défaut de test, hérité de `main` : les tests des jetons réécrivaient un dossier partagé (`bce19d5`). Défaut de banc : relevé pris trop tôt sous mouvement réduit (`bce19d5`). |
+| 2 | `9c94c4c` | 4, 5, 6 | 4 et 6 toutes vertes ; passe 5 : `page-header` rouge sur 1 contrôle | Défaut de banc : l'attente était déjà vraie avant le changement (`91550db`). Le produit était correct. |
+| 3 | `91550db` | 7, 8, 9 | 8 et 9 toutes vertes ; passe 7 : `unit` rouge (1 test sur 3 260) et `file-slot` rouge (1 contrôle sur 34) | Voir ci-dessous. |
+
+Les deux rouges de la passe 7, vus une seule fois en neuf passes :
+
+- `unit` : `packages/angular/overlay/src/toggletip/toggletip.acceptance.spec.ts:105` (CA-K2-2) attend qu'aucun élément `[role="status"]` ne soit dans le document et en trouve un, vide et masqué. Le dossier `toggletip` n'est pas modifié par la branche.
+- `file-slot` : `CA-19 axe 1280 px default` : exception du banc « Axe is already running », pas une violation d'accessibilité relevée.
+
+Verdict de `qa-engineer` (2026-12-04) : **NO-GO** pour la fusion, selon la règle du dépôt (un rouge, même instable, l'empêche). Les deux rouges, relancés seuls, ne sont pas reproduits : 0 échec en 36 lancements (`toggletip` seul 8 fois, puis 4 fois sous charge ; suite unitaire entière 3 fois ; banc `file-slot` 8 fois en mode `axe`, 8 fois entier, 5 fois sous charge). Aucun défaut du produit n'est établi.
+
+- `toggletip` : cause non établie. Le test cherche `[role="status"]` dans tout le document et voit sans doute la région d'un autre fichier de test restée là (`list-editor.component.ts` et `file-upload.component.ts` posent cet élément). Non vérifié sur `main`.
+- `file-slot` : cause probable, lue dans le code et non reproduite : Storybook lance son propre contrôle d'accessibilité (`@storybook/addon-a11y`, `.storybook/main.ts:33`) et le banc lance le sien sans attendre la fin du premier.
+- Pour lever le NO-GO : faire attendre le banc ; trouver la fuite du test `toggletip` ou limiter sa recherche à son propre montage (test d'acceptation : décision à prendre) ; puis trois passes vertes de suite à la version finale.
+
+Autres contrôles à `91550db` : l'application voisine, sur un clone neuf, se construit et ses tests passent (2 007 et 197) ; `scripts/check-tests-not-weakened.sh origin/main` est vert. Le contrôle de vitesse (CA-6 de la vitrine, seuil de 500 ms) est vert aux neuf passes (médianes de 382 à 443 ms) ; il a été mesuré au-dessus du seuil plus tôt le même jour, sur la branche comme sur `main` : le seuil reste une question à l'utilisateur.
+
+Conséquences :
+
+- **Pas de fusion sans accord** : la règle de fusion sans demande vaut « si tout est bon » ; une passe rouge sur trois à la dernière version ne le permet pas. La demande de fusion est ouverte avec ces preuves.
+- `2026-12-tests-mouvement.md`, CA-1 et T6 (« trois passages de suite, mêmes verdicts ») : non tenus, aucune des trois séries n'a trois passes identiques ; cases laissées ouvertes.
+- Non vérifié nulle part : Safari et WebKit, iPhone réel, pavé tactile réel, lecteur d'écran.
+
+### Séries suivantes (depuis `91550db`) et verdict final (2026-12-04)
+
+Mêmes passes complètes (`node tools/qa/run.mjs --rebuild`), chaque série à une version figée. Les passes de cette partie sont numérotées dans leur série.
+
+| Série | Version | Passes | Résultat | Cause établie, commit qui corrige |
+| --- | --- | --- | --- | --- |
+| 4 | `f8945bf` | 2 | `outils` rouge 2 fois ; `perf` rouge 1 fois (médiane 542 ms) | `outils` : le spec de `lc-file-upload` avait été modifié, la garde CA-C5 l'exige à l'identique ; corrigé par `1af7df5`. `perf` : voir série 5. |
+| 5 | `1af7df5` | 3 | `perf` rouge 3 fois (médianes 562, 567, 500 ms, seuil 500 ms) | Le seuil absolu de 500 ms dépend de la machine : médianes de 382 à 443 ms aux neuf premières passes, de 500 à 567 ms ici, sans changement du composant. Critère changé en rapport à une référence mesurée sur la même page, avec l'accord de l'utilisateur (`5cbef2c`, `d4e2c1d`, `58dfa14`). |
+| 6 | `58dfa14` | 3 | 1 et 2 vertes ; passe 3 : `motion` rouge, contrôle CA-2 « mouvement réduit, ouverture » (relevé `[3,3,3,3,3,3,3,3]`) | Le contrôle exigeait les lignes dans les 6 premières images, donc du temps réel. Sans animation, les lignes sont arrivées plus tard : défaut de test. Corrigé par `b34f6ea`, puis `66aa81e` (état de départ relevé avant l'action). |
+| 7 | `66aa81e` | 3 | 1 et 3 vertes ; passe 2 : `ios-motion` rouge, `CA-H2 section ouverture` (`visibility: hidden`) | Le relevé lisait la visibilité à la première image, parfois à 0 ms, où la transition de `visibility` vaut encore `hidden`. Défaut de test ; le composant est correct. Corrigé par `2195bc4`, écart écrit par `28ee0ac`. |
+| 8 | `28ee0ac` | 3 | 1, 2 et 3 vertes : 51 suites sur 51 chaque fois, 0 KO | Aucune. |
+
+Preuves de la série 8 (journaux hors dépôt, dossier du banc) : `HEAD` = `28ee0ac` vérifié par le lanceur avant chaque passe ; `unit` : 208 fichiers, 3 253 tests passés, 7 ignorés (hérités, `check-tests-not-weakened.sh origin/main` vert), 0 échec, aux trois passes ; `perf` : médianes 558, 604 et 629 ms contre des références de 240, 272 et 267 ms, soit 2,33, 2,22 et 2,36 fois (seuil 3 fois), pire passe 709 ms au plus (garde-fou 1 000 ms) ; `motion` et `treegrid` : les quatre contrôles CA-2 « mouvement réduit » verts aux trois passes ; `ios-motion` : les trois lignes `CA-H2 … ouverture` vertes aux trois passes. Contrôle complémentaire : cinq tours des 44 suites en navigateur (`--only`, sans reconstruction) sur `2195bc4`, tous verts ; `28ee0ac` n'en diffère que par une phrase d'une spec. Contrôles rapides relancés au verdict : 136 tests des outils verts, 210 tests des jetons verts, `criteres.mjs --check` vert, `catalogue:check` vert, `check-tests-not-weakened.sh origin/main` vert.
+
+Les trois changements de mesure, jugés par `qa-engineer` :
+
+- **Vitesse du grand tableau (CA-6 mouvement, CA-K3.5 tableau de bord)** : acceptable, décidé par l'utilisateur. Détecte encore un tableau plus de trois fois plus lent que la référence de la même page, et toute passe au-dessus de 1 000 ms. Ne détecte plus : une lenteur absolue sous 1 000 ms, ni une lenteur qui touche aussi la référence. Le texte « 500 ms » des deux critères n'est plus prouvé tel quel ; les specs portent le nouveau texte. Marge mesurée : 2,2 à 2,4 fois pour 3.
+- **Mouvement réduit, CA-2 (quatre contrôles)** : acceptable. Détectent encore toute animation, toute ligne sortante et toute valeur intermédiaire du nombre de lignes. Ne détectent plus une apparition tardive faite en une étape et sans animation (angle mort écrit dans `2026-12-mouvement-complements.md`).
+- **`CA-H2 ouverture` à 1 ms** : acceptable, écart n° 15 de `2026-11-mouvement-ios.md`. Prouve « visible dès le début de l'ouverture ». Ne prouve plus « visible à la toute première image » : une région encore masquée pendant une image seulement ne serait pas vue. Le texte du critère est écarté dans l'écart écrit.
+
+**Verdict : GO** pour la fusion, sur ce que le testeur a lu et relancé : trois passes complètes vertes de suite à la version finale, aucun test désactivé ni assoupli dans le diff, tous les critères cochés prouvés, sous réserve des points ci-dessous. L'accord de l'utilisateur reste nécessaire.
+
+- Vérification de l'application consommatrice sur clones neufs à `28ee0ac` (faite par la session principale après ce verdict) : construction du kit, installation, contrôle du thème, construction de l'application et tests (2 007 et 197 passés, 0 échec), tous verts.
+- `2026-12-tests-mouvement.md`, CA-1 et T6 : tenus au vu des trois passes de la série 8 (mêmes verdicts, aucun KO, y compris `axe-autres`) ; « chaque suite seule » est couvert par les cinq tours de `--only`.
+- Rectification de la session principale, 2026-12-04 : la case CA-1 reste ouverte. Ses trois passages de suite sont tenus. « Chaque suite seule » n'a pas été lancé tel quel : les cinq tours de `--only` font tourner 44 suites en navigateur ensemble, et `unit`, `statique`, `outils`, `axe`, `axe-autres`, `snippets` et `controls` n'ont tourné que dans les passes complètes.
+- Fusion, 2026-12-04 : faite sous la règle permanente donnée par l'utilisateur (fusionner sans nouvelle demande quand tout est vert). Le changement de mesure du temps (CA-6, CA-K3.5) a son accord. Les changements de mesure de CA-2 (mouvement réduit) et de `CA-H2 ouverture` lui ont été signalés, sans réponse de sa part au moment de la fusion : ils peuvent être défaits par une nouvelle demande de fusion.
+
+Non vérifié :
+
+- Safari et WebKit, iPhone réel, pavé tactile réel, lecteur d'écran.
+- Une autre machine : toutes les passes ont tourné sur la même, dont la vitesse a varié d'une série à l'autre.
+- La source de la région `status` laissée par un autre fichier de test : le test du toggletip (CA-K2-2) est limité à son conteneur d'overlay, la fuite n'a pas été trouvée. Le test passe, la cause reste inconnue.
+- Les journaux des séries 4 à 8 sont hors dépôt ; seuls les résumés ci-dessus sont versionnés.

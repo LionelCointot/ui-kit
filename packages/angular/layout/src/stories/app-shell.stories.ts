@@ -2,7 +2,8 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcAvatarComponent, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcInputDirective } from '@lionelcointot/ui-angular/forms';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
 import { LcAppShellComponent, LcPageAsideDirective, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { AppShellTabbarDemoComponent } from './app-shell-tabbar-demo.component';
@@ -305,4 +306,59 @@ export const PageHeader: Story = {
     applicationConfig({ providers: [provideLocationMocks()] }),
   ],
   render: () => ({ template: `<lc-app-shell-page-header-demo />` }),
+};
+
+@Component({
+  selector: 'lc-app-shell-themed-header-demo',
+  imports: [LcAppShellComponent, LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcButtonComponent, LcAvatarComponent, LcInputDirective],
+  template: `
+    <div style="--lc-shell-header-background:#101828;--lc-shell-header-color:#f8fafc;--lc-shell-header-accent:#f59e0b;--lc-shell-header-on-accent:#111827">
+      <lc-app-shell navMode="none">
+        <strong lcShellHeader>Application</strong>
+        <button lcShellHeader lcButton type="button" fillMode="flat" themeColor="neutral">Aide</button>
+        <button lcShellHeader lcButton type="button">Nouveau</button>
+        <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" style="flex:0 1 calc(var(--lc-sys-space-16) * 4);margin-inline-start:auto" />
+        <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" />
+        <ng-template lcPageHeader>
+          <h1 lcPageHeaderTitle>Mon projet</h1>
+          <span lcPageHeaderSubtitle>En cours</span>
+        </ng-template>
+        <p style="padding:16px">Contenu de la page.</p>
+      </lc-app-shell>
+    </div>`,
+})
+class AppShellThemedHeaderDemoComponent {}
+
+const THEMED_HEADER_CODE = `import { Component } from '@angular/core';
+import { LcAvatarComponent, LcButtonComponent } from '@lionelcointot/ui-angular';
+import { LcInputDirective } from '@lionelcointot/ui-angular/forms';
+import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
+
+// In a theme file (*.tokens.json) built by lc-tokens: shell.header-background, shell.header-color, shell.header-accent,
+// shell.header-on-accent (literal colors). Here the same four properties are set on a container.
+@Component({
+  selector: 'app-root',
+  imports: [LcAppShellComponent, LcButtonComponent, LcAvatarComponent, LcInputDirective],
+  template: \`
+    <div style="--lc-shell-header-background:#101828;--lc-shell-header-color:#f8fafc;--lc-shell-header-accent:#f59e0b;--lc-shell-header-on-accent:#111827">
+      <lc-app-shell navMode="none">
+        <strong lcShellHeader>Application</strong>
+        <button lcShellHeader lcButton type="button" fillMode="flat" themeColor="neutral">Aide</button>
+        <button lcShellHeader lcButton type="button">Nouveau</button>
+        <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" style="flex:0 1 calc(var(--lc-sys-space-16) * 4);margin-inline-start:auto" />
+        <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" />
+      </lc-app-shell>
+    </div>\`,
+})
+export class AppComponent {}`;
+
+/**
+ * Header colors given by the theme: `--lc-shell-header-background`, `--lc-shell-header-color` (its presence turns the local color scope on), `--lc-shell-header-accent` and `--lc-shell-header-on-accent`.
+ * Text, flat and filled buttons, the editable field, the avatar and the page bar stay readable on the dark header; `lc-tokens check` verifies the text contrast.
+ */
+export const ThemedHeader: Story = {
+  name: 'Themed header',
+  parameters: { ...fixedExample, docs: { source: { code: THEMED_HEADER_CODE } } },
+  decorators: [moduleMetadata({ imports: [AppShellThemedHeaderDemoComponent] })],
+  render: () => ({ template: `<lc-app-shell-themed-header-demo />` }),
 };

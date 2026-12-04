@@ -265,6 +265,16 @@ export const Disabled: Story = {
   }),
 };
 
+/** `unavailable` says why a step cannot be opened yet: the text replaces "Facultative" under the name and is read after the name. */
+export const UnavailableStep: Story = {
+  name: 'Unavailable step',
+  parameters: fixedExample,
+  render: () => ({
+    props: { steps: stepsAt(1).map((step, index) => (index === 3 ? { ...step, unavailable: 'Bientôt' } : step)) },
+    template: `<lc-stepper ariaLabel="Progression du parcours" [steps]="steps" />`,
+  }),
+};
+
 /** On display the bars are drawn one after the other and the bullets pop in; "Suivant" draws only the bar reached and pops the new bullet, "Précédent" plays nothing. `directionChange` gives the direction. */
 export const Animation: Story = {
   ...fixed(`<lc-stepper-nav-demo />`),

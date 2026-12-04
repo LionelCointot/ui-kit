@@ -1,0 +1,28 @@
+/* Feuille de contournement d'une application qui redéfinit elle-même les rôles `sys` sur l'en-tête (CA-2, spec 2026-12-cadre-couleurs-d-entete).
+   Chargée après `ui-angular.css`. Noms génériques, valeurs de démonstration. */
+html:not([data-theme]),
+html[data-theme] {
+  --qa-hdr-fill: #101828;
+  --qa-hdr-text: #f8fafc;
+  --qa-hdr-accent: #f59e0b;
+  --qa-hdr-on-accent: #111827;
+}
+
+.lc-shell__header,
+.lc-shell__page-bar--top {
+  --lc-sys-color-surface-raised: var(--qa-hdr-fill);
+  --lc-sys-color-surface: var(--qa-hdr-fill);
+  --lc-sys-color-surface-sunken: color-mix(in srgb, var(--qa-hdr-fill), var(--qa-hdr-text) 12%);
+  --lc-sys-color-on-surface: var(--qa-hdr-text);
+  --lc-sys-color-on-surface-muted: color-mix(in srgb, var(--qa-hdr-text), var(--qa-hdr-fill) 15%);
+  --lc-sys-color-on-surface-subtle: color-mix(in srgb, var(--qa-hdr-text), var(--qa-hdr-fill) 30%);
+  --lc-sys-color-border: color-mix(in srgb, var(--qa-hdr-fill), var(--qa-hdr-text) 25%);
+  --lc-sys-color-line: color-mix(in srgb, var(--qa-hdr-fill), var(--qa-hdr-text) 25%);
+  --lc-sys-color-border-strong: color-mix(in srgb, var(--qa-hdr-fill), var(--qa-hdr-text) 65%);
+  --lc-sys-color-primary: var(--qa-hdr-accent);
+  --lc-sys-color-on-primary: var(--qa-hdr-on-accent);
+  --lc-sys-color-primary-container: var(--qa-hdr-accent);
+  --lc-sys-color-on-primary-container: var(--qa-hdr-on-accent);
+  --lc-sys-color-focus-ring: var(--qa-hdr-text);
+  color: var(--qa-hdr-text);
+}

@@ -4,10 +4,11 @@ import {
   linkedSignal, model, output, signal, untracked, viewChild,
 } from '@angular/core';
 import {
-  LC_LABELS, LC_MOTION_MAX_ROWS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState, lcPrefersReducedMotion,
+  LC_LABELS, LC_MOTION_MAX_ROWS, LC_REVEAL_ERROR, type LcRevealErrorDetail, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, lcDataState, lcPrefersReducedMotion,
 } from '@lionelcointot/ui-angular';
 import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective } from './card.directives';
 import { LcCellDirective } from './cell.directive';
+import { LcTableFooterDirective } from './table-footer.directive';
 import {
   LC_TABLE_MAX_ROWS, LcSort, LcTableColumn, LcTableGrouping, LcTableSelectable, buildTableModel, nextSort,
 } from './table-model';
@@ -27,6 +28,7 @@ let nextId = 0;
  * en cartes et reste le nom du contrôle, masqué à l'œil, en tableau ; sans `lc-form-field`, un champ en erreur ne peut pas se signaler par le contour de la carte et reste sans libellé en cartes.
  * Une carte qui contient un `[aria-invalid='true']` prend un contour d'erreur et la mention « à corriger » dans le nom de son bouton. `groupBy` et `footer` sont ignorés en cartes (avertissement
  * en développement) ; tri, cases à cocher et colonnes collantes ne se voient et ne se manient qu'en tableau (leurs réglages sont gardés en cartes).
+ * Pied libre : `<ng-template lcTableFooter>` est rendu sous la boîte qui défile, en tableau comme en cartes et dans tous les états ; `stickyFooter` le garde visible au bas de la page.
  * Espacement horizontal des cellules : variable CSS `--lc-table-cell-padding-inline` (défaut `space-4`, `space-3` en `compact`), à poser sur `lc-table` ou un ancêtre.
  */
 @Component({
@@ -177,6 +179,11 @@ let nextId = 0;
         }
       </table>
     </div>
+    @if (freeFooter(); as free) {
+      <div class="lc-table__footer">
+        <ng-container [ngTemplateOutlet]="free.template" />
+      </div>
+    }
     @if (selectSettings()) {
       @if (selectSettings()?.selectAllHint; as hint) {
         <p class="lc-table__notice" [class.lc-table__select-hint]="cards()" [id]="hintId">{{ hint }}</p>
@@ -193,6 +200,7 @@ let nextId = 0;
     class: 'lc-table',
     '[class.lc-table--cards]': 'cards()',
     '[class.lc-table--sticky-header]': 'stickyHeader()',
+    '[class.lc-table--sticky-footer]': 'stickyFooter()',
     '[class.lc-table--selectable]': 'selectSettings()',
     '[class.lc-table--compact]': "density() === 'compact'",
     '[class.lc-table--stale]': 'reloading()',
@@ -224,6 +232,12 @@ export class LcTableComponent<T> {
   /** `client` (défaut) : le tableau trie `data` selon `sort`. `external` : il n'émet que le tri demandé (tri fait par le serveur) et affiche `data` dans son ordre. */
   readonly sortMode = input<'client' | 'external'>('client');
   readonly stickyHeader = input(false, { transform: booleanAttribute });
+  /**
+   * Pied libre (`lcTableFooter`) toujours visible : il colle au bas de la zone qui défile de la page tant que le tableau est à l'écran, au-dessus de la barre d'onglets de `lc-app-shell`
+   * (`--lc-shell-tabbar-space`) et de la zone sûre. Sans effet sur le pied par colonnes `footer`, qui ne colle jamais. Limite : un ancêtre de `lc-table` à `overflow` autre que `visible`
+   * (carte, dialogue, volet) devient la zone de collage, ou le pied se comporte comme un pied normal. Pour un contenu qui change, poser `role="status"` dans le gabarit.
+   */
+  readonly stickyFooter = input(false, { transform: booleanAttribute });
   readonly density = input<'comfortable' | 'compact'>('comfortable');
   /** Texte de l'état vide (défaut ou chaîne vide : `LC_LABELS.noData`). */
   readonly emptyMessage = input<string>();
@@ -301,6 +315,7 @@ export class LcTableComponent<T> {
   private readonly followPresentation = effect((onCleanup) => {
     if (this.cards() && typeof ResizeObserver !== 'undefined') onCleanup(followCardsPresentation(this.host));
   });
+  protected readonly freeFooter = contentChild(LcTableFooterDirective);
   protected readonly cardTitle = contentChild(LcCardTitleDirective);
   protected readonly cardSummary = contentChild(LcCardSummaryDirective);
   private readonly cardActions = contentChildren(LcCardActionDirective);
@@ -358,6 +373,19 @@ export class LcTableComponent<T> {
     this.collapsedRows.set(this.allCollapsed() ? new Set() : new Set(this.dataKeys()));
   }
 
+  /** Erreur de formulaire dans une ligne repliée : en présentation cartes seulement (le bouton de repli n'est visible que là), la ligne se déplie. L'événement continue de monter. */
+  private revealRow(event: CustomEvent<LcRevealErrorDetail>): void {
+    const row = (event.target as Element).closest<HTMLElement>('tr.lc-table__row');
+    if (!this.cards() || !row?.querySelector('.lc-table__card-toggle')?.checkVisibility()) return;
+    const rows = Array.from(this.body().nativeElement.querySelectorAll(':scope > tr.lc-table__row:not(.lc-leave)'));
+    const key = this.renderedKeys[rows.indexOf(row)];
+    if (!this.collapsedRows().has(key)) return;
+    const next = new Set(this.collapsedRows());
+    next.delete(key);
+    this.collapsedRows.set(next);
+    event.detail.opened = true;
+  }
+
   protected toggleCollapsed(row: T): void {
     const key = this.trackBy()(row);
     const next = new Set(this.collapsedRows());
@@ -409,6 +437,7 @@ export class LcTableComponent<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    this.host.addEventListener(LC_REVEAL_ERROR, (event) => this.revealRow(event as CustomEvent<LcRevealErrorDetail>));
     afterNextRender(() => trackStickyStartSize(this.host, destroyRef));
     // Deux images : la première rend le premier rendu, la seconde est la première où l'on peut animer. Sans `cards` (ou activé plus tard), rien à attendre.
     afterNextRender(() => {

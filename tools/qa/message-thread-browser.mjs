@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
+import { axeRun } from './axe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -383,25 +384,33 @@ async function motion() {
   await withCtx('desk', async (c) => {
     const page = await open(c);
     await patch(page, { height: 300 }); await put(page, FIVE.map(long));
-    const r = await page.evaluate(async ({ m6, m7 }) => {
-      const log = Q.log(); log.scrollTop = log.scrollHeight; await Q.raf();
-      window.__thread.add([m6]); await Q.until(() => Q.bubbles().length === 6);
-      await new Promise((r) => setTimeout(r, 100));
-      const A = Q.enter(Q.bubble(6)); const same = A?.a;
-      document.getAnimations().forEach((a) => a.pause()); await Promise.all(document.getAnimations().map((a) => a.ready));
-      const ct = same?.currentTime; const before = Object.fromEntries(Q.nums().map((n) => [n, Q.R(Q.bubble(n)).bottom]));
-      const known = new Set(document.getAnimations());
-      window.__thread.add([m7]); await Q.until(() => Q.bubbles().length === 7);
-      document.getAnimations().filter((a) => !known.has(a)).forEach((a) => { a.pause(); a.currentTime = 0; });
-      const B = Q.enter(Q.bubble(6));
-      const jumps = Object.keys(before).filter((n) => Math.abs(Q.R(Q.bubble(n)).bottom - before[n]) > Q.px('--lc-message-thread-bubble-gap')).map((n) => [n, Q.R(Q.bubble(n)).bottom - before[n]]);
-      const hole = Q.R(Q.bubble(7)).top - Q.R(Q.bubble(6)).bottom;
-      const out = { still: !!same && B?.a === same && same.playState !== 'idle' && Math.abs(same.currentTime - ct) < 1, jumps, hole, ct, now: same?.currentTime };
-      document.getAnimations().forEach((a) => a.play()); await Q.settle();
-      return out;
-    }, { m6: long(me(6, { s: 6 })), m7: long(me(7, { s: 7 })) });
+    // Instants de l'entrée du premier où arrive le second : le saut dépend de l'échelle de l'entrée à cet instant (≈ 0,7 px à 100 ms, 12 px à 60 ms avant correctif), donc on les fige un par un plutôt que de compter sur une attente réelle de 100 ms (± gigue).
+    const runs = [];
+    for (const [i, at] of [60, 100, 150, 200].entries()) {
+      const n = 6 + 2 * i; // chaque instant ajoute sa paire de messages à la suite des précédents
+      runs.push({ at, ...await page.evaluate(async ({ m6, m7, at, n }) => {
+        await Q.settle();
+        const log = Q.log(); log.scrollTop = log.scrollHeight; await Q.raf();
+        window.__thread.add([m6]); await Q.until(() => Q.bubbles().length === n);
+        const A = Q.enter(Q.bubble(n)); const same = A?.a;
+        document.getAnimations().forEach((a) => a.pause()); await Promise.all(document.getAnimations().map((a) => a.ready));
+        if (same) same.currentTime = at;
+        const ct = same?.currentTime; const before = Object.fromEntries(Q.nums().map((n) => [n, Q.R(Q.bubble(n)).bottom]));
+        const known = new Set(document.getAnimations());
+        window.__thread.add([m7]); await Q.until(() => Q.bubbles().length === n + 1);
+        // Glissements nés avec le second message, figés à t = 0 : le saut des bulles déjà affichées y est maximal ; le mouvement propre de l'entrée, en pause, n'entre pas dans la mesure.
+        document.getAnimations().filter((a) => !known.has(a)).forEach((a) => { a.pause(); a.currentTime = 0; });
+        const B = Q.enter(Q.bubble(n));
+        const jumps = Object.keys(before).filter((n) => Math.abs(Q.R(Q.bubble(n)).bottom - before[n]) > 1).map((n) => [n, Q.R(Q.bubble(n)).bottom - before[n]]);
+        const hole = Q.R(Q.bubble(n + 1)).top - Q.R(Q.bubble(n)).bottom;
+        const out = { still: !!same && B?.a === same && same.playState !== 'idle' && Math.abs(same.currentTime - ct) < 1, jumps, hole, ct, now: same?.currentTime };
+        document.getAnimations().forEach((a) => a.play()); await Q.settle();
+        return out;
+      }, { m6: long(me(n, { s: n })), m7: long(me(n + 1, { s: n + 1 })), at, n }) });
+    }
+    const r = { still: runs.every((x) => x.still), jumps: runs.flatMap((x) => x.jumps.map((j) => [x.at, ...j])), hole: Math.max(...runs.map((x) => x.hole)), runs };
     check('CA-T13 un second message 100 ms après le premier ne relance pas l\'entrée du premier (même animation, même avancement)', r.still, JSON.stringify(r));
-    check('CA-T13 ni saut des bulles déjà affichées (moins d\'une bubble-gap : l\'entrée en cours et le glissement se composent à 1 px près), ni trou positif à l\'arrivée du second', r.jumps.length === 0 && r.hole <= 0, JSON.stringify(r));
+    check('CA-T13 ni saut des bulles déjà affichées (± 1 px, l\'entrée du premier en cours à 60, 100, 150 et 200 ms), ni trou positif à l\'arrivée du second', r.jumps.length === 0 && r.hole <= 0, JSON.stringify(r));
 
     const batch = (n) => page.evaluate(async (add) => {
       await Q.settle(); const prev = Q.bubbles().length; window.__thread.add(add); await Q.until(() => Q.bubbles().length === prev + add.length);
@@ -501,7 +510,8 @@ async function axe() {
     try {
       const page = await open(c, ACC, { theme }); await patch(page, { height: null }); await put(page, TWELVE); await page.waitForTimeout(300);
       await page.addScriptTag({ content: axeSource });
-      const res = await page.evaluate(async () => { const run = await window.axe.run(document.querySelector('#storybook-root'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] }, resultTypes: ['violations'] }); const l = Q.log(); return { v: run.violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length, t: x.nodes[0]?.target?.join(' ') })), role: l?.getAttribute('role'), name: (l?.getAttribute('aria-label') ?? l?.getAttribute('aria-labelledby') ?? '').trim(), scroll: document.documentElement.scrollWidth <= innerWidth, n: Q.bubbles().length }; });
+      const v = await axeRun(page, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] }, resultTypes: ['violations'] });
+      const res = await page.evaluate((v) => { const l = Q.log(); return { v, role: l?.getAttribute('role'), name: (l?.getAttribute('aria-label') ?? l?.getAttribute('aria-labelledby') ?? '').trim(), scroll: document.documentElement.scrollWidth <= innerWidth, n: Q.bubbles().length }; }, v);
       check(`CA-T11 axe ${w} px ${theme.padEnd(7)} : aucune violation, role="log" nommé, aucune erreur`, res.v.length === 0 && res.role === 'log' && res.name.length > 0 && res.scroll && res.n >= 9 && page.errors.length === 0, JSON.stringify({ ...res, errors: page.errors }));
     } catch (e) { check(`CA-T11 axe ${w} px ${theme} : exception`, false, String(e.message).split('\n')[0]); } finally { await c.close(); }
   }

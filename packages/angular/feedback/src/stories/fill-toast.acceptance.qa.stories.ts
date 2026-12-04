@@ -19,7 +19,7 @@ import { LcProgressBarComponent, LcToastOutletComponent, LcToastService } from '
       <lc-progress-bar id="qa-bar-1" [value]="50" label="Barre 1" />
       <lc-progress-bar id="qa-bar-2" [value]="20" label="Barre 2" />
       <lc-progress-bar id="qa-bar-indeterminate" [value]="null" label="Indéterminée" />
-      <lc-timeline-bar id="qa-timeline" [segments]="segments" description="Deux phases." />
+      <lc-timeline-bar id="qa-timeline" [segments]="segments" label="Frise QA" description="Deux phases." />
       <lc-file-upload id="qa-upload" [items]="items" ariaLabel="Pièces jointes" />
       <lc-message-composer id="qa-composer" [items]="items" ariaLabel="Votre message" />
       <button lcButton id="qa-toast" type="button" (click)="show()">Toast</button>

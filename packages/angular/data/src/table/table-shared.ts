@@ -42,7 +42,6 @@ export function cellText<T>(
 /**
  * Sous 600 px, mesure la 1re colonne de données (la 2e avec `selectable`, une de plus avec `cards`) et pose sa largeur en `--lc-table-sticky-start-size` sur l'hôte :
  * le calage horizontal s'arrête contre elle, quelle que soit sa largeur. Au-delà de 600 px, rien n'est observé.
- * shortcut: la cellule observée n'est pas re-choisie si `selectable` change sous 600 px ; à lever si ce cas apparaît.
  */
 export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef): void {
   if (typeof ResizeObserver === 'undefined' || typeof matchMedia !== 'function') return;
@@ -55,14 +54,20 @@ export function trackStickyStartSize(host: HTMLElement, destroyRef: DestroyRef):
     const size = cell()?.getBoundingClientRect().width;
     if (size) host.style.setProperty(token, `${size}px`);
   });
+  let observed: HTMLElement | null = null;
   const sync = () => {
-    observer.disconnect();
     const target = narrow.matches ? cell() : null;
+    if (target === observed) return;
+    observer.disconnect();
+    observed = target;
     if (target) observer.observe(target);
     else host.style.removeProperty(token);
   };
   narrow.addEventListener('change', sync);
-  destroyRef.onDestroy(() => { observer.disconnect(); narrow.removeEventListener('change', sync); });
+  // `selectable` et `cards` changent la colonne qui compte : la cellule est re-choisie quand la classe de l'hôte change.
+  const classes = new MutationObserver(sync);
+  classes.observe(host, { attributes: true, attributeFilter: ['class'] });
+  destroyRef.onDestroy(() => { observer.disconnect(); classes.disconnect(); narrow.removeEventListener('change', sync); });
   sync();
 }
 

@@ -1,6 +1,6 @@
 # Spec : dépôt de fichiers, liste modifiable et icônes pour un suivi de demandes (K1, K9, K11)
 
-- **Statut** : Validée (demande du projet consommateur copro-ticket, deuxième tranche, 2026-11-16)
+- **Statut** : Implémentée (demande du projet consommateur copro-ticket, deuxième tranche, 2026-11-16)
 - **Date** : 2026-11-16
 - **Source** : brief de design de la deuxième tranche de copro-ticket, section « Besoins du ui-kit » (entrées K1, K9 et K11 ; les autres entrées K ne font pas partie de ce lot)
 - **Liés** : `2026-11-composants-suivi-de-demandes.md` (premier lot), `2026-11-catalogue-composants.md`, `DESIGN.md`
@@ -72,21 +72,21 @@ Référence : les écrans du brief (bloc de dépôt de photos ; réglages d'une 
 - Visuel : captures des stories dans les deux thèmes, à 360 et 320 px.
 
 ## 10. Critères d'acceptation
-- [ ] CA-L2-1 : `image-off` et `circle-off` sont dans le registre par défaut, s'affichent par `lc-icon`, et viennent de la même source et de la même version que les autres (Lucide, `lucide-static`).
-- [ ] CA-L2-2 : `lc-file-upload` n'effectue aucun appel réseau et ne crée ni ne révoque d'adresse d'objet ; il n'importe aucun autre point d'entrée.
-- [ ] CA-L2-3 : le bouton ouvre le sélecteur natif (`accept` et `multiple` transmis) ; un dépôt à la souris donne le même résultat ; `filesAdded` n'émet que des fichiers de type accepté et dans la limite de `maxFiles` (un seul fichier par choix sans `multiple`).
-- [ ] CA-L2-4 : `rejected` émet chaque fichier refusé avec la raison `type` ou `count` ; rien n'est émis quand tout est accepté.
-- [ ] CA-L2-5 : au maximum atteint, le bouton porte `aria-disabled="true"` (il reste atteignable au clavier), un texte visible le dit, il est relié au bouton par `aria-describedby` et annoncé ; ni le sélecteur ni un dépôt n'ajoutent de fichier.
-- [ ] CA-L2-6 : chaque ligne montre un aperçu (ou une icône), le nom (passe à la ligne, jamais coupé), la taille lisible dans la langue des libellés, et selon l'état : en attente, barre de progression avec `aria-valuenow` (indéterminée sans valeur), terminé, ou message d'erreur.
-- [ ] CA-L2-7 : « Retirer » (nom accessible « Retirer {nom} ») et, en erreur, « Réessayer » émettent `remove` et `retry` avec l'identifiant de la ligne ; le composant ne modifie jamais `items`.
-- [ ] CA-L2-8 : tout se fait au clavier ; la progression est annoncée au début et à la fin, jamais à chaque pourcentage ; une erreur est annoncée (`role="alert"`) ; après un retrait, le focus va à la ligne suivante, sinon à la précédente, sinon au bouton de choix.
-- [ ] CA-L2-9 : dans `lc-form-field`, le libellé nomme le groupe, l'aide et l'erreur sont reliées par `aria-describedby`, un clic sur le libellé met le focus sur le bouton de choix ; hors du champ, `ariaLabel` nomme le groupe.
-- [ ] CA-L2-10 : tokens `--lc-file-upload-*` avec repli sur `--lc-sys-*`, aucune valeur en dur, deux thèmes ; libellés par `LC_LABELS` (français et anglais) ; aucune dépendance ajoutée.
-- [ ] CA-L2-11 : à 360 px et à 320 px, aucun défilement horizontal, cibles de 44 px.
-- [ ] CA-L2-12 : `lc-list-editor` (V2) : ajout, renommage (Entrée valide, Échap annule et rend le focus à « Renommer »), déplacement par boutons (inertes aux extrémités) et par Alt + flèche haut ou bas, activation ; ligne protégée ni renommable ni désactivable mais réordonnable, avec sa raison ; interrupteur inerte sur le dernier élément actif (`minActive`, les protégés comptent) avec sa raison ; erreurs détectées (vide, trop long, doublon) sans émission, erreurs de l'application par ligne et sous le champ d'ajout ; `modified` ; états occupé, désactivé et vide ; tout sort en événements, le composant ne modifie jamais `items`.
-- [ ] CA-L2-14 : `lc-list-editor` : chaque commande est nommée avec le libellé de sa ligne ; après un déplacement, le focus suit la commande dans la nouvelle ligne et la position est annoncée ; après un ajout, le focus reste au champ d'ajout, qui est vidé quand l'élément apparaît, et l'ajout est annoncé ; dans `lc-form-field`, le libellé nomme le groupe ; utilisable à 360 et 320 px sans défilement horizontal, cibles de 44 px.
-- [ ] CA-L2-15 : retouches de `lc-file-upload` (V2) : 999 999 octets s'affichent « 1 Mo » (passage à l'unité supérieure quand l'arrondi atteint 1 000), jamais de décimale nulle (« 2 Mo ») ; le nom passe à la ligne, jamais coupé, sans `title` (écart du 2026-11-20, voir « Écarts constatés »).
-- [ ] CA-L2-13 : chaque composant a ses stories ; `npx ng test ui-angular --watch=false`, `npm run build` et `npm run build-storybook` réussissent ; aucun vocabulaire métier.
+- [x] CA-L2-1 : `image-off` et `circle-off` sont dans le registre par défaut, s'affichent par `lc-icon`, et viennent de la même source et de la même version que les autres (Lucide, `lucide-static`).
+- [x] CA-L2-2 : `lc-file-upload` n'effectue aucun appel réseau et ne crée ni ne révoque d'adresse d'objet ; il n'importe aucun autre point d'entrée.
+- [x] CA-L2-3 : le bouton ouvre le sélecteur natif (`accept` et `multiple` transmis) ; un dépôt à la souris donne le même résultat ; `filesAdded` n'émet que des fichiers de type accepté et dans la limite de `maxFiles` (un seul fichier par choix sans `multiple`).
+- [x] CA-L2-4 : `rejected` émet chaque fichier refusé avec la raison `type` ou `count` ; rien n'est émis quand tout est accepté.
+- [x] CA-L2-5 : au maximum atteint, le bouton porte `aria-disabled="true"` (il reste atteignable au clavier), un texte visible le dit, il est relié au bouton par `aria-describedby` et annoncé ; ni le sélecteur ni un dépôt n'ajoutent de fichier.
+- [x] CA-L2-6 : chaque ligne montre un aperçu (ou une icône), le nom (passe à la ligne, jamais coupé), la taille lisible dans la langue des libellés, et selon l'état : en attente, barre de progression avec `aria-valuenow` (indéterminée sans valeur), terminé, ou message d'erreur.
+- [x] CA-L2-7 : « Retirer » (nom accessible « Retirer {nom} ») et, en erreur, « Réessayer » émettent `remove` et `retry` avec l'identifiant de la ligne ; le composant ne modifie jamais `items`.
+- [x] CA-L2-8 : tout se fait au clavier ; la progression est annoncée au début et à la fin, jamais à chaque pourcentage ; une erreur est annoncée (`role="alert"`) ; après un retrait, le focus va à la ligne suivante, sinon à la précédente, sinon au bouton de choix.
+- [x] CA-L2-9 : dans `lc-form-field`, le libellé nomme le groupe, l'aide et l'erreur sont reliées par `aria-describedby`, un clic sur le libellé met le focus sur le bouton de choix ; hors du champ, `ariaLabel` nomme le groupe.
+- [x] CA-L2-10 : tokens `--lc-file-upload-*` avec repli sur `--lc-sys-*`, aucune valeur en dur, deux thèmes ; libellés par `LC_LABELS` (français et anglais) ; aucune dépendance ajoutée.
+- [x] CA-L2-11 : à 360 px et à 320 px, aucun défilement horizontal, cibles de 44 px.
+- [x] CA-L2-12 : `lc-list-editor` (V2) : ajout, renommage (Entrée valide, Échap annule et rend le focus à « Renommer »), déplacement par boutons (inertes aux extrémités) et par Alt + flèche haut ou bas, activation ; ligne protégée ni renommable ni désactivable mais réordonnable, avec sa raison ; interrupteur inerte sur le dernier élément actif (`minActive`, les protégés comptent) avec sa raison ; erreurs détectées (vide, trop long, doublon) sans émission, erreurs de l'application par ligne et sous le champ d'ajout ; `modified` ; états occupé, désactivé et vide ; tout sort en événements, le composant ne modifie jamais `items`.
+- [x] CA-L2-14 : `lc-list-editor` : chaque commande est nommée avec le libellé de sa ligne ; après un déplacement, le focus suit la commande dans la nouvelle ligne et la position est annoncée ; après un ajout, le focus reste au champ d'ajout, qui est vidé quand l'élément apparaît, et l'ajout est annoncé ; dans `lc-form-field`, le libellé nomme le groupe ; utilisable à 360 et 320 px sans défilement horizontal, cibles de 44 px.
+- [x] CA-L2-15 : retouches de `lc-file-upload` (V2) : 999 999 octets s'affichent « 1 Mo » (passage à l'unité supérieure quand l'arrondi atteint 1 000), jamais de décimale nulle (« 2 Mo ») ; le nom passe à la ligne, jamais coupé, sans `title` (écart du 2026-11-20, voir « Écarts constatés »).
+- [x] CA-L2-13 : chaque composant a ses stories ; `npx ng test ui-angular --watch=false`, `npm run build` et `npm run build-storybook` réussissent ; aucun vocabulaire métier.
 
 ## 11. Découpage en tâches
 - [x] V1 : icônes (K11) et dépôt de fichiers (K1), stories, documentation (M, couvre CA-L2-1 à CA-L2-11, CA-L2-13 pour V1 ; tests écrits ensuite par la QA)

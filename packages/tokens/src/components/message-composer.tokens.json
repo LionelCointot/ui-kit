@@ -33,10 +33,6 @@
       "$value": "1.75rem",
       "$type": "dimension"
     },
-    "shake-distance": {
-      "$value": "{sys.space.1}",
-      "$type": "dimension"
-    },
     "enter-scale": {
       "$description": "Scale an attachment thumbnail starts from when it fades in (unitless number).",
       "$value": "0.96",

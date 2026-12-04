@@ -1,6 +1,6 @@
 # Spec : composants d'un parcours guidé (choix en cartes, étapes, barre de durées, action par ligne)
 
-- **Statut** : Validée
+- **Statut** : Implémentée
 - **Auteur** : `senior-developer` (brouillon tiré du brief du projet consommateur)
 - **Date** : 2026-11-12
 - **Source** : `finance-rent-vs-buy/docs/design/2026-11-parcours-guide-shape.md` §5 à §8 (validé, non modifié) ; tâche T3 de `finance-rent-vs-buy/docs/specs/2026-11-parcours-guide-debutant.md`
@@ -42,22 +42,22 @@ Brief du designer (§5 à §8) appliqué tel quel ; pas de nouvelle direction vi
 Unitaires de chaque composant (rendu, états, sorties, ARIA) ; axe Storybook en clair et en sombre.
 
 ## 10. Critères d'acceptation
-- [ ] CA-1 : `lc-choice-card` enveloppe un `input[lcRadio]` ; le nom accessible du radio est le titre, sa description est la description ; la valeur et l'état restent sur le radio ; carte entière cliquable (≥ 44 px).
-- [ ] CA-2 : la carte sélectionnée se distingue sans la couleur seule (bord 2 px et point du radio) ; focus visible sur la carte ; états désactivé et invalide rendus.
-- [ ] CA-3 : `lc-stepper` rend un `nav[aria-label]` et un `ol` ; l'étape en cours porte `aria-current="step"` ; seules les étapes faites sont des boutons (nom « Revenir à : {nom} ») ; `stepSelect` émet l'id d'une étape faite et jamais d'une autre.
-- [ ] CA-4 : sous 768 px (ou `compact` vrai) le fil affiche « Étape n sur N : nom » et masque la liste ; au-delà, la liste complète.
-- [ ] CA-5 : `lc-timeline-bar` dessine un segment par poids > 0, de largeur proportionnelle ; un poids nul n'est pas dessiné ; un même `colorSlot` peut revenir.
-- [ ] CA-6 : chaque segment a une couleur de rôle (`--lc-sys-chart-categorical-N`) et un motif (plein ou rayé) ; la légende reprend le repère de forme et le libellé ; les segments sous `minLabelShare` ne figurent pas dans la légende.
-- [ ] CA-7 : la barre est `role="img"` avec `description` pour nom ; `startLabel` et `endLabel` s'affichent aux extrémités ; `loading` = squelette et `aria-busy` ; vide = `emptyMessage`.
-- [ ] CA-8 : `lc-description-list` affiche un bouton par ligne dotée d'une `action` et émet `itemAction` avec l'index de la ligne ; sans `action`, le rendu est identique à l'existant.
-- [ ] CA-9 : aucune couleur, taille ni durée en dur ; thèmes clair et sombre ; animations coupées sous `prefers-reduced-motion` ; exports publics et stories présents ; `npm run build` réussit.
+- [x] CA-1 : `lc-choice-card` enveloppe un `input[lcRadio]` ; le nom accessible du radio est le titre, sa description est la description ; la valeur et l'état restent sur le radio ; carte entière cliquable (≥ 44 px).
+- [x] CA-2 : la carte sélectionnée se distingue sans la couleur seule (bord 2 px et point du radio) ; focus visible sur la carte ; états désactivé et invalide rendus.
+- [x] CA-3 : `lc-stepper` rend un `nav[aria-label]` et un `ol` ; l'étape en cours porte `aria-current="step"` ; seules les étapes faites sont des boutons (nom « Revenir à : {nom} ») ; `stepSelect` émet l'id d'une étape faite et jamais d'une autre.
+- [x] CA-4 : sous 768 px (ou `compact` vrai) le fil affiche « Étape n sur N : nom » et masque la liste ; au-delà, la liste complète.
+- [x] CA-5 : `lc-timeline-bar` dessine un segment par poids > 0, de largeur proportionnelle ; un poids nul n'est pas dessiné ; un même `colorSlot` peut revenir.
+- [x] CA-6 : chaque segment a une couleur de rôle (`--lc-sys-chart-categorical-N`) et un motif (plein ou rayé) ; la légende reprend le repère de forme et le libellé ; les segments sous `minLabelShare` ne figurent pas dans la légende.
+- [x] CA-7 : la barre est `role="img"` avec `description` pour nom ; `startLabel` et `endLabel` s'affichent aux extrémités ; `loading` = squelette et `aria-busy` ; vide = `emptyMessage`.
+- [x] CA-8 : `lc-description-list` affiche un bouton par ligne dotée d'une `action` et émet `itemAction` avec l'index de la ligne ; sans `action`, le rendu est identique à l'existant.
+- [x] CA-9 : aucune couleur, taille ni durée en dur ; thèmes clair et sombre ; animations coupées sous `prefers-reduced-motion` ; exports publics et stories présents ; `npm run build` réussit.
 
 ## 11. Découpage en tâches
-- [ ] T1 : `lc-choice-card` (S, CA-1, CA-2)
-- [ ] T2 : `lc-stepper` et libellés (M, CA-3, CA-4)
-- [ ] T3 : `lc-timeline-bar` (M, CA-5 à CA-7)
-- [ ] T4 : `lc-description-list` : `action` et `itemAction` (S, CA-8)
-- [ ] T5 : exports, stories, build (S, CA-9)
+- [x] T1 : `lc-choice-card` (S, CA-1, CA-2)
+- [x] T2 : `lc-stepper` et libellés (M, CA-3, CA-4)
+- [x] T3 : `lc-timeline-bar` (M, CA-5 à CA-7)
+- [x] T4 : `lc-description-list` : `action` et `itemAction` (S, CA-8)
+- [x] T5 : exports, stories, build (S, CA-9)
 
 ## 12. Risques et questions ouvertes
 - Le brief fixe le seuil compact à 640 px (§8.2) et à 768 px (§5) : retenu 768 px, valeur de la fiche de tâche.
@@ -97,15 +97,15 @@ Demande du porteur du produit : un `lc-stepper` qui ressemble davantage au stepp
 - Contraste AA des numéros et libellés dans les deux thèmes ; focus visible sur chaque bouton ; la taille seule ne porte pas l'information « en cours » (anneau, graisse et `aria-current`).
 
 ### 13.6 Critères d'acceptation
-- [ ] CA-10 : rendu horizontal à pastilles reliées par une piste dont la partie parcourue va jusqu'à l'étape en cours ; pastille en cours plus grande (40 px contre 32 px) avec anneau ; faite = coche ; à venir = numéro sur fond `surface`.
-- [ ] CA-11 : `linear` vrai par défaut : seules les étapes faites sont des boutons ; `linear` faux : toutes les étapes non désactivées le sont ; nom accessible « Aller à l'étape n : {nom} » ; `stepSelect` émet l'id de l'étape cliquée et jamais celui d'une étape non cliquable.
-- [ ] CA-12 : au changement d'étape en cours, classe `lc-stepper--forward` ou `--backward` sur l'hôte et `directionChange` émis avec le bon sens ; aucune émission au premier rendu.
-- [ ] CA-13 : sous `prefers-reduced-motion: reduce`, aucune transition ni transformation n'est appliquée.
-- [ ] CA-14 : `orientation="vertical"`, `optional`, `invalid`, `disabled` et `icon` rendus comme décrit au §13.1 et §13.5.
-- [ ] CA-15 : compatibilité : un consommateur v1 (`steps` avec `state`, `stepSelect`, `compact`) compile et se comporte comme avant, sauf le nom accessible (« Aller à l'étape n : … »).
+- [x] CA-10 : rendu horizontal à pastilles reliées par une piste dont la partie parcourue va jusqu'à l'étape en cours ; pastille en cours plus grande (40 px contre 32 px) avec anneau ; faite = coche ; à venir = numéro sur fond `surface`.
+- [x] CA-11 : `linear` vrai par défaut : seules les étapes faites sont des boutons ; `linear` faux : toutes les étapes non désactivées le sont ; nom accessible « Aller à l'étape n : {nom} » ; `stepSelect` émet l'id de l'étape cliquée et jamais celui d'une étape non cliquable.
+- [x] CA-12 : au changement d'étape en cours, classe `lc-stepper--forward` ou `--backward` sur l'hôte et `directionChange` émis avec le bon sens ; aucune émission au premier rendu.
+- [x] CA-13 : sous `prefers-reduced-motion: reduce`, aucune transition ni transformation n'est appliquée.
+- [x] CA-14 : `orientation="vertical"`, `optional`, `invalid`, `disabled` et `icon` rendus comme décrit au §13.1 et §13.5.
+- [x] CA-15 : compatibilité : un consommateur v1 (`steps` avec `state`, `stepSelect`, `compact`) compile et se comporte comme avant, sauf le nom accessible (« Aller à l'étape n : … »).
 
 ### 13.7 Tâches
-- [ ] T6 : `lc-stepper` v2 (M, CA-10 à CA-15) ; stories : horizontal, vertical, non linéaire, erreur, facultative, compact, démonstration « Suivant / Précédent » pour voir l'animation.
+- [x] T6 : `lc-stepper` v2 (M, CA-10 à CA-15) ; stories : horizontal, vertical, non linéaire, erreur, facultative, compact, démonstration « Suivant / Précédent » pour voir l'animation.
 
 ### 13.8 Écarts constatés à l'implémentation (T6)
 - Icône d'erreur : le registre ne contient pas `alert-circle` ; c'est `circle-alert` qui est utilisé.

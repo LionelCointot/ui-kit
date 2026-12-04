@@ -2,7 +2,7 @@ import { Component, input, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
-import { LcFormFieldComponent, LcListEditorComponent, type LcListEditorItem, type LcListEditorMove, type LcListEditorRename, type LcListEditorToggle } from '@lionelcointot/ui-angular/forms';
+import { LcFormFieldComponent, LcListEditorComponent, LC_LIST_EDITOR_TOUCH_DRAG_DELAY, type LcListEditorItem, type LcListEditorMove, type LcListEditorRemove, type LcListEditorRename, type LcListEditorToggle } from '@lionelcointot/ui-angular/forms';
 
 const SHORT: readonly LcListEditorItem[] = [
   { id: 'a', label: 'Premier', active: true },
@@ -66,6 +66,43 @@ class ListEditorDemoComponent {
   }
 }
 
+/** Douze éléments puis une ligne épinglée : l'application applique `move` et `remove`, et affiche ce qu'elle a reçu (pour les contrôles en navigateur). */
+@Component({
+  selector: 'lc-list-editor-removable-demo',
+  imports: [LcListEditorComponent],
+  template: `
+    <lc-list-editor ariaLabel="Éléments" [items]="items()" [removable]="removable()" [touchDragDelay]="touchDragDelay()"
+      (move)="move($event)" (remove)="remove($event)" />
+    <p>Déplacements : <output id="qa-moves">{{ moves() }}</output></p>
+    <p>Retraits : <output id="qa-removes">{{ removes() }}</output></p>
+  `,
+})
+class ListEditorRemovableDemoComponent {
+  readonly removable = input(true);
+  readonly touchDragDelay = input(LC_LIST_EDITOR_TOUCH_DRAG_DELAY);
+  protected readonly items = signal<readonly LcListEditorItem[]>([
+    ...Array.from({ length: 12 }, (_, index) => ({ id: `item-${index + 1}`, label: `Élément ${index + 1}`, active: true })),
+    { id: 'p', label: 'Autre', active: true, pinned: true },
+  ]);
+  protected readonly moves = signal('');
+  protected readonly removes = signal('');
+
+  protected move({ id, index }: LcListEditorMove): void {
+    this.items.update((items) => {
+      const next = [...items];
+      const [moved] = next.splice(items.findIndex((item) => item.id === id), 1);
+      next.splice(index, 0, moved);
+      return next;
+    });
+    this.moves.update((text) => `${text ? `${text} ; ` : ''}${id}@${index}`);
+  }
+
+  protected remove({ id }: LcListEditorRemove): void {
+    this.items.update((items) => items.filter((item) => item.id !== id));
+    this.removes.update((text) => `${text ? `${text} ; ` : ''}${id}`);
+  }
+}
+
 /**
  * Editable list managed by the application (`lc-list-editor`): add, rename, reorder (drag the handle, or Space, arrows, Space on the handle; Alt + arrow moves one step) and enable or disable items.
  * The component only emits requests (`add`, `rename`, `move`, `toggle`); the application owns the state and passes `items` back.
@@ -76,10 +113,11 @@ class ListEditorDemoComponent {
 const meta: Meta<LcListEditorComponent> = {
   title: 'Forms/List editor',
   component: LcListEditorComponent,
-  decorators: [moduleMetadata({ imports: [LcListEditorComponent, LcFormFieldComponent, ListEditorDemoComponent] })],
+  decorators: [moduleMetadata({ imports: [LcListEditorComponent, LcFormFieldComponent, ListEditorDemoComponent, ListEditorRemovableDemoComponent] })],
   args: {
     minActive: 0, maxLength: null, addLabel: 'Nouvel élément', addButtonLabel: 'Ajouter', addError: null, emptyText: 'Aucun élément.',
     listLabel: 'Liste des éléments', disabled: false, busy: false, ariaLabel: 'Éléments', withIcons: false,
+    removable: false, touchDragDelay: LC_LIST_EDITOR_TOUCH_DRAG_DELAY,
   },
   argTypes: {
     maxLength: { control: 'number' },
@@ -91,6 +129,7 @@ const meta: Meta<LcListEditorComponent> = {
     move: { action: 'move' },
     toggle: { action: 'toggle' },
     iconRequest: { action: 'iconRequest' },
+    remove: { action: 'remove' },
   },
 };
 export default meta;
@@ -105,14 +144,14 @@ const fixed = (items: readonly LcListEditorItem[], attributes = ''): Story => ({
 /** Every input is bound: change them in the Controls panel (the list itself stays fixed; see `Interactive` for a live one). */
 export const Playground: Story = {
   // Contrôles sans effet dans l'état initial (texte d'état vide, erreur affichée après interaction…) : vérifiés à la main.
-  parameters: { controlsCheck: { stateDependent: ['maxLength', 'emptyText'] } },
+  parameters: { controlsCheck: { stateDependent: ['maxLength', 'emptyText', 'touchDragDelay'] } },
   render: (args) => ({
     props: { ...args, items: SHORT },
     template: `
       <div style="max-width:40rem">
         <lc-list-editor [items]="items" [minActive]="minActive" [maxLength]="maxLength" [addLabel]="addLabel"
           [addButtonLabel]="addButtonLabel" [addError]="addError" [emptyText]="emptyText" [listLabel]="listLabel"
-          [disabled]="disabled" [busy]="busy" [ariaLabel]="ariaLabel" [withIcons]="withIcons" (iconRequest)="iconRequest($event)" (add)="add($event)" (rename)="rename($event)"
+          [disabled]="disabled" [busy]="busy" [ariaLabel]="ariaLabel" [withIcons]="withIcons" [removable]="removable" [touchDragDelay]="touchDragDelay" (remove)="remove($event)" (iconRequest)="iconRequest($event)" (add)="add($event)" (rename)="rename($event)"
           (move)="move($event)" (toggle)="toggle($event)" />
       </div>`,
   }),
@@ -149,6 +188,21 @@ export const LastActiveItem: Story = fixed(
   [{ id: 'a', label: 'Seul actif', active: true }, { id: 'b', label: 'Désactivé', active: false }, { id: 'c', label: 'Autre désactivé', active: false }],
   '[minActive]="1"',
 );
+
+/**
+ * `removable`: a trash button ends each row (not the locked ones) and emits `remove { id }`; the application drops the item from `items` (or refuses by changing nothing,
+ * with `removeRefusedReason` on the item to explain). The whole row is also a drag area: with a mouse it starts at once, with a finger after a short press (`touchDragDelay`),
+ * so a plain swipe still scrolls the page.
+ */
+export const Removable: Story = {
+  name: 'Removable',
+  parameters: fixedExample,
+  args: { removable: true, touchDragDelay: LC_LIST_EDITOR_TOUCH_DRAG_DELAY },
+  render: (args) => ({
+    props: { removable: args.removable, touchDragDelay: args.touchDragDelay },
+    template: `<lc-list-editor-removable-demo [removable]="removable" [touchDragDelay]="touchDragDelay" />`,
+  }),
+};
 
 /** Twenty items, at least one of them active. */
 export const LongList: Story = fixed(LONG, '[minActive]="1"');

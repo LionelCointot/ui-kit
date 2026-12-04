@@ -49,12 +49,12 @@ const INIT = () => {
   window.__q = { ms, flat, raw, px, nums, find, easings, ends };
 };
 
-async function open(id, { reduced = false, touch = false, width = 1100, wait } = {}) {
+async function open(id, { reduced = false, touch = false, width = 1100, wait, theme } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference', ...(touch ? { hasTouch: true, isMobile: true } : {}) });
   await context.addInitScript(INIT);
   const page = await context.newPage();
   page.on('pageerror', (error) => check(false, `${id} erreur de page`, error.message));
-  await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
+  await page.goto(`${base}/iframe.html?id=${id}&viewMode=story${theme ? `&globals=theme:${theme}` : ''}`);
   await page.waitForSelector(wait, { timeout: 20000 });
   return { page, context };
 }
@@ -234,8 +234,49 @@ await section(6, async () => {
   await frames(page, 3);
   const s = await liftState(page);
   check(s.transitions.every((t) => t.duration <= 0.01), 'CA-3 mouvement réduit : .lc-lift sans transition animée', JSON.stringify(s));
+  check(s.ty === 0, 'CA-3 mouvement réduit : .lc-lift ne déplace plus la carte au survol (aucun translateY)', String(s.ty));
   await context.close();
 });
+// Élévation au survol : le jeton `--lc-lift-shadow` (ombre du système) s'applique au survol, dans les deux thèmes, sans transition (CA-5 : `box-shadow` n'est pas une propriété animable) ; sous mouvement réduit, elle reste.
+for (const [theme, reduced] of [['default', false], ['dark', false], ['dark', true]]) {
+  await section(`7 ${theme}${reduced ? ' mouvement réduit' : ''}`, async () => {
+    const { page, context } = await open(story('pulse-lift'), { wait: '#lift', theme, reduced });
+    const read = () => page.evaluate(() => {
+      const el = document.getElementById('lift');
+      const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow)'; document.body.append(probe);
+      const token = getComputedStyle(probe).boxShadow; probe.remove();
+      return { shadow: getComputedStyle(el).boxShadow, token, transitions: el.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.transitionProperty) };
+    });
+    const rest = await read();
+    await page.locator('#lift').hover();
+    await frames(page, 3);
+    const hover = await read();
+    const label = `élévation au survol (${theme}${reduced ? ', mouvement réduit' : ''})`;
+    check(rest.shadow === 'none' && hover.token !== 'none' && hover.shadow === 'none', `CA-30 ${label} : un élément lc-lift qui n'est pas une carte ne gagne aucune ombre au survol`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
+    check(!hover.transitions.includes('box-shadow'), `CA-5 ${label} : box-shadow non animée`, JSON.stringify(hover.transitions));
+    await context.close();
+  });
+}
+// Fond au survol : mélange du fond propre de la carte avec la couleur de texte (`--lc-lift-surface-mix`), donc valable pour tout thème ; `consumer` redéfinit seulement `surface-raised`, comme un thème d'application.
+for (const [theme, consumer] of [['dark', false], ['default', false], ['dark', true]]) {
+  await section(`8 carte ${theme}${consumer ? ' thème d\'application' : ''}`, async () => {
+    const { page, context } = await open('layout-card--animation', { wait: 'lc-card.lc-lift', theme });
+    if (consumer) await page.addStyleTag({ content: ':root, :root[data-lc-theme] { --lc-sys-color-surface-raised: rgb(48, 16, 32); }' });
+    const card = page.locator('lc-card.lc-lift').first();
+    const read = () => card.evaluate((el) => { const p = document.createElement('div'); p.style.cssText = 'position:absolute;box-shadow:var(--lc-lift-shadow)'; document.body.append(p); const token = getComputedStyle(p).boxShadow; p.remove(); return { shadow: getComputedStyle(el).boxShadow, bg: getComputedStyle(el).backgroundColor, token, mix: getComputedStyle(document.documentElement).getPropertyValue('--lc-lift-surface-mix').trim() }; });
+    const rest = await read();
+    await card.hover();
+    await frames(page, 3);
+    const hover = await read();
+    const label = `lc-lift sur lc-card (${theme}${consumer ? ', thème qui ne redéfinit que surface-raised' : ''})`;
+    check(hover.shadow.includes(hover.token) && hover.shadow.includes('inset') && hover.shadow !== rest.shadow, `CA-30 ${label} : ombre du jeton au survol, filet conservé`, JSON.stringify({ rest: rest.shadow, hover: hover.shadow, token: hover.token }));
+    // `--lc-lift-shadow-hover` n'est pas héritée : un descendant (une carte imbriquée) ne la voit pas et garde son ombre normale.
+    const nested = await card.evaluate((el) => { const d = document.createElement('div'); d.style.cssText = 'box-shadow:var(--lc-lift-shadow-hover, none)'; el.append(d); const v = { inherited: getComputedStyle(d).getPropertyValue('--lc-lift-shadow-hover').trim(), shadow: getComputedStyle(d).boxShadow }; d.remove(); return v; });
+    check(nested.inherited === '' && nested.shadow === 'none', `CA-30 ${label} : l'ombre de survol n'est pas héritée par un descendant (carte imbriquée)`, JSON.stringify(nested));
+    check(!!hover.mix && hover.bg !== rest.bg, `CA-30 ${label} : fond différent au survol (jeton --lc-lift-surface-mix)`, JSON.stringify({ rest: rest.bg, hover: hover.bg, mix: hover.mix }));
+    await context.close();
+  });
+}
 
 // CA-38 (stories Animation des trois primitives) : vérifié une fois dans `storybook-browser.mjs motion`.
 

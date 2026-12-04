@@ -19,6 +19,16 @@ const GAUGES = ['scale', 'stroke-dashoffset'];
 const WAITED = [...CASCADES, ...GAUGES];
 /** Au retour, durée maximale d'attente du lien d'origine quand la liste est rendue après une réponse d'API (au-delà, le focus reste sur le titre). */
 export const ORIGIN_LINK_WAIT_MS = 3000;
+/** Nombre de pages dont le lien d'origine est gardé : une navigation longue ne fait pas grossir la mémoire. */
+export const OPENED_BY_MAX = 50;
+
+/** Note le lien qui a ouvert la page `page` ; au-delà de `OPENED_BY_MAX`, la plus ancienne entrée est oubliée (une page revisitée repasse parmi les récentes). @internal */
+export function rememberOpener(openedBy: Map<string, string>, page: string, href: string): void {
+  openedBy.delete(page);
+  openedBy.set(page, href);
+  if (openedBy.size > OPENED_BY_MAX) openedBy.delete(openedBy.keys().next().value!);
+}
+
 /** Premiers gestes de l'utilisateur : l'attente du lien s'arrête, le focus ne lui est plus pris. */
 const USER_GESTURES = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
 
@@ -142,7 +152,6 @@ export class LcPageTransitionsDirective {
   /** `href` du dernier lien cliqué (null : clic ailleurs) ; consommé par la navigation qu'il déclenche. */
   private clickedHref: string | null = null;
   /** Lien qui a ouvert la page quittée, par URL de cette page : le focus y revient au retour (le lien se retrouve par son `href`, la page revenue étant recréée). */
-  // shortcut: une entrée par URL quittée, jamais purgée (la Map reste petite : nombre d'URL distinctes visitées) ; à borner si cela se voit.
   private readonly openedBy = new Map<string, string>();
   /** Vrai entre l'engagement du geste et le rendu de la page précédente : la navigation finale ne rejoue pas la transition. */
   private silent = false;
@@ -296,7 +305,7 @@ export class LcPageTransitionsDirective {
     const href = this.clickedHref;
     this.clickedHref = null;
     if (change.posed !== undefined) this.openedBy.delete(change.posed); // posée par `navigateFrom` : le lien qui l'avait ouverte ne dit rien du retour
-    if (change.direction === 'forward') href ? this.openedBy.set(change.from, href) : this.openedBy.delete(change.from);
+    if (change.direction === 'forward') href ? rememberOpener(this.openedBy, change.from, href) : this.openedBy.delete(change.from);
     const origin = change.direction === 'back' ? this.openedBy.get(change.to) : undefined;
     const link = origin === undefined ? null : this.originLink(origin);
     // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).

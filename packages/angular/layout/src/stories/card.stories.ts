@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
-import { LcCardComponent, LcCardHeaderComponent, LcGridComponent, LcGridItemComponent } from '@lionelcointot/ui-angular/layout';
+import { LcCardComponent, LcCardHeaderComponent, LcCardLinkDirective, LcGridComponent, LcGridItemComponent } from '@lionelcointot/ui-angular/layout';
 
 /** Demo of the `Animation` story: cards in an `lc-grid`, then in a hand-made grid (a plain `div`), without any attribute. */
 @Component({
@@ -49,7 +49,7 @@ const meta: Meta<LcCardComponent> = {
   title: 'Layout/Card',
   component: LcCardComponent,
   decorators: [moduleMetadata({
-    imports: [LcCardComponent, LcCardHeaderComponent, LcGridComponent, LcGridItemComponent, LcButtonComponent, CardAnimationDemoComponent],
+    imports: [LcCardComponent, LcCardHeaderComponent, LcCardLinkDirective, LcGridComponent, LcGridItemComponent, LcButtonComponent, CardAnimationDemoComponent],
   })],
   args: { elevation: 1, padding: '5', collapsible: false, expanded: true },
   argTypes: {
@@ -98,6 +98,21 @@ export const InDialog: Story = {
         <lc-card-header title="Équipe design" subtitle="5 membres" [headingLevel]="3" />
         <p>Prochaine réunion : jeudi à 10 h.</p>
       </lc-card>`,
+  }),
+};
+
+/** Cartes cliquables : une ancre `a[lcCardLink]` projetée dans la carte la rend cliquable en entier, avec une flèche et un soulèvement au survol (rien à ajouter). Une carte sans ancre reste inchangée. Une carte liée ne contient aucun élément interactif (incompatible avec `collapsible`) ; à l'élévation 0, le soulèvement n'a pas d'ombre, seulement le déplacement et le fond. Le nom de l'ancre est son texte ou son `aria-label`. */
+export const LinkedCards: Story = {
+  name: 'Cartes cliquables',
+  parameters: fixedExample,
+  render: () => ({
+    template: `
+      <lc-grid [columns]="{ sm: 1, md: 2, lg: 3 }" gap="4">
+        <lc-card><lc-card-header title="Projet Atlas" subtitle="3 tâches ouvertes" /><a lcCardLink href="#atlas" aria-label="Ouvrir le projet Atlas"></a></lc-card>
+        <lc-card><lc-card-header title="Projet Boréal" subtitle="8 tâches ouvertes" /><a lcCardLink href="#boreal" aria-label="Ouvrir le projet Boréal"></a></lc-card>
+        <lc-card><lc-card-header title="Projet Cèdre" subtitle="Aucune tâche" /><a lcCardLink href="#cedre" aria-label="Ouvrir le projet Cèdre"></a></lc-card>
+        <lc-card><lc-card-header title="Projet Delta" subtitle="Archivé, sans lien" /><p>Cette carte ne mène nulle part.</p></lc-card>
+      </lc-grid>`,
   }),
 };
 

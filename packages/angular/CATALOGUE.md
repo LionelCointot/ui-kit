@@ -48,7 +48,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-data-table` | LcDataTableComponent | composant | source (requis), columns (requis), trackBy (requis), caption (requis), captionHidden, query (model), chips, emptyMessage | – |
 | `lc-description-list` | LcDescriptionListComponent | composant | items (requis), loading, stale, emptyMessage, layout | itemAction |
 | `lc-kpi-card` | LcKpiCardComponent | composant | label (requis), value, format, valueText, delta, hint, loading, stale, themeColor, fillMode, layout, visualFill | – |
-| `lc-table` | LcTableComponent | composant | data (requis), loading, stale, columns (requis), trackBy (requis), caption (requis), captionHidden, groupBy, footer, sort (model), sortMode, stickyHeader, density, emptyMessage, selectable, selection (model), cards, showCollapseAll, collapsedRows (model), rowClass | groupToggled |
+| `lc-table` | LcTableComponent | composant | data (requis), loading, stale, columns (requis), trackBy (requis), caption (requis), captionHidden, groupBy, footer, sort (model), sortMode, stickyHeader, stickyFooter, density, emptyMessage, selectable, selection (model), cards, showCollapseAll, collapsedRows (model), rowClass | groupToggled |
 | `lc-timeline-bar` | LcTimelineBarComponent | composant | segments, lanes, axisEnd, reference, axisLabel, label (requis), description (requis), startLabel, endLabel, minLabelShare, emptyMessage, stale, loading, ticks | – |
 | `lc-tree-table` | LcTreeTableComponent | composant | data (requis), loading, stale, children (requis), columns (requis), trackBy (requis), caption (requis), captionHidden, sort (model), expanded (model), expandAllInitially, filter, stickyHeader, density, emptyMessage | rowToggled |
 | `li[lcActivityItem]` | LcActivityItemComponent | composant | heading (requis), icon, date, dateTime | – |
@@ -56,6 +56,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `ng-template[lcCardTitle]` | LcCardTitleDirective | directive | – | – |
 | `ng-template[lcCell]` | LcCellDirective | directive | lcCell (requis) | – |
 | `ng-template[lcCell][lcCardAction]` | LcCardActionDirective | directive | – | – |
+| `ng-template[lcTableFooter]` | LcTableFooterDirective | directive | – | – |
 | `ol[lcActivityFeed]` | LcActivityFeedComponent | composant | density | – |
 
 ## `@lionelcointot/ui-angular/feedback`
@@ -79,17 +80,19 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcPrefix]` | LcPrefixDirective | directive | – | – |
 | `[lcSuffix]` | LcSuffixDirective | directive | – | – |
 | `button[lcSwitch]` | LcSwitchComponent | composant | checked (model), disabled, id, extraDescribedBy | touch |
+| `form[formRoot]` | LcFormErrorsDirective | directive | – | – |
 | `input[lcInput], textarea[lcInput]` | LcInputDirective | directive | id, size, invalid, touched, errors, autoResize | – |
 | `input[type=checkbox][lcCheckbox]` | LcCheckboxDirective | directive | id, indeterminate, invalid, touched, errors | – |
 | `input[type=radio][lcRadio]` | LcRadioDirective | directive | – | – |
 | `lc-choice-card` | LcChoiceCardComponent | composant | title (requis), description, icon, layout | – |
-| `lc-combobox` | LcComboboxComponent | composant | value (model), options, search, displayWith (requis), trackBy (requis), searchSettings, extraDescribedBy, clearable, placeholder, inputId, ariaLabel, size, fillMode, rounded, disabled, readonly, invalid, touched, required, errors | selectionChange, searchFailed, touch |
+| `lc-combobox` | LcComboboxComponent | composant | value (model), options, search, customValue, displayWith (requis), trackBy (requis), searchSettings, extraDescribedBy, clearable, placeholder, inputId, ariaLabel, size, fillMode, rounded, disabled, readonly, invalid, touched, required, errors | selectionChange, searchFailed, touch |
 | `lc-date-input` | LcDateInputComponent | composant | value (model), min, max, disabled, readonly, invalid, touched, required, errors, size, fillMode, rounded, inputId, ariaLabel | touch |
 | `lc-date-range-input` | LcDateRangeInputComponent | composant | value (model), min, max, presets, disabled, readonly, invalid, touched, required, errors, size, fillMode, rounded, inputId, ariaLabel | touch |
+| `lc-file-slot` | LcFileSlotComponent | composant | label (requis), files, maxFiles, accept, rejectionMessage, disabled, iconOnly | filesAdded, rejected, remove, manage |
 | `lc-file-upload` | LcFileUploadComponent | composant | items, accept, multiple, maxFiles, disabled, showSize, chooseIcon, errorPlaceholderIcon, fullWidthMobile, removeLabelVisible, ariaLabel, id | filesAdded, rejected, remove, retry |
 | `lc-form-field` | LcFormFieldComponent | composant | label (requis), hint, hintPlacement, errors, required, state, layout, labelHidden | – |
 | `lc-icon-picker` | LcIconPickerComponent | composant | value (model), families, ariaLabel, disabled, id | touch |
-| `lc-list-editor` | LcListEditorComponent | composant | items, savedItems, minActive, withIcons, maxLength, isDuplicate, addLabel, addButtonLabel, addError, emptyText, listLabel, disabled, busy, ariaLabel, id | add, rename, move, toggle, iconRequest |
+| `lc-list-editor` | LcListEditorComponent | composant | items, savedItems, minActive, removable, touchDragDelay, withIcons, maxLength, isDuplicate, addLabel, addButtonLabel, addError, emptyText, listLabel, disabled, busy, ariaLabel, id | add, rename, move, toggle, iconRequest, remove |
 | `lc-message-composer` | LcMessageComposerComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, maxLength, placeholder, inputId, ariaLabel, sending, minRows, maxRows, compact, enterSends, sendIcon, sendLabel, attachments, items | send, sendBlocked, filesAdded, rejected, remove, retry, touch |
 | `lc-number-input` | LcNumberInputComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, min, max, size, fillMode, rounded, placeholder, inputId, ariaLabel, format, decimals, step, unit, showStepper | touch |
 | `lc-password-input` | LcPasswordInputComponent | composant | value (model), disabled, readonly, invalid, touched, required, errors, size, fillMode, rounded, autocomplete, placeholder, inputId, ariaLabel | touch |
@@ -116,6 +119,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcPageHeaderActions]` | LcPageHeaderActionsDirective | directive | – | – |
 | `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
 | `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | – | – |
+| `a[lcCardLink]` | LcCardLinkDirective | directive | – | – |
 | `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
@@ -203,7 +207,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `flash` : `duration` → sys-duration-fill · `easing` → sys-easing-title
 - `title` : `letter-duration` → sys-duration-title · `letter-easing` → sys-easing-title · `letter-offset` 115% · `letter-rotate` → sys-motion-rotate-char · `letter-stagger` → sys-motion-stagger-chars · `line-duration` → sys-duration-view · `line-easing` → sys-easing-inout · `line-delay` 320ms
 - `live` : `duration` 2000ms · `opacity-from` 0.1 · `opacity-to` 0.45
-- `lift` : `offset` -4px · `duration` → sys-duration-enter · `leave-duration` → sys-duration-move · `easing` → sys-easing-out
+- `lift` : `offset` -4px · `duration` → sys-duration-enter · `leave-duration` → sys-duration-move · `easing` → sys-easing-out · `surface-mix` 8% · `shadow` → sys-shadow-3
 - `calendar` : `duration` → overlay-enter-duration · `easing` → overlay-easing · `slide-offset` 18px · `slide-duration` → sys-duration-enter · `slide-opacity` 0.14 · `row-stagger` 30ms
 - `chart` : `sparkline-duration` 1300ms · `update-duration` → sys-duration-view · `update-stagger` 20ms
 - `topbar` : `enter-offset` 10px · `enter-duration` → sys-duration-move · `enter-stagger` 30ms · `enter-delay` 80ms
@@ -212,7 +216,8 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `spinner` : `duration` 700ms · `pulse-duration` 1500ms
 - `progress-bar` : `indeterminate-duration` 1500ms
 - `file-upload` : `indeterminate-duration` → progress-bar-indeterminate-duration
-- `message-composer` : `shake-duration` → sys-duration-normal · `indeterminate-duration` → progress-bar-indeterminate-duration
+- `shake` : `duration` → sys-duration-normal · `distance` → sys-space-1
+- `message-composer` : `indeterminate-duration` → progress-bar-indeterminate-duration
 - `table` : `filter-spinner-duration` → spinner-duration · `refill-delay` 200ms
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms
@@ -247,3 +252,17 @@ Valeurs qui changent par héritage des rôles (le nom du jeton composant ne boug
 - `--lc-slide-exit-duration` 200 → 250 ms (`duration-normal`).
 - `--lc-overlay-enter-duration` 200 → 250 ms (`duration-normal`), `--lc-overlay-exit-duration` 100 → 150 ms (`duration-fast`), `--lc-chip-enter-duration` 100 → 150 ms.
 - Spinner 900 → 700 ms (`--lc-spinner-duration`), y compris le spinner du bouton (`--lc-button-spinner-duration`) et celui du filtre de colonne (`--lc-table-filter-spinner-duration`), qui suivent le spinner. Squelette, bandes indéterminées (`--lc-progress-bar-indeterminate-duration`, reprise par `file-upload` et `message-composer`), appui du bouton et largeur de la barre latérale gardent leur valeur actuelle.
+
+## Erreur de formulaire à la validation
+
+- `lcShake(element)` (principal) et la classe `lc-shake` : secousse horizontale commune (`--lc-shake-duration`, `--lc-shake-distance`), aucune animation sous `prefers-reduced-motion: reduce` ; rejouable, retirée à la fin. `lc-message-composer` l'emploie pour un fichier refusé.
+- `LcFormErrorsDirective` (`form[formRoot]`, point d'entrée `forms`) : à un envoi refusé (après validateurs asynchrones et erreurs du serveur), ouvre ce qui est replié, donne le focus au premier champ en erreur visible, le centre dans la vue et le secoue. Rien à la sortie d'un champ. `lcRevealFirstError(racine, { injector })` (principal) fait la même chose sans `<form>`.
+- Contrat avec les conteneurs : l'événement DOM `LC_REVEAL_ERROR` (`'lc-reveal-error'`, détail `LcRevealErrorDetail` : `primary`, `opened`) part de chaque champ `aria-invalid="true"` ; `lc-card` (`collapsible`), `lc-disclosure` (en accordéon, seulement pour la première erreur) et `lc-table` (présentation `cards`) s'ouvrent, mettent `opened` à vrai et ne coupent pas la propagation.
+
+## Couleurs de l'en-tête de `lc-app-shell` (propriétés CSS données par le thème)
+
+Jetons `shell.header-*` du fichier de thème de l'application, émis par `lc-tokens build` ; le kit ne leur donne pas de valeur, sauf au fond. Détail : JSDoc de `lc-app-shell`, ADR 0014.
+- `--lc-shell-header-background` : fond de l'en-tête et de la barre de page.
+- `--lc-shell-header-color` : texte et icônes ; sa présence active la portée de couleurs locale de l'en-tête et de la barre de page (surfaces, texte, filets, anneau de focus déduits du fond et du texte) ; sans elle, rien ne change ; sans effet en contrastes forcés.
+- `--lc-shell-header-accent` : fond du bouton plein de l'en-tête (défaut : l'accent de la page).
+- `--lc-shell-header-on-accent` : texte sur cet accent (défaut : celui de la page).

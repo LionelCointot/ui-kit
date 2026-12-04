@@ -1,6 +1,6 @@
 # Spec : liste filtrable, saisie géographique française, curseur et repères de graphique
 
-- **Statut** : En revue
+- **Statut** : Implémentée (livrée)
 - **Auteur** : Lionel Cointot (rédaction Claude)
 - **Date** : 2026-11-09
 - **ADR liés** : [0002 Comportement CDK et sélecteurs](../adr/0002-comportement-cdk-et-selecteurs.md) · [0003 ECharts](../adr/0003-bibliotheque-graphiques-echarts.md) · [0007 Données géographiques françaises](../adr/0007-donnees-geographiques-francaises.md) (nouveau)
@@ -302,7 +302,7 @@ Icône ajoutée aux icônes par défaut : `scale` (Lucide, licence ISC), pour le
 ## 9. Plan de test
 
 - **Unitaires (Vitest)** : `lcNormalizeSearchText` et `lcFilterOptions` (diacritiques, tirets, casse, tri) ; chargement partagé des listes (une seule requête pour trois champs, nouvel essai après échec) ; tri du filtrage local ; `lc-combobox` (sélection, remise à `null` à la saisie, sortie sans proposition, annulation des recherches concurrentes avec un faux `search` contrôlé, états vide et erreur, clavier complet, ARIA) ; `lc-slider` (formats, `showValue: 'input'` synchronisé, `committed`, hors bornes, lecture seule) ; `LcGouvGeoDataSource` avec `fetch` simulé (construction des URL, validation des réponses, 429, délai, cache) ; composants `geo` avec une source factice (restriction par région, code inconnu conservé) ; repères et annotations (options ECharts produites par les builders purs).
-- **Visuel / a11y** : stories Storybook avec contrôle a11y ; captures Playwright quand `test:visual` existera.
+- **Visuel / a11y** : stories Storybook avec contrôle a11y ; captures Playwright : retirées du plan par l'utilisateur le 2026-12-03.
 - **Contrat réel** (manuel, non bloquant en CI) : une story « API réelle » pour vérifier les deux services publics.
 
 ## 10. Critères d'acceptation
@@ -317,7 +317,7 @@ Icône ajoutée aux icônes par défaut : `scale` (Lucide, licence ISC), pour le
 - [x] Panneau, clavier et ARIA conformes au tableau §5.3.1 (tests unitaires) ; contrôle a11y Storybook sans violation.
 - [x] `lc-slider` avec `unit="%"` et la valeur 60 : `aria-valuetext` vaut « 60 % » ; avec `unit="€"` et 1500 : « 1 500 € » ; en `showValue: 'input'`, taper 42 dans le champ couplé met le curseur à 42.
 - [x] `lc-line-chart` avec un `marker` affiche la ligne et son étiquette, et la vue tableau contient la ligne « Repère ».
-- [x] Aucun `innerHTML` ajouté (vérification par recherche dans le diff) ; aucune couleur en dur (stylelint).
+- [x] Aucun `innerHTML` ajouté (vérification par recherche dans le diff) ; aucune couleur en dur (vérifié à la relecture).
 - [x] Build, tests, Storybook statique et a11y passent ; taille du point d'entrée `geo` < 10 Kio minifiés (**non tenu en minifié brut**, voir §13).
 
 ## 11. Découpage en tâches

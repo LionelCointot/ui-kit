@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 import { launch } from './launch.mjs';
+import { axeRun } from './axe.mjs';
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -878,7 +879,7 @@ async function axe() {
       const checkRows = await page.evaluate(() => ({ rows: Q.rows().length, display: Q.rows()[0] && getComputedStyle(Q.rows()[0]).display, skeleton: document.querySelectorAll('lc-table lc-skeleton').length, empty: !!document.querySelector('lc-table tbody tr:not(.lc-table__row)') }));
       for (const theme of ['clair', 'sombre']) {
         if (theme === 'sombre') { await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.style.colorScheme = 'dark'; }); await calm(page, 250); }
-        const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('#storybook-root'), { resultTypes: ['violations'] })).violations.map((x) => ({ id: x.id, nodes: x.nodes.length, cible: x.nodes[0]?.target?.join(' '), résumé: x.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' | ') })));
+        const v = await axeRun(page, { resultTypes: ['violations'] }, (run) => run.violations.map((x) => ({ id: x.id, nodes: x.nodes.length, cible: x.nodes[0]?.target?.join(' '), résumé: x.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' | ') })));
         const reached = label === 'chargement' ? checkRows.skeleton > 0 : label === 'vide' ? checkRows.rows === 0 && checkRows.empty : label.startsWith('tableau') ? checkRows.display === 'table-row' : checkRows.display === 'flex';
         check(`CA-46 axe, état « ${label} », thème ${theme} : aucune violation`, reached && v.length === 0, j({ atteint: reached, état: checkRows, violations: v }));
       }

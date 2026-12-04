@@ -114,3 +114,9 @@ test('as const seulement pour un littéral qui contient du texte', () => {
   assert.match(code, /readonly nums = \[1, 2\];/);
   assert.match(code, /readonly words = \['a'\] as const;/);
 });
+
+test('router-outlet importe RouterOutlet, routerLink importe RouterLink', () => {
+  const code = build({ template: '<a routerLink="/a">A</a><router-outlet />' });
+  assert.match(code, /import \{ RouterLink, RouterOutlet \} from '@angular\/router';|import \{ RouterOutlet, RouterLink \} from '@angular\/router';/);
+  assert.match(code, /imports: \[.*RouterOutlet.*\]/);
+});

@@ -20,6 +20,8 @@ export interface LcStep {
   readonly invalid?: boolean;
   /** Étape désactivée : jamais cliquable, opacité réduite. */
   readonly disabled?: boolean;
+  /** Raison pour laquelle l'étape n'est pas disponible (« Bientôt ») : se comporte comme `disabled` (un texte d'espaces seulement ne désactive rien). Avec `optional`, la mention visible est ce texte seul ; le lecteur d'écran lit le texte (après « à corriger » s'il y a lieu), puis « facultative ». */
+  readonly unavailable?: string;
   /** Nom d'une icône du registre, affichée à la place du numéro (ni la coche d'une étape faite, ni l'icône d'erreur). */
   readonly icon?: string;
   /** Variante `rail` : réponse en cours de l'étape, en texte brut. */
@@ -39,6 +41,10 @@ interface StepView {
   readonly buttonName: string;
   /** Mentions ajoutées au nom d'une étape non cliquable (texte masqué). */
   readonly hiddenSuffix: string;
+  /** Étape `disabled` ou `unavailable`. */
+  readonly off: boolean;
+  /** Mention visible sous le nom : `unavailable`, sinon « Facultative ». */
+  readonly note: string;
 }
 
 /** Changement d'étape détecté ; un nouvel objet à chaque changement, même de même sens. */
@@ -90,8 +96,8 @@ interface StepMove {
                       <span class="lc-stepper__hidden">{{ ' ' + view.hiddenSuffix }}</span>
                     }
                   </span>
-                  @if (view.step.optional) {
-                    <span class="lc-stepper__optional" aria-hidden="true">{{ labels.stepOptional }}</span>
+                  @if (view.note) {
+                    <span class="lc-stepper__optional" aria-hidden="true">{{ view.note }}</span>
                   }
                 </span>
                 @if (view.step.answer) {
@@ -128,7 +134,7 @@ interface StepMove {
                     <ng-container *ngTemplateOutlet="content; context: { $implicit: view }" />
                   </button>
                 } @else {
-                  <span class="lc-stepper__step" [attr.aria-disabled]="view.step.disabled ? 'true' : null">
+                  <span class="lc-stepper__step" [attr.aria-disabled]="view.off ? 'true' : null">
                     <ng-container *ngTemplateOutlet="content; context: { $implicit: view }" />
                     @if (view.hiddenSuffix) {
                       <span class="lc-stepper__hidden">{{ ' ' + view.hiddenSuffix }}</span>
@@ -146,8 +152,8 @@ interface StepMove {
       <ng-container *ngTemplateOutlet="marker; context: { $implicit: view }" />
       <span class="lc-stepper__text">
         <span class="lc-stepper__name">{{ view.step.label }}</span>
-        @if (view.step.optional) {
-          <span class="lc-stepper__optional" aria-hidden="true">{{ labels.stepOptional }}</span>
+        @if (view.note) {
+          <span class="lc-stepper__optional" aria-hidden="true">{{ view.note }}</span>
         }
       </span>
     </ng-template>
@@ -234,8 +240,10 @@ export class LcStepperComponent {
   protected readonly views = computed<readonly StepView[]>(() =>
     this.steps().map((step, index) => {
       const position = index + 1;
-      const clickable = !step.disabled && (this.linear() ? step.state === 'done' : true);
-      const hiddenSuffix = [step.invalid ? this.labels.stepInvalid : '', step.optional ? this.labels.stepOptionalHidden : ''].filter(Boolean).join(' ');
+      const unavailable = step.unavailable?.trim();
+      const off = !!step.disabled || !!unavailable;
+      const clickable = !off && (this.linear() ? step.state === 'done' : true);
+      const hiddenSuffix = [step.invalid ? this.labels.stepInvalid : '', unavailable ?? '', step.optional ? this.labels.stepOptionalHidden : ''].filter(Boolean).join(' ');
       const glyph: StepGlyph = step.invalid ? 'error' : step.state === 'done' ? 'check' : step.icon ? 'icon' : 'number';
       return {
         step,
@@ -243,6 +251,8 @@ export class LcStepperComponent {
         clickable,
         glyph,
         hiddenSuffix,
+        off,
+        note: unavailable || (step.optional ? this.labels.stepOptional : ''),
         buttonName: `${this.labels.stepGoTo(position, step.label)} ${hiddenSuffix}`.trim(),
       };
     }),
@@ -314,7 +324,8 @@ export class LcStepperComponent {
       `lc-stepper__item--${step.state}`,
       view.clickable ? 'lc-stepper__item--clickable' : '',
       step.invalid ? 'lc-stepper__item--invalid' : '',
-      step.disabled ? 'lc-stepper__item--disabled' : '',
+      view.off ? 'lc-stepper__item--disabled' : '',
+      step.unavailable?.trim() ? 'lc-stepper__item--unavailable' : '',
       step.optional ? 'lc-stepper__item--optional' : '',
     ]
       .filter(Boolean)

@@ -1,6 +1,6 @@
 # Spec : trois retouches (barre d'onglets et clavier, bouton « Filtres », contrôle segmenté)
 
-- **Statut** : Livrée sur la branche `feat/retouches-saisie-filtres-segmente`, essai sur téléphone fait par l'utilisateur le 2026-12-02 (iPhone : la barre se retire quand le clavier s'ouvre), en attente de la fusion
+- **Statut** : Livrée sur la branche `feat/retouches-saisie-filtres-segmente`, essai sur téléphone fait par l'utilisateur le 2026-12-02 (iPhone : la barre se retire quand le clavier s'ouvre), fusionnée dans `main` (PR #24)
 - **Auteur** : session principale
 - **Date** : 2026-12-02
 - **ADR liés** : 0009 (cible navigateurs Baseline 2024), 0010 (options groupées), 0011 (mouvement).
@@ -106,7 +106,7 @@ Deux écouteurs passifs sur le document, posés une fois par cadre et retirés �
 
 ## 12. Écarts constatés à l'implémentation
 - **R1, relecture du focus** : la spec disait « relu après le changement de focus ». Le code pose l'état à chaque `focusin` et `focusout` (même tâche, donc aucun rendu entre les deux) et relit `document.activeElement` au premier rendu et à chaque navigation. Même effet visible, moins de code.
-- **R1, limites connues** : un champ retiré du DOM sans navigation (par un `@if`) alors qu'il a le focus laisse la barre sortie jusqu'au prochain changement de focus ; une navigation vers la même adresse, ou une route `lcPageTransition: false`, ne relit pas le focus ; le clavier d'Android fermé par « retour » sans perte de focus (section 6). Aucune n'empêche de naviguer : toucher hors du champ ramène la barre.
+- **R1, limites connues** : un champ retiré du DOM sans navigation (par un `@if`) alors qu'il a le focus laisse la barre sortie jusqu'au prochain changement de focus (corrigé le 2026-12-03 (`d0dacd2`)) ; une navigation vers la même adresse, ou une route `lcPageTransition: false`, ne relit pas le focus ; le clavier d'Android fermé par « retour » sans perte de focus (section 6). Aucune n'empêche de naviguer : toucher hors du champ ramène la barre.
 - **R1, un champ `readonly` ne fait pas sortir la barre**, comme écrit en 5.1 : vérifié aussi dans un consommateur (un faux champ de recherche en lecture seule qui ouvre un dialogue).
 - **R3** : la story `SolidWithIcons` devient `WithIconsFullWidth`. Le jeton interne `--_indicator-radius`, lu par la pastille, est gardé.
 - **CA-10** : 177 fichiers, 2 982 tests verts (7 sautés, comme avant), `npm run build`, `catalogue:check` et `build-storybook` verts sur la tête de la branche. `node --test tools/qa/*.test.mjs` : 99 verts, 2 rouges qui ne viennent pas de ce changement : `motion-probe.test.mjs` (le moteur Chromium attendu par le Playwright du dépôt n'est pas installé sur le poste de vérification) et « CA-8 [J1f-1] » (il lit une copie locale du consommateur, périmée sur ce poste). Suites navigateur relancées avec le Chromium du poste (révision voisine de celle attendue) : `tabbar-typing-browser.mjs` (CA-1, CA-2) et `indicators-browser.mjs` (pastille du contrôle segmenté) vertes ; les autres suites de `npm run qa` ne touchent pas ces trois composants et n'ont pas été relancées.

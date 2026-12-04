@@ -245,6 +245,21 @@ th[aria-sort] .lc-table__sort-icon {
   font-size: var(--lc-sys-font-size-sm);
 }
 
+/* Pied libre (`lcTableFooter`) : frère de la boîte qui défile, jamais dedans. Sans fond par défaut (les lignes passent dessous quand il colle) : `--lc-table-footer-background` pour une application qui veut une bande. Aucune marge sur les côtés : ses bords sont ceux du tableau. */
+.lc-table__footer {
+  margin-block-start: var(--lc-sys-space-2);
+  padding-block: var(--lc-sys-space-3);
+  background: var(--lc-table-footer-background, transparent);
+  border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-table-footer-border-color, transparent);
+}
+
+/* Limite : `sticky` colle au bas de la zone qui défile la plus proche. Un ancêtre de `lc-table` à `overflow` autre que `visible` (carte, dialogue, volet) devient cette zone, ou le pied reste en place. */
+:host(.lc-table--sticky-footer) .lc-table__footer {
+  position: sticky;
+  inset-block-end: max(var(--lc-shell-tabbar-space, 0px), env(safe-area-inset-bottom, 0px));
+  z-index: var(--lc-sys-z-sticky);
+}
+
 @media (forced-colors: active) {
   .lc-table__scroll,
   th,

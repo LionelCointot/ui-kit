@@ -181,9 +181,12 @@ describe('retour au geste et en-tête mobile', () => {
     const dialog = document.createElement('dialog');
     dialog.setAttribute('open', '');
     document.body.append(dialog);
-    touch('pointerdown', 0, 0);
-    expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
-    dialog.remove();
+    try {
+      touch('pointerdown', 0, 0);
+      expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
+    } finally {
+      dialog.remove();
+    }
   });
 
   it('sans feuille ouverte, le même geste démarre', async () => {

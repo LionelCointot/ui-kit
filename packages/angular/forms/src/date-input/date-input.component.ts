@@ -118,6 +118,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   readonly controlId = computed(() => this.inputId());
   readonly labelable = true;
 
+  private repeated = false;
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly isCalendar = resolveDatePickerMode(inject(LC_DATE_PICKER), this.doc) === 'calendar';
@@ -349,11 +350,12 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     el.value = this.mask().text;
     this.selectActive();
     if (!announce || this.doc.activeElement !== el) return;
-    this.announcement.set(
-      clamped
-        ? this.labels.dateDayClamped(clamped.day, this.monthName(clamped.month))
-        : this.zoneAnnouncement(this.zones(), this.active()),
-    );
+    const text = clamped
+      ? this.labels.dateDayClamped(clamped.day, this.monthName(clamped.month))
+      : this.zoneAnnouncement(this.zones(), this.active());
+    // Une annonce identique ne changerait pas le texte de la zone `aria-live` et ne serait pas relue : une espace insécable en fin de texte alterne à chaque annonce.
+    this.repeated = !this.repeated;
+    this.announcement.set(this.repeated ? `${text} ` : text);
   }
 
   private selectActive(): void {

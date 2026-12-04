@@ -53,7 +53,7 @@ type Args = Pick<LcSheetComponent, 'title'> & { closeLabel: string; closeText: s
 
 /**
  * Bottom sheet on a native modal `<dialog>`: it rises from the bottom, can be pulled down by its handle or header, and never applies anything when closed
- * (close button, gesture, Escape). Above the phone width it becomes a centred card; a click on the backdrop then closes it. Footer actions go in `[lcSheetFooter]`.
+ * (close button, gesture, Escape). Above the phone width it becomes a centred card. A click on the backdrop closes it, card or phone. Footer actions go in `[lcSheetFooter]`.
  * Limit: a modal `<dialog>` lives in the top layer, so a CDK overlay opened from inside the sheet (calendar, list) can stay hidden below it.
  *
  * Import: `import { LcSheetComponent } from '@lionelcointot/ui-angular/overlay';`

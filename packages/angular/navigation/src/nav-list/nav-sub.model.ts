@@ -17,4 +17,6 @@ export interface LcNavSubItemContext {
   readonly $implicit: LcNavSubItem;
   /** La ligne est la page en cours, ou l'un de ses ancêtres. */
   readonly active: boolean;
+  /** Au moins une ligne du même niveau ou panneau a une icône : le gabarit réserve la place de l'icône sur les lignes qui n'en ont pas, pour aligner les libellés. */
+  readonly icons: boolean;
 }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { BASE_THEMES, PACKAGE_ROOT, buildCss, isBaseToken, isSystemToken, resolvedTokens } from './tokens.mjs';
 import { checkTheme } from './check.mjs';
 
-const DIST = path.join(PACKAGE_ROOT, 'dist');
+const DIST = process.env.LC_TOKENS_DIST ?? path.join(PACKAGE_ROOT, 'dist'); // dossier de sortie des tests (jamais le dist partagé)
 const BREAKPOINTS = { sm: 360, md: 768, lg: 1024, xl: 1280 };
 const SELECTORS = { default: ':root, [data-theme="default"]', dark: '[data-theme="dark"]' };
 

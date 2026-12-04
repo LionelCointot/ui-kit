@@ -1,6 +1,6 @@
 # @lionelcointot/ui-angular/forms
 
-Champs de formulaire (`lc-form-field`, saisies, sélecteurs, `lc-file-upload`, `lc-message-composer`…). Cette page ne détaille que
+Champs de formulaire (`lc-form-field`, saisies, sélecteurs, `lc-file-upload`, `lc-file-slot`, `lc-message-composer`…). Cette page ne détaille que
 `lc-message-composer`, l'apparence et `indicatorProgress` de `lc-segmented-control` ; les autres composants sont décrits dans `CATALOGUE.md` et dans la vitrine Storybook.
 
 ## `lc-segmented-control` : apparence et `indicatorProgress`

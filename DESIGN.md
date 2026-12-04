@@ -329,7 +329,7 @@ La revue de conformité d'une application (`/impeccable critique`, `audit`) cont
 5. **Libellés** : un verbe par action (voir le tableau), tous en français courant ; pas de libellé réécrit pour un texte du kit.
 6. **Placement** : actions de ligne dans `lcCardActions`, actions de page dans `lcPageActions`, Annuler à gauche, Supprimer en dernier ; réessayer via `lc-error-state`.
 7. **Pas de doublon** : aucun composant d'application qui refait un composant du kit (dépliant, état d'erreur, confirmation) ; les écarts répétés ≥ 3 fois se proposent au kit.
-8. **Tokens** : aucune couleur, taille ou durée en dur (stylelint) ; contrastes AA dans les deux thèmes.
+8. **Tokens** : aucune couleur, taille ou durée en dur ; contrastes AA dans les deux thèmes.
 
 ## Écarts constatés au 2026-11-14 (annexe temporaire)
 

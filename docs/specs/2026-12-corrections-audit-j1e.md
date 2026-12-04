@@ -223,8 +223,8 @@ Spec validée par l'utilisateur le 2026-12-01.
 - O4 : la barre de défilement est mesurée et compensée (`--lc-sheet-lock-gutter`) au lieu de `scrollbar-gutter`, qui décentrait la carte de 7,5 px (régression `ios-motion` trouvée par la QA).
 - `tools/test/motion-tokens-setup.ts` : garde `afterEach` contre la fuite de `Element.prototype.animate` entre fichiers (`ng test` tourne avec `isolate:false`) ; bug préexistant révélé par la branche, aussi nettoyé dans `card-stack.acceptance.spec.ts`.
 - O1 : `clearOverlays()` sur toute navigation sans transition, y compris un simple changement de query (`shortcut:` écrit).
-- O7 : le lien cliqué est oublié dès qu'une navigation ne le vise pas ; la mémoire `openedBy` (une entrée par adresse quittée) n'est pas bornée (`shortcut:` écrit).
-- O8 : la cellule observée n'est pas re-choisie si `selectable` change sous 600 px (`shortcut:` écrit).
+- O7 : le lien cliqué est oublié dès qu'une navigation ne le vise pas ; la mémoire `openedBy` (une entrée par adresse quittée) n'est pas bornée (`shortcut:` écrit ; corrigé le 2026-12-03 (`7771652`) : 50 pages au plus).
+- O8 : la cellule observée n'est pas re-choisie si `selectable` change sous 600 px (`shortcut:` écrit ; corrigé le 2026-12-03 (`721d768`)).
 - Reportés en J1g : option `subtree` de `lcAnimationsEnd` sans appelant, doc périmée (`2026-11-mouvement-ios.md:88-89`, `2026-11-composants-import-progressif.md:71`), suppression éventuelle de `lcAnimationCount` (un seul appelant).
 - Reportés en J2 (tests instables sous charge) : `flip` sous WebKit, contrastes `axe` lus pendant un fondu.
 

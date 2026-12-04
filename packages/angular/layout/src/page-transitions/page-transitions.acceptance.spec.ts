@@ -56,12 +56,15 @@ describe('T13b : lcPageTransitions sous jsdom', () => {
     const { fixture, root } = await setup();
     const probe = document.createElement('button');
     document.body.append(probe);
-    probe.focus();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(root.querySelector('[inert]')).toBeNull();
-    expect(document.activeElement).toBe(probe);
-    probe.remove();
+    try {
+      probe.focus();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(root.querySelector('[inert]')).toBeNull();
+      expect(document.activeElement).toBe(probe);
+    } finally {
+      probe.remove();
+    }
   });
 
   it('CA-32 : le premier affichage ne copie rien et ne déplace pas le focus', async () => {
@@ -69,11 +72,14 @@ describe('T13b : lcPageTransitions sous jsdom', () => {
     const { root, go } = await setup();
     const probe = document.createElement('button');
     document.body.append(probe);
-    probe.focus();
-    await go('/a');
-    expect(root.querySelector('[inert]')).toBeNull();
-    expect(document.activeElement).toBe(probe);
-    probe.remove();
+    try {
+      probe.focus();
+      await go('/a');
+      expect(root.querySelector('[inert]')).toBeNull();
+      expect(document.activeElement).toBe(probe);
+    } finally {
+      probe.remove();
+    }
   });
 
   it('CA-35 : après une navigation, le focus est sur le h1 de la nouvelle page et aucune copie ne reste', async () => {

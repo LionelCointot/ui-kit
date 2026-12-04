@@ -125,43 +125,57 @@ for (const [id, code] of snippets) {
   await writeFile(file, code);
   files.set(file, id);
 }
-await writeFile(
-  path.join(workDir, 'tsconfig.json'),
-  JSON.stringify({
-    extends: '../../../tsconfig.json',
-    compilerOptions: {
-      strict: true,
-      noEmit: true,
-      types: [],
-      moduleResolution: 'bundler',
-      paths: {
-        '@lionelcointot/ui-angular': ['../../../packages/angular/src/public-api.ts'],
-        '@lionelcointot/ui-angular/*': ['../../../packages/angular/*/src/public-api.ts'],
-      },
-    },
-    angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true, strictInputAccessModifiers: true },
-    files: [...files.keys()].map((file) => path.relative(workDir, file)),
-  }),
-);
 const ngc = path.join(root, 'node_modules', '.bin', 'ngc');
-const { stdout, stderr } = await promisify(execFile)(ngc, ['-p', path.join(workDir, 'tsconfig.json')], { cwd: root, maxBuffer: 64 * 1024 * 1024 }).catch((error) => error);
-const output = `${stdout ?? ''}${stderr ?? ''}`;
-// Une erreur par fichier d'extrait : on garde celles qui le citent (les sources du kit sont compilées avec, mais ne sont pas jugées ici).
-const errors = new Map();
-const otherErrors = [];
-for (const m of output.replace(/\u001b\[[0-9;]*m/g, '').matchAll(/^(?:(\S+?\.ts):(\d+):\d+ - )?error ((?:TS|NG)\d+): (.*)$/gm)) {
-  const [, file, line, code, message] = m;
-  // Les extraits sont à la racine du dossier de travail (chemin sans « / ») ; une erreur dans les sources du kit a un chemin relatif.
-  if (file && !file.includes('/')) {
-    const id = file.replace(/\.ts$/, '');
-    errors.set(id, [...(errors.get(id) ?? []), `  ligne ${line} ${code} : ${message}`]);
-  } else otherErrors.push(`${file ?? ''}${line ? `:${line} ` : ''}${code} : ${message}`);
-}
-for (const [id, messages] of errors) failures.push({ id, reason: messages.join('\n') });
-// Une erreur hors des extraits (configuration, sources du kit) rendrait le verdict sans valeur : elle fait échouer la vérification.
-if (otherErrors.length) {
-  console.log(`ÉCHEC de la compilation elle-même :\n${otherErrors.slice(0, 5).join('\n')}\n`);
-  process.exit(1);
+// ngc s'arrête aux erreurs de syntaxe, avant de contrôler le moindre gabarit : un seul extrait mal formé cachait les erreurs de
+// gabarit de tous les autres. On recompile donc sans les extraits en échec, tant qu'une passe en trouve de nouveaux.
+let remaining = [...files.keys()];
+while (remaining.length) {
+  await writeFile(
+    path.join(workDir, 'tsconfig.json'),
+    JSON.stringify({
+      extends: '../../../tsconfig.json',
+      compilerOptions: {
+        strict: true,
+        noEmit: true,
+        types: [],
+        moduleResolution: 'bundler',
+        paths: {
+          '@lionelcointot/ui-angular': ['../../../packages/angular/src/public-api.ts'],
+          '@lionelcointot/ui-angular/*': ['../../../packages/angular/*/src/public-api.ts'],
+        },
+      },
+      angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true, strictInputAccessModifiers: true },
+      files: remaining.map((file) => path.relative(workDir, file)),
+    }),
+  );
+  const { stdout, stderr, code: exitCode } = await promisify(execFile)(ngc, ['-p', path.join(workDir, 'tsconfig.json')], { cwd: root, maxBuffer: 64 * 1024 * 1024 }).catch((error) => error);
+  const output = `${stdout ?? ''}${stderr ?? ''}`;
+  // Une erreur par fichier d'extrait : on garde celles qui le citent (les sources du kit sont compilées avec, mais ne sont pas jugées ici).
+  const errors = new Map();
+  const otherErrors = [];
+  for (const m of output.replace(/\u001b\[[0-9;]*m/g, '').matchAll(/^(?:(\S+?\.ts):(\d+):\d+ - )?error ((?:TS|NG)\d+): (.*)$/gm)) {
+    const [, file, line, code, message] = m;
+    // Les extraits sont à la racine du dossier de travail (chemin sans « / ») ; une erreur dans les sources du kit a un chemin relatif.
+    if (file && !file.includes('/')) {
+      const id = file.replace(/\.ts$/, '');
+      errors.set(id, [...(errors.get(id) ?? []), `  ligne ${line} ${code} : ${message}`]);
+    } else otherErrors.push(`${file ?? ''}${line ? `:${line} ` : ''}${code} : ${message}`);
+  }
+  for (const [id, messages] of errors) failures.push({ id, reason: messages.join('\n') });
+  // Une erreur hors des extraits (configuration, sources du kit) rendrait le verdict sans valeur : elle fait échouer la vérification.
+  if (otherErrors.length) {
+    console.log(`ÉCHEC de la compilation elle-même :\n${otherErrors.slice(0, 5).join('\n')}\n`);
+    process.exit(1);
+  }
+  // ngc en échec sans aucune erreur reconnue (plantage, format de sortie changé) : ne pas compter les extraits comme compilés.
+  if (errors.size === 0 && exitCode) {
+    console.log(`ÉCHEC de la compilation elle-même : ngc s'arrête (code ${exitCode}) sans erreur reconnue\n${output.slice(0, 500)}\n`);
+    process.exit(1);
+  }
+  if (errors.size === 0) break;
+  const next = remaining.filter((file) => !errors.has(files.get(file)));
+  if (next.length === remaining.length) break; // garde : aucune erreur ne désigne un extrait restant, rien à retirer
+  remaining = next;
 }
 
 const total = ids.length;

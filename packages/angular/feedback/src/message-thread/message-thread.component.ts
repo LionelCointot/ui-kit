@@ -298,7 +298,8 @@ export class LcMessageThreadComponent {
     for (const [el, bottom] of before) {
       const delta = bottom - (el.isConnected ? el.getBoundingClientRect().bottom : bottom);
       if (Math.abs(delta) >= FLIP_THRESHOLD_PX) {
-        this.glides.set(el, lcAnimate(el, [{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: '--lc-list-move-duration', easing: '--lc-list-move-easing' }));
+        // `translate` et non `transform` : `transform` s'applique dans le repère déjà mis à l'échelle par l'entrée en cours et raccourcirait le décalage de (scale - 1).
+        this.glides.set(el, lcAnimate(el, [{ translate: `0 ${delta}px` }, { translate: '0 0' }], { duration: '--lc-list-move-duration', easing: '--lc-list-move-easing' }));
       }
     }
     const stagger = lcCssMs(getComputedStyle(this.host), '--lc-message-thread-enter-stagger') || 0;

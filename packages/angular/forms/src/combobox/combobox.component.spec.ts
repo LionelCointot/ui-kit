@@ -180,6 +180,89 @@ describe('LcComboboxComponent (mode local)', () => {
     expect(fixture.componentInstance.changes).toEqual([DEPARTMENTS[2], null]);
   });
 
+  it('un toucher ou un clic en dehors ferme la liste même si l\'entrée garde le focus (iOS ne la défocalise pas) ; sur l\'entrée, non', async () => {
+    input.focus();
+    await fixture.whenStable();
+    const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+    input.click();
+    expect(pane.classList.contains('lc-overlay--closing')).toBe(false);
+    document.body.click();
+    expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+  });
+
+  describe('clic dont l\'appui et le relâchement n\'ont pas la même cible (le navigateur vise l\'ancêtre commun)', () => {
+    const press = (target: Element) => target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+    it('un appui dans le cadre suivi d\'un click sur body laisse la liste ouverte', async () => {
+      input.focus();
+      await fixture.whenStable();
+      const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      press(input);
+      document.body.click();
+      expect(pane.classList.contains('lc-overlay--closing')).toBe(false);
+    });
+
+    it('un appui dehors suivi d\'un click sur body ferme la liste', async () => {
+      input.focus();
+      await fixture.whenStable();
+      const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      press(document.body);
+      document.body.click();
+      expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+    });
+
+    it('le dernier appui décide : un appui dans le cadre, puis un appui et un click dehors, ferme la liste', async () => {
+      input.focus();
+      await fixture.whenStable();
+      const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      press(input);
+      press(document.body);
+      document.body.click();
+      expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+    });
+
+    it('un appui dehors dont un écouteur arrête la propagation ferme quand même la liste', async () => {
+      input.focus();
+      await fixture.whenStable();
+      const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      const other = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#other')!;
+      other.addEventListener('pointerdown', (event) => event.stopPropagation());
+      press(input);
+      press(other);
+      document.body.click();
+      expect(pane.classList.contains('lc-overlay--closing')).toBe(true);
+    });
+
+    it('deux champs : un appui et un clic dans le champ B ferment la liste de A', async () => {
+      input.focus();
+      await fixture.whenStable();
+      const paneA = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      const fixtureB = TestBed.createComponent(ComboboxHostComponent);
+      await fixtureB.whenStable();
+      const inputB = (fixtureB.nativeElement as HTMLElement).querySelector('input')!;
+      press(inputB);
+      inputB.click();
+      expect(paneA.classList.contains('lc-overlay--closing')).toBe(true);
+      fixtureB.destroy();
+    });
+
+    it('un appui et un clic sur le bouton d\'effacement ne ferment pas la liste', async () => {
+      input.focus();
+      await type('rho');
+      key(input, 'Enter');
+      await fixture.whenStable();
+      input.blur();
+      input.focus();
+      await fixture.whenStable();
+      const pane = document.querySelector<HTMLElement>('.lc-combobox-overlay')!;
+      const clear = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.lc-combobox__clear')!;
+      press(clear);
+      clear.click();
+      await fixture.whenStable();
+      expect(pane.classList.contains('lc-overlay--closing')).toBe(false);
+    });
+  });
+
   it('ferme en fondu (lc-overlay--closing puis retrait) ; rouvrir pendant le fondu garde la liste', async () => {
     input.focus();
     await fixture.whenStable();

@@ -1,6 +1,6 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { LcNavRegistry } from './navigation-registry';
 
 const entry = (url: string, primary = false) => ({ url, label: url, icon: undefined, primary });
@@ -9,6 +9,7 @@ describe('LcNavRegistry', () => {
   const host = document.createElement('nav');
   const [a, b, c] = ['a', 'b', 'c'].map(() => host.appendChild(document.createElement('a')));
   document.body.append(host);
+  afterAll(() => host.remove());
 
   it('liste les rubriques dans l\'ordre du DOM, quel que soit l\'ordre d\'inscription', () => {
     const registry = TestBed.inject(LcNavRegistry);

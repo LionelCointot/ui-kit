@@ -15,13 +15,14 @@ const LONG = "Fuite d'eau au plafond de la cave du bâtiment B près du local po
 const TITLE = '.lc-shell__page-bar h1.lc-page-header__title';
 
 try {
-  execFileSync('npx', ['ng', 'build'], { cwd: app, stdio: 'pipe', encoding: 'utf8' });
+  // Sortie propre à ce banc : page-transitions-browser construit le même harnais en parallèle, et deux `ng build` dans le même `dist` se vident l'un l'autre.
+  execFileSync('npx', ['ng', 'build', '--output-path', 'dist/page-header'], { cwd: app, stdio: 'pipe', encoding: 'utf8' });
 } catch (error) {
   console.log(`KO  construction du harnais (dist/ui-angular et packages/tokens/dist à jour ? \`npm run build\`) : ${`${error.stdout}${error.stderr}`.split('\n').filter((l) => /error|erreur/i.test(l)).slice(0, 3).join(' | ')}`);
   process.exit(1);
 }
 
-const server = await staticServer(path.join(app, 'dist', 'browser'), { spa: true, base: null });
+const server = await staticServer(path.join(app, 'dist', 'page-header', 'browser'), { spa: true, base: null });
 const { base } = server;
 const browser = await launch();
 let failures = 0;
@@ -30,17 +31,19 @@ const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(
 /**
  * Relève ce qui est exposé (ni dans [inert], ni dans [aria-hidden]) pour `selector`, à chaque mutation du DOM (`childList`, `subtree`, attributs `inert` et `aria-hidden`)
  * par un MutationObserver installé avant l'action, et à chaque image : aucun nombre minimal d'images. Rend la liste des relevés (textes exposés), à la fin de la navigation.
+ * Fin = le changement a commencé (seconde `.qa-page`, vue par l'observateur) puis tout est calme : sans cela, juste après l'action (adresse déjà changée, passage pas encore rendu) l'état « une page, aucune animation » est déjà vrai. Jamais commencé ou jamais calme en 6 s : KO.
  */
 const watchExposed = (page, selector, action) => page.evaluate((sel) => {
   window.__snaps = [];
   window.__w = true;
-  const snap = () => window.__snaps.push([...document.querySelectorAll(sel)].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim()));
+  window.__began = false; // vrai dès qu'une seconde `.qa-page` (la page sortante gardée pendant le passage) existe : le changement a commencé
+  const snap = () => { window.__began ||= document.querySelectorAll('.qa-page').length > 1; window.__snaps.push([...document.querySelectorAll(sel)].filter((e) => !e.closest('[inert]') && !e.closest('[aria-hidden="true"]')).map((e) => e.textContent.trim())); };
   window.__mo = new MutationObserver(snap);
   window.__mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['inert', 'aria-hidden'] });
   const tick = () => { snap(); if (window.__w) requestAnimationFrame(tick); };
   tick();
 }, selector).then(action).then(async () => {
-  await page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => {});
+  await page.waitForFunction(() => window.__began && document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 }).catch(() => check(false, `attente de ${selector} : le changement n'a pas commencé ou ne s'est pas calmé en 6 s`, page.url()));
   return page.evaluate(() => { window.__w = false; window.__mo.disconnect(); return window.__snaps; });
 });
 const worstOf = (snaps) => snaps.reduce((m, f) => (f.length > m.length ? f : m), []);

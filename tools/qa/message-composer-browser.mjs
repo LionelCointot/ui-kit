@@ -2,7 +2,7 @@
 //   node tools/qa/message-composer-browser.mjs behaviour|files|style|axe|csp|compact|all
 //   behaviour : CA-C1 C2 C3 C4 C9 C11 C13 C16 · files : C5 C6 C7 C8 C15 C17 C18 S1 S2 S3 S4 S6 + CA-4 (retrait animé, 2026-12-mouvement-complements) · style : C10 (+ réduction, forced-colors) · axe : C12 · csp : S5 · compact : CT-CA-7 (2026-12-cadre-telephone, K6 ; story QA/Forms/Message composer, Compact)
 // Story : QA/Forms/Message composer (Acceptance, Bare) ; état piloté par window.__composer, événements lus dans window.__qa.events.
-// Écrit AVANT le code (M0) : rouge attendu tant que lc-message-composer manque (en attente du code). Code de sortie 1 au moindre échec.
+// Écrit avant le code (M0). Code de sortie 1 au moindre échec.
 // Limites : un dossier est simulé par un fichier de 0 octet (le navigateur n'en fournit pas d'autre au glisser synthétique) ; le geste tactile réel n'est pas essayé.
 // CSP (CA-S5) : l'en-tête CSP de la spec est servi avec toutes les réponses (mode csp). Storybook et Angular violent eux-mêmes cette CSP (scripts et styles
 //   en ligne, eval ; script-src est donc élargi à 'unsafe-inline' 'unsafe-eval', seule différence avec la CSP de la spec) : ces violations sont mesurées une fois l'histoire affichée (référence), et seules les violations NOUVELLES pendant les gestes du composant,
@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm, removal, removalChecks } from './wait.mjs';
 import { launch } from './launch.mjs';
+import { axeRun } from './axe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -80,7 +81,7 @@ async function open(ctx, id = STORY, theme = 'default') {
   page.on('console', (m) => page.logs.push(`${m.type()}: ${m.text()}`));
   await page.addInitScript(() => { window.__alerted = false; window.alert = () => { window.__alerted = true; }; window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.effectiveDirective}|${e.blockedURI}|${e.target?.closest?.('lc-message-composer') ? 'composant' : 'hors composant'}`)); });
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
-  await page.waitForSelector('lc-message-composer', { state: 'attached', timeout: 15000 }); // en attente du code : le composant n'existe pas encore
+  await page.waitForSelector('lc-message-composer', { state: 'attached', timeout: 15000 }); // attend le rendu du composant
   await page.evaluate(INIT);
   await page.evaluate(() => window.Q.reset());
   await rest(page);
@@ -349,9 +350,9 @@ async function files() {
     // CA-C8 : refus.
     await reset(page);
     await page.evaluate(() => { window.__t = []; });
-    const t8 = await page.evaluate(() => ({ dur: Q.ms('--lc-message-composer-shake-duration'), dist: Q.px('--lc-message-composer-shake-distance') }));
+    const t8 = await page.evaluate(() => ({ dur: Q.ms('--lc-shake-duration'), dist: Q.px('--lc-shake-distance') }));
     const sh = await page.evaluate(async () => { const dt = Q.dt([Q.file('x.txt', { type: 'text/plain' })]); Q.fire(Q.ta(), 'drop', dt); await Q.raf(); const a = Q.host().getAnimations({ subtree: true }).concat(Q.host().parentElement.getAnimations()).filter((x) => (x.transitionProperty ?? x.animationName) !== undefined && /transform|shake/i.test(x.transitionProperty ?? x.animationName)); const tg = a[0]?.effect.target; let max = 0; const d = a[0]?.effect.getComputedTiming().duration; if (a[0]) for (let ms = 0; ms <= d; ms += d / 40) { a[0].pause(); a[0].currentTime = ms; max = Math.max(max, Math.abs(new DOMMatrix(getComputedStyle(tg).transform).m41)); } return { n: a.length, d, max, al: Q.alert()?.getAttribute('role'), text: Q.alert()?.textContent }; });
-    check('CA-C8 refus : secousse en transform, durée --lc-message-composer-shake-duration, amplitude --lc-message-composer-shake-distance', sh.n > 0 && near(sh.d, t8.dur, 0.5) && near(sh.max, t8.dist, 0.6), JSON.stringify({ sh, t8 }));
+    check('CA-C8 refus : secousse en transform, durée --lc-shake-duration, amplitude --lc-shake-distance', sh.n > 0 && near(sh.d, t8.dur, 0.5) && near(sh.max, t8.dist, 0.6), JSON.stringify({ sh, t8 }));
     check('CA-C8 message sous le rectangle en role=alert avec nom et raison ; rejected émis', sh.al === 'alert' && /x\.txt/.test(sh.text) && (await ev(page, 'rejected')).length === 1, JSON.stringify(sh));
     const below = await page.evaluate(() => Q.alert().getBoundingClientRect().top >= Q.rect().getBoundingClientRect().bottom - 0.5);
     check('CA-C8 le message est sous le rectangle', below);
@@ -535,7 +536,7 @@ async function axe() {
     try {
       const page = await open(c, STORY, theme); await make(page); await page.evaluate(() => window.Q.settle()); await rest(page);
       await page.addScriptTag({ content: axeSource });
-      const res = await page.evaluate(async () => { const run = await window.axe.run(document.querySelector('#storybook-root'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] }); return { v: run.violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length, t: x.nodes[0]?.target?.join(' ') })), scroll: document.documentElement.scrollWidth <= innerWidth }; });
+      const res = { v: await axeRun(page, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] }), scroll: await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) };
       check(`CA-C12 axe ${w} px ${theme.padEnd(7)} « ${name} »`, res.v.length === 0 && res.scroll && page.errors.length === 0, JSON.stringify({ ...res, errors: page.errors }));
     } catch (e) { check(`CA-C12 axe ${w} px ${theme} « ${name} » : exception`, false, String(e.message).split('\n')[0]); } finally { await c.close(); }
   }

@@ -68,6 +68,15 @@ describe('LcDialogService', () => {
     await expect(fixed.closed).resolves.toBe('ok');
   });
 
+  it('focus à l\'ouverture : sur le conteneur du dialogue, pas sur un bouton (anneau de focus au toucher) ; le fond ferme', async () => {
+    const service = TestBed.inject(LcDialogService);
+    const ref = service.open<RenameDialogComponent, { name: string }, string>(RenameDialogComponent, { data: { name: 'A' } });
+    await settle();
+    expect(document.activeElement).toBe(overlay().querySelector('.cdk-dialog-container'));
+    overlay().querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click();
+    await expect(ref.closed).resolves.toBeUndefined();
+  });
+
   it('close() garde le résultat du premier appel et ne ferme qu\'à la fin de la sortie', async () => {
     const service = TestBed.inject(LcDialogService);
     const ref = service.open<RenameDialogComponent, { name: string }, string>(RenameDialogComponent, { data: { name: 'A' } });
@@ -270,13 +279,13 @@ describe('LcDialogService en panneau latéral', () => {
       expect(panel().getAttribute('aria-labelledby')).toBeNull();
     });
 
-    it('focus initial sur [lcDialogInitialFocus], sinon sur le premier contrôle', async () => {
+    it('focus initial sur [lcDialogInitialFocus], sinon sur le panneau (aucun bouton, anneau de focus au toucher)', async () => {
       await open();
       expect(document.activeElement!.id).toBe('wanted');
       overlayEl().replaceChildren();
       service.open(PanelWithDialogComponent, { placement: 'end' });
       await settle();
-      expect(document.activeElement!.className).toContain('lc-drawer__close');
+      expect(document.activeElement).toBe(overlayEl().querySelector('.cdk-dialog-container'));
     });
 
     it('focus piégé : atteindre la sentinelle de fin ramène au premier contrôle', async () => {
@@ -301,7 +310,7 @@ describe('LcDialogService en panneau latéral', () => {
       service.open(BareComponent, { placement: 'end', ariaLabel: 'Panneau brut' });
       await settle();
       expect(panel().getAttribute('aria-label')).toBe('Panneau brut');
-      expect(document.activeElement!.id).toBe('bare');
+      expect(document.activeElement).toBe(overlayEl().querySelector('.cdk-dialog-container'));
     });
 
     it('un dialogue ouvert depuis le panneau latéral passe au-dessus et Échap le ferme seul', async () => {

@@ -34,6 +34,8 @@ describe('lc-toggletip, acceptation K2', () => {
     el.click();
     await settle();
   };
+  // La région du toggletip vit dans le conteneur d'overlay : un `role="status"` d'un autre composant (liste, envoi de fichiers) resté dans la page ne compte pas.
+  const status = () => document.querySelector('.cdk-overlay-container [role="status"]');
   const isOpen = (b: HTMLElement) => b.getAttribute('aria-expanded') === 'true' && !!bubble(b);
 
   beforeEach(async () => {
@@ -102,23 +104,23 @@ describe('lc-toggletip, acceptation K2', () => {
   it('CA-K2-2 aria-controls vise un id existant ; région status : aucune bulle fermée (écart K2), remplie après ouverture', async () => {
     const b = q('#b1');
     expect(b.getAttribute('aria-expanded')).toBe('false');
-    expect(document.querySelector('[role="status"]')).toBeNull();
+    expect(status()).toBeNull();
     await click(b);
     const id = b.getAttribute('aria-controls')!;
     expect(id).toBeTruthy();
     expect(document.getElementById(id)).not.toBeNull();
-    const status = document.querySelector('[role="status"]')!;
-    expect(status.textContent).toContain('Détail un');
+    const region = status()!;
+    expect(region.textContent).toContain('Détail un');
     await click(b);
-    expect(document.querySelector('[role="status"]')?.textContent?.trim() ?? '').toBe('');
+    expect(status()?.textContent?.trim() ?? '').toBe('');
   });
 
   it('CA-K2-2 retirer le bouton du DOM ferme la bulle', async () => {
     await click(q('#b1'));
-    expect(document.querySelector('[role="status"]')).not.toBeNull();
+    expect(status()).not.toBeNull();
     fixture.componentInstance.show.set(false);
     await settle();
-    expect(document.querySelector('[role="status"]')?.textContent?.trim() ?? '').toBe('');
+    expect(status()?.textContent?.trim() ?? '').toBe('');
     expect(document.body.textContent).not.toContain('Détail un');
   });
 });

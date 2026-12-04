@@ -22,7 +22,7 @@ const FAMILIES: Readonly<Record<LcIconFamily, readonly string[]>> = {
     'arrow-right-left', 'menu', 'ellipsis-vertical', 'grip-vertical', 'external-link', 'log-in', 'log-out', 'layout-dashboard',
   ],
   status: [
-    'check', 'x', 'info', 'circle-check', 'circle-alert', 'triangle-alert', 'circle-x', 'circle-help', 'circle-dashed', 'circle-off',
+    'check', 'x', 'info', 'circle-check', 'circle-alert', 'triangle-alert', 'circle-x', 'circle-help', 'circle-dashed', 'circle-off', 'circle-minus',
     'image-off', 'play', 'square', 'clock', 'hourglass', 'timer', 'history',
   ],
   people: ['user', 'users', 'user-plus', 'user-pen', 'user-x'],

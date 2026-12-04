@@ -1,6 +1,6 @@
 # Spec : socle du ui-kit (paquets, tokens, thèmes, API commune, Storybook, qualité)
 
-- **Statut** : Implémentée (écarts constatés en fin de document)
+- **Statut** : Implémentée (écarts constatés en fin de document) ; T7 et T8 retirées par décision du 2026-12-03
 - **Auteur** : Lionel Cointot (rédaction assistée par Claude Code)
 - **Date** : 2026-11-08
 - **ADR liés** : [0001 Tokens](../adr/0001-design-tokens.md) · [0002 Comportement et sélecteurs](../adr/0002-comportement-cdk-et-selecteurs.md) · [0003 Graphiques](../adr/0003-bibliotheque-graphiques-echarts.md) · [0004 Grille](../adr/0004-grille-de-donnees.md) · [0005 Icônes](../adr/0005-icones.md)
@@ -252,24 +252,24 @@ Toutes les entrées des composants sont des `input()` signaux. Une entrée non r
 
 ## 10. Critères d'acceptation
 
-- [ ] `npm i @lionelcointot/ui-tokens @lionelcointot/ui-angular` + `provideLcUiKit()` + import de `theme-default.css` suffisent pour afficher un `button[lcButton]` stylé.
-- [ ] Changer `data-theme` de `default` à `dark` modifie l'apparence de toutes les stories sans rechargement.
-- [ ] `lc-tokens build` sur un thème dont `on-primary`/`primary` < 4,5:1 échoue et affiche le ratio mesuré.
-- [ ] Aucune occurrence de `--lc-ref-` ni de couleur littérale dans `packages/angular` (stylelint en CI).
-- [ ] Un projet qui n'importe pas `…/charts` n'a pas `echarts` dans son bundle.
-- [ ] Storybook est publié en artefact de CI, sans violation a11y sérieuse.
-- [ ] `LcFormatService.money(1159.92)` renvoie `1 159,92 €` (avec espaces insécables).
+- [ ] `npm i @lionelcointot/ui-tokens @lionelcointot/ui-angular` + `provideLcUiKit()` + import de `theme-default.css` suffisent pour afficher un `button[lcButton]` stylé. (non prouvé tel quel : les paquets ne sont pas publiés pour l'instant, les applications recopient le kit voisin)
+- [x] Changer `data-theme` de `default` à `dark` modifie l'apparence de toutes les stories sans rechargement.
+- [x] `lc-tokens build` sur un thème dont `on-primary`/`primary` < 4,5:1 échoue et affiche le ratio mesuré.
+- [x] Aucune occurrence de `--lc-ref-` ni de couleur littérale dans `packages/angular` (stylelint en CI). (stylelint retiré par décision du 2026-12-03 ; vérifié par recherche dans `packages/angular` le 2026-12-03)
+- [x] Un projet qui n'importe pas `…/charts` n'a pas `echarts` dans son bundle.
+- [ ] Storybook est publié en artefact de CI, sans violation a11y sérieuse. (retiré : pas de CI, décision de l'utilisateur du 2026-12-03 : « Non, on les lance nous »)
+- [x] `LcFormatService.money(1159.92)` renvoie `1 159,92 €` (avec espaces insécables).
 
 ## 11. Découpage en tâches
 
-- [ ] T1 : workspace (npm, Angular 22, ng-packagr), CI, vérification du statut d'Angular Aria et de l'interopérabilité Signal Forms / CVA (S)
-- [ ] T2 : `/impeccable init` + `/impeccable document` : `PRODUCT.md`, `DESIGN.md` (direction visuelle des thèmes `default` et `dark`) (S)
-- [ ] T3 : `ui-tokens` : sources DTCG (référence, système, bouton), Style Dictionary, sorties CSS, JSON, TS et SCSS (M)
-- [ ] T4 : CLI `lc-tokens` (`build`, `check`, contraste, palette) (M)
-- [ ] T5 : point d'entrée principal : `provideLcUiKit`, types, `LcThemeService`, `LcFormatService`, pipes, `LC_LABELS`, `lc-icon` (M)
-- [ ] T6 : Storybook (thèmes, a11y, tests d'interaction, page Tokens) + `button[lcButton]` de bout en bout (M)
-- [ ] T7 : tests visuels Playwright + budgets + stylelint (S)
-- [ ] T8 : publication 0.1.0 (GitHub Packages, release-please) (S)
+- [x] T1 : workspace (npm, Angular 22, ng-packagr), CI, vérification du statut d'Angular Aria et de l'interopérabilité Signal Forms / CVA (S) (la CI est retirée par décision du 2026-12-03)
+- [ ] T2 : `/impeccable init` + `/impeccable document` : `PRODUCT.md`, `DESIGN.md` (direction visuelle des thèmes `default` et `dark`) (S) : `DESIGN.md` existe, `PRODUCT.md` pas encore créé
+- [x] T3 : `ui-tokens` : sources DTCG (référence, système, bouton), Style Dictionary, sorties CSS, JSON, TS et SCSS (M)
+- [x] T4 : CLI `lc-tokens` (`build`, `check`, contraste, palette) (M)
+- [x] T5 : point d'entrée principal : `provideLcUiKit`, types, `LcThemeService`, `LcFormatService`, pipes, `LC_LABELS`, `lc-icon` (M)
+- [x] T6 : Storybook (thèmes, a11y, tests d'interaction, page Tokens) + `button[lcButton]` de bout en bout (M)
+- [ ] T7 : tests visuels Playwright + budgets + stylelint (S) — **retiré par décision de l'utilisateur du 2026-12-03** (« Retirer du plan »)
+- [ ] T8 : publication 0.1.0 (GitHub Packages, release-please) (S) — **retiré par décision de l'utilisateur du 2026-12-03** (« Pas maintenant »)
 - [ ] T9 : playground des tokens (S)
 
 ## 12. Risques et questions ouvertes

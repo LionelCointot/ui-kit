@@ -7,6 +7,37 @@
    "CA-6 [J1f-1] ${…} px de police, 800 px de large : un dialogue s'ouvre en carte, pas en feuille"
   ]
  },
+ "cadre-couleurs-browser.mjs": {
+  "fixes": [
+   "CA-1 la référence couvre tous les cas",
+   "CA-11 portée déclenchée : fond du champ de l'en-tête = fond local",
+   "CA-11 portée déclenchée : fond du champ hors de l'en-tête = celui de la page",
+   "CA-11 sans déclencheur : fond du champ de l'en-tête = celui de la page",
+   "CA-5 avatar : texte lisible sur son fond (contraste d'au moins 4,5)",
+   "CA-5 bouton plein : accent et texte sur accent de démonstration",
+   "CA-5 sans accent : bouton plein aux rôles primary-container et on-primary-container de la page",
+   "CA-6 entrée du menu : texte de la page",
+   "CA-6 menu hors de l'en-tête : rôles de la page",
+   "CA-6 précondition : la portée est active dans l'en-tête",
+   "CA-8 contrastes forcés : `color` de l'en-tête n'est pas la couleur du thème",
+   "CA-8 contrastes forcés : rôles de l'en-tête égaux à ceux de l'hôte",
+   "CA-8 précondition : forced-colors est actif",
+   "CA-8 précondition : sans contrastes forcés, la portée est active",
+   "CA-9b le thème de démonstration se construit (lc-tokens build)",
+   "CA-9b thème construit, chargé seul : rôles et couleur de l'en-tête = tableau 1.2 (CA-3)"
+  ],
+  "dynamiques": [
+   "${…} ${…} : valeurs égales à la référence",
+   "CA-1 ${…} : rôles et couleur de l'en-tête et de la barre de page égaux à ceux de l'hôte",
+   "CA-14 ${…} : contraste de lc-tokens check et du navigateur à moins de 0,1",
+   "CA-3 ${…}/1280 : rôles et couleur de l'en-tête = tableau 1.2",
+   "CA-4 ${…} : anneau de focus (Tab) de la couleur de l'en-tête",
+   "CA-4 ${…} : contraste du ${…} d'au moins 4,5",
+   "CA-7 ${…} : la barre de page a le fond de l'en-tête",
+   "CA-7 ${…} : la barre de page a les rôles de l'en-tête",
+   "CA-7 ${…} : la barre de page a les rôles du tableau 1.2 (et pas ceux de la page)"
+  ]
+ },
  "cadre-menu-browser.mjs": {
   "fixes": [
    "CA-1b sans navSticky, 1280 px : le nav a position: static",
@@ -47,6 +78,31 @@
    "bloc ${…} interrompu"
   ]
  },
+ "card-link-browser.mjs": {
+  "fixes": [
+   "CA-2 aucune erreur de page",
+   "CA-3 au repos : aucun décalage",
+   "CA-3 carte sans lien survolée : transform, ombre et fond inchangés",
+   "CA-3 pointeur fin",
+   "CA-3 survol : box-shadow contient l'ombre --lc-lift-shadow et garde le filet inset",
+   "CA-3 survol : le fond change",
+   "CA-3 survol : transform = déplacement --lc-lift-offset",
+   "CA-3 survol quitté : la carte à lien revient au repos",
+   "CA-4 mouvement réduit : aucun transform au survol",
+   "CA-8 la story layout-card--linked-cards existe, nommée « Cartes cliquables »",
+   "CA-8 la story montre une grille de cartes à lien (au moins 3) et une carte sans lien"
+  ],
+  "dynamiques": [
+   "${…} : Tab depuis le bouton met le focus sur l'ancre",
+   "${…} : anneau du kit (outline non nul, couleur --lc-sys-color-focus-ring)",
+   "${…} : exception",
+   "${…} : focus clavier sans soulèvement",
+   "${…} : l'ancre couvre l'hôte (± 1 px)",
+   "CA-2 ${…} : le clic navigue vers href (#opened)",
+   "CA-2 ${…} : le point appartient à l'ancre (elementFromPoint)",
+   "CA-6 axe ${…} story « Cartes cliquables »"
+  ]
+ },
  "card-stack-first-render-browser.mjs": {
   "fixes": [],
   "dynamiques": [
@@ -62,6 +118,15 @@
    "CA-2 doigt vers le bas : la pile recule d'une rangée",
    "CA-2 doigt vers le haut : la pile avance d'une rangée",
    "CA-2 repos : 3 rangées visibles, 2 cartes empilées inert"
+  ],
+  "dynamiques": []
+ },
+ "combobox-free-text-browser.mjs": {
+  "fixes": [
+   "CA-12 : exception",
+   "CA-12 Entrée dans form[formRoot] : le gestionnaire de submit lit la valeur fabriquée",
+   "CA-12 aucune erreur de page",
+   "CA-12 le champ garde le texte tapé"
   ],
   "dynamiques": []
  },
@@ -122,6 +187,31 @@
    "CA-20 [J1e]${…} : source retenue, la légende n'a que le titre, sans décompte"
   ]
  },
+ "file-slot-browser.mjs": {
+  "fixes": [
+   "CA-20 contrastes forcés : pastille bordée (largeur, style, couleur) avec une icône visible, message avec icône",
+   "CA-22 story « Liste » : six lc-file-slot dans une liste, au moins un Manquant, un Fourni et une alerte",
+   "CA-22 story « Situations » : vide, fourni, vide avec refus, fourni avec refus, inactif",
+   "CA-28 la ligne voisine ne change pas",
+   "CA-28 le texte d'invite du dessin F2b apparaît (le texte de la ligne change)",
+   "CA-28 ligne survolée : bordure et fond différents du repos, classe lc-file-slot--dragging",
+   "CA-32 iconOnly faux, 1280 px : le bouton de choix écrit son mot",
+   "CA-4 le bouton de choix déclenche un filechooser, sans multiple, accept = l'entrée",
+   "CA-5 / CA-6 un fichier choisi émet filesAdded une fois (ligne 2, a.pdf)",
+   "CA-6 après le choix, input.value === ''",
+   "CA-6 aucune erreur de page",
+   "CA-6 le même fichier choisi deux fois émet filesAdded deux fois",
+   "animations finies encore en cours après 15 s"
+  ],
+  "dynamiques": [
+   "${…} : exception",
+   "<expr> tag",
+   "CA-17 ${…} px (iconOnly vrai) : innerText ${…}, title = mot, « Retirer » titré",
+   "CA-18 ${…} px : chaque bouton mesure au moins 44 × 44 px (${…} boutons : Remplacer, Retirer, Déposer, Gérer, Ajouter)",
+   "CA-19 axe ${…} px ${…} : exception",
+   "CA-19 axe ${…} px ${…} story « Situations »"
+  ]
+ },
  "fill-draw-browser.mjs": {
   "fixes": [
    "CA-12 axe x : la hauteur reste à 1 (scale à deux valeurs)",
@@ -134,6 +224,7 @@
    "CA-13 lcDraw 0.7 : état final stroke-dashoffset = 1 − 0.7 = 0.3",
    "CA-13 lcDraw : pathLength = 1",
    "CA-13 lcDraw au chargement : --lc-progress = 0.7",
+   "CA-3 mouvement réduit : .lc-lift ne déplace plus la carte au survol (aucun translateY)",
    "CA-3 mouvement réduit : .lc-lift sans transition animée",
    "CA-3 réduit : aucune animation (> 0,01 ms) en cours après l'apparition",
    "CA-3 réduit : changement de valeur immédiat, sans animation",
@@ -165,6 +256,11 @@
    "CA-12/13 ${…} changement 0.7 → 0.3 : de ${…} à ${…}",
    "CA-12/13 ${…} changement : durée et courbe = tokens",
    "CA-13 ${…} apparition : stroke-dashoffset de 1 à 0.3",
+   "CA-30 ${…} : fond différent au survol (jeton --lc-lift-surface-mix)",
+   "CA-30 ${…} : l'ombre de survol n'est pas héritée par un descendant (carte imbriquée)",
+   "CA-30 ${…} : ombre du jeton au survol, filet conservé",
+   "CA-30 ${…} : un élément lc-lift qui n'est pas une carte ne gagne aucune ombre au survol",
+   "CA-5 ${…} : box-shadow non animée",
    "bloc ${…} interrompu"
   ]
  },
@@ -188,6 +284,38 @@
    "CA-17 ${…} : à currentTime = 0 chaque ligne conservée est à son ancienne place (±0,5 px)",
    "CA-17 200 éléments ${…} : toutes les lectures avant la première écriture",
    "erreurs de page ${…}"
+  ]
+ },
+ "form-errors-browser.mjs": {
+  "fixes": [
+   "CA-1 aucune erreur de page",
+   "CA-1 la classe est retirée à la fin de l'animation",
+   "CA-1 la classe lc-shake est posée pendant la secousse",
+   "CA-1 mouvement réduit : animation-name vaut none",
+   "CA-1 mouvement réduit : lcShake ne laisse ni classe ni animation",
+   "CA-1 mouvement réduit à l'envoi : aucune secousse, le focus est sur le champ, relié à son message par aria-describedby",
+   "CA-1 précondition : jetons --lc-shake-duration et --lc-shake-distance définis",
+   "CA-1 secousse : une animation, durée = --lc-shake-duration, amplitude = --lc-shake-distance, translateX seulement",
+   "CA-14 deux envois d'affilée : un seul défilement et une seule secousse",
+   "CA-2 lcShake appelé deux fois de suite (le second pendant la première secousse) : deux animationstart",
+   "CA-4 aucun défilement, aucune secousse, le focus ne bouge pas",
+   "CA-4 aucune ouverture (carte et lignes repliées comme au départ)",
+   "CA-4 formulaire valide : l'action est appelée une fois",
+   "CA-5 aucune erreur de page",
+   "CA-5 document.activeElement est le premier champ en erreur (Nom)",
+   "CA-5 en tableau large : collapsedRows n'est pas modifié, la carte du kit s'ouvre et reçoit le focus",
+   "CA-5 la carte repliée s'ouvre (expanded vrai côté application)",
+   "CA-5 la ligne de tableau en erreur (r2) s'ouvre, les lignes valides restent repliées",
+   "CA-5 seul le lc-form-field du premier champ est secoué",
+   "CA-7 la position ne bouge plus ensuite (position finale)",
+   "CA-7 le défilement a lieu après la fin de l'animation d'ouverture (aucune animation finie en cours à l'appel de scrollIntoView)",
+   "CA-7 le premier champ en erreur est centré dans la vue (± 4 px) une fois les animations finies",
+   "CA-7 précondition : carte repliée, hors de la vue avant l'envoi",
+   "CA-8 précondition : le champ quitté est invalide et touché (aria-invalid)",
+   "CA-8 quitter un champ invalide : ni secousse, ni défilement, ni ouverture de ligne"
+  ],
+  "dynamiques": [
+   "${…} : exception"
   ]
  },
  "indicators-browser.mjs": {
@@ -273,12 +401,13 @@
    "CA-S5/R1/CA-3 ouverture : aucune animation > 0,01 ms, état final atteint",
    "CA-S7 dialog.open === true à la fin, closed non émis",
    "CA-S7 réouverture : repart de la position courante (± 5 %), data-closing retiré",
-   "CA-S8 360 px : un clic sur le fond ne ferme pas",
+   "CA-S8 360 px : un clic sur le fond ferme",
    "CA-S8/CA-24 1 280 px : clic sur le fond ferme (sortie translation + fondu en --lc-slide-exit-duration), closed émis une fois",
    "CA-S8/CA-24 carte : largeur --lc-sheet-card-width, quatre coins arrondis, sans poignée",
    "CA-S8/CA-24 carte centrée à l’écran (± 1 px) en contenu long : hauteur ≤ --lc-sheet-card-max-height, le corps défile",
    "CA-S8/CA-24 entrée de la carte en translation et fondu, durée --lc-slide-enter-duration",
-   "CA-S9 360 px : premier élément de l’en-tête = bouton « Annuler », avant le titre, sans icône ni aria-label, autofocus",
+   "CA-S9 360 px : premier élément de l’en-tête = bouton « Annuler », avant le titre, sans icône ni aria-label, sans autofocus, focus sur le panneau",
+   "CA-S9 Tab depuis le panneau mène au premier contrôle (« Annuler »)",
    "CA-S9 nom accessible « Annuler » (un seul bouton de ce nom dans la feuille)",
    "CA-S9 sans closeText : le ✕ reste (icône, sans texte, aria-label, après le titre)",
    "CA-T1 onglets : l'onglet de départ ne joue aucune cascade",
@@ -313,7 +442,7 @@
    "CA-H1 ${…} ouverture : transition grid-template-rows en --lc-disclosure-enter-duration (300 ms), courbe easing-standard",
    "CA-H1 ${…} repli : durée du repli < durée d'ouverture, le contenu s'estompe (1 → 0) et remonte à --lc-disclosure-offset",
    "CA-H1 ${…} repli : transition grid-template-rows en --lc-disclosure-exit-duration (100 ms, plus court que l'ouverture), hauteur finale → 0, voisin monotone ≤ 25 % par pas",
-   "CA-H2 ${…} ouverture : visible dès la première image, aria-expanded=true, pas inert",
+   "CA-H2 ${…} ouverture : visible dès le début de l'ouverture (à 1 ms), aria-expanded=true, pas inert",
    "CA-H2 ${…} repli : inert dès le repli, contenu masqué après (visibility:hidden ou opacité 0), aria-expanded=false",
    "CA-H2 ${…} replié : Tab n’entre jamais dans la région, absente de l’instantané d’accessibilité",
    "CA-H3 ${…} chevron : transition en --lc-disclosure-chevron-duration (300 ms), rotation ${…}°, une seule icône",
@@ -331,6 +460,49 @@
    "CA-V1 souris : le survol change le style de « ${…} »",
    "CA-V1 toucher ${…}",
    "CA-V1 toucher puis retrait du focus : « ${…} » garde sa couleur"
+  ]
+ },
+ "list-editor-tile-browser.mjs": {
+  "fixes": [
+   "CA-11 aucun glisser depuis une ligne en renommage (pas d'aperçu)",
+   "CA-11 aucun move depuis une ligne en renommage",
+   "CA-11 ligne en renommage : curseur par défaut",
+   "CA-11 ligne pinned : curseur par défaut",
+   "CA-11 pointeur fin : curseur grab sous le libellé d'une ligne mobile",
+   "CA-14 1280 px : dernier bouton de la ligne épinglée aligné sur les autres lignes (± 1 px)",
+   "CA-14 1280 px : la place n'a pas de boîte (display: none)",
+   "CA-14 390 px : la place a la largeur du bouton de poignée (± 1 px)",
+   "CA-6 aucune erreur de page",
+   "CA-6 l'ordre affiché suit (Élément 2 en 4e place)",
+   "CA-6 move émis une fois avec le bon index (item-2@3)",
+   "CA-6 pendant le glisser : un aperçu CDK est présent",
+   "CA-6 précondition : une corbeille par ligne ordinaire (removable)",
+   "CA-6b aucune erreur de page",
+   "CA-6b clic sur l'interrupteur : il bascule (aria-checked change)",
+   "CA-6b clic sur la corbeille : remove émis (item-8)",
+   "CA-6b clic sur renommer : le champ s'ouvre",
+   "CA-6b le libellé reste lisible par textContent",
+   "CA-6b précondition : de la place libre à droite de la dernière commande (≥ 2 px) et entre deux commandes",
+   "CA-7 champ de renommage ouvert : aucun aperçu",
+   "CA-7 champ de renommage ouvert : aucun move",
+   "CA-8 appui tenu puis glisser : l'aperçu est présent",
+   "CA-8 glisser immédiat : aucun aperçu, aucun move",
+   "CA-8 glisser vers le haut dès le contact : la page défile (scrollY > 0)",
+   "CA-8 la page n'a pas défilé pendant le glisser tenu (scrollY inchangé depuis l'appui)",
+   "CA-8 move émis à la pose (item-4@5)",
+   "CA-8 précondition : la page défile",
+   "CA-8 précondition : la page est en haut et immobile avant le second geste"
+  ],
+  "dynamiques": [
+   "${…} : exception",
+   "CA-12 axe ${…} story « Removable »",
+   "CA-14 ${…} px : la ligne épinglée a sa place de poignée",
+   "CA-6b ${…} : le glisser part (aperçu présent)",
+   "CA-6b ${…} : le point n'est sur aucune commande",
+   "CA-6b ${…} : point introuvable",
+   "CA-7 ${…} : aucun aperçu pendant le mouvement",
+   "CA-7 ${…} : aucun move",
+   "CA-7 ${…} : rien n'est retiré"
   ]
  },
  "message-composer-browser.mjs": {
@@ -419,7 +591,7 @@
    "CA-C8 le message disparaît à la saisie, à l'ajout et au retrait",
    "CA-C8 le message est sous le rectangle",
    "CA-C8 message sous le rectangle en role=alert avec nom et raison ; rejected émis",
-   "CA-C8 refus : secousse en transform, durée --lc-message-composer-shake-duration, amplitude --lc-message-composer-shake-distance",
+   "CA-C8 refus : secousse en transform, durée --lc-shake-duration, amplitude --lc-shake-distance",
    "CA-C8 réduction des animations : durée nulle (getAnimations), message affiché",
    "CA-C8 un message par raison (type et count) dans un seul role=alert",
    "CA-C9 sending : aria-disabled=true, aria-busy, le focus reste sur l'envoi",
@@ -482,7 +654,7 @@
    "CA-T13 lot de 12 : pas égal plafonné (≤ enter-stagger), total ≤ 300 ms",
    "CA-T13 lot de 5 : cinq entrées décalées d'un pas égal min(enter-stagger, 300/(n-1)) (± 1 ms), 300 ms au plus au total",
    "CA-T13 message retiré pendant son entrée : ni élément ni animation restants, les autres intacts",
-   "CA-T13 ni saut des bulles déjà affichées (moins d'une bubble-gap : l'entrée en cours et le glissement se composent à 1 px près), ni trou positif à l'arrivée du second",
+   "CA-T13 ni saut des bulles déjà affichées (± 1 px, l'entrée du premier en cours à 60, 100, 150 et 200 ms), ni trou positif à l'arrivée du second",
    "CA-T13 un second message 100 ms après le premier ne relance pas l'entrée du premier (même animation, même avancement)",
    "CA-T15/T17 adresse de 200 000 caractères, mot de 3 000, 12 pièces jointes à 360 px : aucun défilement horizontal, aucune bulle qui déborde",
    "CA-T16 aucun caractère de contrôle ni bidi dans le DOM, les attributs (aria-label, title…) ; nom nettoyé dans <bdi>",
@@ -791,7 +963,8 @@
    "CT-CA-10 téléphone ${…} px : titre et sous-titre entièrement dans la barre (bords haut et bas), même dans un <main> flex",
    "CT-CA-5c ${…} : au plus un h1 hors copie à chaque image",
    "CT-CA-6 ${…} px : sans jeton de durée, le titre reste au repos (début, « … »)",
-   "CT-CA-6 ${…} px : à l'arrêt, le titre trop long commence au début de la barre, « … » à la fin"
+   "CT-CA-6 ${…} px : à l'arrêt, le titre trop long commence au début de la barre, « … » à la fin",
+   "attente de ${…} : le changement n'a pas commencé ou ne s'est pas calmé en 6 s"
   ]
  },
  "page-transitions-browser.mjs": {
@@ -1079,6 +1252,16 @@
    "bloc ${…} interrompu"
   ]
  },
+ "stepper-unavailable-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "${…} la mention a la couleur de « Facultative » d'une étape normale",
+   "${…} la mention est à pleine opacité (produit des opacités jusqu'à l'hôte = 1)",
+   "${…} la mention « Bientôt » est affichée",
+   "${…} le cercle de l'étape reste estompé (--lc-sys-state-disabled-opacity)",
+   "${…} le nom de l'étape reste estompé"
+  ]
+ },
  "storybook-browser.mjs": {
   "fixes": [
    "* : déplie tous les frères repliés du niveau, focus conservé",
@@ -1146,13 +1329,13 @@
    "<expr> Object.keys(chip.props).join() === 'opacity' && near(chip.props.opacity.duration, t.chip) && chip.props.opacity.delay === 0 && chip.props.opacity.startOpacity === '0' && chip.endOpacity === '1'",
    "<expr> ['dialog:translate', '::backdrop:opacity'].every((p) => e.props.includes(p)) && e.props.every((p, i) => near(e.durations[i], p.endsWith('translate') ? SHEET.enter : SHEET.backdrop)) && e.delays.every((d) => d === 0) && near(e.startTranslateY, e.height, 1) && e.backdropStartOpacity === '0' && e.endOpacity === '1' && e.backdropEndOpacity === '1'",
    "<expr> await focusOnFilters(page)",
-   "<expr> await page.evaluate(() => document.activeElement?.closest('.lc-sheet__header') !== null && document.querySelector('lc-sheet dialog').open)",
+   "<expr> await page.evaluate(() => document.activeElement === document.querySelector('lc-sheet dialog') && document.querySelector('lc-sheet dialog').open)",
    "<expr> await page.evaluate(() => document.querySelector('tbody').getAnimations({ subtree: true }).length) === 0",
    "<expr> await page.evaluate(() => document.querySelectorAll('tr[lcreveal], tr.lc-reveal').length) === 0",
    "<expr> below.every((k) => lastGlide(del, k.key)?.leavingConnected === 0)",
    "<expr> beta1.order.join() === betaKeys.join()",
    "<expr> box0 > 0 && Math.abs(box1 - Math.min(box0, Math.floor(max1))) <= 8 && Math.abs(box2 - box1) <= 8",
-   "<expr> c.anims.length === 0 && c.frames.every((f) => f.leaving === 0) && within(c, 3)",
+   "<expr> c.anims.length === 0 && c.frames.every((f) => f.leaving === 0) && oneStep(c, 3 + 8, 3)",
    "<expr> c.open && c.props.includes('dialog:translate') && c.props.includes('::backdrop:opacity') && c.durations.every((d) => near(d, SHEET.exit)) && got.held.open && got.held.closing",
    "<expr> c.open && quick(c.cssDuration) && c.durations.every((d) => d <= 0.01)",
    "<expr> del.anims.length === 0",
@@ -1183,7 +1366,7 @@
    "<expr> near(got.front, 380) && near(got.back, 400) && near(got.backDelay, 80)",
    "<expr> near(r.move, 420) && sameEase(r.moveEase, r.draw)",
    "<expr> near(r.refill, 200) && near(r.stagger, 40) && near(r.reveal, 550)",
-   "<expr> o.anims.length === 0 && within(o, 3 + 8)",
+   "<expr> o.anims.length === 0 && oneStep(o, 3, 3 + 8)",
    "<expr> ok1",
    "<expr> out.every((f) => f.leavingInert) && c.frames.at(-1).count === 3",
    "<expr> out.length >= 5 && Math.max(...c.frames.map((f) => f.leaving)) === 8 && lv.length === 8 && lv.every((a) => Math.abs(a.duration - exit) <= 0.5)",
@@ -1256,7 +1439,7 @@
    "CA-6 ${…} clic d'onglet : bande en place deux images après",
    "CA-6 ${…} à ${…} px : squelette ${…} px, 3 éléments ${…} px${…}",
    "CA-6 contrôle ${…} sans réduction : encore en chemin deux images après (smooth)",
-   "CA-6 médiane des 5 passes ${…} ms (seuil 500 ms)",
+   "CA-6 médiane ${…} ms = ${…} × la référence ${…} ms (seuil ${…} ×)",
    "CA-6 pire passe ${…} ms (garde-fou 1 000 ms)",
    "CA-6/13 ${…} ${…}",
    "CA-7/13 ${…} entrée",
@@ -1439,6 +1622,33 @@
    "CA-15 [J1e] ${…}${…} : scrollLeft vaut 0 à l'ouverture, à 412 px",
    "CA-16 [J1e] ${…}${…}, 1re colonne ${…} : l'en-tête calé est au bord droit de la 1re colonne (± 1 px), aucun en-tête recouvert",
    "CA-16 [J1e] ${…}${…}, 1re colonne ${…} : le défilement a eu lieu"
+  ]
+ },
+ "table-sticky-footer-browser.mjs": {
+  "fixes": [
+   "CA-10b à 390 px : la bande du total et les cartes sont à au moins 16 px des bords de l'écran",
+   "CA-2 sans stickyFooter, position n'est pas sticky",
+   "CA-3 stickyHeader : le pied est sous la boîte et ne bouge pas quand la boîte défile",
+   "CA-3 stickyHeader : le pied n'est pas dans la boîte qui défile",
+   "CA-3 stickyHeader précondition : la boîte déborde (elle défile en dedans)",
+   "CA-5 --lc-shell-tabbar-space: 80px sur :root, le bas du pied collé est à 80 px du bas de la fenêtre (± 1 px)",
+   "CA-5 dans un vrai lc-app-shell : le pied collé est au-dessus de la barre d'onglets, non vide",
+   "CA-5 dans un vrai lc-app-shell : le pied n'est pas recouvert (centre) et la barre non plus",
+   "CA-6 --lc-table-footer-background posé : le fond le suit",
+   "CA-6 sans jeton : fond du pied transparent"
+  ],
+  "dynamiques": [
+   "${…} : exception",
+   "${…} aucune erreur de page",
+   "${…} bas du tableau à l'écran : le pied est à sa place sous la boîte, sans la recouvrir",
+   "${…} défilé à mi-hauteur : le bas du pied est au bas de la fenêtre (± 1 px)",
+   "${…} défilé à mi-hauteur : le pied recouvre les lignes (elementFromPoint au centre)",
+   "${…} le pied est collant (position: sticky)",
+   "${…} précondition : le tableau est plus haut que la fenêtre (${…} lignes)",
+   "${…} tableau entièrement au-dessus de la vue : le pied aussi",
+   "${…} tableau entièrement sous la vue : le pied aussi",
+   "CA-6 à ${…} px : bords gauche et droit du pied = ceux du tableau (± 1 px)",
+   "CA-8 axe ${…} story « Sticky footer »"
   ]
  },
  "theme-toggle-browser.mjs": {

@@ -125,6 +125,16 @@ button.lc-stepper__step:focus-visible {
   opacity: var(--lc-sys-state-disabled-opacity);
 }
 
+/* Étape indisponible : l'opacité passe de l'élément à ses parties, sauf la mention qui donne la raison et doit rester lisible. */
+.lc-stepper__item--unavailable {
+  opacity: 1;
+}
+
+.lc-stepper__item--unavailable::before,
+.lc-stepper__item--unavailable :is(.lc-stepper__marker, .lc-stepper__name, .lc-stepper__title > :not(.lc-stepper__optional), .lc-stepper__answer, .lc-stepper__detail, .lc-stepper__actions) {
+  opacity: var(--lc-sys-state-disabled-opacity);
+}
+
 .lc-stepper__text {
   display: flex;
   flex-direction: column;

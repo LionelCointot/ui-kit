@@ -332,25 +332,25 @@ function foldExtraSeries(series: readonly LcChartSeries[], max: number, otherLab
 
 ## 10. Critères d'acceptation
 
-- [ ] Les 6 éléments du §5.3.2 sont publiés avec stories, tests et captures `default` et `dark`.
-- [ ] Changer de thème recolore les graphiques affichés sans rechargement ni recréation du composant.
-- [ ] Retirer une série (légende) ne change la couleur d'aucune autre série.
-- [ ] Il est impossible de créer un second axe des valeurs avec les composants prédéfinis (aucune entrée prévue).
-- [ ] Chaque graphique prédéfini propose « Voir les données », et le tableau contient toutes les valeurs au format complet.
-- [ ] Sous `forced-colors: active`, les aires et barres empilées affichent des motifs.
-- [ ] Un libellé de série `<img src=x onerror=alert(1)>` s'affiche littéralement partout.
-- [ ] Le point d'entrée `charts` pèse moins de 350 Kio minifiés.
+- [x] Les 6 éléments du §5.3.2 sont publiés avec stories, tests et captures `default` et `dark`. (captures retirées du plan par décision du 2026-12-03)
+- [x] Changer de thème recolore les graphiques affichés sans rechargement ni recréation du composant.
+- [x] Retirer une série (légende) ne change la couleur d'aucune autre série.
+- [x] Il est impossible de créer un second axe des valeurs avec les composants prédéfinis (aucune entrée prévue).
+- [x] Chaque graphique prédéfini propose « Voir les données », et le tableau contient toutes les valeurs au format complet.
+- [x] Sous `forced-colors: active`, les aires et barres empilées affichent des motifs.
+- [x] Un libellé de série `<img src=x onerror=alert(1)>` s'affiche littéralement partout.
+- [ ] Le point d'entrée `charts` pèse moins de 350 Kio minifiés. — **non tenu (environ 563 Kio), limite acceptée** (`CLAUDE.md`)
 
 ## 11. Découpage en tâches
 
-- [ ] T1 : `provideLcCharts`, registre ECharts importé finement, `chart-host` (cycle de vie, redimensionnement, clavier) (M)
-- [ ] T2 : `LcChartThemeService` + tokens `chart-*` dans `ui-tokens` + contrôle de palette dans la CLI (M)
-- [ ] T3 : `chart-frame` (titre, description, légende HTML, vue tableau, états) (M)
-- [ ] T4 : builders partagés (axes, info-bulles, échappement, couleurs, motifs) + tests (M)
-- [ ] T5 : `lc-line-chart`, `lc-area-chart` (M)
-- [ ] T6 : `lc-bar-chart`, `lc-segmented-bar` (M)
-- [ ] T7 : `lc-sparkline`, `lc-chart` (S)
-- [ ] T8 : stories, captures, mesure de taille, revue `/impeccable audit` (S)
+- [x] T1 : `provideLcCharts`, registre ECharts importé finement, `chart-host` (cycle de vie, redimensionnement, clavier) (M)
+- [x] T2 : `LcChartThemeService` + tokens `chart-*` dans `ui-tokens` + contrôle de palette dans la CLI (M)
+- [x] T3 : `chart-frame` (titre, description, légende HTML, vue tableau, états) (M)
+- [x] T4 : builders partagés (axes, info-bulles, échappement, couleurs, motifs) + tests (M)
+- [x] T5 : `lc-line-chart`, `lc-area-chart` (M)
+- [x] T6 : `lc-bar-chart`, `lc-segmented-bar` (M)
+- [x] T7 : `lc-sparkline`, `lc-chart` (S)
+- [x] T8 : stories, captures, mesure de taille, revue `/impeccable audit` (S) (captures retirées du plan par décision du 2026-12-03)
 
 ## 12. Risques et questions ouvertes
 

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm, removal, removalChecks, stable } from './wait.mjs';
 import { launch } from './launch.mjs';
+import { axeRun } from './axe.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -139,7 +140,7 @@ const heading = (page) => page.evaluate(() => document.querySelector('lc-page h1
 const axe = async (page, label) => {
   await page.waitForFunction(() => document.getAnimations().every((a) => !Number.isFinite(a.effect.getComputedTiming().endTime) || a.playState === 'finished'), null, { timeout: 15000 });
   await page.evaluate(axeSource);
-  const result = await page.evaluate(() => window.axe.run(document.querySelector('#storybook-root'), { resultTypes: ['violations'] }).then((r) => r.violations.map((v) => `${v.id}:${v.nodes.length}:${v.nodes[0].target.join(' ')}`)));
+  const result = await axeRun(page, { resultTypes: ['violations'] }, (r) => r.violations.map((v) => `${v.id}:${v.nodes.length}:${v.nodes[0].target.join(' ')}`));
   check(result.length === 0, `démo T17 axe sans violation (${label})`, result.join(' | '));
 };
 

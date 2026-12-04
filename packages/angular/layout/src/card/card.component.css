@@ -11,15 +11,44 @@
 }
 
 :host(.lc-card--elevation-1) {
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-shadow-1);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-lift-shadow-hover, var(--lc-sys-shadow-1));
 }
 
 :host(.lc-card--elevation-2) {
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-shadow-2);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-lift-shadow-hover, var(--lc-sys-shadow-2));
 }
 
 :host(:not(.lc-card--elevation-0)) {
   border-width: 0;
+}
+
+/* Soulevée au survol (`lc-lift`) : le fond propre de la carte, mélangé à la couleur de texte, pour qu'il se voie aussi en thème sombre ; pas d'animation (CA-5). */
+@media (hover: hover) and (pointer: fine) {
+  :host(.lc-lift:hover) {
+    background: color-mix(in oklab, var(--lc-card-background, var(--lc-sys-color-surface-raised)), var(--lc-sys-color-on-surface) var(--lc-lift-surface-mix));
+  }
+}
+
+/* Forme lien : l'ancre (feuille globale) couvre la carte ; la flèche est en fin de ligne, centrée en hauteur, de la couleur du texte, et le contenu lui laisse la place. */
+:host(.lc-card--linked) {
+  /* Place de la flèche, réservée à droite de l'en-tête (qui lit la variable), du contenu et du pied. */
+  --_chevron-room: calc(var(--_padding) + var(--lc-sys-icon-size-md) + var(--lc-sys-space-2));
+
+  position: relative;
+}
+
+:host(.lc-card--linked) .lc-card__content,
+:host(.lc-card--linked) .lc-card__footer {
+  padding-inline-end: var(--_chevron-room);
+}
+
+.lc-card__chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--_padding);
+  translate: 0 -50%;
+  color: inherit;
+  pointer-events: none;
 }
 
 /* Le contenu d'une carte repart au rythme `normal` : celui des cartes d'une grille (`--lc-stagger-pace` hérité) ne vaut que pour la carte. */

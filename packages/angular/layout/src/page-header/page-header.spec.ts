@@ -198,24 +198,30 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(RoutedHost);
     document.body.append(fixture.nativeElement);
-    await router.navigateByUrl('/plain');
-    await fixture.whenStable();
-    await router.navigateByUrl('/a');
-    await fixture.whenStable();
-    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.lc-shell__page-bar h1'));
-    fixture.nativeElement.remove();
+    try {
+      await router.navigateByUrl('/plain');
+      await fixture.whenStable();
+      await router.navigateByUrl('/a');
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.lc-shell__page-bar h1'));
+    } finally {
+      fixture.nativeElement.remove();
+    }
   });
 
   it('page avec en-tête, puis page sans h1 : le focus ne retombe pas sur l\'en-tête périmé, il va sur <main>', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(RoutedHost);
     document.body.append(fixture.nativeElement);
-    await router.navigateByUrl('/a');
-    await fixture.whenStable();
-    await router.navigateByUrl('/plain');
-    await fixture.whenStable();
-    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('main'));
-    fixture.nativeElement.remove();
+    try {
+      await router.navigateByUrl('/a');
+      await fixture.whenStable();
+      await router.navigateByUrl('/plain');
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('main'));
+    } finally {
+      fixture.nativeElement.remove();
+    }
   });
 
   it('la page quittée rend le conteneur inerte et aria-hidden tout de suite, la suivante le rend ; une page quittée en retard n\'efface pas la suivante', () => {

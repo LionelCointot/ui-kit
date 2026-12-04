@@ -1,6 +1,6 @@
 # Spec : catalogue des composants du ui-kit
 
-- **Statut** : Implémentée (écarts constatés en fin de document)
+- **Statut** : Implémentée (écarts constatés en fin de document), sauf `lc-dropdown-list` (non livré) ; deux critères restent à prouver : le formulaire de prêt du module Crédit (côté consommateur) et le tableau de 420 lignes (aucun test à cette taille)
 - **Auteur** : Lionel Cointot (rédaction assistée par Claude Code)
 - **Date** : 2026-11-08
 - **ADR liés** : [0002 Comportement et sélecteurs](../adr/0002-comportement-cdk-et-selecteurs.md) · [0004 Grille](../adr/0004-grille-de-donnees.md) · [0005 Icônes](../adr/0005-icones.md)
@@ -457,27 +457,27 @@ Pour chaque composant :
 
 ## 10. Critères d'acceptation
 
-- [ ] **P1** : `button[lcButton]` (3 `fillMode` × 6 `themeColor` × 3 tailles + chargement + désactivé) et `lc-icon` sont publiés en 0.1.0, avec stories et tests verts.
+- [x] **P1** : `button[lcButton]` (3 `fillMode` × 6 `themeColor` × 3 tailles + chargement + désactivé) et `lc-icon` sont publiés en 0.1.0, avec stories et tests verts.
 - [ ] **P2** : le formulaire de prêt du module Crédit peut être construit **uniquement** avec des composants du catalogue, au clavier seul, avec les erreurs serveur affichées sous les champs.
-- [ ] **P2** : `lc-money-input` affiche `250 000 €` hors focus et renvoie `250000` (nombre).
+- [x] **P2** : `lc-money-input` affiche `250 000 €` hors focus et renvoie `250000` (nombre). (devenu `lc-number-input` avec `format="money"`, J1f-1)
 - [ ] **P3** : `lc-table` affiche 420 lignes groupées en 35 années, avec sous-totaux, total et tri, sans violation a11y.
-- [ ] **P3** : `lc-app-shell` offre un lien d'évitement, un tiroir qui piège le focus sous 1024 px, et `aria-current` sur l'élément actif.
-- [ ] Toutes phases : chaque composant a sa story, son fichier de tokens, des tests de composant et de clavier, et aucune valeur visuelle en dur.
+- [x] **P3** : `lc-app-shell` offre un lien d'évitement, un tiroir qui piège le focus sous 1024 px, et `aria-current` sur l'élément actif.
+- [x] Toutes phases : chaque composant a sa story, son fichier de tokens, des tests de composant et de clavier, et aucune valeur visuelle en dur.
 
 ## 11. Découpage en tâches
 
-- [ ] P1 : `lcButton`, `lc-icon` + jeu par défaut (S) : livré avec le socle (T6)
-- [ ] P2-a : `lc-form-field`, `lcInput`, `lcSelect`, `lcCheckbox`, `lc-radio-group`, `lcSwitch` (M)
-- [ ] P2-b : `LcNumericInputBase`, `lc-money-input`, `lc-percent-input`, `lc-number-input` (M)
-- [ ] P2-c : `lc-date-input`, `lc-segmented-control`, `lc-button-group` (S)
-- [ ] P2-d : `lc-dropdown-list` (M)
-- [ ] P3-a : `lc-app-shell`, `lc-page`, `lc-stack`, `lc-grid`, `lc-card`, `lc-divider` (M)
-- [ ] P3-b : `lc-tabs`, `lc-nav-list`, `lc-menu` (M)
-- [ ] P3-c : `LcDialogService`, `lc-dialog`, `lcTooltip` (M)
-- [ ] P3-d : `lc-alert`, `LcToastService`, `lc-badge`, `lc-spinner`, `lc-progress-bar`, `lc-skeleton`, `lc-empty-state`, `lc-error-state` (M)
-- [ ] P3-e : `lc-table` (L)
-- [ ] P3-f : `lc-description-list`, `lc-kpi-card` (S)
-- [ ] P4 : graphiques ([spec](2026-11-graphiques.md))
+- [x] P1 : `lcButton`, `lc-icon` + jeu par défaut (S) : livré avec le socle (T6)
+- [x] P2-a : `lc-form-field`, `lcInput`, `lcSelect`, `lcCheckbox`, `lc-radio-group`, `lcSwitch` (M)
+- [x] P2-b : `LcNumericInputBase`, `lc-money-input`, `lc-percent-input`, `lc-number-input` (M) : réunis dans `lc-number-input` (`format="money"`, `"percent"`)
+- [x] P2-c : `lc-date-input`, `lc-segmented-control`, `lc-button-group` (S)
+- [ ] P2-d : `lc-dropdown-list` (M) : non livré, voir section 13
+- [x] P3-a : `lc-app-shell`, `lc-page`, `lc-stack`, `lc-grid`, `lc-card`, `lc-divider` (M)
+- [x] P3-b : `lc-tabs`, `lc-nav-list`, `lc-menu` (M)
+- [x] P3-c : `LcDialogService`, `lc-dialog`, `lcTooltip` (M)
+- [x] P3-d : `lc-alert`, `LcToastService`, `lc-badge`, `lc-spinner`, `lc-progress-bar`, `lc-skeleton`, `lc-empty-state`, `lc-error-state` (M)
+- [x] P3-e : `lc-table` (L)
+- [x] P3-f : `lc-description-list`, `lc-kpi-card` (S)
+- [x] P4 : graphiques ([spec](2026-11-graphiques.md))
 - [ ] P5 : à la demande
 
 ## 12. Risques et questions ouvertes

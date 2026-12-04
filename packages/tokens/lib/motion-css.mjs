@@ -1,14 +1,21 @@
 // Outils communs aux tests de mouvement : lecture de la sortie construite (`npm run tokens:build`) et résolution des var().
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PACKAGE_ROOT } from './tokens.mjs';
 
 const FILES = ['lc-tokens', 'theme-default', 'theme-dark', 'base'];
 
+// Construit dans un dossier temporaire : jamais dans le dist partagé, lu en parallèle par d'autres tests et bancs.
 export function buildCss() {
-  execFileSync(process.execPath, [path.join(PACKAGE_ROOT, 'lib', 'build-all.mjs')], { stdio: 'pipe' });
-  return Object.fromEntries(FILES.map((f) => [f, readFileSync(path.join(PACKAGE_ROOT, 'dist', 'css', `${f}.css`), 'utf8')]));
+  const out = mkdtempSync(path.join(tmpdir(), 'lc-tokens-'));
+  try {
+    execFileSync(process.execPath, [path.join(PACKAGE_ROOT, 'lib', 'build-all.mjs')], { stdio: 'pipe', env: { ...process.env, LC_TOKENS_DIST: out } });
+    return Object.fromEntries(FILES.map((f) => [f, readFileSync(path.join(out, 'css', `${f}.css`), 'utf8')]));
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 }
 
 // Toutes les déclarations `--lc-…: valeur;` d'un fichier (un commentaire en fin de ligne est retiré).

@@ -60,7 +60,7 @@ describe('@keyframes, .animate( et getAnimations hors des emplacements autorisé
     'src/lib/spinner/spinner.component.css': ['lc-spinner-spin', 'lc-spinner-pulse'], // boucle de chargement
     'src/lib/button/button.component.css': ['lc-button-spin'], // bouton en chargement
     'feedback/src/progress-bar/progress-bar.component.css': ['lc-progress-slide'], // bande indéterminée, gardée
-    'forms/src/message-composer/message-composer.component.css': ['lc-message-composer-spin', 'lc-message-composer-slide', 'lc-message-composer-shake'], // bande indéterminée, rotation d'envoi et secousse de refus, gardées (la barre de progression passe par lcFill)
+    'forms/src/message-composer/message-composer.component.css': ['lc-message-composer-spin', 'lc-message-composer-slide'], // bande indéterminée et rotation d'envoi, gardées (la barre de progression passe par lcFill) ; la secousse de refus est la secousse commune lc-shake (erreur-de-formulaire CA-3)
     'forms/src/file-upload/file-upload.component.css': ['lc-file-upload-slide'], // bande indéterminée, gardée
     'data/src/data-table/column-filter.component.css': ['lc-column-filter-spin'], // indicateur de chargement
     'styles/ui-angular.css': ['lc-truncate-scroll'], // défilement du texte tronqué au survol (T12)
@@ -211,7 +211,8 @@ describe('tests d\'architecture (ADR 0011, spec §5.1 point 4)', () => {
   test('aucun transform dans motion.css : entrée et sortie animent opacity + translate/scale/rotate, transform est réservé au FLIP et au survol (CA-18)', () => {
     /** Liste blanche : seules les règles FLIP (T7) et `.lc-lift` (T4, survol, ADR 0011) peuvent y figurer ; T7 l'alimentera en nommant le sélecteur. */
     const ALLOWED = ['.lc-lift'];
-    const css = strip(read(join(angular, 'styles/motion.css')));
+    // Exception écrite (erreur-de-formulaire CA-1) : la secousse commune est un translateX seul, mesuré en `transform` dans le navigateur.
+    const css = strip(read(join(angular, 'styles/motion.css'))).replace(/@keyframes lc-shake\s*\{[\s\S]*?\}\s*\}/, '');
     const offenders = [...css.matchAll(/(?<![\w-])transform\b(?!-)/g)].map((m) => css.slice(css.lastIndexOf('}', m.index) + 1, m.index + 40).trim().replace(/\s+/g, ' '))
       .filter((rule) => !ALLOWED.some((s) => rule.includes(s)));
     assert.deepEqual(offenders, []);
