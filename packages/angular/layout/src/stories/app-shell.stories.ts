@@ -317,10 +317,10 @@ export const PageHeader: Story = {
         <strong lcShellHeader>Application</strong>
         <button lcShellHeader lcButton type="button" fillMode="flat" themeColor="neutral">Aide</button>
         <button lcShellHeader lcButton type="button">Nouveau</button>
-        <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" />
+        <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" style="flex:0 1 calc(var(--lc-sys-space-16) * 4);margin-inline-start:auto" />
         <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" />
         <ng-template lcPageHeader>
-          <h1 lcPageHeaderTitle>Projet de démonstration</h1>
+          <h1 lcPageHeaderTitle>Mon projet</h1>
           <span lcPageHeaderSubtitle>En cours</span>
         </ng-template>
         <p style="padding:16px">Contenu de la page.</p>
@@ -335,7 +335,7 @@ const THEMED_HEADER_CODE = `<!-- In a theme file (*.tokens.json) built by lc-tok
     <strong lcShellHeader>Application</strong>
     <button lcShellHeader lcButton type="button" fillMode="flat" themeColor="neutral">Aide</button>
     <button lcShellHeader lcButton type="button">Nouveau</button>
-    <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" />
+    <input lcShellHeader lcInput aria-label="Rechercher" placeholder="Rechercher" style="flex:0 1 calc(var(--lc-sys-space-16) * 4);margin-inline-start:auto" />
     <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" />
   </lc-app-shell>
 </div>`;

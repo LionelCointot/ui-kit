@@ -180,6 +180,12 @@
   cursor: grab;
 }
 
+/* Place de la poignée d'une ligne épinglée : garde les commandes alignées avec celles des autres lignes. */
+.lc-list-editor__handle-gap {
+  flex: none;
+  inline-size: var(--lc-button-height-md, var(--lc-sys-control-height-md));
+}
+
 .lc-list-editor__handle[aria-pressed='true'] {
   background: var(--lc-sys-color-surface-sunken);
 }

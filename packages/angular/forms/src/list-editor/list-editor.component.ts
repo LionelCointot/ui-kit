@@ -215,6 +215,8 @@ function lastMovableIndex(items: readonly { readonly pinned?: boolean }[]): numb
                   (keydown)="onHandleKeydown($event, row)" (blur)="onHandleBlur()">
                   <lc-icon name="grip-vertical" />
                 </button>
+              } @else {
+                <span class="lc-list-editor__handle-gap" aria-hidden="true"></span>
               }
               @if (withIcons()) {
                 <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" data-command="icon"

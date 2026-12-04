@@ -325,6 +325,7 @@ export class LcStepperComponent {
       view.clickable ? 'lc-stepper__item--clickable' : '',
       step.invalid ? 'lc-stepper__item--invalid' : '',
       view.off ? 'lc-stepper__item--disabled' : '',
+      step.unavailable?.trim() ? 'lc-stepper__item--unavailable' : '',
       step.optional ? 'lc-stepper__item--optional' : '',
     ]
       .filter(Boolean)
