@@ -1,6 +1,6 @@
 # Spec : texte libre dans `lc-combobox` (option éteinte par défaut)
 
-- **Statut** : v2 (2026-12-03), corrections de `architect` portées ; lot 3 de `2026-12-reste-a-faire-du-kit.md`.
+- **Statut** : v2 (2026-12-03), corrections de `architect` portées ; lot 3 de `2026-12-reste-a-faire-du-kit.md`. **Livré le 2026-12-04** (branche `feat/reste-a-faire-du-kit`) : voir la fin de la dernière section.
 - **Auteur** : session principale
 - **ADR liés** : 0010 (options groupées : une seule entrée ici, donc à plat ; pas d'amendement).
 - **Specs liées** : `2026-11-geographie-curseur-combobox.md` (le composant), `2026-12-lot-saisie-en-tableau-cadrage.md` section 5 (besoin, proposition et alternative `<datalist>`).
@@ -36,26 +36,28 @@
 - **Écarté** : `<datalist>` natif (rendu hors thème, pas de mode asynchrone) ; une ligne « Utiliser « … » » dans le panneau (non demandée).
 
 ## 2. Critères d'acceptation
-- [ ] **CA-1** : sans `customValue`, les tests existants de `lc-combobox` passent sans changement (aucun affaibli) ; en tapant, la première proposition est active d'office (vérifié à part).
-- [ ] **CA-2** : option allumée, taper « Autre » (hors liste) puis quitter le champ : `value` vaut `customValue('Autre')`, `selectionChange` émis une fois, le champ affiche `displayWith` de cette valeur, pas d'aide.
-- [ ] **CA-3** : option allumée, taper « Autre » puis Entrée, sans proposition active : même résultat que CA-2, que le panneau soit ouvert ou fermé (après Échap) ; l'événement n'est pas empêché (`defaultPrevented` faux).
-- [ ] **CA-4** : option allumée, taper le texte exact d'une proposition puis quitter le champ, et de même puis Entrée : la valeur est la proposition (même clé `trackBy`), pas une valeur fabriquée.
-- [ ] **CA-5** : option allumée, taper « Pa » : aucune proposition active (`aria-activedescendant` absent) ; flèche bas puis Entrée : la proposition active est choisie ; survol d'une proposition puis Entrée : celle-ci est choisie.
-- [ ] **CA-6** : option allumée, texte d'espaces seulement, quitter le champ : `value` vaut `null` ; « ␣Autre␣ » donne `customValue('Autre')`.
-- [ ] **CA-7** : option allumée, aucune proposition pour le texte : « Aucun résultat » ni affiché ni annoncé (minuteurs simulés au-delà de 500 ms), `aria-expanded` faux.
-- [ ] **CA-8** : option allumée en mode asynchrone, recherche en cours au moment de quitter le champ : la valeur fabriquée reste après la réponse tardive.
-- [ ] **CA-9** : option allumée en mode asynchrone, recherche en erreur : « Réessayer » n'est pas actif d'office ; Entrée pose le texte.
-- [ ] **CA-10** : option allumée, blur puis Entrée sur le même texte : un seul `selectionChange`.
-- [ ] **CA-11** : avec un vrai `[formField]` de Signal Forms, après la sortie du champ, le champ est touché et sa valeur est la valeur fabriquée.
-- [ ] **CA-12** (navigateur) : dans un `form[formRoot]`, taper « Autre » puis Entrée : le gestionnaire de `submit` lit la valeur fabriquée dans le modèle.
-- [ ] **CA-13** : valeur posée par le code, absente de `options` : le champ affiche `displayWith(valeur)`, aucune option `aria-selected="true"`.
-- [ ] **CA-14** : option éteinte, taper « Autre » puis quitter le champ : `value` reste `null` et l'aide s'affiche (comportement actuel).
-- [ ] **CA-15** : `npm run catalogue:check` passe ; story `name: 'Free text'` dans `Forms/Combobox`.
+- [x] **CA-1** : sans `customValue`, les tests existants de `lc-combobox` passent sans changement (aucun affaibli) ; en tapant, la première proposition est active d'office (vérifié à part).
+- [x] **CA-2** : option allumée, taper « Autre » (hors liste) puis quitter le champ : `value` vaut `customValue('Autre')`, `selectionChange` émis une fois, le champ affiche `displayWith` de cette valeur, pas d'aide.
+- [x] **CA-3** : option allumée, taper « Autre » puis Entrée, sans proposition active : même résultat que CA-2, que le panneau soit ouvert ou fermé (après Échap) ; l'événement n'est pas empêché (`defaultPrevented` faux).
+- [x] **CA-4** : option allumée, taper le texte exact d'une proposition puis quitter le champ, et de même puis Entrée : la valeur est la proposition (même clé `trackBy`), pas une valeur fabriquée.
+- [x] **CA-5** : option allumée, taper « Pa » : aucune proposition active (`aria-activedescendant` absent) ; flèche bas puis Entrée : la proposition active est choisie ; survol d'une proposition puis Entrée : celle-ci est choisie.
+- [x] **CA-6** : option allumée, texte d'espaces seulement, quitter le champ : `value` vaut `null` ; « ␣Autre␣ » donne `customValue('Autre')`.
+- [x] **CA-7** : option allumée, aucune proposition pour le texte : « Aucun résultat » ni affiché ni annoncé (minuteurs simulés au-delà de 500 ms), `aria-expanded` faux.
+- [x] **CA-8** : option allumée en mode asynchrone, recherche en cours au moment de quitter le champ : la valeur fabriquée reste après la réponse tardive.
+- [x] **CA-9** : option allumée en mode asynchrone, recherche en erreur : « Réessayer » n'est pas actif d'office ; Entrée pose le texte.
+- [x] **CA-10** : option allumée, blur puis Entrée sur le même texte : un seul `selectionChange`.
+- [x] **CA-11** : avec un vrai `[formField]` de Signal Forms, après la sortie du champ, le champ est touché et sa valeur est la valeur fabriquée.
+- [x] **CA-12** (navigateur) : dans un `form[formRoot]`, taper « Autre » puis Entrée : le gestionnaire de `submit` lit la valeur fabriquée dans le modèle.
+- [x] **CA-13** : valeur posée par le code, absente de `options` : le champ affiche `displayWith(valeur)`, aucune option `aria-selected="true"`.
+- [x] **CA-14** : option éteinte, taper « Autre » puis quitter le champ : `value` reste `null` et l'aide s'affiche (comportement actuel).
+- [x] **CA-15** : `npm run catalogue:check` passe ; story `name: 'Free text'` dans `Forms/Combobox`.
 
 ## 3. Tâches
-- [ ] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-15.
-- [ ] **T1** (`senior-developer`) : entrée, `commitText`, panneau, JSDoc, story, catalogue.
+- [x] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-15.
+- [x] **T1** (`senior-developer`) : entrée, `commitText`, panneau, JSDoc, story, catalogue.
 
 ## 4. Relectures et écarts
 - **v1, 2026-12-03, `architect`** : « tient avec corrections » ; portées en v2 : Entrée panneau fermé, une seule fonction de validation du texte, ordre valeur puis `touch`, envoi à prouver en navigateur, `initialActiveIndex` et « Réessayer » non actifs d'office, panneau vide et annonce tus, garde de `showHint`, consommateur nommé, lecture de `customValue` à l'événement, critères CA-9 à CA-13. Vérifié par la session : `aria-autocomplete="list"` (ligne 117), `setActiveItem(0)` après erreur (ligne 584).
 - **Code, 2026-12-03, `code-reviewer`** : APPROUVÉ, deux remarques mineures ; la première (commentaire sur l'annulation de la recherche quand le panneau est déjà fermé) est portée, la seconde (forme du `if`) laissée. Vérifié par la session : 74 tests du composant, 989 tests de `forms` et `geo`, `catalogue:check`, suite navigateur `combobox-free-text` (CA-12 : le `submit` lit bien la valeur fabriquée). Non vérifié : WebKit, lecteur d'écran.
+- **Livraison, 2026-12-04** : T0 et T1 faits, les critères ouverts sont prouvés. CA-12 : Chromium seulement. CA-15 : la story « Free text » existe, `catalogue:check` passe, axe vert en clair et en sombre par un lancement ciblé. Contrôle de livraison (`cadreur`, puis session) : chaque case cochée a une preuve, retrouvée dans les journaux des deux passes complètes de `npm run qa` toutes vertes à `91550db` (bancs navigateur, tests statiques, outils) ou dans un test Vitest lu (suite `unit` verte à ces deux passes). Une troisième passe à la même version a deux échecs : voir `2026-12-reste-a-faire-du-kit.md`, « Validation de fin de lot ».
+  - Ajout hors spec, dans la même branche : `a99976c` puis `121db28`. La fermeture « au clic en dehors » juge maintenant l'endroit de l'appui (écouteur natif en capture) : depuis `b746513`, la liste se fermait au clic qui l'ouvrait quand le panneau recouvrait le champ. Trouvé par la suite `motion`, cinq tests unitaires ajoutés.

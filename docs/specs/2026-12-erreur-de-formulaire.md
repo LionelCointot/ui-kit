@@ -1,6 +1,6 @@
 # Spec : erreur de formulaire à la validation (ouvrir, défiler, secouer)
 
-- **Statut** : v2 (2026-12-03), corrections de `architect` portées, lot 3 de `2026-12-reste-a-faire-du-kit.md`. Décisions de l'utilisateur toutes recueillies (section 0) ; à relire par `architect` et `qa-engineer` avant le code.
+- **Statut** : v2 (2026-12-03), corrections de `architect` portées, lot 3 de `2026-12-reste-a-faire-du-kit.md`. Décisions de l'utilisateur toutes recueillies (section 0) ; à relire par `architect` et `qa-engineer` avant le code. **Livré le 2026-12-04** (branche `feat/reste-a-faire-du-kit`) : voir la fin de la dernière section.
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs), 0011 (mouvement, mouvement réduit).
 - **Specs liées** : `2026-12-cartes-repliables-dans-le-tableau.md` (D5, D7, D9 : contour d'erreur des cartes déjà livré ; D9 renvoie ici), `2026-12-lot-saisie-en-tableau-cadrage.md` (lignes 37-47 et 62 : recherche et contrat d'erreur de l'architecte).
@@ -49,27 +49,31 @@
 - Un contrôle qui ne pose pas `aria-invalid` (`lc-file-upload`) : ni ouvert, ni défilé, ni secoué.
 
 ## 2. Critères d'acceptation
-- [ ] **CA-1** : `lc-shake` déplace l'élément en `translateX` le temps de `--lc-shake-duration`, puis la classe est retirée ; sous `prefers-reduced-motion: reduce`, `animation-name` vaut `none` et la classe est retirée aussitôt.
-- [ ] **CA-2** : `lcShake` appelé deux fois de suite rejoue l'animation (deux `animationstart`).
-- [ ] **CA-3** : `lc-message-composer` refuse un envoi comme avant (critères existants de sa spec verts), avec `lc-shake` ; plus aucune règle ni jeton de secousse propre au composant.
-- [ ] **CA-4** : formulaire valide envoyé : aucune ouverture, aucun défilement, aucune secousse, le focus ne bouge pas.
-- [ ] **CA-5** : formulaire avec deux champs en erreur, le premier dans une `lc-card` repliée et le second dans une carte repliée de `lc-table` : à l'envoi, les deux s'ouvrent (`expanded` et `collapsedRows` à jour côté application), `document.activeElement` est le premier champ en erreur, seul son `lc-form-field` porte `lc-shake`.
-- [ ] **CA-6** : `lcDisclosureGroup` `exclusive`, une erreur dans la première ligne et une dans la deuxième : seule la première est ouverte à la fin.
-- [ ] **CA-7** (navigateur) : le premier champ en erreur, hors de la vue avant l'envoi, est dans la vue après ; le défilement a lieu après la fin de l'animation d'ouverture (position finale correcte, champ centré à ± 4 px).
-- [ ] **CA-8** : quitter un champ invalide (`blur`) ne secoue rien et n'ouvre rien.
-- [ ] **CA-9** : `lcRevealFirstError(élément, { injector })` fait la même chose sans `<form>` et rend vrai ; rend faux sans erreur.
-- [ ] **CA-10** : validateur asynchrone en attente à l'envoi, résolu invalide ensuite : la révélation a lieu après la résolution.
-- [ ] **CA-11** : erreur du serveur posée après l'action : la révélation a lieu.
-- [ ] **CA-12** : carte imbriquée dans une carte, champ en erreur dans la carte intérieure : les deux s'ouvrent.
-- [ ] **CA-13** : un champ en erreur désactivé, ou dans un conteneur que le kit n'ouvre pas, n'est pas élu ; le suivant l'est.
-- [ ] **CA-14** : deux envois d'affilée : un seul défilement, une seule secousse par envoi terminé.
-- [ ] **CA-15** (architecture) : `forms` n'importe ni `layout` ni `data` ; le code de révélation de `layout` et `data` n'importe pas `forms` (l'exception `data` → `forms` du filtre de période, inscrite dans `CLAUDE.md`, reste) ; le contrat (`lc-reveal-error`) vient du point d'entrée principal ; aucune durée ni distance en dur ; `npm run catalogue:check` et `npm run tokens:build` passent ; aucun test existant affaibli.
-- [ ] **CA-16** (story) : une story `name: 'On submit'` (« à la validation » ; nom anglais, convention de `docs/storybook/CONVENTIONS.md`, corrigé après la relecture du code) montre un formulaire avec une `lc-card` repliable, un `lc-table` en cartes et un bouton « Valider ».
+- [x] **CA-1** : `lc-shake` déplace l'élément en `translateX` le temps de `--lc-shake-duration`, puis la classe est retirée ; sous `prefers-reduced-motion: reduce`, `animation-name` vaut `none` et la classe est retirée aussitôt.
+- [x] **CA-2** : `lcShake` appelé deux fois de suite rejoue l'animation (deux `animationstart`).
+- [x] **CA-3** : `lc-message-composer` refuse un envoi comme avant (critères existants de sa spec verts), avec `lc-shake` ; plus aucune règle ni jeton de secousse propre au composant.
+- [x] **CA-4** : formulaire valide envoyé : aucune ouverture, aucun défilement, aucune secousse, le focus ne bouge pas.
+- [x] **CA-5** : formulaire avec deux champs en erreur, le premier dans une `lc-card` repliée et le second dans une carte repliée de `lc-table` : à l'envoi, les deux s'ouvrent (`expanded` et `collapsedRows` à jour côté application), `document.activeElement` est le premier champ en erreur, seul son `lc-form-field` porte `lc-shake`.
+- [x] **CA-6** : `lcDisclosureGroup` `exclusive`, une erreur dans la première ligne et une dans la deuxième : seule la première est ouverte à la fin.
+- [x] **CA-7** (navigateur) : le premier champ en erreur, hors de la vue avant l'envoi, est dans la vue après ; le défilement a lieu après la fin de l'animation d'ouverture (position finale correcte, champ centré à ± 4 px).
+- [x] **CA-8** : quitter un champ invalide (`blur`) ne secoue rien et n'ouvre rien.
+- [x] **CA-9** : `lcRevealFirstError(élément, { injector })` fait la même chose sans `<form>` et rend vrai ; rend faux sans erreur.
+- [x] **CA-10** : validateur asynchrone en attente à l'envoi, résolu invalide ensuite : la révélation a lieu après la résolution.
+- [x] **CA-11** : erreur du serveur posée après l'action : la révélation a lieu.
+- [x] **CA-12** : carte imbriquée dans une carte, champ en erreur dans la carte intérieure : les deux s'ouvrent.
+- [x] **CA-13** : un champ en erreur désactivé, ou dans un conteneur que le kit n'ouvre pas, n'est pas élu ; le suivant l'est.
+- [x] **CA-14** : deux envois d'affilée : un seul défilement, une seule secousse par envoi terminé.
+- [x] **CA-15** (architecture) : `forms` n'importe ni `layout` ni `data` ; le code de révélation de `layout` et `data` n'importe pas `forms` (l'exception `data` → `forms` du filtre de période, inscrite dans `CLAUDE.md`, reste) ; le contrat (`lc-reveal-error`) vient du point d'entrée principal ; aucune durée ni distance en dur ; `npm run catalogue:check` et `npm run tokens:build` passent ; aucun test existant affaibli.
+- [x] **CA-16** (story) : une story `name: 'On submit'` (« à la validation » ; nom anglais, convention de `docs/storybook/CONVENTIONS.md`, corrigé après la relecture du code) montre un formulaire avec une `lc-card` repliable, un `lc-table` en cartes et un bouton « Valider ».
 
 ## 3. Tâches
-- [ ] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-16.
-- [ ] **T1** (`senior-developer`) : secousse commune et reprise dans `lc-message-composer`.
-- [ ] **T2** (`senior-developer`) : directive, fonction, écoute dans les conteneurs, story, catalogue.
+- [x] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-16.
+- [x] **T1** (`senior-developer`) : secousse commune et reprise dans `lc-message-composer`.
+- [x] **T2** (`senior-developer`) : directive, fonction, écoute dans les conteneurs, story, catalogue.
 
 ## 4. Relectures et écarts
 - **v1, 2026-12-03, `architect`** : « tient avec corrections » ; portées en v2 : sélecteur `form[formRoot]`, contrat par événement DOM `lc-reveal-error`, attente de l'état stable du `FormRoot` (validateurs asynchrones, erreurs du serveur), focus avant défilement, attente des animations d'ouverture, défilement toujours instantané, champ visible seulement, critères CA-10 à CA-15. Vérifié par la session : `FormRoot.fieldTree` est public, `pending` et `submitting` existent sur l'état d'un champ (`node_modules/@angular/forms/types/signals.d.ts` ligne 823, `_structure-chunk.d.ts` lignes 1333 et 1337) ; `lc-form-field` est en `display: flex`.
+- **Livraison, 2026-12-04** : T0 à T2 faits, les critères ouverts sont prouvés. Contrôle de livraison (`cadreur`, puis session) : chaque case cochée a une preuve, retrouvée dans les journaux des deux passes complètes de `npm run qa` toutes vertes à `91550db` (bancs navigateur, tests statiques, outils) ou dans un test Vitest lu (suite `unit` verte à ces deux passes). Une troisième passe à la même version a deux échecs : voir `2026-12-reste-a-faire-du-kit.md`, « Validation de fin de lot ».
+  - CA-15 : `npm run tokens:build` passe (dans `npm run build`) et `scripts/check-tests-not-weakened.sh origin/main` est vert.
+  - Force des preuves : CA-6, CA-10, CA-11, CA-12 et CA-13 sont prouvés par des tests Vitest (événements envoyés aux conteneurs), pas par la directive dans un navigateur ; CA-16 en statique seulement.
+  - Ajouts après la spec : `a949f58` (`lcRevealFirstError` n'attend plus les animations en pause : l'étape 3 de la solution se lit ainsi) et `22fe798` (rien n'est lancé si le formulaire est détruit pendant l'attente).

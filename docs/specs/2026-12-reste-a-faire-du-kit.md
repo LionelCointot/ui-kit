@@ -1,6 +1,6 @@
 # Cadrage : finir tout ce qui reste à faire dans le kit
 
-- **Statut** : cadrage, décisions de l'utilisateur recueillies le 2026-12-03 ; aucune spec de détail encore écrite.
+- **Statut** : cadrage, décisions de l'utilisateur recueillies le 2026-12-03 ; les 4 lots sont réalisés sur la branche ; validation de fin de lot : section 4.
 - **Branche** : `feat/reste-a-faire-du-kit`, une seule pour les 4 lots ; fusion sur `main` à la fin des 4 lots, avec la validation complète (suite longue, verdict de `qa-engineer`).
 - **Inventaire de départ** : relevé le 2026-12-03 sur `main` 6236915 (specs, `CLAUDE.md`, branches non fusionnées), vérifié dans le code quand c'est écrit « vérifié ».
 
@@ -55,3 +55,26 @@ Questions posées en mots simples ; réponses rapportées telles quelles.
 - **Tests lancés par GitHub à chaque envoi** : **« Non, on les lance nous »**.
 - **Tests de captures au pixel et contrôle du CSS (stylelint)** : **« Retirer du plan »**.
 - **Vitrine Storybook sur GitHub Pages** : **« Pas besoin »**. Promesse retirée ; le workflow `storybook-pages.yml` est à retirer ou à laisser inactif (à trancher au lot 1, le plus petit changement).
+
+## 4. Validation de fin de lot (2026-12-04)
+
+Neuf passes complètes de `node tools/qa/run.mjs --rebuild` (toutes les suites : unitaires, statiques, outils, navigateur, fidélité, vitesse), en trois séries de trois, chacune à une version figée. Entre deux séries, seuls les défauts trouvés par la série ont été corrigés.
+
+| Série | Version | Passes | Résultat | Suite donnée |
+| --- | --- | --- | --- | --- |
+| 1 | `121db28` | 1, 2, 3 | `snippets` rouge 3 fois ; `outils` rouge 2 fois ; `page-transitions` rouge 1 fois | Défaut réel : le code affiché de quatre stories ne compilait pas (`a05624f`, `5e2bf84`) ; le banc s'arrêtait au premier fichier fautif (`9c94c4c`, `cc49441`). Défaut de test, hérité de `main` : les tests des jetons réécrivaient un dossier partagé (`bce19d5`). Défaut de banc : relevé pris trop tôt sous mouvement réduit (`bce19d5`). |
+| 2 | `9c94c4c` | 4, 5, 6 | 4 et 6 toutes vertes ; passe 5 : `page-header` rouge sur 1 contrôle | Défaut de banc : l'attente était déjà vraie avant le changement (`91550db`). Le produit était correct. |
+| 3 | `91550db` | 7, 8, 9 | 8 et 9 toutes vertes ; passe 7 : `unit` rouge (1 test sur 3 260) et `file-slot` rouge (1 contrôle sur 34) | Voir ci-dessous. |
+
+Les deux rouges de la passe 7, vus une seule fois en neuf passes :
+
+- `unit` : `packages/angular/overlay/src/toggletip/toggletip.acceptance.spec.ts:105` (CA-K2-2) attend qu'aucun élément `[role="status"]` ne soit dans le document et en trouve un, vide et masqué. Le dossier `toggletip` n'est pas modifié par la branche.
+- `file-slot` : `CA-19 axe 1280 px default` : exception du banc « Axe is already running », pas une violation d'accessibilité relevée.
+
+Autres contrôles à `91550db` : l'application voisine, sur un clone neuf, se construit et ses tests passent (2 007 et 197) ; `scripts/check-tests-not-weakened.sh origin/main` est vert. Le contrôle de vitesse (CA-6 de la vitrine, seuil de 500 ms) est vert aux neuf passes (médianes de 382 à 443 ms) ; il a été mesuré au-dessus du seuil plus tôt le même jour, sur la branche comme sur `main` : le seuil reste une question à l'utilisateur.
+
+Conséquences :
+
+- **Pas de fusion sans accord** : la règle de fusion sans demande vaut « si tout est bon » ; une passe rouge sur trois à la dernière version ne le permet pas. La demande de fusion est ouverte avec ces preuves.
+- `2026-12-tests-mouvement.md`, CA-1 et T6 (« trois passages de suite, mêmes verdicts ») : non tenus, aucune des trois séries n'a trois passes identiques ; cases laissées ouvertes.
+- Non vérifié nulle part : Safari et WebKit, iPhone réel, pavé tactile réel, lecteur d'écran.

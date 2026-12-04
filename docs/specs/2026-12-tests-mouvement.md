@@ -80,7 +80,7 @@
 - [x] T4b (partiel) dédoublonnage de `motion` contre les suites ciblées (2026-11-29, décision de l'utilisateur après audit des tests) : voir « T4b » au §13.
 - [ ] Reportés : panneaux CA-7 / CA-8, listes, indicateurs, tracés, pages, calendrier, téléphone (migration en temps contrôlé) ; matrices de `fidelite` (CA-3).
 - [ ] T5 (**retiré par décision de l'utilisateur du 2026-12-03 : « Retirer du plan »**, CA-5 avec lui) captures (pixelmatch, références Linux / Chrome, `--update`), validation par l'utilisateur (CA-5). M.
-- [ ] T6 (reporté) mutations de contrôle (**fait le 2026-12-04, §13**), trois passages (**à faire**, session principale), `tools/qa/README.md` (CA-1, CA-4). M.
+- [ ] T6 (reporté) mutations de contrôle (**fait le 2026-12-04, §13**), trois passages (**lancés le 2026-12-04, non tenus** : neuf passes en trois séries, aucune série de trois verdicts identiques ; `2026-12-reste-a-faire-du-kit.md`, section 4), `tools/qa/README.md` (CA-1, CA-4). M.
 
 ## 12. Risques et questions ouvertes
 

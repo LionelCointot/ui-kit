@@ -1,6 +1,6 @@
 # Spec : étape indisponible de `lc-stepper`, sélecteur de `lc-tokens build`
 
-- **Statut** : v1 (2026-12-03) ; lot 3 de `2026-12-reste-a-faire-du-kit.md` (les deux petites évolutions « restent à programmer » de `2026-12-lot-saisie-en-tableau-cadrage.md` section 5).
+- **Statut** : v1 (2026-12-03) ; lot 3 de `2026-12-reste-a-faire-du-kit.md` (les deux petites évolutions « restent à programmer » de `2026-12-lot-saisie-en-tableau-cadrage.md` section 5). **Livré le 2026-12-04** (branche `feat/reste-a-faire-du-kit`) : voir la fin de la dernière section.
 - **Auteur** : session principale
 - **ADR liés** : 0010 (une entrée de plus, à plat).
 
@@ -26,21 +26,21 @@
 - L'aide (`USAGE`) et le commentaire de tête du fichier citent l'option. `check` n'est pas concerné.
 
 ## 2. Critères d'acceptation
-- [ ] **CA-1** : une étape avec `unavailable: 'Bientôt'` et sans `disabled` : pas de bouton, `aria-disabled="true"`, même classe d'état qu'une étape `disabled` ; un clic n'émet rien, en `linear` comme sans.
-- [ ] **CA-2** : le texte « Bientôt » est affiché sous le nom, dans l'élément de la mention (`.lc-stepper__optional`), `aria-hidden="true"` ; le texte masqué de l'étape contient « Bientôt ». Formes `default` et `rail`.
-- [ ] **CA-3** : `unavailable` avec `optional` : une seule mention visible, « Bientôt » ; le texte masqué contient « Bientôt » puis le libellé masqué de « facultative ». Avec `invalid` : « à corriger » d'abord.
-- [ ] **CA-4** : `unavailable: ''` ou absent : rendu et texte lu identiques à aujourd'hui (tests existants de `lc-stepper` verts, aucun affaibli).
-- [ ] **CA-5** : story `name: 'Unavailable step'` dans les stories de `lc-stepper` ; `npm run catalogue:check` passe (le champ apparaît dans le catalogue si les champs de `LcStep` y sont listés).
-- [ ] **CA-6** : `lc-tokens build --theme t.tokens.json --selector 'html[data-theme]' --out t.css` : le CSS produit commence son bloc par `html[data-theme] {` et ne contient pas `[data-theme="` ; code de sortie 0, sans `--name`.
-- [ ] **CA-7** : sans `--selector` : sortie identique à aujourd'hui pour un même thème (`[data-theme="<nom>"] {`), et `--name` reste exigé.
-- [ ] **CA-8** : `--selector ''`, `--selector 'a{'`, `--selector 'a;b'`, `--selector 'a}'` : code de sortie 1, message qui nomme l'option, aucun fichier écrit.
-- [ ] **CA-9** : l'aide affichée (commande sans argument valable) cite `--selector`.
+- [x] **CA-1** : une étape avec `unavailable: 'Bientôt'` et sans `disabled` : pas de bouton, `aria-disabled="true"`, même classe d'état qu'une étape `disabled` ; un clic n'émet rien, en `linear` comme sans.
+- [x] **CA-2** : le texte « Bientôt » est affiché sous le nom, dans l'élément de la mention (`.lc-stepper__optional`), `aria-hidden="true"` ; le texte masqué de l'étape contient « Bientôt ». Formes `default` et `rail`.
+- [x] **CA-3** : `unavailable` avec `optional` : une seule mention visible, « Bientôt » ; le texte masqué contient « Bientôt » puis le libellé masqué de « facultative ». Avec `invalid` : « à corriger » d'abord.
+- [x] **CA-4** : `unavailable: ''` ou absent : rendu et texte lu identiques à aujourd'hui (tests existants de `lc-stepper` verts, aucun affaibli).
+- [x] **CA-5** : story `name: 'Unavailable step'` dans les stories de `lc-stepper` ; `npm run catalogue:check` passe (le champ apparaît dans le catalogue si les champs de `LcStep` y sont listés).
+- [x] **CA-6** : `lc-tokens build --theme t.tokens.json --selector 'html[data-theme]' --out t.css` : le CSS produit commence son bloc par `html[data-theme] {` et ne contient pas `[data-theme="` ; code de sortie 0, sans `--name`.
+- [x] **CA-7** : sans `--selector` : sortie identique à aujourd'hui pour un même thème (`[data-theme="<nom>"] {`), et `--name` reste exigé.
+- [x] **CA-8** : `--selector ''`, `--selector 'a{'`, `--selector 'a;b'`, `--selector 'a}'` : code de sortie 1, message qui nomme l'option, aucun fichier écrit.
+- [x] **CA-9** : l'aide affichée (commande sans argument valable) cite `--selector`.
 - [x] **CA-10** : en navigateur, la mention « Bientôt » de l'étape indisponible est lisible : opacité effective 1 (produit des opacités jusqu'à l'hôte), couleur calculée égale à celle de « Facultative » d'une étape normale, cercle et nom restant estompés ; clair et sombre, forme `default` à 1 280 px (`tools/qa/stepper-unavailable-browser.mjs`, suite `stepper-unavailable` ; refait échouer l'ancien défaut : opacité 0,38).
 
 ## 3. Tâches
-- [ ] **T0** (`qa-engineer`) : CA-1 à CA-9 (Vitest pour le stepper ; test du paquet `tokens` pour la commande, thèmes en dossier temporaire, sur le modèle de `theme-cli.test.mjs`).
-- [ ] **T1** (`senior-developer`) : `LcStep.unavailable`, story, catalogue.
-- [ ] **T2** (`senior-developer`) : `--selector`.
+- [x] **T0** (`qa-engineer`) : CA-1 à CA-9 (Vitest pour le stepper ; test du paquet `tokens` pour la commande, thèmes en dossier temporaire, sur le modèle de `theme-cli.test.mjs`).
+- [x] **T1** (`senior-developer`) : `LcStep.unavailable`, story, catalogue.
+- [x] **T2** (`senior-developer`) : `--selector`.
 
 ## 4. Non traité : cartes de `lc-data-table` par largeur de conteneur
 - Aujourd'hui `lc-data-table` passe en cartes sous 768 px **de fenêtre** (`data-table.component.ts` ligne 30, `data-table.component.css` ligne 386) ; `lc-table` le fait sur la largeur de **son conteneur** (`table-cards.css` ligne 82).
@@ -49,4 +49,5 @@
 
 ## 5. Relectures et écarts
 - **Limites de CA-10** : la story « Unavailable step » ne montre que la forme `default` (la forme `rail` n'a pas de story avec une étape indisponible ; mesuré à la main le 2026-12-04 sur la story `navigation-stepper--rail-desktop`, en posant les classes `--disabled` et `--unavailable` sur une étape : l'étape passe à l'opacité 1, son cercle, son nom, ses actions et le trait de liaison à 0,38, soit le même rendu qu'une étape désactivée ; aucun banc ne le rejoue). Sur téléphone (forme compacte) seule l'étape en cours est affichée : la raison d'une étape fermée n'y est donc pas visible ; elle reste lue par le lecteur d'écran (non vérifié).
-
+- **Livraison, 2026-12-04** : T0 à T2 faits, CA-1 à CA-9 prouvés : CA-1 à CA-5 par `stepper-unavailable.spec.ts`, CA-6 à CA-9 par `selector-cli.test.mjs` (suite `outils`). Contrôle de livraison (`cadreur`, puis session) : chaque case cochée a une preuve, retrouvée dans les journaux des deux passes complètes de `npm run qa` toutes vertes à `91550db` (bancs navigateur, tests statiques, outils) ou dans un test Vitest lu (suite `unit` verte à ces deux passes). Une troisième passe à la même version a deux échecs : voir `2026-12-reste-a-faire-du-kit.md`, « Validation de fin de lot ».
+  - CA-5 : le catalogue ne liste pas les champs de `LcStep`, sa clause sur le catalogue est sans objet.

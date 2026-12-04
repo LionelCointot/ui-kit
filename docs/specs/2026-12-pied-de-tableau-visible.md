@@ -1,6 +1,6 @@
 # Spec : pied libre de `lc-table`, toujours visible en option
 
-- **Statut** : v3 (2026-12-03), choix de l'utilisateur sur le fond porté (section 0) ; lot 3 de `2026-12-reste-a-faire-du-kit.md`, sujet 4 de `2026-12-lot-saisie-en-tableau-cadrage.md`.
+- **Statut** : v3 (2026-12-03), choix de l'utilisateur sur le fond porté (section 0) ; lot 3 de `2026-12-reste-a-faire-du-kit.md`, sujet 4 de `2026-12-lot-saisie-en-tableau-cadrage.md`. **Livré le 2026-12-04** (branche `feat/reste-a-faire-du-kit`) : voir la fin de la dernière section.
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs : `position: sticky`, Baseline), 0010 (une entrée booléenne, à plat), 0013 (pied ignoré en cartes, point 2 : levé ici pour le pied libre).
 - **Specs liées** : `2026-12-cartes-repliables-dans-le-tableau.md` (D3 : le pied attendait la réponse sur le total), cadrage section 4 (options A, B, C).
@@ -30,25 +30,29 @@
 - **Hors périmètre** : la couleur du verdict, le calcul du total (application) ; un `tfoot` collant (option A seule) ; `lc-data-table` et `lc-tree-table`.
 
 ## 2. Critères d'acceptation
-- [ ] **CA-1** : avec un `ng-template lcTableFooter`, `lc-table` rend son contenu dans `.lc-table__footer`, après `.lc-table__scroll`, en tableau et avec `cards` ; sans gabarit, aucun `.lc-table__footer`.
-- [ ] **CA-2** : sans `stickyFooter`, `getComputedStyle(pied).position` n'est pas `sticky` ; avec, il l'est. Le `tfoot` de `footer` n'est jamais collant.
-- [ ] **CA-3** (navigateur, fenêtre de hauteur fixée, nombre de lignes compté pour dépasser) : avec `stickyFooter`, défilé à mi-hauteur : le bas du pied est au bas de la fenêtre (± 1 px) et `elementFromPoint` au centre du pied rend le pied ou un descendant (il recouvre les lignes) ; défilé jusqu'à la fin du tableau : le pied est à sa place sous le tableau ; tableau entièrement hors de la vue : le pied aussi. Même essai avec `stickyHeader` (boîte bornée qui défile en dedans) : le pied reste sous la boîte.
-- [ ] **CA-4** (navigateur) : même essai en cartes, à 390 px de large, hauteur fixée et nombre de cartes compté.
-- [ ] **CA-5** (navigateur) : à 390 px, avec `--lc-shell-tabbar-space` posée sur `:root`, le bas du pied collé est à cette distance du bas de la fenêtre (± 1 px) ; et dans un vrai `lc-app-shell` avec sa barre d'onglets, le pied collé est au-dessus de la barre, ni caché ni recouvert.
-- [ ] **CA-6** (v3) : sans jeton, le fond du pied est transparent ; il suit `--lc-table-footer-background` quand l'application le pose ; le bord gauche et le bord droit du pied sont ceux du tableau (± 1 px).
-- [ ] **CA-6b** : en état `loading` et en état vide, le pied libre est rendu.
-- [ ] **CA-7** : le pied par colonnes (`footer`) garde son rendu et son avertissement en cartes (tests existants verts, aucun affaibli).
-- [ ] **CA-8** (navigateur) : axe sans violation sur la story, en clair et en sombre.
-- [ ] **CA-9** (contraintes) : `LcTableFooterDirective` s'importe de `data` ; aucun import nouveau entre points d'entrée ; `npm run catalogue:check` et `npm run tokens:build` passent.
-- [ ] **CA-10b** (story) : dans la story du shell, le tableau est dans une `lc-page` : à 390 px, la bande du total et les cartes sont à au moins 16 px des bords de l'écran.
-- [ ] **CA-10** (story) : une story `name: 'Sticky footer'` dans `Data/Table` reprend T4c : cartes repliables, assez de lignes pour défiler, la bande du total sous les lignes, collée en bas.
+- [x] **CA-1** : avec un `ng-template lcTableFooter`, `lc-table` rend son contenu dans `.lc-table__footer`, après `.lc-table__scroll`, en tableau et avec `cards` ; sans gabarit, aucun `.lc-table__footer`.
+- [x] **CA-2** : sans `stickyFooter`, `getComputedStyle(pied).position` n'est pas `sticky` ; avec, il l'est. Le `tfoot` de `footer` n'est jamais collant.
+- [x] **CA-3** (navigateur, fenêtre de hauteur fixée, nombre de lignes compté pour dépasser) : avec `stickyFooter`, défilé à mi-hauteur : le bas du pied est au bas de la fenêtre (± 1 px) et `elementFromPoint` au centre du pied rend le pied ou un descendant (il recouvre les lignes) ; défilé jusqu'à la fin du tableau : le pied est à sa place sous le tableau ; tableau entièrement hors de la vue : le pied aussi. Même essai avec `stickyHeader` (boîte bornée qui défile en dedans) : le pied reste sous la boîte.
+- [x] **CA-4** (navigateur) : même essai en cartes, à 390 px de large, hauteur fixée et nombre de cartes compté.
+- [x] **CA-5** (navigateur) : à 390 px, avec `--lc-shell-tabbar-space` posée sur `:root`, le bas du pied collé est à cette distance du bas de la fenêtre (± 1 px) ; et dans un vrai `lc-app-shell` avec sa barre d'onglets, le pied collé est au-dessus de la barre, ni caché ni recouvert.
+- [x] **CA-6** (v3) : sans jeton, le fond du pied est transparent ; il suit `--lc-table-footer-background` quand l'application le pose ; le bord gauche et le bord droit du pied sont ceux du tableau (± 1 px).
+- [x] **CA-6b** : en état `loading` et en état vide, le pied libre est rendu.
+- [x] **CA-7** : le pied par colonnes (`footer`) garde son rendu et son avertissement en cartes (tests existants verts, aucun affaibli).
+- [x] **CA-8** (navigateur) : axe sans violation sur la story, en clair et en sombre.
+- [x] **CA-9** (contraintes) : `LcTableFooterDirective` s'importe de `data` ; aucun import nouveau entre points d'entrée ; `npm run catalogue:check` et `npm run tokens:build` passent.
+- [x] **CA-10b** (story) : dans la story du shell, le tableau est dans une `lc-page` : à 390 px, la bande du total et les cartes sont à au moins 16 px des bords de l'écran.
+- [x] **CA-10** (story) : une story `name: 'Sticky footer'` dans `Data/Table` reprend T4c : cartes repliables, assez de lignes pour défiler, la bande du total sous les lignes, collée en bas.
 
 ## 3. Tâches
-- [ ] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-10.
-- [ ] **T1** (`senior-developer`) : directive, rendu, entrée, styles, jeton, story, export, catalogue.
+- [x] **T0** (`qa-engineer`) : tests d'acceptation CA-1 à CA-10.
+- [x] **T1** (`senior-developer`) : directive, rendu, entrée, styles, jeton, story, export, catalogue.
 
 ## 4. Relectures et écarts
 - **v1, 2026-12-03, `architect`** : « tient avec corrections » ; portées en v2 : fond opaque fondu dans la page (repli sur le fond du shell, pas sur `background`), filet en option, `z-index` collant, limite des ancêtres à `overflow`, `stickyFooter` pour le pied libre seulement, états `loading` et vide, CA-2 à CA-5 précisés (vrai shell, `stickyHeader`, mesures déterministes), point 2 de l'ADR 0013. Écart à la recommandation : pas de filet par défaut, parce que le dessin choisi (T4c) n'en a pas ; un jeton le permet.
 - **Code, 2026-12-03, `code-reviewer`** : APPROUVÉ (commit 4ae44a9), trois remarques mineures ; texte de la story rendu cohérent et calculé, commentaire reformulé (il ne peut pas quitter la story : CA-10 cherche `lcTableFooter` dans son corps), écart entre les cartes et la bande gardé (T4c en a un). Choix du développeur accepté : jetons `--lc-table-footer-*` non déclarés dans `table.tokens.json` (déclarés, ils seraient fixés sur `:root` et la chaîne de repli ne jouerait plus ; précédent : `2026-12-relief.md` ligne 152).
 - **Écart** : dans la story hors du shell, le pied garde le repli `surface-sunken`, un peu plus sombre que le fond de Storybook (`background`) ; poser le jeton dans la story ferait échouer CA-6, qui vérifie la chaîne de repli sur cette story. Le bon usage (même fond que la page) est montré par la story dans le shell. Vérifié par la session sur captures à 390 px : pied collé au-dessus de la barre d'onglets, même fond que `main` (rgb 240,239,236). Non vérifié : WebKit, iPhone réel.
 - **v3, 2026-12-03, utilisateur** : fond gris refusé (« un peu moche »), choix B « mais il faut pas que la tuille colle le bord » ; portés : fond transparent par défaut, CA-6 réécrit, CA-10b (marges de page dans la story du shell). Remplace l'écart précédent sur la story hors du shell, qui n'a plus lieu d'être.
+- **Livraison, 2026-12-04** : T0 et T1 faits, les critères ouverts sont prouvés. Contrôle de livraison (`cadreur`, puis session) : chaque case cochée a une preuve, retrouvée dans les journaux des deux passes complètes de `npm run qa` toutes vertes à `91550db` (bancs navigateur, tests statiques, outils) ou dans un test Vitest lu (suite `unit` verte à ces deux passes). Une troisième passe à la même version a deux échecs : voir `2026-12-reste-a-faire-du-kit.md`, « Validation de fin de lot ».
+  - CA-9 : `npm run tokens:build` passe (dans `npm run build`).
+  - CA-10 : le banc `table-sticky-footer` tourne sur la story « Sticky footer » elle-même (30 lignes, tableau plus haut que la fenêtre, pied collé au bas de la fenêtre, cartes à 390 px : lignes CA-3 et CA-4 du journal).
+  - La story « Sticky footer in shell » n'était pas nommée par la spec ; elle sert CA-5 et CA-10b, et son code affiché suit les contrôles (`5e2bf84`).

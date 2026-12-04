@@ -1,6 +1,6 @@
 # Spec : dépôt d'un fichier sur une ligne (`lc-file-slot`)
 
-- **Statut** : v5 (2026-12-03), décisions de l'utilisateur toutes recueillies (section 0 bis) ; à réaliser au lot 3 de `2026-12-reste-a-faire-du-kit.md`. v3 : réduit à ce que le dessin F2 montre, après deux tours de relecture (`architect`, `qa-engineer`, `cadreur`). v4 : même icône pour « Remplacer », dépôt par glisser (dessin `F2b`). v5 : composant à part accepté, icône seule ou mot écrit en réglage, limite de fichiers par emplacement en réglage avec la direction C (résumé dans la ligne, fichiers gérés par l'application dans un panneau).
+- **Statut** : v5 (2026-12-03), décisions de l'utilisateur toutes recueillies (section 0 bis) ; à réaliser au lot 3 de `2026-12-reste-a-faire-du-kit.md`. v3 : réduit à ce que le dessin F2 montre, après deux tours de relecture (`architect`, `qa-engineer`, `cadreur`). v4 : même icône pour « Remplacer », dépôt par glisser (dessin `F2b`). v5 : composant à part accepté, icône seule ou mot écrit en réglage, limite de fichiers par emplacement en réglage avec la direction C (résumé dans la ligne, fichiers gérés par l'application dans un panneau). **Livré le 2026-12-04** (branche `feat/reste-a-faire-du-kit`) : voir la fin de la dernière section.
 - **Auteur** : session principale
 - **ADR liés** : 0009 (cible navigateurs), 0010 (options groupées), 0013 (fusion de composants par mode). Aucun ADR nouveau.
 - **Dessins** : branche `docs/dessins-saisie-en-tableau`, `docs/design/explorations/2026-12-saisie-en-tableau/` : `F2-pastille-et-icones.html`, `F2-1280.png`, `F2-390.png`, `F2-sombre-1280.png`, `brief.md`. (dossier supprimé le 2026-12-04, voir l'historique git)
@@ -126,11 +126,11 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **Icône** : `circle-minus` à ajouter au jeu par défaut (5.1) ; `folder-open` et `upload` existent déjà.
 - **Story « Plusieurs fichiers »** : six emplacements dont trois à `maxFiles = 3` (vide, 2 sur 3, 3 sur 3), comme `F2c-commun.js` ; « Gérer » ouvre un `lc-sheet` qui contient un `lc-file-upload` tenu par la story, ce qui montre la composition attendue de l'application.
 - **Critères ajoutés** :
-  - [ ] **CA-29** (`maxFiles` = 3, `files` vide) : texte « Aucun fichier · jusqu'à 3 », un seul bouton, nom accessible `fileSlotAddFor(label)`, son `input[type=file]` a `multiple`.
-  - [ ] **CA-30** (`maxFiles` = 3, deux fichiers) : pastille « Fourni », les deux noms, « 2 sur 3 fichiers », un seul bouton « Gérer », dont le clic émet `manage` une fois ; aucune corbeille dans la ligne. Trois fichiers : « 3 sur 3 · maximum atteint ».
-  - [ ] **CA-31** (`maxFiles` = 3, un fichier) : un dépôt de trois fichiers acceptés émet `filesAdded` avec les deux premiers et `rejected` avec le troisième (`count`) ; à trois fichiers, un dépôt émet seulement `rejected`.
-  - [ ] **CA-32** (S5) : `iconOnly` faux : à 1 280 px, `innerText` du bouton de choix vaut son mot. `iconOnly` vrai : CA-17.
-  - [ ] **CA-33** (`maxFiles` > 1) : CA-15 et CA-16 tiennent aussi pour une ligne à plusieurs fichiers, avec des noms longs.
+  - [x] **CA-29** (`maxFiles` = 3, `files` vide) : texte « Aucun fichier · jusqu'à 3 », un seul bouton, nom accessible `fileSlotAddFor(label)`, son `input[type=file]` a `multiple`.
+  - [x] **CA-30** (`maxFiles` = 3, deux fichiers) : pastille « Fourni », les deux noms, « 2 sur 3 fichiers », un seul bouton « Gérer », dont le clic émet `manage` une fois ; aucune corbeille dans la ligne. Trois fichiers : « 3 sur 3 · maximum atteint ».
+  - [x] **CA-31** (`maxFiles` = 3, un fichier) : un dépôt de trois fichiers acceptés émet `filesAdded` avec les deux premiers et `rejected` avec le troisième (`count`) ; à trois fichiers, un dépôt émet seulement `rejected`.
+  - [x] **CA-32** (S5) : `iconOnly` faux : à 1 280 px, `innerText` du bouton de choix vaut son mot. `iconOnly` vrai : CA-17.
+  - [x] **CA-33** (`maxFiles` > 1) : CA-15 et CA-16 tiennent aussi pour une ligne à plusieurs fichiers, avec des noms longs.
 
 ### 5.5 Comportement
 - **Choix** : le bouton ouvre le sélecteur natif (`input[type=file]` sans `multiple`, avec `accept`). Le champ natif est vidé après chaque choix : le même fichier peut être rechoisi.
@@ -168,50 +168,50 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 
 ## 10. Critères d'acceptation
 **États**
-- [ ] **CA-1** (O1) : `file` nul : pastille « Manquant » avec icône, `label`, « Aucun fichier », un seul bouton, dont le nom accessible est « Déposer : {label} » ; `detail` non vide n'est pas affiché.
-- [ ] **CA-2** (O1) : `file` présent : pastille « Fourni » avec icône ; la zone fichier contient le nom, le poids (`fileSizeText`) et `detail`, séparés par « · » ; deux boutons, « Remplacer : {label} » et « Retirer {label} ».
-- [ ] **CA-3** (O1) : avec `detail` vide, la zone fichier contient le nom et le poids, un seul « · », et aucun texte de détail.
+- [x] **CA-1** (O1) : `file` nul : pastille « Manquant » avec icône, `label`, « Aucun fichier », un seul bouton, dont le nom accessible est « Déposer : {label} » ; `detail` non vide n'est pas affiché.
+- [x] **CA-2** (O1) : `file` présent : pastille « Fourni » avec icône ; la zone fichier contient le nom, le poids (`fileSizeText`) et `detail`, séparés par « · » ; deux boutons, « Remplacer : {label} » et « Retirer {label} ».
+- [x] **CA-3** (O1) : avec `detail` vide, la zone fichier contient le nom et le poids, un seul « · », et aucun texte de détail.
 
 **Sorties**
-- [ ] **CA-4** (O1) : un clic sur le bouton de choix appelle `click()` du `input[type=file]` natif une fois (unitaire, espion) et déclenche un `filechooser` (navigateur) ; ce champ n'a pas `multiple` et son `accept` égale l'entrée `accept`.
-- [ ] **CA-5** (O1) : un fichier choisi émet `fileAdded` une fois, avec ce `File`, et n'émet pas `rejected`.
-- [ ] **CA-6** (5.5, navigateur) : après un choix, `input.value === ''` ; choisir deux fois de suite le même fichier émet `fileAdded` deux fois.
-- [ ] **CA-7** (O1) : avec `accept=".pdf"`, un fichier `.png` choisi émet `rejected` avec `[{ file, reason: 'type' }]` et n'émet pas `fileAdded`.
-- [ ] **CA-8** (O1) : « Retirer » émet `remove` une fois. Avec `disabled`, tous les boutons ont l'attribut `disabled` et un clic n'émet rien.
+- [x] **CA-4** (O1) : un clic sur le bouton de choix appelle `click()` du `input[type=file]` natif une fois (unitaire, espion) et déclenche un `filechooser` (navigateur) ; ce champ n'a pas `multiple` et son `accept` égale l'entrée `accept`.
+- [x] **CA-5** (O1) : un fichier choisi émet `fileAdded` une fois, avec ce `File`, et n'émet pas `rejected`.
+- [x] **CA-6** (5.5, navigateur) : après un choix, `input.value === ''` ; choisir deux fois de suite le même fichier émet `fileAdded` deux fois.
+- [x] **CA-7** (O1) : avec `accept=".pdf"`, un fichier `.png` choisi émet `rejected` avec `[{ file, reason: 'type' }]` et n'émet pas `fileAdded`.
+- [x] **CA-8** (O1) : « Retirer » émet `remove` une fois. Avec `disabled`, tous les boutons ont l'attribut `disabled` et un clic n'émet rien.
 
 **Refus**
-- [ ] **CA-9** (S3, S4) : `rejectionMessage` non nul et `file` nul : exactement un élément `role="alert"`, dans `.lc-file-slot__message`, avec une icône et ce texte ; la pastille reste « Manquant ». `rejectionMessage` nul : aucun élément `role="alert"`. Avec un fichier présent : pastille « Fourni » et message affiché.
-- [ ] **CA-10** (S7) : `rejectionMessage` restant le même : après un choix qui émet `rejected`, l'élément `role="alert"` d'avant n'est plus dans le document et le nouveau porte le même texte ; de même après un choix qui émet `fileAdded` ; de même une seconde fois. Après un changement de `detail` sans tentative, l'élément `role="alert"` est le même nœud. Non prouvé par ce critère : l'annonce réelle par un lecteur d'écran.
+- [x] **CA-9** (S3, S4) : `rejectionMessage` non nul et `file` nul : exactement un élément `role="alert"`, dans `.lc-file-slot__message`, avec une icône et ce texte ; la pastille reste « Manquant ». `rejectionMessage` nul : aucun élément `role="alert"`. Avec un fichier présent : pastille « Fourni » et message affiché.
+- [x] **CA-10** (S7) : `rejectionMessage` restant le même : après un choix qui émet `rejected`, l'élément `role="alert"` d'avant n'est plus dans le document et le nouveau porte le même texte ; de même après un choix qui émet `fileAdded` ; de même une seconde fois. Après un changement de `detail` sans tentative, l'élément `role="alert"` est le même nœud. Non prouvé par ce critère : l'annonce réelle par un lecteur d'écran.
 
 **Accessibilité**
-- [ ] **CA-11** (O2) : exactement un élément `[role=group]` dans l'hôte, dont le nom accessible est `label` ; l'élément `role="alert"` n'a pas d'ancêtre `[aria-live]`.
-- [ ] **CA-12** (5.5) : après un choix de fichier puis `file` rendu présent, `document.activeElement` est le même bouton qu'avant et son nom accessible est « Remplacer : {label} » ; la région polie contient `fileUploadAnnounceDone(nom)`. Après « Retirer » puis `file` rendu nul, `document.activeElement` est le bouton de choix ; la région polie contient `fileUploadAnnounceRemoved(nom)`.
-- [ ] **CA-13** (sécurité) : `label`, `detail`, `file.name` et `rejectionMessage` valant `<b>x</b>` apparaissent tels quels en texte, sans élément `b` créé (unitaire) ; les sources du composant ne contiennent pas `innerHTML` (statique).
-- [ ] **CA-14** (conventions) : chaque libellé ajouté existe en français et en anglais ; avec un `LC_LABELS` fourni où chaque libellé vaut sa clé entre guillemets, tout texte visible, tout `aria-label` et tout `title` des deux situations est soit une clé, soit une donnée injectée ; le gabarit ne contient aucune chaîne visible en dur (statique).
+- [x] **CA-11** (O2) : exactement un élément `[role=group]` dans l'hôte, dont le nom accessible est `label` ; l'élément `role="alert"` n'a pas d'ancêtre `[aria-live]`.
+- [x] **CA-12** (5.5) : après un choix de fichier puis `file` rendu présent, `document.activeElement` est le même bouton qu'avant et son nom accessible est « Remplacer : {label} » ; la région polie contient `fileUploadAnnounceDone(nom)`. Après « Retirer » puis `file` rendu nul, `document.activeElement` est le bouton de choix ; la région polie contient `fileUploadAnnounceRemoved(nom)`.
+- [x] **CA-13** (sécurité) : `label`, `detail`, `file.name` et `rejectionMessage` valant `<b>x</b>` apparaissent tels quels en texte, sans élément `b` créé (unitaire) ; les sources du composant ne contiennent pas `innerHTML` (statique).
+- [x] **CA-14** (conventions) : chaque libellé ajouté existe en français et en anglais ; avec un `LC_LABELS` fourni où chaque libellé vaut sa clé entre guillemets, tout texte visible, tout `aria-label` et tout `title` des deux situations est soit une clé, soit une donnée injectée ; le gabarit ne contient aucune chaîne visible en dur (statique).
 
 **Navigateur**
-- [ ] **CA-15** (O1) : hôte de 1 280 px, deux lignes voisines (une fournie, une vide avec un refus) : dans chaque ligne, les centres verticaux de `__status`, `__label`, `__file` et `__actions` diffèrent de 4 px au plus ; d'une ligne à l'autre, les bords gauches de `__status`, `__label` et `__file` diffèrent de 1 px au plus ; le bord gauche de `__message` égale celui de `__label` (± 1 px) ; `scrollWidth <= clientWidth` sur l'hôte et sur le document.
-- [ ] **CA-16** (O1) : hôte de 390 px : les centres verticaux de `__status` et du bouton de choix diffèrent de 4 px au plus (la pastille garde sa hauteur naturelle, centrée, comme dessiné ; corrigé en v5 après le contrôle de design : un alignement des hauts forçait une pastille de 40 px), `haut(__label) ≥ bas(__status)`, `haut(__file) ≥ bas(__label)`, `haut(__message) ≥ bas(__file)` ; le bord gauche de `__message` égale celui de `__status` (± 1 px) ; avec des noms de 80 caractères sans espace, le rectangle de chaque descendant est inclus dans celui de l'hôte (± 0,5 px) et chaque bouton est entièrement dans la fenêtre. À 767 px, mêmes mesures qu'à 390 px ; à 768 px, mêmes mesures qu'à 1 280 px.
-- [ ] **CA-17** (S5, avec `iconOnly` vrai, le défaut) : à partir de 768 px, `innerText` du bouton de choix vaut `''` ; en dessous, il vaut son mot (« Déposer » ou « Remplacer ») ; à toutes les largeurs, son `title` vaut son mot et celui de « Retirer » vaut `fileUploadRemoveShort`.
-- [ ] **CA-18** (O2) : à 1 280 px et à 390 px, sous le thème du kit, chaque `button` mesure au moins 44 px de large et de haut.
-- [ ] **CA-19** (O2) : axe sans violation (contrastes compris) sur la story des situations, en clair et en sombre, à 1 280 px et à 390 px.
-- [ ] **CA-20** (O2) : en contrastes forcés (`matchMedia('(forced-colors: active)').matches` vrai), `__status` a une bordure de largeur non nulle, de style autre que `none` et de couleur non transparente, et contient un `lc-icon` de rectangle non nul ; `__message` aussi contient un `lc-icon` de rectangle non nul.
+- [x] **CA-15** (O1) : hôte de 1 280 px, deux lignes voisines (une fournie, une vide avec un refus) : dans chaque ligne, les centres verticaux de `__status`, `__label`, `__file` et `__actions` diffèrent de 4 px au plus ; d'une ligne à l'autre, les bords gauches de `__status`, `__label` et `__file` diffèrent de 1 px au plus ; le bord gauche de `__message` égale celui de `__label` (± 1 px) ; `scrollWidth <= clientWidth` sur l'hôte et sur le document.
+- [x] **CA-16** (O1) : hôte de 390 px : les centres verticaux de `__status` et du bouton de choix diffèrent de 4 px au plus (la pastille garde sa hauteur naturelle, centrée, comme dessiné ; corrigé en v5 après le contrôle de design : un alignement des hauts forçait une pastille de 40 px), `haut(__label) ≥ bas(__status)`, `haut(__file) ≥ bas(__label)`, `haut(__message) ≥ bas(__file)` ; le bord gauche de `__message` égale celui de `__status` (± 1 px) ; avec des noms de 80 caractères sans espace, le rectangle de chaque descendant est inclus dans celui de l'hôte (± 0,5 px) et chaque bouton est entièrement dans la fenêtre. À 767 px, mêmes mesures qu'à 390 px ; à 768 px, mêmes mesures qu'à 1 280 px.
+- [x] **CA-17** (S5, avec `iconOnly` vrai, le défaut) : à partir de 768 px, `innerText` du bouton de choix vaut `''` ; en dessous, il vaut son mot (« Déposer » ou « Remplacer ») ; à toutes les largeurs, son `title` vaut son mot et celui de « Retirer » vaut `fileUploadRemoveShort`.
+- [x] **CA-18** (O2) : à 1 280 px et à 390 px, sous le thème du kit, chaque `button` mesure au moins 44 px de large et de haut.
+- [x] **CA-19** (O2) : axe sans violation (contrastes compris) sur la story des situations, en clair et en sombre, à 1 280 px et à 390 px.
+- [x] **CA-20** (O2) : en contrastes forcés (`matchMedia('(forced-colors: active)').matches` vrai), `__status` a une bordure de largeur non nulle, de style autre que `none` et de couleur non transparente, et contient un `lc-icon` de rectangle non nul ; `__message` aussi contient un `lc-icon` de rectangle non nul.
 
 **Dépôt par glisser (ajoutés en v4)**
-- [ ] **CA-25** (5.5) : avec `accept=".pdf"`, un dépôt de `a.png`, `b.pdf`, `c.pdf` émet `fileAdded` avec `b.pdf`, et `rejected` avec `a.png` (`type`) et `c.pdf` (`count`). Même dépôt avec un fichier déjà présent : même résultat.
-- [ ] **CA-26** (5.5) : `dragenter` dont les types contiennent `Files` : l'hôte porte `lc-file-slot--dragging` ; avec `text/plain` ou `text/uri-list` seulement : il ne la porte pas. Un `dragleave` vers un descendant la laisse ; un `dragleave` sorti de la ligne ou un `drop` la retire.
-- [ ] **CA-27** (5.5) : `dragover` et `drop` de fichiers ont `defaultPrevented` vrai, y compris avec `disabled` ; avec `disabled`, un dépôt n'émet rien et l'hôte ne porte jamais `lc-file-slot--dragging`.
-- [ ] **CA-28** (S9, navigateur, **selon F2b**) : la ligne survolée par un fichier a une bordure et un fond différents du repos (valeurs calculées), et le texte d'invite du dessin est visible ; une ligne voisine ne change pas.
+- [x] **CA-25** (5.5) : avec `accept=".pdf"`, un dépôt de `a.png`, `b.pdf`, `c.pdf` émet `fileAdded` avec `b.pdf`, et `rejected` avec `a.png` (`type`) et `c.pdf` (`count`). Même dépôt avec un fichier déjà présent : même résultat.
+- [x] **CA-26** (5.5) : `dragenter` dont les types contiennent `Files` : l'hôte porte `lc-file-slot--dragging` ; avec `text/plain` ou `text/uri-list` seulement : il ne la porte pas. Un `dragleave` vers un descendant la laisse ; un `dragleave` sorti de la ligne ou un `drop` la retire.
+- [x] **CA-27** (5.5) : `dragover` et `drop` de fichiers ont `defaultPrevented` vrai, y compris avec `disabled` ; avec `disabled`, un dépôt n'émet rien et l'hôte ne porte jamais `lc-file-slot--dragging`.
+- [x] **CA-28** (S9, navigateur, **selon F2b**) : la ligne survolée par un fichier a une bordure et un fond différents du repos (valeurs calculées), et le texte d'invite du dessin est visible ; une ligne voisine ne change pas.
 
 **Livraison**
-- [ ] **CA-21** (contraintes) : `LcFileSlotComponent`, `LcFileSlotFile` et `LcFileRefusal` s'importent du point d'entrée `forms` ; `file-slot/` n'importe ni `file-upload/` ni un autre point d'entrée ; aucune couleur ni taille en dur dans sa feuille de style, hors la condition `@container` ; `npm run catalogue:check` passe ; `lc-icon name="circle-minus"` se rend sans avertissement d'icône inconnue.
-- [ ] **CA-22** (stories) : une story « Liste » rend six `lc-file-slot` dans une liste écrite par la story, avec au moins un « Manquant », un « Fourni » et un `role="alert"` ; une story « Situations » rend : vide, fourni, vide avec refus, fourni avec refus, inactif.
+- [x] **CA-21** (contraintes) : `LcFileSlotComponent`, `LcFileSlotFile` et `LcFileRefusal` s'importent du point d'entrée `forms` ; `file-slot/` n'importe ni `file-upload/` ni un autre point d'entrée ; aucune couleur ni taille en dur dans sa feuille de style, hors la condition `@container` ; `npm run catalogue:check` passe ; `lc-icon name="circle-minus"` se rend sans avertissement d'icône inconnue.
+- [x] **CA-22** (stories) : une story « Liste » rend six `lc-file-slot` dans une liste écrite par la story, avec au moins un « Manquant », un « Fourni » et un `role="alert"` ; une story « Situations » rend : vide, fourni, vide avec refus, fourni avec refus, inactif.
 - [ ] **CA-23** (O3, vérification de livraison) : `git diff $(git merge-base main HEAD) --stat -- packages/angular/forms/src/file-upload` est vide ; `git diff $(git merge-base main HEAD) --diff-filter=DM --stat -- '*.spec.ts' 'tools/qa/*.test.mjs'` ne montre aucun test existant modifié ni retiré (hors `criteres.json` et `run.mjs`, complétés).
-- [ ] **CA-24** (non-régression) : `npx ng test ui-angular --watch=false`, `npm test --workspace @lionelcointot/ui-tokens`, `npm run build`, `npm run build-storybook` passent.
+- [x] **CA-24** (non-régression) : `npx ng test ui-angular --watch=false`, `npm test --workspace @lionelcointot/ui-tokens`, `npm run build`, `npm run build-storybook` passent.
 
 ## 11. Découpage en tâches
-- [ ] **T0** (`qa-engineer`) : tests d'acceptation de CA-1 à CA-22 et de CA-25 à CA-33, avec la story-harnais (le dépôt se simule par un faux `DataTransfer`, précédent : `message-composer.acceptance.spec.ts`). Décisions de l'utilisateur recueillies (0 bis). À savoir : tant que le composant n'existe pas, l'import du test unitaire d'acceptation casse la compilation de toute la suite `ng test ui-angular` ; « échoue pour la bonne raison » ne se constate que sur la branche, avant T1.
-- [ ] **T1** (`senior-developer`) : composant, styles, libellés, icône `circle-minus`, stories, exports, catalogue.
+- [x] **T0** (`qa-engineer`) : tests d'acceptation de CA-1 à CA-22 et de CA-25 à CA-33, avec la story-harnais (le dépôt se simule par un faux `DataTransfer`, précédent : `message-composer.acceptance.spec.ts`). Décisions de l'utilisateur recueillies (0 bis). À savoir : tant que le composant n'existe pas, l'import du test unitaire d'acceptation casse la compilation de toute la suite `ng test ui-angular` ; « échoue pour la bonne raison » ne se constate que sur la branche, avant T1.
+- [x] **T1** (`senior-developer`) : composant, styles, libellés, icône `circle-minus`, stories, exports, catalogue.
 
 ## 12. Risques et questions ouvertes
 - **Composant nouveau** pour un seul consommateur identifié à ce jour (section 0).
@@ -233,3 +233,10 @@ Libellés ajoutés à `LC_LABELS`, en français et en anglais : `fileSlotMissing
 - **v3, 2026-12-03** : contrôle final du `cadreur`, « conforme avec corrections », portées ici : icône de « Manquant » reprise du dessin, `fileUploadRemoveShort` cité, `title` en mot seul dit comme choix de la session. Non relue en v3 par `architect` ni `qa-engineer` : la v3 retire du périmètre et applique leurs corrections ; `qa-engineer` la relira en ouvrant T0.
 - **v5, 2026-12-03** : décisions de l'utilisateur portées (0 bis, 5.4 bis). Non relue en v5 : `qa-engineer` la relit en ouvrant T0 ; la règle de la branche (une évolution, ses tests rapides, validation complète à la fin des 4 lots) s'applique.
 - **v4, 2026-12-03** : même icône pour « Remplacer » et dépôt par glisser, à la demande de l'utilisateur ; le texte du dépôt reprend les corrections que `architect` et `qa-engineer` avaient données sur la v2 (dossiers par `droppedFiles`, `preventDefault` même inactif, signal observable par une classe). Non relue en v4 ; dessin F2b en cours.
+- **Livraison, 2026-12-04** : T0 et T1 faits, les critères ouverts sont prouvés, sauf CA-23, laissé ouvert : son texte est dépassé (voir plus bas). Contrôle de livraison (`cadreur`, puis session) : chaque case cochée a une preuve, retrouvée dans les journaux des deux passes complètes de `npm run qa` toutes vertes à `91550db` (bancs navigateur, tests statiques, outils) ou dans un test Vitest lu (suite `unit` verte à ces deux passes). Une troisième passe à la même version a deux échecs : voir `2026-12-reste-a-faire-du-kit.md`, « Validation de fin de lot ».
+  - CA-19 (axe à 1280 px, thème clair) : vert à deux passes ; à la troisième, le banc a levé l'exception « Axe is already running » : ce n'est pas une violation relevée ; cause non établie.
+  - Écarts de texte, sans effet sur le résultat : CA-5, CA-7 et CA-25 écrivent `fileAdded`, la sortie livrée est `filesAdded` (`File[]`), comme le prévoit 5.4 bis ; CA-1 écrit « `file` nul », le modèle livré est `files` (une liste) et `detail` est porté par chaque fichier : la clause « `detail` non vide n'est pas affiché » sans fichier n'a plus d'objet.
+  - CA-23 est lu par spec, pas par branche : le dossier `file-upload` est inchangé et aucun commit de `lc-file-slot` ne modifie ni ne retire un test existant ; la seconde commande, telle qu'elle est écrite, liste des tests modifiés par d'autres specs de la même branche. `scripts/check-tests-not-weakened.sh origin/main` est vert.
+  - CA-24 : `npm run build` refait sur un clone neuf, suites `unit` et `outils` vertes, Storybook construit à chaque passe.
+  - Le code affiché des stories « List » et « Several files » est écrit à la main (`5e2bf84`) : version simplifiée de la démonstration, à tenir à jour avec elle.
+  - Non vérifié : lecteur d'écran réel, WebKit, vrai glisser depuis le bureau.
