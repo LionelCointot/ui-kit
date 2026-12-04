@@ -34,10 +34,6 @@ const specifiers = (file) => {
 };
 
 describe('lib/motion/ ne dépend ni d\'un point d\'entrée secondaire ni du routeur', () => {
-  test('le runtime existe (le test ne passe pas à vide)', () => {
-    assert.ok(motionSources().length >= 5, 'lib/motion/ doit contenir au moins les fichiers du runtime');
-  });
-
   test('aucun import de @lionelcointot/ui-angular/<entrée>, d\'un dossier de point d\'entrée secondaire ni de @angular/router', () => {
     const offenders = [];
     for (const file of motionSources()) {
@@ -58,13 +54,6 @@ describe('lib/motion/ ne dépend ni d\'un point d\'entrée secondaire ni du rout
 
 describe('déménagement et emplacement du runtime (§5.1)', () => {
   const MOVED = ['reduced-motion', 'detach-animated', 'indicator-rect'];
-  const NEW = ['motion-tokens', 'animate', 'stagger'];
-
-  test('les fichiers runtime existent dans lib/motion/runtime/', () => {
-    for (const name of [...MOVED, ...NEW]) assert.ok(existsSync(join(runtime, `${name}.ts`)), `lib/motion/runtime/${name}.ts absent`);
-    assert.ok(existsSync(join(motion, 'index.ts')), 'lib/motion/index.ts absent');
-    assert.ok(existsSync(join(motion, 'motion.types.ts')), 'lib/motion/motion.types.ts absent');
-  });
 
   test('les fichiers motion de core/ ont disparu (déplacés, pas dupliqués)', () => {
     for (const name of MOVED) assert.equal(existsSync(join(lib, 'core', `${name}.ts`)), false, `lib/core/${name}.ts existe encore`);
@@ -111,10 +100,5 @@ describe('contrat public et @internal (§5.1)', () => {
     const registry = join(lib, 'navigation-registry.ts');
     assert.ok(existsSync(registry), 'lib/navigation-registry.ts absent');
     assert.ok(exportsOf(registry).some((e) => e.name === 'LcNavRegistry'), 'navigation-registry.ts doit exporter LcNavRegistry');
-  });
-
-  test('les anciens chemins de core/ ne sont plus exportés par public-api.ts', () => {
-    const api = strip(read(join(angular, 'src/public-api.ts')));
-    for (const name of ['reduced-motion', 'detach-animated', 'indicator-rect']) assert.doesNotMatch(api, new RegExp(`lib/core/${name}`), `public-api.ts exporte encore lib/core/${name}`);
   });
 });

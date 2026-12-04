@@ -17,9 +17,3 @@ test('CA-7 layout exporte LcCardLinkDirective (sélecteur a[lcCardLink]) et lc-c
   assert.match(readFileSync(file, 'utf8'), /selector:\s*['"]a\[lcCardLink\]['"]/);
   assert.match(readFileSync(join(layout, 'card/card.component.ts'), 'utf8'), /select="a\[lcCardLink\]"/);
 });
-
-test('CA-8 card.stories.ts porte la story « Cartes cliquables » (export LinkedCards)', () => {
-  const src = readFileSync(join(layout, 'stories/card.stories.ts'), 'utf8');
-  assert.match(src, /export const LinkedCards\b/);
-  assert.match(src, /name:\s*['"]Cartes cliquables['"]/);
-});

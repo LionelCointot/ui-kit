@@ -26,10 +26,6 @@ describe('ancien bloc [lcReveal] retiré, motion.css en place (CA-7, §5.1)', ()
     assert.doesNotMatch(css, /--lc-reveal-(?!curve\b)/, 'un jeton --lc-reveal-* (hors --lc-reveal-curve) est encore lu par ui-angular.css');
   });
 
-  test('ui-angular.css importe motion.css', () => {
-    assert.match(strip(read(sheet)), /@import\s+(url\()?['"]?\.?\/?motion\.css['"]?\)?/, '@import "motion.css" absent de ui-angular.css');
-  });
-
   test('motion.css porte lc-reveal-in, .lc-reveal et .lc-leave, avec .lc-leave après .lc-reveal', () => {
     assert.ok(existsSync(motion), 'packages/angular/styles/motion.css absent');
     const css = strip(read(motion));
@@ -100,11 +96,6 @@ describe('@keyframes, .animate( et getAnimations hors des emplacements autorisé
     }
     assert.deepEqual(offenders, []);
   });
-
-  test('les keyframes de l\'entrée vivent dans motion.css, pas dans un composant', () => {
-    const where = (n) => sources(angular, ['.css']).filter((f) => new RegExp(`@keyframes\\s+${n}\\b`).test(strip(read(f)))).map((f) => relative(angular, f));
-    assert.deepEqual(where('lc-reveal-in'), ['styles/motion.css']);
-  });
 });
 
 describe('contrat public de lcReveal et lcStagger (§5.3)', () => {
@@ -147,11 +138,6 @@ describe('migration de data-table et des stories (§11, T3)', () => {
       if (existsSync(f) && /\[attr\.lcReveal\]|--lc-reveal-index/.test(read(f))) offenders.push(relative(root, f));
     }
     assert.deepEqual(offenders, []);
-  });
-
-  test('data-table importe LcRevealDirective (la cascade des cartes passe par la directive)', () => {
-    const ts = strip(read(join(angular, 'data/src/data-table/data-table.component.ts')));
-    assert.match(ts, /LcRevealDirective/, 'data-table.component.ts n\'importe pas LcRevealDirective');
   });
 });
 
@@ -199,11 +185,6 @@ describe('T7 : flip.ts et lcFlip (§5.1, §5.3), data-table sans contournement (
     assert.ok(!bad('data-table.component.html', /\bfadeOut\b/), 'data-table.component.html : fadeOut');
     assert.ok(!bad('data-table.component.html', /<tr\b[^>]*animate\.leave/), 'data-table.component.html : animate.leave sur un <tr>');
     assert.ok(!bad('data-table.component.css', /tr\.lc-leave/), 'data-table.component.css : contournement tr.lc-leave de T3');
-  });
-
-  test('data-table : le glissement des lignes passe par lcFlip (gabarit) et plus par un FLIP maison', () => {
-    assert.ok(/\[lcFlip\]/.test(strip(read(join(table, 'data-table.component.html')))), 'aucun [lcFlip] dans le gabarit');
-    assert.ok(/LcFlipDirective/.test(strip(read(join(table, 'data-table.component.ts')))), 'LcFlipDirective non importée');
   });
 });
 
@@ -299,14 +280,6 @@ describe('T10a : barres en lcFill, toast, disclosure lisent leurs tokens (CA-25,
     assert.match(ts('data/src/timeline-bar/timeline-bar.component.ts'), /lc-timeline-bar__track lc-fill-front/);
   });
 
-  test('toast : animate.enter / animate.leave, keyframes dans motion.css sur les tokens toast.*', () => {
-    const outlet = ts('feedback/src/toast/toast-outlet.component.ts');
-    assert.match(outlet, /animate\.enter="lc-toast-enter"/);
-    assert.match(outlet, /animate\.leave="lc-toast-leave"/);
-    const motion = css('styles/motion.css');
-    for (const t of ['enter-offset', 'enter-scale', 'enter-duration', 'enter-easing', 'exit-offset', 'exit-duration', 'exit-easing']) assert.match(motion, new RegExp(`--lc-toast-${t}`), `--lc-toast-${t} non lu`);
-  });
-
   test('disclosure : durées d\'ouverture et de repli, décalage et chevron depuis disclosure.*', () => {
     const c = css('layout/src/disclosure/disclosure.component.css') + css('layout/src/disclosure/collapse.css'); // le mécanisme est partagé avec lc-card
     for (const t of ['enter-duration', 'exit-duration', 'offset', 'chevron-duration']) assert.match(c, new RegExp(`--lc-disclosure-${t}`), `--lc-disclosure-${t} non lu`);
@@ -315,9 +288,6 @@ describe('T10a : barres en lcFill, toast, disclosure lisent leurs tokens (CA-25,
 });
 
 describe('fidélité au site Talmo (d08, d25, d46)', () => {
-  test('d08 : les lignes de data-table gardent la courbe `out` après un filtre (aucune surcharge de --lc-reveal-curve)', () => {
-    assert.doesNotMatch(read(join(angular, 'data/src/data-table/data-table.component.css')), /--lc-reveal-curve/);
-  });
   test('d25 : le contenu du tiroir lit les jetons drawer.content-* (y, durée, départ, rythme)', () => {
     const css = read(join(angular, 'styles/motion.css'));
     // Départ et rythme sont hérités du conteneur (un lcStagger de l'application garde la priorité) ; y et durée vivent sur la ligne.

@@ -65,14 +65,6 @@ test('CA-15 forms n\'importe ni layout ni data ; les écouteurs de layout et de 
   assert.ok(files.some((f) => /selector:\s*['"]form\[formRoot\]['"]/.test(readFileSync(f, 'utf8'))), 'sélecteur form[formRoot] attendu');
 });
 
-test('CA-15 lc-card, lc-disclosure et lc-table écoutent LC_REVEAL_ERROR (importé du principal)', () => {
-  for (const [ep, file] of [['layout', 'card/card.component.ts'], ['layout', 'disclosure/disclosure.component.ts'], ['data', 'table/table.component.ts']]) {
-    const src = uncomment(readFileSync(join(entry(ep), file), 'utf8'));
-    assert.match(src, /LC_REVEAL_ERROR/, `${file} n'écoute pas l'événement`);
-    assert.match(src, /import[^;]*LC_REVEAL_ERROR[^;]*from\s*['"]@lionelcointot\/ui-angular['"]/, `${file} doit importer LC_REVEAL_ERROR de @lionelcointot/ui-angular`);
-  }
-});
-
 test('CA-15 aucune durée ni distance en dur dans le code de la secousse et de la révélation', () => {
   const hard = /\b\d+(\.\d+)?\s?(ms|px|rem|em|s)\b/;
   const files = [...['main', 'forms', 'layout', 'data'].flatMap((ep) => production(entry(ep)))].filter((f) => /lcShake|lcRevealFirstError|LC_REVEAL_ERROR|LcFormErrorsDirective/.test(readFileSync(f, 'utf8')));

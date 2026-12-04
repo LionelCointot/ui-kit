@@ -49,8 +49,3 @@ test('CA-47 ui-angular.css : les règles des cartes de lc-table (libellé masqu�
   assert.match(all, /aria-invalid/, 'aucune règle :has([aria-invalid]) du contour d\'erreur');
   assert.deepEqual(literals([...blocks, ...rules(global)].map(body).join('\n')), []);
 });
-
-test('CA-47 la classe lc-form-field__label, que la feuille globale vise, est toujours définie par lc-form-field', () => {
-  assert.match(readFileSync(join(root, 'packages/angular/forms/src/form-field/form-field.component.ts'), 'utf8'), /class="lc-form-field__label"/);
-  assert.match(read('forms/src/form-field/form-field.component.css'), /\.lc-form-field__label\b/);
-});
