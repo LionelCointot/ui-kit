@@ -356,6 +356,7 @@ async function rowFrames(page, host, action, finalCount) {
     };
     requestAnimationFrame(tick);
   }, { host, focusKey });
+  if (finalCount !== undefined) await page.waitForFunction(() => window.__rows.frames.length > 0, null, { polling: 'raf', timeout: 5000 }); // l'état de départ est relevé avant l'action : sinon une action plus rapide que la première image donnerait un KO à tort
   await action();
   await page.waitForFunction(() => { const f = window.__rows.frames; return f.length > 20 && f.slice(-10).every((x) => x.leaving === 0 && x.running === 0); }, null, { timeout: 15000 });
   if (finalCount !== undefined) await page.waitForFunction((n) => window.__rows.frames.at(-1).count === n, finalCount, { polling: 'raf', timeout: 5000 }).catch(() => undefined);
