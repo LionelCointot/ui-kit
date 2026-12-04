@@ -24,10 +24,19 @@ const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const MOTION_AXE_FRAGMENTS = ['--animation', 'qa-motion'];
 const NEW_STORY_FRAGMENTS = ['feedback-badge', 'data-tree-table', 'navigation-nav-group', 'navigation-nav-list', 'bar-chart--by-role', 'area-chart--by-role', 'buttons-button--variants', 'forms-slider', 'theme-builder'];
 
-/** Rendu fini : police chargée, deux images, plus aucune animation finie en cours (les boucles infinies, comme .lc-pulse, ne finissent jamais : ignorées), sinon axe mesure le contraste d'un texte à mi-fondu. */
+/**
+ * Rendu fini : story montrée par Storybook (`sb-show-main`), police chargée, puis aucune animation finie en cours 3 images de suite (les boucles infinies, comme .lc-pulse, ne finissent jamais : ignorées), sinon axe mesure le contraste d'un texte à mi-fondu.
+ * Pourquoi : sous charge, `#storybook-root > *` existe avant que l'application ait rendu la story ; un contrôle « aucune animation » passe alors à vide, puis les révélations (`lcReveal`) démarrent et axe mesure en plein fondu (mesuré : animations en attente, opacité 0, au moment du contrôle).
+ * Les images (rAF) comptent, pas les millisecondes : la charge ralentit les images, pas le nombre à attendre.
+ */
 async function settled(page) {
-  await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
-  await page.waitForFunction(() => !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.body.classList.contains('sb-show-main'), null, { timeout: 15000 });
+  await page.evaluate(() => { window.__qaCalm = 0; return document.fonts.ready; });
+  await page.waitForFunction(() => {
+    const running = document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending));
+    window.__qaCalm = running ? 0 : (window.__qaCalm ?? 0) + 1;
+    return window.__qaCalm >= 3;
+  }, null, { polling: 'raf', timeout: 15000 });
 }
 
 async function openStory(browser, base, id, theme, options = {}, withProbe = false) {
