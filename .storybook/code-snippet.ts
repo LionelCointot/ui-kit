@@ -50,6 +50,9 @@ const BUILTINS = {
     ngClass: { name: 'NgClass', module: '@angular/common' },
     ngStyle: { name: 'NgStyle', module: '@angular/common' },
   } as Record<string, { name: string; module: string }>,
+  elements: {
+    'router-outlet': { name: 'RouterOutlet', module: '@angular/router' },
+  } as Record<string, { name: string; module: string }>,
   pipes: {
     json: { name: 'JsonPipe', module: '@angular/common' },
     async: { name: 'AsyncPipe', module: '@angular/common' },
@@ -350,7 +353,7 @@ function resolveModule(name: string, input: SnippetInput): string | undefined {
   if (fromKit) return fromKit;
   const fileModule = input.fileName ? input.data.files[normalizeFileName(input.fileName)]?.imports[name] : undefined;
   if (fileModule && !fileModule.startsWith('.')) return fileModule;
-  const builtin = [...Object.values(BUILTINS.attributes), ...Object.values(BUILTINS.pipes)].find((entry) => entry.name === name);
+  const builtin = [...Object.values(BUILTINS.attributes), ...Object.values(BUILTINS.elements), ...Object.values(BUILTINS.pipes)].find((entry) => entry.name === name);
   return builtin?.module ?? (CORE_NAMES.includes(name) ? '@angular/core' : undefined);
 }
 
@@ -381,6 +384,7 @@ export function buildSnippet(input: SnippetInput): string {
   }
   for (const element of analysis.elements)
     for (const attr of Object.keys(element.attrs)) if (BUILTINS.attributes[attr]) imported.add(BUILTINS.attributes[attr].name);
+  for (const element of analysis.elements) if (BUILTINS.elements[element.tag]) imported.add(BUILTINS.elements[element.tag].name);
   for (const pipe of analysis.pipes) if (BUILTINS.pipes[pipe]) imported.add(BUILTINS.pipes[pipe].name);
 
   // Champs et méthodes : un par identifiant lu par le gabarit.

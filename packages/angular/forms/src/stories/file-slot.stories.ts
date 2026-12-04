@@ -85,6 +85,62 @@ export class FileSlotDemoComponent {
   }
 }
 
+const FILE_SLOT_CODE = `import { Component, computed, signal } from '@angular/core';
+import { LcFileSlotComponent, LcFileUploadComponent, type LcFileRefusal, type LcFileSlotFile, type LcFileUploadItem } from '@lionelcointot/ui-angular/forms';
+import { LcSheetComponent } from '@lionelcointot/ui-angular/overlay';
+
+interface Slot {
+  readonly id: string;
+  readonly label: string;
+  readonly maxFiles: number;
+  readonly files: readonly LcFileSlotFile[];
+  readonly message: string | null;
+}
+
+@Component({
+  selector: 'app-file-slots',
+  imports: [LcFileSlotComponent, LcFileUploadComponent, LcSheetComponent],
+  template: \`
+    @for (slot of slots(); track slot.id) {
+      <lc-file-slot [label]="slot.label" accept=".pdf,.jpg,.png" [files]="slot.files" [maxFiles]="slot.maxFiles" [rejectionMessage]="slot.message"
+        (filesAdded)="add(slot.id, $event)" (rejected)="reject(slot.id, $event)" (remove)="remove(slot.id, $event.name)" (manage)="current.set(slot.id)" />
+    }
+    <lc-sheet [open]="current() !== null" (openChange)="current.set(null)" [title]="panel()?.label ?? ''">
+      @if (panel(); as slot) {
+        <lc-file-upload [ariaLabel]="slot.label" accept=".pdf,.jpg,.png" multiple [maxFiles]="slot.maxFiles" [items]="items()"
+          (filesAdded)="add(slot.id, $event)" (rejected)="reject(slot.id, $event)" (remove)="remove(slot.id, $event)" />
+      }
+    </lc-sheet>\`,
+})
+export class FileSlotsComponent {
+  protected readonly slots = signal<readonly Slot[]>([
+    { id: 'identity', label: 'Pièce d\\'identité', maxFiles: 1, files: [], message: null },
+    { id: 'photos', label: 'Photos', maxFiles: 3, files: [], message: null },
+  ]);
+  protected readonly current = signal<string | null>(null);
+  protected readonly panel = computed(() => this.slots().find((slot) => slot.id === this.current()) ?? null);
+  protected readonly items = computed<readonly LcFileUploadItem[]>(() =>
+    (this.panel()?.files ?? []).map((f) => ({ id: f.name, name: f.name, size: f.size, status: 'done' })));
+
+  protected add(id: string, added: File[]): void {
+    const day = new Date().toLocaleDateString('fr-FR');
+    const files = added.map((f) => ({ name: f.name, size: f.size, detail: day }));
+    this.patch(id, (slot) => ({ files: slot.maxFiles === 1 ? files.slice(0, 1) : [...slot.files, ...files], message: null }));
+  }
+
+  protected reject(id: string, refusals: LcFileRefusal[]): void {
+    this.patch(id, () => ({ message: 'Fichier refusé : ' + refusals.map(({ file }) => file.name).join(', ') }));
+  }
+
+  protected remove(id: string, name: string): void {
+    this.patch(id, (slot) => ({ files: slot.files.filter((f) => f.name !== name) }));
+  }
+
+  private patch(id: string, change: (slot: Slot) => Partial<Slot>): void {
+    this.slots.update((slots) => slots.map((slot) => (slot.id === id ? { ...slot, ...change(slot) } : slot)));
+  }
+}`;
+
 /**
  * One line per expected file (`lc-file-slot`): a status (missing or provided), the slot name, the file and its actions.
  * It accepts a file picked with the button or dropped on the line, filters it (`accept`, room left) and emits it; it uploads nothing.
@@ -124,7 +180,7 @@ export const Playground: Story = {
 
 /** Six slots in a list written by the application: it keeps the files, writes the refusals and draws the frame and the lines between rows. */
 export const List: Story = {
-  parameters: fixedExample,
+  parameters: { ...fixedExample, docs: { source: { code: FILE_SLOT_CODE } } },
   render: () => ({ template: `<lc-file-slot-demo />` }),
 };
 
@@ -146,6 +202,6 @@ export const Situations: Story = {
 
 /** Slots that wait for up to three files: "Manage" opens a panel the application owns (`lc-sheet` holding an `lc-file-upload`). */
 export const SeveralFiles: Story = {
-  parameters: fixedExample,
+  parameters: { ...fixedExample, docs: { source: { code: FILE_SLOT_CODE } } },
   render: () => ({ template: `<lc-file-slot-demo [several]="true" />` }),
 };
