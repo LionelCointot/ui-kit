@@ -109,6 +109,8 @@ Les trois changements de mesure, jugés par `qa-engineer` :
 
 - Vérification de l'application consommatrice sur clones neufs à `28ee0ac` (faite par la session principale après ce verdict) : construction du kit, installation, contrôle du thème, construction de l'application et tests (2 007 et 197 passés, 0 échec), tous verts.
 - `2026-12-tests-mouvement.md`, CA-1 et T6 : tenus au vu des trois passes de la série 8 (mêmes verdicts, aucun KO, y compris `axe-autres`) ; « chaque suite seule » est couvert par les cinq tours de `--only`.
+- Rectification de la session principale, 2026-12-04 : la case CA-1 reste ouverte. Ses trois passages de suite sont tenus. « Chaque suite seule » n'a pas été lancé tel quel : les cinq tours de `--only` font tourner 44 suites en navigateur ensemble, et `unit`, `statique`, `outils`, `axe`, `axe-autres`, `snippets` et `controls` n'ont tourné que dans les passes complètes.
+- Fusion, 2026-12-04 : faite sous la règle permanente donnée par l'utilisateur (fusionner sans nouvelle demande quand tout est vert). Le changement de mesure du temps (CA-6, CA-K3.5) a son accord. Les changements de mesure de CA-2 (mouvement réduit) et de `CA-H2 ouverture` lui ont été signalés, sans réponse de sa part au moment de la fusion : ils peuvent être défaits par une nouvelle demande de fusion.
 
 Non vérifié :
 

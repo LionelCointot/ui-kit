@@ -62,7 +62,7 @@
 
 ## 10. Critères d'acceptation
 
-- [x] CA-1 (O1) : `npm run qa` trois fois de suite, puis chaque suite seule : mêmes verdicts ; seuls KO admis, nommés : `axe-autres` (contrastes du curseur désactivé et du theme-builder). Tenu le 2026-12-04 à `28ee0ac` : trois passes complètes vertes de suite (51 suites sur 51, aucun KO, y compris `axe-autres`) ; chaque suite seule : cinq tours de `--only` sur `2195bc4` (44 suites en navigateur), tous verts (`2026-12-reste-a-faire-du-kit.md`, section 4).
+- [ ] CA-1 (O1) : `npm run qa` trois fois de suite, puis chaque suite seule : mêmes verdicts ; seuls KO admis, nommés : `axe-autres` (contrastes du curseur désactivé et du theme-builder). Tenu en partie le 2026-12-04 à `28ee0ac` : trois passes complètes vertes de suite (51 suites sur 51, aucun KO, y compris `axe-autres`). « Chaque suite seule » n'a pas été lancé tel quel : 44 suites en navigateur ont tourné ensemble, cinq fois de suite (`--only`, à `2195bc4`), toutes vertes ; `unit`, `statique`, `outils`, `axe`, `axe-autres`, `snippets` et `controls` n'ont tourné que dans les passes complètes (`2026-12-reste-a-faire-du-kit.md`, section 4).
 - [ ] CA-2 (O1) : aucun test de mouvement (hors `perf`) ne compare un temps écoulé en millisecondes : durées et progressions lues sur `getComputedTiming()` ou l'horloge simulée.
 - [ ] CA-3 (O2) : aucune lecture de chaîne `transform` / `translate` dans `tools/qa/`.
 - [x] CA-4 (O2) : les mutations de contrôle du §9 font chacune échouer le test attendu ; le changement de forme n'en fait échouer aucun.
