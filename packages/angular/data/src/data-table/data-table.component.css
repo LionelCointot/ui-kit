@@ -8,7 +8,7 @@ lc-data-table {
   border: var(--lc-sys-border-width-thin) solid var(--lc-table-line-color, var(--lc-sys-color-border));
   border-radius: var(--lc-table-radius, var(--lc-sys-radius-md));
   box-shadow: var(--lc-table-shadow, none);
-  background: var(--lc-table-background, var(--lc-sys-color-surface-raised));
+  background: var(--lc-table-background, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised)));
   color: var(--lc-sys-color-on-surface);
 }
 
@@ -191,6 +191,8 @@ lc-data-table {
   inline-size: fit-content;
   max-inline-size: 100cqw;
   padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  /* Collant : plein (repli opaque des contenus) quand le thème rend la famille transparente. */
+  background: var(--lc-sys-material-content-fill-solid, var(--lc-sys-material-content-fill, transparent));
   font-weight: var(--lc-sys-font-weight-semibold);
   text-align: start;
 }
@@ -224,8 +226,9 @@ lc-data-table {
 }
 
 @media (hover: hover) {
+  /* Survol en surcouche (jamais une autre teinte : le fond du tableau peut être transparent). */
   .lc-data-table__table tbody tr:not(.lc-data-table__state):hover td {
-    background: var(--lc-sys-color-surface-sunken);
+    background: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
   }
 }
 
@@ -492,7 +495,7 @@ lc-data-table {
   margin-block: var(--lc-sys-space-1);
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-sys-radius-lg);
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
   color: var(--lc-sys-color-on-surface);
   font-family: var(--lc-sys-font-family-base);

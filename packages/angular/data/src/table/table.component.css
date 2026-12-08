@@ -35,6 +35,8 @@
   inline-size: fit-content;
   max-inline-size: 100cqw;
   padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  /* Collant : plein (repli opaque des contenus) quand le thème rend la famille transparente. */
+  background: var(--lc-sys-material-content-fill-solid, var(--lc-sys-material-content-fill, transparent));
   font-weight: var(--lc-sys-font-weight-semibold);
   text-align: start;
 }
@@ -55,7 +57,11 @@ td {
   --_cell-padding-inline: var(--lc-table-cell-padding-inline, var(--lc-sys-space-4));
   padding: var(--_cell-padding-block) var(--_cell-padding-inline);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+  /* Les cellules portent la teinte (transparente sous un thème de matière : la boîte floute) ; `--_cell-base` est aussi le dessous du survol.
+     Une cellule collante, sous laquelle du texte défile, prend `--_cell-solid` (repli opaque). */
+  --_cell-solid: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-material-content-fill-solid, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised)))));
+  --_cell-base: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised))));
+  background-color: var(--_cell-base);
   white-space: nowrap;
 }
 
@@ -76,6 +82,8 @@ thead th {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
+  /* Collant, du texte défile dessous : plein (repli opaque des contenus) quand le thème rend la famille transparente. Avant le jeton de composant, que le kit déclare toujours. */
+  background: var(--lc-sys-material-content-fill-solid, var(--lc-table-header-background, var(--lc-sys-color-surface-sunken)));
 }
 
 .lc-table__cell--start {
@@ -93,12 +101,14 @@ thead th {
 /* Première colonne collante pendant le défilement horizontal ; colonnes `sticky` explicites. */
 tr > :first-child,
 .lc-table__cell--sticky-start {
+  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
 }
 
 .lc-table__cell--sticky-end {
+  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-end: 0;
   z-index: 1;
@@ -109,6 +119,7 @@ tr > :first-child,
 /* Avec `selectable`, la colonne de cases et la première colonne de données restent collantes : la seconde est décalée de la largeur de la première
    (cible tactile). */
 :host(.lc-table--selectable) tr > :nth-child(2) {
+  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-start: var(--lc-button-hit-size, 44px);
   z-index: 1;
@@ -153,10 +164,21 @@ tbody tr.lc-reveal {
   --lc-layer: var(--lc-layer-rows);
 }
 
+/* Survol en surcouche de faible taux sur le dessous de la cellule (transparent, ou plein si elle est collante) : jamais un changement de teinte. */
 @media (hover: hover) {
   tbody tr:not(.lc-table__group):hover td {
-    background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-table-row-background, var(--lc-sys-color-surface-raised)));
+    background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--_cell-base));
   }
+}
+
+/* Ligne cochée : surcouche de la teinte primaire sur le dessous de la cellule, et filet de 2 px au bord de départ (la forme porte l'état, pas la seule couleur). */
+/* shortcut: filet posé à gauche (ombre interne), non inversé en écriture de droite à gauche ; à revoir au premier consommateur RTL. */
+tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) td {
+  background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-selected-opacity) * 100%), var(--_cell-base));
+}
+
+tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
+  box-shadow: inset var(--lc-sys-border-width-thick) 0 0 var(--lc-sys-color-primary);
 }
 
 /* Colonne de cases : la zone de frappe fait 44 px (le libellé enveloppe la case). */

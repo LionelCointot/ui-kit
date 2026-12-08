@@ -157,7 +157,7 @@
   [cdkConnectedOverlayPositions]="menuPositions" [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayDisableClose]="true" cdkConnectedOverlayPanelClass="lc-data-table__overlay"
   (overlayOutsideClick)="onMenuOutsideClick($event)" (overlayKeydown)="onMenuKeydown($event)" (detach)="menuColumn.set(null)">
   @if (menuColumn(); as column) {
-    <div class="lc-data-table__menu" role="dialog" aria-modal="false" tabindex="-1" cdkTrapFocus [id]="uid + '-menu'"
+    <div class="lc-data-table__menu" data-lc-material="layer" role="dialog" aria-modal="false" tabindex="-1" cdkTrapFocus [id]="uid + '-menu'"
       [attr.aria-labelledby]="uid + '-menu-title'" [attr.aria-busy]="menuFilter.loading() || null">
       <div class="lc-data-table__menu-head">
         <h2 class="lc-data-table__menu-title" [id]="uid + '-menu-title'">{{ text.menuTitle(column.header) }}</h2>

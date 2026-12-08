@@ -11,6 +11,7 @@
 }
 
 :host(.lc-table--cards) .lc-table__card-header + * {
+  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
@@ -23,6 +24,7 @@
   }
 
   :host(.lc-table--cards.lc-table--selectable) tr > .lc-table__card-header + * + * {
+    --_cell-base: var(--_cell-solid);
     position: sticky;
     inset-inline-start: var(--lc-button-hit-size, 44px);
     z-index: 1;
@@ -46,7 +48,7 @@
 
   @media (hover: hover) {
     :host(.lc-table--cards) tbody tr:not(.lc-table__group):hover td {
-      background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+      background-color: var(--_cell-base);
     }
   }
 

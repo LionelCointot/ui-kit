@@ -79,6 +79,7 @@ interface ChipView<T> {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-data-table',
+    'data-lc-material': 'content',
     '[class.lc-data-table--chips-always]': "chips() === 'always'",
     '[class.lc-data-table--chips-never]': "chips() === 'never'",
   },
