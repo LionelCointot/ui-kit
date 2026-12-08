@@ -1469,7 +1469,7 @@ lc-form-field [lcSuffix] {
   .lc-dialog,
   .lc-sheet,
   .lc-calendar,
-  [data-lc-material="layer"]
+  [data-lc-material="layer"]:not(:modal) /* un <dialog> modal est dans la couche supérieure : son flou ne dépend pas de ses ancêtres */
 ) {
   backdrop-filter: none;
 }
