@@ -11,7 +11,7 @@ const NAMES = {
   foot: '[data-qa="thread-composer"] .lc-message-thread__foot', // pied du fil (`[lcThreadComposer]` projeté), dans le cadre
   box: '[data-qa="thread-composer"] .lc-message-composer__box', // boîte de saisie posée dans le pied du fil
   boxAlone: '[data-qa="composer-alone"] .lc-message-composer__box', // boîte de saisie hors d'un fil
-  pill: '.lc-nav-list__indicator', // pastille active du menu
+  pill: '.lc-tabbar__indicator', // pastille active de la barre d'onglets (téléphone)
   sheet: '[data-qa="sheet"] .lc-sheet__dialog[open]', // feuille ouverte (téléphone : feuille du bas)
   container: '[data-qa="data-table"]', // hôte de lc-data-table (data-lc-material="content") : le verre des cartes
   row: '[data-qa="data-table"] tbody tr', // une ligne, qui est une carte à 390 px (le mode cartes n'est pas une classe : `@media (max-width: 767.98px)`)
@@ -25,8 +25,8 @@ const NAMES = {
   headerBackground: 'shell.header-background',
   headerColor: 'shell.header-color',
   // Quel `sys.radius.<taille>` règle chaque coin (provisoire pour la feuille et la boîte de saisie) et valeur d'aujourd'hui (thème par défaut : inchangée, sauf le cadre du fil, 0 -> lg).
-  radiusOf: { frame: 'lg', box: 'lg', pill: 'md', sheet: '2xl' },
-  today: { frame: '12px', box: '12px', pill: '8px', sheet: '24px' },
+  radiusOf: { frame: 'lg', box: 'lg', pill: 'xl', sheet: '2xl' },
+  today: { frame: '12px', box: '12px', pill: '16px', sheet: '24px' },
 };
 
 const RADII = { 'radius.sm': '3px', 'radius.md': '5px', 'radius.lg': '7px', 'radius.xl': '11px', 'radius.2xl': '13px' };
@@ -56,7 +56,7 @@ export async function t8(browser, check, engine) {
     const all = (name, got, expected, pick = (c) => c) => check(got !== null && Object.values(pick(got)).every((v) => v === expected), `CA-27 ${label} : ${name} a des coins de ${expected}`, JSON.stringify(got));
     const desktop = await openVerre(browser, { css });
     try {
-      for (const [what, selector, name] of [['frame', NAMES.frame, 'le cadre du fil de messages'], ['box', NAMES.box, 'la boîte de saisie'], ['pill', NAMES.pill, 'la pastille active du menu']]) all(name, await corners(desktop.page, selector), want[what]);
+      for (const [what, selector, name] of [['frame', NAMES.frame, 'le cadre du fil de messages'], ['box', NAMES.box, 'la boîte de saisie']]) all(name, await corners(desktop.page, selector), want[what]);
     } finally { await desktop.close(); }
     const phone = await openVerre(browser, { css, viewport: PHONE });
     try {
@@ -65,6 +65,12 @@ export async function t8(browser, check, engine) {
       await calm(phone.page);
       all('le haut de la feuille (téléphone)', await corners(phone.page, NAMES.sheet), want.sheet, (c) => ({ 'top-left': c['top-left'], 'top-right': c['top-right'] }));
     } finally { await phone.close(); }
+    const tabs = await openVerre(browser, { css, viewport: PHONE, story: CADRE });
+    try {
+      await tabs.page.waitForSelector(`${NAMES.pill}:not(.lc-tabbar__indicator--hidden)`, { timeout: 5000 });
+      await calm(tabs.page);
+      all('la pastille active de la barre d\'onglets (téléphone)', await corners(tabs.page, NAMES.pill), want.pill);
+    } finally { await tabs.close(); }
   };
   await section('CA-27 thème par défaut', () => radiiRun('thème par défaut', DEFAULT, NAMES.today));
   await section('CA-27 sys.radius réglé', () => radiiRun('sys.radius réglé', themed(RADII), { frame: radiusOf('frame'), box: radiusOf('box'), pill: radiusOf('pill'), sheet: radiusOf('sheet') }));
@@ -111,6 +117,43 @@ export async function t8(browser, check, engine) {
           const s = await style(page, selector, ['backdrop-filter', 'background-color']);
           check(s !== null && s['backdrop-filter'] === 'none' && s['background-color'] === solid.value, `${label}, surfaces pleines : ${name} a le fond -solid et backdrop-filter none`, `${JSON.stringify(s)} (attendu ${solid.value})`);
         }
+      } finally { await close(); }
+    });
+  }
+
+  // CA-31 : fil sans cadre (jetons en variables sur un conteneur) et saisie flottante.
+  for (const variant of VARIANTS) {
+    await section(`CA-31 Verre ${variant}`, async () => {
+      const label = `CA-31 Verre ${variant}`;
+      const chrome = verreSource(variant).material.chrome.backdrop.$value;
+      const { page, close } = await openVerre(browser, { css: verreSheet(variant) });
+      try {
+        const T = '[data-qa="thread-floating"]'; const FOOT = `${T} .lc-message-thread__foot`; const LOG = `${T} .lc-message-thread__log`; const BOX = `${FOOT} .lc-message-composer__box`;
+        const frame = await style(page, T, ['background-color', 'backdrop-filter', 'border-top-width', 'border-bottom-width', 'border-left-width', 'border-right-width', 'border-top-left-radius', 'border-bottom-right-radius']);
+        check(frame !== null && alphaOf(frame['background-color']) === 0 && frame['backdrop-filter'] === 'none' && ['top', 'bottom', 'left', 'right'].every((k) => frame[`border-${k}-width`] === '0px') && frame['border-top-left-radius'] === '0px' && frame['border-bottom-right-radius'] === '0px', `${label} : le fil n'a ni fond, ni flou, ni bordure, ni rayon`, JSON.stringify(frame));
+        const log = await style(page, LOG, ['background-color', 'backdrop-filter', 'border-top-width']);
+        check(log !== null && alphaOf(log['background-color']) === 0 && log['backdrop-filter'] === 'none' && log['border-top-width'] === '0px', `${label} : le journal n'a ni fond, ni flou, ni bordure`, JSON.stringify(log));
+        const foot = await style(page, FOOT, ['position', 'backdrop-filter', 'border-top-width', 'bottom']);
+        check(foot !== null && foot.position === 'absolute' && foot['backdrop-filter'] === chrome && foot['border-top-width'] === '0px', `${label} : le pied est en position absolue, au flou des barres (${chrome}), sans filet`, JSON.stringify(foot));
+        const solid = await colorOf(page, '--lc-sys-material-content-fill-solid');
+        const box = await style(page, BOX, ['backdrop-filter', 'background-color']);
+        check(box !== null && box['backdrop-filter'] === 'none' && box['background-color'] === solid, `${label} : la boîte dans le pied est au fond -solid, sans flou`, `${JSON.stringify(box)} (attendu ${solid})`);
+        const scroll = (mode) => page.evaluate(({ log, foot, mode }) => {
+          const l = document.querySelector(log); const f = document.querySelector(foot);
+          f.scrollIntoView({ block: 'end' });
+          l.scrollTop = mode === 'end' ? l.scrollHeight : 0;
+          const fr = f.getBoundingClientRect(); const messages = [...l.querySelectorAll('.lc-message-thread__message')].map((m) => m.getBoundingClientRect());
+          return { overflow: l.scrollHeight > l.clientHeight, footTop: fr.top, lastBottom: Math.max(...messages.map((r) => r.bottom)), under: messages.some((r) => r.bottom > fr.top && r.top < fr.bottom), covers: f.contains(document.elementFromPoint(fr.left + fr.width / 2, fr.top + fr.height / 2)) };
+        }, { log: LOG, foot: FOOT, mode });
+        const end = await scroll('end'); await calm(page);
+        const endAgain = await scroll('end');
+        check(endAgain.overflow, `${label} précondition : le journal défile`, JSON.stringify(endAgain));
+        check(endAgain.lastBottom <= endAgain.footTop + 0.5, `${label} : en fin de défilement, le bas du dernier message est au-dessus du haut du pied`, JSON.stringify({ end, endAgain }));
+        const top = await scroll('top');
+        check(top.under && top.covers, `${label} : pendant le défilement, un message passe sous le pied, qui le recouvre`, JSON.stringify(top));
+        await setSurfaces(page, true);
+        const full = await style(page, FOOT, ['backdrop-filter', 'background-color']);
+        check(full !== null && full['backdrop-filter'] === 'none' && alphaOf(full['background-color']) === 1, `${label}, surfaces pleines : le pied flottant est plein, sans flou`, JSON.stringify(full));
       } finally { await close(); }
     });
   }

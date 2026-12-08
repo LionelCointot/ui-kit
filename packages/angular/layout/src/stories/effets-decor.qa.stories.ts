@@ -60,6 +60,7 @@ class QaDialogBodyComponent {}
         <lc-message-thread data-qa="message-thread" ariaLabel="Conversation" [messages]="messages" />
         <div style="block-size:18rem;display:flex;flex-direction:column"><lc-message-thread data-qa="thread-composer" ariaLabel="Conversation avec saisie" [messages]="messages"><lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draft" /></lc-message-thread></div>
         <lc-message-composer data-qa="composer-alone" ariaLabel="Saisie seule" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draftAlone" />
+        <div data-qa="floating-wrap" style="block-size:12rem;display:flex;flex-direction:column;--lc-message-thread-background:transparent;--lc-message-thread-backdrop:none;--lc-message-thread-border-width:0px;--lc-message-thread-radius:0px;--lc-message-thread-foot-border-width:0px"><lc-message-thread data-qa="thread-floating" ariaLabel="Conversation flottante" [messages]="messages" [floatingComposer]="true"><lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draftFloat" /></lc-message-thread></div>
         <lc-table data-qa="table-states" caption="États des lignes" [data]="stateRows" [columns]="stateColumns" [trackBy]="trackBy" selectable stickyHeader style="--lc-table-max-height: 9rem" />
         <lc-data-table data-qa="data-table" caption="Demandes" [source]="source" [columns]="dataColumns" [trackBy]="trackBy" [(query)]="query" />
         <lc-radio-group legend="Choix">
@@ -117,6 +118,7 @@ class QaEffetsDecorComponent {
   protected readonly toggled = signal(false);
   protected readonly draft = signal('');
   protected readonly draftAlone = signal('');
+  protected readonly draftFloat = signal('');
   protected readonly toasts = inject(LcToastService);
   protected readonly columns = columns;
   protected readonly trackBy = (row: Row) => row.id;
