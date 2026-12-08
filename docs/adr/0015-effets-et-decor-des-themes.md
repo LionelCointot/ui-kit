@@ -15,7 +15,7 @@ Un thème du kit ne règle que des valeurs (ADR-0001, ADR-0006). Un consommateur
 
 ## Décision
 Option 2.
-- Groupes `sys.material.<chrome|content|layer>`, `sys.material.action` et `sys.decor` ; valeurs par défaut sans effet. Le cadre a deux teintes (`header-fill`, `bar-fill`) pour garder les couleurs actuelles. Les tokens de composant référencent la teinte de leur famille.
+- Groupes `sys.material.<chrome|content|layer>`, `sys.material.action` et `sys.decor` ; valeurs par défaut sans effet. Le cadre a deux teintes (`header-fill`, `bar-fill`) pour garder les couleurs actuelles. Un thème sans matière n'émet aucune teinte de famille (les composants lisent la teinte avec repli sur leur couleur `sys` d'aujourd'hui, ce qui garde les redéfinitions locales) ; un thème qui règle une teinte la reporte, par le cœur, sur les tokens de composant de la famille.
 - Un seul token `backdrop` par famille, grammaire fermée `none | blur(Npx) [saturate(S)] [brightness(B)]`, défaut `none` (même `blur(0)` crée un contexte d'empilement).
 - Type `gradient` stocké en chaîne (écart avec le DTCG, où `gradient` est un tableau d'arrêts), grammaire fermée, espaces simples ; bornes numériques dans le schéma (opacité des teintes de famille au moins 15 %, le contraste décide du reste), appliquées au build et à l'exécution ; `isSafeCssValue` aux deux.
 - **Images et textures reportées** à un second lot (aucun consommateur dans ce lot ; adresses dans une feuille à traiter à part).
