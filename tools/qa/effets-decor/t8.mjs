@@ -8,10 +8,12 @@ import { VARIANTS, alphaOf, openVerre, overrideCss, press, verreSheet, verreSour
 const NAMES = {
   // Éléments (page de test : `thread-composer` est le fil avec saisie, T8).
   frame: '[data-qa="thread-composer"]', // cadre du fil de messages (l'hôte)
-  foot: '.lc-message-thread__foot', // pied projeté (provisoire) : l'emplacement de la saisie, dans le cadre
-  box: '[data-qa="thread-composer"] .lc-message-composer__box', // boîte de saisie
+  foot: '[data-qa="thread-composer"] .lc-message-thread__foot', // pied du fil (`[lcThreadComposer]` projeté), dans le cadre
+  box: '[data-qa="thread-composer"] .lc-message-composer__box', // boîte de saisie posée dans le pied du fil
+  boxAlone: '[data-qa="composer-alone"] .lc-message-composer__box', // boîte de saisie hors d'un fil
   pill: '.lc-nav-list__indicator', // pastille active du menu
   sheet: '[data-qa="sheet"] .lc-sheet__dialog[open]', // feuille ouverte (téléphone : feuille du bas)
+  container: '[data-qa="data-table"]', // hôte de lc-data-table (data-lc-material="content") : le verre des cartes
   row: '[data-qa="data-table"] tbody tr', // une ligne, qui est une carte à 390 px (le mode cartes n'est pas une classe : `@media (max-width: 767.98px)`)
   cell: '[data-qa="data-table"] tbody tr > td',
   // Jetons (provisoires). Chemins sans `sys.` pour `sys`, complets pour les jetons de composant (convention de `renderThemeCss`).
@@ -23,11 +25,11 @@ const NAMES = {
   headerBackground: 'shell.header-background',
   headerColor: 'shell.header-color',
   // Quel `sys.radius.<taille>` règle chaque coin (provisoire pour la feuille et la boîte de saisie) et valeur d'aujourd'hui (thème par défaut : inchangée, sauf le cadre du fil, 0 -> lg).
-  radiusOf: { frame: 'lg', box: 'lg', pill: 'md', sheet: 'xl' },
+  radiusOf: { frame: 'lg', box: 'lg', pill: 'md', sheet: '2xl' },
   today: { frame: '12px', box: '12px', pill: '8px', sheet: '24px' },
 };
 
-const RADII = { 'radius.sm': '3px', 'radius.md': '5px', 'radius.lg': '7px', 'radius.xl': '11px' };
+const RADII = { 'radius.sm': '3px', 'radius.md': '5px', 'radius.lg': '7px', 'radius.xl': '11px', 'radius.2xl': '13px' };
 const radiusOf = (what) => RADII[`radius.${NAMES.radiusOf[what]}`];
 const DEFAULT = '/* thème par défaut : aucune feuille de thème */';
 const PHONE = { width: 390, height: 844 };
@@ -76,13 +78,22 @@ export async function t8(browser, check, engine) {
       const { page, close } = await openVerre(browser, { css: verreSheet(variant) });
       try {
         const fill = await colorOf(page, '--lc-sys-material-content-fill');
-        const surfaces = { 'le pied du fil': NAMES.foot, 'la boîte de saisie': NAMES.box };
+        const solid = await solidOf(page, 'content-fill');
+        check(solid.defined, `${label} précondition : --lc-sys-material-content-fill-solid est émise`, 'variable absente');
+        const glass = { 'le pied du fil': NAMES.foot, 'la boîte de saisie hors fil': NAMES.boxAlone };
+        const nested = { 'la boîte de saisie dans le pied': NAMES.box };
         check(content.backdrop?.$value !== undefined && alphaOf(fill) < 1, `${label} précondition : la famille des contenus a un flou et une teinte transparente`, `${content.backdrop?.$value} ${fill}`);
-        for (const [name, selector] of Object.entries(surfaces)) {
+        for (const [name, selector] of Object.entries(glass)) {
           const s = await style(page, selector, ['backdrop-filter', 'background-color']);
           check(s !== null, `${label} : ${name} présent (${selector})`, 'élément introuvable');
           if (s) check(s['backdrop-filter'] === content.backdrop.$value && s['background-color'] === fill, `${label} : ${name} a le flou ${content.backdrop.$value} et la teinte des contenus`, JSON.stringify(s));
         }
+        for (const [name, selector] of Object.entries(nested)) {
+          const s = await style(page, selector, ['backdrop-filter', 'background-color']);
+          check(s !== null, `${label} : ${name} présente (${selector})`, 'élément introuvable');
+          if (s) check(s['backdrop-filter'] === 'none' && s['background-color'] === solid.value, `${label} : ${name} n'a pas de second flou et a le fond -solid`, `${JSON.stringify(s)} (attendu none et ${solid.value})`);
+        }
+        const surfaces = { ...glass, ...nested };
         const geometry = await page.evaluate(({ frame, foot }) => {
           const f = document.querySelector(frame); const o = document.querySelector(foot);
           if (!f || !o) return null;
@@ -95,8 +106,6 @@ export async function t8(browser, check, engine) {
           check(geometry.frameBottom.every((v) => parseFloat(v) > 0), `${label} : le cadre du fil garde ses coins arrondis en bas`, JSON.stringify(geometry.frameBottom));
           check(geometry.clips || geometry.footBottom.join() === geometry.frameBottom.join(), `${label} : aucune bande à angles droits sous le fil (le cadre rogne le pied ou le pied suit ses coins)`, JSON.stringify(geometry));
         }
-        const solid = await solidOf(page, 'content-fill');
-        check(solid.defined, `${label} précondition : --lc-sys-material-content-fill-solid est émise`, 'variable absente');
         await setSurfaces(page, true);
         for (const [name, selector] of Object.entries(surfaces)) {
           const s = await style(page, selector, ['backdrop-filter', 'background-color']);
@@ -120,10 +129,13 @@ export async function t8(browser, check, engine) {
       const glass = await read();
       check(glass.rows.length > 0 && glass.cells.length > 0 && alphaOf(fill) < 1, 'CA-29 précondition : des cartes et des cellules, teinte des contenus transparente', JSON.stringify({ rows: glass.rows.length, cells: glass.cells.length, fill }));
       check(glass.cells.length > 0 && glass.cells.every((c) => alphaOf(c) === 0), 'CA-29 : les cellules des cartes ont un fond transparent', [...new Set(glass.cells)].join(' ; '));
-      check(glass.rows.length > 0 && glass.rows.every((c) => c === fill), 'CA-29 : la carte prend la teinte des contenus, d\'une seule teinte (le verre se voit)', `${[...new Set(glass.rows)].join(' ; ')} (attendu ${fill})`);
+      check(glass.rows.length > 0 && glass.rows.every((c) => alphaOf(c) === 0), 'CA-29 : les lignes en cartes ont un fond transparent', [...new Set(glass.rows)].join(' ; '));
+      const box = await style(page, NAMES.container, ['background-color', 'backdrop-filter']);
+      check(box !== null && box['background-color'] === fill && box['backdrop-filter'] === verreSource('clair').material.content.backdrop.$value, 'CA-29 : le verre est celui du conteneur, d\'une seule teinte (flou et teinte des contenus)', `${JSON.stringify(box)} (attendu ${fill})`);
       await setSurfaces(page, true);
       const full = await read();
-      check(full.rows.length > 0 && full.rows.every((c) => c === solid), 'CA-29, surfaces pleines : les cartes ont le fond -solid', `${[...new Set(full.rows)].join(' ; ')} (attendu ${solid})`);
+      const boxFull = await style(page, NAMES.container, ['background-color', 'backdrop-filter']);
+      check(full.rows.every((c) => alphaOf(c) === 0) && boxFull?.['background-color'] === solid && boxFull?.['backdrop-filter'] === 'none', 'CA-29, surfaces pleines : le conteneur des cartes a le fond -solid, sans flou', `${JSON.stringify(boxFull)} (attendu ${solid})`);
     } finally { await phone.close(); }
     const desktop = await openVerre(browser, { css });
     try {

@@ -59,6 +59,7 @@ class QaDialogBodyComponent {}
         <lc-table data-qa="table" caption="Tableau" [data]="rows" [columns]="columns" [trackBy]="trackBy" />
         <lc-message-thread data-qa="message-thread" ariaLabel="Conversation" [messages]="messages" />
         <div style="block-size:18rem;display:flex;flex-direction:column"><lc-message-thread data-qa="thread-composer" ariaLabel="Conversation avec saisie" [messages]="messages"><lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draft" /></lc-message-thread></div>
+        <lc-message-composer data-qa="composer-alone" ariaLabel="Saisie seule" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draftAlone" />
         <lc-table data-qa="table-states" caption="États des lignes" [data]="stateRows" [columns]="stateColumns" [trackBy]="trackBy" selectable stickyHeader style="--lc-table-max-height: 9rem" />
         <lc-data-table data-qa="data-table" caption="Demandes" [source]="source" [columns]="dataColumns" [trackBy]="trackBy" [(query)]="query" />
         <lc-radio-group legend="Choix">
@@ -115,6 +116,7 @@ class QaEffetsDecorComponent {
   protected readonly sheetOpen = signal(false);
   protected readonly toggled = signal(false);
   protected readonly draft = signal('');
+  protected readonly draftAlone = signal('');
   protected readonly toasts = inject(LcToastService);
   protected readonly columns = columns;
   protected readonly trackBy = (row: Row) => row.id;
