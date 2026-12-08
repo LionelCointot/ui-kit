@@ -65,7 +65,7 @@ const INNER = [
   ['lc-message-thread__log', 'content', 'feedback/src/message-thread/message-thread.component.ts'],
   ['lc-menu-panel', 'layer', 'navigation/src/menu/menu.component.ts'],
   ['lc-combobox-panel', 'layer', 'forms/src/combobox/combobox.component.ts'],
-  ['lc-toggletip', 'layer', 'overlay/src/toggletip/toggletip.component.ts'],
+  ['lc-toggletip__box', 'layer', 'overlay/src/toggletip/toggletip.component.ts'],
 ];
 
 test('CA-18 : chaque hôte de l\'inventaire est dans la liste de sa famille', () => {
@@ -125,7 +125,7 @@ test('CA-7 : la feuille globale a un bloc @media (forced-colors: active) qui ret
   assert.ok(block, 'aucun bloc @media (forced-colors: active) ne pose backdrop-filter: none');
   assert.match(block, /background-image:\s*none/, 'le bloc forced-colors ne pose pas background-image: none');
   assert.match(block, /background-color:\s*Canvas/, 'le bloc forced-colors ne pose pas background-color: Canvas');
-  assert.match(block, /border:\s*1px solid/, 'le bloc forced-colors ne pose pas border: 1px solid …');
+  assert.match(block, /border:\s*(?:1px|var\(--lc-sys-border-width-thin\)) solid/, 'le bloc forced-colors ne pose pas border: 1px solid …');
   assert.ok(classesOf(block).includes('lc-app-shell') || /lc-app-shell/.test(block), 'le bloc forced-colors ne vise pas lc-app-shell (couche de décor)');
 });
 

@@ -6,13 +6,13 @@ import { LcBadgeComponent, LcMessageThreadComponent, LcProgressBarComponent, typ
 import { LcChoiceCardComponent, LcComboboxComponent, LcInputDirective, LcRadioDirective, LcRadioGroupComponent, LcSegmentedControlComponent, LcSwitchComponent } from '@lionelcointot/ui-angular/forms';
 import { LcAppShellComponent, LcCardComponent, LcCardHeaderComponent } from '@lionelcointot/ui-angular/layout';
 import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective } from '@lionelcointot/ui-angular/navigation';
-import { LcDialogComponent, LcDialogService } from '@lionelcointot/ui-angular/overlay';
+import { LcDialogComponent, LcDialogService, LcToggletipComponent, LcToggletipDirective } from '@lionelcointot/ui-angular/overlay';
 
 /**
  * Page de test de docs/specs/2026-12-effets-et-decor.md (§5.1, CA-2, CA-22, CA-3 à CA-8, CA-25) : les surfaces de l'inventaire qui se rendent sans interaction,
  * puis les éléments « toujours pleins ». Chaque élément mesuré porte `data-qa` ; `tools/qa/effets-decor/surfaces.mjs` en tient la liste.
- * Ouvertes par un bouton `data-qa="open-…"` (T4) : dialogue (avec une carte dedans), tiroir, menu, liste déroulante ; le menu latéral s'ouvre sur téléphone (`navMode="auto"`).
- * Pas encore posées : volet, barre du bas, feuille, panneau de filtre de colonne, toggletip, calendrier.
+ * Ouvertes par un bouton `data-qa="open-…"` (T4) : dialogue (avec une carte dedans), tiroir, menu, liste déroulante, bulle d'aide ; le menu latéral s'ouvre sur téléphone (`navMode="auto"`).
+ * Pas encore posées : volet, barre du bas, feuille, panneau de filtre de colonne, calendrier.
  */
 interface Row { id: number; name: string }
 const columns: LcTableColumn<Row>[] = [{ id: 'name', header: 'Nom', value: (row) => row.name }];
@@ -37,7 +37,7 @@ class QaDialogBodyComponent {}
     LcAppShellComponent, LcButtonComponent, LcCardComponent, LcCardHeaderComponent, LcKpiCardComponent, LcTableComponent, LcMessageThreadComponent,
     LcChoiceCardComponent, LcRadioGroupComponent, LcRadioDirective, LcMenuItemComponent, LcDialogComponent, LcBadgeComponent,
     LcProgressBarComponent, LcSegmentedControlComponent, LcSwitchComponent, LcInputDirective,
-    LcMenuComponent, LcMenuTriggerDirective, LcComboboxComponent,
+    LcMenuComponent, LcMenuTriggerDirective, LcComboboxComponent, LcToggletipComponent, LcToggletipDirective,
   ],
   template: `
     <lc-app-shell navMode="auto" navLabel="Navigation principale" data-qa="shell">
@@ -57,6 +57,8 @@ class QaDialogBodyComponent {}
           <button lcButton type="button" data-qa="open-menu" [lcMenuTriggerFor]="menu">Menu</button>
           <lc-menu #menu ariaLabel="Actions"><button lcMenuItem>Renommer</button></lc-menu>
           <lc-combobox data-qa="combobox" ariaLabel="Ville" [options]="cities" [displayWith]="cityName" [trackBy]="cityName" />
+          <button lcButton type="button" data-qa="open-toggletip" [lcToggletip]="detail">Aide</button>
+          <lc-toggletip #detail>Détail de l'aide.</lc-toggletip>
         </section>
         <section data-qa="always-full" style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-3);align-items:center">
           <button lcButton themeColor="primary" type="button" data-qa="button-primary">Principal</button>

@@ -19,6 +19,7 @@ const LAYERS = [
   { name: 'tiroir', trigger: '[data-qa="open-drawer"]', layer: `${OVERLAY} lc-dialog` },
   { name: 'menu', trigger: '[data-qa="open-menu"]', layer: `${OVERLAY} .lc-menu-panel` },
   { name: 'liste déroulante', trigger: 'combobox', layer: `${OVERLAY} .lc-combobox-panel` },
+  { name: 'bulle d\'aide (boîte)', trigger: '[data-qa="open-toggletip"]', layer: `${OVERLAY} .lc-toggletip__box` },
 ];
 
 export async function t4(browser, check, engine) {
@@ -44,6 +45,20 @@ export async function t4(browser, check, engine) {
       check(isBlurred(nav) && isBlurred(await blur(page, '.lc-shell__header')), 'CA-5 précondition : en-tête et menu sont floutés sur téléphone, menu ouvert', `menu ${nav}`);
       const box = await page.evaluate(() => { const r = document.querySelector('.lc-shell__backdrop').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, innerWidth, innerHeight }; });
       check(Math.abs(box.width - box.innerWidth) <= 1 && Math.abs(box.height - box.innerHeight) <= 1, 'CA-5 : sur téléphone, menu ouvert, .lc-shell__backdrop a la taille de la fenêtre', JSON.stringify(box));
+    } finally { await close(); }
+  }
+
+  // § 5.1 (lc-toggletip) : la surface de couche est la boîte ; l'enveloppe à marge transparente et la flèche ne sont pas floutées (halo de 8 px mesuré à l'écran sinon).
+  {
+    const { page, close } = await openVerre(browser);
+    try {
+      await openLayer(page, '[data-qa="open-toggletip"]', `${OVERLAY} .lc-toggletip__box`);
+      const box = await blur(page, `${OVERLAY} .lc-toggletip__box`);
+      check(isBlurred(box), 'Bulle d\'aide précondition : la boîte .lc-toggletip__box est floutée sous le thème de test', box);
+      const envelope = await blur(page, `${OVERLAY} .lc-toggletip`);
+      check(envelope === 'none', 'Bulle d\'aide : l\'enveloppe .lc-toggletip a backdrop-filter none (pas de halo flouté)', envelope);
+      const arrow = await blur(page, `${OVERLAY} .lc-toggletip__arrow`);
+      check(arrow === 'none', 'Bulle d\'aide : la flèche .lc-toggletip__arrow a backdrop-filter none', arrow);
     } finally { await close(); }
   }
 
