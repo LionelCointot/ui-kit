@@ -79,6 +79,14 @@
   --_fg: var(--lc-button-solid-primary-fg, var(--lc-sys-color-on-primary));
 }
 
+/*
+ * Dégradé d'action (`sys.material.action.fill-image`) : sur le bouton principal plein seulement, pas sur les autres couleurs ni en contour ou en texte.
+ * Classes doublées : il l'emporte sur le `background` (raccourci) du survol et de l'état enfoncé, qui remettrait l'image à `none`. Teinte, survol et texte inchangés.
+ */
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary) {
+  background-image: var(--lc-button-solid-primary-image, none);
+}
+
 :host(.lc-button--solid.lc-button--secondary) {
   --_bg: var(--lc-button-solid-secondary-bg, var(--lc-sys-color-secondary));
   --_fg: var(--lc-button-solid-secondary-fg, var(--lc-sys-color-on-secondary));
@@ -258,6 +266,10 @@
 @media (forced-colors: active) {
   :host {
     border-color: ButtonText;
+  }
+
+  :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary) {
+    background-image: none;
   }
 
   :host(.lc-button--loading)::after {
