@@ -393,7 +393,7 @@ lc-form-field [lcSuffix] {
 .lc-combobox-panel {
   box-sizing: border-box;
   inline-size: 100%;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-sys-radius-md);
   background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
@@ -551,7 +551,7 @@ lc-form-field [lcSuffix] {
   max-block-size: 70dvh;
   padding: var(--lc-sys-space-1);
   overflow-y: auto;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-sys-radius-md);
   background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
@@ -1353,6 +1353,22 @@ lc-form-field [lcSuffix] {
     --_t-border-strong: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-border-strong));
     --_t-primary: color-mix(in srgb, var(--lc-shell-header-accent, var(--_page-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
     --_t-on-primary: color-mix(in srgb, var(--lc-shell-header-on-accent, var(--_page-on-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+
+    /* Barre de page sur ordinateur : texte et fond de la barre (`--lc-shell-page-bar-*`), sinon ceux de l'en-tête. Son fond se mélange vers `-solid` de la famille des barres quand le thème la rend transparente ; `--_pb-solid` est invalide sans le texte de la barre (le repli est alors le fond de l'en-tête). */
+    --_pb-fg: var(--lc-shell-page-bar-color, var(--_t-fg));
+    --_pb-solid: color-mix(in srgb, var(--lc-sys-material-chrome-bar-fill-solid, var(--lc-shell-page-bar-background)), var(--lc-shell-page-bar-color) calc(var(--_mix-sunken) * 0));
+    --_pb-bg: var(--_pb-solid, var(--_h-solid));
+  }
+
+  /* Même chaîne de teintes que l'hôte, sur les entrées de la barre ; la barre en haut du téléphone (`--top`) remplace l'en-tête et garde sa portée. */
+  :where(lc-app-shell .lc-shell__page-bar:not(.lc-shell__page-bar--top)) {
+    --_t-fg: var(--_pb-fg);
+    --_t-surface: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) calc(var(--_mix-sunken) * 0));
+    --_t-sunken: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-sunken));
+    --_t-muted: color-mix(in srgb, var(--_pb-fg), var(--_pb-bg) var(--_mix-muted));
+    --_t-subtle: color-mix(in srgb, var(--_pb-fg), var(--_pb-bg) var(--_mix-subtle));
+    --_t-border: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border));
+    --_t-border-strong: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border-strong));
   }
 
   :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar) {
@@ -1411,11 +1427,13 @@ lc-form-field [lcSuffix] {
   .lc-card,
   .lc-kpi-card,
   .lc-choice-card,
+  .lc-message-composer__box,
   [data-lc-material="content"]
 ):is(
   .lc-card,
   .lc-kpi-card,
   .lc-choice-card,
+  .lc-message-composer__box,
   [data-lc-material="content"]
 ) {
   backdrop-filter: var(--lc-sys-material-content-backdrop, none);
@@ -1450,6 +1468,7 @@ lc-form-field [lcSuffix] {
   .lc-card,
   .lc-kpi-card,
   .lc-choice-card,
+  .lc-message-composer__box,
   [data-lc-material="content"],
   /* liste de la famille layer, sans .lc-sheet (hôte sans boîte : il ne doit pas ôter le flou de son propre <dialog>) */
   .lc-dialog,
@@ -1466,6 +1485,7 @@ lc-form-field [lcSuffix] {
   .lc-card,
   .lc-kpi-card,
   .lc-choice-card,
+  .lc-message-composer__box,
   [data-lc-material="content"],
   .lc-dialog,
   .lc-sheet,
@@ -1492,6 +1512,7 @@ lc-form-field [lcSuffix] {
     .lc-card,
     .lc-kpi-card,
     .lc-choice-card,
+    .lc-message-composer__box,
     [data-lc-material="content"],
     .lc-dialog,
     .lc-sheet,

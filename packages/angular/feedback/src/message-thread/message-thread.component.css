@@ -4,9 +4,12 @@
   box-sizing: border-box;
   block-size: 100%;
   min-block-size: 0;
+  --_radius: var(--lc-message-thread-radius, var(--lc-sys-radius-lg));
+  border-radius: var(--_radius);
 }
 
 .lc-message-thread__log {
+  border-radius: var(--_radius);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -19,6 +22,24 @@
   overflow-anchor: none;
   /* Sans matière réglée, le fil n'a pas de fond propre (il prend celui de son conteneur). */
   background-color: var(--lc-sys-material-content-fill, transparent);
+}
+
+/* Pied projeté (saisie) : dans le cadre, sous le fil, même matière ; le cadre porte les coins du bas. */
+.lc-message-thread__foot {
+  flex: none;
+  border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border-end-start-radius: var(--_radius);
+  border-end-end-radius: var(--_radius);
+  background-color: var(--lc-sys-material-content-fill, transparent);
+}
+
+.lc-message-thread__foot:empty {
+  display: none;
+}
+
+.lc-message-thread__log:has(+ .lc-message-thread__foot:not(:empty)) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 
 .lc-message-thread__log:focus-visible {
@@ -319,7 +340,7 @@
   overflow: hidden;
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border-strong);
   border-radius: var(--lc-sys-radius-md);
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised));
   color: var(--lc-sys-color-on-surface);
   font: inherit;
   font-size: var(--lc-sys-font-size-sm);

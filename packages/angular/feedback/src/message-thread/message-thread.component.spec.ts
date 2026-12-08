@@ -72,7 +72,7 @@ describe('lc-message-thread', () => {
     const { q, qa } = render([]);
     expect(qa('.lc-message-thread__bubble').length).toBe(0);
     expect(q('#composer')).not.toBeNull();
-    expect(q('#composer')?.previousElementSibling?.getAttribute('role')).toBe('log');
+    expect(q('#composer')?.parentElement?.previousElementSibling?.getAttribute('role')).toBe('log');
   });
 
   it('CA-T1 : mes messages dans un groupe « mine », en-tête une fois, heure intermédiaire après 5 min', () => {

@@ -68,7 +68,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
 /**
  * Fil de messages : bulles regroupées par auteur (nom et heure en tête de groupe), séparateurs de jour, lignes système,
  * pièces jointes en vignettes et adresses `http(s)` cliquables. Seule entrée obligatoire : `messages` (du plus ancien au plus récent).
- * La zone de saisie se projette sous le fil (`[lcThreadComposer]`) ; le composant remplit son conteneur et défile à l'intérieur.
+ * La zone de saisie se projette sous le fil (`[lcThreadComposer]`) et fait le pied du cadre (coins `--lc-message-thread-radius`, défaut `sys.radius.lg` ; même matière, filet fin au-dessus) ; le composant remplit son conteneur et défile à l'intérieur.
  * Une classe (`cssClass` d'un message) peut redéfinir `--lc-message-thread-bubble-background`, `-bubble-color` et les jetons de bordure.
  *
  * @example <lc-message-thread [messages]="messages" (attachmentOpen)="open($event)" />
@@ -147,7 +147,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
         }
       </div>
     </div>
-    <ng-content select="[lcThreadComposer]" />
+    <div class="lc-message-thread__foot" data-lc-material="content"><ng-content select="[lcThreadComposer]" /></div>
   `,
   styleUrl: './message-thread.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

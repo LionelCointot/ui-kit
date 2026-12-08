@@ -25,7 +25,7 @@
   border-width: var(--lc-message-composer-border-width, var(--lc-sys-border-width-thin));
   border-style: var(--lc-message-composer-border-style, solid);
   border-color: var(--lc-message-composer-border-color, var(--lc-sys-color-border-strong));
-  border-radius: var(--lc-sys-radius-lg);
+  border-radius: var(--lc-message-composer-radius, var(--lc-sys-radius-lg));
   background-color: var(--lc-message-composer-background, var(--lc-sys-color-surface-raised));
   color: var(--lc-sys-color-on-surface);
   font-size: max(1rem, var(--lc-sys-font-size-md));

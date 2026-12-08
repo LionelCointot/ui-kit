@@ -98,6 +98,7 @@ const REPORT = {
   'shell.nav-background': ['lc-shell__nav', 'chrome'],
   'card.background': ['lc-card', 'content'],
   'kpi-card.background': ['lc-kpi-card', 'content'],
+  'message-composer.background': ['lc-message-composer__box', 'content'],
   'calendar.background': ['lc-calendar', 'layer'],
 };
 

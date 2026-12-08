@@ -92,7 +92,7 @@ class ConversationThreadDemoComponent {
   protected readonly messages = CONVERSATION;
 }
 
-/** The thread above a message composer: the composer is projected with `lcThreadComposer`, sending appends a message. */
+/** The thread above a message composer: the composer is projected with `lcThreadComposer` and sits in the thread frame as its footer (same rounded corners and material, a thin rule above); sending appends a message. */
 @Component({
   selector: 'lc-thread-with-composer-demo',
   imports: [LcMessageThreadComponent, LcMessageComposerComponent],

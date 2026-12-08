@@ -16,6 +16,7 @@ export const MATERIAL_REPORT = Object.freeze([
   ['shell.nav-background', 'chrome-bar-fill'],
   ['card.background', 'content-fill'],
   ['kpi-card.background', 'content-fill'],
+  ['message-composer.background', 'content-fill'],
   ['calendar.background', 'layer-fill'],
 ]);
 
