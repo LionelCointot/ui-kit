@@ -23,6 +23,8 @@
   11. Un thème chargé à l'exécution dont le contraste échoue est **refusé**, comme à la compilation (aujourd'hui il est seulement signalé). Vérifié : ni copro-ticket ni la maquette Syndeo ne chargent de thème à l'exécution.
   12. Opacité des teintes de famille : plancher bas, 15 % pour toutes les familles ; le contrôle de contraste décide du reste. Le verre dépoli et le verre liquide des essais restent possibles.
   13. Le léger éclaircissement de l'arrière-plan (`brightness`) du verre liquide est ajouté au flou.
+  14. Le kit offre un réglage « surfaces pleines » : un attribut que l'application pose sur `<html>` ; le bouton qui le propose à la personne est à la charge de l'application (Syndeo). Raison : Safari et Firefox n'ont pas `prefers-reduced-transparency` (vérifié dans `web-features` 3.49.0).
+  15. Le skill `glassmorphism` (pedronauck, MIT) est recopié dans le kit, sans ses scripts ; cette spec prime sur lui. Ses constats retenus ici : fonds pleins explicites en contraste élevé Windows, propriétés d'un parent qui coupent le flou.
 - **Ce que l'utilisateur a vu** : captures des vraies vues de la maquette Syndeo en trois rendus (opaque, verre dépoli, verre liquide), puis sur un fond doux à sa demande (« il faudrait autre chose de moins agressif, doux ») : canvas « Essais de verre », https://claude.ai/artifact/5VHduZqNgaCZ9Hc3ZQ5Qce. Le choix pour le produit Syndeo n'est pas fait (décision 7).
 - **Taille** : Fonctionnalité
 - **Jalon** : thèmes du kit, contrat public des tokens. **Laissé à un autre jalon** : images et textures (second lot du kit) ; thème verre de Syndeo et ses captures (dépôt syndeo, après fusion) ; réfraction « liquid glass » par filtre SVG (hors cible navigateurs) ; édition de ces tokens dans le Theme builder.
@@ -132,7 +134,10 @@ Les tokens de composant (`shell.header-background`, `shell.nav-background`, `car
 }
 /* idem chrome (en-tête, barres), layer */
 :is(<toutes familles>) :is(<toutes familles>) { backdrop-filter: none; } /* imbriqué : pas de second flou */
-@media (forced-colors: active) { :is(<toutes familles>, .lc-app-shell) { backdrop-filter: none; background-image: none; } }
+@media (forced-colors: active) {
+  :is(<toutes familles>, .lc-app-shell) { backdrop-filter: none; background-image: none; }
+  :is(<toutes familles>) { background-color: Canvas; color: CanvasText; border: 1px solid CanvasText; } /* l'alpha d'un fond peut survivre à la substitution des couleurs */
+}
 ```
 Avec les défauts, `backdrop` et `layers` valent `none` : aucun contexte d'empilement, aucun bloc conteneur nouveau, rendu identique.
 
@@ -143,6 +148,8 @@ Avec les défauts, `backdrop` et `layers` valent `none` : aucun contexte d'empil
 }
 @supports not (backdrop-filter: blur(1px)) { <sélecteur du thème> { …-fill: <solid>; …-layers: none; } }
 ```
+**Surfaces pleines à la demande** (décision 14) : les mêmes déclarations que le bloc `@media` ci-dessus sont émises une seconde fois sous chaque sélecteur du thème suffixé par `[data-lc-surfaces="solid"]` (par exemple `:root[data-lc-surfaces="solid"], [data-theme="default"][data-lc-surfaces="solid"]`) ; l'application pose ou retire l'attribut sur `<html>`. Le décor reste, comme sous la demande de moins de transparence. Aucun écran ni service dans le kit.
+
 `<sélecteur du thème>` reprend la liste complète du thème (pour `default` : `:root, [data-theme="default"]`). Au build, Style Dictionary ne sait pas émettre ces blocs ni les variables dérivées : le cœur les ajoute après le rendu de `buildCss`. Le décor reste sous ces replis (décision 10), sauf `forced-colors` et l'impression, où une règle `@media print` de `ui-angular.css` retire le décor de `lc-app-shell` `[proposition]`. Une teinte transparente posée volontairement par une application sur une variable de composant (Syndeo : barre de page `transparent`) n'est pas touchée.
 
 **Décor** : `lc-app-shell` peint `background-color: var(--lc-sys-color-background)` et `background-image: var(--lc-sys-decor-background-image)` sur une couche fixe derrière son contenu (pseudo-élément `position: fixed; inset: 0; z-index: -1; pointer-events: none`, pas `background-attachment: fixed`) `[proposition : forme]`. Aucun élément ajouté au DOM.
@@ -174,6 +181,7 @@ Avec les défauts, `backdrop` et `layers` valent `none` : aucun contexte d'empil
 
 ## 6. Cas limites et gestion des erreurs
 - **Surface dans une surface** : la surface imbriquée garde sa teinte mais pas de flou (règle partagée) ; le contraste est contrôlé sur l'empilement.
+- **Propriétés qui coupent le flou** : sur un ancêtre d'une surface floutée, `opacity` < 1, `filter`, `mask`, `clip-path`, `mix-blend-mode` ou un autre `backdrop-filter` forment une racine d'arrière-plan : le flou ne voit plus ce qui est derrière l'ancêtre (relevé par le skill `glassmorphism`, `references/evidence.md`, à vérifier contre la spécification Filter Effects 2). Les gabarits du kit n'en posent pas sur les ancêtres des surfaces de famille (CA-25) ; une couche animée en opacité est traitée au § 5.3.
 - **Bloc conteneur** : une surface floutée devient le bloc conteneur de ses descendants `position: fixed` et crée un contexte d'empilement. Vérifié par `architect` : le voile du menu (`.lc-shell__backdrop`) est hors de l'en-tête, du menu et du volet ; le test CA-5 le contrôle.
 - **Couche animée** : pas de flou pendant l'entrée si la matière est sous un parent animé en opacité (§ 5.3).
 - **`surface-sunken`** (en-têtes de tableau, fil, KPI) : posé plein dans une carte de verre, il fait une plaque opaque ; c'est au thème de le rendre transparent s'il le veut ; non traité par le kit dans ce lot.
@@ -221,7 +229,7 @@ Navigateurs : Chromium obligatoire ; WebKit lancé là où il est installé, sin
 - [ ] CA-4 (O1, O5) : avec les trois familles à alpha 0,3 et floutées : les éléments « toujours pleins » (§ 5.1, sélecteurs listés dans le test) ont un fond d'alpha 1 et `backdrop-filter: none` ; les éléments collants ont le fond `-solid` de leur famille ; `outline-color` du focus et `border-color` des contrôles ont un alpha 1.
 - [ ] CA-5 (O1) : thème « Verre » : une surface de famille posée dans une autre (carte dans un dialogue) a `backdrop-filter: none` ; menu ouvert sur téléphone, le voile `.lc-shell__backdrop` a la taille de la fenêtre (`getBoundingClientRect`), preuve qu'aucune surface floutée n'est son bloc conteneur.
 - [ ] CA-6 (O5) : sous `prefers-reduced-transparency: reduce` (protocole DevTools, Chromium seulement), sous `contrast: 'more'` et sous `media: 'print'`, chaque surface d'une famille transparente a `backdrop-filter: none`, un fond égal à `--lc-sys-material-<teinte>-solid`, `background-image: none` ; la couche de décor de `lc-app-shell` garde son `background-image` sous les deux premiers et vaut `none` à l'impression ; une surface d'une famille opaque et la barre de page `transparent` de la copie Syndeo sont inchangées.
-- [ ] CA-7 (O5) : sous `forcedColors: 'active'`, aucune surface ni la couche de décor de `lc-app-shell` n'a de `backdrop-filter` ni de `background-image` ; et le test statique trouve le bloc `@media (forced-colors: active)` dans la feuille globale.
+- [ ] CA-7 (O5) : sous `forcedColors: 'active'`, thème « Verre », aucune surface ni la couche de décor de `lc-app-shell` n'a de `backdrop-filter` ni de `background-image`, et chaque surface de famille a un fond d'alpha 1 et une bordure de 1 px ; et le test statique trouve le bloc `@media (forced-colors: active)` dans la feuille globale.
 - [ ] CA-8 (O5) : repli sans flou : la feuille d'un thème transparent avec reflet et dégradé, rechargée dans le test avec la condition `@supports not (backdrop-filter: blur(1px))` inversée par substitution de texte, donne à chaque surface de famille transparente le fond `-solid` et `background-image: none`.
 - [ ] CA-9 (O5) : composition : `rgba(255,255,255,0.6)` sur `#eef1f4` donne exactement `rgb(248, 249, 251)` ; `rgba(255,255,255,0.6)` sur `#1a1a2e` donne exactement `rgb(163, 163, 171)` ; alpha 0 donne le fond ; alpha 1 donne la source.
 - [ ] CA-10 (O5) : `lc-tokens check` d'un thème où `content.fill` = `rgba(255,255,255,0.4)`, `decor.background-image` a un arrêt `#1a1a2e`, `on-surface-muted` = `#5b6670` échoue, code de sortie non nul, avec au moins l'issue `contrast-translucent` pour `on-surface-muted` sur `content.fill` composé sur l'échantillon `#1a1a2e`, ratio sous 2 (le ratio attendu est calculé dans le test par une formule WCAG indépendante) ; le même thème avec cet arrêt remplacé par `#eef1f4` passe ; les thèmes « Verre » clair et sombre passent.
@@ -239,13 +247,15 @@ Navigateurs : Chromium obligatoire ; WebKit lancé là où il est installé, sin
 - [ ] CA-22 (O4) : sur la page de test, thème par défaut, dans une zone qui pose `--lc-sys-color-surface-raised: rgb(10, 20, 30)` et `--lc-sys-color-surface: rgb(10, 20, 30)`, un `.lc-menu-panel` et un `lc-dialog` posés dans la zone ont `background-color: rgb(10, 20, 30)`, comme sur `4362f6f`.
 - [ ] CA-23 (O2) : thème « Verre » avec `shell.content-background: transparent` : `.lc-shell__main` a un fond d'alpha 0 et la couche de décor a son `background-image` réglé.
 - [ ] CA-24 (O1) : thème « Verre » : une ligne de tableau survolée et une ligne sélectionnée ont un fond d'alpha < 1 (surcouche) ; la ligne sélectionnée garde son filet de 2 px.
+- [ ] CA-25 (O1) : test statique et navigateur : sur la page de test, aucun ancêtre d'une surface de famille (jusqu'à `<html>`, hors la couche animée elle-même) n'a `opacity` < 1, ni `filter`, `mask`, `clip-path`, `mix-blend-mode` ou `backdrop-filter` différents de leur valeur initiale, thème « Verre », couches ouvertes et animations terminées.
+- [ ] CA-26 (O5) : thème « Verre », `data-lc-surfaces="solid"` posé sur `<html>` : chaque surface d'une famille transparente a `backdrop-filter: none`, le fond `-solid` et `background-image: none`, le décor reste ; attribut retiré : le verre revient ; sans thème de matière, l'attribut ne change aucune valeur calculée.
 
 ## 11. Découpage en tâches
 - [ ] T0 : instantanés de `4362f6f` et copies figées des thèmes consommateurs (S, prépare CA-1, CA-2 : variables calculées, et page de test construite dans une copie de travail temporaire de `4362f6f`)
 - [ ] T1 : schéma et validation : groupes `sys.material`, `sys.decor`, types `backdrop` et `gradient`, bornes `min`/`max`, marqueur « émis si réglé », `GROUP_BY_ROOT` de `theme-data.mjs`, `data.generated.js` (M, CA-1, CA-13)
-- [ ] T2 : cœur : `fillSolid`, `layers`, report sur les tokens de composant, blocs de repli ajoutés après le rendu de `buildCss` et par `renderThemeCss`, parité, `isSafeCssValue` au build (M, CA-9, CA-17)
+- [ ] T2 : cœur : `fillSolid`, `layers`, report sur les tokens de composant, blocs de repli et bloc « surfaces pleines » (CA-26) ajoutés après le rendu de `buildCss` et par `renderThemeCss`, parité, `isSafeCssValue` au build (M, CA-9, CA-17)
 - [ ] T3 : contraste : échantillons dérivés, composition, paires nouvelles, `contrast-translucent`, refus à l'exécution (`registerThemes` asynchrone, retour `refused`, contrôle chargé à la demande, taille du paquet mesurée) (M, CA-10, CA-11, CA-12)
-- [ ] T4 : règle partagée, listes de familles, imbrication, `forced-colors`, cadre et décor de `lc-app-shell`, règle d'impression du décor (M, CA-2, CA-5, CA-7, CA-14, CA-18, CA-22, CA-23)
+- [ ] T4 : règle partagée, listes de familles, imbrication, `forced-colors`, cadre et décor de `lc-app-shell`, règle d'impression du décor, fonds pleins en contraste élevé (M, CA-2, CA-5, CA-7, CA-14, CA-18, CA-22, CA-23, CA-25)
 - [ ] T5 : contenus, couches, éléments toujours pleins et collants, bouton d'action, états en surcouche (M, CA-3, CA-4, CA-15, CA-16, CA-21, CA-24)
 - [ ] T6 : thème « Verre » clair et sombre, page Storybook de test, suite navigateur (M, CA-6, CA-8, CA-19, CA-20)
 - [ ] T7 : `DESIGN.md`, `README` des tokens (CSP, ordre de chargement des feuilles, zone de contenu transparente, `preview()`, limites), catalogue, ADR-0015 acceptée (S)
