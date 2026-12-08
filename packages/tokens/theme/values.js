@@ -11,7 +11,8 @@ const MAX_STOPS = 8;
 
 const CHANNEL = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
 const ALPHA = '(?:0|1|0?\\.\\d{1,3}|1\\.0{1,3})';
-const COLOR_SOURCE = `(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\\(\\s*${CHANNEL}\\s*,\\s*${CHANNEL}\\s*,\\s*${CHANNEL}\\s*(?:,\\s*${ALPHA}\\s*)?\\))`;
+// Espaces simples seulement (pas `\s` : U+2028, U+00A0, `\v`, `\n` passeraient).
+const COLOR_SOURCE = `(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\\( *${CHANNEL} *, *${CHANNEL} *, *${CHANNEL} *(?:, *${ALPHA} *)?\\))`;
 const LENGTH_SOURCE = '(?:-?\\d+(?:\\.\\d+)?px|0)';
 
 const COLOR = new RegExp(`^${COLOR_SOURCE}$`);
