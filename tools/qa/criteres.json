@@ -187,6 +187,18 @@
    "CA-20 [J1e]${…} : source retenue, la légende n'a que le titre, sans décompte"
   ]
  },
+ "effets-decor-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-1 ${…} : aucune variable --lc-sys-material-* ni --lc-sys-decor-*",
+   "CA-1 ${…} : chaque variable --lc-* de l'instantané a la même valeur calculée",
+   "CA-2 ${…} : -webkit-backdrop-filter calculé vaut none (vide sous Chromium)",
+   "CA-2 ${…} : backdrop-filter calculé vaut none",
+   "CA-2 ${…} : background-image calculé égal à l'instantané",
+   "CA-2 ${…} : présent sur la page de test",
+   "CA-22 ${…} : background-color rgb(10, 20, 30), comme à 4362f6f"
+  ]
+ },
  "file-slot-browser.mjs": {
   "fixes": [
    "CA-20 contrastes forcés : pastille bordée (largeur, style, couleur) avec une icône visible, message avec icône",

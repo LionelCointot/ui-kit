@@ -1,0 +1,10 @@
+{
+  "sys": {
+    "color": {
+      "primary": { "$value": "#34506a", "$type": "color" },
+      "on-primary": { "$value": "#ffffff", "$type": "color" },
+      "primary-container": { "$value": "#dae3eb", "$type": "color" },
+      "on-primary-container": { "$value": "#26394a", "$type": "color" }
+    }
+  }
+}

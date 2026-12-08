@@ -1,0 +1,43 @@
+// Non-régression « avant » de docs/specs/2026-12-effets-et-decor.md (T0) : CA-1 (variables calculées), CA-2 (flou et fonds de la page de test), CA-22 (zone qui redéfinit les surfaces).
+// Compare à packages/tokens/test-fixtures/snapshots/ (pris à 4362f6f par tools/qa/effets-decor/snapshot-avant.mjs) ; doit passer sur le kit sans réglage de matière.
+//   node tools/qa/effets-decor-browser.mjs [--browser webkit]   Storybook statique (STORYBOOK_DIR ou dist/storybook) ; QA_CHROMIUM=<exécutable> si Playwright ne trouve pas le sien
+// Page de test : story QA/Thèmes/Effets et décor (id dans effets-decor/surfaces.mjs). Les suites de CA-3 et suivants s'ajouteront ici.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { engine, launch } from './launch.mjs';
+import { computedVariables, launchOptions, snapshots, THEMES } from './effets-decor/lib.mjs';
+import { measurePage } from './effets-decor/page.mjs';
+import { SURFACES } from './effets-decor/surfaces.mjs';
+
+const snap = (file) => JSON.parse(readFileSync(path.join(snapshots, file), 'utf8'));
+let failures = 0;
+const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
+
+const browser = await launch(engine === 'chromium' ? launchOptions : {});
+try {
+  const before = snap('variables.json');
+  for (const theme of THEMES) {
+    const now = await computedVariables(browser, theme);
+    const changed = Object.entries(before[theme.name]).filter(([n, v]) => now[n] !== v).map(([n, v]) => `${n} : ${v} -> ${now[n]}`);
+    check(Object.keys(before[theme.name]).length > 500 && changed.length === 0, `CA-1 ${theme.name} : chaque variable --lc-* de l'instantané a la même valeur calculée`, changed.slice(0, 5).join(' ; '));
+    const added = Object.keys(now).filter((n) => /^--lc-sys-(material|decor)-/.test(n));
+    check(added.length === 0, `CA-1 ${theme.name} : aucune variable --lc-sys-material-* ni --lc-sys-decor-*`, added.slice(0, 5).join(' '));
+  }
+
+  const page = snap('page.json');
+  const now = await measurePage(browser);
+  for (const name of Object.keys(SURFACES)) {
+    const e = now[name];
+    check(e !== null, `CA-2 ${name} : présent sur la page de test`, 'élément introuvable');
+    if (!e) continue;
+    check(e['backdrop-filter'] === 'none', `CA-2 ${name} : backdrop-filter calculé vaut none`, e['backdrop-filter']);
+    // Chromium n'expose pas le préfixe : valeur vide, seule valeur de l'instantané ; une valeur lue ailleurs doit valoir none.
+    check(e['-webkit-backdrop-filter'] === page[name]['-webkit-backdrop-filter'] && ['none', ''].includes(e['-webkit-backdrop-filter']), `CA-2 ${name} : -webkit-backdrop-filter calculé vaut none (vide sous Chromium)`, e['-webkit-backdrop-filter']);
+    check(e['background-image'] === page[name]['background-image'], `CA-2 ${name} : background-image calculé égal à l'instantané`, `${e['background-image']} (instantané ${page[name]['background-image']})`);
+  }
+  for (const name of ['zone-menu-panel', 'zone-dialog']) {
+    check(now[name]?.['background-color'] === 'rgb(10, 20, 30)' && page[name]['background-color'] === 'rgb(10, 20, 30)', `CA-22 ${name} : background-color rgb(10, 20, 30), comme à 4362f6f`, now[name]?.['background-color']);
+  }
+} finally { await browser.close(); }
+console.log(failures ? `${failures} échec(s)` : 'tout est vert');
+process.exit(failures > 0 ? 1 : 0);
