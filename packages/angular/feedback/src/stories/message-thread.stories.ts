@@ -115,6 +115,29 @@ class ThreadWithComposerDemoComponent {
   }
 }
 
+/** `framed="false"`: no card around the conversation (phone-messaging look). The messages scroll over the page background and the composer floats at the bottom in the bars' glass; the messages pass under it. */
+@Component({
+  selector: 'lc-unframed-thread-demo',
+  imports: [LcMessageThreadComponent, LcMessageComposerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="height:28rem;display:flex;flex-direction:column">
+      <lc-message-thread [messages]="messages()" [framed]="false" [pageSize]="50">
+        <lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="text" (send)="post($event.text)" />
+      </lc-message-thread>
+    </div>
+  `,
+})
+class UnframedThreadDemoComponent {
+  protected readonly messages = signal<LcThreadMessage[]>(LONG);
+  protected readonly text = signal('');
+
+  protected post(text: string): void {
+    this.messages.update((list) => [...list, mine(`u${list.length}`, 0, text)]);
+    this.text.set('');
+  }
+}
+
 /**
  * Conversation thread: bubbles grouped by author (name and time once per group), day separators, centered system lines, attachment thumbnails
  * and safe `http(s)` links. Only `messages` is required, oldest first; the thread fills its container (it scrolls inside when the parent limits its height).
@@ -125,7 +148,7 @@ class ThreadWithComposerDemoComponent {
 const meta: Meta<LcMessageThreadComponent> = {
   title: 'Feedback/Message thread',
   component: LcMessageThreadComponent,
-  decorators: [moduleMetadata({ imports: [LcMessageThreadComponent, LcMessageComposerComponent, LcButtonComponent, StoryMotionNoticeComponent, InternalNoteThreadDemoComponent, ThreadWithComposerDemoComponent, ConversationThreadDemoComponent] })],
+  decorators: [moduleMetadata({ imports: [LcMessageThreadComponent, LcMessageComposerComponent, LcButtonComponent, StoryMotionNoticeComponent, InternalNoteThreadDemoComponent, ThreadWithComposerDemoComponent, UnframedThreadDemoComponent, ConversationThreadDemoComponent] })],
   args: { showAvatars: true, pageSize: 10, ariaLabel: 'Échanges' },
   argTypes: { pageSize: { control: 'number' }, messages: { control: false }, attachmentOpen: { action: 'attachmentOpen' } },
 };
@@ -177,7 +200,13 @@ export const WithComposer: Story = {
   render: () => ({ template: `<lc-thread-with-composer-demo />` }),
 };
 
-const ANIMATION_CODE = `import { Component, signal } from '@angular/core';
+/** Without a frame (`[framed]="false"`): many messages, scroll to see them pass under the floating composer. Under a glass theme the composer is glass; otherwise it is solid. */
+export const Unframed: Story = {
+  parameters: fixedExample,
+  render: () => ({ template: `<lc-unframed-thread-demo />` }),
+};
+
+const ANIMATION_CODE =`import { Component, signal } from '@angular/core';
 import { LcMessageThreadComponent, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
 
 @Component({

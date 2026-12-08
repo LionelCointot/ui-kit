@@ -11,9 +11,10 @@ const msg = (id: string, over: Partial<LcThreadMessage> = {}): LcThreadMessage =
 
 @Component({
   imports: [LcMessageThreadComponent],
-  template: `<lc-message-thread [messages]="messages()" [showAvatars]="showAvatars()" [pageSize]="pageSize()" (attachmentOpen)="opened.push($event)"><p lcThreadComposer id="composer">saisie</p></lc-message-thread>`,
+  template: `<lc-message-thread [messages]="messages()" [showAvatars]="showAvatars()" [pageSize]="pageSize()" [framed]="framed()" (attachmentOpen)="opened.push($event)"><p lcThreadComposer id="composer">saisie</p></lc-message-thread>`,
 })
 class HostComponent {
+  readonly framed = signal(true);
   readonly messages = signal<LcThreadMessage[]>([]);
   readonly showAvatars = signal(true);
   readonly pageSize = signal(30);
@@ -54,6 +55,18 @@ describe('lc-message-thread', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('[role="log"]')?.getAttribute('aria-label')).toBe('Échanges');
     expect(root.querySelectorAll('.lc-message-thread__bubble').length).toBe(1);
+  });
+
+  it('framed (défaut) : journal en matière des contenus, pied des contenus ; sans cadre : pas de matière sur le journal, pied des barres', () => {
+    const { fixture, host, q } = render([msg('1')]);
+    expect(q('.lc-message-thread--unframed')).toBeNull();
+    expect(q('[role="log"]')?.getAttribute('data-lc-material')).toBe('content');
+    expect(q('.lc-message-thread__foot')?.getAttribute('data-lc-material')).toBe('content');
+    host.framed.set(false);
+    fixture.detectChanges();
+    expect(q('lc-message-thread')?.classList.contains('lc-message-thread--unframed')).toBe(true);
+    expect(q('[role="log"]')?.hasAttribute('data-lc-material')).toBe(false);
+    expect(q('.lc-message-thread__foot')?.getAttribute('data-lc-material')).toBe('chrome');
   });
 
   it('role="log" nommé, libellé anglais et ariaLabel fournis', () => {

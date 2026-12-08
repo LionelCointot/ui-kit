@@ -85,8 +85,11 @@ test('CA-18 : chaque élément intérieur de l\'inventaire porte data-lc-materia
   for (const [name, family, file] of INNER) {
     const tag = [...read(join(angular, file)).matchAll(/<[a-z][^<>]*?>/gs)].map((m) => m[0]).find((t) => new RegExp(`class="[^"]*(?<![\\w-])${name}(?![\\w-])`).test(t));
     assert.ok(tag, `${file} : aucun élément de classe ${name}`);
-    const attribute = /data-lc-material="([\w-]+)"/.exec(tag)?.[1];
-    if (attribute) assert.equal(attribute, family, `${name} : data-lc-material="${attribute}", attendu "${family}"`);
+    const attribute = /(?<!attr\.)data-lc-material="([\w-]+)"/.exec(tag)?.[1];
+    // Liaison (fil sans cadre, décision 27) : la famille de l'inventaire est l'une des valeurs de l'expression.
+    const bound = /\[attr\.data-lc-material\]="([^"]+)"/.exec(tag)?.[1];
+    if (bound) assert.ok(bound.includes(`'${family}'`), `${name} : [attr.data-lc-material]="${bound}", attendu "${family}" parmi les valeurs`);
+    else if (attribute) assert.equal(attribute, family, `${name} : data-lc-material="${attribute}", attendu "${family}"`);
     else assert.ok(classesOf(lists[family]).includes(name), `${name} : ni data-lc-material="${family}" dans ${file}, ni dans la liste ${family} de ui-angular.css`);
   }
 });

@@ -42,6 +42,33 @@
   border-end-end-radius: 0;
 }
 
+/*
+ * Sans cadre (`framed="false"`, façon messagerie de téléphone) : ni fond, ni rayon, ni matière sur l'hôte et le journal ; le pied flotte en bas du journal,
+ * en verre de la famille des barres (`data-lc-material="chrome"` du gabarit), sans filet, et le journal réserve sa hauteur (`--_foot-size`, mesurée) :
+ * le dernier message reste visible au-dessus en fin de défilement, les autres passent dessous. Sans matière : pied plein (`surface`).
+ */
+:host(.lc-message-thread--unframed) {
+  --_radius: 0;
+  position: relative;
+}
+
+:host(.lc-message-thread--unframed) .lc-message-thread__log {
+  background-color: transparent;
+}
+
+:host(.lc-message-thread--unframed) .lc-message-thread__inner {
+  padding-block-end: calc(var(--_foot-size, 0px) + var(--lc-message-thread-thread-padding, var(--lc-sys-space-4)) * 2);
+}
+
+:host(.lc-message-thread--unframed) .lc-message-thread__foot {
+  position: absolute;
+  inset-inline: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
+  inset-block-end: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
+  border: 0;
+  border-radius: var(--lc-message-composer-radius, var(--lc-sys-radius-lg));
+  background-color: var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface));
+}
+
 .lc-message-thread__log:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
