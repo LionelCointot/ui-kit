@@ -1,11 +1,11 @@
 # ADR-0015 : Effets et décor des thèmes
 
 - **Statut** : Proposée
-- **Date** : 2026-12-08
+- **Date** : 2026-12-08 (amendée le même jour après relectures)
 - **Spec** : `docs/specs/2026-12-effets-et-decor.md`
 
 ## Contexte
-Un thème du kit ne règle que des valeurs (ADR-0001, ADR-0006). Un consommateur (Syndeo) veut un thème « verre » : surfaces transparentes et floutées, fond décoré, textures, dégradés, reflets de bord. `DESIGN.md` interdit aujourd'hui le flou d'arrière-plan, le contrôle de contraste ignore les couleurs transparentes, et la validation des thèmes refuse `url(`. `backdrop-filter` est dans la cible Baseline 2024 (ADR-0009 ; `web-features` 3.49.0 : 16 sept. 2024) ; `prefers-reduced-transparency` ne l'est pas.
+Un thème du kit ne règle que des valeurs (ADR-0001, ADR-0006). Un consommateur (Syndeo) veut un thème « verre » : surfaces transparentes et floutées, fond décoré, dégradés, reflets de bord. `DESIGN.md` interdit aujourd'hui le flou d'arrière-plan, et le contrôle de contraste ignore les couleurs transparentes. `backdrop-filter` est dans la cible Baseline 2024 (ADR-0009 ; `web-features` 3.49.0 : 16 sept. 2024) ; `prefers-reduced-transparency` ne l'est pas. Le cadre n'a pas une seule couleur (en-tête `surface-raised`, menu et barres `surface`).
 
 ## Options considérées
 1. **Couleurs `sys.color.surface*` transparentes, flou posé par l'application.** Rien à changer dans le kit ; mais champs, pastilles et panneaux deviennent transparents, aucun repli, aucun contrôle.
@@ -15,14 +15,16 @@ Un thème du kit ne règle que des valeurs (ADR-0001, ADR-0006). Un consommateur
 
 ## Décision
 Option 2.
-- Groupes `sys.material.<chrome|content|layer>` et `sys.decor`, token `button.primary-fill-image` ; valeurs par défaut sans effet.
-- Types `gradient` (grammaire fermée) et `image` (`asset(<nom>)` seulement) ; une adresse d'image vient du code de l'application (`provideLcThemeAssets`) ou du fichier de thème compilé (`$assets`), jamais d'un thème enregistré à l'exécution.
-- Une seule règle partagée sur `[data-lc-material]` ; les composants ne font que porter l'attribut et lire leur couleur de fond.
-- Repli au plein, calculé (couleur composée sur `sys.color.background`) : navigateur sans `backdrop-filter`, `prefers-reduced-transparency: reduce` (amélioration progressive hors Baseline, repli écrit : le verre reste et le contraste est garanti par le contrôle), impression ; `forced-colors` retire tout effet.
-- Le contrôle de contraste compose l'alpha et les arrêts de dégradé sur des échantillons de fond déclarés par le thème.
-- `DESIGN.md` : plat par défaut ; le flou est permis à un thème qui le déclare et passe le contrôle.
+- Groupes `sys.material.<chrome|content|layer>`, `sys.material.action` et `sys.decor` ; valeurs par défaut sans effet. Le cadre a deux teintes (`header-fill`, `bar-fill`) pour garder les couleurs actuelles. Les tokens de composant référencent la teinte de leur famille.
+- Un seul token `backdrop` par famille, grammaire fermée `none | blur(Npx) [saturate(S)]`, défaut `none` (même `blur(0)` crée un contexte d'empilement).
+- Type `gradient` stocké en chaîne (écart avec le DTCG, où `gradient` est un tableau d'arrêts), grammaire fermée, espaces simples ; bornes numériques dans le schéma, appliquées au build et à l'exécution ; `isSafeCssValue` aux deux.
+- **Images et textures reportées** à un second lot (aucun consommateur dans ce lot ; adresses dans une feuille à traiter à part).
+- Une règle partagée dans `ui-angular.css`, sur des listes `:is()` de classes d'hôte (attribut `data-lc-material` pour les éléments intérieurs), qui ne pose que `backdrop-filter` et `background-image` : teintes et ombres restent aux composants. Pas de flou imbriqué ; `forced-colors` retire tout effet.
+- Repli au plein, calculé par une seule fonction (teinte composée sur `sys.color.background`), émis par le cœur **dans le sélecteur du thème** et seulement pour les familles transparentes : `prefers-reduced-transparency: reduce` (amélioration progressive hors Baseline), `prefers-contrast: more`, navigateur sans `backdrop-filter`, impression.
+- Contraste : alpha et arrêts composés sur des échantillons **dérivés** du fond et du décor (non déclarés) ; texte, non textuel, pire cas des surfaces qui flottent sur du texte, empilement. Un thème en échec est refusé au build **et à l'exécution**.
+- `DESIGN.md` : plat par défaut ; matière permise à un thème qui la déclare et passe le contrôle.
 
 ## Conséquences
-- Positives : un thème verre s'écrit sans toucher aux composants ; les thèmes existants ne changent pas ; la lisibilité est contrôlée au build.
-- Négatives / dette : contrat de tokens élargi ; texture non mesurable (plafonnée) ; flou affaibli dans une surface déjà floutée ; `prefers-reduced-transparency` absent de Firefox et Safari.
-- À surveiller : coût du flou sur téléphone ancien ; demande d'édition de ces tokens dans le Theme builder.
+- Positives : un thème verre s'écrit sans toucher aux composants ; les thèmes existants ne changent pas ; la lisibilité est contrôlée au build et à l'exécution.
+- Négatives / dette : contrat de tokens élargi ; contrôle de contraste plus coûteux ; un thème à l'exécution jusqu'ici accepté avec avertissement peut être refusé (aucun consommateur concerné, vérifié) ; `prefers-reduced-transparency` absent de Firefox et Safari ; surcharges locales des applications ni contrôlées ni repliées.
+- À surveiller : coût du flou sur téléphone ancien ; demande d'édition de ces tokens dans le Theme builder ; second lot images et textures.

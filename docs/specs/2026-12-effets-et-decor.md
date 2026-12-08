@@ -1,226 +1,259 @@
-# Spec : Effets et décor des thèmes (matière des surfaces, fond, textures, dégradés, reflets)
+# Spec : Effets et décor des thèmes (matière des surfaces, fond, dégradés, reflets)
 
-- **Statut** : Brouillon
+- **Statut** : En revue
 - **Auteur** : session principale, avec l'utilisateur
 - **Date** : 2026-12-08
 - **ADR liés** : ADR-0015 (effets et décor des thèmes, proposée), ADR-0001 (tokens), ADR-0006 (thèmes à l'exécution), ADR-0009 (cible Baseline 2024)
 
 ## 0. Fiche de cadrage
 - **Demande, dans les mots de l'utilisateur** : « Il faudrait alors faire evoluer le theme de ui lit pour supporter le niveau 2 ( effet et decor) de maniere generique pour que les theme ( comme syndeo) le  customise pour notre theme en verre »
-- **Besoin en trois phrases** : Aujourd'hui un thème du kit ne règle que des valeurs (couleurs, polices, arrondis, ombres, mouvement) ; il ne peut ni flouter une surface, ni poser un fond, une texture ou un dégradé. L'utilisateur veut que le kit sache le faire de façon générique, tout désactivé par défaut, pour qu'un thème consommateur (Syndeo) l'active et en fasse un thème « verre ». La lisibilité doit être garantie : retour automatique au plein quand la personne ou le navigateur l'exige, et contrôle de contraste des couleurs transparentes.
-- **Décisions prises pendant le cadrage** (2026-12-08, l'utilisateur, sur captures des vraies vues de la maquette Syndeo en trois rendus) :
-  1. Contenu : tout le niveau 2 (matière des surfaces, fond de l'application, textures, dégradés, reflets de bord).
+- **Niveaux, tels qu'expliqués à l'utilisateur le 2026-12-08** : niveau 1 = le thème change des valeurs (couleurs, polices, arrondis, ombres) ; niveau 2 = le thème active des effets et du décor (flou, image de fond, dégradé, texture), que chaque composant sait lire ; niveau 3 = le thème redessine chaque composant.
+- **Besoin en trois phrases** : Un thème du kit ne sait aujourd'hui ni flouter une surface, ni poser un fond décoré, un dégradé ou un reflet. L'utilisateur veut que le kit le permette de façon générique, désactivé par défaut, pour qu'un thème consommateur (Syndeo) en fasse un thème « verre ». La lisibilité doit être garantie : retour automatique au plein quand la personne ou le navigateur l'exige, et contrôle de contraste des couleurs transparentes, au build comme à l'exécution.
+- **Décisions de l'utilisateur** (2026-12-08) :
+  1. Contenu : le niveau 2 (matière des surfaces, fond, dégradés, reflets de bord). Images et textures : **reportées à un second lot** (décision 8).
   2. Surfaces : trois familles réglées chacune à part, opaques par défaut : **cadre** (en-tête, menu, barres), **contenus** (cartes, tableaux, fil), **couches** (menus déroulants, fenêtres, tiroirs).
   3. Lisibilité : retour automatique au plein (demande de moins de transparence, contraste élevé, navigateur sans flou), et contrôle de contraste des couleurs transparentes posées sur le fond du thème.
-  4. Règle de `DESIGN.md` « aucun flou d'arrière-plan » : plat par défaut, flou permis à un thème qui le déclare et passe le contrôle de contraste.
+  4. `DESIGN.md` : plat par défaut ; flou permis à un thème qui le déclare et passe le contrôle de contraste.
   5. Dégradés : fond, surfaces des trois familles et bouton d'action principale ; pastilles et badges restent pleins.
-  6. Textures : image fournie par le thème ; le kit n'en livre aucune.
-  7. Syndeo : la maquette aura les deux thèmes (plat et verre) ; le choix pour le produit se fera après comparaison (hors de cette spec).
+  6. Textures fournies par le thème, aucune livrée par le kit : sans objet dans ce lot (décision 8).
+  7. Syndeo : la maquette aura deux thèmes (plat et verre), le choix pour le produit se fera après comparaison (Syndeo, D441 ; hors de cette spec).
+  8. Images et textures reportées à un second lot (sur proposition des relecteurs : aucun consommateur dans ce lot, et deux points de sécurité bloquants).
+  9. Reflet de bord gardé, dessiné en fine couche de dégradé, désactivé par défaut.
+  10. Retour au plein aussi sous « Augmenter le contraste » (`prefers-contrast: more`), le fond décoratif restant.
+  11. Un thème chargé à l'exécution dont le contraste échoue est **refusé**, comme à la compilation (aujourd'hui il est seulement signalé). Vérifié : ni copro-ticket ni la maquette Syndeo ne chargent de thème à l'exécution.
+- **Ce que l'utilisateur a vu** : captures des vraies vues de la maquette Syndeo en trois rendus (opaque, verre dépoli, verre liquide), puis sur un fond doux à sa demande (« il faudrait autre chose de moins agressif, doux ») : canvas « Essais de verre », https://claude.ai/artifact/5VHduZqNgaCZ9Hc3ZQ5Qce. Le choix pour le produit Syndeo n'est pas fait (décision 7).
 - **Taille** : Fonctionnalité
-- **Jalon** : thèmes du kit, contrat public des tokens. **Laissé à un autre jalon** : le thème verre de Syndeo et ses captures (dépôt syndeo, après fusion de cette spec) ; la réfraction façon « liquid glass » (déformation par filtre SVG), hors cible navigateurs (§ 3).
+- **Jalon** : thèmes du kit, contrat public des tokens. **Laissé à un autre jalon** : images et textures (second lot du kit) ; thème verre de Syndeo et ses captures (dépôt syndeo, après fusion) ; réfraction « liquid glass » par filtre SVG (hors cible navigateurs) ; édition de ces tokens dans le Theme builder.
 - **Angles ouverts** :
   - [x] Architecture : nouveau groupe de tokens (contrat public), nouveaux types de valeur, émission CSS au build et à l'exécution, contrôle de contraste.
-  - [x] Écran : tous les composants à surface lisent les nouveaux tokens ; aucun changement visible avec les thèmes actuels.
-  - [x] Sécurité et données : les textures et images de fond introduisent des adresses d'image dans une feuille de style, ce que la validation des thèmes à l'exécution interdit aujourd'hui (`url(` refusé, `packages/tokens/theme/values.js`).
+  - [x] Écran : les composants à surface lisent les nouveaux tokens ; aucun changement visible avec les thèmes actuels.
+  - [x] Sécurité et données : nouvelles grammaires réinjectées dans une feuille de style ; thèmes enregistrés à l'exécution. Sans image dans ce lot : aucune adresse dans une feuille.
 
 ## 1. Contexte et problème
 Vérifié dans le code (2026-12-08, `main` à `4362f6f`) :
-- Les tokens `sys` couvrent couleur, état, police, espace, arrondi, contrôle, ombre, durée, courbe, plan, taille d'icône, anneau de focus, graphique, bordure, mouvement (`packages/tokens/src/sys/default.tokens.json`). Aucun ne porte de flou, de dégradé ni d'image.
-- Aucun composant n'emploie `backdrop-filter`.
+- Les tokens `sys` couvrent couleur, état, police, espace, arrondi, contrôle, ombre, durée, courbe, plan, taille d'icône, anneau de focus, graphique, bordure, mouvement (`packages/tokens/src/sys/default.tokens.json`). Aucun ne porte de flou ni de dégradé ; aucun composant n'emploie `backdrop-filter`.
 - `DESIGN.md` : « aucune ombre colorée, aucun flou d'arrière-plan ».
-- Le contrôle de contraste ignore toute paire dont une couleur est transparente (`theme/contrast.js`, `parseColor` renvoie `null` si alpha < 1 ; `theme/check-contrast.js` saute la paire).
-- La validation des valeurs d'un thème refuse `url(` et toute fonction hors liste (`theme/values.js`).
-- Les composants lisent leur fond d'un token de composant ou d'un `sys.color.surface*` (carte : `card.background` ; cadre : `shell.header-background`, `shell.nav-background`, `shell.content-background`) ; les champs de saisie lisent `--lc-input-background` puis `surface-raised`.
+- Le contrôle de contraste ignore toute paire dont une couleur est transparente (`theme/contrast.js`, `theme/check-contrast.js`) ; à l'exécution, un échec est signalé, pas refusé.
+- La validation des valeurs n'a pas de bornes numériques (`theme/values.js` : `DIMENSION`, `NUMBER`) ; `isSafeCssValue` n'est appliqué qu'à l'exécution (`theme/resolve.js`).
+- Le cadre n'a pas une seule couleur : en-tête `surface-raised` (`tokens/src/components/shell.tokens.json`), menu, volet et barre du bas `surface` (`app-shell.component.css`, `app-tabbar.component.css`) ; contenus et couches sont tous sur `surface-raised`.
+- Les composants peignent leur fond par un raccourci `background:` sur l'hôte et leurs propres ombres (`card.component.css`, `dialog.component.css`, `.lc-menu-panel` de `ui-angular.css`) ; il n'y a pas de `@layer` dans le dépôt.
+- La zone de contenu de `lc-app-shell` (`.lc-shell__main`) est peinte en `surface-sunken` opaque, par-dessus l'hôte.
 
-Un essai sur captures (feuille ajoutée à la capture seulement, rien de changé dans le kit) a montré que rendre `surface*` transparent suffit visuellement, mais rend aussi transparents les champs de saisie, les pastilles et les panneaux, ce qui n'est pas voulu : il faut une matière par famille de surfaces, pas des couleurs `sys` transparentes.
+Un essai sur captures (feuille ajoutée à la capture seulement) a montré que rendre `surface*` transparent rend aussi transparents les champs, pastilles et panneaux : il faut une matière par famille, pas des couleurs `sys` transparentes.
 
-État des navigateurs (vérifié dans `web-features` 3.49.0, 2026-12-08) : `backdrop-filter` Baseline 2024 (16 sept. 2024 ; Chrome 76, Firefox 103, Safari 18) ; syntaxe de couleur relative Baseline 2024 (même date) ; `color-mix()` Baseline 2023 ; `forced-colors` Baseline (2022) ; `prefers-reduced-transparency` **hors Baseline** (Chrome et Edge 118 seulement).
+Navigateurs (vérifié dans `web-features` 3.49.0, 2026-12-08) : `backdrop-filter` Baseline 2024 (16 sept. 2024 ; Chrome 76, Firefox 103, Safari 18) ; `color-mix()` Baseline 2023 ; `forced-colors` Baseline ; `prefers-reduced-transparency` hors Baseline (Chrome, Edge 118). Outillage vérifié : Playwright 1.65 émule `forcedColors`, `contrast`, `media: print` ; `prefers-reduced-transparency` s'émule sous Chromium par le protocole DevTools (`Emulation.setEmulatedMedia`, essai du 2026-12-08 : `matchMedia` vrai, règle appliquée). WebKit n'est pas installé sur le poste de la session : les preuves WebKit y seront « non lancées ».
 
 ## 2. Objectifs
-- O1 : un thème peut donner à chacune des trois familles (cadre, contenus, couches) une matière : couleur transparente, flou, saturation, dégradé, texture, reflet de bord.
-- O2 : un thème peut poser un décor de fond de l'application : couleur, dégradé, image, texture.
+- O1 : un thème peut donner à chacune des trois familles une matière : teinte (transparente ou non), flou et saturation de l'arrière-plan, dégradé, reflet de bord.
+- O2 : un thème peut poser un décor de fond de l'application : couleur et dégradés.
 - O3 : un thème peut mettre un dégradé sur le bouton d'action principale.
-- O4 : sans réglage, tout reste exactement comme aujourd'hui (thèmes du kit, de copro-ticket et de Syndeo).
-- O5 : la lisibilité est garantie : retour automatique au plein dans les cas décidés, contrôle de contraste des couleurs transparentes et des dégradés.
-- O6 : aucune adresse d'image libre dans un thème ; seules des images déclarées par le code de l'application sont admises.
+- O4 : sans réglage, rien ne change (thèmes du kit, de copro-ticket et de Syndeo).
+- O5 : la lisibilité est garantie : retour automatique au plein dans les cas décidés ; contrôle de contraste des couleurs transparentes et des dégradés ; refus d'un thème illisible, au build comme à l'exécution.
 
 ## 3. Hors périmètre (non-objectifs)
-- Réfraction façon « liquid glass » (déformation du fond par filtre SVG dans `backdrop-filter: url()`) : marche sous Chromium seulement, hors Baseline ; aucune exigence.
-- Formes irrégulières, découpes, bordures en image (niveau 3 : redessin des composants).
-- Textures ou dégradés sur les pastilles, badges, interrupteurs, champs de saisie et boutons autres que l'action principale.
-- Images livrées par le kit (aucun motif, aucune photo).
-- Animation du décor (fond qui bouge).
-- Édition des nouveaux tokens dans le Theme builder : il les affiche en lecture seule dans cette version (§ 5.4) `[proposition]`.
-- Le thème verre de Syndeo (dépôt syndeo, après cette spec).
+- Images et textures (types `image`, registre d'images, fichiers au build) : second lot.
+- Réfraction « liquid glass » (filtre SVG dans `backdrop-filter: url()`), Chromium seul.
+- Formes irrégulières, découpes, bordures en image (niveau 3).
+- Dégradés ou matière sur pastilles, badges, interrupteurs, champs, boutons autres que l'action principale, infobulles et toasts.
+- Animation du décor ou du flou.
+- Édition de ces tokens dans le Theme builder (il ne les affiche pas dans ce lot).
+- Le thème verre de Syndeo (dépôt syndeo).
 
 ## 4. Utilisateurs et cas d'usage
-**Utilisateur principal** : le développeur d'une application consommatrice qui écrit son thème (fichier `*.tokens.json` compilé par `lc-tokens`, ou thème enregistré à l'exécution). Il connaît les tokens `sys` et les couleurs ; il ne connaît pas forcément les règles de contraste des couleurs transparentes. L'utilisateur final (gestionnaire, copropriétaire) voit le résultat sans rien régler.
+**Utilisateur principal** : le développeur d'une application consommatrice qui écrit son thème (`*.tokens.json` compilé par `lc-tokens`, ou thème enregistré à l'exécution). Il connaît les tokens `sys` ; il ne connaît pas forcément le contraste des couleurs transparentes. L'utilisateur final voit le résultat sans rien régler.
 
 | Acteur | Cas d'usage | Résultat attendu |
 |---|---|---|
-| Développeur d'application | Écrit un thème verre : fond en taches floues, cadre et couches transparents et floutés, contenus un peu plus opaques | Compilation réussie si le contraste passe ; refus nommant chaque paire en échec sinon |
-| Développeur d'application | Ajoute une texture de grain fournie par l'application | L'image est déclarée dans le code de l'application, le thème la nomme ; une adresse écrite dans le thème est refusée |
-| Personne qui a demandé moins de transparence à son système (Chrome, Edge) | Ouvre l'application | Toutes les surfaces sont pleines, sans flou |
-| Personne en contraste élevé (Windows) | Ouvre l'application | Surfaces pleines, couleurs du système, aucun décor |
-| Personne sur un navigateur sans flou | Ouvre l'application | Surfaces pleines (couleur de repli), décor de fond gardé |
-| Application existante (copro-ticket, Syndeo plat) | Met à jour le kit | Aucun changement visible |
+| Développeur d'application | Écrit un thème verre : fond en taches (dégradés radiaux), cadre et couches transparents et floutés, contenus plus opaques | Compilation réussie si le contraste passe ; refus nommant chaque paire, échantillon et ratio sinon |
+| Application qui enregistre un thème à l'exécution | Thème illisible | Thème refusé, non appliqué, issues rendues |
+| Personne qui demande moins de transparence (Chrome, Edge) ou « Augmenter le contraste » | Ouvre l'application | Surfaces pleines, sans flou ; décor gardé |
+| Personne en contraste élevé (Windows) | Ouvre l'application | Aucun flou, aucun dégradé, aucun décor : couleurs du système |
+| Personne sur un navigateur sans flou | Ouvre l'application | Surfaces pleines (couleur de repli), décor gardé |
+| Impression | Imprime une page | Surfaces pleines, sans flou ni dégradé `[proposition]` |
+| Application existante | Met à jour le kit | Aucun changement visible |
 
 ## 5. Solution proposée
 ### 5.1 Vue d'ensemble de l'architecture
-Trois couches, comme aujourd'hui, plus deux groupes `sys` nouveaux :
+1. **Tokens** (`packages/tokens`) : groupes `sys.material.<chrome|content|layer|action>` et `sys.decor` (§ 5.2). Les tokens de composant existants (fonds du cadre, de la carte, du dialogue…) **référencent** par défaut la teinte de leur famille ; leurs valeurs par défaut restent celles d'aujourd'hui. Les surcharges des applications (variables de composant posées par copro-ticket et Syndeo à une spécificité supérieure à `:root`) continuent de gagner.
+2. **Cœur de thème** (`packages/tokens/theme`, partagé par `lc-tokens` et le navigateur) : grammaires et bornes ; calcul des **couleurs de repli opaques** (`fillSolid`, une seule fonction appelée par le build et l'exécution) ; calcul des **couches** de chaque famille (reflet puis dégradé, ou `none`) ; émission, **dans le sélecteur du thème lui-même**, des blocs de repli pour les seules familles transparentes ; contrôle de contraste avec composition de l'alpha ; refus à l'exécution.
+3. **Composants** (`packages/angular`) : une seule règle partagée dans `styles/ui-angular.css`. Les surfaces sont désignées par des listes `:is()` de classes d'hôte stables (`lc-card`, `lc-dialog`…) et, pour les éléments intérieurs, par l'attribut `data-lc-material` posé dans le gabarit. La règle ne pose que `backdrop-filter` et `background-image` (spécificité doublée), jamais `background-color` ni `box-shadow` : chaque composant garde sa teinte et ses ombres. `lc-app-shell` peint le décor.
 
-1. **Tokens** (`packages/tokens`) : groupes `sys.material.<famille>` et `sys.decor`, token de composant `button.primary-fill-image`. Valeurs par défaut neutres (aucun effet). Deux nouveaux types de valeur : `gradient` et `image` (§ 5.2).
-2. **Cœur de thème** (`packages/tokens/theme`, sans Angular, partagé par `lc-tokens` et le navigateur) : validation des nouveaux types, résolution, **couleurs de repli opaques calculées** (une couleur transparente d'une surface est composée sur le fond du thème), émission des blocs de repli (§ 5.3), contrôle de contraste avec composition de l'alpha.
-3. **Composants** (`packages/angular`) : chaque surface d'une famille applique la matière de sa famille par une même règle partagée de la feuille globale (`styles/ui-angular.css`), attribut d'hôte `data-lc-material="chrome|content|layer"` ; `lc-app-shell` porte le décor. Le reste (champs, pastilles…) n'est pas touché.
+Pour remplacer le mécanisme (filtre SVG plus tard) : la règle partagée et la grammaire de `backdrop`. Pour ajouter un composant à une famille : sa classe dans une liste et la référence de son token de fond. Pour ajouter une famille : `theme-data.mjs` (`GROUP_BY_ROOT`), `sys/default.tokens.json`, `sys/dark.tokens.json`, `ui-angular.css`, `data.generated.js` régénéré.
 
-Sens des dépendances inchangé : composants → variables CSS → tokens. Pour remplacer le mécanisme (par exemple passer au filtre SVG plus tard), seule la règle partagée change ; les composants ne portent que l'attribut.
+**Inventaire** (vérifié dans le CSS par `architect`, 2026-12-08) :
 
-Familles et composants (inventaire tiré des feuilles qui lisent `surface*`, à confirmer à l'implémentation, écart noté en § 13) :
+| Famille | Surfaces | Teinte par défaut |
+|---|---|---|
+| Cadre, en-tête (`chrome.header-fill`) | en-tête de `lc-app-shell` ; barre de page (`lcPageHeader`), qui lit `shell.header-background` | `surface-raised` |
+| Cadre, barres (`chrome.bar-fill`) | menu latéral, volet (`aside`), barre du bas (`lc-app-tabbar`) | `surface` |
+| Contenus (`content.fill`) | `lc-card`, `lc-kpi-card`, conteneur de `lc-data-table`, `.lc-table__scroll` (cellules transparentes sauf cellules collantes), `.lc-message-thread__log`, `lc-choice-card` | `surface-raised` |
+| Couches (`layer.fill`) | `lc-dialog`, `lc-sheet`, tiroir, `.lc-menu-panel`, `.lc-combobox-panel`, `lc-calendar`, `lc-toggletip` (flèche comprise), panneau de filtre de colonne | `surface-raised` |
+| Action (`action.fill-image`) | `button[lcButton]` `themeColor="primary"`, remplissage plein | dégradé `none` |
 
-| Famille | Composants |
-|---|---|
-| Cadre (`chrome`) | `lc-app-shell` : en-tête, menu latéral, barre de page, barre du bas (`app-tabbar`) |
-| Contenus (`content`) | `lc-card`, `lc-kpi-card`, `lc-table` et `lc-data-table` (conteneur, cartes du mode téléphone), `lc-message-thread` (zone), `lc-chart` (cadre), `lc-activity-feed`, `lc-choice-card`, `lc-timeline-bar` |
-| Couches (`layer`) | `lc-dialog`, `lc-sheet`, tiroir (`drawer`), `lc-menu`, panneau de `lc-combobox`, calendrier de `lc-date-input`, `lc-toggletip`, `lc-toast`, panneau de filtre de colonne |
+**Toujours pleins**, quel que soit le thème : champs et leur cadre, pastilles, `lc-badge`, interrupteur, contrôle segmenté, pistes de `progress-bar` et `skeleton`, filets, anneau de focus, entrée de navigation active, `lc-toast`, infobulle, et les **éléments collants** sous lesquels du texte défile (en-tête et titre du tableau, en-tête et pied collants du dialogue, barre collante du fil) qui prennent la couleur de repli opaque de leur famille.
+
+**Zone de contenu** : `shell.content-background` garde `surface-sunken` par défaut ; un thème verre la met à `transparent` pour laisser voir le décor (documenté).
 
 ### 5.2 Modèle de données (tokens)
-Nouveaux tokens `sys` (noms `[proposition : noms]`, contrat public une fois validés) :
+`[proposition : noms]` ; contrat public une fois validés. `<f>` ∈ `chrome`, `content`, `layer`.
 
-| Token | Type | Défaut (thème clair) | Bornes | Rôle |
+| Token | Type | Défaut | Bornes | Rôle |
 |---|---|---|---|---|
-| `sys.material.<f>.fill` | color | couleur actuelle de la famille (cadre : `surface-raised` pour l'en-tête, `surface` pour le menu, via les tokens `shell.*` existants ; contenus et couches : `surface-raised`) | alpha 0,1 à 1 | teinte de la matière |
-| `sys.material.<f>.fill-image` | gradient | `none` | § types | dégradé posé sur la teinte |
-| `sys.material.<f>.blur` | dimension (px) | `0` | 0 à 40 px | flou de ce qui est derrière |
-| `sys.material.<f>.saturate` | number | `1` | 1 à 2 | saturation de ce qui est derrière |
-| `sys.material.<f>.edge` | shadow (couches `inset` seulement) | `none` | 1 à 3 couches | reflet de bord |
-| `sys.material.<f>.texture` | image | `none` | nom déclaré | motif répété sur la surface |
-| `sys.material.<f>.texture-opacity` | number | `0` | 0 à 0,2 `[proposition : plafond]` | intensité du motif |
-| `sys.material.<f>.texture-size` | dimension | `256px` | 16 à 1024 px | taille d'un carreau du motif |
-| `sys.decor.background-image` | gradient ou image | `none` | § types | fond de l'application, sous `sys.color.background` |
-| `sys.decor.texture`, `texture-opacity`, `texture-size` | comme ci-dessus | `none`, `0`, `256px` | idem | motif sur le fond |
-| `sys.decor.contrast-sample-1` à `-4` | color (opaque) | `{sys.color.background}` | opaques | couleurs les plus claires et les plus sombres du fond, déclarées par le thème, pour le contrôle de contraste |
-| `button.primary-fill-image` | gradient | `none` | § types | dégradé du bouton d'action principale (remplissage plein) |
+| `sys.material.chrome.header-fill` | color | `{sys.color.surface-raised}` | alpha ≥ 0,6 `[proposition]` | teinte de l'en-tête et de la barre de page |
+| `sys.material.chrome.bar-fill` | color | `{sys.color.surface}` | alpha ≥ 0,6 `[proposition]` | teinte du menu, du volet, de la barre du bas |
+| `sys.material.content.fill` | color | `{sys.color.surface-raised}` | alpha ≥ 0,4 `[proposition]` | teinte des contenus |
+| `sys.material.layer.fill` | color | `{sys.color.surface-raised}` | alpha ≥ 0,8 `[proposition]` | teinte des couches |
+| `sys.material.<f>.backdrop` | backdrop | `none` | `none`, ou `blur(Npx)` N de 1 à 40, suivi ou non de `saturate(S)` S de 1 à 2 | flou et saturation de l'arrière-plan |
+| `sys.material.<f>.fill-image` | gradient | `none` | grammaire ci-dessous | dégradé posé sur la teinte |
+| `sys.material.<f>.edge` | color | `transparent` | couleur | reflet de bord : ligne de 1 px en haut, dessinée en couche de dégradé |
+| `sys.material.action.fill-image` | gradient | `none` | grammaire | dégradé du bouton d'action principale ; `button.tokens.json` le référence |
+| `sys.decor.background-image` | gradient | `none` | grammaire | fond de l'application, au-dessus de `sys.color.background` |
 
-`<f>` ∈ `chrome`, `content`, `layer`. Les tokens `shell.header-background`, `shell.nav-background`, `card.background` et les autres fonds de composants d'une famille **gardent leur nom** et prennent par défaut la valeur `fill` de leur famille quand ils n'ont pas de valeur propre : les thèmes existants qui les règlent ne changent pas.
+Les tokens de composant (`shell.header-background`, `shell.nav-background`, `card.background`, etc.) prennent pour valeur par défaut la référence au token de leur famille ; leur nom ne change pas.
 
-**Types nouveaux** (listes blanches, mêmes garde-fous que `values.js` : longueur bornée, aucun `;{}<>\`, aucun commentaire, aucun `@import`) :
-- `gradient` : `none`, ou `linear-gradient(` angle en `deg` facultatif, puis 2 à 8 arrêts `couleur [position en %]` `)`, ou `radial-gradient(` `circle|ellipse` facultatif `at X% Y%` facultatif, 2 à 8 arrêts `)`. Couleurs : la grammaire `COLOR` existante. Rien d'autre (pas de `var()`, pas de `url(`, pas de `conic-gradient`, pas de répétition) `[proposition : grammaire]`.
-- `image` : `none`, ou `asset(<nom>)` où `<nom>` respecte `^[a-z][a-z0-9-]{0,39}$` et désigne une image **déclarée par le code de l'application** (§ 5.3). Jamais une adresse.
+**Types nouveaux** (chaînes, comme `shadow` ; en DTCG, `gradient` désigne un tableau d'arrêts : écart écrit dans l'ADR) :
+- `backdrop` : motif fermé ci-dessus, espaces simples uniquement.
+- `gradient` : `none`, ou une liste de **1 à 6** dégradés séparés par `, ` ; chacun `linear-gradient(` angle facultatif (`-?\d{1,3}deg`) puis 2 à 8 arrêts `)`, ou `radial-gradient(` `circle|ellipse` facultatif, `at X% Y%` facultatif, 2 à 8 arrêts `)`. Arrêt : couleur de la grammaire `COLOR`, position facultative `\d{1,3}(\.\d{1,2})?%` (0 à 100). Espaces simples uniquement (pas `\s`). `FORBIDDEN` appliqué avant le motif. Rien d'autre : pas de `url(`, `var(`, `env(`, `attr(`, `conic-`, `repeating-`. Longueur maximale propre au type : 1 200 caractères `[proposition]`.
+- Bornes numériques : métadonnées `min`/`max` dans le schéma généré, appliquées par `validate.js`, au build comme à l'exécution.
 
-**Couleurs de repli** : pour chaque `fill` d'alpha < 1, le cœur calcule une couleur opaque = `fill` composée sur `sys.color.background` (formule de composition « source sur fond », canaux sRGB). Émise en variable `--lc-sys-material-<f>-fill-solid`. Même calcul pour les fonds de composants d'une famille qui sont transparents.
+**Variables dérivées** émises par le cœur (build et exécution, même fonction) :
+- `--lc-sys-material-<teinte>-solid` : pour chaque teinte d'alpha < 1, la teinte composée sur `sys.color.background` (« source sur fond », canaux sRGB, arrondi à l'entier) ; égale à la teinte quand l'alpha vaut 1.
+- `--lc-sys-material-<f>-layers` : `linear-gradient(<edge> 0 1px, transparent 1px)` si `edge` n'est pas `transparent`, puis `fill-image` si ce n'est pas `none` ; `none` si les deux sont absents.
 
 ### 5.3 API / interfaces
-**Variables CSS** (préfixe `--lc-sys-`) : une par token, plus `-fill-solid` par famille. Règle partagée (feuille globale) :
-
+**Règle partagée** (`styles/ui-angular.css`, forme `[proposition]`, principe fixé) :
 ```css
-[data-lc-material] {
-  background-color: var(--_lc-fill);
-  background-image: var(--_lc-texture-layer, none), var(--_lc-fill-image, none);
-  backdrop-filter: blur(var(--_lc-blur)) saturate(var(--_lc-saturate));
-  box-shadow: var(--_lc-edge, none), var(--_lc-own-shadow, none);
+:is(.lc-card, .lc-kpi-card, …, [data-lc-material="content"]):is(.lc-card, .lc-kpi-card, …, [data-lc-material="content"]) {
+  backdrop-filter: var(--lc-sys-material-content-backdrop);
+  background-image: var(--lc-sys-material-content-layers);
 }
-@supports not (backdrop-filter: blur(1px)) { /* fill → fill-solid, pas de flou */ }
-@media (prefers-reduced-transparency: reduce), print { /* fill → fill-solid, pas de flou, pas de texture */ }
-@media (forced-colors: active) { /* aucune matière, aucun décor : couleurs du système */ }
+/* idem chrome (en-tête, barres), layer */
+:is(<toutes familles>) :is(<toutes familles>) { backdrop-filter: none; } /* imbriqué : pas de second flou */
+@media (forced-colors: active) { :is(<toutes familles>, .lc-app-shell) { backdrop-filter: none; background-image: none; } }
 ```
-`[proposition : forme exacte]` ; le principe est fixé : une seule règle, trois cas de repli, et chaque composant ne fait que porter `data-lc-material` et lire sa propre couleur de fond (`--_lc-fill` = son token de fond, qui vaut par défaut le `fill` de sa famille). Quand `blur` vaut `0` et `fill-image`, `texture` et `edge` valent `none`, la règle n'émet aucun `backdrop-filter` (`none`) : rendu identique à aujourd'hui.
+Avec les défauts, `backdrop` et `layers` valent `none` : aucun contexte d'empilement, aucun bloc conteneur nouveau, rendu identique.
 
-**Repli quand il n'y a pas de flou mais une couleur transparente** : si un thème met un `fill` transparent avec `blur: 0`, la surface reste transparente (choix du thème). Le contrôle de contraste la teste quand même sur les échantillons de fond.
-
-**Images déclarées** (`@lionelcointot/ui-angular`) :
-```ts
-provideLcThemeAssets({ grain: '/assets/theme/grain.png', 'fond-taches': '/assets/theme/fond.webp' })
+**Replis** : émis par le cœur, **dans le sélecteur du thème** (pas sur `:root`), **seulement pour les familles dont la teinte est transparente** :
+```css
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
+  <sélecteur du thème> { --lc-sys-material-content-fill: <solid>; --lc-sys-material-content-backdrop: none; --lc-sys-material-content-layers: none; }
+}
+@supports not (backdrop-filter: blur(1px)) { <sélecteur du thème> { …-fill: <solid>; } }
 ```
-Adresse admise : chemin relatif à l'application (`/` ou `./`, sans `..`, sans `//`), ou `data:image/(png|webp|avif|svg+xml);base64,…` ; toute autre (http, https, autre origine) est refusée en développement (avertissement `isDevMode()`) et ignorée (le token vaut alors `none`). Côté `lc-tokens build`, un thème fichier peut déclarer ses images dans une clé `$assets` (`{ "grain": "./grain.png" }`, chemin relatif au fichier du thème, même règle) ; la compilation les écrit dans la feuille comme adresse relative ou `data:` `[proposition : copie ou intégration]`. Un thème enregistré à l'exécution (`registerThemes`, Theme builder) ne peut **que** nommer une image déjà déclarée : sa validation refuse tout `url(` comme aujourd'hui.
+Le décor reste sous ces replis (décision 10), sauf `forced-colors` et l'impression `[proposition]`. Une teinte transparente posée volontairement par une application sur une variable de composant (Syndeo : barre de page `transparent`) n'est pas touchée.
 
-**Contrôle de contraste** (`checkContrast`, CLI `lc-tokens check`) :
-- une couleur transparente est composée sur chacun des 4 échantillons de fond (`contrast-sample-*`) ; chaque paire est testée sur chaque échantillon, le pire ratio compte ;
-- un dégradé (`fill-image`, `background-image`, `button.primary-fill-image`) : chaque arrêt est composé de la même façon et testé ;
-- nouvelles paires contrôlées : `on-surface`, `on-surface-muted` sur le `fill` de chaque famille ; `on-primary` sur chaque arrêt de `button.primary-fill-image` ; seuils inchangés (4,5:1 texte) ;
-- la couleur de repli opaque est aussi testée ;
-- une texture n'est pas analysable : son intensité est plafonnée (§ 5.2) `[proposition]`.
-- Code d'issue nouveau : `contrast-translucent` (paire, échantillon, ratio). Un thème en échec est refusé par `lc-tokens build` et signalé par `registerThemes` (même comportement qu'aujourd'hui pour les paires opaques).
+**Décor** : `lc-app-shell` peint `background-color: var(--lc-sys-color-background)` et `background-image: var(--lc-sys-decor-background-image)` sur une couche fixe derrière son contenu (pseudo-élément `position: fixed; inset: 0; z-index: -1; pointer-events: none`, pas `background-attachment: fixed`) `[proposition : forme]`. Aucun élément ajouté au DOM.
+
+**Contrôle de contraste** (`checkContrast`, CLI `lc-tokens check`, `registerThemes`) :
+- **Échantillons de fond** dérivés, non déclarés : `sys.color.background`, et chaque arrêt de `decor.background-image` composé sur `sys.color.background`.
+- Une teinte transparente est composée sur chaque échantillon ; le pire ratio compte. Un dégradé de surface : chaque arrêt composé sur la teinte composée.
+- Paires nouvelles (seuils WCAG 2.2 inchangés) :
+  - texte : `on-surface`, `on-surface-muted` sur `content.fill`, `layer.fill`, `chrome.bar-fill` ; pour l'en-tête, les paires de `shellHeaderPairs` (`shell.header-color`) sur `chrome.header-fill` ; `on-surface`, `on-surface-muted` directement sur chaque échantillon (titre et texte posés sur le décor) ; `on-primary` sur chaque arrêt de `action.fill-image` (4,5:1) ;
+  - non textuel (3:1) : `border-strong` et `focus-ring` sur chaque teinte composée ;
+  - pire cas des surfaces qui flottent sur du contenu : `chrome.*` et `layer.fill` composés sur `on-surface` (texte qui défile dessous), avec `on-surface` dessus ;
+  - empilement : `content.fill` composé sur `layer.fill` composé sur chaque échantillon ;
+  - couleurs de repli `-solid` testées comme des teintes opaques.
+- Issue nouvelle : `contrast-translucent` (paire, échantillon, ratio, seuil).
+- **Refus** : `lc-tokens build` et `check` échouent (code de sortie non nul) ; `registerThemes` refuse le thème (non appliqué, issues rendues), pour toute paire en échec, transparente ou non (décision 11).
+- `isSafeCssValue` est appliqué aussi au build (parité).
+
+**Mouvement** : `backdrop-filter`, les teintes et le décor ne sont jamais animés ; l'ouverture d'une couche reste en opacité et transformation. Pendant son animation d'entrée, une couche animée en opacité ne floute pas encore (limite du navigateur) : la matière est posée sur l'élément animé lui-même `[proposition]`, sinon la limite est documentée (§ 6).
 
 ### 5.4 Interface utilisateur
-**Pas d'impact visible avec les thèmes existants** (O4, prouvé par CA-1). Avec un thème qui l'active :
-- Direction : choisie par l'utilisateur le 2026-12-08 sur captures (canvas « Essais de verre », https://claude.ai/artifact/5VHduZqNgaCZ9Hc3ZQ5Qce) : verre dépoli sur fond doux (taches pâles et floues).
-- Storybook : un thème de démonstration « Verre » (fond doux généré en dégradés, pas d'image) dans le sélecteur de thème de Storybook, et une page « Thèmes / Effets et décor » qui montre les trois familles et le bouton principal, en clair et en sombre.
-- Theme builder : les nouveaux tokens apparaissent en lecture seule dans un groupe « Effets et décor » `[proposition]` ; l'édition viendra si un consommateur la demande.
-- Accessibilité : le décor et la texture sont posés par CSS (pas d'élément lu par le lecteur d'écran) et ne captent pas le pointeur ; l'anneau de focus et les filets restent opaques.
-- Brief `ui-ux-designer` : à faire en relecture (§ 13).
+- **Aucun impact visible avec les thèmes existants** (O4, CA-1, CA-2).
+- **Thème de démonstration « Verre »** (clair et sombre), fichier `packages/tokens/test-fixtures/verre.tokens.json` `[proposition : chemin]` : fond doux en dégradés radiaux, cadre et couches floutés, contenus plus opaques, reflet sur le cadre et les couches seulement. Il sert de témoin aux tests et de référence pour Syndeo.
+- **Page Storybook de test** « Thèmes / Effets et décor » : témoin (thème par défaut) puis « Verre » clair et sombre ; les trois familles (en-tête et menu ; carte, KPI, tableau avec en-tête collant, ligne survolée et sélectionnée ; dialogue, menu, combobox) ; les éléments toujours pleins à côté (champs au repos, au focus, en erreur ; badges ; interrupteur ; bouton principal ; toast ; infobulle) ; une carte dans un dialogue ; un tableau qui défile sous son en-tête collant. Elle sert de page de référence aux tests en navigateur.
+- **États** sur une surface transparente : survol et sélection en surcouche (`color-mix` sur `currentColor` ou `primary` à faible taux, déjà le cas du tableau), jamais par changement de teinte ; sélection marquée aussi par le filet de 2 px.
+- **Reflet** : une ligne de 1 px en haut ; le thème « Verre » ne le met pas sur les contenus.
+- **Accessibilité** : décor posé par CSS, ne capte pas le pointeur, aucun élément lu ; anneau de focus et filets opaques et contrôlés à 3:1 sur la teinte composée.
+- **`DESIGN.md`**, règle réécrite (proposition de `ui-ux-designer`) : « **La règle du plat au repos.** Une ombre signale une couche, jamais une décoration ; aucune ombre colorée. Le kit est plat par défaut : aucun flou d'arrière-plan, aucun dégradé. Un thème peut déclarer une matière (verre) pour le cadre, les contenus ou les couches, à condition de passer le contrôle de contraste ; champs, pastilles, filets, anneau de focus et en-têtes collants restent pleins, et tout redevient plein sur demande de la personne. » Lignes à aligner : « ni un dégradé, une ombre décorative » (ajouter « hors thème qui le déclare ») ; le « papier chaud » reste la direction par défaut, le verre est une variante de thème.
 
 ## 6. Cas limites et gestion des erreurs
-- Surface d'une famille posée dans une autre surface floutée (carte dans un tiroir) : le navigateur ne floute que le contenu de la surface parente (« backdrop root ») ; rendu correct mais plus faible ; documenté, pas corrigé.
-- Thème qui met une couleur transparente sur un fond de composant hors famille (champ de saisie) : rien ne l'empêche (contrat actuel), mais le contrôle de contraste la compose aussi sur les échantillons.
-- `prefers-reduced-transparency` absent (Firefox, Safari) : la personne ne peut pas demander le plein par ce moyen ; repli écrit (ADR-0009) : rien de cassé, le verre reste, la lisibilité est garantie par le contrôle de contraste.
-- Image déclarée introuvable (404) : la surface garde sa couleur ; aucune erreur visible.
-- Nom d'image inconnu dans un thème : refus à la validation (`unknown-asset`), avertissement en développement à l'exécution.
-- Thème sombre : mêmes tokens dans `dark.tokens.json`, mêmes contrôles.
-- Impression : aucune matière, aucun décor.
+- **Surface dans une surface** : la surface imbriquée garde sa teinte mais pas de flou (règle partagée) ; le contraste est contrôlé sur l'empilement.
+- **Bloc conteneur** : une surface floutée devient le bloc conteneur de ses descendants `position: fixed` et crée un contexte d'empilement. Vérifié par `architect` : le voile du menu (`.lc-shell__backdrop`) est hors de l'en-tête, du menu et du volet ; le test CA-5 le contrôle.
+- **Couche animée** : pas de flou pendant l'entrée si la matière est sous un parent animé en opacité (§ 5.3).
+- **`surface-sunken`** (en-têtes de tableau, fil, KPI) : posé plein dans une carte de verre, il fait une plaque opaque ; c'est au thème de le rendre transparent s'il le veut ; non traité par le kit dans ce lot.
+- **Surcharges locales** : une variable de composant redéfinie par l'application (Syndeo re-scope `on-surface` et `surface-*` sous l'en-tête, `coque.css`) n'est ni contrôlée ni couverte par les replis, comme aujourd'hui.
+- **`prefers-reduced-transparency` absent** (Firefox, Safari) : la demande n'existe pas par ce moyen ; repli écrit (ADR-0009) : le verre reste et le contrôle de contraste garantit la lecture ; « Augmenter le contraste » (`prefers-contrast: more`, Baseline) couvre macOS et iOS.
+- **Thème sombre** : mêmes tokens dans `dark.tokens.json`, mêmes contrôles ; le thème « Verre » a ses taches sombres, donc ses propres échantillons.
+- **Saturation** : `saturate` au-dessus de 1,5 peut faire virer un décor sombre ; borne 2, le thème « Verre » sombre reste à 1,5 au plus `[proposition]`.
 
 ## 7. Sécurité, performance, observabilité
-- **Sécurité et données** (à compléter par `security-reviewer`) :
+- **Sécurité et données** (relu par `security-reviewer` le 2026-12-08) :
   - Aucune donnée personnelle.
-  - Injection CSS : valeurs nouvelles en listes blanches fermées (§ 5.2) ; `url(` toujours refusé dans un thème ; les adresses d'image viennent seulement du code de l'application ou du fichier de thème compilé.
-  - Fuite ou pistage par image distante : adresses d'une autre origine refusées.
-  - Politique de sécurité du contenu (CSP) : `img-src 'self' data:` suffit ; documenté dans le `README` des tokens.
-  - Cas d'abus retenus : thème à l'exécution qui glisse `url(https://…)` (CA-11) ; nom d'image forgé (CA-11) ; dégradé qui embarque `var(` ou `url(` (CA-10).
-- **Performance** : le flou coûte du calcul à chaque défilement. Bornes : flou plafonné à 40 px, un seul niveau de flou par surface. Mesure sur téléphone réel non automatisable : risque noté en § 12.
-- **Logs** : avertissements console en développement seulement (règle du kit).
+  - Injection CSS : grammaires fermées (§ 5.2), espaces simples, `FORBIDDEN` avant motif, longueur bornée, bornes numériques ; `isSafeCssValue` au build et à l'exécution. Aucune adresse dans une feuille dans ce lot (images reportées).
+  - Déni de service par thème partagé (flou 5000 px, teinte à alpha 0,01 rendant une confirmation illisible) : bornes refusées à la validation, contraste refusé à l'exécution.
+  - CSP : un thème à l'exécution est injecté dans un `<style>` (`theme.service.ts`), bloqué sous `style-src 'self'` sans nonce ni `unsafe-inline` ; limite préexistante, documentée dans le `README` des tokens.
+  - Cas d'abus retenus : dégradé avec `url(`, `URL(`, `u\72l(`, `var(`, `env(`, `attr(`, saut de ligne ou espace insécable (CA-13) ; bornes dépassées (CA-13) ; thème illisible à l'exécution (CA-12).
+- **Performance** : le flou coûte à chaque défilement. Mesures : un seul flou par pile (pas de flou imbriqué), flou plafonné à 40 px, rien d'animé. Coût sur téléphone ancien non mesurable automatiquement : risque (§ 12).
+- **Logs** : avertissements console en développement seulement.
 
 ## 8. Alternatives envisagées
 | Option | Avantages | Inconvénients | Retenue ? |
 |---|---|---|---|
-| A. Couleurs `sys.color.surface*` transparentes, flou posé à la main par l'application | Rien à changer dans le kit | Champs, pastilles et panneaux deviennent transparents (vu sur captures) ; flou non générique ; aucun repli | Non |
-| B. Matière par famille, règle partagée, repli calculé (cette spec) | Générique, neutre par défaut, un seul endroit à changer | Nouveau contrat de tokens ; contrôle de contraste plus complexe | **Oui** |
-| C. Un token de matière par composant | Réglage très fin | Des dizaines de tokens, thèmes difficiles à écrire, cohérence non garantie | Non |
-| D. Feuille de style libre fournie par le thème (niveau 3) | Liberté totale | Pas de contrôle de contraste, risque d'injection, chaque thème reteste tout | Non |
+| A. Couleurs `sys.color.surface*` transparentes, flou posé par l'application | Rien à changer dans le kit | Champs, pastilles, panneaux transparents (vu sur captures) ; aucun repli ni contrôle | Non |
+| B. Matière par famille, règle partagée, repli calculé (cette spec) | Générique, neutre par défaut, un seul endroit à changer | Contrat de tokens élargi ; contrôle de contraste plus complexe | **Oui** |
+| C. Un token de matière par composant | Très fin | Des dizaines de tokens, cohérence non garantie | Non |
+| D. Feuille de style libre par thème (niveau 3) | Liberté totale | Ni contraste ni garde-fou d'injection | Non |
+| E. Attribut `data-lc-material` sur chaque hôte | Uniforme | ~20 gabarits modifiés ; les listes de classes stables suffisent | Non (attribut seulement sur les éléments intérieurs) |
+| F. Échantillons de fond déclarés par le thème | Simple | Contrôle sur parole, peut diverger du décor réel | Non (échantillons dérivés) |
 
 ## 9. Plan de test
-- Unitaires (`senior-developer`) : grammaire `gradient` et `image` (acceptés, refusés) ; composition alpha ; calcul des couleurs de repli ; émission CSS (build et exécution, parité) ; registre d'images.
-- Acceptation (`qa-engineer`, à partir des `CA-n`) : tests du cœur de thème (Node) ; tests en navigateur réel, Chromium et WebKit (Playwright, ADR-0009), sur une page Storybook avec le thème « Verre » : styles calculés, émulation `prefers-reduced-transparency` et `forced-colors` (Chromium).
-- Bout en bout : N/A (bibliothèque sans parcours) ; la maquette Syndeo servira de consommateur réel après fusion.
-- Architecture : test qui vérifie que tout composant de l'inventaire (§ 5.1) porte `data-lc-material` et qu'aucun composant n'écrit `backdrop-filter` en dehors de la règle partagée.
+- **Unitaires** (`senior-developer`) : grammaires et bornes ; `fillSolid` ; calcul de `layers` ; émission des replis ; contraste composé.
+- **Acceptation** (`qa-engineer`) :
+  - Node : `packages/tokens/theme/material.test.mjs` (CA-9, CA-13, CA-17), extension de `contrast.test.mjs` et `lib/theme-cli.test.mjs` (CA-10, CA-11), tests de l'exécution (CA-12).
+  - Statique : `tools/qa/effets-decor.static.test.mjs` (blocs de repli et `forced-colors`, CA-7, CA-18, CA-21).
+  - Navigateur : `tools/qa/effets-decor-browser.mjs` sur la page Storybook de test, Chromium et WebKit ; `prefers-reduced-transparency` par le protocole DevTools (Chromium) ; `contrast: 'more'`, `forcedColors: 'active'` et `media: 'print'` par Playwright. Sans WebKit sur le poste, ses preuves sont « non lancées », pas vertes. Suite ajoutée à `tools/qa/run.mjs`, `criteres.json` régénéré.
+- **Instantanés de non-régression** : pris sur `main` à `4362f6f` avant tout changement ; thèmes de copro-ticket (`harmonie-clair`, `harmonie-sombre`) et de Syndeo recopiés figés dans `packages/tokens/test-fixtures/`.
+- **Bout en bout** : N/A (bibliothèque) ; la maquette Syndeo sera le consommateur réel.
+- **Architecture** : CA-18.
 
 ## 10. Critères d'acceptation
-- [ ] CA-1 : avec les thèmes `default`, `dark` et les thèmes compilés de copro-ticket et de Syndeo, les variables CSS existantes ont les mêmes valeurs qu'avant, et sur la page de référence Storybook aucun élément n'a de `backdrop-filter` différent de `none` ni de `background-image` nouveau (Chromium et WebKit).
-- [ ] CA-2 : avec un thème qui règle `sys.material.content.blur` à `18px` et `saturate` à `1.5`, chaque composant de la famille « contenus » a `backdrop-filter: blur(18px) saturate(1.5)` calculé ; les composants des familles cadre et couches gardent `none`.
-- [ ] CA-3 : même preuve pour les familles cadre et couches, chacune isolée des deux autres.
-- [ ] CA-4 : avec les trois familles transparentes, les champs de saisie, pastilles, badges, interrupteurs et boutons autres que l'action principale gardent un fond opaque.
-- [ ] CA-5 : sous `prefers-reduced-transparency: reduce` (émulé, Chromium) et à l'impression, toute surface d'une famille a `backdrop-filter: none`, un fond égal à sa couleur de repli, et aucune texture.
-- [ ] CA-6 : sous `forced-colors: active` (émulé, Chromium), aucune surface n'a de flou, de dégradé ni de texture, et le fond de l'application n'a pas d'image.
-- [ ] CA-7 : la feuille globale contient le bloc `@supports not (backdrop-filter: …)` qui remplace chaque `fill` par sa couleur de repli (test statique de la feuille compilée).
-- [ ] CA-8 : la couleur de repli de `rgba(255,255,255,0.6)` sur `#eef1f4` vaut la composition attendue (valeur calculée par le test, à 1 unité près par canal) ; même calcul au build et à l'exécution.
-- [ ] CA-9 : `lc-tokens check` refuse un thème dont `on-surface-muted` sur le `fill` d'une famille composé sur un échantillon sombre passe sous 4,5:1, en nommant la paire, l'échantillon et le ratio (`contrast-translucent`) ; il accepte le thème de démonstration « Verre ».
-- [ ] CA-10 : la validation accepte les dégradés de la liste de référence du test et refuse : `url(`, `var(`, `conic-gradient`, plus de 8 arrêts, une couleur hors grammaire, un `;`.
-- [ ] CA-11 : un thème enregistré à l'exécution avec `asset(nom-inconnu)` ou une valeur contenant `url(` est refusé (`unknown-asset`, `invalid-value`) ; `provideLcThemeAssets` ignore une adresse `https://…` ou une autre origine et prévient en développement.
-- [ ] CA-12 : avec `sys.decor.background-image` réglé, l'élément racine de `lc-app-shell` a ce fond calculé, et la texture du décor est posée sans élément du DOM lu par le lecteur d'écran et sans capter le pointeur.
-- [ ] CA-13 : avec `button.primary-fill-image` réglé, `button[lcButton]` d'action principale en remplissage plein a ce `background-image` ; les autres boutons n'en ont pas ; `on-primary` est contrôlé sur chaque arrêt.
-- [ ] CA-14 : `renderThemeCss` (exécution) et `lc-tokens build` émettent les mêmes variables et valeurs pour les nouveaux tokens (test de parité existant étendu).
-- [ ] CA-15 : test d'architecture : chaque composant de l'inventaire porte `data-lc-material` de la bonne famille, et `backdrop-filter` n'apparaît dans aucune feuille de composant.
+- [ ] CA-1 (O4) : pour `default`, `dark` et les copies figées de `harmonie-clair`, `harmonie-sombre` et du thème Syndeo, chaque variable `--lc-*` présente dans l'instantané de `4362f6f` a la même valeur ; les nouvelles variables sont permises ; les valeurs calculées de `--lc-card-background`, `--lc-shell-header-background`, `--lc-shell-nav-background` sont inchangées.
+- [ ] CA-2 (O4) : sur la page de test, thème par défaut, pour chaque élément : `backdrop-filter` (et `-webkit-backdrop-filter`) calculé vaut `none`, et `background-image` calculé est identique à l'instantané de `4362f6f` (Chromium, WebKit).
+- [ ] CA-3 (O1) : trois thèmes de test, chacun réglant une seule famille (`content` : `blur(18px) saturate(1.5)` ; `chrome` : `blur(12px) saturate(1.2)` ; `layer` : `blur(24px)`) : chaque surface de l'inventaire de cette famille a ce `backdrop-filter` calculé, celles des autres familles `none`.
+- [ ] CA-4 (O1, O5) : avec les trois familles à alpha 0,5 et floutées : les éléments « toujours pleins » (§ 5.1, sélecteurs listés dans le test) ont un fond d'alpha 1 et `backdrop-filter: none` ; les éléments collants ont le fond `-solid` de leur famille ; `outline-color` du focus et `border-color` des contrôles ont un alpha 1.
+- [ ] CA-5 (O1) : une surface de famille posée dans une autre (carte dans un dialogue) a `backdrop-filter: none` ; aucun descendant `position: fixed` de l'en-tête, du menu ou du volet (vérifié sur la page de test).
+- [ ] CA-6 (O5) : sous `prefers-reduced-transparency: reduce` (protocole DevTools, Chromium), sous `contrast: 'more'` et sous `media: 'print'` (Chromium, WebKit), chaque surface d'une famille transparente a `backdrop-filter: none`, un fond égal à `--lc-sys-material-<teinte>-solid`, `background-image: none` ; le décor de `lc-app-shell` reste (sauf impression) ; une surface d'une famille opaque et la barre de page `transparent` de la copie Syndeo sont inchangées.
+- [ ] CA-7 (O5) : sous `forcedColors: 'active'` (Chromium ; WebKit s'il l'émule), aucune surface ni la racine de `lc-app-shell` n'a de `backdrop-filter` ni de `background-image` ; et le test statique trouve le bloc `@media (forced-colors: active)` dans la feuille globale.
+- [ ] CA-8 (O5) : repli sans flou : la feuille d'un thème transparent, rechargée dans le test avec la condition `@supports not (backdrop-filter: blur(1px))` inversée par substitution de texte, donne à chaque surface de famille transparente le fond `-solid` (Chromium).
+- [ ] CA-9 (O5) : composition : `rgba(255,255,255,0.6)` sur `#eef1f4` donne `rgb(248, 249, 251)` (±1 par canal) ; alpha 0 donne le fond ; alpha 1 donne la source ; `rgba(255,255,255,0.5)` sur `#1a1a2e` donne `rgb(141, 141, 151)` (±1).
+- [ ] CA-10 (O5) : `lc-tokens check` d'un thème où `content.fill` = `rgba(255,255,255,0.3)`, `decor.background-image` a un arrêt `#1a1a2e`, `on-surface-muted` = `#5b6670`, échoue avec `contrast-translucent` nommant la paire, l'échantillon et le ratio, code de sortie non nul ; les thèmes « Verre » clair et sombre passent.
+- [ ] CA-11 (O5) : le contrôle échoue aussi pour chacun de ces cas construits par le test : `on-primary` sous 4,5:1 sur un arrêt de `action.fill-image` ; `focus-ring` sous 3:1 sur une teinte composée ; `layer.fill` composé sur `on-surface` avec `on-surface` dessus sous 4,5:1 ; empilement contenu sur couche sous le seuil ; couleur `-solid` sous le seuil.
+- [ ] CA-12 (O5) : `registerThemes` avec le thème de CA-10 le refuse : non appliqué (les variables calculées restent celles du thème précédent), issues rendues.
+- [ ] CA-13 (O1, O5) : validation, table du test écrite dans le test : acceptés (`none` ; linéaire avec et sans angle ; radial `circle` et `ellipse` ; `at 30% 20%` ; 2 et 8 arrêts ; liste de 6 dégradés ; `backdrop` `blur(40px) saturate(2)`) ; refusés (`url(`, `URL(`, `u\72l(`, `var(`, `env(`, `attr(`, `@import`, `/*`, `conic-gradient`, `repeating-linear-gradient`, `;{}<>\`, saut de ligne, U+00A0, U+2028, 1 arrêt, 9 arrêts, 7 dégradés, position `101%`, couleur `red`, `blur(41px)`, `saturate(2.1)`, teinte de couches à alpha 0,79, valeur au-delà de la longueur maximale) ; une entrée hostile de longueur maximale est validée en moins de 50 ms ; mêmes résultats au build et à l'exécution.
+- [ ] CA-14 (O2) : avec `decor.background-image` réglé, la couche de décor de `lc-app-shell` a ce `background-image` calculé (comparé à la valeur calculée par le navigateur pour la même chaîne), sur `sys.color.background` ; `pointer-events: none` ; le nombre de nœuds du DOM est le même avec et sans décor ; `document.elementFromPoint` sur une zone de fond ne renvoie jamais la couche de décor.
+- [ ] CA-15 (O1) : avec `edge` et `fill-image` réglés pour une famille, ses surfaces ont `background-image` = ligne de reflet puis dégradé ; avec `edge: transparent` et `fill-image: none`, `none`.
+- [ ] CA-16 (O3) : avec `action.fill-image` réglé, `button[lcButton]` `themeColor="primary"` plein a ce `background-image` ; en contour, en texte, et les autres couleurs n'en ont pas.
+- [ ] CA-17 (O1, O2, O3) : pour un thème réglant tous les nouveaux tokens, `renderThemeCss` et `lc-tokens build` émettent les mêmes déclarations (variables, valeurs, `-solid`, `-layers`, blocs de repli) ; `isSafeCssValue` est appliqué par les deux.
+- [ ] CA-18 (O1) : test statique : `backdrop-filter` n'apparaît que dans `styles/ui-angular.css` ; chaque classe des listes de familles existe dans un composant ; chaque élément intérieur de l'inventaire porte `data-lc-material` de sa famille.
+- [ ] CA-19 (O5) : CA-3, CA-6 et CA-10 sont rejoués avec le thème sombre.
+- [ ] CA-20 (O4, O5) : la page de test se charge sans erreur console et sans violation `axe`, en témoin, « Verre » clair et « Verre » sombre.
+- [ ] CA-21 (O5) : test statique : aucune `transition` ni `animation` du kit ne porte sur `backdrop-filter` ni sur `background-image` d'une surface de famille.
 
 ## 11. Découpage en tâches
-- [ ] T1 : tokens et cœur de thème : groupes `sys.material` et `sys.decor`, `button.primary-fill-image`, types `gradient` et `image`, validation, couleurs de repli, émission build et exécution (M, CA-8, CA-10, CA-14)
-- [ ] T2 : contrôle de contraste avec alpha et dégradés, nouvelles paires, code `contrast-translucent` (M, CA-9)
-- [ ] T3 : registre d'images `provideLcThemeAssets` et `$assets` au build (S, CA-11)
-- [ ] T4 : règle partagée et replis dans la feuille globale ; cadre et décor de `lc-app-shell` (M, CA-5, CA-6, CA-7, CA-12)
-- [ ] T5 : familles contenus et couches, bouton principal (M, CA-2, CA-3, CA-4, CA-13, CA-15)
-- [ ] T6 : thème de démonstration « Verre » et page Storybook, Theme builder en lecture seule (S, CA-1, CA-9)
-- [ ] T7 : `DESIGN.md` (règle du flou réécrite), `README` des tokens (CSP, images), catalogue, ADR-0015 acceptée (S)
+- [ ] T0 : instantanés de `4362f6f` et copies figées des thèmes consommateurs (S, prépare CA-1, CA-2)
+- [ ] T1 : schéma et validation : groupes `sys.material`, `sys.decor`, types `backdrop` et `gradient`, bornes `min`/`max`, références des tokens de composant, `theme-data.mjs`, `data.generated.js` (M, CA-1, CA-13)
+- [ ] T2 : cœur : `fillSolid`, `layers`, blocs de repli dans le sélecteur du thème, parité build et exécution, `isSafeCssValue` au build (M, CA-9, CA-17)
+- [ ] T3 : contraste : échantillons dérivés, composition, paires nouvelles, `contrast-translucent`, refus à l'exécution (M, CA-10, CA-11, CA-12)
+- [ ] T4 : règle partagée, listes de familles, imbrication, `forced-colors`, cadre et décor de `lc-app-shell` (M, CA-2, CA-5, CA-7, CA-14, CA-18)
+- [ ] T5 : contenus, couches, éléments toujours pleins et collants, bouton d'action (M, CA-3, CA-4, CA-15, CA-16, CA-21)
+- [ ] T6 : thème « Verre » clair et sombre, page Storybook de test, suite navigateur (M, CA-6, CA-8, CA-19, CA-20)
+- [ ] T7 : `DESIGN.md`, `README` des tokens (CSP, zone de contenu transparente, limites), catalogue, ADR-0015 acceptée (S)
 
 ## 12. Risques et questions ouvertes
-- **Choix par défaut à confirmer** (marqués `[proposition]`) : noms des tokens ; plafond de la texture à 0,2 ; grammaire des dégradés ; copie ou intégration des images au build ; Theme builder en lecture seule.
-- **Dettes** : `prefers-reduced-transparency` hors Baseline (Firefox, Safari : pas de demande possible par ce moyen) ; contraste d'une texture non mesuré (seulement plafonné) ; flou affaibli dans une surface déjà floutée.
-- **Risque** : coût du flou sur un téléphone ancien, non mesurable automatiquement ; à observer sur la maquette Syndeo.
-- **Questions ouvertes** : aucune bloquante à ce stade ; les relectures peuvent en ajouter.
+- **Choix par défaut à confirmer** (`[proposition]`) : noms des tokens ; alpha minimaux par famille (0,6 / 0,4 / 0,8) ; longueur maximale d'un dégradé (1 200) ; impression sans matière ni décor ; forme de la couche de décor ; matière posée sur l'élément animé des couches ; chemin du thème « Verre ».
+- **Dettes** : `prefers-reduced-transparency` hors Baseline ; surcharges locales des applications ni contrôlées ni repliées ; `surface-sunken` non traité ; Theme builder sans ces tokens.
+- **Risques** : coût du flou sur téléphone ancien (à observer sur la maquette Syndeo) ; WebKit absent du poste de la session (preuves WebKit à lancer ailleurs avant fusion).
+- **Questions ouvertes** : aucune bloquante.
 
 ## 13. Relectures et écarts
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
 |---|---|---|---|---|
-| | `cadreur` | cadrage et spec | | |
-| | `architect` | conception | | |
-| | `security-reviewer` | conception | | |
-| | `qa-engineer` | plan de test | | |
-| | `ui-ux-designer` | écran | | |
+| 2026-12-08 | `cadreur` | cadrage et spec | ÉCARTS (1 bloquant) | Retenu : cadre en deux teintes, définition des niveaux, hypothèses marquées, CA chiffrés, fixtures. Écarté : retrait de la page Storybook (gardée comme page de test des CA). Questions posées à l'utilisateur (décisions 8 à 11). |
+| 2026-12-08 | `architect` | conception | À REVOIR (3 bloquants) | Retenu : `chrome` en deux teintes ; `backdrop` en un token `none` par défaut ; règle sans `background-color` ni `box-shadow` ; replis dans le sélecteur du thème et seulement pour les familles transparentes ; inventaire corrigé ; échantillons dérivés ; token d'action dans `sys` ; bornes dans le schéma ; listes `:is()`. |
+| 2026-12-08 | `security-reviewer` | conception | RISQUES (2 bloquants) | Bloquants levés par le report des images (décision 8). Retenu : bornes refusées, espaces simples, `isSafeCssValue` au build, CSP documentée, refus à l'exécution (décision 11), table d'abus de CA-13. |
+| 2026-12-08 | `qa-engineer` | plan de test | Constats | Retenu : CA scindés et chiffrés, instantanés de `4362f6f`, fixtures figées, méthode `@supports` par substitution, impression émulée. Corrigé : `prefers-reduced-transparency` s'émule par le protocole DevTools (vérifié), donc CA-6 reste automatique. |
+| 2026-12-08 | `ui-ux-designer` | écran | Constats | Retenu : zone de contenu transparente, toast et infobulle pleins, éléments collants pleins, pas de flou imbriqué, paires sur le décor, non textuel, pire cas, liste de dégradés, `DESIGN.md` réécrit, page de test, états en surcouche, mouvement. |
 
 **Écarts constatés à l'implémentation** : aucun pour l'instant.
