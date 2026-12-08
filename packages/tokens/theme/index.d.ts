@@ -147,3 +147,11 @@ export declare function contrastRatio(foreground: string, background: string): n
 
 /** « color.primary » → « --lc-sys-color-primary ». */
 export declare function cssVarOf(tokenPath: string): string;
+
+/**
+ * Contrôle de contraste complet d'un thème déjà validé (celui de `lc-tokens check`, `registerThemes` s'en sert) : paires de base (`contrast-insufficient`),
+ * puis teintes transparentes composées sur le fond et sur chaque arrêt du décor (`contrast-translucent`). Liste vide : le thème est lisible.
+ * `path` est le jeton de texte ou de contour de la paire ; `message` nomme la paire, l'échantillon, le ratio et le seuil. Un thème d'exécution ne règle
+ * pas `shell.*` : l'en-tête est contrôlé avec `on-surface` et `on-surface-muted`.
+ */
+export declare function themeContrastIssues(definition: { readonly extends: LcThemeBase; readonly overrides: Readonly<Record<string, string>> }): LcThemeIssue[];

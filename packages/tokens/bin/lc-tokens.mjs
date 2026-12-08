@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CLI des thèmes produit : lc-tokens build | check --theme <fichier.tokens.json> [--name <nom>] [--selector <sélecteur CSS, remplace [data-theme="<nom>"] ; --name devient facultatif>] [--extends default|dark] [--out <fichier.css>]
-import { copyFile, mkdtemp, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { addMaterial, buildCss, productThemeFilter } from '../lib/tokens.mjs';
@@ -45,6 +45,7 @@ try {
       throw new Error('Le nom du thème doit commencer par une lettre minuscule, puis lettres minuscules, chiffres ou tirets (48 caractères au plus), hors « default » et « dark ».');
     }
     const out = path.resolve(options.out);
+    if ((await stat(out).catch(() => null))?.isDirectory()) throw new Error(`--out doit être un fichier .css, pas un dossier : ${out}`);
     const target = {
       baseTheme: options.extends,
       themeFile,

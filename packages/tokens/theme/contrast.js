@@ -35,6 +35,9 @@ export function parseColor(value) {
   return rgba && rgba[3] === 1 ? rgba.slice(0, 3) : null;
 }
 
+/** [r, g, b] (0-255) → « #rrggbb ». */
+export const toHex = (rgb) => `#${rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+
 function channel(value) {
   const c = value / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

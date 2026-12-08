@@ -7,7 +7,7 @@
 //      `shell.header-color / shell.header-background`          texte contre fond, seuil 4.5
 //      `shell.header-color-muted / shell.header-background`    texte mélangé 15 % vers le fond contre le fond, seuil 4.5
 //      `shell.header-on-accent / shell.header-accent`          seulement si les deux sont posés, seuil 4.5
-//    Une ligne KO fait échouer (exit 1) avec, sur stderr, `Erreur : Contraste insuffisant : <premier> (<valeur>) sur <second> (<valeur>) = <ratio>:1, minimum 4.5:1.` (même forme que les `sys.*`).
+//    Une ligne KO fait échouer (exit 1) avec, sur stderr, `Erreur : contrast-insufficient : <premier> (<valeur>) sur <second> (<valeur>) = <ratio>:1, minimum 4.5:1.` (même forme que les `sys.*`).
 //  - sans `shell.header-color` : aucune ligne `shell.*`, rapport et sortie des `sys.*` inchangés.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,7 +58,7 @@ test('CA-10 : texte #777777 sur fond #888888 : échec, le message nomme les deux
   for (const command of ['check', 'build']) {
     const result = run(command, theme);
     assert.equal(result.status, 1, `${command} : ${result.stdout}${result.stderr}`);
-    assert.match(result.stderr, /Contraste insuffisant : shell\.header-color .*shell\.header-background/);
+    assert.match(result.stderr, /contrast-insufficient : shell\.header-color .*shell\.header-background/);
     assert.equal(result.css, null, 'aucun CSS écrit pour un thème refusé');
   }
 });
@@ -73,13 +73,13 @@ test('CA-10 : le texte discret (15 % vers le fond) est contrôlé : #7f8899 sur 
   const result = run('check', shell({ 'header-background': '#101828', 'header-color': '#7f8899' }));
   assert.equal(result.status, 1);
   assert.match(result.stdout, /^OK\s+4\.9\d:1 \(min 4\.5\) shell\.header-color \/ shell\.header-background$/m);
-  assert.match(result.stderr, /Contraste insuffisant : shell\.header-color-muted .*shell\.header-background .*3\.9\d:1/);
+  assert.match(result.stderr, /contrast-insufficient : shell\.header-color-muted .*shell\.header-background .*3\.9\d:1/);
 });
 
 test('CA-10 : le texte sur accent est contrôlé quand l\'accent est posé : #f5f5f5 sur #f59e0b échoue', () => {
   const result = run('check', shell({ ...DEMO, 'header-on-accent': '#f5f5f5' }));
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Contraste insuffisant : shell\.header-on-accent .*shell\.header-accent/);
+  assert.match(result.stderr, /contrast-insufficient : shell\.header-on-accent .*shell\.header-accent/);
   assert.match(run('check', shell(DEMO)).stdout, /^OK\s+8\.2\d:1 \(min 4\.5\) shell\.header-on-accent \/ shell\.header-accent$/m); // 8,26
 });
 

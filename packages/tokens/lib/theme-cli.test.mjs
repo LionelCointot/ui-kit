@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DATA_FILE, buildThemeData, renderThemeData } from './theme-data.mjs';
-import { PACKAGE_ROOT, resolvedTokens } from './tokens.mjs';
+import { PACKAGE_ROOT, addMaterial, resolvedTokens } from './tokens.mjs';
 import { renderThemeCss, toDtcg, validateTheme, fromDtcg, checkContrast, resolveTheme } from '../theme/index.js';
 
 const CLI = path.join(PACKAGE_ROOT, 'bin', 'lc-tokens.mjs');
@@ -150,4 +150,24 @@ test('un build qui échoue n\'écrit aucun fichier', () => {
     assert.notEqual(runCli(['build', '--theme', file, '--name', 'faux', '--out', out]).status, 0);
     assert.deepEqual(readdirSync(directory), ['faux.tokens.json']);
   });
+});
+
+test('--out est un dossier : le message nomme --out', () => {
+  withDirectory((directory) => {
+    const file = path.join(directory, 'p.tokens.json');
+    writeFileSync(file, JSON.stringify({ sys: {} }));
+    const result = runCli(['build', '--theme', file, '--name', 'ok', '--out', directory]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /--out doit être un fichier/);
+  });
+});
+
+test('addMaterial : une déclaration non reconnue dans la feuille produite est refusée avec la ligne nommée', async () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'lc-tokens-decl-'));
+  try {
+    writeFileSync(path.join(directory, 'x.css'), '[data-theme="x"] {\n  --lc-sys-a 1px;\n}\n');
+    await assert.rejects(addMaterial({ baseTheme: 'default', themeFile: 'inutile', selector: '[data-theme="x"]', buildPath: directory, destination: 'x.css' }), /Déclaration non reconnue.*--lc-sys-a 1px;/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

@@ -5,6 +5,7 @@ import { baseValuesByName, fontStacks, groups, isBaseName, motionSchema, schema 
 export { THEME_NAME_PATTERN, validateTheme } from './validate.js';
 export { overrideVars, renderThemeCss, resolveTheme } from './resolve.js';
 export { checkContrast } from './check-contrast.js';
+export { themeContrastIssues } from './check-theme.js';
 export { fromDtcg, toDtcg } from './dtcg.js';
 export { deriveContainer, deriveOnColor } from './derive.js';
 export { contrastRatio, parseColor } from './contrast.js';

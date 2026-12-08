@@ -4,7 +4,7 @@ import { parseColor, parseRgba } from './contrast.js';
 import { isSafeCssValue } from './values.js';
 
 /** Teintes de chaque famille de surfaces (`sys.material.<famille>.<teinte>`). */
-const FAMILIES = { chrome: ['header-fill', 'bar-fill'], content: ['fill'], layer: ['fill'] };
+export const FAMILIES = { chrome: ['header-fill', 'bar-fill'], content: ['fill'], layer: ['fill'] };
 
 /**
  * Report : token de composant → teinte (`<famille>-<teinte>`). Liste unique, lue par le build et l'exécution. Les composants

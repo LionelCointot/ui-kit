@@ -50,3 +50,28 @@ test('themeContrastIssues : paire de base en échec et teinte illisible, avec le
   const glass = themeContrastIssues({ extends: 'default', overrides: { 'color.on-surface-muted': '#5b6670', 'material.content.fill': 'rgba(255, 255, 255, 0.4)', 'decor.background-image': 'linear-gradient(#1a1a2e 0%, #1a1a2e 100%)' } });
   assert.ok(glass.some((issue) => issue.code === 'contrast-translucent' && /#1a1a2e/.test(issue.message)));
 });
+
+// En-tête flottant (décision 167) : sombre, à texte clair, posé sur un `on-surface` sombre.
+const HEADER = { 'material.chrome.header-fill': 'rgba(20, 30, 60, 0.85)', 'color.on-surface': '#111111', 'color.focus-ring': '#8ab4f8' };
+const headerLines = (overrides, header) => checkMaterialContrast((tokenPath) => ({ ...BASE, ...HEADER, ...overrides })[tokenPath], (tokenPath) => Object.hasOwn({ ...HEADER, ...overrides }, tokenPath), header);
+
+test('en-tête sombre à texte clair : accepté sur on-surface, refusé avec le texte du corps', () => {
+  const light = [{ path: 'shell.header-color', value: '#ffffff' }, { path: 'shell.header-color-muted', value: '#ffffff', mix: 15 }];
+  assert.deepEqual(headerLines({}, light).filter((line) => !line.ok), []);
+  assert.ok(headerLines({}).some((line) => !line.ok && /sur sys\.color\.on-surface/.test(line.backgroundPath)));
+});
+
+test('border-strong de l\'en-tête : valeur recalculée par la portée quand les textes d\'en-tête sont fournis', () => {
+  const line = (header) => find(headerLines({ 'color.border-strong': '#222222' }, header), 'sys.color.border-strong', 'header-fill');
+  assert.equal(line(undefined).ok, false);
+  assert.equal(line([{ path: 'shell.header-color', value: '#ffffff' }]).ok, true);
+});
+
+test('shell.header-background réglé : header-fill n\'est plus contrôlé', () => {
+  assert.deepEqual(headerLines({ 'shell.header-background': '#ffffff' }), []);
+});
+
+test('themeContrastIssues : l\'en-tête flottant à texte du corps clair est accepté à l\'exécution', () => {
+  const issues = themeContrastIssues({ extends: 'dark', overrides: { 'material.chrome.header-fill': 'rgba(20, 30, 60, 0.85)', 'color.focus-ring': '#8ab4f8' } });
+  assert.deepEqual(issues.filter((issue) => /header-fill/.test(issue.message)), []);
+});
