@@ -1495,6 +1495,19 @@ lc-form-field [lcSuffix] {
   backdrop-filter: none;
 }
 
+/* Une couche posée dans une couche (liste d'un combobox dans une feuille) n'a pas de flou : sans lui, une teinte translucide laisserait lire le texte dessous, elle prend le repli opaque. */
+:is(
+  .lc-dialog,
+  .lc-calendar,
+  [data-lc-material="layer"]
+) :is(
+  .lc-dialog,
+  .lc-calendar,
+  [data-lc-material="layer"]:not(:modal)
+) {
+  background-color: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
+}
+
 /*
  * Contraste élevé (Windows) : ni flou, ni dégradé, ni décor ; fond plein et bordure de 1 px aux couleurs du système.
  * L'alpha d'un fond peut survivre à la substitution des couleurs : `Canvas` est posé en clair. `:root:root` triple la spécificité : elle l'emporte

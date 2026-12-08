@@ -31,8 +31,7 @@
   font-size: max(1rem, var(--lc-sys-font-size-md));
   transition:
     border-color var(--lc-sys-duration-normal) var(--lc-sys-easing-standard),
-    border-width var(--lc-sys-duration-normal) var(--lc-sys-easing-standard),
-    background-color var(--lc-sys-duration-normal) var(--lc-sys-easing-standard);
+    border-width var(--lc-sys-duration-normal) var(--lc-sys-easing-standard);
 }
 
 .lc-message-composer__box:focus-within {

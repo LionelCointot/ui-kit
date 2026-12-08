@@ -1,3 +1,4 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -117,6 +118,19 @@ describe('LcSheetComponent', () => {
     expect(dialog.close).toHaveBeenCalledOnce();
     expect(dialog.hasAttribute('data-closing')).toBe(false);
     expect(host.closed).toHaveBeenCalledOnce();
+  });
+
+  it('le conteneur d\'overlay du CDK se range dans la feuille ouverte (panneaux cliquables dans un dialogue modal), puis revient au body', async () => {
+    const container = TestBed.inject(OverlayContainer).getContainerElement();
+    expect(container.parentElement).toBe(document.body);
+    await openSheet();
+    expect(container.parentElement).toBe(dialog);
+    animate();
+    host.open.set(false);
+    await stable();
+    finish();
+    await stable();
+    expect(container.parentElement).toBe(document.body);
   });
 
   it('Échap (cancel) suit le même chemin : intercepté, sortie animée', async () => {

@@ -76,7 +76,7 @@
 
 /* Panneau ancré au bord de départ : filet et arrondi du côté opposé. */
 :host(.lc-dialog--side.lc-dialog--start) {
-  border-inline-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border-inline-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-inline-start: 0;
   border-radius: 0;
   border-start-end-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));

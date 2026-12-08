@@ -145,7 +145,7 @@ html[data-lc-sheet-lock] {
     block-size: auto;
     max-block-size: var(--lc-sheet-card-max-height);
     margin: auto;
-    border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+    border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
     border-radius: var(--lc-sheet-radius, var(--lc-sys-radius-lg));
     box-shadow: var(--lc-sys-shadow-3);
   }
