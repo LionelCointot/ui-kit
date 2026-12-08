@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // CLI des thèmes produit : lc-tokens build | check --theme <fichier.tokens.json> [--name <nom>] [--selector <sélecteur CSS, remplace [data-theme="<nom>"] ; --name devient facultatif>] [--extends default|dark] [--out <fichier.css>]
 import path from 'node:path';
-import { buildCss, productThemeFilter } from '../lib/tokens.mjs';
+import { addMaterial, buildCss, productThemeFilter } from '../lib/tokens.mjs';
 import { checkTheme } from '../lib/check.mjs';
 import { THEME_NAME_PATTERN } from '../theme/index.js';
 
@@ -43,14 +43,15 @@ try {
       throw new Error('Le nom du thème doit commencer par une lettre minuscule, puis lettres minuscules, chiffres ou tirets (48 caractères au plus), hors « default » et « dark ».');
     }
     const out = path.resolve(options.out);
-    await buildCss({
+    const target = {
       baseTheme: options.extends,
       themeFile,
       selector: custom ? options.selector : `[data-theme="${options.name}"]`,
       buildPath: path.dirname(out),
       destination: path.basename(out),
-      filter: productThemeFilter(themeFile),
-    });
+    };
+    await buildCss({ ...target, filter: productThemeFilter(themeFile) });
+    await addMaterial(target);
     console.log(`Thème${options.name ? ` « ${options.name} »` : ''} écrit dans ${out}`);
   } else {
     console.log('Thème valide.');

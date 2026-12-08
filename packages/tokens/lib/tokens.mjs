@@ -1,7 +1,11 @@
 // Construction des thèmes avec Style Dictionary 5 (format DTCG, ADR-0001) ; les contrôles sont dans check.mjs.
 import StyleDictionary from 'style-dictionary';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fromDtcg } from '../theme/dtcg.js';
+import { materialCss } from '../theme/material.js';
+import { isSafeCssValue } from '../theme/values.js';
 
 export const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(PACKAGE_ROOT, 'src');
@@ -36,6 +40,28 @@ export async function buildCss({ baseTheme, themeFile, selector, buildPath, dest
     { destination, format: 'css/variables', filter, options: { selector, outputReferences: true } },
   ], buildPath.endsWith('/') ? buildPath : `${buildPath}/`);
   await dictionary.buildAllPlatforms();
+}
+
+// Déclaration d'une variable écrite par Style Dictionary, avec son éventuel commentaire de description.
+const DECLARATION = /^ {2}(--[\w-]+): (.*?);(?: \/\*\*.*\*\/)?$/;
+
+/**
+ * Complète la feuille d'un thème produit écrite par `buildCss` : valeurs contrôlées par isSafeCssValue (comme `renderThemeCss`),
+ * puis matière et décor du thème (variables dérivées, report, replis, surfaces pleines) par le même cœur qu'à l'exécution.
+ */
+export async function addMaterial({ baseTheme, themeFile, selector, buildPath, destination }) {
+  const file = path.join(buildPath, destination);
+  const css = await readFile(file, 'utf8');
+  for (const line of css.split('\n')) {
+    const declaration = DECLARATION.exec(line);
+    if (declaration && !isSafeCssValue(declaration[2])) throw new Error(`Valeur refusée pour ${declaration[1]}.`);
+  }
+  const { overrides } = fromDtcg(JSON.parse(await readFile(themeFile, 'utf8')), { name: 'build', extends: baseTheme });
+  const background = (await resolvedTokens(baseTheme, themeFile)).get('sys.color.background');
+  const material = materialCss(overrides, background, selector);
+  // Les lignes entrent dans le bloc principal, les replis le suivent.
+  const end = css.lastIndexOf('}');
+  await writeFile(file, `${css.slice(0, end)}${material.lines.map((line) => `${line}\n`).join('')}${css.slice(end)}${material.after}`);
 }
 
 /** Jetons résolus à plat : « sys.color.primary » → valeur finale. */
