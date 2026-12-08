@@ -4,12 +4,26 @@
   box-sizing: border-box;
   block-size: 100%;
   min-block-size: 0;
+
+  /*
+   * Le cadre se règle par des jetons (thème ou variable posée sur un conteneur) ; sans eux : matière `content` du thème et `sys.radius.lg`.
+   * Fond et flou passent par les variables de la matière `content`, redéfinies sur le journal et le pied : la règle partagée (pas de second flou,
+   * contraste élevé, `forced-colors`) continue de s'appliquer. Fil sans cadre : fond transparent, flou `none`, bordure 0, rayon 0, filet 0.
+   */
   --_radius: var(--lc-message-thread-radius, var(--lc-sys-radius-lg));
+  --_border-width: var(--lc-message-thread-border-width, 0px);
+  --_inner-radius: max(0px, calc(var(--_radius) - var(--_border-width)));
+  --_fill: var(--lc-message-thread-background, var(--lc-sys-material-content-fill, transparent));
+  --_backdrop: var(--lc-message-thread-backdrop, var(--lc-sys-material-content-backdrop, none));
+
+  border: var(--_border-width) solid var(--lc-message-thread-border-color, var(--lc-sys-color-border));
   border-radius: var(--_radius);
 }
 
 .lc-message-thread__log {
-  border-radius: var(--_radius);
+  --lc-sys-material-content-backdrop: var(--_backdrop);
+
+  border-radius: var(--_inner-radius);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -20,47 +34,43 @@
   overscroll-behavior: contain;
   /* Le défilement progressif compense la position lui-même. */
   overflow-anchor: none;
-  /* Sans matière réglée, le fil n'a pas de fond propre (il prend celui de son conteneur). */
-  background-color: var(--lc-sys-material-content-fill, transparent);
+  background-color: var(--_fill);
 }
 
-/* Pied projeté (saisie) : dans le cadre, sous le fil, même matière ; le cadre porte les coins du bas. */
+/* Pied projeté (saisie) : dans le cadre, sous le fil, même fond et même flou ; le cadre porte les coins du bas. */
 .lc-message-thread__foot {
+  --lc-sys-material-content-backdrop: var(--_backdrop);
+
   flex: none;
-  border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  border-end-start-radius: var(--_radius);
-  border-end-end-radius: var(--_radius);
-  background-color: var(--lc-sys-material-content-fill, transparent);
+  border-block-start: var(--lc-message-thread-foot-border-width, var(--lc-sys-border-width-thin)) solid var(--lc-message-thread-border-color, var(--lc-sys-color-border));
+  border-end-start-radius: var(--_inner-radius);
+  border-end-end-radius: var(--_inner-radius);
+  background-color: var(--_fill);
 }
 
 .lc-message-thread__foot:empty {
   display: none;
 }
 
-.lc-message-thread__log:has(+ .lc-message-thread__foot:not(:empty)) {
+:host(:not(.lc-message-thread--floating)) .lc-message-thread__log:has(+ .lc-message-thread__foot:not(:empty)) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
 
 /*
- * Sans cadre (`framed="false"`, façon messagerie de téléphone) : ni fond, ni rayon, ni matière sur l'hôte et le journal ; le pied flotte en bas du journal,
- * en verre de la famille des barres (`data-lc-material="chrome"` du gabarit), sans filet, et le journal réserve sa hauteur (`--_foot-size`, mesurée) :
- * le dernier message reste visible au-dessus en fin de défilement, les autres passent dessous. Sans matière : pied plein (`surface`).
+ * Pied flottant (`floatingComposer`, mise en page seule, indépendante du cadre) : le pied flotte en bas du journal, en verre de la famille des barres
+ * (`data-lc-material="chrome"` du gabarit), sans filet, et le journal réserve sa hauteur (`--_foot-size`, mesurée) : le dernier message reste visible
+ * au-dessus en fin de défilement, les autres passent dessous. Sans matière : pied plein (`surface`).
  */
-:host(.lc-message-thread--unframed) {
-  --_radius: 0;
+:host(.lc-message-thread--floating) {
   position: relative;
 }
 
-:host(.lc-message-thread--unframed) .lc-message-thread__log {
-  background-color: transparent;
-}
-
-:host(.lc-message-thread--unframed) .lc-message-thread__inner {
+:host(.lc-message-thread--floating) .lc-message-thread__inner {
   padding-block-end: calc(var(--_foot-size, 0px) + var(--lc-message-thread-thread-padding, var(--lc-sys-space-4)) * 2);
 }
 
-:host(.lc-message-thread--unframed) .lc-message-thread__foot {
+:host(.lc-message-thread--floating) .lc-message-thread__foot {
   position: absolute;
   inset-inline: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
   inset-block-end: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));

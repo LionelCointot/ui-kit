@@ -115,14 +115,17 @@ class ThreadWithComposerDemoComponent {
   }
 }
 
-/** `framed="false"`: no card around the conversation (phone-messaging look). The messages scroll over the page background and the composer floats at the bottom in the bars' glass; the messages pass under it. */
+/**
+ * No card around the conversation (phone-messaging look), by variables only: the app (or its theme) sets the frame tokens on a container,
+ * and `floatingComposer` makes the composer float at the bottom in the bars' glass while the messages pass under it.
+ */
 @Component({
   selector: 'lc-unframed-thread-demo',
   imports: [LcMessageThreadComponent, LcMessageComposerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div style="height:28rem;display:flex;flex-direction:column">
-      <lc-message-thread [messages]="messages()" [framed]="false" [pageSize]="50">
+    <div style="height:28rem;display:flex;flex-direction:column;--lc-message-thread-background:transparent;--lc-message-thread-backdrop:none;--lc-message-thread-border-width:0;--lc-message-thread-radius:0;--lc-message-thread-foot-border-width:0">
+      <lc-message-thread [messages]="messages()" [floatingComposer]="true" [pageSize]="50">
         <lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="text" (send)="post($event.text)" />
       </lc-message-thread>
     </div>
@@ -200,7 +203,7 @@ export const WithComposer: Story = {
   render: () => ({ template: `<lc-thread-with-composer-demo />` }),
 };
 
-/** Without a frame (`[framed]="false"`): many messages, scroll to see them pass under the floating composer. Under a glass theme the composer is glass; otherwise it is solid. */
+/** Without a frame, by variables (`--lc-message-thread-background`, `-backdrop`, `-border-width`, `-radius`, `-foot-border-width`), and a floating composer (`[floatingComposer]="true"`): scroll to see the messages pass under it. Under a glass theme the composer is glass; otherwise it is solid. */
 export const Unframed: Story = {
   parameters: fixedExample,
   render: () => ({ template: `<lc-unframed-thread-demo />` }),

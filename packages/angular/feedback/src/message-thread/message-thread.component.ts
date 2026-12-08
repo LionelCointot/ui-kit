@@ -68,7 +68,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
 /**
  * Fil de messages : bulles regroupées par auteur (nom et heure en tête de groupe), séparateurs de jour, lignes système,
  * pièces jointes en vignettes et adresses `http(s)` cliquables. Seule entrée obligatoire : `messages` (du plus ancien au plus récent).
- * La zone de saisie se projette sous le fil (`[lcThreadComposer]`) et fait le pied du cadre (coins `--lc-message-thread-radius`, défaut `sys.radius.lg` ; même matière, filet fin au-dessus) ; le composant remplit son conteneur et défile à l'intérieur.
+ * La zone de saisie se projette sous le fil (`[lcThreadComposer]`) et fait le pied du cadre (cadre réglé par les jetons `--lc-message-thread-background`, `-backdrop`, `-border-width`, `-border-color`, `-radius` et `-foot-border-width` ; défauts : matière `content`, `sys.radius.lg`, filet fin au-dessus) ; le composant remplit son conteneur et défile à l'intérieur.
  * Une classe (`cssClass` d'un message) peut redéfinir `--lc-message-thread-bubble-background`, `-bubble-color` et les jetons de bordure.
  *
  * @example <lc-message-thread [messages]="messages" (attachmentOpen)="open($event)" />
@@ -77,7 +77,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
   selector: 'lc-message-thread',
   imports: [LcAvatarComponent, LcIconComponent, LcSkeletonComponent, LcBadgeComponent],
   template: `
-    <div #log class="lc-message-thread__log" [attr.data-lc-material]="framed() ? 'content' : null" role="log" [attr.aria-label]="ariaLabel() || labels.threadLabel" [attr.tabindex]="scrolls() ? 0 : null">
+    <div #log class="lc-message-thread__log" data-lc-material="content" role="log" [attr.aria-label]="ariaLabel() || labels.threadLabel" [attr.tabindex]="scrolls() ? 0 : null">
       <div #inner class="lc-message-thread__inner">
         <div #sentinel class="lc-message-thread__sentinel"></div>
         @if (state() === 'loading') {
@@ -147,11 +147,11 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
         }
       </div>
     </div>
-    <div #foot class="lc-message-thread__foot" [attr.data-lc-material]="framed() ? 'content' : 'chrome'"><ng-content select="[lcThreadComposer]" /></div>
+    <div #foot class="lc-message-thread__foot" [attr.data-lc-material]="floatingComposer() ? 'chrome' : 'content'"><ng-content select="[lcThreadComposer]" /></div>
   `,
   styleUrl: './message-thread.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-message-thread', '[class.lc-message-thread--stale]': 'staleShown()', '[class.lc-message-thread--unframed]': '!framed()', '[class.lc-reloading]': 'staleShown()','[attr.aria-busy]': 'busy() || null' },
+  host: { class: 'lc-message-thread', '[class.lc-message-thread--stale]': 'staleShown()', '[class.lc-message-thread--floating]': 'floatingComposer()', '[class.lc-reloading]': 'staleShown()','[attr.aria-busy]': 'busy() || null' },
 })
 export class LcMessageThreadComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -170,8 +170,8 @@ export class LcMessageThreadComponent {
   readonly showAvatars = input(true);
   /** Taille d'une page de l'affichage progressif : seuls les derniers messages sont rendus, les plus anciens se révèlent en remontant. Entier > 0, sinon 30. */
   readonly pageSize = input(30);
-  /** `false` : sans cadre, façon messagerie de téléphone : les messages sont sur le fond de la page, la saisie (`[lcThreadComposer]`) flotte en bas et les messages passent dessous. */
-  readonly framed = input(true, { transform: booleanAttribute });
+  /** `true` : la saisie (`[lcThreadComposer]`) flotte en bas du journal, en verre, et les messages passent dessous. Mise en page seule : le cadre se règle par les jetons `--lc-message-thread-*`. */
+  readonly floatingComposer = input(false, { transform: booleanAttribute });
   /** Nom accessible du fil ; `threadLabel` par défaut. */
   readonly ariaLabel = input<string>();
 
