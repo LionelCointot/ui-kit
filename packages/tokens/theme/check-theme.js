@@ -16,8 +16,8 @@ const FALLBACKS = { 'chrome.bar-fill': 'color.surface' };
 /** Teinte (chemin sans `sys.`), valeur de repli, famille (portée du dégradé `fill-image`) : les familles viennent de `material.js`. */
 const TINTS = Object.entries(FAMILIES).flatMap(([family, tints]) => tints.map((tint) => [`material.${family}.${tint}`, FALLBACKS[`${family}.${tint}`] ?? 'color.surface-raised', family]));
 const HEADER_FILL = 'material.chrome.header-fill';
-/** Force (%) du mélange de `border-strong` dans la portée de l'en-tête (`--_mix-border-strong`, `ui-angular.css`, ADR 0014). */
-const HEADER_BORDER_MIX = 65;
+/** Chemin de l'entrée de `header` qui porte la force (`mix`, %) du mélange de `border-strong` dans la portée de l'en-tête (`--_mix-border-strong`, ADR 0014). */
+const HEADER_BORDER = 'sys.color.border-strong';
 const COLOR_IN_GRADIENT = /#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)/g;
 
 const isOpaque = (color) => parseColor(color) !== null;
@@ -65,14 +65,16 @@ function tintSurfaces([tintPath, fallback, family], get, isSet, samples) {
  * @param {(tokenPath: string) => string | undefined} get valeur d'un jeton `sys` (chemin sans `sys.`)
  * @param {(tokenPath: string) => boolean} isSet le thème règle ce jeton
  * @param {Array<{ path: string, value: string, mix?: number }>} [header] textes de la portée de l'en-tête, quand le thème pose `shell.header-color`
- *   (`mix` : % de la teinte composée mélangé au texte, pour le texte atténué) ; absent : l'en-tête porte `on-surface` et `on-surface-muted`
+ *   (`mix` : % de la teinte composée mélangé au texte, pour le texte atténué ; l'entrée `sys.color.border-strong` porte la force du mélange du contour,
+ *   absente : le contour de la page) ; la première entrée est le texte d'en-tête, aussi anneau de focus de la portée ; absent : l'en-tête porte `on-surface` et `on-surface-muted`
  * @returns {Array<{ foregroundPath: string, backgroundPath: string, foregroundValue: string, backgroundValue: string, ratio: number, minimum: number, ok: boolean, code: string }>}
  */
 export function checkMaterialContrast(get, isSet, header) {
   const lines = [];
   const [onSurface, muted] = [get('color.on-surface'), get('color.on-surface-muted')];
   const bodyTexts = [{ path: 'sys.color.on-surface', value: onSurface }, { path: 'sys.color.on-surface-muted', value: muted }];
-  const headerTexts = header ?? bodyTexts;
+  const headerBorder = header?.find((text) => text.path === HEADER_BORDER);
+  const headerTexts = header?.filter((text) => text !== headerBorder) ?? bodyTexts;
   const samples = backgroundSamples(get('color.background'), isSet('decor.background-image') ? get('decor.background-image') : undefined);
   const evaluate = (foregroundPath, foreground, surfaces, minimum) => {
     let worst = null;
@@ -103,9 +105,9 @@ export function checkMaterialContrast(get, isSet, header) {
     const isHeader = tint[0] === HEADER_FILL;
     const surfaces = tintSurfaces(tint, get, isSet, samples);
     evaluateTexts(isHeader ? headerTexts : bodyTexts, surfaces);
-    // La portée de l'en-tête recalcule `border-strong` : 65 % du texte de l'en-tête vers sa teinte (comme `color-mix` dans `ui-angular.css`).
-    evaluate('sys.color.border-strong', isHeader && header ? (surface) => mixToward(surface.color, header[0].value, HEADER_BORDER_MIX) : get('color.border-strong'), surfaces, NON_TEXT);
-    evaluate('sys.color.focus-ring', get('color.focus-ring'), surfaces, NON_TEXT);
+    // La portée de l'en-tête recalcule `border-strong` (teinte mélangée vers le texte d'en-tête) et pose l'anneau de focus au texte d'en-tête (`ui-angular.css`).
+    evaluate('sys.color.border-strong', isHeader && headerBorder ? (surface) => mixToward(surface.color, header[0].value, headerBorder.mix) : get('color.border-strong'), surfaces, NON_TEXT);
+    evaluate('sys.color.focus-ring', isHeader && header ? header[0].value : get('color.focus-ring'), surfaces, NON_TEXT);
     // Surface qui flotte sur du texte qui défile dessous : la teinte posée sur `on-surface`, avec ses propres textes dessus.
     if (tint[0] !== 'material.content.fill' && isSet(tint[0]) && isOpaque(onSurface)) {
       const floating = [{ name: `sys.${tint[0]} composé sur sys.color.on-surface`, color: fillSolid(get(tint[0]), onSurface), mixTarget: withoutAlpha(get(tint[0])) }];
@@ -123,9 +125,11 @@ export function checkMaterialContrast(get, isSet, header) {
   return lines;
 }
 
-/** Message d'une paire en échec : code, paire, valeurs, ratio et seuil (un seul format, au CLI comme à l'exécution). */
-export const contrastMessage = (line) =>
-  `${line.code} : ${line.foregroundPath} (${line.foregroundValue}) sur ${line.backgroundPath} (${line.backgroundValue}) = ${line.ratio.toFixed(2)}:1, minimum ${line.minimum}:1.`;
+const contrastDetail = (line) =>
+  `${line.foregroundPath} (${line.foregroundValue}) sur ${line.backgroundPath} (${line.backgroundValue}) = ${line.ratio.toFixed(2)}:1, minimum ${line.minimum}:1.`;
+
+/** Message d'une paire en échec au CLI : code, paire, valeurs, ratio et seuil. */
+export const contrastMessage = (line) => `${line.code} : ${contrastDetail(line)}`;
 
 /** Paires de base (`checkContrast`) au format des lignes de `checkMaterialContrast`. */
 export const baseContrastLines = (resolved) => checkContrast(resolved).map(({ fg, bg, fgValue, bgValue, ratio, required, pass }) => ({
@@ -143,5 +147,5 @@ export function themeContrastIssues(definition) {
   return [
     ...baseContrastLines(resolveTheme(definition)),
     ...checkMaterialContrast((tokenPath) => values[tokenPath], (tokenPath) => Object.hasOwn(definition.overrides, tokenPath)),
-  ].filter((line) => !line.ok).map((line) => ({ path: line.foregroundPath, code: line.code, message: contrastMessage(line) }));
+  ].filter((line) => !line.ok).map((line) => ({ path: line.foregroundPath.replace(/^sys\./, ''), code: line.code, message: `Contraste insuffisant (${line.code}) : ${contrastDetail(line)}` }));
 }

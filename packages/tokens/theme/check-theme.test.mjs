@@ -46,7 +46,7 @@ test('surface qui flotte : la teinte est composée sur on-surface, avec on-surfa
 test('themeContrastIssues : paire de base en échec et teinte illisible, avec leurs codes ; thème lisible : aucun problème', () => {
   assert.deepEqual(themeContrastIssues({ extends: 'default', overrides: {} }), []);
   const base = themeContrastIssues({ extends: 'default', overrides: { 'color.on-surface-muted': '#cccccc' } });
-  assert.ok(base.some((issue) => issue.code === 'contrast-insufficient'));
+  assert.ok(base.some((issue) => issue.code === 'contrast-insufficient' && issue.path === 'color.on-surface-muted' && /^Contraste insuffisant \(contrast-insufficient\) : sys\.color\.on-surface-muted/.test(issue.message)));
   const glass = themeContrastIssues({ extends: 'default', overrides: { 'color.on-surface-muted': '#5b6670', 'material.content.fill': 'rgba(255, 255, 255, 0.4)', 'decor.background-image': 'linear-gradient(#1a1a2e 0%, #1a1a2e 100%)' } });
   assert.ok(glass.some((issue) => issue.code === 'contrast-translucent' && /#1a1a2e/.test(issue.message)));
 });
@@ -56,7 +56,7 @@ const HEADER = { 'material.chrome.header-fill': 'rgba(20, 30, 60, 0.85)', 'color
 const headerLines = (overrides, header) => checkMaterialContrast((tokenPath) => ({ ...BASE, ...HEADER, ...overrides })[tokenPath], (tokenPath) => Object.hasOwn({ ...HEADER, ...overrides }, tokenPath), header);
 
 test('en-tête sombre à texte clair : accepté sur on-surface, refusé avec le texte du corps', () => {
-  const light = [{ path: 'shell.header-color', value: '#ffffff' }, { path: 'shell.header-color-muted', value: '#ffffff', mix: 15 }];
+  const light = [{ path: 'shell.header-color', value: '#ffffff' }, { path: 'shell.header-color-muted', value: '#ffffff', mix: 15 }, { path: 'sys.color.border-strong', value: '#ffffff', mix: 65 }];
   assert.deepEqual(headerLines({}, light).filter((line) => !line.ok), []);
   assert.ok(headerLines({}).some((line) => !line.ok && /sur sys\.color\.on-surface/.test(line.backgroundPath)));
 });
@@ -64,7 +64,16 @@ test('en-tête sombre à texte clair : accepté sur on-surface, refusé avec le 
 test('border-strong de l\'en-tête : valeur recalculée par la portée quand les textes d\'en-tête sont fournis', () => {
   const line = (header) => find(headerLines({ 'color.border-strong': '#222222' }, header), 'sys.color.border-strong', 'header-fill');
   assert.equal(line(undefined).ok, false);
-  assert.equal(line([{ path: 'shell.header-color', value: '#ffffff' }]).ok, true);
+  assert.equal(line([{ path: 'shell.header-color', value: '#ffffff' }, { path: 'sys.color.border-strong', value: '#ffffff', mix: 65 }]).ok, true);
+  assert.equal(line([{ path: 'shell.header-color', value: '#ffffff' }, { path: 'sys.color.border-strong', value: '#ffffff', mix: 5 }]).ok, false);
+});
+
+test('anneau de focus de l\'en-tête : celui de la portée (texte d\'en-tête), pas celui de la page', () => {
+  const overrides = { 'material.chrome.header-fill': 'rgba(8, 12, 24, 0.95)', 'color.focus-ring': '#1e3a8a' };
+  const ring = (text) => find(headerLines(overrides, [{ path: 'shell.header-color', value: text }]), 'sys.color.focus-ring', 'header-fill');
+  assert.equal(ring('#ffffff').ok, true);
+  assert.equal(ring('#0d1426').ok, false);
+  assert.equal(find(headerLines(overrides), 'sys.color.focus-ring', 'header-fill').ok, false);
 });
 
 test('shell.header-background réglé : header-fill n\'est plus contrôlé', () => {
