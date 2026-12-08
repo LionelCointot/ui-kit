@@ -27,6 +27,14 @@ const NOT_THEMEABLE = new Set([
   'sheet.card-width', 'sheet.card-max-height', 'sheet.radius', 'sheet.top-radius', 'sheet.max-height',
   'toast.tabbar-gap',
 ]);
+/**
+ * Jetons de composant qu'un thème règle, hors de motion.tokens.json : rayons lus avec repli sur `sys.radius` (non déclarés : ils suivent le thème en direct)
+ * et couleurs de l'en-tête et de la barre de page de `lc-app-shell` (ADR 0014 : aucune valeur sur `:root`, le jeton de texte est le déclencheur).
+ */
+const THEME_COMPONENT_TOKENS = [
+  ['message-thread.radius', 'dimension'], ['message-composer.radius', 'dimension'],
+  ...['header-background', 'header-color', 'header-accent', 'header-on-accent', 'page-bar-background', 'page-bar-color'].map((name) => [`shell.${name}`, 'color']),
+];
 const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);
 const SIMPLE_PATHS = new Set(['color.primary', 'color.secondary', 'color.neutral', 'color.surface', 'color.background', 'radius.md', 'font.family.base']);
 const BRAND_COLORS = /^color\.(on-)?(primary|secondary|neutral)(-container)?$/;
@@ -102,6 +110,7 @@ export async function buildThemeData() {
   for (const [tokenPath, token] of leaves(components)) {
     if (!NOT_THEMEABLE.has(tokenPath)) addMotion(tokenPath, `--lc-${tokenPath.replaceAll('.', '-')}`, token, tokenPath);
   }
+  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }) });
   const base = {};
   for (const theme of BASE_THEMES) {
     base[theme] = {};

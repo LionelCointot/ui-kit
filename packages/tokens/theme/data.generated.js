@@ -86,6 +86,7 @@ export const THEME_SCHEMA = [
   {"path":"radius.md","cssVar":"--lc-sys-radius-md","type":"dimension","group":"shape","label":"Radius md","simple":true},
   {"path":"radius.lg","cssVar":"--lc-sys-radius-lg","type":"dimension","group":"shape","label":"Radius lg"},
   {"path":"radius.xl","cssVar":"--lc-sys-radius-xl","type":"dimension","group":"shape","label":"Radius xl"},
+  {"path":"radius.2xl","cssVar":"--lc-sys-radius-2xl","type":"dimension","group":"shape","label":"Radius 2xl"},
   {"path":"radius.full","cssVar":"--lc-sys-radius-full","type":"dimension","group":"shape","label":"Radius full"},
   {"path":"control.height.sm","cssVar":"--lc-sys-control-height-sm","type":"dimension","group":"spacing","label":"Control height sm"},
   {"path":"control.height.md","cssVar":"--lc-sys-control-height-md","type":"dimension","group":"spacing","label":"Control height md"},
@@ -155,6 +156,7 @@ export const THEME_SCHEMA = [
   {"path":"material.layer.backdrop","cssVar":"--lc-sys-material-layer-backdrop","type":"backdrop","group":"material","label":"Material layer backdrop","emitWhenSet":true,"min":{"blur":1,"saturate":1,"brightness":0.9},"max":{"blur":40,"saturate":2,"brightness":1.1}},
   {"path":"material.layer.fill-image","cssVar":"--lc-sys-material-layer-fill-image","type":"gradient","group":"material","label":"Material layer fill image","emitWhenSet":true},
   {"path":"material.layer.edge","cssVar":"--lc-sys-material-layer-edge","type":"color","group":"material","label":"Material layer edge","emitWhenSet":true},
+  {"path":"material.layer.edge-border","cssVar":"--lc-sys-material-layer-edge-border","type":"color","group":"material","label":"Material layer edge border","emitWhenSet":true},
   {"path":"material.action.fill-image","cssVar":"--lc-sys-material-action-fill-image","type":"gradient","group":"material","label":"Material action fill image","emitWhenSet":true},
   {"path":"decor.background-image","cssVar":"--lc-sys-decor-background-image","type":"gradient","group":"material","label":"Decor background image","emitWhenSet":true}
 ];
@@ -374,7 +376,15 @@ export const MOTION_SCHEMA = [
   {"path":"table.filter-spinner-duration","cssVar":"--lc-table-filter-spinner-duration","type":"duration"},
   {"path":"table.refill-delay","cssVar":"--lc-table-refill-delay","type":"duration"},
   {"path":"skeleton.duration","cssVar":"--lc-skeleton-duration","type":"duration"},
-  {"path":"shell.nav-duration","cssVar":"--lc-shell-nav-duration","type":"duration"}
+  {"path":"shell.nav-duration","cssVar":"--lc-shell-nav-duration","type":"duration"},
+  {"path":"message-thread.radius","cssVar":"--lc-message-thread-radius","type":"dimension","unit":"length"},
+  {"path":"message-composer.radius","cssVar":"--lc-message-composer-radius","type":"dimension","unit":"length"},
+  {"path":"shell.header-background","cssVar":"--lc-shell-header-background","type":"color"},
+  {"path":"shell.header-color","cssVar":"--lc-shell-header-color","type":"color"},
+  {"path":"shell.header-accent","cssVar":"--lc-shell-header-accent","type":"color"},
+  {"path":"shell.header-on-accent","cssVar":"--lc-shell-header-on-accent","type":"color"},
+  {"path":"shell.page-bar-background","cssVar":"--lc-shell-page-bar-background","type":"color"},
+  {"path":"shell.page-bar-color","cssVar":"--lc-shell-page-bar-color","type":"color"}
 ];
 
 export const BASE_VALUES = {
@@ -458,6 +468,7 @@ export const BASE_VALUES = {
     "radius.md": "8px",
     "radius.lg": "12px",
     "radius.xl": "16px",
+    "radius.2xl": "24px",
     "radius.full": "9999px",
     "control.height.sm": "36px",
     "control.height.md": "44px",
@@ -651,6 +662,7 @@ export const BASE_VALUES = {
     "radius.md": "8px",
     "radius.lg": "12px",
     "radius.xl": "16px",
+    "radius.2xl": "24px",
     "radius.full": "9999px",
     "control.height.sm": "36px",
     "control.height.md": "44px",

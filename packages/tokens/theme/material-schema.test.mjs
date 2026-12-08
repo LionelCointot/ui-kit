@@ -10,7 +10,7 @@ import { buildCss, productThemeFilter } from '../lib/tokens.mjs';
 const MATERIAL = themeSchema.filter((entry) => /^(material|decor)\./.test(entry.path));
 
 test('les tokens de matière et de décor portent le marqueur et ne sont dans aucune base', () => {
-  assert.equal(MATERIAL.length, 15);
+  assert.equal(MATERIAL.length, 16);
   for (const entry of MATERIAL) assert.equal(entry.emitWhenSet, true, entry.path);
   for (const base of ['default', 'dark']) {
     assert.deepEqual(Object.keys(baseValues(base)).filter((p) => /^(material|decor)\./.test(p)), []);

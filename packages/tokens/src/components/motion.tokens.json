@@ -52,7 +52,7 @@
     "enter-offset": { "$value": "90px", "$type": "dimension" },
     "height": { "$value": "66px", "$type": "dimension", "$description": "Bottom tab bar height (Talmo site)." },
     "label-size": { "$value": "0.6875rem", "$type": "dimension", "$description": "Tab label size (11 px): readable; short labels (tabLabel) keep five tabs on one line at 390 px." },
-    "indicator-radius": { "$value": "16px", "$type": "dimension", "$description": "Corner radius of the active pill (Talmo site)." },
+    "indicator-radius": { "$value": "{sys.radius.xl}", "$type": "dimension", "$description": "Corner radius of the active pill (Talmo site: 16px, sys.radius.xl)." },
     "indicator-front-duration": { "$value": "{segmented-control.indicator-front-duration}", "$type": "duration" },
     "indicator-front-easing": { "$value": "{segmented-control.indicator-front-easing}", "$type": "cubicBezier" },
     "indicator-back-duration": { "$value": "{segmented-control.indicator-back-duration}", "$type": "duration" },
@@ -94,7 +94,7 @@
   },
   "sheet": {
     "radius": { "$value": "{sys.radius.lg}", "$type": "dimension" },
-    "top-radius": { "$value": "24px", "$type": "dimension", "$description": "Top corners of the bottom sheet on phones." },
+    "top-radius": { "$value": "{sys.radius.2xl}", "$type": "dimension", "$description": "Top corners of the bottom sheet on phones." },
     "max-height": { "$value": "92dvh", "$type": "dimension", "$description": "Maximum height of the bottom sheet on phones." },
     "enter-duration": { "$value": "550ms", "$type": "duration" },
     "enter-easing": { "$value": "{sys.easing.entrance}", "$type": "cubicBezier" },

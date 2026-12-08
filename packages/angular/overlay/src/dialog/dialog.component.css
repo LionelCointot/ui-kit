@@ -3,7 +3,7 @@
   flex-direction: column;
   max-height: inherit;
   height: 100%;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-dialog-radius, var(--lc-sys-radius-lg));
   background: var(--lc-dialog-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-sys-shadow-4);

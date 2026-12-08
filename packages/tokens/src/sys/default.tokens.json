@@ -333,6 +333,10 @@
         "$value": "{ref.radius.xl}",
         "$type": "dimension"
       },
+      "2xl": {
+        "$value": "{ref.radius.2xl}",
+        "$type": "dimension"
+      },
       "full": {
         "$value": "{ref.radius.full}",
         "$type": "dimension"
@@ -986,6 +990,16 @@
         "edge": {
           "$value": "transparent",
           "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge-border": {
+          "$value": "transparent",
+          "$type": "color",
+          "$description": "Full outline of the layer surfaces (dialog, sheet, menus); transparent keeps their ordinary border.",
           "$extensions": {
             "lc": {
               "emitWhenSet": true

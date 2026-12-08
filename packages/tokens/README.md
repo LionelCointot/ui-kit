@@ -19,6 +19,7 @@ Un thème peut donner une matière (verre) aux surfaces et un décor à l'applic
 | `sys.material.<famille>.backdrop` | backdrop | `none` | `blur(1 à 40px)`, puis `saturate(1 à 2)`, puis `brightness(0.9 à 1.1)`, dans cet ordre |
 | `sys.material.<famille>.fill-image` | gradient | `none` | voir ci-dessous |
 | `sys.material.<famille>.edge` | color | `transparent` | reflet de 1 px en haut |
+| `sys.material.layer.edge-border` | color | `transparent` | contour entier des couches (dialogue, feuille, menus) ; émis seulement s'il est réglé, sinon le filet ordinaire |
 | `sys.material.action.fill-image` | gradient | `none` | dégradé du bouton principal plein |
 | `sys.decor.background-image` | gradient | `none` | fond de l'application, au-dessus de `sys.color.background` |
 
@@ -32,6 +33,7 @@ Un thème peut donner une matière (verre) aux surfaces et un décor à l'applic
 Calculées par le cœur de thème (`packages/tokens/theme`), au build et à l'exécution, par la même fonction :
 
 - `--lc-sys-material-<famille>-<teinte>-solid` (par exemple `-content-fill-solid`) : la teinte composée sur `sys.color.background`, opaque si le fond l'est ; émise pour une teinte d'alpha < 1. Elle sert de couleur de repli et de fond aux éléments collants.
+- Jetons de composant qu'un thème règle (décision 26, les composants portent le rendu du thème) : `message-thread.radius` et `message-composer.radius` (coins, défaut `sys.radius.lg`, lus en direct), `shell.page-bar-color` (texte opaque) et `shell.page-bar-background` (fond, transparence admise) de la barre de page sur ordinateur (défaut : ceux de l'en-tête ; en haut du téléphone elle garde l'en-tête). `sys.radius.2xl` (24 px) règle le haut des feuilles du bas.
 - `--lc-sys-material-<famille>-layers` : reflet puis dégradé, ou `none` ; émise si `edge` ou `fill-image` est réglé.
 
 ### Replis vers le plein
