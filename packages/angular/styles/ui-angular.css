@@ -1508,6 +1508,11 @@ lc-form-field [lcSuffix] {
   background-color: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
 }
 
+/* La boîte de saisie posée dans le pied du fil (flou du pied, du cadre ou de la barre flottante) n'a pas de second flou : elle prend le fond opaque des contenus (sans matière, son fond d'avant). */
+.lc-message-thread__foot .lc-message-composer__box.lc-message-composer__box {
+  background-color: var(--lc-sys-material-content-fill-solid, var(--lc-message-composer-background, var(--lc-sys-color-surface-raised)));
+}
+
 /*
  * Contraste élevé (Windows) : ni flou, ni dégradé, ni décor ; fond plein et bordure de 1 px aux couleurs du système.
  * L'alpha d'un fond peut survivre à la substitution des couleurs : `Canvas` est posé en clair. `:root:root` triple la spécificité : elle l'emporte
