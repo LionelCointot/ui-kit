@@ -180,7 +180,8 @@ tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-chi
   box-shadow: inset var(--lc-sys-border-width-thick) 0 0 var(--lc-sys-color-primary);
 }
 
-tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child:dir(rtl) {
+/* `:host-context([dir])` et non `:dir(rtl)` : la compilation réécrit `:dir()` en liste de `:lang()`, sourde à l'attribut `dir`. */
+:host-context([dir='rtl']) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
   box-shadow: inset calc(-1 * var(--lc-sys-border-width-thick)) 0 0 var(--lc-sys-color-primary);
 }
 
