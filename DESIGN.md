@@ -128,7 +128,7 @@ components:
 
 **Creative North Star : « L'outil posé »**
 
-Un outil de travail calme : papier chaud et neutre, encre presque noire, un seul bleu pour ce qui est actionnable, des filets fins plutôt que des ombres. L'écran aide à décider ou à surveiller ; il ne cherche pas à alarmer, et son mouvement, soigné et expressif, rend chaque geste agréable sans jamais porter l'information. La couleur saturée est réservée au sens (statut, série, élément actif).
+Un outil de travail calme : papier chaud et neutre (direction par défaut ; le verre est une variante de thème), encre presque noire, un seul bleu pour ce qui est actionnable, des filets fins plutôt que des ombres. L'écran aide à décider ou à surveiller ; il ne cherche pas à alarmer, et son mouvement, soigné et expressif, rend chaque geste agréable sans jamais porter l'information. La couleur saturée est réservée au sens (statut, série, élément actif).
 
 Surface **Operate** : l'utilisateur règle, lit, compare. L'ambition se mesure en cohérence : une même action a toujours la même icône, le même style et le même nom, d'une application à l'autre.
 
@@ -193,7 +193,7 @@ Hybride, **tonal d'abord** : `background` < `surface` < `surface-raised` + filet
 - **Dialogue** (`shadow-4`).
 
 ### Named Rules
-**La règle du plat au repos.** Une ombre signale une couche, jamais une décoration ; aucune ombre colorée, aucun flou d'arrière-plan.
+**La règle du plat au repos.** Une ombre signale une couche, jamais une décoration ; aucune ombre colorée. Le kit est plat par défaut : aucun flou d'arrière-plan, aucun dégradé. Un thème peut déclarer une matière (verre) pour le cadre, les contenus ou les couches, à condition de passer le contrôle de contraste ; champs, pastilles, filets, anneau de focus et en-têtes collants restent pleins, et tout redevient plein sur demande de la personne.
 
 ## Shapes
 
@@ -233,7 +233,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 
 ### Don't:
 - **Don't** utiliser deux icônes pour la même action, ni la même icône pour deux actions sans texte visible.
-- **Don't** utiliser `themeColor="error"` ailleurs que sur le bouton de confirmation d'une action à fort impact, ni un second accent, un dégradé, une ombre décorative.
+- **Don't** utiliser `themeColor="error"` ailleurs que sur le bouton de confirmation d'une action à fort impact, ni un second accent, un dégradé, une ombre décorative (hors thème qui déclare une matière).
 - **Don't** laisser un bouton icône sans nom accessible ; un bouton désactivé sans raison lisible.
 - **Don't** écrire de couleur, taille ou durée en dur ; ne pas utiliser `innerHTML` pour des contenus non fiables.
 - **Don't** écrire de durée ni de courbe de mouvement en dur : elles viennent des rôles `--lc-sys-duration-*` et `--lc-sys-easing-*`. Le mouvement n'ajoute jamais d'information, il montre d'où vient et où va un élément ; avec `prefers-reduced-motion`, aucune animation.

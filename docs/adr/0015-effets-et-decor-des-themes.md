@@ -1,7 +1,7 @@
 # ADR-0015 : Effets et décor des thèmes
 
-- **Statut** : Proposée
-- **Date** : 2026-12-08 (amendée le même jour après relectures)
+- **Statut** : Acceptée
+- **Date** : 2026-12-08 (amendée le même jour après relectures et décisions 19 à 24)
 - **Spec** : `docs/specs/2026-12-effets-et-decor.md`
 
 ## Contexte
@@ -22,6 +22,13 @@ Option 2.
 - Une règle partagée dans `ui-angular.css`, sur des listes `:is()` de classes d'hôte (attribut `data-lc-material` pour les éléments intérieurs), qui ne pose que `backdrop-filter` et `background-image` : teintes et ombres restent aux composants. Pas de flou imbriqué ; `forced-colors` retire tout effet.
 - Repli au plein, calculé par une seule fonction (teinte composée sur `sys.color.background`), émis par le cœur **dans le sélecteur du thème** et seulement pour les familles transparentes : `prefers-reduced-transparency: reduce` (amélioration progressive hors Baseline), `prefers-contrast: more`, navigateur sans `backdrop-filter`, impression, et attribut `data-lc-surfaces="solid"` posé par l'application (Safari et Firefox n'ont pas `prefers-reduced-transparency`). En contraste élevé Windows, fonds `Canvas` explicites et bordure.
 - Contraste : alpha et arrêts composés sur des échantillons **dérivés** du fond et du décor (non déclarés) ; texte, non textuel, pire cas des surfaces qui flottent sur du texte, empilement. Un thème en échec est refusé au build **et à l'exécution** : `registerThemes` gagne un contrôle qu'il n'avait pas, importé normalement (environ 1,5 Ko compressé ; le chargement à la demande a été écarté : il rendait l'appel asynchrone, avec courses entre appels et échec de chargement), reste synchrone et renvoie les thèmes refusés avec leurs issues. Avec un fond de page transparent (permis), le contrôle du verre ne s'applique pas : limite documentée.
+- Décisions de l'utilisateur qui touchent celle-ci (spec, décisions 19 à 24) :
+  - 19 : la ligne cochée d'un tableau est marquée dans tous les thèmes (surcouche et filet de 2 px), seul changement visible des thèmes existants.
+  - 20 : en-tête et pied du tiroir et du dialogue sans fond plein, ils prennent la teinte de la couche.
+  - 21 : copro-ticket adapte son repère de première cellule, dans la même passe que le kit.
+  - 22 : le titre d'un tableau reste plein sous un thème verre.
+  - 23 : français seulement pour l'instant, l'écriture de droite à gauche n'est pas testée.
+  - 24 : sous une matière, tout le corps d'un tableau est plein (repli `-solid` des contenus) ; conteneur et carte restent en verre.
 - `DESIGN.md` : plat par défaut ; matière permise à un thème qui la déclare et passe le contrôle.
 
 ## Conséquences
