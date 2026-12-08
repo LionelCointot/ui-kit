@@ -16,6 +16,10 @@
       "types": "./theme/index.d.ts",
       "default": "./theme/index.js"
     },
+    "./theme/check": {
+      "types": "./theme/check-theme.d.ts",
+      "default": "./theme/check-theme.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

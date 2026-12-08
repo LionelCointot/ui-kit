@@ -67,7 +67,9 @@ export type LcThemeIssueCode =
   | 'invalid-overrides'
   | 'unknown-token'
   | 'not-editable'
-  | 'invalid-value';
+  | 'invalid-value'
+  | 'contrast-insufficient'
+  | 'contrast-translucent';
 
 export interface LcThemeIssue {
   /** `name`, `label`, `extends`, `overrides`, ou le chemin du token concerné. */

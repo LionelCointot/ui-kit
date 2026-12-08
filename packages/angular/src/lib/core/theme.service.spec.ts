@@ -38,36 +38,36 @@ describe('LcThemeService', () => {
   });
 
   describe('registerThemes et setCustomTheme', () => {
-    it('génère une seule feuille de style avec les thèmes valides', () => {
+    it('génère une seule feuille de style avec les thèmes valides', async () => {
       const service = setup();
-      service.registerThemes([teal, night]);
+      await service.registerThemes([teal, night]);
       const sheets = document.querySelectorAll('style#lc-runtime-themes');
       expect(sheets.length).toBe(1);
       expect(sheets[0].textContent).toContain('[data-theme="teal"]');
       expect(sheets[0].textContent).toContain('[data-theme="night"]');
       expect(sheets[0].textContent).toContain('--lc-sys-color-primary: #0b5f5a;');
-      service.registerThemes([teal]);
+      await service.registerThemes([teal]);
       expect(document.querySelectorAll('style#lc-runtime-themes').length).toBe(1);
       expect(runtimeStyle()?.textContent).not.toContain('night');
-      service.registerThemes([]);
+      await service.registerThemes([]);
       expect(runtimeStyle()).toBeNull();
     });
 
-    it('ignore et signale les thèmes invalides ou en double, sans rien écrire dans le DOM (critère 3)', () => {
+    it('ignore et signale les thèmes invalides ou en double, sans rien écrire dans le DOM (critère 3)', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const service = setup();
       const hostile: LcThemeDefinition = { name: 'hostile', extends: 'default', overrides: { 'color.primary': 'red;}body{display:none' } };
-      service.registerThemes([hostile, { ...teal, name: 'default' }, teal, teal]);
+      await service.registerThemes([hostile, { ...teal, name: 'default' }, teal, teal]);
       expect(runtimeStyle()?.textContent).toContain('[data-theme="teal"]');
       expect(runtimeStyle()?.textContent).not.toContain('hostile');
       expect(runtimeStyle()?.textContent).not.toContain('display:none');
       expect(warn).toHaveBeenCalledTimes(3);
     });
 
-    it('active un thème : data-theme et color-scheme de sa base, puis retour au choix (critère 4)', () => {
+    it('active un thème : data-theme et color-scheme de sa base, puis retour au choix (critère 4)', async () => {
       const service = setup();
       service.setChoice('light');
-      service.registerThemes([teal, night]);
+      await service.registerThemes([teal, night]);
       service.setCustomTheme('night');
       TestBed.tick();
       expect(service.customTheme()).toBe('night');
@@ -84,21 +84,21 @@ describe('LcThemeService', () => {
       expect(service.customTheme()).toBeNull();
     });
 
-    it('ne persiste rien et ignore un nom inconnu', () => {
+    it('ne persiste rien et ignore un nom inconnu', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const service = setup();
-      service.registerThemes([teal]);
+      await service.registerThemes([teal]);
       service.setCustomTheme('teal');
       service.setCustomTheme('inconnu');
       expect(service.customTheme()).toBe('teal');
       expect(localStorage.getItem('lc-theme-choice')).toBeNull();
     });
 
-    it('désactive le thème actif quand il disparaît de la liste enregistrée', () => {
+    it('désactive le thème actif quand il disparaît de la liste enregistrée', async () => {
       const service = setup();
-      service.registerThemes([teal]);
+      await service.registerThemes([teal]);
       service.setCustomTheme('teal');
-      service.registerThemes([night]);
+      await service.registerThemes([night]);
       expect(service.customTheme()).toBeNull();
     });
   });
@@ -160,10 +160,10 @@ describe('LcThemeService', () => {
       expect(html().getAttribute('style') ?? '').not.toContain('--lc-sys');
     });
 
-    it('l’emporte sur un thème personnalisé actif, qui revient avec preview(null)', () => {
+    it('l’emporte sur un thème personnalisé actif, qui revient avec preview(null)', async () => {
       const raf = frames();
       const service = setup();
-      service.registerThemes([teal]);
+      await service.registerThemes([teal]);
       service.setCustomTheme('teal');
       service.preview(night);
       raf.flush();
@@ -198,13 +198,13 @@ describe('LcThemeService', () => {
   });
 
   describe('revision', () => {
-    it('est incrémentée à chaque changement de thème', () => {
+    it('est incrémentée à chaque changement de thème', async () => {
       const service = setup();
       const start = service.revision();
       service.setChoice('dark');
       expect(service.revision()).toBeGreaterThan(start);
       const afterChoice = service.revision();
-      service.registerThemes([teal]);
+      await service.registerThemes([teal]);
       service.setCustomTheme('teal');
       expect(service.revision()).toBeGreaterThan(afterChoice + 1);
       const afterCustom = service.revision();
