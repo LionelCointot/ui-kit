@@ -8,6 +8,11 @@
       "$value": "{sys.font.weight.semibold}",
       "$type": "fontWeight"
     },
+    "solid-primary-image": {
+      "$value": "{sys.material.action.fill-image}",
+      "$type": "gradient",
+      "$description": "Gradient laid on the solid primary button only (outline, text and other colors never carry it)."
+    },
     "height": {
       "sm": {
         "$value": "{sys.control.height.sm}",
