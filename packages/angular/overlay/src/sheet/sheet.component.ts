@@ -46,7 +46,7 @@ interface Drag {
   selector: 'lc-sheet',
   imports: [LcButtonComponent, LcIconComponent],
   template: `
-    <dialog #dialog class="lc-sheet__dialog" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
+    <dialog #dialog class="lc-sheet__dialog" data-lc-material="layer"[class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
       <div class="lc-sheet__drag" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerCancel()" (lostpointercapture)="onPointerCancel()">
         <div class="lc-sheet__grip"><span class="lc-sheet__handle" aria-hidden="true"></span></div>

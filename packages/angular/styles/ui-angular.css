@@ -395,7 +395,7 @@ lc-form-field [lcSuffix] {
   inline-size: 100%;
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-sys-radius-md);
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
   color: var(--lc-sys-color-on-surface);
   font-size: var(--lc-sys-font-size-md);
@@ -553,7 +553,7 @@ lc-form-field [lcSuffix] {
   overflow-y: auto;
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-sys-radius-md);
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
   color: var(--lc-sys-color-on-surface);
 }
@@ -1342,13 +1342,15 @@ lc-form-field [lcSuffix] {
     --_page-input-border-invalid: var(--lc-input-border-invalid);
 
     /* Teintes : invalides tant que `--lc-shell-header-color` manque. Le fond et l'accent passent par un mélange à 0 % vers le texte (calc(… * 0), sans pourcentage écrit) pour dépendre du déclencheur sans changer de valeur. */
+    /* Les champs, filets et textes atténués de l'en-tête sont toujours pleins : ils se mêlent à la teinte opaque de repli (`-solid`) quand le thème rend l'en-tête transparent. */
+    --_h-solid: var(--lc-sys-material-chrome-header-fill-solid, var(--lc-shell-header-background));
     --_t-fg: var(--lc-shell-header-color);
-    --_t-surface: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) calc(var(--_mix-sunken) * 0));
-    --_t-sunken: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-sunken));
-    --_t-muted: color-mix(in srgb, var(--_t-fg), var(--lc-shell-header-background) var(--_mix-muted));
-    --_t-subtle: color-mix(in srgb, var(--_t-fg), var(--lc-shell-header-background) var(--_mix-subtle));
-    --_t-border: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-border));
-    --_t-border-strong: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-border-strong));
+    --_t-surface: color-mix(in srgb, var(--_h-solid), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+    --_t-sunken: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-sunken));
+    --_t-muted: color-mix(in srgb, var(--_t-fg), var(--_h-solid) var(--_mix-muted));
+    --_t-subtle: color-mix(in srgb, var(--_t-fg), var(--_h-solid) var(--_mix-subtle));
+    --_t-border: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-border));
+    --_t-border-strong: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-border-strong));
     --_t-primary: color-mix(in srgb, var(--lc-shell-header-accent, var(--_page-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
     --_t-on-primary: color-mix(in srgb, var(--lc-shell-header-on-accent, var(--_page-on-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
   }
@@ -1422,7 +1424,7 @@ lc-form-field [lcSuffix] {
 
 :is(
   .lc-dialog,
-  .lc-sheet,
+  .lc-sheet, /* hôte en display: contents : la surface réelle est .lc-sheet__dialog[data-lc-material="layer"] */
   .lc-calendar,
   [data-lc-material="layer"]
 ):is(
@@ -1448,9 +1450,8 @@ lc-form-field [lcSuffix] {
   .lc-kpi-card,
   .lc-choice-card,
   [data-lc-material="content"],
-  /* liste de la famille layer */
+  /* liste de la famille layer, sans .lc-sheet (hôte sans boîte : il ne doit pas ôter le flou de son propre <dialog>) */
   .lc-dialog,
-  .lc-sheet,
   .lc-calendar,
   [data-lc-material="layer"]
 ) :is(

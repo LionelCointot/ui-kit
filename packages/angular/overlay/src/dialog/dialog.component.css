@@ -5,7 +5,7 @@
   height: 100%;
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-dialog-radius, var(--lc-sys-radius-lg));
-  background: var(--lc-dialog-background, var(--lc-sys-color-surface-raised));
+  background: var(--lc-dialog-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-sys-shadow-4);
   color: var(--lc-sys-color-on-surface);
 }
@@ -70,7 +70,7 @@
   border-radius: 0;
   border-start-start-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));
   border-end-start-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));
-  background: var(--lc-drawer-background, var(--lc-sys-color-surface-raised));
+  background: var(--lc-drawer-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-sys-shadow-3);
 }
 
@@ -93,6 +93,8 @@
   gap: var(--lc-sys-space-3);
   padding: var(--lc-sys-space-4) var(--lc-sys-space-6);
   border-block-end: var(--lc-sys-border-width-thin) solid transparent;
+  /* Collant : plein (repli opaque de la couche) quand le thème rend la couche transparente ; sans matière, comme le dialogue. */
+  background: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-material-layer-fill, transparent));
 }
 
 /* Ombre interne sous l'en-tête quand le corps a défilé (le filet reste visible sans l'ombre). */
@@ -117,6 +119,7 @@
   inset-block-end: 0;
   flex: none;
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  background: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-material-layer-fill, transparent));
 }
 
 @media (max-width: 767.98px) {

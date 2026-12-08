@@ -22,7 +22,7 @@ html[data-lc-sheet-lock] {
   border-block-end: 0;
   border-start-start-radius: var(--lc-sheet-top-radius);
   border-start-end-radius: var(--lc-sheet-top-radius);
-  background: var(--lc-sys-color-background);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-background));
   color: var(--lc-sys-color-on-surface);
   font-family: var(--lc-sys-font-family-base);
 }
@@ -61,7 +61,7 @@ html[data-lc-sheet-lock] {
 .lc-sheet__drag {
   flex: none;
   touch-action: none;
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
 }
 
 .lc-sheet__grip {
@@ -128,7 +128,7 @@ html[data-lc-sheet-lock] {
   gap: var(--lc-sys-space-2);
   padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
 }
 
 .lc-sheet__footer:empty {
