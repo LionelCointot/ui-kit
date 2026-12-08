@@ -264,7 +264,7 @@ Navigateurs : Chromium obligatoire ; WebKit lancé là où il est installé, sin
 - [ ] T7 : `DESIGN.md`, `README` des tokens (CSP, ordre de chargement des feuilles, zone de contenu transparente, `preview()`, limites), catalogue, ADR-0015 acceptée (S)
 
 ## 12. Risques et questions ouvertes
-- **Choix par défaut à confirmer** (`[proposition]`) : noms des tokens ; longueur maximale d'un dégradé (1 200) ; impression sans matière ni décor ; forme de la couche de décor ; matière posée sur l'élément animé des couches ; chemin du thème « Verre » et de la liste de report ; formes de couleur des teintes ; `registerThemes` asynchrone avec contrôle chargé à la demande.
+- **Choix par défaut à confirmer** (`[proposition]`) : noms des tokens ; longueur maximale d'un dégradé (1 200) ; impression sans matière ni décor ; forme de la couche de décor ; matière posée sur l'élément animé des couches ; chemin du thème « Verre » et de la liste de report ; formes de couleur des teintes. (`registerThemes` asynchrone avec contrôle chargé à la demande : tranché par la décision 17, synchrone, D167.)
 - **Dettes** : `prefers-reduced-transparency` hors Baseline ; `preview()` sans matière ; animation des couches non prouvée ; surcharges locales des applications ni contrôlées ni repliées ; `surface-sunken` non traité ; Theme builder sans ces tokens.
 - **Risques** : coût du flou sur téléphone ancien (à observer sur la maquette Syndeo) ; WebKit absent du poste de la session (preuves WebKit à lancer ailleurs avant fusion).
 - **Questions ouvertes** : aucune bloquante.
