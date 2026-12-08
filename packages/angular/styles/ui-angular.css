@@ -364,6 +364,11 @@ lc-form-field [lcSuffix] {
   white-space: nowrap;
 }
 
+/* Reçoit le focus par programme après un changement de page (lcPageTransitions) : repère pour les lecteurs d'écran, non interactif (tabindex -1), donc sans anneau, comme `.lc-page__title`. */
+.lc-page-header__title:focus {
+  outline: none;
+}
+
 .lc-page-header__subtitle {
   color: var(--lc-sys-color-on-surface-muted);
   font-size: var(--lc-sys-font-size-sm);
