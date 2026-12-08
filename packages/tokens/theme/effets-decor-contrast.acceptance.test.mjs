@@ -208,3 +208,32 @@ describe('CA-11 : shell.header-background réglé, chrome.header-fill n\'est pas
     assert.doesNotMatch(output, /header-fill/);
   });
 });
+
+// --- Relecture de T5 (décision 21) : le texte atténué de l'en-tête est mélangé à la couleur pleine affichée (`-solid` = teinte composée sur le fond), pas à la teinte sans alpha.
+// En-tête noir à 80 % sur #f9f9f7 : la couleur pleine affichée est rgb(50, 50, 49) ; texte gris `t`, atténué = 15 % de la cible mélangé au texte. 170 : 4,45:1 (refusé) ; 173 : 4,61:1 (accepté), mais 4,18:1 si la cible était la teinte sans alpha (noir).
+describe('CA-11 : le texte atténué de l\'en-tête suit la couleur pleine affichée', () => {
+  const TINT = [0, 0, 0, 0.8];
+  const solid = over(TINT, BG);
+  const mutedRatio = (t, target) => ratio(mixToward(gray(t), target, 15), solid);
+  const build = (t) => ({ ...LIGHT_BASE, 'color.on-surface-muted': MUTED, 'material.chrome.header-fill': rgba(TINT, TINT[3]), 'shell.header-color': hexOf(gray(t)), 'color.focus-ring': '#000000' });
+
+  test('juste sous 4,5:1 sur la couleur pleine affichée : refusé, ratio rapporté', () => {
+    const expected = mutedRatio(170, solid);
+    assert.ok(expected >= 4.2 && expected < 4.5, `prémisse : ${expected.toFixed(3)}`);
+    assert.ok(mutedRatio(170, TINT.slice(0, 3)) < 4.5, 'prémisse : refusé aussi avec l\'ancienne cible');
+    assertSchemaValid('default', build(170));
+    const { status, output } = check('default', build(170));
+    assert.notEqual(status, 0, output);
+    assert.ok(reports(output, ['header-color-muted', '#f9f9f7'], expected), `ratio ${expected.toFixed(2)}:1 attendu :\n${output}`);
+  });
+
+  test('juste au-dessus de 4,5:1 sur la couleur pleine affichée (l\'ancienne cible, sans alpha, le refuserait) : accepté et évalué', () => {
+    const expected = mutedRatio(173, solid);
+    assert.ok(expected >= 4.5 && expected <= 4.8, `prémisse : ${expected.toFixed(3)}`);
+    assert.ok(mutedRatio(173, TINT.slice(0, 3)) < 4.5, 'prémisse : l\'ancienne cible, la teinte sans alpha, refuserait ce thème');
+    assertSchemaValid('default', build(173));
+    const { status, output, stdout } = check('default', build(173));
+    assert.equal(status, 0, output);
+    assert.ok(reports(stdout, ['header-color-muted', '#f9f9f7'], expected), `ligne de rapport « ${expected.toFixed(2)}:1 » attendue :\n${stdout}`);
+  });
+});

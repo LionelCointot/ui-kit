@@ -260,8 +260,90 @@ export async function t5(browser, check, engine) {
       // Non couvert : lc-data-table n'a pas de sélection de lignes (aucune case, aucun `selectable`) ; à ajouter si elle en reçoit une.
     } finally { await end(); }
   });
+
+  // Décisions 19 à 22 (relecture de T5), sous le thème de test (contenus et couches translucides).
+  await section('Survol de lc-data-table sans double teinte', async () => {
+    const { page, close: end } = await opened({ css: overrideCss() });
+    try {
+      const cell = (n) => `[data-qa="data-table"] tbody tr:nth-child(${n}) td:first-child`;
+      await page.mouse.move(2, 2);
+      await calm(page);
+      const [restBefore] = await read(page, [cell(2)]);
+      const tint = await page.evaluate(() => { const probe = document.createElement('div'); probe.style.backgroundColor = 'var(--lc-sys-material-content-fill)'; document.body.append(probe); const value = getComputedStyle(probe).backgroundColor; probe.remove(); return value; });
+      await page.hover(cell(1));
+      await calm(page);
+      const [hovered] = await read(page, [cell(1)]);
+      const [restAfter] = await read(page, [cell(2)]);
+      check(alphaOf(tint) < 1, 'Survol lc-data-table précondition : la teinte du contenu est translucide', tint);
+      check(alphaOf(hovered.color) < 1 && hovered.color !== tint, 'Survol lc-data-table : la cellule survolée a la surcouche seule (alpha < 1, pas la teinte repeinte)', `${hovered.color} (teinte ${tint})`);
+      check(restAfter.color === restBefore.color, 'Survol lc-data-table : la ligne au repos est inchangée', `${restBefore.color} -> ${restAfter.color}`);
+    } finally { await end(); }
+  });
+
+  await section('Feuille : poignée et pied sans double teinte', async () => {
+    const { page, close: end } = await opened({ css: overrideCss(), viewport: { width: 360, height: 740 } });
+    try {
+      await openLayer(page, '[data-qa="open-sheet"]', '[data-qa="sheet"] .lc-sheet__dialog[open]');
+      for (const name of ['drag', 'footer']) {
+        const [part] = await read(page, [`[data-qa="sheet"] .lc-sheet__${name}`]);
+        check(part !== undefined, `Feuille : .lc-sheet__${name} présent`, 'introuvable');
+        if (part) check(alphaOf(part.color) === 0 && part.image === 'none', `Feuille : .lc-sheet__${name} sans fond propre sous matière (la feuille porte la teinte)`, `${part.color} / ${part.image}`);
+      }
+    } finally { await end(); }
+  });
+
+  await section('Ligne cochée en RTL', async () => {
+    const { page, close: end } = await opened({ css: overrideCss() });
+    try {
+      const row = '[data-qa="table-states"] tbody tr:nth-child(2)';
+      await page.click(`${row} input[type="checkbox"]`, { force: true });
+      await page.mouse.move(2, 2);
+      for (const [dir, want] of [['ltr', 'left'], ['rtl', 'right']]) {
+        await page.evaluate((value) => document.documentElement.setAttribute('dir', value), dir);
+        await calm(page);
+        const sides = await filetSides(page, row);
+        check(sides.length > 0 && sides.every((side) => side === want), `Ligne cochée en ${dir} : le filet de 2 px est du côté ${want}`, sides.join(', ') || 'aucun filet');
+      }
+    } finally { await end(); }
+  });
+
+  await section('Bouton principal sous dégradé : états visibles', async () => {
+    const { page, close: end } = await opened({ css: overrideCss({ set: { 'material.action.fill-image': ACTION } }) });
+    try {
+      const rest = (await read(page, ['[data-qa="button-primary"]']))[0].image;
+      await page.hover('[data-qa="button-primary"]');
+      await calm(page);
+      const hover = (await read(page, ['[data-qa="button-primary"]']))[0].image;
+      check(hover !== rest && hover.includes('gradient'), 'Bouton principal sous dégradé : le survol change le background-image', `${hover} (repos ${rest})`);
+      await page.mouse.down();
+      const active = (await read(page, ['[data-qa="button-primary"]']))[0].image;
+      await page.mouse.move(2, 2);
+      await page.mouse.up();
+      check(active !== rest && active.includes('gradient'), 'Bouton principal sous dégradé : l\'appui change le background-image', `${active} (repos ${rest})`);
+      await page.click('[data-qa="button-primary-toggle"]');
+      await page.mouse.move(2, 2);
+      await calm(page);
+      check(await page.getAttribute('[data-qa="button-primary-toggle"]', 'aria-pressed') === 'true', 'Bouton principal sous dégradé précondition : aria-pressed="true"', '');
+      const pressed = (await read(page, ['[data-qa="button-primary-toggle"]']))[0].image;
+      check(pressed !== rest && pressed.includes('gradient'), 'Bouton principal sous dégradé : l\'état pressé (aria-pressed) change le background-image', `${pressed} (repos ${rest})`);
+    } finally { await end(); }
+  });
   void engine;
 }
+
+/** Côtés (left/right) des filets de 2 px de la ligne et de ses cellules : bordure, ombre interne, pseudo-élément de 2 px de large. */
+const filetSides = (page, selector) => page.evaluate((s) => {
+  const row = document.querySelector(s);
+  const sides = [];
+  for (const el of [row, ...row.cells]) for (const pseudo of [null, '::before', '::after']) {
+    const style = getComputedStyle(el, pseudo);
+    if (pseudo && style.content === 'none') continue;
+    for (const side of ['left', 'right']) if (style.getPropertyValue(`border-${side}-width`) === '2px' && style.getPropertyValue(`border-${side}-style`) !== 'none') sides.push(side);
+    for (const m of style.boxShadow.matchAll(/inset\s+(-?[\d.]+)px\s+0px\s+0px\s+0px|(-?[\d.]+)px\s+0px\s+0px\s+0px\s+inset/g)) { const x = parseFloat(m[1] ?? m[2]); if (Math.abs(x) === 2) sides.push(x > 0 ? 'left' : 'right'); }
+    if (pseudo && style.width === '2px') sides.push(parseFloat(style.left) < parseFloat(style.right) ? 'left' : 'right');
+  }
+  return sides;
+}, selector);
 
 /** Filet de 2 px sur la ligne ou ses cellules (bordure, contour, ombre interne, pseudo-élément). */
 const hasFilet = (page, selector) => page.evaluate((s) => {

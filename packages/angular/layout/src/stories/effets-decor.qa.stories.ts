@@ -77,6 +77,7 @@ class QaDialogBodyComponent {}
         </section>
         <section data-qa="always-full" style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-3);align-items:center">
           <button lcButton themeColor="primary" type="button" data-qa="button-primary">Principal</button>
+          <button lcButton themeColor="primary" type="button" data-qa="button-primary-toggle" [pressed]="toggled()" (click)="toggled.set(!toggled())">Bascule</button>
           <button lcButton themeColor="primary" fillMode="outline" type="button" data-qa="button-primary-outline">Contour</button>
           <button lcButton themeColor="primary" fillMode="flat" type="button" data-qa="button-primary-flat">Texte</button>
           <button lcButton themeColor="secondary" type="button" data-qa="button-secondary">Secondaire</button>
@@ -91,7 +92,7 @@ class QaDialogBodyComponent {}
         </section>
       </div>
     </lc-app-shell>
-    <lc-sheet data-qa="sheet" title="Feuille" [(open)]="sheetOpen"><p>Contenu de la feuille.</p></lc-sheet>
+    <lc-sheet data-qa="sheet" title="Feuille" [(open)]="sheetOpen"><p>Contenu de la feuille.</p><button lcSheetFooter lcButton type="button" (click)="sheetOpen.set(false)">Fermer</button></lc-sheet>
     <lc-toast-outlet />
     <div class="lc-menu-panel" data-qa="menu-panel" role="menu" aria-label="Actions"><button lcMenuItem>Renommer</button></div>
     <lc-dialog data-qa="dialog" title="Dialogue"><p>Message.</p></lc-dialog>
@@ -108,6 +109,7 @@ class QaEffetsDecorComponent {
   protected readonly source = lcLocalSource(tickets, dataColumns);
   protected readonly query = signal<LcTableQuery>({ filters: {}, sort: null });
   protected readonly sheetOpen = signal(false);
+  protected readonly toggled = signal(false);
   protected readonly toasts = inject(LcToastService);
   protected readonly columns = columns;
   protected readonly trackBy = (row: Row) => row.id;

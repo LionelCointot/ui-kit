@@ -54,7 +54,8 @@ test('CA-18 : chaque classe des listes de familles existe dans un composant', ()
 
 // Surfaces de l'inventaire (§ 5.1). Hôtes : désignés par leur classe stable dans la liste de leur famille. Éléments intérieurs : par `data-lc-material="<famille>"` posé dans le gabarit du composant
 // (§ 5.1 point 3) ; une classe de la liste de la famille est aussi admise (le cadre de lc-app-shell a des classes stables), jamais la liste d'une autre famille.
-// Non listés (sans classe stable connue au moment de l'écriture) : panneau de filtre de colonne, volet de lc-data-table, tiroir (même hôte que le dialogue).
+// Posés en T5 par `data-lc-material` : l'hôte de lc-data-table (famille content, test dédié ci-dessous), `.lc-data-table__menu` (layer) et `.lc-sheet__dialog` (layer), listés ci-dessous.
+// Non listés (sans classe stable connue) : panneau de filtre de colonne, tiroir (même hôte que le dialogue).
 const HOSTS = { chrome: ['lc-app-tabbar'], content: ['lc-card', 'lc-kpi-card', 'lc-choice-card'], layer: ['lc-dialog', 'lc-sheet', 'lc-calendar'] };
 const INNER = [
   ['lc-shell__header', 'chrome', 'layout/src/app-shell/app-shell.component.ts'],
@@ -66,7 +67,13 @@ const INNER = [
   ['lc-menu-panel', 'layer', 'navigation/src/menu/menu.component.ts'],
   ['lc-combobox-panel', 'layer', 'forms/src/combobox/combobox.component.ts'],
   ['lc-toggletip__box', 'layer', 'overlay/src/toggletip/toggletip.component.ts'],
+  ['lc-data-table__menu', 'layer', 'data/src/data-table/data-table.component.html'],
+  ['lc-sheet__dialog', 'layer', 'overlay/src/sheet/sheet.component.ts'],
 ];
+
+test('CA-18 : l\'hôte de lc-data-table porte data-lc-material="content"', () => {
+  assert.match(read(join(angular, 'data/src/data-table/data-table.component.ts')), /host:\s*\{[^}]*'data-lc-material':\s*'content'/s);
+});
 
 test('CA-18 : chaque hôte de l\'inventaire est dans la liste de sa famille', () => {
   const lists = familyLists();
