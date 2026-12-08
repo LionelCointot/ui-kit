@@ -48,18 +48,21 @@ const DECLARATION = /^ {2}(--[\w-]+): (.*?);(?: \/\*\*.*\*\/)?$/;
 /**
  * Complète la feuille d'un thème produit écrite par `buildCss` : valeurs contrôlées par isSafeCssValue (comme `renderThemeCss`),
  * puis matière et décor du thème (variables dérivées, report, replis, surfaces pleines) par le même cœur qu'à l'exécution.
+ * Tout est calculé avant d'écrire : en cas d'erreur, aucun fichier n'est touché par cette étape.
  */
 export async function addMaterial({ baseTheme, themeFile, selector, buildPath, destination }) {
   const file = path.join(buildPath, destination);
   const css = await readFile(file, 'utf8');
   for (const line of css.split('\n')) {
+    if (!line.startsWith('  --')) continue;
     const declaration = DECLARATION.exec(line);
-    if (declaration && !isSafeCssValue(declaration[2])) throw new Error(`Valeur refusée pour ${declaration[1]}.`);
+    if (!declaration) throw new Error(`Déclaration non reconnue dans la feuille produite : « ${line.trim()} ».`);
+    if (!isSafeCssValue(declaration[2])) throw new Error(`Valeur refusée pour ${declaration[1]}.`);
   }
   const { overrides } = fromDtcg(JSON.parse(await readFile(themeFile, 'utf8')), { name: 'build', extends: baseTheme });
   const background = (await resolvedTokens(baseTheme, themeFile)).get('sys.color.background');
   const material = materialCss(overrides, background, selector);
-  // Les lignes entrent dans le bloc principal, les replis le suivent.
+  // Les lignes entrent dans le bloc principal, les replis le suivent ; `buildCss` n'écrit qu'une seule règle, d'où le dernier « } ».
   const end = css.lastIndexOf('}');
   await writeFile(file, `${css.slice(0, end)}${material.lines.map((line) => `${line}\n`).join('')}${css.slice(end)}${material.after}`);
 }

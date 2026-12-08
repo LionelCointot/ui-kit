@@ -7,8 +7,9 @@ import { isSafeCssValue } from './values.js';
 const FAMILIES = { chrome: ['header-fill', 'bar-fill'], content: ['fill'], layer: ['fill'] };
 
 /**
- * Report : token de composant → teinte (`<famille>-<teinte>`). Liste unique, lue par le build, l'exécution et le test statique
- * des listes de `ui-angular.css`. Les autres surfaces de l'inventaire lisent la teinte directement dans leur CSS.
+ * Report : token de composant → teinte (`<famille>-<teinte>`). Liste unique, lue par le build et l'exécution. Les composants
+ * lisent ce token dans leur propre feuille (`card`, `kpi-card`, `calendar`, `shell.*` dans `app-shell.component.css`) ;
+ * les autres surfaces de l'inventaire lisent la teinte directement.
  */
 export const MATERIAL_REPORT = Object.freeze([
   ['shell.header-background', 'chrome-header-fill'],
@@ -23,15 +24,20 @@ const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
- * Teinte « source sur fond » : canaux sRGB, arrondi à l'entier.
+ * Teinte « source sur fond » (Porter-Duff source-over, canaux sRGB arrondis à l'entier). Fond opaque : `rgb(r, g, b)` ;
+ * fond transparent (permis, décision 16) : `rgba(r, g, b, a)`, alpha arrondi à 3 décimales.
  * @param {string} source couleur lisible par parseRgba
- * @param {string} background couleur opaque
+ * @param {string} background couleur lisible par parseRgba
  */
 export function fillSolid(source, background) {
   const top = parseRgba(source);
-  const bottom = parseColor(background);
-  if (!top || !bottom) throw new Error(`Composition impossible : « ${source} » sur « ${background} » (fond opaque attendu).`);
-  return `rgb(${bottom.map((channel, i) => Math.round(top[i] * top[3] + channel * (1 - top[3]))).join(', ')})`;
+  const bottom = parseRgba(background);
+  if (!top || !bottom) throw new Error(`Composition impossible : « ${source} » sur « ${background} » (couleur illisible).`);
+  const [alphaTop, alphaBottom] = [top[3], bottom[3]];
+  const alpha = alphaTop + alphaBottom * (1 - alphaTop);
+  if (alpha === 0) return 'rgba(0, 0, 0, 0)';
+  const channels = [0, 1, 2].map((i) => Math.round((top[i] * alphaTop + bottom[i] * alphaBottom * (1 - alphaTop)) / alpha));
+  return alpha === 1 ? `rgb(${channels.join(', ')})` : `rgba(${channels.join(', ')}, ${Number(alpha.toFixed(3))})`;
 }
 
 /** Coupe sur les virgules hors parenthèses. */
@@ -50,7 +56,7 @@ function splitSelectors(list) {
 /**
  * Déclarations et blocs que le thème ajoute à son bloc principal. Un thème sans matière ni décor ne reçoit rien.
  * @param {Readonly<Record<string, string>>} overrides surcharges du thème (chemins sans `sys.`, jetons de composant en chemin complet)
- * @param {string} background valeur de `sys.color.background`, pour composer les teintes transparentes
+ * @param {string} background valeur de `sys.color.background` (éventuellement transparente), pour composer les teintes transparentes
  * @param {string} selector sélecteur (ou liste) du thème
  * @returns {{ lines: string[], after: string }} `lines` : déclarations du bloc principal ; `after` : replis et surfaces pleines
  */

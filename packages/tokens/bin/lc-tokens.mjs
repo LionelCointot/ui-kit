@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // CLI des thèmes produit : lc-tokens build | check --theme <fichier.tokens.json> [--name <nom>] [--selector <sélecteur CSS, remplace [data-theme="<nom>"] ; --name devient facultatif>] [--extends default|dark] [--out <fichier.css>]
+import { copyFile, mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { addMaterial, buildCss, productThemeFilter } from '../lib/tokens.mjs';
 import { checkTheme } from '../lib/check.mjs';
@@ -47,11 +49,17 @@ try {
       baseTheme: options.extends,
       themeFile,
       selector: custom ? options.selector : `[data-theme="${options.name}"]`,
-      buildPath: path.dirname(out),
       destination: path.basename(out),
     };
-    await buildCss({ ...target, filter: productThemeFilter(themeFile) });
-    await addMaterial(target);
+    // Construit dans un dossier temporaire : si la matière ou un contrôle échoue, rien n'est écrit à `--out`.
+    const work = await mkdtemp(path.join(os.tmpdir(), 'lc-tokens-'));
+    try {
+      await buildCss({ ...target, buildPath: work, filter: productThemeFilter(themeFile) });
+      await addMaterial({ ...target, buildPath: work });
+      await copyFile(path.join(work, target.destination), out);
+    } finally {
+      await rm(work, { recursive: true, force: true });
+    }
     console.log(`Thème${options.name ? ` « ${options.name} »` : ''} écrit dans ${out}`);
   } else {
     console.log('Thème valide.');

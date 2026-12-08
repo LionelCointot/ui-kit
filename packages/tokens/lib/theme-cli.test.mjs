@@ -126,3 +126,28 @@ test('le CLI refuse un nom de thème réservé', () => {
     assert.match(result.stderr, /nom du thème/);
   });
 });
+
+test('fond de page transparent avec matière (décision 16) : renderThemeCss et lc-tokens build réussissent, valeurs composées identiques', () => {
+  const definition = { name: 'verre', extends: 'default', overrides: { 'color.background': 'rgba(238, 240, 244, 0.5)', 'material.layer.fill': 'rgba(255, 255, 255, 0.6)' } };
+  assert.equal(validateTheme(definition).valid, true);
+  const expected = 'rgba(251, 251, 252, 0.8)';
+  assert.ok(renderThemeCss(definition).includes(`--lc-sys-material-layer-fill-solid: ${expected};`));
+  withDirectory((directory) => {
+    const file = path.join(directory, 'verre.tokens.json');
+    const out = path.join(directory, 'verre.css');
+    writeFileSync(file, JSON.stringify(toDtcg(definition)));
+    const result = runCli(['build', '--theme', file, '--name', 'verre', '--out', out]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(readFileSync(out, 'utf8').includes(`--lc-sys-material-layer-fill-solid: ${expected};`));
+  });
+});
+
+test('un build qui échoue n\'écrit aucun fichier', () => {
+  withDirectory((directory) => {
+    const file = path.join(directory, 'faux.tokens.json');
+    const out = path.join(directory, 'faux.css');
+    writeFileSync(file, JSON.stringify(toDtcg({ name: 'faux', extends: 'default', overrides: { 'material.layer.fill': 'rgba(255, 255, 255, 0.6)' } })).replace('rgba(255, 255, 255, 0.6)', 'rouge'));
+    assert.notEqual(runCli(['build', '--theme', file, '--name', 'faux', '--out', out]).status, 0);
+    assert.deepEqual(readdirSync(directory), ['faux.tokens.json']);
+  });
+});

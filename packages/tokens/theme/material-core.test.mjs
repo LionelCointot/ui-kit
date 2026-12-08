@@ -15,9 +15,9 @@ test('chrome à deux teintes : une seule transparente replie toute la famille, -
 });
 
 test('un jeton de composant posé par le thème gagne sur le report', () => {
-  const { lines } = materialCss({ 'material.content.fill': WHITE_60, 'card.background': '#ffffff' }, '#eef1f4', ':root');
-  assert.ok(!lines.some((line) => line.startsWith('  --lc-card-background')));
-  assert.ok(lines.some((line) => line.startsWith('  --lc-kpi-card-background')));
+  const { lines } = materialCss({ 'material.chrome.header-fill': WHITE_60, 'material.chrome.bar-fill': WHITE_60, 'shell.header-background': '#ffffff' }, '#eef1f4', ':root');
+  assert.ok(!lines.some((line) => line.startsWith('  --lc-shell-header-background')));
+  assert.ok(lines.some((line) => line.startsWith('  --lc-shell-nav-background')));
 });
 
 test('liste de sélecteurs : chaque sélecteur reçoit l\'attribut, une virgule dans :is() ne coupe pas', () => {
@@ -29,8 +29,21 @@ test('un reflet d\'alpha 0 ne produit pas de couche', () => {
   assert.deepEqual(materialCss({ 'material.chrome.edge': 'rgba(255, 255, 255, 0)' }, '#eef1f4', ':root').lines, []);
 });
 
-test('fillSolid refuse un fond translucide ; parseRgba lit l\'alpha', () => {
-  assert.throws(() => fillSolid(WHITE_60, WHITE_60), /fond opaque/);
+test('fillSolid : fond transparent permis (source-over), opaque inchangé, alpha 0 des deux côtés', () => {
+  assert.equal(fillSolid(WHITE_60, 'rgba(0, 0, 0, 0.5)'), 'rgba(191, 191, 191, 0.8)');
+  assert.equal(fillSolid('rgba(255, 255, 255, 0.5)', 'rgba(0, 0, 0, 0)'), 'rgba(255, 255, 255, 0.5)');
+  assert.equal(fillSolid(WHITE_60, '#000000'), 'rgb(153, 153, 153)');
+  assert.equal(fillSolid('rgba(1, 2, 3, 0)', 'rgba(9, 9, 9, 0)'), 'rgba(0, 0, 0, 0)');
+  assert.throws(() => fillSolid('rouge', '#000000'), /illisible/);
+});
+
+test('materialCss et la validation du kit acceptent un fond de page transparent', () => {
+  const { lines, after } = materialCss({ 'material.layer.fill': WHITE_60 }, 'rgba(238, 240, 244, 0.5)', ':root');
+  assert.ok(lines.includes('  --lc-sys-material-layer-fill-solid: rgba(251, 251, 252, 0.8);'));
+  assert.match(after, /--lc-sys-material-layer-fill: rgba\(251, 251, 252, 0.8\);/);
+});
+
+test('parseRgba lit l\'alpha', () => {
   assert.deepEqual(parseRgba('#ffffff80').map((n, i) => (i === 3 ? Math.round(n * 100) : n)), [255, 255, 255, 50]);
   assert.equal(parseRgba('rgba(1, 2, 3, 2)'), null);
 });
