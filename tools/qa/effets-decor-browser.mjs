@@ -12,6 +12,8 @@ import { measurePage } from './effets-decor/page.mjs';
 import { SURFACES } from './effets-decor/surfaces.mjs';
 import { t4 } from './effets-decor/t4.mjs';
 import { t5 } from './effets-decor/t5.mjs';
+import { t6 } from './effets-decor/t6.mjs';
+import { VARIANTS, verreSheet, verreSource } from './effets-decor/verre.mjs';
 
 const snap = (file) => JSON.parse(readFileSync(path.join(snapshots, file), 'utf8'));
 let failures = 0;
@@ -44,6 +46,16 @@ try {
   }
   await t4(browser, check, engine); // CA-5, CA-7, CA-14, CA-23, CA-25 (T4)
   await t5(browser, check, engine); // CA-3, CA-4, CA-15, CA-16, CA-24 (T5) ; CA-21 : effets-decor.static.test.mjs
+  // T6 : CA-6, CA-8, CA-20, CA-3/23/26 sous « Verre » (t6.mjs) ; CA-5, CA-7, CA-25 (t4) et CA-4, CA-24 (t5) rejoués sous « Verre » clair et sombre (CA-19).
+  await t6(browser, check, engine);
+  for (const variant of VARIANTS) {
+    const tagged = (ok, label, detail) => check(ok, `Verre ${variant} : ${label}`, detail);
+    try {
+      const css = verreSheet(variant);
+      await t4(browser, tagged, engine, { css, decor: verreSource(variant).decor['background-image'].$value });
+      await t5(browser, tagged, engine, { css });
+    } catch (error) { check(false, `Verre ${variant} : rejeu de CA-4, CA-5, CA-7, CA-24, CA-25 impossible`, String(error.message).split('\n')[0]); }
+  }
 } finally { await browser.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);

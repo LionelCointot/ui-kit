@@ -3,12 +3,12 @@
 // puis chargé après les feuilles du kit, comme le fait une application. La zone de contenu transparente (`shell.content-background`) n'est pas un jeton de thème
 // (le build la refuse) : elle s'écrit comme une surcharge de variable de composant, dans la même feuille. Rejoué en T6 avec « Verre » : CA-19, CA-20.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { staticServer } from '../static-server.mjs';
 import { calm } from '../wait.mjs';
-import { root } from './lib.mjs';
+import { fixtures, root } from './lib.mjs';
 import { renderThemeCss } from '../../../packages/tokens/theme/index.js';
 import { STORY_ID } from './surfaces.mjs';
 
@@ -48,10 +48,11 @@ export function overrideCss({ only = FAMILIES, alpha, set = {}, unset = [] } = {
 }
 
 /** Ouvre la page de test (story `story`) sous le thème de test (ou sous la feuille `css`) ; `forcedColors: 'active'` pour CA-7. Rend `{ page, close }`. */
-export async function openVerre(browser, { viewport = { width: 1280, height: 900 }, decor = true, forcedColors, css, story = STORY_ID } = {}) {
+export async function openVerre(browser, { viewport = { width: 1280, height: 900 }, decor = true, forcedColors, css, story = STORY_ID, onPage } = {}) {
   const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
   const context = await browser.newContext({ viewport, ...(forcedColors ? { forcedColors } : {}) });
   const page = await context.newPage();
+  onPage?.(page); // écouteurs posés avant la navigation (CA-20)
   await page.goto(`${server.base}/iframe.html?id=${encodeURIComponent(story)}&viewMode=story&globals=theme:default`);
   await page.waitForSelector('[data-qa="shell"]', { timeout: 20000 });
   await page.addStyleTag({ content: css ?? verreCss({ decor }) });
@@ -76,7 +77,7 @@ export const alphaOf = (color) => {
  * Relevé de la couche de décor de `lc-app-shell`, sans figer son sélecteur : parmi l'hôte `[data-qa="shell"]`, ses descendants et leurs pseudo-éléments
  * `::before` / `::after`, ceux dont le `background-image` calculé égale celui du navigateur pour `DECOR`. Rend `[]` si aucun.
  */
-export const findDecorLayers = (page) => page.evaluate((decor) => {
+export const findDecorLayers = (page, decor = DECOR) => page.evaluate((decor) => {
   const probe = document.createElement('div');
   probe.style.backgroundImage = decor;
   probe.style.backgroundColor = 'var(--lc-sys-color-background)';
@@ -95,4 +96,25 @@ export const findDecorLayers = (page) => page.evaluate((decor) => {
     }
   }
   return { expected, background, found };
-}, DECOR);
+}, decor);
+
+// --- Thème « Verre » (T6) : thème construit par `lc-tokens build` (avec son contrôle de contraste) depuis les fichiers de packages/tokens/test-fixtures/.
+// Les noms de fichier sont une proposition de la spec (§ 5.4) : un seul endroit à corriger si le développeur les range autrement.
+const VERRE = { clair: { files: ['verre-clair.tokens.json', 'verre.tokens.json'], extends: 'default' }, sombre: { files: ['verre-sombre.tokens.json'], extends: 'dark' } };
+export const VARIANTS = Object.keys(VERRE);
+/** Fichier du thème « Verre » `variant` ; lève une erreur qui nomme le chemin attendu s'il n'existe pas. */
+export function verreFile(variant) {
+  const found = VERRE[variant].files.map((f) => path.join(fixtures, f)).find((f) => existsSync(f));
+  if (!found) throw new Error(`Verre ${variant} absent : ${VERRE[variant].files.map((f) => path.join(fixtures, f)).join(' ou ')}`);
+  return found;
+}
+/** Groupe `sys` du fichier (source du thème : valeurs attendues lues ici, jamais dans la feuille construite). */
+export const verreSource = (variant) => JSON.parse(readFileSync(verreFile(variant), 'utf8')).sys;
+/** Feuille construite du thème « Verre » `variant`, sélecteur `[data-theme="verre-test"]` (`lc-tokens build`, qui échoue si le contraste échoue). */
+export function verreSheet(variant) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'lc-verre-'));
+  try {
+    execFileSync('node', [path.join(root, 'packages', 'tokens', 'bin', 'lc-tokens.mjs'), 'build', '--theme', verreFile(variant), '--name', THEME_NAME, '--out', path.join(dir, 'theme.css'), '--extends', VERRE[variant].extends], { stdio: 'pipe' });
+    return readFileSync(path.join(dir, 'theme.css'), 'utf8');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}

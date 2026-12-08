@@ -196,7 +196,9 @@
    "CA-2 ${…} : backdrop-filter calculé vaut none",
    "CA-2 ${…} : background-image calculé égal à l'instantané",
    "CA-2 ${…} : présent sur la page de test",
-   "CA-22 ${…} : background-color rgb(10, 20, 30), comme à 4362f6f"
+   "CA-22 ${…} : background-color rgb(10, 20, 30), comme à 4362f6f",
+   "Verre ${…} : ${…}",
+   "Verre ${…} : rejeu de CA-4, CA-5, CA-7, CA-24, CA-25 impossible"
   ]
  },
  "file-slot-browser.mjs": {

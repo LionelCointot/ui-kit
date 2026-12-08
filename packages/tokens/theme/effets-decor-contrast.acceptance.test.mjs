@@ -5,7 +5,7 @@
 // - succès : code 0 ; le rapport (stdout, lignes « OK  N.NN:1 (min …) … ») contient la paire évaluée, donc un jumeau qui passe ne passe pas à vide ;
 // - CA-11 : le ratio attendu est celui de la paire visée, ou, pour les paires de l'en-tête (`shellHeaderPairs`, texte et texte atténué), le plus faible des deux.
 // Les valeurs de repli (couleurs de la base, échantillon `sys.color.background`) sont posées explicitement : les ratios ne dépendent pas de la base.
-// À T6 : « Verre » clair et sombre doivent passer `check` (partie de CA-10 non écrite ici, les thèmes n'existent pas encore).
+// T6 : « Verre » clair et sombre passent `check` (fin du fichier).
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -236,4 +236,20 @@ describe('CA-11 : le texte atténué de l\'en-tête suit la couleur pleine affic
     assert.equal(status, 0, output);
     assert.ok(reports(stdout, ['header-color-muted', '#f9f9f7'], expected), `ligne de rapport « ${expected.toFixed(2)}:1 » attendue :\n${stdout}`);
   });
+});
+
+// --- CA-10 (fin) : les thèmes « Verre » clair et sombre passent `lc-tokens check` ; la sortie montre des paires de contraste composées (le contrôle n'a pas passé à vide).
+describe('CA-10 : les thèmes « Verre » passent le contrôle de contraste', () => {
+  for (const [name, base] of [['verre-clair', 'default'], ['verre-sombre', 'dark']]) {
+    test(`${name} (--extends ${base}) : code 0, paires évaluées sur content.fill et layer.fill`, () => {
+      const file = path.join(import.meta.dirname, '..', 'test-fixtures', `${name}.tokens.json`);
+      const result = spawnSync(process.execPath, [CLI, 'check', '--theme', file, '--extends', base], { encoding: 'utf8' });
+      assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+      assert.doesNotMatch(`${result.stdout}${result.stderr}`, /KO |contrast-translucent/);
+      for (const surface of ['content', 'layer']) {
+        const ratios = ratiosOf(result.stdout, ['on-surface-muted', surface]);
+        assert.ok(ratios.length > 0 && ratios.every((r) => r >= 4.5), `lignes on-surface-muted sur ${surface} attendues, toutes ≥ 4,5:1 :\n${result.stdout}`);
+      }
+    });
+  }
 });

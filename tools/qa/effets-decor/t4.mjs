@@ -22,10 +22,12 @@ const LAYERS = [
   { name: 'bulle d\'aide (boîte)', trigger: '[data-qa="open-toggletip"]', layer: `${OVERLAY} .lc-toggletip__box` },
 ];
 
-export async function t4(browser, check, engine) {
+/** `css` : feuille d'un autre thème (« Verre », T6) ; la page de test et les mesures sont les mêmes, les blocs propres au thème de test (bulle d'aide, CA-14, CA-23) sont sautés. */
+export async function t4(browser, check, engine, { css, decor } = {}) {
+  const open = (options = {}) => openVerre(browser, { css, ...options });
   // CA-5 : une surface de famille dans une autre n'a pas de second flou ; le voile du menu n'a pas pour bloc conteneur une surface floutée.
   {
-    const { page, close } = await openVerre(browser);
+    const { page, close } = await open();
     try {
       check(isBlurred(await blur(page, '[data-qa="card"]')), 'CA-5 précondition : une carte seule est floutée sous le thème de test', await blur(page, '[data-qa="card"]'));
       await openLayer(page, '[data-qa="open-dialog"]', `${OVERLAY} lc-dialog [data-qa="card-in-dialog"]`);
@@ -36,7 +38,7 @@ export async function t4(browser, check, engine) {
   }
   {
     const viewport = { width: 360, height: 740 };
-    const { page, close } = await openVerre(browser, { viewport });
+    const { page, close } = await open({ viewport });
     try {
       await press(page, '.lc-shell__menu');
       await page.waitForSelector('.lc-shell__backdrop', { timeout: 5000 });
@@ -48,52 +50,54 @@ export async function t4(browser, check, engine) {
     } finally { await close(); }
   }
 
-  // § 5.1 (lc-toggletip) : la surface de couche est la boîte ; l'enveloppe à marge transparente et la flèche ne sont pas floutées (halo de 8 px mesuré à l'écran sinon).
-  {
-    const { page, close } = await openVerre(browser);
-    try {
-      await openLayer(page, '[data-qa="open-toggletip"]', `${OVERLAY} .lc-toggletip__box`);
-      const box = await blur(page, `${OVERLAY} .lc-toggletip__box`);
-      check(isBlurred(box), 'Bulle d\'aide précondition : la boîte .lc-toggletip__box est floutée sous le thème de test', box);
-      const envelope = await blur(page, `${OVERLAY} .lc-toggletip`);
-      check(envelope === 'none', 'Bulle d\'aide : l\'enveloppe .lc-toggletip a backdrop-filter none (pas de halo flouté)', envelope);
-      const arrow = await blur(page, `${OVERLAY} .lc-toggletip__arrow`);
-      check(arrow === 'none', 'Bulle d\'aide : la flèche .lc-toggletip__arrow a backdrop-filter none', arrow);
-    } finally { await close(); }
-  }
+  if (!css) {
+    // § 5.1 (lc-toggletip) : la surface de couche est la boîte ; l'enveloppe à marge transparente et la flèche ne sont pas floutées (halo de 8 px mesuré à l'écran sinon).
+    {
+      const { page, close } = await open();
+      try {
+        await openLayer(page, '[data-qa="open-toggletip"]', `${OVERLAY} .lc-toggletip__box`);
+        const box = await blur(page, `${OVERLAY} .lc-toggletip__box`);
+        check(isBlurred(box), 'Bulle d\'aide précondition : la boîte .lc-toggletip__box est floutée sous le thème de test', box);
+        const envelope = await blur(page, `${OVERLAY} .lc-toggletip`);
+        check(envelope === 'none', 'Bulle d\'aide : l\'enveloppe .lc-toggletip a backdrop-filter none (pas de halo flouté)', envelope);
+        const arrow = await blur(page, `${OVERLAY} .lc-toggletip__arrow`);
+        check(arrow === 'none', 'Bulle d\'aide : la flèche .lc-toggletip__arrow a backdrop-filter none', arrow);
+      } finally { await close(); }
+    }
 
-  // CA-14 et CA-23 : couche de décor de lc-app-shell.
-  {
-    const { page, close } = await openVerre(browser);
-    const { page: bare, close: closeBare } = await openVerre(browser, { decor: false });
-    try {
-      const { expected, background, found } = await findDecorLayers(page);
-      check(found.length > 0, `CA-14 : une couche de lc-app-shell a le background-image calculé du décor (${expected.slice(0, 40)}…)`, 'aucune couche trouvée');
-      const layer = found[0];
-      if (layer) {
-        check(layer.backgroundColor === background, 'CA-14 : la couche de décor est peinte sur sys.color.background', `${layer.backgroundColor} (attendu ${background})`);
-        check(layer.pointerEvents === 'none', 'CA-14 : la couche de décor a pointer-events none', layer.pointerEvents);
-        const hit = await page.evaluate((path) => {
-          const element = document.querySelector(path);
-          const points = [];
-          for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) points.push(document.elementFromPoint((innerWidth * i) / 6, (innerHeight * j) / 6));
-          return { onLayer: points.filter((p) => p === element).length, elementLayer: path };
-        }, layer.path);
-        // Une couche en pseudo-élément a pour hôte un élément du kit, qui peut légitimement répondre : seul un vrai élément de décor est refusé.
-        check(!layer.element || hit.onLayer === 0, 'CA-14 : document.elementFromPoint ne renvoie jamais la couche de décor', `${hit.onLayer} point(s) sur ${hit.elementLayer}`);
-      }
-      const [withDecor, without] = [await page.evaluate(() => document.querySelectorAll('*').length), await bare.evaluate(() => document.querySelectorAll('*').length)];
-      check(withDecor === without, 'CA-14 : même nombre de nœuds du DOM avec et sans décor', `${withDecor} avec, ${without} sans`);
-      check((await findDecorLayers(bare)).found.length === 0, 'CA-14 : sans décor réglé, aucune couche ne porte ce background-image', '');
-      const main = await page.evaluate(() => getComputedStyle(document.querySelector('.lc-shell__main')).backgroundColor);
-      check(alphaOf(main) === 0, 'CA-23 : .lc-shell__main a un fond d\'alpha 0 (shell.content-background transparent)', main);
-      check(found.length > 0, 'CA-23 : la couche de décor a son background-image réglé', 'aucune couche trouvée');
-    } finally { await close(); await closeBare(); }
+    // CA-14 et CA-23 : couche de décor de lc-app-shell.
+    {
+      const { page, close } = await open();
+      const { page: bare, close: closeBare } = await openVerre(browser, { decor: false });
+      try {
+        const { expected, background, found } = await findDecorLayers(page);
+        check(found.length > 0, `CA-14 : une couche de lc-app-shell a le background-image calculé du décor (${expected.slice(0, 40)}…)`, 'aucune couche trouvée');
+        const layer = found[0];
+        if (layer) {
+          check(layer.backgroundColor === background, 'CA-14 : la couche de décor est peinte sur sys.color.background', `${layer.backgroundColor} (attendu ${background})`);
+          check(layer.pointerEvents === 'none', 'CA-14 : la couche de décor a pointer-events none', layer.pointerEvents);
+          const hit = await page.evaluate((path) => {
+            const element = document.querySelector(path);
+            const points = [];
+            for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) points.push(document.elementFromPoint((innerWidth * i) / 6, (innerHeight * j) / 6));
+            return { onLayer: points.filter((p) => p === element).length, elementLayer: path };
+          }, layer.path);
+          // Une couche en pseudo-élément a pour hôte un élément du kit, qui peut légitimement répondre : seul un vrai élément de décor est refusé.
+          check(!layer.element || hit.onLayer === 0, 'CA-14 : document.elementFromPoint ne renvoie jamais la couche de décor', `${hit.onLayer} point(s) sur ${hit.elementLayer}`);
+        }
+        const [withDecor, without] = [await page.evaluate(() => document.querySelectorAll('*').length), await bare.evaluate(() => document.querySelectorAll('*').length)];
+        check(withDecor === without, 'CA-14 : même nombre de nœuds du DOM avec et sans décor', `${withDecor} avec, ${without} sans`);
+        check((await findDecorLayers(bare)).found.length === 0, 'CA-14 : sans décor réglé, aucune couche ne porte ce background-image', '');
+        const main = await page.evaluate(() => getComputedStyle(document.querySelector('.lc-shell__main')).backgroundColor);
+        check(alphaOf(main) === 0, 'CA-23 : .lc-shell__main a un fond d\'alpha 0 (shell.content-background transparent)', main);
+        check(found.length > 0, 'CA-23 : la couche de décor a son background-image réglé', 'aucune couche trouvée');
+      } finally { await close(); await closeBare(); }
+    }
   }
 
   // CA-25 : aucun ancêtre d'une surface de famille ne coupe le flou, couches ouvertes et animations terminées.
   {
-    const { page, close } = await openVerre(browser);
+    const { page, close } = await open();
     const ancestors = (selector) => page.evaluate((s) => {
       const bad = [];
       const surfaces = [...document.querySelectorAll(s)];
@@ -127,10 +131,10 @@ export async function t4(browser, check, engine) {
   // CA-7 : forced-colors, Chromium seulement.
   if (engine !== 'chromium') { console.log('non lancé CA-7 : forcedColors n\'est émulé que sous Chromium'); return; }
   {
-    const normal = await openVerre(browser);
-    const forced = await openVerre(browser, { forcedColors: 'active' });
+    const normal = await open();
+    const forced = await open({ forcedColors: 'active' });
     try {
-      const { found } = await findDecorLayers(normal.page);
+      const { found } = await findDecorLayers(normal.page, decor);
       check(found.length > 0, 'CA-7 précondition : sans forced-colors, la couche de décor existe', 'aucune couche trouvée');
       check(isBlurred(await blur(normal.page, '[data-qa="card"]')), 'CA-7 précondition : sans forced-colors, une carte est floutée', await blur(normal.page, '[data-qa="card"]'));
       const surfaceStyle = (page, selector) => page.evaluate((s) => {
