@@ -167,7 +167,7 @@
   }
 
   /* Écriture de droite à gauche : le filet suit le début de la ligne. */
-  :host-context([dir='rtl']).lc-table--cards tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) {
+  :host(.lc-table--cards:dir(rtl)) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) {
     --_stripe: calc(-1 * var(--lc-sys-border-width-thick));
   }
 

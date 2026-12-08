@@ -177,8 +177,8 @@ tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-chi
   box-shadow: inset var(--lc-sys-border-width-thick) 0 0 var(--lc-sys-color-primary);
 }
 
-/* `:host-context([dir])` et non `:dir(rtl)` : la compilation réécrit `:dir()` en liste de `:lang()`, sourde à l'attribut `dir`. */
-:host-context([dir='rtl']) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
+/* `:host(:dir(rtl))` : la compilation ne réécrit pas `:dir()` sur l'hôte (sur un élément intérieur, elle le deviendrait en `:lang()`, sourde à l'attribut `dir`). */
+:host(:dir(rtl)) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
   box-shadow: inset calc(-1 * var(--lc-sys-border-width-thick)) 0 0 var(--lc-sys-color-primary);
 }
 
