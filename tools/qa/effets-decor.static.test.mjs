@@ -1,7 +1,7 @@
 // docs/specs/2026-12-effets-et-decor.md, partie statique de T4 : CA-7 (bloc forced-colors de la feuille globale), CA-18 (flou posé à un seul endroit, listes de familles, liste de report), CA-25 (ancêtres du cadre).
 // Écrit à partir de la spec seule (§ 5.1, § 5.3, § 10 CA-18 et sa reformulation par `architect`, § 13) : aucune forme de la règle partagée n'est supposée au-delà de
 // `backdrop-filter: var(--lc-sys-material-<famille>-backdrop)` posé dans une règle dont le sélecteur liste les classes de la famille et `[data-lc-material="<famille>"]`.
-// CA-21 (aucune transition sur backdrop-filter ni background-image) est de T5.
+// T5 : CA-21 (aucune transition ni animation sur backdrop-filter ni sur background-image d'une surface de famille), en bas de ce fichier.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -133,4 +133,38 @@ test('CA-25 : aucune feuille de lc-app-shell ne pose filter, mask, clip-path, mi
   for (const file of ['layout/src/app-shell/app-shell.component.css', 'layout/src/page-transitions/page-transitions.css'].map((f) => join(angular, f)).filter((f) => css.includes(f))) {
     assert.doesNotMatch(read(file), /(?<![\w-])(filter|mask|mask-image|clip-path|mix-blend-mode)\s*:/, `${rel(file)} : propriété qui coupe le flou`);
   }
+});
+
+// CA-21 : ni `transition` ni `animation` sur le flou ou l'image de fond des surfaces de famille. Trois lectures des feuilles du kit (composants et styles/) et du code des composants :
+// 1. une `transition` / `transition-property` qui nomme backdrop-filter ou background-image, où que ce soit ; `all` ou le raccourci `background` dans une règle qui désigne une surface de famille ;
+// 2. un `@keyframes` dont le corps pose backdrop-filter ou background-image ; 3. du code d'animation (Web Animations) qui nomme backdropFilter ou backgroundImage.
+const rulesOf = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
+const transitions = (body) => [...body.matchAll(/(?<![\w-])transition(?:-property)?\s*:\s*([^;]+)/g)].map((m) => m[1]);
+const keyframes = (text) => [...text.matchAll(/@(?:-webkit-)?keyframes\s+([\w-]+)\s*\{/g)].map((m) => {
+  let depth = 1;
+  let i = m.index + m[0].length;
+  for (; i < text.length && depth > 0; i++) depth += text[i] === '{' ? 1 : text[i] === '}' ? -1 : 0;
+  return { name: m[1], body: text.slice(m.index, i) };
+});
+
+test('CA-21 : aucune transition sur backdrop-filter ni background-image ; ni `all` ni `background` sur une surface de famille', () => {
+  const lists = familyLists();
+  const surface = new RegExp(`(?<![\\w-])(${[...new Set(Object.values(lists).flatMap(classesOf))].join('|')})(?![\\w-])|data-lc-material`);
+  const bad = [];
+  for (const file of [...css, ...ts]) {
+    for (const { selector, body } of rulesOf(read(file))) {
+      for (const value of transitions(body)) {
+        if (/backdrop-filter|background-image/.test(value)) bad.push(`${rel(file)} : ${selector} : transition ${value}`);
+        else if (surface.test(selector) && /(^|[\s,])(all|background)(?=[\s,]|$)/.test(value)) bad.push(`${rel(file)} : ${selector} : transition ${value} (touche l'image de fond d'une surface de famille)`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('CA-21 : aucun @keyframes ne pose backdrop-filter ni background-image, aucune animation du code ne les nomme', () => {
+  const bad = [];
+  for (const file of css) for (const { name, body } of keyframes(read(file))) if (/backdrop-filter|background-image/.test(body)) bad.push(`${rel(file)} : @keyframes ${name}`);
+  for (const file of ts) if (/backdropFilter|backgroundImage|backdrop-filter|background-image/.test(read(file).replace(/\bstyleUrl\b/g, ''))) bad.push(`${rel(file)} : nomme backdrop-filter ou background-image`);
+  assert.deepEqual(bad, []);
 });

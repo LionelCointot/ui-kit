@@ -8,12 +8,12 @@ const OVERLAY = '.cdk-overlay-container';
 const blur = (page, selector) => page.evaluate((s) => { const el = document.querySelector(s); return el ? getComputedStyle(el).backdropFilter : null; }, selector);
 const isBlurred = (value) => value !== null && value !== 'none';
 /** Ouvre une couche (clic sur son déclencheur), attend qu'elle soit posée et calme. */
-const openLayer = async (page, trigger, layer) => {
+export const openLayer = async (page, trigger, layer) => {
   if (trigger === 'combobox') { await page.click('[data-qa="combobox"] input'); if (!(await page.$(layer))) await page.keyboard.press('ArrowDown'); } else await press(page, trigger);
   await page.waitForSelector(layer, { timeout: 5000 });
   await calm(page);
 };
-const closeLayer = async (page, layer) => { await page.keyboard.press('Escape'); await page.waitForSelector(layer, { state: 'detached', timeout: 5000 }); };
+export const closeLayer = async (page, layer) => { await page.keyboard.press('Escape'); await page.waitForSelector(layer, { state: 'detached', timeout: 5000 }); };
 const LAYERS = [
   { name: 'dialogue', trigger: '[data-qa="open-dialog"]', layer: `${OVERLAY} lc-dialog` },
   { name: 'tiroir', trigger: '[data-qa="open-drawer"]', layer: `${OVERLAY} lc-dialog` },

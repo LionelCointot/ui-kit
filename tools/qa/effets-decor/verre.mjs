@@ -9,6 +9,7 @@ import path from 'node:path';
 import { staticServer } from '../static-server.mjs';
 import { calm } from '../wait.mjs';
 import { root } from './lib.mjs';
+import { renderThemeCss } from '../../../packages/tokens/theme/index.js';
 import { STORY_ID } from './surfaces.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
@@ -30,14 +31,30 @@ export function verreCss({ decor = true } = {}) {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-/** Ouvre la page de test sous le thème de test ; `forcedColors: 'active'` pour CA-7. Rend `{ page, close }`. */
-export async function openVerre(browser, { viewport = { width: 1280, height: 900 }, decor = true, forcedColors } = {}) {
+const FAMILIES = ['chrome', 'content', 'layer'];
+/**
+ * Feuille du thème de test réglé pour T5 (CA-3, CA-4, CA-15, CA-16, CA-24), rendue par `renderThemeCss` (même cœur que le build, sans le contrôle de contraste :
+ * CA-4 impose des teintes d'alpha 0,3 que `lc-tokens build` refuse). `only` : familles gardées ; `alpha` : alpha de toutes les teintes ; `set` : surcharges (`material.<f>.<jeton>`) ;
+ * `unset` : jetons retirés. Même zone de contenu transparente que `verreCss`.
+ */
+export function overrideCss({ only = FAMILIES, alpha, set = {}, unset = [] } = {}) {
+  const sys = JSON.parse(readFileSync(THEME_FILE, 'utf8')).sys;
+  const overrides = {};
+  for (const family of only) for (const [token, { $value }] of Object.entries(sys.material[family])) overrides[`material.${family}.${token}`] = alpha !== undefined && token.endsWith('fill') ? `rgba(255, 255, 255, ${alpha})` : $value;
+  overrides['decor.background-image'] = sys.decor['background-image'].$value;
+  for (const name of unset) delete overrides[name];
+  const css = renderThemeCss({ name: THEME_NAME, extends: 'default', overrides: { ...overrides, ...set } });
+  return `${css}\n[data-theme="${THEME_NAME}"] { --lc-shell-content-background: rgba(0, 0, 0, 0); }\n`;
+}
+
+/** Ouvre la page de test (story `story`) sous le thème de test (ou sous la feuille `css`) ; `forcedColors: 'active'` pour CA-7. Rend `{ page, close }`. */
+export async function openVerre(browser, { viewport = { width: 1280, height: 900 }, decor = true, forcedColors, css, story = STORY_ID } = {}) {
   const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
   const context = await browser.newContext({ viewport, ...(forcedColors ? { forcedColors } : {}) });
   const page = await context.newPage();
-  await page.goto(`${server.base}/iframe.html?id=${encodeURIComponent(STORY_ID)}&viewMode=story&globals=theme:default`);
+  await page.goto(`${server.base}/iframe.html?id=${encodeURIComponent(story)}&viewMode=story&globals=theme:default`);
   await page.waitForSelector('[data-qa="shell"]', { timeout: 20000 });
-  await page.addStyleTag({ content: verreCss({ decor }) });
+  await page.addStyleTag({ content: css ?? verreCss({ decor }) });
   await page.evaluate((name) => document.documentElement.setAttribute('data-theme', name), THEME_NAME);
   await calm(page);
   return { page, close: async () => { await context.close(); server.close(); } };
