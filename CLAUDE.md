@@ -84,6 +84,7 @@ Correctif : `senior-developer` (test qui échoue, puis correctif), puis `code-re
 - **graphify** : graphe de connaissances du code dans `graphify-out/` (non versionné), reconstruit automatiquement après chaque commit par les hooks git. Installation sur un nouveau poste : `./scripts/setup.sh`.
 - **graphify est obligatoire** (décision de l'utilisateur, 2026-11-21, pour réduire la consommation de tokens) : `graphify query` (ou `path`, `explain`) avant toute recherche ou lecture de code, pour la session principale et chaque agent ; chaque rapport d'agent cite ses requêtes ; `graphify update .` une fois tout au vert.
 - **impeccable** : son hook vérifie chaque fichier UI modifié. Contexte design dans `DESIGN.md` ; `PRODUCT.md` n'existe pas encore ici.
+- **MCP Angular officiel** (`.mcp.json`, `ng mcp --read-only`, décision du 2026-12-08) : bonnes pratiques de la version installée et recherche dans la documentation (réseau : `l1xwt2uj7f-dsn.algolia.net`, `angular.dev`), avec le skill `angular-developer`, avant d'écrire du code Angular.
 - Mise à jour des deux outils : `./scripts/update-tools.sh`.
 
 ## graphify
