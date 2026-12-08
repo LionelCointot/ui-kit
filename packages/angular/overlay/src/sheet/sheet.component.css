@@ -61,7 +61,9 @@ html[data-lc-sheet-lock] {
 .lc-sheet__drag {
   flex: none;
   touch-action: none;
-  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
+  /* Sous une matière, le <dialog> porte déjà la teinte : pas de seconde couche (la variable nommée à 0 % est invalide quand la matière manque). */
+  --_none: color-mix(in srgb, var(--lc-sys-material-layer-fill) 0%, transparent);
+  background: var(--_none, var(--lc-sys-color-surface-raised));
 }
 
 .lc-sheet__grip {
@@ -128,7 +130,8 @@ html[data-lc-sheet-lock] {
   gap: var(--lc-sys-space-2);
   padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
+  --_none: color-mix(in srgb, var(--lc-sys-material-layer-fill) 0%, transparent);
+  background: var(--_none, var(--lc-sys-color-surface-raised));
 }
 
 .lc-sheet__footer:empty {

@@ -87,6 +87,29 @@
   background-image: var(--lc-button-solid-primary-image, none);
 }
 
+/*
+ * Survol, appui et état enfoncé sous le dégradé : le fond teinté qu'ils posent est caché par l'image, la même teinte passe donc en surcouche
+ * au-dessus d'elle. Sans dégradé, `--lc-button-solid-primary-image` est absente : la déclaration est invalide et le fond teinté seul joue, inchangé.
+ * Même spécificité entre les trois, l'ordre décide (l'état enfoncé en dernier).
+ */
+@media (hover: hover) {
+  :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary:hover:not(:disabled):not([aria-disabled='true'])) {
+    --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+    background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+  }
+}
+
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary:active:not(:disabled):not([aria-disabled='true'])) {
+  --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
+  background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+}
+
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary.lc-button--pressed:not(:disabled):not([aria-disabled='true'])),
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary.lc-button--pressed) {
+  --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
+  background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+}
+
 :host(.lc-button--solid.lc-button--secondary) {
   --_bg: var(--lc-button-solid-secondary-bg, var(--lc-sys-color-secondary));
   --_fg: var(--lc-button-solid-secondary-fg, var(--lc-sys-color-on-secondary));

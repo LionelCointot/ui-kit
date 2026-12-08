@@ -1422,9 +1422,10 @@ lc-form-field [lcSuffix] {
   background-image: var(--lc-sys-material-content-layers, none);
 }
 
+/* `.lc-sheet` : hôte en display: contents, la surface réelle est .lc-sheet__dialog[data-lc-material="layer"]. */
 :is(
   .lc-dialog,
-  .lc-sheet, /* hôte en display: contents : la surface réelle est .lc-sheet__dialog[data-lc-material="layer"] */
+  .lc-sheet,
   .lc-calendar,
   [data-lc-material="layer"]
 ):is(

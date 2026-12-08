@@ -226,12 +226,11 @@ lc-data-table {
 }
 
 @media (hover: hover) {
-  /* Survol : sans matière (variable absente), la teinte `surface-sunken` d'avant ; sous une matière, la teinte des contenus et une surcouche de
-     faible taux (le fond du tableau peut être transparent). L'image est invalide, donc absente, quand la variable manque : le mélange à 0 % la nomme. */
+  /* Survol : sans matière (variable absente), la teinte `surface-sunken` d'avant ; sous une matière, seule la surcouche de faible taux, sans repeindre
+     la teinte des contenus (déjà sous la cellule : une seconde couche changerait la teinte). Le mélange à 0 % nomme la variable : absente, `--_hover` est invalide et le repli joue. */
   .lc-data-table__table tbody tr:not(.lc-data-table__state):hover td {
-    background-color: var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-sunken));
     --_hover: color-mix(in srgb, color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent), var(--lc-sys-material-content-fill) 0%);
-    background-image: linear-gradient(var(--_hover), var(--_hover));
+    background: var(--_hover, var(--lc-sys-color-surface-sunken));
   }
 }
 

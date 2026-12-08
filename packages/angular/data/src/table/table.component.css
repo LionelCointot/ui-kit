@@ -172,13 +172,16 @@ tbody tr.lc-reveal {
 }
 
 /* Ligne cochée : surcouche de la teinte primaire sur le dessous de la cellule, et filet de 2 px au bord de départ (la forme porte l'état, pas la seule couleur). */
-/* shortcut: filet posé à gauche (ombre interne), non inversé en écriture de droite à gauche ; à revoir au premier consommateur RTL. */
 tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) td {
   background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-selected-opacity) * 100%), var(--_cell-base));
 }
 
 tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
   box-shadow: inset var(--lc-sys-border-width-thick) 0 0 var(--lc-sys-color-primary);
+}
+
+tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child:dir(rtl) {
+  box-shadow: inset calc(-1 * var(--lc-sys-border-width-thick)) 0 0 var(--lc-sys-color-primary);
 }
 
 /* Colonne de cases : la zone de frappe fait 44 px (le libellé enveloppe la case). */
