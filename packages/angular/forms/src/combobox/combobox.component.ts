@@ -137,7 +137,7 @@ const NO_STYLES = { setActiveStyles: () => undefined, setInactiveStyles: () => u
     }
     <ng-template #panel>
       @if (entries().length > 0 || panelMessage()) {
-        <div class="lc-combobox-panel" (mousedown)="$event.preventDefault()">
+        <div class="lc-combobox-panel" data-lc-material="layer" (mousedown)="$event.preventDefault()">
           @if (panelMessage(); as message) {
             <p class="lc-combobox-panel__message">{{ message }}</p>
           }

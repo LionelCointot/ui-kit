@@ -40,7 +40,7 @@ let nextId = 0;
         <button type="button" lcButton fillMode="flat" class="lc-table__cards-toggle-all" (click)="toggleAllCards()">{{ allCollapsed() ? labels.tableExpandAll : labels.tableCollapseAll }}</button>
       </div>
     }
-    <div class="lc-table__scroll" tabindex="0" role="region" [attr.aria-label]="caption()">
+    <div class="lc-table__scroll" data-lc-material="content" tabindex="0" role="region" [attr.aria-label]="caption()">
       <table class="lc-table__table">
         <caption class="lc-table__caption" [class.lc-table__caption--hidden]="captionHidden()">{{ caption() }}</caption>
         <thead>

@@ -66,7 +66,7 @@ export interface NavLevel {
 
     <!-- Un niveau de panneau, récursif : rendu dans la surcouche du CDK, à l'ouverture seulement ; styles dans la feuille globale. -->
     <ng-template #panel let-items="items" let-title="title" let-level="level">
-      <div cdkMenu lcNavMenuAim #menu="cdkMenu" class="lc-menu-panel lc-nav-panel" [class.lc-nav-panel--icons]="hasIcon(items)"
+      <div cdkMenu lcNavMenuAim #menu="cdkMenu" class="lc-menu-panel lc-nav-panel" data-lc-material="layer" [class.lc-nav-panel--icons]="hasIcon(items)"
         [attr.aria-label]="title" [attr.data-lc-nav-level]="level" (keydown.arrowleft)="level === 1 && menu.menuStack.closeAll({ focusParentTrigger: true })">
         @if (level === 1 && collapsed()) {
           <p class="lc-nav-panel__title" aria-hidden="true">{{ title }}</p>

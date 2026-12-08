@@ -77,7 +77,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
   selector: 'lc-message-thread',
   imports: [LcAvatarComponent, LcIconComponent, LcSkeletonComponent, LcBadgeComponent],
   template: `
-    <div #log class="lc-message-thread__log" role="log" [attr.aria-label]="ariaLabel() || labels.threadLabel" [attr.tabindex]="scrolls() ? 0 : null">
+    <div #log class="lc-message-thread__log" data-lc-material="content" role="log" [attr.aria-label]="ariaLabel() || labels.threadLabel" [attr.tabindex]="scrolls() ? 0 : null">
       <div #inner class="lc-message-thread__inner">
         <div #sentinel class="lc-message-thread__sentinel"></div>
         @if (state() === 'loading') {

@@ -1375,3 +1375,68 @@ lc-form-field [lcSuffix] {
   }
 }
 /* lc-scope:end */
+
+/*
+ * Matière des surfaces (docs/specs/2026-12-effets-et-decor.md, § 5.1 et 5.3, ADR-0015) : trois familles, cadre, contenus, couches.
+ * Une seule règle par famille, ici : `backdrop-filter` (flou) et `background-image` (reflet de bord, dégradé), jamais `background-color` ni `box-shadow` :
+ * chaque composant garde sa teinte et ses ombres. Les surfaces sont les hôtes et les éléments du cadre, désignés par leur classe stable, et les autres
+ * éléments intérieurs, qui portent `data-lc-material` dans leur gabarit. Spécificité doublée (`:is(L):is(L)`) : elle l'emporte sur le `background` d'un hôte (`:host`).
+ * Sans matière réglée par le thème, les variables ne sont pas émises : `none`, aucun contexte d'empilement ni bloc conteneur, rendu identique.
+ * Aucune propriété qui coupe le flou (opacity, filter, mask, clip-path, mix-blend-mode, backdrop-filter) sur les ancêtres d'une surface (CA-25).
+ * `lc-app-tabbar` est un hôte sans boîte (`display: contents`) : sa surface est son `nav.lc-tabbar`, marqué `data-lc-material`.
+ */
+:is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"]):is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"]) {
+  backdrop-filter: var(--lc-sys-material-chrome-backdrop, none);
+  background-image: var(--lc-sys-material-chrome-layers, none);
+}
+
+:is(.lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"]):is(.lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"]) {
+  backdrop-filter: var(--lc-sys-material-content-backdrop, none);
+  background-image: var(--lc-sys-material-content-layers, none);
+}
+
+:is(.lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]):is(.lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]) {
+  backdrop-filter: var(--lc-sys-material-layer-backdrop, none);
+  background-image: var(--lc-sys-material-layer-layers, none);
+}
+
+/* Une surface posée dans une autre n'est pas floutée une seconde fois (un seul flou par pile). */
+:is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]) :is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]) {
+  backdrop-filter: none;
+}
+
+/*
+ * Contraste élevé (Windows) : ni flou, ni dégradé, ni décor ; fond plein et bordure de 1 px aux couleurs du système.
+ * L'alpha d'un fond peut survivre à la substitution des couleurs : `Canvas` est posé en clair. `:root:root` triple la spécificité : elle l'emporte
+ * sur le `background-color` ou le `border` d'une feuille de composant, qui s'applique après celle-ci à spécificité égale.
+ */
+@media (forced-colors: active) {
+  :is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"], .lc-app-shell):is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"], .lc-app-shell) {
+    backdrop-filter: none;
+    background-image: none;
+  }
+
+  .lc-app-shell.lc-app-shell::before {
+    background-image: none;
+  }
+
+  :root:root :is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, [data-lc-material="layer"]) {
+    background-color: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  /* Le calendrier est à part : ses règles n'ont aucune longueur littérale (date-input-panel.acceptance.spec.ts, CA-24), l'épaisseur est celle du jeton. */
+  :root:root .lc-calendar {
+    background-color: Canvas;
+    color: CanvasText;
+    border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+}
+
+/* Impression : le décor est retiré, la couleur de fond de la page reste. */
+@media print {
+  .lc-app-shell.lc-app-shell::before {
+    background-image: none;
+  }
+}

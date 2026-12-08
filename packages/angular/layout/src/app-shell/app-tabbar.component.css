@@ -21,7 +21,7 @@
   padding: var(--lc-sys-space-1);
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-tabbar-radius, var(--lc-sys-radius-lg));
-  background: var(--lc-tabbar-background, var(--lc-sys-color-surface));
+  background-color: var(--lc-tabbar-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
   box-shadow: var(--lc-sys-shadow-3);
 }
 

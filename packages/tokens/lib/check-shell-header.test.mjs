@@ -63,3 +63,12 @@ test('en-tête sombre translucide à texte clair posé par le thème : accepté 
     rmSync(path.dirname(file), { recursive: true, force: true });
   }
 });
+
+test('shell.content-background : admis en littéral, transparence comprise ; un nom de couleur est refusé', async () => {
+  for (const value of ['rgba(0, 0, 0, 0)', '#eef1f4']) {
+    assert.deepEqual(await withTheme({ 'content-background': value }, (file) => validateThemeFile('default', file)), [], value);
+  }
+  const issues = await withTheme({ 'content-background': 'red' }, (file) => validateThemeFile('default', file));
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].message, /shell\.content-background/);
+});

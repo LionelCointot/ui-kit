@@ -8,6 +8,8 @@ import { resolvedTokens } from './tokens.mjs';
 
 /** Jetons de couleur de l'en-tête de `lc-app-shell` qu'un thème peut poser, en littéraux (ADR 0014). */
 const SHELL_HEADER_TOKENS = ['shell.header-background', 'shell.header-color', 'shell.header-accent', 'shell.header-on-accent'];
+/** Zone de contenu de `lc-app-shell` : couleur littérale, transparence admise (un thème verre la met à `rgba(0, 0, 0, 0)` pour laisser voir le décor). */
+const SHELL_CONTENT_TOKEN = 'shell.content-background';
 const MIN_TEXT_CONTRAST = 4.5;
 
 /** Jetons `sys` résolus par Style Dictionary, au format « variable CSS → valeur » attendu par checkContrast. */
@@ -21,10 +23,13 @@ const readDefinition = async (baseTheme, themeFile) => fromDtcg(JSON.parse(await
 function validateDefinition(definition) {
   // Les jetons d'en-tête ne sont pas des surcharges de `sys` : admis ici, en littéraux, sans passer par le schéma du navigateur.
   const shellEntries = Object.entries(definition.overrides).filter(([tokenPath]) => SHELL_HEADER_TOKENS.includes(tokenPath));
-  const overrides = Object.fromEntries(Object.entries(definition.overrides).filter(([tokenPath]) => !SHELL_HEADER_TOKENS.includes(tokenPath)));
+  const overrides = Object.fromEntries(Object.entries(definition.overrides).filter(([tokenPath]) => !SHELL_HEADER_TOKENS.includes(tokenPath) && tokenPath !== SHELL_CONTENT_TOKEN));
+  const content = definition.overrides[SHELL_CONTENT_TOKEN];
+  const contentIssues = content === undefined || isValidValue('color', content, new Set()) ? []
+    : [{ path: SHELL_CONTENT_TOKEN, code: 'invalid-value', message: `Valeur refusée pour « ${SHELL_CONTENT_TOKEN} » (couleur littérale attendue : ni référence, ni nom de couleur).` }];
   const shellIssues = shellEntries.filter(([, value]) => !isValidValue('color', value, new Set()) || !parseColor(value))
     .map(([tokenPath]) => ({ path: tokenPath, code: 'invalid-value', message: `Valeur refusée pour « ${tokenPath} » (couleur opaque attendue, en littéral : ni référence, ni transparence).` }));
-  return [...validateTheme({ ...definition, overrides }, { identity: false }).errors, ...shellIssues];
+  return [...validateTheme({ ...definition, overrides }, { identity: false }).errors, ...shellIssues, ...contentIssues];
 }
 
 /** Erreurs de validation d'un fichier DTCG de thème produit. */
@@ -67,7 +72,7 @@ export async function checkTheme(baseTheme, themeFile) {
   const tokens = await resolvedTokens(baseTheme, themeFile);
   const isSet = (tokenPath) => Object.hasOwn(definition.overrides, tokenPath);
   const text = tokens.get('shell.header-color');
-  const header = text === undefined ? undefined : [{ path: 'shell.header-color', value: text }, { path: 'shell.header-color-muted', value: text, mix: SCOPE_MIX.muted }];
+  const header = text === undefined ? undefined : [{ path: 'shell.header-color', value: text }, { path: 'shell.header-color-muted', value: text, mix: SCOPE_MIX.muted }, { path: 'sys.color.border-strong', value: text, mix: SCOPE_MIX['border-strong'] }];
   const report = [
     ...baseContrastLines(systemVars(tokens)),
     ...shellHeaderPairs(tokens, isSet),
