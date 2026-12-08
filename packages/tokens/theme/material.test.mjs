@@ -43,7 +43,7 @@ const MIXED = {
 const TINTS = {
   name: 'teintes', extends: 'default',
   overrides: {
-    'color.background': '#eef1f4',
+    'color.background': '#eef1f4', 'color.on-surface-muted': '#262626', // assez sombre pour l'en-tête composé sur on-surface (D167)
     'material.chrome.header-fill': WHITE_60, 'material.chrome.bar-fill': WHITE_60,
     'material.content.fill': WHITE_60, 'material.layer.fill': WHITE_60,
   },

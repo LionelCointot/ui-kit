@@ -148,11 +148,12 @@ const PAIRS = [
     ratio: (t) => ratio(ON_SURFACE, over([...WHITE, t], ON_SURFACE)),
   },
   {
-    name: 'une paire de shellHeaderPairs sur chrome.header-fill composé', minimum: 4.5, needles: ['shell.header-color'], fail: 94, pass: 91,
-    theme: (t) => ({ 'material.chrome.header-fill': rgba(WHITE, 0.5), 'shell.header-color': hexOf(gray(t)), 'shell.header-background': '#ffffff' }),
-    // Texte et texte atténué (mélange de 15 % vers le fond de l'en-tête, comme scope-mix) : le plus faible compte.
-    ratio: (t) => Math.min(ratio(gray(t), over([...WHITE, 0.5], BG)), ratio(mixToward(gray(t), WHITE, 15), over([...WHITE, 0.5], BG))),
-    premise: (t) => assert.ok(ratio(gray(t), WHITE) >= 4.5 && ratio(mixToward(gray(t), WHITE, 15), WHITE) >= 4.5, 'les paires actuelles de l\'en-tête (sur son fond) passent déjà'),
+    // D167 : l'en-tête sans `shell.header-background` est peint par `header-fill` ; pire cas = composé sur on-surface (le texte qui défile dessous), textes de l'en-tête dessus.
+    name: 'les textes de l\'en-tête sur chrome.header-fill composé sur on-surface', minimum: 4.5, needles: ['shell.header-color'], fail: 42, pass: 39,
+    theme: (t) => ({ 'material.chrome.header-fill': rgba(WHITE, 0.7), 'shell.header-color': hexOf(gray(t)), 'color.focus-ring': '#000000' }),
+    // Texte et texte atténué (15 % de la teinte sans alpha mélangé au texte, comme la portée), sur la teinte composée sur on-surface puis sur le fond : le plus faible compte.
+    ratio: (t) => Math.min(...[over([...WHITE, 0.7], ON_SURFACE), over([...WHITE, 0.7], BG)].flatMap((surface) => [ratio(gray(t), surface), ratio(mixToward(gray(t), WHITE, 15), surface)])),
+    premise: (t) => assert.ok(ratio(mixToward(gray(t), WHITE, 15), over([...WHITE, 0.7], BG)) >= 4.5, 'sur le fond de page seul, les textes passeraient : c\'est bien le pire cas sur on-surface qui décide'),
   },
   {
     name: 'content.fill composé sur layer.fill composé sur un échantillon', minimum: 4.5, needles: ['content', 'layer'], fail: 0.32, pass: 0.3,
@@ -187,4 +188,23 @@ describe('CA-11 : chaque paire du critère, de part et d\'autre du seuil', () =>
       assert.ok(reports(stdout, pair.needles, expected), `ligne de rapport « ${expected.toFixed(2)}:1 » attendue pour ${pair.name} :\n${stdout}`);
     });
   }
+});
+
+describe('CA-11 : shell.header-background réglé, chrome.header-fill n\'est pas lu', () => {
+  // header-fill white 50 % composé sur on-surface : le texte atténué de #101828 y ferait moins de 4,5:1 (prémisse), mais c'est shell.header-background qui peint l'en-tête.
+  const base = { ...LIGHT_BASE, 'color.on-surface-muted': MUTED, 'material.chrome.header-fill': rgba(WHITE, 0.5), 'shell.header-color': '#101828', 'color.focus-ring': '#000000' };
+  const muted = ratio(mixToward(rgbOf('#101828'), WHITE, 15), over([...WHITE, 0.5], ON_SURFACE));
+
+  test('CA-11 : sans shell.header-background, le texte atténué est refusé sur header-fill (prémisse du cas suivant)', () => {
+    assert.ok(muted < 4.5, `prémisse : ${muted.toFixed(2)} < 4,5`);
+    assert.notEqual(check('default', base).status, 0);
+  });
+
+  test('CA-11 : avec shell.header-background, header-fill est sauté : accepté, aucune ligne de header-fill', () => {
+    const overrides = { ...base, 'shell.header-background': '#ffffff' };
+    assertSchemaValid('default', overrides);
+    const { status, output } = check('default', overrides);
+    assert.equal(status, 0, output);
+    assert.doesNotMatch(output, /header-fill/);
+  });
 });
