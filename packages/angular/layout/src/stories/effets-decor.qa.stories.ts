@@ -92,14 +92,16 @@ class QaDialogBodyComponent {}
         </section>
       </div>
     </lc-app-shell>
+    <section aria-label="Éléments de mesure">
     <lc-sheet data-qa="sheet" title="Feuille" [(open)]="sheetOpen"><p>Contenu de la feuille.</p><button lcSheetFooter lcButton type="button" (click)="sheetOpen.set(false)">Fermer</button></lc-sheet>
     <lc-toast-outlet />
     <div class="lc-menu-panel" data-qa="menu-panel" role="menu" aria-label="Actions"><button lcMenuItem>Renommer</button></div>
     <lc-dialog data-qa="dialog" title="Dialogue"><p>Message.</p></lc-dialog>
-    <div data-qa="zone" style="--lc-sys-color-surface-raised: rgb(10, 20, 30); --lc-sys-color-surface: rgb(10, 20, 30)">
+    <div data-qa="zone" style="--lc-sys-color-surface-raised: rgb(10, 20, 30); --lc-sys-color-surface: rgb(10, 20, 30); --lc-sys-material-layer-fill: rgb(10, 20, 30); --lc-sys-color-on-surface: #fff; color: #fff">
       <div class="lc-menu-panel" data-qa="zone-menu-panel" role="menu" aria-label="Zone"><button lcMenuItem>Zone</button></div>
       <lc-dialog data-qa="zone-dialog" title="Dialogue de la zone"><p>Message.</p></lc-dialog>
-    </div>`,
+    </div>
+    </section>`,
 })
 class QaEffetsDecorComponent {
   protected readonly rows: Row[] = [{ id: 1, name: 'Une ligne' }];
