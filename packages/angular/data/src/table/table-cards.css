@@ -159,6 +159,17 @@
     }
   }
 
+  /* Carte cochée : la carte porte la surcouche et le filet de 2 px (les cellules restent transparentes, sinon chacune se teinterait à part). */
+  :host(.lc-table--cards) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) {
+    background-image: linear-gradient(color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-selected-opacity) * 100%), transparent), color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-selected-opacity) * 100%), transparent));
+    box-shadow: inset var(--lc-sys-border-width-thick) 0 0 var(--lc-sys-color-primary), inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-shadow-1);
+  }
+
+  :host(.lc-table--cards) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > td {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
   @media (forced-colors: active) {
     :host(.lc-table--cards) .lc-table__row,
     :host(.lc-table--cards) .lc-table__skeleton-row {
