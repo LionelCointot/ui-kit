@@ -384,6 +384,7 @@ export const MOTION_SCHEMA = [
   {"path":"message-thread.border-width","cssVar":"--lc-message-thread-border-width","type":"dimension","unit":"length"},
   {"path":"message-thread.border-color","cssVar":"--lc-message-thread-border-color","type":"color"},
   {"path":"message-thread.foot-border-width","cssVar":"--lc-message-thread-foot-border-width","type":"dimension","unit":"length"},
+  {"path":"message-thread.layers","cssVar":"--lc-message-thread-layers","type":"gradient"},
   {"path":"shell.header-background","cssVar":"--lc-shell-header-background","type":"color"},
   {"path":"shell.header-color","cssVar":"--lc-shell-header-color","type":"color"},
   {"path":"shell.header-accent","cssVar":"--lc-shell-header-accent","type":"color"},

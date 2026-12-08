@@ -33,9 +33,9 @@ const NOT_THEMEABLE = new Set([
  */
 const THEME_COMPONENT_TOKENS = [
   ['message-thread.radius', 'dimension'], ['message-composer.radius', 'dimension'],
-  // Cadre du fil de messages (décision 28) : fond, flou, bordure et filet du pied ; un thème sans cadre les règle à transparent, `none` et 0.
+  // Cadre du fil de messages (décision 28) : fond, flou, liseré de matière du journal (`layers`), bordure et filet du pied ; un thème sans cadre les règle à transparent, `none` et 0.
   ['message-thread.background', 'color'], ['message-thread.backdrop', 'backdrop'], ['message-thread.border-width', 'dimension'],
-  ['message-thread.border-color', 'color'], ['message-thread.foot-border-width', 'dimension'],
+  ['message-thread.border-color', 'color'], ['message-thread.foot-border-width', 'dimension'], ['message-thread.layers', 'gradient'],
   ...['header-background', 'header-color', 'header-accent', 'header-on-accent', 'page-bar-background', 'page-bar-color'].map((name) => [`shell.${name}`, 'color']),
 ];
 const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);

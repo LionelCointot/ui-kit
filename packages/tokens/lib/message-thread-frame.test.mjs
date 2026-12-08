@@ -15,6 +15,7 @@ const UNFRAMED = {
   'message-thread': {
     background: token('rgba(0, 0, 0, 0)', 'color'),
     backdrop: token('none', 'backdrop'),
+    layers: token('none', 'gradient'),
     'border-width': token('0', 'dimension'),
     radius: token('0', 'dimension'),
     'foot-border-width': token('0', 'dimension'),
@@ -39,7 +40,7 @@ function run(command, theme) {
 test('fil sans cadre : un thème .tokens.json règle fond, flou, bordure, rayon et filet', () => {
   const built = run('build', UNFRAMED);
   assert.equal(built.status, 0, built.stderr);
-  for (const line of ['--lc-message-thread-background: rgba(0, 0, 0, 0);', '--lc-message-thread-backdrop: none;', '--lc-message-thread-border-width: 0;', '--lc-message-thread-radius: 0;', '--lc-message-thread-foot-border-width: 0;']) {
+  for (const line of ['--lc-message-thread-background: rgba(0, 0, 0, 0);', '--lc-message-thread-backdrop: none;', '--lc-message-thread-layers: none;', '--lc-message-thread-border-width: 0;', '--lc-message-thread-radius: 0;', '--lc-message-thread-foot-border-width: 0;']) {
     assert.ok(built.css.includes(line), line);
   }
 });
@@ -56,5 +57,6 @@ test('sans réglage : aucun jeton du cadre émis, le composant garde son repli (
 
 test('un flou hors grammaire ou une bordure qui n\'est pas une longueur est refusé', () => {
   assert.notEqual(run('check', { 'message-thread': { backdrop: token('url(x)', 'backdrop') } }).status, 0);
+  assert.notEqual(run('check', { 'message-thread': { layers: token('url(x)', 'gradient') } }).status, 0);
   assert.notEqual(run('check', { 'message-thread': { 'border-width': token('thin', 'dimension') } }).status, 0);
 });
