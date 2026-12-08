@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "angular-cli": {
+      "command": "npm",
+      "args": ["exec", "--", "ng", "mcp", "--read-only"],
+      "env": { "NODE_USE_ENV_PROXY": "1" }
+    }
+  }
+}
