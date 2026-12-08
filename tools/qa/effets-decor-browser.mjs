@@ -1,6 +1,7 @@
 // Non-régression « avant » de docs/specs/2026-12-effets-et-decor.md (T0) : CA-1 (variables calculées), CA-2 (flou et fonds de la page de test), CA-22 (zone qui redéfinit les surfaces).
 // Compare à packages/tokens/test-fixtures/snapshots/ (pris à 4362f6f par tools/qa/effets-decor/snapshot-avant.mjs) ; doit passer sur le kit sans réglage de matière.
 //   node tools/qa/effets-decor-browser.mjs [--browser webkit]   Storybook statique (STORYBOOK_DIR ou dist/storybook) ; QA_CHROMIUM=<exécutable> si Playwright ne trouve pas le sien
+// T4 (effets-decor/t4.mjs) : CA-5, CA-7, CA-14, CA-23, CA-25 sous un thème de test (effets-decor/theme-test.tokens.json), tant que « Verre » (T6) n'existe pas.
 // Page de test : story QA/Thèmes/Effets et décor (id dans effets-decor/surfaces.mjs). Les suites de CA-3 et suivants s'ajouteront ici.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -8,6 +9,7 @@ import { engine, launch } from './launch.mjs';
 import { computedVariables, launchOptions, snapshots, THEMES } from './effets-decor/lib.mjs';
 import { measurePage } from './effets-decor/page.mjs';
 import { SURFACES } from './effets-decor/surfaces.mjs';
+import { t4 } from './effets-decor/t4.mjs';
 
 const snap = (file) => JSON.parse(readFileSync(path.join(snapshots, file), 'utf8'));
 let failures = 0;
@@ -38,6 +40,7 @@ try {
   for (const name of ['zone-menu-panel', 'zone-dialog']) {
     check(now[name]?.['background-color'] === 'rgb(10, 20, 30)' && page[name]['background-color'] === 'rgb(10, 20, 30)', `CA-22 ${name} : background-color rgb(10, 20, 30), comme à 4362f6f`, now[name]?.['background-color']);
   }
+  await t4(browser, check, engine); // CA-5, CA-7, CA-14, CA-23, CA-25 (T4)
 } finally { await browser.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);

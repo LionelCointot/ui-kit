@@ -1,0 +1,81 @@
+// Thème de test et page ouverte sous ce thème (spec 2026-12-effets-et-decor, T4 : CA-5, CA-7, CA-14, CA-23, CA-25).
+// Le thème « Verre » est livré en T6 ; ici `theme-test.tokens.json` règle les trois familles (alpha < 1, flou, reflet) et le décor, construit par `lc-tokens build`
+// puis chargé après les feuilles du kit, comme le fait une application. La zone de contenu transparente (`shell.content-background`) n'est pas un jeton de thème
+// (le build la refuse) : elle s'écrit comme une surcharge de variable de composant, dans la même feuille. Rejoué en T6 avec « Verre » : CA-19, CA-20.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { staticServer } from '../static-server.mjs';
+import { calm } from '../wait.mjs';
+import { root } from './lib.mjs';
+import { STORY_ID } from './surfaces.mjs';
+
+const here = path.dirname(new URL(import.meta.url).pathname);
+export const THEME_FILE = path.join(here, 'theme-test.tokens.json');
+export const THEME_NAME = 'verre-test';
+/** Décor du thème de test, tel qu'écrit dans le fichier (le navigateur en calcule la valeur de référence). */
+export const DECOR = JSON.parse(readFileSync(THEME_FILE, 'utf8')).sys.decor['background-image'].$value;
+
+/** Feuille du thème de test (sans décor si `decor` est faux) : sortie de `lc-tokens build` plus la zone de contenu transparente. */
+export function verreCss({ decor = true } = {}) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'lc-verre-'));
+  try {
+    const theme = JSON.parse(readFileSync(THEME_FILE, 'utf8'));
+    if (!decor) delete theme.sys.decor;
+    const file = path.join(dir, 'theme.tokens.json');
+    writeFileSync(file, JSON.stringify(theme));
+    execFileSync('node', [path.join(root, 'packages', 'tokens', 'bin', 'lc-tokens.mjs'), 'build', '--theme', file, '--name', THEME_NAME, '--out', path.join(dir, 'theme.css'), '--extends', 'default'], { stdio: 'pipe' });
+    return `${readFileSync(path.join(dir, 'theme.css'), 'utf8')}\n[data-theme="${THEME_NAME}"] { --lc-shell-content-background: rgba(0, 0, 0, 0); }\n`;
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+/** Ouvre la page de test sous le thème de test ; `forcedColors: 'active'` pour CA-7. Rend `{ page, close }`. */
+export async function openVerre(browser, { viewport = { width: 1280, height: 900 }, decor = true, forcedColors } = {}) {
+  const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
+  const context = await browser.newContext({ viewport, ...(forcedColors ? { forcedColors } : {}) });
+  const page = await context.newPage();
+  await page.goto(`${server.base}/iframe.html?id=${encodeURIComponent(STORY_ID)}&viewMode=story&globals=theme:default`);
+  await page.waitForSelector('[data-qa="shell"]', { timeout: 20000 });
+  await page.addStyleTag({ content: verreCss({ decor }) });
+  await page.evaluate((name) => document.documentElement.setAttribute('data-theme', name), THEME_NAME);
+  await calm(page);
+  return { page, close: async () => { await context.close(); server.close(); } };
+}
+
+/** Clic programmatique (un dialogue modal ou le voile d'un menu intercepterait un clic de souris). */
+export const press = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector);
+
+/** Alpha d'une couleur calculée (`rgb(…)`, `rgba(…)`, `color(srgb … / a)`). */
+export const alphaOf = (color) => {
+  const slash = /\/\s*([\d.]+)\s*\)$/.exec(color);
+  if (slash) return Number(slash[1]);
+  const rgba = /^rgba\(\s*[\d.]+,\s*[\d.]+,\s*[\d.]+,\s*([\d.]+)\s*\)$/.exec(color);
+  if (rgba) return Number(rgba[1]);
+  return /^(rgb|color)\(/.test(color) ? 1 : 0;
+};
+
+/**
+ * Relevé de la couche de décor de `lc-app-shell`, sans figer son sélecteur : parmi l'hôte `[data-qa="shell"]`, ses descendants et leurs pseudo-éléments
+ * `::before` / `::after`, ceux dont le `background-image` calculé égale celui du navigateur pour `DECOR`. Rend `[]` si aucun.
+ */
+export const findDecorLayers = (page) => page.evaluate((decor) => {
+  const probe = document.createElement('div');
+  probe.style.backgroundImage = decor;
+  probe.style.backgroundColor = 'var(--lc-sys-color-background)';
+  document.body.append(probe);
+  const expected = getComputedStyle(probe).backgroundImage;
+  const background = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const path = (el) => { const parts = []; for (; el && el !== document.body; el = el.parentElement) parts.unshift(`${el.tagName.toLowerCase()}:nth-child(${[...el.parentElement.children].indexOf(el) + 1})`); return `body > ${parts.join(' > ')}`; };
+  const shell = document.querySelector('[data-qa="shell"]');
+  const found = [];
+  for (const el of [shell, ...shell.querySelectorAll('*')]) {
+    for (const pseudo of [null, '::before', '::after']) {
+      const style = getComputedStyle(el, pseudo);
+      if (pseudo && style.content === 'none') continue;
+      if (style.backgroundImage === expected && expected !== 'none') found.push({ path: path(el), pseudo, element: !pseudo, backgroundColor: style.backgroundColor, pointerEvents: style.pointerEvents });
+    }
+  }
+  return { expected, background, found };
+}, DECOR);

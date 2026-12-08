@@ -1,0 +1,54 @@
+{
+  "sys": {
+    "material": {
+      "chrome": {
+        "header-fill": {
+          "$value": "rgba(255, 255, 255, 0.55)",
+          "$type": "color"
+        },
+        "bar-fill": {
+          "$value": "rgba(255, 255, 255, 0.5)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(12px) saturate(1.2)",
+          "$type": "backdrop"
+        },
+        "edge": {
+          "$value": "rgba(255, 255, 255, 0.8)",
+          "$type": "color"
+        }
+      },
+      "content": {
+        "fill": {
+          "$value": "rgba(255, 255, 255, 0.7)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(18px) saturate(1.5)",
+          "$type": "backdrop"
+        }
+      },
+      "layer": {
+        "fill": {
+          "$value": "rgba(255, 255, 255, 0.75)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(24px)",
+          "$type": "backdrop"
+        },
+        "edge": {
+          "$value": "rgba(255, 255, 255, 0.8)",
+          "$type": "color"
+        }
+      }
+    },
+    "decor": {
+      "background-image": {
+        "$value": "radial-gradient(circle at 20% 10%, #dbeafe 0%, #eef1f4 100%), linear-gradient(135deg, #fde7ef 0%, #e6f0ff 100%)",
+        "$type": "gradient"
+      }
+    }
+  }
+}
