@@ -16,8 +16,8 @@ Un thème du kit ne règle que des valeurs (ADR-0001, ADR-0006). Un consommateur
 ## Décision
 Option 2.
 - Groupes `sys.material.<chrome|content|layer>`, `sys.material.action` et `sys.decor` ; valeurs par défaut sans effet. Le cadre a deux teintes (`header-fill`, `bar-fill`) pour garder les couleurs actuelles. Les tokens de composant référencent la teinte de leur famille.
-- Un seul token `backdrop` par famille, grammaire fermée `none | blur(Npx) [saturate(S)]`, défaut `none` (même `blur(0)` crée un contexte d'empilement).
-- Type `gradient` stocké en chaîne (écart avec le DTCG, où `gradient` est un tableau d'arrêts), grammaire fermée, espaces simples ; bornes numériques dans le schéma, appliquées au build et à l'exécution ; `isSafeCssValue` aux deux.
+- Un seul token `backdrop` par famille, grammaire fermée `none | blur(Npx) [saturate(S)] [brightness(B)]`, défaut `none` (même `blur(0)` crée un contexte d'empilement).
+- Type `gradient` stocké en chaîne (écart avec le DTCG, où `gradient` est un tableau d'arrêts), grammaire fermée, espaces simples ; bornes numériques dans le schéma (opacité des teintes de famille au moins 15 %, le contraste décide du reste), appliquées au build et à l'exécution ; `isSafeCssValue` aux deux.
 - **Images et textures reportées** à un second lot (aucun consommateur dans ce lot ; adresses dans une feuille à traiter à part).
 - Une règle partagée dans `ui-angular.css`, sur des listes `:is()` de classes d'hôte (attribut `data-lc-material` pour les éléments intérieurs), qui ne pose que `backdrop-filter` et `background-image` : teintes et ombres restent aux composants. Pas de flou imbriqué ; `forced-colors` retire tout effet.
 - Repli au plein, calculé par une seule fonction (teinte composée sur `sys.color.background`), émis par le cœur **dans le sélecteur du thème** et seulement pour les familles transparentes : `prefers-reduced-transparency: reduce` (amélioration progressive hors Baseline), `prefers-contrast: more`, navigateur sans `backdrop-filter`, impression.
