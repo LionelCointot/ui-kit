@@ -218,6 +218,8 @@ lc-data-table {
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   font-size: var(--lc-sys-font-size-sm);
   vertical-align: middle;
+  /* Sous une matière, les cellules prennent le repli opaque des contenus (décision 24) ; sans matière, la variable est absente : transparent comme avant. */
+  background-color: var(--lc-sys-material-content-fill-solid, transparent);
 }
 
 /* Le trait sous l'en-tête est le bord haut de la première ligne. */
@@ -226,10 +228,10 @@ lc-data-table {
 }
 
 @media (hover: hover) {
-  /* Survol : sans matière (variable absente), la teinte `surface-sunken` d'avant ; sous une matière, seule la surcouche de faible taux, sans repeindre
-     la teinte des contenus (déjà sous la cellule : une seconde couche changerait la teinte). Le mélange à 0 % nomme la variable : absente, `--_hover` est invalide et le repli joue. */
+  /* Survol : sans matière (variable absente), la teinte `surface-sunken` d'avant ; sous une matière, surcouche de faible taux sur le repli opaque des contenus.
+     Variable absente, `--_hover` est invalide et le repli joue. */
   .lc-data-table__table tbody tr:not(.lc-data-table__state):hover td {
-    --_hover: color-mix(in srgb, color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent), var(--lc-sys-material-content-fill) 0%);
+    --_hover: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-sys-material-content-fill-solid));
     background: var(--_hover, var(--lc-sys-color-surface-sunken));
   }
 }

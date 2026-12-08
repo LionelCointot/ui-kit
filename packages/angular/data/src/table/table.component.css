@@ -57,10 +57,10 @@ td {
   --_cell-padding-inline: var(--lc-table-cell-padding-inline, var(--lc-sys-space-4));
   padding: var(--_cell-padding-block) var(--_cell-padding-inline);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  /* Les cellules portent la teinte (transparente sous un thème de matière : la boîte floute) ; `--_cell-base` est aussi le dessous du survol.
-     Une cellule collante, sous laquelle du texte défile, prend `--_cell-solid` (repli opaque). */
+  /* Toutes les cellules portent le repli opaque `-solid` des contenus sous un thème de matière (décision 24 : sinon la colonne collée, pleine, et les autres, translucides,
+     feraient deux teintes par ligne) ; sans matière, c'est la teinte d'avant. `--_cell-base` est aussi le dessous du survol. */
   --_cell-solid: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-material-content-fill-solid, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised)))));
-  --_cell-base: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised))));
+  --_cell-base: var(--_cell-solid);
   background-color: var(--_cell-base);
   white-space: nowrap;
 }
@@ -101,14 +101,12 @@ thead th {
 /* Première colonne collante pendant le défilement horizontal ; colonnes `sticky` explicites. */
 tr > :first-child,
 .lc-table__cell--sticky-start {
-  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
 }
 
 .lc-table__cell--sticky-end {
-  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-end: 0;
   z-index: 1;
@@ -119,7 +117,6 @@ tr > :first-child,
 /* Avec `selectable`, la colonne de cases et la première colonne de données restent collantes : la seconde est décalée de la largeur de la première
    (cible tactile). */
 :host(.lc-table--selectable) tr > :nth-child(2) {
-  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-start: var(--lc-button-hit-size, 44px);
   z-index: 1;

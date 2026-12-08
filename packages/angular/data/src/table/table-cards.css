@@ -11,7 +11,6 @@
 }
 
 :host(.lc-table--cards) .lc-table__card-header + * {
-  --_cell-base: var(--_cell-solid);
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
@@ -24,7 +23,6 @@
   }
 
   :host(.lc-table--cards.lc-table--selectable) tr > .lc-table__card-header + * + * {
-    --_cell-base: var(--_cell-solid);
     position: sticky;
     inset-inline-start: var(--lc-button-hit-size, 44px);
     z-index: 1;
@@ -125,7 +123,8 @@
     margin-block-end: var(--lc-sys-space-3);
     padding: var(--lc-sys-space-2) var(--lc-sys-space-4) var(--lc-sys-space-4);
     border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
-    background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
+    /* Sous une matière, la carte est une plaque pleine comme le corps du tableau (décision 24). */
+    background: var(--lc-card-background, var(--lc-sys-material-content-fill-solid, var(--lc-sys-color-surface-raised)));
     box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-shadow-1);
   }
 
