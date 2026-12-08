@@ -27,7 +27,7 @@ const NOT_THEMEABLE = new Set([
   'sheet.card-width', 'sheet.card-max-height', 'sheet.radius', 'sheet.top-radius', 'sheet.max-height',
   'toast.tabbar-gap',
 ]);
-const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow']);
+const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);
 const SIMPLE_PATHS = new Set(['color.primary', 'color.secondary', 'color.neutral', 'color.surface', 'color.background', 'radius.md', 'font.family.base']);
 const BRAND_COLORS = /^color\.(on-)?(primary|secondary|neutral)(-container)?$/;
 const STATUS_COLORS = /^color\.(on-)?(success|warning|error|info|highlight)(-container)?$/;
@@ -43,6 +43,9 @@ const GROUP_BY_ROOT = {
   control: 'spacing',
   'icon-size': 'spacing',
   shadow: 'shadows',
+  // Matière et décor (spec 2026-12-effets-et-decor) : hors de THEME_GROUPS, donc pas encore dans le Theme builder (jalon suivant).
+  material: 'material',
+  decor: 'material',
 };
 
 function groupOf(tokenPath) {
@@ -73,9 +76,16 @@ function* leaves(node, trail = []) {
 export async function buildThemeData() {
   const defaultTree = JSON.parse(await readFile(path.join(PACKAGE_ROOT, 'src', 'sys', 'default.tokens.json'), 'utf8'));
   const schema = [];
+  const emitWhenSetPaths = new Set();
   for (const [tokenPath, token] of leaves(defaultTree.sys)) {
     if (EXCLUDED_ROOTS.has(tokenPath.split('.')[0]) || !EDITABLE_TYPES.has(token.$type)) continue;
-    const entry = { path: tokenPath, cssVar: `--lc-sys-${tokenPath.replaceAll('.', '-')}`, type: token.$type, group: groupOf(tokenPath), label: labelOf(tokenPath) };
+    // `$extensions.lc` : `emitWhenSet` (variable CSS émise seulement si le thème règle le token), bornes `min` et `max` appliquées par validateTheme.
+    const { emitWhenSet, min, max } = token.$extensions?.lc ?? {};
+    if (emitWhenSet) emitWhenSetPaths.add(tokenPath);
+    const entry = {
+      path: tokenPath, cssVar: `--lc-sys-${tokenPath.replaceAll('.', '-')}`, type: token.$type, group: groupOf(tokenPath), label: labelOf(tokenPath),
+      ...(emitWhenSet && { emitWhenSet: true }), ...(min !== undefined && { min }), ...(max !== undefined && { max }),
+    };
     schema.push(isSimple(tokenPath) ? { ...entry, simple: true } : entry);
   }
   // Mouvement : rôles `sys` puis tokens composant de components/motion.tokens.json (chemin complet). Une distance ou un angle garde sa famille d'unité (`unit`), lue sur sa valeur de base.
@@ -96,7 +106,7 @@ export async function buildThemeData() {
   for (const theme of BASE_THEMES) {
     base[theme] = {};
     for (const [fullPath, value] of await resolvedTokens(theme)) {
-      if (fullPath.startsWith('sys.')) base[theme][fullPath.slice(4)] = String(value);
+      if (fullPath.startsWith('sys.') && !emitWhenSetPaths.has(fullPath.slice(4))) base[theme][fullPath.slice(4)] = String(value);
     }
   }
   const { pairs } = JSON.parse(await readFile(path.join(PACKAGE_ROOT, 'src', 'checks', 'contrast-pairs.json'), 'utf8'));

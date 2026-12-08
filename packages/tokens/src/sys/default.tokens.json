@@ -834,6 +834,187 @@
         "$type": "number",
         "$description": "Share of the cycle spent at rest between two passes (unitless, 0 to 1)."
       }
+    },
+    "material": {
+      "chrome": {
+        "header-fill": {
+          "$value": "{sys.color.surface-raised}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "bar-fill": {
+          "$value": "{sys.color.surface}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "backdrop",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": {
+                "blur": 1,
+                "saturate": 1,
+                "brightness": 0.9
+              },
+              "max": {
+                "blur": 40,
+                "saturate": 2,
+                "brightness": 1.1
+              }
+            }
+          }
+        },
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge": {
+          "$value": "transparent",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      },
+      "content": {
+        "fill": {
+          "$value": "{sys.color.surface-raised}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "backdrop",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": {
+                "blur": 1,
+                "saturate": 1,
+                "brightness": 0.9
+              },
+              "max": {
+                "blur": 40,
+                "saturate": 2,
+                "brightness": 1.1
+              }
+            }
+          }
+        },
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge": {
+          "$value": "transparent",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      },
+      "layer": {
+        "fill": {
+          "$value": "{sys.color.surface-raised}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "backdrop",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": {
+                "blur": 1,
+                "saturate": 1,
+                "brightness": 0.9
+              },
+              "max": {
+                "blur": 40,
+                "saturate": 2,
+                "brightness": 1.1
+              }
+            }
+          }
+        },
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge": {
+          "$value": "transparent",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      },
+      "action": {
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      }
+    },
+    "decor": {
+      "background-image": {
+        "$value": "none",
+        "$type": "gradient",
+        "$extensions": {
+          "lc": {
+            "emitWhenSet": true
+          }
+        }
+      }
     }
   }
 }

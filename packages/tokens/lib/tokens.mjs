@@ -56,7 +56,8 @@ export async function resolvedTokens(baseTheme, themeFile) {
   return flat;
 }
 
-export const isSystemToken = (token) => token.path[0] === 'sys';
+// Un token `emitWhenSet` n'est émis en CSS que si un fichier de thème le règle (spec 2026-12-effets-et-decor, CA-1).
+export const isSystemToken = (token) => token.path[0] === 'sys' && !token.$extensions?.lc?.emitWhenSet;
 export const isBaseToken = (token) => token.path[0] !== 'sys';
 
 /**

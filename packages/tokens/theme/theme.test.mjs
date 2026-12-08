@@ -93,7 +93,7 @@ describe('nom, schéma et thème de base', () => {
     assert.ok(themeSchema.length > 90);
     assert.ok(themeSchema.every((entry) => !/^(z|duration|easing)\./.test(entry.path)));
     assert.ok(themeSchema.every((entry) => entry.cssVar === cssVarOf(entry.path)));
-    assert.deepEqual(new Set(themeSchema.map((entry) => entry.type)), new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow']));
+    assert.deepEqual(new Set(themeSchema.map((entry) => entry.type)), new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']));
     for (const path of ['color.primary', 'color.secondary', 'color.neutral', 'color.surface', 'color.background', 'radius.md', 'font.family.base', 'space.4']) {
       assert.equal(themeSchema.find((entry) => entry.path === path)?.simple, true, path);
     }

@@ -62,7 +62,7 @@ function validateOverrides(definition) {
       if (!isValidMotionValue(motion.type, value, motion.unit)) issues.push({ path: tokenPath, code: 'invalid-value', message: `Valeur refusée pour « ${tokenPath} » (type ${motion.type}).` });
     } else if (!entry) {
       issues.push(unknownToken(tokenPath));
-    } else if (!isValidValue(entry.type, value, knownFontStacks)) {
+    } else if (!isValidValue(entry.type, value, knownFontStacks, entry)) {
       issues.push({ path: tokenPath, code: 'invalid-value', message: `Valeur refusée pour « ${tokenPath} » (type ${entry.type}).` });
     }
   }

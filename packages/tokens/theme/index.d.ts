@@ -1,9 +1,9 @@
 /** Thème de base : fixe les valeurs de départ et le `color-scheme`. */
 export type LcThemeBase = 'default' | 'dark';
 
-export type LcThemeTokenType = 'color' | 'dimension' | 'fontFamily' | 'number' | 'duration' | 'cubicBezier' | 'shadow';
+export type LcThemeTokenType = 'color' | 'dimension' | 'fontFamily' | 'number' | 'duration' | 'cubicBezier' | 'shadow' | 'backdrop' | 'gradient';
 
-export type LcThemeGroupId = 'brand' | 'status' | 'surface' | 'charts' | 'typography' | 'shape' | 'spacing' | 'shadows';
+export type LcThemeGroupId = 'brand' | 'status' | 'surface' | 'charts' | 'typography' | 'shape' | 'spacing' | 'shadows' | 'material';
 
 /** Thème personnalisé : sérialisable en JSON, stockable tel quel par un consommateur. */
 export interface LcThemeDefinition {
@@ -29,6 +29,12 @@ export interface LcThemeTokenSchema {
   readonly label: string;
   /** Édité par le mode simple. */
   readonly simple?: boolean;
+  /** Variable CSS émise seulement si le thème règle le token (matière et décor). */
+  readonly emitWhenSet?: boolean;
+  /** Borne basse appliquée par `validateTheme` : alpha minimal d'une couleur, ou `{ blur, saturate, brightness }` d'un `backdrop`. */
+  readonly min?: number | Readonly<Record<string, number>>;
+  /** Borne haute d'un `backdrop`, de même forme que `min`. */
+  readonly max?: Readonly<Record<string, number>>;
 }
 
 /** Token de mouvement qu'un thème peut surcharger, hors du builder. */

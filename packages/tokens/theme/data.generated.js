@@ -141,7 +141,22 @@ export const THEME_SCHEMA = [
   {"path":"chart.sequential-warm.600","cssVar":"--lc-sys-chart-sequential-warm-600","type":"color","group":"charts","label":"Chart sequential warm 600"},
   {"path":"chart.sequential-warm.700","cssVar":"--lc-sys-chart-sequential-warm-700","type":"color","group":"charts","label":"Chart sequential warm 700"},
   {"path":"border.width.thin","cssVar":"--lc-sys-border-width-thin","type":"dimension","group":"shape","label":"Border width thin"},
-  {"path":"border.width.thick","cssVar":"--lc-sys-border-width-thick","type":"dimension","group":"shape","label":"Border width thick"}
+  {"path":"border.width.thick","cssVar":"--lc-sys-border-width-thick","type":"dimension","group":"shape","label":"Border width thick"},
+  {"path":"material.chrome.header-fill","cssVar":"--lc-sys-material-chrome-header-fill","type":"color","group":"material","label":"Material chrome header fill","emitWhenSet":true,"min":0.15},
+  {"path":"material.chrome.bar-fill","cssVar":"--lc-sys-material-chrome-bar-fill","type":"color","group":"material","label":"Material chrome bar fill","emitWhenSet":true,"min":0.15},
+  {"path":"material.chrome.backdrop","cssVar":"--lc-sys-material-chrome-backdrop","type":"backdrop","group":"material","label":"Material chrome backdrop","emitWhenSet":true,"min":{"blur":1,"saturate":1,"brightness":0.9},"max":{"blur":40,"saturate":2,"brightness":1.1}},
+  {"path":"material.chrome.fill-image","cssVar":"--lc-sys-material-chrome-fill-image","type":"gradient","group":"material","label":"Material chrome fill image","emitWhenSet":true},
+  {"path":"material.chrome.edge","cssVar":"--lc-sys-material-chrome-edge","type":"color","group":"material","label":"Material chrome edge","emitWhenSet":true},
+  {"path":"material.content.fill","cssVar":"--lc-sys-material-content-fill","type":"color","group":"material","label":"Material content fill","emitWhenSet":true,"min":0.15},
+  {"path":"material.content.backdrop","cssVar":"--lc-sys-material-content-backdrop","type":"backdrop","group":"material","label":"Material content backdrop","emitWhenSet":true,"min":{"blur":1,"saturate":1,"brightness":0.9},"max":{"blur":40,"saturate":2,"brightness":1.1}},
+  {"path":"material.content.fill-image","cssVar":"--lc-sys-material-content-fill-image","type":"gradient","group":"material","label":"Material content fill image","emitWhenSet":true},
+  {"path":"material.content.edge","cssVar":"--lc-sys-material-content-edge","type":"color","group":"material","label":"Material content edge","emitWhenSet":true},
+  {"path":"material.layer.fill","cssVar":"--lc-sys-material-layer-fill","type":"color","group":"material","label":"Material layer fill","emitWhenSet":true,"min":0.15},
+  {"path":"material.layer.backdrop","cssVar":"--lc-sys-material-layer-backdrop","type":"backdrop","group":"material","label":"Material layer backdrop","emitWhenSet":true,"min":{"blur":1,"saturate":1,"brightness":0.9},"max":{"blur":40,"saturate":2,"brightness":1.1}},
+  {"path":"material.layer.fill-image","cssVar":"--lc-sys-material-layer-fill-image","type":"gradient","group":"material","label":"Material layer fill image","emitWhenSet":true},
+  {"path":"material.layer.edge","cssVar":"--lc-sys-material-layer-edge","type":"color","group":"material","label":"Material layer edge","emitWhenSet":true},
+  {"path":"material.action.fill-image","cssVar":"--lc-sys-material-action-fill-image","type":"gradient","group":"material","label":"Material action fill image","emitWhenSet":true},
+  {"path":"decor.background-image","cssVar":"--lc-sys-decor-background-image","type":"gradient","group":"material","label":"Decor background image","emitWhenSet":true}
 ];
 
 export const MOTION_SCHEMA = [
