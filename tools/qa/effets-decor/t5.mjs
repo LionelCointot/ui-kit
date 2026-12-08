@@ -11,7 +11,7 @@ const CADRE = 'qa-thèmes-effets-et-décor--cadre';
 const BLUR = { content: 'blur(18px) saturate(1.5)', chrome: 'blur(12px) saturate(1.2)', layer: 'blur(24px)' };
 const FAMILIES = Object.keys(BLUR);
 
-/** Surfaces de l'inventaire (§ 5.1) : `story`/`width` = page de test, `open` = ouverture par interaction (ou absent), `candidates` = éléments dont un seul porte la matière. */
+/** Surfaces de l'inventaire (§ 5.1) : `story`/`width` = page de test, `open` = ouverture par interaction (ou absent), `candidates` = éléments dont un seul porte la matière ; `hosts` = hôte `display: contents` (HOSTS de CA-18) : il calcule le flou de sa famille mais n'a pas de boîte, il ne compte pas comme candidat (dans une autre famille, `none` comme les autres). */
 const INVENTORY = [
   { name: 'en-tête du cadre', family: 'chrome', candidates: ['.lc-shell__header'] },
   { name: 'menu latéral', family: 'chrome', candidates: ['.lc-shell__nav'] },
@@ -31,7 +31,7 @@ const INVENTORY = [
   { name: 'boîte de la bulle d\'aide', family: 'layer', trigger: '[data-qa="open-toggletip"]', layer: `${OVERLAY} .lc-toggletip__box`, candidates: [`${OVERLAY} .lc-toggletip__box`] },
   { name: 'calendrier', family: 'layer', trigger: '[data-qa="date-input"] .lc-date-input__button', layer: `${OVERLAY} lc-calendar-panel`, candidates: [`${OVERLAY} lc-calendar-panel`] },
   { name: 'panneau de filtre de colonne', family: 'layer', trigger: '[data-qa="data-table"] .lc-data-table__funnel', layer: 'lc-column-filter', candidates: ['@ancestors-of:lc-column-filter'] },
-  { name: 'feuille', family: 'layer', trigger: '[data-qa="open-sheet"]', layer: '.lc-sheet__dialog[open]', candidates: ['.lc-sheet__dialog', 'lc-sheet'], close: 'sheet' },
+  { name: 'feuille', family: 'layer', trigger: '[data-qa="open-sheet"]', layer: '[data-qa="sheet"] .lc-sheet__dialog[open]', candidates: ['[data-qa="sheet"] .lc-sheet__dialog'], hosts: ['[data-qa="sheet"]'], close: 'sheet' },
 ];
 
 /** Valeurs calculées de chaque candidat ; `@ancestors-of:<sel>` = ancêtres de l'élément, du plus proche au plus lointain, jusqu'au conteneur de couches ou au tableau de données. */
@@ -84,11 +84,13 @@ export async function t5(browser, check, engine) {
           for (const entry of entries) {
             await reveal(page, entry);
             const found = await read(page, entry.candidates);
+            const hosts = await read(page, entry.hosts ?? []);
             check(found.length > 0, `CA-3 ${family} : ${entry.name} présent`, 'élément introuvable');
             if (entry.family === family) {
               const blurred = found.filter((f) => f.backdrop === BLUR[family]);
               check(blurred.length === 1, `CA-3 ${family} : ${entry.name} a exactement un élément au flou ${BLUR[family]}`, found.map((f) => `${f.selector} ${f.backdrop}`).join(' ; '));
-            } else check(found.length > 0 && found.every((f) => f.backdrop === 'none'), `CA-3 ${family} : ${entry.name} (famille ${entry.family}) a backdrop-filter none`, found.map((f) => `${f.selector} ${f.backdrop}`).join(' ; '));
+              check(hosts.every((f) => [BLUR[family], 'none'].includes(f.backdrop)), `CA-3 ${family} : ${entry.name} : l'hôte sans boîte a le flou de la famille ou none`, hosts.map((f) => `${f.selector} ${f.backdrop}`).join(' ; '));
+            } else check(found.length > 0 && [...found, ...hosts].every((f) => f.backdrop === 'none'), `CA-3 ${family} : ${entry.name} (famille ${entry.family}) a backdrop-filter none`, [...found, ...hosts].map((f) => `${f.selector} ${f.backdrop}`).join(' ; '));
             if (entry.trigger) await close(entry, page);
           }
         } finally { await end(); }
@@ -126,8 +128,14 @@ export async function t5(browser, check, engine) {
       ];
       for (const [name, selector, tint] of STICKY) await sticky(page, check, name, selector, tint);
       await openLayer(page, '[data-qa="open-drawer"]', `${OVERLAY} lc-dialog .lc-drawer__header`);
-      await sticky(page, check, 'en-tête collant du tiroir', `${OVERLAY} .lc-drawer__header`, 'layer-fill');
-      await sticky(page, check, 'pied collant du tiroir', `${OVERLAY} .lc-drawer__actions`, 'layer-fill');
+      // Décision 20 : rien ne défile sous l'en-tête et le pied du tiroir : à la teinte de la couche (transparente), pas au fond `-solid`.
+      const layerSolid = await solidOf(page, 'layer-fill');
+      check(layerSolid.defined, 'CA-4 précondition tiroir : --lc-sys-material-layer-fill-solid est émise (teinte transparente)', 'variable absente');
+      for (const [name, selector] of [['en-tête du tiroir', `${OVERLAY} .lc-drawer__header`], ['pied du tiroir', `${OVERLAY} .lc-drawer__actions`]]) {
+        const [found] = await read(page, [selector]);
+        check(found !== undefined, `CA-4 ${name} : présent`, `${selector} introuvable`);
+        if (found) check(alphaOf(found.color) < 1 && found.color !== layerSolid.value, `CA-4 ${name} : à la teinte de la couche (fond d'alpha < 1, pas layer-fill-solid)`, `${found.color} (solid ${layerSolid.value})`);
+      }
       await closeLayer(page, `${OVERLAY} lc-dialog`);
 
       // Focus et bordures de contrôles : alpha 1.
@@ -193,12 +201,7 @@ export async function t5(browser, check, engine) {
     try {
       const rows = '[data-qa="table-states"] tbody tr';
       const cell = (n) => `${rows}:nth-child(${n}) td:last-child`;
-      const rule = (selector) => page.evaluate((s) => {
-        const row = document.querySelector(s);
-        const has = (style) => ['top', 'right', 'bottom', 'left'].some((side) => style.getPropertyValue(`border-${side}-width`) === '2px' && style.getPropertyValue(`border-${side}-style`) !== 'none')
-          || (style.outlineWidth === '2px' && style.outlineStyle !== 'none') || /(^|[^\d.])2px/.test(style.boxShadow) || style.getPropertyValue('width') === '2px' || style.getPropertyValue('height') === '2px';
-        return [row, ...row.cells].some((el) => [null, '::before', '::after'].some((pseudo) => (pseudo && getComputedStyle(el, pseudo).content === 'none' ? false : has(getComputedStyle(el, pseudo)))));
-      }, selector);
+      const rule = (selector) => hasFilet(page, selector);
       await page.mouse.move(2, 2);
       const [surface] = await read(page, ['[data-qa="table-states"] .lc-table__scroll']);
       check(alphaOf(surface.color) < 1 && isBlurred(surface.backdrop), 'CA-24 précondition : la boîte du tableau est une surface transparente et floutée', JSON.stringify(surface));
@@ -206,6 +209,12 @@ export async function t5(browser, check, engine) {
       await page.hover(cell(3));
       const [hovered] = await read(page, [cell(3)]);
       check(alphaOf(hovered.color) < 1, 'CA-24 : une ligne survolée a un fond d\'alpha < 1 (surcouche)', hovered.color);
+      // Cellules collantes (les deux premières colonnes de la table sélectionnable) : fond propre, le survol doit s'y voir (ligne 4 : ni survolée ni cochée).
+      for (const n of [1, 2]) {
+        const [over] = await read(page, [`${rows}:nth-child(3) td:nth-child(${n})`]);
+        const [rest] = await read(page, [`${rows}:nth-child(4) td:nth-child(${n})`]);
+        check(over && rest && over.color !== rest.color, `CA-24 : la cellule collante ${n} d'une ligne survolée change de fond`, `${over?.color} (au repos ${rest?.color})`);
+      }
       await page.click(`${rows}:nth-child(2) input[type="checkbox"]`, { force: true });
       await page.mouse.move(2, 2);
       await calm(page);
@@ -214,8 +223,53 @@ export async function t5(browser, check, engine) {
       check(await rule(`${rows}:nth-child(2)`), 'CA-24 : la ligne sélectionnée a un filet de 2 px (bordure, contour, ombre interne ou pseudo-élément de la ligne ou de ses cellules)', '');
     } finally { await end(); }
   });
+
+  // Phone, couches : la feuille de filtre de lc-data-table (<dialog> modal posé dans le conteneur flouté du tableau) est floutée.
+  await section('Feuille de filtre de lc-data-table', async () => {
+    const { page, close: end } = await opened({ css: overrideCss(), viewport: { width: 360, height: 740 } });
+    try {
+      const dialog = '[data-qa="data-table"] .lc-sheet__dialog';
+      await openLayer(page, '[data-qa="data-table"] .lc-data-table__tools button[aria-haspopup="dialog"]', `${dialog}[open]`);
+      const [sheet] = await read(page, [dialog]);
+      check(sheet?.backdrop === BLUR.layer, `Feuille de filtre de lc-data-table (téléphone) : floutée ${BLUR.layer}`, sheet?.backdrop);
+    } finally { await end(); }
+  });
+
+  // O4 (thème par défaut) : survol de lc-data-table inchangé. Valeur mesurée sur bd2593c (avant T5), même page, ligne 1, première cellule, pointeur dessus.
+  // Décision 19 : ligne cochée marquée dans tous les thèmes.
+  await section('O4 et décision 19', async () => {
+    const { page, close: end } = await opened({ css: '/* thème par défaut : aucune feuille de thème */' });
+    try {
+      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'default'));
+      await calm(page);
+      const cell = '[data-qa="data-table"] tbody tr:first-child td:first-child';
+      await page.hover(cell);
+      await calm(page);
+      const [hovered] = await read(page, [cell]);
+      check(hovered?.color === 'rgb(240, 239, 236)', 'O4 : thème par défaut, la cellule d\'une ligne survolée de lc-data-table a la couleur mesurée sur bd2593c', `${hovered?.color} (attendu rgb(240, 239, 236))`);
+
+      const rows = '[data-qa="table-states"] tbody tr';
+      await page.click(`${rows}:nth-child(2) input[type="checkbox"]`, { force: true });
+      await page.mouse.move(2, 2);
+      await calm(page);
+      const [checked] = await read(page, [`${rows}:nth-child(2) td:last-child`]);
+      const [plain] = await read(page, [`${rows}:nth-child(4) td:last-child`]);
+      check(checked && plain && checked.color !== plain.color, 'Décision 19 : thème par défaut, une ligne cochée de lc-table a un fond différent d\'une ligne non cochée', `${checked?.color} (non cochée ${plain?.color})`);
+      check(await hasFilet(page, `${rows}:nth-child(2)`), 'Décision 19 : thème par défaut, une ligne cochée de lc-table a un filet de 2 px', '');
+      check(!(await hasFilet(page, `${rows}:nth-child(4)`)), 'Décision 19 : thème par défaut, une ligne non cochée n\'a pas de filet de 2 px', '');
+      // Non couvert : lc-data-table n'a pas de sélection de lignes (aucune case, aucun `selectable`) ; à ajouter si elle en reçoit une.
+    } finally { await end(); }
+  });
   void engine;
 }
+
+/** Filet de 2 px sur la ligne ou ses cellules (bordure, contour, ombre interne, pseudo-élément). */
+const hasFilet = (page, selector) => page.evaluate((s) => {
+  const row = document.querySelector(s);
+  const has = (style) => ['top', 'right', 'bottom', 'left'].some((side) => style.getPropertyValue(`border-${side}-width`) === '2px' && style.getPropertyValue(`border-${side}-style`) !== 'none')
+    || (style.outlineWidth === '2px' && style.outlineStyle !== 'none') || /(^|[^\d.])2px/.test(style.boxShadow) || style.getPropertyValue('width') === '2px' || style.getPropertyValue('height') === '2px';
+  return [row, ...row.cells].some((el) => [null, '::before', '::after'].some((pseudo) => (pseudo && getComputedStyle(el, pseudo).content === 'none' ? false : has(getComputedStyle(el, pseudo)))));
+}, selector);
 
 /** Élément « toujours plein » : fond d'alpha 1, pas de flou. */
 async function full(page, check, name, selector) {
