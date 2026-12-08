@@ -77,7 +77,8 @@ export function materialCss(overrides, background, selector) {
       }
       if (parseRgba(value)[3] < 1) {
         const solid = fillSolid(value, background);
-        main.push([`--lc-sys-material-${id}-solid`, solid]);
+        // Un thème qui pose `shell.header-background` peint l'en-tête avec lui : la portée de l'en-tête (`--_h-solid`) doit alors mélanger vers lui, pas vers la teinte.
+        if (!(id === 'chrome-header-fill' && get('shell.header-background') !== undefined)) main.push([`--lc-sys-material-${id}-solid`, solid]);
         solids.push([`--lc-sys-material-${id}`, solid]);
       }
     }

@@ -47,3 +47,10 @@ test('parseRgba lit l\'alpha', () => {
   assert.deepEqual(parseRgba('#ffffff80').map((n, i) => (i === 3 ? Math.round(n * 100) : n)), [255, 255, 255, 50]);
   assert.equal(parseRgba('rgba(1, 2, 3, 2)'), null);
 });
+
+test('shell.header-background posé : pas de -solid pour la teinte de l\'en-tête (la portée mélangerait vers une couleur non peinte)', () => {
+  const { lines, after } = materialCss({ 'material.chrome.header-fill': WHITE_60, 'material.chrome.bar-fill': WHITE_60, 'shell.header-background': '#ffffff' }, '#eef1f4', ':root');
+  assert.ok(!lines.some((line) => line.includes('chrome-header-fill-solid')));
+  assert.ok(lines.some((line) => line.includes('chrome-bar-fill-solid')));
+  assert.match(after, /--lc-sys-material-chrome-header-fill: rgb\(/);
+});

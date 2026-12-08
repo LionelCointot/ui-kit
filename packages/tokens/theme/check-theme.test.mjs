@@ -1,7 +1,8 @@
 // Tests unitaires du contrôle de contraste de la matière et du décor (les critères CA-10 et CA-11 sont dans effets-decor-contrast.acceptance.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backgroundSamples, checkMaterialContrast, themeContrastIssues } from './check-theme.js';
+import { backgroundSamples, checkMaterialContrast, mixToward, themeContrastIssues } from './check-theme.js';
+import { fillSolid } from './material.js';
 
 const BASE = { 'color.background': '#f9f9f7', 'color.on-surface': '#0b0b0b', 'color.on-surface-muted': '#52514e', 'color.border-strong': '#898781', 'color.focus-ring': '#2a78d6', 'color.on-primary': '#ffffff', 'color.surface-raised': '#ffffff', 'color.surface': '#ffffff' };
 const lines = (overrides) => checkMaterialContrast((tokenPath) => ({ ...BASE, ...overrides })[tokenPath], (tokenPath) => Object.hasOwn(overrides, tokenPath));
@@ -83,4 +84,13 @@ test('shell.header-background réglé : header-fill n\'est plus contrôlé', () 
 test('themeContrastIssues : l\'en-tête flottant à texte du corps clair est accepté à l\'exécution', () => {
   const issues = themeContrastIssues({ extends: 'dark', overrides: { 'material.chrome.header-fill': 'rgba(20, 30, 60, 0.85)', 'color.focus-ring': '#8ab4f8' } });
   assert.deepEqual(issues.filter((issue) => /header-fill/.test(issue.message)), []);
+});
+
+test('en-tête : textes atténués et contour se mélangent vers la teinte sur color.background (--_h-solid), quel que soit le fond du décor', () => {
+  const tint = 'rgba(20, 30, 60, 0.3)';
+  const solid = fillSolid(tint, BASE['color.background']);
+  const header = [{ path: 'shell.header-color', value: '#ffffff' }, { path: 'shell.header-color-muted', value: '#ffffff', mix: 15 }, { path: 'sys.color.border-strong', value: '#ffffff', mix: 65 }];
+  const result = headerLines({ 'material.chrome.header-fill': tint, 'decor.background-image': 'linear-gradient(#000000, #000000)' }, header);
+  assert.equal(find(result, 'shell.header-color-muted', 'header-fill').foregroundValue, mixToward('#ffffff', solid, 15));
+  assert.equal(find(result, 'sys.color.border-strong', 'header-fill').foregroundValue, mixToward(solid, '#ffffff', 65));
 });

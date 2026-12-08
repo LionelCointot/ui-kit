@@ -47,13 +47,14 @@ const withoutAlpha = (color) => toHex(parseRgba(color).slice(0, 3));
 
 /** Surfaces d'une teinte : teinte composée sur chaque échantillon, puis chaque arrêt du dégradé de la famille composé sur cette teinte. */
 function tintSurfaces([tintPath, fallback, family], get, isSet, samples) {
+  const isHeader = tintPath === HEADER_FILL;
   const tint = isSet(tintPath) ? get(tintPath) : get(fallback);
   const image = isSet(`material.${family}.fill-image`) ? get(`material.${family}.fill-image`) : 'none';
   return (samples.length > 0 ? samples : [null]).flatMap((sample) => {
     const where = sample === null ? '' : ` composé sur l'échantillon ${hex(sample)}`;
     const base = over(tint, sample);
-    // Le texte atténué se mélange vers la teinte sans son alpha (comme le texte atténué d'un thème qui pose son propre fond d'en-tête).
-    const mixTarget = withoutAlpha(tint);
+    // Le texte atténué se mélange vers la teinte sans son alpha ; dans la portée de l'en-tête, vers `-solid` (la teinte sur `color.background`, `--_h-solid` de `ui-angular.css`).
+    const mixTarget = isHeader ? fillSolid(tint, get('color.background')) : withoutAlpha(tint);
     return [[`sys.${tintPath}${where}`, base], ...stopsOf(image).map((stop) => [`sys.${tintPath} (arrêt ${hex(stop)} de son dégradé)${where}`, fillSolid(stop, base)])]
       .filter(([, color]) => isOpaque(color)).map(([name, color]) => ({ name, color, mixTarget }));
   });
@@ -106,11 +107,11 @@ export function checkMaterialContrast(get, isSet, header) {
     const surfaces = tintSurfaces(tint, get, isSet, samples);
     evaluateTexts(isHeader ? headerTexts : bodyTexts, surfaces);
     // La portée de l'en-tête recalcule `border-strong` (teinte mélangée vers le texte d'en-tête) et pose l'anneau de focus au texte d'en-tête (`ui-angular.css`).
-    evaluate('sys.color.border-strong', isHeader && headerBorder ? (surface) => mixToward(surface.color, header[0].value, headerBorder.mix) : get('color.border-strong'), surfaces, NON_TEXT);
+    evaluate('sys.color.border-strong', isHeader && headerBorder ? (surface) => mixToward(surface.mixTarget, header[0].value, headerBorder.mix) : get('color.border-strong'), surfaces, NON_TEXT);
     evaluate('sys.color.focus-ring', isHeader && header ? header[0].value : get('color.focus-ring'), surfaces, NON_TEXT);
     // Surface qui flotte sur du texte qui défile dessous : la teinte posée sur `on-surface`, avec ses propres textes dessus.
     if (tint[0] !== 'material.content.fill' && isSet(tint[0]) && isOpaque(onSurface)) {
-      const floating = [{ name: `sys.${tint[0]} composé sur sys.color.on-surface`, color: fillSolid(get(tint[0]), onSurface), mixTarget: withoutAlpha(get(tint[0])) }];
+      const floating = [{ name: `sys.${tint[0]} composé sur sys.color.on-surface`, color: fillSolid(get(tint[0]), onSurface), mixTarget: isHeader ? fillSolid(get(tint[0]), get('color.background')) : withoutAlpha(get(tint[0])) }];
       evaluateTexts(isHeader ? headerTexts : bodyTexts.slice(0, 1), floating);
     }
   }
