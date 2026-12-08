@@ -457,6 +457,8 @@ lc-data-table {
     gap: var(--lc-sys-space-3);
     padding: var(--lc-sys-space-1) 0;
     border: 0;
+    /* Pas de colonne collée en cartes : la carte garde la teinte unique des contenus (décision 25). */
+    background-color: transparent;
     text-align: end;
   }
 
@@ -497,7 +499,7 @@ lc-data-table {
   flex-direction: column;
   inline-size: min(calc(var(--lc-sys-space-16) * 5), calc(100vw - var(--lc-sys-space-8)));
   margin-block: var(--lc-sys-space-1);
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-sys-radius-lg);
   background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
