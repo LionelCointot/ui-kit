@@ -1384,24 +1384,92 @@ lc-form-field [lcSuffix] {
  * Sans matière réglée par le thème, les variables ne sont pas émises : `none`, aucun contexte d'empilement ni bloc conteneur, rendu identique.
  * Aucune propriété qui coupe le flou (opacity, filter, mask, clip-path, mix-blend-mode, backdrop-filter) sur les ancêtres d'une surface (CA-25).
  * `lc-app-tabbar` est un hôte sans boîte (`display: contents`) : sa surface est son `nav.lc-tabbar`, marqué `data-lc-material`.
+ * Chaque famille est listée en toutes lettres trois fois (règle partagée, règle d'imbrication, bloc forced-colors) : une classe par ligne, mêmes repères.
  */
-:is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"]):is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"]) {
+:is(
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  .lc-app-tabbar, /* hôte en display: contents : la surface réelle est .lc-tabbar[data-lc-material="chrome"] */
+  [data-lc-material="chrome"]
+):is(
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  .lc-app-tabbar,
+  [data-lc-material="chrome"]
+) {
   backdrop-filter: var(--lc-sys-material-chrome-backdrop, none);
   background-image: var(--lc-sys-material-chrome-layers, none);
 }
 
-:is(.lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"]):is(.lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"]) {
+:is(
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  [data-lc-material="content"]
+):is(
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  [data-lc-material="content"]
+) {
   backdrop-filter: var(--lc-sys-material-content-backdrop, none);
   background-image: var(--lc-sys-material-content-layers, none);
 }
 
-:is(.lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]):is(.lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]) {
+:is(
+  .lc-dialog,
+  .lc-sheet,
+  .lc-calendar,
+  [data-lc-material="layer"]
+):is(
+  .lc-dialog,
+  .lc-sheet,
+  .lc-calendar,
+  [data-lc-material="layer"]
+) {
   backdrop-filter: var(--lc-sys-material-layer-backdrop, none);
   background-image: var(--lc-sys-material-layer-layers, none);
 }
 
 /* Une surface posée dans une autre n'est pas floutée une seconde fois (un seul flou par pile). */
-:is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]) :is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"]) {
+:is(
+  /* liste de la famille chrome : la même qu'à la règle partagée, sans .lc-app-tabbar (sans boîte) */
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  [data-lc-material="chrome"],
+  /* liste de la famille content */
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  [data-lc-material="content"],
+  /* liste de la famille layer */
+  .lc-dialog,
+  .lc-sheet,
+  .lc-calendar,
+  [data-lc-material="layer"]
+) :is(
+  /* mêmes trois familles, avec .lc-app-tabbar : une barre d'onglets posée dans une surface n'est pas floutée */
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  .lc-app-tabbar,
+  [data-lc-material="chrome"],
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  [data-lc-material="content"],
+  .lc-dialog,
+  .lc-sheet,
+  .lc-calendar,
+  [data-lc-material="layer"]
+) {
   backdrop-filter: none;
 }
 
@@ -1411,26 +1479,35 @@ lc-form-field [lcSuffix] {
  * sur le `background-color` ou le `border` d'une feuille de composant, qui s'applique après celle-ci à spécificité égale.
  */
 @media (forced-colors: active) {
-  :is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"], .lc-app-shell):is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, .lc-calendar, [data-lc-material="layer"], .lc-app-shell) {
+  /* Les surfaces : mêmes listes de familles qu'en tête de section (chrome, content, layer). */
+  :root:root :is(
+    .lc-shell__header,
+    .lc-shell__nav,
+    .lc-shell__aside,
+    .lc-shell__page-bar,
+    .lc-app-tabbar, /* hôte en display: contents : la surface réelle est .lc-tabbar[data-lc-material="chrome"] */
+    [data-lc-material="chrome"],
+    .lc-card,
+    .lc-kpi-card,
+    .lc-choice-card,
+    [data-lc-material="content"],
+    .lc-dialog,
+    .lc-sheet,
+    .lc-calendar,
+    [data-lc-material="layer"]
+  ) {
     backdrop-filter: none;
     background-image: none;
-  }
-
-  .lc-app-shell.lc-app-shell::before {
-    background-image: none;
-  }
-
-  :root:root :is(.lc-shell__header, .lc-shell__nav, .lc-shell__aside, .lc-shell__page-bar, .lc-app-tabbar, [data-lc-material="chrome"], .lc-card, .lc-kpi-card, .lc-choice-card, [data-lc-material="content"], .lc-dialog, .lc-sheet, [data-lc-material="layer"]) {
-    background-color: Canvas;
-    color: CanvasText;
-    border: 1px solid CanvasText;
-  }
-
-  /* Le calendrier est à part : ses règles n'ont aucune longueur littérale (date-input-panel.acceptance.spec.ts, CA-24), l'épaisseur est celle du jeton. */
-  :root:root .lc-calendar {
     background-color: Canvas;
     color: CanvasText;
     border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+
+  /* Le cadre de l'application : ni flou ni dégradé, mais ni fond plein ni bordure (son décor est le ::before). */
+  .lc-app-shell.lc-app-shell,
+  .lc-app-shell.lc-app-shell::before {
+    backdrop-filter: none;
+    background-image: none;
   }
 }
 
