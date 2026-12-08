@@ -4,7 +4,7 @@ import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@st
 import { LcButtonComponent, LcSkeletonComponent } from '@lionelcointot/ui-angular';
 import { LcDataTableComponent, LcKpiCardComponent, LcTableComponent, lcLocalSource, type LcDataColumn, type LcTableColumn, type LcTableQuery } from '@lionelcointot/ui-angular/data';
 import { LcBadgeComponent, LcMessageThreadComponent, LcProgressBarComponent, LcToastOutletComponent, LcToastService, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
-import { LcChoiceCardComponent, LcComboboxComponent, LcDateInputComponent, LcFormFieldComponent, LcInputDirective, LcRadioDirective, LcRadioGroupComponent, LcSegmentedControlComponent, LcSwitchComponent } from '@lionelcointot/ui-angular/forms';
+import { LcChoiceCardComponent, LcComboboxComponent, LcMessageComposerComponent, LcDateInputComponent, LcFormFieldComponent, LcInputDirective, LcRadioDirective, LcRadioGroupComponent, LcSegmentedControlComponent, LcSwitchComponent } from '@lionelcointot/ui-angular/forms';
 import { LcAppShellComponent, LcCardComponent, LcCardHeaderComponent, LcPageAsideDirective, LcPageHeaderDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcNavItemComponent, LcNavListComponent } from '@lionelcointot/ui-angular/navigation';
 import { LcDialogComponent, LcDialogService, LcSheetComponent, LcToggletipComponent, LcToggletipDirective, LcTooltipDirective } from '@lionelcointot/ui-angular/overlay';
@@ -13,6 +13,7 @@ import { LcDialogComponent, LcDialogService, LcSheetComponent, LcToggletipCompon
  * Page de test de docs/specs/2026-12-effets-et-decor.md (§5.1, CA-2, CA-22, CA-3 à CA-8, CA-25) : les surfaces de l'inventaire qui se rendent sans interaction,
  * puis les éléments « toujours pleins ». Chaque élément mesuré porte `data-qa` ; `tools/qa/effets-decor/surfaces.mjs` en tient la liste.
  * Ouvertes par un bouton `data-qa="open-…"` (T4) : dialogue (avec une carte dedans), tiroir, menu, liste déroulante, bulle d'aide ; le menu latéral s'ouvre sur téléphone (`navMode="auto"`).
+ * T8 (CA-27 à CA-30) : fil avec saisie en pied (`thread-composer`) ; feuille ouverte (`open-sheet`) et pastille active du menu (`nav-active`) servent aussi ; `lc-data-table` passe en cartes à 390 px.
  * T5 : feuille (`open-sheet`), calendrier (bouton du champ date), panneau de filtre de colonne (entonnoir de `data-table`), toast (`open-toast`), info-bulle (`tooltip-trigger`),
  * tableau à en-tête collant et lignes sélectionnables (`table-states`), entrée de navigation active ; le volet, la barre de page et la barre du bas sont sur la story `Cadre`.
  */
@@ -44,7 +45,7 @@ class QaDialogBodyComponent {}
   imports: [
     LcAppShellComponent, LcButtonComponent, LcCardComponent, LcCardHeaderComponent, LcKpiCardComponent, LcTableComponent, LcMessageThreadComponent,
     LcChoiceCardComponent, LcRadioGroupComponent, LcRadioDirective, LcMenuItemComponent, LcDialogComponent, LcBadgeComponent,
-    LcProgressBarComponent, LcSegmentedControlComponent, LcSwitchComponent, LcInputDirective,
+    LcProgressBarComponent, LcMessageComposerComponent, LcSegmentedControlComponent, LcSwitchComponent, LcInputDirective,
     LcMenuComponent, LcMenuTriggerDirective, LcComboboxComponent, LcToggletipComponent, LcToggletipDirective,
     LcSheetComponent, LcToastOutletComponent, LcTooltipDirective, LcSkeletonComponent, LcDataTableComponent, LcDateInputComponent, LcFormFieldComponent, LcNavListComponent, LcNavItemComponent, RouterLink,
   ],
@@ -57,6 +58,7 @@ class QaDialogBodyComponent {}
         <lc-kpi-card data-qa="kpi-card" label="Commandes" [value]="1248" format="integer" />
         <lc-table data-qa="table" caption="Tableau" [data]="rows" [columns]="columns" [trackBy]="trackBy" />
         <lc-message-thread data-qa="message-thread" ariaLabel="Conversation" [messages]="messages" />
+        <div style="block-size:18rem;display:flex;flex-direction:column"><lc-message-thread data-qa="thread-composer" ariaLabel="Conversation avec saisie" [messages]="messages"><lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draft" /></lc-message-thread></div>
         <lc-table data-qa="table-states" caption="États des lignes" [data]="stateRows" [columns]="stateColumns" [trackBy]="trackBy" selectable stickyHeader style="--lc-table-max-height: 9rem" />
         <lc-data-table data-qa="data-table" caption="Demandes" [source]="source" [columns]="dataColumns" [trackBy]="trackBy" [(query)]="query" />
         <lc-radio-group legend="Choix">
@@ -112,6 +114,7 @@ class QaEffetsDecorComponent {
   protected readonly query = signal<LcTableQuery>({ filters: {}, sort: null });
   protected readonly sheetOpen = signal(false);
   protected readonly toggled = signal(false);
+  protected readonly draft = signal('');
   protected readonly toasts = inject(LcToastService);
   protected readonly columns = columns;
   protected readonly trackBy = (row: Row) => row.id;
