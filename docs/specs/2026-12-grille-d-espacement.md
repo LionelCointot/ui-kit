@@ -1,6 +1,6 @@
 # Spec : grille d'espacement (une seule échelle, trois rôles)
 
-- **Statut** : Brouillon
+- **Statut** : Validée (utilisateur, 2026-12-09, réponse « Oui, lancer »)
 - **Auteur** : session principale
 - **Date** : 2026-12-09
 - **ADR liés** : ADR 0001 (tokens à 3 couches)
