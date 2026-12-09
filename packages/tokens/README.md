@@ -66,6 +66,17 @@ Toujours pleins, quel que soit le thème : champs, pastilles, badges, interrupte
 - **CSP** : aucune adresse (`url(`) n'entre dans une feuille de thème dans ce lot (images et textures reportées). Un thème enregistré à l'exécution est injecté dans un `<style>` : il est bloqué sous `style-src 'self'` sans nonce ni `unsafe-inline`. Avec une telle politique, compiler le thème au build et charger sa feuille.
 - **Thème « Verre »** de démonstration : `test-fixtures/verre-clair.tokens.json` (`--extends default`) et `test-fixtures/verre-sombre.tokens.json` (`--extends dark`), par exemple `npx lc-tokens build --theme packages/tokens/test-fixtures/verre-clair.tokens.json --name verre-clair --out verre-clair.css`. Témoin des tests et référence pour un thème consommateur ; détail : `test-fixtures/README.md`.
 
+## Grille d'espacement
+
+Une seule échelle (spec `docs/specs/2026-12-grille-d-espacement.md`) : `--lc-sys-space-0`, `-1`, `-2`, `-4`, `-6`, `-8`, `-12`, `-16` valent 0, 4, 8, 16, 24, 32, 48 et 64 px (le numéro est un nombre de 4 px). Trois rôles : `--lc-sys-space-tight` (8, dans un groupe), `-default` (16, entre groupes) et `-section` (32, entre sections) ; un thème peut les régler. Les crans 3, 5 et 10 (12, 20 et 40 px) n'existent plus.
+
+- `lc-tokens check` refuse un thème dont un `space.*` n'est pas un multiple de 4 px (`px` ou `rem` à 16 px ; `em` refusé).
+- **`npx lc-tokens spacing <dossier ou fichier>…`** : contrôle des écarts dans les `.css`, `.scss` et `.ts` (styles inline des composants Angular ; `node_modules`, `dist`, `.angular`, `*.spec.ts`, `*.test.ts` et `*.d.ts` ignorés). Elle sort en code 1 avec `fichier:ligne`, la cause et le cran conseillé, pour :
+  - `var(--lc-sys-space-<n>)` avec `n` hors de 0, 1, 2, 4, 6, 8, 12, 16, `tight`, `default`, `section` ;
+  - une longueur en dur dans `gap`, `row-gap`, `column-gap`, `padding*`, `margin*` ou `inset*`, sauf 0, 1 px, 0,5 px et les longueurs de l'échelle (`rem` compté à 16 px).
+  `calc()` est admis si ses termes fixes sont sur l'échelle ; `env(safe-area-inset-*)` et les commentaires sont ignorés. Exemple : `src/card.css:12 : gap: 12px (12 px) hors échelle, cran conseillé : 8 px (--lc-sys-space-2 ou -tight) ou 16 px (--lc-sys-space-4 ou -default).` À lancer dans la CI ou le contrôle complet de l'application, par exemple `npx lc-tokens spacing src`.
+- Limites : seuls les propriétés listées sont lues (pas `scroll-margin`, `grid-template-*`, ni les variables personnalisées) ; pas de moyen d'exempter une ligne.
+
 ### Limites
 
 - **Fond de page transparent** (`color.background` d'alpha < 1) : permis, non bridé ; le contrôle de lisibilité des surfaces de verre ne s'applique pas (aucun échantillon de fond) et `-solid` peut ne pas être opaque. L'auteur du thème vérifie.
