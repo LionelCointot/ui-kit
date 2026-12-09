@@ -40,7 +40,7 @@ export const States: Story = {
   parameters: fixedExample,
   render: () => ({
     template: `
-      <div style="display:grid;gap:var(--lc-sys-space-3, 12px)">
+      <div style="display:grid;gap:var(--lc-sys-space-default)">
         <label><input type="checkbox" lcCheckbox /> Non cochée</label>
         <label><input type="checkbox" lcCheckbox checked /> Cochée</label>
         <label><input type="checkbox" lcCheckbox indeterminate /> Indéterminée</label>

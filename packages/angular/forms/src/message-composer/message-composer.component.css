@@ -54,7 +54,7 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-default);
   border: 0;
   outline: 0;
   background: transparent;

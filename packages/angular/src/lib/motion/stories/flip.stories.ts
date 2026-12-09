@@ -13,7 +13,7 @@ const TASKS = ['Préparer la réunion', 'Relire le compte rendu', 'Envoyer les i
   styles: `
     .lc-demo__bar { display: flex; flex-wrap: wrap; gap: var(--lc-sys-space-2); padding-block-end: var(--lc-sys-space-4); }
     .lc-demo__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--lc-sys-space-2); max-inline-size: 22rem; }
-    .lc-demo__row { padding: var(--lc-sys-space-3) var(--lc-sys-space-4); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
+    .lc-demo__row { padding: var(--lc-sys-space-tight) var(--lc-sys-space-default); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
   `,
   template: `
     <lc-story-motion-notice />

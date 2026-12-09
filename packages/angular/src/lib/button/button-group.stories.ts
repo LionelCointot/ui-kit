@@ -32,7 +32,7 @@ export const Playground: Story = {
 export const AttachedOrNot: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="display:grid;gap:var(--lc-sys-space-3);justify-items:start">
+    template: `<div style="display:grid;gap:var(--lc-sys-space-default);justify-items:start">
       <lc-button-group ariaLabel="Groupe séparé">
         <button lcButton fillMode="outline">Jour</button><button lcButton fillMode="outline">Semaine</button><button lcButton fillMode="outline">Mois</button></lc-button-group>
       <lc-button-group ariaLabel="Groupe joint" [attached]="true">

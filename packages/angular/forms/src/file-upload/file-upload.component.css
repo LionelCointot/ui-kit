@@ -16,7 +16,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   box-sizing: border-box;
   border: var(--lc-sys-border-width-thin) solid transparent;
   border-radius: var(--lc-file-upload-zone-radius, var(--lc-sys-radius-lg));
@@ -80,7 +80,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--lc-sys-space-2);
-  margin: var(--lc-sys-space-3) 0 0;
+  margin: var(--lc-sys-space-default) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -89,8 +89,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
-  gap: var(--lc-sys-space-3);
-  padding: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
+  padding: var(--lc-sys-space-default);
   border: var(--lc-sys-border-width-thin) solid var(--lc-file-upload-row-border-color, var(--lc-sys-color-border));
   border-radius: var(--lc-file-upload-row-radius, var(--lc-sys-radius-md));
   background: var(--lc-file-upload-row-background, var(--lc-sys-color-surface-raised));
@@ -207,20 +207,20 @@
   .lc-file-upload__row--error .lc-file-upload__error {
     grid-column: 1 / -1;
     grid-row: 3;
-    margin-block-start: var(--lc-sys-space-3);
+    margin-block-start: var(--lc-sys-space-tight);
   }
 
   /* Rangée d'actions, dans l'ordre du DOM : « Réessayer » (large) puis « Retirer » ; sans « Réessayer », « Retirer » reste à droite. */
   .lc-file-upload__row--error .lc-file-upload__retry {
     grid-column: 1 / 3;
     grid-row: 4;
-    margin-block-start: var(--lc-sys-space-3);
+    margin-block-start: var(--lc-sys-space-tight);
   }
 
   .lc-file-upload__row--error > button {
     grid-column: 3;
     grid-row: 4;
-    margin-block-start: var(--lc-sys-space-3);
+    margin-block-start: var(--lc-sys-space-tight);
   }
 
   :host(.lc-file-upload--full-width-mobile) .lc-file-upload__choose {

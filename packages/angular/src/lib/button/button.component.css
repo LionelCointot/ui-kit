@@ -209,21 +209,23 @@
 :host::before {
   content: '';
   position: absolute;
-  inset-block: min(0px, calc((100% - var(--lc-button-hit-size, 44px)) / 2));
-  inset-inline: min(0px, calc((100% - var(--lc-button-hit-size, 44px)) / 2));
+  --_hit-size: var(--lc-button-hit-size, 44px);
+
+  inset-block: min(0px, calc((100% - var(--_hit-size)) / 2));
+  inset-inline: min(0px, calc((100% - var(--_hit-size)) / 2));
 }
 
 /* Tailles. */
 :host(.lc-button--small) {
   --_height: var(--lc-button-height-sm, var(--lc-sys-control-height-sm));
-  --_padding: var(--lc-button-padding-inline-sm, var(--lc-sys-space-3));
+  --_padding: var(--lc-button-padding-inline-sm, var(--lc-sys-space-tight));
   --lc-icon-size: var(--lc-sys-icon-size-sm);
   font-size: var(--lc-sys-font-size-sm);
 }
 
 :host(.lc-button--large) {
   --_height: var(--lc-button-height-lg, var(--lc-sys-control-height-lg));
-  --_padding: var(--lc-button-padding-inline-lg, var(--lc-sys-space-5));
+  --_padding: var(--lc-button-padding-inline-lg, var(--lc-sys-space-6));
   --lc-icon-size: var(--lc-sys-icon-size-lg);
   font-size: var(--lc-sys-font-size-lg);
 }

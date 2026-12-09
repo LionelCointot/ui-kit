@@ -23,5 +23,5 @@
 
 .lc-radio-group__items--horizontal {
   flex-flow: row wrap;
-  gap: var(--lc-sys-space-2) var(--lc-sys-space-5);
+  gap: var(--lc-sys-space-tight) var(--lc-sys-space-default);
 }

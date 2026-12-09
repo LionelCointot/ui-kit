@@ -42,7 +42,7 @@ export const Playground: Story = {
 export const Sizes: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="display:flex;gap:var(--lc-sys-space-3);align-items:center">
+    template: `<div style="display:flex;gap:var(--lc-sys-space-tight);align-items:center">
       <lc-avatar name="Élodie Martin" size="small" /><lc-avatar name="Élodie Martin" size="medium" /><lc-avatar name="Élodie Martin" size="large" /></div>`,
   }),
 };
@@ -52,7 +52,7 @@ export const Palette: Story = {
   parameters: fixedExample,
   render: () => ({
     props: { names: NAMES },
-    template: `<div style="display:flex;gap:var(--lc-sys-space-3);flex-wrap:wrap">
+    template: `<div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap">
       @for (name of names; track name) { <lc-avatar [name]="name" size="large" [label]="name" /> }</div>`,
   }),
 };
@@ -79,7 +79,7 @@ export const WithoutInitials: Story = {
 export const ColorSeed: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="display:flex;gap:var(--lc-sys-space-3);align-items:center">
+    template: `<div style="display:flex;gap:var(--lc-sys-space-tight);align-items:center">
       <lc-avatar name="Élodie Martin" colorSeed="user-42" /><lc-avatar name="Élodie M." colorSeed="user-42" /><lc-avatar name="Élodie Martin" colorSeed="user-43" /></div>`,
   }),
 };
@@ -88,7 +88,7 @@ export const ColorSeed: Story = {
 export const Accessibility: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="display:grid;gap:var(--lc-sys-space-3)">
+    template: `<div style="display:grid;gap:var(--lc-sys-space-default)">
       <lc-avatar name="Élodie Martin" label="Élodie Martin, connectée" />
       <span style="display:inline-flex;gap:var(--lc-sys-space-2);align-items:center"><lc-avatar name="Élodie Martin" /> Élodie Martin</span></div>`,
   }),

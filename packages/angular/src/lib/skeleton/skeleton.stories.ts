@@ -50,7 +50,7 @@ export const Paragraph: Story = {
 export const CardPlaceholder: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div aria-busy="true" style="display:flex;gap:var(--lc-sys-space-3);align-items:center;max-width:24rem">
+    template: `<div aria-busy="true" style="display:flex;gap:var(--lc-sys-space-tight);align-items:center;max-width:24rem">
       <lc-skeleton shape="circle" width="3rem" height="3rem" />
       <div style="flex:1"><lc-skeleton shape="text" [lines]="2" width="100%" /></div></div>`,
   }),

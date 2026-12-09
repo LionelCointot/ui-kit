@@ -1,11 +1,11 @@
 :host {
-  --_track-width: calc(var(--lc-sys-space-10) + var(--lc-sys-space-1));
+  --_track-width: var(--lc-sys-control-height-md);
   --_track-height: var(--lc-sys-space-6);
   --_thumb-size: calc(var(--_track-height) - 2 * var(--lc-sys-space-1));
 
   display: inline-flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   min-height: var(--lc-sys-control-height-md);
   margin: 0;
   padding: 0;

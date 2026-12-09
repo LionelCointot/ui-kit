@@ -26,7 +26,7 @@ const LONG: readonly LcListEditorItem[] = Array.from({ length: 20 }, (_, index) 
         addLabel="Nouvel élément" [addError]="addError()"
         (add)="add($event)" (rename)="rename($event)" (move)="move($event)" (toggle)="toggle($event)" />
     </lc-form-field>
-    <p style="margin-top:12px">
+    <p style="margin-top:var(--lc-sys-space-default)">
       {{ editor.modified() ? 'Modifié depuis le dernier enregistrement.' : 'Aucune modification.' }}
       <button lcButton type="button" themeColor="primary" (click)="saved.set(items())" [disabled]="!editor.modified()">Enregistrer</button>
     </p>

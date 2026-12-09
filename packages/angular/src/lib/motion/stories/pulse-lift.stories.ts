@@ -11,7 +11,7 @@ import { LcButtonComponent } from '@lionelcointot/ui-angular';
   styles: `
     .lc-demo__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lc-sys-space-4); padding-block: var(--lc-sys-space-4); }
     .lc-demo__dot { inline-size: 0.75rem; block-size: 0.75rem; border-radius: var(--lc-sys-radius-full); background: var(--lc-sys-color-primary); }
-    .lc-demo__card { padding: var(--lc-sys-space-4) var(--lc-sys-space-5); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
+    .lc-demo__card { padding: var(--lc-sys-space-default) var(--lc-sys-space-6); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
   `,
   template: `
     <lc-story-motion-notice />

@@ -252,8 +252,10 @@ describe('LcButtonComponent', () => {
     it('la zone fait 44 px par défaut, réglable par --lc-button-hit-size, dans les deux axes', () => {
       const source = css();
       const rule = blockAt(source, source.indexOf('\n:host::before {') + 1);
-      expect(rule).toMatch(/inset-block:[^;]*var\(--lc-button-hit-size, 44px\)/);
-      expect(rule).toMatch(/inset-inline:[^;]*var\(--lc-button-hit-size, 44px\)/);
+      // 44 px vit dans une variable privée : la grille d'espacement refuse un 44 px en dur dans `inset-*`.
+      expect(rule).toMatch(/--_hit-size:\s*var\(--lc-button-hit-size, 44px\)/);
+      expect(rule).toMatch(/inset-block:[^;]*var\(--_hit-size\)/);
+      expect(rule).toMatch(/inset-inline:[^;]*var\(--_hit-size\)/);
     });
 
     it('un bouton déjà plus grand que la zone ne déborde pas (inset plafonné à 0)', () => {

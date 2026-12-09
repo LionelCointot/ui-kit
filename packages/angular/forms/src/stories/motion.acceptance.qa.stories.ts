@@ -16,7 +16,7 @@ const CITIES = ['Amsterdam', 'Berlin', 'Bruxelles', 'Paris', 'Rome'];
 @Component({
   selector: 'lc-motion-panel',
   imports: [LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcComboboxComponent, LcDateInputComponent, LcDateRangeInputComponent, LcToggletipComponent, LcToggletipDirective],
-  template: `<div [style]="place() === 'bottom' ? 'position:fixed;inset-inline:8px;inset-block-end:8px' : place() === 'middle' ? 'position:fixed;inset-inline:8px;inset-block-start:420px' : 'padding:8px'">
+  template: `<div [style]="place() === 'bottom' ? 'position:fixed;inset-inline:8px;inset-block-end:8px' : place() === 'middle' ? 'position:fixed;inset-inline:8px;inset-block-start:50dvh' : 'padding:8px'">
     @switch (control()) {
       @case ('menu') {
         <button id="trigger" type="button" [lcMenuTriggerFor]="menu">Actions</button>
@@ -32,7 +32,7 @@ const CITIES = ['Amsterdam', 'Berlin', 'Bruxelles', 'Paris', 'Rome'];
         <lc-date-range-input ariaLabel="Période" [(value)]="range" />
       }
       @case ('toggletip') {
-        <button id="trigger" type="button" style="margin-inline-start:120px" [lcToggletip]="tip">Info</button>
+        <button id="trigger" type="button" style="margin-inline-start:calc(2 * var(--lc-sys-space-16))" [lcToggletip]="tip">Info</button>
         <lc-toggletip #tip>Précision sur la valeur</lc-toggletip>
       }
     }

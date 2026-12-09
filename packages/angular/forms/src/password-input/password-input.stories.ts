@@ -79,7 +79,7 @@ export const Sizes: Story = {
   render: () => ({
     props: { password: signal('secret') },
     template: `
-      <div style="display:grid;gap:var(--lc-sys-space-3);max-width:24rem">
+      <div style="display:grid;gap:var(--lc-sys-space-default);max-width:24rem">
         <lc-password-input [(value)]="password" size="small" ariaLabel="Mot de passe (petit)" />
         <lc-password-input [(value)]="password" size="medium" ariaLabel="Mot de passe (moyen)" />
         <lc-password-input [(value)]="password" size="large" ariaLabel="Mot de passe (grand)" />
@@ -93,7 +93,7 @@ export const Variants: Story = {
   render: () => ({
     props: { password: signal('secret') },
     template: `
-      <div style="display:grid;gap:var(--lc-sys-space-3);max-width:24rem">
+      <div style="display:grid;gap:var(--lc-sys-space-default);max-width:24rem">
         <lc-password-input [(value)]="password" fillMode="outline" ariaLabel="Mot de passe (contour)" />
         <lc-password-input [(value)]="password" fillMode="flat" ariaLabel="Mot de passe (plat)" />
         <lc-password-input [(value)]="password" rounded="full" ariaLabel="Mot de passe (arrondi)" />

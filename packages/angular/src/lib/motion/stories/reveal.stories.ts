@@ -12,8 +12,8 @@ const ROWS = ['Préparer la réunion', 'Relire le compte rendu', 'Envoyer les in
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LcRevealDirective, LcStaggerDirective, LcButtonComponent, StoryMotionNoticeComponent],
   styles: `
-    .lc-demo__row { display: flex; flex-wrap: wrap; gap: var(--lc-sys-space-3); padding-block: var(--lc-sys-space-4); }
-    .lc-demo__box { padding: var(--lc-sys-space-3) var(--lc-sys-space-4); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
+    .lc-demo__row { display: flex; flex-wrap: wrap; gap: var(--lc-sys-space-tight); padding-block: var(--lc-sys-space-4); }
+    .lc-demo__box { padding: var(--lc-sys-space-tight) var(--lc-sys-space-default); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); }
     .lc-demo__list { margin: 0; padding: var(--lc-sys-space-4) 0; list-style: none; display: grid; gap: var(--lc-sys-space-2); max-inline-size: 22rem; }
   `,
   template: `
