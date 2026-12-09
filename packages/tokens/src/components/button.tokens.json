@@ -29,7 +29,7 @@
     },
     "padding-inline": {
       "sm": {
-        "$value": "{sys.space.3}",
+        "$value": "{sys.space.2}",
         "$type": "dimension"
       },
       "md": {
@@ -37,7 +37,7 @@
         "$type": "dimension"
       },
       "lg": {
-        "$value": "{sys.space.5}",
+        "$value": "{sys.space.6}",
         "$type": "dimension"
       }
     }

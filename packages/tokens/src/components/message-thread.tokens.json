@@ -43,7 +43,7 @@
       "$type": "dimension"
     },
     "bubble-padding-inline": {
-      "$value": "{sys.space.3}",
+      "$value": "{sys.space.4}",
       "$type": "dimension"
     },
     "bubble-gap": {

@@ -11,6 +11,12 @@ const errorsOf = (overrides, extra) => validateTheme(theme(overrides, extra)).er
 const INJECTIONS = ['red;}body{display:none', 'url(https://example.test/x.png)', '{', '}', '<', '<script>', 'a\\b', '#fff;', '#ff', 'expression(1)', '', ' ', '#fff\n', '@import "x"', '/* x */'];
 
 describe('validation des valeurs', () => {
+  test('espacements : multiples de 4 px (rem compté à 16 px), rôles réglables, le reste refusé (spec grille d\'espacement CA-2, CA-5)', () => {
+    for (const value of ['0', '4px', '8px', '0.5rem', '1.25rem', '48px']) assert.deepEqual(errorsOf({ 'space.4': value }), [], value);
+    for (const role of ['tight', 'default', 'section']) assert.deepEqual(errorsOf({ [`space.${role}`]: '24px' }), [], role);
+    for (const value of ['10px', '6px', '0.7rem', '1em']) assert.equal(errorsOf({ 'space.2': value })[0]?.code, 'off-grid', value);
+  });
+
   test('une valeur correcte par type est acceptée', () => {
     const overrides = {
       'color.primary': '#0b5f5a',

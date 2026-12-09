@@ -136,7 +136,8 @@ export function setDensity(theme: LcThemeDefinition, density: LcThemeDensity): L
   for (const path of Object.keys(base).filter((candidate) => SPACE_PATH.test(candidate))) {
     const pixels = toPixels(base[path]);
     if (pixels === null) continue;
-    next = withOverride(next, path, factor === 1 ? null : `${Math.round(pixels * factor * 100) / 100}px`);
+    // Arrondi au multiple de 4 px le plus proche : un thème refuse un espacement hors de la grille de 4 px (spec 2026-12-grille-d-espacement).
+    next = withOverride(next, path, factor === 1 ? null : `${Math.round((pixels * factor) / 4) * 4}px`);
   }
   return next;
 }

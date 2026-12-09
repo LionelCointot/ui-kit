@@ -33,13 +33,13 @@ function parseVariables(css) {
   return variables;
 }
 
-/** Remplace les `var(--lc-ref-…)` par la valeur finale du token de référence (et `--lc-sys-motion-offset`, alias de `--lc-sys-space-2`, par la sienne). */
+/** Remplace les `var(--lc-ref-…)` par la valeur finale du token de référence (et les alias de `--lc-sys-space-2`, `--lc-sys-motion-offset` et `--lc-sys-space-tight`, par la sienne ; `--lc-sys-space-default` et `-section`, par celle de `-4` et `-8`). */
 async function inlineReferences(variables, baseTheme) {
   const references = new Map();
   for (const [tokenPath, value] of await resolvedTokens(baseTheme)) {
-    if (tokenPath.startsWith('ref.') || tokenPath === 'sys.space.2') references.set(`--lc-${tokenPath.replaceAll('.', '-')}`, String(value));
+    if (tokenPath.startsWith('ref.') || ['sys.space.2', 'sys.space.4', 'sys.space.8'].includes(tokenPath)) references.set(`--lc-${tokenPath.replaceAll('.', '-')}`, String(value));
   }
-  return new Map([...variables].map(([name, value]) => [name, value.replace(/var\((--lc-(?:ref-[\w-]+|sys-space-2))\)/g, (_, ref) => references.get(ref))]));
+  return new Map([...variables].map(([name, value]) => [name, value.replace(/var\((--lc-(?:ref-[\w-]+|sys-space-[248]))\)/g, (_, ref) => references.get(ref))]));
 }
 
 test('les données générées du thème sont à jour (npm run build les régénère)', async () => {

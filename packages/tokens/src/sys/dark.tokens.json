@@ -279,16 +279,8 @@
         "$value": "{ref.space.2}",
         "$type": "dimension"
       },
-      "3": {
-        "$value": "{ref.space.3}",
-        "$type": "dimension"
-      },
       "4": {
         "$value": "{ref.space.4}",
-        "$type": "dimension"
-      },
-      "5": {
-        "$value": "{ref.space.5}",
         "$type": "dimension"
       },
       "6": {
@@ -299,16 +291,24 @@
         "$value": "{ref.space.8}",
         "$type": "dimension"
       },
-      "10": {
-        "$value": "{ref.space.10}",
-        "$type": "dimension"
-      },
       "12": {
         "$value": "{ref.space.12}",
         "$type": "dimension"
       },
       "16": {
         "$value": "{ref.space.16}",
+        "$type": "dimension"
+      },
+      "tight": {
+        "$value": "{sys.space.2}",
+        "$type": "dimension"
+      },
+      "default": {
+        "$value": "{sys.space.4}",
+        "$type": "dimension"
+      },
+      "section": {
+        "$value": "{sys.space.8}",
         "$type": "dimension"
       }
     },
