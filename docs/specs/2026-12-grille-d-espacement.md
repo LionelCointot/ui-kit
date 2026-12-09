@@ -91,16 +91,16 @@ Sans objet (styles seulement).
 - Bout en bout : suites navigateur rapides existantes (aucune ne doit casser) ; captures avant et après.
 
 ## 10. Critères d'acceptation
-- [ ] CA-1 : `ref.space` et `sys.space` n'émettent que 0, 4, 8, 16, 24, 32, 48, 64 px ; `--lc-sys-space-3`, `-5` et `-10` n'existent plus.
-- [ ] CA-2 : `--lc-sys-space-tight`, `-default` et `-section` valent 8, 16 et 32 px dans le thème par défaut. Un thème qui les règle change leur valeur.
+- [x] CA-1 : `ref.space` et `sys.space` n'émettent que 0, 4, 8, 16, 24, 32, 48, 64 px ; `--lc-sys-space-3`, `-5` et `-10` n'existent plus.
+- [x] CA-2 : `--lc-sys-space-tight`, `-default` et `-section` valent 8, 16 et 32 px dans le thème par défaut. Un thème qui les règle change leur valeur.
 - [ ] CA-3 : aucun fichier de `packages/angular` n'emploie un cran supprimé ni une longueur en dur hors échelle dans `gap`, `row-gap`, `column-gap`, `padding*`, `margin*` et `inset*` (test statique).
-- [ ] CA-4 : la commande de contrôle sort en erreur sur un fichier qui contient `var(--lc-sys-space-3)` ou `gap: 12px`. Elle sort sans erreur sur la maquette Syndeo et sur copro-ticket, une fois corrigés.
-- [ ] CA-5 : `lc-tokens check` refuse un thème dont un `sys.space.*` n'est pas multiple de 4 px.
+- [ ] CA-4 : la commande de contrôle (`lc-tokens spacing <dossier>`) sort en erreur sur un fichier qui contient `var(--lc-sys-space-3)` ou `gap: 12px` (fait en T1, `packages/tokens/lib/spacing.test.mjs` ; reste : sortie sans erreur sur la maquette Syndeo et copro-ticket, T4 et T5). Elle sort sans erreur sur la maquette Syndeo et sur copro-ticket, une fois corrigés.
+- [x] CA-5 : `lc-tokens check` refuse un thème dont un `sys.space.*` n'est pas multiple de 4 px.
 - [ ] CA-6 : `DESIGN.md` du kit et de Syndeo écrivent la règle (échelle, trois rôles, passage des anciens crans, commande de contrôle) ; le tableau des espacements de Syndeo n'emploie plus que l'échelle.
 - [ ] CA-7 : build, tests unitaires, tests tokens, tests statiques et suites navigateur rapides au vert ; captures avant et après regardées.
 
 ## 11. Découpage en tâches
-- [ ] T1 : tokens (échelle, rôles, refus dans `lc-tokens check`), commande de contrôle, test statique (M, CA-1, CA-2, CA-4, CA-5).
+- [x] T1 : tokens (échelle, rôles, refus dans `lc-tokens check`), commande de contrôle, test statique (M, CA-1, CA-2, CA-4, CA-5).
 - [ ] T2 : composants du kit passés sur l'échelle et les rôles, au cas par cas, avec captures (L, CA-3, CA-7).
 - [ ] T3 : `DESIGN.md` du kit (S, CA-6).
 - [ ] T4 : maquette Syndeo : écarts, tableau de `DESIGN.md`, contrôle lancé (M, CA-4, CA-6).
