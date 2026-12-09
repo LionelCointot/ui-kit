@@ -37,6 +37,7 @@ glisser-déposer. Contrôle de formulaire (`FormValueControl<string>`) : libell�
 - **Refus** : le composant affiche lui-même le message (nom et raison, un par raison) sous le rectangle et secoue le rectangle ;
   il émet aussi `rejected`. L'application n'a pas à répéter le message. Raisons : `type` (hors `accept` ; le message liste les types acceptés, déduits de `accept` : « .jpg, .png, .pdf », ou le texte de `acceptLabel`), `count` (au-delà de `maxFiles`, 10 par défaut ;
   `null` : sans limite).
+- **Actions de l'intégrateur à gauche** : un élément portant `lcComposerStart` se range juste après le trombone, avant le texte (sur une ligne en `compact`, dans la barre basse sinon) ; l'ordre de Tab est l'ordre affiché. Sans contenu, l'emplacement ne prend aucune place ; `[attachments]="false"` retire le trombone et laisse les seules actions de l'application. Pour un bouton qui déplie d'autres actions, mettre un `lc-menu` dans l'emplacement. `[lcComposerAction]` reste l'emplacement de droite, avant l'envoi.
 - Apparence : une classe de l'application sur l'hôte redéfinit `--lc-message-composer-border-style|width|color` et `--lc-message-composer-background` (dimensions des vignettes : `-thumb-width`, `-thumb-preview-height`, `-remove-size`)
   (exemple : la note interne de la vitrine, bordure en pointillés).
 

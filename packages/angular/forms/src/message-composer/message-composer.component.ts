@@ -75,6 +75,7 @@ const COUNTER_THRESHOLD = 0.9;
  * <lc-form-field label="Votre message">
  *   <lc-message-composer [(value)]="text" (send)="post($event.text)">
  *     <div lcComposerHeader>…</div>
+ *     <button lcComposerStart lcButton iconOnly fillMode="flat" type="button" [attr.aria-label]="photoLabel"><lc-icon name="image" /></button>
  *   </lc-message-composer>
  * </lc-form-field>
  */
@@ -133,6 +134,7 @@ const COUNTER_THRESHOLD = 0.9;
           </button>
           <input #fileInput type="file" multiple hidden tabindex="-1" [attr.accept]="attach().accept || null" (change)="onFilesChosen($event)" />
         }
+        <div class="lc-message-composer__start"><ng-content select="[lcComposerStart]" /></div>
       </ng-template>
       <textarea #textarea class="lc-message-composer__text" [id]="inputId()" [rows]="minRows()"
         [value]="value()" [disabled]="disabled()" [readOnly]="readonly() || sending()"

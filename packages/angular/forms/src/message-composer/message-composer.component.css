@@ -106,6 +106,18 @@
   background: var(--lc-sys-color-border);
 }
 
+/* Actions de l'intégrateur à gauche, après le trombone ; absentes, le conteneur disparaît. */
+.lc-message-composer__start {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+}
+
+.lc-message-composer__start:empty {
+  display: none;
+}
+
 .lc-message-composer__counter {
   margin-inline-start: auto;
   padding-inline: var(--lc-sys-space-2);
@@ -132,6 +144,8 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-end;
+  /* Cadre uniforme autour de la rangée (4 px en haut, sur les côtés et en bas) : sans le haut, la rangée collait au bord supérieur. */
+  padding-block-start: var(--lc-sys-space-1);
   padding-inline: var(--lc-sys-space-1);
   padding-block-end: max(var(--lc-sys-space-1), env(safe-area-inset-bottom, 0px));
 }
