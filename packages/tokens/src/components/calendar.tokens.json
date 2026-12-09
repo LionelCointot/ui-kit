@@ -1,7 +1,7 @@
 {
   "calendar": {
     "cell-size": {
-      "$value": "{sys.space.12}",
+      "$value": "40px",
       "$type": "dimension"
     },
     "padding": {

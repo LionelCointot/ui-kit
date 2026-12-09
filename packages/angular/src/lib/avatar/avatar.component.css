@@ -7,7 +7,7 @@
  * Variables privées : --_size (diamètre), --_accent (teinte catégorielle).
  */
 :host {
-  --_size: var(--lc-avatar-size-md, var(--lc-sys-control-height-md));
+  --_size: var(--lc-avatar-size-md, 40px);
   --_font-size: var(--lc-sys-font-size-sm);
   --_accent: var(--lc-sys-chart-categorical-1);
   --lc-icon-size: calc(var(--_size) / 2);

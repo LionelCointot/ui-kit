@@ -29,7 +29,7 @@
 }
 
 :host(.lc-slider--large) {
-  --_track-height: var(--lc-slider-track-height, var(--lc-sys-icon-size-sm));
+  --_track-height: var(--lc-slider-track-height, 12px);
   font-size: var(--lc-sys-font-size-lg);
 }
 

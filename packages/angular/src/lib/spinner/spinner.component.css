@@ -11,7 +11,7 @@
 }
 
 :host(.lc-spinner--large) {
-  --_size: var(--lc-spinner-size-lg, var(--lc-sys-control-height-md));
+  --_size: var(--lc-spinner-size-lg, 40px);
 }
 
 .lc-spinner__ring {

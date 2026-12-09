@@ -697,7 +697,7 @@ lc-form-field [lcSuffix] {
   margin-block: var(--lc-sys-space-1);
   /* Jamais plus haut que la fenêtre : la surcouche le pousse dans la fenêtre, et le corps défile. 2 x space-2 = la marge de fenêtre de la surcouche (8 px, `withViewportMargin` de calendar-overlay.ts) ; 2 x space-1 = les écarts ci-dessus. */
   max-block-size: calc(100dvh - 2 * var(--lc-sys-space-2) - 2 * var(--lc-sys-space-1));
-  /* Le contour est compté dans le padding : la largeur totale reste 7 cellules + 2 marges (340 px). */
+  /* Le contour est compté dans le padding : la largeur totale reste 7 cellules + 2 marges (312 px). */
   padding: calc(var(--lc-calendar-padding, var(--lc-sys-space-default)) - var(--lc-sys-border-width-thin));
   border: var(--lc-sys-border-width-thin) solid var(--lc-calendar-border, var(--lc-sys-color-border));
   border-radius: var(--lc-calendar-radius, var(--lc-sys-radius-md));
@@ -726,7 +726,7 @@ lc-form-field [lcSuffix] {
 
 /* Hauteur fixe : ligne des jours + 6 semaines, pour ne pas sauter d'un mois à l'autre. */
 .lc-calendar__month {
-  block-size: calc(7 * var(--lc-calendar-cell-size, var(--lc-sys-control-height-md)));
+  block-size: calc(7 * var(--lc-calendar-cell-size, 40px));
 }
 
 /* La grille est recréée à chaque mois affiché (`track` par clé) : ses cellules glissent dans le sens du changement, ligne après ligne
@@ -742,12 +742,12 @@ lc-form-field [lcSuffix] {
 
 .lc-calendar__month,
 .lc-calendar__header {
-  inline-size: calc(7 * var(--lc-calendar-cell-size, var(--lc-sys-control-height-md)));
+  inline-size: calc(7 * var(--lc-calendar-cell-size, 40px));
 }
 
 .lc-calendar__header {
   display: grid;
-  grid-template-columns: var(--lc-calendar-cell-size, var(--lc-sys-control-height-md)) minmax(0, 1fr) var(--lc-calendar-cell-size, var(--lc-sys-control-height-md));
+  grid-template-columns: var(--lc-calendar-cell-size, 40px) minmax(0, 1fr) var(--lc-calendar-cell-size, 40px);
   align-items: center;
 }
 
@@ -757,7 +757,7 @@ lc-form-field [lcSuffix] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  block-size: var(--lc-calendar-cell-size, var(--lc-sys-control-height-md));
+  block-size: var(--lc-calendar-cell-size, 40px);
   padding: 0;
   border: 0;
   border-radius: var(--lc-sys-radius-sm);
@@ -771,7 +771,7 @@ lc-form-field [lcSuffix] {
 
 .lc-calendar__nav {
   grid-column: 1;
-  inline-size: var(--lc-calendar-cell-size, var(--lc-sys-control-height-md));
+  inline-size: var(--lc-calendar-cell-size, 40px);
 }
 
 .lc-calendar__nav--next {
@@ -820,11 +820,11 @@ lc-form-field [lcSuffix] {
 .lc-calendar__grid {
   border-collapse: collapse;
   table-layout: fixed;
-  inline-size: calc(7 * var(--lc-calendar-cell-size, var(--lc-sys-control-height-md)));
+  inline-size: calc(7 * var(--lc-calendar-cell-size, 40px));
 }
 
 .lc-calendar__grid th {
-  block-size: var(--lc-calendar-cell-size, var(--lc-sys-control-height-md));
+  block-size: var(--lc-calendar-cell-size, 40px);
   padding: 0;
   color: var(--lc-calendar-weekday-text, var(--lc-sys-color-on-surface-muted));
   font-size: var(--lc-sys-font-size-sm);
@@ -839,7 +839,7 @@ lc-form-field [lcSuffix] {
 .lc-calendar__day {
   position: relative;
   isolation: isolate;
-  block-size: var(--lc-calendar-cell-size, var(--lc-sys-control-height-md));
+  block-size: var(--lc-calendar-cell-size, 40px);
   padding: 0;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -917,7 +917,7 @@ lc-form-field [lcSuffix] {
 /* Niveaux mois et années : 4 colonnes sur 3 lignes, même largeur ; des lignes espacées remplissent le corps (3 cellules + 4 intervalles d'une cellule = 7 cellules) et centrent la grille ; la pilule et l'anneau restent à la hauteur d'une cellule de jours. */
 .lc-calendar__grid--wide {
   border-collapse: separate;
-  border-spacing: 0 var(--lc-calendar-cell-size, var(--lc-sys-control-height-md));
+  border-spacing: 0 var(--lc-calendar-cell-size, 40px);
 }
 
 /* Dans la pilule, le point reste à l'intérieur, sous le libellé. */
@@ -1045,7 +1045,7 @@ lc-form-field [lcSuffix] {
 /* Niveaux mois et années avec deux mois : une seule grille, pleine largeur des deux mois. */
 .lc-calendar__month--full,
 .lc-calendar__month--full .lc-calendar__grid {
-  inline-size: calc(14 * var(--lc-calendar-cell-size, var(--lc-sys-control-height-md)) + var(--lc-calendar-month-gap, var(--lc-sys-space-6)));
+  inline-size: calc(14 * var(--lc-calendar-cell-size, 40px) + var(--lc-calendar-month-gap, var(--lc-sys-space-6)));
 }
 
 /* Période : disque aux extrémités (::before), demi-bande du côté de l'intérieur (fond de la cellule), bande entre les deux (::before). */
@@ -1110,7 +1110,7 @@ lc-form-field [lcSuffix] {
 .lc-calendar__day[data-range~='disk'][data-range~='right'],
 .lc-calendar__day[data-range~='disk'][data-range~='left'] {
   background: linear-gradient(var(--lc-calendar-range-bg, var(--lc-sys-color-primary-container)), var(--lc-calendar-range-bg, var(--lc-sys-color-primary-container))) no-repeat;
-  background-size: calc(var(--lc-calendar-cell-size, var(--lc-sys-control-height-md)) / 2) calc(var(--lc-calendar-cell-size, var(--lc-sys-control-height-md)) - 2 * var(--lc-sys-space-1));
+  background-size: calc(var(--lc-calendar-cell-size, 40px) / 2) calc(var(--lc-calendar-cell-size, 40px) - 2 * var(--lc-sys-space-1));
   background-position: right center;
 }
 
