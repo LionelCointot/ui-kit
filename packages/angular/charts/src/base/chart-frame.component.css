@@ -32,7 +32,7 @@ p {
 .lc-chart-frame__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--lc-sys-space-1) var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-1) var(--lc-sys-space-default);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -98,8 +98,9 @@ button.lc-chart-frame__legend-item:focus-visible,
 
 .lc-chart-frame__swatch {
   display: inline-block;
-  inline-size: var(--lc-sys-space-3);
-  block-size: var(--lc-sys-space-3);
+  --_swatch-size: 12px; /* taille de la pastille, pas un écart */
+  inline-size: var(--_swatch-size);
+  block-size: var(--_swatch-size);
   border-radius: var(--lc-sys-radius-sm);
   background: var(--lc-swatch-color);
   print-color-adjust: exact;
@@ -138,7 +139,8 @@ button.lc-chart-frame__legend-item:focus-visible,
 
 .lc-chart-frame__swatch--line {
   position: relative;
-  inline-size: var(--lc-sys-space-5);
+  --_swatch-line-size: 20px; /* longueur du trait témoin, pas un écart */
+  inline-size: var(--_swatch-line-size);
   block-size: var(--lc-sys-border-width-thick);
   border-radius: 0;
 }
@@ -273,7 +275,7 @@ button.lc-chart-frame__legend-item:focus-visible,
 
 .lc-chart-frame__table th,
 .lc-chart-frame__table td {
-  padding: var(--lc-sys-space-2) var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-tight);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   text-align: end;
   white-space: nowrap;

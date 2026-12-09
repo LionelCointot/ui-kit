@@ -9,7 +9,7 @@
 .lc-theme-preview__section {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
 }
 
 .lc-theme-preview__title {
@@ -25,7 +25,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
 }
 
 .lc-theme-preview__fields {
@@ -37,7 +37,7 @@
 .lc-theme-preview__stack {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-default);
 }
 
 .lc-theme-preview__check {
@@ -47,6 +47,6 @@
 }
 
 .lc-theme-preview__text {
-  margin: 0 0 var(--lc-sys-space-3);
+  margin: 0 0 var(--lc-sys-space-default);
   line-height: var(--lc-sys-font-line-height-normal);
 }

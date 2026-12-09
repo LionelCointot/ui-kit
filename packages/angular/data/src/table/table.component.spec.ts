@@ -287,8 +287,9 @@ describe('LcTableComponent : tri de colonne (D4)', () => {
       expect(selectors).toContain('.lc-table__toggle::before');
       expect(declarations).toContain("content:''");
       expect(declarations).toContain('position:absolute');
-      expect(declarations).toContain('inset-block:min(0px,calc((100%-var(--lc-button-hit-size,44px))/2))');
-      expect(declarations).toContain('inset-inline:min(0px,calc((100%-var(--lc-button-hit-size,44px))/2))');
+      expect(declarations).toContain('--_hit-size:var(--lc-button-hit-size,44px)');
+      expect(declarations).toContain('inset-block:min(0px,calc((100%-var(--_hit-size))/2))');
+      expect(declarations).toContain('inset-inline:min(0px,calc((100%-var(--_hit-size))/2))');
       expect(declarations).not.toMatch(/background|border|box-shadow|outline/);
     });
 
@@ -403,16 +404,16 @@ describe('LcTableComponent', () => {
       };
     }
 
-    it('le padding horizontal vient de la variable posée sur l\'hôte, avec repli sur space-4', async () => {
+    it('le padding horizontal vient de la variable posée sur l\'hôte, avec repli sur le rôle default', async () => {
       const { normal } = await rules();
-      expect(normal).toContain('--_cell-padding-inline:var(--lc-table-cell-padding-inline,var(--lc-sys-space-4))');
+      expect(normal).toContain('--_cell-padding-inline:var(--lc-table-cell-padding-inline,var(--lc-sys-space-default))');
       expect(normal).toContain('padding:var(--_cell-padding-block)var(--_cell-padding-inline)');
-      expect(normal).toContain('--_cell-padding-block:var(--lc-sys-space-3)');
+      expect(normal).toContain('--_cell-padding-block:var(--lc-sys-space-default)');
     });
 
-    it('en compact, la même variable pilote le padding horizontal ; défauts space-3 et space-1 inchangés', async () => {
+    it('en compact, la même variable pilote le padding horizontal ; défauts tight et space-1', async () => {
       const { compact } = await rules();
-      expect(compact).toContain('--_cell-padding-inline:var(--lc-table-cell-padding-inline,var(--lc-sys-space-3))');
+      expect(compact).toContain('--_cell-padding-inline:var(--lc-table-cell-padding-inline,var(--lc-sys-space-tight))');
       expect(compact).toContain('--_cell-padding-block:var(--lc-sys-space-1)');
     });
   });

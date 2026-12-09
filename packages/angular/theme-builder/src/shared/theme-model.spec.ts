@@ -43,9 +43,14 @@ describe('theme-model', () => {
     expect([...initiallyUnlinked(imported)]).toEqual(['color.primary-container']);
   });
 
-  it('densité : échelle d’espacement multipliée, détectée, et retour à la base', () => {
+  it('densité : échelle d’espacement décalée d’un cran sur la grille, détectée, et retour à la base', () => {
     const compact = setDensity(empty, 'compact');
-    expect(compact.overrides['space.4']).toBe('12px');
+    expect(compact.overrides['space.4']).toBe('8px');
+    expect(setDensity(empty, 'comfortable').overrides['space.4']).toBe('24px');
+    const onGrid = new Set(['0px', '4px', '8px', '16px', '24px', '32px', '48px', '64px']);
+    for (const density of ['compact', 'comfortable'] as const) {
+      expect(Object.values(setDensity(empty, density).overrides).every((value) => onGrid.has(value))).toBe(true);
+    }
     expect(densityOf(compact)).toBe('compact');
     expect(densityOf(setDensity(empty, 'comfortable'))).toBe('comfortable');
     expect(setDensity(compact, 'normal').overrides).toEqual({});

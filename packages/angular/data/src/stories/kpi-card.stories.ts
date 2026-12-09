@@ -178,7 +178,7 @@ export const Relief: Story = {
         <lc-card><p>Carte en relief (élévation 1).</p></lc-card>
         <lc-card [elevation]="0"><p>Carte à plat (élévation 0).</p></lc-card>
         <lc-kpi-card label="Commandes du jour" [value]="1248" format="integer" hint="Depuis minuit" />
-        <div style="display:flex;gap:var(--lc-sys-space-3)"><button lcButton type="button">Enregistrer</button><input lcInput aria-label="Nom" value="Exemple" /></div>
+        <div style="display:flex;gap:var(--lc-sys-space-tight)"><button lcButton type="button">Enregistrer</button><input lcInput aria-label="Nom" value="Exemple" /></div>
       </div></lc-app-shell>`,
   }),
 };

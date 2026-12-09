@@ -148,8 +148,8 @@ const BOARD = [
   styles: `
     .lc-demo__board { display: flex; flex-wrap: wrap; gap: var(--lc-sys-space-4); }
     .lc-demo__column { display: grid; gap: var(--lc-sys-space-2); align-content: start; min-inline-size: 12rem; flex: 1; }
-    .lc-demo__head { padding: var(--lc-sys-space-2) var(--lc-sys-space-3); font-weight: 600; --lc-reveal-y: var(--lc-sys-motion-offset-lg); animation-duration: var(--lc-sys-duration-long); }
-    .lc-demo__card { padding: var(--lc-sys-space-3); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); --lc-reveal-y: calc(var(--lc-sys-motion-offset-sm) * 1.5); }
+    .lc-demo__head { padding: var(--lc-sys-space-tight) var(--lc-sys-space-default); font-weight: 600; --lc-reveal-y: var(--lc-sys-motion-offset-lg); animation-duration: var(--lc-sys-duration-long); }
+    .lc-demo__card { padding: var(--lc-sys-space-default); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border); --lc-reveal-y: calc(var(--lc-sys-motion-offset-sm) * 1.5); }
   `,
   template: `
     <div class="lc-demo__board" lcStagger>
@@ -222,7 +222,7 @@ const BAR_STYLES = `
   .lc-demo__scroll { overflow-x: auto; padding-block: var(--lc-sys-space-4); }
   .lc-demo__timeline { inline-size: 560px; display: grid; gap: var(--lc-sys-space-4); }
   .lc-demo__row { position: relative; block-size: 44px; border-radius: var(--lc-sys-radius-sm); background-image: linear-gradient(to right, var(--lc-sys-color-border) 1px, transparent 1px); background-size: calc(100% / 8) 100%; }
-  .lc-demo__bar { position: absolute; inset-block: 4px; display: flex; align-items: center; padding-inline: var(--lc-sys-space-3); box-sizing: border-box; white-space: nowrap; font-variant-numeric: tabular-nums;
+  .lc-demo__bar { position: absolute; inset-block: 4px; display: flex; align-items: center; padding-inline: var(--lc-sys-space-tight); box-sizing: border-box; white-space: nowrap; font-variant-numeric: tabular-nums;
     border-radius: var(--lc-sys-radius-sm); background: var(--lc-sys-color-primary-container); color: var(--lc-sys-color-on-primary-container); border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-primary); touch-action: none; }
   .lc-demo__bar[data-trigger] { cursor: grab; }
 `;

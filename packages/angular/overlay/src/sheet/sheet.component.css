@@ -128,7 +128,7 @@ html[data-lc-sheet-lock] {
   flex: none;
   justify-content: flex-end;
   gap: var(--lc-sys-space-2);
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  padding: var(--lc-sys-space-default);
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   --_none: color-mix(in srgb, var(--lc-sys-material-layer-fill) 0%, transparent);
   background: var(--_none, var(--lc-sys-color-surface-raised));

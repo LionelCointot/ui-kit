@@ -30,7 +30,7 @@ export const Playground: Story = {
   parameters: { controlsCheck: { openWith: 'button' } },
   render: (args) => ({
     props: args,
-    template: `<div style="display:flex;justify-content:center;padding:120px 16px">
+    template: `<div style="display:flex;justify-content:center;padding:calc(var(--lc-sys-space-8) * 4) var(--lc-sys-space-default)">
       <button type="button" ${PILL} aria-label="Pourquoi ce changement ?" [lcToggletip]="detail" [lcToggletipPosition]="lcToggletipPosition">?</button>
       <lc-toggletip #detail>Le dossier a été déplacé vers l'équipe voisine.<br />Il reste visible dans votre liste jusqu'à la fin du mois.</lc-toggletip>
     </div>`,
@@ -41,7 +41,7 @@ export const Playground: Story = {
 export const RichContent: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="display:flex;justify-content:center;padding:120px 16px">
+    template: `<div style="display:flex;justify-content:center;padding:calc(var(--lc-sys-space-8) * 4) var(--lc-sys-space-default)">
       <button type="button" ${PILL} aria-label="Détail du statut" [lcToggletip]="detail">?</button>
       <lc-toggletip #detail>
         <strong>En attente de réponse</strong><br />
@@ -118,7 +118,7 @@ export const Animation: Story = {
       },
       template: `
         <lc-story-motion-notice />
-        <div #root data-demo="d39" style="padding:var(--lc-sys-space-6) var(--lc-sys-space-10)">
+        <div #root data-demo="d39" style="padding:var(--lc-sys-space-6) var(--lc-sys-space-12)">
           <button lcButton fillMode="outline" size="small" (click)="replay(root)">Rejouer</button>
           @for (key of keys(); track key) {
             <div style="margin-block-start:var(--lc-sys-space-4)">

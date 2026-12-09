@@ -24,7 +24,8 @@
 
   :host(.lc-table--cards.lc-table--selectable) tr > .lc-table__card-header + * + * {
     position: sticky;
-    inset-inline-start: var(--lc-button-hit-size, 44px);
+    --_hit-size: var(--lc-button-hit-size, 44px); /* largeur de la colonne de cases : une taille, pas un écart */
+    inset-inline-start: var(--_hit-size);
     z-index: 1;
   }
 
@@ -119,8 +120,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--lc-sys-space-3);
-    margin-block-end: var(--lc-sys-space-3);
+    gap: var(--lc-sys-space-default);
+    margin-block-end: var(--lc-sys-space-default);
     padding: var(--lc-sys-space-2) var(--lc-sys-space-4) var(--lc-sys-space-4);
     border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
     /* Sous une matière, la carte est une plaque pleine comme le corps du tableau (décision 24). */
@@ -186,7 +187,7 @@
   /* Un champ : sa largeur de colonne (posée en ligne sur la cellule) sert de base, 160 px par défaut ; il s'étire pour remplir sa rangée. */
   :host(.lc-table--cards) .lc-table__row > td {
     position: static;
-    flex: 1 1 calc(var(--lc-sys-space-10) * 4);
+    flex: 1 1 calc(var(--lc-sys-space-8) * 5); /* largeur de colonne (160 px), pas un écart */
     min-inline-size: 0;
     padding: 0;
     border: 0;
@@ -199,7 +200,7 @@
     display: flex;
     flex-basis: 100%;
     align-items: center;
-    gap: var(--lc-sys-space-3);
+    gap: var(--lc-sys-space-tight);
   }
 
   :host(.lc-table--cards) .lc-table__row > .lc-table__select,

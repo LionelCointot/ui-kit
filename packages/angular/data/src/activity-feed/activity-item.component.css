@@ -4,7 +4,7 @@
 
   position: relative;
   display: flex;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   padding-block-end: var(--_gap, var(--lc-sys-space-4));
   color: var(--lc-sys-color-on-surface);
 }
@@ -52,7 +52,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--lc-sys-space-1) var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-1) var(--lc-sys-space-tight);
 }
 
 .lc-activity-item__heading {

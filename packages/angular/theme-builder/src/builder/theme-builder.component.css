@@ -59,7 +59,7 @@
 
 .lc-theme-builder__details {
   margin: var(--lc-sys-space-1) 0 0;
-  padding-inline-start: var(--lc-sys-space-5);
+  padding-inline-start: var(--lc-sys-space-6);
 }
 
 .lc-theme-builder__layout {

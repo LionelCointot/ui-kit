@@ -118,7 +118,9 @@ export function initiallyUnlinked(theme: LcThemeDefinition): ReadonlySet<string>
 
 export type LcThemeDensity = 'compact' | 'normal' | 'comfortable';
 
-export const LC_THEME_DENSITY_FACTORS: Readonly<Record<LcThemeDensity, number>> = { compact: 0.75, normal: 1, comfortable: 1.25 };
+/** Crans de la grille d'espacement (spec 2026-12-grille-d-espacement) ; la densité décale chaque cran d'un rang, jamais hors de cette liste. */
+const SPACE_SCALE_PX = [4, 8, 16, 24, 32, 48, 64];
+export const LC_THEME_DENSITY_SHIFTS: Readonly<Record<LcThemeDensity, number>> = { compact: -1, normal: 0, comfortable: 1 };
 
 const SPACE_PATH = /^space\.[1-9]\d*$/;
 
@@ -128,16 +130,21 @@ function toPixels(value: string): number | null {
   return Number(match[1]) * (match[2] === 'px' ? 1 : 16);
 }
 
-/** Échelle d'espacement multipliée par la densité (la base est l'échelle de référence). */
+/** Cran de l'échelle décalé de `shift` rangs à partir du cran le plus proche de `pixels` (borné aux extrémités). */
+function shiftedStep(pixels: number, shift: number): number {
+  const nearest = SPACE_SCALE_PX.reduce((best, step, index) => (Math.abs(step - pixels) < Math.abs(SPACE_SCALE_PX[best] - pixels) ? index : best), 0);
+  return SPACE_SCALE_PX[Math.min(SPACE_SCALE_PX.length - 1, Math.max(0, nearest + shift))];
+}
+
+/** Échelle d'espacement décalée d'un cran vers le bas (compact) ou vers le haut (confortable) : chaque valeur reste sur la grille. */
 export function setDensity(theme: LcThemeDefinition, density: LcThemeDensity): LcThemeDefinition {
-  const factor = LC_THEME_DENSITY_FACTORS[density];
+  const shift = LC_THEME_DENSITY_SHIFTS[density];
   const base = baseValues(theme.extends);
   let next = theme;
   for (const path of Object.keys(base).filter((candidate) => SPACE_PATH.test(candidate))) {
     const pixels = toPixels(base[path]);
     if (pixels === null) continue;
-    // Arrondi au multiple de 4 px le plus proche : un thème refuse un espacement hors de la grille de 4 px (spec 2026-12-grille-d-espacement).
-    next = withOverride(next, path, factor === 1 ? null : `${Math.round((pixels * factor) / 4) * 4}px`);
+    next = withOverride(next, path, shift === 0 ? null : `${shiftedStep(pixels, shift)}px`);
   }
   return next;
 }
@@ -147,9 +154,8 @@ export function densityOf(theme: LcThemeDefinition): LcThemeDensity | null {
   const reference = 'space.4';
   const base = toPixels(baseValues(theme.extends)[reference] ?? '');
   const current = toPixels(valueOf(theme, reference));
-  if (base === null || current === null || base === 0) return null;
-  const ratio = current / base;
-  const found = (Object.entries(LC_THEME_DENSITY_FACTORS) as [LcThemeDensity, number][]).find(([, factor]) => Math.abs(factor - ratio) < 0.01);
+  if (base === null || current === null) return null;
+  const found = (Object.entries(LC_THEME_DENSITY_SHIFTS) as [LcThemeDensity, number][]).find(([, shift]) => (shift === 0 ? current === base : current === shiftedStep(base, shift)));
   return found ? found[0] : null;
 }
 

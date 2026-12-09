@@ -9,7 +9,7 @@
 }
 
 .lc-theme-contrast__summary {
-  margin: 0 0 var(--lc-sys-space-3);
+  margin: 0 0 var(--lc-sys-space-default);
   color: var(--lc-sys-color-on-surface-muted);
 }
 
@@ -34,7 +34,7 @@
 
 .lc-theme-contrast__table th,
 .lc-theme-contrast__table td {
-  padding: var(--lc-sys-space-2) var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-tight);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   text-align: start;
   font-weight: var(--lc-sys-font-weight-regular);
@@ -49,7 +49,7 @@
 .lc-theme-contrast__table tbody th {
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
 }
 
 .lc-theme-contrast__table .lc-theme-contrast__number {
