@@ -1,5 +1,6 @@
 // Matière et décor (spec 2026-12-effets-et-decor, § 5.1 à 5.3) : variables dérivées, report sur les tokens de composant, replis.
 // Une seule implémentation, appelée par `renderThemeCss` (exécution) et par le build (`lib/tokens.mjs`) : parité par construction.
+import { MOTION_SCHEMA } from './data.generated.js';
 import { parseColor, parseRgba } from './contrast.js';
 import { isSafeCssValue } from './values.js';
 
@@ -19,6 +20,9 @@ export const MATERIAL_REPORT = Object.freeze([
   ['message-composer.background', 'content-fill'],
   ['calendar.background', 'layer-fill'],
 ]);
+
+/** Flous qu'un thème pose directement sur un jeton de composant (fil, pied flottant, boîte de saisie) : tous les jetons de type `backdrop` de `THEME_COMPONENT_TOKENS`, sans nom en dur. */
+const COMPONENT_BACKDROPS = Object.freeze(MOTION_SCHEMA.filter((entry) => entry.type === 'backdrop').map((entry) => entry.path));
 
 const MEDIA = '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print';
 const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
@@ -93,8 +97,8 @@ export function materialCss(overrides, background, selector) {
       supports.push(...solids, [`--lc-sys-material-${family}-layers`, 'none']);
     }
   }
-  // Flous posés directement par un thème (pied flottant, boîte de saisie) : même repli que les familles (transparence réduite, contraste, pas de flou).
-  for (const flou of ['message-thread.foot-backdrop', 'message-composer.backdrop']) {
+  // Flous posés directement par un thème : même repli que les familles (transparence réduite, contraste, pas de flou).
+  for (const flou of COMPONENT_BACKDROPS) {
     if (get(flou) === undefined) continue;
     const pair = [`--lc-${flou.replaceAll('.', '-')}`, 'none'];
     media.push(pair);

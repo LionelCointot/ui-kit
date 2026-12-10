@@ -85,8 +85,9 @@ test('sans panneau : un thème règle fond, marge, flou et liseré du pied, ombr
 });
 
 test('flous du pied et de la boîte : repli sans flou en transparence réduite (comme les familles)', () => {
-  const css = renderThemeCss({ name: 'demo', extends: 'default', overrides: { 'message-thread.foot-backdrop': 'blur(8px)', 'message-composer.backdrop': 'blur(8px)' } });
+  const css = renderThemeCss({ name: 'demo', extends: 'default', overrides: { 'message-thread.backdrop': 'blur(8px)', 'message-thread.foot-backdrop': 'blur(8px)', 'message-composer.backdrop': 'blur(8px)' } });
   const repli = css.slice(css.indexOf('@media (prefers-reduced-transparency'));
+  assert.match(repli, /--lc-message-thread-backdrop: none;/);
   assert.match(repli, /--lc-message-thread-foot-backdrop: none;/);
   assert.match(repli, /--lc-message-composer-backdrop: none;/);
   assert.doesNotMatch(renderThemeCss({ name: 'demo', extends: 'default', overrides: {} }), /foot-(background|padding|backdrop|layers)|message-composer-(shadow|backdrop)/);

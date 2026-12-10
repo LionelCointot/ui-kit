@@ -1,6 +1,7 @@
 // T2 : cas du cœur de matière non couverts par material.test.mjs (chrome à deux teintes, sélecteur composé, refus).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fillSolid, materialCss } from './material.js';
 import { parseRgba } from './contrast.js';
 
@@ -53,4 +54,12 @@ test('shell.header-background posé : pas de -solid pour la teinte de l\'en-têt
   assert.ok(!lines.some((line) => line.includes('chrome-header-fill-solid')));
   assert.ok(lines.some((line) => line.includes('chrome-bar-fill-solid')));
   assert.match(after, /--lc-sys-material-chrome-header-fill: rgb\(/);
+});
+
+test('material.js ne nomme aucun jeton de composant de flou : il parcourt les jetons de type backdrop du schéma', () => {
+  const source = readFileSync(new URL('./material.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.doesNotMatch(source, /(message-thread|message-composer)\.[a-z-]*backdrop/);
+  assert.match(source, /type === 'backdrop'/);
+  const { after } = materialCss({ 'message-thread.backdrop': 'blur(8px)' }, '#ffffff', ':root');
+  assert.match(after, /--lc-message-thread-backdrop: none;/);
 });
