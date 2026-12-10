@@ -85,8 +85,8 @@ function parseCatalogue(md) {
   const byEntry = new Map();
   let cur;
   for (const line of md.split('\n')) {
-    const h = line.match(/^## `(.+)`$/);
-    if (h) byEntry.set((cur = h[1]), new Map());
+    const h = line.match(/^## (.+)$/);
+    if (h) { cur = h[1].match(/^`(.+)`$/)?.[1]; if (cur) byEntry.set(cur, new Map()); } // les autres sections (jetons…) ont aussi des tableaux
     else if (cur && line.startsWith('| `')) {
       const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
       byEntry.get(cur).set(cells[1], { selector: cells[0].slice(1, -1).replace(/\\\|/g, '|'), inputs: cells[3], outputs: cells[4] });

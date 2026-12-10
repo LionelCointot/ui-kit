@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { collectEntryPoint, extractDeclarations, parseExports, renderCatalogue } from './generate-catalogue.mjs';
+import { collectEntryPoint, extractDeclarations, parseExports, renderCatalogue, renderThemeTokens } from './generate-catalogue.mjs';
+import { THEME_COMPONENT_TOKENS } from '../packages/tokens/lib/theme-data.mjs';
 
 const SRC = `
 @Component({
@@ -166,4 +167,11 @@ export class Ml {
 }
 `;
   assert.deepEqual(extractDeclarations(src)[0].inputs.map((i) => i.name), ['a', 'b']);
+});
+
+test('jetons de thème : une ligne par jeton réglable, avec défaut et rôle (|, échappé)', () => {
+  const out = renderThemeTokens([['menu.radius', 'dimension', 'sys.radius.md', 'Coins | du menu.']]);
+  assert.match(out, /\| `menu` \| `radius` \| dimension \| sys\.radius\.md \| Coins \\\| du menu\. \|/);
+  for (const [tokenPath, , fallback, role] of THEME_COMPONENT_TOKENS) assert.ok(fallback && role, `${tokenPath} : défaut et rôle attendus`);
+  assert.equal(renderThemeTokens(THEME_COMPONENT_TOKENS).match(/^\| `[a-z-]+` \| `/gm).length, THEME_COMPONENT_TOKENS.length);
 });

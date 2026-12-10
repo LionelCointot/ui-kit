@@ -129,7 +129,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-grid` | LcGridComponent | composant | columns, gap | – |
 | `lc-grid-item` | LcGridItemComponent | composant | span | – |
 | `lc-page` | LcPageComponent | composant | title (requis), description | – |
-| `lc-shell-search` | LcShellSearchComponent | composant | open (model), label, cancel | – |
+| `lc-shell-search` | LcShellSearchComponent | composant | open (model) | – |
 | `lc-stack` | LcStackComponent | composant | direction, gap, align, justify, wrap | – |
 | `ng-template[lcDisclosureContent]` | LcDisclosureContentDirective | directive | – | – |
 | `ng-template[lcPageAside]` | LcPageAsideDirective | directive | lcPageAside (alias de label) | – |
@@ -222,6 +222,47 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `table` : `filter-spinner-duration` → spinner-duration · `refill-delay` 200ms
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms
+
+## Jetons de composant réglables par un thème
+
+Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>": { "<jeton>": { "$value": …, "$type": … } } }` ; la variable CSS émise est `--lc-<composant>-<jeton>`. Le défaut est le repli lu par la feuille du composant : un thème qui ne les règle pas ne change rien.
+
+| Composant | Jeton | Type | Défaut | Rôle |
+|---|---|---|---|---|
+| `card` | `radius` | dimension | sys.radius.xl | Coins de la carte. |
+| `kpi-card` | `radius` | dimension | sys.radius.xl | Coins de la carte de chiffres clés. |
+| `table` | `radius` | dimension | sys.radius.md | Coins du tableau. |
+| `choice-card` | `radius` | dimension | sys.radius.md | Coins de la carte de choix. |
+| `dialog` | `radius` | dimension | sys.radius.lg | Coins de la boîte de dialogue. |
+| `menu` | `radius` | dimension | sys.radius.md | Coins du panneau de menu ; ceux des éléments en découlent (rayon − bord − marge). |
+| `message-thread` | `radius` | dimension | sys.radius.lg | Coins du cadre du fil de messages. |
+| `message-thread` | `bubble-radius` | dimension | sys.radius.lg × 1,5 | Coins des bulles. |
+| `message-thread` | `bubble-radius-tail` | dimension | rayon des bulles | Coin « queue » de la dernière bulle d'un groupe, côté de l'auteur. |
+| `message-composer` | `radius` | dimension | sys.radius.lg | Coins de la boîte de saisie, bornés à la moitié de sa hauteur sur une ligne (9999px : pilule). |
+| `tabbar` | `radius` | dimension | sys.radius.lg | Coins de la barre d'onglets du téléphone ; la pastille active le suit (rayon − bord − marge). |
+| `message-thread` | `background` | color | sys.material.content.fill, sinon transparent | Fond du journal. |
+| `message-thread` | `backdrop` | backdrop | sys.material.content.backdrop, sinon aucun | Flou derrière le journal. |
+| `message-thread` | `border-width` | dimension | 0 | Épaisseur de la bordure du cadre. |
+| `message-thread` | `border-color` | color | sys.color.border | Couleur de la bordure du cadre et du filet du pied. |
+| `message-thread` | `foot-border-width` | dimension | sys.border.width.thin | Épaisseur du filet qui sépare le pied du journal. |
+| `message-thread` | `layers` | gradient | sys.material.content.layers, sinon aucun | Liseré et décor de matière du journal. |
+| `message-thread` | `foot-background` | color | sys.material.chrome.bar-fill, sinon sys.color.surface | Fond du pied (`floatingComposer`) ; transparent avec `none` et 0 : la boîte flotte seule. |
+| `message-thread` | `foot-padding` | dimension | sys.space.tight | Marge intérieure du pied. |
+| `message-thread` | `foot-offset` | dimension | message-thread.thread-padding (sys.space.4) | Écart entre le pied et le bas du fil, zone sûre non comprise ; la réserve du journal le suit. |
+| `message-thread` | `foot-backdrop` | backdrop | sys.material.chrome.backdrop, sinon aucun | Flou derrière le pied. |
+| `message-thread` | `foot-layers` | gradient | sys.material.chrome.layers, sinon aucun | Liseré et décor de matière du pied. |
+| `message-composer` | `border-color` | color | sys.color.border-strong | Bord de la boîte de saisie. |
+| `message-composer` | `shadow` | shadow | aucune | Ombre de la boîte de saisie. |
+| `message-composer` | `backdrop` | backdrop | aucun | Flou de la boîte de saisie (sans panneau, c'est lui qui lui rend le flou). |
+| `tabbar` | `offset` | dimension | sys.space.default | Écart entre la barre d'onglets du téléphone et le bas de l'écran, zone sûre non comprise. |
+| `shell` | `header-background` | color | sys.color.surface | Fond de l'en-tête (et de la barre de page). |
+| `shell` | `header-color` | color | aucune (déclenche la portée de couleurs de l'en-tête) | Texte et icônes opaques de l'en-tête ; sa présence active la portée locale. |
+| `shell` | `header-accent` | color | accent de la page | Fond du bouton plein de l'en-tête. |
+| `shell` | `header-on-accent` | color | texte sur l'accent de la page | Texte sur cet accent. |
+| `shell` | `page-bar-background` | color | shell.header-background | Fond de la barre de page sur ordinateur (transparence admise). |
+| `shell` | `page-bar-color` | color | shell.header-color | Texte opaque de la barre de page sur ordinateur. |
+
+Jeton système voisin : `sys.safe-area.overlap` (part de la zone sûre du bas que la barre d'onglets et le pied flottant du fil peuvent recouvrir, défaut 0px ; `--lc-sys-safe-bottom` en est dérivé une fois pour tous).
 
 ## Tokens de mouvement supprimés, renommés ou revalorisés (mouvement v2)
 

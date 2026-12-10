@@ -30,18 +30,47 @@ const NOT_THEMEABLE = new Set([
 /**
  * Jetons de composant qu'un thème règle, hors de motion.tokens.json : rayons lus avec repli sur `sys.radius` (non déclarés : ils suivent le thème en direct)
  * et couleurs de l'en-tête et de la barre de page de `lc-app-shell` (ADR 0014 : aucune valeur sur `:root`, le jeton de texte est le déclencheur).
+ * `[chemin, type, valeur par défaut (le repli lu par la feuille du composant), rôle]` : le catalogue (`CATALOGUE.md`, `npm run catalogue:build`) en tire son tableau.
+ * Le ratio de la boîte de saisie (rayon borné à la moitié d'une ligne), le rayon des éléments de menu, la pastille de la barre d'onglets et la zone sûre du bas (`sys.safe-area.overlap`) se calculent : pas de jeton.
  */
-const THEME_COMPONENT_TOKENS = [
-  ['message-thread.radius', 'dimension'], ['message-thread.bubble-radius-tail', 'dimension'], ['card.radius', 'dimension'], ['kpi-card.radius', 'dimension'], ['message-thread.bubble-radius', 'dimension'], ['table.radius', 'dimension'], ['choice-card.radius', 'dimension'], ['dialog.radius', 'dimension'], ['menu.radius', 'dimension'], ['message-composer.radius', 'dimension'],
+export const THEME_COMPONENT_TOKENS = [
+  // Rayons.
+  ['card.radius', 'dimension', 'sys.radius.xl', 'Coins de la carte.'],
+  ['kpi-card.radius', 'dimension', 'sys.radius.xl', 'Coins de la carte de chiffres clés.'],
+  ['table.radius', 'dimension', 'sys.radius.md', 'Coins du tableau.'],
+  ['choice-card.radius', 'dimension', 'sys.radius.md', 'Coins de la carte de choix.'],
+  ['dialog.radius', 'dimension', 'sys.radius.lg', 'Coins de la boîte de dialogue.'],
+  ['menu.radius', 'dimension', 'sys.radius.md', 'Coins du panneau de menu ; ceux des éléments en découlent (rayon − bord − marge).'],
+  ['message-thread.radius', 'dimension', 'sys.radius.lg', 'Coins du cadre du fil de messages.'],
+  ['message-thread.bubble-radius', 'dimension', 'sys.radius.lg × 1,5', 'Coins des bulles.'],
+  ['message-thread.bubble-radius-tail', 'dimension', 'rayon des bulles', 'Coin « queue » de la dernière bulle d\'un groupe, côté de l\'auteur.'],
+  ['message-composer.radius', 'dimension', 'sys.radius.lg', 'Coins de la boîte de saisie, bornés à la moitié de sa hauteur sur une ligne (9999px : pilule).'],
+  ['tabbar.radius', 'dimension', 'sys.radius.lg', 'Coins de la barre d\'onglets du téléphone ; la pastille active le suit (rayon − bord − marge).'],
   // Cadre du fil de messages (décision 28) : fond, flou, liseré de matière du journal (`layers`), bordure et filet du pied ; un thème sans cadre les règle à transparent, `none` et 0.
-  ['message-thread.background', 'color'], ['message-thread.backdrop', 'backdrop'], ['message-thread.border-width', 'dimension'],
-  ['message-thread.border-color', 'color'], ['message-thread.foot-border-width', 'dimension'], ['message-thread.layers', 'gradient'],
+  ['message-thread.background', 'color', 'sys.material.content.fill, sinon transparent', 'Fond du journal.'],
+  ['message-thread.backdrop', 'backdrop', 'sys.material.content.backdrop, sinon aucun', 'Flou derrière le journal.'],
+  ['message-thread.border-width', 'dimension', '0', 'Épaisseur de la bordure du cadre.'],
+  ['message-thread.border-color', 'color', 'sys.color.border', 'Couleur de la bordure du cadre et du filet du pied.'],
+  ['message-thread.foot-border-width', 'dimension', 'sys.border.width.thin', 'Épaisseur du filet qui sépare le pied du journal.'],
+  ['message-thread.layers', 'gradient', 'sys.material.content.layers, sinon aucun', 'Liseré et décor de matière du journal.'],
   // Pied flottant sans panneau (décision 30) et ombre / flou propres à la boîte de saisie.
-  ['message-thread.foot-background', 'color'], ['message-thread.foot-padding', 'dimension'], ['message-thread.foot-offset', 'dimension'], ['message-thread.foot-backdrop', 'backdrop'], ['message-thread.foot-layers', 'gradient'],
-  // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise) et rayon de la barre (la pastille active le suit : coins concentriques).
-  ['tabbar.offset', 'dimension'], ['tabbar.radius', 'dimension'],
-  ['message-composer.border-color', 'color'], ['message-composer.shadow', 'shadow'], ['message-composer.backdrop', 'backdrop'],
-  ...['header-background', 'header-color', 'header-accent', 'header-on-accent', 'page-bar-background', 'page-bar-color'].map((name) => [`shell.${name}`, 'color']),
+  ['message-thread.foot-background', 'color', 'sys.material.chrome.bar-fill, sinon sys.color.surface', 'Fond du pied (`floatingComposer`) ; transparent avec `none` et 0 : la boîte flotte seule.'],
+  ['message-thread.foot-padding', 'dimension', 'sys.space.tight', 'Marge intérieure du pied.'],
+  ['message-thread.foot-offset', 'dimension', 'message-thread.thread-padding (sys.space.4)', 'Écart entre le pied et le bas du fil, zone sûre non comprise ; la réserve du journal le suit.'],
+  ['message-thread.foot-backdrop', 'backdrop', 'sys.material.chrome.backdrop, sinon aucun', 'Flou derrière le pied.'],
+  ['message-thread.foot-layers', 'gradient', 'sys.material.chrome.layers, sinon aucun', 'Liseré et décor de matière du pied.'],
+  ['message-composer.border-color', 'color', 'sys.color.border-strong', 'Bord de la boîte de saisie.'],
+  ['message-composer.shadow', 'shadow', 'aucune', 'Ombre de la boîte de saisie.'],
+  ['message-composer.backdrop', 'backdrop', 'aucun', 'Flou de la boîte de saisie (sans panneau, c\'est lui qui lui rend le flou).'],
+  // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise, voir `sys.safe-area.overlap`).
+  ['tabbar.offset', 'dimension', 'sys.space.default', 'Écart entre la barre d\'onglets du téléphone et le bas de l\'écran, zone sûre non comprise.'],
+  // En-tête et barre de page de `lc-app-shell`.
+  ['shell.header-background', 'color', 'sys.color.surface', 'Fond de l\'en-tête (et de la barre de page).'],
+  ['shell.header-color', 'color', 'aucune (déclenche la portée de couleurs de l\'en-tête)', 'Texte et icônes opaques de l\'en-tête ; sa présence active la portée locale.'],
+  ['shell.header-accent', 'color', 'accent de la page', 'Fond du bouton plein de l\'en-tête.'],
+  ['shell.header-on-accent', 'color', 'texte sur l\'accent de la page', 'Texte sur cet accent.'],
+  ['shell.page-bar-background', 'color', 'shell.header-background', 'Fond de la barre de page sur ordinateur (transparence admise).'],
+  ['shell.page-bar-color', 'color', 'shell.header-color', 'Texte opaque de la barre de page sur ordinateur.'],
 ];
 const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);
 const SIMPLE_PATHS = new Set(['color.primary', 'color.secondary', 'color.neutral', 'color.surface', 'color.background', 'radius.md', 'font.family.base']);

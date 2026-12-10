@@ -160,6 +160,22 @@ export function renderMotionTokens(roles, components) {
   return lines.join('\n') + '\n';
 }
 
+/** Jetons de composant qu'un thème peut régler (`THEME_COMPONENT_TOKENS` de `packages/tokens/lib/theme-data.mjs`) : le catalogue suit donc la liste que `lc-tokens check` accepte. */
+export function renderThemeTokens(tokens) {
+  const cell = (text) => String(text).replace(/\|/g, '\\|');
+  const lines = [
+    '', '## Jetons de composant réglables par un thème', '',
+    'Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>": { "<jeton>": { "$value": …, "$type": … } } }` ; la variable CSS émise est `--lc-<composant>-<jeton>`. Le défaut est le repli lu par la feuille du composant : un thème qui ne les règle pas ne change rien.',
+    '', '| Composant | Jeton | Type | Défaut | Rôle |', '|---|---|---|---|---|',
+  ];
+  for (const [tokenPath, type, fallback, role] of tokens) {
+    const dot = tokenPath.indexOf('.');
+    lines.push(`| \`${tokenPath.slice(0, dot)}\` | \`${tokenPath.slice(dot + 1)}\` | ${type} | ${cell(fallback)} | ${cell(role)} |`);
+  }
+  lines.push('', 'Jeton système voisin : `sys.safe-area.overlap` (part de la zone sûre du bas que la barre d\'onglets et le pied flottant du fil peuvent recouvrir, défaut 0px ; `--lc-sys-safe-bottom` en est dérivé une fois pour tous).');
+  return lines.join('\n') + '\n';
+}
+
 async function build() {
   const { name, version } = JSON.parse(readFileSync(path.join(PKG_DIR, 'package.json'), 'utf8'));
   const secondary = readdirSync(PKG_DIR, { withFileTypes: true })
@@ -175,10 +191,11 @@ async function build() {
     console.log(`${n} : ${decls.length}`);
     return { name: n, decls };
   });
+  const { THEME_COMPONENT_TOKENS } = await import(pathToFileURL(path.join(ROOT, 'packages/tokens/lib/theme-data.mjs')).href);
   const { baseValues } = await import(pathToFileURL(path.join(ROOT, 'packages/tokens/theme/index.js')).href);
   const components = JSON.parse(readFileSync(path.join(ROOT, 'packages/tokens/src/components/motion.tokens.json'), 'utf8'));
   // Tokens supprimés ou renommés : note écrite à la main, ajoutée telle quelle à la fin du catalogue.
-  return renderCatalogue(version, entryPoints) + renderMotionTokens(baseValues('default'), components) + '\n' + readFileSync(path.join(ROOT, 'tools', 'catalogue-motion-v2.md'), 'utf8') + readFileSync(path.join(ROOT, 'tools', 'catalogue-shell-header.md'), 'utf8');
+  return renderCatalogue(version, entryPoints) + renderMotionTokens(baseValues('default'), components) + renderThemeTokens(THEME_COMPONENT_TOKENS) + '\n' + readFileSync(path.join(ROOT, 'tools', 'catalogue-motion-v2.md'), 'utf8') + readFileSync(path.join(ROOT, 'tools', 'catalogue-shell-header.md'), 'utf8');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
