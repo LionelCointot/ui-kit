@@ -35,6 +35,9 @@
 
 .lc-shell__skip:focus {
   transform: none;
+}
+
+.lc-shell__skip:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: var(--lc-sys-focus-ring-offset);
 }

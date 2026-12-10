@@ -41,7 +41,7 @@
   }
 }
 
-.lc-input:focus {
+.lc-input:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: 0;
 }
@@ -116,7 +116,7 @@ textarea.lc-input.lc-input--auto-resize {
   }
 }
 
-.lc-select:focus {
+.lc-select:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: 0;
 }
@@ -1564,4 +1564,56 @@ lc-form-field [lcSuffix] {
   .lc-app-shell.lc-app-shell::before {
     background-image: none;
   }
+}
+
+/*
+ * Contour de focus au clavier seulement (DESIGN.md, « Focus »). `provideLcUiKit()` pose `data-lc-modality` sur <html> (dernière entrée :
+ * keyboard, mouse, touch). Après un clic ou un appui, le focus rendu par le code (fermeture d'une feuille, d'un menu, d'une fenêtre ;
+ * WebKit lui donne alors `:focus-visible`) reste au bon élément, sans contour. Sans l'attribut (pas de JavaScript, kit non configuré,
+ * rien touché encore), `:focus-visible` du navigateur décide seul. Un champ de saisie de texte garde son contour : on y écrit, le curseur
+ * seul ne suffit pas : le cadre d'un champ (`:focus-within`) garde son contour tant que le focus est sur la zone de saisie, pas sur un
+ * bouton du cadre (œil du mot de passe, calendrier, envoi). Les contours posés sur un descendant (piste de l'interrupteur) ou un parent
+ * (carte de choix, pastille d'icône, cadres) sont nommés ici : `:focus-visible` seul ne les atteint pas.
+ */
+:root:is([data-lc-modality='mouse'], [data-lc-modality='touch'])
+  :is(
+    :focus-visible:not(
+        textarea,
+        [contenteditable],
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='button'],
+            [type='submit'],
+            [type='reset'],
+            [type='file'],
+            [type='image'],
+            [type='color']
+          )
+      ),
+    .lc-switch:focus-visible .lc-switch__track,
+    .lc-choice-card__label:has(:focus-visible),
+    .lc-icon-picker__item:has(:focus-visible),
+    :is(lc-password-input, lc-date-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within:not(
+        :has(
+          :is(
+              textarea,
+              [contenteditable],
+              input:not(
+                  [type='checkbox'],
+                  [type='radio'],
+                  [type='range'],
+                  [type='button'],
+                  [type='submit'],
+                  [type='reset'],
+                  [type='file'],
+                  [type='image'],
+                  [type='color']
+                )
+            ):focus
+        )
+      )
+  ) {
+  outline: none !important;
 }

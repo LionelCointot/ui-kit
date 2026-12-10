@@ -35,7 +35,7 @@ directives posées sur des éléments natifs sans gabarit (`input[lcInput]`, `te
 bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),
-    provideLcUiKit({ locale: 'fr-FR', currency: 'EUR' }), // facultatif : valeurs par défaut
+    provideLcUiKit({ locale: 'fr-FR', currency: 'EUR' }), // valeurs par défaut ; pose aussi data-lc-modality sur <html> (contour de focus au clavier seulement)
     provideLcIcons({ 'mon-icone': '<svg …>…</svg>' }),     // facultatif : icônes supplémentaires
   ],
 });
