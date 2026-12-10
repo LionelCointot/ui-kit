@@ -70,3 +70,17 @@ test('menu : rayon du panneau réglable, celui des éléments calculé (rayon du
 test('sous-rubrique du panneau flottant : même rayon réglable que les éléments de menu (concentrique avec le panneau)', () => {
   assert.match(global, /\.lc-nav-sub-item \{[^}]*border-radius: var\(--lc-menu-item-radius, var\(--lc-sys-radius-sm\)\);/);
 });
+
+test('rayon borné de la boîte de saisie : la formule `min(...)` est identique dans lc-message-composer et dans le pied du fil', () => {
+  const formula = (css) => {
+    const start = css.indexOf('min(var(--lc-message-composer-radius');
+    assert.ok(start >= 0, 'formule introuvable');
+    let depth = 0;
+    for (let i = start; i < css.length; i++) {
+      if (css[i] === '(') depth++;
+      else if (css[i] === ')' && --depth === 0) return css.slice(start, i + 1);
+    }
+    return '';
+  };
+  assert.equal(formula(thread), formula(composer));
+});
