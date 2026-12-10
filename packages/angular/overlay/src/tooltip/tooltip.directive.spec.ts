@@ -51,6 +51,44 @@ describe('LcTooltipDirective', () => {
     expect(document.querySelector('[role="tooltip"]')).not.toBeNull();
   });
 
+  // Critique de la maquette Syndeo : au toucher, l'appui sur le bouton fait naître un `mouseenter` de compatibilité, la bulle s'ouvrait 500 ms plus tard et restait sur le texte tapé ensuite.
+  describe('au toucher (data-lc-modality="touch", posé par provideLcUiKit)', () => {
+    afterEach(() => document.documentElement.removeAttribute('data-lc-modality'));
+
+    it('un appui (mouseenter de compatibilité, focus) n\'ouvre pas la bulle ; souris et clavier, si', () => {
+      vi.useFakeTimers();
+      const fixture = TestBed.createComponent(TooltipHostComponent);
+      fixture.detectChanges();
+      const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#b')!;
+      vi.spyOn(button, 'matches').mockReturnValue(true);
+      document.documentElement.dataset['lcModality'] = 'touch';
+      button.dispatchEvent(new MouseEvent('mouseenter'));
+      button.focus();
+      vi.advanceTimersByTime(1000);
+      expect(document.querySelector('[role="tooltip"]')).toBeNull();
+      for (const modality of ['mouse', 'keyboard']) {
+        document.documentElement.dataset['lcModality'] = modality;
+        button.dispatchEvent(new MouseEvent('mouseenter'));
+        vi.advanceTimersByTime(500);
+        expect(document.querySelector('[role="tooltip"]'), modality).not.toBeNull();
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      }
+    });
+
+    it('un appui ferme une bulle déjà ouverte à la souris', () => {
+      vi.useFakeTimers();
+      const fixture = TestBed.createComponent(TooltipHostComponent);
+      fixture.detectChanges();
+      const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#b')!;
+      button.dispatchEvent(new MouseEvent('mouseenter'));
+      vi.advanceTimersByTime(500);
+      expect(document.querySelector('[role="tooltip"]')).not.toBeNull();
+      document.documentElement.dataset['lcModality'] = 'touch';
+      button.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    });
+  });
+
   // Défaut trouvé par la QA de lc-data-table : le focus rendu à un entonnoir puis la destruction du tableau dans les 500 ms levaient NG0205.
   it('détruit avant la fin du délai : n\'ouvre rien et ne lève aucune erreur', () => {
     vi.useFakeTimers();

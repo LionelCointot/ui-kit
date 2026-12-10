@@ -79,6 +79,8 @@ export class LcTooltipDirective {
   }
 
   protected scheduleShow(): void {
+    // Au toucher, l'appui fait naître un `mouseenter` de compatibilité et la bulle resterait sur le texte tapé ensuite (aucun `mouseleave` ne la ferme) : pas de bulle, et celle qui est ouverte se ferme.
+    if (document.documentElement.dataset['lcModality'] === 'touch') return this.hide();
     if (this.overlayRef) return this.cancelTimer(); // retour sur le déclencheur pendant le délai de grâce
     if (this.timer || !this.lcTooltip()) return;
     this.timer = setTimeout(() => {
