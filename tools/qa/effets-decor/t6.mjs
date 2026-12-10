@@ -128,11 +128,11 @@ export async function t6(browser, check, engine) {
   // CA-6, CA-26 : trois conditions du système, puis l'attribut de l'application ; thème de test, « Verre » clair, « Verre » sombre (CA-19).
   for (const theme of THEMES) for (const [name, condition] of Object.entries(CONDITIONS)) await section(`${condition.ca} ${theme.label} ${name}`, () => conditionRun(browser, check, engine, theme, name, condition));
 
-  // CA-6, fin : une famille opaque est inchangée, et la barre de page `transparent` de Syndeo aussi (maquette Syndeo, coque.css : `.lc-shell__page-bar:not(.lc-shell__page-bar--top) { --lc-shell-header-background: transparent; }`).
-  const SYNDEO = '\n.lc-shell__page-bar:not(.lc-shell__page-bar--top) { --lc-shell-header-background: transparent; }\n';
+  // CA-6, fin : une famille opaque est inchangée, et une barre de page `transparent` aussi (cas d'une application : `.lc-shell__page-bar:not(.lc-shell__page-bar--top) { --lc-shell-header-background: transparent; }`).
+  const TRANSPARENT_BAR = '\n.lc-shell__page-bar:not(.lc-shell__page-bar--top) { --lc-shell-header-background: transparent; }\n';
   for (const [name, condition] of Object.entries(CONDITIONS).filter(([, c]) => c.ca === 'CA-6')) {
     if (condition.chromiumOnly && engine !== 'chromium') continue;
-    await section(`CA-6 famille opaque et barre de page Syndeo, ${name}`, async () => {
+    await section(`CA-6 famille opaque et barre de page transparente, ${name}`, async () => {
       const read1 = (page, selector) => read(page, [selector]).then(([f]) => f);
       const opaque = await openVerre(browser, { css: overrideCss({ only: ['content'] }) }); // chrome et layer non réglés : surfaces opaques
       try {
@@ -143,13 +143,13 @@ export async function t6(browser, check, engine) {
         const after = await Promise.all(surfaces.map((s) => read1(opaque.page, s === '.lc-menu-panel' ? `.cdk-overlay-container ${s}` : s)));
         surfaces.forEach((s, i) => check(before[i] && alphaOf(before[i].color) === 1 && same([after[i]], [before[i]]), `CA-6 ${name} : ${s} (famille opaque) inchangé, fond d'alpha 1, backdrop-filter none`, JSON.stringify([before[i], after[i]])));
       } finally { await opaque.close(); }
-      const bar = await openVerre(browser, { css: `${overrideCss()}${SYNDEO}`, story: CADRE });
+      const bar = await openVerre(browser, { css: `${overrideCss()}${TRANSPARENT_BAR}`, story: CADRE });
       try {
         const [b] = await read(bar.page, ['.lc-shell__page-bar']);
-        check(b && alphaOf(b.color) === 0 && b.backdrop !== undefined, 'CA-6 précondition : la barre de page de Syndeo (--lc-shell-header-background: transparent) est transparente', JSON.stringify(b));
+        check(b && alphaOf(b.color) === 0 && b.backdrop !== undefined, 'CA-6 précondition : la barre de page transparente (--lc-shell-header-background: transparent) est transparente', JSON.stringify(b));
         await condition.set(bar.page, true);
         const [a] = await read(bar.page, ['.lc-shell__page-bar']);
-        check(a && a.color === b?.color, `CA-6 ${name} : la barre de page transparente de Syndeo reste transparente`, `${b?.color} -> ${a?.color}`);
+        check(a && a.color === b?.color, `CA-6 ${name} : la barre de page transparente reste transparente`, `${b?.color} -> ${a?.color}`);
       } finally { await bar.close(); }
     });
   }

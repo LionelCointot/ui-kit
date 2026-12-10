@@ -51,7 +51,7 @@ describe('LcTooltipDirective', () => {
     expect(document.querySelector('[role="tooltip"]')).not.toBeNull();
   });
 
-  // Critique de la maquette Syndeo : au toucher, l'appui sur le bouton fait naître un `mouseenter` de compatibilité, la bulle s'ouvrait 500 ms plus tard et restait sur le texte tapé ensuite.
+  // Au toucher :, l'appui sur le bouton fait naître un `mouseenter` de compatibilité, la bulle s'ouvrait 500 ms plus tard et restait sur le texte tapé ensuite.
   describe('au toucher (data-lc-modality="touch", posé par provideLcUiKit)', () => {
     afterEach(() => document.documentElement.removeAttribute('data-lc-modality'));
 

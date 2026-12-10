@@ -192,9 +192,9 @@ if (!capture) {
     await context.close();
   }
 
-  // CA-4b (critique de la maquette Syndeo, décision du 2026-12-10) : le texte grisé (`::placeholder`) d'un `lcInput` de l'en-tête, mesuré sur le rendu, atteint 4,5 sur le fond réel du champ,
-  // en clair comme en sombre, dont le cas Syndeo (texte #f5f8fa sur #4c657c : 3,69 avant) ; hors de l'en-tête, le champ garde le texte discret de la page.
-  for (const dir of [{ ...DEMO, label: 'sombre' }, { ...DEMO, bg: '#f8fafc', fg: '#101828', label: 'clair' }, { ...DEMO, bg: '#4c657c', fg: '#f5f8fa', label: 'Syndeo' }]) {
+  // CA-4b (décision du 2026-12-10) : le texte grisé (`::placeholder`) d'un `lcInput` de l'en-tête, mesuré sur le rendu, atteint 4,5 sur le fond réel du champ,
+  // en clair comme en sombre, dont un en-tête bleu-gris moyen (texte #f5f8fa sur #4c657c : 3,69 avant) ; hors de l'en-tête, le champ garde le texte discret de la page.
+  for (const dir of [{ ...DEMO, label: 'sombre' }, { ...DEMO, bg: '#f8fafc', fg: '#101828', label: 'clair' }, { ...DEMO, bg: '#4c657c', fg: '#f5f8fa', label: 'en-tête moyen' }]) {
     const { context, page } = await open({ theme: 'default', viewport: 1280, vars: demoVars({ bg: dir.bg, fg: dir.fg }) });
     const field = await read(page, 'header input.qa-input', ['backgroundColor']);
     const placeholder = await placeholderColor(page, 'header input.qa-input');
