@@ -21,6 +21,8 @@
   --_foot-padding: var(--lc-message-thread-foot-padding, var(--lc-sys-space-tight));
   /* Écart entre le pied flottant et le bas du fil, zone sûre non comprise ; défaut : la marge du fil. */
   --_foot-offset: var(--lc-message-thread-foot-offset, var(--lc-message-thread-thread-padding, var(--lc-sys-space-4)));
+  /* Part de la zone sûre (barre d'accueil de l'iPhone) que le pied peut recouvrir ; défaut 0 : le pied remonte de toute la zone sûre. */
+  --_foot-safe: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--lc-message-thread-foot-safe-area-overlap, 0px)));
   --_foot-fill: var(--lc-message-thread-foot-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
   --_foot-backdrop: var(--lc-message-thread-foot-backdrop, var(--lc-sys-material-chrome-backdrop, none));
   --_foot-layers: var(--lc-message-thread-foot-layers, var(--lc-sys-material-chrome-layers, none));
@@ -77,14 +79,14 @@
 }
 
 :host(.lc-message-thread--floating) .lc-message-thread__inner {
-  padding-block-end: calc(var(--_foot-size, 0px) + var(--_foot-offset) + var(--lc-sys-space-section) + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--_foot-size, 0px) + var(--_foot-offset) + var(--lc-sys-space-section) + var(--_foot-safe));
 }
 
 :host(.lc-message-thread--floating) .lc-message-thread__foot {
   position: absolute;
   inset-inline: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
   /* Le pied flottant touche le bord de l'écran : c'est lui qui remonte de la zone sûre (barre d'accueil de l'iPhone), la boîte garde une marge uniforme. */
-  inset-block-end: calc(var(--_foot-offset) + env(safe-area-inset-bottom, 0px));
+  inset-block-end: calc(var(--_foot-offset) + var(--_foot-safe));
   --lc-message-composer-safe-bottom: 0px;
   /* Marge uniforme et serrée autour de la boîte de saisie ; le rayon du pied est celui de la boîte plus cette marge, pour que les deux coins restent concentriques. */
   --lc-sys-material-chrome-backdrop: var(--_foot-backdrop);

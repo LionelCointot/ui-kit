@@ -37,7 +37,7 @@ const THEME_COMPONENT_TOKENS = [
   ['message-thread.background', 'color'], ['message-thread.backdrop', 'backdrop'], ['message-thread.border-width', 'dimension'],
   ['message-thread.border-color', 'color'], ['message-thread.foot-border-width', 'dimension'], ['message-thread.layers', 'gradient'],
   // Pied flottant sans panneau (décision 30) et ombre / flou propres à la boîte de saisie.
-  ['message-thread.foot-background', 'color'], ['message-thread.foot-padding', 'dimension'], ['message-thread.foot-offset', 'dimension'], ['message-thread.foot-backdrop', 'backdrop'], ['message-thread.foot-layers', 'gradient'],
+  ['message-thread.foot-background', 'color'], ['message-thread.foot-padding', 'dimension'], ['message-thread.foot-offset', 'dimension'], ['message-thread.foot-safe-area-overlap', 'dimension'], ['message-thread.foot-backdrop', 'backdrop'], ['message-thread.foot-layers', 'gradient'],
   // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise) et forçage du rayon de la pastille (défaut calculé : rayon de la barre moins cadre et marge).
   ['tabbar.offset', 'dimension'], ['tabbar.indicator-radius', 'dimension'],
   ['message-composer.border-color', 'color'], ['message-composer.shadow', 'shadow'], ['message-composer.backdrop', 'backdrop'],

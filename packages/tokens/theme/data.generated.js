@@ -396,6 +396,7 @@ export const MOTION_SCHEMA = [
   {"path":"message-thread.foot-background","cssVar":"--lc-message-thread-foot-background","type":"color"},
   {"path":"message-thread.foot-padding","cssVar":"--lc-message-thread-foot-padding","type":"dimension","unit":"length"},
   {"path":"message-thread.foot-offset","cssVar":"--lc-message-thread-foot-offset","type":"dimension","unit":"length"},
+  {"path":"message-thread.foot-safe-area-overlap","cssVar":"--lc-message-thread-foot-safe-area-overlap","type":"dimension","unit":"length"},
   {"path":"message-thread.foot-backdrop","cssVar":"--lc-message-thread-foot-backdrop","type":"backdrop"},
   {"path":"message-thread.foot-layers","cssVar":"--lc-message-thread-foot-layers","type":"gradient"},
   {"path":"tabbar.offset","cssVar":"--lc-tabbar-offset","type":"dimension","unit":"length"},

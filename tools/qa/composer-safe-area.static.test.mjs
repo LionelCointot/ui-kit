@@ -22,13 +22,18 @@ test('boîte de saisie : la zone sûre passe par --lc-message-composer-safe-bott
 
 test('pied flottant : remonte de la zone sûre, journal réserve la place, boîte sans zone sûre', () => {
   const foot = rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__foot');
-  assert.match(foot, /inset-block-end:\s*calc\([^;]*\+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(foot, /inset-block-end:\s*calc\(var\(--_foot-offset\) \+ var\(--_foot-safe\)\)/);
   assert.match(foot, /--lc-message-composer-safe-bottom:\s*0px/);
-  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /var\(--_foot-safe\)/);
 });
 
 test('pied flottant : un seul écart réglable (foot-offset), même valeur pour le pied et la réserve du journal', () => {
   assert.match(thread, /--_foot-offset:\s*var\(--lc-message-thread-foot-offset,\s*var\(--lc-message-thread-thread-padding,\s*var\(--lc-sys-space-4\)\)\)/);
-  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__foot'), /inset-block-end:\s*calc\(var\(--_foot-offset\) \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__foot'), /inset-block-end:\s*calc\(var\(--_foot-offset\) \+ var\(--_foot-safe\)\)/);
   assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /var\(--_foot-size, 0px\) \+ var\(--_foot-offset\) \+ var\(--lc-sys-space-section\)/);
+});
+
+test('pied flottant : part de la zone sûre qu\'il recouvre réglable (foot-safe-area-overlap), défaut 0, jamais négative, même valeur pour le journal', () => {
+  assert.match(thread, /--_foot-safe:\s*max\(0px, calc\(env\(safe-area-inset-bottom, 0px\) - var\(--lc-message-thread-foot-safe-area-overlap, 0px\)\)\);/);
+  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /var\(--_foot-offset\) \+ var\(--lc-sys-space-section\) \+ var\(--_foot-safe\)/);
 });
