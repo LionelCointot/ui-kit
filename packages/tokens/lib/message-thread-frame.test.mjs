@@ -114,6 +114,10 @@ test('rayons du tableau, de la carte de choix et de la boîte de dialogue : un t
   assert.equal(run('check', { table: { radius: token('16px', 'dimension') }, 'choice-card': { radius: token('16px', 'dimension') }, dialog: { radius: token('24px', 'dimension') } }).status, 0);
 });
 
+test('rayons de la carte, de la carte de chiffres et des bulles : un thème peut les régler', () => {
+  assert.equal(run('check', { card: { radius: token('16px', 'dimension') }, 'kpi-card': { radius: token('16px', 'dimension') }, 'message-thread': { 'bubble-radius': token('16px', 'dimension') } }).status, 0);
+});
+
 test('composants : les jetons du pied et de la saisie sont lus avec le repli du rendu actuel', () => {
   const css = (p) => readFileSync(path.join(PACKAGE_ROOT, '..', 'angular', p), 'utf8');
   const thread = css('feedback/src/message-thread/message-thread.component.css');
