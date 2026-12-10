@@ -77,7 +77,7 @@
   display: flex;
   align-items: center;
   gap: var(--lc-sys-space-1);
-  padding: 0 var(--lc-sys-space-1) max(var(--lc-sys-space-1), env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--lc-sys-space-1) max(var(--lc-sys-space-1), var(--lc-message-composer-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .lc-message-composer__attach,
@@ -150,7 +150,7 @@
   /* Cadre uniforme autour de la rangée (4 px en haut, sur les côtés et en bas) : sans le haut, la rangée collait au bord supérieur. */
   padding-block-start: var(--lc-sys-space-1);
   padding-inline: var(--lc-sys-space-1);
-  padding-block-end: max(var(--lc-sys-space-1), env(safe-area-inset-bottom, 0px));
+  padding-block-end: max(var(--lc-sys-space-1), var(--lc-message-composer-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 :host(.lc-message-composer--compact) .lc-message-composer__thumbs {

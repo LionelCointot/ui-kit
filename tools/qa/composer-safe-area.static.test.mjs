@@ -1,0 +1,28 @@
+// T12 (docs/specs/2026-12-effets-et-decor.md) : la zone sûre de l'iPhone se règle sur ce qui touche le bord de l'écran, pas dans la pilule du pied flottant.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const composer = strip(readFileSync('packages/angular/forms/src/message-composer/message-composer.component.css', 'utf8'));
+const thread = strip(readFileSync('packages/angular/feedback/src/message-thread/message-thread.component.css', 'utf8'));
+const rule = (css, selector) => {
+  const start = css.indexOf(`${selector} {`);
+  assert.ok(start >= 0, `règle introuvable : ${selector}`);
+  return css.slice(start, css.indexOf('}', start));
+};
+
+test('boîte de saisie : la zone sûre passe par --lc-message-composer-safe-bottom, jamais en dur', () => {
+  const uses = composer.match(/env\(safe-area-inset-bottom[^)]*\)/g) ?? [];
+  assert.ok(uses.length >= 2, 'barre et boîte compacte');
+  for (const m of composer.matchAll(/[^;{]*env\(safe-area-inset-bottom[^;]*;/g)) {
+    assert.match(m[0], /var\(--lc-message-composer-safe-bottom,\s*env\(safe-area-inset-bottom, 0px\)\)/, m[0]);
+  }
+});
+
+test('pied flottant : remonte de la zone sûre, journal réserve la place, boîte sans zone sûre', () => {
+  const foot = rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__foot');
+  assert.match(foot, /inset-block-end:\s*calc\([^;]*\+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(foot, /--lc-message-composer-safe-bottom:\s*0px/);
+  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /env\(safe-area-inset-bottom, 0px\)/);
+});

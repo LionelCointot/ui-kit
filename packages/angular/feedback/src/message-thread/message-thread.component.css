@@ -75,13 +75,15 @@
 }
 
 :host(.lc-message-thread--floating) .lc-message-thread__inner {
-  padding-block-end: calc(var(--_foot-size, 0px) + var(--lc-message-thread-thread-padding, var(--lc-sys-space-default)) + var(--lc-sys-space-section));
+  padding-block-end: calc(var(--_foot-size, 0px) + var(--lc-message-thread-thread-padding, var(--lc-sys-space-default)) + var(--lc-sys-space-section) + env(safe-area-inset-bottom, 0px));
 }
 
 :host(.lc-message-thread--floating) .lc-message-thread__foot {
   position: absolute;
   inset-inline: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
-  inset-block-end: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
+  /* Le pied flottant touche le bord de l'écran : c'est lui qui remonte de la zone sûre (barre d'accueil de l'iPhone), la boîte garde une marge uniforme. */
+  inset-block-end: calc(var(--lc-message-thread-thread-padding, var(--lc-sys-space-4)) + env(safe-area-inset-bottom, 0px));
+  --lc-message-composer-safe-bottom: 0px;
   /* Marge uniforme et serrée autour de la boîte de saisie ; le rayon du pied est celui de la boîte plus cette marge, pour que les deux coins restent concentriques. */
   --lc-sys-material-chrome-backdrop: var(--_foot-backdrop);
   --lc-sys-material-chrome-layers: var(--_foot-layers);
