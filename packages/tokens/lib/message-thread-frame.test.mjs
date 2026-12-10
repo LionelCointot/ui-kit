@@ -112,3 +112,8 @@ test('composants : les jetons du pied et de la saisie sont lus avec le repli du 
   assert.match(css('forms/src/message-composer/message-composer.component.css'), /box-shadow: var\(--lc-message-composer-shadow, none\)/);
   assert.match(css('styles/ui-angular.css'), /backdrop-filter: var\(--lc-message-composer-backdrop, none\)/);
 });
+
+test('tabbar : offset et indicator-radius se règlent par thème, une valeur hors grammaire est refusée', () => {
+  assert.equal(run('check', { tabbar: { offset: token('8px', 'dimension'), 'indicator-radius': token('12px', 'dimension') } }).status, 0);
+  assert.notEqual(run('check', { tabbar: { offset: token('big', 'dimension') } }).status, 0);
+});

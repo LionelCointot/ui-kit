@@ -122,13 +122,13 @@ test('CA-1 : --lc-spinner-duration vaut 700ms ; --lc-skeleton-duration existe (1
   assert.equal(toMs(skeleton.value), 1500);
 });
 
-test('CA-36 : --lc-tabbar-enter-easing = expo.out du site (sys entrance), barre de 66px, pastille de rayon 16px', () => {
+test('CA-36 : --lc-tabbar-enter-easing = expo.out du site (sys entrance), barre de 66px, pastille au rayon calculé (aucun défaut déclaré)', () => {
   const map = tokenMap(css, 'default');
   const easing = resolve(map, '--lc-tabbar-enter-easing');
   assert.ok(matches(easing.value, E('entrance')), `--lc-tabbar-enter-easing = ${easing.value}`);
   assert.ok(easing.chain.includes('--lc-sys-easing-entrance'), 'doit référencer le rôle sys entrance');
   assert.equal(resolve(map, '--lc-tabbar-height').value, '66px');
-  assert.equal(resolve(map, '--lc-tabbar-indicator-radius').value, '16px');
+  assert.ok(!map.has('--lc-tabbar-indicator-radius'), 'le rayon de la pastille se calcule dans le composant ; le jeton ne sert qu\'à le forcer');
 });
 
 test('CA-1 : --lc-shell-nav-duration garde sa valeur actuelle (350ms) malgré la revalorisation de duration-long', () => {

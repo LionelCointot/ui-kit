@@ -7,6 +7,8 @@ const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const read = (p) => strip(readFileSync(`packages/angular/${p}`, 'utf8'));
 const composer = read('forms/src/message-composer/message-composer.component.css');
 const thread = read('feedback/src/message-thread/message-thread.component.css');
+const tabbar = read('layout/src/app-shell/app-tabbar.component.css');
+const global = read('styles/ui-angular.css');
 
 test('boîte de saisie : rayon borné à la moitié de la hauteur d\'une ligne, même formule dans le pied flottant', () => {
   const half = /calc\(var\(--lc-sys-control-height-md\) \/ 2 \+ var\(--lc-sys-space-1\) \+ var\(--lc-message-composer-border-width, var\(--lc-sys-border-width-thin\)\)\)/;
@@ -14,4 +16,18 @@ test('boîte de saisie : rayon borné à la moitié de la hauteur d\'une ligne, 
   assert.match(composer, half);
   assert.match(thread, /border-radius: calc\(min\(var\(--lc-message-composer-radius, var\(--lc-sys-radius-lg\)\), /);
   assert.match(thread, half);
+});
+
+test('barre d\'onglets : pastille concentrique (rayon de la barre − cadre − marge, jamais négatif), jeton de forçage conservé', () => {
+  assert.match(tabbar, /--_radius: var\(--lc-tabbar-radius, var\(--lc-sys-radius-lg\)\);/);
+  assert.match(tabbar, /--_indicator-radius: var\(--lc-tabbar-indicator-radius, max\(0px, calc\(var\(--_radius\) - var\(--lc-sys-border-width-thin\) - var\(--lc-sys-space-1\)\)\)\);/);
+  assert.match(tabbar, /border-radius: var\(--_radius\);/);
+});
+
+test('barre d\'onglets : un seul écart réglable (offset), zone sûre comptée une fois, même valeur pour la sortie et la réserve de la page', () => {
+  assert.match(tabbar, /--_offset: var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\);/);
+  assert.match(tabbar, /inset-block-end: calc\(var\(--_offset\) \+ env\(safe-area-inset-bottom\)\);/);
+  assert.match(tabbar, /translate: 0 calc\(var\(--lc-tabbar-height\) \+ var\(--_offset\) \+ env\(safe-area-inset-bottom\)\);/);
+  assert.match(global, /--lc-shell-tabbar-space: calc\(var\(--lc-tabbar-height\) \+ var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\) \+ env\(safe-area-inset-bottom\)\);/);
+  assert.equal((tabbar.match(/safe-area-inset-bottom/g) ?? []).length, 2, 'inset et sortie seulement');
 });
