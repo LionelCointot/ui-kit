@@ -94,17 +94,17 @@ Sans objet (styles seulement).
 - [x] CA-1 : `ref.space` et `sys.space` n'émettent que 0, 4, 8, 16, 24, 32, 48, 64 px ; `--lc-sys-space-3`, `-5` et `-10` n'existent plus.
 - [x] CA-2 : `--lc-sys-space-tight`, `-default` et `-section` valent 8, 16 et 32 px dans le thème par défaut. Un thème qui les règle change leur valeur.
 - [x] CA-3 : aucun fichier de `packages/angular` n'emploie un cran supprimé ni une longueur en dur hors échelle dans `gap`, `row-gap`, `column-gap`, `padding*`, `margin*` et `inset*` (test statique).
-- [ ] CA-4 : la commande de contrôle (`lc-tokens spacing <dossier>`) sort en erreur sur un fichier qui contient `var(--lc-sys-space-3)` ou `gap: 12px` (fait en T1, `packages/tokens/lib/spacing.test.mjs` ; reste : sortie sans erreur sur la maquette Syndeo et copro-ticket, T4 et T5). Elle sort sans erreur sur la maquette Syndeo et sur copro-ticket, une fois corrigés.
+- [x] CA-4 : la commande de contrôle (`lc-tokens spacing <dossier>`) sort en erreur sur un fichier qui contient `var(--lc-sys-space-3)` ou `gap: 12px` (fait en T1, `packages/tokens/lib/spacing.test.mjs` ; reste : sortie sans erreur sur la maquette Syndeo et copro-ticket, T4 et T5). Elle sort sans erreur sur la maquette Syndeo et sur copro-ticket, une fois corrigés. Prouvé le 2026-12-10 : « Grille d'espacement respectée » sur `syndeo/maquette/src` (149 fichiers, commit 447f86b), `copro-ticket/frontend/src` (180) et `frontend/projects` (43, branche `chore/grille-espacement`, 5346800).
 - [x] CA-5 : `lc-tokens check` refuse un thème dont un `sys.space.*` n'est pas multiple de 4 px.
-- [ ] CA-6 : `DESIGN.md` du kit et de Syndeo écrivent la règle (échelle, trois rôles, passage des anciens crans, commande de contrôle) ; le tableau des espacements de Syndeo n'emploie plus que l'échelle.
+- [x] CA-6 : `DESIGN.md` du kit et de Syndeo écrivent la règle (échelle, trois rôles, passage des anciens crans, commande de contrôle) ; le tableau des espacements de Syndeo n'emploie plus que l'échelle.
 - [ ] CA-7 : build, tests unitaires, tests tokens, tests statiques et suites navigateur rapides au vert ; captures avant et après regardées.
 
 ## 11. Découpage en tâches
 - [x] T1 : tokens (échelle, rôles, refus dans `lc-tokens check`), commande de contrôle, test statique (M, CA-1, CA-2, CA-4, CA-5).
 - [x] T2 : composants du kit passés sur l'échelle et les rôles, au cas par cas, avec captures (L, CA-3, CA-7).
 - [x] T3 : `DESIGN.md` du kit (S, CA-6).
-- [ ] T4 : maquette Syndeo : écarts, tableau de `DESIGN.md`, contrôle lancé (M, CA-4, CA-6).
-- [ ] T5 : copro-ticket : écarts et contrôle lancé (M, CA-4).
+- [x] T4 : maquette Syndeo : écarts, tableau de `DESIGN.md`, contrôle lancé (M, CA-4, CA-6). Fait le 2026-12-10 (447f86b) : 116 écarts à 0, script `npm run espacements`, `.reply` passé en bloc pour que sa marge s'applique.
+- [x] T5 : copro-ticket : écarts et contrôle lancé (M, CA-4). Fait le 2026-12-10, branche `chore/grille-espacement` : 111 écarts à 0 (application et administration), étape `spacing:check` dans `scripts/check.sh`, règle n° 17 de `DESIGN.md`.
 
 ## 12. Risques et questions ouvertes
 - **Choix par défaut à confirmer** : les noms des rôles (`tight`, `default`, `section`) ; le nom de la commande de contrôle.
