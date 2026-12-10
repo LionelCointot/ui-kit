@@ -13,16 +13,18 @@
   block-size: var(--lc-sys-control-height-md);
   margin-block-start: calc(-1 * (var(--lc-sys-control-height-md) + var(--lc-sys-space-1)));
   padding: 0;
-  border: 0;
+  /* Zone de toucher de 44 px, fond rentré d'une marge : le fond (bord intérieur) a le rayon de la rubrique moins la marge, donc concentrique. */
+  border: var(--lc-sys-space-1) solid transparent;
   border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
   background: transparent;
+  background-clip: padding-box;
   color: var(--lc-sys-color-on-surface);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   :host(:hover) {
-    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+    background-color: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
   }
 }
 
@@ -33,7 +35,7 @@
 
 /* Fond opaque quand le bouton recouvre une rubrique en menu réduit : il reste lisible au focus. */
 :host(.lc-nav-item__arrow--hidden:focus-visible) {
-  background: var(--lc-sys-color-surface-raised);
+  background-color: var(--lc-sys-color-surface-raised);
 }
 
 /*

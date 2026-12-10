@@ -41,3 +41,9 @@ test('carte de choix : l\'hôte, qui porte la matière (reflet, flou), prend le 
   const host = choiceCard.match(/:host \{[^}]*\}/)[0];
   assert.match(host, /border-radius: var\(--lc-choice-card-radius, var\(--lc-sys-radius-md\)\);/);
 });
+
+test('flèche des sous-rubriques : fond rentré de la largeur d\'une marge (bordure transparente), donc concentrique avec la rubrique', () => {
+  assert.match(navArrow, /border: var\(--lc-sys-space-1\) solid transparent;/);
+  assert.match(navArrow, /background-clip: padding-box;/);
+  assert.match(navArrow, /border-radius: var\(--lc-nav-item-radius, var\(--lc-sys-radius-md\)\);/);
+});
