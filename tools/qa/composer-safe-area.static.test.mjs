@@ -26,3 +26,9 @@ test('pied flottant : remonte de la zone sûre, journal réserve la place, boît
   assert.match(foot, /--lc-message-composer-safe-bottom:\s*0px/);
   assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /env\(safe-area-inset-bottom, 0px\)/);
 });
+
+test('pied flottant : un seul écart réglable (foot-offset), même valeur pour le pied et la réserve du journal', () => {
+  assert.match(thread, /--_foot-offset:\s*var\(--lc-message-thread-foot-offset,\s*var\(--lc-message-thread-thread-padding,\s*var\(--lc-sys-space-4\)\)\)/);
+  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__foot'), /inset-block-end:\s*calc\(var\(--_foot-offset\) \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /var\(--_foot-size, 0px\) \+ var\(--_foot-offset\) \+ var\(--lc-sys-space-section\)/);
+});
