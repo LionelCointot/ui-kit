@@ -389,6 +389,7 @@ export const MOTION_SCHEMA = [
   {"path":"message-thread.foot-padding","cssVar":"--lc-message-thread-foot-padding","type":"dimension","unit":"length"},
   {"path":"message-thread.foot-backdrop","cssVar":"--lc-message-thread-foot-backdrop","type":"backdrop"},
   {"path":"message-thread.foot-layers","cssVar":"--lc-message-thread-foot-layers","type":"gradient"},
+  {"path":"message-composer.border-color","cssVar":"--lc-message-composer-border-color","type":"color"},
   {"path":"message-composer.shadow","cssVar":"--lc-message-composer-shadow","type":"shadow"},
   {"path":"message-composer.backdrop","cssVar":"--lc-message-composer-backdrop","type":"backdrop"},
   {"path":"shell.header-background","cssVar":"--lc-shell-header-background","type":"color"},

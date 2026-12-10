@@ -70,6 +70,7 @@ const NO_PANEL = {
     'foot-layers': token('none', 'gradient'),
   },
   'message-composer': {
+    'border-color': token('rgba(60, 80, 106, 0.2)', 'color'),
     shadow: token('0 8px 24px rgba(11, 11, 11, 0.12)', 'shadow'),
     backdrop: token('blur(12px)', 'backdrop'),
   },
@@ -78,7 +79,7 @@ const NO_PANEL = {
 test('sans panneau : un thème règle fond, marge, flou et liseré du pied, ombre et flou de la boîte', () => {
   const built = run('build', NO_PANEL);
   assert.equal(built.status, 0, built.stderr);
-  for (const line of ['--lc-message-thread-foot-background: rgba(0, 0, 0, 0);', '--lc-message-thread-foot-padding: 0;', '--lc-message-thread-foot-backdrop: none;', '--lc-message-thread-foot-layers: none;', '--lc-message-composer-shadow: 0 8px 24px rgba(11, 11, 11, 0.12);', '--lc-message-composer-backdrop: blur(12px);']) {
+  for (const line of ['--lc-message-thread-foot-background: rgba(0, 0, 0, 0);', '--lc-message-thread-foot-padding: 0;', '--lc-message-thread-foot-backdrop: none;', '--lc-message-thread-foot-layers: none;', '--lc-message-composer-border-color: rgba(60, 80, 106, 0.2);', '--lc-message-composer-shadow: 0 8px 24px rgba(11, 11, 11, 0.12);', '--lc-message-composer-backdrop: blur(12px);']) {
     assert.ok(built.css.includes(line), line);
   }
 });
