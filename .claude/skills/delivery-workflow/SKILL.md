@@ -1,6 +1,6 @@
 ---
 name: delivery-workflow
-description: Workflow de livraison orchestré par la session principale avec sept rôles (cadreur, architect, ui-ux-designer, security-reviewer, senior-developer, qa-engineer, code-reviewer), appelés selon un tri de départ, du cadrage à la PR. À utiliser dès qu'une tâche modifie le repo (feature, correctif, refactoring, évolution d'API ou d'écran), quand l'utilisateur dit "implémente", "corrige", "livre", "développe", "fais la tâche Tn de la spec", ou demande qui fait quoi entre les rôles.
+description: Workflow de livraison orchestré par la session principale avec huit rôles (cadreur, architect, ui-ux-designer, security-reviewer, backend-developer, frontend-developer, qa-engineer, code-reviewer), appelés selon un tri de départ, du cadrage à la PR. À utiliser dès qu'une tâche modifie le repo (feature, correctif, refactoring, évolution d'API ou d'écran), quand l'utilisateur dit "implémente", "corrige", "livre", "développe", "fais la tâche Tn de la spec", ou demande qui fait quoi entre les rôles.
 ---
 
 # Delivery Workflow
@@ -29,9 +29,10 @@ description: Workflow de livraison orchestré par la session principale avec sep
 | `architect` | relit la conception puis le code : frontières, interfaces, données, extensibilité, simplicité | écrire la spec à la place de son auteur, coder |
 | `ui-ux-designer` | triage UI, exploration (2 ou 3 directions), brief (`impeccable`), conformité des écrans | code métier, trancher entre les directions |
 | `security-reviewer` | données, droits, cas d'abus : critères testables avant le code, revue du diff après | corriger le code, accepter un risque |
-| `senior-developer` | code de production et **ses tests unitaires**, une tâche par appel | toucher aux tests d'acceptation, valider sa livraison |
+| `backend-developer` | code serveur (domaine, persistance, API, migrations) et **ses tests unitaires**, une tâche par appel | toucher au code navigateur, toucher aux tests d'acceptation, valider sa livraison |
+| `frontend-developer` | code navigateur (écrans, composants, client d'API) et **ses tests unitaires**, une tâche par appel | toucher au code serveur, toucher aux tests d'acceptation, valider sa livraison |
 | `qa-engineer` | plan de test, **tests d'acceptation (`CA-n`) et de bout en bout**, preuve de chaque critère, verdict GO / NO-GO | code de production, juger la qualité du code |
-| `code-reviewer` | juge le code livré : lisibilité, simplicité (contrôle de `ponytail`), conventions, périmètre, tests du développeur | prouver le comportement, corriger le code |
+| `code-reviewer` | relecteur au regard neuf : juge le code livré — lisibilité, simplicité (contrôle de `ponytail`), conventions, périmètre, tests du développeur | prouver le comportement, corriger le code |
 
 Modèle : **sonnet** par défaut ; **haiku** pour la recherche dans le code (agent intégré `Explore`) et le triage UI ; **opus** seulement sur accord de l'utilisateur, après un échec en sonnet sur une conception ou un bug difficile. Remonter d'un cran après un échec plutôt que relancer à l'identique.
 
@@ -50,7 +51,7 @@ Deux décisions, écrites dans la fiche de cadrage de la spec ou annoncées à l
 
 | Palier | Quand | Rôles appelés |
 |---|---|---|
-| Correctif | changement local et évident, aucun nouveau comportement visible, ni contrat d'API, ni données, ni architecture | `senior-developer` (test qui échoue, puis correctif) → `code-reviewer` |
+| Correctif | changement local et évident, aucun nouveau comportement visible, ni contrat d'API, ni données, ni architecture | le développeur du côté concerné, `backend-developer` ou `frontend-developer` (test qui échoue, puis correctif) → `code-reviewer` |
 | Tâche | une tâche `Tn` d'une spec déjà validée | phases 3 et 4 |
 | Fonctionnalité | besoin nouveau ou évolution non triviale | phases 1 à 5 |
 
@@ -72,7 +73,7 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 |---|---|---|---|
 | 1 | Cadrage | session principale avec l'utilisateur, puis `cadreur` (mode cadrage) | fiche de cadrage confirmée par l'utilisateur ; s'il y a un écran : utilisateur principal confirmé dans `PRODUCT.md` |
 | 2 | Conception | session principale (skill `spec-writer`, `adr`) ; relectures en parallèle du brouillon : `architect`, `security-reviewer`, `qa-engineer` (plan de test), `cadreur` (mode spec) ; écran : `ui-ux-designer` | constats intégrés ou tranchés ; **spec validée par l'utilisateur**, ADR acceptés |
-| 3 | Réalisation | `qa-engineer` (tests d'acceptation de la tâche) et `senior-developer` (code et tests unitaires), une tâche par appel, un commit par évolution, une branche pour le lot | `FAIT` avec la sortie des tests ciblés (contrôle complet en fin de lot) ; tests d'acceptation de la tâche écrits |
+| 3 | Réalisation | `qa-engineer` (tests d'acceptation de la tâche) et le développeur du côté concerné, `backend-developer` ou `frontend-developer` (code et tests unitaires), une tâche par appel, un commit par évolution, une branche pour le lot | `FAIT` avec la sortie des tests ciblés (contrôle complet en fin de lot) ; tests d'acceptation de la tâche écrits |
 | 4 | Vérification | en parallèle sur le diff : `qa-engineer` (vérification), `code-reviewer`, et les rôles des angles ouverts | `GO` de la QA, `APPROUVÉ` du relecteur, aucun bloquant des angles ; écran : `CONFORME`, et l'utilisateur juge la compréhension sur les captures que la session principale lui montre |
 | 5 | Livraison | `cadreur` (mode livraison, une fois par fonctionnalité), `code-reviewer` (audit de simplification, une fois par fonctionnalité), puis session principale | critères `CA-n` cochés dans la spec avec leur preuve, écarts écrits ; liste de ce que la fonctionnalité a rendu inutile, une preuve par recommandation (skill `simplification-audit`), soumise à l'utilisateur ; PR décrite (`pr-description`) ; commit et push selon l'accord de l'utilisateur |
 
@@ -90,17 +91,18 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 
 ### Phase 3 : réalisation
 - Dès la spec validée, `qa-engineer` écrit les tests d'acceptation de la tâche à partir de la spec seule ; ils échouent tant que le code n'existe pas. En parallèle du développeur quand les deux ne touchent pas les mêmes fichiers.
-- `senior-developer` reçoit une tâche, écrit le code et ses tests unitaires, et rend la sortie des tests ciblés (le contrôle complet en fin de lot).
+- `backend-developer` ou `frontend-developer` reçoit une tâche, selon le côté touché, écrit le code et ses tests unitaires, et rend la sortie des tests ciblés (le contrôle complet en fin de lot).
 
 ### Phase 4 : vérification
 - Tous les rôles concernés partent **dans le même message**, sur le même diff. La session principale fusionne : un seul bloquant suffit au NO-GO.
+- La relecture du code produit est toujours faite par un regard neuf : `code-reviewer` relit un diff qu'il n'a pas écrit, `cadreur` compare le résultat à la spec. Personne ne relit sa propre production, et un développeur ne déclare pas sa livraison revue.
 - Une étape n'est jamais sautée parce que la précédente est verte : la liste des rôles vient du tri, pas de l'humeur du moment.
 
 ## Qui écrit quels tests
 
 | Niveau | Auteur | Source | Règle |
 |---|---|---|---|
-| Unitaire (fonction, classe, composant isolé) | `senior-developer` | le code qu'il écrit | toute logique nouvelle non triviale ; bug : le test qui échoue d'abord |
+| Unitaire (fonction, classe, composant isolé) | `backend-developer` / `frontend-developer` | le code qu'ils écrivent | toute logique nouvelle non triviale ; bug : le test qui échoue d'abord |
 | Acceptation (`CA-n`, au niveau API, service ou composant) | `qa-engineer` | la spec seule | écrit avant ou pendant le code ; porte l'identifiant du critère |
 | Bout en bout (parcours) | `qa-engineer` | la spec et le brief | parcours critiques seulement |
 | Architecture (frontières, imports interdits) | `qa-engineer`, sur proposition de `architect` | ADR et règles de `CLAUDE.md` | échoue si une frontière est franchie |
@@ -121,7 +123,7 @@ Recopier dans chaque fiche d'un rôle qui explore du code : « Si `graphify-out/
 - **Compréhension** : c'est l'utilisateur qui juge si l'écran se comprend, sur les maquettes, Storybook ou captures (360 et 1280 px, une par étape) que la session principale lui montre. Ses remarques reviennent au brief (avant le code) ou au développeur (après).
 
 ## Boucles de retour
-- **NO-GO, `CHANGEMENTS REQUIS`, non-conformité ou risque bloquant** → `senior-developer` reçoit les constats numérotés **tels quels**, ne corrige que ceux-là → les rôles qui avaient un bloquant revérifient. Après 3 allers-retours : arrêt et escalade à l'utilisateur.
+- **NO-GO, `CHANGEMENTS REQUIS`, non-conformité ou risque bloquant** → le développeur du côté concerné, `backend-developer` ou `frontend-developer`, reçoit les constats numérotés **tels quels**, ne corrige que ceux-là → les rôles qui avaient un bloquant revérifient. Après 3 allers-retours : arrêt et escalade à l'utilisateur.
 - **Écart de spec** découvert par un rôle (`BLOQUÉ`) → la session principale amende la spec avec l'utilisateur.
 - **`cadreur` rend `ÉCARTS`** → retour à la phase concernée ; un ajout non demandé se retire ou se fait valider par l'utilisateur.
 
@@ -131,5 +133,5 @@ Recopier dans chaque fiche d'un rôle qui explore du code : « Si `graphify-out/
 - À la livraison : critères `CA-n` cochés dans la spec, section « Relectures et écarts » à jour, `CLAUDE.md` et le plan du projet mis à jour si les commandes ou l'avancement ont changé.
 
 ## Skills de méthode
-- `systematic-debugging` : bug dont la cause n'est pas évidente (`senior-developer`, `qa-engineer`).
+- `systematic-debugging` : bug dont la cause n'est pas évidente (`backend-developer`, `frontend-developer`, `qa-engineer`).
 - `verification-before-completion` : avant tout `FAIT`, `GO` ou annonce à l'utilisateur, la commande qui le prouve a été relancée et sa sortie lue.

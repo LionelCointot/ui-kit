@@ -31,7 +31,7 @@ description: Définit la stratégie de tests et écrit des tests (xUnit pour .NE
 Exemples : `angular-best-practices/examples/products/*.spec.ts` et, si le skill est présent, `dotnet-best-practices/examples/Tests/`.
 
 ## Qui teste quoi (workflow `delivery-workflow`)
-- `senior-developer` : **tests unitaires** du code qu'il écrit (fonction, classe, composant isolé). Toute logique nouvelle non triviale a son test ; pour un bug, le test qui échoue d'abord. Il livre un code testable (dépendances injectées).
+- `backend-developer` et `frontend-developer` : **tests unitaires** du code qu'ils écrivent (fonction, classe, composant isolé). Toute logique nouvelle non triviale a son test ; pour un bug, le test qui échoue d'abord. Ils livrent un code testable (dépendances injectées).
 - `qa-engineer` : **tests d'acceptation**, écrits à partir de la spec et non de l'implémentation, avant ou pendant le code : chaque `CA-n` a un test, nommé ou commenté avec son identifiant, au niveau le plus bas qui le prouve (API, service, composant). Il écrit aussi les **parcours de bout en bout** et les **tests d'architecture** proposés par `architect`. Matrice `CA-n` → test → résultat dans son verdict.
 - Le développeur ne modifie jamais un test qui porte un `CA-n` ni un parcours de bout en bout : s'il le juge faux, il le signale.
 - `code-reviewer` vérifie que les tests du développeur existent et testent un comportement.

@@ -19,7 +19,7 @@ description: Rédige une spécification technique complète. À utiliser dès qu
 - Chaque critère d'acceptation est vérifiable (testable, pas de « rapide » ou « propre ») et numéroté `CA-1`, `CA-2`... : `qa-engineer` en fait des tests **automatiques**, joués par le contrôle complet. Aucun critère manuel : ce que l'utilisateur regarde sur captures pendant le développement n'est pas un critère (`delivery-workflow`, « Vérification entièrement automatique »).
 - Chaque critère, chaque tâche et chaque élément du modèle se rattache à un objectif de la section 2. Ce qui ne s'y rattache pas n'a pas été demandé.
 - Les non-objectifs sont explicites pour éviter le dérapage de périmètre.
-- Le découpage en tâches donne des étapes petites (idéalement < 1 jour) et ordonnées, chacune avec sa vérification et les `CA-n` qu'elle couvre ; une tâche = un appel à `senior-developer`.
+- Le découpage en tâches donne des étapes petites (idéalement < 1 jour) et ordonnées, chacune avec sa vérification et les `CA-n` qu'elle couvre ; une tâche = un appel au développeur du côté concerné, `backend-developer` ou `frontend-developer`.
 - Les contrats d'API et le modèle de données sont précis (types, contraintes, erreurs).
 - Les décisions structurantes renvoient à un ADR (skill `adr`).
 - Les sections ne se contredisent pas : un texte d'écran ne promet pas une donnée que l'API ne fournit pas.
