@@ -11,8 +11,8 @@
   --_indicator-radius: var(--lc-tabbar-indicator-radius, max(0px, calc(var(--_radius) - var(--lc-sys-border-width-thin) - var(--lc-sys-space-1))));
   /* Écart au bas de l'écran, zone sûre non comprise : c'est la barre, qui touche le bord, qui compte la zone sûre, une seule fois. */
   --_offset: var(--lc-tabbar-offset, var(--lc-sys-space-default));
-  /* Zone sûre moins la part que la barre peut recouvrir (`tabbar.safe-area-overlap`, défaut 0 : la barre remonte de toute la zone sûre). */
-  --_safe: max(0px, calc(env(safe-area-inset-bottom) - var(--lc-tabbar-safe-area-overlap, 0px)));
+  /* Zone sûre moins la part que la barre peut recouvrir (`sys.safe-area.overlap`, calculée une fois : `ui-angular.css`). */
+  --_safe: var(--lc-sys-safe-bottom, 0px);
 
   position: fixed;
   inset-inline: var(--lc-sys-space-default);

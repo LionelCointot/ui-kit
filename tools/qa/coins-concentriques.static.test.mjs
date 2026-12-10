@@ -24,14 +24,19 @@ test('barre d\'onglets : pastille concentrique (rayon de la barre − cadre − 
   assert.match(tabbar, /border-radius: var\(--_radius\);/);
 });
 
-test('barre d\'onglets : un seul écart réglable (offset) et une seule zone sûre (moins le recouvrement), même valeur pour la barre, la sortie et la réserve de la page', () => {
-  const safe = 'max\\(0px, calc\\(env\\(safe-area-inset-bottom\\) - var\\(--lc-tabbar-safe-area-overlap, 0px\\)\\)\\)';
+test('barre d\'onglets : un seul écart réglable (offset) et la zone sûre commune (--lc-sys-safe-bottom), même valeur pour la barre, la sortie et la réserve de la page', () => {
   assert.match(tabbar, /--_offset: var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\);/);
-  assert.match(tabbar, new RegExp(`--_safe: ${safe};`));
+  assert.match(tabbar, /--_safe: var\(--lc-sys-safe-bottom, 0px\);/);
   assert.match(tabbar, /inset-block-end: calc\(var\(--_offset\) \+ var\(--_safe\)\);/);
   assert.match(tabbar, /translate: 0 calc\(var\(--lc-tabbar-height\) \+ var\(--_offset\) \+ var\(--_safe\)\);/);
-  assert.match(global, new RegExp(`--lc-shell-tabbar-space: calc\\(var\\(--lc-tabbar-height\\) \\+ var\\(--lc-tabbar-offset, var\\(--lc-sys-space-default\\)\\) \\+ ${safe}\\);`));
-  assert.equal((tabbar.match(/safe-area-inset-bottom/g) ?? []).length, 1, 'une seule lecture de la zone sûre dans la barre');
+  assert.match(global, /--lc-shell-tabbar-space: calc\(var\(--lc-tabbar-height\) \+ var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\) \+ var\(--lc-sys-safe-bottom\)\);/);
+  assert.equal((tabbar.match(/safe-area-inset-bottom/g) ?? []).length, 0, 'la zone sûre n\'est lue qu\'une fois, dans ui-angular.css');
+});
+
+test('zone sûre du bas : la formule est écrite une seule fois (ui-angular.css, sur :root), lue par la barre, le pied du fil et la réserve du cadre', () => {
+  assert.match(global, /:root \{\s*--lc-sys-safe-bottom: max\(0px, calc\(env\(safe-area-inset-bottom, 0px\) - var\(--lc-sys-safe-area-overlap, 0px\)\)\);/);
+  const sources = [global, tabbar, read('feedback/src/message-thread/message-thread.component.css')];
+  assert.equal(sources.join('\n').match(/calc\(env\(safe-area-inset-bottom/g)?.length, 1);
 });
 
 // T12 (décisions du 2026-12-10) : défauts de coins trouvés à l'audit de la maquette.

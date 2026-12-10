@@ -358,6 +358,13 @@
         }
       }
     },
+    "safe-area": {
+      "overlap": {
+        "$value": "0px",
+        "$type": "dimension",
+        "$description": "Part de la zone sûre du bas (barre d'accueil de l'iPhone) que les éléments posés au bord bas, barre d'onglets et pied flottant du fil, peuvent recouvrir ; 0 : ils remontent de toute la zone sûre. Lue par --lc-sys-safe-bottom."
+      }
+    },
     "shadow": {
       "1": {
         "$value": "0 1px 1px rgba(11, 11, 11, 0.03), 0 16px 32px -22px rgba(11, 11, 11, 0.3)",

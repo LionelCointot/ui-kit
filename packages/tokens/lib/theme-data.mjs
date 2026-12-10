@@ -37,9 +37,9 @@ const THEME_COMPONENT_TOKENS = [
   ['message-thread.background', 'color'], ['message-thread.backdrop', 'backdrop'], ['message-thread.border-width', 'dimension'],
   ['message-thread.border-color', 'color'], ['message-thread.foot-border-width', 'dimension'], ['message-thread.layers', 'gradient'],
   // Pied flottant sans panneau (décision 30) et ombre / flou propres à la boîte de saisie.
-  ['message-thread.foot-background', 'color'], ['message-thread.foot-padding', 'dimension'], ['message-thread.foot-offset', 'dimension'], ['message-thread.foot-safe-area-overlap', 'dimension'], ['message-thread.foot-backdrop', 'backdrop'], ['message-thread.foot-layers', 'gradient'],
+  ['message-thread.foot-background', 'color'], ['message-thread.foot-padding', 'dimension'], ['message-thread.foot-offset', 'dimension'], ['message-thread.foot-backdrop', 'backdrop'], ['message-thread.foot-layers', 'gradient'],
   // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise) et forçage du rayon de la pastille (défaut calculé : rayon de la barre moins cadre et marge).
-  ['page-header.title-size', 'dimension'], ['tabbar.offset', 'dimension'], ['tabbar.safe-area-overlap', 'dimension'], ['tabbar.indicator-radius', 'dimension'],
+  ['page-header.title-size', 'dimension'], ['tabbar.offset', 'dimension'], ['tabbar.indicator-radius', 'dimension'],
   ['message-composer.border-color', 'color'], ['message-composer.shadow', 'shadow'], ['message-composer.backdrop', 'backdrop'],
   ...['header-background', 'header-color', 'header-accent', 'header-on-accent', 'page-bar-background', 'page-bar-color'].map((name) => [`shell.${name}`, 'color']),
 ];
@@ -59,6 +59,7 @@ const GROUP_BY_ROOT = {
   control: 'spacing',
   'icon-size': 'spacing',
   shadow: 'shadows',
+  'safe-area': 'spacing',
   // Matière et décor (spec 2026-12-effets-et-decor) : hors de THEME_GROUPS, donc pas encore dans le Theme builder (jalon suivant).
   material: 'material',
   decor: 'material',

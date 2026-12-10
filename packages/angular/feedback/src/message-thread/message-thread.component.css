@@ -21,8 +21,8 @@
   --_foot-padding: var(--lc-message-thread-foot-padding, var(--lc-sys-space-tight));
   /* Écart entre le pied flottant et le bas du fil, zone sûre non comprise ; défaut : la marge du fil. */
   --_foot-offset: var(--lc-message-thread-foot-offset, var(--lc-message-thread-thread-padding, var(--lc-sys-space-4)));
-  /* Part de la zone sûre (barre d'accueil de l'iPhone) que le pied peut recouvrir ; défaut 0 : le pied remonte de toute la zone sûre. */
-  --_foot-safe: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--lc-message-thread-foot-safe-area-overlap, 0px)));
+  /* Zone sûre (barre d'accueil de l'iPhone) moins la part que le pied peut recouvrir (`sys.safe-area.overlap`, calculée une fois : `ui-angular.css`). */
+  --_foot-safe: var(--lc-sys-safe-bottom, 0px);
   --_foot-fill: var(--lc-message-thread-foot-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
   --_foot-backdrop: var(--lc-message-thread-foot-backdrop, var(--lc-sys-material-chrome-backdrop, none));
   --_foot-layers: var(--lc-message-thread-foot-layers, var(--lc-sys-material-chrome-layers, none));

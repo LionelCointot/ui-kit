@@ -12,6 +12,12 @@
 
 @import 'motion.css';
 
+/* Zone sûre du bas moins la part que les éléments posés au bord bas peuvent recouvrir (`sys.safe-area.overlap`, défaut 0), jamais négative ; calculée une fois ici,
+   lue par la barre d'onglets, le pied flottant du fil de messages et l'espace réservé par le cadre. */
+:root {
+  --lc-sys-safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--lc-sys-safe-area-overlap, 0px)));
+}
+
 /* ---------- input[lcInput], textarea[lcInput] ---------- */
 .lc-input {
   box-sizing: border-box;
@@ -324,7 +330,7 @@ lc-form-field [lcSuffix] {
 
   /* Barre d'onglets du bas de lc-app-shell (classe posée par le shell sur `:root`) : espace qu'elle prend, et pile de toasts à 16 px au-dessus. */
   :root.lc-has-tabbar {
-    --lc-shell-tabbar-space: calc(var(--lc-tabbar-height) + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + max(0px, calc(env(safe-area-inset-bottom) - var(--lc-tabbar-safe-area-overlap, 0px))));
+    --lc-shell-tabbar-space: calc(var(--lc-tabbar-height) + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + var(--lc-sys-safe-bottom));
     --lc-toast-above-tabbar: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-4));
   }
 
@@ -364,7 +370,7 @@ lc-form-field [lcSuffix] {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility 0s linear var(--lc-sys-duration-exit);
+    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility var(--lc-sys-duration-exit) linear;
   }
 }
 

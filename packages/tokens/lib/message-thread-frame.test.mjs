@@ -118,14 +118,17 @@ test('rayons de la carte, de la carte de chiffres et des bulles : un thème peut
   assert.equal(run('check', { card: { radius: token('16px', 'dimension') }, 'kpi-card': { radius: token('16px', 'dimension') }, 'message-thread': { 'bubble-radius': token('16px', 'dimension') } }).status, 0);
 });
 
-test('foot-safe-area-overlap : un thème peut le régler, une valeur hors grammaire est refusée', () => {
-  assert.equal(run('check', { 'message-thread': { 'foot-safe-area-overlap': token('16px', 'dimension') } }).status, 0);
-  assert.notEqual(run('check', { 'message-thread': { 'foot-safe-area-overlap': token('big', 'dimension') } }).status, 0);
+test('sys.safe-area.overlap : un thème peut le régler (une seule valeur pour la barre d\'onglets et le pied du fil), une valeur hors grammaire est refusée', () => {
+  const sys = (value) => ({ sys: { 'safe-area': { overlap: token(value, 'dimension') } } });
+  const built = run('build', sys('16px'));
+  assert.equal(built.status, 0, built.stderr);
+  assert.match(built.css, /--lc-sys-safe-area-overlap:\s*16px;/);
+  assert.notEqual(run('check', sys('big')).status, 0);
 });
 
-test('tabbar.safe-area-overlap : un thème peut le régler, une valeur hors grammaire est refusée', () => {
-  assert.equal(run('check', { tabbar: { 'safe-area-overlap': token('16px', 'dimension') } }).status, 0);
-  assert.notEqual(run('check', { tabbar: { 'safe-area-overlap': token('big', 'dimension') } }).status, 0);
+test('les jetons de composant des zones sûres n\'existent plus : tabbar.safe-area-overlap, message-thread.foot-safe-area-overlap', () => {
+  const data = readFileSync(path.join(PACKAGE_ROOT, 'theme', 'data.generated.js'), 'utf8');
+  assert.doesNotMatch(data, /tabbar-safe-area-overlap|foot-safe-area-overlap/);
 });
 
 test('composants : les jetons du pied et de la saisie sont lus avec le repli du rendu actuel', () => {

@@ -33,7 +33,8 @@ test('pied flottant : un seul écart réglable (foot-offset), même valeur pour 
   assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /var\(--_foot-size, 0px\) \+ var\(--_foot-offset\) \+ var\(--lc-sys-space-section\)/);
 });
 
-test('pied flottant : part de la zone sûre qu\'il recouvre réglable (foot-safe-area-overlap), défaut 0, jamais négative, même valeur pour le journal', () => {
-  assert.match(thread, /--_foot-safe:\s*max\(0px, calc\(env\(safe-area-inset-bottom, 0px\) - var\(--lc-message-thread-foot-safe-area-overlap, 0px\)\)\);/);
+test('pied flottant : zone sûre lue dans la variable commune (--lc-sys-safe-bottom, calculée une fois), même valeur pour le journal', () => {
+  assert.match(thread, /--_foot-safe:\s*var\(--lc-sys-safe-bottom, 0px\);/);
+  assert.doesNotMatch(thread, /safe-area-inset-bottom/);
   assert.match(rule(thread, ':host(.lc-message-thread--floating) .lc-message-thread__inner'), /var\(--_foot-offset\) \+ var\(--lc-sys-space-section\) \+ var\(--_foot-safe\)/);
 });
