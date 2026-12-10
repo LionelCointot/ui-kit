@@ -47,7 +47,7 @@
       "$type": "dimension"
     },
     "bubble-gap": {
-      "$value": "{sys.space.1}",
+      "$value": "{sys.space.2}",
       "$type": "dimension"
     },
     "bubble-max-width": {

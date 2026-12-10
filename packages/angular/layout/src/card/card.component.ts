@@ -44,7 +44,7 @@ import { LcCardLinkDirective } from './card-link.directive';
 })
 export class LcCardComponent {
   readonly elevation = input<0 | 1 | 2>(1);
-  readonly padding = input<LcSpace>('5');
+  readonly padding = input<LcSpace>('6');
   readonly collapsible = input(false, { transform: booleanAttribute });
   readonly expanded = model(true);
   protected readonly link = contentChild(LcCardLinkDirective);

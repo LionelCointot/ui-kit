@@ -27,7 +27,7 @@
 }
 
 :host(.lc-badge--large) {
-  padding-inline: var(--lc-sys-space-3);
+  padding-inline: var(--lc-sys-space-4);
   font-size: var(--lc-sys-font-size-sm);
 }
 

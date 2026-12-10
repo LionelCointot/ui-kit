@@ -6,8 +6,8 @@
 
   display: flex;
   align-items: flex-start;
-  gap: var(--lc-sys-space-3);
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  gap: var(--lc-sys-space-tight);
+  padding: var(--lc-sys-space-default);
   border: var(--lc-sys-border-width-thin) solid color-mix(in srgb, var(--_accent) 40%, transparent);
   border-inline-start: calc(var(--lc-sys-border-width-thick) * 2) solid var(--_accent);
   border-radius: var(--lc-alert-radius, var(--lc-sys-radius-md));

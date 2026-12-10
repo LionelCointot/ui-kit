@@ -12,7 +12,7 @@ const PANEL_STYLE = 'min-block-size:8rem;border:1px solid var(--lc-sys-color-bor
   selector: 'lc-swipe-panels-segmented-demo',
   imports: [LcSegmentedControlComponent, LcSwipePanelsComponent, LcSwipePanelDirective],
   template: `
-    <div style="inline-size:360px;max-inline-size:100%;display:grid;gap:var(--lc-sys-space-3)">
+    <div style="inline-size:360px;max-inline-size:100%;display:grid;gap:var(--lc-sys-space-default)">
       <lc-segmented-control ariaLabel="View" fullWidth [options]="views" [value]="index()" [indicatorProgress]="strip.progress()" (valueChange)="index.set($event ?? 0)" />
       <lc-swipe-panels #strip [(activeIndex)]="index">
         <section lcSwipePanel><div style="${PANEL_STYLE}">Messages panel</div></section>
@@ -32,7 +32,7 @@ class SegmentedDemoComponent {
   selector: 'lc-swipe-panels-nested-demo',
   imports: [LcSegmentedControlComponent, LcSwipePanelsComponent, LcSwipePanelDirective, LcTabsComponent, LcTabComponent],
   template: `
-    <div style="inline-size:360px;max-inline-size:100%;block-size:20rem;display:flex;flex-direction:column;gap:var(--lc-sys-space-3)">
+    <div style="inline-size:360px;max-inline-size:100%;block-size:20rem;display:flex;flex-direction:column;gap:var(--lc-sys-space-default)">
       <lc-segmented-control ariaLabel="Section" fullWidth [options]="sections" [value]="index()" [indicatorProgress]="strip.progress()" (valueChange)="index.set($event ?? 0)" />
       <lc-swipe-panels #strip [(activeIndex)]="index" style="flex:1">
         <section lcSwipePanel aria-label="Conversation"><div style="${PANEL_STYLE}">Conversation</div></section>

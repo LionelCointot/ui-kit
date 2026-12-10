@@ -9,8 +9,8 @@
   --_indicator-radius: var(--lc-tabbar-indicator-radius);
 
   position: fixed;
-  inset-inline: var(--lc-sys-space-3);
-  inset-block-end: calc(var(--lc-sys-space-3) + env(safe-area-inset-bottom));
+  inset-inline: var(--lc-sys-space-default);
+  inset-block-end: calc(var(--lc-sys-space-default) + env(safe-area-inset-bottom));
   /* Au-dessus de la bande du geste de retour (`.lc-shell__edge`, même couche) : un appui sur la barre n'est jamais pris pour un geste. */
   z-index: calc(var(--lc-sys-z-sticky) + 1);
   display: none;
@@ -35,7 +35,7 @@
 
 /* Route `lcTabbar: 'hidden'` : sortie vers le bas (hauteur, marge et zone sûre, comme `--lc-shell-tabbar-space`), puis invisible pour le lecteur d'écran. */
 :host(.lc-app-tabbar--away) .lc-tabbar {
-  translate: 0 calc(var(--lc-tabbar-height) + var(--lc-sys-space-3) + env(safe-area-inset-bottom));
+  translate: 0 calc(var(--lc-tabbar-height) + var(--lc-sys-space-default) + env(safe-area-inset-bottom));
   visibility: hidden;
 }
 

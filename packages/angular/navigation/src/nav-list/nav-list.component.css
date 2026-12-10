@@ -32,10 +32,10 @@
 }
 
 .lc-nav-list__back {
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   inline-size: 100%;
   min-block-size: var(--lc-sys-control-height-md);
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-default);
   font-weight: var(--lc-sys-font-weight-semibold);
   text-align: start;
 }
@@ -66,7 +66,7 @@
   /* La flèche est à la même place que celle d'une ligne sans adresse : fin de la ligne moins son remplissage. */
   justify-content: flex-end;
   inline-size: var(--lc-sys-control-height-md);
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-default);
 }
 
 .lc-nav-list__sub-list > li:has(> .lc-nav-sub-item__enter) > .lc-nav-sub-item {

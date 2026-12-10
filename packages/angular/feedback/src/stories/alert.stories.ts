@@ -34,7 +34,7 @@ export const Playground: Story = {
 export const Kinds: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="display:grid;gap:var(--lc-sys-space-3);max-width:36rem">
+    template: `<div style="display:grid;gap:var(--lc-sys-space-default);max-width:36rem">
       <lc-alert kind="info">Une nouvelle version est disponible.</lc-alert>
       <lc-alert kind="success">Le document a été enregistré.</lc-alert>
       <lc-alert kind="warning">L'espace de stockage est presque plein.</lc-alert>
@@ -56,7 +56,7 @@ export const LiveInsertion: Story = {
   parameters: fixedExample,
   render: () => ({
     props: { shown: false },
-    template: `<div style="display:grid;gap:var(--lc-sys-space-3);max-width:36rem">
+    template: `<div style="display:grid;gap:var(--lc-sys-space-default);max-width:36rem">
       <div><button lcButton (click)="shown = !shown">{{ shown ? 'Masquer' : 'Afficher' }} l'alerte</button></div>
       @if (shown) { <lc-alert kind="error" title="Échec de l'envoi" [live]="true">Réessayez dans quelques instants.</lc-alert> }</div>`,
   }),

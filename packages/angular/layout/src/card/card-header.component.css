@@ -2,8 +2,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--lc-sys-space-3);
-  padding: var(--_padding, var(--lc-sys-space-5)) var(--_chevron-room, var(--_padding, var(--lc-sys-space-5))) 0 var(--_padding, var(--lc-sys-space-5));
+  gap: var(--lc-sys-space-tight);
+  padding: var(--_padding, var(--lc-sys-space-6)) var(--_chevron-room, var(--_padding, var(--lc-sys-space-6))) 0 var(--_padding, var(--lc-sys-space-6));
 }
 
 .lc-card-header__text {

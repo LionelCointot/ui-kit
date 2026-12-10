@@ -18,9 +18,9 @@ const ROWS: Record<string, readonly string[]> = {
   imports: [LcTabsComponent, LcTabComponent, LcSegmentedControlComponent, LcButtonComponent, LcRevealDirective, LcStaggerDirective, StoryMotionNoticeComponent],
   styles: `
     .lc-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--lc-sys-space-6); }
-    .lc-demo__list { margin: var(--lc-sys-space-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--lc-sys-space-2); min-block-size: 9rem; align-content: start; }
-    .lc-demo__row { padding: var(--lc-sys-space-2) var(--lc-sys-space-3); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); }
-    h3 { display: flex; align-items: center; gap: var(--lc-sys-space-3); }
+    .lc-demo__list { margin: var(--lc-sys-space-default) 0 0; padding: 0; list-style: none; display: grid; gap: var(--lc-sys-space-2); min-block-size: 9rem; align-content: start; }
+    .lc-demo__row { padding: var(--lc-sys-space-tight) var(--lc-sys-space-default); border-radius: var(--lc-sys-radius-md); background: var(--lc-sys-color-surface-sunken); }
+    h3 { display: flex; align-items: center; gap: var(--lc-sys-space-tight); }
   `,
   template: `
     <lc-story-motion-notice />

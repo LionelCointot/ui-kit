@@ -70,15 +70,17 @@
 }
 
 :host(.lc-message-thread--floating) .lc-message-thread__inner {
-  padding-block-end: calc(var(--_foot-size, 0px) + var(--lc-message-thread-thread-padding, var(--lc-sys-space-4)) * 2);
+  padding-block-end: calc(var(--_foot-size, 0px) + var(--lc-message-thread-thread-padding, var(--lc-sys-space-default)) + var(--lc-sys-space-section));
 }
 
 :host(.lc-message-thread--floating) .lc-message-thread__foot {
   position: absolute;
   inset-inline: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
   inset-block-end: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
+  /* Marge uniforme et serrée autour de la boîte de saisie ; le rayon du pied est celui de la boîte plus cette marge, pour que les deux coins restent concentriques. */
+  padding: var(--lc-sys-space-tight);
   border: 0;
-  border-radius: var(--lc-message-composer-radius, var(--lc-sys-radius-lg));
+  border-radius: calc(var(--lc-message-composer-radius, var(--lc-sys-radius-lg)) + var(--lc-sys-space-tight));
   background-color: var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface));
 }
 
@@ -97,6 +99,11 @@
   box-sizing: border-box;
   min-block-size: 100%;
   padding: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
+}
+
+/* 32 px (`section`) entre le dernier message et la zone de saisie projetée. */
+:host(:not(.lc-message-thread--floating)) .lc-message-thread__log:has(+ .lc-message-thread__foot:not(:empty)) .lc-message-thread__inner {
+  padding-block-end: var(--lc-sys-space-section);
 }
 
 .lc-message-thread__sentinel {
@@ -140,7 +147,7 @@
 }
 
 .lc-message-thread__day span {
-  padding: var(--lc-sys-space-1) var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-1) var(--lc-sys-space-default);
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-message-thread-day-background, var(--lc-sys-color-surface-sunken));
 }
@@ -200,7 +207,7 @@
 
 .lc-message-thread__action {
   min-block-size: var(--lc-sys-control-height-md);
-  padding-inline: var(--lc-sys-space-3);
+  padding-inline: var(--lc-sys-space-default);
   border: 0;
   background: none;
   color: var(--lc-sys-color-primary);
@@ -250,7 +257,7 @@
 .lc-message-thread__column {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-message-thread-bubble-gap, var(--lc-sys-space-1));
+  gap: var(--lc-message-thread-bubble-gap, var(--lc-sys-space-tight));
   min-inline-size: 0;
   max-inline-size: min(100%, var(--lc-message-thread-bubble-max-width));
 }
@@ -315,7 +322,7 @@
 
   box-sizing: border-box;
   max-inline-size: 100%;
-  padding: var(--lc-message-thread-bubble-padding-block, var(--lc-sys-space-2)) var(--lc-message-thread-bubble-padding-inline, var(--lc-sys-space-3));
+  padding: var(--lc-message-thread-bubble-padding-block, var(--lc-sys-space-2)) var(--lc-message-thread-bubble-padding-inline, var(--lc-sys-space-default));
   border: var(--lc-message-thread-bubble-border-width) var(--lc-message-thread-bubble-border-style) var(--lc-message-thread-bubble-border-color);
   border-radius: var(--_radius);
   background: var(--lc-message-thread-bubble-background, var(--_bg));

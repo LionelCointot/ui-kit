@@ -2,7 +2,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vit
 import { fixedExample } from '@lc/storybook';
 import { LcStackComponent } from '@lionelcointot/ui-angular/layout';
 
-const BOX = 'padding:var(--lc-sys-space-3) var(--lc-sys-space-4);background:var(--lc-sys-color-surface-sunken);border:1px solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-md)';
+const BOX = 'padding:var(--lc-sys-space-tight) var(--lc-sys-space-default);background:var(--lc-sys-color-surface-sunken);border:1px solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-md)';
 
 /**
  * Flexible stack: lays its children out vertically or horizontally with a spacing from the design tokens.
@@ -16,7 +16,7 @@ const meta: Meta<LcStackComponent> = {
   args: { direction: 'horizontal', gap: '4', align: 'center', justify: 'start', wrap: false },
   argTypes: {
     direction: { control: 'inline-radio', options: ['vertical', 'horizontal'] },
-    gap: { control: 'select', options: ['0', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16'] },
+    gap: { control: 'select', options: ['0', '1', '2', '4', '6', '8', '12', '16'] },
     align: { control: 'select', options: [undefined, 'start', 'center', 'end', 'stretch', 'baseline'] },
     justify: { control: 'select', options: [undefined, 'start', 'center', 'end', 'between'] },
   },
@@ -47,7 +47,7 @@ export const Vertical: Story = {
   render: () => ({
     props: { box: BOX },
     template: `
-      <lc-stack gap="3" style="max-width:20rem">
+      <lc-stack gap="2" style="max-width:20rem">
         <div [style]="box">Nom du projet</div>
         <div [style]="box">Description</div>
         <div [style]="box">Équipe</div>

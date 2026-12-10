@@ -1,4 +1,7 @@
 :host {
+  /* Zone de la pastille en cours : une taille, pas un écart, donc hors grille d'espacement. */
+  --_marker-size: 40px;
+
   display: block;
   color: var(--lc-sys-color-on-surface);
 }
@@ -65,8 +68,8 @@ button.lc-stepper__step:focus-visible {
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: var(--lc-sys-space-10);
-  block-size: var(--lc-sys-space-10);
+  inline-size: var(--_marker-size);
+  block-size: var(--_marker-size);
 }
 
 .lc-stepper__badge {
@@ -103,8 +106,8 @@ button.lc-stepper__step:focus-visible {
 }
 
 .lc-stepper__item--current .lc-stepper__badge {
-  inline-size: var(--lc-sys-space-10);
-  block-size: var(--lc-sys-space-10);
+  inline-size: var(--_marker-size);
+  block-size: var(--_marker-size);
   border-color: var(--lc-stepper-current-background, var(--lc-sys-color-primary));
   background: var(--lc-stepper-current-background, var(--lc-sys-color-primary));
   color: var(--lc-sys-color-on-primary);
@@ -173,7 +176,7 @@ button.lc-stepper__step:focus-visible {
 /* Piste : trait de 2 px derrière les pastilles, de la première à la dernière, en un segment par intervalle ; le segment parcouru est rempli. */
 .lc-stepper__rail {
   position: absolute;
-  inset-block-start: calc(var(--lc-sys-space-10) / 2 - var(--lc-sys-border-width-thick) / 2);
+  inset-block-start: calc(var(--_marker-size) / 2 - var(--lc-sys-border-width-thick) / 2);
   inset-inline: calc(100% / (2 * var(--lc-stepper-count)));
   display: flex;
   block-size: var(--lc-sys-border-width-thick);
@@ -257,7 +260,7 @@ button.lc-stepper__step:focus-visible {
 
 :host(.lc-stepper--vertical) .lc-stepper__step {
   flex-direction: row;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-default);
   text-align: start;
 }
 
@@ -268,7 +271,7 @@ button.lc-stepper__step:focus-visible {
 :host(.lc-stepper--vertical) .lc-stepper__rail {
   inset-block: calc(100% / (2 * var(--lc-stepper-count)));
   inset-inline: auto;
-  inset-inline-start: calc(var(--lc-sys-space-10) / 2 - var(--lc-sys-border-width-thick) / 2);
+  inset-inline-start: calc(var(--_marker-size) / 2 - var(--lc-sys-border-width-thick) / 2);
   flex-direction: column;
   inline-size: var(--lc-sys-border-width-thick);
   block-size: auto;
@@ -298,14 +301,14 @@ button.lc-stepper__step:focus-visible {
   --_item: block;
   --_bare: none;
   --_item-border: var(--lc-sys-border-width-thin);
-  --_item-padding: var(--lc-sys-space-3) 0;
+  --_item-padding: var(--lc-sys-space-default) 0;
   --_connector: none;
   --_marker-height: 0px;
 }
 
 @container (min-width: 900px) {
   :host(.lc-stepper--rail:not(.lc-stepper--compact)) {
-    --_marker-height: var(--lc-sys-space-10);
+    --_marker-height: var(--_marker-size);
     --_head: none;
     --_collapsed: block;
     --_marker: flex;
@@ -318,7 +321,7 @@ button.lc-stepper__step:focus-visible {
 }
 
 :host(.lc-stepper--rail.lc-stepper--full) {
-  --_marker-height: var(--lc-sys-space-10);
+  --_marker-height: var(--_marker-size);
   --_head: none;
   --_collapsed: block;
   --_marker: flex;
@@ -385,8 +388,8 @@ button.lc-stepper__step:focus-visible {
 
 :host(.lc-stepper--rail) .lc-stepper__item {
   display: var(--_item, block);
-  grid-template-columns: var(--lc-sys-space-10) minmax(0, 1fr);
-  column-gap: var(--lc-sys-space-3);
+  grid-template-columns: var(--_marker-size) minmax(0, 1fr);
+  column-gap: var(--lc-sys-space-default);
   padding: var(--_item-padding);
   border-block-end: var(--_item-border) solid var(--lc-sys-color-border);
   text-align: start;
@@ -405,8 +408,8 @@ button.lc-stepper__step:focus-visible {
   content: '';
   display: var(--_connector, none);
   position: absolute;
-  inset-block: var(--lc-sys-space-10) 0;
-  inset-inline-start: calc(var(--lc-sys-space-10) / 2 - var(--lc-sys-border-width-thick) / 2);
+  inset-block: var(--_marker-size) 0;
+  inset-inline-start: calc(var(--_marker-size) / 2 - var(--lc-sys-border-width-thick) / 2);
   inline-size: var(--lc-sys-border-width-thick);
   background: var(--lc-stepper-track, var(--lc-sys-color-border));
 }
@@ -443,7 +446,7 @@ button.lc-stepper__step:focus-visible {
 .lc-stepper__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--lc-sys-space-1) var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-1) var(--lc-sys-space-default);
   margin-block-start: var(--lc-sys-space-1);
 }
 

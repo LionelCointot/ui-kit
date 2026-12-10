@@ -73,7 +73,7 @@ export const ByKind: Story = {
   parameters: fixedExample,
   render: () => ({
     props: { kinds: KINDS },
-    template: `<div style="display:flex;gap:var(--lc-sys-space-3);flex-wrap:wrap;align-items:center">
+    template: `<div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap;align-items:center">
       @for (item of kinds; track item.kind) { <lc-badge [status]="item.kind">{{ item.label }}</lc-badge> }</div>`,
   }),
 };
@@ -83,9 +83,9 @@ export const Sizes: Story = {
   parameters: fixedExample,
   render: () => ({
     props: { kinds: KINDS },
-    template: `<div style="display:grid;gap:var(--lc-sys-space-3)">
+    template: `<div style="display:grid;gap:var(--lc-sys-space-default)">
       @for (size of ['small', 'medium', 'large']; track size) {
-        <div style="display:flex;gap:var(--lc-sys-space-3);flex-wrap:wrap;align-items:center">
+        <div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap;align-items:center">
           @for (item of kinds; track item.kind) { <lc-badge [status]="item.kind" [size]="size">{{ item.label }}</lc-badge> }
         </div>
       }</div>`,
@@ -96,7 +96,7 @@ export const Sizes: Story = {
 export const CustomIcon: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="display:flex;gap:var(--lc-sys-space-3);flex-wrap:wrap">
+    template: `<div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap">
       <lc-badge status="highlight" icon="refresh-cw">Synchronisation</lc-badge>
       <lc-badge status="neutral" icon="git-branch">Branche principale</lc-badge></div>`,
   }),
@@ -131,10 +131,10 @@ export const HighlightRole: Story = {
   parameters: fixedExample,
   render: () => ({
     props: { fills: ['solid', 'flat', 'outline'] },
-    template: `<div style="display:grid;gap:var(--lc-sys-space-3)">
-      <div style="display:flex;gap:var(--lc-sys-space-3);flex-wrap:wrap;align-items:center">
+    template: `<div style="display:grid;gap:var(--lc-sys-space-default)">
+      <div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap;align-items:center">
         @for (fill of fills; track fill) { <lc-badge themeColor="highlight" [fillMode]="fill">Nouveau</lc-badge> }</div>
-      <div style="display:flex;gap:var(--lc-sys-space-3);flex-wrap:wrap;align-items:center">
+      <div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap;align-items:center">
         @for (fill of fills; track fill) { <button lcButton themeColor="highlight" [fillMode]="fill">Action</button> }</div></div>`,
   }),
 };

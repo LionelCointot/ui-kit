@@ -51,10 +51,10 @@ const meta: Meta<LcCardComponent> = {
   decorators: [moduleMetadata({
     imports: [LcCardComponent, LcCardHeaderComponent, LcCardLinkDirective, LcGridComponent, LcGridItemComponent, LcButtonComponent, CardAnimationDemoComponent],
   })],
-  args: { elevation: 1, padding: '5', collapsible: false, expanded: true },
+  args: { elevation: 1, padding: '6', collapsible: false, expanded: true },
   argTypes: {
     elevation: { control: 'inline-radio', options: [0, 1, 2] },
-    padding: { control: 'select', options: ['0', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16'] },
+    padding: { control: 'select', options: ['0', '1', '2', '4', '6', '8', '12', '16'] },
   },
 };
 export default meta;

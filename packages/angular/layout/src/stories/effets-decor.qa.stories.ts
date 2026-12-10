@@ -66,7 +66,7 @@ class QaDialogBodyComponent {}
         <lc-radio-group legend="Choix">
           <lc-choice-card data-qa="choice-card" title="Option" description="Description."><input type="radio" lcRadio value="a" checked /></lc-choice-card>
         </lc-radio-group>
-        <section data-qa="openers" style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-3);align-items:center">
+        <section data-qa="openers" style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-tight);align-items:center">
           <button lcButton type="button" data-qa="open-dialog" (click)="openDialog('center')">Dialogue</button>
           <button lcButton type="button" data-qa="open-drawer" (click)="openDialog('end')">Tiroir</button>
           <button lcButton type="button" data-qa="open-menu" [lcMenuTriggerFor]="menu">Menu</button>
@@ -79,7 +79,7 @@ class QaDialogBodyComponent {}
           <button lcButton type="button" data-qa="tooltip-trigger" lcTooltip="Dupliquer">Info-bulle</button>
           <lc-form-field label="Date"><lc-date-input data-qa="date-input" /></lc-form-field>
         </section>
-        <section data-qa="always-full" style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-3);align-items:center">
+        <section data-qa="always-full" style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-tight);align-items:center">
           <button lcButton themeColor="primary" type="button" data-qa="button-primary">Principal</button>
           <button lcButton themeColor="primary" type="button" data-qa="button-primary-toggle" [pressed]="toggled()" (click)="toggled.set(!toggled())">Bascule</button>
           <button lcButton themeColor="primary" fillMode="outline" type="button" data-qa="button-primary-outline">Contour</button>

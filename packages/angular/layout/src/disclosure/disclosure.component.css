@@ -84,7 +84,7 @@
 /* La hauteur animée vient de `collapse.css` (partagée avec `lc-card`) ; le padding est porté par le petit-enfant. */
 .lc-disclosure__region-body {
   padding-inline: var(--lc-sys-space-2);
-  padding-block-end: var(--lc-sys-space-3);
+  padding-block-end: var(--lc-sys-space-default);
 }
 
 @media (prefers-reduced-motion: reduce) {

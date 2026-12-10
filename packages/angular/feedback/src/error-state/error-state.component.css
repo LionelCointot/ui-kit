@@ -9,7 +9,8 @@
 }
 
 .lc-error-state__icon {
-  --lc-icon-size: var(--lc-sys-space-10);
+  /* Taille de l'icône, pas un écart : hors grille d'espacement. */
+  --lc-icon-size: 40px;
   margin-block-end: var(--lc-sys-space-2);
   color: var(--lc-sys-color-on-error-container);
 }
