@@ -27,7 +27,7 @@ const COLUMNS: readonly LcDataColumn<Row>[] = [
     id: 'urgent', header: 'Urgence', value: (row) => (row.urgent ? 'oui' : 'non'),
     filter: { type: 'single', options: [{ value: 'urgent', label: 'Urgentes', match: (row) => row.urgent }, { value: 'non', label: 'Non urgentes' }] },
   },
-  { id: 'open', header: 'Voir', cardOnly: true },
+  { id: 'open', header: 'Voir', show: 'cards' },
 ];
 
 @Component({
@@ -690,8 +690,8 @@ describe('LcDataTableComponent', () => {
       expect(cells[5].classList).toContain('lc-data-table__card-only');
     });
 
-    it('colonne tableOnly : gardée dans le tableau (étendue, filtres), marquée pour disparaître des cartes', async () => {
-      const columns: readonly LcDataColumn<Row>[] = [...COLUMNS, { id: 'wide', header: 'Large', value: (row) => row.city, tableOnly: true, filter: { type: 'multi' } }];
+    it('colonne `show` à `table` : gardée dans le tableau (étendue, filtres), marquée pour disparaître des cartes', async () => {
+      const columns: readonly LcDataColumn<Row>[] = [...COLUMNS, { id: 'wide', header: 'Large', value: (row) => row.city, show: 'table', filter: { type: 'multi' } }];
       await setup({ columns, narrow: true });
       const cells = [...el.querySelectorAll('tbody tr:first-child td')];
       expect(cells[6].classList).toContain('lc-data-table__table-only');

@@ -35,10 +35,12 @@ export type LcColumnFilter<T> =
 export interface LcDataColumn<T> extends LcColumnBase<T> {
   /** Largeur minimale d'une colonne sans `width` : sous la somme des largeurs, le tableau défile dans sa zone. */
   readonly minWidth?: string;
-  /** Colonne affichée seulement en cartes (sous 768 px), sans étiquette : pour une action (« Voir la demande »). */
-  readonly cardOnly?: boolean;
-  /** Colonne gardée dans le tableau (filtres, tri, pastilles) mais sans ligne dans la carte (sous 768 px) : pour une colonne que la carte résume ailleurs. */
-  readonly tableOnly?: boolean;
+  /**
+   * Où la colonne s'affiche. Absent : dans le tableau et dans les cartes (sous 768 px).
+   * `'cards'` : seulement en cartes, sans étiquette (une action, « Voir la demande »).
+   * `'table'` : gardée dans le tableau (filtres, tri, pastilles) mais sans ligne dans la carte, pour une colonne que la carte résume ailleurs.
+   */
+  readonly show?: 'table' | 'cards';
   /** Libellé court de la pastille (défaut `header`). */
   readonly chipLabel?: string;
   readonly filter?: LcColumnFilter<T>;

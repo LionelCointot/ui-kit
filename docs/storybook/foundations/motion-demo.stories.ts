@@ -168,7 +168,7 @@ class ListPageComponent {
     { id: 'domain', header: 'Domaine', width: '8rem', value: (task) => task.domain, filter: { type: 'multi' } },
     { id: 'status', header: 'Statut', width: '8rem', value: (task) => task.status, filter: { type: 'multi', format: (value) => STATUS[value as Status].label, order: ['progress', 'late', 'done'] } },
     { id: 'owner', header: 'Responsable', width: '8rem', sortable: true, value: (task) => task.owner, filter: { type: 'multi' } },
-    { id: 'actions', header: 'Actions', width: '4rem', cardOnly: false },
+    { id: 'actions', header: 'Actions', width: '4rem' },
   ];
 
   protected open(task: Task): void {

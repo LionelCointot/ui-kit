@@ -15,7 +15,7 @@ Les applications (premier consommateur : la file des demandes de copro-ticket) o
 ## 3. Hors périmètre (non-objectifs)
 - Onglets de vues enregistrées ; pagination ; regroupement et totaux (restent dans `lc-table`).
 - Sérialisation de la requête dans l'adresse (faite par l'application).
-- Colonne « Voir la demande » sur ordinateur : l'application met le lien dans une cellule (gabarit) ou une colonne `cardOnly`.
+- Colonne « Voir la demande » sur ordinateur : l'application met le lien dans une cellule (gabarit) ou une colonne `show: 'cards'`.
 
 ## 4. Utilisateurs et cas d'usage
 **Utilisateur principal** : développeur d'une application consommatrice ; utilisateur final : personnel qui trie une file de lignes (confirmé par la maquette validée).
@@ -50,7 +50,7 @@ interface LcDataColumn<T> {
   value?: (row: T) => unknown;            // texte par défaut, tri et filtres locaux
   format?: LcValueFormat; align?: 'start' | 'center' | 'end';
   width?: string; minWidth?: string;      // la colonne sans width prend le reste ; sous la somme, défilement dans la carte
-  cardOnly?: boolean; sortable?: boolean; chipLabel?: string;
+  show?: 'table' | 'cards'; sortable?: boolean; chipLabel?: string;
   filter?: LcColumnFilter<T>;
 }
 type LcColumnFilter<T> =
@@ -109,7 +109,7 @@ Direction : maquette validée (configurations a à j, notes comprises), avec la 
 - [ ] CA-11 : Menu : Échap ferme sans appliquer et rend le focus à l'entonnoir ; un clic extérieur ferme sans appliquer ; la liste de cases est un seul arrêt de tabulation ; Tab reste dans le menu ; flèches haut et bas, Début et Fin dans la liste de cases ; « Appliquer » ferme, rend le focus, émet `queryChange` et annonce « Filtre X appliqué. N résultats. ».
 - [ ] CA-12 : Ordinateur : ligne « N … sur total » et « Effacer les filtres » seulement si un filtre est actif ; « Effacer les filtres » vide les filtres, émet, met le focus sur le premier entonnoir et annonce le nombre.
 - [ ] CA-13 : `chips='auto'` : pastilles seulement sous 768 px ; `'always'` : aussi sur ordinateur (à la place de la ligne de résumé) ; `'never'` : jamais. Pastille = « Modifier le filtre X : résumé » (rouvre le panneau sur sa colonne, ou le menu sur ordinateur) + « Retirer le filtre X » (focus à la pastille suivante, sinon au bouton « Filtres »).
-- [ ] CA-14 : Sous 768 px : cartes (première colonne en titre, chaque autre valeur précédée de son libellé), colonnes `cardOnly` visibles seulement en cartes, bouton « Filtres (N) » (nom « Filtres, N actifs »), liste de tri.
+- [ ] CA-14 : Sous 768 px : cartes (première colonne en titre, chaque autre valeur précédée de son libellé), colonnes `show: 'cards'` visibles seulement en cartes, bouton « Filtres (N) » (nom « Filtres, N actifs »), liste de tri.
 - [ ] CA-15 : Panneau : dialogue modal plein écran, un dépliant (`aria-expanded`) par colonne filtrable avec résumé du choix ; mêmes corps que le menu ; rien n'est appliqué avant « Afficher N … », dont le nombre suit les choix et est annoncé ; Échap ou « Fermer sans appliquer » rendent le focus au bouton « Filtres ».
 - [ ] CA-16 : Tri : bouton dans l'en-tête, `aria-sort`, cycle croissant, décroissant, aucun ; émet `queryChange`.
 - [ ] CA-17 : Aucun résultat avec filtres : en-têtes conservés, état vide « Aucun résultat ne correspond à ces filtres » et « Effacer les filtres » ; erreur de `rows` : alerte et « Réessayer ».

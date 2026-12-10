@@ -71,7 +71,7 @@ const columns: LcDataColumn<Ticket>[] = [
   { id: 'mgr', header: 'Assignée à', width: '7.25rem', value: (row) => row.mgr, filter: { type: 'multi', format: (value) => value || 'Non assignée' } },
   { id: 'recv', header: 'Reçue le', chipLabel: 'Reçue', width: '7.75rem', sortable: true, value: (row) => localDateToIso(daysAgo(row.recv)),
     filter: { type: 'dateRange' } },
-  { id: 'open', header: 'Voir la demande', cardOnly: true },
+  { id: 'open', header: 'Voir la demande', show: 'cards' },
 ];
 
 /** Simulated server source: delay, and the `distinct` call of the "Assignée à" column fails on the first call (the second succeeds). */
@@ -435,11 +435,11 @@ export const Phone: Story = {
   render: () => ({ props: props(TICKETS, PHONE), template: template(fixedBindings()) }),
 };
 
-/** Under 768 px: "À faire" and "Assignée à" are `tableOnly`, so cards drop their rows; the "Assignée à" filter stays in the sheet (active here). */
+/** Under 768 px: "À faire" and "Assignée à" are `show: 'table'`, so cards drop their rows; the "Assignée à" filter stays in the sheet (active here). */
 export const PhoneTableOnly: Story = {
   parameters: fixedExample,
   render: () => ({
-    props: { ...props(TICKETS, query({ mgr: ['Marc Delorme'] })), columns: columns.map((c) => (c.id === 'todo' || c.id === 'mgr' ? { ...c, tableOnly: true } : c)) },
+    props: { ...props(TICKETS, query({ mgr: ['Marc Delorme'] })), columns: columns.map((c) => (c.id === 'todo' || c.id === 'mgr' ? { ...c, show: 'table' as const } : c)) },
     template: template(fixedBindings()),
   }),
 };
