@@ -1,6 +1,6 @@
 import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { provideLcInputModality } from './input-modality';
-import { LC_LABELS,LC_LABELS_FR, LcLabels } from './labels';
+import { LC_LABELS, LC_LABELS_FR, LcLabels } from './labels';
 import { LC_DEFAULTS, LC_LOCALE, LC_THEME_NAMES, LcThemeNames } from './options';
 import { LcDefaults } from './types';
 

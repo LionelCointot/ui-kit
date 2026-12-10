@@ -55,3 +55,30 @@ test('au toucher seulement, champs de texte et cadres de champ perdent aussi leu
 test('provideLcUiKit pose la modalité (sans lui, :focus-visible du navigateur reste seul)', () => {
   assert.match(readFileSync(join(lib, 'src/lib/core/provide-ui-kit.ts'), 'utf8'), /provideLcInputModality\(\)/);
 });
+
+// Listes recopiées : `:read-write` ne les remplace pas (il retirerait le contour d'un champ en lecture seule), donc les copies sont comparées.
+const balanced = (text, from) => { let depth = 0; for (let i = from; i < text.length; i++) { if (text[i] === '(') depth++; else if (text[i] === ')' && --depth === 0) return text.slice(from, i + 1); } return ''; };
+const types = (text) => [...text.matchAll(/\[type='([a-z]+)'\]/g)].map((m) => m[1]).sort().join(',');
+
+test('types de champs de texte : les quatre copies (TEXT_ENTRY et trois dans ui-angular.css) excluent les mêmes types', () => {
+  const css = strip(globalCss);
+  const copies = [...css.matchAll(/input:not\(/g)].map((m) => balanced(css, m.index + 'input:not'.length));
+  const ts = readFileSync(join(lib, 'src/lib/core/input-modality.ts'), 'utf8');
+  const entry = /const TEXT_ENTRY = "([^"]+)"/.exec(ts)?.[1];
+  assert.ok(entry, 'TEXT_ENTRY introuvable');
+  assert.equal(copies.length, 3, 'trois copies attendues dans ui-angular.css');
+  for (const copy of copies) assert.equal(types(copy), types(entry), `copie différente : ${copy.slice(0, 60)}…`);
+  assert.ok(types(entry).split(',').length >= 9);
+});
+
+test('cadres de champ : les deux listes de la règle globale nomment les mêmes éléments', () => {
+  const lists = [...strip(globalCss).matchAll(/:is\((lc-password-input[^)]*)\)/g)].map((m) => m[1].split(',').map((s) => s.trim()).sort().join(','));
+  assert.equal(lists.length, 2);
+  assert.equal(lists[0], lists[1]);
+});
+
+test('le détecteur d\'info-bulle lit LC_MODALITY_ATTRIBUTE, pas le nom en dur', () => {
+  const tip = readFileSync(join(lib, 'overlay/src/tooltip/tooltip.directive.ts'), 'utf8');
+  assert.match(tip, /LC_MODALITY_ATTRIBUTE/);
+  assert.doesNotMatch(tip, /lcModality|data-lc-modality/);
+});

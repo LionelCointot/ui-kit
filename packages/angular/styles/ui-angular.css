@@ -1600,6 +1600,10 @@ lc-form-field [lcSuffix] {
  * seul ne suffit pas : le cadre d'un champ (`:focus-within`) garde son contour tant que le focus est sur la zone de saisie, pas sur un
  * bouton du cadre (œil du mot de passe, calendrier, envoi). Les contours posés sur un descendant (piste de l'interrupteur) ou un parent
  * (carte de choix, pastille d'icône, cadres) sont nommés ici : `:focus-visible` seul ne les atteint pas.
+ * `outline: none !important` : les contours sont posés par les feuilles encapsulées des composants (`:host(:focus-visible)`, `[_ngcontent]`), de spécificité
+ * et d'ordre imprévisibles ; sans `!important` cette règle globale ne les atteindrait pas. La liste des types de champs de texte est écrite quatre fois
+ * (ici trois fois, `TEXT_ENTRY` de `input-modality.ts`) et celle des cadres de champ deux fois : `tools/qa/focus-modality.static.test.mjs` compare les copies.
+ * `:read-write` ne remplace pas ces listes : il retirerait aussi le contour d'un champ en lecture seule, qui garde le sien.
  */
 :root:is([data-lc-modality='mouse'], [data-lc-modality='touch'])
   :is(
@@ -1644,7 +1648,8 @@ lc-form-field [lcSuffix] {
   outline: none !important;
 }
 
-/* Au doigt, un champ de texte n'a pas de contour non plus : le curseur et le clavier du téléphone disent où l'on écrit (Messages d'iOS) ; la souris garde le sien. L'état invalide (bordure) reste. */
+/* Au doigt, un champ de texte n'a pas de contour non plus : le curseur et le clavier du téléphone disent où l'on écrit (Messages d'iOS) ; la souris garde le sien. L'état invalide (bordure) reste.
+   `!important` : même raison que la règle ci-dessus. */
 :root[data-lc-modality='touch']
   :is(
     textarea:focus-visible,

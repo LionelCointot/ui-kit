@@ -1,7 +1,7 @@
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { ChangeDetectionStrategy, Component, ComponentRef, DestroyRef, Directive, effect, ElementRef, inject, input, signal } from '@angular/core';
-import { lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_MODALITY_ATTRIBUTE, lcUniqueId } from '@lionelcointot/ui-angular';
 import { positionsFor } from './tooltip-positions';
 
 const SHOW_DELAY_MS = 500;
@@ -80,7 +80,7 @@ export class LcTooltipDirective {
 
   protected scheduleShow(): void {
     // Au toucher, l'appui fait naître un `mouseenter` de compatibilité et la bulle resterait sur le texte tapé ensuite (aucun `mouseleave` ne la ferme) : pas de bulle, et celle qui est ouverte se ferme.
-    if (document.documentElement.dataset['lcModality'] === 'touch') return this.hide();
+    if (document.documentElement.getAttribute(LC_MODALITY_ATTRIBUTE) === 'touch') return this.hide();
     if (this.overlayRef) return this.cancelTimer(); // retour sur le déclencheur pendant le délai de grâce
     if (this.timer || !this.lcTooltip()) return;
     this.timer = setTimeout(() => {
