@@ -92,7 +92,8 @@
 
   padding: var(--_foot-padding);
   border: 0;
-  border-radius: calc(var(--lc-message-composer-radius, var(--lc-sys-radius-lg)) + var(--_foot-padding));
+  /* Rayon de la boîte (borné à la moitié d'une ligne, comme dans `lc-message-composer`) plus la marge. */
+  border-radius: calc(min(var(--lc-message-composer-radius, var(--lc-sys-radius-lg)), calc(var(--lc-sys-control-height-md) / 2 + var(--lc-sys-space-1) + var(--lc-message-composer-border-width, var(--lc-sys-border-width-thin)))) + var(--_foot-padding));
   background-color: var(--_foot-fill);
 }
 

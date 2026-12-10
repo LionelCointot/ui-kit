@@ -25,7 +25,8 @@
   border-width: var(--lc-message-composer-border-width, var(--lc-sys-border-width-thin));
   border-style: var(--lc-message-composer-border-style, solid);
   border-color: var(--lc-message-composer-border-color, var(--lc-sys-color-border-strong));
-  border-radius: var(--lc-message-composer-radius, var(--lc-sys-radius-lg));
+  /* Rayon borné à la moitié de la hauteur d'une ligne (bouton + cadre) : un thème « plein » (9999px) donne une pilule sur une ligne et, quand la boîte grandit, des coins constants que les boutons du bas épousent au lieu de sortir d'un ovale. */
+  border-radius: min(var(--lc-message-composer-radius, var(--lc-sys-radius-lg)), calc(var(--lc-sys-control-height-md) / 2 + var(--lc-sys-space-1) + var(--lc-message-composer-border-width, var(--lc-sys-border-width-thin))));
   background-color: var(--lc-message-composer-background, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-message-composer-shadow, none);
   color: var(--lc-sys-color-on-surface);

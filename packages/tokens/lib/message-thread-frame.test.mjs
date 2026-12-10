@@ -108,7 +108,7 @@ test('composants : les jetons du pied et de la saisie sont lus avec le repli du 
   assert.match(thread, /--_foot-padding: var\(--lc-message-thread-foot-padding, var\(--lc-sys-space-tight\)\)/);
   assert.match(thread, /--_foot-fill: var\(--lc-message-thread-foot-background, var\(--lc-sys-material-chrome-bar-fill/);
   assert.match(thread, /--_foot-backdrop: var\(--lc-message-thread-foot-backdrop, var\(--lc-sys-material-chrome-backdrop/);
-  assert.match(thread, /calc\(var\(--lc-message-composer-radius, var\(--lc-sys-radius-lg\)\) \+ var\(--_foot-padding\)\)/);
+  assert.match(thread, /calc\(min\(var\(--lc-message-composer-radius, var\(--lc-sys-radius-lg\)\), [^;]*\) \+ var\(--_foot-padding\)\)/);
   assert.match(css('forms/src/message-composer/message-composer.component.css'), /box-shadow: var\(--lc-message-composer-shadow, none\)/);
   assert.match(css('styles/ui-angular.css'), /backdrop-filter: var\(--lc-message-composer-backdrop, none\)/);
 });
