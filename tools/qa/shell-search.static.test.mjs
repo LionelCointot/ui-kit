@@ -28,3 +28,25 @@ test('aucune durée ni courbe en dur : celles du kit', () => {
   assert.doesNotMatch(css, /\bease|cubic-bezier|[1-9]\d*m?s\s/);
   assert.match(css, /var\(--lc-sys-duration-enter\)/);
 });
+
+test('la règle de transition de l\'en-tête exige un `lc-shell-search` dans la barre (téléphone sans recherche : transitions des boutons intactes)', () => {
+  const rules = [...global.matchAll(/([^{}]*)\{\s*transition:[^}]*\}/g)].map((m) => m[1]).filter((selector) => /lc-shell__header/.test(selector));
+  assert.ok(rules.length >= 1);
+  for (const selector of rules) assert.match(selector, /:has\(\.lc-shell-search\)|:has\(\.lc-shell-search--open\)/, selector);
+  assert.doesNotMatch(global, /(^|\n)\s*\.lc-shell__header > button,/);
+});
+
+test('la liste des transitions d\'un bouton est écrite une fois (`--lc-button-transition`) et relue ailleurs', () => {
+  const button = read('packages/angular/src/lib/button/button.component.css');
+  assert.match(button, /--lc-button-transition:/);
+  assert.match(global, /var\(--lc-button-transition/);
+  assert.match(css, /var\(--lc-button-transition\)/);
+  assert.doesNotMatch(global + css, /--lc-button-press-duration/);
+});
+
+test('API réduite à `open` : ni `label` ni `cancel`, libellés du kit', () => {
+  const ts = read('packages/angular/layout/src/app-shell/shell-search.component.ts');
+  assert.doesNotMatch(ts, /input<|input\(/);
+  assert.match(ts, /labels\.search/);
+  assert.match(ts, /labels\.cancel/);
+});

@@ -4,12 +4,10 @@ import { LcShellSearchComponent } from './shell-search.component';
 
 @Component({
   imports: [LcShellSearchComponent],
-  template: `<lc-shell-search [(open)]="open" [cancel]="cancel()" [label]="label()"><input type="search" /></lc-shell-search>`,
+  template: `<lc-shell-search [(open)]="open"><input type="search" /></lc-shell-search>`,
 })
 class HostComponent {
   readonly open = signal(false);
-  readonly cancel = signal<boolean | string>(true);
-  readonly label = signal<string | undefined>(undefined);
 }
 
 describe('LcShellSearchComponent', () => {
@@ -72,19 +70,42 @@ describe('LcShellSearchComponent', () => {
     expect(input().value).toBe('fuite');
   });
 
-  it('`cancel` : libellé du kit par défaut, texte donné, ou aucun bouton', () => {
-    expect(cancel()!.textContent!.trim()).toBe('Annuler');
-    fixture.componentInstance.cancel.set('Fermer');
-    fixture.detectChanges();
-    expect(cancel()!.textContent!.trim()).toBe('Fermer');
-    fixture.componentInstance.cancel.set(false);
-    fixture.detectChanges();
-    expect(cancel()).toBeNull();
+  it('ouvert de l\'extérieur (`open` à true) : même chemin que la loupe, mesure d\'origine et focus dans le champ ; fermé de l\'extérieur : vidé, focus à la loupe', async () => {
+    fixture.componentInstance.open.set(true);
+    await frame();
+    const field = el.querySelector<HTMLElement>('.lc-shell-search__field')!;
+    expect(field.style.getPropertyValue('--lc-shell-search-origin')).toMatch(/^-?\d+(\.\d+)?px$/);
+    expect(document.activeElement).toBe(input());
+    input().value = 'fuite';
+    fixture.componentInstance.open.set(false);
+    await frame();
+    expect(input().value).toBe('');
+    expect(document.activeElement).toBe(toggle());
   });
 
-  it('`label` remplace le nom de la loupe', () => {
-    fixture.componentInstance.label.set('Chercher');
-    fixture.detectChanges();
-    expect(toggle().getAttribute('aria-label')).toBe('Chercher');
+  it('la mesure d\'origine est le centre de la loupe, depuis le bord gauche du champ', async () => {
+    toggle().click();
+    await frame();
+    const reach = toggle().getBoundingClientRect();
+    const field = el.querySelector<HTMLElement>('.lc-shell-search__field')!;
+    const expected = reach.left + reach.width / 2 - field.getBoundingClientRect().left;
+    expect(parseFloat(field.style.getPropertyValue('--lc-shell-search-origin'))).toBeCloseTo(expected, 1);
+  });
+
+  it('Échap qui ferme n\'est pas propagé ; replié, il l\'est', async () => {
+    const seen: boolean[] = [];
+    const press = () => { const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }); input().dispatchEvent(event); };
+    el.addEventListener('keydown', () => seen.push(true));
+    press();
+    expect(seen.length).toBe(1);
+    toggle().click();
+    await frame();
+    press();
+    expect(seen.length).toBe(1);
+    expect(fixture.componentInstance.open()).toBe(false);
+  });
+
+  it('les libellés viennent de LC_LABELS : « Annuler » est toujours là', () => {
+    expect(cancel()!.textContent!.trim()).toBe('Annuler');
   });
 });

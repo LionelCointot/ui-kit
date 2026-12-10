@@ -352,15 +352,11 @@ lc-form-field [lcSuffix] {
   }
 
   /* `lc-shell-search` ouvert : le reste de la barre (boutons du cadre, contenu projeté) s'efface en fondu puis sort du clavier et du toucher ; il revient au fondu inverse.
-     La propriété `transition` s'écrase : on y reprend celles d'un `lcButton` (fonds, contour, couleur, appui) pour ne pas les perdre. */
-  .lc-shell__header > button,
-  .lc-shell__header-content > :not(.lc-shell-search) {
-    transition:
-      opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance),
-      background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
-      border-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
-      color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
-      transform var(--lc-button-press-duration, var(--lc-sys-duration-fast)) var(--lc-sys-easing-standard);
+     Seulement dans une barre qui porte un `lc-shell-search`. La propriété `transition` s'écrase : on y reprend la liste d'un `lcButton` (`--lc-button-transition`, `button.component.css`) ;
+     un élément projeté qui n'est pas un bouton n'a pas cette variable : repli sur `opacity` seule. */
+  .lc-shell__header:has(.lc-shell-search) > button,
+  .lc-shell__header:has(.lc-shell-search) .lc-shell__header-content > :not(.lc-shell-search) {
+    transition: opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance), var(--lc-button-transition, opacity 0s);
   }
 
   .lc-shell__header:has(.lc-shell-search--open) > button,

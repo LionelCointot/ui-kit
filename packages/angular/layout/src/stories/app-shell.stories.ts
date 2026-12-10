@@ -85,7 +85,7 @@ export const WithoutNavigation: Story = {
 /**
  * `lc-shell-search` in `[lcShellHeader]`: the field you project stays in the bar on a computer; under 768 px the bar shows only a magnifier, a tap opens the field over the whole bar
  * (it widens from the magnifier, the rest of the bar fades out) with a cancel button. Escape and cancel close, clear the field and give the focus back to the magnifier.
- * `[(open)]` reads and drives the state, `label` renames the magnifier, `cancel` is `true` (kit label), a text, or `false` (no button). View under 768 px.
+ * `[(open)]` reads and drives the state (the labels come from `LC_LABELS`: `search`, `cancel`). View under 768 px.
  */
 export const CollapsibleSearch: Story = {
   name: 'Collapsible search',

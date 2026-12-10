@@ -17,13 +17,10 @@
   :host {
     --_cancel-width: 5rem;
     --_bleed: var(--lc-sys-space-4);
+    --_bleed-neg: calc(-1 * var(--_bleed));
     display: flex;
     flex: none;
     max-inline-size: none;
-  }
-
-  :host(.lc-shell-search--no-cancel) {
-    --_cancel-width: 0rem;
   }
 
   .lc-shell-search__toggle {
@@ -33,14 +30,9 @@
     padding-inline: 0;
   }
 
-  /* La loupe s'efface comme le reste de la barre (`ui-angular.css`) ; la propriété `transition` s'écrase : on y reprend celles d'un `lcButton`. */
+  /* La loupe s'efface comme le reste de la barre (`ui-angular.css`) ; la propriété `transition` s'écrase : on y reprend la liste d'un `lcButton`. */
   .lc-shell-search__toggle {
-    transition:
-      opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance),
-      background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
-      border-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
-      color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
-      transform var(--lc-button-press-duration, var(--lc-sys-duration-fast)) var(--lc-sys-easing-standard);
+    transition: opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance), var(--lc-button-transition);
   }
 
   :host(.lc-shell-search--open) .lc-shell-search__toggle {
@@ -53,6 +45,7 @@
   .lc-shell-search__field,
   .lc-shell-search__cancel {
     position: absolute;
+    /* Hypothèse : la barre de `lc-app-shell` a un remplissage vertical de `space-2` (`.lc-shell__header`) ; le champ et Annuler s'y posent au bord haut du contenu. */
     inset-block-start: var(--lc-sys-space-2);
     opacity: 0;
     visibility: hidden;
@@ -66,7 +59,7 @@
   /* Fermé : une fente à la position de la loupe ; la marge négative laisse passer l'anneau de focus une fois ouvert. */
   .lc-shell-search__field {
     inset-inline: var(--lc-sys-space-4) calc(var(--lc-sys-space-4) + var(--_cancel-width));
-    clip-path: inset(calc(-1 * var(--_bleed)) calc(100% - var(--lc-shell-search-origin, 100%)) calc(-1 * var(--_bleed)) var(--lc-shell-search-origin, 100%));
+    clip-path: inset(var(--_bleed-neg) calc(100% - var(--lc-shell-search-origin, 100%)) var(--_bleed-neg) var(--lc-shell-search-origin, 100%));
   }
 
   .lc-shell-search__cancel {
@@ -88,6 +81,6 @@
   }
 
   :host(.lc-shell-search--open) .lc-shell-search__field {
-    clip-path: inset(calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)));
+    clip-path: inset(var(--_bleed-neg));
   }
 }
