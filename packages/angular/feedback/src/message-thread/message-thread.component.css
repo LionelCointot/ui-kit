@@ -332,6 +332,8 @@
 .lc-message-thread__bubble {
   --_radius: var(--lc-message-thread-bubble-radius);
   --_tight: var(--lc-message-thread-bubble-radius-tight, var(--lc-sys-radius-sm));
+  /* Coin de queue : bas, côté de l'auteur, dernière bulle du groupe. Par défaut le rayon des bulles (rendu inchangé) ; un thème le resserre. */
+  --_tail: var(--lc-message-thread-bubble-radius-tail, var(--_radius));
 
   box-sizing: border-box;
   max-inline-size: 100%;
@@ -361,6 +363,15 @@
 .lc-message-thread__group--mine .lc-message-thread__message:has(+ .lc-message-thread__message) .lc-message-thread__bubble {
   border-end-start-radius: var(--_radius);
   border-end-end-radius: var(--_tight);
+}
+
+.lc-message-thread__message:not(:has(+ .lc-message-thread__message)) .lc-message-thread__bubble {
+  border-end-start-radius: var(--_tail);
+}
+
+.lc-message-thread__group--mine .lc-message-thread__message:not(:has(+ .lc-message-thread__message)) .lc-message-thread__bubble {
+  border-end-start-radius: var(--_radius);
+  border-end-end-radius: var(--_tail);
 }
 
 .lc-message-thread__text {

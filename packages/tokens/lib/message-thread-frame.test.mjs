@@ -102,6 +102,10 @@ test('foot-offset : un thème peut le régler, une valeur hors grammaire est ref
   assert.notEqual(run('check', { 'message-thread': { 'foot-offset': token('big', 'dimension') } }).status, 0);
 });
 
+test('coin de queue des bulles : un thème peut le régler', () => {
+  assert.equal(run('check', { 'message-thread': { 'bubble-radius-tail': token('6px', 'dimension') } }).status, 0);
+});
+
 test('composants : les jetons du pied et de la saisie sont lus avec le repli du rendu actuel', () => {
   const css = (p) => readFileSync(path.join(PACKAGE_ROOT, '..', 'angular', p), 'utf8');
   const thread = css('feedback/src/message-thread/message-thread.component.css');

@@ -47,3 +47,9 @@ test('flèche des sous-rubriques : fond rentré de la largeur d\'une marge (bord
   assert.match(navArrow, /background-clip: padding-box;/);
   assert.match(navArrow, /border-radius: var\(--lc-nav-item-radius, var\(--lc-sys-radius-md\)\);/);
 });
+
+test('bulle de message : coin de queue sur la dernière bulle d\'un groupe, rayon réglable, défaut = rayon des bulles', () => {
+  assert.match(thread, /--_tail: var\(--lc-message-thread-bubble-radius-tail, var\(--_radius\)\);/);
+  assert.match(thread, /\.lc-message-thread__message:not\(:has\(\+ \.lc-message-thread__message\)\) \.lc-message-thread__bubble \{\s*border-end-start-radius: var\(--_tail\);/);
+  assert.match(thread, /\.lc-message-thread__group--mine \.lc-message-thread__message:not\(:has\(\+ \.lc-message-thread__message\)\) \.lc-message-thread__bubble \{\s*border-end-start-radius: var\(--_radius\);\s*border-end-end-radius: var\(--_tail\);/);
+});
