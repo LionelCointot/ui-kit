@@ -1,7 +1,6 @@
 // docs/specs/2026-12-grille-d-espacement.md, T1 : CA-1 (échelle émise), CA-2 (rôles tight, default, section), CA-5 (thème hors grille refusé),
 // et CA-3 (aucun écart hors échelle dans packages/angular) avec le même contrôle que `lc-tokens spacing`.
-// CA-3 est « attendu en échec jusqu'à T2 » : le test est marqué `todo` (node:test), il compte les emplois restants, les écrit, et ne fait pas échouer la suite.
-// T2 terminé : retirer l'option `todo` ci-dessous, CA-3 devient un vrai test.
+// CA-3 : T2 terminé, le test échoue dès qu'un écart hors échelle revient dans packages/angular.
 import assert from 'node:assert/strict';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -42,7 +41,7 @@ test('CA-5 : un thème dont un espacement n\'est pas multiple de 4 px est refus�
   for (const value of ['0', '12px', '1.25rem']) assert.deepEqual(errors(value), [], value);
 });
 
-test('CA-3 : aucun écart hors échelle dans packages/angular (attendu en échec jusqu\'à T2)', { todo: 'T2 : composants du kit à passer sur l\'échelle' }, async (t) => {
+test('CA-3 : aucun écart hors échelle dans packages/angular', async (t) => {
   const { errors, files } = await checkSpacingPaths([join(root, 'packages/angular')]);
   const remaining = {};
   for (const line of errors) {
