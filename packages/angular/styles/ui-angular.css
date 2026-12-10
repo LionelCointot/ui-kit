@@ -31,7 +31,7 @@
 }
 
 .lc-input::placeholder {
-  color: var(--lc-sys-color-on-surface-subtle);
+  color: var(--lc-input-placeholder-color, var(--lc-sys-color-on-surface-subtle));
   opacity: 1;
 }
 
@@ -1345,6 +1345,7 @@ lc-form-field [lcSuffix] {
     --_page-input-background: var(--lc-input-background);
     --_page-input-border: var(--lc-input-border);
     --_page-input-border-invalid: var(--lc-input-border-invalid);
+    --_page-input-placeholder: var(--lc-input-placeholder-color);
 
     /* Teintes : invalides tant que `--lc-shell-header-color` manque. Le fond et l'accent passent par un mélange à 0 % vers le texte (calc(… * 0), sans pourcentage écrit) pour dépendre du déclencheur sans changer de valeur. */
     /* Les champs, filets et textes atténués de l'en-tête sont toujours pleins : ils se mêlent à la teinte opaque de repli (`-solid`) quand le thème rend l'en-tête transparent. */
@@ -1394,6 +1395,7 @@ lc-form-field [lcSuffix] {
     --lc-input-background: var(--_t-surface, var(--_page-input-background));
     --lc-input-border: var(--_t-border-strong, var(--_page-input-border));
     --lc-input-border-invalid: var(--_page-input-border-invalid);
+    --lc-input-placeholder-color: var(--_t-muted, var(--_page-input-placeholder));
     color: var(--_t-fg);
   }
 }

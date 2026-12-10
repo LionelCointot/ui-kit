@@ -220,7 +220,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 `lc-card` (surface relevée, filet, 12 px) ; `lc-card-header` avec `[lcCardActions]` pour les actions de l'objet ; `lc-page` avec `[lcPageActions]` pour les actions de page et `[lcPageToolbar]` pour la barre d'outils.
 
 ### Champs
-`lc-form-field` (libellé au-dessus, aide et erreur dessous avec icône) ; contrôles de `forms`. Bordure `border-strong`, hauteur 44 px.
+`lc-form-field` (libellé au-dessus, aide et erreur dessous avec icône) ; contrôles de `forms`. Bordure `border-strong`, hauteur 44 px. Dans l'en-tête de `lc-app-shell` en couleurs locales, le texte grisé d'un `lcInput` prend le texte discret de l'en-tête (`header-color-muted`, déjà contrôlé à 4,5 par `lc-tokens check`), pas le texte très discret de la page.
 
 ### Dialogues et menus
 `lc-dialog` (via `LcDialogService.open`) : titre, contenu, pied d'actions (`[lcDialogActions]`, action principale à droite). `LcDialogService.confirm({ destructive: true })` (actions à fort impact seulement) : `role="alertdialog"`, bouton **Annuler** (outline neutre) à gauche et reçoit le focus initial, bouton de confirmation (`error` si destructif) à droite, pas de croix. `lc-menu` + `button[lcMenuItem]` (`icon`, `destructive`, `lc-divider`).
