@@ -477,7 +477,13 @@ lc-data-table {
     text-align: start;
   }
 
+  .lc-data-table__table td.lc-data-table__table-only {
+    display: none;
+  }
+
+  /* Sans `data-label`, le `::before` vide resterait un élément du flex et décalerait le contenu. */
   .lc-data-table__table td.lc-data-table__title::before,
+  .lc-data-table__table td.lc-data-table__card-only::before,
   .lc-data-table__state td::before {
     content: none;
   }

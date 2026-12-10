@@ -435,6 +435,15 @@ export const Phone: Story = {
   render: () => ({ props: props(TICKETS, PHONE), template: template(fixedBindings()) }),
 };
 
+/** Under 768 px: "À faire" and "Assignée à" are `tableOnly`, so cards drop their rows; the "Assignée à" filter stays in the sheet (active here). */
+export const PhoneTableOnly: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    props: { ...props(TICKETS, query({ mgr: ['Marc Delorme'] })), columns: columns.map((c) => (c.id === 'todo' || c.id === 'mgr' ? { ...c, tableOnly: true } : c)) },
+    template: template(fixedBindings()),
+  }),
+};
+
 /** No result for the active filters; the "Assignée à" menu then has no value to offer. */
 export const NoResult: Story = {
   parameters: fixedExample,

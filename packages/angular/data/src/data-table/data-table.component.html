@@ -142,7 +142,7 @@
 <ng-template #rowCells let-row>
   @for (column of columns(); track column.id; let first = $first) {
     <td [class]="'lc-data-table__cell lc-data-table__cell--' + align(column)" [class.lc-data-table__card-only]="column.cardOnly"
-      [class.lc-data-table__title]="first" [attr.data-label]="first || column.cardOnly ? null : column.header">
+      [class.lc-data-table__table-only]="column.tableOnly" [class.lc-data-table__title]="first" [attr.data-label]="first || column.cardOnly ? null : column.header">
       @if (cellTemplates().get(column.id); as template) {
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: row, column: $any(column) }" />
       } @else {

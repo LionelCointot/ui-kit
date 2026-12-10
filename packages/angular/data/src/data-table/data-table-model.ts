@@ -37,6 +37,8 @@ export interface LcDataColumn<T> extends LcColumnBase<T> {
   readonly minWidth?: string;
   /** Colonne affichée seulement en cartes (sous 768 px), sans étiquette : pour une action (« Voir la demande »). */
   readonly cardOnly?: boolean;
+  /** Colonne gardée dans le tableau (filtres, tri, pastilles) mais sans ligne dans la carte (sous 768 px) : pour une colonne que la carte résume ailleurs. */
+  readonly tableOnly?: boolean;
   /** Libellé court de la pastille (défaut `header`). */
   readonly chipLabel?: string;
   readonly filter?: LcColumnFilter<T>;
