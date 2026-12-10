@@ -378,6 +378,8 @@ export const MOTION_SCHEMA = [
   {"path":"shell.nav-duration","cssVar":"--lc-shell-nav-duration","type":"duration"},
   {"path":"message-thread.radius","cssVar":"--lc-message-thread-radius","type":"dimension","unit":"length"},
   {"path":"message-thread.bubble-radius-tail","cssVar":"--lc-message-thread-bubble-radius-tail","type":"dimension","unit":"length"},
+  {"path":"menu.radius","cssVar":"--lc-menu-radius","type":"dimension","unit":"length"},
+  {"path":"menu.item-radius","cssVar":"--lc-menu-item-radius","type":"dimension","unit":"length"},
   {"path":"message-composer.radius","cssVar":"--lc-message-composer-radius","type":"dimension","unit":"length"},
   {"path":"message-thread.background","cssVar":"--lc-message-thread-background","type":"color"},
   {"path":"message-thread.backdrop","cssVar":"--lc-message-thread-backdrop","type":"backdrop"},

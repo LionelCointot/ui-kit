@@ -557,7 +557,7 @@ lc-form-field [lcSuffix] {
   padding: var(--lc-sys-space-1);
   overflow-y: auto;
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
-  border-radius: var(--lc-sys-radius-md);
+  border-radius: var(--lc-menu-radius, var(--lc-sys-radius-md));
   background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
   color: var(--lc-sys-color-on-surface);

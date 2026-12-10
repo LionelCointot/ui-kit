@@ -53,3 +53,8 @@ test('bulle de message : coin de queue sur la dernière bulle d\'un groupe, rayo
   assert.match(thread, /\.lc-message-thread__message:not\(:has\(\+ \.lc-message-thread__message\)\) \.lc-message-thread__bubble \{\s*border-end-start-radius: var\(--_tail\);/);
   assert.match(thread, /\.lc-message-thread__group--mine \.lc-message-thread__message:not\(:has\(\+ \.lc-message-thread__message\)\) \.lc-message-thread__bubble \{\s*border-end-start-radius: var\(--_radius\);\s*border-end-end-radius: var\(--_tail\);/);
 });
+
+test('menu : rayon du panneau et de ses éléments réglables, rendu inchangé par défaut', () => {
+  assert.match(global, /\.lc-menu-panel \{[^}]*border-radius: var\(--lc-menu-radius, var\(--lc-sys-radius-md\)\);/);
+  assert.match(menuItem, /border-radius: var\(--lc-menu-item-radius, var\(--lc-sys-radius-sm\)\);/);
+});
