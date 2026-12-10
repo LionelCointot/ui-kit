@@ -13,6 +13,7 @@
    "CA-11 portée déclenchée : fond du champ de l'en-tête = fond local",
    "CA-11 portée déclenchée : fond du champ hors de l'en-tête = celui de la page",
    "CA-11 sans déclencheur : fond du champ de l'en-tête = celui de la page",
+   "CA-4b hors de l'en-tête : le texte grisé reste celui de la page (on-surface-subtle)",
    "CA-5 avatar : texte lisible sur son fond (contraste d'au moins 4,5)",
    "CA-5 bouton plein : accent et texte sur accent de démonstration",
    "CA-5 sans accent : bouton plein aux rôles primary-container et on-primary-container de la page",
@@ -33,6 +34,7 @@
    "CA-3 ${…}/1280 : rôles et couleur de l'en-tête = tableau 1.2",
    "CA-4 ${…} : anneau de focus (Tab) de la couleur de l'en-tête",
    "CA-4 ${…} : contraste du ${…} d'au moins 4,5",
+   "CA-4b ${…} : contraste du texte grisé du champ de l'en-tête d'au moins 4,5 (${…} sur ${…})",
    "CA-7 ${…} : la barre de page a le fond de l'en-tête",
    "CA-7 ${…} : la barre de page a les rôles de l'en-tête",
    "CA-7 ${…} : la barre de page a les rôles du tableau 1.2 (et pas ceux de la page)"
@@ -301,15 +303,20 @@
   ]
  },
  "focus-modality-browser.mjs": {
-  "fixes": [],
+  "fixes": [
+   "clavier : la boîte de saisie a son contour"
+  ],
   "dynamiques": [
    "${…} : #${…} (${…}) sans contour",
    "${…} : bouton d'icône rond, retour du focus sans contour",
+   "${…} : boîte de saisie, appui sur la zone : ${…}",
+   "${…} : boîte de saisie, après l'envoi : ${…}",
+   "${…} : boîte de saisie, pendant la frappe : ${…}",
    "${…} : choisir un item du menu rend le focus au déclencheur, sans contour",
    "${…} : fermer la feuille par la croix rend le focus au déclencheur, sans contour",
    "${…} : fermer le dialogue par le fond rend le focus au déclencheur, sans contour",
    "${…} : focus remis par le code après un appui sur ${…}, sur ${…} : sans contour",
-   "${…} : le champ de texte garde son contour (on y écrit)",
+   "${…} : le champ de texte ${mode === 'mouse' ? 'garde' : 'n'a pas de'} contour",
    "clavier : #${…} a son contour",
    "clavier : le contour du bouton rond est rond (rayon ${…}, hauteur ${…})",
    "clavier : Échap rend le focus et le contour à #${…}"
@@ -1241,6 +1248,21 @@
    "CA-9${…} : la promesse closed se résout et l'appelant reprend la main",
    "CA-9${…} : le document ne contient plus aucun lc-sheet-presenter",
    "CA-9${…} : sans erreur de page"
+  ]
+ },
+ "shell-search-browser.mjs": {
+  "fixes": [
+   "ordinateur : le champ est dans la barre, sans loupe ni Annuler"
+  ],
+  "dynamiques": [
+   "${…} : fermé, la barre est revenue",
+   "${…} : la hauteur de la barre ne change pas",
+   "${…} : le champ est vidé",
+   "${…} : le focus est dans le champ",
+   "${…} : le focus est rendu à la loupe",
+   "${…} : ouvert, le champ et Annuler sont là",
+   "${…} : ouvert, le reste de la barre et la loupe sont effacés (hors clavier et toucher)",
+   "${…} : replié, seule la loupe est dans la barre"
   ]
  },
  "split-text-browser.mjs": {
