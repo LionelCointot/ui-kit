@@ -97,6 +97,11 @@ test('sans panneau : une ombre ou un liseré hors grammaire est refusé', () => 
   assert.notEqual(run('check', { 'message-thread': { 'foot-padding': token('big', 'dimension') } }).status, 0);
 });
 
+test('foot-offset : un thème peut le régler, une valeur hors grammaire est refusée', () => {
+  assert.equal(run('check', { 'message-thread': { 'foot-offset': token('8px', 'dimension') } }).status, 0);
+  assert.notEqual(run('check', { 'message-thread': { 'foot-offset': token('big', 'dimension') } }).status, 0);
+});
+
 test('composants : les jetons du pied et de la saisie sont lus avec le repli du rendu actuel', () => {
   const css = (p) => readFileSync(path.join(PACKAGE_ROOT, '..', 'angular', p), 'utf8');
   const thread = css('feedback/src/message-thread/message-thread.component.css');
