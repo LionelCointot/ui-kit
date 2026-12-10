@@ -357,7 +357,7 @@ lc-form-field [lcSuffix] {
   min-inline-size: 0;
   margin: 0;
   overflow: hidden;
-  font-size: var(--lc-sys-font-size-md);
+  font-size: var(--lc-page-header-title-size, var(--lc-sys-font-size-md));
   font-weight: var(--lc-sys-font-weight-semibold);
   text-align: center;
   text-overflow: ellipsis;

@@ -399,6 +399,7 @@ export const MOTION_SCHEMA = [
   {"path":"message-thread.foot-safe-area-overlap","cssVar":"--lc-message-thread-foot-safe-area-overlap","type":"dimension","unit":"length"},
   {"path":"message-thread.foot-backdrop","cssVar":"--lc-message-thread-foot-backdrop","type":"backdrop"},
   {"path":"message-thread.foot-layers","cssVar":"--lc-message-thread-foot-layers","type":"gradient"},
+  {"path":"page-header.title-size","cssVar":"--lc-page-header-title-size","type":"dimension","unit":"length"},
   {"path":"tabbar.offset","cssVar":"--lc-tabbar-offset","type":"dimension","unit":"length"},
   {"path":"tabbar.safe-area-overlap","cssVar":"--lc-tabbar-safe-area-overlap","type":"dimension","unit":"length"},
   {"path":"tabbar.indicator-radius","cssVar":"--lc-tabbar-indicator-radius","type":"dimension","unit":"length"},

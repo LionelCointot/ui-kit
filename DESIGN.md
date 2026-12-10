@@ -173,6 +173,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 - **Display** (600, 1,875 rem, 1,25) : valeur de KPI (`lc-kpi-card`), chiffres proportionnels.
 - **Headline** (600, 1,5 rem, 1,25) : `<h1>` de `lc-page`, un par écran.
 - **Title** (600, 1,125 rem, 1,25) : titres de carte (`lc-card-header`) et de section.
+- Le titre du `lcPageHeader` en en-tête compact vaut 1 rem (`md`) par défaut ; un thème dont les titres de carte sont plus grands le règle par `page-header.title-size`, pour que le titre de page ne soit jamais plus petit que les titres de carte.
 - **Body** (400, 1 rem, 1,5) : texte courant et champs ; mesure ≤ 75 ch.
 - **Label** (500, 0,875 rem, 1,5) : libellés de champs, aides, légendes ; `xs` (0,75 rem) pour badges et axes, jamais en dessous.
 - Chiffres **tabulaires** (`font-numeric-tabular`) dans tableaux, axes et champs numériques ; proportionnels dans les phrases et les KPI.
