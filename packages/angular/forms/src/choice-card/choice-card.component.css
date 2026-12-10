@@ -3,6 +3,8 @@
 
   display: block;
   min-inline-size: 0;
+  /* L'hôte porte la matière (reflet, flou) : son rayon est celui de la carte, sinon le reflet déborde des coins. */
+  border-radius: var(--lc-choice-card-radius, var(--lc-sys-radius-md));
 }
 
 /* Dans un groupe horizontal, les cartes se partagent la ligne (3 par ligne à 180 px minimum), sinon elles s'empilent. */

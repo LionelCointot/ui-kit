@@ -31,3 +31,13 @@ test('barre d\'onglets : un seul écart réglable (offset), zone sûre comptée 
   assert.match(global, /--lc-shell-tabbar-space: calc\(var\(--lc-tabbar-height\) \+ var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\) \+ env\(safe-area-inset-bottom\)\);/);
   assert.equal((tabbar.match(/safe-area-inset-bottom/g) ?? []).length, 2, 'inset et sortie seulement');
 });
+
+// T12 (décisions du 2026-12-10) : défauts de coins trouvés à l'audit de la maquette.
+const choiceCard = read('forms/src/choice-card/choice-card.component.css');
+const navArrow = read('navigation/src/nav-list/nav-arrow.component.css');
+const menuItem = read('navigation/src/menu/menu-item.component.css');
+
+test('carte de choix : l\'hôte, qui porte la matière (reflet, flou), prend le rayon de la carte', () => {
+  const host = choiceCard.match(/:host \{[^}]*\}/)[0];
+  assert.match(host, /border-radius: var\(--lc-choice-card-radius, var\(--lc-sys-radius-md\)\);/);
+});
