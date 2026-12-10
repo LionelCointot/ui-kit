@@ -209,6 +209,12 @@ export const Unframed: Story = {
   render: () => ({ template: `<lc-unframed-thread-demo />` }),
 };
 
+/** Without a panel behind the floating composer: foot background, blur and edge off, foot padding 0 (`--lc-message-thread-foot-*`), a soft shadow and a translucent fill on the composer (`--lc-message-composer-shadow`, `-background`, `-radius`). Only the composer's own border remains. */
+export const UnframedNoPanel: Story = {
+  parameters: fixedExample,
+  render: () => ({ template: `<lc-unframed-thread-demo style="--lc-message-thread-foot-background:transparent;--lc-message-thread-foot-backdrop:none;--lc-message-thread-foot-layers:none;--lc-message-thread-foot-padding:0;--lc-message-composer-radius:var(--lc-sys-radius-full);--lc-message-composer-shadow:var(--lc-sys-shadow-3)" />` }),
+};
+
 const ANIMATION_CODE =`import { Component, signal } from '@angular/core';
 import { LcMessageThreadComponent, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
 

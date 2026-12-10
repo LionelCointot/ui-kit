@@ -27,6 +27,7 @@
   border-color: var(--lc-message-composer-border-color, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-message-composer-radius, var(--lc-sys-radius-lg));
   background-color: var(--lc-message-composer-background, var(--lc-sys-color-surface-raised));
+  box-shadow: var(--lc-message-composer-shadow, none);
   color: var(--lc-sys-color-on-surface);
   font-size: max(1rem, var(--lc-sys-font-size-md));
   transition:
@@ -40,7 +41,9 @@
 }
 
 .lc-message-composer__box--invalid {
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error));
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error)),
+    var(--lc-message-composer-shadow, 0 0 transparent);
 }
 
 :host(.lc-message-composer--disabled) .lc-message-composer__box {

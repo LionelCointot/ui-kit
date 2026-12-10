@@ -17,6 +17,11 @@
   --_backdrop: var(--lc-message-thread-backdrop, var(--lc-sys-material-content-backdrop, none));
   /* Liseré de bord de la matière : le journal seul le règle (`none` l'éteint) ; le pied garde le sien. */
   --_layers: var(--lc-message-thread-layers, var(--lc-sys-material-content-layers, none));
+  /* Pied flottant : fond, flou, liseré et marge se règlent ensemble ; un thème sans panneau met transparent, `none`, `none` et 0 (la boîte de saisie flotte seule). */
+  --_foot-padding: var(--lc-message-thread-foot-padding, var(--lc-sys-space-tight));
+  --_foot-fill: var(--lc-message-thread-foot-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
+  --_foot-backdrop: var(--lc-message-thread-foot-backdrop, var(--lc-sys-material-chrome-backdrop, none));
+  --_foot-layers: var(--lc-message-thread-foot-layers, var(--lc-sys-material-chrome-layers, none));
 
   border: var(--_border-width) solid var(--lc-message-thread-border-color, var(--lc-sys-color-border));
   border-radius: var(--_radius);
@@ -78,10 +83,13 @@
   inset-inline: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
   inset-block-end: var(--lc-message-thread-thread-padding, var(--lc-sys-space-4));
   /* Marge uniforme et serrée autour de la boîte de saisie ; le rayon du pied est celui de la boîte plus cette marge, pour que les deux coins restent concentriques. */
-  padding: var(--lc-sys-space-tight);
+  --lc-sys-material-chrome-backdrop: var(--_foot-backdrop);
+  --lc-sys-material-chrome-layers: var(--_foot-layers);
+
+  padding: var(--_foot-padding);
   border: 0;
-  border-radius: calc(var(--lc-message-composer-radius, var(--lc-sys-radius-lg)) + var(--lc-sys-space-tight));
-  background-color: var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface));
+  border-radius: calc(var(--lc-message-composer-radius, var(--lc-sys-radius-lg)) + var(--_foot-padding));
+  background-color: var(--_foot-fill);
 }
 
 .lc-message-thread__log:focus-visible {

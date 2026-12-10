@@ -36,6 +36,9 @@ const THEME_COMPONENT_TOKENS = [
   // Cadre du fil de messages (décision 28) : fond, flou, liseré de matière du journal (`layers`), bordure et filet du pied ; un thème sans cadre les règle à transparent, `none` et 0.
   ['message-thread.background', 'color'], ['message-thread.backdrop', 'backdrop'], ['message-thread.border-width', 'dimension'],
   ['message-thread.border-color', 'color'], ['message-thread.foot-border-width', 'dimension'], ['message-thread.layers', 'gradient'],
+  // Pied flottant sans panneau (décision 30) et ombre / flou propres à la boîte de saisie.
+  ['message-thread.foot-background', 'color'], ['message-thread.foot-padding', 'dimension'], ['message-thread.foot-backdrop', 'backdrop'], ['message-thread.foot-layers', 'gradient'],
+  ['message-composer.shadow', 'shadow'], ['message-composer.backdrop', 'backdrop'],
   ...['header-background', 'header-color', 'header-accent', 'header-on-accent', 'page-bar-background', 'page-bar-color'].map((name) => [`shell.${name}`, 'color']),
 ];
 const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);

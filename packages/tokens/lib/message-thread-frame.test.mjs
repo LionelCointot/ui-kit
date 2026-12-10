@@ -60,3 +60,49 @@ test('un flou hors grammaire ou une bordure qui n\'est pas une longueur est refu
   assert.notEqual(run('check', { 'message-thread': { layers: token('url(x)', 'gradient') } }).status, 0);
   assert.notEqual(run('check', { 'message-thread': { 'border-width': token('thin', 'dimension') } }).status, 0);
 });
+
+// Décision 30 (CA-33) : pied flottant sans panneau, ombre et flou de la boîte de saisie.
+const NO_PANEL = {
+  'message-thread': {
+    'foot-background': token('rgba(0, 0, 0, 0)', 'color'),
+    'foot-padding': token('0', 'dimension'),
+    'foot-backdrop': token('none', 'backdrop'),
+    'foot-layers': token('none', 'gradient'),
+  },
+  'message-composer': {
+    shadow: token('0 8px 24px rgba(11, 11, 11, 0.12)', 'shadow'),
+    backdrop: token('blur(12px)', 'backdrop'),
+  },
+};
+
+test('sans panneau : un thème règle fond, marge, flou et liseré du pied, ombre et flou de la boîte', () => {
+  const built = run('build', NO_PANEL);
+  assert.equal(built.status, 0, built.stderr);
+  for (const line of ['--lc-message-thread-foot-background: rgba(0, 0, 0, 0);', '--lc-message-thread-foot-padding: 0;', '--lc-message-thread-foot-backdrop: none;', '--lc-message-thread-foot-layers: none;', '--lc-message-composer-shadow: 0 8px 24px rgba(11, 11, 11, 0.12);', '--lc-message-composer-backdrop: blur(12px);']) {
+    assert.ok(built.css.includes(line), line);
+  }
+});
+
+test('flous du pied et de la boîte : repli sans flou en transparence réduite (comme les familles)', () => {
+  const css = renderThemeCss({ name: 'demo', extends: 'default', overrides: { 'message-thread.foot-backdrop': 'blur(8px)', 'message-composer.backdrop': 'blur(8px)' } });
+  const repli = css.slice(css.indexOf('@media (prefers-reduced-transparency'));
+  assert.match(repli, /--lc-message-thread-foot-backdrop: none;/);
+  assert.match(repli, /--lc-message-composer-backdrop: none;/);
+  assert.doesNotMatch(renderThemeCss({ name: 'demo', extends: 'default', overrides: {} }), /foot-(background|padding|backdrop|layers)|message-composer-(shadow|backdrop)/);
+});
+
+test('sans panneau : une ombre ou un liseré hors grammaire est refusé', () => {
+  assert.notEqual(run('check', { 'message-composer': { shadow: token('url(x)', 'shadow') } }).status, 0);
+  assert.notEqual(run('check', { 'message-thread': { 'foot-padding': token('big', 'dimension') } }).status, 0);
+});
+
+test('composants : les jetons du pied et de la saisie sont lus avec le repli du rendu actuel', () => {
+  const css = (p) => readFileSync(path.join(PACKAGE_ROOT, '..', 'angular', p), 'utf8');
+  const thread = css('feedback/src/message-thread/message-thread.component.css');
+  assert.match(thread, /--_foot-padding: var\(--lc-message-thread-foot-padding, var\(--lc-sys-space-tight\)\)/);
+  assert.match(thread, /--_foot-fill: var\(--lc-message-thread-foot-background, var\(--lc-sys-material-chrome-bar-fill/);
+  assert.match(thread, /--_foot-backdrop: var\(--lc-message-thread-foot-backdrop, var\(--lc-sys-material-chrome-backdrop/);
+  assert.match(thread, /calc\(var\(--lc-message-composer-radius, var\(--lc-sys-radius-lg\)\) \+ var\(--_foot-padding\)\)/);
+  assert.match(css('forms/src/message-composer/message-composer.component.css'), /box-shadow: var\(--lc-message-composer-shadow, none\)/);
+  assert.match(css('styles/ui-angular.css'), /backdrop-filter: var\(--lc-message-composer-backdrop, none\)/);
+});

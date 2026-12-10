@@ -93,6 +93,13 @@ export function materialCss(overrides, background, selector) {
       supports.push(...solids, [`--lc-sys-material-${family}-layers`, 'none']);
     }
   }
+  // Flous posés directement par un thème (pied flottant, boîte de saisie) : même repli que les familles (transparence réduite, contraste, pas de flou).
+  for (const flou of ['message-thread.foot-backdrop', 'message-composer.backdrop']) {
+    if (get(flou) === undefined) continue;
+    const pair = [`--lc-${flou.replaceAll('.', '-')}`, 'none'];
+    media.push(pair);
+    supports.push(pair);
+  }
   for (const [name, value] of [...main, ...media]) {
     if (!isSafeCssValue(value)) throw new Error(`Valeur refusée pour ${name}.`);
   }
