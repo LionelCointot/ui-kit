@@ -7,6 +7,9 @@ export const LC_MODALITY_ATTRIBUTE = 'data-lc-modality';
 /** Touches de modification seules : elles ne disent pas que la personne pilote au clavier. */
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta']);
 
+/** Éléments où l'on écrit : une touche y est de la saisie, pas de la navigation. */
+const TEXT_ENTRY = "textarea, [contenteditable], input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='reset'], [type='file'], [type='image'], [type='color'])";
+
 /**
  * Recopie la dernière entrée de la personne dans `data-lc-modality` sur `<html>`. La feuille globale n'y fait que retirer les
  * contours de focus après un appui du doigt ou un clic : sous WebKit, un focus rendu par le code (fermeture d'une feuille,
@@ -23,7 +26,10 @@ export function provideLcInputModality(): EnvironmentProviders {
       if (root.getAttribute(LC_MODALITY_ATTRIBUTE) !== modality) root.setAttribute(LC_MODALITY_ATTRIBUTE, modality);
     };
     const onKeydown = (event: KeyboardEvent): void => {
-      if (!MODIFIER_KEYS.has(event.key)) set('keyboard');
+      if (MODIFIER_KEYS.has(event.key)) return;
+      // Le clavier à l'écran d'un téléphone émet des keydown : écrire dans un champ après un appui reste « toucher » (sans contour) ; Tab et Échap, eux, passent au clavier.
+      const typing = root.getAttribute(LC_MODALITY_ATTRIBUTE) === 'touch' && event.key !== 'Tab' && event.key !== 'Escape' && event.target instanceof Element && event.target.matches(TEXT_ENTRY);
+      if (!typing) set('keyboard');
     };
     const onPointerdown = (event: PointerEvent): void => set(event.pointerType === 'touch' ? 'touch' : 'mouse');
     const options = { capture: true, passive: true } as const;

@@ -32,6 +32,27 @@ describe('provideLcInputModality', () => {
     expect(attr()).toBe('mouse');
   });
 
+  it("écrire dans un champ après un appui reste « toucher » (clavier à l'écran) ; Tab, Échap et les autres éléments passent au clavier", () => {
+    const field = document.body.appendChild(document.createElement('textarea'));
+    const keyOn = (target: Element, name: string): void => void target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+    pointer('touch');
+    keyOn(field, 'a');
+    keyOn(field, 'Backspace');
+    expect(attr()).toBe('touch');
+    keyOn(field, 'Tab');
+    expect(attr()).toBe('keyboard');
+    pointer('touch');
+    keyOn(field, 'Escape');
+    expect(attr()).toBe('keyboard');
+    pointer('touch');
+    key('Enter'); // hors champ : navigation au clavier
+    expect(attr()).toBe('keyboard');
+    pointer('mouse');
+    keyOn(field, 'a'); // souris : écrire passe au clavier, le contour reste
+    expect(attr()).toBe('keyboard');
+    field.remove();
+  });
+
   it('une touche de modification seule ne passe pas au clavier', () => {
     pointer('mouse');
     key('Shift');

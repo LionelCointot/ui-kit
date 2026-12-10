@@ -1617,3 +1617,24 @@ lc-form-field [lcSuffix] {
   ) {
   outline: none !important;
 }
+
+/* Au doigt, un champ de texte n'a pas de contour non plus : le curseur et le clavier du téléphone disent où l'on écrit (Messages d'iOS) ; la souris garde le sien. L'état invalide (bordure) reste. */
+:root[data-lc-modality='touch']
+  :is(
+    textarea:focus-visible,
+    [contenteditable]:focus-visible,
+    input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='button'],
+        [type='submit'],
+        [type='reset'],
+        [type='file'],
+        [type='image'],
+        [type='color']
+      ):focus-visible,
+    :is(lc-password-input, lc-date-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within
+  ) {
+  outline: none !important;
+}

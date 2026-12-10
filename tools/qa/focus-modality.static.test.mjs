@@ -45,6 +45,13 @@ test('la règle globale retire les contours après un clic ou un appui, et les p
   assert.deepEqual(named.filter(([, target]) => !gate.includes(target)).map(([where]) => where), [], 'contour sur un parent ou un descendant du focus absent de la règle globale');
 });
 
+test('au toucher seulement, champs de texte et cadres de champ perdent aussi leur contour (la souris garde le sien)', () => {
+  const touch = rules(globalCss).find((r) => r.selector.startsWith(":root[data-lc-modality='touch']"));
+  assert.ok(touch && /outline:\s*none\s*!important/.test(touch.body), 'règle `touch` absente de ui-angular.css');
+  for (const name of ['textarea', '[contenteditable]', 'input:not(', 'lc-password-input', '.lc-combobox__frame', '.lc-message-composer__box']) assert.ok(touch.selector.includes(name), `${name} absent de la règle touch`);
+  assert.doesNotMatch(touch.selector, /mouse/, 'la souris garde le contour des champs de texte');
+});
+
 test('provideLcUiKit pose la modalité (sans lui, :focus-visible du navigateur reste seul)', () => {
   assert.match(readFileSync(join(lib, 'src/lib/core/provide-ui-kit.ts'), 'utf8'), /provideLcInputModality\(\)/);
 });

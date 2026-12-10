@@ -87,9 +87,24 @@ for (const mode of ['mouse', 'touch']) {
     s = await state(ctx.page);
     check(!s.ring, `${label} : #${id} (${id === 'sw' ? 'interrupteur' : 'case'}) sans contour`, JSON.stringify(s));
   }
+  // Champ de texte : au doigt, sans contour (le curseur et le clavier du téléphone suffisent) ; à la souris, avec (voir quel champ est actif).
   await act(ctx.page, mode, '#text'); await settle(ctx.page);
   s = await state(ctx.page);
-  check(s.id === 'text' && s.ring, `${label} : le champ de texte garde son contour (on y écrit)`, JSON.stringify(s));
+  check(s.id === 'text' && s.ring === (mode === 'mouse'), `${label} : le champ de texte ${mode === 'mouse' ? 'garde' : 'n\'a pas de'} contour`, JSON.stringify(s));
+  await ctx.context.close();
+
+  // Boîte de saisie de message : appui sur la zone, frappe, envoi.
+  ctx = await open(mode);
+  const withRing = mode === 'mouse';
+  await act(ctx.page, mode, '#composer textarea'); await settle(ctx.page);
+  s = await state(ctx.page);
+  check(s.ring === withRing, `${label} : boîte de saisie, appui sur la zone : ${withRing ? 'contour' : 'sans contour'}`, JSON.stringify(s));
+  await ctx.page.keyboard.type('Bonjour'); await settle(ctx.page);
+  s = await state(ctx.page);
+  check(s.ring === withRing, `${label} : boîte de saisie, pendant la frappe : ${withRing ? 'contour' : 'sans contour'}`, JSON.stringify(s));
+  await act(ctx.page, mode, '#composer .lc-message-composer__send'); await settle(ctx.page);
+  s = await state(ctx.page);
+  check(await ctx.page.inputValue('#composer textarea') === '' && s.ring === (withRing && (await ctx.page.evaluate(() => document.activeElement?.matches('textarea')))), `${label} : boîte de saisie, après l'envoi : ${withRing ? 'contour tant que la zone a le focus' : 'sans contour'}`, JSON.stringify(s));
   await ctx.context.close();
 }
 
@@ -102,6 +117,9 @@ for (const mode of ['mouse', 'touch']) {
     check(s.id === id && s.ring && s.modality === 'keyboard', `clavier : #${id} a son contour`, JSON.stringify(s));
     if (id === 'info') check(s.radius >= s.height / 2 - 1, `clavier : le contour du bouton rond est rond (rayon ${s.radius}, hauteur ${s.height})`);
   }
+  await page.focus('#composer textarea'); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); await settle(page);
+  const sc = await state(page);
+  check(sc.ring && sc.modality === 'keyboard', 'clavier : la boîte de saisie a son contour', JSON.stringify(sc));
   for (const [open, id] of [['#open-sheet', 'open-sheet'], ['#info', 'info'], ['#menu-trigger', 'menu-trigger'], ['#open-dialog', 'open-dialog']]) {
     await page.focus(open); await page.keyboard.press('Enter'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
