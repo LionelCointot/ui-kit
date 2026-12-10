@@ -612,7 +612,7 @@ lc-form-field [lcSuffix] {
   min-block-size: var(--lc-sys-control-height-md);
   padding: 0 var(--lc-sys-space-default);
   border: 0;
-  border-radius: var(--lc-sys-radius-sm);
+  border-radius: var(--lc-menu-item-radius, var(--lc-sys-radius-sm));
   background: transparent;
   color: var(--lc-sys-color-on-surface);
   font: inherit;

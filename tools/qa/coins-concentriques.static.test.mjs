@@ -58,3 +58,7 @@ test('menu : rayon du panneau et de ses éléments réglables, rendu inchangé p
   assert.match(global, /\.lc-menu-panel \{[^}]*border-radius: var\(--lc-menu-radius, var\(--lc-sys-radius-md\)\);/);
   assert.match(menuItem, /border-radius: var\(--lc-menu-item-radius, var\(--lc-sys-radius-sm\)\);/);
 });
+
+test('sous-rubrique du panneau flottant : même rayon réglable que les éléments de menu (concentrique avec le panneau)', () => {
+  assert.match(global, /\.lc-nav-sub-item \{[^}]*border-radius: var\(--lc-menu-item-radius, var\(--lc-sys-radius-sm\)\);/);
+});
