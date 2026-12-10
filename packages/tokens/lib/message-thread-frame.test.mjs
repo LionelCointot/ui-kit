@@ -123,6 +123,11 @@ test('foot-safe-area-overlap : un thème peut le régler, une valeur hors gramma
   assert.notEqual(run('check', { 'message-thread': { 'foot-safe-area-overlap': token('big', 'dimension') } }).status, 0);
 });
 
+test('tabbar.safe-area-overlap : un thème peut le régler, une valeur hors grammaire est refusée', () => {
+  assert.equal(run('check', { tabbar: { 'safe-area-overlap': token('16px', 'dimension') } }).status, 0);
+  assert.notEqual(run('check', { tabbar: { 'safe-area-overlap': token('big', 'dimension') } }).status, 0);
+});
+
 test('composants : les jetons du pied et de la saisie sont lus avec le repli du rendu actuel', () => {
   const css = (p) => readFileSync(path.join(PACKAGE_ROOT, '..', 'angular', p), 'utf8');
   const thread = css('feedback/src/message-thread/message-thread.component.css');

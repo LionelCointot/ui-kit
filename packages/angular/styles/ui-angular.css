@@ -324,7 +324,7 @@ lc-form-field [lcSuffix] {
 
   /* Barre d'onglets du bas de lc-app-shell (classe posée par le shell sur `:root`) : espace qu'elle prend, et pile de toasts à 16 px au-dessus. */
   :root.lc-has-tabbar {
-    --lc-shell-tabbar-space: calc(var(--lc-tabbar-height) + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + env(safe-area-inset-bottom));
+    --lc-shell-tabbar-space: calc(var(--lc-tabbar-height) + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + max(0px, calc(env(safe-area-inset-bottom) - var(--lc-tabbar-safe-area-overlap, 0px))));
     --lc-toast-above-tabbar: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-4));
   }
 

@@ -400,6 +400,7 @@ export const MOTION_SCHEMA = [
   {"path":"message-thread.foot-backdrop","cssVar":"--lc-message-thread-foot-backdrop","type":"backdrop"},
   {"path":"message-thread.foot-layers","cssVar":"--lc-message-thread-foot-layers","type":"gradient"},
   {"path":"tabbar.offset","cssVar":"--lc-tabbar-offset","type":"dimension","unit":"length"},
+  {"path":"tabbar.safe-area-overlap","cssVar":"--lc-tabbar-safe-area-overlap","type":"dimension","unit":"length"},
   {"path":"tabbar.indicator-radius","cssVar":"--lc-tabbar-indicator-radius","type":"dimension","unit":"length"},
   {"path":"message-composer.border-color","cssVar":"--lc-message-composer-border-color","type":"color"},
   {"path":"message-composer.shadow","cssVar":"--lc-message-composer-shadow","type":"shadow"},

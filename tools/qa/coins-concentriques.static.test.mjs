@@ -24,12 +24,14 @@ test('barre d\'onglets : pastille concentrique (rayon de la barre − cadre − 
   assert.match(tabbar, /border-radius: var\(--_radius\);/);
 });
 
-test('barre d\'onglets : un seul écart réglable (offset), zone sûre comptée une fois, même valeur pour la sortie et la réserve de la page', () => {
+test('barre d\'onglets : un seul écart réglable (offset) et une seule zone sûre (moins le recouvrement), même valeur pour la barre, la sortie et la réserve de la page', () => {
+  const safe = 'max\\(0px, calc\\(env\\(safe-area-inset-bottom\\) - var\\(--lc-tabbar-safe-area-overlap, 0px\\)\\)\\)';
   assert.match(tabbar, /--_offset: var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\);/);
-  assert.match(tabbar, /inset-block-end: calc\(var\(--_offset\) \+ env\(safe-area-inset-bottom\)\);/);
-  assert.match(tabbar, /translate: 0 calc\(var\(--lc-tabbar-height\) \+ var\(--_offset\) \+ env\(safe-area-inset-bottom\)\);/);
-  assert.match(global, /--lc-shell-tabbar-space: calc\(var\(--lc-tabbar-height\) \+ var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\) \+ env\(safe-area-inset-bottom\)\);/);
-  assert.equal((tabbar.match(/safe-area-inset-bottom/g) ?? []).length, 2, 'inset et sortie seulement');
+  assert.match(tabbar, new RegExp(`--_safe: ${safe};`));
+  assert.match(tabbar, /inset-block-end: calc\(var\(--_offset\) \+ var\(--_safe\)\);/);
+  assert.match(tabbar, /translate: 0 calc\(var\(--lc-tabbar-height\) \+ var\(--_offset\) \+ var\(--_safe\)\);/);
+  assert.match(global, new RegExp(`--lc-shell-tabbar-space: calc\\(var\\(--lc-tabbar-height\\) \\+ var\\(--lc-tabbar-offset, var\\(--lc-sys-space-default\\)\\) \\+ ${safe}\\);`));
+  assert.equal((tabbar.match(/safe-area-inset-bottom/g) ?? []).length, 1, 'une seule lecture de la zone sûre dans la barre');
 });
 
 // T12 (décisions du 2026-12-10) : défauts de coins trouvés à l'audit de la maquette.
