@@ -350,6 +350,26 @@ lc-form-field [lcSuffix] {
   .lc-app-shell--sub [lcShellBrand] {
     display: none;
   }
+
+  /* `lc-shell-search` ouvert : le reste de la barre (boutons du cadre, contenu projeté) s'efface en fondu puis sort du clavier et du toucher ; il revient au fondu inverse.
+     La propriété `transition` s'écrase : on y reprend celles d'un `lcButton` (fonds, contour, couleur, appui) pour ne pas les perdre. */
+  .lc-shell__header > button,
+  .lc-shell__header-content > :not(.lc-shell-search) {
+    transition:
+      opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance),
+      background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
+      border-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
+      color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
+      transform var(--lc-button-press-duration, var(--lc-sys-duration-fast)) var(--lc-sys-easing-standard);
+  }
+
+  .lc-shell__header:has(.lc-shell-search--open) > button,
+  .lc-shell__header:has(.lc-shell-search--open) .lc-shell__header-content > :not(.lc-shell-search) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility 0s linear var(--lc-sys-duration-exit);
+  }
 }
 
 /* Barre de page (`lcPageHeader`) : zones rendues dans la barre en haut du contenu de lc-app-shell. Hors téléphone, elles s'alignent sur la ligne de la barre ; le placement en grille est dans la requête ci-dessus. */

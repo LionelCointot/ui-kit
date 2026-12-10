@@ -3,9 +3,9 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcAvatarComponent, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
-import { LcInputDirective } from '@lionelcointot/ui-angular/forms';
+import { LcFormFieldComponent, LcInputDirective } from '@lionelcointot/ui-angular/forms';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
-import { LcAppShellComponent, LcPageAsideDirective, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
+import { LcAppShellComponent, LcShellSearchComponent, LcPageAsideDirective, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { AppShellTabbarDemoComponent } from './app-shell-tabbar-demo.component';
 
 /**
@@ -78,6 +78,33 @@ export const WithoutNavigation: Story = {
         <div style="display:grid;place-items:center;min-height:60dvh;padding:16px">
           <p>Contenu centré, sans navigation.</p>
         </div>
+      </lc-app-shell>`,
+  }),
+};
+
+/**
+ * `lc-shell-search` in `[lcShellHeader]`: the field you project stays in the bar on a computer; under 768 px the bar shows only a magnifier, a tap opens the field over the whole bar
+ * (it widens from the magnifier, the rest of the bar fades out) with a cancel button. Escape and cancel close, clear the field and give the focus back to the magnifier.
+ * `[(open)]` reads and drives the state, `label` renames the magnifier, `cancel` is `true` (kit label), a text, or `false` (no button). View under 768 px.
+ */
+export const CollapsibleSearch: Story = {
+  name: 'Collapsible search',
+  parameters: fixedExample,
+  args: { navMode: 'none' },
+  decorators: [moduleMetadata({ imports: [LcShellSearchComponent, LcFormFieldComponent, LcInputDirective, LcAvatarComponent] })],
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-app-shell [navMode]="navMode">
+        <strong lcShellHeader>Application</strong>
+        <lc-shell-search lcShellHeader>
+          <lc-form-field label="Rechercher" labelHidden>
+            <lc-icon lcPrefix name="search" />
+            <input lcInput type="search" placeholder="Rechercher" />
+          </lc-form-field>
+        </lc-shell-search>
+        <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" style="margin-inline-start:auto" />
+        <div style="padding:16px"><p>Sous 768 px, appuyez sur la loupe.</p></div>
       </lc-app-shell>`,
   }),
 };
