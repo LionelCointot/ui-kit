@@ -300,6 +300,21 @@
    "erreurs de page ${…}"
   ]
  },
+ "focus-modality-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "${…} : #${…} (${…}) sans contour",
+   "${…} : bouton d'icône rond, retour du focus sans contour",
+   "${…} : choisir un item du menu rend le focus au déclencheur, sans contour",
+   "${…} : fermer la feuille par la croix rend le focus au déclencheur, sans contour",
+   "${…} : fermer le dialogue par le fond rend le focus au déclencheur, sans contour",
+   "${…} : focus remis par le code après un appui sur ${…}, sur ${…} : sans contour",
+   "${…} : le champ de texte garde son contour (on y écrit)",
+   "clavier : #${…} a son contour",
+   "clavier : le contour du bouton rond est rond (rayon ${…}, hauteur ${…})",
+   "clavier : Échap rend le focus et le contour à #${…}"
+  ]
+ },
  "form-errors-browser.mjs": {
   "fixes": [
    "CA-1 aucune erreur de page",
