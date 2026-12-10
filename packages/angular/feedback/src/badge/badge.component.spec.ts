@@ -152,12 +152,13 @@ describe('LcBadgeComponent : status', () => {
     expect(badge.querySelector('.lc-badge__label')!.textContent).toBe(long);
   });
 
-  it('un libellé long passe à la ligne : pas de points de suspension, texte entier visible', async () => {
+  // T12 (décision du 2026-12-10) : une pastille d'état reste sur une ligne (le rayon plein devenait un ovale sur deux lignes) ; le texte entier reste dans le DOM.
+  it('un libellé long reste sur une ligne, avec des points de suspension', async () => {
     const { badge } = await setup();
     const label = getComputedStyle(badge.querySelector('.lc-badge__label')!);
-    expect(getComputedStyle(badge).whiteSpace).not.toBe('nowrap');
-    expect(label.textOverflow).not.toBe('ellipsis');
-    expect(label.overflowWrap).toBe('anywhere');
+    expect(getComputedStyle(badge).whiteSpace).toBe('nowrap');
+    expect(label.textOverflow).toBe('ellipsis');
+    expect(label.overflow).toBe('hidden');
   });
 
   // CA-K1.1 (avertissement)
