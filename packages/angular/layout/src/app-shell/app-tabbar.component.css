@@ -7,8 +7,8 @@
   --_front: var(--lc-tabbar-indicator-front-duration) var(--lc-tabbar-indicator-front-easing);
   --_back: var(--lc-tabbar-indicator-back-duration) var(--lc-tabbar-indicator-back-easing) var(--lc-tabbar-indicator-back-delay);
   --_radius: var(--lc-tabbar-radius, var(--lc-sys-radius-lg));
-  /* Coins concentriques : rayon de la barre moins l'écart (cadre + marge) qui sépare la pastille du bord, jamais négatif ; `tabbar.indicator-radius` le force. */
-  --_indicator-radius: var(--lc-tabbar-indicator-radius, max(0px, calc(var(--_radius) - var(--lc-sys-border-width-thin) - var(--lc-sys-space-1))));
+  /* Coins concentriques : rayon de la barre moins l'écart (cadre + marge) qui sépare la pastille du bord, jamais négatif ; un thème règle le rayon de la barre (`tabbar.radius`), la pastille le suit. */
+  --_indicator-radius: max(0px, calc(var(--_radius) - var(--lc-sys-border-width-thin) - var(--lc-sys-space-1)));
   /* Écart au bas de l'écran, zone sûre non comprise : c'est la barre, qui touche le bord, qui compte la zone sûre, une seule fois. */
   --_offset: var(--lc-tabbar-offset, var(--lc-sys-space-default));
   /* Zone sûre moins la part que la barre peut recouvrir (`sys.safe-area.overlap`, calculée une fois : `ui-angular.css`). */

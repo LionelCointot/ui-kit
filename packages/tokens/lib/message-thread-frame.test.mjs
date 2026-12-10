@@ -106,8 +106,9 @@ test('coin de queue des bulles : un thème peut le régler', () => {
   assert.equal(run('check', { 'message-thread': { 'bubble-radius-tail': token('6px', 'dimension') } }).status, 0);
 });
 
-test('rayons du menu et de ses éléments : un thème peut les régler', () => {
-  assert.equal(run('check', { menu: { radius: token('16px', 'dimension'), 'item-radius': token('12px', 'dimension') } }).status, 0);
+test('rayon du menu : un thème peut le régler ; celui des éléments se calcule (menu.item-radius n\'existe plus)', () => {
+  assert.equal(run('check', { menu: { radius: token('16px', 'dimension') } }).status, 0);
+  assert.doesNotMatch(readFileSync(path.join(PACKAGE_ROOT, 'theme', 'data.generated.js'), 'utf8'), /menu-item-radius/);
 });
 
 test('rayons du tableau, de la carte de choix et de la boîte de dialogue : un thème peut les régler', () => {
@@ -142,7 +143,8 @@ test('composants : les jetons du pied et de la saisie sont lus avec le repli du 
   assert.match(css('styles/ui-angular.css'), /backdrop-filter: var\(--lc-message-composer-backdrop, none\)/);
 });
 
-test('tabbar : offset et indicator-radius se règlent par thème, une valeur hors grammaire est refusée', () => {
-  assert.equal(run('check', { tabbar: { offset: token('8px', 'dimension'), 'indicator-radius': token('12px', 'dimension') } }).status, 0);
+test('tabbar : offset et radius se règlent par thème (la pastille suit le rayon), indicator-radius n\'existe plus, une valeur hors grammaire est refusée', () => {
+  assert.equal(run('check', { tabbar: { offset: token('8px', 'dimension'), radius: token('12px', 'dimension') } }).status, 0);
+  assert.doesNotMatch(readFileSync(path.join(PACKAGE_ROOT, 'theme', 'data.generated.js'), 'utf8'), /tabbar-indicator-radius/);
   assert.notEqual(run('check', { tabbar: { offset: token('big', 'dimension') } }).status, 0);
 });

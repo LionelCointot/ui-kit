@@ -18,9 +18,9 @@ test('boîte de saisie : rayon borné à la moitié de la hauteur d\'une ligne, 
   assert.match(thread, half);
 });
 
-test('barre d\'onglets : pastille concentrique (rayon de la barre − cadre − marge, jamais négatif), jeton de forçage conservé', () => {
+test('barre d\'onglets : pastille concentrique (rayon de la barre − cadre − marge, jamais négatif), sans jeton de forçage', () => {
   assert.match(tabbar, /--_radius: var\(--lc-tabbar-radius, var\(--lc-sys-radius-lg\)\);/);
-  assert.match(tabbar, /--_indicator-radius: var\(--lc-tabbar-indicator-radius, max\(0px, calc\(var\(--_radius\) - var\(--lc-sys-border-width-thin\) - var\(--lc-sys-space-1\)\)\)\);/);
+  assert.match(tabbar, /--_indicator-radius: max\(0px, calc\(var\(--_radius\) - var\(--lc-sys-border-width-thin\) - var\(--lc-sys-space-1\)\)\);/);
   assert.match(tabbar, /border-radius: var\(--_radius\);/);
 });
 
@@ -61,8 +61,9 @@ test('bulle de message : coin de queue sur la dernière bulle d\'un groupe, rayo
   assert.match(thread, /\.lc-message-thread__group--mine \.lc-message-thread__message:not\(:has\(\+ \.lc-message-thread__message\)\) \.lc-message-thread__bubble \{\s*border-end-start-radius: var\(--_radius\);\s*border-end-end-radius: var\(--_tail\);/);
 });
 
-test('menu : rayon du panneau et de ses éléments réglables, rendu inchangé par défaut', () => {
+test('menu : rayon du panneau réglable, celui des éléments calculé (rayon du panneau − bord − marge, jamais négatif)', () => {
   assert.match(global, /\.lc-menu-panel \{[^}]*border-radius: var\(--lc-menu-radius, var\(--lc-sys-radius-md\)\);/);
+  assert.match(global, /\.lc-menu-panel \{\s*--lc-menu-item-radius: max\(0px, calc\(var\(--lc-menu-radius, var\(--lc-sys-radius-md\)\) - var\(--lc-sys-border-width-thin\) - var\(--lc-sys-space-1\)\)\);/);
   assert.match(menuItem, /border-radius: var\(--lc-menu-item-radius, var\(--lc-sys-radius-sm\)\);/);
 });
 

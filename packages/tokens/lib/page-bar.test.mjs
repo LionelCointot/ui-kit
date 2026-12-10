@@ -59,11 +59,10 @@ test('exécution : le cœur accepte contour des couches, rayons de composants et
   assert.doesNotMatch(renderThemeCss({ name: 'demo', extends: 'default', overrides: {} }), /edge-border|page-bar|message-(thread|composer)-radius/);
 });
 
-// Critique de la maquette Syndeo (décision du 2026-12-10) : taille du titre compact de `lcPageHeader`, réglée par le thème, défaut inchangé (`sys.font.size.md`).
-test('titre de page compact : jeton page-header.title-size accepté et émis, lu par la feuille avec le repli d\'avant', () => {
-  const built = run('build', { 'page-header': group('page-header', { 'title-size': '18px' }, 'dimension')['page-header'] });
-  assert.equal(built.status, 0, built.stderr);
-  assert.match(built.css, /--lc-page-header-title-size:\s*18px;/);
-  const sheet = readFileSync(path.join(PACKAGE_ROOT, '..', 'angular', 'styles', 'ui-angular.css'), 'utf8');
-  assert.match(sheet, /\.lc-page-header__title \{[^}]*font-size: var\(--lc-page-header-title-size, var\(--lc-sys-font-size-md\)\);/);
+// Titre compact de `lcPageHeader` : rôle Title du kit (`sys.font.size.lg`, celui des titres de carte), jamais plus petit qu'un titre de carte ; plus de jeton de thème.
+test('titre de page compact : taille du rôle Title (celle des titres de carte), aucun jeton page-header.title-size', () => {
+  const angular = (file) => readFileSync(path.join(PACKAGE_ROOT, '..', 'angular', file), 'utf8');
+  assert.match(angular('styles/ui-angular.css'), /\.lc-page-header__title \{[^}]*font-size: var\(--lc-sys-font-size-lg\);/);
+  assert.match(angular('layout/src/card/card-header.component.css'), /\.lc-card-header__title \{[^}]*font-size: var\(--lc-sys-font-size-lg\);/);
+  assert.doesNotMatch(readFileSync(path.join(PACKAGE_ROOT, 'theme', 'data.generated.js'), 'utf8'), /page-header-title-size/);
 });

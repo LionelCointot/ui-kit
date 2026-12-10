@@ -128,7 +128,7 @@ test('CA-36 : --lc-tabbar-enter-easing = expo.out du site (sys entrance), barre 
   assert.ok(matches(easing.value, E('entrance')), `--lc-tabbar-enter-easing = ${easing.value}`);
   assert.ok(easing.chain.includes('--lc-sys-easing-entrance'), 'doit référencer le rôle sys entrance');
   assert.equal(resolve(map, '--lc-tabbar-height').value, '66px');
-  assert.ok(!map.has('--lc-tabbar-indicator-radius'), 'le rayon de la pastille se calcule dans le composant ; le jeton ne sert qu\'à le forcer');
+  assert.ok(!map.has('--lc-tabbar-indicator-radius'), 'le rayon de la pastille se calcule dans le composant, sans jeton');
 });
 
 test('CA-1 : --lc-shell-nav-duration garde sa valeur actuelle (350ms) malgré la revalorisation de duration-long', () => {

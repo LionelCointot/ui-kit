@@ -32,14 +32,14 @@ const NOT_THEMEABLE = new Set([
  * et couleurs de l'en-tête et de la barre de page de `lc-app-shell` (ADR 0014 : aucune valeur sur `:root`, le jeton de texte est le déclencheur).
  */
 const THEME_COMPONENT_TOKENS = [
-  ['message-thread.radius', 'dimension'], ['message-thread.bubble-radius-tail', 'dimension'], ['card.radius', 'dimension'], ['kpi-card.radius', 'dimension'], ['message-thread.bubble-radius', 'dimension'], ['table.radius', 'dimension'], ['choice-card.radius', 'dimension'], ['dialog.radius', 'dimension'], ['menu.radius', 'dimension'], ['menu.item-radius', 'dimension'], ['message-composer.radius', 'dimension'],
+  ['message-thread.radius', 'dimension'], ['message-thread.bubble-radius-tail', 'dimension'], ['card.radius', 'dimension'], ['kpi-card.radius', 'dimension'], ['message-thread.bubble-radius', 'dimension'], ['table.radius', 'dimension'], ['choice-card.radius', 'dimension'], ['dialog.radius', 'dimension'], ['menu.radius', 'dimension'], ['message-composer.radius', 'dimension'],
   // Cadre du fil de messages (décision 28) : fond, flou, liseré de matière du journal (`layers`), bordure et filet du pied ; un thème sans cadre les règle à transparent, `none` et 0.
   ['message-thread.background', 'color'], ['message-thread.backdrop', 'backdrop'], ['message-thread.border-width', 'dimension'],
   ['message-thread.border-color', 'color'], ['message-thread.foot-border-width', 'dimension'], ['message-thread.layers', 'gradient'],
   // Pied flottant sans panneau (décision 30) et ombre / flou propres à la boîte de saisie.
   ['message-thread.foot-background', 'color'], ['message-thread.foot-padding', 'dimension'], ['message-thread.foot-offset', 'dimension'], ['message-thread.foot-backdrop', 'backdrop'], ['message-thread.foot-layers', 'gradient'],
-  // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise) et forçage du rayon de la pastille (défaut calculé : rayon de la barre moins cadre et marge).
-  ['page-header.title-size', 'dimension'], ['tabbar.offset', 'dimension'], ['tabbar.indicator-radius', 'dimension'],
+  // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise) et rayon de la barre (la pastille active le suit : coins concentriques).
+  ['tabbar.offset', 'dimension'], ['tabbar.radius', 'dimension'],
   ['message-composer.border-color', 'color'], ['message-composer.shadow', 'shadow'], ['message-composer.backdrop', 'backdrop'],
   ...['header-background', 'header-color', 'header-accent', 'header-on-accent', 'page-bar-background', 'page-bar-color'].map((name) => [`shell.${name}`, 'color']),
 ];
