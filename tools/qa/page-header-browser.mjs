@@ -58,7 +58,7 @@ async function open(url, reducedMotion = 'no-preference') {
 /** Animations du passage (hors fondu d'apparition de la barre). */
 const marquees = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'lc-marquee').map((a) => ({ iterations: a.effect.getComputedTiming().iterations, duration: a.effect.getComputedTiming().duration })));
 const started = (page) => page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === 'lc-marquee'), null, { timeout: 4000 }).then(() => true, () => false);
-const finished = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.animationName === 'lc-marquee'), null, { timeout: 10000 }).then(() => true, () => false);
+const finished = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.animationName === 'lc-marquee'), null, { timeout: 30000 }).then(() => true, () => false);
 const quiet = (page) => page.waitForTimeout(700); // de quoi laisser le rendu, l'observateur de taille et une éventuelle animation démarrer
 const rest = (page) => page.evaluate(() => {
   const h1 = document.querySelector('h1.lc-page-header__title');

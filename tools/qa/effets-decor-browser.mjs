@@ -18,6 +18,11 @@ import { VARIANTS, verreSheet, verreSource } from './effets-decor/verre.mjs';
 
 const snap = (file) => JSON.parse(readFileSync(path.join(snapshots, file), 'utf8'));
 let failures = 0;
+/** Écarts voulus depuis l'instantané de 4362f6f, valeur attendue maintenant (undefined : variable retirée) : grille d'espacement (docs/specs/2026-12-grille-d-espacement.md : space-3, -5, -10 retirés, valeurs recalées) et coins concentriques (tabbar.indicator-radius retiré). Tout autre écart reste un KO. */
+const DECIDED = {
+  '--lc-button-padding-inline-lg': '24px', '--lc-button-padding-inline-sm': '8px', '--lc-calendar-padding': '16px', '--lc-message-thread-bubble-gap': '8px', '--lc-message-thread-bubble-padding-inline': '16px',
+  '--lc-ref-space-10': undefined, '--lc-ref-space-3': undefined, '--lc-ref-space-5': undefined, '--lc-sys-space-10': undefined, '--lc-sys-space-3': undefined, '--lc-sys-space-5': undefined, '--lc-tabbar-indicator-radius': undefined,
+};
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 
 const browser = await launch(engine === 'chromium' ? launchOptions : {});
@@ -25,7 +30,7 @@ try {
   const before = snap('variables.json');
   for (const theme of THEMES) {
     const now = await computedVariables(browser, theme);
-    const changed = Object.entries(before[theme.name]).filter(([n, v]) => now[n] !== v).map(([n, v]) => `${n} : ${v} -> ${now[n]}`);
+    const changed = Object.entries(before[theme.name]).filter(([n, v]) => now[n] !== (n in DECIDED ? DECIDED[n] : v)).map(([n, v]) => `${n} : ${v} -> ${now[n]}`);
     check(Object.keys(before[theme.name]).length > 500 && changed.length === 0, `CA-1 ${theme.name} : chaque variable --lc-* de l'instantané a la même valeur calculée`, changed.slice(0, 5).join(' ; '));
     const added = Object.keys(now).filter((n) => /^--lc-sys-(material|decor)-/.test(n));
     check(added.length === 0, `CA-1 ${theme.name} : aucune variable --lc-sys-material-* ni --lc-sys-decor-*`, added.slice(0, 5).join(' '));

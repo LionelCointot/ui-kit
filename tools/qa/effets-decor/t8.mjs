@@ -24,13 +24,14 @@ const NAMES = {
   pageBarColor: 'shell.page-bar-color',
   headerBackground: 'shell.header-background',
   headerColor: 'shell.header-color',
-  // Quel `sys.radius.<taille>` règle chaque coin (provisoire pour la feuille et la boîte de saisie) et valeur d'aujourd'hui (thème par défaut : inchangée, sauf le cadre du fil, 0 -> lg).
-  radiusOf: { frame: 'lg', box: 'lg', pill: 'xl', sheet: '2xl' },
-  today: { frame: '12px', box: '12px', pill: '16px', sheet: '24px' },
+  // Quel `sys.radius.<taille>` règle chaque coin (provisoire pour la feuille et la boîte de saisie) et valeur d'aujourd'hui (thème par défaut : inchangée, sauf le cadre du fil, 0 -> lg). La pastille est concentrique à la barre (e4625c4) : rayon `lg` de la barre moins le bord (1px) et la marge (space-1, 4px), jamais négatif, d'où `pill: 'lg'` et `concentric`.
+  radiusOf: { frame: 'lg', box: 'lg', pill: 'lg', sheet: '2xl' },
+  today: { frame: '12px', box: '12px', pill: '7px', sheet: '24px' },
 };
 
 const RADII = { 'radius.sm': '3px', 'radius.md': '5px', 'radius.lg': '7px', 'radius.xl': '11px', 'radius.2xl': '13px' };
 const radiusOf = (what) => RADII[`radius.${NAMES.radiusOf[what]}`];
+const concentric = (radius) => `${Math.max(0, parseFloat(radius) - 1 - 4)}px`;
 const DEFAULT = '/* thème par défaut : aucune feuille de thème */';
 const PHONE = { width: 390, height: 844 };
 
@@ -73,8 +74,8 @@ export async function t8(browser, check, engine) {
     } finally { await tabs.close(); }
   };
   await section('CA-27 thème par défaut', () => radiiRun('thème par défaut', DEFAULT, NAMES.today));
-  await section('CA-27 sys.radius réglé', () => radiiRun('sys.radius réglé', themed(RADII), { frame: radiusOf('frame'), box: radiusOf('box'), pill: radiusOf('pill'), sheet: radiusOf('sheet') }));
-  await section('CA-27 jetons de composant réglés', () => radiiRun(`${NAMES.threadRadius} et ${NAMES.composerRadius} réglés`, themed({ ...RADII, [NAMES.threadRadius]: '21px', [NAMES.composerRadius]: '17px' }), { frame: '21px', box: '17px', pill: radiusOf('pill'), sheet: radiusOf('sheet') }));
+  await section('CA-27 sys.radius réglé', () => radiiRun('sys.radius réglé', themed(RADII), { frame: radiusOf('frame'), box: radiusOf('box'), pill: concentric(radiusOf('pill')), sheet: radiusOf('sheet') }));
+  await section('CA-27 jetons de composant réglés', () => radiiRun(`${NAMES.threadRadius} et ${NAMES.composerRadius} réglés`, themed({ ...RADII, [NAMES.threadRadius]: '21px', [NAMES.composerRadius]: '17px' }), { frame: '21px', box: '17px', pill: concentric(radiusOf('pill')), sheet: radiusOf('sheet') }));
 
   // CA-28 : la boîte de saisie et le pied du fil ont la matière des contenus ; « surfaces pleines » ; le pied reste dans le cadre arrondi.
   for (const variant of VARIANTS) {
