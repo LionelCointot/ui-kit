@@ -13,7 +13,9 @@ class FakeResizeObserver {
   disconnect = vi.fn();
 }
 
-const OVERFLOW = '--lc-truncate-overflow';
+/** Images clés des défilements lancés (jsdom n'a pas `Element.animate`) : le décalage final se lit dans l'avant-dernière. */
+const played: Keyframe[][] = [];
+const shiftOf = (index = -1): number => -parseFloat(String(played.at(index)!.at(-2)!['textIndent']));
 
 /** jsdom ne mesure rien : largeur du contenu et de la boîte simulées ; `reduced` pilote matchMedia. */
 function mock(scroll: number, client: number, reduced: { value: boolean }) {
@@ -27,8 +29,17 @@ function mock(scroll: number, client: number, reduced: { value: boolean }) {
 }
 
 describe('lcTruncate : acceptation K3', () => {
-  beforeEach(() => vi.stubGlobal('ResizeObserver', FakeResizeObserver));
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    played.length = 0;
+    Object.defineProperty(Element.prototype, 'animate', {
+      configurable: true,
+      writable: true,
+      value: (keyframes: Keyframe[]) => (played.push(keyframes), { cancel() {}, onfinish: null }),
+    });
+  });
   afterEach(() => {
+    delete (Element.prototype as { animate?: unknown }).animate;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     delete (window as { matchMedia?: unknown }).matchMedia;
@@ -40,6 +51,9 @@ describe('lcTruncate : acceptation K3', () => {
     const fixture = TestBed.createComponent(HostComponent);
     await fixture.whenStable();
     const el = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#t')!;
+    el.style.setProperty('--lc-truncate-mode', 'loop');
+    el.style.setProperty('--lc-truncate-speed', '40');
+    el.style.setProperty('--lc-truncate-pause', '1500ms');
     const hover = () => el.dispatchEvent(new MouseEvent('mouseenter'));
     const leave = () => el.dispatchEvent(new MouseEvent('mouseleave'));
     const classes = () => Array.from(el.classList);
@@ -51,7 +65,7 @@ describe('lcTruncate : acceptation K3', () => {
     hover();
     expect(el.hasAttribute('title')).toBe(false);
     expect(classes()).toEqual(before);
-    expect(el.style.getPropertyValue(OVERFLOW)).toBe('');
+    expect(played).toHaveLength(0);
   });
 
   it('CA-K3-1 : contenu plus étroit que la boîte : rien ne bouge', async () => {
@@ -61,10 +75,10 @@ describe('lcTruncate : acceptation K3', () => {
     expect(el.hasAttribute('title')).toBe(false);
   });
 
-  it('CA-K3-2 : avec débordement, le survol pose la variable (px) et une classe, la sortie les retire', async () => {
+  it('CA-K3-2 : avec débordement, le survol lance le défilement (décalage en px) et pose une classe, la sortie les retire', async () => {
     const { el, hover, leave, classes, before } = await setup(180, 100);
     hover();
-    expect(parseFloat(el.style.getPropertyValue(OVERFLOW))).toBe(80);
+    expect(shiftOf()).toBe(80);
     expect(classes().length).toBe(before.length + 1);
     leave();
     expect(classes()).toEqual(before);
@@ -76,7 +90,7 @@ describe('lcTruncate : acceptation K3', () => {
     leave();
     vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(() => 130);
     hover();
-    expect(parseFloat(el.style.getPropertyValue(OVERFLOW))).toBe(30);
+    expect(shiftOf()).toBe(30);
   });
 
   it('CA-K3-3 : mouvement réduit, aucune classe ; title = texte entier car déborde', async () => {

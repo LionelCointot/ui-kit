@@ -1,15 +1,13 @@
-import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { lcPrefersReducedMotion } from '../motion/runtime/reduced-motion';
-
-/** shortcut: dupliqué du token `--lc-truncate-speed` (px/s), à garder synchronisé ; sert quand le jeton n'est pas chargé. */
-const FALLBACK_SPEED = 96;
-/** Part de l'animation consacrée au défilement aller (voir `@keyframes lc-truncate-scroll`) : durée totale = aller / part. */
-const FORWARD_SHARE = 0.4;
+import { LcTextScroller, type LcTextScrollSettings } from '../motion/runtime/text-scroll';
 
 /**
  * Texte sur une seule ligne, tronqué par « … » ; au survol et au focus clavier (si l'élément est focalisable), il défile
- * jusqu'à la fin puis revient. Le défilement ne se déclenche pas au toucher : l'élément doit alors afficher son texte entier
+ * à vitesse constante jusqu'à la fin puis revient, selon son mode (`loop` par défaut : en boucle tant que le pointeur reste ;
+ * un clic l'arrête, un autre le relance). Le défilement ne se déclenche pas au toucher : l'élément doit alors afficher son texte entier
  * ailleurs (ligne de détail, élément sélectionné, passage à la ligne).
+ * Réglages : jetons `truncate.mode|speed|pause` du thème, ou l'objet de l'élément : `[lcTruncate]="{ mode: 'once' }"` ; une entrée absente prend le thème.
  * Rien ne bouge s'il ne déborde pas. Avec `prefers-reduced-motion: reduce`, pas de défilement :
  * `title` donne le texte entier, seulement s'il déborde. Styles : feuille globale `ui-angular.css`.
  */
@@ -21,14 +19,19 @@ const FORWARD_SHARE = 0.4;
     '(mouseleave)': 'setHovered(false)',
     '(focusin)': 'setFocused(true)',
     '(focusout)': 'setFocused(false)',
+    '(click)': 'toggle()',
   },
 })
 export class LcTruncateDirective {
+  readonly lcTruncate = input<LcTextScrollSettings | ''>('');
   private readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private hovered = false;
   private focused = false;
   private ownsTitle = false;
   private ownedTitle = '';
+  /** Arrêté par un clic (mode `loop`) : le défilement reste arrêté jusqu'au prochain clic ou à la sortie du pointeur. */
+  private paused = false;
+  private readonly scroller = new LcTextScroller(this.element, 'textIndent', (px) => `${-px}px`, 'truncate', () => this.element.classList.remove('lc-truncate--scrolling'));
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -37,6 +40,7 @@ export class LcTruncateDirective {
     const mutation = new MutationObserver(() => this.sync());
     mutation.observe(this.element, { childList: true, characterData: true, subtree: true });
     destroyRef.onDestroy(() => {
+      this.scroller.stop();
       resize?.disconnect();
       mutation.disconnect();
     });
@@ -44,6 +48,7 @@ export class LcTruncateDirective {
 
   protected setHovered(hovered: boolean): void {
     this.hovered = hovered;
+    if (!hovered) this.paused = false;
     this.sync();
   }
 
@@ -52,10 +57,19 @@ export class LcTruncateDirective {
     this.sync();
   }
 
-  /** Mesure le débordement et aligne `title`, classe et variables de défilement. Le mouvement réduit est relu à chaque appel. */
+  /** Un clic arrête le défilement en boucle, un autre le relance (les autres modes ne s'arrêtent pas : ils finissent seuls). */
+  protected toggle(): void {
+    if (!this.scroller.running && !this.paused) return;
+    if (this.scroller.mode !== 'loop') return;
+    this.paused = !this.paused;
+    this.sync();
+  }
+
+  /** Mesure le débordement et aligne `title` et classe, relance le défilement. Le mouvement réduit est relu à chaque appel. */
   private sync(): void {
     const el = this.element;
     // Un text-indent négatif fausse scrollWidth : on mesure à l'arrêt, puis on reprend le défilement si besoin.
+    this.scroller.stop();
     el.classList.remove('lc-truncate--scrolling');
     const overflow = el.scrollWidth - el.clientWidth;
     const reduced = lcPrefersReducedMotion();
@@ -72,14 +86,9 @@ export class LcTruncateDirective {
       this.ownsTitle = false;
     }
 
-    if ((this.hovered || this.focused) && !reduced && overflow > 0) {
-      const speed = parseFloat(getComputedStyle(el).getPropertyValue('--lc-truncate-speed')) || FALLBACK_SPEED;
-      el.style.setProperty('--lc-truncate-overflow', `${overflow}px`);
-      el.style.setProperty('--lc-truncate-duration', `${overflow / speed / FORWARD_SHARE}s`);
+    if ((this.hovered || this.focused) && !this.paused && !reduced && overflow > 0) {
       el.classList.add('lc-truncate--scrolling');
-    } else {
-      el.style.removeProperty('--lc-truncate-overflow');
-      el.style.removeProperty('--lc-truncate-duration');
+      if (!this.scroller.start(overflow, this.lcTruncate() || {})) el.classList.remove('lc-truncate--scrolling');
     }
   }
 }

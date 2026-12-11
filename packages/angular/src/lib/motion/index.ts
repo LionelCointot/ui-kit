@@ -18,3 +18,4 @@ export * from './runtime/reduced-motion';
 export * from './runtime/reveal-error';
 export * from './runtime/shake';
 export * from './runtime/stagger';
+export * from './runtime/text-scroll';

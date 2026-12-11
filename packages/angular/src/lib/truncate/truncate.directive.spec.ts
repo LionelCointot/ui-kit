@@ -1,13 +1,25 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { LcTextScrollSettings } from '../motion/runtime/text-scroll';
 import { LcTruncateDirective } from './truncate.directive';
 
 @Component({
   imports: [LcTruncateDirective],
-  template: `<span lcTruncate>{{ text() }}</span>`,
+  template: `<span [lcTruncate]="settings()">{{ text() }}</span>`,
 })
 class HostComponent {
   readonly text = signal('Résidence des Tilleuls, bâtiment B, escalier 3');
+  readonly settings = signal<LcTextScrollSettings | ''>('');
+}
+
+/** Animation factice : garde les images clés et la durée, `finish()` rejoue `onfinish`. */
+class FakeAnimation {
+  onfinish: (() => void) | null = null;
+  readonly cancel = vi.fn();
+  constructor(readonly keyframes: Keyframe[], readonly options: KeyframeAnimationOptions) {}
+  finish(): void {
+    this.onfinish?.();
+  }
 }
 
 class FakeResizeObserver {
@@ -25,17 +37,30 @@ class FakeResizeObserver {
 describe('LcTruncateDirective', () => {
   let box: { scroll: number; client: number };
   let reduced: boolean;
+  let animations: FakeAnimation[];
 
   beforeEach(() => {
     box = { scroll: 300, client: 100 };
     reduced = false;
+    animations = [];
     FakeResizeObserver.instances = [];
+    // jsdom n'a pas `Element.animate`.
+    Object.defineProperty(Element.prototype, 'animate', {
+      configurable: true,
+      writable: true,
+      value: (keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
+        const animation = new FakeAnimation(keyframes, options);
+        animations.push(animation);
+        return animation;
+      },
+    });
     vi.stubGlobal('ResizeObserver', FakeResizeObserver);
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced && query === '(prefers-reduced-motion: reduce)' }));
     vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(() => box.scroll);
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(() => box.client);
   });
   afterEach(() => {
+    delete (Element.prototype as { animate?: unknown }).animate;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -43,7 +68,11 @@ describe('LcTruncateDirective', () => {
   async function setup() {
     const fixture = TestBed.createComponent(HostComponent);
     await fixture.whenStable();
-    const el = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[lcTruncate]')!;
+    const el = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.lc-truncate')!;
+    // Jetons du thème (valeurs par défaut du kit : `truncate.*` retombe sur `sys.text-scroll.*`).
+    el.style.setProperty('--lc-truncate-mode', 'loop');
+    el.style.setProperty('--lc-truncate-speed', '40');
+    el.style.setProperty('--lc-truncate-pause', '1500ms');
     return { fixture, el };
   }
   const enter = (el: HTMLElement) => el.dispatchEvent(new MouseEvent('mouseenter'));
@@ -56,7 +85,7 @@ describe('LcTruncateDirective', () => {
       enter(el);
       expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
       expect(el.hasAttribute('title')).toBe(false);
-      expect(el.style.getPropertyValue('--lc-truncate-overflow')).toBe('');
+      expect(animations).toHaveLength(0);
     }
   });
 
@@ -65,11 +94,14 @@ describe('LcTruncateDirective', () => {
     expect(el.classList.contains('lc-truncate')).toBe(true);
     enter(el);
     expect(el.classList.contains('lc-truncate--scrolling')).toBe(true);
-    expect(el.style.getPropertyValue('--lc-truncate-overflow')).toBe('200px');
+    expect(animations).toHaveLength(1);
+    // 200 px à 40 px/s : 5 s par sens ; la dernière image clé revient à 0.
+    expect(animations[0].keyframes.at(-2)).toMatchObject({ textIndent: '-200px' });
+    expect(animations[0].keyframes.at(-1)).toMatchObject({ offset: 1, textIndent: '0px' });
     expect(el.hasAttribute('title')).toBe(false);
     leave(el);
     expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
-    expect(el.style.getPropertyValue('--lc-truncate-overflow')).toBe('');
+    expect(animations[0].cancel).toHaveBeenCalled();
   });
 
   it('le focus clavier révèle aussi le texte ; il ne s\'arrête que quand survol et focus ont cessé', async () => {
@@ -84,12 +116,52 @@ describe('LcTruncateDirective', () => {
     expect(scrolling()).toBe(false);
   });
 
-  it('la durée suit la vitesse du jeton --lc-truncate-speed', async () => {
-    const { el } = await setup();
-    el.style.setProperty('--lc-truncate-speed', '100');
+  it('CA-5 : vitesse et pause viennent des jetons, l\'objet de l\'élément l\'emporte', async () => {
+    const { fixture, el } = await setup();
     enter(el);
-    // 200 px à 100 px/s = 2 s d'aller, l'aller occupe 40 % de l'animation
-    expect(parseFloat(el.style.getPropertyValue('--lc-truncate-duration'))).toBeCloseTo(5);
+    // aller 200/40 = 5 s, retour 5 s, deux pauses de 1,5 s
+    expect(animations[0].options).toMatchObject({ duration: 13000, iterations: Infinity });
+    leave(el);
+    fixture.componentInstance.settings.set({ mode: 'once', speed: 100, pause: 500 });
+    await fixture.whenStable();
+    enter(el);
+    // aller 2 s, retour 2 s, une pause de 0,5 s ; un seul passage
+    expect(animations[1].options).toMatchObject({ duration: 4500, iterations: 1 });
+  });
+
+  it('CA-4 : un clic arrête le mode loop, un second le relance ; sortir le pointeur remet à zéro', async () => {
+    const { el } = await setup();
+    enter(el);
+    el.click();
+    expect(animations[0].cancel).toHaveBeenCalled();
+    expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
+    el.click();
+    expect(animations).toHaveLength(2);
+    expect(el.classList.contains('lc-truncate--scrolling')).toBe(true);
+    el.click();
+    leave(el);
+    enter(el);
+    expect(animations).toHaveLength(3);
+  });
+
+  it('hors mode loop, un clic ne change rien et le passage fini retire la classe', async () => {
+    const { fixture, el } = await setup();
+    fixture.componentInstance.settings.set({ mode: 'back-and-forth' });
+    await fixture.whenStable();
+    enter(el);
+    el.click();
+    expect(animations).toHaveLength(1);
+    expect(animations[0].cancel).not.toHaveBeenCalled();
+    animations[0].finish();
+    expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
+  });
+
+  it('sans jeton résolu, rien ne défile et la classe est retirée', async () => {
+    const { el } = await setup();
+    el.style.removeProperty('--lc-truncate-speed');
+    enter(el);
+    expect(animations).toHaveLength(0);
+    expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
   });
 
   it('CA-K3-3 : mouvement réduit, pas de défilement ; title = texte entier seulement s\'il déborde', async () => {
@@ -158,7 +230,7 @@ describe('LcTruncateDirective', () => {
     enter(el);
     box.client = 250;
     FakeResizeObserver.instances[0].trigger();
-    expect(el.style.getPropertyValue('--lc-truncate-overflow')).toBe('50px');
+    expect(animations.at(-1)!.keyframes.at(-2)).toMatchObject({ textIndent: '-50px' });
     box.client = 400;
     FakeResizeObserver.instances[0].trigger();
     expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);

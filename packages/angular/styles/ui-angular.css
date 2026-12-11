@@ -1247,8 +1247,8 @@ lc-form-field [lcSuffix] {
   }
 }
 
-/* lcTruncate : une ligne, « … » ; au survol défilement par text-indent (relatif au sens de lecture, donc valable en RTL).
-   --lc-truncate-overflow et --lc-truncate-duration sont posées par la directive ; vitesse : --lc-truncate-speed. */
+/* lcTruncate : une ligne, « … » ; au survol le texte défile (`text-indent`, joué en JavaScript par Web Animations : relatif au sens de lecture, donc valable en RTL).
+   Mode, vitesse et pause : `--lc-truncate-mode|speed|pause` (thème) ou réglages de l'élément. */
 .lc-truncate {
   display: block;
   min-width: 0;
@@ -1259,23 +1259,6 @@ lc-form-field [lcSuffix] {
 
 .lc-truncate--scrolling {
   text-overflow: clip;
-  animation: lc-truncate-scroll var(--lc-truncate-duration) linear infinite;
-}
-
-@keyframes lc-truncate-scroll {
-  0%,
-  10% {
-    text-indent: 0;
-  }
-
-  50%,
-  60% {
-    text-indent: calc(-1 * var(--lc-truncate-overflow));
-  }
-
-  100% {
-    text-indent: 0;
-  }
 }
 
 /* lc-table avec `cards` : ce qui vise le contenu des gabarits de l'application (libellés de `lc-form-field`, `aria-invalid`, bouton d'action) ne peut pas
