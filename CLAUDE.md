@@ -73,7 +73,7 @@ Correctif : le développeur du côté concerné (test qui échoue, puis correcti
 
 ## Skills (`.claude/skills/`)
 - Processus : `delivery-workflow`, `project-init`, `spec-writer`, `adr`, `pr-description`
-- Conception : `web-architecture`, `api-design`, `frontend-guidelines` ; `modern-web-guidance` (fiches du web moderne de Chrome, Edge, Firefox et MDN, copie locale figée lue sans `npx`, à consulter avant le HTML, le CSS et le JavaScript côté navigateur ; mise à jour par `scripts/update-tools.sh`) ; `glassmorphism` (pedronauck, MIT, recopié sans ses scripts, décision du 2026-12-08 : matière verre accessible, à lire avec la spec des effets et du décor, qui prime)
+- Conception : `web-architecture`, `api-design`, `frontend-guidelines` ; `modern-web-guidance` (fiches du web moderne de Chrome, Edge, Firefox et MDN, copie locale figée lue sans `npx`, à consulter avant le HTML, le CSS et le JavaScript côté navigateur ; mise à jour par `scripts/update-tools.sh`) ; `glassmorphism` (pedronauck, MIT, recopié sans ses scripts, décision du 2026-12-08 : matière verre accessible, à lire avec la spec des effets et du décor, qui prime) ; `apple-hig-rules` (règles des Human Interface Guidelines d'Apple, téléphone et ordinateur, citées avec source et force ; les choix du `DESIGN.md` du projet priment)
 - Code : `clean-code` ; conventions du projet : `angular-best-practices` (`dotnet-best-practices` retiré : pas de .NET ici) ; skills officiels recopiés tels quels : `angular-developer` (équipe Angular)
 - Qualité : `review-checklist`, `security-checklist`, `test-strategy`, `simplification-audit` (audit de ce qu'on peut retirer ou simplifier, sur demande ou à la livraison)
 - Méthode (superpowers, recopiés tels quels) : `systematic-debugging`, `verification-before-completion`

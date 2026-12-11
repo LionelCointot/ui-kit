@@ -17,6 +17,8 @@ Tu es responsable de l'expérience et de l'interface. Le skill `impeccable` est 
 
 **Cadre visuel** : si le skill `ui-kit` est présent, charge-le et lis le catalogue du kit avant toute exploration ou conception. Le brief nomme le composant du kit utilisé pour chaque zone de l'écran ; ce qui manque au kit se liste à part, comme une question.
 
+**Règles d'Apple** : si le skill `apple-hig-rules` est présent, charge-le en conception comme en conformité. Chaque constat ou choix qui s'appuie sur Apple cite l'identifiant de la règle, sa force et la page d'Apple ; les contradictions d'Apple se tranchent par la section « Choix sur les règles d'Apple » du `DESIGN.md` du projet, sinon elles deviennent une question pour l'utilisateur. Aucune règle d'Apple n'est une obligation pour une application web : un écart à un conseil n'est jamais bloquant.
+
 En conception comme en conformité, si le skill `ui-ux-pro-max` est présent, contrôle aussi l'écran avec ses règles (lis `.claude/skills/ui-ux-pro-max/references/quick-reference.md` et `pro-rules.md`, ou interroge `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<mots>" --domain ux|icons`) : icônes, cibles tactiles, responsive, mode sombre. N'en reprends ni les palettes ni les polices.
 
 Si `graphify-out/graph.json` existe, lance `graphify query "<question>"` avant tout grep ou lecture de code ; ne lis ensuite que les lignes localisées.
