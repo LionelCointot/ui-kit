@@ -16,7 +16,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { LC_DEFAULTS, LcIconComponent, LcOption, LcSize, joinIds, lcIndicatorRect, lcPlaceIndicator, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_DEFAULTS, LcIconComponent, LcOption, LcSize, LcTruncateDirective, joinIds, lcIndicatorRect, lcPlaceIndicator, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 
 interface SegmentView<T> {
@@ -31,12 +31,12 @@ interface SegmentView<T> {
  * Focus itinérant : les flèches déplacent le focus et la sélection, Début et Fin vont aux extrémités,
  * Tab sort du groupe. Implémente `FormValueControl<T | null>` (Signal Forms) et `[(value)]`.
  * Une pastille à deux bords glisse sous l'option active, claire sur une piste creusée :
- * l'état ne tient pas à la seule couleur. Une option sans icône porte une coche quand elle est active ; une option avec icône garde son icône. Avec `controlled`, un choix n'est qu'une demande
+ * l'état ne tient pas à la seule couleur. Les segments ont la même largeur ; un libellé trop long est coupé sur une ligne par « … » (`lcTruncate`). Une option sans icône porte une coche quand elle est active ; une option avec icône garde son icône. Avec `controlled`, un choix n'est qu'une demande
  * (`valueRequest`) : `value` ne change que quand le parent la modifie (par exemple après confirmation).
  */
 @Component({
   selector: 'lc-segmented-control',
-  imports: [LcIconComponent],
+  imports: [LcIconComponent, LcTruncateDirective],
   template: `
     <span class="lc-segmented-control__pill" aria-hidden="true"><span #indicator class="lc-segmented-control__indicator"></span></span>
     @for (segment of segments(); track $index) {
@@ -48,7 +48,7 @@ interface SegmentView<T> {
         } @else if (segment.selected) {
           <lc-icon name="check" />
         }
-        <span>{{ segment.option.label }}</span>
+        <span lcTruncate>{{ segment.option.label }}</span>
       </button>
     }
   `,

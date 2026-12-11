@@ -1,0 +1,8 @@
+{
+  "badge": {
+    "max-width": {
+      "$value": "20rem",
+      "$type": "dimension"
+    }
+  }
+}

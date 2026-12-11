@@ -153,12 +153,11 @@ describe('LcBadgeComponent : status', () => {
   });
 
   // T12 (décision du 2026-12-10) : une pastille d'état reste sur une ligne (le rayon plein devenait un ovale sur deux lignes) ; le texte entier reste dans le DOM.
+  // Les points de suspension viennent de `.lc-truncate` (feuille globale, absente de ce banc) : on vérifie la classe ; le rendu est prouvé en navigateur (textes-longs-browser.mjs).
   it('un libellé long reste sur une ligne, avec des points de suspension', async () => {
     const { badge } = await setup();
-    const label = getComputedStyle(badge.querySelector('.lc-badge__label')!);
     expect(getComputedStyle(badge).whiteSpace).toBe('nowrap');
-    expect(label.textOverflow).toBe('ellipsis');
-    expect(label.overflow).toBe('hidden');
+    expect(badge.querySelector('.lc-badge__label')!.classList).toContain('lc-truncate');
   });
 
   // CA-K1.1 (avertissement)

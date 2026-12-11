@@ -130,6 +130,18 @@ export const FreeText: Story = {
   }),
 };
 
+/** Long texts: the label and the hint stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens). The figure is never cut: it wraps between two words if it does not fit. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  render: () => ({
+    props: { long: 'Charges courantes de l’exercice précédent, hors travaux votés en assemblée générale extraordinaire' },
+    template: `<div style="display:grid;gap:var(--lc-sys-space-4);max-width:16rem">
+      <lc-kpi-card [label]="long" [hint]="long" valueText="1 234 567 890 euros" />
+      <lc-kpi-card layout="horizontal" [label]="long" [hint]="long" [value]="1248" format="integer" /></div>`,
+  }),
+};
+
 /** Data states: no `value` yet (`undefined`) shows the skeleton, `value: null` the empty dash, `stale` shows a thin progress bar during a recalculation. The last card has a value, for comparison. */
 export const States: Story = {
   parameters: fixedExample,

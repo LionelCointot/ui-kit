@@ -1,24 +1,23 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, effect, inject, input, isDevMode } from '@angular/core';
-import { LC_DEFAULTS, LcFillMode, LcIconComponent, LcSize, LcThemeColor } from '@lionelcointot/ui-angular';
+import { LC_DEFAULTS, LcFillMode, LcIconComponent, LcSize, LcThemeColor, LcTruncateDirective } from '@lionelcointot/ui-angular';
 import { LC_STATUS_ICONS, LcStatusBadgeKind } from '../status-icons';
 
 /**
  * Badge textuel (ex. « estimation »). Couleur de rôle, remplissage `flat` par défaut.
  * Avec `status` : indicateur d'état, toujours une icône et un libellé (le contenu), jamais la couleur seule ;
  * l'icône est décorative, le texte porte le sens et le nom accessible. `themeColor` et `fillMode` sont alors ignorés.
+ * Le texte tient sur une ligne, coupé par « … » (`lcTruncate`) ; largeur au plus `--lc-badge-max-width` et jamais plus que le conteneur.
  */
 @Component({
   selector: 'lc-badge',
-  imports: [LcIconComponent, NgTemplateOutlet],
+  imports: [LcIconComponent, LcTruncateDirective, NgTemplateOutlet],
   template: `
     <ng-template #content><ng-content /></ng-template>
     @if (status()) {
       <lc-icon class="lc-badge__icon" [name]="iconName()" />
-      <span class="lc-badge__label"><ng-container [ngTemplateOutlet]="content" /></span>
-    } @else {
-      <ng-container [ngTemplateOutlet]="content" />
     }
+    <span lcTruncate class="lc-badge__label"><ng-container [ngTemplateOutlet]="content" /></span>
   `,
   styleUrl: './badge.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
