@@ -133,6 +133,14 @@ export const LongTexts: Story = {
           <p>Contenu</p>
           <a lcCardLink href="#long" aria-label="Ouvrir la carte"></a>
         </lc-card>
+        <lc-card id="three-actions">
+          <lc-card-header [title]="long">
+            <button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Modifier</button>
+            <button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Dupliquer</button>
+            <button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Archiver</button>
+          </lc-card-header>
+          <p>Trois actions : elles passent sous le titre, qui garde 8rem.</p>
+        </lc-card>
         <lc-card collapsible>
           <lc-card-header [title]="long" />
           <p>Le bouton de repli est plus étroit que son texte.</p>

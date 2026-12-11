@@ -1,12 +1,14 @@
 :host {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--lc-sys-space-tight);
   padding: var(--_padding, var(--lc-sys-space-6)) var(--_chevron-room, var(--_padding, var(--lc-sys-space-6))) 0 var(--_padding, var(--lc-sys-space-6));
 }
 
 .lc-card-header__text {
+  flex: 1 1 8rem;
   min-width: 0;
 }
 
@@ -68,10 +70,11 @@
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
 
-/* Actions : jamais écrasées par le titre, centrées sur la ligne du titre (une action plus haute qu'elle déborde de part et d'autre, sans décaler le titre). */
+/* Actions : jamais écrasées par le titre (il garde 8rem : sinon elles passent sous lui, à droite), centrées sur la ligne du titre (une action plus haute qu'elle déborde de part et d'autre, sans décaler le titre). */
 .lc-card-header__actions {
   display: flex;
   flex: none;
+  margin-inline-start: auto;
   align-items: center;
   gap: var(--lc-sys-space-2);
   block-size: calc(var(--lc-sys-font-size-lg) * var(--lc-sys-font-line-height-tight));

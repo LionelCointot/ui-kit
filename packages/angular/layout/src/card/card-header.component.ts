@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { LcIconComponent, LcTruncateDirective } from '@lionelcointot/ui-angular';
 import { LcCardComponent } from './card.component';
 
-/** En-tête de carte : `title`, `subtitle` et actions (`[lcCardActions]`). Bouton de repli si la carte est `collapsible`. Titre et sous-titre tiennent sur une ligne, coupés par « … » (`lcTruncate`) ; les actions restent sur la ligne du titre. */
+/** En-tête de carte : `title`, `subtitle` et actions (`[lcCardActions]`). Bouton de repli si la carte est `collapsible`. Titre et sous-titre tiennent sur une ligne, coupés par « … » (`lcTruncate`) ; les actions restent sur la ligne du titre tant que le titre garde 8rem, sinon elles passent sous lui. */
 @Component({
   selector: 'lc-card-header',
   imports: [LcIconComponent, LcTruncateDirective],
