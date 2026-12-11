@@ -1,30 +1,35 @@
-import { DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
+import { afterNextRender, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { lcPrefersReducedMotion } from '../motion/runtime/reduced-motion';
 import { LcTextScroller, lcReadTextScrollTrigger, type LcTextScrollSettings, type LcTextScrollTrigger } from '../motion/runtime/text-scroll';
 
-/** Réglages d'un texte coupé : ceux du défilement, plus ce qui le démarre (`hover` : survol et focus ; `visible` : visible à l'écran, sans pointeur). */
+/** Ordinateur : survol et pointeur fin. Relu à chaque décision (écran hybride), sans écouteur `change`. */
+function hasFinePointer(): boolean {
+  return typeof matchMedia !== 'function' || matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+/** Réglages d'un texte coupé : ceux du défilement, plus ce qui le démarre (`auto` : survol et focus avec un pointeur fin, sinon un seul passage à l'apparition ; `hover` : survol et focus ; `visible` : visible à l'écran, sans pointeur). */
 export interface LcTruncateSettings extends LcTextScrollSettings {
   readonly trigger?: LcTextScrollTrigger;
 }
 
 /**
- * Texte sur une seule ligne, tronqué par « … » ; au survol et au focus clavier (si l'élément est focalisable), il défile
- * à vitesse constante jusqu'à la fin puis revient, selon son mode (`loop` par défaut : en boucle tant que le pointeur reste ;
- * un clic l'arrête, un autre le relance). Le défilement ne se déclenche pas au toucher : l'élément doit alors afficher son texte entier
- * ailleurs (ligne de détail, élément sélectionné, passage à la ligne).
+ * Texte sur une seule ligne, tronqué par « … » ; il défile à vitesse constante jusqu'à la fin puis revient, selon son mode
+ * (`loop` par défaut : en boucle tant que le pointeur reste ; un clic l'arrête, un autre le relance).
+ * Déclencheur (jeton `truncate.trigger`, `auto` par défaut, ou `{ trigger }`) :
+ * - `auto` : avec un pointeur fin, comme `hover` ; sans survol (téléphone, tablette), un seul passage quand le texte apparaît à l'écran
+ *   (`once` imposé, sauf `mode` posé sur l'élément), puis il reste au début avec « … » ; il ne rejoue que s'il sort de l'écran puis revient ;
+ * - `hover` : survol et focus clavier ; `visible` : défile tant qu'il est visible à l'écran (IntersectionObserver ; absent, comme `hover`).
+ * Zone : le survol et le focus de l'ancêtre le plus proche portant `data-lc-truncate-zone` (carte cliquable, bouton, lien) déclenchent le défilement,
+ * sinon ceux du texte. Quand la zone est un lien ou un bouton, un clic garde son action et n'arrête pas le défilement.
  * Réglages : jetons `truncate.mode|speed|pause|trigger` du thème, ou l'objet de l'élément : `[lcTruncate]="{ mode: 'once' }"` ; une entrée absente prend le thème.
- * Avec `trigger: 'visible'`, il défile sans pointeur ni focus tant qu'il est visible à l'écran (IntersectionObserver ; absent, comme `hover`).
- * Rien ne bouge s'il ne déborde pas. Avec `prefers-reduced-motion: reduce`, pas de défilement :
- * `title` donne le texte entier, seulement s'il déborde. Styles : feuille globale `ui-angular.css`.
+ * Rien ne bouge s'il ne déborde pas. Avec `prefers-reduced-motion: reduce`, pas de défilement : `title` donne le texte entier, seulement s'il déborde
+ * (sans appareil à survol, le texte passe à la ligne à la place : feuille globale). Styles : feuille globale `ui-angular.css`.
+ * shortcut: la zone et l'`IntersectionObserver` se décident au premier rendu, un réglage `trigger` changé ensuite ne les recrée pas.
  */
 @Directive({
   selector: '[lcTruncate]',
   host: {
     class: 'lc-truncate',
-    '(mouseenter)': 'setHovered(true)',
-    '(mouseleave)': 'setHovered(false)',
-    '(focusin)': 'setFocused(true)',
-    '(focusout)': 'setFocused(false)',
     '(click)': 'toggle()',
   },
 })
@@ -33,8 +38,12 @@ export class LcTruncateDirective {
   private readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private hovered = false;
   private focused = false;
-  /** Visible à l'écran ; ne compte que pour `trigger: 'visible'`. */
+  /** Visible à l'écran ; ne compte que pour `visible` et pour `auto` sans pointeur fin. */
   private visible = false;
+  /** Passage déjà joué sur tactile : remis à faux seulement quand le texte sort de l'écran. */
+  private played = false;
+  /** Zone de déclenchement ; le texte lui-même tant que le premier rendu n'a pas eu lieu. */
+  private zone: HTMLElement = this.element;
   private ownsTitle = false;
   private ownedTitle = '';
   /** Arrêté par un clic (mode `loop`) : le défilement reste arrêté jusqu'au prochain clic ou à la sortie du pointeur. */
@@ -45,31 +54,60 @@ export class LcTruncateDirective {
     const destroyRef = inject(DestroyRef);
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.sync());
     resize?.observe(this.element);
-    const intersection = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => this.setVisible(entries.at(-1)!.isIntersecting));
-    intersection?.observe(this.element);
     const mutation = new MutationObserver(() => this.sync());
     mutation.observe(this.element, { childList: true, characterData: true, subtree: true });
     destroyRef.onDestroy(() => {
       this.scroller.stop();
       resize?.disconnect();
-      intersection?.disconnect();
       mutation.disconnect();
+    });
+    // Les vues créées détachées (`@for`, `ngTemplateOutlet`) n'ont pas encore d'ancêtre ici : zone et visibilité se décident après le premier rendu.
+    afterNextRender(() => {
+      const zone = (this.zone = this.element.closest<HTMLElement>('[data-lc-truncate-zone]') ?? this.element);
+      const listeners: [string, () => void][] = [
+        ['mouseenter', () => this.setHovered(true)],
+        ['mouseleave', () => this.setHovered(false)],
+        ['focusin', () => this.setFocused(true)],
+        ['focusout', () => this.setFocused(false)],
+      ];
+      for (const [type, listener] of listeners) {
+        zone.addEventListener(type, listener);
+        destroyRef.onDestroy(() => zone.removeEventListener(type, listener));
+      }
+      const settings = this.lcTruncate();
+      if (typeof IntersectionObserver === 'undefined' || (settings !== '' && settings.trigger === 'hover')) return;
+      const intersection = new IntersectionObserver((entries) => this.setVisible(entries.at(-1)!.isIntersecting));
+      intersection.observe(this.element);
+      destroyRef.onDestroy(() => intersection.disconnect());
     });
   }
 
-  protected setHovered(hovered: boolean): void {
+  private setHovered(hovered: boolean): void {
     this.hovered = hovered;
-    if (!hovered && this.trigger() === 'hover') this.paused = false;
+    if (!hovered && !this.byVisibility()) this.paused = false;
     this.sync();
   }
 
   private setVisible(visible: boolean): void {
     this.visible = visible;
-    const byVisibility = this.trigger() === 'visible';
+    const byVisibility = this.byVisibility();
     // Devenir visible ne démarre rien hors `visible` ; sortir de l'écran met toujours à jour (le jeton a pu changer en route).
     if (visible && !byVisibility) return;
-    if (!visible && byVisibility) this.paused = false;
+    if (!visible) {
+      this.played = false;
+      if (byVisibility) this.paused = false;
+    }
     this.sync();
+  }
+
+  /** Sans pointeur fin, `auto` n'écoute plus le survol ni le focus : un seul passage à l'apparition. */
+  private isTouch(): boolean {
+    return this.trigger() === 'auto' && !hasFinePointer();
+  }
+
+  /** Le défilement part de la visibilité à l'écran (`visible`, ou `auto` sans pointeur fin). */
+  private byVisibility(): boolean {
+    return this.trigger() === 'visible' || this.isTouch();
   }
 
   private trigger(): LcTextScrollTrigger {
@@ -77,13 +115,14 @@ export class LcTruncateDirective {
     return lcReadTextScrollTrigger(this.element, 'truncate', settings === '' ? undefined : settings.trigger);
   }
 
-  protected setFocused(focused: boolean): void {
+  private setFocused(focused: boolean): void {
     this.focused = focused;
     this.sync();
   }
 
-  /** Un clic arrête le défilement en boucle, un autre le relance (les autres modes ne s'arrêtent pas : ils finissent seuls). */
+  /** Un clic arrête le défilement en boucle, un autre le relance (les autres modes ne s'arrêtent pas : ils finissent seuls). Ignoré dans un lien ou un bouton : le clic garde son action. */
   protected toggle(): void {
+    if (this.zone.tagName === 'A' || this.zone.tagName === 'BUTTON') return;
     if (!this.scroller.running && !this.paused) return;
     if (this.scroller.mode !== 'loop') return;
     this.paused = !this.paused;
@@ -93,6 +132,9 @@ export class LcTruncateDirective {
   /** Mesure le débordement et aligne `title` et classe, relance le défilement. Le mouvement réduit est relu à chaque appel. */
   private sync(): void {
     const el = this.element;
+    const touch = this.isTouch();
+    // Un seul passage sur tactile : tant qu'il tourne, un rappel des observateurs ne l'interrompt ni ne le rejoue.
+    if (touch && this.played && this.visible && this.scroller.running) return;
     // Un text-indent négatif fausse scrollWidth : on mesure à l'arrêt, puis on reprend le défilement si besoin.
     this.scroller.stop();
     el.classList.remove('lc-truncate--scrolling');
@@ -111,9 +153,14 @@ export class LcTruncateDirective {
       this.ownsTitle = false;
     }
 
-    if ((this.hovered || this.focused || (this.visible && this.trigger() === 'visible')) && !this.paused && !reduced && overflow > 0) {
+    const byPointer = (this.hovered || this.focused) && !touch;
+    const byVisible = this.visible && this.byVisibility() && !(touch && this.played);
+    if ((byPointer || byVisible) && !this.paused && !reduced && overflow > 0) {
+      const settings = this.lcTruncate() || {};
       el.classList.add('lc-truncate--scrolling');
-      if (!this.scroller.start(overflow, this.lcTruncate() || {})) el.classList.remove('lc-truncate--scrolling');
+      // `once` imposé sur tactile, sauf un mode posé sur l'élément.
+      if (this.scroller.start(overflow, touch && !settings.mode ? { ...settings, mode: 'once' } : settings)) this.played = touch;
+      else el.classList.remove('lc-truncate--scrolling');
     }
   }
 }

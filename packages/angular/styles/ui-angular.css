@@ -1247,7 +1247,8 @@ lc-form-field [lcSuffix] {
   }
 }
 
-/* lcTruncate : une ligne, « … » ; le texte défile au survol ou au focus (`trigger: 'hover'`), ou tant qu'il est à l'écran (`'visible'`)
+/* lcTruncate : une ligne, « … » ; le texte défile au survol ou au focus de sa zone avec un pointeur fin, une seule fois à l'apparition sans survol
+   (`trigger: 'auto'`, défaut), ou selon `'hover'` et `'visible'`
    (`text-indent`, joué en JavaScript par Web Animations : relatif au sens de lecture, donc valable en RTL).
    Mode, vitesse, pause et déclencheur : `--lc-truncate-mode|speed|pause|trigger` (thème) ou réglages de l'élément. */
 .lc-truncate {
@@ -1256,6 +1257,15 @@ lc-form-field [lcSuffix] {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* Sans survol et avec « réduire les animations » : rien ne défile et `title` ne s'ouvre pas au doigt, le texte passe à la ligne pour rester lisible. */
+@media (prefers-reduced-motion: reduce) and (hover: none) {
+  .lc-truncate {
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
 }
 
 .lc-truncate--scrolling {

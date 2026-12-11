@@ -270,6 +270,6 @@
     "mode": { "$value": "loop", "$type": "textScrollMode", "$description": "Scroll of a lcTruncate text on hover or focus (loop: while the pointer stays)." },
     "speed": { "$value": "{sys.text-scroll.speed}", "$type": "number" },
     "pause": { "$value": "{sys.text-scroll.pause}", "$type": "duration" },
-    "trigger": { "$value": "hover", "$type": "textScrollTrigger", "$description": "What starts the scroll of a lcTruncate text: hover (pointer or focus) or visible (on screen, no pointer needed)." }
+    "trigger": { "$value": "auto", "$type": "textScrollTrigger", "$description": "What starts the scroll of a lcTruncate text: auto (hover and focus with a fine pointer, else one pass when it appears on screen), hover (pointer or focus) or visible (on screen, no pointer needed)." }
   }
 }

@@ -224,7 +224,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms
 - `page-header` : `title-scroll-mode` → sys-text-scroll-mode · `title-scroll-speed` → sys-text-scroll-speed · `title-scroll-pause` → sys-text-scroll-pause
-- `truncate` : `mode` loop · `speed` → sys-text-scroll-speed · `pause` → sys-text-scroll-pause · `trigger` hover
+- `truncate` : `mode` loop · `speed` → sys-text-scroll-speed · `pause` → sys-text-scroll-pause · `trigger` auto
 
 ## Jetons de composant réglables par un thème
 

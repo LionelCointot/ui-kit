@@ -29,6 +29,7 @@ import { LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
       <div><span id="v-short" [lcTruncate]="{ trigger: 'visible' }">Court</span></div>
       <div><span id="v-hover" [lcTruncate]="{ trigger: 'hover', mode: 'loop', speed: 300, pause: 300 }">{{ long }}</span></div>
     </div>
+    <a id="z-link" href="#z-cible" data-lc-truncate-zone style="display:block;width:200px;padding:24px"><span id="z-text" lcTruncate>{{ long }}</span></a>
     <div id="spacer" style="block-size:300vh"></div>
   `,
 })
