@@ -260,5 +260,15 @@
   },
   "shell": {
     "nav-duration": { "$value": "350ms", "$type": "duration" }
+  },
+  "page-header": {
+    "title-scroll-mode": { "$value": "{sys.text-scroll.mode}", "$type": "textScrollMode", "$description": "Scroll of a page title too long for its bar (back-and-forth by default, like sys.text-scroll.mode)." },
+    "title-scroll-speed": { "$value": "{sys.text-scroll.speed}", "$type": "number" },
+    "title-scroll-pause": { "$value": "{sys.text-scroll.pause}", "$type": "duration" }
+  },
+  "truncate": {
+    "mode": { "$value": "loop", "$type": "textScrollMode", "$description": "Scroll of a lcTruncate text on hover or focus (loop: while the pointer stays)." },
+    "speed": { "$value": "{sys.text-scroll.speed}", "$type": "number" },
+    "pause": { "$value": "{sys.text-scroll.pause}", "$type": "duration" }
   }
 }

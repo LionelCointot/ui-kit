@@ -19,7 +19,7 @@ export const THEME_GROUPS = [
 ];
 
 /** Tokens `sys` hors du builder (socle des tokens § 5.2 ; mouvement : spec 2026-11-mouvement) : z-index, durées, courbes, cascade et décalage. */
-const EXCLUDED_ROOTS = new Set(['z', 'duration', 'easing', 'motion']);
+const EXCLUDED_ROOTS = new Set(['z', 'duration', 'easing', 'motion', 'text-scroll']);
 /** Rôles de mouvement : exclus du builder, mais un thème `.tokens.json` peut les surcharger (MOTION_SCHEMA, CA-1b). */
 const MOTION_ROOTS = new Set([...EXCLUDED_ROOTS].filter((root) => root !== 'z'));
 /** Tokens de components/motion.tokens.json qu'un thème ne règle pas : seuil de geste (ADR 0011 décision 6) et mise en page. */

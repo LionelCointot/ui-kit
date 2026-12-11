@@ -15,7 +15,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcReveal]` | LcRevealDirective | directive | lcReveal, lcRevealIndex | – |
 | `[lcSplitText]` | LcSplitTextDirective | directive | lcSplitText (requis) | – |
 | `[lcStagger]` | LcStaggerDirective | directive | lcStagger | – |
-| `[lcTruncate]` | LcTruncateDirective | directive | – | – |
+| `[lcTruncate]` | LcTruncateDirective | directive | lcTruncate | – |
 | `button[lcButton], a[lcButton]` | LcButtonComponent | composant | themeColor, fillMode, size, rounded, loading, iconOnly, fullWidth, pressed | – |
 | `lc-avatar` | LcAvatarComponent | composant | name (requis), src, size, colorSeed, label | – |
 | `lc-button-group` | LcButtonGroupComponent | composant | ariaLabel (requis), attached | – |
@@ -118,7 +118,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcDisclosureGroup]` | LcDisclosureGroupDirective | directive | exclusive | – |
 | `[lcPageHeaderActions]` | LcPageHeaderActionsDirective | directive | – | – |
 | `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
-| `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | – | – |
+| `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | lcPageHeaderTitle | – |
 | `a[lcCardLink]` | LcCardLinkDirective | directive | – | – |
 | `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
@@ -181,6 +181,7 @@ Rôles (`--lc-sys-*`, valeurs du thème par défaut) :
 - durées : `--lc-sys-duration-fast` 150ms · `--lc-sys-duration-exit` 200ms · `--lc-sys-duration-normal` 250ms · `--lc-sys-duration-enter` 450ms · `--lc-sys-duration-move` 500ms · `--lc-sys-duration-long` 600ms · `--lc-sys-duration-view` 700ms · `--lc-sys-duration-title` 850ms · `--lc-sys-duration-draw` 1100ms · `--lc-sys-duration-fill` 950ms
 - courbes : `--lc-sys-easing-standard` cubic-bezier(0.2, 0, 0, 1) · `--lc-sys-easing-emphasized` cubic-bezier(0.3, 0, 0, 1) · `--lc-sys-easing-entrance` cubic-bezier(0.16, 1, 0.3, 1) · `--lc-sys-easing-fill` cubic-bezier(0.16, 1, 0.3, 1) · `--lc-sys-easing-out` cubic-bezier(0.215, 0.61, 0.355, 1) · `--lc-sys-easing-pop` cubic-bezier(0.34, 1.7, 0.64, 1) · `--lc-sys-easing-pop-strong` cubic-bezier(0.34, 2, 0.64, 1) · `--lc-sys-easing-title` cubic-bezier(0.22, 1, 0.36, 1) · `--lc-sys-easing-draw` cubic-bezier(0.455, 0.03, 0.515, 0.955) · `--lc-sys-easing-inout` cubic-bezier(0.645, 0.045, 0.355, 1) · `--lc-sys-easing-exit` cubic-bezier(0.42, 0, 1, 1) · `--lc-sys-easing-stack` cubic-bezier(0.32, 0.72, 0, 1)
 - distances, décalages, plafond, échelles et angles : `--lc-sys-motion-offset-sm` 8px · `--lc-sys-motion-offset-md` 16px · `--lc-sys-motion-offset-lg` 26px · `--lc-sys-motion-offset-xl` 40px · `--lc-sys-motion-stagger-fine` 12ms · `--lc-sys-motion-stagger-normal` 40ms · `--lc-sys-motion-stagger-cards` 60ms · `--lc-sys-motion-stagger-chars` 22ms · `--lc-sys-motion-stagger-cap` 8 · `--lc-sys-motion-scale-pop` 0.94 · `--lc-sys-motion-scale-enter` 0.95 · `--lc-sys-motion-rotate-tilt` 2.5deg · `--lc-sys-motion-rotate-char` 6deg · `--lc-sys-motion-reloading-trace-opacity` 0.5 · `--lc-sys-motion-shimmer-color` #256abf · `--lc-sys-motion-shimmer-color-primary` #ffdf6e · `--lc-sys-motion-shimmer-color-secondary` #ffdf6e · `--lc-sys-motion-shimmer-color-success` #ffdf6e · `--lc-sys-motion-shimmer-color-warning` #3b1c8c · `--lc-sys-motion-shimmer-color-error` #fffbe6 · `--lc-sys-motion-shimmer-color-highlight` #ffe98f · `--lc-sys-motion-shimmer-color-neutral` #ffdf6e · `--lc-sys-motion-shimmer-color-primary-container` #1c5cab · `--lc-sys-motion-shimmer-edge` 0.7 · `--lc-sys-motion-shimmer-angle` 102deg · `--lc-sys-motion-shimmer-width` 0.4 · `--lc-sys-motion-shimmer-duration` 1200ms · `--lc-sys-motion-shimmer-pause` 0.25
+- défilement d'un texte coupé (mode, pixels par seconde, pause) : `--lc-sys-text-scroll-mode` back-and-forth · `--lc-sys-text-scroll-speed` 40 · `--lc-sys-text-scroll-pause` 1500ms
 
 Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton dont la valeur est reprise) :
 
@@ -222,6 +223,8 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `table` : `filter-spinner-duration` → spinner-duration · `refill-delay` 200ms
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms
+- `page-header` : `title-scroll-mode` → sys-text-scroll-mode · `title-scroll-speed` → sys-text-scroll-speed · `title-scroll-pause` → sys-text-scroll-pause
+- `truncate` : `mode` loop · `speed` → sys-text-scroll-speed · `pause` → sys-text-scroll-pause
 
 ## Jetons de composant réglables par un thème
 

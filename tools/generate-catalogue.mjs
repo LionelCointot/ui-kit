@@ -145,9 +145,9 @@ export function renderCatalogue(version, entryPoints) {
 export function renderMotionTokens(roles, components) {
   const unit = (v) => String(v).replace(/\|/g, '\\|');
   const lines = ['', '## Tokens de mouvement', '', 'Rôles (`--lc-sys-*`, valeurs du thème par défaut) :', ''];
-  for (const family of ['duration', 'easing', 'motion']) {
+  for (const family of ['duration', 'easing', 'motion', 'text-scroll']) {
     const items = Object.entries(roles).filter(([k]) => k.startsWith(`${family}.`)).map(([k, v]) => `\`--lc-sys-${k.replace('.', '-')}\` ${unit(v)}`);
-    lines.push(`- ${family === 'motion' ? 'distances, décalages, plafond, échelles et angles' : family === 'duration' ? 'durées' : 'courbes'} : ${items.join(' · ')}`);
+    lines.push(`- ${family === 'motion' ? 'distances, décalages, plafond, échelles et angles' : family === 'duration' ? 'durées' : family === 'easing' ? 'courbes' : 'défilement d\'un texte coupé (mode, pixels par seconde, pause)'} : ${items.join(' · ')}`);
   }
   lines.push('', 'Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton dont la valeur est reprise) :', '');
   for (const [group, tokens] of Object.entries(components)) {

@@ -475,6 +475,23 @@
         "$type": "cubicBezier"
       }
     },
+    "text-scroll": {
+      "mode": {
+        "$value": "back-and-forth",
+        "$type": "textScrollMode",
+        "$description": "Default scroll of a cut text: once (there, then back without a pause at the end), back-and-forth (pause at the end, back, stop) or loop (continuous, a click stops it)."
+      },
+      "speed": {
+        "$value": "40",
+        "$type": "number",
+        "$description": "Constant scroll speed of a cut text, in pixels per second (unitless number)."
+      },
+      "pause": {
+        "$value": "1500ms",
+        "$type": "duration",
+        "$description": "Length of each pause of a cut text scroll (start, end, before a new loop)."
+      }
+    },
     "z": {
       "dropdown": {
         "$value": "1000",
