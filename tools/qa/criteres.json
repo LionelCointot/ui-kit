@@ -1252,6 +1252,14 @@
  },
  "shell-search-browser.mjs": {
   "fixes": [
+   "focus perdu : clavier replié (aucune cible), fermée et vidée, focus non rendu à la loupe",
+   "focus perdu : du champ à Annuler (à l'intérieur) ne ferme pas",
+   "focus perdu : fenêtre qui perd la main (document.hasFocus() faux), toujours ouverte, texte gardé",
+   "focus perdu : focus vers un autre élément de la page, fermée",
+   "focus perdu : la loupe rouvre normalement ensuite",
+   "focus perdu : le champ est vidé",
+   "focus perdu : le focus reste où il est, pas rendu à la loupe",
+   "focus perdu : retour de Annuler au champ, toujours ouvert",
    "ordinateur : le champ est dans la barre, sans loupe ni Annuler"
   ],
   "dynamiques": [

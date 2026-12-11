@@ -8,6 +8,8 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui
  * Libellés de `LC_LABELS` (`search` : nom de la loupe, `cancel` : bouton). Seul réglage : `open` (`[(open)]`, lire, ouvrir, fermer ou suivre l'état ; piloté de l'extérieur, il se comporte comme l'appui sur la loupe).
  * À l'ouverture le focus va au premier `input` ou `textarea` projeté. Annuler et Échap ferment, rendent le focus à la loupe et vident ce champ en lui envoyant un événement `input`
  * (comme iOS : l'application qui filtre voit la valeur repasser à vide) ; Échap, quand il ferme, n'est pas propagé.
+ * Ouverte, la recherche se ferme aussi quand le focus la quitte, comme Annuler mais sans rendre le focus à la loupe (il est déjà ailleurs) : un focus qui passe du champ à la croix d'effacement ou à Annuler ne ferme pas ;
+ * une fenêtre ou un onglet qui perd la main (`document.hasFocus()` faux ou page cachée) ne ferme pas, la recherche est toujours ouverte au retour ; le clavier qui se replie sans autre cible ferme.
  * `aria-expanded` de la loupe n'est lisible que repliée : ouverte, elle sort de l'arbre d'accessibilité et le focus est dans le champ.
  * shortcut: l'élargissement part de la position de la loupe mesurée à l'ouverture (pas de suivi d'un redimensionnement pendant l'ouverture).
  */
@@ -24,14 +26,16 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui
   `,
   styleUrl: './shell-search.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-shell-search', '[class.lc-shell-search--open]': 'open()' },
+  host: { class: 'lc-shell-search', '[class.lc-shell-search--open]': 'open()', '(focusout)': 'focusLeft($event)' },
 })
 export class LcShellSearchComponent {
   protected readonly labels = inject(LC_LABELS);
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly toggle = viewChild.required('toggle', { read: ElementRef<HTMLElement> });
   private readonly field = viewChild.required('field', { read: ElementRef<HTMLElement> });
   private frame = 0;
+  private keepFocus = false;
 
   /** Champ ouvert (téléphone). */
   readonly open = model(false);
@@ -56,6 +60,14 @@ export class LcShellSearchComponent {
     this.open.set(false);
   }
 
+  protected focusLeft(event: FocusEvent): void {
+    const leaving = event.relatedTarget instanceof Node && this.host.contains(event.relatedTarget);
+    // La loupe se masque à l'ouverture : le navigateur peut lui retirer le focus, ce n'est pas une sortie.
+    if (!this.open() || leaving || event.target === this.toggle().nativeElement || !document.hasFocus() || document.hidden) return;
+    this.keepFocus = true;
+    this.open.set(false);
+  }
+
   private onOpen(): void {
     // Le champ s'élargit depuis la loupe : son centre, mesuré avant l'ouverture, en pixels depuis le bord gauche du champ.
     const reach = this.toggle().nativeElement.getBoundingClientRect();
@@ -70,7 +82,8 @@ export class LcShellSearchComponent {
       input.value = '';
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    this.focusAfterPaint(() => this.toggle().nativeElement);
+    if (!this.keepFocus) this.focusAfterPaint(() => this.toggle().nativeElement);
+    this.keepFocus = false;
   }
 
   private textField(): HTMLInputElement | HTMLTextAreaElement | null {

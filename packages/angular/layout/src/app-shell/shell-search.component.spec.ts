@@ -108,4 +108,63 @@ describe('LcShellSearchComponent', () => {
   it('les libellés viennent de LC_LABELS : « Annuler » est toujours là', () => {
     expect(cancel()!.textContent!.trim()).toBe('Annuler');
   });
+
+  describe('perte de focus', () => {
+    const open = async () => { toggle().click(); await frame(); input().value = 'fuite'; };
+    const leave = (relatedTarget: EventTarget | null, target: HTMLElement = input()) => target.dispatchEvent(new FocusEvent('focusout', { relatedTarget, bubbles: true }));
+    const focusOwner = () => document.activeElement;
+
+    it('le focus qui sort de la recherche ouverte la ferme comme Annuler (champ vidé, `input` émis) sans rendre le focus à la loupe', async () => {
+      await open();
+      const elsewhere = document.createElement('button');
+      document.body.append(elsewhere);
+      elsewhere.focus();
+      const seen: string[] = [];
+      input().addEventListener('input', () => seen.push(input().value));
+      leave(elsewhere);
+      await frame();
+      expect(fixture.componentInstance.open()).toBe(false);
+      expect(input().value).toBe('');
+      expect(seen).toEqual(['']);
+      expect(focusOwner()).toBe(elsewhere);
+      elsewhere.remove();
+    });
+
+    it('un focus qui passe d\'un élément à l\'autre à l\'intérieur de la recherche ne ferme pas', async () => {
+      await open();
+      leave(cancel());
+      await frame();
+      expect(fixture.componentInstance.open()).toBe(true);
+      expect(input().value).toBe('fuite');
+    });
+
+    it('le clavier qui se replie (aucune cible, document actif) ferme', async () => {
+      await open();
+      leave(null);
+      await frame();
+      expect(fixture.componentInstance.open()).toBe(false);
+    });
+
+    it('la fenêtre ou l\'onglet qui perd la main ne ferme pas', async () => {
+      await open();
+      const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+      leave(null);
+      await frame();
+      expect(fixture.componentInstance.open()).toBe(true);
+      hasFocus.mockRestore();
+    });
+
+    it('la loupe qui se masque à l\'ouverture ne ferme pas ; replié, une perte de focus ne fait rien', async () => {
+      await open();
+      leave(null, toggle());
+      await frame();
+      expect(fixture.componentInstance.open()).toBe(true);
+      cancel()!.click();
+      await frame();
+      input().value = 'garde';
+      leave(null);
+      await frame();
+      expect(input().value).toBe('garde');
+    });
+  });
 });

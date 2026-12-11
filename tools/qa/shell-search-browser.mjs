@@ -52,6 +52,35 @@ for (const closer of ['Annuler', 'Échap']) {
   await context.close();
 }
 
+// Perte de focus : la recherche ouverte se ferme comme Annuler, sans voler le focus.
+{
+  const { context, page } = await open(390);
+  const openWithText = async () => { await page.click('.lc-shell-search__toggle'); await settle(page); await page.keyboard.type('fuite'); };
+  const isOpen = () => shown(page, '.lc-shell-search__field');
+  await openWithText();
+  await page.keyboard.press('Tab');
+  check(await isOpen() && (await active(page)).includes('lc-shell-search__cancel'), 'focus perdu : du champ à Annuler (à l\'intérieur) ne ferme pas', await active(page));
+  await page.keyboard.press('Shift+Tab');
+  check(await isOpen() && await page.evaluate(() => document.activeElement?.tagName === 'INPUT'), 'focus perdu : retour de Annuler au champ, toujours ouvert');
+  await page.evaluate(() => { const b = document.createElement('button'); b.id = 'qa-ailleurs'; document.body.append(b); });
+  await page.evaluate(() => { document.hasFocus = () => false; document.getElementById('qa-ailleurs').focus(); });
+  await settle(page);
+  check(await isOpen() && (await page.inputValue('lc-shell-search input')) === 'fuite', 'focus perdu : fenêtre qui perd la main (document.hasFocus() faux), toujours ouverte, texte gardé');
+  await page.evaluate(() => { delete document.hasFocus; document.querySelector('lc-shell-search input').focus(); });
+  await page.evaluate(() => document.getElementById('qa-ailleurs').focus());
+  await settle(page);
+  check(!(await isOpen()) && await shown(page, '.lc-shell-search__toggle'), 'focus perdu : focus vers un autre élément de la page, fermée');
+  check((await page.inputValue('lc-shell-search input')) === '', 'focus perdu : le champ est vidé');
+  check(await page.evaluate(() => document.activeElement?.id === 'qa-ailleurs'), 'focus perdu : le focus reste où il est, pas rendu à la loupe', await active(page));
+  await openWithText();
+  await page.evaluate(() => document.querySelector('lc-shell-search input').blur());
+  await settle(page);
+  check(!(await isOpen()) && (await page.inputValue('lc-shell-search input')) === '' && !(await active(page)).includes('lc-shell-search__toggle'), 'focus perdu : clavier replié (aucune cible), fermée et vidée, focus non rendu à la loupe', await active(page));
+  await page.click('.lc-shell-search__toggle'); await settle(page);
+  check(await isOpen() && await page.evaluate(() => document.activeElement?.tagName === 'INPUT'), 'focus perdu : la loupe rouvre normalement ensuite');
+  await context.close();
+}
+
 // Ordinateur : le champ reste dans la barre, ni loupe ni Annuler.
 {
   const { context, page } = await open(1280);
