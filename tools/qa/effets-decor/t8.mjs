@@ -98,7 +98,7 @@ export async function t8(browser, check, engine) {
         for (const [name, selector] of Object.entries(nested)) {
           const s = await style(page, selector, ['backdrop-filter', 'background-color']);
           check(s !== null, `${label} : ${name} présente (${selector})`, 'élément introuvable');
-          if (s) check(s['backdrop-filter'] === 'none' && s['background-color'] === solid.value, `${label} : ${name} n'a pas de second flou et a le fond -solid`, `${JSON.stringify(s)} (attendu none et ${solid.value})`);
+          if (s) check(s['backdrop-filter'] === content.backdrop.$value && s['background-color'] === fill, `${label} : ${name} est du verre givré (flou ${content.backdrop.$value}, teinte des contenus), pas de fond plein`, `${JSON.stringify(s)} (attendu ${content.backdrop.$value} et ${fill})`);
         }
         const surfaces = { ...glass, ...nested };
         const geometry = await page.evaluate(({ frame, foot }) => {
@@ -136,9 +136,10 @@ export async function t8(browser, check, engine) {
         check(log !== null && alphaOf(log['background-color']) === 0 && log['backdrop-filter'] === 'none' && log['border-top-width'] === '0px', `${label} : le journal n'a ni fond, ni flou, ni bordure`, JSON.stringify(log));
         const foot = await style(page, FOOT, ['position', 'backdrop-filter', 'border-top-width', 'bottom']);
         check(foot !== null && foot.position === 'absolute' && foot['backdrop-filter'] === chrome && foot['border-top-width'] === '0px', `${label} : le pied est en position absolue, au flou des barres (${chrome}), sans filet`, JSON.stringify(foot));
-        const solid = await colorOf(page, '--lc-sys-material-content-fill-solid');
         const box = await style(page, BOX, ['backdrop-filter', 'background-color']);
-        check(box !== null && box['backdrop-filter'] === 'none' && box['background-color'] === solid, `${label} : la boîte dans le pied est au fond -solid, sans flou`, `${JSON.stringify(box)} (attendu ${solid})`);
+        const boxFill = await colorOf(page, '--lc-sys-material-content-fill');
+        // Le fil lit son propre flou (`message-thread.backdrop`, ici `none`) pour les contenus qu'il porte : la boîte garde la teinte des contenus, le flou vient du pied (famille des barres, vérifié plus haut).
+        check(box !== null && box['backdrop-filter'] === 'none' && box['background-color'] === boxFill, `${label} : la boîte dans le pied a la teinte des contenus (translucide), le flou du fil (none) ; le givre vient du pied`, `${JSON.stringify(box)} (attendu none et ${boxFill})`);
         const scroll = (mode) => page.evaluate(({ log, foot, mode }) => {
           const l = document.querySelector(log); const f = document.querySelector(foot);
           f.scrollIntoView({ block: 'end' });
@@ -155,6 +156,8 @@ export async function t8(browser, check, engine) {
         await setSurfaces(page, true);
         const full = await style(page, FOOT, ['backdrop-filter', 'background-color']);
         check(full !== null && full['backdrop-filter'] === 'none' && alphaOf(full['background-color']) === 1, `${label}, surfaces pleines : le pied flottant est plein, sans flou`, JSON.stringify(full));
+        const solidBox = await style(page, BOX, ['backdrop-filter', 'background-color']);
+        check(solidBox !== null && solidBox['backdrop-filter'] === 'none' && alphaOf(solidBox['background-color']) === 1, `${label}, surfaces pleines : la boîte dans le pied est pleine, sans flou`, JSON.stringify(solidBox));
       } finally { await close(); }
     });
   }

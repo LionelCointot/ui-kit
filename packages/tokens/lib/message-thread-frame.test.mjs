@@ -141,7 +141,7 @@ test('composants : les jetons du pied et de la saisie sont lus avec le repli du 
   assert.match(thread, /--_foot-backdrop: var\(--lc-message-thread-foot-backdrop, var\(--lc-sys-material-chrome-backdrop/);
   assert.match(thread, /calc\(min\(var\(--lc-message-composer-radius, var\(--lc-sys-radius-lg\)\), [^;]*\) \+ var\(--_foot-padding\)\)/);
   assert.match(css('forms/src/message-composer/message-composer.component.css'), /box-shadow: var\(--lc-message-composer-shadow, none\)/);
-  assert.match(css('styles/ui-angular.css'), /backdrop-filter: var\(--lc-message-composer-backdrop, none\)/);
+  assert.match(css('styles/ui-angular.css'), /backdrop-filter: var\(--lc-message-composer-backdrop, var\(--lc-sys-material-content-backdrop, none\)\)/);
 });
 
 test('tabbar : offset et radius se règlent par thème (la pastille suit le rayon), indicator-radius n\'existe plus, une valeur hors grammaire est refusée', () => {
