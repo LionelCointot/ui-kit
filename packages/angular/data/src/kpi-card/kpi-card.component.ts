@@ -59,6 +59,7 @@ const TREND_ICONS = { up: 'arrow-up', down: 'arrow-down', flat: 'arrow-right' } 
     '[class]': 'variantClass()',
     '[attr.role]': "link() ? null : 'group'",
     '[attr.aria-label]': 'link() ? null : accessibleName()',
+    '[attr.data-lc-truncate-zone]': "link() ? '' : null",
     '[attr.aria-busy]': "busy() ? 'true' : null",
     '[class.lc-reloading]': 'reloading()',
   },
