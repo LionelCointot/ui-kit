@@ -47,6 +47,14 @@ Trois réglages : `mode`, `speed` (pixels par seconde), `pause` (durée de chaqu
 - Sens de lecture de gauche à droite seulement (raccourci déjà noté dans `marquee.ts`).
 - Le texte reste le nom accessible de l'élément ; le lecteur d'écran ne voit pas le mouvement.
 
+### 2.4 Avenant du 2026-12-11 : démarrer sans pointeur (`trigger`)
+Demande de l'utilisateur, mot pour mot : « si le titre est trop long, eliosis et defilement automatique » (cartes d'une liste, sur téléphone). Choix de l'utilisateur, le 2026-12-11 : « En boucle continue » (recommandation écartée : une fois à l'affichage).
+- `lcTruncate` reçoit un réglage générique de plus, `trigger` : `'hover'` (défaut, comportement actuel : survol et focus) ou `'visible'` (le défilement démarre quand l'élément est visible à l'écran et s'arrête quand il ne l'est plus, sans pointeur ni focus, au toucher comme à la souris).
+- Réglable par le thème (`truncate.trigger`) et sur l'élément (`[lcTruncate]="{ trigger: 'visible' }"`), comme `mode`, `speed` et `pause`.
+- Le mode reste celui réglé : avec `loop`, le texte tourne tant qu'il est visible. Un clic ou un toucher sur l'élément arrête et relance `loop` comme aujourd'hui (si l'élément est un lien, le toucher suit le lien : c'est à l'application de choisir).
+- Mouvement réduit : rien ne bouge, comme pour les autres déclencheurs. Rien ne bouge si le texte tient.
+- Risque accepté par l'utilisateur : plusieurs textes peuvent bouger en même temps dans une liste ; WCAG 2.2.2 (arrêt d'un contenu qui bouge plus de 5 s, non vérifié sur le texte officiel) n'est tenu que par le mouvement réduit et l'arrêt au toucher.
+
 ## 3. Critères d'acceptation
 
 - **CA-1** : dans les trois modes, la position du texte progresse à vitesse constante (mesure en navigateur réel à plusieurs instants, écart à une droite faible).
@@ -59,12 +67,15 @@ Trois réglages : `mode`, `speed` (pixels par seconde), `pause` (durée de chaqu
 - **CA-8** : texte qui tient : rien ne bouge, aucune classe de défilement.
 - **CA-9** : `lc-tokens check` accepte les nouveaux jetons dans un thème et refuse `truncate.speed` s'il est retiré ; le tableau des jetons du catalogue les montre.
 - **CA-10** : aucune durée ni vitesse en dur dans les feuilles ou le code (hors repli documenté, s'il en reste un).
+- **CA-11** : avec `trigger: 'visible'`, un texte coupé défile sans pointeur ni focus dès qu'il entre à l'écran (contexte tactile en navigateur réel), s'arrête quand il en sort, repart quand il revient ; avec `'hover'`, rien ne change par rapport à CA-1 à CA-8.
+- **CA-12** : `truncate.trigger` est accepté par `lc-tokens check` (valeurs `hover`, `visible`, toute autre refusée), apparaît au catalogue, et le réglage de l'élément l'emporte sur le thème ; mouvement réduit et texte qui tient : rien ne bouge avec `visible`.
 
 ## 4. Tâches
 
 - **T1** : moteur commun (mesure, modes, pauses, arrêt et relance au clic ou au toucher pour `loop`), branché sur `LcMarquee` et `LcTruncateDirective`. Tests unitaires.
 - **T2** : jetons système et de composant, schéma de `packages/tokens/lib/theme-data.mjs`, README des tokens, `DESIGN.md`, catalogue régénéré.
 - **T3** : suite navigateur (`tools/qa`) pour CA-1 à CA-8 ; stories Storybook des trois modes.
+- **T5** (avenant 2.4) : réglage `trigger` de `lcTruncate` (jeton, schéma, directive, tests unitaires, catalogue, story) ; suite navigateur pour CA-11 et CA-12.
 - **T4** : consommateurs : la maquette Syndeo et copro-ticket n'ont rien à changer si les valeurs par défaut leur conviennent ; vérifier qu'aucun n'utilise `--lc-truncate-speed`.
 
 ## 5. Écarts constatés
