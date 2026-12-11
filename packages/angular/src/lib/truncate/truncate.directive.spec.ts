@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { LcTextScrollSettings } from '../motion/runtime/text-scroll';
-import { LcTruncateDirective } from './truncate.directive';
+import { LcTruncateDirective, type LcTruncateSettings } from './truncate.directive';
 
 @Component({
   imports: [LcTruncateDirective],
@@ -9,7 +8,7 @@ import { LcTruncateDirective } from './truncate.directive';
 })
 class HostComponent {
   readonly text = signal('Résidence des Tilleuls, bâtiment B, escalier 3');
-  readonly settings = signal<LcTextScrollSettings | ''>('');
+  readonly settings = signal<LcTruncateSettings | ''>('');
 }
 
 /** Animation factice : garde les images clés et la durée, `finish()` rejoue `onfinish`. */
@@ -31,6 +30,18 @@ class FakeResizeObserver {
   }
   trigger(): void {
     this.callback();
+  }
+}
+
+class FakeIntersectionObserver {
+  static instances: FakeIntersectionObserver[] = [];
+  readonly observe = vi.fn();
+  readonly disconnect = vi.fn();
+  constructor(private readonly callback: (entries: { isIntersecting: boolean }[]) => void) {
+    FakeIntersectionObserver.instances.push(this);
+  }
+  show(isIntersecting: boolean): void {
+    this.callback([{ isIntersecting }]);
   }
 }
 
@@ -250,5 +261,114 @@ describe('LcTruncateDirective', () => {
     const { fixture } = await setup();
     fixture.destroy();
     expect(FakeResizeObserver.instances[0].disconnect).toHaveBeenCalled();
+  });
+
+  describe('trigger visible (CA-11, CA-12)', () => {
+    const scrolling = (el: HTMLElement) => el.classList.contains('lc-truncate--scrolling');
+    const observer = () => FakeIntersectionObserver.instances[0];
+
+    beforeEach(() => {
+      FakeIntersectionObserver.instances = [];
+      vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    });
+    async function setupVisible(settings: LcTruncateSettings | '' = '') {
+      const result = await setup();
+      result.el.style.setProperty('--lc-truncate-trigger', 'visible');
+      result.fixture.componentInstance.settings.set(settings);
+      await result.fixture.whenStable();
+      return result;
+    }
+
+    it('CA-11 : défile sans pointeur ni focus quand l\'élément est visible, s\'arrête quand il sort, repart quand il revient', async () => {
+      const { el } = await setupVisible();
+      expect(observer().observe).toHaveBeenCalledWith(el);
+      expect(scrolling(el)).toBe(false);
+      observer().show(true);
+      expect(scrolling(el)).toBe(true);
+      expect(animations).toHaveLength(1);
+      observer().show(false);
+      expect(scrolling(el)).toBe(false);
+      expect(animations[0].cancel).toHaveBeenCalled();
+      observer().show(true);
+      expect(animations).toHaveLength(2);
+      expect(scrolling(el)).toBe(true);
+    });
+
+    it('CA-11 : le mode reste celui réglé (once : un passage)', async () => {
+      const { el } = await setupVisible({ mode: 'once' });
+      observer().show(true);
+      expect(animations[0].options).toMatchObject({ iterations: 1 });
+      animations[0].finish();
+      expect(scrolling(el)).toBe(false);
+    });
+
+    it('CA-11 : en loop, un clic arrête, un second relance, et sortir le pointeur ne relance pas', async () => {
+      const { el } = await setupVisible();
+      observer().show(true);
+      el.click();
+      expect(scrolling(el)).toBe(false);
+      enter(el);
+      leave(el);
+      expect(scrolling(el)).toBe(false);
+      el.click();
+      expect(scrolling(el)).toBe(true);
+    });
+
+    it('CA-11 : avec hover (défaut), la visibilité ne déclenche rien', async () => {
+      const { el } = await setup();
+      observer()?.show(true);
+      expect(scrolling(el)).toBe(false);
+      enter(el);
+      expect(scrolling(el)).toBe(true);
+    });
+
+    it('CA-12 : l\'entrée de l\'élément l\'emporte sur le thème, dans les deux sens', async () => {
+      const { fixture, el } = await setupVisible({ trigger: 'hover' });
+      observer().show(true);
+      expect(scrolling(el)).toBe(false);
+      el.style.setProperty('--lc-truncate-trigger', 'hover');
+      fixture.componentInstance.settings.set({ trigger: 'visible' });
+      await fixture.whenStable();
+      observer().show(false);
+      observer().show(true);
+      expect(scrolling(el)).toBe(true);
+    });
+
+    it('CA-12 : un jeton inconnu vaut hover', async () => {
+      const { el } = await setup();
+      el.style.setProperty('--lc-truncate-trigger', 'always');
+      observer().show(true);
+      expect(scrolling(el)).toBe(false);
+    });
+
+    it('CA-12 : mouvement réduit ou texte qui tient, rien ne bouge', async () => {
+      const { el } = await setupVisible();
+      reduced = true;
+      observer().show(true);
+      expect(scrolling(el)).toBe(false);
+      expect(el.title).not.toBe('');
+      reduced = false;
+      box.scroll = 100;
+      observer().show(false);
+      observer().show(true);
+      expect(scrolling(el)).toBe(false);
+      expect(animations).toHaveLength(0);
+    });
+
+    it('sans IntersectionObserver, visible se comporte comme hover', async () => {
+      vi.unstubAllGlobals();
+      vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      const { el } = await setupVisible();
+      expect(scrolling(el)).toBe(false);
+      enter(el);
+      expect(scrolling(el)).toBe(true);
+    });
+
+    it('libère l\'observateur à la destruction', async () => {
+      const { fixture } = await setupVisible();
+      fixture.destroy();
+      expect(observer().disconnect).toHaveBeenCalled();
+    });
   });
 });

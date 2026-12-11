@@ -165,6 +165,7 @@ export function isValidValue(type, value, knownFontStacks, bounds = {}) {
     case 'number': return NUMBER.test(value);
     case 'duration': return DURATION.test(value);
     case 'textScrollMode': return value === 'once' || value === 'back-and-forth' || value === 'loop';
+    case 'textScrollTrigger': return value === 'hover' || value === 'visible';
     case 'shadow': return isShadow(value);
     default: return false;
   }

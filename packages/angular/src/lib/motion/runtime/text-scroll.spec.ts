@@ -1,4 +1,4 @@
-import { LcTextScroller, lcReadTextScroll, lcTextScrollPlan } from './text-scroll';
+import { LcTextScroller, lcReadTextScroll, lcReadTextScrollTrigger, lcTextScrollPlan } from './text-scroll';
 
 describe('lcTextScrollPlan', () => {
   // 200 px à 40 px/s : 5 s par sens ; pause 1,5 s.
@@ -55,6 +55,25 @@ describe('lcReadTextScroll', () => {
     expect(lcReadTextScroll(element({}), 't')).toBeNull();
     expect(lcReadTextScroll(element({ mode: 'zigzag', speed: '40', pause: '1s' }), 't')).toBeNull();
     expect(lcReadTextScroll(element({ mode: 'loop', speed: '0', pause: '1s' }), 't')).toBeNull();
+  });
+});
+
+describe('lcReadTextScrollTrigger', () => {
+  const element = (value?: string): HTMLElement => {
+    const el = document.createElement('span');
+    if (value !== undefined) el.style.setProperty('--lc-t-trigger', value);
+    return el;
+  };
+
+  it('CA-12 : lit le jeton, l\'entrée de l\'élément l\'emporte', () => {
+    expect(lcReadTextScrollTrigger(element('visible'), 't')).toBe('visible');
+    expect(lcReadTextScrollTrigger(element('visible'), 't', 'hover')).toBe('hover');
+    expect(lcReadTextScrollTrigger(element('hover'), 't', 'visible')).toBe('visible');
+  });
+
+  it('CA-12 : jeton absent ou inconnu : hover', () => {
+    expect(lcReadTextScrollTrigger(element(), 't')).toBe('hover');
+    expect(lcReadTextScrollTrigger(element('always'), 't')).toBe('hover');
   });
 });
 

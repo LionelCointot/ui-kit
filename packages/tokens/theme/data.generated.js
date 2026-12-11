@@ -386,6 +386,7 @@ export const MOTION_SCHEMA = [
   {"path":"truncate.mode","cssVar":"--lc-truncate-mode","type":"textScrollMode"},
   {"path":"truncate.speed","cssVar":"--lc-truncate-speed","type":"number"},
   {"path":"truncate.pause","cssVar":"--lc-truncate-pause","type":"duration"},
+  {"path":"truncate.trigger","cssVar":"--lc-truncate-trigger","type":"textScrollTrigger"},
   {"path":"card.radius","cssVar":"--lc-card-radius","type":"dimension","unit":"length"},
   {"path":"kpi-card.radius","cssVar":"--lc-kpi-card-radius","type":"dimension","unit":"length"},
   {"path":"table.radius","cssVar":"--lc-table-radius","type":"dimension","unit":"length"},

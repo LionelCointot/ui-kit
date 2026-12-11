@@ -7,6 +7,7 @@ import { LcTruncateDirective } from '@lionelcointot/ui-angular';
  * nothing moves when it fits. With `prefers-reduced-motion: reduce` it does not scroll and `title` holds the full text, only when it overflows.
  * Three modes: `once` (there, then back without a pause at the end), `back-and-forth` (pause at the end, back, stop), `loop` (default: continuous while the pointer stays; a click stops it, another restarts it).
  * Theme: tokens `truncate.mode`, `truncate.speed` (pixels per second) and `truncate.pause` (fall back on `sys.text-scroll.*`). One text: `[lcTruncate]="{ mode: 'once', speed: 60, pause: 800 }"`; a missing entry takes the theme.
+ * Trigger: `truncate.trigger` (theme) or `{ trigger }` (one text): `hover` (default: pointer or focus) or `visible` (scrolls while on screen, no pointer needed; touch screens).
  *
  * Import: `import { LcTruncateDirective } from '@lionelcointot/ui-angular';`
  */
@@ -40,6 +41,16 @@ export const RightToLeft: Story = {
   parameters: fixedExample,
   render: () => ({
     template: `<div dir="rtl" style="width:10rem"><span lcTruncate>مرحبا بكم في موقع الجمعية العامة لمالكي العقار السكني</span></div>`,
+  }),
+};
+
+/** `trigger: 'visible'`: the long texts scroll on their own while they are on screen (here in the mode `loop`), no hover needed. */
+export const VisibleTrigger: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    props: { names },
+    template: `<ul style="width:14rem;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-2)">
+      @for (name of names; track name) { <li><span [lcTruncate]="{ trigger: 'visible' }">{{ name }}</span></li> }</ul>`,
   }),
 };
 

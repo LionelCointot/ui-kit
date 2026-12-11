@@ -13,6 +13,9 @@ export interface LcTextScrollSettings {
   readonly pause?: number;
 }
 
+/** Ce qui démarre le défilement d'un texte coupé : le survol et le focus (`hover`), ou sa visibilité à l'écran, sans pointeur (`visible`). */
+export type LcTextScrollTrigger = 'hover' | 'visible';
+
 const MODES: readonly string[] = ['once', 'back-and-forth', 'loop'];
 
 /** Un point du trajet : `at` en fraction de la durée, `position` en fraction du décalage (0 = début du texte, 1 = fin). */
@@ -56,6 +59,12 @@ export function lcReadTextScroll(element: Element, prefix: string, overrides: Lc
   const speed = overrides.speed ?? parseFloat(style.getPropertyValue(`--lc-${prefix}-speed`));
   const pause = overrides.pause ?? lcCssMs(style, `--lc-${prefix}-pause`);
   return MODES.includes(mode) && speed > 0 && pause >= 0 ? { mode: mode as LcTextScrollMode, speed, pause } : null;
+}
+
+/** Déclencheur d'un élément : le réglage de l'élément, sinon le jeton `--lc-<prefix>-trigger` ; `hover` si l'un ou l'autre manque ou est inconnu. @internal */
+export function lcReadTextScrollTrigger(element: Element, prefix: string, override?: LcTextScrollTrigger): LcTextScrollTrigger {
+  const value = override ?? getComputedStyle(element).getPropertyValue(`--lc-${prefix}-trigger`).trim();
+  return value === 'visible' ? 'visible' : 'hover';
 }
 
 /**

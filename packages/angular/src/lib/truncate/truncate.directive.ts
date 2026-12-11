@@ -1,13 +1,19 @@
 import { DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { lcPrefersReducedMotion } from '../motion/runtime/reduced-motion';
-import { LcTextScroller, type LcTextScrollSettings } from '../motion/runtime/text-scroll';
+import { LcTextScroller, lcReadTextScrollTrigger, type LcTextScrollSettings, type LcTextScrollTrigger } from '../motion/runtime/text-scroll';
+
+/** Réglages d'un texte coupé : ceux du défilement, plus ce qui le démarre (`hover` : survol et focus ; `visible` : visible à l'écran, sans pointeur). */
+export interface LcTruncateSettings extends LcTextScrollSettings {
+  readonly trigger?: LcTextScrollTrigger;
+}
 
 /**
  * Texte sur une seule ligne, tronqué par « … » ; au survol et au focus clavier (si l'élément est focalisable), il défile
  * à vitesse constante jusqu'à la fin puis revient, selon son mode (`loop` par défaut : en boucle tant que le pointeur reste ;
  * un clic l'arrête, un autre le relance). Le défilement ne se déclenche pas au toucher : l'élément doit alors afficher son texte entier
  * ailleurs (ligne de détail, élément sélectionné, passage à la ligne).
- * Réglages : jetons `truncate.mode|speed|pause` du thème, ou l'objet de l'élément : `[lcTruncate]="{ mode: 'once' }"` ; une entrée absente prend le thème.
+ * Réglages : jetons `truncate.mode|speed|pause|trigger` du thème, ou l'objet de l'élément : `[lcTruncate]="{ mode: 'once' }"` ; une entrée absente prend le thème.
+ * Avec `trigger: 'visible'`, il défile sans pointeur ni focus tant qu'il est visible à l'écran (IntersectionObserver ; absent, comme `hover`).
  * Rien ne bouge s'il ne déborde pas. Avec `prefers-reduced-motion: reduce`, pas de défilement :
  * `title` donne le texte entier, seulement s'il déborde. Styles : feuille globale `ui-angular.css`.
  */
@@ -23,10 +29,12 @@ import { LcTextScroller, type LcTextScrollSettings } from '../motion/runtime/tex
   },
 })
 export class LcTruncateDirective {
-  readonly lcTruncate = input<LcTextScrollSettings | ''>('');
+  readonly lcTruncate = input<LcTruncateSettings | ''>('');
   private readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private hovered = false;
   private focused = false;
+  /** Visible à l'écran ; ne compte que pour `trigger: 'visible'`. */
+  private visible = false;
   private ownsTitle = false;
   private ownedTitle = '';
   /** Arrêté par un clic (mode `loop`) : le défilement reste arrêté jusqu'au prochain clic ou à la sortie du pointeur. */
@@ -37,19 +45,34 @@ export class LcTruncateDirective {
     const destroyRef = inject(DestroyRef);
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.sync());
     resize?.observe(this.element);
+    const intersection = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => this.setVisible(entries.at(-1)!.isIntersecting));
+    intersection?.observe(this.element);
     const mutation = new MutationObserver(() => this.sync());
     mutation.observe(this.element, { childList: true, characterData: true, subtree: true });
     destroyRef.onDestroy(() => {
       this.scroller.stop();
       resize?.disconnect();
+      intersection?.disconnect();
       mutation.disconnect();
     });
   }
 
   protected setHovered(hovered: boolean): void {
     this.hovered = hovered;
-    if (!hovered) this.paused = false;
+    if (!hovered && this.trigger() === 'hover') this.paused = false;
     this.sync();
+  }
+
+  private setVisible(visible: boolean): void {
+    this.visible = visible;
+    if (this.trigger() !== 'visible') return;
+    if (!visible) this.paused = false;
+    this.sync();
+  }
+
+  private trigger(): LcTextScrollTrigger {
+    const settings = this.lcTruncate();
+    return lcReadTextScrollTrigger(this.element, 'truncate', settings === '' ? undefined : settings.trigger);
   }
 
   protected setFocused(focused: boolean): void {
@@ -86,7 +109,7 @@ export class LcTruncateDirective {
       this.ownsTitle = false;
     }
 
-    if ((this.hovered || this.focused) && !this.paused && !reduced && overflow > 0) {
+    if ((this.hovered || this.focused || (this.visible && this.trigger() === 'visible')) && !this.paused && !reduced && overflow > 0) {
       el.classList.add('lc-truncate--scrolling');
       if (!this.scroller.start(overflow, this.lcTruncate() || {})) el.classList.remove('lc-truncate--scrolling');
     }
