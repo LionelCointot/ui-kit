@@ -1,6 +1,6 @@
 # Spec : Textes longs et alignement (texte coupé par défaut, modèles de contenu, lignes alignées)
 
-- **Statut** : En revue (à valider par l'utilisateur avant tout code)
+- **Statut** : Validée par l'utilisateur le 2026-12-11
 - **Auteur** : session principale, avec l'utilisateur
 - **Date** : 2026-12-11
 - **ADR liés** : ADR-0010 (réglages groupés), ADR-0011 (mouvement), ADR-0009 (cible Baseline 2024)
@@ -13,6 +13,9 @@
   1. Règle écrite dans le skill `ui-kit` et l'agent `ui-ux-designer` (fait, dépôt `project-template`, branche `claude/regle-textes-longs`).
   2. Périmètre : **le lot du kit complet** (tous les composants listés en 5.4), pas seulement les cartes.
   3. Défilement : **survol sur ordinateur, automatique sur tactile**. Sur ordinateur, le texte défile au survol ou au focus clavier. Sur téléphone, il défile tout seul une fois quand il apparaît à l'écran, puis s'arrête. Avec « réduire les animations », rien ne bouge et le texte entier est dans `title`.
+  4. `lc-data-table` sur ordinateur : **couper par défaut**, `wrap` par colonne pour passer à la ligne (question 1 de la section 12).
+  5. Menus déroulants (`lc-menu-item`) : **laissés à la ligne** (question 2 de la section 12).
+  6. Spec validée, code lancé (T1 à T7).
 - **Contrat public** : changement de comportement par défaut de plusieurs composants et nouvelles entrées. Phase de développement : pas de rétrocompatibilité, les consommateurs (copro-ticket, maquette Syndeo) sont corrigés dans la même passe.
 
 ## 1. Contexte et problème
@@ -40,7 +43,7 @@ Inventaire du kit (branche principale, 2026-12-11, lecture seule) :
 ## 3. Hors périmètre (non-objectifs)
 - Les paragraphes et messages : description de `lc-page`, `lc-alert`, `lc-empty-state`, `lc-error-state`, `lc-message-thread`, `lc-toast`, `lc-stepper` (texte d'étape). Ils passent à la ligne.
 - `lc-tabs` (déjà une ligne avec bande qui défile) et le titre de `lcPageHeader` (déjà coupé).
-- Les menus (`lc-menu-item`, `lcNavGroup` en en-tête de groupe) : **à décider par l'utilisateur** (question 2 en section 12).
+- Les menus déroulants (`lc-menu-item`) : laissés à la ligne (décision 5).
 - Coupure sur plusieurs lignes (`line-clamp`) : aucun besoin exprimé.
 - Les défauts « Aucun filtre » de `lc-data-table` sans filtre et l'en-tête de page qui passe à la ligne sur téléphone : spec séparée (constatés dans la maquette Syndeo, sans lien avec la coupure).
 
@@ -143,8 +146,8 @@ Stories : chaque composant touché gagne une story « Textes longs » (données 
 - T7 : consommateurs corrigés dans la même passe : copro-ticket (écrans qui comptaient sur le passage à la ligne : colonnes `wrap`) et maquette Syndeo (KIT-COMMIT, retrait du contournement de l'action dans la fiche du lot). (CA-14)
 
 ## 12. Risques et questions ouvertes
-- **Question 1 (à l'utilisateur)** : `lc-data-table` sur ordinateur : couper toutes les cellules texte par défaut (proposé ici, avec `wrap` par colonne) ou laisser passer à la ligne par défaut et couper sur demande ? Recommandation : couper par défaut, pour des lignes de même hauteur, comme demandé. Pratique du marché : Kendo Grid et AG Grid coupent sur une ligne par défaut (de mémoire, non revérifié).
-- **Question 2 (à l'utilisateur)** : menus déroulants (`lc-menu-item`) : couper ou laisser à la ligne ? Recommandation : laisser à la ligne, un menu se lit et ne s'aligne pas en tuiles ; Apple HIG conseille des libellés de menu courts plutôt qu'une coupure (non revérifié pour ce point précis).
+- **Question 1, tranchée le 2026-12-11 (couper par défaut, décision 4)** : `lc-data-table` sur ordinateur : couper toutes les cellules texte par défaut (proposé ici, avec `wrap` par colonne) ou laisser passer à la ligne par défaut et couper sur demande ? Recommandation : couper par défaut, pour des lignes de même hauteur, comme demandé. Pratique du marché : Kendo Grid et AG Grid coupent sur une ligne par défaut (de mémoire, non revérifié).
+- **Question 2, tranchée le 2026-12-11 (laisser à la ligne, décision 5)** : menus déroulants (`lc-menu-item`) : couper ou laisser à la ligne ? Recommandation : laisser à la ligne, un menu se lit et ne s'aligne pas en tuiles ; Apple HIG conseille des libellés de menu courts plutôt qu'une coupure (non revérifié pour ce point précis).
 - Risque : un écran de copro-ticket qui affiche un texte long dans une cellule devient coupé. Parade : T7 recense ces colonnes et pose `wrap`.
 - Risque : sur tactile, plusieurs textes qui défilent ensemble à l'ouverture d'une fiche donnent une impression d'agitation. Parade : regarder les captures de la maquette en T7 ; si c'est gênant, un jeton `truncate.stagger` (décalage) pourra être ajouté, sans changer l'API.
 - Non vérifié : Safari réel (seul WebKit de Playwright), lecteur d'écran réel (VoiceOver), thèmes sombre et verre.
