@@ -1223,7 +1223,7 @@
   "--lc-topbar-enter-stagger": "30ms",
   "--lc-truncate-speed": "96"
  },
- "harmonie-clair": {
+ "exemple-clair": {
   "--lc-button-font-weight": "600",
   "--lc-button-height-lg": "52px",
   "--lc-button-height-md": "44px",
@@ -1835,7 +1835,7 @@
   "--lc-topbar-enter-stagger": "30ms",
   "--lc-truncate-speed": "96"
  },
- "harmonie-sombre": {
+ "exemple-sombre": {
   "--lc-button-font-weight": "600",
   "--lc-button-height-lg": "52px",
   "--lc-button-height-md": "44px",
@@ -2447,7 +2447,7 @@
   "--lc-topbar-enter-stagger": "30ms",
   "--lc-truncate-speed": "96"
  },
- "syndeo": {
+ "exemple-global": {
   "--lc-button-font-weight": "600",
   "--lc-button-height-lg": "52px",
   "--lc-button-height-md": "44px",

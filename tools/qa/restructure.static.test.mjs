@@ -1,4 +1,4 @@
-// Tests d'acceptation statiques J1f-1 (docs/specs/2026-12-kit-restructure-j1f1.md, §9) : retrait des symboles fusionnés (CA-1 à CA-5, CA-8, CA-9).
+// Tests d'acceptation statiques J1f-1 (docs/specs/2026-12-kit-restructure-j1f1.md, §9) : retrait des symboles fusionnés (CA-1 à CA-5, CA-9 ; CA-8, le balayage d'un dépôt consommateur voisin, relève de ce dépôt : un test du kit ne lit pas un autre dépôt).
 // Les CHANGELOG, `docs/` et les specs sont exclus du balayage ; ce fichier aussi, puisqu'il nomme les symboles.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const copro = path.resolve(kit, '..', 'copro-ticket', 'frontend', 'src');
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.angular', '.qa-logs', 'storybook-static']);
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const file = path.join(dir, e.name);
@@ -49,10 +48,4 @@ test('CA-1 à CA-5 [J1f-1] le kit ne contient plus aucun symbole, sélecteur ni 
   assert.ok(files.length > 100, `${files.length} fichiers balayés`);
   const found = [...REMOVED_FILES.filter(existsSync).map((f) => `${f} : fichier ou dossier à supprimer`), ...offenders(files)];
   assert.deepEqual(found, []);
-});
-
-test('CA-8 [J1f-1] le front de copro-ticket n\'utilise plus aucun symbole retiré', { skip: !existsSync(copro) && 'dépôt voisin copro-ticket absent' }, () => {
-  const files = walk(copro).filter((f) => !f.includes(`${path.sep}api${path.sep}generated`));
-  assert.ok(files.length > 20, `${files.length} fichiers balayés`);
-  assert.deepEqual(offenders(files), []);
 });

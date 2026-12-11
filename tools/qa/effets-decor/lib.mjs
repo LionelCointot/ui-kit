@@ -10,16 +10,16 @@ const tokens = path.join(root, 'packages', 'tokens');
 export const fixtures = path.join(tokens, 'test-fixtures');
 export const snapshots = path.join(fixtures, 'snapshots');
 const css = (f) => readFileSync(path.join(tokens, 'dist', 'css', f), 'utf8');
-// Sélecteur de Syndeo : réécriture faite par syndeo/maquette/scripts/theme.mjs.
-const SYNDEO_SELECTOR = ['[data-theme="syndeo"] {', 'html:not([data-theme]),\nhtml[data-theme] {'];
+// Thème d'une application qui l'applique sans attribut : la feuille construite est réécrite pour cibler <html> sans data-theme.
+const GLOBAL_SELECTOR = ['[data-theme="exemple-global"] {', 'html:not([data-theme]),\nhtml[data-theme] {'];
 
 /** Thèmes de CA-1 : `attr` = valeur de data-theme sur <html> (null : aucun attribut). Un thème figé est construit depuis son .tokens.json par lc-tokens. */
 export const THEMES = [
   { name: 'default', attr: 'default' },
   { name: 'dark', attr: 'dark' },
-  { name: 'harmonie-clair', attr: 'harmonie-clair', fixture: 'harmonie-clair.tokens.json', extends: 'default' },
-  { name: 'harmonie-sombre', attr: 'harmonie-sombre', fixture: 'harmonie-sombre.tokens.json', extends: 'dark' },
-  { name: 'syndeo', attr: null, fixture: 'syndeo.tokens.json', extends: 'default', selector: SYNDEO_SELECTOR },
+  { name: 'exemple-clair', attr: 'exemple-clair', fixture: 'exemple-clair.tokens.json', extends: 'default' },
+  { name: 'exemple-sombre', attr: 'exemple-sombre', fixture: 'exemple-sombre.tokens.json', extends: 'dark' },
+  { name: 'exemple-global', attr: null, fixture: 'exemple-global.tokens.json', extends: 'default', selector: GLOBAL_SELECTOR },
 ];
 
 /** Feuilles du thème, dans l'ordre de chargement des applications : lc-tokens.css, thèmes du kit, thème produit. */

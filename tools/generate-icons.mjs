@@ -35,7 +35,7 @@ const ICONS = [
   'circle-minus',
   // Ajouts : filtres de colonne du tableau filtrable (entonnoir, effacement, aucun résultat).
   'funnel', 'funnel-x', 'search-x',
-  // Ajout : personne retirée (écran « Ouverture des copropriétés » de copro-ticket).
+  // Ajout : personne retirée (écran « Ouverture des copropriétés » d'une application).
   'user-x',
   // Ajout : pièce jointe (compositeur de messages).
   'paperclip',

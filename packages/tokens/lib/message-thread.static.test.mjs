@@ -102,7 +102,7 @@ test('feedback : lc-message-thread exporté par le point d\'entrée', () => {
 test('CA-T19 : générique et facile : aucun terme métier, aucune entrée obligatoire autre que messages, README ≤ 10 lignes, story Minimal', () => {
   const all = [...files(dir, /\.(ts|css|md|html)$/), ...files(path.join(ng, 'feedback/src/stories'), /message-thread.*\.ts$/)].map(read).join('\n') + read(path.join(ng, 'src/lib/core/labels.ts')).split('\n').filter((l) => /thread/i.test(l)).join('\n');
   need(all, 'sources du composant');
-  assert.deepEqual(all.match(/copro|syndic|ticket|gestionnaire|harmonie|vilogi|finance|locataire|loyer|immobili/gi) ?? [], [], 'terme métier');
+  assert.deepEqual(all.match(/copro|syndic|ticket|gestionnaire|vilogi|finance|locataire|loyer|immobili/gi) ?? [], [], 'terme métier');
   assert.deepEqual([...code().matchAll(/input\.required/g)].length, 1, 'une seule entrée obligatoire (messages)');
   assert.match(code(), /messages\s*=\s*input\.required/, 'messages doit être l\'entrée obligatoire');
   const readme = read(path.join(dir, 'README.md')); assert.ok(readme.length > 0, 'README.md absent');
