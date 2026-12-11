@@ -18,7 +18,7 @@ export interface LcTruncateSettings extends LcTextScrollSettings {
  * Déclencheur (jeton `truncate.trigger`, `auto` par défaut, ou `{ trigger }`) :
  * - `auto` : avec un pointeur fin, comme `hover` ; sans survol (téléphone, tablette), un seul passage quand le texte apparaît à l'écran
  *   (`once` imposé, sauf `mode` posé sur l'élément), puis il reste au début avec « … » ; il ne rejoue que s'il sort de l'écran puis revient ;
- * - `hover` : survol et focus clavier ; `visible` : défile tant qu'il est visible à l'écran (IntersectionObserver ; absent, comme `hover`).
+ * - `hover` : survol et focus clavier ; `visible` : défile tant qu'il est visible à l'écran (IntersectionObserver ; absent, comme `hover`, donc `auto` sur tactile ne défile pas).
  * Zone : le survol et le focus de l'ancêtre le plus proche portant `data-lc-truncate-zone` (carte cliquable, bouton, lien) déclenchent le défilement,
  * sinon ceux du texte. Quand la zone est un lien ou un bouton, un clic garde son action et n'arrête pas le défilement.
  * Réglages : jetons `truncate.mode|speed|pause|trigger` du thème, ou l'objet de l'élément : `[lcTruncate]="{ mode: 'once' }"` ; une entrée absente prend le thème.
@@ -132,7 +132,10 @@ export class LcTruncateDirective {
   /** Mesure le débordement et aligne `title` et classe, relance le défilement. Le mouvement réduit est relu à chaque appel. */
   private sync(): void {
     const el = this.element;
-    const touch = this.isTouch();
+    // Déclencheur et requête média lus une fois par passage (getComputedStyle, matchMedia).
+    const trigger = this.trigger();
+    const touch = trigger === 'auto' && !hasFinePointer();
+    const byVisibility = trigger === 'visible' || touch;
     // Un seul passage sur tactile : tant qu'il tourne, un rappel des observateurs ne l'interrompt ni ne le rejoue.
     if (touch && this.played && this.visible && this.scroller.running) return;
     // Un text-indent négatif fausse scrollWidth : on mesure à l'arrêt, puis on reprend le défilement si besoin.
@@ -154,7 +157,7 @@ export class LcTruncateDirective {
     }
 
     const byPointer = (this.hovered || this.focused) && !touch;
-    const byVisible = this.visible && this.byVisibility() && !(touch && this.played);
+    const byVisible = this.visible && byVisibility && !(touch && this.played);
     if ((byPointer || byVisible) && !this.paused && !reduced && overflow > 0) {
       const settings = this.lcTruncate() || {};
       el.classList.add('lc-truncate--scrolling');
