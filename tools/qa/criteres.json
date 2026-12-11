@@ -80,6 +80,12 @@
    "bloc ${…} interrompu"
   ]
  },
+ "card-header-actions-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "360 px, trois actions : titre ${…} rem (min 8), actions dans la carte, sans chevaucher le sous-titre (${…}) ni le contenu (${…})"
+  ]
+ },
  "card-link-browser.mjs": {
   "fixes": [
    "CA-2 aucune erreur de page",
@@ -1796,6 +1802,19 @@
    "CA-10 segmenté : chaque libellé est coupé sur une ligne",
    "CA-10 segmenté : segments de largeur égale (1 px)",
    "CA-10 titre de groupe coupé sur une ligne",
+   "CA-11 bureau : en-tête de colonne long passe à la ligne",
+   "CA-11 lc-tree-table : chacune des cellules (3 lignes × 3 colonnes) reste sur une ligne",
+   "CA-11 lc-tree-table : le modèle lcCell n'est pas enveloppé par lcTruncate",
+   "CA-11 le jeton --lc-data-table-column-min-width est défini (valeur positive) sur le tableau",
+   "CA-11 six colonnes sans width ni minWidth dans 20 rem : aucune sous le jeton",
+   "CA-12 lc-activity-feed : l'heure est flex: none et reste dans le fil",
+   "CA-12 lc-activity-feed : le texte d'événement passe à la ligne (non coupé)",
+   "CA-12 lc-activity-feed : le titre est coupé sur une ligne (lcTruncate)",
+   "CA-12 lc-table cartes : l'action est flex: none (ni rétrécie ni étirée)",
+   "CA-12 lc-table cartes : l'action reste visible dans la carte, à droite du bouton",
+   "CA-12 lc-table cartes : le bouton de la carte porte data-lc-truncate-zone (CA-4)",
+   "CA-12 lc-table cartes : le titre tient sur une ligne et est coupé (clippé par la carte)",
+   "CA-12 lc-tree-table : chaque ligne porte data-lc-truncate-zone (CA-4)",
    "CA-4 Tab : l'entrée a le focus",
    "CA-4 Tab : le bouton du groupe repliable a le focus",
    "CA-4 Tab : le lien de la carte a le focus",
@@ -1825,8 +1844,14 @@
   ],
   "dynamiques": [
    "${…} : exception",
+   "CA-11 ${…} : cellule texte « ${…} » coupée sur une ligne (lcTruncate)",
+   "CA-11 ${…} : colonne wrap: true, aucun lcTruncate et le texte passe à la ligne",
+   "CA-11 ${…} : contenu du modèle contenu dans sa cellule, pastille intacte",
+   "CA-11 ${…} : le modèle lcCell n'est pas enveloppé par lcTruncate (ni la cellule ni un ancêtre du modèle)",
+   "CA-11 ${…} : texte du modèle coupé sur une ligne par l'application (lcTruncate)",
    "CA-13 ${…} px : même hauteur à 1 px près",
    "CA-13 ${…} px : témoin, les cartes sont dans la même rangée et leurs contenus diffèrent",
+   "CA-15 ${…} : le texte entier reste dans textContent de la cellule",
    "CA-5 ${…} px : ${…} sur une ligne, coupé",
    "CA-5 ${…} px : l'action est dans la carte, centre à moins de 2 px de celui du titre",
    "CA-5 ${…} px : le titre et le sous-titre portent lcTruncate (2 textes coupés)",
@@ -1834,6 +1859,7 @@
    "CA-8 ${…} px : libellé et détail coupés sur une ligne",
    "CA-9 ${…} : le bord droit ne dépasse pas celui de sa boîte de 6 rem",
    "CA-9 ${…} : le texte est coupé sur une ligne (lcTruncate)",
+   "story « Textes longs » ${…} ${…} px : composant présent, textes coupés (lcTruncate) sauf lc-tree-table, aucun débordement de page",
    "story « Textes longs » ${…} ${…} px : textes coupés dans ${…}, aucun débordement de page",
    "story « Textes longs » de lc-grid ${…} px : une rangée de 2 cartes au moins, hauteurs égales à 1 px"
   ]

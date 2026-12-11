@@ -1,4 +1,4 @@
-// Acceptation navigateur T2 de docs/specs/2026-12-textes-longs-et-alignement.md : CA-5 (en-tête de carte), CA-4 (carte cliquable, carte repliable), CA-13 (rangée de lc-grid). Chromium seul ; Storybook statique (STORYBOOK_DIR ou dist/storybook).
+// Acceptation navigateur T2 de docs/specs/2026-12-textes-longs-et-alignement.md : CA-5 (en-tête de carte), CA-4 (carte cliquable, carte repliable), CA-13 (rangée de lc-grid). Passe 2 en fin de fichier : CA-11 (lc-data-table, lc-tree-table), CA-12 (lc-table en cartes, lc-activity-feed), harnais QA/Textes longs tableaux (data/src/stories/textes-longs-tableaux.acceptance.qa.stories.ts). Chromium seul ; Storybook statique (STORYBOOK_DIR ou dist/storybook).
 //   node tools/qa/textes-longs-browser.mjs
 // Harnais : QA/Layout/Card long texts (qa-layout-card-long-texts--acceptance et --row, card-long-texts.acceptance.qa.stories.ts).
 // Stories du produit lues (écrites par le développeur, nommées « Textes longs ») : layout-card--long-texts (au moins un lc-card-header, chacun avec ses textes coupés) et layout-grid--long-texts (lc-card en rangées de même hauteur).
@@ -230,6 +230,96 @@ for (const [id, tag] of PRODUCT) {
         const rows = await page.evaluate(() => { const by = new Map(); for (const c of document.querySelectorAll('lc-grid lc-card')) { const r = c.getBoundingClientRect(); const k = Math.round(r.top); (by.get(k) ?? by.set(k, []).get(k)).push(r.height); } return [...by.values()]; });
         check(`story « Textes longs » de lc-grid ${width} px : une rangée de 2 cartes au moins, hauteurs égales à 1 px`, rows.some((r) => r.length >= 2) && rows.every((r) => Math.max(...r) - Math.min(...r) <= 1), JSON.stringify(rows));
       }
+      await ctx.close();
+    });
+  }
+}
+
+// ---------- Passe 2 : tableaux (CA-11, CA-12) ; harnais QA/Textes longs tableaux ----------
+const PASS2 = 'qa-textes-longs-tableaux--acceptance';
+const wrapsMore = (el) => { const r = document.createRange(); r.selectNodeContents(el); const cs = getComputedStyle(el); const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2; return r.getBoundingClientRect().height > line * 1.5; };
+const oneLineOf = (el) => { const r = document.createRange(); r.selectNodeContents(el); const cs = getComputedStyle(el); const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2; return r.getBoundingClientRect().height <= line * 1.2; };
+
+for (const width of [1280, 360]) {
+  const mode = width === 1280 ? 'bureau' : 'cartes';
+  await sec(`CA-11 lc-data-table ${mode}`, async () => {
+    const { page, ctx } = await open(PASS2, { width, height: 900 }, {}, '#dt tbody tr td');
+    const td = (k) => `#dt tbody tr:first-child td:nth-child(${k})`;
+    for (const [k, name] of [[1, 'objet (largeur 12rem)'], [2, 'note (10rem)'], [4, 'colonne sans largeur']]) {
+      const infos = await cutInfo(page, `${td(k)} .lc-truncate`);
+      check(`CA-11 ${mode} : cellule texte « ${name} » coupée sur une ligne (lcTruncate)`, infos.length === 1 && oneLineCut(infos), JSON.stringify(infos));
+    }
+    check(`CA-11 ${mode} : colonne wrap: true, aucun lcTruncate et le texte passe à la ligne`, (await page.locator(`${td(3)} .lc-truncate`).count()) === 0 && await page.locator(td(3)).evaluate(wrapsMore), 'texte non passé à la ligne ou coupé');
+    check(`CA-11 ${mode} : le modèle lcCell n'est pas enveloppé par lcTruncate (ni la cellule ni un ancêtre du modèle)`, await page.locator(`${td(5)} .tplbox`).evaluate((el) => !el.closest('.lc-truncate') && !el.parentElement.classList.contains('lc-truncate')), 'modèle sous un .lc-truncate');
+    const t = await page.locator(td(5)).evaluate((cell) => { const box = cell.querySelector('.tplbox'), c = cell.getBoundingClientRect(), b = box.getBoundingClientRect(), bd = cell.querySelector('lc-badge'); return { inside: b.right <= c.right + 0.5, badgeW: bd.getBoundingClientRect().width, badgeScroll: bd.scrollWidth }; });
+    check(`CA-11 ${mode} : contenu du modèle contenu dans sa cellule, pastille intacte`, t.inside && t.badgeW >= t.badgeScroll - 1, JSON.stringify(t));
+    check(`CA-11 ${mode} : texte du modèle coupé sur une ligne par l'application (lcTruncate)`, oneLineCut(await cutInfo(page, `${td(5)} .tpltext`)), 'texte du modèle non coupé');
+    if (width === 1280) check('CA-11 bureau : en-tête de colonne long passe à la ligne', await page.locator('#dt thead th:nth-child(6)').evaluate(wrapsMore), 'en-tête sur une ligne');
+    check(`CA-15 ${mode} : le texte entier reste dans textContent de la cellule`, (await page.locator(td(1)).textContent()).includes('Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades'), 'texte tronqué dans le DOM');
+    await ctx.close();
+  });
+}
+
+await sec('CA-11 jeton de largeur minimale', async () => {
+  const { page, ctx } = await open(PASS2, { width: 1280, height: 900 }, {}, '#dtmin tbody tr td');
+  const m = await page.evaluate(() => {
+    const table = document.querySelector('#dtmin table');
+    const token = getComputedStyle(table).getPropertyValue('--lc-data-table-column-min-width').trim();
+    const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;inline-size:var(--lc-data-table-column-min-width,0px)'; table.parentElement.append(probe);
+    const px = probe.getBoundingClientRect().width; probe.remove();
+    return { token, px, widths: [...table.querySelectorAll('thead th')].map((th) => Math.round(th.getBoundingClientRect().width * 10) / 10) };
+  });
+  check('CA-11 le jeton --lc-data-table-column-min-width est défini (valeur positive) sur le tableau', m.token !== '' && m.px > 0, JSON.stringify(m));
+  check('CA-11 six colonnes sans width ni minWidth dans 20 rem : aucune sous le jeton', m.px > 0 && m.widths.length === 6 && m.widths.every((w) => w >= m.px - 0.5), JSON.stringify(m));
+  await ctx.close();
+});
+
+await sec('CA-11 lc-tree-table', async () => {
+  const { page, ctx } = await open(PASS2, { width: 360, height: 900 }, {}, '#tt tbody tr td');
+  const cells = await page.locator('#tt tbody tr td').evaluateAll((tds, fn) => tds.map((td) => new Function('el', `return (${fn})(el)`)(td)), oneLineOf.toString());
+  check('CA-11 lc-tree-table : chacune des cellules (3 lignes × 3 colonnes) reste sur une ligne', cells.length === 9 && cells.every(Boolean), JSON.stringify(cells));
+  check('CA-11 lc-tree-table : le modèle lcCell n\'est pas enveloppé par lcTruncate', await page.locator('#tt .tplbox').first().evaluate((el) => !el.closest('.lc-truncate')), 'modèle sous un .lc-truncate');
+  const zones = await page.locator('#tt tbody tr').evaluateAll((trs) => trs.map((tr) => tr.hasAttribute('data-lc-truncate-zone')));
+  check('CA-12 lc-tree-table : chaque ligne porte data-lc-truncate-zone (CA-4)', zones.length === 3 && zones.every(Boolean), JSON.stringify(zones));
+  await ctx.close();
+});
+
+await sec('CA-12 lc-table en cartes', async () => {
+  const { page, ctx } = await open(PASS2, { width: 360, height: 900 }, {}, '#tc .lc-table__card-toggle');
+  const m = await page.locator('#tc tbody tr').first().evaluate((tr) => {
+    const title = tr.querySelector('.title'), toggle = tr.querySelector('.lc-table__card-toggle'), action = tr.querySelector('.lc-table__card-action'), act = tr.querySelector('button.act');
+    const range = document.createRange(); range.selectNodeContents(title);
+    const rr = range.getBoundingClientRect(), cs = getComputedStyle(title), line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+    let clip = false;
+    for (let el = title; el && el !== toggle.parentElement; el = el.parentElement) if (/hidden|clip/.test(getComputedStyle(el).overflowX) && el.clientWidth < rr.width - 1) clip = true;
+    const row = tr.getBoundingClientRect(), a = act.getBoundingClientRect(), t = toggle.getBoundingClientRect();
+    return { oneLine: rr.height <= line * 1.2, clip, actionVisible: a.width > 0 && a.right <= row.right + 0.5 && a.left >= t.right - 0.5, shrink: getComputedStyle(action).flexShrink, grow: getComputedStyle(action).flexGrow, zone: toggle.hasAttribute('data-lc-truncate-zone') };
+  });
+  check('CA-12 lc-table cartes : le titre tient sur une ligne et est coupé (clippé par la carte)', m.oneLine && m.clip, JSON.stringify(m));
+  check('CA-12 lc-table cartes : l\'action reste visible dans la carte, à droite du bouton', m.actionVisible, JSON.stringify(m));
+  check('CA-12 lc-table cartes : l\'action est flex: none (ni rétrécie ni étirée)', m.shrink === '0' && m.grow === '0', JSON.stringify(m));
+  check('CA-12 lc-table cartes : le bouton de la carte porte data-lc-truncate-zone (CA-4)', m.zone, JSON.stringify(m));
+  await ctx.close();
+});
+
+await sec('CA-12 lc-activity-feed', async () => {
+  const { page, ctx } = await open(PASS2, { width: 360, height: 900 }, {}, '#af .lc-activity-item__heading');
+  check('CA-12 lc-activity-feed : le titre est coupé sur une ligne (lcTruncate)', oneLineCut(await cutInfo(page, '#af .lc-activity-item__heading .lc-truncate, #af .lc-activity-item__heading.lc-truncate')), 'titre non coupé');
+  const d = await page.locator('#af .lc-activity-item__date').evaluate((el) => ({ shrink: getComputedStyle(el).flexShrink, grow: getComputedStyle(el).flexGrow, inside: el.getBoundingClientRect().right <= el.closest('#af').getBoundingClientRect().right + 0.5 }));
+  check('CA-12 lc-activity-feed : l\'heure est flex: none et reste dans le fil', d.shrink === '0' && d.grow === '0' && d.inside, JSON.stringify(d));
+  check('CA-12 lc-activity-feed : le texte d\'événement passe à la ligne (non coupé)', await page.locator('#af .payload').evaluate(wrapsMore), 'texte d\'événement sur une ligne');
+  await ctx.close();
+});
+
+// ---------- Stories du produit « Textes longs » de la passe 2 (écrites par le développeur) ----------
+const PRODUCT2 = [['data-data-table--long-texts', 'lc-data-table'], ['data-table--long-texts', 'lc-table'], ['data-tree-table--long-texts', 'lc-tree-table'], ['data-activity-feed--long-texts', '[lcActivityFeed]']];
+for (const [id, tag] of PRODUCT2) {
+  for (const width of [360, 1280]) {
+    await sec(`story ${id} ${width}`, async () => {
+      const { page, ctx } = await open(id, { width, height: 800 }, {}, tag);
+      await calm(page, 300);
+      const m = await page.evaluate((tag) => ({ count: document.querySelectorAll(tag).length, cuts: document.querySelectorAll('.lc-truncate').length, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }), tag);
+      check(`story « Textes longs » ${id} ${width} px : composant présent, textes coupés (lcTruncate) sauf lc-tree-table, aucun débordement de page`, m.count > 0 && (id === 'data-tree-table--long-texts' || m.cuts > 0) && !m.overflow, JSON.stringify(m));
       await ctx.close();
     });
   }

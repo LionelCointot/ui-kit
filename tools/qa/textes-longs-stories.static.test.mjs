@@ -15,7 +15,10 @@ const COMPOSANTS = [
   ['lc-description-list', 'packages/angular/data/src/stories/description-list.stories.ts'], // T4
   ['lcNavItem', 'packages/angular/navigation/src/stories/nav-item.stories.ts'], // T5
   ['lcNavGroup', 'packages/angular/navigation/src/stories/nav-group.stories.ts'], // T5
-  // Passe 2 : lc-data-table, lc-table, lc-tree-table, lc-activity-feed
+  ['lc-data-table', 'packages/angular/data/src/stories/data-table.stories.ts'], // T6a, id data-data-table--long-texts
+  ['lc-table', 'packages/angular/data/src/stories/table.stories.ts'], // T6b, id data-table--long-texts
+  ['lc-tree-table', 'packages/angular/data/src/stories/tree-table.stories.ts'], // T6b, id data-tree-table--long-texts
+  ['lc-activity-feed', 'packages/angular/data/src/stories/activity-feed.stories.ts'], // T6b, id data-activity-feed--long-texts
 ];
 const uncomment = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
