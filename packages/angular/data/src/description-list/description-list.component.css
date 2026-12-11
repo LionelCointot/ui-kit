@@ -24,6 +24,7 @@
   flex-direction: row;
   /* Terme, valeur et action partent du haut et ont la hauteur d'une ligne (`1lh`) : leurs centres coïncident, avec ou sans détail sous la valeur. */
   align-items: flex-start;
+  justify-content: space-between;
   gap: var(--lc-sys-space-4);
 }
 

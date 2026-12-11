@@ -67,9 +67,9 @@ export const LongTexts: Story = {
   render: () => ({
     template: `<nav aria-label="Navigation principale" style="max-width:16rem">
       <lc-nav-list>
-        <a lcNavItem routerLink="/overview" icon="house" badge="12">Assemblées générales extraordinaires et résolutions de la copropriété</a>
-        <a lcNavItem routerLink="/overview" icon="triangle-alert">Alertes sur les contrats d'entretien des parties communes et des ascenseurs</a>
-        <button lcNavItem type="button" icon="log-out">Se déconnecter de tous les appareils et de toutes les sessions ouvertes</button>
+        <a lcNavItem routerLink="/overview" icon="house" badge="12">Assemblées générales extraordinaires et résolutions de la copropriété votées depuis le début de l'exercice en cours</a>
+        <a lcNavItem routerLink="/overview" icon="triangle-alert">Alertes sur les contrats d'entretien des parties communes, des ascenseurs et des chaudières collectives de la résidence</a>
+        <button lcNavItem type="button" icon="log-out">Se déconnecter de tous les appareils et de toutes les sessions ouvertes sur ce compte, y compris les plus anciennes</button>
         <a lcNavItem routerLink="/overview" icon="settings" badge="3">Court</a>
       </lc-nav-list>
     </nav>`,

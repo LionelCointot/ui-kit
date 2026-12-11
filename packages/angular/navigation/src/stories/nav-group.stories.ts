@@ -147,10 +147,10 @@ export const LongTexts: Story = {
   render: () => ({
     template: `<nav aria-label="Navigation principale" style="max-width:16rem">
       <lc-nav-list>
-        <lc-nav-group label="Documents de la copropriété, de ses prestataires et de ses fournisseurs">
+        <lc-nav-group label="Documents de la copropriété, de ses prestataires et de ses fournisseurs, classés par exercice comptable et par bâtiment">
           <a lcNavItem routerLink="/overview" icon="house">Vue d'ensemble</a>
         </lc-nav-group>
-        <lc-nav-group label="Contrats d'entretien et assurances des parties communes de la résidence" [collapsible]="true">
+        <lc-nav-group label="Contrats d'entretien et assurances des parties communes de la résidence, avec leurs avenants et leurs dates d'échéance" [collapsible]="true">
           <a lcNavItem routerLink="/services" icon="activity">Services</a>
         </lc-nav-group>
       </lc-nav-list>

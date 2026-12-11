@@ -72,11 +72,11 @@ export const LongTexts: Story = {
   parameters: fixedExample,
   decorators: [moduleMetadata({ imports: [LcDescriptionValueDirective, LcTruncateDirective, LcBadgeComponent] })],
   render: () => {
-    const long = 'Résidence Les Tilleuls, 12 rue des Lilas, bâtiment B, escalier 2, deuxième étage, porte gauche';
+    const long = 'Résidence Les Tilleuls, 12 rue des Lilas, bâtiment B, escalier 2, deuxième étage, porte gauche, au fond de la cour intérieure';
     return {
       props: {
         items: [
-          { term: 'Lot concerné par la résolution de l’assemblée', value: long, detail: 'Détail de la ligne, lui aussi beaucoup trop long pour tenir' },
+          { term: 'Lot concerné par la résolution de l’assemblée générale extraordinaire du 12 mars et ses annexes', value: long, detail: 'Détail de la ligne, lui aussi beaucoup trop long pour tenir sur une seule ligne dans une colonne étroite' },
           { term: 'Propriétaire', value: long, action: { label: 'Modifier' } },
           { term: 'Charges', value: long, badge: 'estimation' },
           { term: 'Adresse', value: long, wrap: true },

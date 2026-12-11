@@ -135,7 +135,7 @@ export const LongTexts: Story = {
   name: 'Textes longs',
   parameters: fixedExample,
   render: () => ({
-    props: { long: 'Charges courantes de l’exercice précédent, hors travaux votés en assemblée générale extraordinaire' },
+    props: { long: 'Charges courantes de l’exercice précédent, hors travaux votés en assemblée générale extraordinaire de la copropriété' },
     template: `<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-4);max-width:16rem">
       <lc-kpi-card [label]="long" [hint]="long" valueText="1 234 567 890 euros" />
       <lc-kpi-card layout="horizontal" [label]="long" [hint]="long" [value]="1248" format="integer" /></div>`,

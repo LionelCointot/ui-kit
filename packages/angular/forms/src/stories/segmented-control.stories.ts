@@ -126,8 +126,8 @@ export const LongTexts: Story = {
   render: () => ({
     props: {
       options: [
-        { value: 'lot', label: 'Répartition par lot et par bâtiment, tous exercices confondus' },
-        { value: 'cumul', label: 'Cumul depuis le début de l’exercice en cours et des exercices précédents' },
+        { value: 'lot', label: 'Répartition des charges par lot et par bâtiment, tous exercices confondus, avec les régularisations de l’année' },
+        { value: 'cumul', label: 'Cumul depuis le début de l’exercice en cours et des exercices précédents, hors travaux votés en assemblée générale' },
         { value: 'court', label: 'Court' },
       ],
       selection: signal<string | null>('lot'),
