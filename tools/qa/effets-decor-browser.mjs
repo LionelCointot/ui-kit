@@ -22,6 +22,8 @@ let failures = 0;
 const DECIDED = {
   '--lc-button-padding-inline-lg': '24px', '--lc-button-padding-inline-sm': '8px', '--lc-calendar-padding': '16px', '--lc-message-thread-bubble-gap': '8px', '--lc-message-thread-bubble-padding-inline': '16px',
   '--lc-ref-space-10': undefined, '--lc-ref-space-3': undefined, '--lc-ref-space-5': undefined, '--lc-sys-space-10': undefined, '--lc-sys-space-3': undefined, '--lc-sys-space-5': undefined, '--lc-tabbar-indicator-radius': undefined,
+  // Spec 2026-12-defilement-du-texte : vitesse du texte coupé alignée sur sys.text-scroll.speed (40 px/s).
+  '--lc-truncate-speed': '40',
 };
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 

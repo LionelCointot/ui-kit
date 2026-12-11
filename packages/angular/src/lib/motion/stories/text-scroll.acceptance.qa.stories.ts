@@ -12,7 +12,7 @@ import { LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
   selector: 'lc-qa-text-scroll',
   imports: [LcTruncateDirective, LcPageHeaderTitleDirective],
   template: `
-    <div style="width:200px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px">
+    <div style="width:200px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-4)">
       <h1 id="t-default" lcPageHeaderTitle>{{ long }}</h1>
       <h1 id="t-once" [lcPageHeaderTitle]="{ mode: 'once', speed: 300, pause: 300 }">{{ long }}</h1>
       <h1 id="t-bf" [lcPageHeaderTitle]="{ mode: 'back-and-forth', speed: 300, pause: 300 }">{{ long }}</h1>
