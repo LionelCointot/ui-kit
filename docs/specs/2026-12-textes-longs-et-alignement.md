@@ -160,6 +160,7 @@ Stories : chaque composant touché gagne une story « Textes longs » (données 
 - [ ] CA-18 : `tools/qa/entrypoint-imports.test.mjs` reste vert (aucun nouvel import entre points d'entrée secondaires).
 
 ## 11. Découpage en tâches
+- **Regroupement décidé par l'utilisateur le 2026-12-11** (« 2 passes ») : T2 à T5 forment la **passe 1** (un jeu de tests, un développeur, une relecture) ; T6a et T6b forment la **passe 2** (tableaux, avec la mesure de vitesse). T1 reste à part (fait), T8 et T7 inchangées.
 - T1 : `lcTruncate` : `auto`, zone, un seul passage, observateurs, documentation ; fichiers : `src/lib/motion/runtime/text-scroll.ts`, `truncate.directive.ts`, ses tests et sa story, `packages/tokens/src/components/motion.tokens.json`, `packages/tokens/theme/values.js` et son test `text-scroll.test.mjs`, commentaire de `ui-angular.css:1250`, puis `tokens:build` et `catalogue:build` ; extension de `text-scroll-browser.mjs`. Le banc de performance de 9.3 est fait en T6a, sur le vrai tableau. (CA-1 à CA-4 pour la directive, CA-15 à CA-17, CA-19)
 - T2 : `lc-card-header` (zone de la carte cliquable et du bouton de repli) ; `lc-grid` + `lc-card` (test CA-13 d'abord) ; stories ; test statique de 9.4. (CA-4, CA-5, CA-13)
 - T3 : `lc-badge`, `lc-kpi-card`, `lc-segmented-control` ; stories. (CA-8, CA-9, CA-10 en partie)
