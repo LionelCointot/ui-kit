@@ -1,6 +1,6 @@
 # Spec : Textes longs et alignement (texte coupé par défaut, modèles de contenu, lignes alignées)
 
-- **Statut** : Validée par l'utilisateur le 2026-12-11 ; reprise après relecture de l'architecte et du QA (même jour), questions 3 et 4 de la section 12 en attente
+- **Statut** : Validée par l'utilisateur le 2026-12-11 ; reprise après relecture de l'architecte et du QA (même jour), questions 3 et 4 tranchées
 - **Auteur** : session principale, avec l'utilisateur
 - **Date** : 2026-12-11
 - **ADR liés** : ADR-0010 (réglages groupés), ADR-0011 (mouvement), ADR-0009 (cible Baseline 2024)
@@ -16,6 +16,8 @@
   4. `lc-data-table` sur ordinateur : **couper par défaut**, `wrap` par colonne pour passer à la ligne (question 1 de la section 12).
   5. Menus déroulants (`lc-menu-item`) : **laissés à la ligne** (question 2 de la section 12).
   6. Spec validée, code lancé (T1 à T7).
+  7. Sur un appareil sans survol avec « réduire les animations » : **les textes passent à la ligne** au lieu d'être coupés, pour ces personnes seulement ; la lecture passe avant l'alignement (question 3 de la section 12, après relecture de l'architecte).
+  8. Carte cliquable : **survoler toute la carte** (ou y arriver au clavier) fait défiler son titre (question 4).
 - **Contrat public** : changement de comportement par défaut de plusieurs composants et nouvelles entrées. Phase de développement : pas de rétrocompatibilité, les consommateurs (copro-ticket, maquette Syndeo) sont corrigés dans la même passe.
 
 ## 1. Contexte et problème
@@ -75,7 +77,7 @@ Un seul moteur, `lcTruncate`, posé **par les composants eux-mêmes** sur leurs 
 - La zone est cherchée après le premier rendu (`afterNextRender`), car les vues créées détachées (`@for`, `ngTemplateOutlet`) n'ont pas encore d'ancêtre au constructeur. Ses écouteurs sont retirés à la destruction de la directive (`DestroyRef`) : la zone survit aux lignes recréées à chaque filtre.
 - Le clic qui arrête la boucle (`toggle`) est ignoré quand la zone est un lien ou un bouton : le clic garde son action, sans `preventDefault`.
 - L'`IntersectionObserver` n'est créé que si le déclencheur peut devenir `visible` (`auto` ou `visible`).
-- Mouvement réduit : inchangé (aucun mouvement, `title` posé seulement si le texte déborde, sans toucher au `title` du consommateur).
+- Mouvement réduit : sur un appareil à survol, inchangé (aucun mouvement, `title` posé seulement si le texte déborde, sans toucher au `title` du consommateur). Sur un appareil sans survol (`hover: none`), le `title` ne s'ouvre pas au doigt : le texte n'est plus coupé, il passe à la ligne (règle CSS de `.lc-truncate` sous `(prefers-reduced-motion: reduce) and (hover: none)`, décision 7).
 - La documentation de la directive (« le défilement ne se déclenche pas au toucher ») est réécrite.
 
 ### 5.3 API (entrées publiques nouvelles ou changées)
@@ -154,10 +156,11 @@ Stories : chaque composant touché gagne une story « Textes longs » (données 
 - [ ] CA-15 : le texte entier de chaque texte coupé reste dans `textContent` (lu en entier par le lecteur d'écran).
 - [ ] CA-16 : le banc de 9.3 tient ses seuils.
 - [ ] CA-17 : une directive détruite ne réagit plus au survol ni au focus de sa zone (écouteurs retirés).
+- [ ] CA-19 : avec `hasTouch` et `prefers-reduced-motion: reduce`, un texte d'étiquette long passe à la ligne et se lit en entier ; rien ne bouge.
 - [ ] CA-18 : `tools/qa/entrypoint-imports.test.mjs` reste vert (aucun nouvel import entre points d'entrée secondaires).
 
 ## 11. Découpage en tâches
-- T1 : `lcTruncate` : `auto`, zone, un seul passage, observateurs, documentation ; fichiers : `src/lib/motion/runtime/text-scroll.ts`, `truncate.directive.ts`, ses tests et sa story, `packages/tokens/src/components/motion.tokens.json`, `packages/tokens/theme/values.js` et son test `text-scroll.test.mjs`, commentaire de `ui-angular.css:1250`, puis `tokens:build` et `catalogue:build` ; extension de `text-scroll-browser.mjs` ; banc de performance de 9.3 sur une page d'essai. (CA-1 à CA-4 pour la directive, CA-15 à CA-17)
+- T1 : `lcTruncate` : `auto`, zone, un seul passage, observateurs, documentation ; fichiers : `src/lib/motion/runtime/text-scroll.ts`, `truncate.directive.ts`, ses tests et sa story, `packages/tokens/src/components/motion.tokens.json`, `packages/tokens/theme/values.js` et son test `text-scroll.test.mjs`, commentaire de `ui-angular.css:1250`, puis `tokens:build` et `catalogue:build` ; extension de `text-scroll-browser.mjs` ; banc de performance de 9.3 sur une page d'essai. (CA-1 à CA-4 pour la directive, CA-15 à CA-17, CA-19)
 - T2 : `lc-card-header` (zone de la carte cliquable et du bouton de repli) ; `lc-grid` + `lc-card` (test CA-13 d'abord) ; stories ; test statique de 9.4. (CA-4, CA-5, CA-13)
 - T3 : `lc-badge`, `lc-kpi-card`, `lc-segmented-control` ; stories. (CA-8, CA-9, CA-10 en partie)
 - T4 : `lc-description-list` : `id`, `wrap`, `lcDescriptionValue`, alignement des pastilles et de l'action ; stories. (CA-6, CA-7)
@@ -171,8 +174,8 @@ Stories : chaque composant touché gagne une story « Textes longs » (données 
 ## 12. Risques et questions ouvertes
 - **Question 1, tranchée le 2026-12-11 (couper par défaut, décision 4)** : `lc-data-table` sur ordinateur. Pratique du marché : Kendo Grid et AG Grid coupent sur une ligne par défaut (de mémoire, non revérifié).
 - **Question 2, tranchée le 2026-12-11 (laisser à la ligne, décision 5)** : menus déroulants. Apple HIG conseille des libellés de menu courts plutôt qu'une coupure (non revérifié pour ce point précis).
-- **Question 3 (à l'utilisateur)** : sur téléphone avec « réduire les animations », rien ne défile et `title` ne s'affiche pas au doigt. Comment lire le texte entier ?
-- **Question 4 (à l'utilisateur)** : survoler toute une carte cliquable fait-il défiler son titre (conséquence de la zone de 5.2) ?
+- **Question 3, tranchée le 2026-12-11 (passer à la ligne, décision 7)** : sur téléphone avec « réduire les animations », rien ne défile et `title` ne s'affiche pas au doigt. Comment lire le texte entier ?
+- **Question 4, tranchée le 2026-12-11 (toute la carte, décision 8)** : survoler toute une carte cliquable fait-il défiler son titre (conséquence de la zone de 5.2) ?
 - Risque : un écran de copro-ticket qui affiche un texte long dans une cellule devient coupé. Parade : T7 recense ces colonnes et pose `wrap`.
 - Risque : sur tactile, plusieurs textes qui défilent ensemble à l'ouverture d'une fiche donnent une impression d'agitation. Parade : regarder les captures de la maquette en T7 ; si c'est gênant, un jeton `truncate.stagger` (décalage) pourra être ajouté, sans changer l'API.
 - Vérifié le 2026-12-11 (Chromium de Playwright) : avec `hasTouch`, `(hover: hover) and (pointer: fine)` est faux et `(pointer: coarse)` vrai ; sans `hasTouch`, l'inverse. Les captures « téléphone » avec `hasTouch` passent donc bien par la branche tactile.
