@@ -19,9 +19,9 @@ import { LcDialogComponent, LcDialogService, LcSheetComponent, LcToggletipCompon
  */
 interface Row { id: number; name: string }
 const columns: LcTableColumn<Row>[] = [{ id: 'name', header: 'Nom', value: (row) => row.name }];
-interface Ticket { id: number; name: string; copro: string }
-const tickets: Ticket[] = [{ id: 1, name: 'Fuite', copro: 'Tilleuls' }, { id: 2, name: 'Portail', copro: 'Cèdres' }, { id: 3, name: 'Interphone', copro: 'Tilleuls' }];
-const dataColumns: LcDataColumn<Ticket>[] = [{ id: 'name', header: 'Demande', value: (row) => row.name }, { id: 'copro', header: 'Copropriété', value: (row) => row.copro, filter: { type: 'multi' } }];
+interface Item { id: number; name: string; group: string }
+const items: Item[] = [{ id: 1, name: 'Élément un', group: 'Groupe A' }, { id: 2, name: 'Élément deux', group: 'Groupe B' }, { id: 3, name: 'Élément trois', group: 'Groupe A' }];
+const dataColumns: LcDataColumn<Item>[] = [{ id: 'name', header: 'Élément', value: (row) => row.name }, { id: 'group', header: 'Groupe', value: (row) => row.group, filter: { type: 'multi' } }];
 const stateRows: Row[] = [{ id: 1, name: 'Ligne un' }, { id: 2, name: 'Ligne deux' }, { id: 3, name: 'Ligne trois' }, { id: 4, name: 'Ligne quatre' }, { id: 5, name: 'Ligne cinq' }, { id: 6, name: 'Ligne six' }];
 /** Trois colonnes : avec `selectable`, les deux premières sont collantes, la dernière sert à mesurer survol et sélection (CA-24). */
 const stateColumns: LcTableColumn<Row>[] = [...columns, { id: 'floor', header: 'Étage', value: (row) => String(row.id) }, { id: 'state', header: 'Statut', value: () => 'Ouvert' }];
@@ -62,7 +62,7 @@ class QaDialogBodyComponent {}
         <lc-message-composer data-qa="composer-alone" ariaLabel="Saisie seule" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draftAlone" />
         <div data-qa="floating-wrap" style="block-size:12rem;display:flex;flex-direction:column;--lc-message-thread-background:transparent;--lc-message-thread-backdrop:none;--lc-message-thread-border-width:0px;--lc-message-thread-radius:0px;--lc-message-thread-foot-border-width:0px"><lc-message-thread data-qa="thread-floating" ariaLabel="Conversation flottante" [messages]="messages" [floatingComposer]="true"><lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="draftFloat" /></lc-message-thread></div>
         <lc-table data-qa="table-states" caption="États des lignes" [data]="stateRows" [columns]="stateColumns" [trackBy]="trackBy" selectable stickyHeader style="--lc-table-max-height: 9rem" />
-        <lc-data-table data-qa="data-table" caption="Demandes" [source]="source" [columns]="dataColumns" [trackBy]="trackBy" [(query)]="query" />
+        <lc-data-table data-qa="data-table" caption="Éléments" [source]="source" [columns]="dataColumns" [trackBy]="trackBy" [(query)]="query" />
         <lc-radio-group legend="Choix">
           <lc-choice-card data-qa="choice-card" title="Option" description="Description."><input type="radio" lcRadio value="a" checked /></lc-choice-card>
         </lc-radio-group>
@@ -112,7 +112,7 @@ class QaEffetsDecorComponent {
   protected readonly stateRows = stateRows;
   protected readonly stateColumns = stateColumns;
   protected readonly dataColumns = dataColumns;
-  protected readonly source = lcLocalSource(tickets, dataColumns);
+  protected readonly source = lcLocalSource(items, dataColumns);
   protected readonly query = signal<LcTableQuery>({ filters: {}, sort: null });
   protected readonly sheetOpen = signal(false);
   protected readonly toggled = signal(false);

@@ -29,7 +29,7 @@ let nextId = 0;
  * Une carte qui contient un `[aria-invalid='true']` prend un contour d'erreur et la mention « à corriger » dans le nom de son bouton. `groupBy` et `footer` sont ignorés en cartes (avertissement
  * en développement) ; tri, cases à cocher et colonnes collantes ne se voient et ne se manient qu'en tableau (leurs réglages sont gardés en cartes).
  * Pied libre : `<ng-template lcTableFooter>` est rendu sous la boîte qui défile, en tableau comme en cartes et dans tous les états ; `stickyFooter` le garde visible au bas de la page.
- * Espacement horizontal des cellules : variable CSS `--lc-table-cell-padding-inline` (défaut `space-4`, `space-3` en `compact`), à poser sur `lc-table` ou un ancêtre.
+ * Espacement horizontal des cellules : variable CSS `--lc-table-cell-padding-inline` (défaut `space-default`, `space-tight` en `compact`), à poser sur `lc-table` ou un ancêtre.
  */
 @Component({
   selector: 'lc-table',

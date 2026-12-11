@@ -84,6 +84,7 @@ Une seule échelle (spec `docs/specs/2026-12-grille-d-espacement.md`) : `--lc-sy
 - **En-tête de `lc-app-shell`** : quand `shell.header-background` est posé, le dégradé de l'en-tête n'est pas contrôlé.
 - **En-tête collant de `lc-table`** : sous matière, son fond lit `-solid` avant `--lc-table-header-background` ; un jeton posé par l'application est ignoré sous un thème à matière.
 - **`preview()`** (`LcThemeService`, variables en ligne sur `<html>`) ne montre pas la matière : ni `-solid`, ni `layers`, ni replis, ni report sur les tokens de composant. Le Theme builder n'édite pas ces tokens.
+- **Saisie givrée qui flotte sur le texte** (pied flottant du fil, boîte de saisie de la famille des contenus) : non contrôlée. Les fonds testés viennent du thème, la paire « surface qui flotte sur du texte » exclut `material.content.fill` et aucune paire ne porte le texte d'aide. Pire cas calculé (2026-12-11, non vu à l'écran) : thème sombre sur un texte blanc qui passe dessous, texte tapé 3,79:1, texte d'aide 2,43:1 ; thème clair sur fond noir, 7,36:1 et 3,68:1.
 - **Feuille dans une feuille** : deux feuilles modales imbriquées gardent chacune leur flou.
 - **Animation des couches** : pendant l'entrée, une couche animée en opacité ne floute pas encore ; non prouvé par un test automatique.
 - **Pas de borne** au nombre de thèmes passés à `registerThemes` : ils viennent du code de l'application.

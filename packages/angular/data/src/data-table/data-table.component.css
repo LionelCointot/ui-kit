@@ -244,7 +244,7 @@ lc-data-table {
 /*
  * En-tête en ligne : seul le début du libellé (`__th-head`) peut passer à la ligne ; son dernier mot, l'icône de tri et l'entonnoir
  * ne se séparent pas et suivent donc la fin de la dernière ligne. Hauteur de ligne = hauteur de l'entonnoir et cellule alignée
- * en bas : tous les entonnoirs sont sur la même ligne horizontale. Un espacement net (`space-3`) précède l'entonnoir.
+ * en bas : tous les entonnoirs sont sur la même ligne horizontale. Un espacement net (`space-tight`) précède l'entonnoir.
  */
 .lc-data-table__table th {
   background: var(--lc-table-header-background, var(--lc-sys-color-surface-sunken));
