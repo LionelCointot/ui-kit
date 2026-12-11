@@ -3,9 +3,10 @@ import { fixedExample } from '@lc/storybook';
 import { LcTruncateDirective } from '@lionelcointot/ui-angular';
 
 /**
- * Single-line text cut with an ellipsis. On hover the text scrolls to its end, pauses, then goes back;
+ * Single-line text cut with an ellipsis. On hover or focus the text scrolls at a constant speed to its end, then back;
  * nothing moves when it fits. With `prefers-reduced-motion: reduce` it does not scroll and `title` holds the full text, only when it overflows.
- * Speed: `--lc-truncate-speed` (pixels per second, unitless).
+ * Three modes: `once` (there, then back without a pause at the end), `back-and-forth` (pause at the end, back, stop), `loop` (default: continuous while the pointer stays; a click stops it, another restarts it).
+ * Theme: tokens `truncate.mode`, `truncate.speed` (pixels per second) and `truncate.pause` (fall back on `sys.text-scroll.*`). One text: `[lcTruncate]="{ mode: 'once', speed: 60, pause: 800 }"`; a missing entry takes the theme.
  *
  * Import: `import { LcTruncateDirective } from '@lionelcointot/ui-angular';`
  */
@@ -39,5 +40,16 @@ export const RightToLeft: Story = {
   parameters: fixedExample,
   render: () => ({
     template: `<div dir="rtl" style="width:10rem"><span lcTruncate>مرحبا بكم في موقع الجمعية العامة لمالكي العقار السكني</span></div>`,
+  }),
+};
+
+/** The three modes on the same long text: hover (or focus) each line. */
+export const Modes: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    template: `<ul style="width:14rem;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-2)">
+      <li><span [lcTruncate]="{ mode: 'once' }">Fuite d’eau dans le local technique du sous-sol (once)</span></li>
+      <li><span [lcTruncate]="{ mode: 'back-and-forth' }">Fuite d’eau dans le local technique du sous-sol (back-and-forth)</span></li>
+      <li><span [lcTruncate]="{ mode: 'loop' }">Fuite d’eau dans le local technique du sous-sol (loop, click to stop)</span></li></ul>`,
   }),
 };
