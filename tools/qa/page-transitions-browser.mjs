@@ -532,7 +532,7 @@ const scenarios = {
     const wide = frames.find((f) => f.scroll > phoneWidth || f.width > phoneWidth);
     check(!wide, 'barre : la cascade ne fait pas défiler la page horizontalement', JSON.stringify(wide));
     const moved = frames.find((f) => Math.abs(f.left - f.margin) > 0.5 || Math.abs(f.right - (phoneWidth - f.margin)) > 0.5);
-    check(!moved, 'barre : la barre garde sa marge (token space-3) de chaque côté pendant la cascade', JSON.stringify(moved));
+    check(!moved, 'barre : la barre garde sa marge de chaque côté pendant la cascade', JSON.stringify(moved));
     const after = await page.evaluate(() => {
       const main = document.querySelector('main');
       const pre = document.createElement('pre');

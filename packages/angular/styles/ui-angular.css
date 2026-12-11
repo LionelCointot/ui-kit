@@ -1247,8 +1247,9 @@ lc-form-field [lcSuffix] {
   }
 }
 
-/* lcTruncate : une ligne, « … » ; au survol le texte défile (`text-indent`, joué en JavaScript par Web Animations : relatif au sens de lecture, donc valable en RTL).
-   Mode, vitesse et pause : `--lc-truncate-mode|speed|pause` (thème) ou réglages de l'élément. */
+/* lcTruncate : une ligne, « … » ; le texte défile au survol ou au focus (`trigger: 'hover'`), ou tant qu'il est à l'écran (`'visible'`)
+   (`text-indent`, joué en JavaScript par Web Animations : relatif au sens de lecture, donc valable en RTL).
+   Mode, vitesse, pause et déclencheur : `--lc-truncate-mode|speed|pause|trigger` (thème) ou réglages de l'élément. */
 .lc-truncate {
   display: block;
   min-width: 0;

@@ -1054,7 +1054,7 @@
    "K8 lien direct : le geste est armé, la rubrique est dessous (inert), l'URL n'a pas changé",
    "K8 lien direct : le geste mène à la rubrique",
    "barre : après la cascade, un contenu large (600 px) n'est plus coupé et reste accessible par défilement",
-   "barre : la barre garde sa marge (token space-3) de chaque côté pendant la cascade",
+   "barre : la barre garde sa marge de chaque côté pendant la cascade",
    "barre : la cascade est observée au moins 1,6 s",
    "barre : la cascade ne fait pas défiler la page horizontalement",
    "en-tête 390 px : le contenu projeté tient sur une seule ligne",
