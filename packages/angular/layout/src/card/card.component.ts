@@ -38,6 +38,8 @@ import { LcCardLinkDirective } from './card-link.directive';
     class: 'lc-card',
     '[class]': "'lc-card--elevation-' + elevation()",
     '[class.lc-card--linked]': '!!link()',
+    // Le lien couvre la carte : la survoler fait défiler le titre (lcTruncate).
+    '[attr.data-lc-truncate-zone]': "link() ? '' : null",
     '[class.lc-lift]': '!!link()',
     '[style.--_padding]': 'paddingValue()',
   },
