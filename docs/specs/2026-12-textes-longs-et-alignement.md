@@ -120,7 +120,7 @@ Stories : chaque composant touché gagne une story « Textes longs » (données 
 
 ## 7. Sécurité, performance, observabilité
 - Sécurité : aucun `innerHTML` ; les modèles passent par `ngTemplateOutlet`. Le `title` est posé par `textContent` (déjà le cas).
-- Performance : `lc-data-table` accepte jusqu'à 2000 lignes (`data-table.component.ts:66`) ; 2000 × 6 textes coupés font 12 000 observateurs de chaque sorte. Pas de partage d'observateurs en T1 (interne, sans effet sur l'API) ; le banc de 9.3 est fait dès T1 et décide s'il faut le faire.
+- Performance : `lc-data-table` accepte jusqu'à 2000 lignes (`data-table.component.ts:66`) ; 2000 × 6 textes coupés font 12 000 observateurs de chaque sorte. Pas de partage d'observateurs en T1 (interne, sans effet sur l'API) ; le banc de 9.3 (T6a) décide s'il faut le faire.
 - Accessibilité : le texte entier reste dans le DOM (lu par le lecteur d'écran) ; pas d'`aria-label` qui doublerait le texte ; le mouvement respecte `prefers-reduced-motion`. WCAG 2.2.2 (mettre en pause ce qui bouge plus de 5 s) : sur tactile le défilement est un seul passage ; sur ordinateur il ne bouge que sous le pointeur ou le focus.
 
 ## 8. Alternatives envisagées
@@ -160,7 +160,7 @@ Stories : chaque composant touché gagne une story « Textes longs » (données 
 - [ ] CA-18 : `tools/qa/entrypoint-imports.test.mjs` reste vert (aucun nouvel import entre points d'entrée secondaires).
 
 ## 11. Découpage en tâches
-- T1 : `lcTruncate` : `auto`, zone, un seul passage, observateurs, documentation ; fichiers : `src/lib/motion/runtime/text-scroll.ts`, `truncate.directive.ts`, ses tests et sa story, `packages/tokens/src/components/motion.tokens.json`, `packages/tokens/theme/values.js` et son test `text-scroll.test.mjs`, commentaire de `ui-angular.css:1250`, puis `tokens:build` et `catalogue:build` ; extension de `text-scroll-browser.mjs` ; banc de performance de 9.3 sur une page d'essai. (CA-1 à CA-4 pour la directive, CA-15 à CA-17, CA-19)
+- T1 : `lcTruncate` : `auto`, zone, un seul passage, observateurs, documentation ; fichiers : `src/lib/motion/runtime/text-scroll.ts`, `truncate.directive.ts`, ses tests et sa story, `packages/tokens/src/components/motion.tokens.json`, `packages/tokens/theme/values.js` et son test `text-scroll.test.mjs`, commentaire de `ui-angular.css:1250`, puis `tokens:build` et `catalogue:build` ; extension de `text-scroll-browser.mjs`. Le banc de performance de 9.3 est fait en T6a, sur le vrai tableau. (CA-1 à CA-4 pour la directive, CA-15 à CA-17, CA-19)
 - T2 : `lc-card-header` (zone de la carte cliquable et du bouton de repli) ; `lc-grid` + `lc-card` (test CA-13 d'abord) ; stories ; test statique de 9.4. (CA-4, CA-5, CA-13)
 - T3 : `lc-badge`, `lc-kpi-card`, `lc-segmented-control` ; stories. (CA-8, CA-9, CA-10 en partie)
 - T4 : `lc-description-list` : `id`, `wrap`, `lcDescriptionValue`, alignement des pastilles et de l'action ; stories. (CA-6, CA-7)
