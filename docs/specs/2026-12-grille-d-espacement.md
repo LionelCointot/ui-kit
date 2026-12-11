@@ -94,7 +94,7 @@ Sans objet (styles seulement).
 - [x] CA-1 : `ref.space` et `sys.space` n'émettent que 0, 4, 8, 16, 24, 32, 48, 64 px ; `--lc-sys-space-3`, `-5` et `-10` n'existent plus.
 - [x] CA-2 : `--lc-sys-space-tight`, `-default` et `-section` valent 8, 16 et 32 px dans le thème par défaut. Un thème qui les règle change leur valeur.
 - [x] CA-3 : aucun fichier de `packages/angular` n'emploie un cran supprimé ni une longueur en dur hors échelle dans `gap`, `row-gap`, `column-gap`, `padding*`, `margin*` et `inset*` (test statique).
-- [x] CA-4 : la commande de contrôle (`lc-tokens spacing <dossier>`) sort en erreur sur un fichier qui contient `var(--lc-sys-space-3)` ou `gap: 12px` (fait en T1, `packages/tokens/lib/spacing.test.mjs` ; reste : sortie sans erreur sur la maquette Syndeo et copro-ticket, T4 et T5). Elle sort sans erreur sur la maquette Syndeo et sur copro-ticket, une fois corrigés. Prouvé le 2026-12-10 : « Grille d'espacement respectée » sur `syndeo/maquette/src` (149 fichiers, commit 447f86b), `copro-ticket/frontend/src` (180) et `frontend/projects` (43, branche `chore/grille-espacement`, 5346800).
+- [x] CA-4 : la commande de contrôle (`lc-tokens spacing <dossier>`) sort en erreur sur un fichier qui contient `var(--lc-sys-space-3)` ou `gap: 12px` (`packages/tokens/lib/spacing.test.mjs`). Elle sort sans erreur sur la maquette Syndeo et sur copro-ticket, une fois corrigés. Prouvé le 2026-12-10 : « Grille d'espacement respectée » sur `syndeo/maquette/src` (149 fichiers, commit 447f86b), `copro-ticket/frontend/src` (180) et `frontend/projects` (43, branche `chore/grille-espacement`, 5346800).
 - [x] CA-5 : `lc-tokens check` refuse un thème dont un `sys.space.*` n'est pas multiple de 4 px.
 - [x] CA-6 : `DESIGN.md` du kit et de Syndeo écrivent la règle (échelle, trois rôles, passage des anciens crans, commande de contrôle) ; le tableau des espacements de Syndeo n'emploie plus que l'échelle.
 - [ ] CA-7 : build, tests unitaires, tests tokens, tests statiques et suites navigateur rapides au vert ; captures avant et après regardées.
@@ -114,3 +114,9 @@ Sans objet (styles seulement).
 ## 13. Relectures et écarts
 | Date | Relecteur | Phase | Statut | Retenu / écarté |
 |---|---|---|---|---|
+| 2026-12-11 | `qa-engineer` | fin de lot (`c044e46`) | GO avec réserves | Build, unit (3308), tokens (420), statiques (178), suites navigateur rapides du lot au vert ; `lc-tokens spacing packages/angular` : « Grille d'espacement respectée » (431 fichiers). |
+| 2026-12-11 | `code-reviewer` | fin de lot | APPROUVÉ | Retenu : deux commentaires qui citaient `space-3` corrigés (`table.component.ts`, `data-table.component.css`). Laissé : `40px` sans commentaire « taille, pas un écart » dans `stepper`, `empty-state`, `error-state`. |
+
+**Écarts constatés** :
+- CA-7 : non coché. La partie tests est tenue (ligne `qa-engineer` ci-dessus) ; les captures « avant » de T2 n'ont pas été revues à la fin du lot, seules les captures « après » de la maquette Syndeo (téléphone et grand écran, 2026-12-11) l'ont été.
+- a599740 : les tailles (hauteurs, largeurs, hors écarts) gardent leurs valeurs d'origine, parfois hors grille ; la grille ne porte que les écarts (`gap`, `padding*`, `margin*`, `inset*`).
