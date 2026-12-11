@@ -1,8 +1,9 @@
-// Défilement d'un texte coupé en navigateur réel (spec 2026-12-defilement-du-texte, T3) : CA-1 à CA-8, titre de page (`lcPageHeaderTitle`) et texte coupé (`lcTruncate`).
+// Défilement d'un texte coupé en navigateur réel (spec 2026-12-defilement-du-texte, T3 et T5) : CA-1 à CA-8, CA-11 et CA-12 (`trigger`, contexte tactile), titre de page (`lcPageHeaderTitle`) et texte coupé (`lcTruncate`).
 // Les valeurs attendues viennent de la spec (40 px/s, 1,5 s, modes, pauses réglées) et de la géométrie lue dans la page, jamais d'un nombre recopié du moteur.
 //   node tools/qa/text-scroll-browser.mjs        Storybook statique (STORYBOOK_DIR ou dist/storybook) ; story `qa-motion-text-scroll-acceptance--scroll`
 // Contrat : titres `#t-default|once|bf|loop|short`, textes coupés `#x-default|once|bf|loop|short` dans une boîte de 200 px (`text-scroll.acceptance.qa.stories.ts`) ;
 //   `-once|bf|loop` réglés sur l'élément à 300 px/s, pause 300 ms ; `-default` sans réglage (jetons du thème) ; `-short` tient dans la boîte.
+//   T5 : textes coupés `#v-loop|short|hover` (`trigger: 'visible'`, `'visible'` qui tient, `'hover'` explicite) et vide `#spacer` pour sortir de l'écran en défilant.
 //   Position = décalage du texte vers la gauche : `translate` de `.lc-marquee__text` (titre), `text-indent` de l'élément (texte coupé).
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -290,6 +291,81 @@ await section('CA-8', async () => {
     check(s.anims === 0 && s.pos === 0 && !s.running, `CA-8 ${names[kind]} court : aucune animation ni classe de défilement, même au geste`, JSON.stringify(s));
   }
   await context.close();
+});
+
+// CA-11 et CA-12 (T5) : `trigger`, contexte tactile (aucun survol ni focus : jamais de pointeur posé sur un texte).
+const scrollTo = (page, y) => page.evaluate((y) => window.scrollTo(0, y), y);
+const toggleToken = (page, value) => page.evaluate((v) => (v === null ? document.documentElement.style.removeProperty('--lc-truncate-trigger') : document.documentElement.style.setProperty('--lc-truncate-trigger', v)), value);
+/** Le jeton est relu quand la visibilité change : on sort l'élément de l'écran et on le ramène. */
+const reenter = async (page) => { await scrollTo(page, 3000); await page.waitForTimeout(300); await scrollTo(page, 0); await page.waitForTimeout(300); };
+const at = (page, id) => state(page, 'x', id);
+
+await section('CA-11', async () => {
+  const { context, page } = await open({ touch: true });
+  const d = (await at(page, 'v-loop')).distance;
+  check(d > 50, `CA-11 v-loop : le texte déborde (témoin, ${Math.round(d)} px)`, String(d));
+  check(await waitAnim(page, 'x', 'v-loop'), 'CA-11 visible : le texte défile sans pointeur ni focus (tactile)');
+  await page.waitForTimeout(PAUSE + 300);
+  let s = await at(page, 'v-loop');
+  check(s.pos > 5 && s.running && s.anims === 1, 'CA-11 visible : le texte avance et porte la classe de défilement', JSON.stringify(s));
+  // loop : tourne tant qu'il est visible (au moins deux départs en deux cycles).
+  const cycle = 2 * PAUSE + (2 * d * 1000) / SPEED;
+  const rises = await page.evaluate(([ms]) => new Promise((resolve) => {
+    const el = document.getElementById('v-loop');
+    let prev = -parseFloat(getComputedStyle(el).textIndent), count = 0;
+    const begin = performance.now();
+    const tick = () => { const p = -parseFloat(getComputedStyle(el).textIndent); if (prev <= 1 && p > 1) count += 1; prev = p; if (performance.now() - begin < ms) requestAnimationFrame(tick); else resolve(count); };
+    tick();
+  }), [2 * cycle + 400]);
+  check(rises >= 2, `CA-11 visible loop : repart à chaque tour tant qu'il est visible (${rises} départs en ${Math.round(2 * cycle)} ms)`, String(rises));
+  // sort de l'écran : arrêt au début avec « … ».
+  await scrollTo(page, 3000);
+  await page.waitForTimeout(300);
+  s = await at(page, 'v-loop');
+  check(s.anims === 0 && s.pos === 0 && !s.running && s.startGap === 0 && s.textOverflow === 'ellipsis', 'CA-11 visible : sorti de l\'écran par le défilement de la page, il s\'arrête au début avec « … »', JSON.stringify(s));
+  await page.waitForTimeout(2 * PAUSE + 400);
+  check((await at(page, 'v-loop')).anims === 0, 'CA-11 visible : reste arrêté tant qu\'il est hors écran');
+  await scrollTo(page, 0);
+  check(await waitAnim(page, 'x', 'v-loop'), 'CA-11 visible : revenu à l\'écran, il repart');
+  // hover : rien ne bouge sans survol ; le survol le fait défiler (comportement CA-1 à CA-8 inchangé).
+  s = await at(page, 'v-hover');
+  check(s.distance > 50 && s.anims === 0 && s.pos === 0 && !s.running, 'CA-11 hover : rien ne bouge sans survol (texte qui déborde, visible à l\'écran)', JSON.stringify(s));
+  await page.waitForTimeout(1000);
+  check((await at(page, 'v-hover')).anims === 0 && (await at(page, 'x-loop')).anims === 0, 'CA-11 hover : toujours immobile une seconde plus tard (v-hover et x-loop sans réglage)');
+  await page.mouse.move(0, 0);
+  await page.hover('#v-hover');
+  check(await waitAnim(page, 'x', 'v-hover'), 'CA-11 hover : le survol le fait défiler');
+  await context.close();
+});
+
+await section('CA-12', async () => {
+  const { context, page } = await open({ touch: true });
+  // Jeton de thème seul : x-loop n'a aucun réglage `trigger`, il ne défile pas jusqu'à ce que `--lc-truncate-trigger: visible` soit posé.
+  await page.waitForTimeout(500);
+  check((await at(page, 'x-loop')).anims === 0, 'CA-12 témoin : x-loop sans jeton ni réglage `trigger` reste immobile');
+  await toggleToken(page, 'visible');
+  await reenter(page);
+  check(await waitAnim(page, 'x', 'x-loop'), 'CA-12 le jeton --lc-truncate-trigger: visible suffit, sans réglage de l\'élément');
+  check((await at(page, 'v-hover')).anims === 0 && (await at(page, 'v-hover')).pos === 0, 'CA-12 { trigger: \'hover\' } sur l\'élément l\'emporte sur le jeton visible', JSON.stringify(await at(page, 'v-hover')));
+  await context.close();
+  // Mouvement réduit : rien ne bouge, même visible.
+  const reduced = await open({ touch: true, reduced: true });
+  await reduced.page.waitForTimeout(PAUSE + 600);
+  for (const id of ['v-loop', 'v-short']) {
+    const s = await at(reduced.page, id);
+    check(s.anims === 0 && s.pos === 0 && !s.running, `CA-12 mouvement réduit : ${id} (visible) ne bouge pas`, JSON.stringify(s));
+  }
+  await toggleToken(reduced.page, 'visible');
+  await reenter(reduced.page);
+  await reduced.page.waitForTimeout(PAUSE + 400);
+  check((await at(reduced.page, 'x-loop')).anims === 0, 'CA-12 mouvement réduit : jeton visible, x-loop ne bouge pas');
+  await reduced.context.close();
+  // Texte qui tient : aucune animation, mouvement normal.
+  const fit1 = await open({ touch: true });
+  await fit1.page.waitForTimeout(PAUSE + 600);
+  const s = await at(fit1.page, 'v-short');
+  check(s.distance <= 1 && s.anims === 0 && s.pos === 0 && !s.running, 'CA-12 texte qui tient en visible : aucune animation', JSON.stringify(s));
+  await fit1.context.close();
 });
 
 await browser.close();
