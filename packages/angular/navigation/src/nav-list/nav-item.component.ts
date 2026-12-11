@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ComponentRef, DestroyRef, ElementRef, ViewContainerRef, afterRenderEffect, booleanAttribute, computed, effect, inject, input, isDevMode, untracked } from '@angular/core';
 import { IsActiveMatchOptions, Router, RouterLink, isActive as isUrlActive } from '@angular/router';
-import { LcIconComponent, LcNavRegistry } from '@lionelcointot/ui-angular';
+import { LcIconComponent, LcNavRegistry, LcTruncateDirective } from '@lionelcointot/ui-angular';
 import { LcNavArrowComponent } from './nav-arrow.component';
 import { LcNavListComponent } from './nav-list.component';
 import { lcNavSubActive } from './nav-sub';
@@ -11,18 +11,19 @@ import type { LcNavSubItem } from './nav-sub.model';
  * L'élément actif reçoit la classe `lc-nav-item--active` et `aria-current` (`ariaCurrentWhenActive`, `"page"` par défaut). Par défaut l'URL décide
  * (`routerLinkActiveOptions`, mêmes types qu'Angular, par exemple `{ exact: true }` ; `null` : jamais actif) ; `[active]` défini
  * (vrai ou faux) devient la seule source et l'URL est ignorée.
+ * Le libellé tient sur une ligne, coupé par « … » (`lcTruncate`) ; la pastille `badge` garde sa taille.
  * Un `button[lcNavItem]` est une action, hors registre de navigation ; il doit porter `type="button"` (aucun défaut posé dans `host`).
  * `subItems` : sous-rubriques, utilisées seulement dans une `lc-nav-list` en `subNav="flyout"` ; la rubrique est alors suivie d'un bouton flèche et active
  * quand l'une de ses sous-rubriques est la page en cours (`aria-current="true"`).
  */
 @Component({
   selector: 'a[lcNavItem], button[lcNavItem]',
-  imports: [LcIconComponent],
+  imports: [LcIconComponent, LcTruncateDirective],
   template: `
     @if (icon()) {
       <lc-icon class="lc-nav-item__icon" [name]="icon()!" />
     }
-    <span class="lc-nav-item__label"><ng-content /></span>
+    <span lcTruncate class="lc-nav-item__label"><ng-content /></span>
     @if (badge()) {
       <span class="lc-nav-item__badge">{{ badge() }}</span>
     }
@@ -31,6 +32,8 @@ import type { LcNavSubItem } from './nav-sub.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-nav-item',
+    // Le libellé défile au survol et au focus de toute l'entrée (lcTruncate).
+    'data-lc-truncate-zone': '',
     '[class.lc-nav-item--active]': 'isActive()',
     '[attr.aria-current]': 'ariaCurrent()',
     '[class.lc-nav-item--indicated]': '!!list',

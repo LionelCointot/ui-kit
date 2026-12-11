@@ -140,6 +140,24 @@ export const Collapsible: Story = {
   render: () => ({ template: NAV(false, true) }),
 };
 
+/** Long texts: a group title stays on one line, cut by "…" (plain or collapsible: the whole button is the hover and focus zone). */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  render: () => ({
+    template: `<nav aria-label="Navigation principale" style="max-width:16rem">
+      <lc-nav-list>
+        <lc-nav-group label="Documents de la copropriété, de ses prestataires et de ses fournisseurs">
+          <a lcNavItem routerLink="/overview" icon="house">Vue d'ensemble</a>
+        </lc-nav-group>
+        <lc-nav-group label="Contrats d'entretien et assurances des parties communes de la résidence" [collapsible]="true">
+          <a lcNavItem routerLink="/services" icon="activity">Services</a>
+        </lc-nav-group>
+      </lc-nav-list>
+    </nav>`,
+  }),
+};
+
 /** Reduced list: titles hidden on screen but still read by screen readers, thin separator between groups. */
 export const ReducedList: Story = {
   parameters: fixedExample,
