@@ -1,0 +1,17 @@
+# Thèmes figés d'exemple
+
+Thèmes d'applications consommatrices, recopiés tels quels le 2026-12-08 puis renommés en noms neutres (le kit ne nomme aucune application) (tâche T0 de `docs/specs/2026-12-effets-et-decor.md`). Ne pas les mettre à jour : elles servent à prouver que le kit ne change rien pour un thème qui ne règle pas de matière (CA-1, O4).
+
+| Fichier | Origine | Commit source |
+|---|---|---|
+| `exemple-clair.tokens.json` | thème d'une application, extends `default`, sélecteur `[data-theme="exemple-clair"]` | — |
+| `exemple-sombre.tokens.json` | idem (extends `dark`, `[data-theme="exemple-sombre"]`) | idem |
+| `exemple-global.tokens.json` | thème appliqué sans attribut (extends `default`, sélecteur `html:not([data-theme]), html[data-theme]`) | — |
+
+Seuls les `.tokens.json` sont copiés ; le CSS est recompilé à chaque passage par `lc-tokens build` (`tools/qa/effets-decor/lib.mjs`).
+
+`snapshots/` : instantanés « avant » pris avec le kit à `4362f6f` (code du kit inchangé depuis) par `node tools/qa/effets-decor/snapshot-avant.mjs` (`variables.json` : valeurs calculées des `--lc-*` sur `<html>` ; `page.json` : `backdrop-filter`, `-webkit-backdrop-filter`, `background-image`, `background-color` de la page de test). Ne pas les régénérer après le début du développement des effets.
+
+## Thème de démonstration « Verre » (T6)
+
+Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et référence pour les applications. `verre-clair.tokens.json` (`--extends default`) et `verre-sombre.tokens.json` (`--extends dark`) ; `npx lc-tokens check --theme <fichier> [--extends dark]` passe. La zone de contenu transparente (`shell.content-background: transparent`) n'est pas un jeton de thème : elle se pose en variable de composant dans la feuille de l'application.

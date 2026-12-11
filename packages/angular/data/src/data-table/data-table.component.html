@@ -62,13 +62,13 @@
     <caption class="lc-data-table__caption" [class.lc-data-table__hidden]="captionHidden()">{{ captionText() }}</caption>
     <colgroup>
       @for (column of columns(); track column.id) {
-        <col [class.lc-data-table__card-only]="column.cardOnly" [style.inline-size]="column.width ?? null" />
+        <col [class.lc-data-table__card-only]="column.show === 'cards'"[style.inline-size]="column.width ?? null" />
       }
     </colgroup>
     <thead>
       <tr>
         @for (header of headers(); track header.column.id) {
-          <th scope="col" [class]="'lc-data-table__cell lc-data-table__cell--' + align(header.column)" [class.lc-data-table__card-only]="header.column.cardOnly"
+          <th scope="col" [class]="'lc-data-table__cell lc-data-table__cell--' + align(header.column)" [class.lc-data-table__card-only]="header.column.show === 'cards'"
             [class.lc-data-table__th--filtered]="header.active" [attr.aria-sort]="header.ariaSort">
             <!-- Seul le début du libellé peut passer à la ligne : le dernier mot, l'icône de tri et l'entonnoir restent ensemble
                  (un bouton ne se coupe pas : le début du libellé est hors du bouton de tri, cliquable aussi à la souris). -->
@@ -141,8 +141,8 @@
 <!-- Cellules d'une ligne -->
 <ng-template #rowCells let-row>
   @for (column of columns(); track column.id; let first = $first) {
-    <td [class]="'lc-data-table__cell lc-data-table__cell--' + align(column)" [class.lc-data-table__card-only]="column.cardOnly"
-      [class.lc-data-table__title]="first" [attr.data-label]="first || column.cardOnly ? null : column.header">
+    <td [class]="'lc-data-table__cell lc-data-table__cell--' + align(column)" [class.lc-data-table__card-only]="column.show === 'cards'"
+      [class.lc-data-table__table-only]="column.show === 'table'" [class.lc-data-table__title]="first" [attr.data-label]="first || column.show === 'cards' ? null : column.header">
       @if (cellTemplates().get(column.id); as template) {
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: row, column: $any(column) }" />
       } @else {
@@ -157,7 +157,7 @@
   [cdkConnectedOverlayPositions]="menuPositions" [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayDisableClose]="true" cdkConnectedOverlayPanelClass="lc-data-table__overlay"
   (overlayOutsideClick)="onMenuOutsideClick($event)" (overlayKeydown)="onMenuKeydown($event)" (detach)="menuColumn.set(null)">
   @if (menuColumn(); as column) {
-    <div class="lc-data-table__menu" role="dialog" aria-modal="false" tabindex="-1" cdkTrapFocus [id]="uid + '-menu'"
+    <div class="lc-data-table__menu" data-lc-material="layer" role="dialog" aria-modal="false" tabindex="-1" cdkTrapFocus [id]="uid + '-menu'"
       [attr.aria-labelledby]="uid + '-menu-title'" [attr.aria-busy]="menuFilter.loading() || null">
       <div class="lc-data-table__menu-head">
         <h2 class="lc-data-table__menu-title" [id]="uid + '-menu-title'">{{ text.menuTitle(column.header) }}</h2>

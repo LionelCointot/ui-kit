@@ -35,7 +35,7 @@ export const Variants: Story = {
   parameters: fixedExample,
   render: () => ({
     template: `
-      <div style="display:grid;gap:var(--lc-sys-space-3)">
+      <div style="display:grid;gap:var(--lc-sys-space-default)">
         @for (fill of ['solid','outline','flat']; track fill) {
           <div style="display:flex;gap:var(--lc-sys-space-2);flex-wrap:wrap">
             @for (color of ['primary','secondary','success','warning','error','highlight','neutral']; track color) {
@@ -139,7 +139,7 @@ export const Animation: Story = {
       <lc-story-motion-notice />
       <div #root>
         <button lcButton fillMode="outline" size="small" style="margin-bottom:var(--lc-sys-space-4)" (click)="replay(root)">Rejouer</button>
-        <div style="display:flex;gap:var(--lc-sys-space-3);flex-wrap:wrap;align-items:center">
+        <div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap;align-items:center">
           <button lcButton data-press>Enregistrer</button>
           <button lcButton fillMode="outline" data-press>Annuler</button>
           <button lcButton fillMode="flat" data-press>Ignorer</button>

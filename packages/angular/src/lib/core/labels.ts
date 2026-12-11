@@ -25,6 +25,8 @@ export interface LcLabels {
   readonly other: string;
   readonly confirm: string;
   readonly cancel: string;
+  /** Nom de la loupe de `lc-shell-search`. */
+  readonly search: string;
   readonly details: string;
   readonly increase: string;
   readonly decrease: string;
@@ -696,6 +698,7 @@ export const LC_LABELS_FR: LcLabels = {
   other: 'Autres',
   confirm: 'Confirmer',
   cancel: 'Annuler',
+  search: 'Rechercher',
   details: 'Détails',
   increase: 'Augmenter',
   decrease: 'Diminuer',
@@ -974,6 +977,7 @@ export const LC_LABELS_EN: LcLabels = {
   other: 'Other',
   confirm: 'Confirm',
   cancel: 'Cancel',
+  search: 'Search',
   details: 'Details',
   increase: 'Increase',
   decrease: 'Decrease',

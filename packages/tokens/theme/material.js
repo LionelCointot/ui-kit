@@ -1,0 +1,117 @@
+// Matière et décor (spec 2026-12-effets-et-decor, § 5.1 à 5.3) : variables dérivées, report sur les tokens de composant, replis.
+// Une seule implémentation, appelée par `renderThemeCss` (exécution) et par le build (`lib/tokens.mjs`) : parité par construction.
+import { MOTION_SCHEMA } from './data.generated.js';
+import { parseColor, parseRgba } from './contrast.js';
+import { isSafeCssValue } from './values.js';
+
+/** Teintes de chaque famille de surfaces (`sys.material.<famille>.<teinte>`). */
+export const FAMILIES = { chrome: ['header-fill', 'bar-fill'], content: ['fill'], layer: ['fill'] };
+
+/**
+ * Report : token de composant → teinte (`<famille>-<teinte>`). Liste unique, lue par le build et l'exécution. Les composants
+ * lisent ce token dans leur propre feuille (`card`, `kpi-card`, `calendar`, `shell.*` dans `app-shell.component.css`) ;
+ * les autres surfaces de l'inventaire lisent la teinte directement.
+ */
+export const MATERIAL_REPORT = Object.freeze([
+  ['shell.header-background', 'chrome-header-fill'],
+  ['shell.nav-background', 'chrome-bar-fill'],
+  ['card.background', 'content-fill'],
+  ['kpi-card.background', 'content-fill'],
+  ['message-composer.background', 'content-fill'],
+  ['calendar.background', 'layer-fill'],
+]);
+
+/** Flous qu'un thème pose directement sur un jeton de composant (fil, pied flottant, boîte de saisie) : tous les jetons de type `backdrop` de `THEME_COMPONENT_TOKENS`, sans nom en dur. */
+const COMPONENT_BACKDROPS = Object.freeze(MOTION_SCHEMA.filter((entry) => entry.type === 'backdrop').map((entry) => entry.path));
+
+const MEDIA = '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print';
+const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
+const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
+
+/**
+ * Teinte « source sur fond » (Porter-Duff source-over, canaux sRGB arrondis à l'entier). Fond opaque : `rgb(r, g, b)` ;
+ * fond transparent (permis, décision 16) : `rgba(r, g, b, a)`, alpha arrondi à 3 décimales.
+ * @param {string} source couleur lisible par parseRgba
+ * @param {string} background couleur lisible par parseRgba
+ */
+export function fillSolid(source, background) {
+  const top = parseRgba(source);
+  const bottom = parseRgba(background);
+  if (!top || !bottom) throw new Error(`Composition impossible : « ${source} » sur « ${background} » (couleur illisible).`);
+  const [alphaTop, alphaBottom] = [top[3], bottom[3]];
+  const alpha = alphaTop + alphaBottom * (1 - alphaTop);
+  if (alpha === 0) return 'rgba(0, 0, 0, 0)';
+  const channels = [0, 1, 2].map((i) => Math.round((top[i] * alphaTop + bottom[i] * alphaBottom * (1 - alphaTop)) / alpha));
+  return alpha === 1 ? `rgb(${channels.join(', ')})` : `rgba(${channels.join(', ')}, ${Number(alpha.toFixed(3))})`;
+}
+
+/** Coupe sur les virgules hors parenthèses. */
+function splitSelectors(list) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === '(' || list[i] === '[') depth++;
+    else if (list[i] === ')' || list[i] === ']') depth--;
+    else if (list[i] === ',' && depth === 0) { parts.push(list.slice(start, i).trim()); start = i + 1; }
+  }
+  return [...parts, list.slice(start).trim()];
+}
+
+/**
+ * Déclarations et blocs que le thème ajoute à son bloc principal. Un thème sans matière ni décor ne reçoit rien.
+ * @param {Readonly<Record<string, string>>} overrides surcharges du thème (chemins sans `sys.`, jetons de composant en chemin complet)
+ * @param {string} background valeur de `sys.color.background` (éventuellement transparente), pour composer les teintes transparentes
+ * @param {string} selector sélecteur (ou liste) du thème
+ * @returns {{ lines: string[], after: string }} `lines` : déclarations du bloc principal ; `after` : replis et surfaces pleines
+ */
+export function materialCss(overrides, background, selector) {
+  const get = (tokenPath) => (Object.hasOwn(overrides, tokenPath) ? overrides[tokenPath] : undefined);
+  const main = [];
+  const media = [];
+  const supports = [];
+  for (const [family, tints] of Object.entries(FAMILIES)) {
+    const solids = [];
+    for (const tint of tints) {
+      const value = get(`material.${family}.${tint}`);
+      if (value === undefined) continue;
+      const id = `${family}-${tint}`;
+      for (const [component, tintId] of MATERIAL_REPORT) {
+        // Un jeton de composant posé par le thème gagne sur le report.
+        if (tintId === id && get(component) === undefined) main.push([`--lc-${component.replaceAll('.', '-')}`, `var(--lc-sys-material-${id})`]);
+      }
+      if (parseRgba(value)[3] < 1) {
+        const solid = fillSolid(value, background);
+        // Un thème qui pose `shell.header-background` peint l'en-tête avec lui : la portée de l'en-tête (`--_h-solid`) doit alors mélanger vers lui, pas vers la teinte.
+        if (!(id === 'chrome-header-fill' && get('shell.header-background') !== undefined)) main.push([`--lc-sys-material-${id}-solid`, solid]);
+        solids.push([`--lc-sys-material-${id}`, solid]);
+      }
+    }
+    const edge = get(`material.${family}.edge`);
+    const image = get(`material.${family}.fill-image`);
+    const layers = [edge !== undefined && parseRgba(edge)[3] > 0 && `linear-gradient(${edge} 0 1px, transparent 1px)`, image !== undefined && image !== 'none' && image].filter(Boolean);
+    if (layers.length > 0) main.push([`--lc-sys-material-${family}-layers`, layers.join(', ')]);
+    // Famille dont au moins une teinte est transparente : repli de toute la famille.
+    if (solids.length > 0) {
+      media.push(...solids, [`--lc-sys-material-${family}-backdrop`, 'none'], [`--lc-sys-material-${family}-layers`, 'none']);
+      supports.push(...solids, [`--lc-sys-material-${family}-layers`, 'none']);
+    }
+  }
+  // Flous posés directement par un thème : même repli que les familles (transparence réduite, contraste, pas de flou).
+  for (const flou of COMPONENT_BACKDROPS) {
+    if (get(flou) === undefined) continue;
+    const pair = [`--lc-${flou.replaceAll('.', '-')}`, 'none'];
+    media.push(pair);
+    supports.push(pair);
+  }
+  for (const [name, value] of [...main, ...media]) {
+    if (!isSafeCssValue(value)) throw new Error(`Valeur refusée pour ${name}.`);
+  }
+  const block = (head, pairs, indent = '') => `${indent}${head} {\n${pairs.map(([name, value]) => `${indent}  ${name}: ${value};`).join('\n')}\n${indent}}\n`;
+  const nested = (condition, pairs) => `${condition} {\n${block(selector, pairs, '  ')}}\n`;
+  const solidSelector = splitSelectors(selector).map((part) => `${part}${SOLID_ATTRIBUTE}`).join(', ');
+  return {
+    lines: main.map(([name, value]) => `  ${name}: ${value};`),
+    after: media.length === 0 ? '' : nested(MEDIA, media) + nested(SUPPORTS, supports) + block(solidSelector, media),
+  };
+}

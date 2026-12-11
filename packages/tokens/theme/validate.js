@@ -44,6 +44,13 @@ function validateIdentity(definition) {
   return issues;
 }
 
+/** Grille d'espacement (spec 2026-12-grille-d-espacement) : multiple de 4 px ; `rem` compté à 16 px, `em` non vérifiable donc refusé. */
+function isOnSpacingGrid(value) {
+  if (value === '0') return true;
+  const match = /^(\d+(?:\.\d+)?)(px|rem)$/.exec(value);
+  return match !== null && Number.isInteger((Number(match[1]) * (match[2] === 'rem' ? 16 : 1)) / 4);
+}
+
 /** @returns {ThemeIssue[]} */
 function validateOverrides(definition) {
   const { overrides, extends: base } = definition;
@@ -62,8 +69,10 @@ function validateOverrides(definition) {
       if (!isValidMotionValue(motion.type, value, motion.unit)) issues.push({ path: tokenPath, code: 'invalid-value', message: `Valeur refusée pour « ${tokenPath} » (type ${motion.type}).` });
     } else if (!entry) {
       issues.push(unknownToken(tokenPath));
-    } else if (!isValidValue(entry.type, value, knownFontStacks)) {
+    } else if (!isValidValue(entry.type, value, knownFontStacks, entry)) {
       issues.push({ path: tokenPath, code: 'invalid-value', message: `Valeur refusée pour « ${tokenPath} » (type ${entry.type}).` });
+    } else if (tokenPath.startsWith('space.') && !isOnSpacingGrid(value)) {
+      issues.push({ path: tokenPath, code: 'off-grid', message: `Valeur refusée pour « ${tokenPath} » : un espacement est un multiple de 4 px, en px ou en rem (reçu « ${value} »).` });
     }
   }
   return issues;

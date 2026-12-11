@@ -15,7 +15,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcReveal]` | LcRevealDirective | directive | lcReveal, lcRevealIndex | – |
 | `[lcSplitText]` | LcSplitTextDirective | directive | lcSplitText (requis) | – |
 | `[lcStagger]` | LcStaggerDirective | directive | lcStagger | – |
-| `[lcTruncate]` | LcTruncateDirective | directive | – | – |
+| `[lcTruncate]` | LcTruncateDirective | directive | lcTruncate | – |
 | `button[lcButton], a[lcButton]` | LcButtonComponent | composant | themeColor, fillMode, size, rounded, loading, iconOnly, fullWidth, pressed | – |
 | `lc-avatar` | LcAvatarComponent | composant | name (requis), src, size, colorSeed, label | – |
 | `lc-button-group` | LcButtonGroupComponent | composant | ariaLabel (requis), attached | – |
@@ -68,7 +68,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-badge` | LcBadgeComponent | composant | themeColor, fillMode, size, status, icon | – |
 | `lc-empty-state` | LcEmptyStateComponent | composant | icon, title (requis), description | – |
 | `lc-error-state` | LcErrorStateComponent | composant | title (requis), description, retryLabel | retry |
-| `lc-message-thread` | LcMessageThreadComponent | composant | messages (requis), loading, stale, emptyMessage, showAvatars, pageSize, ariaLabel | attachmentOpen, systemAction |
+| `lc-message-thread` | LcMessageThreadComponent | composant | messages (requis), loading, stale, emptyMessage, showAvatars, pageSize, floatingComposer, ariaLabel | attachmentOpen, systemAction |
 | `lc-progress-bar` | LcProgressBarComponent | composant | value, label | – |
 | `lc-toast-outlet` | LcToastOutletComponent | composant | – | – |
 
@@ -118,7 +118,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcDisclosureGroup]` | LcDisclosureGroupDirective | directive | exclusive | – |
 | `[lcPageHeaderActions]` | LcPageHeaderActionsDirective | directive | – | – |
 | `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
-| `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | – | – |
+| `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | lcPageHeaderTitle | – |
 | `a[lcCardLink]` | LcCardLinkDirective | directive | – | – |
 | `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
@@ -129,6 +129,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-grid` | LcGridComponent | composant | columns, gap | – |
 | `lc-grid-item` | LcGridItemComponent | composant | span | – |
 | `lc-page` | LcPageComponent | composant | title (requis), description | – |
+| `lc-shell-search` | LcShellSearchComponent | composant | open (model) | – |
 | `lc-stack` | LcStackComponent | composant | direction, gap, align, justify, wrap | – |
 | `ng-template[lcDisclosureContent]` | LcDisclosureContentDirective | directive | – | – |
 | `ng-template[lcPageAside]` | LcPageAsideDirective | directive | lcPageAside (alias de label) | – |
@@ -180,6 +181,7 @@ Rôles (`--lc-sys-*`, valeurs du thème par défaut) :
 - durées : `--lc-sys-duration-fast` 150ms · `--lc-sys-duration-exit` 200ms · `--lc-sys-duration-normal` 250ms · `--lc-sys-duration-enter` 450ms · `--lc-sys-duration-move` 500ms · `--lc-sys-duration-long` 600ms · `--lc-sys-duration-view` 700ms · `--lc-sys-duration-title` 850ms · `--lc-sys-duration-draw` 1100ms · `--lc-sys-duration-fill` 950ms
 - courbes : `--lc-sys-easing-standard` cubic-bezier(0.2, 0, 0, 1) · `--lc-sys-easing-emphasized` cubic-bezier(0.3, 0, 0, 1) · `--lc-sys-easing-entrance` cubic-bezier(0.16, 1, 0.3, 1) · `--lc-sys-easing-fill` cubic-bezier(0.16, 1, 0.3, 1) · `--lc-sys-easing-out` cubic-bezier(0.215, 0.61, 0.355, 1) · `--lc-sys-easing-pop` cubic-bezier(0.34, 1.7, 0.64, 1) · `--lc-sys-easing-pop-strong` cubic-bezier(0.34, 2, 0.64, 1) · `--lc-sys-easing-title` cubic-bezier(0.22, 1, 0.36, 1) · `--lc-sys-easing-draw` cubic-bezier(0.455, 0.03, 0.515, 0.955) · `--lc-sys-easing-inout` cubic-bezier(0.645, 0.045, 0.355, 1) · `--lc-sys-easing-exit` cubic-bezier(0.42, 0, 1, 1) · `--lc-sys-easing-stack` cubic-bezier(0.32, 0.72, 0, 1)
 - distances, décalages, plafond, échelles et angles : `--lc-sys-motion-offset-sm` 8px · `--lc-sys-motion-offset-md` 16px · `--lc-sys-motion-offset-lg` 26px · `--lc-sys-motion-offset-xl` 40px · `--lc-sys-motion-stagger-fine` 12ms · `--lc-sys-motion-stagger-normal` 40ms · `--lc-sys-motion-stagger-cards` 60ms · `--lc-sys-motion-stagger-chars` 22ms · `--lc-sys-motion-stagger-cap` 8 · `--lc-sys-motion-scale-pop` 0.94 · `--lc-sys-motion-scale-enter` 0.95 · `--lc-sys-motion-rotate-tilt` 2.5deg · `--lc-sys-motion-rotate-char` 6deg · `--lc-sys-motion-reloading-trace-opacity` 0.5 · `--lc-sys-motion-shimmer-color` #256abf · `--lc-sys-motion-shimmer-color-primary` #ffdf6e · `--lc-sys-motion-shimmer-color-secondary` #ffdf6e · `--lc-sys-motion-shimmer-color-success` #ffdf6e · `--lc-sys-motion-shimmer-color-warning` #3b1c8c · `--lc-sys-motion-shimmer-color-error` #fffbe6 · `--lc-sys-motion-shimmer-color-highlight` #ffe98f · `--lc-sys-motion-shimmer-color-neutral` #ffdf6e · `--lc-sys-motion-shimmer-color-primary-container` #1c5cab · `--lc-sys-motion-shimmer-edge` 0.7 · `--lc-sys-motion-shimmer-angle` 102deg · `--lc-sys-motion-shimmer-width` 0.4 · `--lc-sys-motion-shimmer-duration` 1200ms · `--lc-sys-motion-shimmer-pause` 0.25
+- défilement d'un texte coupé (mode, pixels par seconde, pause) : `--lc-sys-text-scroll-mode` back-and-forth · `--lc-sys-text-scroll-speed` 40 · `--lc-sys-text-scroll-pause` 1500ms
 
 Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton dont la valeur est reprise) :
 
@@ -189,13 +191,13 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `tabs` : `indicator-front-duration` 380ms · `indicator-front-easing` → sys-easing-title · `indicator-back-duration` 400ms · `indicator-back-easing` → sys-easing-inout · `indicator-back-delay` 80ms
 - `nav-item` : `indicator-front-duration` 380ms · `indicator-front-easing` → sys-easing-title · `indicator-back-duration` 400ms · `indicator-back-easing` → sys-easing-inout · `indicator-back-delay` 80ms
 - `segmented-control` : `indicator-front-duration` 300ms · `indicator-front-easing` → sys-easing-out · `indicator-back-duration` 410ms · `indicator-back-easing` → sys-easing-inout · `indicator-back-delay` 75ms
-- `tabbar` : `enter-duration` → sys-duration-view · `enter-delay` 200ms · `enter-easing` → sys-easing-entrance · `enter-offset` 90px · `height` 66px · `label-size` 0.6875rem · `indicator-radius` 16px · `indicator-front-duration` → segmented-control-indicator-front-duration · `indicator-front-easing` → segmented-control-indicator-front-easing · `indicator-back-duration` → segmented-control-indicator-back-duration · `indicator-back-easing` → segmented-control-indicator-back-easing · `indicator-back-delay` → segmented-control-indicator-back-delay
+- `tabbar` : `enter-duration` → sys-duration-view · `enter-delay` 200ms · `enter-easing` → sys-easing-entrance · `enter-offset` 90px · `height` 66px · `label-size` 0.6875rem · `indicator-front-duration` → segmented-control-indicator-front-duration · `indicator-front-easing` → segmented-control-indicator-front-easing · `indicator-back-duration` → segmented-control-indicator-back-duration · `indicator-back-easing` → segmented-control-indicator-back-easing · `indicator-back-delay` → segmented-control-indicator-back-delay
 - `overlay` : `enter-duration` → sys-duration-normal · `exit-duration` → sys-duration-fast · `easing` → sys-easing-standard
 - `chip` : `enter-duration` → sys-duration-fast
 - `list` : `move-duration` 420ms · `move-easing` → sys-easing-draw
 - `slide` : `enter-duration` → sys-duration-move · `exit-duration` → sys-duration-normal
 - `page` : `exit-duration` 190ms · `exit-offset` → sys-motion-offset-md · `enter-duration` → sys-duration-view · `enter-easing` → sys-easing-entrance · `enter-offset` → sys-motion-offset-lg · `stack-duration` → sys-duration-move · `stack-easing` → sys-easing-stack · `stack-recede` 30% · `layer-kpi` 100ms · `layer-cards` 120ms · `layer-rows` 400ms · `layer-gauges` → sys-duration-move · `layer-dots` 800ms · `layer-window` 1500ms · `stack-dim` 0.12
-- `sheet` : `radius` → sys-radius-lg · `top-radius` 24px · `max-height` 92dvh · `enter-duration` 550ms · `enter-easing` → sys-easing-entrance · `exit-duration` 300ms · `exit-easing` → sys-easing-exit · `spring-duration` → sys-duration-move · `spring-easing` cubic-bezier(0.34, 1.56, 0.64, 1) · `backdrop-enter-duration` 300ms · `backdrop-enter-easing` cubic-bezier(0, 0, 0.58, 1) · `card-width` 35rem · `card-max-height` 80dvh
+- `sheet` : `radius` → sys-radius-lg · `top-radius` → sys-radius-2xl · `max-height` 92dvh · `enter-duration` 550ms · `enter-easing` → sys-easing-entrance · `exit-duration` 300ms · `exit-easing` → sys-easing-exit · `spring-duration` → sys-duration-move · `spring-easing` cubic-bezier(0.34, 1.56, 0.64, 1) · `backdrop-enter-duration` 300ms · `backdrop-enter-easing` cubic-bezier(0, 0, 0.58, 1) · `card-width` 35rem · `card-max-height` 80dvh
 - `dialog` : `enter-scale` 0.86 · `enter-duration` → sys-duration-move · `enter-easing` → sys-easing-pop · `exit-scale` 0.94 · `exit-duration` → sys-duration-exit · `exit-easing` → sys-easing-exit
 - `drawer` : `enter-duration` → sys-duration-long · `enter-easing` → sys-easing-entrance · `exit-duration` 320ms · `exit-easing` → sys-easing-exit · `backdrop-enter-duration` 300ms · `backdrop-exit-duration` → sys-duration-exit · `content-offset` 14px · `content-duration` → sys-duration-move · `content-delay` 120ms · `content-stagger` → sys-motion-stagger-normal
 - `popover` : `enter-duration` → sys-duration-enter · `enter-easing` → sys-easing-pop · `enter-scale` → sys-motion-scale-enter · `enter-offset` -3.7px · `exit-duration` → sys-duration-fast
@@ -221,6 +223,49 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `table` : `filter-spinner-duration` → spinner-duration · `refill-delay` 200ms
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms
+- `page-header` : `title-scroll-mode` → sys-text-scroll-mode · `title-scroll-speed` → sys-text-scroll-speed · `title-scroll-pause` → sys-text-scroll-pause
+- `truncate` : `mode` loop · `speed` → sys-text-scroll-speed · `pause` → sys-text-scroll-pause · `trigger` hover
+
+## Jetons de composant réglables par un thème
+
+Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>": { "<jeton>": { "$value": …, "$type": … } } }` ; la variable CSS émise est `--lc-<composant>-<jeton>`. Le défaut est le repli lu par la feuille du composant : un thème qui ne les règle pas ne change rien.
+
+| Composant | Jeton | Type | Défaut | Rôle |
+|---|---|---|---|---|
+| `card` | `radius` | dimension | sys.radius.xl | Coins de la carte. |
+| `kpi-card` | `radius` | dimension | sys.radius.xl | Coins de la carte de chiffres clés. |
+| `table` | `radius` | dimension | sys.radius.md | Coins du tableau. |
+| `choice-card` | `radius` | dimension | sys.radius.md | Coins de la carte de choix. |
+| `dialog` | `radius` | dimension | sys.radius.lg | Coins de la boîte de dialogue. |
+| `menu` | `radius` | dimension | sys.radius.md | Coins du panneau de menu ; ceux des éléments en découlent (rayon − bord − marge). |
+| `message-thread` | `radius` | dimension | sys.radius.lg | Coins du cadre du fil de messages. |
+| `message-thread` | `bubble-radius` | dimension | sys.radius.lg × 1,5 | Coins des bulles. |
+| `message-thread` | `bubble-radius-tail` | dimension | rayon des bulles | Coin « queue » de la dernière bulle d'un groupe, côté de l'auteur. |
+| `message-composer` | `radius` | dimension | sys.radius.lg | Coins de la boîte de saisie, bornés à la moitié de sa hauteur sur une ligne (9999px : pilule). |
+| `tabbar` | `radius` | dimension | sys.radius.lg | Coins de la barre d'onglets du téléphone ; la pastille active le suit (rayon − bord − marge). |
+| `message-thread` | `background` | color | sys.material.content.fill, sinon transparent | Fond du journal. |
+| `message-thread` | `backdrop` | backdrop | sys.material.content.backdrop, sinon aucun | Flou derrière le journal. |
+| `message-thread` | `border-width` | dimension | 0 | Épaisseur de la bordure du cadre. |
+| `message-thread` | `border-color` | color | sys.color.border | Couleur de la bordure du cadre et du filet du pied. |
+| `message-thread` | `foot-border-width` | dimension | sys.border.width.thin | Épaisseur du filet qui sépare le pied du journal. |
+| `message-thread` | `layers` | gradient | sys.material.content.layers, sinon aucun | Liseré et décor de matière du journal. |
+| `message-thread` | `foot-background` | color | sys.material.chrome.bar-fill, sinon sys.color.surface | Fond du pied (`floatingComposer`) ; transparent avec `none` et 0 : la boîte flotte seule. |
+| `message-thread` | `foot-padding` | dimension | sys.space.tight | Marge intérieure du pied. |
+| `message-thread` | `foot-offset` | dimension | message-thread.thread-padding (sys.space.4) | Écart entre le pied et le bas du fil, zone sûre non comprise ; la réserve du journal le suit. |
+| `message-thread` | `foot-backdrop` | backdrop | sys.material.chrome.backdrop, sinon aucun | Flou derrière le pied. |
+| `message-thread` | `foot-layers` | gradient | sys.material.chrome.layers, sinon aucun | Liseré et décor de matière du pied. |
+| `message-composer` | `border-color` | color | sys.color.border-strong | Bord de la boîte de saisie. |
+| `message-composer` | `shadow` | shadow | aucune | Ombre de la boîte de saisie. |
+| `message-composer` | `backdrop` | backdrop | aucun | Flou de la boîte de saisie (sans panneau, c'est lui qui lui rend le flou). |
+| `tabbar` | `offset` | dimension | sys.space.default | Écart entre la barre d'onglets du téléphone et le bas de l'écran, zone sûre non comprise. |
+| `shell` | `header-background` | color | sys.color.surface | Fond de l'en-tête (et de la barre de page). |
+| `shell` | `header-color` | color | aucune (déclenche la portée de couleurs de l'en-tête) | Texte et icônes opaques de l'en-tête ; sa présence active la portée locale. |
+| `shell` | `header-accent` | color | accent de la page | Fond du bouton plein de l'en-tête. |
+| `shell` | `header-on-accent` | color | texte sur l'accent de la page | Texte sur cet accent. |
+| `shell` | `page-bar-background` | color | shell.header-background | Fond de la barre de page sur ordinateur (transparence admise). |
+| `shell` | `page-bar-color` | color | shell.header-color | Texte opaque de la barre de page sur ordinateur. |
+
+Jeton système voisin : `sys.safe-area.overlap` (part de la zone sûre du bas que la barre d'onglets et le pied flottant du fil peuvent recouvrir, défaut 0px ; `--lc-sys-safe-bottom` en est dérivé une fois pour tous).
 
 ## Tokens de mouvement supprimés, renommés ou revalorisés (mouvement v2)
 

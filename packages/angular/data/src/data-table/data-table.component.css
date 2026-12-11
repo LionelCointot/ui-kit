@@ -8,7 +8,7 @@ lc-data-table {
   border: var(--lc-sys-border-width-thin) solid var(--lc-table-line-color, var(--lc-sys-color-border));
   border-radius: var(--lc-table-radius, var(--lc-sys-radius-md));
   box-shadow: var(--lc-table-shadow, none);
-  background: var(--lc-table-background, var(--lc-sys-color-surface-raised));
+  background: var(--lc-table-background, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised)));
   color: var(--lc-sys-color-on-surface);
 }
 
@@ -57,7 +57,7 @@ lc-data-table {
   flex-wrap: wrap;
   align-items: center;
   position: relative;
-  gap: var(--lc-sys-space-2) var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
 }
@@ -126,7 +126,8 @@ lc-data-table {
 .lc-data-table__chip button::before {
   content: '';
   position: absolute;
-  inset-block: min(0px, calc((100% - var(--lc-button-hit-size, 44px)) / 2));
+  --_hit-size: var(--lc-button-hit-size, 44px); /* zone de frappe : une taille, pas un écart */
+  inset-block: min(0px, calc((100% - var(--_hit-size)) / 2));
   inset-inline: 0;
 }
 
@@ -142,7 +143,7 @@ lc-data-table {
 }
 
 .lc-data-table__chip-edit {
-  padding-inline: var(--lc-sys-space-3) var(--lc-sys-space-1);
+  padding-inline: var(--lc-sys-space-default) var(--lc-sys-space-1);
   border-radius: var(--lc-sys-radius-full) 0 0 var(--lc-sys-radius-full);
   text-align: start;
 }
@@ -190,7 +191,9 @@ lc-data-table {
   inset-inline-start: 0;
   inline-size: fit-content;
   max-inline-size: 100cqw;
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  padding: var(--lc-sys-space-default);
+  /* Collant : plein (repli opaque des contenus) quand le thème rend la famille transparente. */
+  background: var(--lc-sys-material-content-fill-solid, var(--lc-sys-material-content-fill, transparent));
   font-weight: var(--lc-sys-font-weight-semibold);
   text-align: start;
 }
@@ -216,6 +219,8 @@ lc-data-table {
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   font-size: var(--lc-sys-font-size-sm);
   vertical-align: middle;
+  /* Sous une matière, les cellules prennent le repli opaque des contenus (décision 24) ; sans matière, la variable est absente : transparent comme avant. */
+  background-color: var(--lc-sys-material-content-fill-solid, transparent);
 }
 
 /* Le trait sous l'en-tête est le bord haut de la première ligne. */
@@ -224,8 +229,11 @@ lc-data-table {
 }
 
 @media (hover: hover) {
+  /* Survol : sans matière (variable absente), la teinte `surface-sunken` d'avant ; sous une matière, surcouche de faible taux sur le repli opaque des contenus.
+     Variable absente, `--_hover` est invalide et le repli joue. */
   .lc-data-table__table tbody tr:not(.lc-data-table__state):hover td {
-    background: var(--lc-sys-color-surface-sunken);
+    --_hover: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-sys-material-content-fill-solid));
+    background: var(--_hover, var(--lc-sys-color-surface-sunken));
   }
 }
 
@@ -236,7 +244,7 @@ lc-data-table {
 /*
  * En-tête en ligne : seul le début du libellé (`__th-head`) peut passer à la ligne ; son dernier mot, l'icône de tri et l'entonnoir
  * ne se séparent pas et suivent donc la fin de la dernière ligne. Hauteur de ligne = hauteur de l'entonnoir et cellule alignée
- * en bas : tous les entonnoirs sont sur la même ligne horizontale. Un espacement net (`space-3`) précède l'entonnoir.
+ * en bas : tous les entonnoirs sont sur la même ligne horizontale. Un espacement net (`space-tight`) précède l'entonnoir.
  */
 .lc-data-table__table th {
   background: var(--lc-table-header-background, var(--lc-sys-color-surface-sunken));
@@ -291,7 +299,7 @@ lc-data-table {
 .lc-data-table__funnel {
   position: relative;
   display: inline-flex;
-  margin-inline-start: var(--lc-sys-space-3);
+  margin-inline-start: var(--lc-sys-space-tight);
   vertical-align: bottom;
   align-items: center;
   justify-content: center;
@@ -311,7 +319,8 @@ lc-data-table {
 .lc-data-table__funnel::before {
   content: '';
   position: absolute;
-  inset: calc((var(--lc-button-hit-size, 44px) - var(--lc-sys-space-6)) / -2) calc(var(--lc-sys-space-1) * -1);
+  --_hit-size: var(--lc-button-hit-size, 44px); /* zone de frappe : une taille, pas un écart */
+  inset: calc((var(--_hit-size) -var(--lc-sys-space-6)) / -2) calc(var(--lc-sys-space-1) * -1);
 }
 
 @media (hover: hover) {
@@ -401,7 +410,7 @@ lc-data-table {
     display: flex;
     flex-wrap: wrap;
     gap: var(--lc-sys-space-2);
-    padding: var(--lc-sys-space-3) var(--lc-sys-space-4) 0;
+    padding: var(--lc-sys-space-default) var(--lc-sys-space-default) 0;
   }
 
   .lc-data-table__tools .lc-button {
@@ -438,7 +447,7 @@ lc-data-table {
   }
 
   .lc-data-table__table tbody tr {
-    padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+    padding: var(--lc-sys-space-default);
     border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   }
 
@@ -447,9 +456,11 @@ lc-data-table {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--lc-sys-space-3);
+    gap: var(--lc-sys-space-tight);
     padding: var(--lc-sys-space-1) 0;
     border: 0;
+    /* Pas de colonne collée en cartes : la carte garde la teinte unique des contenus (décision 25). */
+    background-color: transparent;
     text-align: end;
   }
 
@@ -466,7 +477,13 @@ lc-data-table {
     text-align: start;
   }
 
+  .lc-data-table__table td.lc-data-table__table-only {
+    display: none;
+  }
+
+  /* Sans `data-label`, le `::before` vide resterait un élément du flex et décalerait le contenu. */
   .lc-data-table__table td.lc-data-table__title::before,
+  .lc-data-table__table td.lc-data-table__card-only::before,
   .lc-data-table__state td::before {
     content: none;
   }
@@ -490,9 +507,9 @@ lc-data-table {
   flex-direction: column;
   inline-size: min(calc(var(--lc-sys-space-16) * 5), calc(100vw - var(--lc-sys-space-8)));
   margin-block: var(--lc-sys-space-1);
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-sys-radius-lg);
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
   color: var(--lc-sys-color-on-surface);
   font-family: var(--lc-sys-font-family-base);
@@ -503,7 +520,7 @@ lc-data-table {
 }
 
 .lc-data-table__menu-head {
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4) var(--lc-sys-space-2);
+  padding: var(--lc-sys-space-default) var(--lc-sys-space-default) var(--lc-sys-space-tight);
 }
 
 .lc-data-table__menu-title {
@@ -526,7 +543,7 @@ lc-data-table {
   display: flex;
   justify-content: flex-end;
   gap: var(--lc-sys-space-2);
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  padding: var(--lc-sys-space-default);
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
 }
 
@@ -561,7 +578,7 @@ lc-data-table {
 .lc-data-table__section-toggle {
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   inline-size: 100%;
   min-block-size: var(--lc-sys-control-height-lg);
   padding: var(--lc-sys-space-2) 0;

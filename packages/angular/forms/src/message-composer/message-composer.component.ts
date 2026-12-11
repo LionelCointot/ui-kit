@@ -75,6 +75,7 @@ const COUNTER_THRESHOLD = 0.9;
  * <lc-form-field label="Votre message">
  *   <lc-message-composer [(value)]="text" (send)="post($event.text)">
  *     <div lcComposerHeader>…</div>
+ *     <button lcComposerStart lcButton iconOnly fillMode="flat" type="button" [attr.aria-label]="photoLabel"><lc-icon name="image" /></button>
  *   </lc-message-composer>
  * </lc-form-field>
  */
@@ -83,7 +84,7 @@ const COUNTER_THRESHOLD = 0.9;
   imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective, NgTemplateOutlet],
   template: `
     <div class="lc-message-composer__header"><ng-content select="[lcComposerHeader]" /></div>
-    <div #box class="lc-message-composer__box" [attr.role]="disabled() ? 'group' : null" [attr.aria-disabled]="disabled() ? 'true' : null" [class.lc-message-composer__box--invalid]="showInvalid()"
+    <div #box class="lc-message-composer__box" data-lc-material="content" [attr.role]="disabled() ? 'group' : null" [attr.aria-disabled]="disabled() ? 'true' : null" [class.lc-message-composer__box--invalid]="showInvalid()"
       [class.lc-message-composer__box--dragging]="dragging()"
       (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
       @if (thumbs().length > 0) {
@@ -133,6 +134,7 @@ const COUNTER_THRESHOLD = 0.9;
           </button>
           <input #fileInput type="file" multiple hidden tabindex="-1" [attr.accept]="attach().accept || null" (change)="onFilesChosen($event)" />
         }
+        <div class="lc-message-composer__start"><ng-content select="[lcComposerStart]" /></div>
       </ng-template>
       <textarea #textarea class="lc-message-composer__text" [id]="inputId()" [rows]="minRows()"
         [value]="value()" [disabled]="disabled()" [readOnly]="readonly() || sending()"

@@ -7,6 +7,7 @@ export * from './lib/core/types';
 export * from './lib/core/labels';
 export * from './lib/core/options';
 export * from './lib/core/provide-ui-kit';
+export * from './lib/core/input-modality';
 export * from './lib/core/number-parsing';
 export * from './lib/core/format.service';
 export * from './lib/core/pipes';

@@ -5,7 +5,7 @@
 /* L'écart avec le bouton est un remplissage transparent (comme `lcTooltip`) : il compte pour le choix de la position et la poussée. */
 .lc-toggletip {
   --_gap: var(--lc-sys-space-2);
-  --_arrow: var(--lc-sys-space-3);
+  --_arrow: 12px; /* taille de la pointe, pas un écart */
   --_border: var(--lc-sys-border-width-thin) solid var(--lc-toggletip-border-color, var(--lc-sys-color-border));
   position: relative;
   display: flex;
@@ -19,10 +19,10 @@
 .lc-toggletip__box {
   min-height: 0;
   overflow: auto;
-  padding: var(--lc-toggletip-padding, var(--lc-sys-space-3));
+  padding: var(--lc-toggletip-padding, var(--lc-sys-space-default));
   border: var(--_border);
   border-radius: var(--lc-toggletip-radius, var(--lc-sys-radius-md));
-  background: var(--lc-toggletip-background, var(--lc-sys-color-surface-raised));
+  background: var(--lc-toggletip-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-toggletip-shadow, var(--lc-sys-shadow-2));
   color: var(--lc-toggletip-color, var(--lc-sys-color-on-surface));
   font-size: var(--lc-sys-font-size-sm);
@@ -35,7 +35,8 @@
   box-sizing: border-box;
   width: var(--_arrow);
   height: var(--_arrow);
-  background: var(--lc-toggletip-background, var(--lc-sys-color-surface-raised));
+  /* La flèche, hors de la boîte et sans flou, garde une teinte pleine. */
+  background: var(--lc-toggletip-background, var(--lc-sys-material-layer-fill-solid, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised))));
   border: 0 solid var(--lc-toggletip-border-color, var(--lc-sys-color-border));
   transform: rotate(45deg);
   /* Le coin qui pointe vers le bouton porte la bordure ; son centre est posé sur le bord de la boîte. */

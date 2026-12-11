@@ -64,13 +64,6 @@
   }
 }
 
-/* Titre trop large (`lcMarquee`, interne) : un passage de droite à gauche sur `translate` (ADR 0011), de la largeur en trop ; la classe est retirée à la fin, le texte revient au début avec « … ». Durée proportionnelle à la longueur (`--lc-marquee-factor`, posé par la directive). */
-@keyframes lc-marquee {
-  to {
-    translate: calc(-1 * var(--lc-marquee-shift)) 0;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .lc-page-header__title,
   .lc-page-header__subtitle,
@@ -79,13 +72,13 @@
     animation: lc-page-header-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
   }
 
+  /* Titre trop large (`lcMarquee`, interne) : le défilement est joué en JavaScript (Web Animations, `translate`, ADR 0011) ; la classe retire l'ellipse et met le texte en `inline-block` pour qu'il porte le décalage. */
   .lc-marquee--running {
     text-overflow: clip;
   }
 
   .lc-marquee--running > .lc-marquee__text {
     display: inline-block;
-    animation: lc-marquee calc(var(--lc-sys-duration-title) * var(--lc-marquee-factor)) var(--lc-sys-easing-inout) forwards;
   }
 }
 

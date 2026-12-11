@@ -3,9 +3,9 @@
   flex-direction: column;
   max-height: inherit;
   height: 100%;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-dialog-radius, var(--lc-sys-radius-lg));
-  background: var(--lc-dialog-background, var(--lc-sys-color-surface-raised));
+  background: var(--lc-dialog-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-sys-shadow-4);
   color: var(--lc-sys-color-on-surface);
 }
@@ -28,8 +28,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--lc-sys-space-3);
-  padding: var(--lc-sys-space-5) var(--lc-sys-space-6) var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
+  padding: var(--lc-sys-space-6) var(--lc-sys-space-6) var(--lc-sys-space-tight);
 }
 
 .lc-dialog__title,
@@ -53,7 +53,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--lc-sys-space-2);
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-6) var(--lc-sys-space-5);
+  padding: var(--lc-sys-space-default) var(--lc-sys-space-6) var(--lc-sys-space-6);
 }
 
 .lc-dialog__actions:empty,
@@ -70,13 +70,13 @@
   border-radius: 0;
   border-start-start-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));
   border-end-start-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));
-  background: var(--lc-drawer-background, var(--lc-sys-color-surface-raised));
+  background: var(--lc-drawer-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-sys-shadow-3);
 }
 
 /* Panneau ancré au bord de départ : filet et arrondi du côté opposé. */
 :host(.lc-dialog--side.lc-dialog--start) {
-  border-inline-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border-inline-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-inline-start: 0;
   border-radius: 0;
   border-start-end-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));
@@ -90,8 +90,8 @@
   flex: none;
   align-items: center;
   justify-content: space-between;
-  gap: var(--lc-sys-space-3);
-  padding: var(--lc-sys-space-4) var(--lc-sys-space-6);
+  gap: var(--lc-sys-space-tight);
+  padding: var(--lc-sys-space-default) var(--lc-sys-space-6);
   border-block-end: var(--lc-sys-border-width-thin) solid transparent;
 }
 

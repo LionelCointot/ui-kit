@@ -52,6 +52,10 @@ copy_official() {   # <url> <ref> <chemin amont> <skill> <licence>
 copy_official https://github.com/angular/skills "$ang_ref" angular-developer angular-developer "MIT, Google LLC"
 copy_official https://github.com/dotnet/skills "$dn_ref" plugins/dotnet-aspnetcore/skills/dotnet-webapi dotnet-webapi "MIT, .NET Foundation"
 copy_official https://github.com/dotnet/skills "$dn_ref" plugins/dotnet-data/skills/optimizing-ef-core-queries optimizing-ef-core-queries "MIT, .NET Foundation"
+# glassmorphism (pedronauck) : version figée et relue (SkillSpector, caractères cachés) ; ses scripts ne sont pas recopiés.
+glass_ref="${GLASS_SKILL_REF:-2a4eebe0e25375b1707c82a9f82bfca5a8522007}"
+copy_official https://github.com/pedronauck/skills "$glass_ref" skills/mine/glassmorphism glassmorphism "MIT, Pedro Nauck"
+rm -rf .claude/skills/glassmorphism/scripts
 
 echo "==> Modern Web Guidance (fiches recopiées, lues en local)"
 # Version figée et relue (1.0.1). Changer de version : relire le diff amont, puis modifier la référence.

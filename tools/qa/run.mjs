@@ -17,7 +17,7 @@ const first = (re) => (line) => line.match(re)?.[1] ?? null;
 const STORY_ID = '([a-z0-9]+(?:-[a-z0-9]+)*--[a-z0-9-]+)(?=\\s|$)';
 const BLOCKS = [[/CA-40|couche/, 'layers'], [/grilles/, 'grids'], [/CA-25/, 'toast'], [/tabbar/, 'tabbar'], [/CA-36/, 'ca36'], [/^KO\s+d05/, 'topbar'], [/démo/, 'demo']];
 const axeId = first(/^KO\s+(?:default|dark)\s+(\S+)/);
-const AXE_SCRIPTS = /(?:storybook|card-link|list-editor-tile|table-sticky-footer|file-slot|message-composer|message-thread|table-cards|motion-final)-?(?:browser)?\.mjs$/; // scripts qui importent tools/qa/axe.mjs
+const AXE_SCRIPTS = /(?:storybook|effets-decor|card-link|list-editor-tile|table-sticky-footer|file-slot|message-composer|message-thread|table-cards|motion-final)-?(?:browser)?\.mjs$/; // scripts qui importent tools/qa/axe.mjs
 const browser = (nom, cmd, surveille, more = {}) => ({ nom, groupe: 'nav', cmd, surveille: cmd.some((a) => AXE_SCRIPTS.test(a)) ? [...surveille, 'tools/qa/axe.mjs'] : surveille, ...more });
 export const suites = [
   browser('motion', qa('storybook-browser.mjs', 'motion'), [...KIT, 'tools/qa/storybook-browser.mjs', 'docs/design/**'], { filtrable: true, id: first(new RegExp(`^KO\\s+CA-(?:3|5|16[abc]|31)\\b.*?\\b(?:normal|reduced) \\d+px ${STORY_ID}`)) }),
@@ -39,7 +39,8 @@ export const suites = [
   browser('page-header', qa('page-header-browser.mjs'), ['packages/angular/layout/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/page-transitions/**', 'tools/qa/page-header-browser.mjs']),
   browser('cadre-menu', qa('cadre-menu-browser.mjs'), ['packages/angular/layout/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/cadre-menu/**', 'tools/qa/cadre-menu-browser.mjs']),
   browser('cadre-couleurs', qa('cadre-couleurs-browser.mjs'), ['packages/angular/layout/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/cadre-couleurs/**', 'tools/qa/cadre-couleurs-browser.mjs']),
-  ...['indicators', 'reveal', 'fill-draw', 'count-flash', 'split-text', 'flip', 'theme-toggle', 'overlays-motion', 'sheet-lock', 'table-snap', 'table-cards', 'data-table-narrow', 'motion-runtime', 'relief', 'reloading', 'card-stack-sortable', 'card-stack-first-render', 'table-sticky-footer', 'list-editor-tile', 'stepper-unavailable'].map((n) => browser(n, qa(`${n}-browser.mjs`), [...KIT, `tools/qa/${n}-browser.mjs`])),
+  ...['indicators', 'reveal', 'fill-draw', 'count-flash', 'split-text', 'flip', 'theme-toggle', 'overlays-motion', 'sheet-lock', 'table-snap', 'table-cards', 'data-table-narrow', 'motion-runtime', 'relief', 'reloading', 'card-stack-sortable', 'card-stack-first-render', 'table-sticky-footer', 'list-editor-tile', 'stepper-unavailable', 'focus-modality', 'text-scroll', 'shell-search'].map((n) => browser(n, qa(`${n}-browser.mjs`), [...KIT, `tools/qa/${n}-browser.mjs`])),
+  browser('effets-decor', qa('effets-decor-browser.mjs'), [...KIT, 'tools/qa/effets-decor-browser.mjs', 'tools/qa/effets-decor/**', 'packages/tokens/test-fixtures/**']),
   browser('breakpoints', qa('breakpoints-browser.mjs'), [...KIT, 'tools/qa/breakpoints-browser.mjs'], { chromiumSeul: true }), // J1f-1 O6 : police du navigateur à 20 px (CDP, Chromium seul)
   ...['dom', 'treegrid', 'filter-date', 'swipe'].map((n) => browser(n, qa('storybook-browser.mjs', n), [...KIT, 'tools/qa/storybook-browser.mjs'])),
   browser('snippets', qa('storybook-snippets.mjs'), [...STORIES, 'tools/qa/storybook-snippets.mjs']),

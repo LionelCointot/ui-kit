@@ -17,7 +17,7 @@ const meta: Meta<LcGridComponent> = {
   args: { columns: 3, gap: '4' },
   argTypes: {
     columns: { control: { type: 'number', min: 1, max: 6 } },
-    gap: { control: 'select', options: ['0', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16'] },
+    gap: { control: 'select', options: ['0', '1', '2', '4', '6', '8', '12', '16'] },
   },
 };
 export default meta;
@@ -42,7 +42,7 @@ export const Spans: Story = {
   render: () => ({
     props: { box: BOX },
     template: `
-      <lc-grid [columns]="4" gap="3">
+      <lc-grid [columns]="4" gap="2">
         <lc-grid-item [span]="4"><div [style]="box">En-tête sur 4 colonnes</div></lc-grid-item>
         <lc-grid-item [span]="2"><div [style]="box">2 colonnes</div></lc-grid-item>
         <lc-grid-item><div [style]="box">1</div></lc-grid-item>

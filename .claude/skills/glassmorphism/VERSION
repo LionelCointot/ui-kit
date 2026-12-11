@@ -1,0 +1,4 @@
+Origine : https://github.com/pedronauck/skills (MIT, Pedro Nauck), skills/mine/glassmorphism
+Version : 2a4eebe0e25375b1707c82a9f82bfca5a8522007 (2026-12-03)
+Recopié tel quel sauf scripts/ (test Playwright inutile ici, non recopié) ; mise à jour : scripts/update-tools.sh. Les conventions du projet (CLAUDE.md, DESIGN.md, spec des effets et du décor) priment en cas de conflit.
+Contrôle du 2026-12-08 : NVIDIA SkillSpector 2.12.0 sans modèle (alertes relues : faux positifs), aucun caractère caché, aucun appel réseau, aucun allowed-tools.

@@ -12,6 +12,7 @@ import { LcMessageComposerComponent, type LcMessageSendBlockedReason } from './m
       (send)="sent.push($event)" (sendBlocked)="blocked.push($event)" (touch)="touched.push(true)">
       <div lcComposerHeader id="head">En-tête</div>
       @if (action()) { <button lcComposerAction type="button" id="act">Action</button> }
+      @if (start()) { <button lcComposerStart type="button" id="start">Début</button> }
     </lc-message-composer>
   `,
 })
@@ -23,6 +24,7 @@ class HostComponent {
   readonly maxLength = signal<number | undefined>(undefined);
   readonly attachments = signal(true);
   readonly action = signal(true);
+  readonly start = signal(false);
   readonly compact = signal(false);
   readonly sent: { text: string }[] = [];
   readonly blocked: LcMessageSendBlockedReason[] = [];
@@ -61,6 +63,22 @@ describe('LcMessageComposerComponent', () => {
     const order = ['#head', 'textarea', '.lc-message-composer__attach', '#act', '.lc-message-composer__send'];
     const nodes = order.map((selector) => element.querySelector(selector)!);
     nodes.slice(1).forEach((node, i) => expect(nodes[i].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+  });
+
+  it('compact : l\'action de début suit le trombone et précède le champ (Tab = ordre affiché), le trombone reste par défaut', async () => {
+    const { fixture, host, element } = await setup();
+    host.compact.set(true);
+    host.start.set(true);
+    await fixture.whenStable();
+    const order = ['.lc-message-composer__attach', '#start', 'textarea', '#act', '.lc-message-composer__send'];
+    const nodes = order.map((selector) => element.querySelector(selector)!);
+    nodes.forEach((node) => expect(node).toBeTruthy());
+    nodes.slice(1).forEach((node, i) => expect(nodes[i].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+  });
+
+  it('sans action de début, le conteneur n\'occupe aucune place', async () => {
+    const { element } = await setup();
+    expect(getComputedStyle(element.querySelector('.lc-message-composer__start')!).display).toBe('none');
   });
 
   it('nomme l\'envoi (défaut, puis sendLabel) et affiche son icône', async () => {

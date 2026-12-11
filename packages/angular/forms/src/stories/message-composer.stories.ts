@@ -122,6 +122,19 @@ export const Empty: Story = fixed([]);
 /** `compact`: one rectangle, one line when empty; the paperclip and the send arrow sit flat inside the field, either side of the text, which grows up to `maxRows`. */
 export const Compact: Story = fixed([], 'compact [maxRows]="4"', 'Une première ligne.\nUne deuxième ligne.');
 
+/** `lcComposerStart`: the integrator's own actions sit to the right of the default paperclip (here a neutral "Photo" button); the send arrow stays on the right. */
+export const CompactWithStartAction: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    template: `
+      <div style="max-width:36rem">
+        <lc-message-composer compact ariaLabel="Votre message" placeholder="Écrivez votre message…">
+          <button lcComposerStart lcButton type="button" iconOnly fillMode="flat" themeColor="primary" aria-label="Photo"><lc-icon name="image" /></button>
+        </lc-message-composer>
+      </div>`,
+  }),
+};
+
 /** Attachments in the three states: done (with a preview), uploading (progress bar), failed ("Réessayer" and "Retirer"). */
 export const WithAttachments: Story = fixed([DONE, UPLOADING, FAILED], '', 'Voici les pièces demandées.');
 

@@ -1,10 +1,21 @@
 import { DOCUMENT, Injectable, computed, effect, inject, isDevMode, signal } from '@angular/core';
-import { type LcThemeDefinition, overrideVars, renderThemeCss, validateTheme } from '@lionelcointot/ui-tokens/theme';
+import { type LcThemeDefinition, type LcThemeIssue, overrideVars, renderThemeCss, themeContrastIssues, validateTheme } from '@lionelcointot/ui-tokens/theme';
 import { LC_THEME_NAMES } from './options';
 import { LcThemeChoice } from './types';
 
 const STORAGE_KEY = 'lc-theme-choice';
 const RUNTIME_STYLE_ID = 'lc-runtime-themes';
+
+const MAX_REFUSED_NAME_LENGTH = 60;
+
+/**
+ * Un thème que `registerThemes` n'a pas enregistré, avec ses problèmes (validation ou contraste).
+ * `name` (tronqué à 60 caractères) et `issues[].message` sont des textes bruts, issus de la définition fournie : ne jamais les insérer en HTML.
+ */
+export interface LcRefusedTheme {
+  readonly name: string;
+  readonly issues: readonly LcThemeIssue[];
+}
 
 /**
  * Thème : pose data-theme sur <html> selon le choix (auto, clair, sombre) et prefers-color-scheme.
@@ -71,21 +82,36 @@ export class LcThemeService {
 
   /**
    * Remplace l'ensemble des thèmes personnalisés par ceux de `definitions` : une seule feuille
-   * `<style id="lc-runtime-themes">` générée avec `renderThemeCss`. Les thèmes invalides ou en double sont ignorés
-   * (signalés en console en développement) : une valeur refusée n'atteint jamais le DOM.
+   * `<style id="lc-runtime-themes">` générée avec `renderThemeCss`. Un thème invalide, illisible (contrôle de contraste, y compris
+   * des teintes transparentes sur le fond et le décor) ou en double n'est pas enregistré : une valeur refusée n'atteint jamais le DOM.
+   * Les refusés sont renvoyés avec leurs problèmes (et signalés en console en développement) ; un thème dont le contrôle lève une erreur est
+   * refusé seul, sans bloquer les autres. Synchrone : le contrôle de contraste est importé avec le service.
    */
-  registerThemes(definitions: readonly LcThemeDefinition[]): void {
+  registerThemes(definitions: readonly LcThemeDefinition[]): { refused: LcRefusedTheme[] } {
     const accepted: LcThemeDefinition[] = [];
+    const refused: LcRefusedTheme[] = [];
+    const refuse = (definition: LcThemeDefinition, issues: readonly LcThemeIssue[]): void => {
+      const name = String(definition?.name).slice(0, MAX_REFUSED_NAME_LENGTH);
+      this.warn(`Thème personnalisé ignoré (« ${name} ») : ${issues.map((issue) => issue.message).join(' ')}`);
+      refused.push({ name, issues });
+    };
     for (const definition of definitions) {
-      const { valid, errors } = validateTheme(definition);
-      if (!valid) this.warn(`Thème personnalisé ignoré (« ${String(definition?.name)} ») : ${errors.map((error) => error.message).join(' ')}`);
-      else if (accepted.some((theme) => theme.name === definition.name)) this.warn(`Thème personnalisé « ${definition.name} » en double : ignoré.`);
-      else accepted.push(definition);
+      try {
+        const result = validateTheme(definition);
+        const issues = result.valid ? themeContrastIssues(definition) : result.errors;
+        if (issues.length > 0) refuse(definition, issues);
+        else if (accepted.some((theme) => theme.name === definition.name)) {
+          refuse(definition, [{ path: 'name', code: 'invalid-name', message: `Le nom « ${definition.name} » est en double : thème ignoré.` }]);
+        } else accepted.push(definition);
+      } catch (error) {
+        refuse(definition, [{ path: 'overrides', code: 'invalid-theme', message: `Le contrôle du thème a échoué : ${error instanceof Error ? error.message : String(error)}` }]);
+      }
     }
     this.registered.set(accepted);
     this.writeRuntimeStyle(accepted);
     if (this._customTheme() !== null && !accepted.some((theme) => theme.name === this._customTheme())) this._customTheme.set(null);
     this.bumpRevision();
+    return { refused };
   }
 
   /** Active un thème enregistré (`null` : retour au choix clair, sombre ou automatique). Un nom inconnu est ignoré. */

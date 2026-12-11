@@ -1,11 +1,11 @@
 {
   "calendar": {
     "cell-size": {
-      "$value": "{sys.space.10}",
+      "$value": "40px",
       "$type": "dimension"
     },
     "padding": {
-      "$value": "{sys.space.3}",
+      "$value": "{sys.space.4}",
       "$type": "dimension"
     },
     "month-gap": {

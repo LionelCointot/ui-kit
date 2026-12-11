@@ -64,6 +64,16 @@ describe('LcThemeService', () => {
       expect(warn).toHaveBeenCalledTimes(3);
     });
 
+    it('renvoie les refusés (doublon compris), avec un nom tronqué ; un thème qui lève une erreur est refusé seul', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const service = setup();
+      const long = { name: 'x'.repeat(100), extends: 'default', overrides: {} } as LcThemeDefinition;
+      const throwing = { name: 'boom', extends: 'default', get overrides(): never { throw new Error('boom'); } } as unknown as LcThemeDefinition;
+      const { refused } = service.registerThemes([teal, teal, long, throwing, night]);
+      expect(refused.map((theme) => theme.name)).toEqual(['teal', 'x'.repeat(60), 'boom']);
+      expect(runtimeStyle()?.textContent).toContain('[data-theme="night"]');
+    });
+
     it('active un thème : data-theme et color-scheme de sa base, puis retour au choix (critère 4)', () => {
       const service = setup();
       service.setChoice('light');

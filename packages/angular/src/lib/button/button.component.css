@@ -35,11 +35,13 @@
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
+  /* Liste unique des transitions d'un bouton : le cadre de l'application la reprend quand il y ajoute `opacity` (`ui-angular.css`, `lc-shell-search`). */
+  --lc-button-transition:
     background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
     border-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
     color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),
     transform var(--lc-button-press-duration, var(--lc-sys-duration-fast)) var(--lc-sys-easing-standard);
+  transition: var(--lc-button-transition);
 }
 
 @media (hover: hover) {
@@ -77,6 +79,37 @@
 :host(.lc-button--solid.lc-button--primary) {
   --_bg: var(--lc-button-solid-primary-bg, var(--lc-sys-color-primary));
   --_fg: var(--lc-button-solid-primary-fg, var(--lc-sys-color-on-primary));
+}
+
+/*
+ * Dégradé d'action (`sys.material.action.fill-image`) : sur le bouton principal plein seulement, pas sur les autres couleurs ni en contour ou en texte.
+ * Classes doublées : il l'emporte sur le `background` (raccourci) du survol et de l'état enfoncé, qui remettrait l'image à `none`. Teinte, survol et texte inchangés.
+ */
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary) {
+  background-image: var(--lc-button-solid-primary-image, none);
+}
+
+/*
+ * Survol, appui et état enfoncé sous le dégradé : le fond teinté qu'ils posent est caché par l'image, la même teinte passe donc en surcouche
+ * au-dessus d'elle. Sans dégradé, `--lc-button-solid-primary-image` est absente : la déclaration est invalide et le fond teinté seul joue, inchangé.
+ * Même spécificité entre les trois, l'ordre décide (l'état enfoncé en dernier).
+ */
+@media (hover: hover) {
+  :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary:hover:not(:disabled):not([aria-disabled='true'])) {
+    --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+    background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+  }
+}
+
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary:active:not(:disabled):not([aria-disabled='true'])) {
+  --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
+  background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+}
+
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary.lc-button--pressed:not(:disabled):not([aria-disabled='true'])),
+:host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary.lc-button--pressed) {
+  --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
+  background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
 }
 
 :host(.lc-button--solid.lc-button--secondary) {
@@ -178,21 +211,23 @@
 :host::before {
   content: '';
   position: absolute;
-  inset-block: min(0px, calc((100% - var(--lc-button-hit-size, 44px)) / 2));
-  inset-inline: min(0px, calc((100% - var(--lc-button-hit-size, 44px)) / 2));
+  --_hit-size: var(--lc-button-hit-size, 44px);
+
+  inset-block: min(0px, calc((100% - var(--_hit-size)) / 2));
+  inset-inline: min(0px, calc((100% - var(--_hit-size)) / 2));
 }
 
 /* Tailles. */
 :host(.lc-button--small) {
   --_height: var(--lc-button-height-sm, var(--lc-sys-control-height-sm));
-  --_padding: var(--lc-button-padding-inline-sm, var(--lc-sys-space-3));
+  --_padding: var(--lc-button-padding-inline-sm, var(--lc-sys-space-tight));
   --lc-icon-size: var(--lc-sys-icon-size-sm);
   font-size: var(--lc-sys-font-size-sm);
 }
 
 :host(.lc-button--large) {
   --_height: var(--lc-button-height-lg, var(--lc-sys-control-height-lg));
-  --_padding: var(--lc-button-padding-inline-lg, var(--lc-sys-space-5));
+  --_padding: var(--lc-button-padding-inline-lg, var(--lc-sys-space-6));
   --lc-icon-size: var(--lc-sys-icon-size-lg);
   font-size: var(--lc-sys-font-size-lg);
 }
@@ -258,6 +293,10 @@
 @media (forced-colors: active) {
   :host {
     border-color: ButtonText;
+  }
+
+  :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary) {
+    background-image: none;
   }
 
   :host(.lc-button--loading)::after {

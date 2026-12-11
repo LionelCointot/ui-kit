@@ -51,7 +51,7 @@
 }
 
 :host(.lc-segmented-control--small) .lc-segmented-control__option {
-  padding-inline: var(--lc-sys-space-3);
+  padding-inline: var(--lc-sys-space-tight);
   font-size: var(--lc-sys-font-size-sm);
   --lc-icon-size: var(--lc-sys-icon-size-sm);
 }

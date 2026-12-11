@@ -133,7 +133,7 @@ export class ExampleComponent {
   imports: [LcButtonComponent, StoryMotionNoticeComponent],
   template: `
     <lc-story-motion-notice />
-    <div data-demo="d26" #root style="display:flex;gap:var(--lc-sys-space-3);align-items:center;padding-block:var(--lc-sys-space-8)">
+    <div data-demo="d26" #root style="display:flex;gap:var(--lc-sys-space-tight);align-items:center;padding-block:var(--lc-sys-space-8)">
       <button lcButton fillMode="outline" size="small" (click)="replayer.replay(root)">Rejouer</button>
       <button lcButton type="button" data-opener (click)="show()">Ouvrir le dialogue</button>
     </div>`,

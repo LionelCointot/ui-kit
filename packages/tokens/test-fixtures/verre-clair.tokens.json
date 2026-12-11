@@ -1,0 +1,78 @@
+{
+  "sys": {
+    "material": {
+      "chrome": {
+        "header-fill": {
+          "$value": "rgba(52, 80, 106, 0.88)",
+          "$type": "color"
+        },
+        "bar-fill": {
+          "$value": "rgba(255, 255, 255, 0.5)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(18px) saturate(1.5)",
+          "$type": "backdrop"
+        },
+        "edge": {
+          "$value": "rgba(255, 255, 255, 0.8)",
+          "$type": "color"
+        }
+      },
+      "content": {
+        "fill": {
+          "$value": "rgba(255, 255, 255, 0.62)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(8px)",
+          "$type": "backdrop"
+        }
+      },
+      "layer": {
+        "fill": {
+          "$value": "rgba(255, 255, 255, 0.5)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(18px) saturate(1.5)",
+          "$type": "backdrop"
+        },
+        "edge": {
+          "$value": "rgba(255, 255, 255, 0.8)",
+          "$type": "color"
+        }
+      }
+    },
+    "decor": {
+      "background-image": {
+        "$value": "radial-gradient(circle at 10% 10%, #bccbd9 0%, rgba(188, 203, 217, 0) 60%), radial-gradient(circle at 90% 10%, #eadcc8 0%, rgba(234, 220, 200, 0) 60%), radial-gradient(circle at 50% 100%, #cfdbd2 0%, rgba(207, 219, 210, 0) 60%), radial-gradient(circle at 100% 100%, #9fb2c4 0%, rgba(159, 178, 196, 0) 60%)",
+        "$type": "gradient"
+      }
+    },
+    "color": {
+      "on-surface-muted": {
+        "$value": "#3f4448",
+        "$type": "color"
+      },
+      "border-strong": {
+        "$value": "#5f6469",
+        "$type": "color"
+      },
+      "background": {
+        "$value": "#eef1f4",
+        "$type": "color"
+      }
+    }
+  },
+  "shell": {
+    "header-color": {
+      "$value": "#ffffff",
+      "$type": "color"
+    },
+    "content-background": {
+      "$value": "rgba(0, 0, 0, 0)",
+      "$type": "color"
+    }
+  }
+}

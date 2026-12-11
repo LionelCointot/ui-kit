@@ -13,7 +13,7 @@ import { lcActiveTab } from './tabbar-tabs';
   selector: 'lc-app-tabbar',
   imports: [LcIconComponent, RouterLink],
   template: `
-    <nav class="lc-tabbar" [attr.aria-label]="labels.primaryNavigation">
+    <nav class="lc-tabbar" data-lc-material="chrome" [attr.aria-label]="labels.primaryNavigation">
       <span #indicator class="lc-tabbar__indicator lc-tabbar__indicator--hidden" aria-hidden="true"
         (transitionrun)="glide(1)" (transitionend)="glide(-1)" (transitioncancel)="glide(-1)"></span>
       @for (tab of tabs(); track tab.url; let index = $index) {

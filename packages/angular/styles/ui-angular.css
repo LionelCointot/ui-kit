@@ -12,6 +12,12 @@
 
 @import 'motion.css';
 
+/* Zone sûre du bas moins la part que les éléments posés au bord bas peuvent recouvrir (`sys.safe-area.overlap`, défaut 0), jamais négative ; calculée une fois ici,
+   lue par la barre d'onglets, le pied flottant du fil de messages et l'espace réservé par le cadre. */
+:root {
+  --lc-sys-safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--lc-sys-safe-area-overlap, 0px)));
+}
+
 /* ---------- input[lcInput], textarea[lcInput] ---------- */
 .lc-input {
   box-sizing: border-box;
@@ -19,7 +25,7 @@
   min-height: var(--lc-input-height, var(--lc-sys-control-height-md));
   margin: 0;
   padding-block: var(--lc-sys-space-2);
-  padding-inline: var(--lc-sys-space-3);
+  padding-inline: var(--lc-sys-space-default);
   border: var(--lc-sys-border-width-thin) solid var(--lc-input-border, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-input-radius, var(--lc-sys-radius-md));
   background: var(--lc-input-background, var(--lc-sys-color-surface-raised));
@@ -31,7 +37,7 @@
 }
 
 .lc-input::placeholder {
-  color: var(--lc-sys-color-on-surface-subtle);
+  color: var(--lc-input-placeholder-color, var(--lc-sys-color-on-surface-subtle));
   opacity: 1;
 }
 
@@ -41,7 +47,7 @@
   }
 }
 
-.lc-input:focus {
+.lc-input:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: 0;
 }
@@ -88,7 +94,7 @@ textarea.lc-input.lc-input--auto-resize {
   min-height: var(--lc-input-height, var(--lc-sys-control-height-md));
   margin: 0;
   padding-block: var(--lc-sys-space-2);
-  padding-inline: var(--lc-sys-space-3) calc(var(--lc-sys-space-3) + var(--lc-sys-space-6));
+  padding-inline: var(--lc-sys-space-default) calc(var(--lc-sys-space-default) + var(--lc-sys-space-6));
   border: var(--lc-sys-border-width-thin) solid var(--lc-input-border, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-input-radius, var(--lc-sys-radius-md));
   background-color: var(--lc-input-background, var(--lc-sys-color-surface-raised));
@@ -116,7 +122,7 @@ textarea.lc-input.lc-input--auto-resize {
   }
 }
 
-.lc-select:focus {
+.lc-select:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: 0;
 }
@@ -324,7 +330,7 @@ lc-form-field [lcSuffix] {
 
   /* Barre d'onglets du bas de lc-app-shell (classe posée par le shell sur `:root`) : espace qu'elle prend, et pile de toasts à 16 px au-dessus. */
   :root.lc-has-tabbar {
-    --lc-shell-tabbar-space: calc(var(--lc-tabbar-height) + var(--lc-sys-space-3) + env(safe-area-inset-bottom));
+    --lc-shell-tabbar-space: calc(var(--lc-tabbar-height) + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + var(--lc-sys-safe-bottom));
     --lc-toast-above-tabbar: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-4));
   }
 
@@ -350,6 +356,22 @@ lc-form-field [lcSuffix] {
   .lc-app-shell--sub [lcShellBrand] {
     display: none;
   }
+
+  /* `lc-shell-search` ouvert : le reste de la barre (boutons du cadre, contenu projeté) s'efface en fondu puis sort du clavier et du toucher ; il revient au fondu inverse.
+     Seulement dans une barre qui porte un `lc-shell-search`. La propriété `transition` s'écrase : on y reprend la liste d'un `lcButton` (`--lc-button-transition`, `button.component.css`) ;
+     un élément projeté qui n'est pas un bouton n'a pas cette variable : repli sur `opacity` seule. */
+  .lc-shell__header:has(.lc-shell-search) > button,
+  .lc-shell__header:has(.lc-shell-search) .lc-shell__header-content > :not(.lc-shell-search) {
+    transition: opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance), var(--lc-button-transition, opacity 0s);
+  }
+
+  .lc-shell__header:has(.lc-shell-search--open) > button,
+  .lc-shell__header:has(.lc-shell-search--open) .lc-shell__header-content > :not(.lc-shell-search) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility var(--lc-sys-duration-exit) linear;
+  }
 }
 
 /* Barre de page (`lcPageHeader`) : zones rendues dans la barre en haut du contenu de lc-app-shell. Hors téléphone, elles s'alignent sur la ligne de la barre ; le placement en grille est dans la requête ci-dessus. */
@@ -357,11 +379,16 @@ lc-form-field [lcSuffix] {
   min-inline-size: 0;
   margin: 0;
   overflow: hidden;
-  font-size: var(--lc-sys-font-size-md);
+  font-size: var(--lc-sys-font-size-lg); /* rôle Title : jamais plus petit qu'un titre de carte */
   font-weight: var(--lc-sys-font-weight-semibold);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Reçoit le focus par programme après un changement de page (lcPageTransitions) : repère pour les lecteurs d'écran, non interactif (tabindex -1), donc sans anneau, comme `.lc-page__title`. */
+.lc-page-header__title:focus {
+  outline: none;
 }
 
 .lc-page-header__subtitle {
@@ -393,9 +420,9 @@ lc-form-field [lcSuffix] {
 .lc-combobox-panel {
   box-sizing: border-box;
   inline-size: 100%;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-sys-radius-md);
-  background: var(--lc-sys-color-surface-raised);
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
   color: var(--lc-sys-color-on-surface);
   font-size: var(--lc-sys-font-size-md);
@@ -416,7 +443,7 @@ lc-form-field [lcSuffix] {
   gap: var(--lc-sys-space-2);
   min-block-size: var(--lc-sys-control-height-md);
   padding-block: var(--lc-sys-space-1);
-  padding-inline: var(--lc-sys-space-3);
+  padding-inline: var(--lc-sys-space-default);
   border-radius: var(--lc-sys-radius-sm);
   cursor: pointer;
 }
@@ -452,8 +479,8 @@ lc-form-field [lcSuffix] {
 
 .lc-combobox-panel__message {
   margin: 0;
-  padding-block: var(--lc-sys-space-3);
-  padding-inline: var(--lc-sys-space-4);
+  padding-block: var(--lc-sys-space-default);
+  padding-inline: var(--lc-sys-space-default);
   color: var(--lc-sys-color-on-surface-muted);
 }
 
@@ -468,7 +495,7 @@ lc-form-field [lcSuffix] {
 
 @media (max-width: 767.98px) {
   .lc-combobox-panel__option {
-    min-block-size: calc(var(--lc-sys-space-10) + var(--lc-sys-space-1));
+    min-block-size: var(--lc-sys-control-height-md);
   }
 }
 
@@ -542,8 +569,10 @@ lc-form-field [lcSuffix] {
   }
 }
 
-/* Menu : le panneau vit dans la surcouche CDK, hors des composants. */
+/* Menu : le panneau vit dans la surcouche CDK, hors des composants.
+   Coins concentriques : les éléments (`lc-menu-item`, `.lc-nav-sub-item`) lisent `--lc-menu-item-radius`, calculé ici (rayon du panneau moins bord moins marge intérieure, jamais négatif) ; ce n'est pas un jeton de thème. */
 .lc-menu-panel {
+  --lc-menu-item-radius: max(0px, calc(var(--lc-menu-radius, var(--lc-sys-radius-md)) - var(--lc-sys-border-width-thin) - var(--lc-sys-space-1)));
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -551,9 +580,9 @@ lc-form-field [lcSuffix] {
   max-block-size: 70dvh;
   padding: var(--lc-sys-space-1);
   overflow-y: auto;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  border-radius: var(--lc-sys-radius-md);
-  background: var(--lc-sys-color-surface-raised);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
+  border-radius: var(--lc-menu-radius, var(--lc-sys-radius-md));
+  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-sys-shadow-3);
   color: var(--lc-sys-color-on-surface);
 }
@@ -587,7 +616,7 @@ lc-form-field [lcSuffix] {
 /* Menu réduit : le premier panneau rappelle le nom de la rubrique dont l'icône est seule à l'écran. */
 .lc-nav-panel__title {
   margin: 0;
-  padding: var(--lc-sys-space-2) var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-tight) var(--lc-sys-space-default);
   color: var(--lc-sys-color-on-surface-muted);
   font-size: var(--lc-sys-font-size-sm);
   font-weight: var(--lc-sys-font-weight-semibold);
@@ -601,13 +630,13 @@ lc-form-field [lcSuffix] {
 .lc-nav-sub-item {
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: var(--lc-sys-control-height-md);
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-default);
   border: 0;
-  border-radius: var(--lc-sys-radius-sm);
+  border-radius: var(--lc-menu-item-radius, var(--lc-sys-radius-sm));
   background: transparent;
   color: var(--lc-sys-color-on-surface);
   font: inherit;
@@ -692,8 +721,8 @@ lc-form-field [lcSuffix] {
   margin-block: var(--lc-sys-space-1);
   /* Jamais plus haut que la fenêtre : la surcouche le pousse dans la fenêtre, et le corps défile. 2 x space-2 = la marge de fenêtre de la surcouche (8 px, `withViewportMargin` de calendar-overlay.ts) ; 2 x space-1 = les écarts ci-dessus. */
   max-block-size: calc(100dvh - 2 * var(--lc-sys-space-2) - 2 * var(--lc-sys-space-1));
-  /* Le contour est compté dans le padding : la largeur totale reste 7 cellules + 2 marges (304 px). */
-  padding: calc(var(--lc-calendar-padding, var(--lc-sys-space-3)) - var(--lc-sys-border-width-thin));
+  /* Le contour est compté dans le padding : la largeur totale reste 7 cellules + 2 marges (312 px). */
+  padding: calc(var(--lc-calendar-padding, var(--lc-sys-space-default)) - var(--lc-sys-border-width-thin));
   border: var(--lc-sys-border-width-thin) solid var(--lc-calendar-border, var(--lc-sys-color-border));
   border-radius: var(--lc-calendar-radius, var(--lc-sys-radius-md));
   background: var(--lc-calendar-background, var(--lc-sys-color-surface-raised));
@@ -721,7 +750,7 @@ lc-form-field [lcSuffix] {
 
 /* Hauteur fixe : ligne des jours + 6 semaines, pour ne pas sauter d'un mois à l'autre. */
 .lc-calendar__month {
-  block-size: calc(7 * var(--lc-calendar-cell-size, var(--lc-sys-space-10)));
+  block-size: calc(7 * var(--lc-calendar-cell-size, 40px));
 }
 
 /* La grille est recréée à chaque mois affiché (`track` par clé) : ses cellules glissent dans le sens du changement, ligne après ligne
@@ -737,12 +766,12 @@ lc-form-field [lcSuffix] {
 
 .lc-calendar__month,
 .lc-calendar__header {
-  inline-size: calc(7 * var(--lc-calendar-cell-size, var(--lc-sys-space-10)));
+  inline-size: calc(7 * var(--lc-calendar-cell-size, 40px));
 }
 
 .lc-calendar__header {
   display: grid;
-  grid-template-columns: var(--lc-calendar-cell-size, var(--lc-sys-space-10)) minmax(0, 1fr) var(--lc-calendar-cell-size, var(--lc-sys-space-10));
+  grid-template-columns: var(--lc-calendar-cell-size, 40px) minmax(0, 1fr) var(--lc-calendar-cell-size, 40px);
   align-items: center;
 }
 
@@ -752,7 +781,7 @@ lc-form-field [lcSuffix] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  block-size: var(--lc-calendar-cell-size, var(--lc-sys-space-10));
+  block-size: var(--lc-calendar-cell-size, 40px);
   padding: 0;
   border: 0;
   border-radius: var(--lc-sys-radius-sm);
@@ -766,7 +795,7 @@ lc-form-field [lcSuffix] {
 
 .lc-calendar__nav {
   grid-column: 1;
-  inline-size: var(--lc-calendar-cell-size, var(--lc-sys-space-10));
+  inline-size: var(--lc-calendar-cell-size, 40px);
 }
 
 .lc-calendar__nav--next {
@@ -815,11 +844,11 @@ lc-form-field [lcSuffix] {
 .lc-calendar__grid {
   border-collapse: collapse;
   table-layout: fixed;
-  inline-size: calc(7 * var(--lc-calendar-cell-size, var(--lc-sys-space-10)));
+  inline-size: calc(7 * var(--lc-calendar-cell-size, 40px));
 }
 
 .lc-calendar__grid th {
-  block-size: var(--lc-calendar-cell-size, var(--lc-sys-space-10));
+  block-size: var(--lc-calendar-cell-size, 40px);
   padding: 0;
   color: var(--lc-calendar-weekday-text, var(--lc-sys-color-on-surface-muted));
   font-size: var(--lc-sys-font-size-sm);
@@ -834,7 +863,7 @@ lc-form-field [lcSuffix] {
 .lc-calendar__day {
   position: relative;
   isolation: isolate;
-  block-size: var(--lc-calendar-cell-size, var(--lc-sys-space-10));
+  block-size: var(--lc-calendar-cell-size, 40px);
   padding: 0;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -912,7 +941,7 @@ lc-form-field [lcSuffix] {
 /* Niveaux mois et années : 4 colonnes sur 3 lignes, même largeur ; des lignes espacées remplissent le corps (3 cellules + 4 intervalles d'une cellule = 7 cellules) et centrent la grille ; la pilule et l'anneau restent à la hauteur d'une cellule de jours. */
 .lc-calendar__grid--wide {
   border-collapse: separate;
-  border-spacing: 0 var(--lc-sys-space-10);
+  border-spacing: 0 var(--lc-calendar-cell-size, 40px);
 }
 
 /* Dans la pilule, le point reste à l'intérieur, sous le libellé. */
@@ -980,7 +1009,7 @@ lc-form-field [lcSuffix] {
   flex-direction: column;
   align-items: flex-start;
   min-block-size: var(--lc-sys-control-height-md);
-  padding: var(--lc-sys-space-2) var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-tight) var(--lc-sys-space-default);
   border: var(--lc-sys-border-width-thin) solid var(--lc-calendar-title-border, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-sys-radius-sm);
   background: transparent;
@@ -1040,7 +1069,7 @@ lc-form-field [lcSuffix] {
 /* Niveaux mois et années avec deux mois : une seule grille, pleine largeur des deux mois. */
 .lc-calendar__month--full,
 .lc-calendar__month--full .lc-calendar__grid {
-  inline-size: calc(14 * var(--lc-calendar-cell-size, var(--lc-sys-space-10)) + var(--lc-calendar-month-gap, var(--lc-sys-space-6)));
+  inline-size: calc(14 * var(--lc-calendar-cell-size, 40px) + var(--lc-calendar-month-gap, var(--lc-sys-space-6)));
 }
 
 /* Période : disque aux extrémités (::before), demi-bande du côté de l'intérieur (fond de la cellule), bande entre les deux (::before). */
@@ -1105,7 +1134,7 @@ lc-form-field [lcSuffix] {
 .lc-calendar__day[data-range~='disk'][data-range~='right'],
 .lc-calendar__day[data-range~='disk'][data-range~='left'] {
   background: linear-gradient(var(--lc-calendar-range-bg, var(--lc-sys-color-primary-container)), var(--lc-calendar-range-bg, var(--lc-sys-color-primary-container))) no-repeat;
-  background-size: calc(var(--lc-calendar-cell-size, var(--lc-sys-space-10)) / 2) calc(var(--lc-calendar-cell-size, var(--lc-sys-space-10)) - 2 * var(--lc-sys-space-1));
+  background-size: calc(var(--lc-calendar-cell-size, 40px) / 2) calc(var(--lc-calendar-cell-size, 40px) - 2 * var(--lc-sys-space-1));
   background-position: right center;
 }
 
@@ -1218,8 +1247,9 @@ lc-form-field [lcSuffix] {
   }
 }
 
-/* lcTruncate : une ligne, « … » ; au survol défilement par text-indent (relatif au sens de lecture, donc valable en RTL).
-   --lc-truncate-overflow et --lc-truncate-duration sont posées par la directive ; vitesse : --lc-truncate-speed. */
+/* lcTruncate : une ligne, « … » ; le texte défile au survol ou au focus (`trigger: 'hover'`), ou tant qu'il est à l'écran (`'visible'`)
+   (`text-indent`, joué en JavaScript par Web Animations : relatif au sens de lecture, donc valable en RTL).
+   Mode, vitesse, pause et déclencheur : `--lc-truncate-mode|speed|pause|trigger` (thème) ou réglages de l'élément. */
 .lc-truncate {
   display: block;
   min-width: 0;
@@ -1230,23 +1260,6 @@ lc-form-field [lcSuffix] {
 
 .lc-truncate--scrolling {
   text-overflow: clip;
-  animation: lc-truncate-scroll var(--lc-truncate-duration) linear infinite;
-}
-
-@keyframes lc-truncate-scroll {
-  0%,
-  10% {
-    text-indent: 0;
-  }
-
-  50%,
-  60% {
-    text-indent: calc(-1 * var(--lc-truncate-overflow));
-  }
-
-  100% {
-    text-indent: 0;
-  }
 }
 
 /* lc-table avec `cards` : ce qui vise le contenu des gabarits de l'application (libellés de `lc-form-field`, `aria-invalid`, bouton d'action) ne peut pas
@@ -1340,17 +1353,36 @@ lc-form-field [lcSuffix] {
     --_page-input-background: var(--lc-input-background);
     --_page-input-border: var(--lc-input-border);
     --_page-input-border-invalid: var(--lc-input-border-invalid);
+    --_page-input-placeholder: var(--lc-input-placeholder-color);
 
     /* Teintes : invalides tant que `--lc-shell-header-color` manque. Le fond et l'accent passent par un mélange à 0 % vers le texte (calc(… * 0), sans pourcentage écrit) pour dépendre du déclencheur sans changer de valeur. */
+    /* Les champs, filets et textes atténués de l'en-tête sont toujours pleins : ils se mêlent à la teinte opaque de repli (`-solid`) quand le thème rend l'en-tête transparent. */
+    --_h-solid: var(--lc-sys-material-chrome-header-fill-solid, var(--lc-shell-header-background));
     --_t-fg: var(--lc-shell-header-color);
-    --_t-surface: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) calc(var(--_mix-sunken) * 0));
-    --_t-sunken: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-sunken));
-    --_t-muted: color-mix(in srgb, var(--_t-fg), var(--lc-shell-header-background) var(--_mix-muted));
-    --_t-subtle: color-mix(in srgb, var(--_t-fg), var(--lc-shell-header-background) var(--_mix-subtle));
-    --_t-border: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-border));
-    --_t-border-strong: color-mix(in srgb, var(--lc-shell-header-background), var(--_t-fg) var(--_mix-border-strong));
+    --_t-surface: color-mix(in srgb, var(--_h-solid), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+    --_t-sunken: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-sunken));
+    --_t-muted: color-mix(in srgb, var(--_t-fg), var(--_h-solid) var(--_mix-muted));
+    --_t-subtle: color-mix(in srgb, var(--_t-fg), var(--_h-solid) var(--_mix-subtle));
+    --_t-border: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-border));
+    --_t-border-strong: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-border-strong));
     --_t-primary: color-mix(in srgb, var(--lc-shell-header-accent, var(--_page-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
     --_t-on-primary: color-mix(in srgb, var(--lc-shell-header-on-accent, var(--_page-on-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+
+    /* Barre de page sur ordinateur : texte et fond de la barre (`--lc-shell-page-bar-*`), sinon ceux de l'en-tête. Son fond se mélange vers `-solid` de la famille des barres quand le thème la rend transparente ; `--_pb-solid` est invalide sans le texte de la barre (le repli est alors le fond de l'en-tête). */
+    --_pb-fg: var(--lc-shell-page-bar-color, var(--_t-fg));
+    --_pb-solid: color-mix(in srgb, var(--lc-sys-material-chrome-bar-fill-solid, var(--lc-shell-page-bar-background)), var(--lc-shell-page-bar-color) calc(var(--_mix-sunken) * 0));
+    --_pb-bg: var(--_pb-solid, var(--_h-solid));
+  }
+
+  /* Même chaîne de teintes que l'hôte, sur les entrées de la barre ; la barre en haut du téléphone (`--top`) remplace l'en-tête et garde sa portée. */
+  :where(lc-app-shell .lc-shell__page-bar:not(.lc-shell__page-bar--top)) {
+    --_t-fg: var(--_pb-fg);
+    --_t-surface: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) calc(var(--_mix-sunken) * 0));
+    --_t-sunken: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-sunken));
+    --_t-muted: color-mix(in srgb, var(--_pb-fg), var(--_pb-bg) var(--_mix-muted));
+    --_t-subtle: color-mix(in srgb, var(--_pb-fg), var(--_pb-bg) var(--_mix-subtle));
+    --_t-border: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border));
+    --_t-border-strong: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border-strong));
   }
 
   :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar) {
@@ -1371,7 +1403,253 @@ lc-form-field [lcSuffix] {
     --lc-input-background: var(--_t-surface, var(--_page-input-background));
     --lc-input-border: var(--_t-border-strong, var(--_page-input-border));
     --lc-input-border-invalid: var(--_page-input-border-invalid);
+    --lc-input-placeholder-color: var(--_t-muted, var(--_page-input-placeholder));
     color: var(--_t-fg);
   }
 }
 /* lc-scope:end */
+
+/*
+ * Matière des surfaces (docs/specs/2026-12-effets-et-decor.md, § 5.1 et 5.3, ADR-0015) : trois familles, cadre, contenus, couches.
+ * Une seule règle par famille, ici : `backdrop-filter` (flou) et `background-image` (reflet de bord, dégradé), jamais `background-color` ni `box-shadow` :
+ * chaque composant garde sa teinte et ses ombres. Les surfaces sont les hôtes et les éléments du cadre, désignés par leur classe stable, et les autres
+ * éléments intérieurs, qui portent `data-lc-material` dans leur gabarit. Spécificité doublée (`:is(L):is(L)`) : elle l'emporte sur le `background` d'un hôte (`:host`).
+ * Sans matière réglée par le thème, les variables ne sont pas émises : `none`, aucun contexte d'empilement ni bloc conteneur, rendu identique.
+ * Aucune propriété qui coupe le flou (opacity, filter, mask, clip-path, mix-blend-mode, backdrop-filter) sur les ancêtres d'une surface (CA-25).
+ * `lc-app-tabbar` est un hôte sans boîte (`display: contents`) : sa surface est son `nav.lc-tabbar`, marqué `data-lc-material`.
+ * Chaque famille est listée en toutes lettres trois fois (règle partagée, règle d'imbrication, bloc forced-colors) : une classe par ligne, mêmes repères.
+ */
+:is(
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  .lc-app-tabbar, /* hôte en display: contents : la surface réelle est .lc-tabbar[data-lc-material="chrome"] */
+  [data-lc-material="chrome"]
+):is(
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  .lc-app-tabbar,
+  [data-lc-material="chrome"]
+) {
+  backdrop-filter: var(--lc-sys-material-chrome-backdrop, none);
+  background-image: var(--lc-sys-material-chrome-layers, none);
+}
+
+:is(
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  .lc-message-composer__box,
+  [data-lc-material="content"]
+):is(
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  .lc-message-composer__box,
+  [data-lc-material="content"]
+) {
+  backdrop-filter: var(--lc-sys-material-content-backdrop, none);
+  background-image: var(--lc-sys-material-content-layers, none);
+}
+
+/* `.lc-sheet` : hôte en display: contents, la surface réelle est .lc-sheet__dialog[data-lc-material="layer"]. */
+:is(
+  .lc-dialog,
+  .lc-sheet,
+  .lc-calendar,
+  [data-lc-material="layer"]
+):is(
+  .lc-dialog,
+  .lc-sheet,
+  .lc-calendar,
+  [data-lc-material="layer"]
+) {
+  backdrop-filter: var(--lc-sys-material-layer-backdrop, none);
+  background-image: var(--lc-sys-material-layer-layers, none);
+}
+
+/* Une surface posée dans une autre n'est pas floutée une seconde fois (un seul flou par pile). */
+:is(
+  /* liste de la famille chrome : la même qu'à la règle partagée, sans .lc-app-tabbar (sans boîte) */
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  [data-lc-material="chrome"],
+  /* liste de la famille content */
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  .lc-message-composer__box,
+  [data-lc-material="content"],
+  /* liste de la famille layer, sans .lc-sheet (hôte sans boîte : il ne doit pas ôter le flou de son propre <dialog>) */
+  .lc-dialog,
+  .lc-calendar,
+  [data-lc-material="layer"]
+) :is(
+  /* mêmes trois familles, avec .lc-app-tabbar : une barre d'onglets posée dans une surface n'est pas floutée */
+  .lc-shell__header,
+  .lc-shell__nav,
+  .lc-shell__aside,
+  .lc-shell__page-bar,
+  .lc-app-tabbar,
+  [data-lc-material="chrome"],
+  .lc-card,
+  .lc-kpi-card,
+  .lc-choice-card,
+  .lc-message-composer__box,
+  [data-lc-material="content"],
+  .lc-dialog,
+  .lc-sheet,
+  .lc-calendar,
+  [data-lc-material="layer"]:not(:modal) /* un <dialog> modal est dans la couche supérieure : son flou ne dépend pas de ses ancêtres */
+) {
+  backdrop-filter: none;
+}
+
+/* Une couche posée dans une couche (liste d'un combobox dans une feuille) n'a pas de flou : sans lui, une teinte translucide laisserait lire le texte dessous, elle prend le repli opaque. */
+:is(
+  .lc-dialog,
+  .lc-calendar,
+  [data-lc-material="layer"]
+) :is(
+  .lc-dialog,
+  .lc-calendar,
+  [data-lc-material="layer"]:not(:modal)
+) {
+  background-color: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
+}
+
+/* La boîte de saisie posée dans le pied du fil reste du verre givré (décision du 2026-12-11) : la règle d'imbrication ci-dessus lui ôte le flou, celle-ci le lui rend. Le fond réglé passe en premier : le report de la matière le pose sur la racine, et en transparence réduite, contraste plus fort ou sans flou il le remplace par le fond plein, qui est aussi le repli sans matière. */
+.lc-message-thread__foot .lc-message-composer__box.lc-message-composer__box {
+  background-color: var(--lc-message-composer-background, var(--lc-sys-material-content-fill-solid, var(--lc-sys-color-surface-raised)));
+  /* Sans panneau (pied sans fond ni flou), la boîte flotte seule : `message-composer.backdrop` règle son flou, sinon celui des contenus (none sans matière ou en repli). */
+  backdrop-filter: var(--lc-message-composer-backdrop, var(--lc-sys-material-content-backdrop, none));
+}
+
+/*
+ * Contraste élevé (Windows) : ni flou, ni dégradé, ni décor ; fond plein et bordure de 1 px aux couleurs du système.
+ * L'alpha d'un fond peut survivre à la substitution des couleurs : `Canvas` est posé en clair. `:root:root` triple la spécificité : elle l'emporte
+ * sur le `background-color` ou le `border` d'une feuille de composant, qui s'applique après celle-ci à spécificité égale.
+ */
+@media (forced-colors: active) {
+  /* Les surfaces : mêmes listes de familles qu'en tête de section (chrome, content, layer). */
+  :root:root :is(
+    .lc-shell__header,
+    .lc-shell__nav,
+    .lc-shell__aside,
+    .lc-shell__page-bar,
+    .lc-app-tabbar, /* hôte en display: contents : la surface réelle est .lc-tabbar[data-lc-material="chrome"] */
+    [data-lc-material="chrome"],
+    .lc-card,
+    .lc-kpi-card,
+    .lc-choice-card,
+    .lc-message-composer__box,
+    [data-lc-material="content"],
+    .lc-dialog,
+    .lc-sheet,
+    .lc-calendar,
+    [data-lc-material="layer"]
+  ) {
+    backdrop-filter: none;
+    background-image: none;
+    background-color: Canvas;
+    color: CanvasText;
+    border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+
+  /* Le cadre de l'application : ni flou ni dégradé, mais ni fond plein ni bordure (son décor est le ::before). */
+  .lc-app-shell.lc-app-shell,
+  .lc-app-shell.lc-app-shell::before {
+    backdrop-filter: none;
+    background-image: none;
+  }
+}
+
+/* Impression : le décor est retiré, la couleur de fond de la page reste. */
+@media print {
+  .lc-app-shell.lc-app-shell::before {
+    background-image: none;
+  }
+}
+
+/*
+ * Contour de focus au clavier seulement (DESIGN.md, « Focus »). `provideLcUiKit()` pose `data-lc-modality` sur <html> (dernière entrée :
+ * keyboard, mouse, touch). Après un clic ou un appui, le focus rendu par le code (fermeture d'une feuille, d'un menu, d'une fenêtre ;
+ * WebKit lui donne alors `:focus-visible`) reste au bon élément, sans contour. Sans l'attribut (pas de JavaScript, kit non configuré,
+ * rien touché encore), `:focus-visible` du navigateur décide seul. Un champ de saisie de texte garde son contour : on y écrit, le curseur
+ * seul ne suffit pas : le cadre d'un champ (`:focus-within`) garde son contour tant que le focus est sur la zone de saisie, pas sur un
+ * bouton du cadre (œil du mot de passe, calendrier, envoi). Les contours posés sur un descendant (piste de l'interrupteur) ou un parent
+ * (carte de choix, pastille d'icône, cadres) sont nommés ici : `:focus-visible` seul ne les atteint pas.
+ * `outline: none !important` : les contours sont posés par les feuilles encapsulées des composants (`:host(:focus-visible)`, `[_ngcontent]`), de spécificité
+ * et d'ordre imprévisibles ; sans `!important` cette règle globale ne les atteindrait pas. La liste des types de champs de texte est écrite quatre fois
+ * (ici trois fois, `TEXT_ENTRY` de `input-modality.ts`) et celle des cadres de champ deux fois : `tools/qa/focus-modality.static.test.mjs` compare les copies.
+ * `:read-write` ne remplace pas ces listes : il retirerait aussi le contour d'un champ en lecture seule, qui garde le sien.
+ */
+:root:is([data-lc-modality='mouse'], [data-lc-modality='touch'])
+  :is(
+    :focus-visible:not(
+        textarea,
+        [contenteditable],
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='button'],
+            [type='submit'],
+            [type='reset'],
+            [type='file'],
+            [type='image'],
+            [type='color']
+          )
+      ),
+    .lc-switch:focus-visible .lc-switch__track,
+    .lc-choice-card__label:has(:focus-visible),
+    .lc-icon-picker__item:has(:focus-visible),
+    :is(lc-password-input, lc-date-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within:not(
+        :has(
+          :is(
+              textarea,
+              [contenteditable],
+              input:not(
+                  [type='checkbox'],
+                  [type='radio'],
+                  [type='range'],
+                  [type='button'],
+                  [type='submit'],
+                  [type='reset'],
+                  [type='file'],
+                  [type='image'],
+                  [type='color']
+                )
+            ):focus
+        )
+      )
+  ) {
+  outline: none !important;
+}
+
+/* Au doigt, un champ de texte n'a pas de contour non plus : le curseur et le clavier du téléphone disent où l'on écrit (Messages d'iOS) ; la souris garde le sien. L'état invalide (bordure) reste.
+   `!important` : même raison que la règle ci-dessus. */
+:root[data-lc-modality='touch']
+  :is(
+    textarea:focus-visible,
+    [contenteditable]:focus-visible,
+    input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='button'],
+        [type='submit'],
+        [type='reset'],
+        [type='file'],
+        [type='image'],
+        [type='color']
+      ):focus-visible,
+    :is(lc-password-input, lc-date-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within
+  ) {
+  outline: none !important;
+}

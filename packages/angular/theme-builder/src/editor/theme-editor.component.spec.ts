@@ -110,7 +110,7 @@ describe('LcThemeEditorComponent', () => {
       const compact = [...fixture.nativeElement.querySelectorAll('[role=radio]')].find((element) => (element as HTMLElement).textContent?.includes('Compacte')) as HTMLElement;
       compact.click();
       await fixture.whenStable();
-      expect(fixture.componentInstance.theme().overrides['space.4']).toBe('12px');
+      expect(fixture.componentInstance.theme().overrides['space.4']).toBe('8px');
     });
 
     it('libellés anglais', async () => {

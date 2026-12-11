@@ -9,7 +9,7 @@
 
 .lc-nav-group__title {
   margin: 0;
-  padding: var(--lc-nav-group-padding, var(--lc-sys-space-2) var(--lc-sys-space-3));
+  padding: var(--lc-nav-group-padding, var(--lc-sys-space-2) var(--lc-sys-space-default));
   color: var(--lc-nav-group-color, var(--lc-sys-color-on-surface-muted));
   font-size: var(--lc-nav-group-font-size, var(--lc-sys-font-size-sm));
   font-weight: var(--lc-sys-font-weight-semibold);

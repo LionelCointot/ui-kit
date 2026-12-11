@@ -10,7 +10,7 @@ import { LcMenuItemComponent } from './menu-item.component';
   selector: 'lc-menu',
   template: `
     <ng-template #panel>
-      <div class="lc-menu-panel" role="menu" [attr.aria-label]="ariaLabel() || null" (keydown)="onKeydown($event)">
+      <div class="lc-menu-panel" data-lc-material="layer" role="menu" [attr.aria-label]="ariaLabel() || null" (keydown)="onKeydown($event)">
         <ng-content />
       </div>
     </ng-template>

@@ -27,7 +27,7 @@ class SheetConfirmContentComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LcButtonComponent],
   template: `
-    <div data-demo="d56" #root style="display:flex;gap:var(--lc-sys-space-3);align-items:center;padding-block:var(--lc-sys-space-4)">
+    <div data-demo="d56" #root style="display:flex;gap:var(--lc-sys-space-tight);align-items:center;padding-block:var(--lc-sys-space-4)">
       <button lcButton fillMode="outline" size="small" (click)="replayer.replay(root)">Rejouer</button>
       <button lcButton type="button" themeColor="error" data-opener (click)="show()">Réinitialiser les données</button>
     </div>`,
@@ -83,7 +83,7 @@ export const Playground: Story = {
       <button lcButton type="button" (click)="shown.set(true)">Ouvrir la feuille</button>
       <lc-sheet [(open)]="shown" [title]="title" [closeLabel]="closeLabel" [closeText]="closeText || undefined" [fullHeight]="fullHeight">
         @for (line of lines; track $index) {
-          <p style="margin:var(--lc-sys-space-3) var(--lc-sys-space-4)">{{ line }}</p>
+          <p style="margin:var(--lc-sys-space-default)">{{ line }}</p>
         }
         <button lcSheetFooter lcButton type="button" fillMode="outline" themeColor="neutral" (click)="shown.set(false)">Annuler</button>
         <button lcSheetFooter lcButton type="button" (click)="shown.set(false)">Enregistrer</button>
@@ -130,7 +130,7 @@ export const Animation: Story = {
           <button lcButton fillMode="outline" size="small" (click)="replay(root)">Rejouer</button>
           @for (key of keys(); track key) {
             <lc-sheet [(open)]="shown" title="Filtres">
-              <p style="margin:var(--lc-sys-space-3) var(--lc-sys-space-4)">Tirez la poignée vers le bas pour fermer.</p>
+              <p style="margin:var(--lc-sys-space-default)">Tirez la poignée vers le bas pour fermer.</p>
               <button lcSheetFooter lcButton type="button" (click)="shown.set(false)">Fermer</button>
             </lc-sheet>
           }
@@ -140,7 +140,7 @@ export const Animation: Story = {
           <button lcButton fillMode="outline" size="small" (click)="d54.replay(root54)">Rejouer</button>
           @for (key of d54.keys(); track key) {
             <lc-sheet [(open)]="auto" title="Filtres de la journée">
-              <div style="block-size:222px;padding:var(--lc-sys-space-3) var(--lc-sys-space-4)">Feuille à la hauteur de son contenu (300 px) : tirez la poignée vers le bas, de moins d'un tiers pour la voir revenir en ressort.</div>
+              <div style="block-size:214px;padding:var(--lc-sys-space-default)">Feuille à la hauteur de son contenu (300 px) : tirez la poignée vers le bas, de moins d'un tiers pour la voir revenir en ressort.</div>
             </lc-sheet>
           }
         </div>
@@ -149,7 +149,7 @@ export const Animation: Story = {
           @for (key of d55.keys(); track key) {
             <lc-sheet [(open)]="long" title="Détail de la séance">
               @for (line of lines; track $index) {
-                <p style="margin:var(--lc-sys-space-3) var(--lc-sys-space-4)">{{ line }}</p>
+                <p style="margin:var(--lc-sys-space-default)">{{ line }}</p>
               }
             </lc-sheet>
           }

@@ -79,5 +79,21 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm test --workspace @lionelcointot/ui-tokens)",
+      "Bash(npm run catalogue:check)",
+      "Bash(npx ng test ui-angular --watch=false)",
+      "Bash(npx ng test ui-angular --watch=false *)",
+      "Bash(QA_CHROMIUM=/opt/pw-browsers/chromium node tools/qa/effets-decor-browser.mjs)",
+      "Bash(node tools/qa/focus-modality-browser.mjs)",
+      "Bash(node tools/qa/cadre-couleurs-browser.mjs)",
+      "Bash(node tools/qa/table-cards-browser.mjs)",
+      "Bash(node packages/tokens/bin/lc-tokens.mjs spacing *)",
+      "Bash(node packages/tokens/bin/lc-tokens.mjs check *)",
+      "Bash(npx lc-tokens check *)",
+      "Bash(npx lc-tokens spacing *)"
+    ]
   }
 }

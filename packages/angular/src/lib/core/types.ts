@@ -5,7 +5,8 @@ export type LcSize = 'small' | 'medium' | 'large';
 export type LcRounded = 'none' | 'small' | 'medium' | 'large' | 'full';
 export type LcThemeChoice = 'auto' | 'light' | 'dark';
 export type LcStatusKind = 'info' | 'success' | 'warning' | 'error';
-export type LcSpace = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '8' | '10' | '12' | '16';
+/** Cran de la grille d'espacement (0, 4, 8, 16, 24, 32, 48, 64 px) ou rôle : `tight` 8, `default` 16, `section` 32. */
+export type LcSpace = '0' | '1' | '2' | '4' | '6' | '8' | '12' | '16' | 'tight' | 'default' | 'section';
 export type LcValueFormat = 'money' | 'percent' | 'number' | 'integer' | 'date' | 'month' | 'text' | ((value: unknown) => string);
 
 export interface LcOption<T> {

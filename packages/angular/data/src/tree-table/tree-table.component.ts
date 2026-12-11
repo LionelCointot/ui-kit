@@ -23,7 +23,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
   imports: [NgTemplateOutlet, LcFlipDirective, LcIconComponent, LcRevealDirective, LcSkeletonComponent],
   hostDirectives: [LcStaggerDirective],
   template: `
-    <div class="lc-table__scroll">
+    <div class="lc-table__scroll" data-lc-material="content">
       <table class="lc-table__table" role="treegrid" [attr.aria-labelledby]="captionId">
         <caption class="lc-table__caption" [id]="captionId" [class.lc-table__caption--hidden]="captionHidden()">{{ caption() }}</caption>
         <thead>

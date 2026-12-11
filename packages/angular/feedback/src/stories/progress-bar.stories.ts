@@ -24,7 +24,7 @@ const upload = (progress: number): LcFileUploadItem => ({ id: 'up', name: 'rappo
       <section data-demo="d09" style="margin-bottom:var(--lc-sys-space-6)">
         <button lcButton fillMode="outline" size="small" style="margin-bottom:var(--lc-sys-space-4)" (click)="bars.replay(root)">Rejouer</button>
         @for (key of bars.keys(); track key) {
-          <div style="display:grid;gap:var(--lc-sys-space-3)">
+          <div style="display:grid;gap:var(--lc-sys-space-default)">
             <lc-progress-bar [value]="value()" label="Import des écritures" />
             <lc-progress-bar [value]="value() - 25" label="Rapprochement" />
             <lc-progress-bar [value]="value() - 45" label="Export" />
@@ -89,7 +89,7 @@ export const Values: Story = {
   parameters: fixedExample,
   render: () => ({
     props: { values: [0, 25, 60, 100, 140] },
-    template: `<div style="display:grid;gap:var(--lc-sys-space-3);max-width:24rem">
+    template: `<div style="display:grid;gap:var(--lc-sys-space-default);max-width:24rem">
       @for (value of values; track value) { <lc-progress-bar [value]="value" [label]="'Progression ' + value + ' %'" /> }</div>`,
   }),
 };

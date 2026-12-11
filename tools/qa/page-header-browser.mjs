@@ -1,5 +1,5 @@
 // Barre de page (`lcPageHeader` + `lcMarquee` interne, spec 2026-12-cadre-telephone, CT-CA-5, 5b, 5c, 6, 10), Chromium et WebKit :
-// titre qui tient : aucune animation ; trop long : une animation d'une itération, puis arrêt au début avec « … » ; un clic la relance ; mouvement réduit : aucune ; le texte entier reste le nom accessible ; texte modifié : mesure refaite.
+// titre qui tient : aucune animation ; trop long : une animation d'une itération (Web Animations sur `.lc-marquee__text`, jetons `--lc-page-header-title-scroll-*`), puis arrêt au début avec « … » ; un clic la relance ; mouvement réduit : aucune ; le texte entier reste le nom accessible ; texte modifié : mesure refaite.
 // K8 : la barre est en haut du contenu, à toutes les largeurs ; ordinateur : retour « < parent » visible et fonctionnel, marque seule dans l'en-tête du cadre ; téléphone : en-tête du cadre caché et inerte, titre centré.
 // Le harnais est celui des transitions de page (tools/qa/page-transitions/ : routes /header et /header-long, boutons #set-short et #set-long).
 //   node tools/qa/page-header-browser.mjs [--browser chromium|webkit]   (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
@@ -56,9 +56,12 @@ async function open(url, reducedMotion = 'no-preference') {
   return { context, page };
 }
 /** Animations du passage (hors fondu d'apparition de la barre). */
-const marquees = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'lc-marquee').map((a) => ({ iterations: a.effect.getComputedTiming().iterations, duration: a.effect.getComputedTiming().duration })));
-const started = (page) => page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === 'lc-marquee'), null, { timeout: 4000 }).then(() => true, () => false);
-const finished = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.animationName === 'lc-marquee'), null, { timeout: 10000 }).then(() => true, () => false);
+// Le défilement est une animation Web Animations posée sur le span `.lc-marquee__text` (moteur `LcTextScroller`, spec 2026-12-defilement-du-texte), sans nom.
+const marquees = (page) => page.evaluate(() => (document.querySelector('h1.lc-page-header__title .lc-marquee__text')?.getAnimations() ?? []).map((a) => ({ iterations: a.effect.getComputedTiming().iterations, duration: a.effect.getComputedTiming().duration })));
+const started = (page) => page.waitForFunction(() => (document.querySelector('h1.lc-page-header__title .lc-marquee__text')?.getAnimations().length ?? 0) > 0, null, { timeout: 4000 }).then(() => true, () => false);
+const finished = (page) => page.waitForFunction(() => (document.querySelector('h1.lc-page-header__title .lc-marquee__text')?.getAnimations().length ?? 0) === 0, null, { timeout: 30000 }).then(() => true, () => false);
+// Jetons du titre (relus à chaque passage) : vite, pour ne pas attendre les 40 px/s et les pauses de 1,5 s du thème à chaque passage ; le premier passage, à l'arrivée, garde les valeurs du thème.
+const fast = (page) => page.evaluate(() => { const s = document.documentElement.style; s.setProperty('--lc-page-header-title-scroll-speed', '400'); s.setProperty('--lc-page-header-title-scroll-pause', '200ms'); });
 const quiet = (page) => page.waitForTimeout(700); // de quoi laisser le rendu, l'observateur de taille et une éventuelle animation démarrer
 const rest = (page) => page.evaluate(() => {
   const h1 = document.querySelector('h1.lc-page-header__title');
@@ -68,6 +71,7 @@ const rest = (page) => page.evaluate(() => {
 
 {
   const { context, page } = await open('/header');
+  await fast(page);
   await quiet(page);
   check((await marquees(page)).length === 0 && !(await rest(page)).overflow, 'CT-CA-6 titre qui tient : aucune animation', JSON.stringify(await rest(page)));
   await page.click('h1.lc-page-header__title');
@@ -89,6 +93,9 @@ const rest = (page) => page.evaluate(() => {
   check(await started(page), 'CT-CA-6 titre trop long : une animation démarre');
   const anims = await marquees(page);
   check(anims.length === 1 && anims[0].iterations === 1, 'CT-CA-6 titre trop long : une seule animation, d\'une itération', JSON.stringify(anims));
+  await fast(page);
+  await page.click('h1.lc-page-header__title'); // relance le passage avec les jetons rapides
+  await started(page);
   check(await finished(page), 'CT-CA-6 titre trop long : l\'animation se termine');
   const end = await rest(page);
   check(end.overflow && end.textOverflow === 'ellipsis' && !end.running && end.translate === 'none' && end.display === 'inline', 'CT-CA-6 titre trop long : arrêt au début, text-overflow: ellipsis', JSON.stringify(end));
@@ -113,25 +120,26 @@ const rest = (page) => page.evaluate(() => {
     range.selectNodeContents(text);
     const t = range.getBoundingClientRect();
     const h = h1.getBoundingClientRect();
-    return { startGap: Math.round(t.left - h.left), overflow: t.width > h.width + 1, textOverflow: getComputedStyle(h1).textOverflow, running: h1.classList.contains('lc-marquee--running'), translate: getComputedStyle(text).translate, animations: document.getAnimations().filter((a) => a.animationName === 'lc-marquee').length };
+    return { startGap: Math.round(t.left - h.left), overflow: t.width > h.width + 1, textOverflow: getComputedStyle(h1).textOverflow, running: h1.classList.contains('lc-marquee--running'), translate: getComputedStyle(text).translate, animations: text.getAnimations().length };
   });
   for (const width of [390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 700 }, reducedMotion: 'no-preference' });
     const page = await context.newPage();
     await page.goto(`${base}/header-long`);
     await page.waitForSelector(TITLE);
+    await fast(page);
     await page.evaluate((text) => { document.querySelector('h1.lc-page-header__title .lc-marquee__text').textContent = text; }, `${LONG} — ${LONG} — ${LONG}`); // trop long même à 1280 px
     await started(page);
     await finished(page);
     await quiet(page);
     const r = await atRest(page);
     check(r.overflow && r.startGap === 0 && r.textOverflow === 'ellipsis' && !r.running && r.translate === 'none' && r.animations === 0, `CT-CA-6 ${width} px : à l'arrêt, le titre trop long commence au début de la barre, « … » à la fin`, JSON.stringify(r));
-    // Sans durée de mouvement résolue (jeton absent d'un thème compilé), aucun passage ne démarre : le titre reste au repos, jamais figé dans l'état du passage (texte rogné sans « … »).
-    await page.evaluate(() => document.documentElement.style.setProperty('--lc-sys-duration-title', 'var(--qa-jeton-absent)'));
+    // Sans vitesse résolue (jeton absent d'un thème compilé), aucun passage ne démarre : le titre reste au repos, jamais figé dans l'état du passage (texte rogné sans « … »).
+    await page.evaluate(() => document.documentElement.style.setProperty('--lc-page-header-title-scroll-speed', 'var(--qa-jeton-absent)'));
     await page.click('h1.lc-page-header__title');
     await page.waitForTimeout(500);
     const broken = await atRest(page);
-    check(broken.overflow && broken.startGap === 0 && broken.textOverflow === 'ellipsis' && !broken.running && broken.translate === 'none', `CT-CA-6 ${width} px : sans jeton de durée, le titre reste au repos (début, « … »)`, JSON.stringify(broken));
+    check(broken.overflow && broken.startGap === 0 && broken.textOverflow === 'ellipsis' && !broken.running && broken.translate === 'none', `CT-CA-6 ${width} px : sans jeton de vitesse, le titre reste au repos (début, « … »)`, JSON.stringify(broken));
     await context.close();
   }
 }

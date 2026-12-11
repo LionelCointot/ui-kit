@@ -48,7 +48,7 @@ class QaPage {}
       </div>
       @if (bar) { <ng-template lcPageHeader><h1 lcPageHeaderTitle>Titre de la page</h1></ng-template> }
       <p>Contenu de la page.</p>
-      <input lcInput class="qa-input-page" aria-label="Champ de la page" />
+      <input lcInput class="qa-input-page" aria-label="Champ de la page" placeholder="Rechercher" />
     </lc-app-shell>
   `,
 })

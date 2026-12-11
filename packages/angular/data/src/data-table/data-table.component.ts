@@ -79,6 +79,7 @@ interface ChipView<T> {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-data-table',
+    'data-lc-material': 'content',
     '[class.lc-data-table--chips-always]': "chips() === 'always'",
     '[class.lc-data-table--chips-never]': "chips() === 'never'",
   },
@@ -139,10 +140,10 @@ export class LcDataTableComponent<T> {
   private readonly valueLabels = signal<Readonly<Record<string, ReadonlyMap<string, string>>>>({});
 
   /** Colonnes visibles sur ordinateur : étendue des lignes d'état (chargement, erreur, vide). */
-  protected readonly span = computed(() => this.columns().filter((column) => !column.cardOnly).length);
+  protected readonly span = computed(() => this.columns().filter((column) => column.show !== 'cards').length);
 
   protected readonly minWidth = computed(() => {
-    const parts = this.columns().filter((column) => !column.cardOnly).map((column) => column.width ?? column.minWidth).filter(Boolean);
+    const parts = this.columns().filter((column) => column.show !== 'cards').map((column) => column.width ?? column.minWidth).filter(Boolean);
     return parts.length ? `calc(${parts.join(' + ')})` : null;
   });
 

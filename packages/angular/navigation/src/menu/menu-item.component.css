@@ -1,13 +1,14 @@
 :host {
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   box-sizing: border-box;
   inline-size: 100%;
   min-height: var(--lc-sys-control-height-md);
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-default);
   border: 0;
-  border-radius: var(--lc-sys-radius-sm);
+  /* Concentrique avec le panneau : la variable est calculée par `.lc-menu-panel` (`ui-angular.css`) ; repli hors d'un panneau. */
+  border-radius: var(--lc-menu-item-radius, var(--lc-sys-radius-sm));
   background: transparent;
   color: var(--lc-sys-color-on-surface);
   font: inherit;

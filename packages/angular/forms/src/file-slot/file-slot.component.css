@@ -22,7 +22,7 @@
   align-items: center;
   gap: var(--lc-sys-space-1) var(--lc-sys-space-4);
   box-sizing: border-box;
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  padding: var(--lc-sys-space-default);
   border: var(--lc-sys-border-width-thin) solid transparent;
   border-radius: var(--lc-sys-radius-lg);
 }
@@ -37,7 +37,7 @@
   align-items: center;
   gap: var(--lc-sys-space-1);
   box-sizing: border-box;
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-tight);
   border: var(--lc-sys-border-width-thin) solid transparent;
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-file-slot-missing-background, var(--lc-sys-color-warning-container));

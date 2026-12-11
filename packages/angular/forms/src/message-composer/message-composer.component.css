@@ -25,14 +25,15 @@
   border-width: var(--lc-message-composer-border-width, var(--lc-sys-border-width-thin));
   border-style: var(--lc-message-composer-border-style, solid);
   border-color: var(--lc-message-composer-border-color, var(--lc-sys-color-border-strong));
-  border-radius: var(--lc-sys-radius-lg);
+  /* Rayon borné à la moitié de la hauteur d'une ligne (bouton + cadre) : un thème « plein » (9999px) donne une pilule sur une ligne et, quand la boîte grandit, des coins constants que les boutons du bas épousent au lieu de sortir d'un ovale. */
+  border-radius: min(var(--lc-message-composer-radius, var(--lc-sys-radius-lg)), calc(var(--lc-sys-control-height-md) / 2 + var(--lc-sys-space-1) + var(--lc-message-composer-border-width, var(--lc-sys-border-width-thin))));
   background-color: var(--lc-message-composer-background, var(--lc-sys-color-surface-raised));
+  box-shadow: var(--lc-message-composer-shadow, none);
   color: var(--lc-sys-color-on-surface);
   font-size: max(1rem, var(--lc-sys-font-size-md));
   transition:
     border-color var(--lc-sys-duration-normal) var(--lc-sys-easing-standard),
-    border-width var(--lc-sys-duration-normal) var(--lc-sys-easing-standard),
-    background-color var(--lc-sys-duration-normal) var(--lc-sys-easing-standard);
+    border-width var(--lc-sys-duration-normal) var(--lc-sys-easing-standard);
 }
 
 .lc-message-composer__box:focus-within {
@@ -41,7 +42,9 @@
 }
 
 .lc-message-composer__box--invalid {
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error));
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error)),
+    var(--lc-message-composer-shadow, 0 0 transparent);
 }
 
 :host(.lc-message-composer--disabled) .lc-message-composer__box {
@@ -55,7 +58,7 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-default);
   border: 0;
   outline: 0;
   background: transparent;
@@ -75,7 +78,7 @@
   display: flex;
   align-items: center;
   gap: var(--lc-sys-space-1);
-  padding: 0 var(--lc-sys-space-1) max(var(--lc-sys-space-1), env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--lc-sys-space-1) max(var(--lc-sys-space-1), var(--lc-message-composer-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .lc-message-composer__attach,
@@ -107,6 +110,18 @@
   background: var(--lc-sys-color-border);
 }
 
+/* Actions de l'intégrateur à gauche, après le trombone ; absentes, le conteneur disparaît. */
+.lc-message-composer__start {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+}
+
+.lc-message-composer__start:empty {
+  display: none;
+}
+
 .lc-message-composer__counter {
   margin-inline-start: auto;
   padding-inline: var(--lc-sys-space-2);
@@ -133,8 +148,10 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-end;
+  /* Cadre uniforme autour de la rangée (4 px en haut, sur les côtés et en bas) : sans le haut, la rangée collait au bord supérieur. */
+  padding-block-start: var(--lc-sys-space-1);
   padding-inline: var(--lc-sys-space-1);
-  padding-block-end: max(var(--lc-sys-space-1), env(safe-area-inset-bottom, 0px));
+  padding-block-end: max(var(--lc-sys-space-1), var(--lc-message-composer-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 :host(.lc-message-composer--compact) .lc-message-composer__thumbs {

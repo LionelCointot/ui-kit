@@ -352,11 +352,16 @@ describe('LcStepperComponent', () => {
       await setup();
       expect(tokenPx(declared('.lc-stepper__badge', 'inline-size'))).toBe(32);
       expect(tokenPx(declared('.lc-stepper__badge', 'block-size'))).toBe(32);
-      expect(tokenPx(declared('.lc-stepper__item--current .lc-stepper__badge', 'inline-size'))).toBe(40);
-      expect(tokenPx(declared('.lc-stepper__item--current .lc-stepper__badge', 'block-size'))).toBe(40);
+      // 40 px est une taille (variable privée `--_marker-size`, en px), pas un cran d'espacement.
+      const markerSize = stepperCss().rules.find((rule) => rule.style.getPropertyValue('--_marker-size'))!.style.getPropertyValue('--_marker-size');
+      expect(markerSize).toBe('40px');
+      expect(declared('.lc-stepper__item--current .lc-stepper__badge', 'inline-size')).toBe('var(--_marker-size)');
+      expect(declared('.lc-stepper__item--current .lc-stepper__badge', 'block-size')).toBe('var(--_marker-size)');
       // Zone fixe de 40 px : la pastille de 32 px reste centrée, la piste passe à mi-hauteur.
-      expect(tokenPx(declared('.lc-stepper__marker', 'inline-size'))).toBe(40);
-      expect(tokenPx(declared('.lc-stepper__marker', 'block-size'))).toBe(40);
+      expect(declared('.lc-stepper__marker', 'inline-size')).toBe('var(--_marker-size)');
+      expect(declared('.lc-stepper__marker', 'block-size')).toBe('var(--_marker-size)');
+      // La piste passe à mi-hauteur de la zone : un calc() mal écrit serait ignoré et la piste monterait au bord.
+      expect(declared('.lc-stepper__rail', 'inset-block-start')).toMatch(/^calc\(var\(--_marker-size\) \/ 2 - /);
     });
 
     it('CA-10 : l\'étape en cours porte un anneau de 4 px en primary-container, visible seulement sur elle', async () => {

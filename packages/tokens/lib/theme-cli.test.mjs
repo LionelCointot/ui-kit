@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DATA_FILE, buildThemeData, renderThemeData } from './theme-data.mjs';
-import { PACKAGE_ROOT, resolvedTokens } from './tokens.mjs';
+import { PACKAGE_ROOT, addMaterial, resolvedTokens } from './tokens.mjs';
 import { renderThemeCss, toDtcg, validateTheme, fromDtcg, checkContrast, resolveTheme } from '../theme/index.js';
 
 const CLI = path.join(PACKAGE_ROOT, 'bin', 'lc-tokens.mjs');
@@ -33,13 +33,13 @@ function parseVariables(css) {
   return variables;
 }
 
-/** Remplace les `var(--lc-ref-…)` par la valeur finale du token de référence (et `--lc-sys-motion-offset`, alias de `--lc-sys-space-2`, par la sienne). */
+/** Remplace les `var(--lc-ref-…)` par la valeur finale du token de référence (et les alias de `--lc-sys-space-2`, `--lc-sys-motion-offset` et `--lc-sys-space-tight`, par la sienne ; `--lc-sys-space-default` et `-section`, par celle de `-4` et `-8`). */
 async function inlineReferences(variables, baseTheme) {
   const references = new Map();
   for (const [tokenPath, value] of await resolvedTokens(baseTheme)) {
-    if (tokenPath.startsWith('ref.') || tokenPath === 'sys.space.2') references.set(`--lc-${tokenPath.replaceAll('.', '-')}`, String(value));
+    if (tokenPath.startsWith('ref.') || ['sys.space.2', 'sys.space.4', 'sys.space.8'].includes(tokenPath)) references.set(`--lc-${tokenPath.replaceAll('.', '-')}`, String(value));
   }
-  return new Map([...variables].map(([name, value]) => [name, value.replace(/var\((--lc-(?:ref-[\w-]+|sys-space-2))\)/g, (_, ref) => references.get(ref))]));
+  return new Map([...variables].map(([name, value]) => [name, value.replace(/var\((--lc-(?:ref-[\w-]+|sys-space-[248]))\)/g, (_, ref) => references.get(ref))]));
 }
 
 test('les données générées du thème sont à jour (npm run build les régénère)', async () => {
@@ -125,4 +125,49 @@ test('le CLI refuse un nom de thème réservé', () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /nom du thème/);
   });
+});
+
+test('fond de page transparent avec matière (décision 16) : renderThemeCss et lc-tokens build réussissent, valeurs composées identiques', () => {
+  const definition = { name: 'verre', extends: 'default', overrides: { 'color.background': 'rgba(238, 240, 244, 0.5)', 'material.layer.fill': 'rgba(255, 255, 255, 0.6)' } };
+  assert.equal(validateTheme(definition).valid, true);
+  const expected = 'rgba(251, 251, 252, 0.8)';
+  assert.ok(renderThemeCss(definition).includes(`--lc-sys-material-layer-fill-solid: ${expected};`));
+  withDirectory((directory) => {
+    const file = path.join(directory, 'verre.tokens.json');
+    const out = path.join(directory, 'verre.css');
+    writeFileSync(file, JSON.stringify(toDtcg(definition)));
+    const result = runCli(['build', '--theme', file, '--name', 'verre', '--out', out]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(readFileSync(out, 'utf8').includes(`--lc-sys-material-layer-fill-solid: ${expected};`));
+  });
+});
+
+test('un build qui échoue n\'écrit aucun fichier', () => {
+  withDirectory((directory) => {
+    const file = path.join(directory, 'faux.tokens.json');
+    const out = path.join(directory, 'faux.css');
+    writeFileSync(file, JSON.stringify(toDtcg({ name: 'faux', extends: 'default', overrides: { 'material.layer.fill': 'rgba(255, 255, 255, 0.6)' } })).replace('rgba(255, 255, 255, 0.6)', 'rouge'));
+    assert.notEqual(runCli(['build', '--theme', file, '--name', 'faux', '--out', out]).status, 0);
+    assert.deepEqual(readdirSync(directory), ['faux.tokens.json']);
+  });
+});
+
+test('--out est un dossier : le message nomme --out', () => {
+  withDirectory((directory) => {
+    const file = path.join(directory, 'p.tokens.json');
+    writeFileSync(file, JSON.stringify({ sys: {} }));
+    const result = runCli(['build', '--theme', file, '--name', 'ok', '--out', directory]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /--out doit être un fichier/);
+  });
+});
+
+test('addMaterial : une déclaration non reconnue dans la feuille produite est refusée avec la ligne nommée', async () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'lc-tokens-decl-'));
+  try {
+    writeFileSync(path.join(directory, 'x.css'), '[data-theme="x"] {\n  --lc-sys-a 1px;\n}\n');
+    await assert.rejects(addMaterial({ baseTheme: 'default', themeFile: 'inutile', selector: '[data-theme="x"]', buildPath: directory, destination: 'x.css' }), /Déclaration non reconnue.*--lc-sys-a 1px;/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

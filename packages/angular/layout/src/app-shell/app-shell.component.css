@@ -4,8 +4,21 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  /* Contexte d'empilement propre : la couche de décor (`z-index: -1`) reste derrière le contenu du cadre sans passer sous le fond d'un ancêtre. N'est pas une racine d'arrière-plan : le flou des surfaces du cadre voit toujours le décor. */
+  isolation: isolate;
   background: var(--lc-sys-color-background);
   color: var(--lc-sys-color-on-surface);
+}
+
+/* Décor du thème (`sys.decor.background-image`, aucun élément ajouté au DOM) : couche fixe derrière le contenu, qui ne capte pas le pointeur. Sans décor réglé, elle repeint seulement la couleur de fond de la page. */
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--lc-sys-color-background);
+  background-image: var(--lc-sys-decor-background-image, none);
 }
 
 .lc-shell__skip {
@@ -22,6 +35,9 @@
 
 .lc-shell__skip:focus {
   transform: none;
+}
+
+.lc-shell__skip:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
@@ -32,11 +48,11 @@
   z-index: var(--lc-sys-z-sticky);
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-default);
   min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4));
   padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+  background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
 }
 
 .lc-shell__page-bar-host {
@@ -54,11 +70,16 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-default);
   min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4));
   padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+  background-color: var(--lc-shell-page-bar-background, var(--lc-shell-header-background, var(--lc-sys-color-surface)));
+}
+
+/* En haut du téléphone, la barre remplace l'en-tête : son fond. */
+.lc-shell__page-bar--top {
+  background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
 }
 
 .lc-shell__bar-back {
@@ -70,7 +91,7 @@
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--lc-sys-space-1) var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-1) var(--lc-sys-space-tight);
   min-width: 0;
 }
 
@@ -98,10 +119,10 @@
   flex: none;
   box-sizing: border-box;
   inline-size: var(--lc-shell-nav-width, calc(var(--lc-sys-space-16) * 4));
-  padding: var(--lc-sys-space-3);
+  padding: var(--lc-sys-space-tight);
   overflow-y: auto;
   border-inline-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background: var(--lc-shell-nav-background, var(--lc-sys-color-surface));
+  background-color: var(--lc-shell-nav-background, var(--lc-sys-color-surface));
   transition: inline-size var(--lc-shell-nav-duration, var(--lc-sys-duration-long)) var(--lc-sys-easing-standard);
 }
 
@@ -169,7 +190,7 @@
   padding: var(--lc-sys-space-4);
   overflow-y: auto;
   border-inline-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background: var(--lc-shell-aside-background, var(--lc-sys-color-surface));
+  background-color: var(--lc-shell-aside-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
 }
 
 .lc-shell__main:focus {
@@ -259,7 +280,8 @@
     inset-inline-start: 0;
     z-index: var(--lc-sys-z-sticky);
     display: block;
-    inline-size: var(--lc-sys-space-5);
+    /* Largeur de la bande de geste (20 px) : une taille, pas un écart ; 16 + 4. */
+    inline-size: calc(var(--lc-sys-space-4) + var(--lc-sys-space-1));
     touch-action: pan-y;
   }
 
@@ -274,7 +296,7 @@
   }
 
   :host(.lc-app-shell--tabbar:not(.lc-app-shell--tabbar-hidden)) .lc-shell__main {
-    padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-3));
+    padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-default));
   }
 }
 

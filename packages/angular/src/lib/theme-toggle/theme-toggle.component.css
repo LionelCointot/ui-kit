@@ -3,11 +3,11 @@
 .lc-theme-toggle__item {
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: var(--lc-sys-control-height-md);
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-default);
   border: 0;
   border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
   background: none;

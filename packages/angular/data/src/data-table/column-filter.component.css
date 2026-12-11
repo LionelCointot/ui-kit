@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   font-size: var(--lc-sys-font-size-sm);
 }
 
@@ -27,7 +27,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   min-block-size: var(--lc-sys-control-height-md);
   padding-inline: var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-sm);
@@ -81,7 +81,7 @@
 .lc-column-filter__search > lc-icon {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: var(--lc-sys-space-3);
+  inset-inline-start: var(--lc-sys-space-tight);
   transform: translateY(-50%);
   --lc-icon-size: var(--lc-sys-icon-size-sm);
   color: var(--lc-sys-color-on-surface-muted);
@@ -123,7 +123,7 @@
 .lc-column-filter__skeleton-row {
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   min-block-size: var(--lc-sys-control-height-md);
 }
 

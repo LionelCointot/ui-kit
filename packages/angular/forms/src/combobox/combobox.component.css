@@ -96,7 +96,7 @@
   min-width: 0;
   margin: 0;
   padding-block: 0;
-  padding-inline: var(--lc-sys-space-3);
+  padding-inline: var(--lc-sys-space-default);
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -131,7 +131,7 @@
 
 .lc-combobox__chevron {
   flex: none;
-  margin-inline-end: var(--lc-sys-space-3);
+  margin-inline-end: var(--lc-sys-space-tight);
   color: var(--lc-sys-color-on-surface-muted);
   pointer-events: none;
   transition: transform var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);

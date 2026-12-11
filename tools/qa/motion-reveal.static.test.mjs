@@ -50,7 +50,7 @@ describe('ancien bloc [lcReveal] retiré, motion.css en place (CA-7, §5.1)', ()
 
 describe('@keyframes, .animate( et getAnimations hors des emplacements autorisés (CA-7, CA-5 d\'architecture)', () => {
   const ALLOWED_DIRS = ['src/lib/motion/', 'styles/motion.css'];
-  /** Liste blanche écrite, réduite aux exceptions justifiées (boucles de chargement, bandes indéterminées, défilement du texte tronqué : pas des entrées ni des sorties). Stricte : une entrée sans occurrence fait échouer le test. */
+  /** Liste blanche écrite, réduite aux exceptions justifiées (boucles de chargement, bandes indéterminées : pas des entrées ni des sorties). Stricte : une entrée sans occurrence fait échouer le test. */
   const KEYFRAMES = {
     'src/lib/skeleton/skeleton.component.css': ['lc-skeleton-pulse'], // boucle de chargement, hors périmètre des primitives
     'src/lib/spinner/spinner.component.css': ['lc-spinner-spin', 'lc-spinner-pulse'], // boucle de chargement
@@ -59,7 +59,6 @@ describe('@keyframes, .animate( et getAnimations hors des emplacements autorisé
     'forms/src/message-composer/message-composer.component.css': ['lc-message-composer-spin', 'lc-message-composer-slide'], // bande indéterminée et rotation d'envoi, gardées (la barre de progression passe par lcFill) ; la secousse de refus est la secousse commune lc-shake (erreur-de-formulaire CA-3)
     'forms/src/file-upload/file-upload.component.css': ['lc-file-upload-slide'], // bande indéterminée, gardée
     'data/src/data-table/column-filter.component.css': ['lc-column-filter-spin'], // indicateur de chargement
-    'styles/ui-angular.css': ['lc-truncate-scroll'], // défilement du texte tronqué au survol (T12)
   };
   const WAAPI = {}; // aucune exception : toute animation WAAPI passe par lib/motion/ (lcAnimate)
 

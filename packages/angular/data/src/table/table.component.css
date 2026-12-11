@@ -34,7 +34,9 @@
   inset-inline-start: 0;
   inline-size: fit-content;
   max-inline-size: 100cqw;
-  padding: var(--lc-sys-space-3) var(--lc-sys-space-4);
+  padding: var(--lc-sys-space-default);
+  /* Collant : plein (repli opaque des contenus) quand le thème rend la famille transparente. */
+  background: var(--lc-sys-material-content-fill-solid, var(--lc-sys-material-content-fill, transparent));
   font-weight: var(--lc-sys-font-weight-semibold);
   text-align: start;
 }
@@ -51,18 +53,22 @@
 
 th,
 td {
-  --_cell-padding-block: var(--lc-sys-space-3);
-  --_cell-padding-inline: var(--lc-table-cell-padding-inline, var(--lc-sys-space-4));
+  --_cell-padding-block: var(--lc-sys-space-default);
+  --_cell-padding-inline: var(--lc-table-cell-padding-inline, var(--lc-sys-space-default));
   padding: var(--_cell-padding-block) var(--_cell-padding-inline);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  background-color: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-color-surface-raised)));
+  /* Toutes les cellules portent le repli opaque `-solid` des contenus sous un thème de matière (décision 24 : sinon la colonne collée, pleine, et les autres, translucides,
+     feraient deux teintes par ligne) ; sans matière, c'est la teinte d'avant. `--_cell-base` est aussi le dessous du survol. */
+  --_cell-solid: var(--lc-table-row-background, var(--lc-table-background, var(--lc-sys-material-content-fill-solid, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised)))));
+  --_cell-base: var(--_cell-solid);
+  background-color: var(--_cell-base);
   white-space: nowrap;
 }
 
 :host(.lc-table--compact) th,
 :host(.lc-table--compact) td {
   --_cell-padding-block: var(--lc-sys-space-1);
-  --_cell-padding-inline: var(--lc-table-cell-padding-inline, var(--lc-sys-space-3));
+  --_cell-padding-inline: var(--lc-table-cell-padding-inline, var(--lc-sys-space-tight));
 }
 
 thead th {
@@ -76,6 +82,8 @@ thead th {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
+  /* Collant, du texte défile dessous : plein (repli opaque des contenus) quand le thème rend la famille transparente. Avant le jeton de composant, que le kit déclare toujours. */
+  background: var(--lc-sys-material-content-fill-solid, var(--lc-table-header-background, var(--lc-sys-color-surface-sunken)));
 }
 
 .lc-table__cell--start {
@@ -110,7 +118,8 @@ tr > :first-child,
    (cible tactile). */
 :host(.lc-table--selectable) tr > :nth-child(2) {
   position: sticky;
-  inset-inline-start: var(--lc-button-hit-size, 44px);
+  --_hit-size: var(--lc-button-hit-size, 44px); /* largeur de la colonne de cases : une taille, pas un écart */
+  inset-inline-start: var(--_hit-size);
   z-index: 1;
 }
 
@@ -153,10 +162,25 @@ tbody tr.lc-reveal {
   --lc-layer: var(--lc-layer-rows);
 }
 
+/* Survol en surcouche de faible taux sur le dessous de la cellule (transparent, ou plein si elle est collante) : jamais un changement de teinte. */
 @media (hover: hover) {
   tbody tr:not(.lc-table__group):hover td {
-    background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-table-row-background, var(--lc-sys-color-surface-raised)));
+    background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--_cell-base));
   }
+}
+
+/* Ligne cochée : surcouche de la teinte primaire sur le dessous de la cellule, et filet de 2 px au bord de départ (la forme porte l'état, pas la seule couleur). */
+tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) td {
+  background-color: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-selected-opacity) * 100%), var(--_cell-base));
+}
+
+tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
+  box-shadow: inset var(--lc-sys-border-width-thick) 0 0 var(--lc-sys-color-primary);
+}
+
+/* `:host(:dir(rtl))` : la compilation ne réécrit pas `:dir()` sur l'hôte (sur un élément intérieur, elle le deviendrait en `:lang()`, sourde à l'attribut `dir`). */
+:host(:dir(rtl)) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
+  box-shadow: inset calc(-1 * var(--lc-sys-border-width-thick)) 0 0 var(--lc-sys-color-primary);
 }
 
 /* Colonne de cases : la zone de frappe fait 44 px (le libellé enveloppe la case). */
@@ -190,8 +214,9 @@ tbody tr.lc-reveal {
 .lc-table__toggle::before {
   content: '';
   position: absolute;
-  inset-block: min(0px, calc((100% - var(--lc-button-hit-size, 44px)) / 2));
-  inset-inline: min(0px, calc((100% - var(--lc-button-hit-size, 44px)) / 2));
+  --_hit-size: var(--lc-button-hit-size, 44px); /* zone de frappe : une taille, pas un écart */
+  inset-block: min(0px, calc((100% - var(--_hit-size)) / 2));
+  inset-inline: min(0px, calc((100% - var(--_hit-size)) / 2));
 }
 
 /* Densité compacte : les lignes sont plus basses que 44 px, la zone s'arrête à la boîte du bouton pour ne pas déborder sur la ligne voisine. */
@@ -248,7 +273,7 @@ th[aria-sort] .lc-table__sort-icon {
 /* Pied libre (`lcTableFooter`) : frère de la boîte qui défile, jamais dedans. Sans fond par défaut (les lignes passent dessous quand il colle) : `--lc-table-footer-background` pour une application qui veut une bande. Aucune marge sur les côtés : ses bords sont ceux du tableau. */
 .lc-table__footer {
   margin-block-start: var(--lc-sys-space-2);
-  padding-block: var(--lc-sys-space-3);
+  padding-block: var(--lc-sys-space-tight);
   background: var(--lc-table-footer-background, transparent);
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-table-footer-border-color, transparent);
 }

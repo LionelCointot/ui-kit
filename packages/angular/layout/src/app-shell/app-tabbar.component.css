@@ -6,11 +6,17 @@
 .lc-tabbar {
   --_front: var(--lc-tabbar-indicator-front-duration) var(--lc-tabbar-indicator-front-easing);
   --_back: var(--lc-tabbar-indicator-back-duration) var(--lc-tabbar-indicator-back-easing) var(--lc-tabbar-indicator-back-delay);
-  --_indicator-radius: var(--lc-tabbar-indicator-radius);
+  --_radius: var(--lc-tabbar-radius, var(--lc-sys-radius-lg));
+  /* Coins concentriques : rayon de la barre moins l'écart (cadre + marge) qui sépare la pastille du bord, jamais négatif ; un thème règle le rayon de la barre (`tabbar.radius`), la pastille le suit. */
+  --_indicator-radius: max(0px, calc(var(--_radius) - var(--lc-sys-border-width-thin) - var(--lc-sys-space-1)));
+  /* Écart au bas de l'écran, zone sûre non comprise : c'est la barre, qui touche le bord, qui compte la zone sûre, une seule fois. */
+  --_offset: var(--lc-tabbar-offset, var(--lc-sys-space-default));
+  /* Zone sûre moins la part que la barre peut recouvrir (`sys.safe-area.overlap`, calculée une fois : `ui-angular.css`). */
+  --_safe: var(--lc-sys-safe-bottom, 0px);
 
   position: fixed;
-  inset-inline: var(--lc-sys-space-3);
-  inset-block-end: calc(var(--lc-sys-space-3) + env(safe-area-inset-bottom));
+  inset-inline: var(--lc-sys-space-default);
+  inset-block-end: calc(var(--_offset) + var(--_safe));
   /* Au-dessus de la bande du geste de retour (`.lc-shell__edge`, même couche) : un appui sur la barre n'est jamais pris pour un geste. */
   z-index: calc(var(--lc-sys-z-sticky) + 1);
   display: none;
@@ -20,8 +26,8 @@
   block-size: var(--lc-tabbar-height);
   padding: var(--lc-sys-space-1);
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  border-radius: var(--lc-tabbar-radius, var(--lc-sys-radius-lg));
-  background: var(--lc-tabbar-background, var(--lc-sys-color-surface));
+  border-radius: var(--_radius);
+  background-color: var(--lc-tabbar-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
   box-shadow: var(--lc-sys-shadow-3);
 }
 
@@ -35,7 +41,7 @@
 
 /* Route `lcTabbar: 'hidden'` : sortie vers le bas (hauteur, marge et zone sûre, comme `--lc-shell-tabbar-space`), puis invisible pour le lecteur d'écran. */
 :host(.lc-app-tabbar--away) .lc-tabbar {
-  translate: 0 calc(var(--lc-tabbar-height) + var(--lc-sys-space-3) + env(safe-area-inset-bottom));
+  translate: 0 calc(var(--lc-tabbar-height) + var(--_offset) + var(--_safe));
   visibility: hidden;
 }
 

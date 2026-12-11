@@ -55,7 +55,7 @@ export const Sizes: Story = {
 export const InAPanel: Story = {
   parameters: fixedExample,
   render: () => ({
-    template: `<div aria-busy="true" style="display:flex;gap:var(--lc-sys-space-3);align-items:center">
+    template: `<div aria-busy="true" style="display:flex;gap:var(--lc-sys-space-tight);align-items:center">
       <lc-spinner label="Chargement des tâches" /><span aria-hidden="true">Chargement des tâches…</span></div>`,
   }),
 };

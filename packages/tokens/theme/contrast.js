@@ -4,26 +4,39 @@ const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/;
 const RGB_COLOR = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/;
 
 /**
+ * Convertit « #rgb », « #rrggbb », « #rrggbbaa » ou « rgb()/rgba() » en [r, g, b, alpha] (canaux 0-255, alpha 0-1).
+ * Renvoie null si la couleur est inconnue.
+ * @param {string} value
+ * @returns {[number, number, number, number] | null}
+ */
+export function parseRgba(value) {
+  const text = String(value).trim().toLowerCase();
+  const hex = HEX_COLOR.exec(text);
+  if (hex) {
+    const digits = hex[1].length === 3 ? [...hex[1]].map((d) => d + d).join('') : hex[1];
+    const alpha = digits.length === 8 ? parseInt(digits.slice(6, 8), 16) / 255 : 1;
+    return [...[0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16)), alpha];
+  }
+  const rgb = RGB_COLOR.exec(text);
+  if (!rgb) return null;
+  const channels = [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  const alpha = rgb[4] === undefined ? 1 : Number(rgb[4]);
+  return channels.every((channel) => channel <= 255) && alpha >= 0 && alpha <= 1 ? [...channels, alpha] : null;
+}
+
+/**
  * Convertit « #rgb », « #rrggbb », « #rrggbbaa » ou « rgb(r, g, b) » en [r, g, b] (0-255).
  * Renvoie null si la couleur est translucide ou inconnue.
  * @param {string} value
  * @returns {[number, number, number] | null}
  */
 export function parseColor(value) {
-  const text = String(value).trim().toLowerCase();
-  const hex = HEX_COLOR.exec(text);
-  if (hex) {
-    const digits = hex[1].length === 3 ? [...hex[1]].map((d) => d + d).join('') : hex[1];
-    const alpha = digits.length === 8 ? parseInt(digits.slice(6, 8), 16) : 255;
-    return alpha === 255 ? [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16)) : null;
-  }
-  const rgb = RGB_COLOR.exec(text);
-  if (rgb && (rgb[4] === undefined || Number(rgb[4]) === 1)) {
-    const channels = [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
-    return channels.every((channel) => channel <= 255) ? channels : null;
-  }
-  return null;
+  const rgba = parseRgba(value);
+  return rgba && rgba[3] === 1 ? rgba.slice(0, 3) : null;
 }
+
+/** [r, g, b] (0-255) → « #rrggbb ». */
+export const toHex = (rgb) => `#${rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 
 function channel(value) {
   const c = value / 255;

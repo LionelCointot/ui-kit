@@ -18,11 +18,11 @@ if (!engine) { console.error(`KO moteur inconnu (--browser ${ENGINES.join('|')})
 /** Moteur absent du poste (Playwright : « Executable doesn't exist »), seule erreur qui vaut « non lancé ». */
 export const isMissingEngine = (e) => /Executable doesn't exist/.test(String(e?.message));
 
-/** Lance le moteur choisi : le Chromium de Playwright, sans canal (même version partout). Une autre erreur est retentée une fois puis sort KO. `orThrow` : un moteur absent lève l'erreur au lieu de sortir (tests `node --test` qui se sautent). */
+/** Lance le moteur choisi : le Chromium de Playwright, sans canal (même version partout) ; QA_CHROMIUM=<exécutable> prend sa place sur un poste où Playwright ne trouve pas le sien. Une autre erreur est retentée une fois puis sort KO. `orThrow` : un moteur absent lève l'erreur au lieu de sortir (tests `node --test` qui se sautent). */
 export async function launch(options = {}, { orThrow = false } = {}) {
   const type = pw[engine];
   for (let attempt = 1; ; attempt++) {
-    try { return await type.launch(options); } catch (e) {
+    try { return await type.launch(engine === 'chromium' && process.env.QA_CHROMIUM ? { executablePath: process.env.QA_CHROMIUM, ...options } : options); } catch (e) {
       if (isMissingEngine(e) && orThrow) throw e;
       if (isMissingEngine(e)) { console.log(`non lancé : ${engine} absent de ce poste (${String(e.message).split('\n')[0]})`); process.exit(NOT_RUN); }
       if (attempt === 2) { console.log(`KO lancement de ${engine} impossible : ${String(e.message).split('\n')[0]}`); process.exit(1); }

@@ -1,6 +1,7 @@
 import { applicationConfig, type Preview } from '@storybook/angular-vite';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideLcUiKit } from '@lionelcointot/ui-angular';
 import { preferredTheme, darkTheme } from './brand';
 import { DocsPage } from './docs-page';
 import { snippetDecorator, transformSnippet } from './code-snippet-docs';
@@ -31,7 +32,7 @@ const preview: Preview = {
   decorators: [
     snippetDecorator,
     // Route attrape-tout : l'URL de l'iframe (`iframe.html`) et les liens des démos ne lèvent pas NG04002.
-    applicationConfig({ providers: [provideZonelessChangeDetection(), provideRouter([{ path: '**', children: [] }])] }),
+    applicationConfig({ providers: [provideZonelessChangeDetection(), provideLcUiKit(), provideRouter([{ path: '**', children: [] }])] }),
     (story, context) => {
       const theme = (context.globals['theme'] as string) || 'default';
       document.documentElement.setAttribute('data-theme', theme);

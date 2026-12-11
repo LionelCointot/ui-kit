@@ -128,7 +128,7 @@ components:
 
 **Creative North Star : « L'outil posé »**
 
-Un outil de travail calme : papier chaud et neutre, encre presque noire, un seul bleu pour ce qui est actionnable, des filets fins plutôt que des ombres. L'écran aide à décider ou à surveiller ; il ne cherche pas à alarmer, et son mouvement, soigné et expressif, rend chaque geste agréable sans jamais porter l'information. La couleur saturée est réservée au sens (statut, série, élément actif).
+Un outil de travail calme : papier chaud et neutre (direction par défaut ; le verre est une variante de thème), encre presque noire, un seul bleu pour ce qui est actionnable, des filets fins plutôt que des ombres. L'écran aide à décider ou à surveiller ; il ne cherche pas à alarmer, et son mouvement, soigné et expressif, rend chaque geste agréable sans jamais porter l'information. La couleur saturée est réservée au sens (statut, série, élément actif).
 
 Surface **Operate** : l'utilisateur règle, lit, compare. L'ambition se mesure en cohérence : une même action a toujours la même icône, le même style et le même nom, d'une application à l'autre.
 
@@ -137,6 +137,7 @@ Surface **Operate** : l'utilisateur règle, lit, compare. L'ambition se mesure e
 - Profondeur tonale d'abord ; ombres réservées aux couches (menus, tiroirs, dialogues).
 - Aucune information portée par la couleur seule : icône et mot toujours.
 - Cibles tactiles de 44 px, focus visible partout (2 px, décalage 2 px).
+- **Le contour de focus ne s'affiche qu'au clavier**, jamais après un clic ou un appui du doigt, même quand le code remet le focus (fermeture d'une feuille, d'un menu, d'une fenêtre : le focus revient au déclencheur, sans contour) ; il suit la forme de l'élément (bouton rond, contour rond). `provideLcUiKit()` pose `data-lc-modality` sur `<html>` (`keyboard`, `mouse`, `touch`) et la feuille globale retire les contours sauf au clavier ; un champ de texte (cadres de champ, boîte de saisie de message compris) garde le sien à la souris, pour voir quel champ est actif, mais n'en a pas au doigt : le curseur et le clavier du téléphone suffisent (Messages d'iOS), y compris pendant la frappe, car le clavier à l'écran ne repasse pas en « clavier » (seuls Tab et Échap le font). L'état invalide (bordure) reste visible. Sans l'attribut, `:focus-visible` du navigateur décide seul. Jamais de contour sur `:focus` seul.
 - Un seul jeu d'icônes (Lucide, registre `lc-icon`) ; un seul vocabulaire d'actions (voir « Actions et icônes »).
 
 ## Colors
@@ -172,6 +173,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 - **Display** (600, 1,875 rem, 1,25) : valeur de KPI (`lc-kpi-card`), chiffres proportionnels.
 - **Headline** (600, 1,5 rem, 1,25) : `<h1>` de `lc-page`, un par écran.
 - **Title** (600, 1,125 rem, 1,25) : titres de carte (`lc-card-header`) et de section.
+- Le titre du `lcPageHeader` en en-tête compact prend le rôle Title (1,125 rem, `sys.font.size.lg`), celui des titres de carte : il n'est jamais plus petit qu'un titre de carte, sans jeton à régler.
 - **Body** (400, 1 rem, 1,5) : texte courant et champs ; mesure ≤ 75 ch.
 - **Label** (500, 0,875 rem, 1,5) : libellés de champs, aides, légendes ; `xs` (0,75 rem) pour badges et axes, jamais en dessous.
 - Chiffres **tabulaires** (`font-numeric-tabular`) dans tableaux, axes et champs numériques ; proportionnels dans les phrases et les KPI.
@@ -181,7 +183,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 
 ## Layout
 
-Espacement sur base 4 px (`space-1` à `space-16`), gouttière 16 px. Cibles ≥ 44 px (`control-height-md` ; `small` 36 px garde une zone cliquable de 44 px par pseudo-élément, `large` 52 px). Grille `lc-grid` (colonnes par point de rupture), `lc-stack` pour les rangées d'actions (`gap` `space-2`). Coque `lc-app-shell` : navigation 16 rem (4,5 rem repliée), tiroir sous 1024 px. Vérifier à 360, 768 et 1280 px, sans défilement horizontal de page.
+**Grille d'espacement** (spec `docs/specs/2026-12-grille-d-espacement.md`, décision de l'utilisateur du 2026-12-09) : une seule échelle, 0, 4, 8, 16, 24, 32, 48, 64 px (`space-0`, `-1`, `-2`, `-4`, `-6`, `-8`, `-12`, `-16`), et rien d'autre : ni 12, ni 20, ni 40, ni une valeur en dur. Trois rôles d'abord : `space-tight` (8) entre éléments d'un même groupe, `space-default` (16) entre groupes et à l'intérieur d'un contrôle ou d'une carte, `space-section` (32) entre sections ; le reste de l'échelle seulement quand aucun rôle ne convient (4 pour un écart minime, 24 pour une grande carte, 48 et 64 pour les marges de page). Une taille (largeur, hauteur, diamètre) n'est pas un écart : elle garde sa valeur et n'emprunte pas un jeton d'espacement. Contrôle : `npx lc-tokens spacing <dossier>` échoue sur tout écart hors échelle et propose le cran (12 → 8 ou 16, 20 → 16 ou 24, 40 → 32 ou 48) ; dans le kit, `tools/qa/espacements.static.test.mjs`. Gouttière 16 px. Cibles ≥ 44 px (`control-height-md` ; `small` 36 px garde une zone cliquable de 44 px par pseudo-élément, `large` 52 px). Grille `lc-grid` (colonnes par point de rupture), `lc-stack` pour les rangées d'actions (`gap` `space-tight`). Coque `lc-app-shell` : navigation 16 rem (4,5 rem repliée), tiroir sous 1024 px. Vérifier à 360, 768 et 1280 px, sans défilement horizontal de page.
 
 ## Elevation & Depth
 
@@ -193,11 +195,14 @@ Hybride, **tonal d'abord** : `background` < `surface` < `surface-raised` + filet
 - **Dialogue** (`shadow-4`).
 
 ### Named Rules
-**La règle du plat au repos.** Une ombre signale une couche, jamais une décoration ; aucune ombre colorée, aucun flou d'arrière-plan.
+**La règle du plat au repos.** Une ombre signale une couche, jamais une décoration ; aucune ombre colorée. Le kit est plat par défaut : aucun flou d'arrière-plan, aucun dégradé. Un thème peut déclarer une matière (verre) pour le cadre, les contenus ou les couches, à condition de passer le contrôle de contraste ; champs, pastilles, filets, anneau de focus et en-têtes collants restent pleins, et tout redevient plein sur demande de la personne.
 
 ## Shapes
 
 `md` (8 px) boutons et champs ; `lg` (12 px) cartes, KPI, dialogues ; `sm` (4 px) badges et marques ; `full` pastilles et poignées. Bordure 1 px (`border-width-thin`), 2 px pour l'anneau de focus et la sélection (`thick`). Icônes Lucide 24 × 24, trait 2, `currentColor`, tailles 16 / 20 / 24 px (`--lc-sys-icon-size-sm|md|lg`).
+
+### Named Rules
+**La règle des coins concentriques.** Une boîte dans une autre a pour rayon celui de la boîte qui la contient moins l'écart qui les sépare (cadre plus marge), jamais négatif : pastille de la barre d'onglets, boîte de saisie dans son pied flottant, anneau de focus, bouton rond dans le coin d'une boîte. Un élément qui grandit (zone de saisie sur plusieurs lignes) borne son rayon à la moitié de sa hauteur sur une ligne : pilule sur une ligne, coins constants ensuite, boutons du bas dans le coin. Un thème qui demande un rayon « plein » (`9999px`) reçoit cette borne. Un élément qui touche le bord de l'écran compte la zone sûre une seule fois ; l'écart au-dessus d'elle se règle par un jeton (`message-thread.foot-offset`, `tabbar.offset`), et la part de la zone sûre qu'il peut recouvrir par un seul jeton système, `sys.safe-area.overlap` (défaut 0). Les rayons intérieurs (éléments de menu, pastille de la barre d'onglets) se calculent, sans jeton : on règle le rayon du contenant (`menu.radius`, `tabbar.radius`).
 
 ## Components
 
@@ -215,7 +220,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 `lc-card` (surface relevée, filet, 12 px) ; `lc-card-header` avec `[lcCardActions]` pour les actions de l'objet ; `lc-page` avec `[lcPageActions]` pour les actions de page et `[lcPageToolbar]` pour la barre d'outils.
 
 ### Champs
-`lc-form-field` (libellé au-dessus, aide et erreur dessous avec icône) ; contrôles de `forms`. Bordure `border-strong`, hauteur 44 px.
+`lc-form-field` (libellé au-dessus, aide et erreur dessous avec icône) ; contrôles de `forms`. Bordure `border-strong`, hauteur 44 px. Dans l'en-tête de `lc-app-shell` en couleurs locales, le texte grisé d'un `lcInput` prend le texte discret de l'en-tête (`header-color-muted`, déjà contrôlé à 4,5 par `lc-tokens check`), pas le texte très discret de la page.
 
 ### Dialogues et menus
 `lc-dialog` (via `LcDialogService.open`) : titre, contenu, pied d'actions (`[lcDialogActions]`, action principale à droite). `LcDialogService.confirm({ destructive: true })` (actions à fort impact seulement) : `role="alertdialog"`, bouton **Annuler** (outline neutre) à gauche et reçoit le focus initial, bouton de confirmation (`error` si destructif) à droite, pas de croix. `lc-menu` + `button[lcMenuItem]` (`icon`, `destructive`, `lc-divider`).
@@ -233,10 +238,11 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 
 ### Don't:
 - **Don't** utiliser deux icônes pour la même action, ni la même icône pour deux actions sans texte visible.
-- **Don't** utiliser `themeColor="error"` ailleurs que sur le bouton de confirmation d'une action à fort impact, ni un second accent, un dégradé, une ombre décorative.
+- **Don't** utiliser `themeColor="error"` ailleurs que sur le bouton de confirmation d'une action à fort impact, ni un second accent, un dégradé, une ombre décorative (hors thème qui déclare une matière).
 - **Don't** laisser un bouton icône sans nom accessible ; un bouton désactivé sans raison lisible.
 - **Don't** écrire de couleur, taille ou durée en dur ; ne pas utiliser `innerHTML` pour des contenus non fiables.
 - **Don't** écrire de durée ni de courbe de mouvement en dur : elles viennent des rôles `--lc-sys-duration-*` et `--lc-sys-easing-*`. Le mouvement n'ajoute jamais d'information, il montre d'où vient et où va un élément ; avec `prefers-reduced-motion`, aucune animation.
+- **Texte coupé qui défile** (`lcTruncate`, titre de `lcPageHeader`) : vitesse constante, jamais de retour instantané. Trois modes : `once` (aller puis retour sans pause au bout), `back-and-forth` (pause au bout ; défaut du titre), `loop` (continu, un clic ou un toucher l'arrête et le relance ; défaut de `lcTruncate`). Réglage par le thème (`sys.text-scroll.*`, `page-header.title-scroll-*`, `truncate.*` : mode, vitesse en px/s, pause ; défauts 40 px/s et 1,5 s) ou par l'élément (`[lcTruncate]="{ mode: 'once' }"`). Déclencheur de `lcTruncate` (`truncate.trigger`, ou `{ trigger }`) : `hover` (survol et focus, défaut) ou `visible` (défile tant que le texte est visible à l'écran, sans pointeur : cartes d'une liste sur téléphone). Mouvement réduit : rien ne bouge.
 - **Don't** animer `lc-badge [status]`, `lc-tooltip`, le survol d'une ligne ou la sélection d'une date : ils changent d'un coup, exprès, pour ne pas distraire d'une information importante.
 - **Exception** : le point « live » (`.lc-pulse`) boucle sans fin : il est décoratif, jamais seul porteur d'information, et le mouvement réduit l'arrête (WCAG 2.2.2).
 

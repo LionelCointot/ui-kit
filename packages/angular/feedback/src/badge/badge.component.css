@@ -27,7 +27,7 @@
 }
 
 :host(.lc-badge--large) {
-  padding-inline: var(--lc-sys-space-3);
+  padding-inline: var(--lc-sys-space-4);
   font-size: var(--lc-sys-font-size-sm);
 }
 
@@ -137,14 +137,13 @@
   --_border: var(--lc-sys-color-highlight);
 }
 
-/* Mode `status` : icône et libellé, couleurs de conteneur par rôle ; le libellé passe à la ligne. */
+/* Mode `status` : icône et libellé, couleurs de conteneur par rôle ; le libellé reste sur une ligne (points de suspension si la place manque). */
 :host(.lc-badge--status) {
   --_bg: var(--lc-badge-status-neutral-bg, var(--lc-sys-color-surface-sunken));
   --_fg: var(--lc-badge-status-neutral-fg, var(--lc-sys-color-on-surface));
 
   padding-block: var(--lc-sys-space-1);
   font-size: var(--lc-badge-status-font-size, var(--lc-sys-font-size-sm));
-  white-space: normal;
 }
 
 :host(.lc-badge--status.lc-badge--small) {
@@ -188,8 +187,9 @@
 
 .lc-badge__label {
   min-width: 0;
-  /* Passe à la ligne : le texte entier reste lisible au clavier et au toucher. */
-  overflow-wrap: anywhere;
+  /* Une ligne, jamais deux : un rayon plein sur deux lignes devient un ovale. Le texte entier reste dans le DOM (lecteur d'écran). */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (forced-colors: active) {

@@ -279,16 +279,8 @@
         "$value": "{ref.space.2}",
         "$type": "dimension"
       },
-      "3": {
-        "$value": "{ref.space.3}",
-        "$type": "dimension"
-      },
       "4": {
         "$value": "{ref.space.4}",
-        "$type": "dimension"
-      },
-      "5": {
-        "$value": "{ref.space.5}",
         "$type": "dimension"
       },
       "6": {
@@ -299,16 +291,24 @@
         "$value": "{ref.space.8}",
         "$type": "dimension"
       },
-      "10": {
-        "$value": "{ref.space.10}",
-        "$type": "dimension"
-      },
       "12": {
         "$value": "{ref.space.12}",
         "$type": "dimension"
       },
       "16": {
         "$value": "{ref.space.16}",
+        "$type": "dimension"
+      },
+      "tight": {
+        "$value": "{sys.space.2}",
+        "$type": "dimension"
+      },
+      "default": {
+        "$value": "{sys.space.4}",
+        "$type": "dimension"
+      },
+      "section": {
+        "$value": "{sys.space.8}",
         "$type": "dimension"
       }
     },
@@ -333,6 +333,10 @@
         "$value": "{ref.radius.xl}",
         "$type": "dimension"
       },
+      "2xl": {
+        "$value": "{ref.radius.2xl}",
+        "$type": "dimension"
+      },
       "full": {
         "$value": "{ref.radius.full}",
         "$type": "dimension"
@@ -352,6 +356,13 @@
           "$value": "52px",
           "$type": "dimension"
         }
+      }
+    },
+    "safe-area": {
+      "overlap": {
+        "$value": "0px",
+        "$type": "dimension",
+        "$description": "Part de la zone sûre du bas (barre d'accueil de l'iPhone) que les éléments posés au bord bas, barre d'onglets et pied flottant du fil, peuvent recouvrir ; 0 : ils remontent de toute la zone sûre. Lue par --lc-sys-safe-bottom."
       }
     },
     "shadow": {
@@ -462,6 +473,23 @@
       "stack": {
         "$value": "{ref.easing.stack}",
         "$type": "cubicBezier"
+      }
+    },
+    "text-scroll": {
+      "mode": {
+        "$value": "back-and-forth",
+        "$type": "textScrollMode",
+        "$description": "Default scroll of a cut text: once (there, then back without a pause at the end), back-and-forth (pause at the end, back, stop) or loop (continuous, a click stops it)."
+      },
+      "speed": {
+        "$value": "40",
+        "$type": "number",
+        "$description": "Constant scroll speed of a cut text, in pixels per second (unitless number)."
+      },
+      "pause": {
+        "$value": "1500ms",
+        "$type": "duration",
+        "$description": "Length of each pause of a cut text scroll (start, end, before a new loop)."
       }
     },
     "z": {
@@ -833,6 +861,197 @@
         "$value": "0.25",
         "$type": "number",
         "$description": "Share of the cycle spent at rest between two passes (unitless, 0 to 1)."
+      }
+    },
+    "material": {
+      "chrome": {
+        "header-fill": {
+          "$value": "{sys.color.surface-raised}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "bar-fill": {
+          "$value": "{sys.color.surface}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "backdrop",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": {
+                "blur": 1,
+                "saturate": 1,
+                "brightness": 0.9
+              },
+              "max": {
+                "blur": 40,
+                "saturate": 2,
+                "brightness": 1.1
+              }
+            }
+          }
+        },
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge": {
+          "$value": "transparent",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      },
+      "content": {
+        "fill": {
+          "$value": "{sys.color.surface-raised}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "backdrop",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": {
+                "blur": 1,
+                "saturate": 1,
+                "brightness": 0.9
+              },
+              "max": {
+                "blur": 40,
+                "saturate": 2,
+                "brightness": 1.1
+              }
+            }
+          }
+        },
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge": {
+          "$value": "transparent",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      },
+      "layer": {
+        "fill": {
+          "$value": "{sys.color.surface-raised}",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": 0.15
+            }
+          }
+        },
+        "backdrop": {
+          "$value": "none",
+          "$type": "backdrop",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true,
+              "min": {
+                "blur": 1,
+                "saturate": 1,
+                "brightness": 0.9
+              },
+              "max": {
+                "blur": 40,
+                "saturate": 2,
+                "brightness": 1.1
+              }
+            }
+          }
+        },
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge": {
+          "$value": "transparent",
+          "$type": "color",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        },
+        "edge-border": {
+          "$value": "transparent",
+          "$type": "color",
+          "$description": "Full outline of the layer surfaces (dialog, sheet, menus); transparent keeps their ordinary border.",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      },
+      "action": {
+        "fill-image": {
+          "$value": "none",
+          "$type": "gradient",
+          "$extensions": {
+            "lc": {
+              "emitWhenSet": true
+            }
+          }
+        }
+      }
+    },
+    "decor": {
+      "background-image": {
+        "$value": "none",
+        "$type": "gradient",
+        "$extensions": {
+          "lc": {
+            "emitWhenSet": true
+          }
+        }
       }
     }
   }

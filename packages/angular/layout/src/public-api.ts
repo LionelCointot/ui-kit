@@ -11,6 +11,7 @@ export { LcCardLinkDirective } from './card/card-link.directive';
 export * from './divider/divider.component';
 export * from './page/page.component';
 export * from './app-shell/app-shell.component';
+export * from './app-shell/shell-search.component';
 export * from './disclosure/disclosure.component';
 export { LcPageAsideDirective, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from './page-header/page-header.directive';
 export * from './page-transitions/page-nav.service';

@@ -1,0 +1,70 @@
+{
+  "sys": {
+    "color": {
+      "background": {
+        "$value": "#0f141a",
+        "$type": "color"
+      }
+    },
+    "material": {
+      "chrome": {
+        "header-fill": {
+          "$value": "rgba(20, 32, 46, 0.7)",
+          "$type": "color"
+        },
+        "bar-fill": {
+          "$value": "rgba(24, 32, 42, 0.72)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(18px) saturate(1.5)",
+          "$type": "backdrop"
+        },
+        "edge": {
+          "$value": "rgba(255, 255, 255, 0.18)",
+          "$type": "color"
+        }
+      },
+      "content": {
+        "fill": {
+          "$value": "rgba(30, 40, 52, 0.62)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(8px)",
+          "$type": "backdrop"
+        }
+      },
+      "layer": {
+        "fill": {
+          "$value": "rgba(30, 40, 52, 0.78)",
+          "$type": "color"
+        },
+        "backdrop": {
+          "$value": "blur(18px) saturate(1.5)",
+          "$type": "backdrop"
+        },
+        "edge": {
+          "$value": "rgba(255, 255, 255, 0.18)",
+          "$type": "color"
+        }
+      }
+    },
+    "decor": {
+      "background-image": {
+        "$value": "radial-gradient(circle at 10% 10%, #1f3347 0%, rgba(31, 51, 71, 0) 60%), radial-gradient(circle at 90% 10%, #3a3023 0%, rgba(58, 48, 35, 0) 60%), radial-gradient(circle at 50% 100%, #1f3328 0%, rgba(31, 51, 40, 0) 60%), radial-gradient(circle at 100% 100%, #2a3f55 0%, rgba(42, 63, 85, 0) 60%)",
+        "$type": "gradient"
+      }
+    }
+  },
+  "shell": {
+    "header-color": {
+      "$value": "#ffffff",
+      "$type": "color"
+    },
+    "content-background": {
+      "$value": "rgba(0, 0, 0, 0)",
+      "$type": "color"
+    }
+  }
+}

@@ -92,7 +92,7 @@ class ConversationThreadDemoComponent {
   protected readonly messages = CONVERSATION;
 }
 
-/** The thread above a message composer: the composer is projected with `lcThreadComposer`, sending appends a message. */
+/** The thread above a message composer: the composer is projected with `lcThreadComposer` and sits in the thread frame as its footer (same rounded corners and material, a thin rule above); sending appends a message. */
 @Component({
   selector: 'lc-thread-with-composer-demo',
   imports: [LcMessageThreadComponent, LcMessageComposerComponent],
@@ -116,6 +116,32 @@ class ThreadWithComposerDemoComponent {
 }
 
 /**
+ * No card around the conversation (phone-messaging look), by variables only: the app (or its theme) sets the frame tokens on a container,
+ * and `floatingComposer` makes the composer float at the bottom in the bars' glass while the messages pass under it.
+ */
+@Component({
+  selector: 'lc-unframed-thread-demo',
+  imports: [LcMessageThreadComponent, LcMessageComposerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="height:28rem;display:flex;flex-direction:column;--lc-message-thread-background:transparent;--lc-message-thread-backdrop:none;--lc-message-thread-layers:none;--lc-message-thread-border-width:0;--lc-message-thread-radius:0;--lc-message-thread-foot-border-width:0">
+      <lc-message-thread [messages]="messages()" [floatingComposer]="true" [pageSize]="50">
+        <lc-message-composer lcThreadComposer ariaLabel="Votre message" placeholder="Écrivez votre message…" [attachments]="false" [(value)]="text" (send)="post($event.text)" />
+      </lc-message-thread>
+    </div>
+  `,
+})
+class UnframedThreadDemoComponent {
+  protected readonly messages = signal<LcThreadMessage[]>(LONG);
+  protected readonly text = signal('');
+
+  protected post(text: string): void {
+    this.messages.update((list) => [...list, mine(`u${list.length}`, 0, text)]);
+    this.text.set('');
+  }
+}
+
+/**
  * Conversation thread: bubbles grouped by author (name and time once per group), day separators, centered system lines, attachment thumbnails
  * and safe `http(s)` links. Only `messages` is required, oldest first; the thread fills its container (it scrolls inside when the parent limits its height).
  * An arriving message springs in from its outer corner; older messages are revealed while scrolling up.
@@ -125,7 +151,7 @@ class ThreadWithComposerDemoComponent {
 const meta: Meta<LcMessageThreadComponent> = {
   title: 'Feedback/Message thread',
   component: LcMessageThreadComponent,
-  decorators: [moduleMetadata({ imports: [LcMessageThreadComponent, LcMessageComposerComponent, LcButtonComponent, StoryMotionNoticeComponent, InternalNoteThreadDemoComponent, ThreadWithComposerDemoComponent, ConversationThreadDemoComponent] })],
+  decorators: [moduleMetadata({ imports: [LcMessageThreadComponent, LcMessageComposerComponent, LcButtonComponent, StoryMotionNoticeComponent, InternalNoteThreadDemoComponent, ThreadWithComposerDemoComponent, UnframedThreadDemoComponent, ConversationThreadDemoComponent] })],
   args: { showAvatars: true, pageSize: 10, ariaLabel: 'Échanges' },
   argTypes: { pageSize: { control: 'number' }, messages: { control: false }, attachmentOpen: { action: 'attachmentOpen' } },
 };
@@ -177,7 +203,19 @@ export const WithComposer: Story = {
   render: () => ({ template: `<lc-thread-with-composer-demo />` }),
 };
 
-const ANIMATION_CODE = `import { Component, signal } from '@angular/core';
+/** Without a frame, by variables (`--lc-message-thread-background`, `-backdrop`, `-layers`, `-border-width`, `-radius`, `-foot-border-width`), and a floating composer (`[floatingComposer]="true"`): scroll to see the messages pass under it. Under a glass theme the composer is glass; otherwise it is solid. */
+export const Unframed: Story = {
+  parameters: fixedExample,
+  render: () => ({ template: `<lc-unframed-thread-demo />` }),
+};
+
+/** Without a panel behind the floating composer: foot background, blur and edge off, foot padding 0 (`--lc-message-thread-foot-*`), a soft shadow and a translucent fill on the composer (`--lc-message-composer-shadow`, `-background`, `-radius`). Only the composer's own border remains. */
+export const UnframedNoPanel: Story = {
+  parameters: fixedExample,
+  render: () => ({ template: `<lc-unframed-thread-demo style="--lc-message-thread-foot-background:transparent;--lc-message-thread-foot-backdrop:none;--lc-message-thread-foot-layers:none;--lc-message-thread-foot-padding:0;--lc-message-composer-radius:var(--lc-sys-radius-full);--lc-message-composer-shadow:var(--lc-sys-shadow-3)" />` }),
+};
+
+const ANIMATION_CODE =`import { Component, signal } from '@angular/core';
 import { LcMessageThreadComponent, type LcThreadMessage } from '@lionelcointot/ui-angular/feedback';
 
 @Component({

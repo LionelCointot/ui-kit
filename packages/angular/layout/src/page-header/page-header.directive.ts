@@ -1,4 +1,5 @@
 import { DestroyRef, Directive, ElementRef, OnDestroy, OnInit, TemplateRef, effect, inject, input } from '@angular/core';
+import type { LcTextScrollSettings } from '@lionelcointot/ui-angular';
 import { LcMarquee } from './marquee';
 import { LcPageHeaderRegistry } from './page-header.registry';
 
@@ -58,16 +59,18 @@ export class LcPageAsideDirective implements OnInit, OnDestroy {
 }
 
 /**
- * Titre de l'en-tête de page : centré, sur une ligne ; trop long, il défile une fois puis s'arrête avec « … » (un clic ou un toucher le relance). À poser sur le `h1`.
+ * Titre de l'en-tête de page : centré, sur une ligne ; trop long, il défile (aller-retour par défaut, réglable : mode, vitesse, pause) puis s'arrête avec « … » (un clic ou un toucher le relance). À poser sur le `h1`.
  * Le défilement ne se relance pas au clavier ; le nom accessible reste le texte complet.
  * shortcut: titre en texte seulement (le contenu est déplacé dans un span), à lever si un consommateur veut du contenu dynamique.
  */
 @Directive({
   selector: '[lcPageHeaderTitle]',
-  host: { class: 'lc-page-header__title lc-marquee', tabindex: '-1', '(click)': 'marquee.start()', '(animationend)': 'marquee.end($event)' },
+  host: { class: 'lc-page-header__title lc-marquee', tabindex: '-1', '(click)': 'marquee.activate()' },
 })
 export class LcPageHeaderTitleDirective {
-  protected readonly marquee = new LcMarquee(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, inject(DestroyRef));
+  /** Réglages de ce titre (`mode`, `speed`, `pause`) : `<h1 [lcPageHeaderTitle]="{ mode: 'loop' }">` ; une entrée absente prend le thème (`page-header.title-scroll-*`). */
+  readonly lcPageHeaderTitle = input<LcTextScrollSettings | ''>('');
+  protected readonly marquee = new LcMarquee(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, inject(DestroyRef), () => this.lcPageHeaderTitle() || {});
 }
 
 /** Sous-titre de l'en-tête de page : sous le titre, centré. */

@@ -3,6 +3,7 @@ import { cssVarOf } from './paths.js';
 import { baseValuesByName, motionByPath, schemaByPath } from './model.js';
 import { isSafeCssValue } from './values.js';
 import { validateTheme } from './validate.js';
+import { materialCss } from './material.js';
 
 function assertValid(definition, options) {
   const { valid, errors } = validateTheme(definition, options);
@@ -38,9 +39,12 @@ export function resolveTheme(definition) {
  */
 export function renderThemeCss(definition) {
   assertValid(definition);
-  const lines = Object.entries(resolveTheme(definition)).map(([cssVar, value]) => {
+  const resolved = resolveTheme(definition);
+  const lines = Object.entries(resolved).map(([cssVar, value]) => {
     if (!isSafeCssValue(value)) throw new Error(`Valeur refusée pour ${cssVar}.`);
     return `  ${cssVar}: ${value};`;
   });
-  return `[data-theme="${definition.name}"] {\n${lines.join('\n')}\n}\n`;
+  const selector = `[data-theme="${definition.name}"]`;
+  const material = materialCss(definition.overrides, resolved['--lc-sys-color-background'], selector);
+  return `${selector} {\n${[...lines, ...material.lines].join('\n')}\n}\n${material.after}`;
 }

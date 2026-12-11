@@ -55,7 +55,7 @@ export const Gallery: Story = {
       visible: (filter: string) => ALL_NAMES.filter((name) => name.includes((filter ?? '').trim().toLowerCase())),
     },
     template: `
-      <p style="margin:0 0 var(--lc-sys-space-3)">{{ visible(filter).length }} / ${ALL_NAMES.length} icônes</p>
+      <p style="margin:0 0 var(--lc-sys-space-default)">{{ visible(filter).length }} / ${ALL_NAMES.length} icônes</p>
       <ul style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-4);margin:0;padding:0;list-style:none">
         @for (name of visible(filter); track name) {
           <li style="display:grid;justify-items:center;gap:var(--lc-sys-space-2);width:120px">
@@ -101,8 +101,8 @@ export const ByFamily: Story = {
     props: { groups: BY_FAMILY, labels: LC_LABELS_FR.iconCatalog.icons },
     template: `
       @for (group of groups; track group.title) {
-        <section style="margin-block-end:var(--lc-sys-space-5)">
-          <h3 style="margin:0 0 var(--lc-sys-space-3)">{{ group.title }}</h3>
+        <section style="margin-block-end:var(--lc-sys-space-default)">
+          <h3 style="margin:0 0 var(--lc-sys-space-default)">{{ group.title }}</h3>
           <ul style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-4);margin:0;padding:0;list-style:none">
             @for (name of group.names; track name) {
               <li style="display:grid;justify-items:center;gap:var(--lc-sys-space-2);width:120px;text-align:center">

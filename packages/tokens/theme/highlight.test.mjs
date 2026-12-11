@@ -73,7 +73,7 @@ test('CA-K2.1 : lc-tokens check refuse une paire highlight insuffisante (code 1,
   withThemeFile(dtcg, (file) => {
     const { status, stderr, stdout } = runCli(['check', '--theme', file]);
     assert.equal(status, 1);
-    assert.match(stderr, /Contraste insuffisant : sys\.color\.on-highlight \(#9085e9\) sur sys\.color\.highlight/);
+    assert.match(stderr, /contrast-insufficient : sys\.color\.on-highlight \(#9085e9\) sur sys\.color\.highlight/);
     assert.match(stdout, /KO\s+[\d.]+:1 \(min 4\.5\) sys\.color\.on-highlight \/ sys\.color\.highlight/);
   });
 });

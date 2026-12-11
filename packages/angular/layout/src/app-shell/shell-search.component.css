@@ -1,0 +1,86 @@
+/* Ordinateur : le champ reste dans la barre, la loupe et l'annulation n'existent pas. */
+:host {
+  display: block;
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  max-inline-size: 28rem;
+}
+
+.lc-shell-search__toggle,
+.lc-shell-search__cancel {
+  display: none;
+}
+
+/* Téléphone : la loupe seule dans la barre ; ouvert, le champ (posé sur la barre, hors du flux : la barre garde sa hauteur) se dévoile depuis la loupe.
+   `clip-path` et `opacity` seulement : le texte n'est jamais déformé. Durées et courbes du kit ; « réduire les animations » est coupé par la règle globale de base.css. */
+@media (max-width: 767.98px) {
+  :host {
+    --_cancel-width: 5rem;
+    --_bleed: var(--lc-sys-space-4);
+    --_bleed-neg: calc(-1 * var(--_bleed));
+    display: flex;
+    flex: none;
+    max-inline-size: none;
+  }
+
+  .lc-shell-search__toggle {
+    display: inline-flex;
+    inline-size: var(--lc-sys-control-height-md);
+    min-inline-size: 0;
+    padding-inline: 0;
+  }
+
+  /* La loupe s'efface comme le reste de la barre (`ui-angular.css`) ; la propriété `transition` s'écrase : on y reprend la liste d'un `lcButton`. */
+  .lc-shell-search__toggle {
+    transition: opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance), var(--lc-button-transition);
+  }
+
+  :host(.lc-shell-search--open) .lc-shell-search__toggle {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility var(--lc-sys-duration-exit) linear;
+  }
+
+  .lc-shell-search__field,
+  .lc-shell-search__cancel {
+    position: absolute;
+    /* Hypothèse : la barre de `lc-app-shell` a un remplissage vertical de `space-2` (`.lc-shell__header`) ; le champ et Annuler s'y posent au bord haut du contenu. */
+    inset-block-start: var(--lc-sys-space-2);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit),
+      clip-path var(--lc-sys-duration-exit) var(--lc-sys-easing-exit),
+      visibility var(--lc-sys-duration-exit) linear;
+  }
+
+  /* Fermé : une fente à la position de la loupe ; la marge négative laisse passer l'anneau de focus une fois ouvert. */
+  .lc-shell-search__field {
+    inset-inline: var(--lc-sys-space-4) calc(var(--lc-sys-space-4) + var(--_cancel-width));
+    clip-path: inset(var(--_bleed-neg) calc(100% - var(--lc-shell-search-origin, 100%)) var(--_bleed-neg) var(--lc-shell-search-origin, 100%));
+  }
+
+  .lc-shell-search__cancel {
+    display: inline-flex;
+    inset-inline: auto var(--lc-sys-space-4);
+    inline-size: var(--_cancel-width);
+    min-inline-size: 0;
+    padding-inline: 0;
+  }
+
+  :host(.lc-shell-search--open) .lc-shell-search__field,
+  :host(.lc-shell-search--open) .lc-shell-search__cancel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance),
+      clip-path var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance);
+  }
+
+  :host(.lc-shell-search--open) .lc-shell-search__field {
+    clip-path: inset(var(--_bleed-neg));
+  }
+}

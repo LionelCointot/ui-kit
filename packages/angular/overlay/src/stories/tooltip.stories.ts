@@ -30,7 +30,7 @@ export const Playground: Story = {
   parameters: { controlsCheck: { openWith: 'button' } },
   render: (args) => ({
     props: args,
-    template: `<div style="display:flex;justify-content:center;padding:96px 16px">
+    template: `<div style="display:flex;justify-content:center;padding:calc(var(--lc-sys-space-8) * 3) var(--lc-sys-space-default)">
       <button lcButton iconOnly fillMode="flat" themeColor="neutral" aria-label="Notifications" [lcTooltip]="lcTooltip" [lcTooltipPosition]="lcTooltipPosition"><lc-icon name="bell" /></button>
     </div>`,
   }),
@@ -41,7 +41,7 @@ export const Positions: Story = {
   parameters: fixedExample,
   render: () => ({
     template: `
-      <div style="display:flex;gap:96px;justify-content:center;padding:96px 16px">
+      <div style="display:flex;gap:calc(var(--lc-sys-space-8) * 3);justify-content:center;padding:calc(var(--lc-sys-space-8) * 3) var(--lc-sys-space-default)">
         ${ICON_BUTTON('above', 'Au-dessus')}${ICON_BUTTON('below', 'En dessous')}${ICON_BUTTON('start', 'Avant', 'inbox')}${ICON_BUTTON('end', 'Après', 'send')}
       </div>`,
   }),
@@ -95,7 +95,7 @@ export const Animation: Story = {
         <lc-story-motion-notice />
         <div data-demo="d50" style="padding:var(--lc-sys-space-6) var(--lc-sys-space-4)">
           <button lcButton fillMode="outline" size="small" (click)="next()">Rejouer</button>
-          <div aria-hidden="true" style="display:flex;align-items:flex-end;gap:var(--lc-sys-space-3);block-size:10rem;margin-block-start:var(--lc-sys-space-8)">
+          <div aria-hidden="true" style="display:flex;align-items:flex-end;gap:var(--lc-sys-space-tight);block-size:10rem;margin-block-start:var(--lc-sys-space-8)">
             @for (bar of bars; track bar.label; let i = $index) {
               <div style="position:relative;flex:1;max-inline-size:3rem;transition:none" [style.block-size]="bar.height"
                 [style.background]="hot() === i ? 'var(--lc-sys-color-on-surface)' : 'var(--lc-sys-color-border-strong)'">

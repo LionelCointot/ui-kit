@@ -24,12 +24,12 @@
 :host(.lc-slider--neutral) { --_fill-color: var(--lc-slider-fill-color, var(--lc-sys-color-neutral)); --_thumb-color: var(--lc-slider-thumb-color, var(--lc-sys-color-neutral)); }
 
 :host(.lc-slider--small) {
-  --_thumb: var(--lc-slider-thumb-size, var(--lc-sys-space-5));
+  --_thumb: var(--lc-slider-thumb-size, var(--lc-sys-icon-size-md));
   font-size: var(--lc-sys-font-size-sm);
 }
 
 :host(.lc-slider--large) {
-  --_track-height: var(--lc-slider-track-height, var(--lc-sys-space-3));
+  --_track-height: var(--lc-slider-track-height, 12px);
   font-size: var(--lc-sys-font-size-lg);
 }
 

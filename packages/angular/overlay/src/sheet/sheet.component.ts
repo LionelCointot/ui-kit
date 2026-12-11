@@ -1,3 +1,4 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LcSheetSample, SHEET_FLICK_WINDOW_MS, sheetShouldDismiss, sheetTranslation } from './sheet-gesture';
@@ -19,6 +20,19 @@ const lockPage = (on: boolean): void => {
   if (on && shownSheets === 1) root.style.setProperty(GUTTER, `${window.innerWidth - root.clientWidth}px`);
   root.toggleAttribute('data-lc-sheet-lock', shownSheets > 0);
   if (shownSheets <= 0) root.style.removeProperty(GUTTER);
+};
+
+/**
+ * Feuilles modales ouvertes, la dernière en tête. Un `<dialog>` modal rend inerte tout ce qui n'est pas en lui : les panneaux CDK (liste d'un combobox, menu),
+ * posés dans le conteneur du `body`, s'afficheraient sans répondre à la souris. Le conteneur d'overlay se range donc dans la feuille ouverte, et revient au `body` à la fermeture.
+ */
+const modalSheets: HTMLDialogElement[] = [];
+const placeOverlayContainer = (container: HTMLElement, dialog: HTMLDialogElement, shown: boolean): void => {
+  const at = modalSheets.indexOf(dialog);
+  if (shown && at < 0) modalSheets.push(dialog);
+  else if (!shown && at >= 0) modalSheets.splice(at, 1);
+  const host = modalSheets.at(-1) ?? document.body;
+  if (container.parentElement !== host) host.append(container);
 };
 
 interface Drag {
@@ -46,7 +60,7 @@ interface Drag {
   selector: 'lc-sheet',
   imports: [LcButtonComponent, LcIconComponent],
   template: `
-    <dialog #dialog class="lc-sheet__dialog" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
+    <dialog #dialog class="lc-sheet__dialog" data-lc-material="layer" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
       <div class="lc-sheet__drag" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerCancel()" (lostpointercapture)="onPointerCancel()">
         <div class="lc-sheet__grip"><span class="lc-sheet__handle" aria-hidden="true"></span></div>
@@ -73,9 +87,11 @@ interface Drag {
 export class LcSheetComponent {
   protected readonly labels = inject(LC_LABELS);
   private readonly injector = inject(Injector);
+  private readonly overlayContainer = inject(OverlayContainer);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private destroyed = false;
+  private shownDialog?: HTMLDialogElement;
   /** Cible du dernier `pointerdown` dans le dialogue : un clic ne ferme que s'il a commencé sur le fond aussi. */
   protected downTarget: EventTarget | null = null;
   /** Le corps défile : il devient un arrêt de tabulation nommé (axe `scrollable-region-focusable`), sinon rien en plus. */
@@ -159,6 +175,8 @@ export class LcSheetComponent {
     if (this.shown === shown) return;
     this.shown = shown;
     lockPage(shown);
+    if (shown) this.shownDialog = this.dialog().nativeElement;
+    if (this.shownDialog) placeOverlayContainer(this.overlayContainer.getContainerElement(), this.shownDialog, shown);
   }
 
   private finish(dialog: HTMLDialogElement): void {

@@ -6,7 +6,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-default);
   min-inline-size: 0;
 }
 
@@ -25,7 +25,7 @@
   position: relative;
 
   /* Marges verticales portées par `__main` (et `__actions` en colonne) : la zone qui glisse remplit la tuile de haut en bas. */
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-default);
   border: var(--lc-sys-border-width-thin) solid var(--lc-list-editor-row-border-color, var(--lc-sys-color-border));
   border-radius: var(--lc-list-editor-row-radius, var(--lc-sys-radius-md));
   background: var(--lc-list-editor-row-background, var(--lc-sys-color-surface-raised));
@@ -40,7 +40,7 @@
   align-self: stretch;
   gap: var(--lc-sys-space-1);
   min-inline-size: 0;
-  padding-block: var(--lc-sys-space-3) var(--lc-sys-space-2);
+  padding-block: var(--lc-sys-space-default) var(--lc-sys-space-tight);
 }
 
 /*
@@ -125,7 +125,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lc-sys-space-1) var(--lc-sys-space-2);
-  padding-block-end: var(--lc-sys-space-3);
+  padding-block-end: var(--lc-sys-space-default);
 }
 
 .lc-list-editor__edit,
@@ -228,12 +228,12 @@
   /* `__main` reste étiré sur toute la hauteur (zone de glisser) ; son contenu est centré, comme les commandes. */
   .lc-list-editor__main {
     justify-content: center;
-    padding-block: var(--lc-sys-space-3);
+    padding-block: var(--lc-sys-space-default);
   }
 
   .lc-list-editor__actions {
     flex: none;
-    padding-block: var(--lc-sys-space-3);
+    padding-block: var(--lc-sys-space-default);
   }
 
   /* Les commandes sont calées à droite : la place de la poignée ne sert plus, elle prendrait de la largeur au texte. */

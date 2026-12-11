@@ -13,7 +13,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-default);
 }
 
 .lc-page__title {
@@ -68,5 +68,5 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
 }

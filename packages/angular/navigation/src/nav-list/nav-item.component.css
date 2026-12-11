@@ -1,9 +1,9 @@
 :host {
   display: flex;
   align-items: center;
-  gap: var(--lc-sys-space-3);
+  gap: var(--lc-sys-space-tight);
   min-height: var(--lc-sys-control-height-md);
-  padding: 0 var(--lc-sys-space-3);
+  padding: 0 var(--lc-sys-space-default);
   border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
   color: var(--lc-sys-color-on-surface);
   font-weight: var(--lc-sys-font-weight-medium);

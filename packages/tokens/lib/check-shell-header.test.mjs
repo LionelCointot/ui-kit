@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { checkTheme, mixToward, validateThemeFile } from './check.mjs';
+import { mixToward } from '../theme/check-theme.js';
+import { checkTheme, validateThemeFile } from './check.mjs';
 
 test('mixToward : interpolation sRGB vers le fond, arrondie au canal', () => {
   assert.equal(mixToward('#ffffff', '#000000', 15), '#d9d9d9'); // 255 × 0,85 = 216,75
@@ -47,4 +48,27 @@ test('texte sur accent seul : contrôlé contre l accent de la page', async () =
 
 test('ni accent ni texte sur accent : pas de ligne', async () => {
   assert.equal(await accentLine({}), undefined);
+});
+
+test('en-tête sombre translucide à texte clair posé par le thème : accepté au CLI (décision 167)', async () => {
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'lc-tokens-hdr-')), 't.tokens.json');
+  writeFileSync(file, JSON.stringify({
+    sys: { color: { 'on-surface': { $value: '#111111' } }, material: { chrome: { 'header-fill': { $value: 'rgba(8, 12, 24, 0.95)' } } } },
+    shell: { 'header-color': { $value: '#ffffff', $type: 'color' } },
+  }));
+  try {
+    const { errors } = await checkTheme('default', file);
+    assert.deepEqual(errors, []);
+  } finally {
+    rmSync(path.dirname(file), { recursive: true, force: true });
+  }
+});
+
+test('shell.content-background : admis en littéral, transparence comprise ; un nom de couleur est refusé', async () => {
+  for (const value of ['rgba(0, 0, 0, 0)', '#eef1f4']) {
+    assert.deepEqual(await withTheme({ 'content-background': value }, (file) => validateThemeFile('default', file)), [], value);
+  }
+  const issues = await withTheme({ 'content-background': 'red' }, (file) => validateThemeFile('default', file));
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].message, /shell\.content-background/);
 });

@@ -80,6 +80,14 @@ const read = (page, selector, properties) => page.evaluate(([selector, propertie
   return Object.fromEntries(properties.map((name) => [name, name.endsWith('Style') ? style[name] : rgba(style[name])]));
 }, [selector, properties]);
 
+/** Couleur calculée du texte grisé (`::placeholder`) d'un champ, normalisée en RGBA 8 bits comme `scopeAt` (le navigateur la rend en `color(srgb …)` après un mélange). */
+const placeholderColor = (page, selector) => page.evaluate((selector) => {
+  const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  context.fillStyle = getComputedStyle(document.querySelector(selector), '::placeholder').color;
+  context.fillRect(0, 0, 1, 1);
+  return [...context.getImageData(0, 0, 1, 1).data].join(',');
+}, selector);
+
 /** Valeurs calculées de CA-1 et CA-2 : hôte, en-tête, barre de page, et fond, bordure et texte du champ de l'en-tête. */
 const measure = async (page) => {
   const input = await read(page, 'header.lc-shell__header input.qa-input', ['backgroundColor', 'borderTopColor', 'color']);
@@ -181,6 +189,25 @@ if (!capture) {
     await calm(page, 250);
     const ring = focused ? await read(page, '.qa-flat', ['outlineColor', 'outlineStyle']) : null;
     check(!!ring && ring.outlineStyle !== 'none' && within(ring.outlineColor, rgb(dir.fg)), `CA-4 ${dir.label} : anneau de focus (Tab) de la couleur de l'en-tête`, ring ? `${ring.outlineStyle} ${ring.outlineColor} attendu ~${rgb(dir.fg)}` : 'le bouton plat n\'a pas reçu le focus clavier');
+    await context.close();
+  }
+
+  // CA-4b (décision du 2026-12-10) : le texte grisé (`::placeholder`) d'un `lcInput` de l'en-tête, mesuré sur le rendu, atteint 4,5 sur le fond réel du champ,
+  // en clair comme en sombre, dont un en-tête bleu-gris moyen (texte #f5f8fa sur #4c657c : 3,69 avant) ; hors de l'en-tête, le champ garde le texte discret de la page.
+  for (const dir of [{ ...DEMO, label: 'sombre' }, { ...DEMO, bg: '#f8fafc', fg: '#101828', label: 'clair' }, { ...DEMO, bg: '#4c657c', fg: '#f5f8fa', label: 'en-tête moyen' }]) {
+    const { context, page } = await open({ theme: 'default', viewport: 1280, vars: demoVars({ bg: dir.bg, fg: dir.fg }) });
+    const field = await read(page, 'header input.qa-input', ['backgroundColor']);
+    const placeholder = await placeholderColor(page, 'header input.qa-input');
+    const fieldBackground = over(parse(field.backgroundColor), rgb(dir.bg));
+    const ratio = contrast(parse(placeholder), fieldBackground);
+    check(ratio >= 4.5, `CA-4b ${dir.label} : contraste du texte grisé du champ de l'en-tête d'au moins 4,5 (${placeholder} sur ${field.backgroundColor})`, `${ratio.toFixed(2)}`);
+    await context.close();
+  }
+  {
+    const { context, page } = await open({ theme: 'default', viewport: 1280, vars: demoVars(DEMO) });
+    const inPage = await placeholderColor(page, 'input.qa-input-page');
+    const host = await scopeAt(page, 'lc-app-shell');
+    check(inPage === host['on-surface-subtle'], 'CA-4b hors de l\'en-tête : le texte grisé reste celui de la page (on-surface-subtle)', `${inPage} contre ${host['on-surface-subtle']}`);
     await context.close();
   }
 

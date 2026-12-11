@@ -27,7 +27,7 @@ const COLUMNS: readonly LcDataColumn<Row>[] = [
     id: 'urgent', header: 'Urgence', value: (row) => (row.urgent ? 'oui' : 'non'),
     filter: { type: 'single', options: [{ value: 'urgent', label: 'Urgentes', match: (row) => row.urgent }, { value: 'non', label: 'Non urgentes' }] },
   },
-  { id: 'open', header: 'Voir', cardOnly: true },
+  { id: 'open', header: 'Voir', show: 'cards' },
 ];
 
 @Component({
@@ -688,6 +688,16 @@ describe('LcDataTableComponent', () => {
       expect(cells[0].getAttribute('data-label')).toBeNull();
       expect(cells[1].getAttribute('data-label')).toBe('État');
       expect(cells[5].classList).toContain('lc-data-table__card-only');
+    });
+
+    it('colonne `show` à `table` : gardée dans le tableau (étendue, filtres), marquée pour disparaître des cartes', async () => {
+      const columns: readonly LcDataColumn<Row>[] = [...COLUMNS, { id: 'wide', header: 'Large', value: (row) => row.city, show: 'table', filter: { type: 'multi' } }];
+      await setup({ columns, narrow: true });
+      const cells = [...el.querySelectorAll('tbody tr:first-child td')];
+      expect(cells[6].classList).toContain('lc-data-table__table-only');
+      expect(cells[1].classList).not.toContain('lc-data-table__table-only');
+      expect(el.querySelectorAll('thead th')[6].classList).not.toContain('lc-data-table__table-only');
+      expect(el.querySelectorAll('[id$="-filters"]')).toHaveLength(1);
     });
 
     it('boutons du pied absents tant que la feuille n\'est pas ouverte (aucun « Appliquer » caché à cliquer)', async () => {

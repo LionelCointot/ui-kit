@@ -65,7 +65,7 @@ export const States: Story = {
   parameters: fixedExample,
   render: () => ({
     template: `
-      <div style="display:grid;gap:var(--lc-sys-space-3);justify-items:start">
+      <div style="display:grid;gap:var(--lc-sys-space-default);justify-items:start">
         <button lcSwitch>Désactivé</button>
         <button lcSwitch [checked]="true">Activé</button>
         <button lcSwitch [disabled]="true">Indisponible</button>

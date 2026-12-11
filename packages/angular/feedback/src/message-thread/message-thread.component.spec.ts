@@ -11,9 +11,10 @@ const msg = (id: string, over: Partial<LcThreadMessage> = {}): LcThreadMessage =
 
 @Component({
   imports: [LcMessageThreadComponent],
-  template: `<lc-message-thread [messages]="messages()" [showAvatars]="showAvatars()" [pageSize]="pageSize()" (attachmentOpen)="opened.push($event)"><p lcThreadComposer id="composer">saisie</p></lc-message-thread>`,
+  template: `<lc-message-thread [messages]="messages()" [showAvatars]="showAvatars()" [pageSize]="pageSize()" [floatingComposer]="floating()" (attachmentOpen)="opened.push($event)"><p lcThreadComposer id="composer">saisie</p></lc-message-thread>`,
 })
 class HostComponent {
+  readonly floating = signal(false);
   readonly messages = signal<LcThreadMessage[]>([]);
   readonly showAvatars = signal(true);
   readonly pageSize = signal(30);
@@ -56,6 +57,18 @@ describe('lc-message-thread', () => {
     expect(root.querySelectorAll('.lc-message-thread__bubble').length).toBe(1);
   });
 
+  it('cadre et flottement indépendants : le journal est toujours en matière des contenus ; flottant, le pied passe en famille des barres', () => {
+    const { fixture, host, q } = render([msg('1')]);
+    expect(q('.lc-message-thread--floating')).toBeNull();
+    expect(q('[role="log"]')?.getAttribute('data-lc-material')).toBe('content');
+    expect(q('.lc-message-thread__foot')?.getAttribute('data-lc-material')).toBe('content');
+    host.floating.set(true);
+    fixture.detectChanges();
+    expect(q('lc-message-thread')?.classList.contains('lc-message-thread--floating')).toBe(true);
+    expect(q('[role="log"]')?.getAttribute('data-lc-material')).toBe('content');
+    expect(q('.lc-message-thread__foot')?.getAttribute('data-lc-material')).toBe('chrome');
+  });
+
   it('role="log" nommé, libellé anglais et ariaLabel fournis', () => {
     expect(render([]).q('[role="log"]')?.getAttribute('aria-label')).toBe('Échanges');
     TestBed.resetTestingModule();
@@ -72,7 +85,7 @@ describe('lc-message-thread', () => {
     const { q, qa } = render([]);
     expect(qa('.lc-message-thread__bubble').length).toBe(0);
     expect(q('#composer')).not.toBeNull();
-    expect(q('#composer')?.previousElementSibling?.getAttribute('role')).toBe('log');
+    expect(q('#composer')?.parentElement?.previousElementSibling?.getAttribute('role')).toBe('log');
   });
 
   it('CA-T1 : mes messages dans un groupe « mine », en-tête une fois, heure intermédiaire après 5 min', () => {
