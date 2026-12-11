@@ -1,6 +1,8 @@
 :host {
   display: flex;
   flex-direction: column;
+  /* Dans une grille, un libellé coupé (lcTruncate) ne doit pas élargir la tuile. */
+  min-width: 0;
   gap: var(--lc-sys-space-1);
   padding: var(--lc-sys-space-4);
   border: 0;

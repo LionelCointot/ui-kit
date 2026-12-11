@@ -8,6 +8,8 @@
   --_pill-radius: var(--lc-segmented-control-pill-radius, var(--lc-sys-radius-md));
 
   display: inline-flex;
+  /* Dans une grille, un libellé coupé (lcTruncate) ne doit pas élargir le contrôle. */
+  min-width: 0;
   max-width: 100%;
   padding: var(--_inset);
   gap: var(--_inset);

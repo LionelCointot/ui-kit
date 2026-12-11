@@ -109,7 +109,7 @@ export const LongTexts: Story = {
   render: () => ({
     props: { long: 'Résolution votée à la majorité de l’article 25 lors de l’assemblée générale extraordinaire de la copropriété' },
     template: `
-      <div style="display:grid;gap:var(--lc-sys-space-3);max-width:100%">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-3)">
         <div style="width:10rem"><lc-badge>{{ long }}</lc-badge></div>
         <div style="width:10rem"><lc-badge fillMode="solid" themeColor="primary">{{ long }}</lc-badge></div>
         <div style="width:10rem"><lc-badge status="warning">{{ long }}</lc-badge></div>

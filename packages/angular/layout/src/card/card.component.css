@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* Dans une grille, un titre coupé (lcTruncate) ne doit pas élargir la carte : sans cela le minimum automatique vaut le texte entier. */
+  min-width: 0;
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
   background: var(--lc-card-background, var(--lc-sys-color-surface-raised));

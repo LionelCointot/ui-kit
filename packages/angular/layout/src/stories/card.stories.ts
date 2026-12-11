@@ -123,7 +123,7 @@ export const LongTexts: Story = {
   render: () => ({
     props: { long: 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades et la réfection de la toiture' },
     template: `
-      <div style="display:grid;gap:var(--lc-sys-space-4);max-width:24rem">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-4);max-width:24rem">
         <lc-card>
           <lc-card-header [title]="long" [subtitle]="long"><button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Modifier</button></lc-card-header>
           <p>Le titre, le sous-titre et l'action restent sur une ligne.</p>

@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* Dans une grille ou un conteneur flex, un texte coupé (lcTruncate) ne doit pas élargir la liste. */
+  min-width: 0;
   color: var(--lc-sys-color-on-surface);
 }
 
