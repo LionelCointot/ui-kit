@@ -1789,6 +1789,33 @@
    "bloc ${…} interrompu"
   ]
  },
+ "textes-longs-browser.mjs": {
+  "fixes": [
+   "CA-4 Tab : le lien de la carte a le focus",
+   "CA-4 carte cliquable : la zone est l'hôte lc-card--linked",
+   "CA-4 carte cliquable : le titre est coupé (lcTruncate)",
+   "CA-4 carte repliable : le titre du bouton est coupé (lcTruncate)",
+   "CA-4 clic réel dans la carte : suit le lien (#opened)",
+   "CA-4 clic réel sur le bouton : la carte se replie ou se déplie",
+   "CA-4 focus clavier du bouton : le titre défile",
+   "CA-4 focus clavier du lien : le titre défile",
+   "CA-4 le point de survol est hors du titre",
+   "CA-4 pointeur fin",
+   "CA-4 sortie : le titre revient à 0",
+   "CA-4 survol d'un point de la carte hors du titre : le titre défile",
+   "CA-4 survol du bouton (sur le chevron, hors du texte) : le titre défile"
+  ],
+  "dynamiques": [
+   "${…} : exception",
+   "CA-13 ${…} px : même hauteur à 1 px près",
+   "CA-13 ${…} px : témoin, les cartes sont dans la même rangée et leurs contenus diffèrent",
+   "CA-5 ${…} px : ${…} sur une ligne, coupé",
+   "CA-5 ${…} px : l'action est dans la carte, centre à moins de 2 px de celui du titre",
+   "CA-5 ${…} px : le titre et le sous-titre portent lcTruncate (2 textes coupés)",
+   "story « Textes longs » de lc-card-header ${…} px : chaque en-tête a un texte coupé et tient dans l'écran",
+   "story « Textes longs » de lc-grid ${…} px : au moins une rangée de 2 cartes, hauteurs égales à 1 px près"
+  ]
+ },
  "theme-toggle-browser.mjs": {
   "fixes": [
    "CA-20 [data-demo=\"d37\"] contient un lc-theme-toggle",
