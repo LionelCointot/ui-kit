@@ -1272,6 +1272,12 @@ lc-form-field [lcSuffix] {
   text-overflow: clip;
 }
 
+/* Modèle de valeur de lc-description-list (`lcDescriptionValue`) : le texte de l'application (lcTruncate) rétrécit, une pastille ou un lien voisin garde sa taille.
+   Règle globale : le contenu du modèle appartient à l'application, la feuille du composant ne l'atteint pas. */
+.lc-description-list__custom > :not(.lc-truncate) {
+  flex: none;
+}
+
 /* lc-table avec `cards` : ce qui vise le contenu des gabarits de l'application (libellés de `lc-form-field`, `aria-invalid`, bouton d'action) ne peut pas
    vivre dans la feuille du composant (encapsulation). Les requêtes portent le nom du conteneur, l'hôte de `lc-table`. */
 @container lc-table (width >= 50rem) {

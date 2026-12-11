@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { fixedExample } from '@lc/storybook';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { LcDescriptionListComponent, type LcDescriptionItem } from '@lionelcointot/ui-angular/data';
+import { LcTruncateDirective } from '@lionelcointot/ui-angular';
+import { LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';
+import { LcDescriptionListComponent, LcDescriptionValueDirective, type LcDescriptionItem } from '@lionelcointot/ui-angular/data';
 
 const ITEMS: LcDescriptionItem[] = [
   { term: 'Budget', value: 250000, format: 'money' },
@@ -62,6 +64,35 @@ export const States: Story = {
       <section><h3>Rechargement</h3><div data-qa-state="stale"><lc-description-list [items]="items" [stale]="true" /></div></section>
       <section><h3>Trois éléments</h3><div data-qa-state="three"><lc-description-list [items]="items" /></div></section></div>`,
   }),
+};
+
+/** Long texts: term, value and detail stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a value wrap (address, note). Badge and action keep their size and sit on the value line. A `lcDescriptionValue` template replaces a value: the application cuts its own text with `lcTruncate`. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcDescriptionValueDirective, LcTruncateDirective, LcBadgeComponent] })],
+  render: () => {
+    const long = 'Résidence Les Tilleuls, 12 rue des Lilas, bâtiment B, escalier 2, deuxième étage, porte gauche';
+    return {
+      props: {
+        items: [
+          { term: 'Lot concerné par la résolution de l’assemblée', value: long, detail: 'Détail de la ligne, lui aussi beaucoup trop long pour tenir' },
+          { term: 'Propriétaire', value: long, action: { label: 'Modifier' } },
+          { term: 'Charges', value: long, badge: 'estimation' },
+          { term: 'Adresse', value: long, wrap: true },
+          { id: 'statut', term: 'Statut', value: long },
+        ],
+      },
+      template: `
+        <div style="max-width:24rem">
+          <lc-description-list [items]="items">
+            <ng-template lcDescriptionValue="statut" let-item>
+              <span lcTruncate>{{ item.value }}</span><lc-badge status="warning">À vérifier</lc-badge>
+            </ng-template>
+          </lc-description-list>
+        </div>`,
+    };
+  },
 };
 
 /** One action per row: flat button (at least 44 px); `itemAction` emits the row index. */

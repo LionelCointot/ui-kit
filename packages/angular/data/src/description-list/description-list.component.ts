@@ -1,10 +1,16 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
-import { LC_LABELS, LcButtonComponent, LcFormatService, LcRevealDirective, LcSkeletonComponent, LcStaggerDirective, LcValueFormat, lcDataState } from '@lionelcointot/ui-angular';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, contentChildren, inject, input, output } from '@angular/core';
+import { LC_LABELS, LcButtonComponent, LcFormatService, LcRevealDirective, LcSkeletonComponent, LcStaggerDirective, LcTruncateDirective, LcValueFormat, lcDataState } from '@lionelcointot/ui-angular';
 import { LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';
+import { LcDescriptionValueDirective } from './description-value.directive';
 
 export interface LcDescriptionItem {
+  /** Clé du modèle de valeur (`ng-template[lcDescriptionValue]`) qui remplace la valeur de cet élément. */
+  readonly id?: string;
   readonly term: string;
   readonly value: unknown;
+  /** La valeur passe à la ligne au lieu d'être coupée (adresse, note). */
+  readonly wrap?: boolean;
   readonly format?: LcValueFormat;
   readonly detail?: string;
   /** Ligne de total : en gras, séparée par un trait. */
@@ -22,10 +28,14 @@ export interface LcDescriptionItemAction {
   readonly ariaLabel?: string;
 }
 
-/** Liste de définitions (`<dl>`) : paires terme / valeur formatée, avec ligne de total et mention. */
+/**
+ * Liste de définitions (`<dl>`) : paires terme / valeur formatée, avec ligne de total et mention.
+ * Terme, valeur (sauf `wrap`) et détail tiennent sur une ligne, coupés par « … » (`lcTruncate`) ; la mention et l'action gardent leur taille et sont centrées sur la ligne de la valeur.
+ * Une valeur se remplace par un modèle : `<ng-template lcDescriptionValue="id" let-item>` (`LcDescriptionValueDirective`), dont le texte n'est pas coupé par le composant.
+ */
 @Component({
   selector: 'lc-description-list',
-  imports: [LcBadgeComponent, LcButtonComponent, LcRevealDirective, LcSkeletonComponent],
+  imports: [LcBadgeComponent, LcButtonComponent, LcRevealDirective, LcSkeletonComponent, LcTruncateDirective, NgTemplateOutlet],
   hostDirectives: [LcStaggerDirective],
   template: `
     @if (state() === 'empty') {
@@ -43,15 +53,22 @@ export interface LcDescriptionItemAction {
       @for (item of list(); track $index) {
         <div lcReveal class="lc-description-list__row" [class.lc-description-list__row--emphasis]="item.emphasis">
           <dt class="lc-description-list__term">
-            {{ item.term }}
+            <span lcTruncate class="lc-description-list__term-text">{{ item.term }}</span>
             @if (item.badge) {
               <lc-badge size="small">{{ item.badge }}</lc-badge>
             }
           </dt>
           <dd class="lc-description-list__value" [class.lc-reloading__value]="reloading()">
-            {{ text(item) }}
+            @let template = item.id === undefined ? undefined : templates().get(item.id);
+            @if (template) {
+              <div class="lc-description-list__custom"><ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: item }" /></div>
+            } @else if (item.wrap) {
+              {{ text(item) }}
+            } @else {
+              <span lcTruncate>{{ text(item) }}</span>
+            }
             @if (item.detail) {
-              <span class="lc-description-list__detail">{{ item.detail }}</span>
+              <span lcTruncate class="lc-description-list__detail">{{ item.detail }}</span>
             }
           </dd>
           @if (item.action; as action) {
@@ -87,6 +104,9 @@ export class LcDescriptionListComponent {
   /** Texte de l'état vide (défaut ou chaîne vide : `LC_LABELS.noData`). */
   readonly emptyMessage = input<string>();
   protected readonly skeletonRows = [0, 1, 2];
+  private readonly valueTemplates = contentChildren(LcDescriptionValueDirective);
+  /** Modèle par `id` : le dernier de même valeur gagne. */
+  protected readonly templates = computed(() => new Map(this.valueTemplates().map((value) => [value.lcDescriptionValue(), value.template])));
   protected readonly state = computed(() => lcDataState(this.items(), this.loading()));
   protected readonly reloading = computed(() => this.stale() && this.state() === 'ready');
   /** Pas de ligne de donnée pendant le squelette, même avec des données et `loading`. */
