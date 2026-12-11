@@ -121,6 +121,12 @@ describe('lcTruncate : acceptation T1 (déclencheur auto)', () => {
     const fixture = TestBed.createComponent(host);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
+    applyTokens(root, tokens);
+    const get = (id: string) => root.querySelector<HTMLElement>(`#${id}`)!;
+    return { fixture, root, get, text: get('t') };
+  }
+  /** Jetons du thème posés en ligne sur chaque texte (`[id^="t"]`) ; à rappeler pour un texte créé après le montage. */
+  function applyTokens(root: HTMLElement, tokens: Record<string, string> = {}) {
     for (const el of Array.from(root.querySelectorAll<HTMLElement>('[id^="t"]'))) {
       el.style.setProperty('--lc-truncate-trigger', 'auto');
       el.style.setProperty('--lc-truncate-mode', 'loop');
@@ -128,8 +134,6 @@ describe('lcTruncate : acceptation T1 (déclencheur auto)', () => {
       el.style.setProperty('--lc-truncate-pause', '1500ms');
       for (const [name, value] of Object.entries(tokens)) el.style.setProperty(name, value);
     }
-    const get = (id: string) => root.querySelector<HTMLElement>(`#${id}`)!;
-    return { fixture, root, get, text: get('t') };
   }
   const mouseenter = (el: Element) => el.dispatchEvent(new MouseEvent('mouseenter'));
   const mouseleave = (el: Element) => el.dispatchEvent(new MouseEvent('mouseleave'));
@@ -292,10 +296,11 @@ describe('lcTruncate : acceptation T1 (déclencheur auto)', () => {
   // CA-4 au niveau de la directive : la zone.
   describe('CA-4 zone de déclenchement', () => {
     it('CA-4 : la zone est l ancêtre portant data-lc-truncate-zone, cherchée après le premier rendu (vue créée plus tard)', async () => {
-      const { fixture, get } = await mount(RecreatedHost);
+      const { fixture, root, get } = await mount(RecreatedHost);
       fixture.componentInstance.rows.set([2]);
       fixture.detectChanges();
       await fixture.whenStable();
+      applyTokens(root);
       mouseenter(get('z'));
       expect(played).toHaveLength(1);
     });
