@@ -56,6 +56,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `ng-template[lcCardTitle]` | LcCardTitleDirective | directive | – | – |
 | `ng-template[lcCell]` | LcCellDirective | directive | lcCell (requis) | – |
 | `ng-template[lcCell][lcCardAction]` | LcCardActionDirective | directive | – | – |
+| `ng-template[lcDescriptionValue]` | LcDescriptionValueDirective | directive | lcDescriptionValue (requis) | – |
 | `ng-template[lcTableFooter]` | LcTableFooterDirective | directive | – | – |
 | `ol[lcActivityFeed]` | LcActivityFeedComponent | composant | density | – |
 
