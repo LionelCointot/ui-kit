@@ -1,6 +1,6 @@
 # Spec : Textes longs et alignement (texte coupé par défaut, modèles de contenu, lignes alignées)
 
-- **Statut** : Validée par l'utilisateur le 2026-12-11
+- **Statut** : Validée par l'utilisateur le 2026-12-11 ; reprise après relecture de l'architecte et du QA (même jour), questions 3 et 4 de la section 12 en attente
 - **Auteur** : session principale, avec l'utilisateur
 - **Date** : 2026-12-11
 - **ADR liés** : ADR-0010 (réglages groupés), ADR-0011 (mouvement), ADR-0009 (cible Baseline 2024)
@@ -64,98 +64,116 @@ Inventaire du kit (branche principale, 2026-12-11, lecture seule) :
 ## 5. Solution proposée
 ### 5.1 Vue d'ensemble
 Un seul moteur, `lcTruncate`, posé **par les composants eux-mêmes** sur leurs textes d'étiquette (règle de l'utilisateur : « ce sont les composants qui doivent prendre en charge »). L'application n'ajoute rien. Les réglages restent dans le thème (jetons `truncate.*`), un thème peut couper le mouvement.
+- La directive va **toujours sur un `span` intérieur qui ne contient que le texte** (`.lc-truncate` impose `display: block`, `ui-angular.css:1253`), jamais sur un `td`, un `dt` flex ou un hôte. Ces `span` existent déjà pour le badge (`.lc-badge__label`) et le menu (`.lc-nav-item__label`) ; les autres composants en gagnent un.
+- **Exception, contenu d'un modèle de l'application** (`lcCell`, `lcCardTitle`, `lcDescriptionValue`) : le composant ne l'enveloppe pas dans `lcTruncate` (une directive autour d'un modèle couperait tout, pastille comprise). Il fournit un conteneur flex avec `min-width: 0` ; l'application pose `lcTruncate` sur son texte, et la pastille garde `flex: none`.
 
 ### 5.2 Nouveau déclencheur par défaut : `auto`
-- `LcTextScrollTrigger` devient `'auto' | 'hover' | 'visible'` ; le jeton `truncate.trigger` passe à `auto`.
-- `auto` : si `matchMedia('(hover: hover) and (pointer: fine)')` est vrai, comportement `hover` (survol et focus) ; sinon comportement `visible` en mode `once` (un passage, puis arrêt jusqu'à la prochaine apparition à l'écran). La requête est relue à chaque changement (`change` du `MediaQueryList`), pour les écrans hybrides.
-- Focus : quand la directive est posée sur un texte **dans** un élément focalisable (lien de carte, bouton, ligne de tableau), le focus de cet élément déclenche aussi le défilement (aujourd'hui seul `focusin` sur l'élément lui-même compte). La directive écoute `focusin` / `focusout` de l'ancêtre focalisable le plus proche (`closest('a,button,[tabindex]')`), sinon d'elle-même.
-- Le clic qui arrête la boucle (`toggle`) ne s'applique pas quand l'élément est dans un lien ou un bouton : le clic garde son action.
-- Mouvement réduit : inchangé (aucun mouvement, `title` posé seulement si le texte déborde).
+- `LcTextScrollTrigger` devient `'auto' | 'hover' | 'visible'` ; le jeton `truncate.trigger` passe à `auto` (contrôle des valeurs du thème mis à jour).
+- `auto` : au moment de décider (survol, focus, entrée à l'écran), la directive lit `matchMedia('(hover: hover) and (pointer: fine)').matches`, comme le kit le fait déjà pour le mouvement réduit (`reduced-motion.ts:7`). Vrai : comportement `hover` (survol et focus). Faux : comportement `visible` en **un seul passage**. Pas d'écouteur `change` par instance.
+- **Un seul passage sur tactile** : après le passage, le texte reste au début avec « … ». Un rappel du `ResizeObserver` ou du `MutationObserver` (barre d'adresse, texte qui change) ne le rejoue pas. L'état « joué » n'est remis à zéro que quand le texte sort de l'écran. `once` est imposé sur tactile, quel que soit le jeton `truncate.mode` du thème ; seul un `mode` posé explicitement sur l'élément l'emporte.
+- **Zone de déclenchement** : le survol et le focus d'une zone plus large que le texte déclenchent le défilement. La zone est l'ancêtre le plus proche portant l'attribut `data-lc-truncate-zone`, sinon le texte lui-même. Chaque composant de 5.4 pose l'attribut sur sa zone : hôte d'une carte cliquable (`lc-card--linked`, dont le lien couvre le titre), bouton de repli, `a[lcNavItem]`, bouton de carte de `lc-table`, ligne de `lc-tree-table`. Pas de recherche de `a, button, [tabindex]` : elle attraperait des conteneurs focalisables (`.lc-table__scroll`, menus) et ferait défiler tous les textes à la fois.
+- La zone est cherchée après le premier rendu (`afterNextRender`), car les vues créées détachées (`@for`, `ngTemplateOutlet`) n'ont pas encore d'ancêtre au constructeur. Ses écouteurs sont retirés à la destruction de la directive (`DestroyRef`) : la zone survit aux lignes recréées à chaque filtre.
+- Le clic qui arrête la boucle (`toggle`) est ignoré quand la zone est un lien ou un bouton : le clic garde son action, sans `preventDefault`.
+- L'`IntersectionObserver` n'est créé que si le déclencheur peut devenir `visible` (`auto` ou `visible`).
+- Mouvement réduit : inchangé (aucun mouvement, `title` posé seulement si le texte déborde, sans toucher au `title` du consommateur).
+- La documentation de la directive (« le défilement ne se déclenche pas au toucher ») est réécrite.
 
 ### 5.3 API (entrées publiques nouvelles ou changées)
 - `LcTruncateSettings.trigger` : accepte `'auto'`.
+- Attribut `data-lc-truncate-zone` : public, pour qu'une application l'applique aussi à ses propres zones.
 - `lc-description-list` :
-  - `LcDescriptionItem` gagne `id?: string` (clé du modèle) et `wrap?: boolean` (passe à la ligne au lieu de couper, pour une adresse ou une note).
-  - Nouvelle directive `ng-template[lcDescriptionValue]` : `<ng-template lcDescriptionValue="adresse" let-item>…</ng-template>` remplace l'affichage de la valeur de l'élément d'`id` « adresse » ; sans valeur d'attribut, elle s'applique à tous les éléments sans modèle propre. Contexte : `$implicit` = l'élément.
-- `LcDataColumn` (propre à `lc-data-table`, pas `LcColumnBase`) : `wrap?: boolean` (défaut faux : une ligne coupée ; vrai : passe à la ligne, comme aujourd'hui). Pas d'entrée de largeur nouvelle.
-- `lc-card-header` : aucune entrée nouvelle ; titre et sous-titre coupés.
-- Les autres composants : aucune entrée nouvelle, comportement changé.
+  - `LcDescriptionItem` gagne `id?: string` (clé du modèle) et `wrap?: boolean` (passe à la ligne au lieu de couper, pour une adresse ou une note). Réglages à plat, conformes à ADR-0010.
+  - Nouvelle directive `ng-template[lcDescriptionValue]`, alignée sur `lcCell` : valeur obligatoire (`<ng-template lcDescriptionValue="adresse" let-item>…</ng-template>`), le dernier modèle de même valeur gagne, aucun avertissement (un `id` sans élément est normal pendant un chargement). Contexte : `$implicit` = l'élément. Pas de modèle par défaut sans valeur.
+- `LcDataColumn` (propre à `lc-data-table`, pas `LcColumnBase`) : `wrap?: boolean` (défaut faux : une ligne coupée ; vrai : passe à la ligne, comme aujourd'hui). Pas d'entrée de largeur nouvelle ; une colonne sans `width` ni `minWidth` compte dans la largeur minimale du tableau pour un nouveau jeton `--lc-data-table-column-min-width` (aujourd'hui elle compte 0, `data-table.component.ts:146`, et tomberait à quelques pixels).
+- `lc-badge` : jeton `--lc-badge-max-width`, appliqué en `max-inline-size: min(var(--lc-badge-max-width), 100%)` (le badge ne dépasse jamais son conteneur).
+- `lc-card-header` et les autres composants : aucune entrée nouvelle, comportement changé.
 
 ### 5.4 Interface utilisateur, composant par composant
 | Composant | Coupé sur une ligne | Reste à la ligne | Alignement |
 |---|---|---|---|
-| `lc-card-header` | titre, sous-titre (et libellé du bouton de repli de `collapsible`) | — | actions `flex: none`, centrées sur la ligne du titre |
-| `lc-description-list` | terme, valeur (sauf `wrap`), contenu du modèle s'il est du texte | valeur `wrap: true` | pastille et action `flex: none` ; l'action est alignée sur la ligne de la valeur et ne change pas la hauteur de la rangée (cible tactile gardée par une zone qui déborde en marge, pas par la hauteur de ligne) ; `min-width: 0` sur la colonne de texte |
-| `lc-kpi-card` | libellé, détail | valeur, si elle ne tient pas (cas rare) | la **valeur n'est jamais coupée ni réduite** (un chiffre coupé ment) : elle reste comme aujourd'hui |
-| `lc-badge` | texte, dans tous les modes | — | largeur max réglée par jeton `--lc-badge-max-width` |
+| `lc-card-header` | titre, sous-titre (et libellé du bouton de repli de `collapsible`) | — | actions `flex: none`, centrées sur la ligne du titre ; zone : la carte cliquable ou le bouton de repli |
+| `lc-description-list` | terme, valeur (sauf `wrap`), `detail` | valeur `wrap: true` | le terme garde au plus 40 % de la ligne et rétrécit après la valeur ; pastille et action `flex: none` ; l'action est alignée sur la ligne de la valeur et ne change pas la hauteur de la rangée (cible tactile gardée par une zone qui déborde en marge, pas par la hauteur de ligne) ; `min-width: 0` sur la colonne de texte ; contenu d'un modèle : voir 5.1 |
+| `lc-kpi-card` | libellé, détail | valeur, si elle ne tient pas (cas rare) | la **valeur n'est jamais coupée ni réduite** (un chiffre coupé ment) : elle passe à la ligne entre deux mots, comme aujourd'hui |
+| `lc-badge` | texte, dans tous les modes | — | largeur max : voir 5.3 |
 | `lc-segmented-control` | libellés | — | segments de largeur égale gardés |
-| `lcNavItem`, `lcNavGroup` (libellé d'entrée) | libellé | — | pastille de compte `flex: none` |
-| `lc-data-table` (bureau) | cellules texte (sauf colonne `wrap`) ; largeur par `width` et `minWidth` existants (`table-layout: fixed`) | colonne `wrap: true` | — |
+| `lcNavItem`, `lcNavGroup` (libellé d'entrée) | libellé | — | pastille de compte `flex: none` ; zone : le lien de l'entrée |
+| `lc-data-table` (bureau) | cellules texte (sauf colonne `wrap`) ; largeur par `width`, `minWidth` et le jeton de 5.3 (`table-layout: fixed`) | colonne `wrap: true` ; en-têtes de colonne | — |
 | `lc-data-table` (cartes) | titre, valeurs | colonne `wrap: true` | — |
-| `lc-table` (cartes) | titre (le résumé l'est déjà) | — | action `flex: none` |
+| `lc-table` (cartes) | titre (le résumé l'est déjà) | — | action `flex: none` ; zone : le bouton de la carte |
+| `lc-tree-table` | — (une ligne, défilement de côté, comme `lc-table`) | — | — |
 | `lc-activity-feed` | titre | texte d'événement | heure `flex: none` |
-| `lc-grid` + `lc-card` | — | — | une carte posée dans une cellule de grille remplit la hauteur de la cellule (rangée de même hauteur) |
+| `lc-grid` + `lc-card` | — | — | les cartes d'une rangée ont la même hauteur (test d'abord, code seulement s'il échoue : les cartes sont déjà enfants directs de la grille, `grid.component.ts:12`) |
 
 Stories : chaque composant touché gagne une story « Textes longs » (données longues, 360 px et 1280 px).
 
 ## 6. Cas limites et gestion des erreurs
 - Texte qui tient : rien ne bouge, pas de `title`.
-- Texte qui change (signal) : la directive remesure (déjà le cas : `MutationObserver`).
-- Modèle `lcDescriptionValue` qui contient un bloc (lien + pastille) : la coupure s'applique au premier texte ; la pastille reste entière à droite.
-- `id` en double dans `lc-description-list` : avertissement console en développement (`isDevMode()`), le premier modèle gagne.
-- `id` d'un modèle sans élément correspondant : avertissement console en développement.
-- Liste de 200 lignes de tableau : un `IntersectionObserver` et un `ResizeObserver` par cellule coupée coûtent. Mesure en T6 ; si le coût dépasse le seuil de 9.3, la directive partage un seul observateur par composant (amélioration interne, sans changer l'API).
-- Écran hybride (tablette avec souris) : `auto` suit la requête média au moment du changement.
+- Texte qui change (signal) : la directive remesure (`MutationObserver`) ; sur tactile, sans rejouer le passage déjà fait.
+- Écran hybride (tablette avec souris) : la requête média est relue à chaque décision.
+- Zone désactivée ou texte sans zone : le texte lui-même sert de zone.
+- Texte très long sans espace, émoji : coupé comme les autres. Texte de droite à gauche : le défilement (`text-indent`) part du début logique ; à vérifier en T1, sinon écrit en limite.
+- Cellule de `lc-data-table` en édition (champ de saisie) : le champ n'est pas coupé.
+- `lc-badge` vide ou avec icône seule : inchangé.
+- Plusieurs textes qui défilent ensemble à l'ouverture d'une fiche sur téléphone : voir section 12.
 
 ## 7. Sécurité, performance, observabilité
-- Sécurité : aucun `innerHTML` ; le modèle passe par `ngTemplateOutlet`. Le `title` est posé par `textContent` (déjà le cas).
-- Performance : voir 6 (tableaux longs) ; aucune animation sans débordement ; défilement par `requestAnimationFrame` existant.
-- Accessibilité : le texte entier reste dans le DOM (lu par le lecteur d'écran) ; pas d'`aria-label` qui doublerait le texte ; le mouvement respecte `prefers-reduced-motion`. WCAG 2.2.2 (mettre en pause ce qui bouge plus de 5 s) : sur tactile le défilement est un seul passage, sous 5 s pour un débordement normal ; sur ordinateur il ne bouge que sous le pointeur ou le focus.
+- Sécurité : aucun `innerHTML` ; les modèles passent par `ngTemplateOutlet`. Le `title` est posé par `textContent` (déjà le cas).
+- Performance : `lc-data-table` accepte jusqu'à 2000 lignes (`data-table.component.ts:66`) ; 2000 × 6 textes coupés font 12 000 observateurs de chaque sorte. Pas de partage d'observateurs en T1 (interne, sans effet sur l'API) ; le banc de 9.3 est fait dès T1 et décide s'il faut le faire.
+- Accessibilité : le texte entier reste dans le DOM (lu par le lecteur d'écran) ; pas d'`aria-label` qui doublerait le texte ; le mouvement respecte `prefers-reduced-motion`. WCAG 2.2.2 (mettre en pause ce qui bouge plus de 5 s) : sur tactile le défilement est un seul passage ; sur ordinateur il ne bouge que sous le pointeur ou le focus.
 
 ## 8. Alternatives envisagées
-- **Laisser l'application poser `lcTruncate`** : rejeté, contraire à la règle « ce sont les composants qui prennent en charge » ; chaque écran devrait y penser.
+- **Laisser l'application poser `lcTruncate`** : rejeté, contraire à la règle « ce sont les composants qui prennent en charge » ; chaque écran devrait y penser. Exception admise pour les modèles de l'application (5.1).
 - **Passer à la ligne partout et aligner par grille** : rejeté par l'utilisateur (« il ne faut pas … wrappé »).
 - **Coupure sur deux lignes** (`line-clamp`) : non demandé ; garde un décalage de hauteur entre tuiles.
 - **Défilement en boucle sur tactile** : rejeté, mouvement permanent pénible et contraire à WCAG 2.2.2 ; un seul passage retenu (décision 3).
+- **Zone trouvée par `closest('a,button,[tabindex]')`** : rejeté sur relecture de l'architecte (le lien d'une carte est un frère du titre, pas un ancêtre ; des conteneurs ont `tabindex`).
 
 ## 9. Plan de test
-- 9.1 Unitaires (Vitest) : déclencheur `auto` selon la requête média simulée ; focus de l'ancêtre focalisable ; clic dans un lien sans arrêt ; modèle `lcDescriptionValue` par `id` et par défaut ; `wrap` ; avertissements en développement.
-- 9.2 Navigateur réel (Playwright, Chromium et WebKit) : pour chaque composant de 5.4, avec données longues à 360 px et 1280 px : `scrollWidth > clientWidth` sur le texte, une seule ligne (`getClientRects().length === 1` ou hauteur égale à la ligne), pastille et action sur la même ligne que la valeur (écart vertical des centres < 2 px), cartes d'une rangée de grille de même hauteur.
-- 9.3 Performance : `lc-data-table` de 200 lignes et 6 colonnes coupées ; temps de rendu initial comparé à la branche principale, écart accepté ≤ 15 %.
-- 9.4 Captures des stories « Textes longs », regardées avant livraison.
+- 9.1 Unitaires (Vitest, jsdom, `matchMedia` et largeurs simulés comme dans `truncate.acceptance.spec.ts:22-32`) : déclencheur `auto` selon la requête média ; zone par `data-lc-truncate-zone` ; écouteurs de la zone retirés à la destruction ; un seul passage malgré les rappels des observateurs ; `once` imposé sur tactile malgré `mode: loop` du thème ; clic dans un lien sans arrêt ni `preventDefault` ; `lcDescriptionValue` ; `wrap`.
+- 9.2 Navigateur réel (scripts `tools/qa/*-browser.mjs` sur le Storybook statique, Playwright, **Chromium prouvé, WebKit non prouvé** : WebKit n'est pas installé dans ce conteneur, `launch.mjs` répond « NON LANCÉ ») : `text-scroll-browser.mjs` étendu pour `auto` (contexte fin et contexte `hasTouch`) ; un script `tools/qa/textes-longs-browser.mjs` pour chaque rangée de 5.4, à 360 et 1280 px. Une ligne se mesure par un `Range` sur le texte (hauteur ≤ 1,2 × hauteur de ligne), pas par `getClientRects()`.
+- 9.3 Performance (suite `perf`, même méthode que `storybook-browser.mjs:98-102`) : dans une même page, `lc-data-table` de 2000 lignes × 6 colonnes, toutes en `wrap: true` (référence) contre toutes coupées ; médiane sur 5 passes ; seuil : rapport coupé / référence ≤ 1,14 et pire passe < 1000 ms. Même mesure en cartes à 360 px, en faisant défiler. Plus un comptage des observateurs créés (stable, contrairement au temps). On ne compare pas à la branche principale : le bruit d'une machine à l'autre dépasse 25 %.
+- 9.4 Un test statique (`*.static.test.mjs`, modèle `tools/qa/page-header.static.test.mjs`) échoue si un composant de 5.4 n'a pas de story « Textes longs » ; critères enregistrés par `node tools/qa/criteres.mjs`.
+- 9.5 Captures des stories « Textes longs », regardées avant livraison (thèmes clair et sombre).
 - Suite rapide seulement en cours de lot (`npx ng test ui-angular --watch=false` des composants touchés) ; `npm run qa` complet à la fin du lot, avec la PR.
 
 ## 10. Critères d'acceptation
-- [ ] CA-1 : avec le thème par défaut, sur un appareil à pointeur fin, un texte coupé défile au survol et au focus clavier, et revient au départ en sortie.
-- [ ] CA-2 : sur un appareil tactile (sans survol), un texte coupé défile une fois quand il entre à l'écran, puis s'arrête au début avec « … » ; il redéfile à sa prochaine entrée à l'écran.
-- [ ] CA-3 : avec `prefers-reduced-motion: reduce`, aucun texte ne bouge et chaque texte coupé porte `title` égal à son texte entier ; un texte qui tient n'a pas de `title`.
-- [ ] CA-4 : un texte coupé placé dans un lien ou un bouton défile quand ce lien ou ce bouton reçoit le focus clavier, et un clic sur lui déclenche l'action du lien ou du bouton.
+- [ ] CA-1 : sur un appareil à pointeur fin, un texte coupé défile au survol de sa zone et au focus clavier de sa zone, et son `text-indent` revient à 0 après la sortie.
+- [ ] CA-2 : avec `hasTouch` (sans survol), un texte qui déborde fait une seule passe de `text-indent` de 0 jusqu'au débordement dans les 1,5 s qui suivent son entrée à l'écran ; ensuite `getAnimations().length === 0` et `text-indent` vaut 0 ; un redimensionnement ou un changement de texte ne relance rien ; sorti puis ramené à l'écran, il refait une passe. Vrai aussi quand le thème règle `truncate.mode` à `loop`.
+- [ ] CA-3 : avec `prefers-reduced-motion: reduce`, aucun texte ne bouge et chaque texte coupé porte `title` égal à son texte entier ; un texte qui tient n'a pas de `title` ; un `title` posé par l'application n'est jamais modifié.
+- [ ] CA-4 : dans une carte cliquable, une entrée de menu, une carte de `lc-table` et une carte repliable, le survol et le focus clavier de la zone font défiler le titre ; un clic réel sur la zone suit le lien ou déclenche le bouton.
 - [ ] CA-5 : dans `lc-card-header`, un titre et un sous-titre longs tiennent chacun sur une ligne, coupés ; les actions restent sur la ligne du titre.
-- [ ] CA-6 : dans `lc-description-list`, terme et valeur longs tiennent sur une ligne, coupés ; une pastille et une action restent sur la ligne de la valeur ; une rangée avec action a la même hauteur qu'une rangée sans action.
-- [ ] CA-7 : `lc-description-list` affiche le modèle `lcDescriptionValue` de l'élément de même `id`, sinon le modèle par défaut, sinon la valeur ; un élément `wrap: true` passe à la ligne.
-- [ ] CA-8 : dans `lc-kpi-card`, un libellé long est coupé sur une ligne ; la valeur garde tous ses caractères, à sa taille de police.
-- [ ] CA-9 : `lc-badge` coupe un texte long dans tous ses modes, sans déborder de son conteneur.
-- [ ] CA-10 : `lc-segmented-control`, `lcNavItem` et `lcNavGroup` coupent un libellé long sur une ligne ; la pastille de compte reste entière.
-- [ ] CA-11 : `lc-data-table` coupe les cellules texte sur une ligne, au bureau et en cartes, sauf une colonne `wrap: true` ; `lc-tree-table` garde chaque cellule sur une ligne.
+- [ ] CA-6 : dans `lc-description-list`, terme et valeur longs tiennent chacun sur une ligne, coupés ; l'écart vertical entre le centre d'une pastille ou d'une action et le centre du texte de la valeur est inférieur à 2 px ; une rangée avec action a la même hauteur qu'une rangée sans action, à 1 px près.
+- [ ] CA-7 : `lc-description-list` affiche le modèle `lcDescriptionValue` de même `id` que l'élément (le dernier s'il y en a deux), sinon la valeur ; un élément `wrap: true` passe à la ligne.
+- [ ] CA-8 : dans `lc-kpi-card`, un libellé long est coupé sur une ligne ; la valeur garde tous ses caractères visibles, à sa taille de police.
+- [ ] CA-9 : `lc-badge` coupe un texte long dans chacun de ses modes ; son bord droit ne dépasse jamais celui de son conteneur, même dans une cellule plus étroite que le jeton.
+- [ ] CA-10 : `lc-segmented-control`, `lcNavItem` et `lcNavGroup` coupent un libellé long sur une ligne ; la pastille de compte garde la même largeur qu'avec un libellé court.
+- [ ] CA-11 : `lc-data-table` coupe les cellules texte sur une ligne, au bureau et en cartes, sauf une colonne `wrap: true` ; une colonne sans `width` ni `minWidth` ne descend pas sous le jeton `--lc-data-table-column-min-width` ; `lc-tree-table` garde chaque cellule sur une ligne.
 - [ ] CA-12 : le titre des cartes de `lc-table` et le titre de `lc-activity-feed` sont coupés sur une ligne.
-- [ ] CA-13 : deux `lc-card` dans une même rangée de `lc-grid`, de contenus de longueurs différentes, ont la même hauteur.
-- [ ] CA-14 (vérifié à chaque tâche, pour ses composants) : chaque composant de 5.4 a une story « Textes longs » ; les contrôles Storybook passent (`node tools/qa/storybook-controls.mjs`) et le catalogue est à jour (`npm run catalogue:check`).
-- [ ] CA-15 : le texte entier de chaque texte coupé reste dans l'arbre d'accessibilité (lu en entier par le lecteur d'écran).
-- [ ] CA-16 : un `lc-data-table` de 200 lignes reste dans l'écart de 9.3.
+- [ ] CA-13 : deux `lc-card` consécutives d'une même rangée de `lc-grid`, avec 1 et 6 lignes de contenu, ont la même hauteur à 1 px près, à 360 et 1280 px (quand la rangée en compte deux).
+- [ ] CA-14 (vérifié à chaque tâche, pour ses composants) : chaque composant de 5.4 a une story « Textes longs » (test statique de 9.4) ; les contrôles Storybook passent (`node tools/qa/storybook-controls.mjs`) et le catalogue est à jour (`npm run catalogue:check`).
+- [ ] CA-15 : le texte entier de chaque texte coupé reste dans `textContent` (lu en entier par le lecteur d'écran).
+- [ ] CA-16 : le banc de 9.3 tient ses seuils.
+- [ ] CA-17 : une directive détruite ne réagit plus au survol ni au focus de sa zone (écouteurs retirés).
+- [ ] CA-18 : `tools/qa/entrypoint-imports.test.mjs` reste vert (aucun nouvel import entre points d'entrée secondaires).
 
 ## 11. Découpage en tâches
-- T1 : `lcTruncate` : déclencheur `auto`, focus de l'ancêtre, clic dans un lien ; jeton `truncate.trigger` à `auto` ; tests. (CA-1 à CA-4, CA-15)
-- T2 : `lc-card-header`, `lc-grid` + `lc-card` (hauteur de rangée) ; stories. (CA-5, CA-13)
-- T3 : `lc-description-list` : `id`, `wrap`, `lcDescriptionValue`, alignement des pastilles et de l'action ; stories. (CA-6, CA-7)
-- T4 : `lc-kpi-card`, `lc-badge`, `lc-segmented-control` ; stories. (CA-8, CA-9, CA-10 en partie)
-- T5 : `lcNavItem`, `lcNavGroup` ; stories. (CA-10)
-- T6 : `lc-data-table` (cellules, cartes, `wrap`), `lc-table` (cartes), `lc-tree-table` (une ligne), `lc-activity-feed` ; mesure de performance ; stories. (CA-11, CA-12, CA-16)
-- T7 : consommateurs, **après fusion du kit sur sa branche principale** (accord de l'utilisateur et `npm run qa` complet) : copro-ticket (colonnes `wrap` là où un texte long est voulu ; `theme:build` et `theme:verify`, le jeton `truncate.trigger` change) et maquette Syndeo (`KIT-COMMIT`, retrait du contournement de l'action dans la fiche du lot).
+- T1 : `lcTruncate` : `auto`, zone, un seul passage, observateurs, documentation ; fichiers : `src/lib/motion/runtime/text-scroll.ts`, `truncate.directive.ts`, ses tests et sa story, `packages/tokens/src/components/motion.tokens.json`, `packages/tokens/theme/values.js` et son test `text-scroll.test.mjs`, commentaire de `ui-angular.css:1250`, puis `tokens:build` et `catalogue:build` ; extension de `text-scroll-browser.mjs` ; banc de performance de 9.3 sur une page d'essai. (CA-1 à CA-4 pour la directive, CA-15 à CA-17)
+- T2 : `lc-card-header` (zone de la carte cliquable et du bouton de repli) ; `lc-grid` + `lc-card` (test CA-13 d'abord) ; stories ; test statique de 9.4. (CA-4, CA-5, CA-13)
+- T3 : `lc-badge`, `lc-kpi-card`, `lc-segmented-control` ; stories. (CA-8, CA-9, CA-10 en partie)
+- T4 : `lc-description-list` : `id`, `wrap`, `lcDescriptionValue`, alignement des pastilles et de l'action ; stories. (CA-6, CA-7)
+- T5 : `lcNavItem`, `lcNavGroup` ; stories. (CA-4, CA-10)
+- T6a : `lc-data-table` (cellules, cartes, `wrap`, jeton de largeur minimale) ; mesure de 9.3 sur le vrai composant. (CA-11, CA-16)
+- T6b : `lc-table` (cartes), `lc-tree-table` (une ligne), `lc-activity-feed` ; stories. (CA-4, CA-11, CA-12)
+- T8 : ADR-0016 court (étiquettes coupées par défaut dans les composants, paragraphes à la ligne, modèles laissés à l'application, zone de déclenchement) et une ligne dans les conventions de `CLAUDE.md` du kit.
+- T7 : consommateurs, **après fusion du kit sur sa branche principale** (accord de l'utilisateur et `npm run qa` complet) : copro-ticket (colonnes `wrap` là où un texte long est voulu ; `theme:build` et `theme:verify`, le jeton `truncate.trigger` change), maquette Syndeo (`KIT-COMMIT`, retrait du contournement de l'action dans la fiche du lot) et les applications finance-* citées dans `CLAUDE.md` (à recenser).
+- Chaque tâche vérifie CA-14 et CA-18 pour ses composants.
 
 ## 12. Risques et questions ouvertes
-- **Question 1, tranchée le 2026-12-11 (couper par défaut, décision 4)** : `lc-data-table` sur ordinateur : couper toutes les cellules texte par défaut (proposé ici, avec `wrap` par colonne) ou laisser passer à la ligne par défaut et couper sur demande ? Recommandation : couper par défaut, pour des lignes de même hauteur, comme demandé. Pratique du marché : Kendo Grid et AG Grid coupent sur une ligne par défaut (de mémoire, non revérifié).
-- **Question 2, tranchée le 2026-12-11 (laisser à la ligne, décision 5)** : menus déroulants (`lc-menu-item`) : couper ou laisser à la ligne ? Recommandation : laisser à la ligne, un menu se lit et ne s'aligne pas en tuiles ; Apple HIG conseille des libellés de menu courts plutôt qu'une coupure (non revérifié pour ce point précis).
+- **Question 1, tranchée le 2026-12-11 (couper par défaut, décision 4)** : `lc-data-table` sur ordinateur. Pratique du marché : Kendo Grid et AG Grid coupent sur une ligne par défaut (de mémoire, non revérifié).
+- **Question 2, tranchée le 2026-12-11 (laisser à la ligne, décision 5)** : menus déroulants. Apple HIG conseille des libellés de menu courts plutôt qu'une coupure (non revérifié pour ce point précis).
+- **Question 3 (à l'utilisateur)** : sur téléphone avec « réduire les animations », rien ne défile et `title` ne s'affiche pas au doigt. Comment lire le texte entier ?
+- **Question 4 (à l'utilisateur)** : survoler toute une carte cliquable fait-il défiler son titre (conséquence de la zone de 5.2) ?
 - Risque : un écran de copro-ticket qui affiche un texte long dans une cellule devient coupé. Parade : T7 recense ces colonnes et pose `wrap`.
 - Risque : sur tactile, plusieurs textes qui défilent ensemble à l'ouverture d'une fiche donnent une impression d'agitation. Parade : regarder les captures de la maquette en T7 ; si c'est gênant, un jeton `truncate.stagger` (décalage) pourra être ajouté, sans changer l'API.
 - Vérifié le 2026-12-11 (Chromium de Playwright) : avec `hasTouch`, `(hover: hover) and (pointer: fine)` est faux et `(pointer: coarse)` vrai ; sans `hasTouch`, l'inverse. Les captures « téléphone » avec `hasTouch` passent donc bien par la branche tactile.
-- Non vérifié : WebKit (non installé dans ce conteneur), Safari réel, lecteur d'écran réel (VoiceOver), thèmes sombre et verre.
+- Non vérifié : WebKit (non installé dans ce conteneur), Safari réel, lecteur d'écran réel (VoiceOver), thème verre ; le recouvrement du titre par le lien d'une carte cliquable est déduit du CSS par l'architecte, pas vu à l'écran (T2 le vérifie).
