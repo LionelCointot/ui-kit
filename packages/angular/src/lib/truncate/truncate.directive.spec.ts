@@ -334,6 +334,18 @@ describe('LcTruncateDirective', () => {
       expect(scrolling(el)).toBe(true);
     });
 
+    it('CA-12 : le jeton passe à hover pendant le défilement : la sortie de l\'écran l\'arrête quand même', async () => {
+      const { el } = await setupVisible();
+      observer().show(true);
+      expect(scrolling(el)).toBe(true);
+      el.style.setProperty('--lc-truncate-trigger', 'hover');
+      observer().show(false);
+      expect(scrolling(el)).toBe(false);
+      expect(animations[0].cancel).toHaveBeenCalled();
+      observer().show(true);
+      expect(scrolling(el)).toBe(false);
+    });
+
     it('CA-12 : un jeton inconnu vaut hover', async () => {
       const { el } = await setup();
       el.style.setProperty('--lc-truncate-trigger', 'always');

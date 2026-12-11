@@ -65,8 +65,10 @@ export class LcTruncateDirective {
 
   private setVisible(visible: boolean): void {
     this.visible = visible;
-    if (this.trigger() !== 'visible') return;
-    if (!visible) this.paused = false;
+    const byVisibility = this.trigger() === 'visible';
+    // Devenir visible ne démarre rien hors `visible` ; sortir de l'écran met toujours à jour (le jeton a pu changer en route).
+    if (visible && !byVisibility) return;
+    if (!visible && byVisibility) this.paused = false;
     this.sync();
   }
 
