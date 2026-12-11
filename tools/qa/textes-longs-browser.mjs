@@ -16,6 +16,7 @@ let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${name}${ok ? '' : ` : ${detail}`}`); };
 const sec = async (label, fn) => { try { await fn(); } catch (e) { check(`${label} : exception`, false, String(e.message).split('\n')[0]); } };
 const ACCEPTANCE = 'qa-layout-card-long-texts--acceptance';
+const PASS1 = 'qa-textes-longs--acceptance';
 
 async function open(id, viewport, opts = {}, wait = 'lc-card') {
   const ctx = await browser.newContext({ viewport, ...opts });
@@ -33,10 +34,10 @@ const lineState = (el) => {
   range.selectNodeContents(el);
   const r = range.getBoundingClientRect();
   const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
-  return { oneLine: r.height <= line * 1.2, cut: el.scrollWidth > el.clientWidth, cy: (el.getBoundingClientRect().top + el.getBoundingClientRect().bottom) / 2, inCard: el.closest('lc-card').contains(el) };
+  return { oneLine: r.height <= line * 1.2, cut: el.scrollWidth > el.clientWidth, cy: (el.getBoundingClientRect().top + el.getBoundingClientRect().bottom) / 2 };
 };
 /** Texte qui défile : `text-indent` négatif (lcTruncate) ; repos : 0. */
-const indent = (page, sel) => page.locator(sel).evaluate((el) => -parseFloat(getComputedStyle(el).textIndent) || 0);
+const indent = (page, sel) => page.locator(sel).evaluateAll((els) => els.length ? -parseFloat(getComputedStyle(els[0]).textIndent) || 0 : NaN);
 const scrolls = (page, sel) => page.waitForFunction((s) => -parseFloat(getComputedStyle(document.querySelector(s)).textIndent) > 5, sel, { timeout: 3000 }).then(() => true, () => false);
 const rests = (page, sel) => page.waitForFunction((s) => (-parseFloat(getComputedStyle(document.querySelector(s)).textIndent) || 0) === 0, sel, { timeout: 6000 }).then(() => true, () => false);
 
@@ -67,6 +68,7 @@ await sec('CA-4 carte cliquable', async () => {
   check('CA-4 carte cliquable : la zone est l\'hôte lc-card--linked', await page.locator('#linked').evaluate((el) => el.classList.contains('lc-card--linked') && el.hasAttribute('data-lc-truncate-zone')), 'data-lc-truncate-zone absent');
   check('CA-4 carte cliquable : le titre est coupé (lcTruncate)', (await page.locator(T).count()) >= 1, 'aucun .lc-truncate dans l\'en-tête');
   if (await page.locator(T).count() < 1) { await ctx.close(); return; }
+  await page.locator('#linked').scrollIntoViewIfNeeded();
   const card = await page.locator('#linked').boundingBox();
   const title = await page.locator(T).first().boundingBox();
   const far = { x: card.x + 12, y: card.y + card.height - 12 }; // coin bas gauche : loin du titre
@@ -92,6 +94,7 @@ await sec('CA-4 carte repliable', async () => {
   const { page, ctx } = await open(ACCEPTANCE, { width: 1000, height: 900 });
   check('CA-4 carte repliable : le titre du bouton est coupé (lcTruncate)', (await page.locator(T).count()) === 1, 'aucun .lc-truncate dans le bouton');
   if ((await page.locator(T).count()) !== 1) { await ctx.close(); return; }
+  await page.locator(BTN).scrollIntoViewIfNeeded();
   const chevron = await page.locator(`${BTN} .lc-card-header__chevron`).boundingBox();
   await page.mouse.move(0, 0);
   await page.mouse.move(chevron.x + chevron.width / 2, chevron.y + chevron.height / 2);
@@ -124,24 +127,111 @@ for (const width of [360, 1280]) {
   });
 }
 
-// ---------- Stories du produit « Textes longs » ----------
+// ---------- Passe 1 : badge, kpi, segmenté, liste de description, navigation (harnais QA/Textes longs) ----------
+const cutInfo = (page, sel) => page.locator(sel).evaluateAll((els, fn) => els.map((el) => new Function('el', `return (${fn})(el)`)(el)), lineState.toString());
+const oneLineCut = (infos) => infos.length > 0 && infos.every((s) => s.oneLine && s.cut);
+
+await sec('CA-9 badge', async () => {
+  const { page, ctx } = await open(PASS1, { width: 1280, height: 900 }, {}, '#b-flat');
+  for (const id of ['b-flat', 'b-solid', 'b-status']) {
+    const infos = await cutInfo(page, `#${id} .lc-truncate`);
+    check(`CA-9 ${id} : le texte est coupé sur une ligne (lcTruncate)`, infos.length === 1 && oneLineCut(infos), JSON.stringify(infos));
+    const m = await page.locator(`#${id}`).evaluate((el) => ({ right: el.getBoundingClientRect().right, box: el.parentElement.getBoundingClientRect().right }));
+    check(`CA-9 ${id} : le bord droit ne dépasse pas celui de sa boîte de 6 rem`, m.right <= m.box + 0.5, JSON.stringify(m));
+  }
+  await ctx.close();
+});
+
 for (const width of [360, 1280]) {
-  await sec(`story carte ${width}`, async () => {
-    const { page, ctx } = await open('layout-card--long-texts', { width, height: 800 }, {}, 'lc-card-header');
-    const r = await page.locator('lc-card-header').evaluateAll((hs) => hs.map((h) => ({ cuts: h.querySelectorAll('.lc-truncate').length, wide: h.getBoundingClientRect().right <= document.documentElement.clientWidth })));
-    check(`story « Textes longs » de lc-card-header ${width} px : chaque en-tête a un texte coupé et tient dans l'écran`, r.length > 0 && r.every((x) => x.cuts >= 1 && x.wide), JSON.stringify(r));
-    await ctx.close();
-  });
-  await sec(`story grille ${width}`, async () => {
-    const { page, ctx } = await open('layout-grid--long-texts', { width, height: 800 });
-    const rows = await page.evaluate(() => {
-      const byTop = new Map();
-      for (const c of document.querySelectorAll('lc-grid lc-card')) { const r = c.getBoundingClientRect(); const k = Math.round(r.top); (byTop.get(k) ?? byTop.set(k, []).get(k)).push(r.height); }
-      return [...byTop.values()];
+  await sec(`CA-8 ${width}`, async () => {
+    const { page, ctx } = await open(PASS1, { width, height: 900 }, {}, '#k');
+    await page.waitForFunction(() => document.querySelector('#k .lc-kpi-card__value')?.textContent.includes('euros'));
+    check(`CA-8 ${width} px : libellé et détail coupés sur une ligne`, oneLineCut(await cutInfo(page, '#k .lc-kpi-card__label .lc-truncate, #k .lc-kpi-card__label.lc-truncate')) && oneLineCut(await cutInfo(page, '#k .lc-kpi-card__hint .lc-truncate, #k .lc-kpi-card__hint.lc-truncate')), 'libellé ou détail non coupé');
+    const v = await page.evaluate(() => {
+      const val = (id) => document.querySelector(`#${id} .lc-kpi-card__value`);
+      const el = val('k'); const range = document.createRange(); range.selectNodeContents(el);
+      const r = range.getBoundingClientRect(); const card = document.getElementById('k').getBoundingClientRect();
+      return { text: el.textContent, cut: el.scrollWidth > el.clientWidth + 1, inside: r.right <= card.right + 0.5 && r.left >= card.left - 0.5, font: getComputedStyle(el).fontSize, ref: getComputedStyle(val('kref')).fontSize, truncated: !!el.closest('.lc-truncate') || !!el.querySelector('.lc-truncate') };
     });
-    check(`story « Textes longs » de lc-grid ${width} px : au moins une rangée de 2 cartes, hauteurs égales à 1 px près`, rows.some((r) => r.length >= 2) && rows.every((r) => Math.max(...r) - Math.min(...r) <= 1), JSON.stringify(rows));
+    check(`CA-8 ${width} px : la valeur garde tous ses caractères, à sa taille de police`, v.text === '1 234 567 890 euros' && !v.cut && v.inside && !v.truncated && v.font === v.ref, JSON.stringify(v));
     await ctx.close();
   });
+}
+
+await sec('CA-10 segmenté', async () => {
+  const { page, ctx } = await open(PASS1, { width: 360, height: 900 }, {}, '#seg');
+  check('CA-10 segmenté : chaque libellé est coupé sur une ligne', oneLineCut(await cutInfo(page, '#seg button[role="radio"] .lc-truncate')) && (await page.locator('#seg .lc-truncate').count()) === 3, 'libellés non coupés');
+  const w = await page.locator('#seg button[role="radio"]').evaluateAll((b) => b.map((x) => x.getBoundingClientRect().width));
+  check('CA-10 segmenté : segments de largeur égale (1 px)', w.length === 3 && Math.max(...w) - Math.min(...w) <= 1, JSON.stringify(w));
+  await ctx.close();
+});
+
+await sec('CA-6 liste de description', async () => {
+  const { page, ctx } = await open(PASS1, { width: 360, height: 900 }, {}, '#dl .lc-description-list__row');
+  const rows = await page.locator('#dl .lc-description-list__row').evaluateAll((rs) => rs.map((row) => {
+    const mid = (el) => { const r = el.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
+    const value = row.querySelector('dd.lc-description-list__value .lc-truncate:not(.lc-description-list__detail)') ?? row.querySelector('dd.lc-description-list__value');
+    const range = document.createRange(); range.selectNodeContents(value);
+    const vr = range.getBoundingClientRect();
+    const other = row.querySelector('.lc-description-list__action button, .lc-badge');
+    return { h: row.getBoundingClientRect().height, vMid: (vr.top + vr.bottom) / 2, oMid: other ? mid(other) : null, wrapped: row.querySelector('dd.lc-description-list__value .lc-truncate') === null };
+  }));
+  check('CA-6 4 rangées lues', rows.length === 4, String(rows.length));
+  if (rows.length === 4) {
+    check('CA-6 terme, valeur et détail coupés sur une ligne (rangée 0)', oneLineCut(await page.locator('#dl .lc-description-list__row').nth(0).locator('.lc-truncate').evaluateAll((els, fn) => els.map((el) => new Function('el', `return (${fn})(el)`)(el)), lineState.toString())) && (await page.locator('#dl .lc-description-list__row').nth(0).locator('.lc-truncate').count()) === 3, 'trois textes coupés attendus');
+    check('CA-6 l\'action est centrée sur la ligne de la valeur (écart < 2 px)', rows[1].oMid !== null && Math.abs(rows[1].oMid - rows[1].vMid) < 2, JSON.stringify(rows[1]));
+    check('CA-6 la pastille est centrée sur la ligne de la valeur (écart < 2 px)', rows[2].oMid !== null && Math.abs(rows[2].oMid - rows[2].vMid) < 2, JSON.stringify(rows[2]));
+    check('CA-6 une rangée avec action a la hauteur d\'une rangée sans action (1 px)', Math.abs(rows[1].h - rows[0].h) <= 1, `${rows[1].h} contre ${rows[0].h}`);
+    const wrapLines = await page.locator('#dl .lc-description-list__row').nth(3).locator('dd.lc-description-list__value').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight || '20'); });
+    check('CA-7 wrap : la valeur passe à la ligne (plus d\'une ligne, non coupée)', rows[3].wrapped && wrapLines > 1.5, `${wrapLines} lignes, wrapped ${rows[3].wrapped}`);
+  }
+  await ctx.close();
+});
+
+await sec('CA-10 et CA-4 navigation', async () => {
+  const { page, ctx } = await open(PASS1, { width: 1000, height: 900 }, {}, '#n-long');
+  check('CA-4 pointeur fin', await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches), 'contexte sans pointeur fin');
+  check('CA-10 libellé d\'entrée coupé sur une ligne', oneLineCut(await cutInfo(page, '#n-long .lc-nav-item__label .lc-truncate, #n-long .lc-nav-item__label.lc-truncate')), 'libellé non coupé');
+  check('CA-10 titre de groupe coupé sur une ligne', oneLineCut(await cutInfo(page, '#g-long .lc-nav-group__label .lc-truncate, #g-long .lc-nav-group__label.lc-truncate')), 'titre non coupé');
+  const badges = await page.locator('#n-long .lc-nav-item__badge, #n-short .lc-nav-item__badge').evaluateAll((b) => b.map((x) => x.getBoundingClientRect().width));
+  check('CA-10 la pastille garde la même largeur avec un libellé long et court', badges.length === 2 && Math.abs(badges[0] - badges[1]) <= 0.5, JSON.stringify(badges));
+  const T = '#n-long .lc-nav-item__label .lc-truncate, #n-long .lc-nav-item__label.lc-truncate';
+  await page.locator('#n-long').scrollIntoViewIfNeeded();
+  const icon = await page.locator('#n-long .lc-nav-item__icon').boundingBox();
+  await page.mouse.move(0, 0);
+  await page.mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2);
+  check('CA-4 survol de l\'icône de l\'entrée (hors du texte) : le libellé défile', await scrolls(page, T), `text-indent ${await indent(page, T)}`);
+  await page.mouse.click(icon.x + icon.width / 2, icon.y + icon.height / 2);
+  check('CA-4 clic réel sur l\'entrée : suit le lien (#page)', await page.evaluate(() => location.hash) === '#page', await page.evaluate(() => location.hash));
+  await page.mouse.move(0, 0);
+  check('CA-4 sortie : le libellé revient à 0', await rests(page, T), `text-indent ${await indent(page, T)}`);
+  await page.evaluate(() => { history.replaceState(null, '', '#'); [...document.querySelectorAll('#dl button')].at(-1).focus(); }); // dernier élément focalisable avant la navigation
+  await page.keyboard.press('Tab');
+  check('CA-4 Tab : l\'entrée a le focus', await page.evaluate(() => document.activeElement?.id) === 'n-long', await page.evaluate(() => document.activeElement?.id));
+  check('CA-4 focus clavier de l\'entrée : le libellé défile', await scrolls(page, T), `text-indent ${await indent(page, T)}`);
+  const G = '#g-fold .lc-nav-group__label .lc-truncate, #g-fold .lc-nav-group__label.lc-truncate';
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  check('CA-4 Tab : le bouton du groupe repliable a le focus', await page.evaluate(() => document.activeElement?.matches('#g-fold .lc-nav-group__toggle')), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 60)));
+  check('CA-4 focus clavier du bouton de groupe : le titre défile', await scrolls(page, G), `text-indent ${await indent(page, G)}`);
+  await ctx.close();
+});
+
+// ---------- Stories du produit « Textes longs » (écrites par le développeur) ----------
+const PRODUCT = [['layout-card--long-texts', 'lc-card-header'], ['layout-grid--long-texts', 'lc-card'], ['feedback-badge--long-texts', 'lc-badge'], ['data-kpi-card--long-texts', 'lc-kpi-card'], ['forms-segmented-control--long-texts', 'lc-segmented-control'], ['data-description-list--long-texts', 'lc-description-list'], ['navigation-nav-item--long-texts', '[lcNavItem]'], ['navigation-nav-group--long-texts', 'lc-nav-group']];
+for (const [id, tag] of PRODUCT) {
+  for (const width of [360, 1280]) {
+    await sec(`story ${id} ${width}`, async () => {
+      const { page, ctx } = await open(id, { width, height: 800 }, {}, tag);
+      await calm(page, 300);
+      const m = await page.evaluate((tag) => ({ cuts: document.querySelectorAll(`${tag} .lc-truncate, ${tag}.lc-truncate`).length, count: document.querySelectorAll(tag).length, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }), tag);
+      check(`story « Textes longs » ${id} ${width} px : textes coupés dans ${tag}, aucun débordement de page`, m.count > 0 && (tag === 'lc-card' || m.cuts > 0) && !m.overflow, JSON.stringify(m));
+      if (id === 'layout-grid--long-texts') {
+        const rows = await page.evaluate(() => { const by = new Map(); for (const c of document.querySelectorAll('lc-grid lc-card')) { const r = c.getBoundingClientRect(); const k = Math.round(r.top); (by.get(k) ?? by.set(k, []).get(k)).push(r.height); } return [...by.values()]; });
+        check(`story « Textes longs » de lc-grid ${width} px : une rangée de 2 cartes au moins, hauteurs égales à 1 px`, rows.some((r) => r.length >= 2) && rows.every((r) => Math.max(...r) - Math.min(...r) <= 1), JSON.stringify(rows));
+      }
+      await ctx.close();
+    });
+  }
 }
 
 await browser.close();

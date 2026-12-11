@@ -9,7 +9,13 @@ const root = resolve(import.meta.dirname, '../..');
 const COMPOSANTS = [
   ['lc-card-header', 'packages/angular/layout/src/stories/card.stories.ts'], // T2
   ['lc-grid + lc-card', 'packages/angular/layout/src/stories/grid.stories.ts'], // T2
-  // T3 : lc-badge, lc-kpi-card, lc-segmented-control · T4 : lc-description-list · T5 : lcNavItem, lcNavGroup · T6a : lc-data-table · T6b : lc-table, lc-tree-table, lc-activity-feed
+  ['lc-badge', 'packages/angular/feedback/src/stories/badge.stories.ts'], // T3
+  ['lc-kpi-card', 'packages/angular/data/src/stories/kpi-card.stories.ts'], // T3
+  ['lc-segmented-control', 'packages/angular/forms/src/stories/segmented-control.stories.ts'], // T3
+  ['lc-description-list', 'packages/angular/data/src/stories/description-list.stories.ts'], // T4
+  ['lcNavItem', 'packages/angular/navigation/src/stories/nav-item.stories.ts'], // T5
+  ['lcNavGroup', 'packages/angular/navigation/src/stories/nav-group.stories.ts'], // T5
+  // Passe 2 : lc-data-table, lc-table, lc-tree-table, lc-activity-feed
 ];
 const uncomment = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 

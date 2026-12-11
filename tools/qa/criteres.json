@@ -1791,19 +1791,37 @@
  },
  "textes-longs-browser.mjs": {
   "fixes": [
+   "CA-10 la pastille garde la même largeur avec un libellé long et court",
+   "CA-10 libellé d'entrée coupé sur une ligne",
+   "CA-10 segmenté : chaque libellé est coupé sur une ligne",
+   "CA-10 segmenté : segments de largeur égale (1 px)",
+   "CA-10 titre de groupe coupé sur une ligne",
+   "CA-4 Tab : l'entrée a le focus",
+   "CA-4 Tab : le bouton du groupe repliable a le focus",
    "CA-4 Tab : le lien de la carte a le focus",
    "CA-4 carte cliquable : la zone est l'hôte lc-card--linked",
    "CA-4 carte cliquable : le titre est coupé (lcTruncate)",
    "CA-4 carte repliable : le titre du bouton est coupé (lcTruncate)",
    "CA-4 clic réel dans la carte : suit le lien (#opened)",
+   "CA-4 clic réel sur l'entrée : suit le lien (#page)",
    "CA-4 clic réel sur le bouton : la carte se replie ou se déplie",
+   "CA-4 focus clavier de l'entrée : le libellé défile",
    "CA-4 focus clavier du bouton : le titre défile",
+   "CA-4 focus clavier du bouton de groupe : le titre défile",
    "CA-4 focus clavier du lien : le titre défile",
    "CA-4 le point de survol est hors du titre",
    "CA-4 pointeur fin",
+   "CA-4 sortie : le libellé revient à 0",
    "CA-4 sortie : le titre revient à 0",
    "CA-4 survol d'un point de la carte hors du titre : le titre défile",
-   "CA-4 survol du bouton (sur le chevron, hors du texte) : le titre défile"
+   "CA-4 survol de l'icône de l'entrée (hors du texte) : le libellé défile",
+   "CA-4 survol du bouton (sur le chevron, hors du texte) : le titre défile",
+   "CA-6 4 rangées lues",
+   "CA-6 l'action est centrée sur la ligne de la valeur (écart < 2 px)",
+   "CA-6 la pastille est centrée sur la ligne de la valeur (écart < 2 px)",
+   "CA-6 terme, valeur et détail coupés sur une ligne (rangée 0)",
+   "CA-6 une rangée avec action a la hauteur d'une rangée sans action (1 px)",
+   "CA-7 wrap : la valeur passe à la ligne (plus d'une ligne, non coupée)"
   ],
   "dynamiques": [
    "${…} : exception",
@@ -1812,8 +1830,12 @@
    "CA-5 ${…} px : ${…} sur une ligne, coupé",
    "CA-5 ${…} px : l'action est dans la carte, centre à moins de 2 px de celui du titre",
    "CA-5 ${…} px : le titre et le sous-titre portent lcTruncate (2 textes coupés)",
-   "story « Textes longs » de lc-card-header ${…} px : chaque en-tête a un texte coupé et tient dans l'écran",
-   "story « Textes longs » de lc-grid ${…} px : au moins une rangée de 2 cartes, hauteurs égales à 1 px près"
+   "CA-8 ${…} px : la valeur garde tous ses caractères, à sa taille de police",
+   "CA-8 ${…} px : libellé et détail coupés sur une ligne",
+   "CA-9 ${…} : le bord droit ne dépasse pas celui de sa boîte de 6 rem",
+   "CA-9 ${…} : le texte est coupé sur une ligne (lcTruncate)",
+   "story « Textes longs » ${…} ${…} px : textes coupés dans ${…}, aucun débordement de page",
+   "story « Textes longs » de lc-grid ${…} px : une rangée de 2 cartes au moins, hauteurs égales à 1 px"
   ]
  },
  "theme-toggle-browser.mjs": {
