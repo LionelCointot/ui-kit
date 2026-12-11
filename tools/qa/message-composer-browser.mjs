@@ -503,10 +503,10 @@ async function style() {
     check('CA-C10 classe d\'application : bordure en pointillés, épaisseur, couleur et fond redéfinis par les quatre tokens seulement', a.bs === 'solid' && b.bs === 'dashed' && near(parseFloat(b.bw), exp.w, 0.1) && b.bc === exp.warn && b.bg === exp.bg && a.bg !== b.bg, JSON.stringify({ a, b, exp }));
     check('CA-C10 le trombone, l\'envoi (icône et couleur principale) ne changent pas', a.att === b.att && a.send === b.send && a.svg === b.svg, JSON.stringify({ a: [a.att, a.send], b: [b.att, b.send] }));
     const tr = await page.evaluate(async () => { const r = Q.rect(); window.__composer.patch({ note: false }); await Q.raf(); const n = Q.ms('--lc-sys-duration-normal'); const an = r.getAnimations().map((x) => ({ p: x.transitionProperty, d: x.effect.getComputedTiming().duration })); return { an, n, tp: getComputedStyle(r).transitionProperty }; });
-    check('CA-C10 couleur, épaisseur et fond de la bordure passent en duration-normal ; border-style n\'est pas animé', ['border-top-color', 'border-top-width', 'background-color'].every((p) => tr.an.some((x) => x.p === p && near(x.d, tr.n, 0.5))) && !/border-style|(^|,\s*)all\b/.test(tr.tp), JSON.stringify(tr));
+    check('CA-C10 couleur et épaisseur de la bordure passent en duration-normal ; ni le fond ni border-style ne sont animés (22ab5fc)', ['border-top-color', 'border-top-width'].every((p) => tr.an.some((x) => x.p === p && near(x.d, tr.n, 0.5))) && !tr.an.some((x) => x.p === 'background-color') && !/border-style|background|(^|,\s*)all\b/.test(tr.tp), JSON.stringify(tr));
     // Aucun jeton déclaré sur l'hôte : une valeur posée par un parent doit arriver au rectangle.
-    const inh = await page.evaluate(async () => { const p = Q.host().parentElement; p.style.setProperty('--lc-message-composer-border-style', 'dotted'); p.style.setProperty('--lc-message-composer-background', 'rgb(1, 2, 3)'); await Q.raf(); const tr = Q.rect().getAnimations().some((a) => a.transitionProperty === 'background-color' && Math.abs(a.effect.getComputedTiming().duration - Q.ms('--lc-sys-duration-normal')) < 0.5); await Q.settle(); const cs = getComputedStyle(Q.rect()); return { bs: cs.borderTopStyle, bg: cs.backgroundColor, tr }; });
-    check('CA-C10 aucun --lc-message-composer-* déclaré sur :host ni à l\'intérieur : la valeur d\'un ancêtre l\'emporte, fond en transition duration-normal, lu après sa fin', inh.bs === 'dotted' && inh.bg === 'rgb(1, 2, 3)' && inh.tr, JSON.stringify(inh));
+    const inh = await page.evaluate(async () => { const p = Q.host().parentElement; p.style.setProperty('--lc-message-composer-border-style', 'dotted'); p.style.setProperty('--lc-message-composer-background', 'rgb(1, 2, 3)'); await Q.raf(); await Q.settle(); const cs = getComputedStyle(Q.rect()); return { bs: cs.borderTopStyle, bg: cs.backgroundColor }; });
+    check('CA-C10 aucun --lc-message-composer-* déclaré sur :host ni à l\'intérieur : la valeur d\'un ancêtre l\'emporte', inh.bs === 'dotted' && inh.bg === 'rgb(1, 2, 3)', JSON.stringify(inh));
     await page.close();
   });
   await withCtx('deskReduced', async (c) => {
@@ -571,7 +571,7 @@ async function compact() {
     const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const inside = (b) => b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5;
-    return { text: t.height, lines: (t.height - pad) / line, line, pad, rect: r.height, attachIn: inside(a), sendIn: inside(s), attachLeft: a.right <= t.left + 0.5, sendRight: s.left >= t.right - 0.5, attachBottom: a.bottom, sendBottom: s.bottom, textBottom: t.bottom, textTop: t.top, attachTop: a.top };
+    return { text: t.height, lines: (t.height - pad) / line, line, pad, rect: r.height, frame: ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(getComputedStyle(Q.rect())[k]), 0), attachIn: inside(a), sendIn: inside(s), attachLeft: a.right <= t.left + 0.5, sendRight: s.left >= t.right - 0.5, attachBottom: a.bottom, sendBottom: s.bottom, textBottom: t.bottom, textTop: t.top, attachTop: a.top };
   });
   for (const ctxName of ['phone', 'desk']) await withCtx(ctxName, async (c) => {
     const page = await open(c, 'qa-forms-message-composer--compact');
@@ -581,7 +581,7 @@ async function compact() {
     const one = await geo(page);
     check(`${at} vide : une ligne`, near(one.lines, 1, 0.1), JSON.stringify(one));
     check(`${at} boutons dans le rectangle du champ, trombone à gauche et envoi à droite du texte`, one.attachIn && one.sendIn && one.attachLeft && one.sendRight, JSON.stringify(one));
-    check(`${at} la barre n'ajoute pas de rangée : le rectangle ne dépasse pas le bouton de plus que le champ`, one.rect <= Math.max(one.text, one.attachBottom - one.attachTop) + 8, JSON.stringify(one));
+    check(`${at} la barre n'ajoute pas de rangée : le rectangle ne dépasse pas le champ de plus que son cadre (marge et bordure)`, one.rect <= Math.max(one.text, one.attachBottom - one.attachTop) + one.frame + 0.5, JSON.stringify(one));
     await page.locator(TA).fill(['a', 'b', 'c'].join('\n'));
     await rest(page);
     const three = await geo(page);

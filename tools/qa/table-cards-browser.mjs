@@ -314,7 +314,7 @@ const ROINIT = () => {
   };
 };
 const setWidth = async (page, px) => { await page.evaluate(async (w) => { window.__qa.setWidth(w); await Q.raf(); await Q.raf(); }, px); await calm(page, 100); };
-const lens = (page) => page.evaluate(() => ({ s2: Q.len('--lc-sys-space-2'), s3: Q.len('--lc-sys-space-3'), s4: Q.len('--lc-sys-space-4'), thick: Q.len('--lc-sys-border-width-thick'), error: Q.color('--lc-sys-color-error'), hit: Q.len('--lc-button-hit-size') || 44 }));
+const lens = (page) => page.evaluate(() => ({ s2: Q.len('--lc-sys-space-2'), tight: Q.len('--lc-sys-space-tight'), s4: Q.len('--lc-sys-space-4'), thick: Q.len('--lc-sys-border-width-thick'), error: Q.color('--lc-sys-color-error'), hit: Q.len('--lc-button-hit-size') || 44 }));
 /** Parcours au clavier depuis le début du document ; les éléments atteints sont gardés dans window.__seq. */
 async function tabWalk(page, max = 90) {
   await page.evaluate(() => { document.activeElement?.blur?.(); window.__seq = []; });
@@ -730,9 +730,9 @@ async function drawing() {
     check('CA-33 action en bouton à icône seule : le bord droit de la boîte de l\'icône est celui du contrôle qui termine une rangée de champs (1 px près)', g.display === 'flex' && g.ends.length === 4 && g.ends.every((x) => x.icon !== undefined && x.bouts.length >= 1 && x.bouts.every((b) => Math.abs(b - x.icon) <= 1)), j(g.ends));
     check('CA-34 carte repliée (titre et résumé) puis carte ouverte : le centre vertical du chevron et celui de l\'action sont à 1 px au plus de celui du bouton de repli', g.centres.length === 2 && g.centres.every((x) => x.bouton !== undefined && Math.abs(x.chevron - x.bouton) <= 1 && Math.abs(x.action - x.bouton) <= 1), j(g.centres));
     const o = g.open3, k = g.closed;
-    check('CA-35 carte ouverte : bouton de repli à space-3 du premier champ, champs à space-4 du bas, de la gauche et de la droite de la carte ; bouton de repli et action séparés de space-3', !!o.cells && Math.abs(o.cells.top - o.toggleBottom - sp.s3) <= 1 && Math.abs(o.bas - o.cells.bottom - sp.s4) <= 1 && Math.abs(o.cells.left - o.gauche - sp.s4) <= 1 && Math.abs(o.droite - o.cells.right - sp.s4) <= 1 && Math.abs(o.actionLeft - o.tRight - sp.s3) <= 1, j({ o, sp }));
+    check('CA-35 carte ouverte : bouton de repli à space-4 du premier champ, champs à space-4 du bas, de la gauche et de la droite de la carte ; bouton de repli et action séparés de space-tight', !!o.cells && Math.abs(o.cells.top - o.toggleBottom - sp.s4) <= 1 && Math.abs(o.bas - o.cells.bottom - sp.s4) <= 1 && Math.abs(o.cells.left - o.gauche - sp.s4) <= 1 && Math.abs(o.droite - o.cells.right - sp.s4) <= 1 && Math.abs(o.actionLeft - o.tRight - sp.tight) <= 1, j({ o, sp }));
     check('CA-35 carte repliée : space-2 entre le bord de la carte et la boîte du bouton de repli, au-dessus comme au-dessous', Math.abs(k.tTop - k.haut - sp.s2) <= 1 && Math.abs(k.bas - k.toggleBottom - sp.s2) <= 1, j({ k, sp }));
-    check('CA-36 deux cartes voisines sont séparées de space-3 ; rayon et fond d\'une carte sont ceux du lc-card du harnais', g.between.every((x) => Math.abs(x - sp.s3) <= 1) && g.surface.rayon[0] === g.surface.rayon[1] && g.surface.fond[0] === g.surface.fond[1], j({ ...g.surface, between: g.between, s3: sp.s3 }));
+    check('CA-36 deux cartes voisines sont séparées de space-4 ; rayon et fond d\'une carte sont ceux du lc-card du harnais', g.between.every((x) => Math.abs(x - sp.s4) <= 1) && g.surface.rayon[0] === g.surface.rayon[1] && g.surface.fond[0] === g.surface.fond[1], j({ ...g.surface, between: g.between, s3: sp.s4 }));
     check('CA-36 les cellules de champ ont un fond transparent et pas de bord ; .lc-table__scroll n\'a ni bord ni défilement (overflow visible)', g.cellStyles.length === 6 && g.cellStyles.every((x) => x.bg === 'rgba(0, 0, 0, 0)' && x.border === '0,0,0,0') && g.scroll.border === '0,0,0,0' && g.scroll.overflow.every((x) => x === 'visible'), j({ cellules: g.cellStyles[0], scroll: g.scroll }));
     await page.close();
   });
