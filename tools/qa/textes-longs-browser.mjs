@@ -80,7 +80,7 @@ await sec('CA-4 carte cliquable', async () => {
   check('CA-4 clic réel dans la carte : suit le lien (#opened)', await page.evaluate(() => location.hash) === '#opened', await page.evaluate(() => location.hash));
   await page.mouse.move(0, 0);
   check('CA-4 sortie : le titre revient à 0', await rests(page, T), `text-indent ${await indent(page, T)}`);
-  await page.evaluate(() => { history.replaceState(null, '', '#'); document.querySelector('#before').focus(); });
+  await page.evaluate(() => { history.replaceState(null, '', '#'); document.querySelector('#head [lcCardActions]').focus(); }); // dernier élément focalisable avant la carte liée
   await page.keyboard.press('Tab');
   check('CA-4 Tab : le lien de la carte a le focus', await page.evaluate(() => document.activeElement?.matches('#linked a[lcCardLink]')), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 60)));
   check('CA-4 focus clavier du lien : le titre défile', await scrolls(page, T), `text-indent ${await indent(page, T)}`);
@@ -101,7 +101,8 @@ await sec('CA-4 carte repliable', async () => {
   check('CA-4 survol du bouton (sur le chevron, hors du texte) : le titre défile', await scrolls(page, T), `text-indent ${await indent(page, T)}`);
   const before = await page.locator(BTN).getAttribute('aria-expanded');
   await page.mouse.click(chevron.x + chevron.width / 2, chevron.y + chevron.height / 2);
-  check('CA-4 clic réel sur le bouton : la carte se replie ou se déplie', (await page.locator(BTN).getAttribute('aria-expanded')) !== before, `aria-expanded ${before}`);
+  const flipped = await page.waitForFunction(([sel, was]) => document.querySelector(sel).getAttribute('aria-expanded') !== was, [BTN, before], { timeout: 3000 }).then(() => true, () => false);
+  check('CA-4 clic réel sur le bouton : la carte se replie ou se déplie', flipped, `aria-expanded ${before}`);
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.activeElement?.blur());
   check('CA-4 sortie : le titre revient à 0', await rests(page, T), `text-indent ${await indent(page, T)}`);

@@ -37,10 +37,11 @@ class TemplateHost {
 Component({
   imports: [data.LcDescriptionListComponent, valueDirective],
   template: `
-    <lc-description-list [items]="items" />
-    <ng-template lcDescriptionValue="adresse" let-item><b class="first">{{ item.term }} : premier</b></ng-template>
-    <ng-template lcDescriptionValue="adresse" let-item><b class="last">{{ item.term }} : dernier</b></ng-template>
-    <ng-template lcDescriptionValue="autre"><i class="other">autre</i></ng-template>
+    <lc-description-list [items]="items">
+      <ng-template lcDescriptionValue="adresse" let-item><b class="first">{{ item.term }} : premier</b></ng-template>
+      <ng-template lcDescriptionValue="adresse" let-item><b class="last">{{ item.term }} : dernier</b></ng-template>
+      <ng-template lcDescriptionValue="autre"><i class="other">autre</i></ng-template>
+    </lc-description-list>
   `,
 })(TemplateHost);
 
