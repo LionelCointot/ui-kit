@@ -1,4 +1,4 @@
-// Défilement d'un texte coupé en navigateur réel (spec 2026-12-defilement-du-texte, T3 et T5) : CA-1 à CA-8, CA-11 et CA-12 (`trigger`, contexte tactile), titre de page (`lcPageHeaderTitle`) et texte coupé (`lcTruncate`).
+// Défilement d'un texte coupé en navigateur réel (spec 2026-12-defilement-du-texte, T3 et T5 ; spec 2026-12-textes-longs-et-alignement, T1 : déclencheur `auto`, zone, CA-19) : CA-1 à CA-8, CA-11 et CA-12 (`trigger`, contexte tactile), titre de page (`lcPageHeaderTitle`) et texte coupé (`lcTruncate`).
 // Les valeurs attendues viennent de la spec (40 px/s, 1,5 s, modes, pauses réglées) et de la géométrie lue dans la page, jamais d'un nombre recopié du moteur.
 //   node tools/qa/text-scroll-browser.mjs        Storybook statique (STORYBOOK_DIR ou dist/storybook) ; story `qa-motion-text-scroll-acceptance--scroll`
 // Contrat : titres `#t-default|once|bf|loop|short`, textes coupés `#x-default|once|bf|loop|short` dans une boîte de 200 px (`text-scroll.acceptance.qa.stories.ts`) ;
@@ -331,7 +331,7 @@ await section('CA-11', async () => {
   s = await at(page, 'v-hover');
   check(s.distance > 50 && s.anims === 0 && s.pos === 0 && !s.running, 'CA-11 hover : rien ne bouge sans survol (texte qui déborde, visible à l\'écran)', JSON.stringify(s));
   await page.waitForTimeout(1000);
-  check((await at(page, 'v-hover')).anims === 0 && (await at(page, 'x-loop')).anims === 0, 'CA-11 hover : toujours immobile une seconde plus tard (v-hover et x-loop sans réglage)');
+  check((await at(page, 'v-hover')).anims === 0, 'CA-11 hover : toujours immobile une seconde plus tard (v-hover, trigger hover explicite)');
   await page.mouse.move(0, 0);
   await page.hover('#v-hover');
   check(await waitAnim(page, 'x', 'v-hover'), 'CA-11 hover : le survol le fait défiler');
@@ -340,9 +340,11 @@ await section('CA-11', async () => {
 
 await section('CA-12', async () => {
   const { context, page } = await open({ touch: true });
-  // Jeton de thème seul : x-loop n'a aucun réglage `trigger`, il ne défile pas jusqu'à ce que `--lc-truncate-trigger: visible` soit posé.
+  // Jeton de thème seul : x-loop n'a aucun réglage `trigger`, il ne défile pas tant que le jeton vaut `hover`, jusqu'à ce que `--lc-truncate-trigger: visible` soit posé.
+  await toggleToken(page, 'hover');
+  await reenter(page);
   await page.waitForTimeout(500);
-  check((await at(page, 'x-loop')).anims === 0, 'CA-12 témoin : x-loop sans jeton ni réglage `trigger` reste immobile');
+  check((await at(page, 'x-loop')).anims === 0, 'CA-12 témoin : x-loop avec le jeton `hover` et sans réglage `trigger` reste immobile');
   await toggleToken(page, 'visible');
   await reenter(page);
   check(await waitAnim(page, 'x', 'x-loop'), 'CA-12 le jeton --lc-truncate-trigger: visible suffit, sans réglage de l\'élément');
@@ -366,6 +368,97 @@ await section('CA-12', async () => {
   const s = await at(fit1.page, 'v-short');
   check(s.distance <= 1 && s.anims === 0 && s.pos === 0 && !s.running, 'CA-12 texte qui tient en visible : aucune animation', JSON.stringify(s));
   await fit1.context.close();
+});
+
+
+// T1 de la spec 2026-12-textes-longs-et-alignement : déclencheur `auto` (défaut du thème), contexte à pointeur fin puis contexte `hasTouch`.
+// Contrat de story en plus : un lien-zone `#z-link` (`<a href="#z-cible" data-lc-truncate-zone>` de 200 px, 24 px de marge intérieure) contenant le texte coupé `#z-text` (`lcTruncate`, sans réglage).
+const setRoot = (page, name, value) => page.evaluate(([n, v]) => document.documentElement.style.setProperty(n, v), [name, value]);
+const jump = (page) => page.evaluate(() => { const e = document.getElementById('x-default'); e.parentElement.style.width = '199px'; e.textContent += ' (suite)'; });
+
+await section('T1 CA-1 auto pointeur fin', async () => {
+  const { context, page } = await open();
+  check(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches), 'T1 CA-1 témoin : le contexte a un pointeur fin');
+  await page.waitForTimeout(PAUSE + 900);
+  check((await at(page, 'x-default')).anims === 0, 'T1 CA-1 auto : sans survol ni focus, rien ne bouge malgré le texte visible', JSON.stringify(await at(page, 'x-default')));
+  await page.hover('#x-default');
+  check(await waitAnim(page, 'x', 'x-default'), 'T1 CA-1 auto : le survol le fait défiler');
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(150);
+  let s = await at(page, 'x-default');
+  check(s.anims === 0 && s.pos === 0 && !s.running && s.startGap === 0, 'T1 CA-1 auto : la sortie ramène text-indent à 0, sans animation', JSON.stringify(s));
+  await page.focus('#x-default');
+  check(await waitAnim(page, 'x', 'x-default'), 'T1 CA-1 auto : le focus clavier le fait défiler');
+  await page.evaluate(() => document.getElementById('x-default').blur());
+  await page.waitForTimeout(150);
+  s = await at(page, 'x-default');
+  check(s.anims === 0 && s.pos === 0 && !s.running, 'T1 CA-1 auto : la perte du focus ramène text-indent à 0', JSON.stringify(s));
+  // Zone : survoler la marge du lien (hors du texte) fait défiler le texte ; le clic suit le lien sans arrêter le défilement.
+  const zone = await page.locator('#z-link').boundingBox();
+  await page.mouse.move(zone.x + 4, zone.y + 4);
+  check(await waitAnim(page, 'x', 'z-text'), 'T1 CA-4 zone : survoler la marge du lien (hors du texte) fait défiler le texte');
+  await page.mouse.click(zone.x + 4, zone.y + 4);
+  await page.waitForTimeout(150);
+  const hash = await page.evaluate(() => location.hash);
+  check(hash === '#z-cible' && (await at(page, 'z-text')).anims === 1, 'T1 CA-4 zone : un clic suit le lien (#z-cible) sans arrêter le défilement', hash);
+  await context.close();
+});
+
+await section('T1 CA-2 auto tactile', async () => {
+  const { context, page } = await open({ touch: true });
+  check(await page.evaluate(() => !matchMedia('(hover: hover) and (pointer: fine)').matches), 'T1 CA-2 témoin : le contexte hasTouch n\'a pas de survol');
+  // Thème en `loop` (jeton de mode) ; vitesse et pause accélérées pour le relevé ; on ramène le texte à l'écran pour qu'il les relise.
+  await setRoot(page, '--lc-truncate-mode', 'loop');
+  await setRoot(page, '--lc-truncate-speed', String(SPEED));
+  await setRoot(page, '--lc-truncate-pause', `${PAUSE}ms`);
+  await reenter(page);
+  const d = (await state(page, 'x', 'x-default')).distance;
+  const cycle = 2 * PAUSE + (2 * d * 1000) / SPEED;
+  const rec = await page.evaluate(([ms]) => new Promise((resolve) => {
+    const el = document.getElementById('x-default');
+    const samples = [];
+    const begin = performance.now();
+    const tick = () => { samples.push({ t: performance.now() - begin, p: -parseFloat(getComputedStyle(el).textIndent), n: el.getAnimations().length, it: el.getAnimations()[0]?.effect.getComputedTiming().iterations ?? null }); if (performance.now() - begin < ms) requestAnimationFrame(tick); else resolve(samples); };
+    tick();
+  }), [2 * cycle + 800]);
+  const rises = rec.filter((q, i) => i > 0 && rec[i - 1].p <= 1 && q.p > 1).length;
+  const max = Math.max(...rec.map((q) => q.p));
+  check(rises === 1 && near(max, d, 3), `T1 CA-2 : une seule passe de 0 jusqu'au débordement (${rises} départ, maximum ${Math.round(max)} px pour ${Math.round(d)}) malgré truncate.mode: loop`, JSON.stringify({ rises, max, d }));
+  check(rec.find((q) => q.n > 0)?.it === 1, 'T1 CA-2 : le passage est en `once` (une itération) malgré le jeton loop', String(rec.find((q) => q.n > 0)?.it));
+  const end = await state(page, 'x', 'x-default');
+  check(end.anims === 0 && end.pos === 0 && end.startGap === 0 && end.textOverflow === 'ellipsis', 'T1 CA-2 : après la passe, aucune animation, text-indent à 0, « … » affiché', JSON.stringify(end));
+  await jump(page);
+  await page.waitForTimeout(PAUSE + 700);
+  const after = await state(page, 'x', 'x-default');
+  check(after.anims === 0 && after.pos === 0, 'T1 CA-2 : un redimensionnement et un changement de texte ne relancent rien', JSON.stringify(after));
+  await reenter(page);
+  check(await waitAnim(page, 'x', 'x-default'), 'T1 CA-2 : sorti puis ramené à l\'écran, il refait une passe');
+  // Un mode posé sur l'élément l'emporte : x-loop reste en boucle.
+  check((await plan(page, 'x', 'x-loop'))?.iterations === Infinity, 'T1 CA-2 : le mode loop posé sur l\'élément (x-loop) l\'emporte sur once imposé');
+  await context.close();
+});
+
+// CA-19 : tactile et mouvement réduit, le texte passe à la ligne ; avec pointeur fin, il reste coupé (CA-3).
+await section('CA-19', async () => {
+  const lines = (page, id) => page.evaluate((id) => {
+    const el = document.getElementById(id);
+    const whole = document.createRange(); whole.selectNodeContents(el);
+    const one = document.createRange(); one.setStart(el.firstChild, 0); one.setEnd(el.firstChild, 1);
+    return { ratio: whole.getBoundingClientRect().height / one.getBoundingClientRect().height, overflow: el.scrollWidth - el.clientWidth, anims: el.getAnimations().length, full: el.textContent.length, title: el.getAttribute('title') };
+  }, id);
+  const touch = await open({ touch: true, reduced: true });
+  await touch.page.waitForTimeout(PAUSE + 600);
+  for (const id of ['x-default', 'v-loop']) {
+    const s = await lines(touch.page, id);
+    check(s.ratio >= 1.8 && s.overflow <= 1 && s.anims === 0, `CA-19 ${id} : sur tactile avec mouvement réduit, le texte long passe à la ligne, sans débordement ni mouvement (${s.ratio.toFixed(1)} lignes)`, JSON.stringify(s));
+  }
+  const short = await lines(touch.page, 'x-short');
+  check(short.ratio < 1.2, 'CA-19 texte court : une seule ligne', JSON.stringify(short));
+  await touch.context.close();
+  const mouse = await open({ reduced: true });
+  const s = await lines(mouse.page, 'x-default');
+  check(s.ratio < 1.2 && s.overflow > 1 && s.title !== null, 'CA-19 témoin : à pointeur fin avec mouvement réduit, le texte reste coupé (title posé)', JSON.stringify(s));
+  await mouse.context.close();
 });
 
 await browser.close();
