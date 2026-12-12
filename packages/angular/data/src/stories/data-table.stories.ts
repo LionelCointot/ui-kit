@@ -433,7 +433,7 @@ export const LongTexts: Story = {
     const rows: Row[] = [1, 2, 3].map((id) => ({ id, subject: `${id} ${long}`, address: `${id} ${long}`, status: long }));
     return {
       props: {
-        rows, trackBy: (row: Row) => row.id,
+        longRows: rows, trackBy: (row: Row) => row.id,
         columns: [
           { id: 'subject', header: 'Objet', width: '14rem', value: (row: Row) => row.subject },
           { id: 'address', header: 'Adresse du dossier de la copropriété concernée', width: '14rem', wrap: true, value: (row: Row) => row.address },
@@ -441,7 +441,7 @@ export const LongTexts: Story = {
         ],
       },
       template: `
-        <lc-data-table caption="Dossiers" [source]="rows" [columns]="columns" [trackBy]="trackBy">
+        <lc-data-table caption="Dossiers" [source]="longRows" [columns]="columns" [trackBy]="trackBy">
           <ng-template lcCell="status" let-row>
             <span style="display:flex;gap:var(--lc-sys-space-2)"><lc-badge style="flex:none">Neuf</lc-badge><span class="lc-truncate">{{ row.status }}</span></span>
           </ng-template>
