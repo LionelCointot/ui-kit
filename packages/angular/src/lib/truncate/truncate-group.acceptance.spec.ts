@@ -195,7 +195,9 @@ describe('lcTruncateGroup : acceptation 5.5', () => {
   });
 
   describe('tactile (sans survol)', () => {
-    beforeEach(() => env({ fine: false, reduced: false }));
+    // Jeton posé comme le fait la feuille du kit : le test ne dépend pas du défaut d'un jeton absent.
+    beforeEach(() => { env({ fine: false, reduced: false }); document.documentElement.style.setProperty('--lc-truncate-trigger', 'auto'); });
+    afterEach(() => document.documentElement.style.removeProperty('--lc-truncate-trigger'));
     const enter = (io: FakeObserver, el: Element, isIntersecting = true) => io.cb([{ target: el, isIntersecting }]);
 
     it('CA-16 au plus 2 observateurs par groupe (un IntersectionObserver, un MutationObserver), quel que soit le nombre de textes', async () => {
@@ -265,8 +267,71 @@ describe('lcTruncateGroup : acceptation 5.5', () => {
     });
   });
 
+  // 5.5, écart du 2026-12-12 : sans survol, l'observateur suit l'élément marqué `data-lc-truncate-item`, pas ses textes.
+  describe('tactile : élément répété (data-lc-truncate-item)', () => {
+    beforeEach(() => { env({ fine: false, reduced: false }); document.documentElement.style.setProperty('--lc-truncate-trigger', 'auto'); });
+    afterEach(() => document.documentElement.style.removeProperty('--lc-truncate-trigger'));
+    const ITEMS = `<table lcTruncateGroup id="g"><tbody>
+      @for (r of rows(); track track(r)) { <tr data-lc-truncate-item [id]="'r' + r.id"><td><span class="lc-truncate" [id]="'a' + r.id">{{ r.a }}</span></td><td><span class="lc-truncate" [id]="'b' + r.id">{{ r.b }}</span></td></tr> }
+    </tbody></table>`;
+    const enter = (io: FakeObserver, el: Element, isIntersecting = true) => io.cb([{ target: el, isIntersecting }]);
+    const row = (id: number): Row => ({ id, a: `${TEXT} ${id}`, b: `${TEXT} ${id}b` });
+    const flush = async (fixture: { whenStable(): Promise<unknown> }) => { await fixture.whenStable(); await new Promise((resolve) => setTimeout(resolve)); };
+
+    it('CA-2 l\'élément marqué est observé, pas ses textes', async () => {
+      const { $ } = await setup(ITEMS);
+      const [io] = FakeObserver.io;
+      expect(new Set(io.observed), 'un IntersectionObserver ignore une cible déjà observée').toEqual(new Set([$('r1'), $('r2')]));
+    });
+
+    it('CA-2 l\'entrée de l\'élément à l\'écran fait un passage de chacun de ses textes qui débordent, un seul tant qu\'il reste à l\'écran', async () => {
+      const { $, live } = await setup(ITEMS);
+      const [io] = FakeObserver.io;
+      enter(io, $('r1'));
+      expect(live().sort()).toEqual(['a1', 'b1']);
+      enter(io, $('r1'));
+      expect(played).toHaveLength(2);
+    });
+
+    it('CA-2 un texte qui tient ne défile pas, ses voisins oui', async () => {
+      const { $, live } = await setup(ITEMS);
+      vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) { return this.id === 'b1' ? 100 : 180; });
+      enter(FakeObserver.io[0], $('r1'));
+      expect(live()).toEqual(['a1']);
+    });
+
+    it('CA-2 la sortie de l\'élément remet « joué » à zéro : il refait un passage en rentrant', async () => {
+      const { $, live } = await setup(ITEMS);
+      const [io] = FakeObserver.io;
+      enter(io, $('r1'));
+      enter(io, $('r1'), false);
+      expect(live(), 'la sortie arrête les textes').toEqual([]);
+      enter(io, $('r1'));
+      expect(played).toHaveLength(4);
+      expect(live().sort()).toEqual(['a1', 'b1']);
+    });
+
+    it('CA-2 un élément ajouté est observé', async () => {
+      const { fixture, $ } = await setup(ITEMS);
+      fixture.componentInstance.rows.set([row(1), row(2), row(3)]);
+      await flush(fixture);
+      expect(FakeObserver.io[0].observed).toContain($('r3'));
+      expect(FakeObserver.io[0].observed).not.toContain($('a3'));
+    });
+
+    it('CA-2 un élément retiré est lâché', async () => {
+      const { fixture, $ } = await setup(ITEMS);
+      const gone = $('r2');
+      fixture.componentInstance.rows.set([row(1)]);
+      await flush(fixture);
+      expect(FakeObserver.io[0].observed).not.toContain(gone);
+      expect(FakeObserver.io[0].observed).toContain($('r1'));
+    });
+  });
+
   describe('tactile et mouvement réduit', () => {
-    beforeEach(() => env({ fine: false, reduced: true }));
+    beforeEach(() => { env({ fine: false, reduced: true }); document.documentElement.style.setProperty('--lc-truncate-trigger', 'auto'); });
+    afterEach(() => document.documentElement.style.removeProperty('--lc-truncate-trigger'));
 
     it('CA-19 aucun mouvement : un texte qui entre à l\'écran ne défile pas (la règle CSS le fait passer à la ligne)', async () => {
       const { $ } = await setup();

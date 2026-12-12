@@ -51,6 +51,7 @@ describe('LcTruncateDirective', () => {
   let animations: FakeAnimation[];
 
   beforeEach(() => {
+    document.documentElement.style.setProperty('--lc-truncate-trigger', 'hover'); // posé : un jeton absent ne doit pas compter ici
     box = { scroll: 300, client: 100 };
     reduced = false;
     animations = [];
@@ -71,6 +72,7 @@ describe('LcTruncateDirective', () => {
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(() => box.client);
   });
   afterEach(() => {
+    document.documentElement.style.removeProperty('--lc-truncate-trigger');
     delete (Element.prototype as { animate?: unknown }).animate;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();

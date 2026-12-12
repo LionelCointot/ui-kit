@@ -30,6 +30,7 @@ function mock(scroll: number, client: number, reduced: { value: boolean }) {
 
 describe('lcTruncate : acceptation K3', () => {
   beforeEach(() => {
+    document.documentElement.style.setProperty('--lc-truncate-trigger', 'hover'); // posé : un jeton absent ne doit pas compter ici
     vi.stubGlobal('ResizeObserver', FakeResizeObserver);
     played.length = 0;
     Object.defineProperty(Element.prototype, 'animate', {
@@ -39,6 +40,7 @@ describe('lcTruncate : acceptation K3', () => {
     });
   });
   afterEach(() => {
+    document.documentElement.style.removeProperty('--lc-truncate-trigger');
     delete (Element.prototype as { animate?: unknown }).animate;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();

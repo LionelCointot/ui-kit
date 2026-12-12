@@ -66,6 +66,19 @@ export const Acceptance: StoryObj = {
   }),
 };
 
+/** Sortable : `lc-data-table#st`, 6 lignes à textes longs et une colonne `rank` triable (la story « Textes longs » du produit n'a aucune colonne triable), pour prouver le passage tactile après un tri (5.5). */
+const sortRows = [1, 2, 3, 4, 5, 6].map((id) => ({ id, name: `${id} ${LONG}`, rank: id }));
+const sortColumns = [
+  { id: 'name', header: 'Objet', width: '14rem', value: (r: (typeof sortRows)[number]) => r.name },
+  { id: 'rank', header: 'Rang', width: '5rem', sortable: true, value: (r: (typeof sortRows)[number]) => String(r.rank) },
+];
+export const Sortable: StoryObj = {
+  render: () => ({
+    props: { sortRows, sortColumns, trackBy: (r: { id: unknown }) => r.id },
+    template: `<lc-data-table id="st" caption="Dossiers triables" [source]="sortRows" [columns]="sortColumns" [trackBy]="trackBy" />`,
+  }),
+};
+
 const PERF_ROWS = Array.from({ length: 2000 }, (_, i) => ({ id: i, c0: `Dossier ${i} de la copropriété Les Tilleuls`, c1: `Résolution ${i} sur le ravalement des façades`, c2: `Lot ${i}, bâtiment B, escalier 2, deuxième étage`, c3: `Syndic ${i} Harmonie Gestion, agence centrale`, c4: `Note ${i} : appel de fonds exceptionnel`, c5: `Référence ${i} du contrat d'entretien annuel` }));
 type PerfRow = (typeof PERF_ROWS)[number];
 const perfColumns = (wrap: boolean) => ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'].map((id) => ({ id, header: id.toUpperCase(), width: '9rem', wrap, value: (r: PerfRow) => r[id as keyof PerfRow] }));

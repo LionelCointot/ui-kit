@@ -325,5 +325,76 @@ for (const [id, tag] of PRODUCT2) {
   }
 }
 
+// ---------- Passe 2, lcTruncateGroup (5.5, écart du 2026-12-12) : survol réel, passage tactile, tri, mouvement réduit sur la story `lc-data-table` ----------
+// Story du produit « Textes longs » (data-data-table--long-texts). Elle n'a aucune colonne triable : le tri se prouve sur QA/Textes longs tableaux « Sortable » (même mécanisme, mêmes textes).
+const LONGTABLE = 'data-data-table--long-texts';
+const SORTABLE = 'qa-textes-longs-tableaux--sortable';
+const CELL = 'lc-data-table tbody tr:first-child td:first-child .lc-truncate';
+/** Compte les `animate` posés sur chaque `.lc-truncate` (un passage = une animation) : `window.__passes(el)`. */
+const countPasses = () => {
+  const counts = new WeakMap(); const original = Element.prototype.animate;
+  Element.prototype.animate = function (...args) { if (this.classList.contains('lc-truncate')) counts.set(this, (counts.get(this) ?? 0) + 1); return original.apply(this, args); };
+  window.__passes = (el) => counts.get(el) ?? 0;
+};
+async function openGroup(id, opts) {
+  const ctx = await browser.newContext(opts);
+  await ctx.addInitScript(countPasses);
+  const page = await ctx.newPage();
+  await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
+  await page.waitForSelector('lc-data-table tbody tr td', { state: 'attached', timeout: 8000 });
+  await calm(page, 300);
+  return { page, ctx };
+}
+/** Pour chaque texte coupé du tableau : [débordant, nombre de passages]. */
+const passes = (page) => page.evaluate(() => [...document.querySelectorAll('lc-data-table tbody .lc-truncate')].map((el) => [el.scrollWidth > el.clientWidth + 1, window.__passes(el), el.textContent.trim().slice(0, 3)]));
+const waitPass = (page) => page.waitForFunction((s) => window.__passes(document.querySelector(s)) >= 1, CELL, { timeout: 3000 }).then(() => true, () => false);
+
+await sec('5.5 ordinateur : survol réel d\'une cellule coupée de lc-data-table', async () => {
+  const { page, ctx } = await openGroup(LONGTABLE, { viewport: { width: 1280, height: 800 } });
+  check('5.5 pointeur fin', await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches), 'contexte sans pointeur fin');
+  const box = await page.locator(CELL).boundingBox();
+  check('5.5 la cellule est coupée', await page.locator(CELL).evaluate((el) => el.scrollWidth > el.clientWidth + 1), 'texte qui tient');
+  await page.mouse.move(0, 0);
+  check('5.5 sans survol : la cellule est au repos', await indent(page, CELL) === 0, `text-indent ${await indent(page, CELL)}`);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  check('5.5 survol réel de la ligne : la cellule coupée défile', await scrolls(page, CELL), `text-indent ${await indent(page, CELL)}`);
+  await page.mouse.move(0, 0);
+  check('5.5 sortie : la cellule revient à 0 et s\'arrête', await rests(page, CELL), `text-indent ${await indent(page, CELL)}`);
+  check('5.5 bureau : le survol lance une seule animation (aucun passage tactile)', await page.evaluate((s) => window.__passes(document.querySelector(s)), CELL) === 1, 'nombre d\'animations ≠ 1');
+  await ctx.close();
+});
+
+await sec('5.5 tactile : une carte qui entre à l\'écran fait un passage (story du produit)', async () => {
+  const { page, ctx } = await openGroup(LONGTABLE, { viewport: { width: 360, height: 800 }, hasTouch: true });
+  check('5.5 tactile : sans survol', !(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)), 'contexte avec pointeur fin');
+  check('5.5 tactile : la première carte est à l\'écran', await page.locator(CELL).evaluate((el) => el.getBoundingClientRect().top < innerHeight), 'carte hors écran');
+  check('5.5 tactile : le texte coupé de la carte visible fait un passage', await waitPass(page), `passages ${JSON.stringify(await passes(page))}`);
+  await ctx.close();
+});
+
+await sec('5.5 tactile : un seul passage par texte, avant et après un tri', async () => {
+  const { page, ctx } = await openGroup(SORTABLE, { viewport: { width: 360, height: 800 }, hasTouch: true });
+  const first = () => page.locator('lc-data-table tbody tr:first-child td:first-child .lc-truncate').textContent();
+  const before = await passes(page);
+  const cut = (all) => all.filter(([over]) => over);
+  check('5.5 tri : chaque texte coupé à l\'écran a fait un seul passage à l\'entrée', cut(before).length >= 3 && cut(before).every(([, n]) => n === 1), JSON.stringify(before));
+  check('5.5 tri : le tableau commence par la ligne 1', (await first()).trim().startsWith('1 '), await first());
+  await page.selectOption('.lc-data-table__sort-select', 'rank:desc');
+  await calm(page, 300);
+  await page.waitForTimeout(1500);
+  check('5.5 tri : le tableau commence par la ligne 6 (tri effectué)', (await first()).trim().startsWith('6 '), await first());
+  const after = await passes(page);
+  check('5.5 tri : après le tri, chaque texte coupé n\'a fait qu\'un seul passage (ni rejeu, ni double)', cut(after).length >= 3 && cut(after).every(([, n]) => n === 1), JSON.stringify(after));
+  await ctx.close();
+});
+
+await sec('5.5 « réduire les animations » sans survol : les cellules passent à la ligne (décision 7)', async () => {
+  const { page, ctx } = await openGroup(LONGTABLE, { viewport: { width: 360, height: 800 }, hasTouch: true, reducedMotion: 'reduce' });
+  check('5.5 mouvement réduit : la cellule passe à la ligne', await page.locator(CELL).evaluate(wrapsMore), 'cellule sur une ligne');
+  await page.waitForTimeout(1000);
+  check('5.5 mouvement réduit : aucune animation lancée', await page.evaluate((s) => window.__passes(document.querySelector(s)), CELL) === 0, 'animation lancée');
+  await ctx.close();
+});
+
 await browser.close();
 process.exit(failures ? 1 : 0);
