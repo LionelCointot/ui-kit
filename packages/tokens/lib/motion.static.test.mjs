@@ -134,6 +134,7 @@ const WHITELIST = [
   { file: 'layout/src/page-transitions/page-transitions.directive.ts', motif: 'durée en TypeScript', contient: 'ORIGIN_LINK_WAIT_MS', raison: 'attente maximale du lien d\'origine rendu après une réponse d\'API (garde de comportement, pas un mouvement)', tache: 'permanent' },
   { file: 'layout/src/page-transitions/page-transitions.directive.ts', motif: 'setTimeout', contient: 'ORIGIN_LINK_WAIT_MS', raison: 'attente maximale du lien d\'origine rendu après une réponse d\'API (garde de comportement, pas un mouvement)', tache: 'permanent' },
   { file: 'feedback/src/toast/toast.service.ts', motif: 'setTimeout', contient: 'this.dismiss', raison: 'minuteur de fermeture du toast (durée de vie, pas un mouvement)', tache: 'permanent' },
+  { file: 'src/lib/truncate/truncate-group.directive.ts', motif: 'setTimeout', contient: 'this.timer = setTimeout', raison: 'attente de l\'arrêt du défilement de la page avant un passage tactile ; le délai vient du jeton --lc-sys-duration-fast (comportement, pas un mouvement)', tache: 'permanent' },
   // Temporisations et seuils fonctionnels : pas de mouvement.
   { file: 'feedback/src/toast/toast.service.ts', motif: 'durée en TypeScript', contient: 'DEFAULT_DURATION_MS', raison: 'durée de vie du toast (conservée par §5.2), pas une durée de mouvement', tache: 'permanent' },
   { file: 'feedback/src/message-thread/message-thread-grouping.ts', motif: 'durée en TypeScript', contient: 'GROUP_GAP_MS', raison: 'écart de regroupement des messages (donnée, pas un mouvement)', tache: 'permanent' },
