@@ -1,5 +1,6 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
+import { LcTruncateDirective } from '@lionelcointot/ui-angular';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTableFooterDirective, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
 import { LcAlertComponent, LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';
@@ -85,11 +86,11 @@ export const Playground: Story = {
   }),
 };
 
-/** Long texts in cards (under 50rem): the title stays on one line, cut by "…" (it scrolls on hover or focus of the card button, once on touch screens), the action keeps its size. The table keeps one line per cell and scrolls sideways. */
+/** Long texts in cards (under 50rem): the title stays on one line, cut by "…" by the card itself; with `lcTruncate` on the title text in the `lcCardTitle` template it also scrolls on hover or focus of the card button (once on touch screens). The action keeps its size. The table keeps one line per cell and scrolls sideways. */
 export const LongTexts: Story = {
   name: 'Textes longs',
   parameters: fixedExample,
-  decorators: [moduleMetadata({ imports: [LcCardTitleDirective, LcCardSummaryDirective, LcCardActionDirective, LcBadgeComponent] })],
+  decorators: [moduleMetadata({ imports: [LcCardTitleDirective, LcCardSummaryDirective, LcCardActionDirective, LcBadgeComponent, LcTruncateDirective] })],
   render: () => {
     const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';
     interface Line { id: number; title: string; note: string }
@@ -105,7 +106,7 @@ export const LongTexts: Story = {
       },
       template: `
         <lc-table cards caption="Dossiers" [data]="rows" [columns]="columns" [trackBy]="trackBy">
-          <ng-template lcCardTitle let-row>{{ row.title }}</ng-template>
+          <ng-template lcCardTitle let-row><span lcTruncate>{{ row.title }}</span></ng-template>
           <ng-template lcCardSummary let-row>{{ row.note }}</ng-template>
           <ng-template lcCell="status" let-row><lc-badge>Assemblée générale extraordinaire en attente de validation</lc-badge></ng-template>
           <ng-template lcCell="open" lcCardAction let-row><button type="button">Ouvrir</button></ng-template>

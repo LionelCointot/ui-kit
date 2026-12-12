@@ -64,6 +64,9 @@ interface ChipView<T> {
  * Ordinateur : entonnoir dans l'en-tête et menu ancré ; ligne « N sur total » si un filtre est actif.
  * Sous 768 px : cartes, bouton « Filtres (N) », panneau plein écran, pastilles (`chips`).
  * Cellules personnalisées par `<ng-template lcCell="cle" let-row>` (`let-column` y reçoit la `LcDataColumn`). Limité à 2 000 lignes affichées (ADR-0004).
+ * Une cellule texte tient sur une ligne, coupée par « … » (`lcTruncate` : elle défile au survol ou au focus, une fois à l'apparition sans survol) ; `wrap: true` sur la colonne la laisse passer à la ligne.
+ * Un modèle `lcCell` n'est pas coupé par le tableau : l'application pose `lcTruncate` sur son texte. Les en-têtes passent à la ligne. Une colonne sans `width` ni `minWidth` compte pour
+ * `--lc-data-table-column-min-width` dans la largeur minimale du tableau (il défile de côté en dessous).
  */
 @Component({
   selector: 'lc-data-table',

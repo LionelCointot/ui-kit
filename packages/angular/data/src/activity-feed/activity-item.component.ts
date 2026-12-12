@@ -3,7 +3,7 @@ import { LcIconComponent, LcRevealDirective, LcTruncateDirective } from '@lionel
 
 /**
  * Événement d'un `ol[lcActivityFeed]` : icône, titre, contenu libre projeté (par exemple une valeur avant et après)
- * et date. Le texte de la date est fourni tel quel par l'application ; `dateTime` (valeur machine) devient
+ * et date. Le titre tient sur une ligne, coupé par « … » (`lcTruncate`) ; la date garde sa taille ; le contenu passe à la ligne. Le texte de la date est fourni tel quel par l'application ; `dateTime` (valeur machine) devient
  * l'attribut `datetime` de l'élément `<time>`.
  */
 @Component({

@@ -17,6 +17,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
  * (bascule), `*` (déplie les frères). Tri parmi les frères de chaque niveau, filtre qui garde et déplie les ancêtres
  * des résultats. Limité à 2 000 lignes visibles. Les cellules se personnalisent par
  * `<ng-template lcCell="idColonne" let-node let-level="level">`. Styles partagés avec `lc-table` (`--lc-table-*`).
+ * Chaque cellule tient sur une ligne et le tableau défile de côté, comme `lc-table` ; la ligne est la zone de survol (`data-lc-truncate-zone`) d'un texte que l'application coupe par `lcTruncate` dans un modèle.
  */
 @Component({
   selector: 'lc-tree-table',
