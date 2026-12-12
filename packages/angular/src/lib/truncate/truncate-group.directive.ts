@@ -1,12 +1,12 @@
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { lcPrefersReducedMotion } from '../motion/runtime/reduced-motion';
-import { LcTextScroller, lcHasFinePointer, lcMeasureOverflow, lcReadTextScroll, lcSyncTitle, lcTouchSettings, type LcTextScrollSettings } from '../motion/runtime/text-scroll';
+import { LcTextScroller, lcHasFinePointer, lcMeasureOverflow, lcReadTextScroll, lcReadTextScrollTrigger, lcSyncTitle, lcTouchSettings, type LcTextScrollSettings } from '../motion/runtime/text-scroll';
 
 const EVENTS = ['mouseover', 'mouseout', 'focusin', 'focusout'] as const;
-/** Un texte du groupe : la classe seule, sans directive (un `lcTruncate` garde ses propres écouteurs). */
 /** Élément répété (ligne, carte) que l'hôte marque : sur tactile, un observateur suit cet élément et non chacun de ses textes. */
 const ITEM = '[data-lc-truncate-item]';
-const TEXT ='.lc-truncate:not([data-lc-truncate-own])';
+/** Un texte du groupe : la classe seule, sans directive (un `lcTruncate` garde ses propres écouteurs). */
+const TEXT = '.lc-truncate:not([data-lc-truncate-own])';
 
 /**
  * Fait défiler les textes `.lc-truncate` d'un ensemble (un tableau de 2 000 lignes) avec un seul jeu d'écouteurs, au lieu d'une directive `lcTruncate` par texte
@@ -86,13 +86,10 @@ export class LcTruncateGroupDirective {
     return text && this.element.contains(text) && !text.hasAttribute('data-lc-truncate-own') ? text : null;
   }
 
-  /**
-   * Sans survol, le texte défile à l'apparition (`auto`) ; `visible` aussi avec un pointeur ; `hover` jamais. Relu à chaque décision.
-   * Un jeton absent (feuille du kit non chargée, tests) compte comme `auto`, contrairement à `lcReadTextScrollTrigger` qui prend `hover`.
-   */
+  /** Sans survol, le texte défile à l'apparition (`auto`) ; `visible` aussi avec un pointeur ; `hover` jamais. Relu à chaque décision, comme `lcTruncate`. */
   private byVisibility(): boolean {
-    const trigger = getComputedStyle(this.element).getPropertyValue('--lc-truncate-trigger').trim();
-    return trigger === 'visible' || (trigger !== 'hover' && !lcHasFinePointer());
+    const trigger = lcReadTextScrollTrigger(this.element, 'truncate');
+    return trigger === 'visible' || (trigger === 'auto' && !lcHasFinePointer());
   }
 
   private texts(zone: HTMLElement): readonly HTMLElement[] {
