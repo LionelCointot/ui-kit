@@ -1,0 +1,8 @@
+{
+  "data-table": {
+    "column-min-width": {
+      "$value": "8rem",
+      "$type": "dimension"
+    }
+  }
+}

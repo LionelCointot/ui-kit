@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, signal
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { Observable, delay, of, throwError } from 'rxjs';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
-import { LcButtonComponent, LcIconComponent, LcRevealDirective, LcStaggerDirective, lcAnimate, lcPrefersReducedMotion, localDateToIso } from '@lionelcointot/ui-angular';
+import { LcButtonComponent, LcIconComponent, LcRevealDirective, LcStaggerDirective, LcTruncateDirective, lcAnimate, lcPrefersReducedMotion, localDateToIso } from '@lionelcointot/ui-angular';
 import { LcBadgeComponent, type LcStatusBadgeKind } from '@lionelcointot/ui-angular/feedback';
 import { LcCellDirective, LcDataTableComponent, LcDataColumn, LcDataSource, LcTableQuery, lcLocalSource } from '@lionelcointot/ui-angular/data';
 
@@ -421,6 +421,34 @@ export const Playground: Story = {
     props: { ...props(TICKETS), ...args },
     template: template('[caption]="caption" [captionHidden]="captionHidden" [chips]="chips" [emptyMessage]="emptyMessage"'),
   }),
+};
+
+/** Long texts: text cells stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a column wrap (address, note). A `lcCell` template is left to the application, which cuts its own text with `lcTruncate`. Header labels wrap. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcTruncateDirective] })],
+  render: () => {
+    const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';
+    interface Row { id: number; subject: string; address: string; status: string }
+    const rows: Row[] = [1, 2, 3].map((id) => ({ id, subject: `${id} ${long}`, address: `${id} ${long}`, status: long }));
+    return {
+      props: {
+        rows, trackBy: (row: Row) => row.id,
+        columns: [
+          { id: 'subject', header: 'Objet', width: '14rem', value: (row: Row) => row.subject },
+          { id: 'address', header: 'Adresse du dossier de la copropriété concernée', width: '14rem', wrap: true, value: (row: Row) => row.address },
+          { id: 'status', header: 'Statut', width: '14rem', value: (row: Row) => row.status },
+        ],
+      },
+      template: `
+        <lc-data-table caption="Dossiers" [source]="rows" [columns]="columns" [trackBy]="trackBy">
+          <ng-template lcCell="status" let-row>
+            <span style="display:flex;gap:var(--lc-sys-space-2)"><lc-badge style="flex:none">Neuf</lc-badge><span lcTruncate>{{ row.status }}</span></span>
+          </ng-template>
+        </lc-data-table>`,
+    };
+  },
 };
 
 /** Four active filters: filled funnels and an "N of total" line (chips under 768 px). */

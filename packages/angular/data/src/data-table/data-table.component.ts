@@ -9,7 +9,7 @@ import {
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import {
-  LC_LABELS, LC_LOCALE, LC_OVERLAY_CLOSING_CLASS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, isoToLocalDate,
+  LC_LABELS, LC_LOCALE, LC_OVERLAY_CLOSING_CLASS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcTruncateDirective, isoToLocalDate,
   lcAnimate, lcDetachAnimated, lcFlipPlay, lcFlipRead, lcPrefersReducedMotion, lcUniqueId,
 } from '@lionelcointot/ui-angular';
 import { LcAlertComponent, LcEmptyStateComponent } from '@lionelcointot/ui-angular/feedback';
@@ -70,7 +70,7 @@ interface ChipView<T> {
   imports: [
     NgTemplateOutlet, CdkConnectedOverlay, CdkTrapFocus, LcIconComponent, LcButtonComponent, LcSkeletonComponent, LcAlertComponent,
     LcEmptyStateComponent, LcSheetComponent, LcTooltipDirective, LcColumnFilterComponent,
-    LcNativeDatePickerDirective, LcRevealDirective, LcFlipDirective,
+    LcNativeDatePickerDirective, LcRevealDirective, LcFlipDirective, LcTruncateDirective,
   ],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.css',
@@ -143,7 +143,8 @@ export class LcDataTableComponent<T> {
   protected readonly span = computed(() => this.columns().filter((column) => column.show !== 'cards').length);
 
   protected readonly minWidth = computed(() => {
-    const parts = this.columns().filter((column) => column.show !== 'cards').map((column) => column.width ?? column.minWidth).filter(Boolean);
+    // Une colonne sans `width` ni `minWidth` compte pour le jeton : sans lui, `table-layout: fixed` la réduirait à quelques pixels.
+    const parts = this.columns().filter((column) => column.show !== 'cards').map((column) => column.width ?? column.minWidth ?? 'var(--lc-data-table-column-min-width, 8rem)');
     return parts.length ? `calc(${parts.join(' + ')})` : null;
   });
 

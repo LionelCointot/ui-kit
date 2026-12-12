@@ -35,6 +35,8 @@ export type LcColumnFilter<T> =
 export interface LcDataColumn<T> extends LcColumnBase<T> {
   /** Largeur minimale d'une colonne sans `width` : sous la somme des largeurs, le tableau défile dans sa zone. */
   readonly minWidth?: string;
+  /** Le texte passe à la ligne au lieu d'être coupé sur une ligne par « … » (adresse, note). Sans effet sur un modèle `lcCell`, qui reste à l'application. */
+  readonly wrap?: boolean;
   /**
    * Où la colonne s'affiche. Absent : dans le tableau et dans les cartes (sous 768 px).
    * `'cards'` : seulement en cartes, sans étiquette (une action, « Voir la demande »).

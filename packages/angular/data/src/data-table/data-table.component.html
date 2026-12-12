@@ -145,8 +145,10 @@
       [class.lc-data-table__table-only]="column.show === 'table'" [class.lc-data-table__title]="first" [attr.data-label]="first || column.show === 'cards' ? null : column.header">
       @if (cellTemplates().get(column.id); as template) {
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: row, column: $any(column) }" />
-      } @else {
+      } @else if (column.wrap) {
         {{ cellText(column, row) }}
+      } @else {
+        <span lcTruncate>{{ cellText(column, row) }}</span>
       }
     </td>
   }
