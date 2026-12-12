@@ -46,8 +46,6 @@
 .lc-nav-item__label {
   flex: 1;
   min-width: 0;
-  /* Passe à la ligne : le texte entier reste lisible au clavier et au toucher. */
-  overflow-wrap: anywhere;
 }
 
 /* Le bouton flèche se superpose à la fin de la rangée : le libellé lui laisse sa place. */
@@ -71,6 +69,7 @@
 }
 
 .lc-nav-item__badge {
+  flex: none;
   padding: 0 var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-sys-color-secondary-container);

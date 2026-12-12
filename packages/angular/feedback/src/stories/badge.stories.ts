@@ -102,11 +102,19 @@ export const CustomIcon: Story = {
   }),
 };
 
-/** Long label: truncated with an ellipsis in a narrow container. */
-export const LongLabel: Story = {
+/** Long texts: the text of a badge stays on one line, cut by "…" in every mode (scrolls on hover or focus, once on touch screens). A badge is never wider than `--lc-badge-max-width` nor than its container. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
   parameters: fixedExample,
   render: () => ({
-    template: `<div style="max-width:12rem"><lc-badge status="warning">Dégradé depuis plus de trois jours</lc-badge></div>`,
+    props: { long: 'Résolution votée à la majorité de l’article 25 lors de l’assemblée générale extraordinaire de la copropriété' },
+    template: `
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-4)">
+        <div style="width:10rem"><lc-badge>{{ long }}</lc-badge></div>
+        <div style="width:10rem"><lc-badge fillMode="solid" themeColor="primary">{{ long }}</lc-badge></div>
+        <div style="width:10rem"><lc-badge status="warning">{{ long }}</lc-badge></div>
+        <div><lc-badge status="success">{{ long }}</lc-badge></div>
+      </div>`,
   }),
 };
 

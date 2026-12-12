@@ -51,6 +51,7 @@ describe('LcTruncateDirective', () => {
   let animations: FakeAnimation[];
 
   beforeEach(() => {
+    document.documentElement.style.setProperty('--lc-truncate-trigger', 'hover'); // posé : un jeton absent ne doit pas compter ici
     box = { scroll: 300, client: 100 };
     reduced = false;
     animations = [];
@@ -71,6 +72,7 @@ describe('LcTruncateDirective', () => {
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(() => box.client);
   });
   afterEach(() => {
+    document.documentElement.style.removeProperty('--lc-truncate-trigger');
     delete (Element.prototype as { animate?: unknown }).animate;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -169,10 +171,18 @@ describe('LcTruncateDirective', () => {
 
   it('sans jeton résolu, rien ne défile et la classe est retirée', async () => {
     const { el } = await setup();
+    // Le setup des tests pose les jetons sur la racine : on retire celui-ci là aussi, le temps du test.
+    const root = document.documentElement.style;
+    const speed = root.getPropertyValue('--lc-truncate-speed');
     el.style.removeProperty('--lc-truncate-speed');
-    enter(el);
-    expect(animations).toHaveLength(0);
-    expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
+    root.removeProperty('--lc-truncate-speed');
+    try {
+      enter(el);
+      expect(animations).toHaveLength(0);
+      expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
+    } finally {
+      root.setProperty('--lc-truncate-speed', speed);
+    }
   });
 
   it('CA-K3-3 : mouvement réduit, pas de défilement ; title = texte entier seulement s\'il déborde', async () => {

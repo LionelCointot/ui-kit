@@ -13,8 +13,8 @@ export interface LcTextScrollSettings {
   readonly pause?: number;
 }
 
-/** Ce qui démarre le défilement d'un texte coupé : le survol et le focus (`hover`), ou sa visibilité à l'écran, sans pointeur (`visible`). */
-export type LcTextScrollTrigger = 'hover' | 'visible';
+/** Ce qui démarre le défilement d'un texte coupé : `auto` (survol et focus avec un pointeur fin, sinon un seul passage à l'apparition), le survol et le focus (`hover`), ou sa visibilité à l'écran, sans pointeur (`visible`). */
+export type LcTextScrollTrigger = 'auto' | 'hover' | 'visible';
 
 const MODES: readonly string[] = ['once', 'back-and-forth', 'loop'];
 
@@ -64,7 +64,7 @@ export function lcReadTextScroll(element: Element, prefix: string, overrides: Lc
 /** Déclencheur d'un élément : le réglage de l'élément, sinon le jeton `--lc-<prefix>-trigger` ; `hover` si l'un ou l'autre manque ou est inconnu. @internal */
 export function lcReadTextScrollTrigger(element: Element, prefix: string, override?: LcTextScrollTrigger): LcTextScrollTrigger {
   const value = override ?? getComputedStyle(element).getPropertyValue(`--lc-${prefix}-trigger`).trim();
-  return value === 'visible' ? 'visible' : 'hover';
+  return value === 'auto' || value === 'visible' ? value : 'hover';
 }
 
 /**
@@ -118,4 +118,36 @@ export class LcTextScroller {
       animation.cancel();
     }
   }
+}
+
+/** Ordinateur : survol et pointeur fin. Relu à chaque décision (écran hybride), sans écouteur `change`. @internal */
+export function lcHasFinePointer(): boolean {
+  return typeof matchMedia !== 'function' || matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+/** Débordement d'un texte coupé, en pixels. Un `text-indent` négatif fausse `scrollWidth` : on arrête le défilement avant de mesurer. @internal */
+export function lcMeasureOverflow(element: HTMLElement, scroller?: LcTextScroller): number {
+  scroller?.stop();
+  return element.scrollWidth - element.clientWidth;
+}
+
+/**
+ * Aligne le `title` d'un texte coupé (mouvement réduit : texte entier, seulement s'il déborde) et rend le titre que nous avons posé, `null` sinon.
+ * Un `title` qui ne vaut plus ce que nous avons posé est celui du consommateur : on n'y touche plus.
+ *
+ * @internal
+ */
+export function lcSyncTitle(element: HTMLElement, owned: string | null, wanted: boolean): string | null {
+  if (owned !== null && element.title !== owned) owned = null;
+  if (wanted && (owned !== null || !element.hasAttribute('title'))) return (element.title = element.textContent ?? '');
+  if (!wanted && owned !== null) {
+    element.removeAttribute('title');
+    return null;
+  }
+  return owned;
+}
+
+/** Sans survol, un seul passage : `once` imposé, sauf un mode posé sur l'élément. @internal */
+export function lcTouchSettings(settings: LcTextScrollSettings, touch: boolean): LcTextScrollSettings {
+  return touch && !settings.mode ? { ...settings, mode: 'once' } : settings;
 }

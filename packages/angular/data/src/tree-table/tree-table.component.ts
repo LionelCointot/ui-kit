@@ -17,6 +17,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
  * (bascule), `*` (déplie les frères). Tri parmi les frères de chaque niveau, filtre qui garde et déplie les ancêtres
  * des résultats. Limité à 2 000 lignes visibles. Les cellules se personnalisent par
  * `<ng-template lcCell="idColonne" let-node let-level="level">`. Styles partagés avec `lc-table` (`--lc-table-*`).
+ * Chaque cellule tient sur une ligne et le tableau défile de côté, comme `lc-table` ; la ligne est la zone de survol (`data-lc-truncate-zone`) d'un texte que l'application coupe par `lcTruncate` dans un modèle.
  */
 @Component({
   selector: 'lc-tree-table',
@@ -51,7 +52,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
             }
           } @else {
           @for (row of rows(); track row.key; let rowIndex = $index) {
-            <tr class="lc-tree-table__row" role="row" [lcReveal]="entryRank(rowIndex) === null ? null : ''" [lcRevealIndex]="entryRank(rowIndex) ?? undefined" [attr.aria-level]="row.level" [attr.aria-posinset]="row.position"
+            <tr class="lc-tree-table__row" role="row" data-lc-truncate-zone [lcReveal]="entryRank(rowIndex) === null ? null : ''" [lcRevealIndex]="entryRank(rowIndex) ?? undefined" [attr.aria-level]="row.level" [attr.aria-posinset]="row.position"
               [attr.aria-setsize]="row.setSize" [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
               [attr.tabindex]="rowIndex === activeIndex() ? 0 : -1" [style.--_level]="row.level - 1">
               @for (view of columnViews(); track view.column.id; let first = $first) {

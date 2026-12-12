@@ -1,6 +1,6 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
-import { LcGridComponent, LcGridItemComponent } from '@lionelcointot/ui-angular/layout';
+import { LcCardComponent, LcCardHeaderComponent, LcGridComponent, LcGridItemComponent } from '@lionelcointot/ui-angular/layout';
 
 const BOX = 'padding:var(--lc-sys-space-4);background:var(--lc-sys-color-surface-sunken);border:1px solid var(--lc-sys-color-border);border-radius:var(--lc-sys-radius-md)';
 
@@ -49,6 +49,27 @@ export const Spans: Story = {
         <lc-grid-item><div [style]="box">1</div></lc-grid-item>
         <lc-grid-item [span]="3"><div [style]="box">3 colonnes</div></lc-grid-item>
         <lc-grid-item><div [style]="box">1</div></lc-grid-item>
+      </lc-grid>`,
+  }),
+};
+
+/** Long texts: two columns at every width, cards of very different lengths. Titles are cut on one line and the cards of a row have the same height. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcCardComponent, LcCardHeaderComponent] })],
+  render: () => ({
+    props: { long: 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades et la réfection de la toiture' },
+    template: `
+      <lc-grid [columns]="2" gap="4">
+        <lc-card><lc-card-header [title]="long" subtitle="Courte" /><p>Une ligne de contenu.</p></lc-card>
+        <lc-card>
+          <lc-card-header [title]="long" [subtitle]="long" />
+          <p>Première ligne de contenu.</p><p>Deuxième ligne de contenu.</p><p>Troisième ligne de contenu.</p>
+          <p>Quatrième ligne de contenu.</p><p>Cinquième ligne de contenu.</p><p>Sixième ligne de contenu.</p>
+        </lc-card>
+        <lc-card><lc-card-header title="Titre court" /><p>Contenu court.</p></lc-card>
+        <lc-card><lc-card-header [title]="long" /><p>Contenu</p><p>sur deux lignes.</p></lc-card>
       </lc-grid>`,
   }),
 };

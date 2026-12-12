@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, contentChild, effect, inject, input } from '@angular/core';
-import { LC_LABELS, LcCountUpDirective, LcFlashDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcThemeColor, LcValueFormat, lcDataState, lcRevealHost } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcCountUpDirective, LcFlashDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcThemeColor, LcTruncateDirective, LcValueFormat, lcDataState, lcRevealHost } from '@lionelcointot/ui-angular';
 import { LcKpiCardLinkDirective } from './kpi-card-link.directive';
 
 export interface LcKpiDelta {
@@ -12,16 +12,16 @@ export interface LcKpiDelta {
 const TREND_ICONS = { up: 'arrow-up', down: 'arrow-down', flat: 'arrow-right' } as const;
 
 /**
- * Carte indicateur (entrée `tilt`, chiffre qui compte) : libellé, valeur principale (chiffres tabulaires), pied ancré en bas avec la variation
+ * Carte indicateur (entrée `tilt`, chiffre qui compte) : libellé et précision coupés sur une ligne par « … » (`lcTruncate`), la valeur jamais (un chiffre coupé ment), valeur principale (chiffres tabulaires), pied ancré en bas avec la variation
  * (flèche de tendance et signe à l'écran, mot de tendance pour les lecteurs d'écran : jamais la couleur seule) et la précision. `fillMode="solid"` : tuile pleine de `themeColor`. L'emplacement `[lcKpiVisual]` accueille une sparkline.
  */
 @Component({
   selector: 'lc-kpi-card',
-  imports: [LcIconComponent, LcSkeletonComponent, LcCountUpDirective, LcFlashDirective],
+  imports: [LcIconComponent, LcSkeletonComponent, LcCountUpDirective, LcFlashDirective, LcTruncateDirective],
   providers: lcRevealHost('tilt'),
   hostDirectives: [{ directive: LcRevealDirective, inputs: ['lcReveal', 'lcRevealIndex'] }],
   template: `
-    <p class="lc-kpi-card__label">{{ label() }}</p>
+    <p class="lc-kpi-card__label"><span lcTruncate>{{ label() }}</span></p>
     @if (skeleton()) {
       <lc-skeleton shape="text" width="60%" height="2rem" />
     } @else {
@@ -41,7 +41,7 @@ const TREND_ICONS = { up: 'arrow-up', down: 'arrow-down', flat: 'arrow-right' } 
             </p>
           }
           @if (hint()) {
-            <p class="lc-kpi-card__hint">{{ hint() }}</p>
+            <p class="lc-kpi-card__hint"><span lcTruncate>{{ hint() }}</span></p>
           }
         </div>
         @if (link()) {
@@ -59,6 +59,7 @@ const TREND_ICONS = { up: 'arrow-up', down: 'arrow-down', flat: 'arrow-right' } 
     '[class]': 'variantClass()',
     '[attr.role]': "link() ? null : 'group'",
     '[attr.aria-label]': 'link() ? null : accessibleName()',
+    '[attr.data-lc-truncate-zone]': "link() ? '' : null",
     '[attr.aria-busy]': "busy() ? 'true' : null",
     '[class.lc-reloading]': 'reloading()',
   },

@@ -9,7 +9,7 @@ import {
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import {
-  LC_LABELS, LC_LOCALE, LC_OVERLAY_CLOSING_CLASS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, isoToLocalDate,
+  LC_LABELS, LC_LOCALE, LC_OVERLAY_CLOSING_CLASS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcTruncateGroupDirective, isoToLocalDate,
   lcAnimate, lcDetachAnimated, lcFlipPlay, lcFlipRead, lcPrefersReducedMotion, lcUniqueId,
 } from '@lionelcointot/ui-angular';
 import { LcAlertComponent, LcEmptyStateComponent } from '@lionelcointot/ui-angular/feedback';
@@ -64,13 +64,16 @@ interface ChipView<T> {
  * Ordinateur : entonnoir dans l'en-tête et menu ancré ; ligne « N sur total » si un filtre est actif.
  * Sous 768 px : cartes, bouton « Filtres (N) », panneau plein écran, pastilles (`chips`).
  * Cellules personnalisées par `<ng-template lcCell="cle" let-row>` (`let-column` y reçoit la `LcDataColumn`). Limité à 2 000 lignes affichées (ADR-0004).
+ * Une cellule texte tient sur une ligne, coupée par « … » (classe `lc-truncate` ; le `lcTruncateGroup` du tableau la fait défiler au survol ou au focus, une fois à l'apparition sans survol) ; `wrap: true` sur la colonne la laisse passer à la ligne.
+ * Un modèle `lcCell` n'est pas coupé par le tableau : l'application pose la classe `lc-truncate` sur son texte (sans directive : une directive par cellule ralentit un grand tableau). Les en-têtes passent à la ligne. Une colonne sans `width` ni `minWidth` compte pour
+ * `--lc-data-table-column-min-width` dans la largeur minimale du tableau (il défile de côté en dessous).
  */
 @Component({
   selector: 'lc-data-table',
   imports: [
     NgTemplateOutlet, CdkConnectedOverlay, CdkTrapFocus, LcIconComponent, LcButtonComponent, LcSkeletonComponent, LcAlertComponent,
     LcEmptyStateComponent, LcSheetComponent, LcTooltipDirective, LcColumnFilterComponent,
-    LcNativeDatePickerDirective, LcRevealDirective, LcFlipDirective,
+    LcNativeDatePickerDirective, LcRevealDirective, LcFlipDirective, LcTruncateGroupDirective,
   ],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.css',
@@ -143,7 +146,8 @@ export class LcDataTableComponent<T> {
   protected readonly span = computed(() => this.columns().filter((column) => column.show !== 'cards').length);
 
   protected readonly minWidth = computed(() => {
-    const parts = this.columns().filter((column) => column.show !== 'cards').map((column) => column.width ?? column.minWidth).filter(Boolean);
+    // Une colonne sans `width` ni `minWidth` compte pour le jeton : sans lui, `table-layout: fixed` la réduirait à quelques pixels.
+    const parts = this.columns().filter((column) => column.show !== 'cards').map((column) => column.width ?? column.minWidth ?? 'var(--lc-data-table-column-min-width, 8rem)');
     return parts.length ? `calc(${parts.join(' + ')})` : null;
   });
 

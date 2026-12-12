@@ -1,34 +1,34 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcIconComponent, LcTruncateDirective } from '@lionelcointot/ui-angular';
 import { LcCardComponent } from './card.component';
 
-/** En-tête de carte : `title`, `subtitle` et actions (`[lcCardActions]`). Bouton de repli si la carte est `collapsible`. */
+/** En-tête de carte : `title`, `subtitle` et actions (`[lcCardActions]`). Bouton de repli si la carte est `collapsible`. Titre et sous-titre tiennent sur une ligne, coupés par « … » (`lcTruncate`) ; les actions restent sur la ligne du titre tant que le titre garde 8rem, sinon elles passent sous lui. */
 @Component({
   selector: 'lc-card-header',
-  imports: [LcIconComponent],
+  imports: [LcIconComponent, LcTruncateDirective],
   template: `
     <div class="lc-card-header__text">
       @if (card?.collapsible()) {
-        <button type="button" class="lc-card-header__toggle" [attr.aria-expanded]="card!.expanded()"
+        <button type="button" class="lc-card-header__toggle" data-lc-truncate-zone [attr.aria-expanded]="card!.expanded()"
           [attr.aria-controls]="card!.bodyId" (click)="card!.toggle()">
           <lc-icon class="lc-card-header__chevron" [class.lc-card-header__chevron--open]="card!.expanded()" name="chevron-down" aria-hidden="true" />
-          <span class="lc-card-header__title">{{ title() }}</span>
+          <span lcTruncate class="lc-card-header__title">{{ title() }}</span>
         </button>
       } @else {
         @switch (headingLevel()) {
           @case (3) {
-            <h3 class="lc-card-header__title">{{ title() }}</h3>
+            <h3 class="lc-card-header__title"><span lcTruncate>{{ title() }}</span></h3>
           }
           @case (4) {
-            <h4 class="lc-card-header__title">{{ title() }}</h4>
+            <h4 class="lc-card-header__title"><span lcTruncate>{{ title() }}</span></h4>
           }
           @default {
-            <h2 class="lc-card-header__title">{{ title() }}</h2>
+            <h2 class="lc-card-header__title"><span lcTruncate>{{ title() }}</span></h2>
           }
         }
       }
       @if (subtitle()) {
-        <p class="lc-card-header__subtitle">{{ subtitle() }}</p>
+        <p class="lc-card-header__subtitle"><span lcTruncate>{{ subtitle() }}</span></p>
       }
     </div>
     <div class="lc-card-header__actions"><ng-content select="[lcCardActions]" /></div>

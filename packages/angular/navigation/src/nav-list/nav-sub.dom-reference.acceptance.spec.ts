@@ -12,9 +12,10 @@ const subs = [{ label: 'Brouillons', children: [{ label: 'En cours', routerLink:
 const norm = (el: HTMLElement) =>
   el.innerHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/ _ng(?:host|content)-[\w-]+=""/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '<svg></svg>');
 
+// DOM de référence mis à jour pour la spec 2026-12-textes-longs-et-alignement (passe 1, CA-4 et CA-10) : zone de survol `data-lc-truncate-zone` sur l'entrée, libellé coupé par `lcTruncate`. Le reste du DOM est inchangé.
 const ICON = '<lc-icon class="lc-icon lc-nav-item__icon" aria-hidden="true"><svg></svg></lc-icon>';
-const LINK = (indicated: boolean) => `<a lcnavitem="" routerlink="/docs" icon="landmark" class="lc-nav-item${indicated ? ' lc-nav-item--indicated' : ''}" href="/docs">${ICON}<span class="lc-nav-item__label">Documents</span></a>`;
-const BUTTON = (indicated: boolean) => `<button lcnavitem="" type="button" icon="settings" class="lc-nav-item${indicated ? ' lc-nav-item--indicated' : ''}">${ICON}<span class="lc-nav-item__label">Réglages</span></button>`;
+const LINK = (indicated: boolean) => `<a data-lc-truncate-zone="" lcnavitem="" routerlink="/docs" icon="landmark" class="lc-nav-item${indicated ? ' lc-nav-item--indicated' : ''}" href="/docs">${ICON}<span data-lc-truncate-own="" lctruncate="" class="lc-truncate lc-nav-item__label">Documents</span></a>`;
+const BUTTON = (indicated: boolean) => `<button data-lc-truncate-zone="" lcnavitem="" type="button" icon="settings" class="lc-nav-item${indicated ? ' lc-nav-item--indicated' : ''}">${ICON}<span data-lc-truncate-own="" lctruncate="" class="lc-truncate lc-nav-item__label">Réglages</span></button>`;
 const LIST = `<lc-nav-list class="lc-nav-list lc-nav-list--ready"><span aria-hidden="true" class="lc-nav-list__indicator lc-nav-list__indicator--hidden"></span>${LINK(true)}${BUTTON(true)}</lc-nav-list>`;
 const BARE = `${LINK(false)}${BUTTON(false)}`;
 

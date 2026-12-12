@@ -116,6 +116,76 @@ export const LinkedCards: Story = {
   }),
 };
 
+/** Long texts: title and subtitle stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens). Actions keep the title line; a linked card scrolls its title when the whole card is hovered. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  // Extrait écrit à la main : le générateur ne recopie pas le champ `long` lié au titre.
+  parameters: {
+    ...fixedExample,
+    docs: {
+      source: {
+        code: [
+          "import { Component } from '@angular/core';",
+          "import { LcButtonComponent } from '@lionelcointot/ui-angular';",
+          "import { LcCardComponent, LcCardHeaderComponent, LcCardLinkDirective } from '@lionelcointot/ui-angular/layout';",
+          '',
+          '@Component({',
+          "  selector: 'app-example',",
+          '  imports: [LcButtonComponent, LcCardComponent, LcCardHeaderComponent, LcCardLinkDirective],',
+          '  template: `',
+          '    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-4);max-width:24rem">',
+          '      <lc-card>',
+          '        <lc-card-header [title]="long" [subtitle]="long"><button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Modifier</button></lc-card-header>',
+          "        <p>Le titre, le sous-titre et l'action restent sur une ligne.</p>",
+          '      </lc-card>',
+          '      <lc-card>',
+          '        <lc-card-header [title]="long" subtitle="Carte cliquable : survoler la carte fait défiler le titre" />',
+          '        <p>Contenu</p>',
+          '        <a lcCardLink href="#long" aria-label="Ouvrir la carte"></a>',
+          '      </lc-card>',
+          '      <lc-card collapsible>',
+          '        <lc-card-header [title]="long" />',
+          '        <p>Le bouton de repli est plus étroit que son texte.</p>',
+          '      </lc-card>',
+          '    </div>',
+          '  `,',
+          '})',
+          'export class ExampleComponent {',
+          "  readonly long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades et la réfection de la toiture';",
+          '}',
+        ].join('\n'),
+      },
+    },
+  },
+  render: () => ({
+    props: { long: 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades et la réfection de la toiture' },
+    template: `
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lc-sys-space-4);max-width:24rem">
+        <lc-card>
+          <lc-card-header [title]="long" [subtitle]="long"><button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Modifier</button></lc-card-header>
+          <p>Le titre, le sous-titre et l'action restent sur une ligne.</p>
+        </lc-card>
+        <lc-card>
+          <lc-card-header [title]="long" subtitle="Carte cliquable : survoler la carte fait défiler le titre" />
+          <p>Contenu</p>
+          <a lcCardLink href="#long" aria-label="Ouvrir la carte"></a>
+        </lc-card>
+        <lc-card id="three-actions">
+          <lc-card-header [title]="long">
+            <button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Modifier</button>
+            <button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Dupliquer</button>
+            <button lcCardActions lcButton type="button" size="small" fillMode="outline" themeColor="neutral">Archiver</button>
+          </lc-card-header>
+          <p>Trois actions : elles passent sous le titre, qui garde 8rem.</p>
+        </lc-card>
+        <lc-card collapsible>
+          <lc-card-header [title]="long" />
+          <p>Le bouton de repli est plus étroit que son texte.</p>
+        </lc-card>
+      </div>`,
+  }),
+};
+
 /** Collapsible card: the header toggles the content and the footer. */
 export const Collapsible: Story = {
   parameters: fixedExample,

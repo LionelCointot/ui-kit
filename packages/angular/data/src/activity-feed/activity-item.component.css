@@ -50,19 +50,20 @@
 
 .lc-activity-item__header {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--lc-sys-space-1) var(--lc-sys-space-tight);
 }
 
+/* Titre sur une ligne, coupé par `lcTruncate` ; l'heure garde sa taille à sa droite. */
 .lc-activity-item__heading {
+  flex: 0 1 auto;
   min-inline-size: 0;
   margin: 0;
   font-weight: var(--lc-sys-font-weight-semibold);
-  overflow-wrap: anywhere;
 }
 
 .lc-activity-item__date {
+  flex: none;
   color: var(--lc-sys-color-on-surface-muted);
   font-size: var(--lc-sys-font-size-sm);
 }

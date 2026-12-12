@@ -60,6 +60,22 @@ export const ActiveChosenByTheApplication: Story = {
   render: () => ({ template: `<lc-nav-item-chosen-demo />` }),
 };
 
+/** Long texts: the label stays on one line, cut by "…"; it scrolls when the whole entry is hovered or focused (once on touch screens). The count badge keeps its size, whatever the label. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  render: () => ({
+    template: `<nav aria-label="Navigation principale" style="max-width:16rem">
+      <lc-nav-list>
+        <a lcNavItem routerLink="/overview" icon="house" badge="12">Assemblées générales extraordinaires et résolutions de la copropriété votées depuis le début de l'exercice en cours</a>
+        <a lcNavItem routerLink="/overview" icon="triangle-alert">Alertes sur les contrats d'entretien des parties communes, des ascenseurs et des chaudières collectives de la résidence</a>
+        <button lcNavItem type="button" icon="log-out">Se déconnecter de tous les appareils et de toutes les sessions ouvertes sur ce compte, y compris les plus anciennes</button>
+        <a lcNavItem routerLink="/overview" icon="settings" badge="3">Court</a>
+      </lc-nav-list>
+    </nav>`,
+  }),
+};
+
 /** A `<button lcNavItem>` is an action: icon and label, not a section. It never enters the navigation registry (no tab, no level) and `primary` has no effect on it. */
 export const ButtonAction: Story = {
   parameters: fixedExample,

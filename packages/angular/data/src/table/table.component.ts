@@ -29,6 +29,7 @@ let nextId = 0;
  * Une carte qui contient un `[aria-invalid='true']` prend un contour d'erreur et la mention « à corriger » dans le nom de son bouton. `groupBy` et `footer` sont ignorés en cartes (avertissement
  * en développement) ; tri, cases à cocher et colonnes collantes ne se voient et ne se manient qu'en tableau (leurs réglages sont gardés en cartes).
  * Pied libre : `<ng-template lcTableFooter>` est rendu sous la boîte qui défile, en tableau comme en cartes et dans tous les états ; `stickyFooter` le garde visible au bas de la page.
+ * Titre de carte (`lcCardTitle`) sur une ligne, coupé par « … » ; pour qu'il défile au survol ou au focus du bouton de la carte (zone `data-lc-truncate-zone`), l'application pose `lcTruncate` sur son texte. L'action garde sa taille.
  * Espacement horizontal des cellules : variable CSS `--lc-table-cell-padding-inline` (défaut `space-default`, `space-tight` en `compact`), à poser sur `lc-table` ou un ancêtre.
  */
 @Component({
@@ -108,7 +109,7 @@ let nextId = 0;
                 [lcReveal]="entryRank(index) === null ? null : ''" [lcRevealIndex]="entryRank(index) ?? undefined">
                 @if (cards()) {
                   <td class="lc-table__card-header">
-                    <button type="button" class="lc-table__card-toggle" [attr.aria-expanded]="!isCollapsed(item.row)" (click)="toggleCollapsed(item.row)">
+                    <button type="button" class="lc-table__card-toggle" data-lc-truncate-zone [attr.aria-expanded]="!isCollapsed(item.row)" (click)="toggleCollapsed(item.row)">
                       <lc-icon class="lc-table__card-chevron" name="chevron-down" aria-hidden="true" />
                       <span class="lc-table__card-title">
                         @if (cardTitle(); as title) {

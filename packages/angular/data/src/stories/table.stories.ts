@@ -1,8 +1,9 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
+import { LcTruncateDirective } from '@lionelcointot/ui-angular';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTableFooterDirective, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
-import { LcAlertComponent } from '@lionelcointot/ui-angular/feedback';
+import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTableFooterDirective, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
+import { LcAlertComponent, LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';
 import { LcAppShellComponent, LcPageComponent } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent } from '@lionelcointot/ui-angular/navigation';
 
@@ -83,6 +84,74 @@ export const Playground: Story = {
       [emptyMessage]="emptyMessage" [columns]="columns" [trackBy]="trackBy" [(sort)]="sort"
       [data]="sortMode === 'external' ? serverSorted(data, sort) : data" />`,
   }),
+};
+
+/** Long texts in cards (under 50rem): the title stays on one line, cut by "…" by the card itself; with `lcTruncate` on the title text in the `lcCardTitle` template it also scrolls on hover or focus of the card button (once on touch screens). The action keeps its size. The table keeps one line per cell and scrolls sideways. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  // Extrait écrit à la main : le générateur recopie le type local `Line` d'un autre exemple, sans le champ `note`.
+  parameters: {
+    ...fixedExample,
+    docs: {
+      source: {
+        code: [
+          "import { Component } from '@angular/core';",
+          "import { LcTruncateDirective } from '@lionelcointot/ui-angular';",
+          "import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableColumn, LcTableComponent } from '@lionelcointot/ui-angular/data';",
+          "import { LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';",
+          '',
+          'interface Line { id: number; title: string; note: string }',
+          '',
+          "const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';",
+          '',
+          '@Component({',
+          "  selector: 'app-example',",
+          '  imports: [LcBadgeComponent, LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTruncateDirective],',
+          '  template: `',
+          '    <lc-table cards caption="Dossiers" [data]="rows" [columns]="columns" [trackBy]="trackBy">',
+          '      <ng-template lcCardTitle let-row><span lcTruncate>{{ row.title }}</span></ng-template>',
+          '      <ng-template lcCardSummary let-row>{{ row.note }}</ng-template>',
+          '      <ng-template lcCell="status" let-row><lc-badge>Assemblée générale extraordinaire en attente de validation</lc-badge></ng-template>',
+          '      <ng-template lcCell="open" lcCardAction let-row><button type="button">Ouvrir</button></ng-template>',
+          '    </lc-table>',
+          '  `,',
+          '})',
+          'export class ExampleComponent {',
+          '  readonly rows: Line[] = [1, 2, 3].map((id) => ({ id, title: `${id} ${long}`, note: long }));',
+          '  readonly trackBy = (row: Line) => row.id;',
+          '  readonly columns: LcTableColumn<Line>[] = [',
+          "    { id: 'note', header: 'Note', width: '14rem', value: (row) => row.note },",
+          "    { id: 'status', header: 'Statut', value: () => '' },",
+          "    { id: 'open', header: 'Ouvrir', value: () => '' },",
+          '  ];',
+          '}',
+        ].join('\n'),
+      },
+    },
+  },
+  decorators: [moduleMetadata({ imports: [LcCardTitleDirective, LcCardSummaryDirective, LcCardActionDirective, LcBadgeComponent, LcTruncateDirective] })],
+  render: () => {
+    const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';
+    interface Line { id: number; title: string; note: string }
+    return {
+      props: {
+        rows: [1, 2, 3].map((id): Line => ({ id, title: `${id} ${long}`, note: long })),
+        trackBy: (row: Line) => row.id,
+        columns: [
+          { id: 'note', header: 'Note', width: '14rem', value: (row: Line) => row.note },
+          { id: 'status', header: 'Statut', value: () => '' },
+          { id: 'open', header: 'Ouvrir', value: () => '' },
+        ],
+      },
+      template: `
+        <lc-table cards caption="Dossiers" [data]="rows" [columns]="columns" [trackBy]="trackBy">
+          <ng-template lcCardTitle let-row><span lcTruncate>{{ row.title }}</span></ng-template>
+          <ng-template lcCardSummary let-row>{{ row.note }}</ng-template>
+          <ng-template lcCell="status" let-row><lc-badge>Assemblée générale extraordinaire en attente de validation</lc-badge></ng-template>
+          <ng-template lcCell="open" lcCardAction let-row><button type="button">Ouvrir</button></ng-template>
+        </lc-table>`,
+    };
+  },
 };
 
 /** Many columns in a fixed width: `--lc-table-cell-padding-inline` tunes the horizontal cell spacing (no `::ng-deep`). */

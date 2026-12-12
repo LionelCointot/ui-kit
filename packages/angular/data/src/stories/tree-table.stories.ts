@@ -101,6 +101,56 @@ export const Playground: Story = {
   }),
 };
 
+/** Long texts: every cell stays on one line and the table scrolls sideways, like `lc-table`. Hovering a row or focusing it is the trigger zone for texts a template cuts with `lcTruncate`. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  // Extrait écrit à la main : le générateur type `data` en littéral `readonly`, que `Unit[]` refuse.
+  parameters: {
+    ...fixedExample,
+    docs: {
+      source: {
+        code: [
+          "import { Component } from '@angular/core';",
+          "import { LcTableColumn, LcTreeTableComponent } from '@lionelcointot/ui-angular/data';",
+          '',
+          'interface Unit { id: string; name: string; members: number; budget: number; subUnits?: Unit[] }',
+          '',
+          "const long = 'Direction régionale des copropriétés, service des assemblées générales extraordinaires et du ravalement des façades';",
+          '',
+          '@Component({',
+          "  selector: 'app-example',",
+          '  imports: [LcTreeTableComponent],',
+          '  template: `',
+          '    <lc-tree-table caption="Organisation" [data]="data" [columns]="columns" [trackBy]="trackBy" [children]="children" [expandAllInitially]="true" />',
+          '  `,',
+          '})',
+          'export class ExampleComponent {',
+          '  readonly data: Unit[] = [',
+          "    { id: 'a', name: long, members: 12, budget: 1000, subUnits: [{ id: 'a1', name: long, members: 3, budget: 200 }] },",
+          "    { id: 'b', name: long, members: 5, budget: 500 },",
+          '  ];',
+          '  readonly columns: LcTableColumn<Unit>[] = [',
+          "    { id: 'name', header: 'Entité', value: (unit) => unit.name, sortable: true },",
+          "    { id: 'members', header: 'Effectif', value: (unit) => unit.members, format: 'integer', sortable: true },",
+          "    { id: 'budget', header: 'Budget', value: (unit) => unit.budget, format: 'money', sortable: true },",
+          '  ];',
+          '  readonly trackBy = (unit: Unit) => unit.id;',
+          '  readonly children = (unit: Unit) => unit.subUnits;',
+          '}',
+        ].join('\n'),
+      },
+    },
+  },
+  render: () => {
+    const long = 'Direction régionale des copropriétés, service des assemblées générales extraordinaires et du ravalement des façades';
+    const nodes: Unit[] = [{ id: 'a', name: long, members: 12, budget: 1000, subUnits: [{ id: 'a1', name: long, members: 3, budget: 200 }] }, { id: 'b', name: long, members: 5, budget: 500 }];
+    return {
+      props: { ...base, data: nodes },
+      template: `<lc-tree-table caption="Organisation" [data]="data" [columns]="columns" [trackBy]="trackBy" [children]="children" [expandAllInitially]="true" />`,
+    };
+  },
+};
+
 /** Every node expanded from the start (`expandAllInitially`). */
 export const AllExpanded: Story = {
   parameters: fixedExample,

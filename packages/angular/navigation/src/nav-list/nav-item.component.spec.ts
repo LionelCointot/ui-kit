@@ -78,14 +78,14 @@ describe('LcNavItemComponent', () => {
     expect(links[1].querySelector('.lc-nav-item__badge')!.textContent).toBe('2');
   });
 
-  it('libellé déplié : passe à la ligne au lieu d\'être tronqué (texte entier sans survol)', async () => {
+  // Spec 2026-12-textes-longs-et-alignement : le libellé ne passe plus à la ligne, il est coupé par `lcTruncate` (rendu prouvé en navigateur : textes-longs-browser.mjs).
+  it('libellé : coupé sur une ligne par lcTruncate, texte entier dans le DOM', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(NavHostComponent);
     await fixture.whenStable();
-    const label = getComputedStyle((fixture.nativeElement as HTMLElement).querySelector('.lc-nav-item__label')!);
-    expect(label.textOverflow).not.toBe('ellipsis');
-    expect(label.whiteSpace).not.toBe('nowrap');
-    expect(label.overflowWrap).toBe('anywhere');
+    const label = (fixture.nativeElement as HTMLElement).querySelector('.lc-nav-item__label')!;
+    expect(label.classList).toContain('lc-truncate');
+    expect(getComputedStyle(label).overflowWrap).not.toBe('anywhere');
   });
 });
 
@@ -156,6 +156,10 @@ describe('LcNavListComponent : placement de l\'indicateur', () => {
     trigger(): void {
       this.callback();
     }
+    /** L'observateur de la liste : les libellés coupés (`lcTruncate`) en créent d'autres. */
+    static ofList(): FakeResizeObserver {
+      return FakeResizeObserver.instances.find((observer) => observer.observe.mock.calls.some(([element]) => (element as Element).tagName === 'LC-NAV-LIST'))!;
+    }
   }
 
   const routes = [{ path: 'credit', component: BlankComponent }, { path: 'parametres', component: BlankComponent }];
@@ -220,10 +224,10 @@ describe('LcNavListComponent : placement de l\'indicateur', () => {
     await go('/credit');
     expect(indicator.classList).not.toContain('lc-nav-list__indicator--hidden');
     links[1].parentElement!.setAttribute('inert', '');
-    FakeResizeObserver.instances[0].trigger();
+    FakeResizeObserver.ofList().trigger();
     expect(indicator.classList).toContain('lc-nav-list__indicator--hidden');
     links[1].parentElement!.removeAttribute('inert');
-    FakeResizeObserver.instances[0].trigger();
+    FakeResizeObserver.ofList().trigger();
     expect(indicator.classList).not.toContain('lc-nav-list__indicator--hidden');
   });
 
@@ -231,7 +235,7 @@ describe('LcNavListComponent : placement de l\'indicateur', () => {
     const { fixture, indicator, go } = await setup();
     await go('/parametres');
     await go('/credit');
-    const observer = FakeResizeObserver.instances[0];
+    const observer = FakeResizeObserver.ofList();
     expect(observer.observe).toHaveBeenCalledWith(fixture.nativeElement.querySelector('lc-nav-list'));
     observer.trigger();
     expect(indicator.classList).toContain('lc-nav-list__indicator--instant');

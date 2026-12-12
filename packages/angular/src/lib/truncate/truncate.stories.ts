@@ -7,7 +7,9 @@ import { LcTruncateDirective } from '@lionelcointot/ui-angular';
  * nothing moves when it fits. With `prefers-reduced-motion: reduce` it does not scroll and `title` holds the full text, only when it overflows.
  * Three modes: `once` (there, then back without a pause at the end), `back-and-forth` (pause at the end, back, stop), `loop` (default: continuous while the pointer stays; a click stops it, another restarts it).
  * Theme: tokens `truncate.mode`, `truncate.speed` (pixels per second) and `truncate.pause` (fall back on `sys.text-scroll.*`). One text: `[lcTruncate]="{ mode: 'once', speed: 60, pause: 800 }"`; a missing entry takes the theme.
- * Trigger: `truncate.trigger` (theme) or `{ trigger }` (one text): `hover` (default: pointer or focus) or `visible` (scrolls while on screen, no pointer needed; touch screens).
+ * Trigger: `truncate.trigger` (theme) or `{ trigger }` (one text): `auto` (default: hover and focus with a fine pointer, else one pass when the text appears on screen),
+ * `hover` (pointer or focus) or `visible` (scrolls while on screen, no pointer needed). Zone: hover and focus of the closest `[data-lc-truncate-zone]` ancestor (a link, a button, a card) start the scroll, else the text's own.
+ * With `prefers-reduced-motion: reduce` on a device without hover, the text wraps instead of being cut.
  *
  * Import: `import { LcTruncateDirective } from '@lionelcointot/ui-angular';`
  */

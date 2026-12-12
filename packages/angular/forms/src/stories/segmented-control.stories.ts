@@ -119,6 +119,23 @@ export const WithIconsFullWidth: Story = {
   }),
 };
 
+/** Long texts: the segments keep the same width and a long label is cut on one line by "…" (it scrolls on hover or focus, once on touch screens). */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  render: () => ({
+    props: {
+      options: [
+        { value: 'lot', label: 'Répartition des charges par lot et par bâtiment, tous exercices confondus, avec les régularisations de l’année' },
+        { value: 'cumul', label: 'Cumul depuis le début de l’exercice en cours et des exercices précédents, hors travaux votés en assemblée générale' },
+        { value: 'court', label: 'Court' },
+      ],
+      selection: signal<string | null>('lot'),
+    },
+    template: `<div style="max-width:100%"><lc-segmented-control ariaLabel="Vue" [options]="options" [(value)]="selection" /></div>`,
+  }),
+};
+
 /** Controlled value: a choice is only a request, `value` changes once the parent confirms. */
 export const Controlled: Story = {
   parameters: fixedExample,

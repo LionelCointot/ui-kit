@@ -36,6 +36,14 @@ describe('LcKpiCardLinkDirective', () => {
     expect(link()!.getAttribute('aria-label')!.replace(/\s/g, ' ')).toMatch(/^Mensualité: .*, .* down, Sur 12 mois$/);
   });
 
+  it('la zone de défilement des textes suit l\'ancre : toute la carte cliquable la porte', async () => {
+    const { fixture, card } = await render();
+    expect(card.hasAttribute('data-lc-truncate-zone')).toBe(true);
+    fixture.componentInstance.linked.set(false);
+    await fixture.whenStable();
+    expect(card.hasAttribute('data-lc-truncate-zone')).toBe(false);
+  });
+
   it('omet les parties absentes du nom', async () => {
     const { fixture, link } = await render();
     fixture.componentInstance.delta.set(undefined);

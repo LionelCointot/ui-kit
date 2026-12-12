@@ -1,6 +1,8 @@
 :host {
   display: flex;
   flex-direction: column;
+  /* Dans une grille, un libellé coupé (lcTruncate) ne doit pas élargir la tuile. */
+  min-width: 0;
   gap: var(--lc-sys-space-1);
   padding: var(--lc-sys-space-4);
   border: 0;
@@ -20,6 +22,13 @@
 
 p {
   margin: 0;
+}
+
+/* Libellé et pied : plus étroits que leur texte (coupé par lcTruncate), y compris comme éléments de la grille horizontale. */
+.lc-kpi-card__label,
+.lc-kpi-card__footer,
+.lc-kpi-card__details {
+  min-width: 0;
 }
 
 .lc-kpi-card__label {
@@ -124,7 +133,7 @@ p {
 
 :host(.lc-kpi-card--linked) .lc-kpi-card__footer {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
 }
 
@@ -140,7 +149,7 @@ p {
 /* Disposition horizontale : libellé et pied à gauche, chiffre à droite. */
 :host(.lc-kpi-card--horizontal) {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'label value'
     'footer value'
@@ -170,7 +179,7 @@ p {
 
 /* Horizontale en lien : le chevron quitte le pied et suit le chiffre, centré à droite (même place d'une carte à l'autre) ; le pied reste sous le libellé. */
 :host(.lc-kpi-card--horizontal.lc-kpi-card--linked) {
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
     'label value chevron'
     'footer value chevron'

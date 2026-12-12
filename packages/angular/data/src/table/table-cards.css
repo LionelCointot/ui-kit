@@ -274,9 +274,17 @@
     min-inline-size: 0;
   }
 
+  /* Titre sur une ligne, coupé comme le résumé : son contenu est le modèle de l'application, que le composant n'enveloppe pas dans lcTruncate. */
   .lc-table__card-title {
+    overflow: hidden;
     font-size: var(--lc-sys-font-size-lg);
     font-weight: var(--lc-sys-font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lc-table__card-action {
+    flex: none;
   }
 
   .lc-table__card-summary {

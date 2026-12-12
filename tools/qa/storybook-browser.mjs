@@ -156,6 +156,99 @@ async function perf(browser, base) {
 }
 
 
+/** CA-16 (spec 2026-12-textes-longs-et-alignement, 9.3) : lc-data-table de 2 000 lignes × 6 colonnes, toutes `wrap: true` (référence) contre toutes coupées, dans la même page (story `qa-textes-longs-tableaux--perf`, `window.__qa.show`), alternées sur 5 passes ; rapport des médianes ≤ PERF_TEXT_MAX_RATIO et pire passe < 1 000 ms ; bureau (1280 px) puis cartes (360 px, avec défilement) ; observateurs créés comptés par genre (plafond de la spec 7 : un par cellule, 12 000). */
+const PERF_TEXT_MAX_RATIO = 1.6; // décision 11 (1,14 au départ : la classe lc-truncate seule coûte déjà 1,26 à 1,55)
+async function perfTextes(browser, base) {
+  let failed = 0;
+  const med = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  for (const [label, width, touch] of [['bureau', 1280, false], ['cartes', 360, false], ['cartes tactiles', 360, true]]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, ...(touch ? { hasTouch: true } : {}) });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      window.__obs = { ResizeObserver: 0, MutationObserver: 0, IntersectionObserver: 0 };
+      for (const kind of Object.keys(window.__obs)) {
+        const Base = window[kind];
+        window[kind] = class extends Base { constructor(...args) { super(...args); window.__obs[kind] += 1; } };
+      }
+    });
+    await page.goto(`${base}/iframe.html?id=qa-textes-longs-tableaux--perf&viewMode=story`);
+    await page.waitForFunction(() => window.__qa, undefined, { timeout: 30000 });
+    // Monte `kind`, attend les 2 000 lignes puis deux images ; en cartes, parcourt ensuite la page par 20 écrans.
+    const pass = async (kind) => { await page.waitForTimeout(300); return page.evaluate(async ([kind, scroll]) => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const before = { ...window.__obs };
+      const t0 = performance.now();
+      window.__qa.show(kind);
+      while (document.querySelectorAll('tbody tr:not(.lc-data-table__state)').length < 2000) await frame();
+      await frame(); await frame();
+      const render = performance.now() - t0;
+      let scrolled = 0;
+      if (scroll) {
+        const t1 = performance.now();
+        for (let i = 1; i <= 20; i += 1) { window.scrollTo(0, (document.documentElement.scrollHeight / 20) * i); await frame(); }
+        scrolled = performance.now() - t1;
+        window.scrollTo(0, 0);
+      }
+      const cuts = document.querySelectorAll('tbody .lc-truncate').length;
+      const after = window.__obs;
+      const observers = Object.fromEntries(Object.keys(after).map((k) => [k, after[k] - before[k]]));
+      window.__qa.show('none');
+      await frame(); await frame();
+      return { render, scrolled, cuts, observers };
+    }, [kind, width === 360]); }; // 300 ms de repos avant chaque passe : le ramasse-miettes de la passe précédente ne tombe pas dans la mesure
+    const ref = [], cut = [], span = [], plain = [];
+    const launch = async (into) => {
+      for (let run = 0; run < 3; run += 1) { await pass('wrap'); await pass('cut'); await pass('span'); await pass('plain'); } // 3 passes d'échauffement (compilation à chaud, observateurs de l'application) écartées
+      for (let run = 0; run < 5; run += 1) { into.ref.push(await pass('wrap')); into.cut.push(await pass('cut')); into.span.push(await pass('span')); into.plain.push(await pass('plain')); }
+    };
+    await launch({ ref, cut, span, plain });
+    // Décisions 12 et 13 : le défilement tactile et la pire passe coupée se jugent sur la médiane de 3 lancements de la mesure (un lancement varie de 1,05 à 2,0 sur le même code) ; le premier lancement fournit aussi les autres contrôles.
+    const scrollRatios = [], renderRatios = [], worsts = [Math.max(...cut.map((m) => m.render))];
+    const renderOf = (r, c) => med(c.map((m) => m.render)) / med(r.map((m) => m.render));
+    const ratioOf = (r, c) => med(c.map((m) => m.scrolled)) / med(r.map((m) => m.scrolled));
+    if (touch) { scrollRatios.push(ratioOf(ref, cut)); renderRatios.push(renderOf(ref, cut)); }
+    for (let i = 0; i < 2; i += 1) {
+      const more = { ref: [], cut: [], span: [], plain: [] };
+      await launch(more);
+      worsts.push(Math.max(...more.cut.map((m) => m.render)));
+      if (touch) { scrollRatios.push(ratioOf(more.ref, more.cut)); renderRatios.push(renderOf(more.ref, more.cut)); }
+    }
+    const r = (xs) => xs.map((m) => Math.round(m)).join(', ');
+    const [mRef, mCut] = [med(ref.map((m) => m.render)), med(cut.map((m) => m.render))];
+    const ratio = mCut / mRef;
+    const worst = Math.max(...cut.map((m) => m.render));
+    console.log(`${label} : référence (toutes wrap) ${r(ref.map((m) => m.render))} ms, médiane ${Math.round(mRef)} ; coupées ${r(cut.map((m) => m.render))} ms, médiane ${Math.round(mCut)}, pire ${Math.round(worst)}`);
+    console.log(`${label} : observateurs créés par passe (référence ${JSON.stringify(ref[0].observers)} ; coupées ${JSON.stringify(cut.map((m) => m.observers))})`);
+    const mSpan = med(span.map((m) => m.render));
+    console.log(`${label} : classe lc-truncate seule (sans directive) ${r(span.map((m) => m.render))} ms, médiane ${Math.round(mSpan)}, rapport ${(mSpan / mRef).toFixed(2)} ; modèles à span simple (même gabarits, sans classe) ${r(plain.map((m) => m.render))} ms, médiane ${Math.round(med(plain.map((m) => m.render)))}, classe / simple ${(mSpan / med(plain.map((m) => m.render))).toFixed(2)} ; défilement ${r(span.map((m) => m.scrolled))} ms`);
+    const ok = (name, good, detail) => { if (!good) failed += 1; console.log(`${good ? 'OK ' : 'KO '} ${name}${good ? '' : ` : ${detail}`}`); };
+    ok(`CA-16 ${label} : le banc coupe vraiment (12 000 .lc-truncate dans le tableau coupé, 0 dans la référence)`, cut.every((m) => m.cuts === 12000) && ref.every((m) => m.cuts === 0), `coupées ${cut.map((m) => m.cuts)}, référence ${ref.map((m) => m.cuts)}`);
+    if (touch) {
+      const mRender = med(renderRatios);
+      console.log(`${label} : rapports de rendu des 3 lancements ${renderRatios.map((x) => x.toFixed(2)).join(', ')}, médiane ${mRender.toFixed(2)}`);
+      ok(`CA-16 ${label} : médiane de 3 lancements du rapport coupé / référence ≤ ${PERF_TEXT_MAX_RATIO}`, mRender <= PERF_TEXT_MAX_RATIO, `${mRender.toFixed(2)} (${renderRatios.map((x) => x.toFixed(2)).join(', ')})`);
+    } else ok(`CA-16 ${label} : médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, ratio <= PERF_TEXT_MAX_RATIO, `${ratio.toFixed(2)} (${Math.round(mCut)} ms contre ${Math.round(mRef)} ms)`);
+    const mWorst = med(worsts);
+    console.log(`${label} : pire passe coupée des 3 lancements ${r(worsts)} ms, médiane ${Math.round(mWorst)}`);
+    ok(`CA-16 ${label} : pire passe coupée < 1 000 ms (médiane de 3 lancements)`, mWorst < 1000, `${Math.round(mWorst)} ms (${r(worsts)})`);
+    if (width === 360) {
+      const [sRef, sCut] = [med(ref.map((m) => m.scrolled)), med(cut.map((m) => m.scrolled))];
+      console.log(`cartes : défilement de 20 écrans, médiane référence ${Math.round(sRef)} ms, coupées ${Math.round(sCut)} ms`);
+      if (touch) {
+        const mRatio = med(scrollRatios);
+        console.log(`${label} : défilement, rapports des 3 lancements ${scrollRatios.map((x) => x.toFixed(2)).join(', ')}, médiane ${mRatio.toFixed(2)}`);
+        ok(`CA-16 ${label} : défilement, médiane de 3 lancements du rapport coupé / référence ≤ ${PERF_TEXT_MAX_RATIO}`, mRatio <= PERF_TEXT_MAX_RATIO, `${mRatio.toFixed(2)} (${scrollRatios.map((x) => x.toFixed(2)).join(', ')})`);
+      } else ok(`CA-16 ${label} : défilement, médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, sCut / sRef <= PERF_TEXT_MAX_RATIO, `${(sCut / sRef).toFixed(2)}`);
+    }
+    const extra = (m) => Object.fromEntries(Object.keys(m.observers).map((k) => [k, m.observers[k] - ref[0].observers[k]])); // observateurs de la directive : ceux de la référence (tableau, application) retirés
+    ok(`CA-16 ${label} : au plus 2 observateurs créés par le tableau (lcTruncateGroup : un IntersectionObserver et un MutationObserver), le même nombre à chaque passe`, cut.every((m) => Object.values(extra(m)).reduce((a, b) => a + b, 0) <= 2) && new Set(cut.map((m) => JSON.stringify(extra(m)))).size === 1, JSON.stringify(cut.map(extra)));
+    console.log(`${label} : variante réaliste (colonnes sans modèle, span.lc-truncate posé par le composant) médiane ${Math.round(mCut)} ms = ${(mCut / mSpan).toFixed(2)} × la classe seule avec modèles (mesure, pas un critère)`);
+    await context.close();
+  }
+  return failed ? 1 : 0;
+}
+
+
 /**
  * CA-6 (spec 2026-12-squelette-automatique) : hauteur du squelette proche de celle de 3 éléments, à 1280 et 360 px.
  * Contrat des stories `States` (créées par T5, ids Storybook fixés ici) :
@@ -2235,7 +2328,7 @@ try {
   } else if (mode === 'swipe') {
     failures = await swipe(browser, base);
   } else if (mode === 'perf') {
-    failures = await perf(browser, base);
+    failures = await perf(browser, base) + await perfTextes(browser, base);
   } else {
     console.error('Usage : storybook-browser.mjs axe [fragments|--hors-mouvement] | perf | motion | swipe | dom | treegrid | filter-date');
     failures = 1;

@@ -1247,7 +1247,8 @@ lc-form-field [lcSuffix] {
   }
 }
 
-/* lcTruncate : une ligne, « … » ; le texte défile au survol ou au focus (`trigger: 'hover'`), ou tant qu'il est à l'écran (`'visible'`)
+/* lcTruncate : une ligne, « … » ; le texte défile au survol ou au focus de sa zone avec un pointeur fin, une seule fois à l'apparition sans survol
+   (`trigger: 'auto'`, défaut), ou selon `'hover'` et `'visible'`
    (`text-indent`, joué en JavaScript par Web Animations : relatif au sens de lecture, donc valable en RTL).
    Mode, vitesse, pause et déclencheur : `--lc-truncate-mode|speed|pause|trigger` (thème) ou réglages de l'élément. */
 .lc-truncate {
@@ -1258,8 +1259,28 @@ lc-form-field [lcSuffix] {
   text-overflow: ellipsis;
 }
 
+/* Sans survol et avec « réduire les animations » : rien ne défile et `title` ne s'ouvre pas au doigt, le texte passe à la ligne pour rester lisible. */
+@media (prefers-reduced-motion: reduce) and (hover: none) {
+  .lc-truncate {
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+}
+
 .lc-truncate--scrolling {
   text-overflow: clip;
+}
+
+/* Modèle de valeur de lc-description-list (`lcDescriptionValue`) : le texte de l'application (lcTruncate) rétrécit, une pastille ou un lien voisin garde sa taille.
+   Règle globale : le contenu du modèle appartient à l'application, la feuille du composant ne l'atteint pas. */
+.lc-description-list__custom > :not(.lc-truncate) {
+  flex: none;
+}
+
+/* Modèle `lcCell` de lc-data-table : en cartes la cellule est un flex, le conteneur du modèle doit pouvoir rétrécir pour que le texte coupé de l'application (lcTruncate) le fasse. */
+.lc-data-table__table td > :is(span, div) {
+  min-width: 0;
 }
 
 /* lc-table avec `cards` : ce qui vise le contenu des gabarits de l'application (libellés de `lc-form-field`, `aria-invalid`, bouton d'action) ne peut pas

@@ -24,9 +24,9 @@ describe('jetons de défilement du texte', () => {
     }
   });
 
-  test('CA-12 : le déclencheur par défaut est hover ; hover et visible sont acceptés', () => {
-    assert.equal(JSON.parse(readFileSync(new URL('../src/components/motion.tokens.json', import.meta.url), 'utf8')).truncate.trigger.$value, 'hover');
-    for (const value of ['hover', 'visible']) assert.deepEqual(check({ 'truncate.trigger': value }), { valid: true, errors: [] });
+  test('CA-12 : le déclencheur par défaut est auto ; auto, hover et visible sont acceptés', () => {
+    assert.equal(JSON.parse(readFileSync(new URL('../src/components/motion.tokens.json', import.meta.url), 'utf8')).truncate.trigger.$value, 'auto');
+    for (const value of ['auto', 'hover', 'visible']) assert.deepEqual(check({ 'truncate.trigger': value }), { valid: true, errors: [] });
   });
 
   test('CA-9 : un mode inconnu, une vitesse avec unité ou une pause en pixels sont refusés', () => {

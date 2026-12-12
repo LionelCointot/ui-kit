@@ -58,7 +58,7 @@
 </div>
 
 <div class="lc-data-table__scroll">
-  <table class="lc-data-table__table" [style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
+  <table lcTruncateGroup class="lc-data-table__table" [style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
     <caption class="lc-data-table__caption" [class.lc-data-table__hidden]="captionHidden()">{{ captionText() }}</caption>
     <colgroup>
       @for (column of columns(); track column.id) {
@@ -111,7 +111,7 @@
         <!-- Un filtre différent vide la liste le temps d'un rendu, puis recrée toutes les lignes (cascade après `table.refill-delay`) ; un tri ou une suppression garde celles qui restent, `lcFlip` les fait glisser. -->
         @if (!holding()) {
           @for (row of rows(); track trackBy()(row)) {
-            <tr [lcReveal]="cascadeIndex($index) === null ? null : ''" [lcRevealIndex]="cascadeIndex($index) ?? undefined">
+            <tr data-lc-truncate-item [lcReveal]="cascadeIndex($index) === null ? null : ''" [lcRevealIndex]="cascadeIndex($index) ?? undefined">
               <ng-container [ngTemplateOutlet]="rowCells" [ngTemplateOutletContext]="{ $implicit: row }" />
             </tr>
           } @empty {
@@ -145,8 +145,10 @@
       [class.lc-data-table__table-only]="column.show === 'table'" [class.lc-data-table__title]="first" [attr.data-label]="first || column.show === 'cards' ? null : column.header">
       @if (cellTemplates().get(column.id); as template) {
         <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: row, column: $any(column) }" />
-      } @else {
+      } @else if (column.wrap) {
         {{ cellText(column, row) }}
+      } @else {
+        <span class="lc-truncate">{{ cellText(column, row) }}</span>
       }
     </td>
   }

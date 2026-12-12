@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* Dans une grille ou un conteneur flex, un texte coupé (lcTruncate) ne doit pas élargir la liste. */
+  min-width: 0;
   color: var(--lc-sys-color-on-surface);
 }
 
@@ -20,23 +22,54 @@
 
 :host(.lc-description-list--inline) .lc-description-list__row {
   flex-direction: row;
-  align-items: baseline;
+  /* Terme, valeur et action partent du haut et ont la hauteur d'une ligne (`1lh`) : leurs centres coïncident, avec ou sans détail sous la valeur. */
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--lc-sys-space-4);
 }
 
+/* Terme coupé (lcTruncate) : au plus 40 % de la ligne, la valeur prend le reste ; la mention garde sa taille. */
 .lc-description-list__term {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--lc-sys-space-2);
+  min-width: 0;
+  min-block-size: 1lh;
   color: var(--lc-sys-color-on-surface-muted);
 }
 
+:host(.lc-description-list--inline) .lc-description-list__term {
+  flex: 0 1 auto;
+  max-inline-size: 40%;
+}
+
+.lc-description-list__term lc-badge {
+  flex: none;
+}
+
 .lc-description-list__value {
+  min-width: 0;
   margin: 0;
   font-variant-numeric: var(--lc-sys-font-numeric-tabular);
   text-align: end;
+}
+
+:host(.lc-description-list--inline) .lc-description-list__value {
+  flex: 1 1 0;
+}
+
+/* Contenu d'un modèle de l'application : conteneur flex, jamais coupé par le composant ; l'application pose lcTruncate sur son texte. */
+.lc-description-list__custom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--lc-sys-space-2);
+  min-width: 0;
+  min-block-size: 1lh;
+}
+
+:host(:not(.lc-description-list--inline)) .lc-description-list__custom {
+  justify-content: flex-start;
 }
 
 :host(:not(.lc-description-list--inline)) .lc-description-list__value {
@@ -64,6 +97,7 @@
 }
 
 .lc-description-list__row--skeleton .lc-description-list__value {
+  flex: none;
   inline-size: 25%;
 }
 
@@ -79,7 +113,8 @@
   margin: 0;
 }
 
+/* Action : jamais écrasée, centrée sur la ligne de la valeur ; plus haute que la ligne, elle déborde de part et d'autre sans changer la hauteur de la rangée. */
 :host(.lc-description-list--inline) .lc-description-list__action {
   flex: none;
-  align-self: center;
+  block-size: 1lh;
 }

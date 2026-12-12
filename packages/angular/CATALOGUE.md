@@ -16,6 +16,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcSplitText]` | LcSplitTextDirective | directive | lcSplitText (requis) | – |
 | `[lcStagger]` | LcStaggerDirective | directive | lcStagger | – |
 | `[lcTruncate]` | LcTruncateDirective | directive | lcTruncate | – |
+| `[lcTruncateGroup]` | LcTruncateGroupDirective | directive | – | – |
 | `button[lcButton], a[lcButton]` | LcButtonComponent | composant | themeColor, fillMode, size, rounded, loading, iconOnly, fullWidth, pressed | – |
 | `lc-avatar` | LcAvatarComponent | composant | name (requis), src, size, colorSeed, label | – |
 | `lc-button-group` | LcButtonGroupComponent | composant | ariaLabel (requis), attached | – |
@@ -56,6 +57,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `ng-template[lcCardTitle]` | LcCardTitleDirective | directive | – | – |
 | `ng-template[lcCell]` | LcCellDirective | directive | lcCell (requis) | – |
 | `ng-template[lcCell][lcCardAction]` | LcCardActionDirective | directive | – | – |
+| `ng-template[lcDescriptionValue]` | LcDescriptionValueDirective | directive | lcDescriptionValue (requis) | – |
 | `ng-template[lcTableFooter]` | LcTableFooterDirective | directive | – | – |
 | `ol[lcActivityFeed]` | LcActivityFeedComponent | composant | density | – |
 
@@ -224,7 +226,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms
 - `page-header` : `title-scroll-mode` → sys-text-scroll-mode · `title-scroll-speed` → sys-text-scroll-speed · `title-scroll-pause` → sys-text-scroll-pause
-- `truncate` : `mode` loop · `speed` → sys-text-scroll-speed · `pause` → sys-text-scroll-pause · `trigger` hover
+- `truncate` : `mode` loop · `speed` → sys-text-scroll-speed · `pause` → sys-text-scroll-pause · `trigger` auto
 
 ## Jetons de composant réglables par un thème
 
