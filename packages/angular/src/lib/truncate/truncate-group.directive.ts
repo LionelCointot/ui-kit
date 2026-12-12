@@ -1,4 +1,5 @@
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import { lcCssMs } from '../motion/runtime/motion-tokens';
 import { lcPrefersReducedMotion } from '../motion/runtime/reduced-motion';
 import { LcTextScroller, lcHasFinePointer, lcMeasureOverflow, lcReadTextScroll, lcReadTextScrollTrigger, lcSyncTitle, lcTouchSettings, type LcTextScrollSettings } from '../motion/runtime/text-scroll';
 
@@ -29,6 +30,10 @@ export class LcTruncateGroupDirective {
   private readonly played = new WeakSet<HTMLElement>();
   /** `title` posé par le groupe (mouvement réduit). */
   private readonly titles = new WeakMap<HTMLElement, string>();
+  /** Cibles entrées à l'écran pendant un défilement, dont le passage attend l'arrêt. */
+  private readonly pending = new Set<HTMLElement>();
+  private lastScroll = -Infinity;
+  private timer: ReturnType<typeof setTimeout> | 0 = 0;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -54,7 +59,12 @@ export class LcTruncateGroupDirective {
       });
       this.element.querySelectorAll<HTMLElement>(TEXT).forEach((text) => intersection.observe(this.targetOf(text)));
       mutation.observe(this.element, { childList: true, subtree: true });
+      // Un seul écouteur passif pour tout défilement (capture : un conteneur défilant ne remonte pas `scroll`).
+      const onScroll = () => (this.lastScroll = performance.now());
+      document.addEventListener('scroll', onScroll, { capture: true, passive: true });
       destroyRef.onDestroy(() => {
+        document.removeEventListener('scroll', onScroll, { capture: true });
+        clearTimeout(this.timer);
         intersection.disconnect();
         mutation.disconnect();
       });
@@ -155,16 +165,46 @@ export class LcTruncateGroupDirective {
 
   private onVisibility(entries: readonly IntersectionObserverEntry[]): void {
     if (!this.byVisibility()) return;
-    // Un seul passage tant que la cible reste à l'écran : un rappel de l'observateur ne le rejoue pas.
-    const entering = entries.filter((entry) => entry.isIntersecting && !this.played.has(entry.target as HTMLElement)).map((entry) => entry.target as HTMLElement);
-    // Toutes les lectures (débordements, jetons) avant la première écriture : un défilement lancé entre deux mesures forcerait une mise en page par texte.
-    const settings = entering.length && !lcPrefersReducedMotion() ? lcReadTextScroll(this.element, 'truncate', lcTouchSettings({}, true)) : null;
-    const measured = settings ? entering.map((target) => this.textsOf(target).map((text) => [text, lcMeasureOverflow(text)] as const)) : [];
     for (const { target, isIntersecting } of entries) {
       if (isIntersecting) continue;
+      this.pending.delete(target as HTMLElement);
       this.played.delete(target as HTMLElement);
       for (const text of this.textsOf(target as HTMLElement)) this.release(text);
     }
+    // Un seul passage tant que la cible reste à l'écran : un rappel de l'observateur ne le rejoue pas.
+    const entering = entries.filter((entry) => entry.isIntersecting && !this.played.has(entry.target as HTMLElement)).map((entry) => entry.target as HTMLElement);
+    // Pendant un défilement de la page, l'entrée est notée et le passage part à l'arrêt : des dizaines de défilements par image coûteraient plus que le défilement lui-même.
+    if (this.scrolling()) {
+      for (const target of entering) this.pending.add(target);
+      this.settle();
+    } else this.play(entering);
+  }
+
+  /** Défilement de la page ou d'un conteneur dans le dernier `--lc-sys-duration-fast` ; 0 (jeton absent) : jamais, le passage part tout de suite. */
+  private scrolling(): boolean {
+    return this.settleMs() > 0 && performance.now() - this.lastScroll < this.settleMs();
+  }
+
+  private settleMs(): number {
+    return lcCssMs(getComputedStyle(this.element), '--lc-sys-duration-fast');
+  }
+
+  /** Relance les passages notés quand le défilement s'est arrêté ; un seul minuteur à la fois. */
+  private settle(): void {
+    if (this.timer) return;
+    this.timer = setTimeout(() => {
+      this.timer = 0;
+      if (this.scrolling()) return this.settle();
+      const items = [...this.pending].filter((target) => target.isConnected);
+      this.pending.clear();
+      this.play(items);
+    }, this.settleMs());
+  }
+
+  private play(entering: readonly HTMLElement[]): void {
+    // Toutes les lectures (débordements, jetons) avant la première écriture : un défilement lancé entre deux mesures forcerait une mise en page par texte.
+    const settings = entering.length && !lcPrefersReducedMotion() ? lcReadTextScroll(this.element, 'truncate', lcTouchSettings({}, true)) : null;
+    const measured = settings ? entering.map((target) => this.textsOf(target).map((text) => [text, lcMeasureOverflow(text)] as const)) : [];
     entering.forEach((target, i) => {
       let started = false;
       for (const [text, overflow] of measured[i] ?? []) if (overflow > 0 && !this.running.has(text) && this.scroll(text, overflow, settings!)) started = true;
