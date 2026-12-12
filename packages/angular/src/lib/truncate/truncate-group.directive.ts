@@ -4,13 +4,16 @@ import { LcTextScroller, lcHasFinePointer, lcMeasureOverflow, lcReadTextScroll, 
 
 const EVENTS = ['mouseover', 'mouseout', 'focusin', 'focusout'] as const;
 /** Un texte du groupe : la classe seule, sans directive (un `lcTruncate` garde ses propres écouteurs). */
-const TEXT = '.lc-truncate:not([data-lc-truncate-own])';
+/** Élément répété (ligne, carte) que l'hôte marque : sur tactile, un observateur suit cet élément et non chacun de ses textes. */
+const ITEM = '[data-lc-truncate-item]';
+const TEXT ='.lc-truncate:not([data-lc-truncate-own])';
 
 /**
  * Fait défiler les textes `.lc-truncate` d'un ensemble (un tableau de 2 000 lignes) avec un seul jeu d'écouteurs, au lieu d'une directive `lcTruncate` par texte
  * (12 000 directives : 2 à 2,3 fois plus lent). Mêmes jetons `truncate.*` que `lcTruncate`, aucune entrée.
  * Ordinateur : survol et focus d'une zone (`[data-lc-truncate-zone]` le plus proche dans le groupe, sinon le texte) font défiler ses textes qui débordent ; mouvement réduit : `title` le temps de la zone.
  * Sans survol : un seul passage quand le texte entre à l'écran (un `IntersectionObserver` et un `MutationObserver` pour tout le groupe), rejoué après une sortie de l'écran.
+ * Sans survol, l'observateur suit l'élément répété qui contient le texte (`data-lc-truncate-item`, posé par l'hôte : une ligne ou une carte), sinon le texte : 2 000 cibles au lieu de 12 000 dans `lc-data-table`.
  * Les textes portant `data-lc-truncate-own` (posé par `lcTruncate`) sont ignorés.
  * shortcut: pas de clic de pause, un seul état « zone survolée ou focalisée » (sortir du survol arrête même si le focus reste), les observateurs se décident au premier rendu ;
  * à revoir si une liste hors `lc-data-table` en a besoin.
@@ -38,14 +41,18 @@ export class LcTruncateGroupDirective {
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined' || !this.byVisibility()) return;
       const intersection = new IntersectionObserver((entries) => this.onVisibility(entries));
-      // Lignes recréées par un tri, un filtre ou un chargement : on observe les nouveaux textes, on lâche ceux qui sont partis (un nœud déplacé est de nouveau connecté).
+      // Lignes recréées par un tri, un filtre ou un chargement : on observe les nouvelles cibles, on lâche celles qui sont parties (un nœud déplacé est de nouveau connecté).
       const mutation = new MutationObserver((records) => {
         for (const { removedNodes, addedNodes } of records) {
-          removedNodes.forEach((node) => this.eachText(node, (text) => { if (!text.isConnected) { intersection.unobserve(text); this.release(text); } }));
-          addedNodes.forEach((node) => this.eachText(node, (text) => { if (text.isConnected) intersection.observe(text); }));
+          removedNodes.forEach((node) => this.each(node, `${TEXT}, ${ITEM}`, (target) => {
+            if (target.isConnected) return;
+            intersection.unobserve(target);
+            this.release(target);
+          }));
+          addedNodes.forEach((node) => this.each(node, TEXT, (text) => { if (text.isConnected) intersection.observe(this.targetOf(text)); }));
         }
       });
-      this.element.querySelectorAll<HTMLElement>(TEXT).forEach((text) => intersection.observe(text));
+      this.element.querySelectorAll<HTMLElement>(TEXT).forEach((text) => intersection.observe(this.targetOf(text)));
       mutation.observe(this.element, { childList: true, subtree: true });
       destroyRef.onDestroy(() => {
         intersection.disconnect();
@@ -92,10 +99,21 @@ export class LcTruncateGroupDirective {
     return zone.matches(TEXT) ? [zone] : Array.from(zone.querySelectorAll<HTMLElement>(TEXT));
   }
 
-  private eachText(node: Node, action: (text: HTMLElement) => void): void {
+  private each(node: Node, selector: string, action: (element: HTMLElement) => void): void {
     if (!(node instanceof Element)) return;
-    if (node.matches(TEXT)) action(node as HTMLElement);
-    node.querySelectorAll<HTMLElement>(TEXT).forEach(action);
+    if (node.matches(selector)) action(node as HTMLElement);
+    node.querySelectorAll<HTMLElement>(selector).forEach(action);
+  }
+
+  /** Ce que l'observateur d'intersection suit pour un texte : l'élément répété qui le contient (`data-lc-truncate-item`, dans le groupe), sinon le texte (2 000 lignes au lieu de 12 000 textes). */
+  private targetOf(text: HTMLElement): HTMLElement {
+    const item = text.closest<HTMLElement>(ITEM);
+    return item && item !== this.element && this.element.contains(item) ? item : text;
+  }
+
+  /** Les textes qui défilent pour une cible : elle-même, ou ceux de l'élément répété. */
+  private textsOf(target: HTMLElement): readonly HTMLElement[] {
+    return target.matches(TEXT) ? [target] : Array.from(target.querySelectorAll<HTMLElement>(TEXT));
   }
 
   private start(zone: HTMLElement): void {
@@ -140,18 +158,20 @@ export class LcTruncateGroupDirective {
 
   private onVisibility(entries: readonly IntersectionObserverEntry[]): void {
     if (!this.byVisibility()) return;
-    // Un seul passage tant que le texte reste à l'écran : un rappel de l'observateur ne le rejoue pas.
+    // Un seul passage tant que la cible reste à l'écran : un rappel de l'observateur ne le rejoue pas.
     const entering = entries.filter((entry) => entry.isIntersecting && !this.played.has(entry.target as HTMLElement)).map((entry) => entry.target as HTMLElement);
     // Toutes les lectures (débordements, jetons) avant la première écriture : un défilement lancé entre deux mesures forcerait une mise en page par texte.
     const settings = entering.length && !lcPrefersReducedMotion() ? lcReadTextScroll(this.element, 'truncate', lcTouchSettings({}, true)) : null;
-    const overflows = settings ? entering.map((text) => lcMeasureOverflow(text)) : [];
+    const measured = settings ? entering.map((target) => this.textsOf(target).map((text) => [text, lcMeasureOverflow(text)] as const)) : [];
     for (const { target, isIntersecting } of entries) {
       if (isIntersecting) continue;
       this.played.delete(target as HTMLElement);
-      this.release(target as HTMLElement);
+      for (const text of this.textsOf(target as HTMLElement)) this.release(text);
     }
-    entering.forEach((text, i) => {
-      if (overflows[i] > 0 && this.scroll(text, overflows[i], settings!)) this.played.add(text);
+    entering.forEach((target, i) => {
+      let started = false;
+      for (const [text, overflow] of measured[i] ?? []) if (overflow > 0 && !this.running.has(text) && this.scroll(text, overflow, settings!)) started = true;
+      if (started) this.played.add(target);
     });
   }
 }
