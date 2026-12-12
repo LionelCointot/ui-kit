@@ -329,6 +329,93 @@ describe('lcTruncateGroup : acceptation 5.5', () => {
     });
   });
 
+  // 5.5, écart du 2026-12-12 (d4b50bb, décision 12) : sans survol, une entrée à l'écran pendant un défilement attend l'arrêt, d'une durée `--lc-sys-duration-fast`.
+  describe('tactile : attente de l\'arrêt du défilement', () => {
+    const ITEMS = `<table lcTruncateGroup id="g"><tbody>
+      @for (r of rows(); track track(r)) { <tr data-lc-truncate-item [id]="'r' + r.id"><td><span class="lc-truncate" [id]="'a' + r.id">{{ r.a }}</span></td></tr> }
+    </tbody></table>`;
+    const root = document.documentElement.style;
+    const scroll = () => document.dispatchEvent(new Event('scroll'));
+    const enter = (io: FakeObserver, el: Element) => io.cb([{ target: el, isIntersecting: true }]);
+    beforeEach(() => { env({ fine: false, reduced: false }); root.setProperty('--lc-truncate-trigger', 'auto'); root.setProperty('--lc-sys-duration-fast', '100ms'); });
+    afterEach(() => { vi.useRealTimers(); root.removeProperty('--lc-truncate-trigger'); root.removeProperty('--lc-sys-duration-fast'); });
+    const ready = async () => { const r = await setup(ITEMS); vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] }); return r; };
+
+    it('CA-2 une entrée à l\'écran pendant un défilement ne lance rien tant que le défilement continue', async () => {
+      const { $, live } = await ready();
+      scroll();
+      enter(FakeObserver.io[0], $('r1'));
+      expect(played).toHaveLength(0);
+      for (let i = 0; i < 5; i += 1) { vi.advanceTimersByTime(60); scroll(); } // défilement continu : jamais 100 ms de calme
+      expect(live()).toEqual([]);
+    });
+
+    it('CA-2 le passage part après l\'arrêt, une fois --lc-sys-duration-fast écoulée', async () => {
+      const { $, live } = await ready();
+      scroll();
+      enter(FakeObserver.io[0], $('r1'));
+      vi.advanceTimersByTime(99);
+      expect(live(), '99 ms après le dernier défilement : rien').toEqual([]);
+      vi.advanceTimersByTime(1);
+      expect(live()).toEqual(['a1']);
+    });
+
+    it('CA-2 jeton absent : départ immédiat, même pendant un défilement', async () => {
+      root.removeProperty('--lc-sys-duration-fast');
+      const { $, live } = await ready();
+      scroll();
+      enter(FakeObserver.io[0], $('r1'));
+      expect(live()).toEqual(['a1']);
+    });
+
+    it('CA-2 jeton nul (0ms) : départ immédiat, même pendant un défilement', async () => {
+      root.setProperty('--lc-sys-duration-fast', '0ms');
+      const { $, live } = await ready();
+      scroll();
+      enter(FakeObserver.io[0], $('r1'));
+      expect(live()).toEqual(['a1']);
+    });
+
+    it('CA-2 sans défilement récent : départ immédiat', async () => {
+      const { $, live } = await ready();
+      enter(FakeObserver.io[0], $('r1'));
+      expect(live()).toEqual(['a1']);
+      vi.advanceTimersByTime(1000);
+      scroll();
+      vi.advanceTimersByTime(100); // le dernier défilement date de 100 ms : calme
+      enter(FakeObserver.io[0], $('r2'));
+      expect(live().sort()).toEqual(['a1', 'a2']);
+    });
+
+    it('CA-2 un élément entré pendant un défilement puis sorti avant l\'arrêt : aucun passage, il n\'est plus noté', async () => {
+      const { $, live } = await ready();
+      const io = FakeObserver.io[0];
+      scroll();
+      enter(io, $('r1'));
+      io.cb([{ target: $('r1'), isIntersecting: false }]);
+      vi.advanceTimersByTime(500);
+      expect(played).toHaveLength(0);
+      // Plus noté : un défilement ultérieur de l'élément voisin ne le fait pas partir.
+      scroll();
+      enter(io, $('r2'));
+      vi.advanceTimersByTime(100);
+      expect(live()).toEqual(['a2']);
+    });
+
+    it('CA-17 un seul écouteur scroll passif par groupe, retiré à la destruction', async () => {
+      const add = vi.spyOn(document, 'addEventListener');
+      const remove = vi.spyOn(document, 'removeEventListener');
+      const { fixture } = await setup(ITEMS);
+      const added = add.mock.calls.filter(([type]) => type === 'scroll');
+      expect(added).toHaveLength(1);
+      expect(added[0][2]).toMatchObject({ passive: true });
+      expect(remove.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(0);
+      fixture.destroy();
+      expect(remove.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(1);
+      expect(remove.mock.calls.find(([type]) => type === 'scroll')![1]).toBe(added[0][1]);
+    });
+  });
+
   describe('tactile et mouvement réduit', () => {
     beforeEach(() => { env({ fine: false, reduced: true }); document.documentElement.style.setProperty('--lc-truncate-trigger', 'auto'); });
     afterEach(() => document.documentElement.style.removeProperty('--lc-truncate-trigger'));

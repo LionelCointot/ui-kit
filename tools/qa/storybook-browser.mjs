@@ -197,8 +197,18 @@ async function perfTextes(browser, base) {
       return { render, scrolled, cuts, observers };
     }, [kind, width === 360]); }; // 300 ms de repos avant chaque passe : le ramasse-miettes de la passe précédente ne tombe pas dans la mesure
     const ref = [], cut = [], span = [], plain = [];
-    for (let run = 0; run < 3; run += 1) { await pass('wrap'); await pass('cut'); await pass('span'); await pass('plain'); } // 3 passes d'échauffement (compilation à chaud, observateurs de l'application) écartées
-    for (let run = 0; run < 5; run += 1) { ref.push(await pass('wrap')); cut.push(await pass('cut')); span.push(await pass('span')); plain.push(await pass('plain')); }
+    const launch = async (into) => {
+      for (let run = 0; run < 3; run += 1) { await pass('wrap'); await pass('cut'); await pass('span'); await pass('plain'); } // 3 passes d'échauffement (compilation à chaud, observateurs de l'application) écartées
+      for (let run = 0; run < 5; run += 1) { into.ref.push(await pass('wrap')); into.cut.push(await pass('cut')); into.span.push(await pass('span')); into.plain.push(await pass('plain')); }
+    };
+    await launch({ ref, cut, span, plain });
+    // Défilement tactile (décision 12) : médiane de 3 lancements de la mesure (le rapport d'un lancement varie de 1,05 à 2,0 sur le même code) ; le premier lancement fournit aussi les autres contrôles.
+    const scrollRatios = [];
+    const ratioOf = (r, c) => med(c.map((m) => m.scrolled)) / med(r.map((m) => m.scrolled));
+    if (touch) {
+      scrollRatios.push(ratioOf(ref, cut));
+      for (let i = 0; i < 2; i += 1) { const more = { ref: [], cut: [], span: [], plain: [] }; await launch(more); scrollRatios.push(ratioOf(more.ref, more.cut)); }
+    }
     const r = (xs) => xs.map((m) => Math.round(m)).join(', ');
     const [mRef, mCut] = [med(ref.map((m) => m.render)), med(cut.map((m) => m.render))];
     const ratio = mCut / mRef;
@@ -214,7 +224,11 @@ async function perfTextes(browser, base) {
     if (width === 360) {
       const [sRef, sCut] = [med(ref.map((m) => m.scrolled)), med(cut.map((m) => m.scrolled))];
       console.log(`cartes : défilement de 20 écrans, médiane référence ${Math.round(sRef)} ms, coupées ${Math.round(sCut)} ms`);
-      ok(`CA-16 ${label} : défilement, médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, sCut / sRef <= PERF_TEXT_MAX_RATIO, `${(sCut / sRef).toFixed(2)}`);
+      if (touch) {
+        const mRatio = med(scrollRatios);
+        console.log(`${label} : défilement, rapports des 3 lancements ${scrollRatios.map((x) => x.toFixed(2)).join(', ')}, médiane ${mRatio.toFixed(2)}`);
+        ok(`CA-16 ${label} : défilement, médiane de 3 lancements du rapport coupé / référence ≤ ${PERF_TEXT_MAX_RATIO}`, mRatio <= PERF_TEXT_MAX_RATIO, `${mRatio.toFixed(2)} (${scrollRatios.map((x) => x.toFixed(2)).join(', ')})`);
+      } else ok(`CA-16 ${label} : défilement, médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, sCut / sRef <= PERF_TEXT_MAX_RATIO, `${(sCut / sRef).toFixed(2)}`);
     }
     const extra = (m) => Object.fromEntries(Object.keys(m.observers).map((k) => [k, m.observers[k] - ref[0].observers[k]])); // observateurs de la directive : ceux de la référence (tableau, application) retirés
     ok(`CA-16 ${label} : au plus 2 observateurs créés par le tableau (lcTruncateGroup : un IntersectionObserver et un MutationObserver), le même nombre à chaque passe`, cut.every((m) => Object.values(extra(m)).reduce((a, b) => a + b, 0) <= 2) && new Set(cut.map((m) => JSON.stringify(extra(m)))).size === 1, JSON.stringify(cut.map(extra)));
