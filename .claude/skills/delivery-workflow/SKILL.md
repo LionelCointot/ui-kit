@@ -92,8 +92,11 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 ### Phase 2 : conception
 - Nouvel écran, nouveau parcours ou refonte : exploration d'abord (voir « Écrans »), **direction choisie par l'utilisateur** avant d'écrire la spec.
 - La session principale écrit le brouillon complet, puis lance les relecteurs **dans le même message** : ils sont indépendants. Chacun reçoit le brouillon et rend des constats et le texte à ajouter à sa section.
-- La session principale intègre. Un désaccord entre un relecteur et la conception, ou entre deux relecteurs, devient une question pour l'utilisateur : jamais de décision silencieuse.
-- La section « Relectures et écarts » de la spec garde la trace : qui a relu, son statut, ce qui a été retenu ou écarté.
+- **Discussion des constats, comme dans une équipe** (règle de l'utilisateur, 2026-12-12). Aucun constat n'est appliqué ni écarté sur le seul avis de son auteur ou de la session principale :
+  1. La session principale transmet à chaque relecteur les constats des autres (`SendMessage`, pour qu'il garde son contexte). Chacun juge chaque constat : pertinent, pas pertinent (avec sa raison), ou à reprendre autrement (compromis proposé). Si la session principale n'est pas d'accord avec un constat, elle le dit dans la discussion, comme les autres.
+  2. Un constat jugé pertinent par tous, ou un compromis accepté par tous, est appliqué. Deux tours au plus.
+  3. Seul un **désaccord profond** qui reste après ces tours (sur le besoin, la sécurité, une règle d'architecture, un coût important) devient une question pour l'utilisateur, avec la position de chacun et la recommandation de la session principale. Jamais de décision silencieuse.
+- La section « Relectures et écarts » de la spec garde la trace : qui a relu, son statut, ce qui a été retenu, le compromis trouvé, ce qui a été écarté et pourquoi, la question posée à l'utilisateur s'il y en a une.
 
 ### Phase 3 : réalisation
 - Dès la spec validée, `qa-engineer` écrit les tests d'acceptation de la tâche à partir de la spec seule ; ils échouent tant que le code n'existe pas. En parallèle du développeur quand les deux ne touchent pas les mêmes fichiers.
@@ -101,6 +104,7 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 
 ### Phase 4 : vérification
 - Tous les rôles concernés partent **dans le même message**, sur le même diff. La session principale fusionne : un seul bloquant suffit au NO-GO.
+- Les constats passent par la même discussion qu'en conception (phase 2), le développeur du côté concerné y prenant part : un bloquant accepté par tous renvoie au développeur ; seul un désaccord profond remonte à l'utilisateur.
 - La relecture du code produit est toujours faite par un regard neuf : `code-reviewer` relit un diff qu'il n'a pas écrit, `cadreur` compare le résultat à la spec. Personne ne relit sa propre production, et un développeur ne déclare pas sa livraison revue.
 - Une étape n'est jamais sautée parce que la précédente est verte : la liste des rôles vient du tri, pas de l'humeur du moment.
 - Lot en plusieurs passes : à la fin de chaque passe, `cadreur` compare aussi ce qu'elle a livré à la spec (mode livraison, court), pour trouver un oubli tant qu'il coûte peu ; le contrôle de fin de lot reste dû.
