@@ -10,7 +10,7 @@ import { LcActivityFeedComponent, LcActivityItemComponent, LcCardActionDirective
  * `lc-data-table#dt` (colonnes `name` 12rem, `note` 10rem, `address` 10rem `wrap: true`, `free` sans largeur, `tpl` 12rem avec un modèle `lcCell` : `.tplbox` = badge + `.tpltext` en lcTruncate, `head` 6rem à en-tête long),
  * `lc-data-table#dtmin` dans 20rem (6 colonnes sans `width` ni `minWidth`), `lc-table#tc` (cartes, titre `.title` SANS lcTruncate, action `button.act`) dans 22rem,
  * `lc-tree-table#tt` dans 22rem (colonne `tpl` avec un modèle `lcCell`), `ol#af` (lcActivityFeed) dans 20rem.
- * Perf : `window.__qa.show('wrap' | 'cut' | 'none')` monte un `lc-data-table` de 2000 lignes × 6 colonnes, toutes `wrap: true` ou toutes coupées (même page, même données).
+ * Perf : `window.__qa.show('wrap' | 'cut' | 'span' | 'plain' | 'none')` monte un `lc-data-table` de 2000 lignes × 6 colonnes, toutes `wrap: true` ou toutes coupées (même page, même données) ; `span` : modèles `lcCell` dont le contenu est seulement `<span class="lc-truncate">`, sans directive (préalable de 5.5).
  */
 const LONG = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';
 interface Row { id: number; name: string; note: string; address: string; free: string; tpl: string; head: string }
@@ -72,21 +72,41 @@ const perfColumns = (wrap: boolean) => ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'].map(
 
 @Component({
   selector: 'lc-qa-perf',
-  imports: [LcDataTableComponent],
+  imports: [LcDataTableComponent, LcCellDirective],
   template: `
     @switch (kind()) {
       @case ('wrap') { <lc-data-table caption="Référence" [source]="rows" [columns]="wrapColumns" [trackBy]="trackBy" /> }
       @case ('cut') { <lc-data-table caption="Coupé" [source]="rows" [columns]="cutColumns" [trackBy]="trackBy" /> }
+      @case ('span') {
+        <lc-data-table caption="Classe seule" [source]="rows" [columns]="wrapColumns" [trackBy]="trackBy">
+          <ng-template lcCell="c0" let-row><span class="lc-truncate">{{ row.c0 }}</span></ng-template>
+          <ng-template lcCell="c1" let-row><span class="lc-truncate">{{ row.c1 }}</span></ng-template>
+          <ng-template lcCell="c2" let-row><span class="lc-truncate">{{ row.c2 }}</span></ng-template>
+          <ng-template lcCell="c3" let-row><span class="lc-truncate">{{ row.c3 }}</span></ng-template>
+          <ng-template lcCell="c4" let-row><span class="lc-truncate">{{ row.c4 }}</span></ng-template>
+          <ng-template lcCell="c5" let-row><span class="lc-truncate">{{ row.c5 }}</span></ng-template>
+        </lc-data-table>
+      }
+      @case ('plain') {
+        <lc-data-table caption="Modèles simples" [source]="rows" [columns]="wrapColumns" [trackBy]="trackBy">
+          <ng-template lcCell="c0" let-row><span class="plain">{{ row.c0 }}</span></ng-template>
+          <ng-template lcCell="c1" let-row><span class="plain">{{ row.c1 }}</span></ng-template>
+          <ng-template lcCell="c2" let-row><span class="plain">{{ row.c2 }}</span></ng-template>
+          <ng-template lcCell="c3" let-row><span class="plain">{{ row.c3 }}</span></ng-template>
+          <ng-template lcCell="c4" let-row><span class="plain">{{ row.c4 }}</span></ng-template>
+          <ng-template lcCell="c5" let-row><span class="plain">{{ row.c5 }}</span></ng-template>
+        </lc-data-table>
+      }
     }`,
 })
 class QaPerfComponent {
-  protected readonly kind = signal<'wrap' | 'cut' | 'none'>('none');
+  protected readonly kind = signal<'wrap' | 'cut' | 'span' | 'plain' | 'none'>('none');
   protected readonly rows = PERF_ROWS;
   protected readonly wrapColumns = perfColumns(true);
   protected readonly cutColumns = perfColumns(false);
   protected readonly trackBy = (r: PerfRow) => r.id;
   constructor() {
-    (window as unknown as { __qa: unknown }).__qa = { show: (kind: 'wrap' | 'cut' | 'none') => this.kind.set(kind) };
+    (window as unknown as { __qa: unknown }).__qa = { show: (kind: 'wrap' | 'cut' | 'span' | 'plain' | 'none') => this.kind.set(kind) };
   }
 }
 

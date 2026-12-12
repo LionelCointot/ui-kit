@@ -196,15 +196,17 @@ async function perfTextes(browser, base) {
       await frame(); await frame();
       return { render, scrolled, cuts, observers };
     }, [kind, width === 360]); }; // 300 ms de repos avant chaque passe : le ramasse-miettes de la passe précédente ne tombe pas dans la mesure
-    const ref = [], cut = [];
-    for (let run = 0; run < 3; run += 1) { await pass('wrap'); await pass('cut'); } // 3 passes d'échauffement (compilation à chaud, observateurs de l'application) écartées
-    for (let run = 0; run < 5; run += 1) { ref.push(await pass('wrap')); cut.push(await pass('cut')); }
+    const ref = [], cut = [], span = [], plain = [];
+    for (let run = 0; run < 3; run += 1) { await pass('wrap'); await pass('cut'); await pass('span'); await pass('plain'); } // 3 passes d'échauffement (compilation à chaud, observateurs de l'application) écartées
+    for (let run = 0; run < 5; run += 1) { ref.push(await pass('wrap')); cut.push(await pass('cut')); span.push(await pass('span')); plain.push(await pass('plain')); }
     const r = (xs) => xs.map((m) => Math.round(m)).join(', ');
     const [mRef, mCut] = [med(ref.map((m) => m.render)), med(cut.map((m) => m.render))];
     const ratio = mCut / mRef;
     const worst = Math.max(...cut.map((m) => m.render));
     console.log(`${label} : référence (toutes wrap) ${r(ref.map((m) => m.render))} ms, médiane ${Math.round(mRef)} ; coupées ${r(cut.map((m) => m.render))} ms, médiane ${Math.round(mCut)}, pire ${Math.round(worst)}`);
     console.log(`${label} : observateurs créés par passe (référence ${JSON.stringify(ref[0].observers)} ; coupées ${JSON.stringify(cut.map((m) => m.observers))})`);
+    const mSpan = med(span.map((m) => m.render));
+    console.log(`${label} : classe lc-truncate seule (sans directive) ${r(span.map((m) => m.render))} ms, médiane ${Math.round(mSpan)}, rapport ${(mSpan / mRef).toFixed(2)} ; modèles à span simple (même gabarits, sans classe) ${r(plain.map((m) => m.render))} ms, médiane ${Math.round(med(plain.map((m) => m.render)))}, classe / simple ${(mSpan / med(plain.map((m) => m.render))).toFixed(2)} ; défilement ${r(span.map((m) => m.scrolled))} ms`);
     const ok = (name, good, detail) => { if (!good) failed += 1; console.log(`${good ? 'OK ' : 'KO '} ${name}${good ? '' : ` : ${detail}`}`); };
     ok(`CA-16 ${label} : le banc coupe vraiment (12 000 .lc-truncate dans le tableau coupé, 0 dans la référence)`, cut.every((m) => m.cuts === 12000) && ref.every((m) => m.cuts === 0), `coupées ${cut.map((m) => m.cuts)}, référence ${ref.map((m) => m.cuts)}`);
     ok(`CA-16 ${label} : médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, ratio <= PERF_TEXT_MAX_RATIO, `${ratio.toFixed(2)} (${Math.round(mCut)} ms contre ${Math.round(mRef)} ms)`);
