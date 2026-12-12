@@ -202,12 +202,15 @@ async function perfTextes(browser, base) {
       for (let run = 0; run < 5; run += 1) { into.ref.push(await pass('wrap')); into.cut.push(await pass('cut')); into.span.push(await pass('span')); into.plain.push(await pass('plain')); }
     };
     await launch({ ref, cut, span, plain });
-    // Défilement tactile (décision 12) : médiane de 3 lancements de la mesure (le rapport d'un lancement varie de 1,05 à 2,0 sur le même code) ; le premier lancement fournit aussi les autres contrôles.
-    const scrollRatios = [];
+    // Décisions 12 et 13 : le défilement tactile et la pire passe coupée se jugent sur la médiane de 3 lancements de la mesure (un lancement varie de 1,05 à 2,0 sur le même code) ; le premier lancement fournit aussi les autres contrôles.
+    const scrollRatios = [], worsts = [Math.max(...cut.map((m) => m.render))];
     const ratioOf = (r, c) => med(c.map((m) => m.scrolled)) / med(r.map((m) => m.scrolled));
-    if (touch) {
-      scrollRatios.push(ratioOf(ref, cut));
-      for (let i = 0; i < 2; i += 1) { const more = { ref: [], cut: [], span: [], plain: [] }; await launch(more); scrollRatios.push(ratioOf(more.ref, more.cut)); }
+    if (touch) scrollRatios.push(ratioOf(ref, cut));
+    for (let i = 0; i < 2; i += 1) {
+      const more = { ref: [], cut: [], span: [], plain: [] };
+      await launch(more);
+      worsts.push(Math.max(...more.cut.map((m) => m.render)));
+      if (touch) scrollRatios.push(ratioOf(more.ref, more.cut));
     }
     const r = (xs) => xs.map((m) => Math.round(m)).join(', ');
     const [mRef, mCut] = [med(ref.map((m) => m.render)), med(cut.map((m) => m.render))];
@@ -220,7 +223,9 @@ async function perfTextes(browser, base) {
     const ok = (name, good, detail) => { if (!good) failed += 1; console.log(`${good ? 'OK ' : 'KO '} ${name}${good ? '' : ` : ${detail}`}`); };
     ok(`CA-16 ${label} : le banc coupe vraiment (12 000 .lc-truncate dans le tableau coupé, 0 dans la référence)`, cut.every((m) => m.cuts === 12000) && ref.every((m) => m.cuts === 0), `coupées ${cut.map((m) => m.cuts)}, référence ${ref.map((m) => m.cuts)}`);
     ok(`CA-16 ${label} : médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, ratio <= PERF_TEXT_MAX_RATIO, `${ratio.toFixed(2)} (${Math.round(mCut)} ms contre ${Math.round(mRef)} ms)`);
-    ok(`CA-16 ${label} : pire passe coupée < 1 000 ms`, worst < 1000, `${Math.round(worst)} ms`);
+    const mWorst = med(worsts);
+    console.log(`${label} : pire passe coupée des 3 lancements ${r(worsts)} ms, médiane ${Math.round(mWorst)}`);
+    ok(`CA-16 ${label} : pire passe coupée < 1 000 ms (médiane de 3 lancements)`, mWorst < 1000, `${Math.round(mWorst)} ms (${r(worsts)})`);
     if (width === 360) {
       const [sRef, sCut] = [med(ref.map((m) => m.scrolled)), med(cut.map((m) => m.scrolled))];
       console.log(`cartes : défilement de 20 écrans, médiane référence ${Math.round(sRef)} ms, coupées ${Math.round(sCut)} ms`);
