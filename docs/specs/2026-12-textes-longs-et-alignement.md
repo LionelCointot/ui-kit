@@ -19,6 +19,7 @@
   7. Sur un appareil sans survol avec « réduire les animations » : **les textes passent à la ligne** au lieu d'être coupés, pour ces personnes seulement ; la lecture passe avant l'alignement (question 3 de la section 12, après relecture de l'architecte).
   8. Carte cliquable : **survoler toute la carte** (ou y arriver au clavier) fait défiler son titre (question 4).
   9. Carte à plusieurs actions sur un écran étroit (2026-12-12) : quand la place manque, **les actions passent sur la ligne sous le titre**, qui garde au moins 8rem ; une seule action reste sur la ligne du titre (écart proposé par le développeur à la relecture, accepté par l'utilisateur). La même décision 8 s'applique à `lc-kpi-card` en forme lien.
+  10. Vitesse des grands tableaux (2026-12-12) : une directive `lcTruncate` par cellule rend `lc-data-table` de 2000 lignes 2,3 à 2,8 fois plus lent (même inerte : 1,3 à 1,5) ; **un seul mécanisme par tableau** (choix de l'utilisateur, recommandé) : voir 5.5.
 - **Contrat public** : changement de comportement par défaut de plusieurs composants et nouvelles entrées. Phase de développement : pas de rétrocompatibilité, les consommateurs (copro-ticket, maquette Syndeo) sont corrigés dans la même passe.
 
 ## 1. Contexte et problème
@@ -108,6 +109,15 @@ Un seul moteur, `lcTruncate`, posé **par les composants eux-mêmes** sur leurs 
 | `lc-grid` + `lc-card` | — | — | les cartes d'une rangée ont la même hauteur (test d'abord, code seulement s'il échoue : les cartes sont déjà enfants directs de la grille, `grid.component.ts:12`) |
 
 Stories : chaque composant touché gagne une story « Textes longs » (données longues, 360 px et 1280 px).
+
+### 5.5 Groupe de textes coupés : `lcTruncateGroup` (décision 10)
+- Mesures (2026-12-12, Chromium, banc de 9.3, 2000 lignes × 6 colonnes) : référence 365 à 460 ms ; une `lcTruncate` par cellule 859 à 1167 ms ; directive vide 523 ms (1,3 à 1,5) ; observateurs partagés : aucun gain (le coût est par cible observée). Une directive par cellule ne peut pas tenir 1,14.
+- Nouvelle directive publique `[lcTruncateGroup]`, posée sur un conteneur. Ses descendants portent seulement la classe `lc-truncate` (coupure par le style, aucune directive, aucun observateur par texte).
+- Ordinateur : un seul écouteur délégué par groupe (`mouseover`, `mouseout`, `focusin`, `focusout`, qui remontent). Au survol ou au focus d'une zone (`[data-lc-truncate-zone]` la plus proche dans le groupe, sinon le texte), le groupe mesure à ce moment le débordement des `.lc-truncate` de cette zone et les fait défiler avec le même moteur (`LcTextScroller`) et les mêmes jetons que `lcTruncate` ; à la sortie, il les arrête. Mouvement réduit : `title` posé au survol si le texte déborde, retiré à la sortie, sans toucher au `title` de l'application.
+- Tactile : un seul `IntersectionObserver` par groupe, créé seulement quand l'appareil n'a pas de survol ; un texte qui entre à l'écran et déborde fait un seul passage, rejoué seulement après une sortie de l'écran (mêmes règles que 5.2). Avec mouvement réduit : la règle CSS de la décision 7 suffit.
+- Écouteurs et observateur retirés à la destruction du groupe. Pas de `ResizeObserver` ni de `MutationObserver` : la mesure se fait au moment de défiler.
+- `lc-data-table` pose `lcTruncateGroup` sur son tableau et sur ses cartes ; ses cellules utilisent `span.lc-truncate` sans directive. `lcTruncate` reste pour les textes isolés (cartes, fiches, menu…). Une application peut poser `lcTruncateGroup` sur sa propre longue liste.
+- Critère : CA-16 inchangé (rapport ≤ 1,14, pire passe < 1000 ms) ; CA-1 à CA-4 et CA-19 valent aussi pour un texte dans un groupe.
 
 ## 6. Cas limites et gestion des erreurs
 - Texte qui tient : rien ne bouge, pas de `title`.
