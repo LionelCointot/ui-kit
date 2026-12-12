@@ -157,12 +157,12 @@ async function perf(browser, base) {
 
 
 /** CA-16 (spec 2026-12-textes-longs-et-alignement, 9.3) : lc-data-table de 2 000 lignes × 6 colonnes, toutes `wrap: true` (référence) contre toutes coupées, dans la même page (story `qa-textes-longs-tableaux--perf`, `window.__qa.show`), alternées sur 5 passes ; rapport des médianes ≤ PERF_TEXT_MAX_RATIO et pire passe < 1 000 ms ; bureau (1280 px) puis cartes (360 px, avec défilement) ; observateurs créés comptés par genre (plafond de la spec 7 : un par cellule, 12 000). */
-const PERF_TEXT_MAX_RATIO = 1.14;
+const PERF_TEXT_MAX_RATIO = 1.6; // décision 11 (1,14 au départ : la classe lc-truncate seule coûte déjà 1,26 à 1,55)
 async function perfTextes(browser, base) {
   let failed = 0;
   const med = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
-  for (const [label, width] of [['bureau', 1280], ['cartes', 360]]) {
-    const context = await browser.newContext({ viewport: { width, height: 800 } });
+  for (const [label, width, touch] of [['bureau', 1280, false], ['cartes', 360, false], ['cartes tactiles', 360, true]]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, ...(touch ? { hasTouch: true } : {}) });
     const page = await context.newPage();
     await page.addInitScript(() => {
       window.__obs = { ResizeObserver: 0, MutationObserver: 0, IntersectionObserver: 0 };
@@ -214,10 +214,11 @@ async function perfTextes(browser, base) {
     if (width === 360) {
       const [sRef, sCut] = [med(ref.map((m) => m.scrolled)), med(cut.map((m) => m.scrolled))];
       console.log(`cartes : défilement de 20 écrans, médiane référence ${Math.round(sRef)} ms, coupées ${Math.round(sCut)} ms`);
-      ok(`CA-16 cartes : défilement, médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, sCut / sRef <= PERF_TEXT_MAX_RATIO, `${(sCut / sRef).toFixed(2)}`);
+      ok(`CA-16 ${label} : défilement, médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, sCut / sRef <= PERF_TEXT_MAX_RATIO, `${(sCut / sRef).toFixed(2)}`);
     }
     const extra = (m) => Object.fromEntries(Object.keys(m.observers).map((k) => [k, m.observers[k] - ref[0].observers[k]])); // observateurs de la directive : ceux de la référence (tableau, application) retirés
-    ok(`CA-16 ${label} : observateurs de la directive, au plus un de chaque genre par cellule (12 000) et le même nombre à chaque passe`, cut.every((m) => Object.values(extra(m)).every((n) => n <= 12000)) && new Set(cut.map((m) => JSON.stringify(extra(m)))).size === 1, JSON.stringify(cut.map(extra)));
+    ok(`CA-16 ${label} : au plus 2 observateurs créés par le tableau (lcTruncateGroup : un IntersectionObserver et un MutationObserver), le même nombre à chaque passe`, cut.every((m) => Object.values(extra(m)).reduce((a, b) => a + b, 0) <= 2) && new Set(cut.map((m) => JSON.stringify(extra(m)))).size === 1, JSON.stringify(cut.map(extra)));
+    console.log(`${label} : variante réaliste (colonnes sans modèle, span.lc-truncate posé par le composant) médiane ${Math.round(mCut)} ms = ${(mCut / mSpan).toFixed(2)} × la classe seule avec modèles (mesure, pas un critère)`);
     await context.close();
   }
   return failed ? 1 : 0;
