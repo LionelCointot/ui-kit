@@ -1,8 +1,8 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTableFooterDirective, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
-import { LcAlertComponent } from '@lionelcointot/ui-angular/feedback';
+import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTableFooterDirective, LcSort, LcTableColumn, sortRows } from '@lionelcointot/ui-angular/data';
+import { LcAlertComponent, LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';
 import { LcAppShellComponent, LcPageComponent } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent } from '@lionelcointot/ui-angular/navigation';
 
@@ -83,6 +83,35 @@ export const Playground: Story = {
       [emptyMessage]="emptyMessage" [columns]="columns" [trackBy]="trackBy" [(sort)]="sort"
       [data]="sortMode === 'external' ? serverSorted(data, sort) : data" />`,
   }),
+};
+
+/** Long texts in cards (under 50rem): the title stays on one line, cut by "…" (it scrolls on hover or focus of the card button, once on touch screens), the action keeps its size. The table keeps one line per cell and scrolls sideways. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcCardTitleDirective, LcCardSummaryDirective, LcCardActionDirective, LcBadgeComponent] })],
+  render: () => {
+    const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';
+    interface Line { id: number; title: string; note: string }
+    return {
+      props: {
+        rows: [1, 2, 3].map((id): Line => ({ id, title: `${id} ${long}`, note: long })),
+        trackBy: (row: Line) => row.id,
+        columns: [
+          { id: 'note', header: 'Note', width: '14rem', value: (row: Line) => row.note },
+          { id: 'status', header: 'Statut', value: () => '' },
+          { id: 'open', header: 'Ouvrir', value: () => '' },
+        ],
+      },
+      template: `
+        <lc-table cards caption="Dossiers" [data]="rows" [columns]="columns" [trackBy]="trackBy">
+          <ng-template lcCardTitle let-row>{{ row.title }}</ng-template>
+          <ng-template lcCardSummary let-row>{{ row.note }}</ng-template>
+          <ng-template lcCell="status" let-row><lc-badge>Assemblée générale extraordinaire en attente de validation</lc-badge></ng-template>
+          <ng-template lcCell="open" lcCardAction let-row><button type="button">Ouvrir</button></ng-template>
+        </lc-table>`,
+    };
+  },
 };
 
 /** Many columns in a fixed width: `--lc-table-cell-padding-inline` tunes the horizontal cell spacing (no `::ng-deep`). */

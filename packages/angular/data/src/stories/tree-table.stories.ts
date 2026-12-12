@@ -101,6 +101,20 @@ export const Playground: Story = {
   }),
 };
 
+/** Long texts: every cell stays on one line and the table scrolls sideways, like `lc-table`. Hovering a row or focusing it is the trigger zone for texts a template cuts with `lcTruncate`. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  render: () => {
+    const long = 'Direction régionale des copropriétés, service des assemblées générales extraordinaires et du ravalement des façades';
+    const nodes: Unit[] = [{ id: 'a', name: long, members: 12, budget: 1000, subUnits: [{ id: 'a1', name: long, members: 3, budget: 200 }] }, { id: 'b', name: long, members: 5, budget: 500 }];
+    return {
+      props: { ...base, data: nodes },
+      template: `<lc-tree-table caption="Organisation" [data]="data" [columns]="columns" [trackBy]="trackBy" [children]="children" [expandAllInitially]="true" />`,
+    };
+  },
+};
+
 /** Every node expanded from the start (`expandAllInitially`). */
 export const AllExpanded: Story = {
   parameters: fixedExample,

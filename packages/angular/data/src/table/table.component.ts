@@ -108,7 +108,7 @@ let nextId = 0;
                 [lcReveal]="entryRank(index) === null ? null : ''" [lcRevealIndex]="entryRank(index) ?? undefined">
                 @if (cards()) {
                   <td class="lc-table__card-header">
-                    <button type="button" class="lc-table__card-toggle" [attr.aria-expanded]="!isCollapsed(item.row)" (click)="toggleCollapsed(item.row)">
+                    <button type="button" class="lc-table__card-toggle" data-lc-truncate-zone [attr.aria-expanded]="!isCollapsed(item.row)" (click)="toggleCollapsed(item.row)">
                       <lc-icon class="lc-table__card-chevron" name="chevron-down" aria-hidden="true" />
                       <span class="lc-table__card-title">
                         @if (cardTitle(); as title) {

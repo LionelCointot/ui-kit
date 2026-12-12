@@ -51,7 +51,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
             }
           } @else {
           @for (row of rows(); track row.key; let rowIndex = $index) {
-            <tr class="lc-tree-table__row" role="row" [lcReveal]="entryRank(rowIndex) === null ? null : ''" [lcRevealIndex]="entryRank(rowIndex) ?? undefined" [attr.aria-level]="row.level" [attr.aria-posinset]="row.position"
+            <tr class="lc-tree-table__row" role="row" data-lc-truncate-zone [lcReveal]="entryRank(rowIndex) === null ? null : ''" [lcRevealIndex]="entryRank(rowIndex) ?? undefined" [attr.aria-level]="row.level" [attr.aria-posinset]="row.position"
               [attr.aria-setsize]="row.setSize" [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
               [attr.tabindex]="rowIndex === activeIndex() ? 0 : -1" [style.--_level]="row.level - 1">
               @for (view of columnViews(); track view.column.id; let first = $first) {

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { LcIconComponent, LcRevealDirective } from '@lionelcointot/ui-angular';
+import { LcIconComponent, LcRevealDirective, LcTruncateDirective } from '@lionelcointot/ui-angular';
 
 /**
  * Événement d'un `ol[lcActivityFeed]` : icône, titre, contenu libre projeté (par exemple une valeur avant et après)
@@ -8,7 +8,7 @@ import { LcIconComponent, LcRevealDirective } from '@lionelcointot/ui-angular';
  */
 @Component({
   selector: 'li[lcActivityItem]',
-  imports: [LcIconComponent],
+  imports: [LcIconComponent, LcTruncateDirective],
   template: `
     <span class="lc-activity-item__dot">
       @if (icon(); as name) {
@@ -17,7 +17,7 @@ import { LcIconComponent, LcRevealDirective } from '@lionelcointot/ui-angular';
     </span>
     <div class="lc-activity-item__body">
       <div class="lc-activity-item__header">
-        <p class="lc-activity-item__heading">{{ heading() }}</p>
+        <p class="lc-activity-item__heading"><span lcTruncate>{{ heading() }}</span></p>
         @if (date(); as text) {
           <time class="lc-activity-item__date" [attr.datetime]="dateTime() ?? null">{{ text }}</time>
         }

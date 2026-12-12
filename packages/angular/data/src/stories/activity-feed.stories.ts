@@ -85,6 +85,20 @@ export const Empty: Story = {
   render: () => ({ template: `<ol lcActivityFeed style="max-width:32rem"></ol>` }),
 };
 
+/** Long texts: the heading stays on one line, cut by "…" (it scrolls on hover or focus, once on touch screens); the date keeps its size; the event content wraps. */
+export const LongTexts: Story = {
+  name: 'Textes longs',
+  parameters: fixedExample,
+  render: () => ({
+    template: `<ol lcActivityFeed style="max-width:24rem">
+      <li lcActivityItem icon="check" heading="Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades" date="12 mars 2026">
+        Le vote de la résolution n° 7 a été reporté à la prochaine assemblée, faute de quorum, malgré deux relances envoyées aux copropriétaires.
+      </li>
+      <li lcActivityItem icon="pencil" heading="Valeur modifiée" date="10 mars 2026">Brouillon → Publié</li>
+    </ol>`,
+  }),
+};
+
 /** A single item: no orphan line. */
 export const SingleItem: Story = {
   parameters: fixedExample,
