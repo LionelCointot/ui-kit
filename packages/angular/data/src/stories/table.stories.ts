@@ -89,7 +89,46 @@ export const Playground: Story = {
 /** Long texts in cards (under 50rem): the title stays on one line, cut by "…" by the card itself; with `lcTruncate` on the title text in the `lcCardTitle` template it also scrolls on hover or focus of the card button (once on touch screens). The action keeps its size. The table keeps one line per cell and scrolls sideways. */
 export const LongTexts: Story = {
   name: 'Textes longs',
-  parameters: fixedExample,
+  // Extrait écrit à la main : le générateur recopie le type local `Line` d'un autre exemple, sans le champ `note`.
+  parameters: {
+    ...fixedExample,
+    docs: {
+      source: {
+        code: [
+          "import { Component } from '@angular/core';",
+          "import { LcTruncateDirective } from '@lionelcointot/ui-angular';",
+          "import { LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableColumn, LcTableComponent } from '@lionelcointot/ui-angular/data';",
+          "import { LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';",
+          '',
+          'interface Line { id: number; title: string; note: string }',
+          '',
+          "const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';",
+          '',
+          '@Component({',
+          "  selector: 'app-example',",
+          '  imports: [LcBadgeComponent, LcCardActionDirective, LcCardSummaryDirective, LcCardTitleDirective, LcCellDirective, LcTableComponent, LcTruncateDirective],',
+          '  template: `',
+          '    <lc-table cards caption="Dossiers" [data]="rows" [columns]="columns" [trackBy]="trackBy">',
+          '      <ng-template lcCardTitle let-row><span lcTruncate>{{ row.title }}</span></ng-template>',
+          '      <ng-template lcCardSummary let-row>{{ row.note }}</ng-template>',
+          '      <ng-template lcCell="status" let-row><lc-badge>Assemblée générale extraordinaire en attente de validation</lc-badge></ng-template>',
+          '      <ng-template lcCell="open" lcCardAction let-row><button type="button">Ouvrir</button></ng-template>',
+          '    </lc-table>',
+          '  `,',
+          '})',
+          'export class ExampleComponent {',
+          '  readonly rows: Line[] = [1, 2, 3].map((id) => ({ id, title: `${id} ${long}`, note: long }));',
+          '  readonly trackBy = (row: Line) => row.id;',
+          '  readonly columns: LcTableColumn<Line>[] = [',
+          "    { id: 'note', header: 'Note', width: '14rem', value: (row) => row.note },",
+          "    { id: 'status', header: 'Statut', value: () => '' },",
+          "    { id: 'open', header: 'Ouvrir', value: () => '' },",
+          '  ];',
+          '}',
+        ].join('\n'),
+      },
+    },
+  },
   decorators: [moduleMetadata({ imports: [LcCardTitleDirective, LcCardSummaryDirective, LcCardActionDirective, LcBadgeComponent, LcTruncateDirective] })],
   render: () => {
     const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';

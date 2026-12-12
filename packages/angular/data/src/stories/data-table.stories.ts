@@ -426,7 +426,44 @@ export const Playground: Story = {
 /** Long texts: text cells stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a column wrap (address, note). A `lcCell` template is left to the application, which cuts its own text with the `lc-truncate` class (the table's `lcTruncateGroup` scrolls it, no directive per cell). Header labels wrap. */
 export const LongTexts: Story = {
   name: 'Textes longs',
-  parameters: fixedExample,
+  // Extrait écrit à la main : le générateur ne recopie pas l'interface locale `Row`.
+  parameters: {
+    ...fixedExample,
+    docs: {
+      source: {
+        code: [
+          "import { Component } from '@angular/core';",
+          "import { LcCellDirective, LcDataColumn, LcDataTableComponent } from '@lionelcointot/ui-angular/data';",
+          "import { LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';",
+          '',
+          'interface Row { id: number; subject: string; address: string; status: string }',
+          '',
+          "const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';",
+          '',
+          '@Component({',
+          "  selector: 'app-example',",
+          '  imports: [LcBadgeComponent, LcCellDirective, LcDataTableComponent],',
+          '  template: `',
+          '    <lc-data-table caption="Dossiers" [source]="rows" [columns]="columns" [trackBy]="trackBy">',
+          '      <ng-template lcCell="status" let-row>',
+          '        <span style="display:flex;gap:var(--lc-sys-space-2)"><lc-badge style="flex:none">Neuf</lc-badge><span class="lc-truncate">{{ row.status }}</span></span>',
+          '      </ng-template>',
+          '    </lc-data-table>',
+          '  `,',
+          '})',
+          'export class ExampleComponent {',
+          '  readonly rows: Row[] = [1, 2, 3].map((id) => ({ id, subject: `${id} ${long}`, address: `${id} ${long}`, status: long }));',
+          '  readonly trackBy = (row: Row) => row.id;',
+          '  readonly columns: LcDataColumn<Row>[] = [',
+          "    { id: 'subject', header: 'Objet', width: '14rem', value: (row) => row.subject },",
+          "    { id: 'address', header: 'Adresse du dossier de la copropriété concernée', width: '14rem', wrap: true, value: (row) => row.address },",
+          "    { id: 'status', header: 'Statut', width: '14rem', value: (row) => row.status },",
+          '  ];',
+          '}',
+        ].join('\n'),
+      },
+    },
+  },
   render: () => {
     const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';
     interface Row { id: number; subject: string; address: string; status: string }
