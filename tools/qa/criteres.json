@@ -991,7 +991,8 @@
    "CT-CA-6 titre trop long : une animation démarre",
    "CT-CA-6 titre trop long : une seule animation, d'une itération",
    "CT-CA-6 un clic relance le passage",
-   "CT-CA-6 un toucher relance le passage"
+   "CT-CA-6 un toucher relance le passage",
+   "en-tête du cadre, téléphone : même hauteur avec la marque (haut de page) et avec le titre (défilé)"
   ],
   "dynamiques": [
    "${…} : l'en-tête du cadre garde la marque, sans zone de la page",
