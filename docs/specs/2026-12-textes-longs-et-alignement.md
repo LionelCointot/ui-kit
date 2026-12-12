@@ -18,6 +18,7 @@
   6. Spec validée, code lancé (T1 à T7).
   7. Sur un appareil sans survol avec « réduire les animations » : **les textes passent à la ligne** au lieu d'être coupés, pour ces personnes seulement ; la lecture passe avant l'alignement (question 3 de la section 12, après relecture de l'architecte).
   8. Carte cliquable : **survoler toute la carte** (ou y arriver au clavier) fait défiler son titre (question 4).
+  9. Carte à plusieurs actions sur un écran étroit (2026-12-12) : quand la place manque, **les actions passent sur la ligne sous le titre**, qui garde au moins 8rem ; une seule action reste sur la ligne du titre (écart proposé par le développeur à la relecture, accepté par l'utilisateur). La même décision 8 s'applique à `lc-kpi-card` en forme lien.
 - **Contrat public** : changement de comportement par défaut de plusieurs composants et nouvelles entrées. Phase de développement : pas de rétrocompatibilité, les consommateurs (copro-ticket, maquette Syndeo) sont corrigés dans la même passe.
 
 ## 1. Contexte et problème
@@ -143,7 +144,7 @@ Stories : chaque composant touché gagne une story « Textes longs » (données 
 - [ ] CA-2 : avec `hasTouch` (sans survol), un texte qui déborde fait une seule passe de `text-indent` de 0 jusqu'au débordement dans les 1,5 s qui suivent son entrée à l'écran ; ensuite `getAnimations().length === 0` et `text-indent` vaut 0 ; un redimensionnement ou un changement de texte ne relance rien ; sorti puis ramené à l'écran, il refait une passe. Vrai aussi quand le thème règle `truncate.mode` à `loop`.
 - [ ] CA-3 : avec `prefers-reduced-motion: reduce`, aucun texte ne bouge et chaque texte coupé porte `title` égal à son texte entier ; un texte qui tient n'a pas de `title` ; un `title` posé par l'application n'est jamais modifié.
 - [ ] CA-4 : dans une carte cliquable, une entrée de menu, une carte de `lc-table` et une carte repliable, le survol et le focus clavier de la zone font défiler le titre ; un clic réel sur la zone suit le lien ou déclenche le bouton.
-- [ ] CA-5 : dans `lc-card-header`, un titre et un sous-titre longs tiennent chacun sur une ligne, coupés ; les actions restent sur la ligne du titre.
+- [ ] CA-5 : dans `lc-card-header`, un titre et un sous-titre longs tiennent chacun sur une ligne, coupés ; une action reste sur la ligne du titre ; plusieurs actions qui ne tiennent pas passent sous le titre, qui garde au moins 8rem (décision 9).
 - [ ] CA-6 : dans `lc-description-list`, terme et valeur longs tiennent chacun sur une ligne, coupés ; l'écart vertical entre le centre d'une pastille ou d'une action et le centre du texte de la valeur est inférieur à 2 px ; une rangée avec action a la même hauteur qu'une rangée sans action, à 1 px près.
 - [ ] CA-7 : `lc-description-list` affiche le modèle `lcDescriptionValue` de même `id` que l'élément (le dernier s'il y en a deux), sinon la valeur ; un élément `wrap: true` passe à la ligne.
 - [ ] CA-8 : dans `lc-kpi-card`, un libellé long est coupé sur une ligne ; la valeur garde tous ses caractères visibles, à sa taille de police.
