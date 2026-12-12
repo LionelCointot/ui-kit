@@ -400,6 +400,23 @@ const geometry = (page) => page.evaluate(() => {
   await back.context.close();
 }
 
+{
+  // Téléphone, page sans barre de page : l'en-tête du cadre garde sa hauteur quand le titre remplace le contenu projeté au défilement (sinon la page saute d'un pixel).
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto(`${base}/requests`);
+  await page.waitForSelector('main.lc-shell__main .qa-page');
+  const headerHeight = () => page.evaluate(() => document.querySelector('.lc-shell__header').getBoundingClientRect().height);
+  // Marque aussi haute qu'un contrôle md, comme un logo d'application : c'est elle qui fixe la hauteur en haut de page (les boutons du harnais sont plus bas).
+  await page.evaluate(() => { const mark = document.querySelector('#hdr-title'); mark.style.display = 'block'; mark.style.blockSize = 'var(--lc-sys-control-height-md)'; });
+  const brand = await headerHeight();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await page.waitForSelector('.lc-shell__title--shown');
+  const title = await headerHeight();
+  check(brand > 0 && brand === title, 'en-tête du cadre, téléphone : même hauteur avec la marque (haut de page) et avec le titre (défilé)', `marque ${brand} px, titre ${title} px`);
+  await context.close();
+}
+
 await browser.close();
 server.close?.();
 console.log(failures === 0 ? 'Tout est vert.' : `${failures} échec(s).`);
