@@ -276,7 +276,7 @@ await sec('CA-11 jeton de largeur minimale', async () => {
 
 await sec('CA-11 lc-tree-table', async () => {
   const { page, ctx } = await open(PASS2, { width: 360, height: 900 }, {}, '#tt tbody tr td');
-  const cells = await page.locator('#tt tbody tr td').evaluateAll((tds, fn) => tds.map((td) => new Function('el', `return (${fn})(el)`)(td)), oneLineOf.toString());
+  const cells = await page.locator('#tt tbody tr td').evaluateAll((tds, fn) => tds.map((td) => new Function('el', `return (${fn})(el)`)(td.querySelector('.lc-tree-table__content') ?? td)), oneLineOf.toString());
   check('CA-11 lc-tree-table : chacune des cellules (3 lignes × 3 colonnes) reste sur une ligne', cells.length === 9 && cells.every(Boolean), JSON.stringify(cells));
   check('CA-11 lc-tree-table : le modèle lcCell n\'est pas enveloppé par lcTruncate', await page.locator('#tt .tplbox').first().evaluate((el) => !el.closest('.lc-truncate')), 'modèle sous un .lc-truncate');
   const zones = await page.locator('#tt tbody tr').evaluateAll((trs) => trs.map((tr) => tr.hasAttribute('data-lc-truncate-zone')));
