@@ -203,14 +203,15 @@ async function perfTextes(browser, base) {
     };
     await launch({ ref, cut, span, plain });
     // Décisions 12 et 13 : le défilement tactile et la pire passe coupée se jugent sur la médiane de 3 lancements de la mesure (un lancement varie de 1,05 à 2,0 sur le même code) ; le premier lancement fournit aussi les autres contrôles.
-    const scrollRatios = [], worsts = [Math.max(...cut.map((m) => m.render))];
+    const scrollRatios = [], renderRatios = [], worsts = [Math.max(...cut.map((m) => m.render))];
+    const renderOf = (r, c) => med(c.map((m) => m.render)) / med(r.map((m) => m.render));
     const ratioOf = (r, c) => med(c.map((m) => m.scrolled)) / med(r.map((m) => m.scrolled));
-    if (touch) scrollRatios.push(ratioOf(ref, cut));
+    if (touch) { scrollRatios.push(ratioOf(ref, cut)); renderRatios.push(renderOf(ref, cut)); }
     for (let i = 0; i < 2; i += 1) {
       const more = { ref: [], cut: [], span: [], plain: [] };
       await launch(more);
       worsts.push(Math.max(...more.cut.map((m) => m.render)));
-      if (touch) scrollRatios.push(ratioOf(more.ref, more.cut));
+      if (touch) { scrollRatios.push(ratioOf(more.ref, more.cut)); renderRatios.push(renderOf(more.ref, more.cut)); }
     }
     const r = (xs) => xs.map((m) => Math.round(m)).join(', ');
     const [mRef, mCut] = [med(ref.map((m) => m.render)), med(cut.map((m) => m.render))];
@@ -222,7 +223,11 @@ async function perfTextes(browser, base) {
     console.log(`${label} : classe lc-truncate seule (sans directive) ${r(span.map((m) => m.render))} ms, médiane ${Math.round(mSpan)}, rapport ${(mSpan / mRef).toFixed(2)} ; modèles à span simple (même gabarits, sans classe) ${r(plain.map((m) => m.render))} ms, médiane ${Math.round(med(plain.map((m) => m.render)))}, classe / simple ${(mSpan / med(plain.map((m) => m.render))).toFixed(2)} ; défilement ${r(span.map((m) => m.scrolled))} ms`);
     const ok = (name, good, detail) => { if (!good) failed += 1; console.log(`${good ? 'OK ' : 'KO '} ${name}${good ? '' : ` : ${detail}`}`); };
     ok(`CA-16 ${label} : le banc coupe vraiment (12 000 .lc-truncate dans le tableau coupé, 0 dans la référence)`, cut.every((m) => m.cuts === 12000) && ref.every((m) => m.cuts === 0), `coupées ${cut.map((m) => m.cuts)}, référence ${ref.map((m) => m.cuts)}`);
-    ok(`CA-16 ${label} : médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, ratio <= PERF_TEXT_MAX_RATIO, `${ratio.toFixed(2)} (${Math.round(mCut)} ms contre ${Math.round(mRef)} ms)`);
+    if (touch) {
+      const mRender = med(renderRatios);
+      console.log(`${label} : rapports de rendu des 3 lancements ${renderRatios.map((x) => x.toFixed(2)).join(', ')}, médiane ${mRender.toFixed(2)}`);
+      ok(`CA-16 ${label} : médiane de 3 lancements du rapport coupé / référence ≤ ${PERF_TEXT_MAX_RATIO}`, mRender <= PERF_TEXT_MAX_RATIO, `${mRender.toFixed(2)} (${renderRatios.map((x) => x.toFixed(2)).join(', ')})`);
+    } else ok(`CA-16 ${label} : médiane coupée / référence ≤ ${PERF_TEXT_MAX_RATIO}`, ratio <= PERF_TEXT_MAX_RATIO, `${ratio.toFixed(2)} (${Math.round(mCut)} ms contre ${Math.round(mRef)} ms)`);
     const mWorst = med(worsts);
     console.log(`${label} : pire passe coupée des 3 lancements ${r(worsts)} ms, médiane ${Math.round(mWorst)}`);
     ok(`CA-16 ${label} : pire passe coupée < 1 000 ms (médiane de 3 lancements)`, mWorst < 1000, `${Math.round(mWorst)} ms (${r(worsts)})`);
