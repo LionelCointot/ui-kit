@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, signal
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { Observable, delay, of, throwError } from 'rxjs';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
-import { LcButtonComponent, LcIconComponent, LcRevealDirective, LcStaggerDirective, LcTruncateDirective, lcAnimate, lcPrefersReducedMotion, localDateToIso } from '@lionelcointot/ui-angular';
+import { LcButtonComponent, LcIconComponent, LcRevealDirective, LcStaggerDirective, lcAnimate, lcPrefersReducedMotion, localDateToIso } from '@lionelcointot/ui-angular';
 import { LcBadgeComponent, type LcStatusBadgeKind } from '@lionelcointot/ui-angular/feedback';
 import { LcCellDirective, LcDataTableComponent, LcDataColumn, LcDataSource, LcTableQuery, lcLocalSource } from '@lionelcointot/ui-angular/data';
 
@@ -423,11 +423,10 @@ export const Playground: Story = {
   }),
 };
 
-/** Long texts: text cells stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a column wrap (address, note). A `lcCell` template is left to the application, which cuts its own text with `lcTruncate`. Header labels wrap. */
+/** Long texts: text cells stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a column wrap (address, note). A `lcCell` template is left to the application, which cuts its own text with the `lc-truncate` class (the table's `lcTruncateGroup` scrolls it, no directive per cell). Header labels wrap. */
 export const LongTexts: Story = {
   name: 'Textes longs',
   parameters: fixedExample,
-  decorators: [moduleMetadata({ imports: [LcTruncateDirective] })],
   render: () => {
     const long = 'Assemblée générale extraordinaire de la copropriété Les Tilleuls, résolution sur le ravalement des façades';
     interface Row { id: number; subject: string; address: string; status: string }
@@ -444,7 +443,7 @@ export const LongTexts: Story = {
       template: `
         <lc-data-table caption="Dossiers" [source]="rows" [columns]="columns" [trackBy]="trackBy">
           <ng-template lcCell="status" let-row>
-            <span style="display:flex;gap:var(--lc-sys-space-2)"><lc-badge style="flex:none">Neuf</lc-badge><span lcTruncate>{{ row.status }}</span></span>
+            <span style="display:flex;gap:var(--lc-sys-space-2)"><lc-badge style="flex:none">Neuf</lc-badge><span class="lc-truncate">{{ row.status }}</span></span>
           </ng-template>
         </lc-data-table>`,
     };

@@ -9,7 +9,7 @@ import {
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import {
-  LC_LABELS, LC_LOCALE, LC_OVERLAY_CLOSING_CLASS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcTruncateDirective, isoToLocalDate,
+  LC_LABELS, LC_LOCALE, LC_OVERLAY_CLOSING_CLASS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcTruncateGroupDirective, isoToLocalDate,
   lcAnimate, lcDetachAnimated, lcFlipPlay, lcFlipRead, lcPrefersReducedMotion, lcUniqueId,
 } from '@lionelcointot/ui-angular';
 import { LcAlertComponent, LcEmptyStateComponent } from '@lionelcointot/ui-angular/feedback';
@@ -64,8 +64,8 @@ interface ChipView<T> {
  * Ordinateur : entonnoir dans l'en-tête et menu ancré ; ligne « N sur total » si un filtre est actif.
  * Sous 768 px : cartes, bouton « Filtres (N) », panneau plein écran, pastilles (`chips`).
  * Cellules personnalisées par `<ng-template lcCell="cle" let-row>` (`let-column` y reçoit la `LcDataColumn`). Limité à 2 000 lignes affichées (ADR-0004).
- * Une cellule texte tient sur une ligne, coupée par « … » (`lcTruncate` : elle défile au survol ou au focus, une fois à l'apparition sans survol) ; `wrap: true` sur la colonne la laisse passer à la ligne.
- * Un modèle `lcCell` n'est pas coupé par le tableau : l'application pose `lcTruncate` sur son texte. Les en-têtes passent à la ligne. Une colonne sans `width` ni `minWidth` compte pour
+ * Une cellule texte tient sur une ligne, coupée par « … » (classe `lc-truncate` ; le `lcTruncateGroup` du tableau la fait défiler au survol ou au focus, une fois à l'apparition sans survol) ; `wrap: true` sur la colonne la laisse passer à la ligne.
+ * Un modèle `lcCell` n'est pas coupé par le tableau : l'application pose la classe `lc-truncate` sur son texte (sans directive : une directive par cellule ralentit un grand tableau). Les en-têtes passent à la ligne. Une colonne sans `width` ni `minWidth` compte pour
  * `--lc-data-table-column-min-width` dans la largeur minimale du tableau (il défile de côté en dessous).
  */
 @Component({
@@ -73,7 +73,7 @@ interface ChipView<T> {
   imports: [
     NgTemplateOutlet, CdkConnectedOverlay, CdkTrapFocus, LcIconComponent, LcButtonComponent, LcSkeletonComponent, LcAlertComponent,
     LcEmptyStateComponent, LcSheetComponent, LcTooltipDirective, LcColumnFilterComponent,
-    LcNativeDatePickerDirective, LcRevealDirective, LcFlipDirective, LcTruncateDirective,
+    LcNativeDatePickerDirective, LcRevealDirective, LcFlipDirective, LcTruncateGroupDirective,
   ],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.css',
