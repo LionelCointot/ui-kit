@@ -169,11 +169,18 @@ describe('LcTruncateDirective', () => {
 
   it('sans jeton résolu, rien ne défile et la classe est retirée', async () => {
     const { el } = await setup();
-    // Le setup des tests pose les jetons sur la racine : un jeton nul (hors `speed > 0`) rend le réglage invalide.
-    el.style.setProperty('--lc-truncate-speed', '0');
-    enter(el);
-    expect(animations).toHaveLength(0);
-    expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
+    // Le setup des tests pose les jetons sur la racine : on retire celui-ci là aussi, le temps du test.
+    const root = document.documentElement.style;
+    const speed = root.getPropertyValue('--lc-truncate-speed');
+    el.style.removeProperty('--lc-truncate-speed');
+    root.removeProperty('--lc-truncate-speed');
+    try {
+      enter(el);
+      expect(animations).toHaveLength(0);
+      expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);
+    } finally {
+      root.setProperty('--lc-truncate-speed', speed);
+    }
   });
 
   it('CA-K3-3 : mouvement réduit, pas de défilement ; title = texte entier seulement s\'il déborde', async () => {

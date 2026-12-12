@@ -1,6 +1,6 @@
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { lcPrefersReducedMotion } from '../motion/runtime/reduced-motion';
-import { LcTextScroller, lcHasFinePointer, lcMeasureOverflow, lcSyncTitle, lcTouchSettings, type LcTextScrollSettings } from '../motion/runtime/text-scroll';
+import { LcTextScroller, lcHasFinePointer, lcMeasureOverflow, lcReadTextScroll, lcSyncTitle, lcTouchSettings, type LcTextScrollSettings } from '../motion/runtime/text-scroll';
 
 const EVENTS = ['mouseover', 'mouseout', 'focusin', 'focusout'] as const;
 /** Un texte du groupe : la classe seule, sans directive (un `lcTruncate` garde ses propres écouteurs). */
@@ -100,6 +100,8 @@ export class LcTruncateGroupDirective {
 
   private start(zone: HTMLElement): void {
     const reduced = lcPrefersReducedMotion();
+    // Un texte retiré pendant qu'il défilait (tri) ne finit jamais en mode `loop` et, au bureau, aucun observateur ne le voit partir.
+    for (const text of this.running.keys()) if (!text.isConnected) this.release(text);
     for (const text of this.texts(zone)) {
       if (this.running.has(text)) continue;
       const overflow = lcMeasureOverflow(text);
@@ -138,16 +140,18 @@ export class LcTruncateGroupDirective {
 
   private onVisibility(entries: readonly IntersectionObserverEntry[]): void {
     if (!this.byVisibility()) return;
+    // Un seul passage tant que le texte reste à l'écran : un rappel de l'observateur ne le rejoue pas.
+    const entering = entries.filter((entry) => entry.isIntersecting && !this.played.has(entry.target as HTMLElement)).map((entry) => entry.target as HTMLElement);
+    // Toutes les lectures (débordements, jetons) avant la première écriture : un défilement lancé entre deux mesures forcerait une mise en page par texte.
+    const settings = entering.length && !lcPrefersReducedMotion() ? lcReadTextScroll(this.element, 'truncate', lcTouchSettings({}, true)) : null;
+    const overflows = settings ? entering.map((text) => lcMeasureOverflow(text)) : [];
     for (const { target, isIntersecting } of entries) {
-      const text = target as HTMLElement;
-      if (!isIntersecting) {
-        this.played.delete(text);
-        this.release(text);
-      } else if (!this.played.has(text) && !lcPrefersReducedMotion()) {
-        // Un seul passage tant que le texte reste à l'écran : un rappel de l'observateur ne le rejoue pas.
-        const overflow = lcMeasureOverflow(text);
-        if (overflow > 0 && this.scroll(text, overflow, lcTouchSettings({}, true))) this.played.add(text);
-      }
+      if (isIntersecting) continue;
+      this.played.delete(target as HTMLElement);
+      this.release(target as HTMLElement);
     }
+    entering.forEach((text, i) => {
+      if (overflows[i] > 0 && this.scroll(text, overflows[i], settings!)) this.played.add(text);
+    });
   }
 }
