@@ -118,3 +118,18 @@ Non vérifié :
 - Une autre machine : toutes les passes ont tourné sur la même, dont la vitesse a varié d'une série à l'autre.
 - La source de la région `status` laissée par un autre fichier de test : le test du toggletip (CA-K2-2) est limité à son conteneur d'overlay, la fuite n'a pas été trouvée. Le test passe, la cause reste inconnue.
 - Les journaux des séries 4 à 8 sont hors dépôt ; seuls les résumés ci-dessus sont versionnés.
+
+## 5. Reste à faire, tenu à jour (depuis le 2026-12-12)
+
+Liste des défauts et des points « non vérifié » trouvés en route (règle de `delivery-workflow`). Ils ne se lancent pas sans l'accord de l'utilisateur. Une ligne retirée quand elle est faite ou abandonnée, avec la raison.
+
+### Défauts
+- Cartes de `lc-data-table` (spec `2026-12-textes-longs-et-alignement.md`, points ouverts) : valeur d'une colonne `wrap` alignée à droite ; en-tête long qui écrase la valeur ; titre du tableau sur un mot par ligne ; pastille de même teinte qu'une rangée survolée.
+- `lc-data-table` avec `chips="never"` : le kit affiche encore « Aucun filtre » (vu dans la maquette Syndeo).
+- En-tête de l'application sur téléphone : le titre passe à la ligne (vu dans la maquette Syndeo).
+- `lc-data-table` étroit : colonnes « Lots » et « État » serrées sur la liste des structures de la maquette Syndeo (à confirmer : réglage de la maquette ou largeur minimale du kit).
+- `lc-description-list` : plus d'espace entre la valeur et le détail dans un `dd` (signalé par copro-ticket, 2026-12-12) ; gêne possible à la lecture à voix haute et au copier-coller.
+- Suites en échec sur `main` (antérieures au lot des textes longs) : `axe` (story `qa-motion-text-scroll-acceptance--scroll`), `motion` CA-7b, `list-editor-tile` CA-6b, `fidelite` CA-20 d54.
+
+### Non vérifié
+- Textes longs : WebKit et Safari (WebKit absent du conteneur), VoiceOver, vrai téléphone, thèmes verre et sombre.
