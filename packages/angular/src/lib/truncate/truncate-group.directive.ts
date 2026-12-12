@@ -174,31 +174,30 @@ export class LcTruncateGroupDirective {
     // Un seul passage tant que la cible reste à l'écran : un rappel de l'observateur ne le rejoue pas.
     const entering = entries.filter((entry) => entry.isIntersecting && !this.played.has(entry.target as HTMLElement)).map((entry) => entry.target as HTMLElement);
     // Pendant un défilement de la page, l'entrée est notée et le passage part à l'arrêt : des dizaines de défilements par image coûteraient plus que le défilement lui-même.
-    if (this.scrolling()) {
+    const wait = this.remainingWait();
+    if (wait > 0) {
       for (const target of entering) this.pending.add(target);
-      this.settle();
+      this.settle(wait);
     } else this.play(entering);
   }
 
-  /** Défilement de la page ou d'un conteneur dans le dernier `--lc-sys-duration-fast` ; 0 (jeton absent) : jamais, le passage part tout de suite. */
-  private scrolling(): boolean {
-    return this.settleMs() > 0 && performance.now() - this.lastScroll < this.settleMs();
-  }
-
-  private settleMs(): number {
-    return lcCssMs(getComputedStyle(this.element), '--lc-sys-duration-fast');
+  /** Reste de l'attente (ms) tant que la page ou un conteneur a défilé dans le dernier `--lc-sys-duration-fast` ; 0 si non, ou si le jeton est absent : le passage part tout de suite. */
+  private remainingWait(): number {
+    const ms = lcCssMs(getComputedStyle(this.element), '--lc-sys-duration-fast');
+    return ms > 0 ? Math.max(0, ms - (performance.now() - this.lastScroll)) : 0;
   }
 
   /** Relance les passages notés quand le défilement s'est arrêté ; un seul minuteur à la fois. */
-  private settle(): void {
+  private settle(wait: number): void {
     if (this.timer) return;
     this.timer = setTimeout(() => {
       this.timer = 0;
-      if (this.scrolling()) return this.settle();
+      const again = this.remainingWait();
+      if (again > 0) return this.settle(again);
       const items = [...this.pending].filter((target) => target.isConnected);
       this.pending.clear();
-      this.play(items);
-    }, this.settleMs());
+      if (this.byVisibility()) this.play(items);
+    }, wait);
   }
 
   private play(entering: readonly HTMLElement[]): void {
