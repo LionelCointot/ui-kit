@@ -7,6 +7,8 @@ function hasFinePointer(): boolean {
   return typeof matchMedia !== 'function' || matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
+const ZONE_EVENTS = ['mouseenter', 'mouseleave', 'focusin', 'focusout'] as const;
+
 /** Réglages d'un texte coupé : ceux du défilement, plus ce qui le démarre (`auto` : survol et focus avec un pointeur fin, sinon un seul passage à l'apparition ; `hover` : survol et focus ; `visible` : visible à l'écran, sans pointeur). */
 export interface LcTruncateSettings extends LcTextScrollSettings {
   readonly trigger?: LcTextScrollTrigger;
@@ -48,7 +50,9 @@ export class LcTruncateDirective {
   private ownedTitle = '';
   /** Arrêté par un clic (mode `loop`) : le défilement reste arrêté jusqu'au prochain clic ou à la sortie du pointeur. */
   private paused = false;
-  private readonly scroller = new LcTextScroller(this.element, 'textIndent', (px) => `${-px}px`, 'truncate', () => this.element.classList.remove('lc-truncate--scrolling'));
+  private readonly scroller = new LcTextScroller(this.element, 'textIndent', (px) => `${-px}px`, 'truncate', () => this.setScrolling(false));
+  /** Classe `lc-truncate--scrolling` posée : évite un `classList.remove` par texte à chaque mesure (12 000 dans un grand tableau). */
+  private scrolling = false;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -64,22 +68,27 @@ export class LcTruncateDirective {
     // Les vues créées détachées (`@for`, `ngTemplateOutlet`) n'ont pas encore d'ancêtre ici : zone et visibilité se décident après le premier rendu.
     afterNextRender(() => {
       const zone = (this.zone = this.element.closest<HTMLElement>('[data-lc-truncate-zone]') ?? this.element);
-      const listeners: [string, () => void][] = [
-        ['mouseenter', () => this.setHovered(true)],
-        ['mouseleave', () => this.setHovered(false)],
-        ['focusin', () => this.setFocused(true)],
-        ['focusout', () => this.setFocused(false)],
-      ];
-      for (const [type, listener] of listeners) {
-        zone.addEventListener(type, listener);
-        destroyRef.onDestroy(() => zone.removeEventListener(type, listener));
-      }
+      // Un seul objet écouteur (`handleEvent`) et un seul retrait : 12 000 textes dans un grand tableau.
+      for (const type of ZONE_EVENTS) zone.addEventListener(type, this);
+      destroyRef.onDestroy(() => {
+        for (const type of ZONE_EVENTS) zone.removeEventListener(type, this);
+      });
       const settings = this.lcTruncate();
       if (typeof IntersectionObserver === 'undefined' || (settings !== '' && settings.trigger === 'hover')) return;
       const intersection = new IntersectionObserver((entries) => this.setVisible(entries.at(-1)!.isIntersecting));
       intersection.observe(this.element);
       destroyRef.onDestroy(() => intersection.disconnect());
     });
+  }
+
+  /**
+   * Écouteur des événements de la zone (`ZONE_EVENTS`).
+   *
+   * @internal Réservé à la directive.
+   */
+  handleEvent(event: Event): void {
+    if (event.type === 'mouseenter' || event.type === 'mouseleave') this.setHovered(event.type === 'mouseenter');
+    else this.setFocused(event.type === 'focusin');
   }
 
   private setHovered(hovered: boolean): void {
@@ -89,6 +98,8 @@ export class LcTruncateDirective {
   }
 
   private setVisible(visible: boolean): void {
+    // Premier rappel d'un texte hors écran (le cas de presque tous les textes d'un grand tableau) : rien n'a changé, rien à mesurer.
+    if (visible === this.visible) return;
     this.visible = visible;
     const byVisibility = this.byVisibility();
     // Devenir visible ne démarre rien hors `visible` ; sortir de l'écran met toujours à jour (le jeton a pu changer en route).
@@ -132,17 +143,19 @@ export class LcTruncateDirective {
   /** Mesure le débordement et aligne `title` et classe, relance le défilement. Le mouvement réduit est relu à chaque appel. */
   private sync(): void {
     const el = this.element;
-    // Déclencheur et requête média lus une fois par passage (getComputedStyle, matchMedia).
-    const trigger = this.trigger();
+    // Déclencheur et requête média lus une fois par passage (getComputedStyle, matchMedia), et seulement si un défilement peut partir ou tourner :
+    // le premier rappel du ResizeObserver de chaque texte d'un grand tableau n'a ni survol, ni focus, ni visibilité (12 000 passages à 2 000 lignes).
+    const hot = this.hovered || this.focused || this.visible || this.scroller.running;
+    const trigger = hot ? this.trigger() : 'hover';
     const touch = trigger === 'auto' && !hasFinePointer();
     const byVisibility = trigger === 'visible' || touch;
     // Un seul passage sur tactile : tant qu'il tourne, un rappel des observateurs ne l'interrompt ni ne le rejoue.
     if (touch && this.played && this.visible && this.scroller.running) return;
     // Un text-indent négatif fausse scrollWidth : on mesure à l'arrêt, puis on reprend le défilement si besoin.
     this.scroller.stop();
-    el.classList.remove('lc-truncate--scrolling');
+    this.setScrolling(false);
     const overflow = el.scrollWidth - el.clientWidth;
-    const reduced = lcPrefersReducedMotion();
+    const reduced = (hot || overflow > 0 || this.ownsTitle) && lcPrefersReducedMotion();
 
     // Un title qui ne vaut plus ce que nous avons posé est celui du consommateur : on n'y touche plus.
     if (this.ownsTitle && el.title !== this.ownedTitle) this.ownsTitle = false;
@@ -160,10 +173,16 @@ export class LcTruncateDirective {
     const byVisible = this.visible && byVisibility && !(touch && this.played);
     if ((byPointer || byVisible) && !this.paused && !reduced && overflow > 0) {
       const settings = this.lcTruncate() || {};
-      el.classList.add('lc-truncate--scrolling');
+      this.setScrolling(true);
       // `once` imposé sur tactile, sauf un mode posé sur l'élément.
       if (this.scroller.start(overflow, touch && !settings.mode ? { ...settings, mode: 'once' } : settings)) this.played = touch;
-      else el.classList.remove('lc-truncate--scrolling');
+      else this.setScrolling(false);
     }
+  }
+
+  private setScrolling(on: boolean): void {
+    if (this.scrolling === on) return;
+    this.scrolling = on;
+    this.element.classList.toggle('lc-truncate--scrolling', on);
   }
 }
