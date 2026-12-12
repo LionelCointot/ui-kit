@@ -92,6 +92,7 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 ### Phase 2 : conception
 - Nouvel écran, nouveau parcours ou refonte : exploration d'abord (voir « Écrans »), **direction choisie par l'utilisateur** avant d'écrire la spec.
 - La session principale écrit le brouillon complet, puis lance les relecteurs **dans le même message** : ils sont indépendants. Chacun reçoit le brouillon et rend des constats et le texte à ajouter à sa section.
+- **Qui relit** (règle de l'utilisateur, 2026-12-12) : un relecteur est toujours un agent neuf (nouvel appel, sans le contexte de l'écriture), jamais celui qui a écrit. Chaque partie est relue par au moins un rôle autre que celui qui l'a écrite ; un agent neuf du même rôle s'y ajoute pour garder l'angle. Après la discussion, chaque correction est faite par un agent, puis vérifiée par un autre que lui.
 - **Discussion des constats, comme dans une équipe** (règle de l'utilisateur, 2026-12-12). Aucun constat n'est appliqué ni écarté sur le seul avis de son auteur ou de la session principale :
   1. La session principale transmet à chaque relecteur les constats des autres (`SendMessage`, pour qu'il garde son contexte). Chacun juge chaque constat : pertinent, pas pertinent (avec sa raison), ou à reprendre autrement (compromis proposé). Si la session principale n'est pas d'accord avec un constat, elle le dit dans la discussion, comme les autres.
   2. Un constat jugé pertinent par tous, ou un compromis accepté par tous, est appliqué. Deux tours au plus.
@@ -105,7 +106,7 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 ### Phase 4 : vérification
 - Tous les rôles concernés partent **dans le même message**, sur le même diff. La session principale fusionne : un seul bloquant suffit au NO-GO.
 - Les constats passent par la même discussion qu'en conception (phase 2), le développeur du côté concerné y prenant part : un bloquant accepté par tous renvoie au développeur ; seul un désaccord profond remonte à l'utilisateur.
-- La relecture du code produit est toujours faite par un regard neuf : `code-reviewer` relit un diff qu'il n'a pas écrit, `cadreur` compare le résultat à la spec. Personne ne relit sa propre production, et un développeur ne déclare pas sa livraison revue.
+- La relecture du code produit est toujours faite par un regard neuf : `code-reviewer` relit un diff qu'il n'a pas écrit, `cadreur` compare le résultat à la spec. Personne ne relit sa propre production, et un développeur ne déclare pas sa livraison revue. La règle « Qui relit » de la phase 2 vaut aussi ici.
 - Une étape n'est jamais sautée parce que la précédente est verte : la liste des rôles vient du tri, pas de l'humeur du moment.
 - Lot en plusieurs passes : à la fin de chaque passe, `cadreur` compare aussi ce qu'elle a livré à la spec (mode livraison, court), pour trouver un oubli tant qu'il coûte peu ; le contrôle de fin de lot reste dû.
 
