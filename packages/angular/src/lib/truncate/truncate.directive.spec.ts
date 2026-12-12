@@ -169,7 +169,8 @@ describe('LcTruncateDirective', () => {
 
   it('sans jeton résolu, rien ne défile et la classe est retirée', async () => {
     const { el } = await setup();
-    el.style.removeProperty('--lc-truncate-speed');
+    // Le setup des tests pose les jetons sur la racine : un jeton nul (hors `speed > 0`) rend le réglage invalide.
+    el.style.setProperty('--lc-truncate-speed', '0');
     enter(el);
     expect(animations).toHaveLength(0);
     expect(el.classList.contains('lc-truncate--scrolling')).toBe(false);

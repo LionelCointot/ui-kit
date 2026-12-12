@@ -119,3 +119,35 @@ export class LcTextScroller {
     }
   }
 }
+
+/** Ordinateur : survol et pointeur fin. Relu à chaque décision (écran hybride), sans écouteur `change`. @internal */
+export function lcHasFinePointer(): boolean {
+  return typeof matchMedia !== 'function' || matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+/** Débordement d'un texte coupé, en pixels. Un `text-indent` négatif fausse `scrollWidth` : on arrête le défilement avant de mesurer. @internal */
+export function lcMeasureOverflow(element: HTMLElement, scroller?: LcTextScroller): number {
+  scroller?.stop();
+  return element.scrollWidth - element.clientWidth;
+}
+
+/**
+ * Aligne le `title` d'un texte coupé (mouvement réduit : texte entier, seulement s'il déborde) et rend le titre que nous avons posé, `null` sinon.
+ * Un `title` qui ne vaut plus ce que nous avons posé est celui du consommateur : on n'y touche plus.
+ *
+ * @internal
+ */
+export function lcSyncTitle(element: HTMLElement, owned: string | null, wanted: boolean): string | null {
+  if (owned !== null && element.title !== owned) owned = null;
+  if (wanted && (owned !== null || !element.hasAttribute('title'))) return (element.title = element.textContent ?? '');
+  if (!wanted && owned !== null) {
+    element.removeAttribute('title');
+    return null;
+  }
+  return owned;
+}
+
+/** Sans survol, un seul passage : `once` imposé, sauf un mode posé sur l'élément. @internal */
+export function lcTouchSettings(settings: LcTextScrollSettings, touch: boolean): LcTextScrollSettings {
+  return touch && !settings.mode ? { ...settings, mode: 'once' } : settings;
+}

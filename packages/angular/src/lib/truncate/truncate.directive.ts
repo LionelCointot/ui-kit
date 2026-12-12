@@ -1,11 +1,8 @@
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { lcPrefersReducedMotion } from '../motion/runtime/reduced-motion';
-import { LcTextScroller, lcReadTextScrollTrigger, type LcTextScrollSettings, type LcTextScrollTrigger } from '../motion/runtime/text-scroll';
-
-/** Ordinateur : survol et pointeur fin. Relu à chaque décision (écran hybride), sans écouteur `change`. */
-function hasFinePointer(): boolean {
-  return typeof matchMedia !== 'function' || matchMedia('(hover: hover) and (pointer: fine)').matches;
-}
+import {
+  LcTextScroller, lcHasFinePointer, lcMeasureOverflow, lcReadTextScrollTrigger, lcSyncTitle, lcTouchSettings, type LcTextScrollSettings, type LcTextScrollTrigger,
+} from '../motion/runtime/text-scroll';
 
 const ZONE_EVENTS = ['mouseenter', 'mouseleave', 'focusin', 'focusout'] as const;
 
@@ -32,6 +29,8 @@ export interface LcTruncateSettings extends LcTextScrollSettings {
   selector: '[lcTruncate]',
   host: {
     class: 'lc-truncate',
+    // Un `lcTruncateGroup` parent ignore ce texte : un seul propriétaire du `text-indent` (ADR-0011 §3).
+    'data-lc-truncate-own': '',
     '(click)': 'toggle()',
   },
 })
@@ -46,8 +45,8 @@ export class LcTruncateDirective {
   private played = false;
   /** Zone de déclenchement ; le texte lui-même tant que le premier rendu n'a pas eu lieu. */
   private zone: HTMLElement = this.element;
-  private ownsTitle = false;
-  private ownedTitle = '';
+  /** `title` posé par la directive (mouvement réduit), `null` si elle n'en possède pas. */
+  private ownedTitle: string | null = null;
   /** Arrêté par un clic (mode `loop`) : le défilement reste arrêté jusqu'au prochain clic ou à la sortie du pointeur. */
   private paused = false;
   private readonly scroller = new LcTextScroller(this.element, 'textIndent', (px) => `${-px}px`, 'truncate', () => this.setScrolling(false));
@@ -113,7 +112,7 @@ export class LcTruncateDirective {
 
   /** Sans pointeur fin, `auto` n'écoute plus le survol ni le focus : un seul passage à l'apparition. */
   private isTouch(): boolean {
-    return this.trigger() === 'auto' && !hasFinePointer();
+    return this.trigger() === 'auto' && !lcHasFinePointer();
   }
 
   /** Le défilement part de la visibilité à l'écran (`visible`, ou `auto` sans pointeur fin). */
@@ -147,35 +146,22 @@ export class LcTruncateDirective {
     // le premier rappel du ResizeObserver de chaque texte d'un grand tableau n'a ni survol, ni focus, ni visibilité (12 000 passages à 2 000 lignes).
     const hot = this.hovered || this.focused || this.visible || this.scroller.running;
     const trigger = hot ? this.trigger() : 'hover';
-    const touch = trigger === 'auto' && !hasFinePointer();
+    const touch = trigger === 'auto' && !lcHasFinePointer();
     const byVisibility = trigger === 'visible' || touch;
     // Un seul passage sur tactile : tant qu'il tourne, un rappel des observateurs ne l'interrompt ni ne le rejoue.
     if (touch && this.played && this.visible && this.scroller.running) return;
-    // Un text-indent négatif fausse scrollWidth : on mesure à l'arrêt, puis on reprend le défilement si besoin.
-    this.scroller.stop();
+    // On mesure à l'arrêt, puis on reprend le défilement si besoin.
     this.setScrolling(false);
-    const overflow = el.scrollWidth - el.clientWidth;
-    const reduced = (hot || overflow > 0 || this.ownsTitle) && lcPrefersReducedMotion();
-
-    // Un title qui ne vaut plus ce que nous avons posé est celui du consommateur : on n'y touche plus.
-    if (this.ownsTitle && el.title !== this.ownedTitle) this.ownsTitle = false;
-    if (reduced && overflow > 0) {
-      if (!el.hasAttribute('title') || this.ownsTitle) {
-        this.ownedTitle = el.title = el.textContent ?? '';
-        this.ownsTitle = true;
-      }
-    } else if (this.ownsTitle) {
-      el.removeAttribute('title');
-      this.ownsTitle = false;
-    }
+    const overflow = lcMeasureOverflow(el, this.scroller);
+    const reduced = (hot || overflow > 0 || this.ownedTitle !== null) && lcPrefersReducedMotion();
+    this.ownedTitle = lcSyncTitle(el, this.ownedTitle, reduced && overflow > 0);
 
     const byPointer = (this.hovered || this.focused) && !touch;
     const byVisible = this.visible && byVisibility && !(touch && this.played);
     if ((byPointer || byVisible) && !this.paused && !reduced && overflow > 0) {
       const settings = this.lcTruncate() || {};
       this.setScrolling(true);
-      // `once` imposé sur tactile, sauf un mode posé sur l'élément.
-      if (this.scroller.start(overflow, touch && !settings.mode ? { ...settings, mode: 'once' } : settings)) this.played = touch;
+      if (this.scroller.start(overflow, lcTouchSettings(settings, touch))) this.played = touch;
       else this.setScrolling(false);
     }
   }
