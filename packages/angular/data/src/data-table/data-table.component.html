@@ -58,7 +58,7 @@
 </div>
 
 <div class="lc-data-table__scroll">
-  <table lcTruncateGroup class="lc-data-table__table"[style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
+  <table lcTruncateGroup class="lc-data-table__table" [style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
     <caption class="lc-data-table__caption" [class.lc-data-table__hidden]="captionHidden()">{{ captionText() }}</caption>
     <colgroup>
       @for (column of columns(); track column.id) {
