@@ -49,7 +49,7 @@
   display: flex;
   align-items: center;
   gap: var(--lc-sys-space-default);
-  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4));
+  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--lc-sys-border-width-thin));
   padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
@@ -71,7 +71,7 @@
   display: flex;
   align-items: center;
   gap: var(--lc-sys-space-default);
-  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4));
+  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--lc-sys-border-width-thin));
   padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   background-color: var(--lc-shell-page-bar-background, var(--lc-shell-header-background, var(--lc-sys-color-surface)));
