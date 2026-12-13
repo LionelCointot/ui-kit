@@ -30,7 +30,7 @@ Champs, grille de force et règles d'usage : `../SKILL.md`. Les précisions en f
 | SAI-21 | Le bouton le plus probable répond à Entrée | Consigne | Les deux (clavier) |
 | SAI-22 | Pas de bouton par défaut pour forcer la lecture | Conseil | Les deux |
 | SAI-23 | Respecter les raccourcis standard | Consigne, ferme nuancé par « In general » | Les deux |
-| SAI-24 | Raccourcis propres : seulement pour le plus fréquent | Consigne | Les deux |
+| SAI-24 | Raccourcis propres : seulement pour le plus fréquent | Ferme (« only ») | Les deux |
 | SAI-25 | Commande d'abord, jamais Contrôle ; ordre d'affichage fixe | Conseil, ferme (ordre) | Ordinateur |
 | SAI-26 | Clavier français : prudence avec Option | Conseil | Les deux |
 | SAI-27 | Ordinateur : annuler et rétablir au menu Édition, raccourcis standard | Consigne | Ordinateur |
@@ -170,7 +170,7 @@ Un champ a un libellé à part, car le texte indicatif disparaît dès la frappe
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 3
 
 ### SAI-14 Valider dès la saisie
 
@@ -181,7 +181,7 @@ Un champ a un libellé à part, car le texte indicatif disparaît dès la frappe
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 3
 
 ### SAI-15 Dire clairement ce qui est obligatoire
 
@@ -192,7 +192,7 @@ Un champ a un libellé à part, car le texte indicatif disparaît dès la frappe
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 4
 
 ### SAI-16 Téléphone : clavier adapté au contenu
 
@@ -253,6 +253,7 @@ Un champ a un libellé à part, car le texte indicatif disparaît dès la frappe
 - Portée : Les deux (clavier)
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 2
 
 ### SAI-22 Pas de bouton par défaut pour forcer la lecture
 
@@ -279,7 +280,7 @@ Un champ a un libellé à part, car le texte indicatif disparaît dès la frappe
 - Citation : « Define custom keyboard shortcuts for only the most frequently used app-specific commands. »
 - Source : [Keyboards](https://developer.apple.com/design/human-interface-guidelines/keyboards)
 - Lu le : 2026-12-10 ; dernière mise à jour de la page : 9 juin 2025
-- Force : Consigne
+- Force : Ferme (« only »)
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture

@@ -1,12 +1,12 @@
 # Liste de relecture
 
-280 contrôles, un par règle, rangés par force (la plus forte présente dans la case), puis par thème. Chaque ligne renvoie à sa fiche par l'identifiant.
+392 contrôles, un par règle, rangés par force (la plus forte présente dans la case), puis par thème. Chaque ligne renvoie à sa fiche par l'identifiant.
 Aucune règle d'Apple n'est une obligation pour une application web : un écart à une règle ferme se signale comme écart aux lignes directrices d'Apple, pas comme une non-conformité légale.
 Avant de signaler un écart, lire la section « Choix sur les règles d'Apple » du `DESIGN.md` du projet : un choix écrit là prime.
 
-## Fermes (69)
+## Fermes (107)
 
-Le verbe d'Apple ne laisse pas de choix (Always, Never, Don't, Make sure, Ensure, Only use, essential, needs). Quand la case mêle deux forces, la règle est rangée ici et la force exacte est rappelée : seule la partie ferme l'est.
+Le verbe d'Apple ne laisse pas de choix (Always, Never, Don't, Must, Make sure, Ensure, Be sure, Only use, « only » restrictif, Refrain, essential, needs). Quand la case mêle deux forces, la règle est rangée ici et la force exacte est rappelée : seule la partie ferme l'est.
 
 ### Navigation (`navigation.md`)
 
@@ -16,6 +16,7 @@ Le verbe d'Apple ne laisse pas de choix (Always, Never, Don't, Make sure, Ensure
 - [ ] **NAV-12** Retour et Fermer avec les symboles standard, sans le mot. Portée : Les deux. Force : Ferme (pas de mot), conseil (symboles).
 - [ ] **NAV-13** Une seule action principale, du côté droit. Portée : Les deux. Force : Ferme (« Only »).
 - [ ] **NAV-26** Ordinateur : ne pas créer soi-même le menu de débordement. Portée : Ordinateur.
+- [ ] **NAV-27** Téléphone : un menu « Plus » pour le reste. Portée : Téléphone. Force : Ferme (« only », barre principale), consigne (menu « Plus »).
 - [ ] **NAV-28** Navigation visuellement séparée du contenu. Portée : Les deux.
 
 ### Mise en page et cibles (`mise-en-page-et-cibles.md`)
@@ -63,19 +64,23 @@ Le verbe d'Apple ne laisse pas de choix (Always, Never, Don't, Make sure, Ensure
 ### Retours, alertes, modales et menus (`retours-alertes-modales.md`)
 
 - [ ] **RET-04** Prévenir seulement d'une perte inattendue et définitive. Portée : Les deux. Force : Consigne, ferme (« don't warn »).
+- [ ] **RET-08** Texte explicatif seulement s'il apporte quelque chose. Portée : Les deux. Force : Ferme (« only »), conseil (« Avoid »).
 - [ ] **RET-10** Toujours « Annuler » pour annuler ; « OK » seulement pour informer. Portée : Les deux. Force : Ferme (« Cancel »), conseil (« OK »).
 - [ ] **RET-11** Bouton par défaut à droite d'une rangée ou en haut d'une pile. Portée : Les deux. Force : Ferme (bouton par défaut).
 - [ ] **RET-13** Annuler n'est jamais le bouton par défaut. Portée : Les deux.
 - [ ] **RET-15** Jamais de rôle principal sur un bouton destructeur. Portée : Les deux.
 - [ ] **RET-20** Ordinateur : symbole d'avertissement rare. Portée : Ordinateur. Force : Consigne, ferme.
+- [ ] **RET-24** Modale seulement si elle apporte un vrai bénéfice. Portée : Les deux. Force : Ferme (« only »).
 - [ ] **RET-27** Toujours une sortie évidente. Portée : Les deux, place différente.
 - [ ] **RET-28** Demander avant de fermer si du travail serait perdu. Portée : Les deux.
 - [ ] **RET-30** Jamais deux alertes à la fois. Portée : Les deux.
+- [ ] **RET-31** Une seule feuille à la fois. Portée : Les deux. Force : Ferme (« only »).
 - [ ] **RET-32** « Terminé » toujours avec « Annuler » (ou « Retour »). Portée : Les deux. Force : Ferme, conseil.
 - [ ] **RET-37** Fenêtre contextuelle pour peu de contenu, flèche vers son origine. Portée : Les deux. Force : Consigne, ferme.
 - [ ] **RET-38** Fermeture automatique : toujours enregistrer. Portée : Les deux.
 - [ ] **RET-39** Jamais de fenêtres contextuelles en cascade. Portée : Les deux.
 - [ ] **RET-45** Tout ce qui est au clic droit existe aussi à l'écran. Portée : Les deux.
+- [ ] **RET-49** Infobulle : seulement la commande visée. Portée : Ordinateur. Force : Ferme (« only »).
 - [ ] **RET-55** Ne pas écrire « cliquer » sur téléphone ni « toucher » sur ordinateur. Portée : Les deux.
 - [ ] **RET-56** Tous les retours sont accessibles. Portée : Les deux.
 - [ ] **RET-63** Une pastille ne porte jamais seule l'essentiel. Portée : Les deux.
@@ -90,6 +95,7 @@ Le verbe d'Apple ne laisse pas de choix (Always, Never, Don't, Make sure, Ensure
 - [ ] **SAI-13** Valider au bon moment (e-mail en quittant le champ ; identifiant et mot de passe avant). Portée : Les deux. Force : Consigne (e-mail), ferme (identifiant et mot de passe).
 - [ ] **SAI-15** Dire clairement ce qui est obligatoire. Portée : Les deux.
 - [ ] **SAI-23** Respecter les raccourcis standard. Portée : Les deux. Force : Consigne, ferme nuancé par « In general ».
+- [ ] **SAI-24** Raccourcis propres : seulement pour le plus fréquent. Portée : Les deux. Force : Ferme (« only »).
 - [ ] **SAI-25** Commande d'abord, jamais Contrôle ; ordre d'affichage fixe. Portée : Ordinateur. Force : Conseil, ferme (ordre).
 
 ### Accessibilité (`accessibilite.md`)
@@ -107,9 +113,53 @@ Le verbe d'Apple ne laisse pas de choix (Always, Never, Don't, Make sure, Ensure
 - [ ] **ETA-16** Téléphone : écran de lancement presque identique au premier écran. Portée : Téléphone (sans objet sur Mac). Force : Consigne, ferme.
 - [ ] **ETA-27** Les bons verbes selon l'appareil. Portée : Les deux.
 
-## Consignes (137)
+### Commandes (`commandes.md`)
 
-Impératif simple ou « should » : ce qu'Apple attend d'ordinaire. S'en écarter demande une raison.
+- [ ] **CMD-09** Les deux états se distinguent nettement, pas par la seule couleur. Portée : Les deux. Force : Ferme (états nets), conseil (« Avoid », couleur seule).
+- [ ] **CMD-10** Téléphone : interrupteur seulement dans une ligne de liste ; ailleurs, bouton à bascule. Portée : Téléphone (section iOS, iPadOS). Force : Ferme (« only »), consigne (hors liste).
+- [ ] **CMD-17** Un contrôle segmenté sert soit à choisir, soit à agir, jamais les deux. Portée : Les deux. Force : Consigne (« Keep »), ferme (« Don't »).
+- [ ] **CMD-25** Triangle de dévoilement : un libellé qui dit ce qui s'affiche ou se cache. Portée : Les deux. Force : Consigne, ferme (« Make sure »).
+- [ ] **CMD-31** Champ combiné : aucun élément de liste plus large que le champ. Portée : Ordinateur.
+
+### Listes, tableaux, graphiques et fichiers (`listes-graphiques-fichiers.md`)
+
+- [ ] **DON-04** En-têtes de colonnes : des noms courts, sans ponctuation finale. Portée : Les deux. Force : Consigne, ferme (« don't » : ponctuation finale).
+- [ ] **DON-10** Téléphone : chevron pour entrer dans une ligne ; bouton d'information seulement pour informer. Portée : Téléphone et iPad. Force : Ferme (« only », bouton d'information), consigne (chevron).
+- [ ] **DON-18** Largeur étroite : zone de tracé la plus large, étiquettes de l'axe vertical courtes. Portée : Les deux (largeur étroite). Force : Consigne (largeur), ferme (« ensure » : étiquettes courtes).
+- [ ] **DON-19** Résumer en clair le message principal. Portée : Les deux. Force : Ferme (« essential »).
+- [ ] **DON-20** Tout graphique accessible à tous. Portée : Les deux. Force : Ferme (« need »).
+- [ ] **DON-21** Rien d'essentiel caché derrière une interaction. Portée : Les deux. Force : Consigne (interagir), ferme (« don't require »).
+- [ ] **DON-24** Signaler un changement autrement que par l'animation. Portée : Les deux. Force : Consigne, ferme (« you need to »).
+- [ ] **DON-26** Sans graphique sonore : décrire le type, les axes et les bornes. Portée : Les deux. Force : Ferme (« need »).
+- [ ] **DON-27** Décider, selon le but, d'un nom accessible par marque ou par groupe de marques. Portée : Les deux. Force : Ferme (« you need to decide »), « often needs » décrit.
+- [ ] **DON-34** Montrer si la destination accepte, seulement pendant le survol. Portée : Les deux. Force : Consigne, ferme (« only » : seulement pendant le survol).
+- [ ] **DON-40** Ordinateur : signaler les modifications non enregistrées quand l'enregistrement automatique est coupé ; retirer la marque dès l'enregistrement. Portée : Ordinateur. Force : Ferme (« make sure », « be sure »).
+- [ ] **DON-41** Extensions de fichier masquées par défaut, affichables, même choix partout. Portée : Les deux. Force : Consigne, ferme (« Be sure » : même choix partout).
+
+### Principes de conception (`principes.md`)
+
+- [ ] **PRI-03** Intentions claires dès le départ ; une raison à chaque demande d'autorisation ; dire ce qui est collecté et à quoi il sert. Portée : Les deux. Force : Ferme (« Make sure », intentions), consigne (raison, collecte).
+- [ ] **PRI-04** Ne collecter que ce qui sert au fonctionnement. Portée : Les deux. Force : Ferme (« Only »).
+- [ ] **PRI-07** Le plaisir ne gêne jamais la tâche. Portée : Les deux. Force : Ferme (« Don't »).
+
+### Comptes, réglages, vie privée et notifications (`comptes-reglages-vie-privee.md`)
+
+- [ ] **CPT-01** Un compte seulement si la fonction principale l'exige. Portée : Les deux. Force : Ferme (« only »).
+- [ ] **CPT-04** Nommer la méthode de connexion, et seulement une méthode disponible ici. Portée : Les deux.
+- [ ] **CPT-07** Qui permet de créer un compte permet de le supprimer, pas seulement de le désactiver. Portée : Les deux. Force : Ferme (« must »).
+- [ ] **CPT-08** Suppression facile à lancer ; sinon un lien direct, jamais enfoui. Portée : Les deux. Force : Consigne, ferme (lien direct, pas enfoui).
+- [ ] **CPT-10** Dire quand la suppression sera finie, et prévenir quand elle l'est. Portée : Les deux. Force : Consigne, ferme (« essential »).
+- [ ] **CPT-11** Demander l'accès aux seules données utiles, par des demandes précises. Portée : Les deux. Force : Ferme (« only »), consigne (précises).
+- [ ] **CPT-12** Demander une autorisation au moment du besoin. Portée : Les deux. Force : Ferme (« only »), conseil (« Ideally », à l'usage).
+- [ ] **CPT-15** Écran avant la demande : un seul bouton, du type « Continuer » ou « Suivant », plutôt que « Autoriser ». Portée : Les deux. Force : Ferme (« only »), consigne (libellé).
+- [ ] **CPT-16** Écran avant la demande : aucune autre action (sauf consentement légal), aucune sortie. Portée : Les deux. Force : Ferme (« Don't »).
+- [ ] **CPT-24** Notification : une urgence honnête. Portée : Les deux. Force : Ferme (« essential »).
+- [ ] **CPT-25** Pas de notification publicitaire sans accord explicite. Portée : Les deux. Force : Ferme (« Don't », « must »).
+- [ ] **CPT-27** Les préférences de notification se changent dans l'application. Portée : Les deux. Force : Ferme (« Make sure », « must »).
+
+## Consignes (193)
+
+Impératif simple, « should » ou « it's important » : ce qu'Apple attend d'ordinaire. S'en écarter demande une raison.
 
 ### Navigation (`navigation.md`)
 
@@ -127,7 +177,6 @@ Impératif simple ou « should » : ce qu'Apple attend d'ordinaire. S'en écarte
 - [ ] **NAV-23** Prévoir les largeurs intermédiaires. Portée : iPad (vaut pour toute fenêtre redimensionnable).
 - [ ] **NAV-24** Ordinateur : plusieurs façons de rouvrir un volet masqué. Portée : Ordinateur.
 - [ ] **NAV-25** Ordinateur : chaque bouton de la barre d'outils existe aussi ailleurs. Portée : Ordinateur.
-- [ ] **NAV-27** Téléphone : un menu « Plus » pour le reste. Portée : Téléphone.
 - [ ] **NAV-29** Un nom lisible par le lecteur d'écran pour chaque icône. Portée : Les deux.
 
 ### Recherche (`recherche.md`)
@@ -200,7 +249,6 @@ Impératif simple ou « should » : ce qu'Apple attend d'ordinaire. S'en écarte
 
 - [ ] **RET-01** Peu d'alertes. Portée : Les deux.
 - [ ] **RET-07** Ton direct et neutre. Portée : Les deux.
-- [ ] **RET-08** Texte explicatif seulement s'il apporte quelque chose. Portée : Les deux. Force : Consigne, conseil.
 - [ ] **RET-12** Un bouton Annuler dès qu'une action détruit. Portée : Les deux.
 - [ ] **RET-14** Style destructeur pour ce que la personne n'a pas choisi. Portée : Les deux.
 - [ ] **RET-16** Fermer une alerte au clavier (Échap, Commande-point). Portée : Les deux.
@@ -209,9 +257,7 @@ Impératif simple ou « should » : ce qu'Apple attend d'ordinaire. S'en écarte
 - [ ] **RET-21** Ordinateur : points de suspension si le bouton ouvre une autre vue. Portée : Ordinateur.
 - [ ] **RET-22** Bouton qui montre qu'il travaille. Portée : Téléphone (section iOS).
 - [ ] **RET-23** Annuler plusieurs fois, en voyant le résultat. Portée : Les deux.
-- [ ] **RET-24** Modale seulement si elle apporte un vrai bénéfice. Portée : Les deux.
 - [ ] **RET-29** Le titre de la modale nomme la tâche. Portée : Les deux.
-- [ ] **RET-31** Une seule feuille à la fois. Portée : Les deux.
 - [ ] **RET-33** Téléphone : Annuler en haut à gauche, Terminé en haut à droite. Portée : Téléphone.
 - [ ] **RET-34** Téléphone : fermer par glissement, avec confirmation si besoin. Portée : Téléphone.
 - [ ] **RET-36** Ordinateur : la feuille ne bloque pas les autres fenêtres. Portée : Ordinateur.
@@ -219,9 +265,8 @@ Impératif simple ou « should » : ce qu'Apple attend d'ordinaire. S'en écarte
 - [ ] **RET-44** Icônes de menu : toutes ou aucune dans un groupe. Portée : Les deux.
 - [ ] **RET-47** Raccourcis affichés dans les menus principaux, pas au clic droit. Portée : Les deux.
 - [ ] **RET-48** Téléphone : choix destructeurs en fin de menu, signalés. Portée : Téléphone.
-- [ ] **RET-49** Infobulle : seulement la commande visée. Portée : Ordinateur.
 - [ ] **RET-50** Infobulle : dire l'action, en commençant par un verbe. Portée : Ordinateur.
-- [ ] **RET-52** Infobulle : 60 à 75 caractères au plus. Portée : Ordinateur.
+- [ ] **RET-52** Infobulle : 60 à 75 caractères au plus. Portée : Ordinateur. Force : Consigne (« Be brief »), conseil (« As much as possible », 60 à 75 caractères).
 - [ ] **RET-54** Conseils d'usage : une ou deux phrases. Portée : Les deux.
 - [ ] **RET-59** Dire pourquoi une commande est impossible. Portée : Les deux.
 - [ ] **RET-60** Pas de fermeture automatique sur minuterie. Portée : Les deux. Force : Consigne, conseil.
@@ -236,7 +281,6 @@ Impératif simple ou « should » : ce qu'Apple attend d'ordinaire. S'en écarte
 - [ ] **SAI-18** Téléphone : le clavier ne cache pas l'essentiel. Portée : Téléphone.
 - [ ] **SAI-19** Téléphone : bouton d'effacement en fin de champ. Portée : Téléphone.
 - [ ] **SAI-21** Le bouton le plus probable répond à Entrée. Portée : Les deux (clavier).
-- [ ] **SAI-24** Raccourcis propres : seulement pour le plus fréquent. Portée : Les deux.
 - [ ] **SAI-27** Ordinateur : annuler et rétablir au menu Édition, raccourcis standard. Portée : Ordinateur.
 
 ### Accessibilité (`accessibilite.md`)
@@ -281,9 +325,83 @@ Impératif simple ou « should » : ce qu'Apple attend d'ordinaire. S'en écarte
 - [ ] **ETA-29** Accueil rapide et facultatif. Portée : Les deux.
 - [ ] **ETA-31** Réglages remis à plus tard, valeurs par défaut raisonnables. Portée : Les deux.
 
-## Conseils (74)
+### Commandes (`commandes.md`)
 
-Consider, Prefer, Avoid, Aim, Strive, Ideally, When possible, In general : une préférence, jamais un défaut bloquant.
+- [ ] **CMD-02** Valeurs prévisibles, dans un ordre logique. Portée : Les deux.
+- [ ] **CMD-05** Téléphone : sélecteur de date compact quand la place manque. Portée : Téléphone (section iOS, iPadOS).
+- [ ] **CMD-06** Ordinateur : sélecteur de date textuel ou calendrier selon l'usage. Portée : Ordinateur.
+- [ ] **CMD-07** Interrupteur pour deux états opposés ; un autre composant pour une autre action. Portée : Les deux.
+- [ ] **CMD-08** Dire clairement ce que l'interrupteur règle. Portée : Les deux.
+- [ ] **CMD-11** Ordinateur : interrupteurs, cases et boutons radio dans le contenu, pas dans les barres. Portée : Ordinateur. Force : Consigne, conseil (« avoid », barres).
+- [ ] **CMD-13** Ordinateur : hiérarchie de réglages en cases à cocher, case parente à l'état mixte. Portée : Ordinateur.
+- [ ] **CMD-14** Ordinateur : boutons radio pour un choix exclusif, cases pour un choix multiple. Portée : Ordinateur. Force : Conseil (« Prefer »), consigne (cases).
+- [ ] **CMD-16** Contrôle segmenté pour des choix proches qui touchent un objet, un état ou une vue. Portée : Les deux.
+- [ ] **CMD-18** Peu de segments : environ cinq à sept en large, environ cinq sur téléphone. Portée : Les deux, chiffres différents. Force : Consigne (limiter), conseil (chiffres).
+- [ ] **CMD-20** Segments nommés par des noms ; un libellé texte rend l'introduction inutile. Portée : Les deux.
+- [ ] **CMD-21** Téléphone : contrôle segmenté pour des sous-vues proches, barre d'onglets pour des rubriques distinctes. Portée : Téléphone (section iOS, iPadOS). Force : Conseil, consigne (barre d'onglets).
+- [ ] **CMD-22** Ordinateur : onglets, pas un contrôle segmenté, pour changer de vue dans la zone principale. Portée : Ordinateur. Force : Consigne, conseil (barre d'outils ou inspecteur).
+- [ ] **CMD-23** Ordinateur : expliquer un contrôle segmenté à icônes, une infobulle par segment. Portée : Ordinateur. Force : Conseil, consigne (infobulle).
+- [ ] **CMD-24** Dévoilement : cacher le détail jusqu'à ce qu'il serve, l'usuel reste visible. Portée : Les deux.
+- [ ] **CMD-26** Bouton de dévoilement près du contenu qu'il montre. Portée : Les deux.
+- [ ] **CMD-27** Un seul bouton de dévoilement par vue. Portée : Les deux. Force : Consigne (« no more than one », sans « only »).
+- [ ] **CMD-28** Champ combiné : valeur par défaut parlante, prise dans la liste. Portée : Ordinateur.
+- [ ] **CMD-29** Champ combiné : un libellé qui annonce le type de valeurs. Portée : Ordinateur.
+- [ ] **CMD-30** Champ combiné : des choix pertinents, et la saisie libre. Portée : Ordinateur.
+- [ ] **CMD-32** Champ à jetons : un menu contextuel sur chaque jeton. Portée : Ordinateur.
+
+### Listes, tableaux, graphiques et fichiers (`listes-graphiques-fichiers.md`)
+
+- [ ] **DON-01** Sélection d'une ligne : un retour visible, durable quand la liste sert à naviguer. Portée : Les deux.
+- [ ] **DON-02** Texte de ligne court ; un long texte va dans une vue de détail. Portée : Les deux. Force : Consigne (texte court), conseil (vue de détail).
+- [ ] **DON-05** Laisser réordonner une liste quand c'est utile. Portée : Les deux.
+- [ ] **DON-06** Ordinateur : quand cela apporte de la valeur, trier en cliquant l'en-tête, second clic en sens inverse. Portée : Ordinateur.
+- [ ] **DON-07** Ordinateur : colonnes redimensionnables. Portée : Ordinateur.
+- [ ] **DON-09** Ordinateur : données hiérarchiques en arborescence dépliable. Portée : Ordinateur.
+- [ ] **DON-12** Graphique simple, détail à la demande. Portée : Les deux.
+- [ ] **DON-13** Types de graphiques courants ; apprendre à lire un type nouveau. Portée : Les deux. Force : Conseil (types courants), consigne (type nouveau).
+- [ ] **DON-14** Titre, sous-titre et annotations, qui ne remplacent pas les noms accessibles. Portée : Les deux.
+- [ ] **DON-15** Graphiques semblables cohérents ; même jeu de données, même type et mêmes couleurs. Portée : Les deux. Force : Conseil (cohérence), consigne (même jeu de données).
+- [ ] **DON-16** Choisir la marque selon le message : barres pour comparer, lignes pour l'évolution. Portée : Les deux. Force : Consigne, conseil (« work well » : barres pour comparer).
+- [ ] **DON-17** Bornes des axes selon le sens ; zéro en bas pour des barres. Portée : Les deux. Force : Consigne, conseil (« can work well » : zéro pour des barres).
+- [ ] **DON-22** Marques trop petites : toute la zone de tracé comme cible. Portée : Les deux. Force : Consigne, conseil (le moyen).
+- [ ] **DON-23** Graphique interactif parcourable au clavier, dans un ordre logique. Portée : Les deux.
+- [ ] **DON-28** Noms accessibles : selon le but, valeur avec son contexte, formats sans ambiguïté, le sens et pas l'apparence. Portée : Les deux. Force : Consigne, conseil (« Avoid » : mots subjectifs).
+- [ ] **DON-29** Étiquettes visibles des axes masquées aux aides techniques. Portée : Les deux.
+- [ ] **DON-30** Une autre voie que le glisser-déposer. Portée : Les deux.
+- [ ] **DON-31** Déplacer ou copier : le choix qui risque le moins de perdre des données. Portée : Les deux. Force : Consigne, conseil (« prefer »).
+- [ ] **DON-33** Image de glissement dès environ trois points de mouvement, jusqu'au dépôt. Portée : Les deux. Force : Consigne, conseil (translucide).
+- [ ] **DON-35** Dépôt refusé ou raté : un retour visuel. Portée : Les deux.
+- [ ] **DON-36** Transfert long après un dépôt : progression et emplacement réservé. Portée : Les deux.
+- [ ] **DON-37** Après un dépôt, le contenu reste sélectionné à l'arrivée. Portée : Les deux.
+- [ ] **DON-39** Enregistrer tout seul, sans action de la personne. Portée : Les deux. Force : Consigne, conseil (« In general, avoid »).
+- [ ] **DON-42** Un bouton Ajouter (+) pour créer, raccourcis ou pas. Portée : Les deux.
+
+### Principes de conception (`principes.md`)
+
+- [ ] **PRI-01** Pas de parcours imposé ; un parcours guidé se passe ou se quitte facilement. Portée : Les deux.
+- [ ] **PRI-02** Se rattraper d'une erreur sans perdre ni temps ni travail. Portée : Les deux.
+- [ ] **PRI-05** Un élément garde le même comportement et la même apparence partout. Portée : Les deux.
+- [ ] **PRI-06** Contenu et commandes à des places constantes et prévisibles. Portée : Les deux.
+
+### Comptes, réglages, vie privée et notifications (`comptes-reglages-vie-privee.md`)
+
+- [ ] **CPT-02** Dire pourquoi un compte est demandé et ce qu'il apporte, sur l'écran de connexion. Portée : Les deux.
+- [ ] **CPT-03** Retarder la connexion le plus possible. Portée : Les deux.
+- [ ] **CPT-05** Pas seulement un mot de passe : clés d'accès, sinon double authentification. Portée : Les deux. Force : Conseil (clés d'accès), consigne (double authentification).
+- [ ] **CPT-09** Suppression programmée : proposer aussi la suppression immédiate. Portée : Les deux. Force : Conseil (programmer), consigne (immédiate).
+- [ ] **CPT-14** Le texte de la demande dit à quoi sert l'accès, en une phrase brève et active. Portée : Les deux. Force : Consigne, conseil (« Aim for », « avoid »).
+- [ ] **CPT-17** Peu de réglages. Portée : Les deux.
+- [ ] **CPT-18** Ouvrir les réglages comme on s'y attend (raccourci Commande-virgule). Portée : Les deux (clavier physique).
+- [ ] **CPT-19** Respecter les réglages du système, sans les recopier. Portée : Les deux. Force : Consigne, conseil (« avoid »).
+- [ ] **CPT-20** Zone de réglages : les réglages généraux, rarement changés. Portée : Les deux.
+- [ ] **CPT-22** Ordinateur : barre des sections fixe, section active toujours signalée, titre qui suit. Portée : Ordinateur.
+- [ ] **CPT-23** Ordinateur : rouvrir la dernière section vue. Portée : Ordinateur.
+- [ ] **CPT-26** Demande d'accord : dire quels contenus, choix clair oui ou non. Portée : Les deux.
+- [ ] **CPT-28** Suppression du compte : même parcours dans l'application et sur le site. Portée : Les deux. Force : Consigne, conseil (« avoid », version plus longue).
+
+## Conseils (92)
+
+Consider, Prefer, Avoid, Aim, Strive, Ideally, When possible, Where possible, As much as possible, In general : une préférence, jamais un défaut bloquant.
 
 ### Navigation (`navigation.md`)
 
@@ -391,3 +509,30 @@ Consider, Prefer, Avoid, Aim, Strive, Ideally, When possible, In general : une p
 - [ ] **ETA-23** Définir les termes techniques. Portée : Les deux.
 - [ ] **ETA-25** Des verbes sur les boutons, des liens explicites. Portée : Les deux.
 - [ ] **ETA-30** Conseils en contexte plutôt qu'un long tutoriel. Portée : Les deux.
+
+### Commandes (`commandes.md`)
+
+- [ ] **CMD-01** Sélecteur pour une liste moyenne ou longue ; menu pour une liste courte ; liste ou tableau pour une très grande. Portée : Les deux.
+- [ ] **CMD-03** Sélecteur affiché sur place, près du champ, sans changer de vue. Portée : Les deux.
+- [ ] **CMD-04** Minutes : un pas plus large, qui divise 60. Portée : Les deux.
+- [ ] **CMD-12** Ordinateur : interrupteur pour un réglage à mettre en avant ; ne pas remplacer une case par un interrupteur. Portée : Ordinateur. Force : Conseil (« Prefer » ; « In general », ne pas remplacer).
+- [ ] **CMD-15** Ordinateur : au-delà d'environ cinq options, un menu plutôt que des boutons radio. Portée : Ordinateur.
+- [ ] **CMD-19** Segments en texte ou en images, pas un mélange. Portée : Les deux.
+- [ ] **CMD-33** Champ à jetons : d'autres façons de créer un jeton que la virgule. Portée : Ordinateur.
+- [ ] **CMD-34** Champ à jetons : délai réglé avant les suggestions. Portée : Ordinateur.
+- [ ] **CMD-35** Ordinateur : une case à cocher pour un réglage unique, activé ou non. Portée : Ordinateur.
+
+### Listes, tableaux, graphiques et fichiers (`listes-graphiques-fichiers.md`)
+
+- [ ] **DON-03** Texte coupé : garder ce qui distingue, au besoin points de suspension au milieu. Portée : Les deux.
+- [ ] **DON-08** Ordinateur : lignes de couleur alternée dans un tableau large. Portée : Ordinateur.
+- [ ] **DON-11** Pas de graphique quand il suffit de donner les données. Portée : Les deux.
+- [ ] **DON-25** Pas la couleur seule pour distinguer les données ; par exemple formes ou motifs en plus. Portée : Les deux. Force : Conseil (« Avoid »).
+- [ ] **DON-32** Pouvoir annuler un dépôt ; sinon demander confirmation. Portée : Les deux.
+- [ ] **DON-38** Ordinateur : sélectionner et glisser d'un seul geste. Portée : Ordinateur. Force : Conseil (« As much as possible »).
+
+### Comptes, réglages, vie privée et notifications (`comptes-reglages-vie-privee.md`)
+
+- [ ] **CPT-06** Pas de système d'authentification maison. Portée : Les deux.
+- [ ] **CPT-13** Pas de demande d'autorisation au lancement, sauf si l'application ne peut pas s'en passer. Portée : Les deux.
+- [ ] **CPT-21** Les options d'une tâche dans l'écran qu'elles touchent. Portée : Les deux.

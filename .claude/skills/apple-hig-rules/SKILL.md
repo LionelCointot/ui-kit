@@ -1,13 +1,13 @@
 ---
 name: apple-hig-rules
-description: Règles d'interface tirées des Human Interface Guidelines (HIG) d'Apple pour iPhone et Mac, transposables à un écran web ou à une application, téléphone ou ordinateur. 280 règles citées mot pour mot en anglais, avec source, date de lecture, force (ferme, consigne, conseil), portée (téléphone, ordinateur, les deux), contradictions entre pages et liste de ce qu'Apple ne dit pas. À utiliser dès qu'on conçoit, maquette, code ou relit un écran, et dès qu'une question touche aux tailles de cibles ou de boutons, au contraste, au mode sombre, à la navigation (onglets, barre latérale, barre du haut), à la recherche, aux alertes, boîtes de dialogue, modales, feuilles et menus, au bouton Annuler, à la saisie, aux formulaires et au clavier, à l'accessibilité, au chargement, aux écrans vides et aux messages d'erreur, au verre et à la transparence, aux animations, même si personne ne nomme Apple. À utiliser aussi pour « que dit Apple », « est-ce conforme aux HIG », « comme sur iPhone ». Ne jamais répondre de mémoire sur ce que dit Apple quand ce skill est disponible.
+description: Règles des Human Interface Guidelines (HIG) d'Apple pour iPhone et Mac, transposables au web, téléphone ou ordinateur. 392 règles citées mot pour mot, avec source, force, contradictions et ce qu'Apple ne dit pas. À utiliser dès qu'on conçoit, maquette, code ou relit un écran, même si personne ne nomme Apple, et sur la taille des cibles et boutons, contraste et mode sombre, navigation et recherche (onglets, barre latérale), alertes, dialogues, modales, feuilles et menus (Annuler), formulaires, saisie et clavier, accessibilité, chargement, écrans vides, erreurs, verre, transparence et animations, commandes (sélecteurs, interrupteurs, cases à cocher), listes, tableaux, tri et graphiques, glisser-déposer et fichiers, comptes (connexion, suppression), autorisations, vie privée, réglages et notifications. Aussi pour « que dit Apple », « est-ce conforme aux HIG », « comme sur iPhone ». Ne jamais répondre de mémoire sur ce que dit Apple.
 ---
 
 # Règles d'interface d'Apple (HIG)
 
-Ce skill donne les règles des Human Interface Guidelines d'Apple utiles à une interface web ou applicative, sur téléphone et sur ordinateur, lues le 2026-12-10 sur les pages d'Apple. Chaque règle a un identifiant stable, sa citation anglaise exacte et sa source : on cite la règle, on ne la raconte pas de mémoire.
+Ce skill donne les règles des Human Interface Guidelines d'Apple utiles à une interface web ou applicative, sur téléphone et sur ordinateur, lues sur les pages d'Apple le 2026-12-10, et le 2026-12-13 pour les 16 pages ajoutées ensuite (fiches CMD, DON, PRI et CPT). Chaque règle a un identifiant stable, sa citation anglaise exacte et sa source : on cite la règle, on ne la raconte pas de mémoire.
 
-**Aucune de ces règles n'est une obligation pour une application web.** Ce sont les lignes directrices d'Apple pour ses applications natives. Elles valent comme référence de qualité, pas comme loi ni comme norme. Apple n'emploie presque jamais « must » dans ces pages.
+**Aucune de ces règles n'est une obligation pour une application web.** Ce sont les lignes directrices d'Apple pour ses applications natives. Elles valent comme référence de qualité, pas comme loi ni comme norme. Apple emploie rarement « must » ; les pages Managing accounts et Managing notifications l'emploient (CPT-07, CPT-08, CPT-25, CPT-27), et même là c'est une règle d'Apple, pas une loi.
 
 ## Quand s'en servir
 
@@ -31,12 +31,16 @@ Ce skill donne les règles des Human Interface Guidelines d'Apple utiles à une 
 | Champs, validation, claviers, raccourcis | `references/saisie-et-clavier.md` | SAI | 27 |
 | Noms accessibles, lecteur d'écran, clavier seul, focus, gestes | `references/accessibilite.md` | ACC | 27 |
 | Écrans vides, chargement, progression, erreurs, rédaction | `references/vides-chargement-erreurs.md` | ETA | 31 |
+| Sélecteurs et sélecteurs de date, interrupteurs, cases à cocher et boutons radio, contrôles segmentés, dévoilement, champs combinés, champs à jetons | `references/commandes.md` | CMD | 35 |
+| Listes et tableaux, tri, graphiques, glisser-déposer, fichiers et enregistrement | `references/listes-graphiques-fichiers.md` | DON | 42 |
+| Principes : pas de parcours imposé, erreurs réparables, transparence, collecte minimale, constance | `references/principes.md` | PRI | 7 |
+| Comptes (création, connexion, suppression), demandes d'autorisation, usage des données, réglages, préférences de notification | `references/comptes-reglages-vie-privee.md` | CPT | 28 |
 
 Chaque fiche commence par un index (identifiant, règle, force, portée) : le lire d'abord, puis seulement les règles utiles.
 
 Fichiers transverses :
 - `references/telephone-ordinateur.md` : ce qui change entre téléphone et ordinateur, avec les règles liées.
-- `references/contradictions.md` : pages d'Apple qui se contredisent, citées des deux côtés, sans arbitrage.
+- `references/contradictions.md` : pages d'Apple qui se contredisent, citées des deux côtés, sans arbitrage, points numérotés ; y figurent aussi les écarts de force (même fond, verbes de forces différentes).
 - `references/hors-champ.md` : ce qu'Apple ne dit pas (toasts, durées d'animation, résultats de recherche vides, marges chiffrées…).
 - `references/non-verifie.md` : points qui ne viennent pas d'une page Apple lue (transpositions web, numéros WCAG, Safari).
 - `references/liste-de-relecture.md` : un contrôle par règle, rangé par force.
@@ -51,18 +55,18 @@ Fichiers transverses :
 - **Lu le** et **dernière mise à jour de la page** (journal de la page, quand il est connu).
 - **Force** et **portée** : voir ci-dessous.
 - **Web (avis, pas Apple)** : `oui` (la règle tient telle quelle), `en partie` (l'idée tient, la mise en œuvre est à inventer), `natif` (dépend d'une fonction du système). C'est un avis de la recherche, jamais une parole d'Apple.
-- **Statut** : `lu` (page lue à la date dite), suivi de ce qui a été contrôlé : citation retrouvée telle quelle dans des notes comparées par script à la page d'Apple, ou non retrouvée et donc à revérifier mot pour mot ; `à vérifier` quand un point de la règle reste douteux. Une règle `à vérifier` se cite avec ce statut.
-- **Contradiction** : présente quand une autre page dit autre chose (`references/contradictions.md`).
+- **Statut** : `lu` (page lue à la date dite), suivi de ce qui a été contrôlé : citation comparée par script à la page d'Apple à une date dite (`citation comparée par script à la page d'Apple le <date>`), ou retrouvée telle quelle dans des notes comparées par script à la page d'Apple, ou non retrouvée et donc à revérifier mot pour mot ; `à vérifier` quand un point de la règle reste douteux. Une règle `à vérifier` se cite avec ce statut.
+- **Contradiction** : présente quand une autre page dit autre chose, ou dit la même chose avec une autre force (« écart de force ») ; elle renvoie au numéro du point (`references/contradictions.md`, point N).
 
 ## La force : une seule grille, d'après le verbe d'Apple
 
 | Force | Verbes d'Apple | Ce que ça veut dire |
 |---|---|---|
-| **Ferme** | Always, Never, Don't, Make sure, Ensure, Be sure, Only use, Refrain, ou une phrase qui dit « essential » ou « needs » | Apple ne laisse pas de choix. S'en écarter est un écart net aux lignes directrices. |
-| **Consigne** | Impératif simple (Use, Place, Provide, Keep, Show…) ou « should » | Ce qu'Apple attend d'ordinaire. S'en écarter demande une raison. |
-| **Conseil** | Consider, Prefer, Avoid, Aim, Strive, Ideally, When possible, In general, « it works well » | Une préférence. Jamais un défaut bloquant. |
+| **Ferme** | Always, Never, Don't, Must, Make sure, Ensure, Be sure, Only use et tout « only » restrictif (« Ask people to create an account only if », « Include only one button »), Refrain, ou une phrase qui dit « essential » ou « needs » | Apple ne laisse pas de choix. S'en écarter est un écart net aux lignes directrices. |
+| **Consigne** | Impératif simple (Use, Place, Provide, Keep, Show…), « should » ou « it's important » | Ce qu'Apple attend d'ordinaire. S'en écarter demande une raison. |
+| **Conseil** | Consider, Prefer, Avoid, Aim, Strive, Ideally, When possible, Where possible, As much as possible (sauf quand ils nuancent un verbe ferme, comme MOU-05 : la case dit alors « ferme nuancé »), In general, « it works well » | Une préférence. Jamais un défaut bloquant. |
 
-Quand une phrase mêle deux forces, la case le précise (« Ferme (4,5:1), conseil (7:1) ») : seule la partie nommée a cette force. Les phrases qui décrivent le comportement du système ne sont pas des règles.
+« must » et « only » restrictif comptent comme fermes depuis la lecture du 2026-12-13 ; un « must » ou un « only » qui décrit (« People must suspend what they're doing ») n'est pas une règle. Quand une phrase mêle deux forces, la case le précise (« Ferme (4,5:1), conseil (7:1) ») : seule la partie nommée a cette force. Les phrases qui décrivent le comportement du système ne sont pas des règles.
 
 La portée vaut surtout `Téléphone` (pages iOS), `Ordinateur` (pages macOS), `Les deux`, ou `iPad` quand la page ne parle que de lui ; certaines cases sont plus fines (`iPad et Mac`, `Téléphone et iPad`, `Les deux, chiffres différents`, `Ordinateur (ajout du 28 octobre 2026)`…) : lire la case telle qu'elle est.
 
@@ -89,6 +93,10 @@ La portée vaut surtout `Téléphone` (pages iOS), `Ordinateur` (pages macOS), `
 - Mêmes fonctions quelle que soit la place disponible : MEP-04.
 - Annuler n'est jamais le bouton par défaut : RET-13 ; jamais de rôle principal sur un bouton destructeur : RET-15 (voir `references/contradictions.md`).
 - Confirmer ou non une suppression : RET-03 et RET-04 se lisent ensemble, voir `references/contradictions.md`, point 11.
+- Un graphique résume en clair son message : DON-19 ; rien d'essentiel caché derrière une interaction : DON-21 (partie ferme).
+- Un compte seulement si la fonction principale l'exige : CPT-01 ; qui permet de créer un compte permet de le supprimer, pas seulement de le désactiver : CPT-07.
+- Ne demander que les données utiles : PRI-04, CPT-11 ; une autorisation seulement quand l'application en a clairement besoin : CPT-12 (partie ferme).
+- Pas de notification publicitaire sans accord explicite : CPT-25 ; préférences de notification modifiables dans l'application : CPT-27 (voir `references/contradictions.md`, point 14).
 
 ## Téléphone et ordinateur, en bref
 

@@ -175,7 +175,7 @@ Apple demande de décider la mise en page selon la place disponible, jamais selo
 - Portée : Les deux, chiffres différents
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 1
 
 ### MEP-15 Zone de frappe d'un bouton : 44 x 44 points, pointeur compris
 
@@ -186,7 +186,7 @@ Apple demande de décider la mise en page selon la place disponible, jamais selo
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 1
 
 ### MEP-16 Espacement : environ 12 points autour d'un élément bordé, 24 autour d'un élément sans bordure
 

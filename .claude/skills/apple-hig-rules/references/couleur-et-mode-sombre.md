@@ -44,7 +44,7 @@ Deux règles dominent. La couleur ne porte jamais seule une information ou un é
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation retrouvée telle quelle dans les notes de recherche comparées par script à la page d'Apple
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 5
 
 ### COU-02 Contraste selon la taille : 4,5:1 jusqu'à 17 points, 3:1 à partir de 18 points ou en gras
 
@@ -55,7 +55,7 @@ Deux règles dominent. La couleur ne porte jamais seule une information ou un é
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 5
 
 ### COU-03 Contraste insuffisant par défaut : offrir un jeu plus contrasté
 
@@ -95,7 +95,8 @@ Deux règles dominent. La couleur ne porte jamais seule une information ou un é
 - Force : Ferme
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
-- Statut : lu ; citation retrouvée telle quelle dans les notes de recherche comparées par script à la page d'Apple
+- Statut : lu ; citation comparée par script à la page d'Apple le 2026-12-13
+- Contradiction : écart de force avec une autre page (même fond, verbes de forces différentes), voir `contradictions.md`, point 16
 
 ### COU-07 Formes ou icônes en plus de la couleur
 
@@ -176,6 +177,7 @@ Deux règles dominent. La couleur ne porte jamais seule une information ou un é
 - Portée : Les deux
 - Web (avis, pas Apple) : en partie
 - Statut : lu ; citation retrouvée telle quelle dans les notes de recherche comparées par script à la page d'Apple
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 13
 
 ### COU-15 Réussi dans les deux apparences, y compris en bascule automatique
 

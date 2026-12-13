@@ -14,7 +14,7 @@ Champs, grille de force et règles d'usage : `../SKILL.md`. Les précisions en f
 | RET-05 | Pas d'alerte au démarrage | Conseil | Les deux |
 | RET-06 | Titre qui dit ce qui se passe, pas « Erreur », deux lignes au plus | Conseil | Les deux |
 | RET-07 | Ton direct et neutre | Consigne | Les deux |
-| RET-08 | Texte explicatif seulement s'il apporte quelque chose | Consigne, conseil | Les deux |
+| RET-08 | Texte explicatif seulement s'il apporte quelque chose | Ferme (« only »), conseil (« Avoid ») | Les deux |
 | RET-09 | Boutons d'un ou deux mots, des verbes | Conseil | Les deux |
 | RET-10 | Toujours « Annuler » pour annuler ; « OK » seulement pour informer | Ferme (« Cancel »), conseil (« OK ») | Les deux |
 | RET-11 | Bouton par défaut à droite d'une rangée ou en haut d'une pile | Ferme (bouton par défaut) | Les deux |
@@ -30,14 +30,14 @@ Champs, grille de force et règles d'usage : `../SKILL.md`. Les précisions en f
 | RET-21 | Ordinateur : points de suspension si le bouton ouvre une autre vue | Consigne | Ordinateur |
 | RET-22 | Bouton qui montre qu'il travaille | Consigne | Téléphone (section iOS) |
 | RET-23 | Annuler plusieurs fois, en voyant le résultat | Consigne | Les deux |
-| RET-24 | Modale seulement si elle apporte un vrai bénéfice | Consigne | Les deux |
+| RET-24 | Modale seulement si elle apporte un vrai bénéfice | Ferme (« only ») | Les deux |
 | RET-25 | Tâche modale simple et courte | Conseil | Les deux |
 | RET-26 | Pas d'application dans l'application | Conseil | Les deux |
 | RET-27 | Toujours une sortie évidente | Ferme | Les deux, place différente |
 | RET-28 | Demander avant de fermer si du travail serait perdu | Ferme | Les deux |
 | RET-29 | Le titre de la modale nomme la tâche | Consigne | Les deux |
 | RET-30 | Jamais deux alertes à la fois | Ferme | Les deux |
-| RET-31 | Une seule feuille à la fois | Consigne | Les deux |
+| RET-31 | Une seule feuille à la fois | Ferme (« only ») | Les deux |
 | RET-32 | « Terminé » toujours avec « Annuler » (ou « Retour ») | Ferme, conseil | Les deux |
 | RET-33 | Téléphone : Annuler en haut à gauche, Terminé en haut à droite | Consigne | Téléphone |
 | RET-34 | Téléphone : fermer par glissement, avec confirmation si besoin | Consigne | Téléphone |
@@ -55,10 +55,10 @@ Champs, grille de force et règles d'usage : `../SKILL.md`. Les précisions en f
 | RET-46 | Menu contextuel : trois groupes au plus | Conseil | Les deux |
 | RET-47 | Raccourcis affichés dans les menus principaux, pas au clic droit | Consigne | Les deux |
 | RET-48 | Téléphone : choix destructeurs en fin de menu, signalés | Consigne | Téléphone |
-| RET-49 | Infobulle : seulement la commande visée | Consigne | Ordinateur |
+| RET-49 | Infobulle : seulement la commande visée | Ferme (« only ») | Ordinateur |
 | RET-50 | Infobulle : dire l'action, en commençant par un verbe | Consigne | Ordinateur |
 | RET-51 | Infobulle : ne pas répéter le nom du bouton | Conseil | Ordinateur |
-| RET-52 | Infobulle : 60 à 75 caractères au plus | Consigne | Ordinateur |
+| RET-52 | Infobulle : 60 à 75 caractères au plus | Consigne (« Be brief »), conseil (« As much as possible », 60 à 75 caractères) | Ordinateur |
 | RET-53 | Infobulle pour lire un texte coupé | Conseil | Ordinateur |
 | RET-54 | Conseils d'usage : une ou deux phrases | Consigne | Les deux |
 | RET-55 | Ne pas écrire « cliquer » sur téléphone ni « toucher » sur ordinateur | Ferme | Les deux |
@@ -109,6 +109,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 11
 
 #### RET-04 Prévenir seulement d'une perte inattendue et définitive
 
@@ -119,6 +120,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 11
 
 #### RET-05 Pas d'alerte au démarrage
 
@@ -155,7 +157,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Citation : « Include informative text only if it adds value. » ; « Avoid explaining alert buttons. »
 - Source : [Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)
 - Lu le : 2026-12-10 ; dernière mise à jour de la page : 2 février 2024
-- Force : Consigne, conseil
+- Force : Ferme (« only »), conseil (« Avoid »)
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
@@ -219,7 +221,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 2
 
 #### RET-15 Jamais de rôle principal sur un bouton destructeur
 
@@ -230,7 +232,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 2
 
 #### RET-16 Fermer une alerte au clavier (Échap, Commande-point)
 
@@ -319,7 +321,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Citation : « Present content modally only when there's a clear benefit. »
 - Source : [Modality](https://developer.apple.com/design/human-interface-guidelines/modality)
 - Lu le : 2026-12-10 ; dernière mise à jour de la page : 5 décembre 2023
-- Force : Consigne
+- Force : Ferme (« only »)
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
@@ -353,6 +355,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Portée : Les deux, place différente
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 12
 
 #### RET-28 Demander avant de fermer si du travail serait perdu
 
@@ -389,7 +392,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Citation : « Display only one sheet at a time from the main interface. »
 - Source : [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
 - Lu le : 2026-12-10 ; dernière mise à jour de la page : 24 mars 2026
-- Force : Consigne
+- Force : Ferme (« only »)
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
@@ -571,7 +574,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Citation : « Describe only the control that people indicate interest in. »
 - Source : [Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)
 - Lu le : 2026-12-10 ; dernière mise à jour de la page : 5 décembre 2023
-- Force : Consigne
+- Force : Ferme (« only »)
 - Portée : Ordinateur
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
@@ -601,7 +604,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Citation : « Be brief. As much as possible, limit tooltip content to a maximum of 60 to 75 characters »
 - Source : [Offering help](https://developer.apple.com/design/human-interface-guidelines/offering-help)
 - Lu le : 2026-12-10 ; dernière mise à jour de la page : 5 décembre 2023
-- Force : Consigne
+- Force : Consigne (« Be brief »), conseil (« As much as possible », 60 à 75 caractères)
 - Portée : Ordinateur
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
@@ -675,6 +678,7 @@ Apple règle l'interruption sur la gravité : « The most effective feedback ten
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 4
 
 #### RET-60 Pas de fermeture automatique sur minuterie
 
