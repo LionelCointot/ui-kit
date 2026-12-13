@@ -244,7 +244,7 @@ Apple n'a **aucune page** sur les écrans vides ni sur les erreurs. Les règles 
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
-- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 8
 
 ### ETA-21 Ton adapté à la situation
 

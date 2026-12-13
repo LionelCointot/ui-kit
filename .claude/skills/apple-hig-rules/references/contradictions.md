@@ -1,8 +1,8 @@
 # Contradictions dans les pages d'Apple
 
-Pages lues le 2026-12-10. Ces écarts sont posés tels quels, cités des deux côtés. **Ce fichier ne tranche pas.** Le choix revient au projet : il se lit dans le `DESIGN.md` du projet, section « Choix sur les règles d'Apple ». S'il n'y en a pas, présenter les deux côtés avec leur force et demander ; ne jamais choisir en silence.
+Pages lues le 2026-12-10 (points 1 à 11) et le 2026-12-13 (points 12 à 18). Ces écarts sont posés tels quels, cités des deux côtés. **Ce fichier ne tranche pas.** Le choix revient au projet : il se lit dans le `DESIGN.md` du projet, section « Choix sur les règles d'Apple ». S'il n'y en a pas, présenter les deux côtés avec leur force et demander ; ne jamais choisir en silence.
 
-Quand une contradiction est « rapprochée à la lecture », c'est la recherche d'origine qui met deux pages face à face, pas Apple.
+Quand une contradiction est « rapprochée à la lecture », c'est la recherche d'origine qui met deux pages face à face, pas Apple. Un « écart de force » n'est pas un désaccord sur le fond : deux pages disent la même chose avec des verbes de forces différentes ; citer les deux règles, chacune avec sa force.
 
 ## 1. Taille minimale des cibles sur ordinateur
 
@@ -73,8 +73,58 @@ Quand une contradiction est « rapprochée à la lecture », c'est la recherche 
 - L'autre page : « Avoid displaying alerts for common, undoable actions, even when they're destructive. » [Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts). Elle n'écarte la confirmation que pour une action courante et annulable, ce qui laisse la confirmation possible pour une suppression rare et sans retour. Le rapport de recherche en tire : « On ne confirme pas une suppression courante qu'on peut annuler ; on confirme une suppression rare et définitive. »
 - Tension rapprochée à la lecture, pas une contradiction mot à mot. Ne pas conclure sur une seule des deux phrases : citer les deux et appliquer le choix du projet, ou demander.
 
+## 12. Écran avant une demande d'autorisation : pas de sortie
+
+- Règles : CPT-16 (Ferme), RET-27 (Ferme), PRI-01 (Consigne).
+- Une page : « Don't include additional actions in your custom screen or window, unless needed to obtain a legal consent. For example, don't provide a way for people to leave the screen or window without viewing the system alert […] like offering an option to close or cancel. » [Privacy](https://developer.apple.com/design/human-interface-guidelines/privacy)
+- L'autre page : « Always give people an obvious way to dismiss a modal view. » [Modality](https://developer.apple.com/design/human-interface-guidelines/modality) ; et « When a guided flow is necessary, make it easy to skip or escape so people can get to the main experience quickly. » [Design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles)
+- Rapprochée à la lecture : Privacy ne dit pas si l'écran préalable est une modale ; l'alerte du système qui suit, elle, offre le refus.
+
+## 13. Réglage d'apparence propre à l'application
+
+- Règles : CPT-19 (Consigne, conseil), COU-14 (Conseil).
+- Une page : la page Settings donne le style d'interface comme exemple de réglage général : « you can provide a custom settings area within your app or game to offer general settings that affect your overall experience, like interface style or game-saving behavior. » [Settings](https://developer.apple.com/design/human-interface-guidelines/settings)
+- L'autre page : « Avoid offering an app-specific appearance setting. » [Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode) ; la même page Settings dit aussi : « Respect people's systemwide settings and avoid including redundant versions of them in your custom settings area. »
+- Rapprochée à la lecture : la phrase de Settings décrit une possibilité (« you can »), et « interface style » n'est pas défini (apparence claire ou sombre, ou autre chose).
+
+## 14. Préférences de notification : dans l'application ou dans les réglages du système
+
+- Règles : CPT-27 (Ferme), CPT-19 (Consigne, conseil).
+- Une page : « Make sure people can manage their notification settings within your app. In addition to requesting permission to send informational or marketing notifications, you must also provide an in-app settings screen that lets people change their choice. » [Managing notifications](https://developer.apple.com/design/human-interface-guidelines/managing-notifications)
+- L'autre page : « Respect people's systemwide settings and avoid including redundant versions of them in your custom settings area. » ; les réglages du système couvrent déjà l'intégration « with system features like notifications, Siri, or Search ». [Settings](https://developer.apple.com/design/human-interface-guidelines/settings)
+- Rapprochée à la lecture : Managing notifications parle du choix de recevoir des notifications d'information ou publicitaires ; Settings parle des réglages globaux du système.
+
+## 15. Hiérarchie de réglages : cases à cocher ou interrupteurs
+
+- Règles : CMD-13 (Consigne) ; l'autre côté n'est pas une règle (une possibilité décrite, propre aux formulaires groupés de macOS).
+- Une phrase : « Use a checkbox instead of a switch if you need to present a hierarchy of settings. » [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)
+- L'autre phrase, même page : « If you need to present a hierarchy of settings within a grouped form, you can use a regular switch for the primary setting and mini switches for the subordinate settings. » [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)
+- Tension relevée à la lecture, dans la même page (sections « Checkboxes » et « Switches » de macOS).
+
+## 16. Couleur seule : force différente selon la page (écart de force)
+
+- Règles : CMD-09 (Conseil sur ce point), DON-25 (Conseil), COU-06 (Ferme).
+- Une page : « Avoid relying solely on different colors to communicate state, because not everyone can perceive the differences. » [Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) ; et pour les graphiques : « Avoid relying solely on color to differentiate between different pieces of data or communicate essential information in a chart. » [Charts](https://developer.apple.com/design/human-interface-guidelines/charts)
+- L'autre page : « When you use color to convey information, be sure to provide the same information in alternative ways so people with color blindness or other visual disabilities can understand it. » [Color](https://developer.apple.com/design/human-interface-guidelines/color)
+- Même fond, verbes de forces différentes (« Avoid » contre « be sure ») ; la page Charts ajoute « it's crucial to include alternative ways », mais « crucial » n'est pas dans la grille de `SKILL.md`. Écart de force relevé à la lecture, pas un désaccord : COU-06 (ferme) s'applique de toute façon à un interrupteur comme à un graphique.
+
+## 17. Graphiques accessibles : force différente selon la page (écart de force)
+
+- Règles : DON-20 (Ferme), ACC-04 (Consigne).
+- Une page : « Make every chart in your app accessible. Charts […] need to be fully accessible to everyone, regardless of how they perceive content. » [Charts](https://developer.apple.com/design/human-interface-guidelines/charts)
+- L'autre page : « Make charts and other infographics fully accessible. Provide a concise description of each infographic that explains what it conveys. » [VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover)
+- Même fond ; la page Charts ajoute « need », d'où la force ferme. Écart de force relevé à la lecture, pas un désaccord.
+
+## 18. Autre voie que le geste ou le glisser-déposer : force différente selon la page (écart de force)
+
+- Règles : DON-30 (Consigne), ACC-18 (Ferme).
+- Une page : « Offer alternative ways to accomplish drag-and-drop actions. Sometimes, drag-and-drop operations are inconvenient or impossible for people to perform, so it's important to provide other ways to do the same things. » [Drag and drop](https://developer.apple.com/design/human-interface-guidelines/drag-and-drop)
+- L'autre page : « Offer alternatives to gestures. Make sure your UI's core functionality is accessible through more than one type of physical interaction. » [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+- Même fond ; ACC-18 est ferme par « Make sure », DON-30 est une consigne (« Offer », « it's important »). Écart de force relevé à la lecture, pas un désaccord : pour une fonction essentielle, ACC-18 s'applique.
+
 ## Comment s'en servir
 
 1. Citer les deux côtés, avec l'identifiant et la force de chaque règle touchée.
 2. Chercher le choix du projet dans `DESIGN.md`, section « Choix sur les règles d'Apple », et l'appliquer en le citant.
 3. Sans choix écrit : signaler la contradiction et demander. Ne pas présenter un côté comme « la règle d'Apple ».
+4. Écart de force (points 16 à 18) : il n'y a pas de côté à choisir, les deux pages disent la même chose ; citer les deux règles, chacune avec sa force, sans rien demander.

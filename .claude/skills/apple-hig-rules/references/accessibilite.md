@@ -80,6 +80,7 @@ Le minimum pour chaque commande, quand on assemble les règles d'Apple : un nom 
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : écart de force avec une autre page (même fond, verbes de forces différentes), voir `contradictions.md`, point 17
 
 ### ACC-05 Titre unique par écran, intertitres justes
 
@@ -180,6 +181,7 @@ Le minimum pour chaque commande, quand on assemble les règles d'Apple : un nom 
 - Portée : Les deux
 - Web (avis, pas Apple) : en partie
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 7
 
 ### ACC-15 Garder l'effet de focus du système
 
@@ -190,6 +192,7 @@ Le minimum pour chaque commande, quand on assemble les règles d'Apple : un nom 
 - Portée : iPad et Mac
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 7
 
 ### ACC-16 Ne jamais déplacer le focus sans action de la personne
 
@@ -200,6 +203,7 @@ Le minimum pour chaque commande, quand on assemble les règles d'Apple : un nom 
 - Portée : iPad et Mac
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 7
 
 ### ACC-17 Anneau sur les champs, ligne surlignée dans les listes
 
@@ -210,6 +214,7 @@ Le minimum pour chaque commande, quand on assemble les règles d'Apple : un nom 
 - Portée : iPad et Mac
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 7
 
 ### ACC-18 Une autre voie que le geste
 
@@ -220,6 +225,7 @@ Le minimum pour chaque commande, quand on assemble les règles d'Apple : un nom 
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation non retrouvée telle quelle dans les notes comparées par script (notes recopiées à la main, ou citation coupée autrement) : à revérifier mot pour mot à la prochaine relecture
+- Contradiction : écart de force avec une autre page (même fond, verbes de forces différentes), voir `contradictions.md`, point 18
 
 ### ACC-19 Gestes simples pour les actions fréquentes
 

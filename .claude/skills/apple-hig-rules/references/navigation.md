@@ -33,7 +33,7 @@ Champs, grille de force et règles d'usage : `../SKILL.md`. Les précisions en f
 | NAV-24 | Ordinateur : plusieurs façons de rouvrir un volet masqué | Consigne | Ordinateur |
 | NAV-25 | Ordinateur : chaque bouton de la barre d'outils existe aussi ailleurs | Consigne | Ordinateur |
 | NAV-26 | Ordinateur : ne pas créer soi-même le menu de débordement | Ferme | Ordinateur |
-| NAV-27 | Téléphone : un menu « Plus » pour le reste | Consigne | Téléphone |
+| NAV-27 | Téléphone : un menu « Plus » pour le reste | Ferme (« only », barre principale), consigne (menu « Plus ») | Téléphone |
 | NAV-28 | Navigation visuellement séparée du contenu | Ferme | Les deux |
 | NAV-29 | Un nom lisible par le lecteur d'écran pour chaque icône | Consigne | Les deux |
 | NAV-30 | Pas d'action propre à un écran dans l'accessoire de la barre d'onglets | Conseil | Téléphone |
@@ -103,6 +103,7 @@ La règle la plus nette sépare deux rôles. La barre d'onglets mène aux grande
 - Portée : Les deux
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation retrouvée telle quelle dans les notes de recherche comparées par script à la page d'Apple
+- Contradiction : une autre page d'Apple dit autre chose, voir `contradictions.md`, point 6
 
 ### NAV-07 Un libellé d'un mot sous chaque onglet
 
@@ -309,7 +310,7 @@ La règle la plus nette sépare deux rôles. La barre d'onglets mène aux grande
 - Citation : « Prioritize only the most important items for inclusion in the main toolbar area. […] Create a More menu to include additional items. »
 - Source : [Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)
 - Lu le : 2026-12-10 ; dernière mise à jour de la page : 16 décembre 2025
-- Force : Consigne
+- Force : Ferme (« only », barre principale), consigne (menu « Plus »)
 - Portée : Téléphone
 - Web (avis, pas Apple) : oui
 - Statut : lu ; citation retrouvée telle quelle dans les notes de recherche comparées par script à la page d'Apple
