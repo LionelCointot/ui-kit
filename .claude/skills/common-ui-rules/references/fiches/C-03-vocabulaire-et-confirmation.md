@@ -25,7 +25,7 @@
 |---|---|
 | Ligne de tableau | Retirer : voir `C-02` (⋮, n° 71, en vigueur ; pour une action unique D737 E dit « icône seule » : **à trancher**) ; réversible : immédiat et toast ; sinon fenêtre. |
 | Carte de liste, téléphone | Même chose, par l'action de la carte (`C-02`) ; le toast reste visible au-dessus de la barre du bas. |
-| Tête de page (fiche) | « Supprimer » ouvre la fenêtre, jamais d'effet sur un simple clic. Sa place (icône avec le mot en tête de page, D737 E ; ou dernier du menu « Plus », en rouge, n° 97 et n° 30) : **à trancher** (`C-02`, `K-10-menu-d-actions.md`). |
+| Tête de page (fiche) | « Supprimer » ouvre la fenêtre, jamais d'effet sur un simple clic. Sa place (icône avec le mot en tête de page, D737 E ; ou dernier du menu « Plus », en rouge (`error`), n° 97 et n° 30) : **à trancher** (`C-02`, `K-10-menu-d-actions.md`). |
 | Dialogue | Deux boutons : le bouton qui garde reçoit le focus ; le bouton destructeur n'est pas à la place du bouton de confirmation habituel (ACT-06, du kit). |
 | Formulaire | Quitter avec une saisie non enregistrée : prévenir ou garder le brouillon (ACT-20, à trancher). |
 
@@ -44,9 +44,9 @@ Choix n° 68, 69, 70, 71, 80, 97 de l'utilisateur, 2026-12-20. **D735, question 
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 68** Action réversible : faite tout de suite, « Annuler » dans un toast, pendant la durée de `K-05-toast-et-bandeau.md`. (règles d'origine : **ACT-01**) .
 - **n° 70** Confirmation aux verbes en miroir (exemple d'application, Syndeo : « Garder la clé » / « Retirer la clé »), confirmé par D735.
-- **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.
+- **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu ; seuil de la règle d'origine), puis effacer pour de bon.
 - **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge, jeton `error`) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. (à trancher, voir la règle d'origine)
 - **ACT-20** Fermeture avec du travail non enregistré : beforeunload demande confirmation.
-- **ECR-42** Avant l'envoi d'un paiement ou d'un virement, un écran récapitule à qui, combien et quand l'argent arrive : un mauvais nom se voit avant que l'argent parte.
+- **ECR-42** Avant l'envoi d'un transfert d'argent, un écran récapitule à qui, combien et quand l'argent arrive : un mauvais nom se voit avant que l'argent parte (exemple d'origine : paiement, virement).
 
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

@@ -41,14 +41,14 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **FRM-13** Coins imbriqués : le rayon extérieur égale le rayon intérieur plus la marge entre les deux ; le même rayon partout donne des coins pincés. Valeurs : rayons du kit (fiches K).
 - **ESP-16** Quand la place manque, retire un élément (ou range-le derrière « Plus ») avant de réduire les écarts de l'échelle d'espacement.
 - **ESP-17** Une barre d'outils groupe ses boutons par fonction (navigation, actions, réglages), avec un écart plus grand entre groupes ; même chose pour les liens d'un menu latéral.
-- **ESP-18** Séparer et grouper par l'espace plutôt que par des filets : 24 px d'écart valent mieux qu'un trait de 1 px entre deux blocs (seuil de la règle d'origine ; échelle : fiches K). Suit les choix n° 2, 5, 6 et 7 : l'espace groupe d'abord ; le cadre fin des cartes et les traits de lignes de tableau restent. 
-- **ESP-19** Un seul bord gauche principal par écran, 2 ou 3 au plus au total : compter les lignes verticales que tracent les bords du contenu.
-- **ESP-20** Deux bords décalés de 4 px (ou moins) se lisent comme une erreur : les aligner exactement, ou les décaler de 16 px ou plus (seuils de la règle d'origine ; échelle : fiches K).
+- **ESP-18** Séparer et grouper par l'espace plutôt que par des filets  : un écart vaut mieux qu'un trait entre deux blocs (valeur : regles-hors-fiche du kit (ESP-18) ; échelle : fiches K). Suit les choix n° 2, 5, 6 et 7 : l'espace groupe d'abord ; le cadre fin des cartes et les traits de lignes de tableau restent. 
+- **ESP-19** Un seul bord gauche principal par écran, 2 ou 3 au plus au total (seuil de la règle d'origine) : compter les lignes verticales que tracent les bords du contenu.
+- **ESP-20** Deux bords à peine décalés se lisent comme une erreur : les aligner exactement, ou les décaler nettement (valeur : regles-hors-fiche du kit (ESP-20) ; échelle : fiches K).
 - **ESP-22** Chaque élément partage un bord avec au moins un autre : ce qui ne s'aligne sur rien a l'air posé là par hasard.
-- **ESP-23** Sur une page de détail, partager 1/3 – 2/3 plutôt que 50/50 : le partage inégal dit quel côté compte.
-- **ESP-24** Sur la grille de 12 colonnes, choisir le rapport selon le message : 4 + 8 hiérarchise, 6 + 6 met à égalité, 3 + 9 pousse d'un côté.
+- **ESP-23** Sur une page de détail, partager 1/3 – 2/3 plutôt que 50/50 (seuil de la règle d'origine) : le partage inégal dit quel côté compte.
+- **ESP-24** Sur la grille de 12 colonnes, choisir le rapport selon le message : 4 + 8 hiérarchise, 6 + 6 met à égalité, 3 + 9 pousse d'un côté (seuil de la règle d'origine).
 - **FRM-16** Une carte = un objet, un titre, une destination ; une section de formulaire n'est pas une carte (utiliser un titre de section).
-- **FRM-20** Les images d'une grille de cartes ont le même rapport (16:9 par défaut), recadrées, jamais étirées.
+- **FRM-20** Les images d'une grille de cartes ont le même rapport (16:9 par défaut ; seuil de la règle d'origine), recadrées, jamais étirées.
 - **TYP-12** La police vient du monde du produit, pas de la pile par défaut ; elle se règle une fois, dans le thème (jeton), jamais dans un composant. Sa valeur est celle du thème du kit : un projet n'en change que par un choix de l'utilisateur sur rendus A et B (D734).
 - **TYP-13** La police du thème est servie par l'application (fichiers embarqués) ; on la contrôle sur une machine qui ne l'a pas installée, sinon c'est la police de secours qui s'affiche.
 - **TYP-02** Quatre ou cinq tailles de texte par écran ; jamais deux tailles trop proches (échelle de texte : `regles-hors-fiche.md` du kit, n° 19).

@@ -11,9 +11,9 @@
 | Tête de page, téléphone | Bouton plein **en bas de l'écran**, au-dessus de la barre du bas quand elle est visible ; la barre est cachée pendant un parcours de saisie (D735, question 18) (n° 67) ; **rien en haut à droite** (D737 E). Forme et place réservée : `K-01-bouton.md` et `K-12-tete-de-page.md`. |
 | Dialogue, formulaire | Pied : le bouton plein à droite, « Annuler » en contour à sa gauche (proposé, à confirmer ; forme : `K-12-tete-de-page.md`) ; « Annuler » ne vaut que pour un dialogue de saisie, pas pour une confirmation (`C-03`). |
 | Liste vide | Bouton plein (D736, question 8). |
-| Sous une liste de saisie | Bouton contour gris, pas plein (D736, question 8). |
+| Sous une liste de saisie | Bouton contour neutre (`neutral`), pas plein (D736, question 8). |
 
-Jamais deux boutons pleins dans la même zone ; un seul bleu à l'écran, celui de l'action principale (D736, questions 7 et 8). Aspect et tailles : `K-01-bouton.md`.
+Jamais deux boutons pleins dans la même zone ; un seul bleu (couleur d'accent, `primary`) à l'écran, celui de l'action principale (D736, questions 7 et 8). Aspect et tailles : `K-01-bouton.md`.
 
 ## Actions de page : Modifier, Supprimer, ⋮ « Plus » (n° 29 selon l'endroit, D737 E)
 | Endroit | Représentation |
@@ -53,7 +53,7 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **n° 79** Partager : « Copier le lien » est le bouton principal. (règles d'origine : **ECR-19**)
 - **n° 81** « Continuer » reste actif et refuse au clic en disant ce qui manque.
 - **CTL-01** Un seul bouton plein (couleur d'accent) par écran ou par zone ; les autres actions en contour, à plat ou en lien texte, pour que l'œil sache où se poser.
-- **CTL-46** Dans une barre d'outils, garder les 3 à 5 outils servis chaque jour, comptés sur l'usage réel ; le reste derrière « Plus ».
+- **CTL-46** Dans une barre d'outils, garder les 3 à 5 outils servis chaque jour (seuil de la règle d'origine), comptés sur l'usage réel ; le reste derrière « Plus ».
 - **CTL-49** Grouper les outils d'une barre par tâche : deux groupes courts se lisent plus vite qu'une longue rangée.
 - **CTL-50** Offrir des raccourcis clavier aux experts (recherche, actions fréquentes), qui sautent le menu.
 - **MOB-02** Le survol révèle des extras, jamais l'action principale : ce qui n'existe qu'au survol n'existe pas au doigt. Mettre l'action dans la carte, un glissement ou une feuille.

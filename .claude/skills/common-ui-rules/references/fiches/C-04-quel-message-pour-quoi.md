@@ -7,7 +7,7 @@
 ## La surface selon le message (MSG-01)
 | Ce qu'on dit | Surface |
 |---|---|
-| « C'est fait » | Toast, qui disparaît seul. Icône de coche **grise**, jamais verte (D736, question 12). Il dit précisément ce qui s'est passé (ECR-26) et propose la suite (ECR-27). |
+| « C'est fait » | Toast, qui disparaît seul. Icône de coche **grise** (`on-surface-subtle`), jamais verte (D736, question 12). Il dit précisément ce qui s'est passé (ECR-26) et propose la suite (ECR-27). |
 | Information sans urgence | Bandeau bleu `lc-alert` `info` (D735, question 21). |
 | Avertissement qui dure | Bandeau `warning` jusqu'à la croix (R-109, proposé, à confirmer). |
 | Échec, refus d'étape | Bandeau d'erreur simple `lc-alert` `error`, sans enveloppe maison (D735, question 22). |
@@ -46,12 +46,12 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **MSG-01** La gravité choisit la surface : toast pour une info passagère (disparaît seul, avec « Annuler » si l'action détruit) ; bandeau pour un état du service (reste jusqu'à la croix) 
 - **MSG-05** Une erreur qui bloque ne va jamais dans un toast : elle reste près du champ en cause.
 - **MSG-10** Chaque erreur a une sortie et la dit : réessayer, rafraîchir, contacter, ou « Cette adresse a déjà un compte. Se connecter ? » plutôt que « Saisie invalide ». Une impasse est la pire expérience.
-- **MSG-11** Écrire comme une personne : dire ce qui se passe et ce qui va suivre (« Connexion perdue, reconnexion dans 5 s »). Jamais « Opération échouée », « Entrée invalide » ni « Une erreur est survenue ».
+- **MSG-11** Écrire comme une personne : dire ce qui se passe et ce qui va suivre (exemple de texte : « Connexion perdue, reconnexion dans 5 s »). Jamais « Opération échouée », « Entrée invalide » ni « Une erreur est survenue ».
 - **ECR-05** Un état vide a une action principale : le bouton qui crée le premier élément (« Ajouter un/une <objet> »), jamais une liste blanche ni « Rafraîchir ». Il explique aussi à quoi sert l'écran.
 - **ECR-06** Dessiner quatre états vides distincts : premier usage, aucun résultat, erreur, tout filtré.
 - **ECR-26** Un message de réussite dit précisément ce qui s'est passé (« Document envoyé à Martin, échéance le 12 octobre »), jamais un « Succès » vague.
 - **ECR-27** Après une réussite, propose toujours l'action suivante (voir l'élément créé, en créer un autre) : une coche sans bouton est une impasse.
-- **ECR-43** Après l'envoi d'un paiement, l'opération passe de « en cours » à « effectuée » : on ne se demande jamais si l'argent est parti.
+- **ECR-43** Après l'envoi d'une opération, elle passe de « en cours » à « effectuée » : on ne se demande jamais si elle est partie (exemple d'origine : un paiement, l'argent).
 - **ATT-05** Interface optimiste (succès affiché tout de suite) seulement pour une action réversible, sans enjeu et qui n'échoue presque jamais (cocher, réordonner, renommer).
 - **ECR-28** (partie « page qui reste », proposé, à confirmer) La forme suit l'enjeu : un réglage enregistré a un toast ; la confirmation d'une action qui engage (règlement d'un montant, envoi) est une page qui reste, avec un reçu et un courriel, pas seulement un toast. Durée du toast : `K-05-toast-et-bandeau.md`.
 - **ATT-07** En cas d'échec, l'interface optimiste revient en arrière (compteur, interrupteur) et garde le brouillon, avec un message qui dit ce qui a échoué, jamais en silence ; jamais de faux succès pour un règlement ou un acte irréversible (suite de ATT-05). Le travail sans connexion est le n° 77 (hors fiche).

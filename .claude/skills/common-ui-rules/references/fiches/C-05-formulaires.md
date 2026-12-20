@@ -56,12 +56,12 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite).
 - **SAI-30** Au-delà d'une dizaine de champs, découper le formulaire en étapes ; trois champs se lisent sans effort.
 - **SAI-31** Un formulaire en étapes montre sa progression d'une seule façon (barre, points numérotés ou libellés d'étapes) pour qu'on sente la fin proche.
-- **SAI-32** Grouper les étapes par contexte (identité, adresse, paiement, récapitulatif), pas par nombre de champs.
+- **SAI-32** Grouper les étapes par contexte (identité, adresse, règlement, récapitulatif ; exemple d'origine : paiement), pas par nombre de champs.
 - **SAI-33** Valider dans l'étape, sans désactiver « Continuer » : une faute de l'étape 1 ne surgit pas à l'étape 4 ; au clic, signaler les champs qui bloquent et mettre le focus sur le premier.
 - **SAI-34** Chaque changement d'étape garde l'état : « Retour » et le rafraîchissement de la page ne perdent rien.
 - **ECR-34** Un formulaire tient en une colonne, libellés au-dessus des champs.
 - **MOB-16** Pour modifier en gardant la page en vue : une feuille. Pour un arrêt complet (supprimer le compte) : un dialogue avec voile.
-- **ACT-16** Pas d'écriture à chaque frappe : enregistrer après environ 800 ms de silence (seuil de la règle d'origine), la minuterie repartant à zéro à chaque frappe.
+- **ACT-16** Pas d'écriture à chaque frappe : enregistrer après un court silence (valeur : regles-hors-fiche du kit (ACT-16)), la minuterie repartant à zéro à chaque frappe.
 - **ACT-19** Deux onglets ou deux personnes sur un même document : fusionner ou prévenir, jamais écraser en silence (« le dernier gagne » perd le travail de l'autre).
 
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).
