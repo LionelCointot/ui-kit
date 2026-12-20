@@ -18,7 +18,7 @@
 |---|---|
 | Tête de page, grand écran | sans objet : l'action porte son mot sous l'icône (D737 E, K-01) ; « sans objet » (proposé, à confirmer) |
 | Tête de page, téléphone | aucune (pas d'info-bulle au toucher) (proposé, à confirmer) |
-| Ligne de tableau | icône seule avec info-bulle au survol (D737 E ; K-06) |
+| Ligne de tableau | icône seule avec info-bulle au survol (D737 E ; K-06) ; l'info-bulle et le nom accessible disent l'action et l'objet (« Retirer l'élément 12 », D738 q19) |
 | Carte de liste, téléphone | aucune (pas d'info-bulle au toucher) (proposé, à confirmer) |
 | Dialogue, feuille | (proposé, à confirmer) |
 | Formulaire | (proposé, à confirmer) |

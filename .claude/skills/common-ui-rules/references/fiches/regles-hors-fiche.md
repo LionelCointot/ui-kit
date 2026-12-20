@@ -41,7 +41,10 @@ Règles du skill qui ne vont dans aucune fiche C, avec la raison. Rien n'est per
 - **n° 77** Travail sans connexion : les modifications attendent dans une file, avec un compteur visible ; sujet d'architecture du produit, il peut contredire une décision écrite du projet (« pas de mode hors ligne ») : le dire à l'utilisateur plutôt que l'appliquer seul (règles d'origine : **ACT-18**) *(raison : architecture du produit, pas un écran)*.
 
 ## À trancher (aucune décision ne les tranche)
-- **NAV-05** Fil d'Ariane seulement au-delà de deux niveaux. *(à trancher : D586 et D736, question 17, ne parlent que du retour d'une page, une flèche seule ; ils ne disent rien d'un fil d'Ariane à trois niveaux et plus. Question pour l'utilisateur, sur rendus A et B, D734)*
+Aucune.
+
+## Retenues par D738
+- **NAV-05** Fil d'Ariane seulement au-delà de deux niveaux. *(non retenue, D738 q33 : le retour reste un chevron seul à gauche du titre, sans fil d'Ariane ; D586 et D736, question 17, ne parlaient que du retour)*
 
 ## Écartées (règles du skill qu'on n'applique pas)
 - **DON-29** Pas quatre cartes identiques : un indicateur principal en grand, les secondaires plus petits. *(écartée : contredit `K-11-carte-de-chiffre.md` et D735 question 20, une seule grille de cases identiques ; « un indicateur mis en avant » est déjà pris par la carte pleine du solde, D582 (sa généralisation à une carte par page : proposé, à confirmer))*

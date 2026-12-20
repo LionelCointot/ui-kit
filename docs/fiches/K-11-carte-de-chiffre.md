@@ -6,7 +6,7 @@
 
 **Une seule façon**
 - `lc-kpi-card` neutre, une seule taille de valeur ; chiffres **tabulaires** (D735 q20).
-- Au plus une carte de chiffre pleine (`solid`) par page ; l'application choisit laquelle, les autres sont neutres : **généralisation de D582 (proposé, à confirmer)** ; D582 et D735 q20 ne portent que la carte de chiffre pleine d'une application (décisions de l'utilisateur consignées dans le projet Syndeo). Exemple d'application : n° 59 (une tuile au fond plein).
+- Au plus une carte de chiffre pleine (`solid`) par page ; l'application choisit laquelle, les autres sont neutres : **généralisation de D582 (proposé, à confirmer)**. D738 q31 dit seulement que le tableau de bord de l'exemple d'application garde sa carte pleine et que D582 (décision consignée dans le projet Syndeo) ne vaut que pour les cartes de chiffres de la comptabilité. Exemple d'application : n° 59 (une tuile au fond plein : celle du tableau de bord ; la carte du solde est pleine sur une autre page).
 - Grille unique : cases de 12 rem au moins, écart 16 px (D735 q20).
 - Chiffre qui mène au détail : `lcKpiCardLink`.
 - Un montant tient sur une ligne ; le signe ne passe jamais seul à la ligne (MOB-11).

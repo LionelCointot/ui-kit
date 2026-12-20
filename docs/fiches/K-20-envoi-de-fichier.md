@@ -13,9 +13,9 @@
 - **Zone de dépôt au survol** (n° 73, règle d'origine ECR-52) : bordure, halo, « Relâcher pour envoyer », nom et taille du fichier. Code : bordure et fond seulement (`file-upload.component.css:47-58`).
 - **Refus** : le type (`accept`) et le nombre (`maxFiles`) sont filtrés, la sortie `rejected` dit la raison (`shared/file-filter.ts`) ; le texte du refus est écrit par l'application. Le poids maximal d'un fichier n'existe pas dans le code.
 - **Nom accessible** : le libellé du `lc-form-field`, sinon `ariaLabel` ; retrait : « Retirer <nom> », avec le mot visible en option ; fin d'envoi annoncée.
-- **Téléphone** : `fullWidthMobile` donne au bouton la pleine largeur sous 480 px de largeur disponible (`file-upload.component.css:182`). Prise de photo ou appareil : non traité (à confirmer).
+- **Téléphone** : `fullWidthMobile` donne au bouton la pleine largeur sous le seuil du téléphone de K-18, 768 px (D738 q26 ; écart de code connu : le code mesure encore 480 px de largeur de cadre, `file-upload.component.css:182,226`). Prise de photo ou appareil : non traité (à confirmer).
 
-**À confirmer** (aucune source) : poids maximal et types acceptés par défaut ; texte d'un refus ; comportement de plusieurs fichiers déposés dans un dialogue ; troncature du nom au milieu (DON-17 : à trancher, K-06).
+**À confirmer** (aucune source) : poids maximal et types acceptés par défaut ; texte d'un refus ; comportement de plusieurs fichiers déposés dans un dialogue ; la troncature du nom au milieu est retenue (DON-17, D738 q14, K-06).
 
 **Selon l'endroit**
 

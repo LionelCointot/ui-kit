@@ -13,7 +13,7 @@
 - **Montants** : symbole dans l'en-tête, chiffres seuls dans les cellules (n° 54) ; alignement et chiffres tabulaires : `K-06-tableau-et-liste.md` (D735 question 20).
 - **Titre d'une ligne** : le lien (`K-14-lien.md`) ; pas de bouton « Ouvrir » à côté ; un seul lien par ligne (D736, question 9).
 - **Zéro résultat** n'est pas une impasse : effacer les filtres, une autre piste (NAV-21). Liste vide : `C-04`.
-- Une liste a une fin et un nombre total (PSY-10). Dates récentes en relatif, anciennes en absolu (DON-14, à trancher).
+- Une liste a une fin et un nombre total (PSY-10). Dates récentes en relatif, anciennes en absolu, la date complète restant dans l'info-bulle (DON-14, D738 q12 ; seuil proposé : 30 jours, valeur non décidée).
 
 ## Selon l'endroit
 | Endroit | Représentation |
@@ -28,14 +28,14 @@ Choix n° 5, 6, 7, 28, 37, 53, 54 de l'utilisateur, 2026-12-20 ; D727 (2026-12-1
 
 ## Questions ouvertes
 - La liste des colonnes qui restent triables se décide page par page, dans chaque projet (D735).
-- DON-14 (dates relatives) : à trancher.
+- Seuil de DON-14 entre relatif et absolu : 30 jours proposés, à fixer par projet.
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 7** Un tableau dans une carte n'a pas de cadre à lui, seulement ses traits de lignes : une seule surface, la carte.
 - **n° 37** Le texte indicatif d'une recherche dit ce qu'elle couvre, pas « Rechercher » (exemple d'application, Syndeo : « Factures, personnes, fichiers » ; neutre : « Éléments, personnes, fichiers »). (règles d'origine : **NAV-10**)
 - **n° 54** Colonne de montants : symbole dans l'en-tête (« Montant (€) »), chiffres seuls dans les cellules. (règles d'origine : **DON-15**) (remplacée par le choix n° 54 : le symbole va dans l'en-tête).
-- **DON-14** Récent : temps relatif (« il y a 2 h », dernière activité « il y a 3 mois »). Ancien : date absolue.
+- **DON-14** Récent : temps relatif (« il y a 2 h », dernière activité « il y a 3 mois »). Ancien : date absolue (D738 q12).
 - **NAV-08** Le défilement infini rend le pied de page inaccessible : proposer un bouton « Afficher plus », ou placer ailleurs ce que contient le pied de page. Le choix de la forme d'une liste longue est dans NAV-31.
 - **NAV-09** Dans un champ de recherche, la loupe est à gauche, à l'intérieur du champ : la recherche se reconnaît à sa forme avant d'être lue.
 - **NAV-20** Dans une recherche globale, classer les suggestions par usage (le plus utilisé d'abord) plutôt que par ordre alphabétique, avec un badge de catégorie sur chacune ; en montrer peu : trois résultats valent mieux que dix.

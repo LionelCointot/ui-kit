@@ -21,7 +21,7 @@
 | Ligne de tableau | une ligne n'est pas une carte (à confirmer) |
 | Carte de liste, téléphone | une carte par ligne (K-06), même cadre |
 | Dialogue, feuille | pas de carte dans un dialogue (à confirmer) |
-| Formulaire | une carte par groupe de champs ; écart entre cartes sur téléphone : **à trancher** (n° 14 ne vise que le grand écran) |
+| Formulaire | une carte par groupe de champs ; écart entre cartes sur téléphone : 24 px, `space-6` (D738 q40 ; le n° 14 ne vise que le grand écran ; le code met encore 16 px, `card-stack.component.css:4`) |
 
 **États** : survol (carte lien) : voir « Une seule façon » (n° 11) ; focus : anneau de 2 px ; chargement : squelette ; vide : K-13.
 
