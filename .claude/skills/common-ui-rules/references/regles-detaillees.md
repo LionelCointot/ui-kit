@@ -22,7 +22,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 ### FRM — Formes : bordures, ombres, rayons, icônes et équilibre
 
 - **FRM-16** Une carte = un objet, un titre, une destination ; une section de formulaire n'est pas une carte (utiliser un titre de section).
-- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; deux boutons dedans, c'est un panneau, pas une carte cliquable. Au survol, toute la carte réagit (la vidéo la soulève) : la carte à lien monte de 4 px, la tuile de rubrique se teinte de 8 %. Voir aussi : ../ui-kit/DESIGN.md, « Décisions du 2026-12-20 », n° 11 (carte à lien : monte de 4 px) ; common-ui-rules, n° 10 (tuile de rubrique : teinte de 8 %).
+- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; deux boutons dedans, c'est un panneau, pas une carte cliquable. Au survol, toute la carte réagit (la vidéo la soulève) : la carte à lien monte de 4 px, et la tuile de rubrique est une carte à lien (D590, 2026-12-20). Voir aussi : ../ui-kit/DESIGN.md, « Décisions du 2026-12-20 », n° 11 (carte à lien : monte de 4 px) ; common-ui-rules, n° 10 (tuile de rubrique : monte de 4 px aussi).
 - **FRM-20** Les images d'une grille de cartes ont le même rapport (16:9 par défaut), recadrées, jamais étirées.
 
 ### TYP — Typographie et texte

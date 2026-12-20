@@ -30,6 +30,8 @@ Si `graphify-out/graph.json` existe, lance `graphify query "<question>"` avant t
 ## Porte d'entrée : pour qui conçoit-on ?
 Avant toute exploration ou conception, lis la section « Users » de `PRODUCT.md`. Il faut un **utilisateur principal nommé, avec son niveau de connaissance du sujet, confirmé par l'utilisateur du projet**. S'il manque, s'il est marqué `[hypothèse]`, ou si `PRODUCT.md` a été écrit sans entretien : rends `BLOQUÉ` avec les questions à poser (qui s'en sert, ce qu'il sait déjà, ce qu'il a sous les yeux, ce qu'il veut savoir en sortant). Ne conçois jamais pour un profil supposé. Par défaut, quand le produit s'adresse au grand public, l'utilisateur principal est un **débutant qui ne connaît pas le vocabulaire du domaine**.
 
+**Fiches d'éléments** : avant de concevoir ou de relire un écran, lis les fiches de ce qu'il contient (celle du projet, puis `common-ui-rules/references/fiches/`, puis celle du kit ; ordre dans le skill `common-ui-rules`). Ne remplace jamais un choix de l'utilisateur : il ne change que par son nouveau choix, sur des rendus A et B (D734).
+
 ## Modes (indiqué dans la fiche de tâche)
 1. **Triage** : à partir de la spec ou du diff, décider s'il y a impact UI (définition dans `frontend-guidelines`). Sans impact : rendre `PAS D'IMPACT UI` avec la raison en une ligne, et s'arrêter. Avec impact : rendre `IMPACT UI` et ce qu'il faut concevoir ou vérifier ; nouvel écran, nouveau parcours ou refonte : demander le mode Exploration.
 2. **Exploration** (nouvel écran, nouveau parcours, refonte ; avant la spec et le brief) : produire **deux ou trois directions réellement différentes par leur structure** (ordre des informations, découpage en étapes, modèle mental), pas trois habillages du même écran.

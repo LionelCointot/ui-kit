@@ -134,6 +134,7 @@ Recopier dans chaque fiche d'un rôle qui explore du code : « Si `graphify-out/
 - **Pourquoi** : un écran exact peut rester incompréhensible. Sans utilisateur confirmé et sans alternative, le designer conçoit pour un expert.
 - **Exploration** : obligatoire pour un nouvel écran, un nouveau parcours ou une refonte ; inutile pour une retouche. Les directions diffèrent par leur structure. Maquettes HTML dans `docs/design/explorations/<AAAA-MM>-<slug>/` ; la session principale les montre à l'utilisateur et attend son choix.
 - **Cadre visuel** : si le projet a le skill `ui-kit`, le designer et le développeur partent du catalogue du kit ; un composant générique manquant se demande au kit.
+- **Fiches d'éléments** : avant de concevoir un écran, le designer lit les fiches des éléments en jeu (projet, puis skill `common-ui-rules`, puis kit) ; un choix de l'utilisateur n'est jamais remplacé par un rôle, il ne change que par son nouveau choix sur des rendus A et B (D734).
 - **Compréhension** : c'est l'utilisateur qui juge si l'écran se comprend, sur les maquettes, Storybook ou captures (360 et 1280 px, une par étape) que la session principale lui montre. Ses remarques reviennent au brief (avant le code) ou au développeur (après).
 
 ## Boucles de retour

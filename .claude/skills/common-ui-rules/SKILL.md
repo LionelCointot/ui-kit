@@ -1,6 +1,6 @@
 ---
 name: common-ui-rules
-description: Règles d'interface communes à tous les projets, choisies par l'utilisateur le 2026-12-20 sur des rendus comparés au code (sources : vidéos de design d'interface, règles d'Apple, textes du ui-kit). Composition d'un écran, couleur à l'écran, états et pastilles, compteurs, actions et confirmations, suppression et annulation, téléphone, recherche, graphiques, champs d'aide, focus à l'arrivée d'une étape ; en annexe, 100 règles d'écran détaillées (formulaires, navigation, messages, attente, données, téléphone, écrans types). À utiliser dès qu'on conçoit, maquette, code ou relit un écran, avec le DESIGN.md du projet et celui du ui-kit, et pour la règle « vérifier dans le code » avant d'affirmer ce que fait un composant ou un écran.
+description: Règles d'interface communes à tous les projets, choisies par l'utilisateur le 2026-12-20 sur des rendus comparés au code (sources : vidéos de design d'interface, règles d'Apple, textes du ui-kit). Composition d'un écran, couleur à l'écran, états et pastilles, compteurs, actions et confirmations, suppression et annulation, téléphone, recherche, graphiques, champs d'aide, focus à l'arrivée d'une étape ; en annexe, 104 règles d'écran détaillées (formulaires, navigation, messages, attente, données, téléphone, écrans types). À utiliser dès qu'on conçoit, maquette, code ou relit un écran, avec le DESIGN.md du projet et celui du ui-kit, et pour la règle « vérifier dans le code » avant d'affirmer ce que fait un composant ou un écran.
 ---
 
 # Règles d'interface communes
@@ -30,17 +30,17 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 ### Surfaces et couleur à l'écran
 - **n° 3 Grouper par le fond, pas par un cadre.** Un bloc de saisie (un titulaire, un lot) se pose sur un fond d'un cran plus foncé, sans cadre ; le cadre reste libre pour dire « sélectionné » (FRM-05, FRM-01).
 - **n° 7 Un tableau dans une carte n'a pas de cadre à lui** : seulement ses traits de lignes ; une seule surface, la carte (FRM-19, FRM-13).
-- **n° 10 Survol d'une grande tuile de navigation** (carte de rubrique, sans lien `lc-card`) : la surface se teinte de 8 %, rien ne bouge. La carte à lien du kit, elle, garde son soulèvement (`../ui-kit/DESIGN.md`, n° 11) (MVT-02).
+- **n° 10 Survol d'une grande tuile de navigation** : la tuile est une carte à lien du kit (`lc-card` avec `lcCardLink`) ; au survol elle monte de 4 px, comme toute carte à lien (`../ui-kit/DESIGN.md`, n° 11 ; choix de l'utilisateur du 2026-12-20, D590 : décision de l'utilisateur, projet Syndeo). L'ancienne lecture « la surface se teinte de 8 % » est abandonnée (MVT-02).
 - **n° 23 La couleur forte est réservée à l'action.** En-tête et bandeaux neutres ; la couleur de la marque va sur l'accent (boutons, liens, élément actif), pas sur une grande surface (COU-01).
 
 ### États, pastilles et compteurs
-- **n° 48 Quatre teintes d'état dans une liste : gris, orange, vert, rouge.** Un état « lu » passe en gris, « résolu » en vert ; le mot et l'icône distinguent les états, pas la couleur seule (MSG-18).
+- **n° 48 Couleur d'état : pas de vert** (D581, confirmé le 2026-12-20 contre le n° 48 d'origine ; décision de l'utilisateur, projet Syndeo). Gris pour ce qui est en ordre (fait, payé, résolu, lu : la réussite est grise elle aussi, D736), orange pour ce qui est à surveiller, rouge pour l'échu, le retard et le refus, `info` pour l'attente d'un tiers. Le mot et l'icône distinguent les états, pas la couleur seule (MSG-18). Fiche : `references/fiches/C-06-couleur-d-etat.md`.
 - **n° 88 La pastille (`lc-badge`) est réservée à ce qui doit sauter aux yeux** : l'échu et le retard. Les autres états s'écrivent en texte, avec un petit point coloré dans une liste (composant : `../ui-kit/DESIGN.md`, n° 50).
 - **n° 49 Pastille petite** : 20 à 22 px de haut, texte de 12 px (variante `small` du kit), pour que le nom de la ligne reste lu le premier (MSG-22).
 - **n° 47 Compteur d'une entrée de menu** : un nombre qui dit « combien » en texte discret ; le rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » ; jamais un nombre et un point sur la même ligne (MSG-14, MSG-17).
 
 ### Actions
-- **n° 29 Un mot sous chaque bouton d'icône**, partout : une icône qu'on devine devient un coup d'œil (CTL-47).
+- **n° 29 Un mot sous le bouton d'icône d'une action de page, selon l'endroit** (D737 E, 2026-12-20 ; décision de l'utilisateur, projet Syndeo) : tête de page, grand écran et téléphone, icône avec le mot dessous, sans cadre ; ligne de tableau, icône seule, info-bulle au survol, nom accessible « action + objet » ; carte de liste sur téléphone, ⋮ seul (une action unique garde son mot dans un petit bouton). Le retour reste un chevron seul ; l'action principale reste un bouton plein. « Partout » est abandonné : l'utilisateur a dit qu'une règle ne s'applique pas de la même façon sur toutes les vues (CTL-47). Fiche : `references/fiches/C-02-actions-selon-l-endroit.md`.
 - **n° 30 Sur une fiche, l'action courante est visible, les rares sont derrière « Plus »** (CTL-48). Pour une ligne de liste, la règle du kit (une action seule, ou seulement le menu ⋮) reste.
 - **n° 71 Retirer une ligne d'une liste passe par le menu ⋮ de la ligne**, pas par un bouton sur chaque ligne (ECR-25).
 - **n° 74 Un bouton grisé dit pourquoi**, dans une info-bulle (le bouton reste focalisable). Sur téléphone, où l'info-bulle ne s'affiche pas, la raison s'écrit près du bouton (ECR-22).
@@ -49,20 +49,20 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 - **n° 79 Partager : « Copier le lien » est le bouton principal** (ECR-19).
 
 ### Retirer et supprimer
-Lecture proposée des choix 68, 69 et 70, à confirmer par l'utilisateur.
+Lecture des choix 68, 69, 70 et 80, confirmée par l'utilisateur le 2026-12-20 (D735, question 14 ; décision de l'utilisateur, projet Syndeo). Fiche : `references/fiches/C-03-vocabulaire-et-confirmation.md`.
 - **n° 68 Une action réversible se fait tout de suite**, avec « Annuler » pendant 5 s ; ce qu'on retire doit vraiment pouvoir revenir. Une action irréversible ou financière garde une confirmation (ACT-01).
-- **n° 70 Les boutons d'une confirmation disent ce qui arrive**, en miroir : « Garder la clé » / « Retirer la clé ». Ce choix va contre Apple RET-10 (« Annuler ») : il a été fait en le sachant (MSG-12).
+- **n° 70 Les boutons d'une confirmation disent ce qui arrive**, en miroir : « Garder la clé » / « Retirer la clé », le focus sur le bouton qui garde (n° 80). Ce choix va contre Apple RET-10 (« Annuler ») : il a été fait en le sachant (MSG-12). Les verbes : « Retirer » ôte de la liste, « Supprimer » détruit, « Détruire » ne sert que pour un document (D735).
 - Voir n° 69 : l'appui maintenu (composant du kit, `../ui-kit/DESIGN.md`) remplace la confirmation quand on retire souvent la même sorte d'élément.
 
 ### Téléphone
-- **n° 67 L'action principale d'un écran est en bas, pleine largeur**, au-dessus de la barre du bas (MOB-05).
+- **n° 67 L'action principale d'un écran est en bas, pleine largeur**, au-dessus de la barre du bas (MOB-05) ; pas d'action en haut à droite de la page sur téléphone (D737 E).
 - **n° 64 Les onglets d'une page deviennent un contrôle segmenté** jusqu'à cinq ; au-delà, une feuille du bas (NAV-37).
 
 ### Recherche et saisie
 - **n° 37 Le texte indicatif d'une recherche dit ce qu'elle couvre** (par exemple « Factures, personnes, fichiers »), pas « Rechercher » (NAV-10).
 - **n° 46 Une recherche qui charge garde les anciens résultats**, montre un fin trait sous le champ et remplace les lignes une à une ; pas de roue qui tourne (NAV-22).
 - **n° 72 À l'arrivée sur une étape, le curseur est dans le premier champ** ; l'étape s'annonce autrement (titre de la page, région annoncée) (ECR-01).
-- **n° 76 Ligne d'aide d'un champ en gris pâle, avec le raccourci** (« Entrée pour envoyer », sur ordinateur seulement). **À trancher** : le gris du rendu (environ 2,1:1) est sous le contraste de 4,5:1 qu'un projet peut exiger pour tout texte ; tant que ce n'est pas tranché, le contraste écrit dans le `DESIGN.md` du projet s'applique (ECR-03).
+- **n° 76 Ligne d'aide d'un champ en gris pâle, avec le raccourci** (« Entrée pour envoyer », sur ordinateur seulement). **Tranché** (D736, question 11 ; D737 B et C ; décision de l'utilisateur, projet Syndeo) : pas le gris pâle du rendu (environ 2,1:1), qui est sous les 4,5:1 exigés pour tout texte ; la ligne d'aide prend le gris de texte secondaire unique, `on-surface-subtle` (`#6b6a66`, 4,7:1), et `neutral-200` (6,5:1) sur le verre sombre (ECR-03).
 
 ### Tableaux et graphiques
 - **n° 54 Colonne de montants : le symbole dans l'en-tête** (« Montant (€) »), les cellules n'ont que les chiffres (DON-15).
@@ -75,7 +75,14 @@ Lecture proposée des choix 68, 69 et 70, à confirmer par l'utilisateur.
 
 ## Règles détaillées
 
-`references/regles-detaillees.md` : 100 règles d'écran de plus, tirées des mêmes vidéos, qui ne contredisent aucun choix (rangées le 2026-12-20), par thème : espacement, texte, couleur, boutons, formulaires, actions, navigation, messages, attente, données, téléphone, accessibilité, honnêteté, écrans types (connexion, accueil, réglages, factures, messages). **À lire avant de concevoir ou de relire un écran** : la section de chaque thème que l'écran touche (un formulaire : SAI, CTL, ACT ; une liste : DON, NAV, MOB ; un écran d'attente : ATT, MSG), et la même section dans « Règles d'interface détaillées » de `../ui-kit/DESIGN.md` pour les composants. Un constat cite l'identifiant (« SAI-14 »). Celles marquées « À trancher » ne s'appliquent pas avant le choix de l'utilisateur.
+`references/regles-detaillees.md` : 104 règles d'écran de plus, tirées des mêmes vidéos, qui ne contredisent aucun choix (rangées le 2026-12-20), par thème : espacement, texte, couleur, boutons, formulaires, actions, navigation, messages, attente, données, téléphone, accessibilité, honnêteté, écrans types (connexion, accueil, réglages, factures, messages). **À lire avant de concevoir ou de relire un écran** : la section de chaque thème que l'écran touche (un formulaire : SAI, CTL, ACT ; une liste : DON, NAV, MOB ; un écran d'attente : ATT, MSG), et la même section dans « Règles d'interface détaillées » de `../ui-kit/DESIGN.md` pour les composants. Un constat cite l'identifiant (« SAI-14 »). Celles marquées « À trancher » ne s'appliquent pas avant le choix de l'utilisateur.
+
+## Fiches d'éléments
+
+Une fiche décrit un élément (bouton, état, tableau, tête de page…) : une seule représentation par rôle et, pour chaque endroit (tête de page grand écran, tête de page téléphone, ligne de tableau, carte de liste, dialogue, formulaire), ce qu'elle devient.
+- **Où** : fiches `C-xx` de ce skill, `references/fiches/` (règles d'écran sans composant unique : mise en page, actions selon l'endroit, vocabulaire, messages, formulaires, couleur d'état, listes, navigation) ; fiches `K-xx` du ui-kit, `docs/fiches/` du dépôt `../ui-kit` (aspect d'un composant) ; fiches `S-xx` d'un projet, `docs/maquettes/fiches/` ou équivalent (assemblages propres au projet). Chaque dossier a un `LISEZ-MOI.md`.
+- **Ordre de lecture avant de concevoir ou de relire un écran** : la fiche du projet, puis la fiche C, puis la fiche K. Une règle vit dans une seule fiche ; les autres y renvoient.
+- **Règle D734** (2026-12-20 ; décision de l'utilisateur, projet Syndeo) : un choix de l'utilisateur ne change que par un nouveau choix de sa part, sur des rendus A et B. Le designer ne tranche que ce que l'utilisateur n'a pas tranché. Une source qui contredit un choix daté est « en retard » et se corrige ; on ne remplace jamais le choix.
 
 ## Ce qui n'est pas ici
 - Règles détaillées des composants (205, mêmes vidéos) : `../ui-kit/DESIGN.md`, section « Règles d'interface détaillées ».

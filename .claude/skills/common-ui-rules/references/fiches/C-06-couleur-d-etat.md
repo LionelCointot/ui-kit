@@ -1,0 +1,45 @@
+# C-06 · Couleur d'état : une règle, partout
+
+**Rôle** : un même état porte la même couleur, le même mot et la même icône sur tous les écrans, dans toutes les mises en page et variantes (D581). Pas de vert : tout ce qui est en ordre reste gris, la réussite aussi (D736, question 12).
+
+**Aspect** : point, pastille, icône et mot : fiche `K-02` ; étiquette et marque : `K-17`. Cette fiche dit quelle teinte pour quel état et où l'écrire.
+
+## Les teintes (D581, confirmée le 2026-12-20 contre le n° 48)
+| Rôle | Pour |
+|---|---|
+| `neutral` (gris) | Tout ce qui est en ordre : fait, payé, résolu, lu, brouillon, réussi. Aucun vert. |
+| `warning` (orange) | À surveiller, à échoir, à revoir. |
+| `error` (rouge) | Échu, en retard, refusé, bloquant. |
+| `info` | En attente d'un tiers. |
+Toujours un mot, et une icône ou un point : jamais la couleur seule.
+
+## Selon l'endroit
+| Endroit | Représentation |
+|---|---|
+| Ligne de liste ou de tableau, grand écran | Petit point coloré et mot, sans fond (n° 50). En attendant le point dans le kit : icône et mot. |
+| Carte de liste, téléphone | Même forme ; le titre à gauche, l'état à droite (D727). |
+| Tête de fiche | L'état est sous le titre (D735, question 22). |
+| Échu et retard | **Seul cas de pastille** (`lc-badge`, rouge, petite : 20 à 22 px, texte de 12 px, ronde) (n° 88, 49 ; D736 question 5). |
+| Délai | « Avant le … » ou « échu depuis … », texte avec icône ; rouge seulement si échu. |
+| « Expire bientôt » | Texte avec icône, sans pastille (D735, question 6). |
+| Toast, bandeau | Icône (coche grise pour la réussite) ; voir `C-04`. |
+| Carte de chiffre | Neutre ; son libellé porte l'état. Seule la carte du solde d'un copropriétaire prend la couleur pleine de son état (D582, qui l'emporte sur le n° 23). |
+
+## Autres règles
+- **Même état, même mot, même icône** : un tableau unique des libellés d'état métier, dans la fiche du projet.
+- **Une icône ne sert qu'à un état** ; un verbe sur une pastille ressemble à un bouton, on nomme l'état (MSG-21).
+- **Étiquette de catégorie** (non-état) : texte gris sur fond `surface-sunken`, sans bleu ; les marques « exemple », « proposé », « simulé » sont un seul composant (D735, question 21).
+- **Verdict d'un total** : icône et mot, gris ou rouge, sans fond (D735, question 21).
+- Un fait se dit une fois par écran : pas de pastille quand le libellé de la colonne dit déjà l'état.
+- **Compteur du menu** : texte discret pour « combien » ; rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » (n° 47, 82).
+
+## Source
+D581, D582 (2026-12-14) ; choix n° 47, 49, 50, 82, 88 (2026-12-20) ; D735 (questions 6, 21, 22), D736 (questions 5, 12) (décisions de l'utilisateur, projet Syndeo). Le n° 48 d'origine (quatre teintes dont le vert) est remplacé : D581 l'emporte.
+
+## Code à aligner
+Inventaire des contenus (non revérifié) : 6 teintes dans le code, dont un vert sur environ 30 libellés et un violet sur 3 ; 6 façons d'écrire l'état d'une ligne, 0 point ; 162 pastilles à revoir (130 moyennes, 32 petites) ; 75 toasts verts ; 14 libellés incohérents ; fonds verts sur les verdicts de total. Le point d'état manque au kit.
+
+## Questions ouvertes
+Aucune ici. Le vert de présence en ligne (anneau d'avatar, n° 61) n'est pas un état métier : voir `K-17`.
+
+Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).
