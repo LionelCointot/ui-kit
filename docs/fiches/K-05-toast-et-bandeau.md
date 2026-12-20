@@ -25,7 +25,7 @@
 | Ligne de tableau, carte de liste | l'effet d'une action de ligne s'annonce par un toast (à confirmer) |
 | Dialogue, feuille | échec : `lc-alert` `error` dans le dialogue ; réussite : il se ferme, toast (à confirmer) |
 | Formulaire | erreur sous le champ ; échec global : bandeau `error` en tête (à confirmer) |
-| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 480 px, en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (comportement du code, à confirmer : `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**) |
+| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 480 px, en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (comportement du code, à confirmer : `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**, liste unique dans `regles-hors-fiche.md`) |
 
 **États** : minuterie arrêtée au survol et au focus ; refermable (MSG-07) ; glissement pour fermer : absent.
 

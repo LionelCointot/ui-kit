@@ -6,7 +6,7 @@
 
 **Une seule façon** (comportement du code, sauf mention)
 - **L'application tient l'étape** : le composant ne connaît ni le routeur ni la validation et ne change jamais lui-même l'étape ; l'application met `steps` à jour (`stepper.component.ts:58-59`).
-- Liste ordonnée native (`nav` > `ol`), étape en cours `aria-current="step"` ; une étape faite est un bouton (`stepSelect`) tant que `linear` est vrai ; une étape en erreur ajoute « (à corriger) » à son nom, une étape facultative la mention « Facultative » (`labels.ts:723-727`).
+- Liste ordonnée native (`nav` > `ol`), étape en cours `aria-current="step"` ; une étape faite est un bouton (`stepSelect`) tant que `linear` est vrai ; une étape en erreur ajoute « (à corriger) » à son nom, une étape facultative la mention « Facultative » (`packages/angular/src/lib/core/labels.ts:723-727`).
 - **Progression d'une seule façon** (SAI-31, porteuse : C-05) : le kit en offre deux formes, `default` (pastilles reliées par une piste) et `rail` (« fil » avec réponse et détail par étape) ; laquelle sert à quel parcours : **(à confirmer)**, aucun choix de l'utilisateur ne le dit.
 - **Téléphone** : avec `compact="auto"`, sous le seuil téléphone (K-18) les libellés sont masqués et « Étape n sur N : nom » s'affiche sous la piste ; en `rail`, la liste se replie en « Étape n sur N », une barre de segments et « Voir vos réponses » (comportement du code).
 - **Découper en étapes** (SAI-30, SAI-32), **valider dans l'étape** (SAI-33), **garder l'état au retour** (SAI-34, le composant ne garde rien : c'est l'application) : porteuse C-05 ; cette fiche n'en recopie ni le seuil ni le texte.

@@ -5,7 +5,7 @@
 **Composant du kit** : `lc-icon` (`name` requis, `size`, `label`) ; un seul jeu, Lucide, registre `icon/default-icons.ts` ; une icône absente s'ajoute au registre du kit (`tools/generate-icons.mjs`), jamais dans l'application.
 
 **Une seule façon**
-- Tailles (D735 q25) : **16 px** dans une ligne = `--lc-sys-icon-size-sm` (aussi l'icône d'un bouton `small`, `button.component.css:224`) ; **24 px** dans un bouton = `--lc-sys-icon-size-lg`, alors que le code donne aujourd'hui 20 px (`--lc-sys-icon-size-md`) au bouton moyen (`button.component.css:12`) : écart de code connu ; **40 px** dans un état vide : valeur écrite en dur dans le code (`empty-state.component.css:13`), aucun jeton : **jeton à ajouter au thème**. Le jeton `--lc-sys-icon-size-md` (20 px) n'a pas d'emploi dans les décisions : à trancher.
+- Tailles (D735 q25) : **16 px** dans une ligne = `--lc-sys-icon-size-sm` (aussi l'icône d'un bouton `small`, `button.component.css:224`) ; **24 px** dans un bouton = `--lc-sys-icon-size-lg`, alors que le code donne aujourd'hui 20 px (`--lc-sys-icon-size-md`) au bouton moyen (`button.component.css:12`) : écart de code connu ; **40 px** dans un état vide : valeur écrite en dur dans le code (`empty-state.component.css:13`), aucun jeton : **jeton à ajouter au thème** (liste unique dans `regles-hors-fiche.md`). Le jeton `--lc-sys-icon-size-md` (20 px) n'a pas d'emploi dans les décisions : à trancher.
 - Une action = une icône (tableau « Actions et icônes » du DESIGN.md) ; jamais deux icônes pour une même action.
 - Icône décorative à côté d'un texte : sans `label` (déjà `aria-hidden`). Icône seule : nom accessible porté par le bouton.
 - Trait selon la graisse du texte voisin : 1,5 / 1,75 / 2 (n° 9).
@@ -20,7 +20,7 @@
 | Carte de liste, téléphone | 16 à 24 px (à confirmer) |
 | Dialogue, formulaire | 16 px dans les messages ; 40 px dans un état vide |
 
-**États** : `currentColor` ; la coche de copie revient à l'icône après 2 s.
+**États** : `currentColor` ; la coche de copie revient à l'icône après la durée de K-01 (ECR-57).
 
 **Interdit** : SVG hors registre ; même icône pour deux actions sans texte ; icône seule sans nom accessible.
 

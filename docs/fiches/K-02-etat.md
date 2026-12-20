@@ -21,7 +21,7 @@
 
 **États du composant** : pas de survol ni de focus (un état n'est pas interactif) ; jamais animé (DESIGN.md « Don't » : `lc-badge [status]` change d'un coup).
 
-**Interdit** : pastille pour un simple état ; couleur seule sans mot ; vert pour « bon » (aucun jeton d'état vert) ; violet ; fond coloré derrière le point ; coins à 4 px.
+**Interdit** : pastille pour un simple état ; couleur seule sans mot ; vert pour « bon » (le jeton `success` existe dans le thème, mais la règle ne l'emploie pas pour un état : D581 « plus de vert pour « en ordre », D736 q12 pour la réussite ; décisions de l'utilisateur consignées dans le projet Syndeo) ; violet ; fond coloré derrière le point ; coins à 4 px.
 
 **Source** : n° 48 (remplacé, voir plus haut), n° 49, 50 et 88 ; D581 ; D735 q6 et q22 ; D736 q5 ; D727. Règle de couleur d'état : [C-06](../../.claude/skills/common-ui-rules/references/fiches/C-06-couleur-d-etat.md). Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 

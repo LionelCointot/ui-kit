@@ -33,7 +33,7 @@
 
 **Image cible** : à produire.
 
-**Textes** : ceux du kit (`labels.ts:728-742`) ; message d'erreur en mots qui disent comment corriger.
+**Textes** : ceux du kit (`packages/angular/src/lib/core/labels.ts:728-742`) ; message d'erreur en mots qui disent comment corriger.
 
 ## Règles portées
 

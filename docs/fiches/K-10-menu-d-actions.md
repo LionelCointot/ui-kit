@@ -8,6 +8,7 @@
 - Déclencheur : `lcButton` `flat` `neutral` `small`, `iconOnly`, icône `ellipsis-vertical`, nom accessible « Autres actions pour <objet> ».
 - Une seule action : on l'affiche seule ; plusieurs, pour une ligne ou une carte : **seulement** le menu, jamais le menu et une action côte à côte (règle du kit rappelée par le n° 30 ; aucun choix daté ne la porte : proposé, à confirmer). Sur une page, le n° 30 dit : l'action courante visible, les rares derrière « Plus » (C-02).
 - **À trancher** (D737 E) : quand la seule action d'une ligne est « Retirer », le n° 71 dit « ⋮ sur la ligne, Retirer dans le menu » ; D737 E, plus récent, dit « ligne de tableau : icône seule avec info-bulle ». Question posée à l'utilisateur ; **le n° 71 reste le choix en vigueur tant qu'elle n'est pas tranchée** (pas de réouverture silencieuse). Même question dans C-02 et C-03.
+- **À trancher** (D737 E contre n° 97 et CTL-34) : place de « Supprimer » en tête d'une page de détail. D737 E range « Supprimer » parmi les actions de page visibles, en icône avec le mot dessous (Modifier, Supprimer, ⋮ « Plus ») ; le n° 97 et CTL-34 le mettent en dernier dans le menu, en rouge (`error`). Aucune source ne dit lequel l'emporte en tête de page. Même question dans C-02 et C-03 ; K-01 y renvoie.
 - Items avec icône ; « Retirer » (réversible) et « Supprimer » (destructif) dans le menu ; « Supprimer » en dernier après un `lc-divider`, `destructive`, en rouge (`error`) (n° 97).
 - Ouverture : fondu et saut à rebond (n° 27) ; Échap ferme un seul niveau ; une lettre saute à l'action (CTL-36).
 

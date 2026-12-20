@@ -4,24 +4,24 @@
 
 **Composants du kit**
 - `LcDialogService.open(composant, { size, placement, role })` et `<lc-dialog title hideClose>` : titre, contenu, pied `[lcDialogActions]` (`overlay/src/dialog/dialog.service.ts:18,57`). Tailles `small` | `medium` | `large` | `fullscreen` ; **une fenêtre est petite par défaut** (D735 q24) ; écart de code connu : le composant prend `medium` sans réglage, donc l'application règle `small` (ligne dans `regles-hors-fiche.md`).
-- `LcDialogService.confirm({ title, message, confirmLabel, cancelLabel, destructive })` : `role="alertdialog"`, taille `small`, pas de croix, bouton de gauche `outline` `neutral`, bouton de droite `solid` (`error` si `destructive`) (`confirm-dialog.component.ts:15-16`).
-- `lc-sheet` (`open`, `title`, `closeLabel`, `closeText`, `fullHeight`) : feuille du bas sur téléphone, carte centrée au-dessus de 768 px (`sheet.component.ts:5-6`). Un dialogue ouvert sur téléphone devient une feuille.
+- `LcDialogService.confirm({ title, message, confirmLabel, cancelLabel, destructive })` : `role="alertdialog"`, taille `small`, pas de croix, bouton de gauche `outline` `neutral`, bouton de droite `solid` (`error` si `destructive`) (`confirm-dialog.component.ts:15-16`). Comportement du code : ni la place des boutons (garde à gauche, confirmation à droite) ni le rouge du bouton de confirmation ne sont portés par un choix daté de l'utilisateur : **(proposé, à confirmer)** ; ACT-06 (place du bouton destructeur) reste **à trancher**.
+- `lc-sheet` (`open`, `title`, `closeLabel`, `closeText`, `fullHeight`) : feuille du bas sur téléphone, carte centrée au-dessus du seuil de mise en page (valeur : K-18 ; `sheet.component.ts:5-6`). Un dialogue ouvert sur téléphone devient une feuille.
 - `[lcDialogInitialFocus]` : pose le focus initial sur un élément choisi.
 
 **Une seule façon de confirmer** (D735 q14 ; le n° 80 est porté ici ; les n° 68 et 70, mots et délai, sont portés par [C-03](../../.claude/skills/common-ui-rules/references/fiches/C-03-vocabulaire-et-confirmation.md))
 - Action qu'on peut défaire : pas de fenêtre, exécution immédiate, toast « Annuler » (n° 68, C-03 ; durée : K-05).
 - Sinon : deux verbes en miroir (n° 70, C-03) : `cancelLabel` = le bouton qui garde, `confirmLabel` = le verbe de l'action. Focus clavier sur le bouton qui garde ; Échap = garder. Jamais « OK », « Oui », « Confirmer ».
-- « Annuler » reste le mot d'un dialogue de saisie (abandonner), pas d'une confirmation.
-- Rouge (`error`) seulement sur le bouton de confirmation d'une action destructive.
+- « Annuler » reste le mot d'un dialogue de saisie (abandonner), pas d'une confirmation. Ce que disent les sources : le n° 80 (« le clavier démarre sur « Annuler » », texte du kit) et le n° 70 (verbes en miroir) ont été lus ensemble ; D735 q14 (décision de l'utilisateur, consignée dans le projet Syndeo) confirme cette lecture : verbes en miroir, focus sur le bouton qui garde. Aucune source ne se contredit sur ce point ; l'exemple « Annuler » du n° 80 vaut pour une saisie.
+- Rouge (`error`) seulement sur le bouton de confirmation d'une action destructive **(proposé, à confirmer : aucun choix ni aucune décision ne le dit ; le n° 97 vise l'item « Supprimer » d'un menu, pas ce bouton)**.
 
 **Selon l'endroit** (règles d'écran : [C-02](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), [C-03](../../.claude/skills/common-ui-rules/references/fiches/C-03-vocabulaire-et-confirmation.md))
 
 | Endroit | Représentation |
 |---|---|
 | Tête de page, grand écran | l'action destructive ouvre la confirmation, dialogue centré `small` |
-| Tête de page, téléphone | la confirmation devient une feuille du bas, boutons pleine largeur (à confirmer ; comportement du code : un dialogue devient une feuille sous 768 px, `sheet.component.ts:5-6`) |
+| Tête de page, téléphone | la confirmation devient une feuille du bas, boutons pleine largeur (à confirmer ; comportement du code : un dialogue devient une feuille sous le seuil de mise en page de K-18, `sheet.component.ts:5-6`) |
 | Ligne de tableau | l'item « Supprimer » du menu ⋮ (K-10) ouvre la confirmation ; « Retirer » (réversible) n'en ouvre pas (D735 q14) |
-| Carte de liste, téléphone | idem, feuille du bas (à confirmer ; comportement du code : feuille sous 768 px) |
+| Carte de liste, téléphone | idem, feuille du bas (à confirmer ; comportement du code : feuille sous le seuil de mise en page de K-18) |
 | Dialogue, feuille | jamais deux empilés (MSG-04) : une feuille ouverte depuis une feuille **remplace** son contenu, avec une flèche de retour (n° 65) ; Échap ferme un seul niveau |
 | Formulaire | feuille pour modifier en gardant la page, dialogue pour un arrêt, page pour un parcours (D735 q24) |
 

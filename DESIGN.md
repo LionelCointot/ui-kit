@@ -162,7 +162,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 
 ### Named Rules
 **La règle du seul accent.** Le bleu d'action couvre moins de 10 % de l'écran ; une couleur de statut ne sert jamais de couleur de série de graphique.
-**La règle du rouge.** Le rouge (`error`) signale un échec ou le bouton de confirmation d'une action destructive à fort impact, jamais une simple option ni un bouton déclencheur. Seule exception, l'élément `destructive` d'un menu (« Supprimer ») s'écrit en rouge, pour qu'on le repère avant de cliquer (choix de l'utilisateur du 2026-12-20, le code le fait déjà : `menu-item.component.css:34-36`).
+**La règle du rouge.** Le rouge (`error`) signale un échec ou le bouton de confirmation d'une action destructive à fort impact (proposé, à confirmer : aucun choix ni aucune décision de l'utilisateur ne dit que ce bouton est rouge ; le n° 97 ne vise que l'élément d'un menu), jamais une simple option ni un bouton déclencheur. Seule exception, l'élément `destructive` d'un menu (« Supprimer ») s'écrit en rouge, pour qu'on le repère avant de cliquer (choix de l'utilisateur du 2026-12-20, le code le fait déjà : `menu-item.component.css:34-36`).
 
 ## Typography
 
@@ -238,7 +238,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 
 ### Don't:
 - **Don't** utiliser deux icônes pour la même action, ni la même icône pour deux actions sans texte visible.
-- **Don't** utiliser `themeColor="error"` ailleurs que sur le bouton de confirmation d'une action à fort impact, ni un second accent, un dégradé, une ombre décorative (hors thème qui déclare une matière).
+- **Don't** utiliser `themeColor="error"` ailleurs que sur le bouton de confirmation d'une action à fort impact (proposé, à confirmer), ni un second accent, un dégradé, une ombre décorative (hors thème qui déclare une matière).
 - **Don't** laisser un bouton icône sans nom accessible ; un bouton désactivé sans raison lisible.
 - **Don't** écrire de couleur, taille ou durée en dur ; ne pas utiliser `innerHTML` pour des contenus non fiables.
 - **Don't** écrire de durée ni de courbe de mouvement en dur : elles viennent des rôles `--lc-sys-duration-*` et `--lc-sys-easing-*`. Le mouvement n'ajoute jamais d'information, il montre d'où vient et où va un élément ; avec `prefers-reduced-motion`, aucune animation aujourd'hui (décision n° 43 du 2026-12-20 : un fondu de 200 ms, sans glissement).
@@ -309,7 +309,7 @@ En cas de doute, confirmer. Une action qu'on peut défaire s'exécute tout de su
 ### Règles de placement des actions destructives
 
 1. **Fort impact : jamais seule sans confirmation.** Supprimer un enregistrement, rétablir plusieurs réglages, importer en remplaçant, arrêter une tâche qui perd du travail passent par `LcDialogService.confirm({ destructive: true })`. Faible impact : aucune fenêtre (voir ci-dessus).
-2. **Jamais l'action principale.** Le déclencheur est `flat` ou `outline` en `neutral`, jamais `solid`, jamais `error`. Le rouge n'apparaît que sur le bouton de confirmation et sur l'élément `destructive` d'un menu (voir « La règle du rouge »).
+2. **Jamais l'action principale.** Le déclencheur est `flat` ou `outline` en `neutral`, jamais `solid`, jamais `error`. Le rouge n'apparaît que sur le bouton de confirmation (proposé, à confirmer) et sur l'élément `destructive` d'un menu (voir « La règle du rouge »).
 3. **Dernière position, séparée.** Dans une ligne ou un en-tête de carte : une action seule s'affiche seule ; plusieurs, le menu ⋮ seulement, « Supprimer » en dernier. Dans un pied de dialogue : le bouton qui garde (« Annuler » pour une saisie) à gauche, confirmation à droite. Dans un menu : `lcMenuItem destructive` en dernier, après un `lc-divider`.
 4. **Focus initial sur l'option sûre.** Le dialogue de confirmation s'ouvre avec le focus sur le bouton qui garde (« Annuler » quand les verbes ne sont pas en miroir ; à coder : décision n° 80 du 2026-12-20) (ordre des boutons, croix masquée) ; un dialogue personnalisé reproduit cet ordre. Échap annule.
 5. **Message qui dit quoi.** Titre « Supprimer <objet> » ; texte « Supprimer « <nom> » ? Cette action est définitive. » (ou ce qui est récupérable, ou ce qui est perdu : « Revenir au mode simple remet 3 réglages avancés à leur valeur de départ. ») ; bouton = le verbe de l'action, jamais « OK », « Oui » ni « Confirmer ».
@@ -422,6 +422,7 @@ Une fiche par élément, une seule façon par rôle, avec le tableau « Selon l'
 - [Coque d'application](docs/fiches/K-18-coque-d-application.md) : menu, en-tête, barre du bas ; barre d'icônes sur tablette.
 - [Étapes d'un parcours](docs/fiches/K-19-etapes.md) : `lc-stepper` ; l'application tient l'étape, une seule forme de progression ; usage dans C-05.
 - [Envoi de fichier](docs/fiches/K-20-envoi-de-fichier.md) : `lc-file-upload` ; progression honnête, « Réessayer » sur la ligne, un fichier par ligne.
+- [Info-bulle](docs/fiches/K-21-info-bulle.md) : `lcTooltip` ; un indice d'une phrase, absent au toucher ; jeton de couleur à ajouter au thème.
 
 ## Règles d'interface détaillées (relevées le 2026-12-19, rangées le 2026-12-20)
 

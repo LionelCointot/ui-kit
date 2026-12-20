@@ -6,7 +6,7 @@
 
 **Une seule façon**
 - `lc-kpi-card` neutre, une seule taille de valeur ; chiffres **tabulaires** (D735 q20).
-- Au plus une carte de chiffre pleine (`solid`) par page ; l'application choisit laquelle, les autres sont neutres : **généralisation de D582 (proposé, à confirmer)** ; D582 et D735 q20 ne portent que la carte du solde d'un copropriétaire (décisions de l'utilisateur consignées dans le projet Syndeo). Exemple d'application : n° 59 (une tuile au fond plein).
+- Au plus une carte de chiffre pleine (`solid`) par page ; l'application choisit laquelle, les autres sont neutres : **généralisation de D582 (proposé, à confirmer)** ; D582 et D735 q20 ne portent que la carte de chiffre pleine d'une application (décisions de l'utilisateur consignées dans le projet Syndeo). Exemple d'application : n° 59 (une tuile au fond plein).
 - Grille unique : cases de 12 rem au moins, écart 16 px (D735 q20).
 - Chiffre qui mène au détail : `lcKpiCardLink`.
 - Un montant tient sur une ligne ; le signe ne passe jamais seul à la ligne (MOB-11).
@@ -24,7 +24,7 @@
 
 **Interdit** : chiffres proportionnels ; plus d'une carte pleine par page (généralisation de D582, proposé, à confirmer) ; couleur de l'état sans mot ; une tuile d'icône colorée à côté de chaque chiffre : le chiffre est le héros (DON-28).
 
-**Source** : D582 et D735 q20 (carte du solde d'un copropriétaire) ; exemple d'application : n° 59 ; MOB-11, MOB-12 ; DON-28. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+**Source** : D582 et D735 q20 (carte de chiffre pleine, exemple d'application) ; exemple d'application : n° 59 ; MOB-11, MOB-12 ; DON-28. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 
 **Image cible** : à produire.
 

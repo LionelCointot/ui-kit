@@ -14,8 +14,8 @@ PERDUES = {'COU-07','COU-08','COU-18','CTL-44','CTL-45','MVT-10','DON-28','MSG-0
 CITEES = 'ACT-05 ACT-24 ATT-01 ATT-02 ATT-03 COU-03 COU-04 COU-05 COU-11 COU-12 COU-17 COU-19 CTL-11 CTL-12 CTL-26 CTL-41 CTL-42 DON-02 DON-03 DON-09 DON-11 DON-31 DON-43 ECR-28 ECR-52 ECR-60 ECR-72 ESP-01 ESP-05 ESP-06 ESP-08 ESP-09 ESP-14 FRM-02 FRM-05 FRM-06 FRM-07 FRM-08 FRM-17 FRM-22 MOB-20 MSG-02 MVT-03 MVT-04 MVT-06 NAV-14 NAV-34 NAV-38 SAI-05 SAI-07 SAI-13 SAI-17 SAI-35 TYP-01 TYP-04'.split()
 voulus = regles | set(CITEES) & {'COU-05','ESP-05','MVT-06'} | PERDUES | {f'n° {n}' for n in CHOIX}
 FICHES = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ICI, 'K-*.md')))
-print(f'fiches K : {len(FICHES)} (K-19-etapes.md et K-20-envoi-de-fichier.md attendues)')
-if 'K-19-etapes.md' not in FICHES or 'K-20-envoi-de-fichier.md' not in FICHES: print('fiche absente'); sys.exit(1)
+print(f'fiches K : {len(FICHES)} (K-19-etapes.md, K-20-envoi-de-fichier.md et K-21-info-bulle.md attendues)')
+if any(f not in FICHES for f in ('K-19-etapes.md', 'K-20-envoi-de-fichier.md', 'K-21-info-bulle.md')): print('fiche absente'); sys.exit(1)
 vus, ou = {}, {}
 for p in sorted(glob.glob(os.path.join(ICI, 'K-*.md')) + [os.path.join(ICI, 'regles-hors-fiche.md')]):
     nom = os.path.basename(p)

@@ -23,7 +23,7 @@
 | Dialogue, feuille | même tableau, sans cartes tant que la largeur le permet (à confirmer) |
 | Formulaire | saisie en grille `lc-table` `cards` : sous 50 rem, chaque ligne devient une carte repliable (comportement du code) |
 
-**États** : chargement : squelette à la forme des lignes, après 300 ms (n° 44, 45) · vide et erreur : K-13 · survol éclairé · focus à l'intérieur de la ligne (n° 100).
+**États** : chargement : squelette à la forme des lignes, avec le délai du squelette de K-13 (n° 44, 45) · vide et erreur : K-13 · survol éclairé · focus à l'intérieur de la ligne (n° 100).
 
 **Interdit** : filets verticaux, zébrures ; bouton « Ouvrir » à côté du titre ; double flèche de tri ; entonnoir de filtre au bureau (D727) ; trois densités.
 
@@ -31,7 +31,7 @@
 
 **Image cible** : à produire.
 
-**Textes** : « Filtres (N) » (`labels.ts:355`) ; recherche : « Rechercher <objet> ».
+**Textes** : « Filtres (N) » (`packages/angular/src/lib/core/labels.ts:355`) ; recherche : « Rechercher <objet> ».
 
 
 ## Règles portées

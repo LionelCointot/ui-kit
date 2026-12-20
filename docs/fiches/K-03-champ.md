@@ -8,7 +8,7 @@
 - Libellé **au-dessus** du champ, à 8 px (n° 16) ; 24 px entre deux champs ; une colonne.
 - Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`, coins : jeton de rayon du thème (champ et bouton), valeur choisie par le projet (exemple d'application : choix n° 1, décision de l'utilisateur consignée dans le projet Syndeo).
 - Obligatoire : l'astérisque du kit (`required`) ; facultatif : rien (D735 q24).
-- Aide : `hint` du kit, en `on-surface-subtle` (4,7:1 ; un seul gris de texte secondaire, D737 C) ; sur le verre sombre, `--lc-ref-color-neutral-200` (6,5:1, D737 B ; c'est un jeton de référence, il n'y a pas de jeton de rôle pour la ligne d'aide du verre sombre : **jeton à ajouter au thème**).
+- Aide : `hint` du kit, en `on-surface-subtle` (4,7:1 ; un seul gris de texte secondaire, D737 C) ; sur le verre sombre, `--lc-ref-color-neutral-200` (6,5:1, D737 B ; c'est un jeton de référence, il n'y a pas de jeton de rôle pour la ligne d'aide du verre sombre : **jeton à ajouter au thème**, liste unique dans `regles-hors-fiche.md`).
 - Erreur : sous le champ, icône + mot + couleur (SAI-15), place réservée pour que le bouton suivant ne bouge pas (n° 34), vérifiée à la sortie du champ puis à chaque frappe (n° 33). À l'envoi, le focus va au premier champ en erreur, sans résumé en haut (D735 q24, SAI-18).
 
 **Selon l'endroit**
@@ -63,7 +63,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **SAI-12** : Le masque est pour l'œil, la valeur pour le code : afficher formaté, stocker brut.
 - **SAI-14** : Styler l'erreur avec :user-invalid (après interaction seulement) et l'état d'une carte avec :has(:checked) : l'état vient du navigateur, pas d'un drapeau JavaScript.
 - **SAI-15** : Une erreur de champ tient en trois signes ensemble : couleur, icône, message dessous.
-- **SAI-16** : Un champ juste le dit dans le champ (coche verte, aucun jeton d'état vert, avec le texte), pas par un toast. [coche grise (`neutral`), pas de verte : D581, D736 q12]
+- **SAI-16** : Un champ juste le dit dans le champ (coche verte (le jeton `success` existe, la règle ne l'emploie pas pour un état), avec le texte), pas par un toast. [coche grise (`neutral`), pas de verte : D581, D736 q12]
 - **SAI-18** : À l'envoi d'un formulaire invalide, un résumé en haut liste les champs en erreur, chacun avec un lien vers son champ. [tranché : le focus va au premier champ en erreur, pas de résumé en haut (D735 q24)]
 - **SAI-21** : À la création d'un mot de passe, la liste des exigences est visible pendant la frappe, chacune cochée en direct ; jamais des règles révélées après l'envoi.
 - **SAI-22** : La jauge de force d'un mot de passe encourage (« presque ») plutôt qu'une barre rouge (`error`) « faible ».
@@ -73,7 +73,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **SAI-26** : Un chiffre tapé passe à la case suivante ; retour arrière sur une case vide revient à la précédente.
 - **SAI-27** : Un code à cases est une seule valeur répartie sur ses cases, pas six champs à état séparé.
 - **SAI-28** : « Renvoyer le code » reste inactif derrière un compte à rebours de 30 s.
-- **SAI-29** : Code faux : secousse (650 ms, n° 41 ; avec mouvement réduit, fondu de 200 ms sans glissement, n° 43), cases vidées, focus sur la première ; code juste : cases verrouillées en vert (aucun jeton d'état vert). Jamais d'échec silencieux. [à confirmer : extension de D581 au composant de code, coche grise `neutral`]
+- **SAI-29** : Code faux : secousse (650 ms, n° 41 ; avec mouvement réduit, fondu de 200 ms sans glissement, n° 43), cases vidées, focus sur la première ; code juste : cases verrouillées en vert (le jeton `success` existe dans le thème, mais D581 et D736 q12 écartent le vert pour un état : voir le crochet). Jamais d'échec silencieux. [à confirmer : extension de D581 au composant de code, coche grise `neutral`]
 - **SAI-36** : La zone de message grandit vers le haut jusqu'à 5 lignes puis défile, barre d'outils en place ; Entrée envoie sur ordinateur (n° 76), Maj + Entrée va à la ligne ; les pièces jointes s'affichent en aperçu au-dessus du texte.
 - **SAI-37** : Un fichier déposé dans la zone de message s'ajoute sur place, sans fenêtre.
 - **NAV-12** : Une recherche répond pendant la frappe après 150 à 200 ms de silence, et met en évidence les lettres trouvées.
