@@ -19,7 +19,7 @@
 | Tête de page, grand écran | barre d'outils `[lcPageToolbar]` : recherche, « Filtres » ; tableau dessous (à confirmer) |
 | Tête de page, téléphone | idem ; pastilles de filtre sur **une rangée qui défile**, bord estompé (n° 28) |
 | Ligne de tableau | actions : K-01 (icône seule + info-bulle) ou K-10 (⋮) (D737 E) |
-| Carte de liste, téléphone | une carte par ligne : titre à gauche, état à droite, montant en haut à droite, le reste dessous ; ⋮ seul (MOB-08 à MOB-13, D727) |
+| Carte de liste, téléphone | une carte par ligne : titre à gauche, état à droite, montant en haut à droite, le reste dessous ; ⋮ seul (MOB-08 à MOB-13, D727). Le tri devient un contrôle ; un appui sur une ligne la déplie sur place ou ouvre une feuille, jamais une nouvelle page pour un simple coup d'œil (MOB-14, règle portée par C-07 ; **forme du contrôle de tri : à confirmer**, aucune source ne la décrit) |
 | Dialogue, feuille | même tableau, sans cartes tant que la largeur le permet (à confirmer) |
 | Formulaire | saisie en grille `lc-table` `cards` : sous 50 rem, chaque ligne devient une carte repliable (comportement du code) |
 
@@ -54,12 +54,12 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ACT-26** : Les gestes de glissement sont invisibles : au premier lancement, la première ligne s'entrouvre puis se referme pour les montrer. [à trancher]
 - **ATT-06** : Un élément nouveau, pas encore confirmé par le serveur, s'affiche « en attente » à 60 % d'opacité, puis passe en plein à la confirmation.
 - **MOB-07** : Tirer pour actualiser ne se déclenche qu'au-delà d'un seuil, avec une résistance ; un petit retour haptique au seuil est un plus (la vibration n'existe pas partout sur le web) ; la liste reste utilisable pendant le rechargement.
-- **MOB-08** : Sous le seuil téléphone du projet (la vidéo dit environ 640 px), chaque ligne de tableau devient une carte (ou seules les colonnes clés restent).
+- **MOB-08** : Sous le seuil téléphone (la vidéo dit environ 640 px ; **cède au seuil unique de K-18**, 768 px), chaque ligne de tableau devient une carte (ou seules les colonnes clés restent).
 - **MOB-09** : Ne pas rétrécir le tableau, le restructurer : garder les colonnes par usage (identité, valeur, état) ; l'identifiant passe en premier.
 - **MOB-10** : En carte, deux lignes : le nom à gauche et la valeur ou le montant à droite ; l'état et l'échéance dessous. Pas de défilement horizontal.
 - **MOB-12** : Le montant est toujours au même endroit (en haut à droite de la carte) et en chiffres tabulaires : une liste de cartes reste une colonne de nombres.
 - **MOB-13** : En carte, sans en-tête de colonne, libeller ce qui est ambigu (« Échéance 4 mars ») ; un montant n'a pas besoin de libellé.
-- **MOB-15** : Le point de rupture appartient au tableau, pas à l'écran (requête de conteneur) : le même tableau dans un panneau latéral passe aussi en cartes.
+- **MOB-15** : Le point de rupture appartient au tableau, pas à l'écran (requête de conteneur) : le même tableau dans un panneau latéral passe aussi en cartes. La valeur du seuil n'est pas ici : **elle cède au seuil unique de K-18** ; seul le principe (le tableau juge sa propre largeur) reste. Écart de code connu : `lc-table` coupe aujourd'hui à 50 rem de conteneur (`table/table-cards.css:2-5`).
 - **DON-01** : Tableau : filets horizontaux seulement, pas de filets verticaux ni de lignes zébrées ; la ligne survolée est éclairée. Zébrage seulement pour des lignes très larges.
 - **DON-04** : La densité (lignes serrées) vaut pour les tableaux et les listes, jamais pour les formulaires : aucun réglage de densité sur les champs.
 - **DON-05** : Le choix de densité est gardé par utilisateur et par vue. [sans objet : une seule hauteur de ligne, D736 q4]

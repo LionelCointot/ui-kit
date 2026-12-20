@@ -23,6 +23,8 @@ Une fiche par élément du kit, une seule façon par rôle, avec le tableau « S
 | [K-17 étiquette et marque](K-17-etiquette-et-marque.md) | étiquette de catégorie grise ; avatar photo puis initiales |
 | [K-18 coque d'application](K-18-coque-d-application.md) | menu, en-tête, barre du bas ; barre d'icônes de 768 à 1 023 px |
 
+Légende : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur.
+
 Hors fiche : [regles-hors-fiche.md](regles-hors-fiche.md) (règles transversales ou de composants sans fiche). Contrôle : `python3 docs/fiches/couverture.py` (aucune règle du kit ni aucun choix rangé dans le kit ne doit manquer).
 
 Autres dossiers : règles d'écran communes dans le skill `common-ui-rules` (`.claude/skills/common-ui-rules/references/fiches/`, fiches C-01 à C-08) ; assemblages propres à une application dans le dépôt de l'application.

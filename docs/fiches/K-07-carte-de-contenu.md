@@ -9,8 +9,8 @@
 - **Titre de carte : 24 px**.
 - **Titre de section** (titre d'un groupe de contenu, pas d'une carte) : 14 px, rôle `label` (D736 q2) ; **32 px au-dessus** du titre et **16 px en dessous** (`space-section`, `space-default` ; n° 13).
 - Écart entre **cartes de contenu** : 48 px sur grand écran (n° 14). L'écart d'une grille de tuiles est fixé par l'application (exemple d'application : D590, 16 px, décision consignée dans le projet Syndeo). L'ombre reste aux couches.
-- Carte entière cliquable (`lcCardLink`) : monte de 4 px au survol (n° 11) ; aucun autre élément cliquable dedans.
-- Carte de choix : même cadre ; choisie = cadre d'accent (n° 3, D735 q22).
+- Carte entière cliquable (`lcCardLink`) : monte de 4 px au survol, en 450 ms (n° 11) ; aucun autre élément cliquable dedans. Le n° 10 (surface teintée de 8 % au survol) ne s'applique pas aux cartes ni aux tuiles : il est remplacé par la recommandation que l'utilisateur a acceptée (« on prendra tes recommandations », 2026-12-20 ; D590, point 4 des « Croisements » du `DESIGN.md` du projet Syndeo).
+- Carte de choix : même cadre que les cartes (D735 q22). Le n° 3 dit « un fond d'un cran plus foncé, pas de cadre » pour un bloc de saisie ; l'aspect d'une carte de choix choisie n'est écrit nulle part (à confirmer, sur rendus A et B).
 - Pliable : K-08. Chiffre : K-11. Un bloc qui a un sens métier est un assemblage de l'application (D599).
 
 **Selon l'endroit**
@@ -25,9 +25,9 @@
 
 **États** : survol (carte lien) 4 px en 450 ms ; focus : anneau de 2 px ; chargement : squelette ; vide : K-13.
 
-**Interdit** : carte blanche avec ombre ; cartes imbriquées ; `padding="4"` ; titre de 16, 18 ou 25 px.
+**Interdit** : carte blanche avec ombre ; carte dans une carte (FRM-19, règle d'origine : aplatir l'intérieure, grouper par des séparateurs) ; `padding="4"` ; titre de 16, 18 ou 25 px.
 
-**Source** : n° 2, 3, 11, 14, 15, 17, 21, 86, 87 ; D735 q13, q22 ; D599. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+**Source** : n° 2, 3, 10 (non retenu), 11, 14, 15, 17, 21, 86, 87 ; D735 q13, q22 ; D599. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 
 **Image cible** : à produire.
 

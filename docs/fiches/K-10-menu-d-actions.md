@@ -7,6 +7,7 @@
 **Une seule façon**
 - Déclencheur : `lcButton` `flat` `neutral` `small`, `iconOnly`, icône `ellipsis-vertical`, nom accessible « Autres actions pour <objet> ».
 - Une seule action : on l'affiche seule ; plusieurs : **seulement** le menu, jamais le menu et une action côte à côte (n° 30, 71).
+- **À trancher** (D737 E) : quand la seule action est « Retirer », le n° 71 dit « ⋮ sur la ligne, Retirer dans le menu » et le n° 30 dit « l'action courante visible, les rares derrière Plus » : un menu à un seul item (interdit plus bas) ou l'action seule ? Même question dans C-02 et C-03.
 - Items avec icône ; « Retirer » (réversible) et « Supprimer » (destructif) dans le menu ; « Supprimer » en dernier après un `lc-divider`, `destructive`, en rouge (n° 97).
 - Ouverture : fondu et saut à rebond (n° 27) ; Échap ferme un seul niveau ; une lettre saute à l'action (CTL-36).
 

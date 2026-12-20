@@ -22,9 +22,9 @@
 
 **États** : chargement (squelette) · périmé (`stale`) · valeur vide « — » · survol de la carte lien.
 
-**Interdit** : chiffres proportionnels ; plus d'une carte pleine par page ; couleur de l'état sans mot.
+**Interdit** : chiffres proportionnels ; plus d'une carte pleine par page (D582) ; couleur de l'état sans mot ; une tuile d'icône colorée à côté de chaque chiffre : le chiffre est le héros (DON-28).
 
-**Source** : choix n° 59 de l'utilisateur (2026-12-20) ; D582 ; D735 q20 ; MOB-11, MOB-12. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+**Source** : choix n° 59 de l'utilisateur (2026-12-20) ; D582 ; D735 q20 ; MOB-11, MOB-12 ; DON-28. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 
 **Image cible** : à produire.
 
@@ -37,5 +37,6 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ESP-25** : À chaque point de rupture la grille se reconfigure (12, 6, 4, 1 colonnes) ; elle ne disparaît pas.
 - **ESP-26** : La gouttière est un choix : 8 px serré et technique, 24 px équilibré, 32 ou 48 px aéré (la vidéo dit 40 px, ramené à l'échelle) ; 16 px par défaut.
 - **MOB-11** : Un montant tient sur une ligne ; sur téléphone, les grands chiffres sont réduits pour que le signe ne passe jamais seul à la ligne (insécable entre signe et chiffres).
+- **DON-28** : Pas une tuile d'icône colorée par chiffre (bleu, vert, violet, orange) : le chiffre est le héros. Cohérent avec n° 23, n° 59 et D581 (pas de vert ni de violet).
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

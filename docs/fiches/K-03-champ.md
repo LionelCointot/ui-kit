@@ -6,7 +6,7 @@
 
 **Une seule façon**
 - Libellé **au-dessus** du champ, à 8 px (n° 16) ; 24 px entre deux champs ; une colonne.
-- Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`.
+- Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`, coins de 8 px (n° 1 des 101 choix, rangé « Syndeo » : la valeur vient de l'échelle de rayons du thème).
 - Obligatoire : l'astérisque du kit (`required`) ; facultatif : rien (D735 q24).
 - Aide : `hint` du kit, en `on-surface-subtle` (4,7:1 ; un seul gris de texte secondaire, D737 C) ; sur le verre sombre, `neutral-200` (6,5:1, D737 B : la valeur est dans le thème).
 - Erreur : sous le champ, icône + mot + couleur (SAI-15), place réservée pour que le bouton suivant ne bouge pas (n° 34), vérifiée à la sortie du champ puis à chaque frappe (n° 33). À l'envoi, le focus va au premier champ en erreur, sans résumé en haut (D735 q24, SAI-18).
@@ -38,7 +38,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **COU-10** : Le texte indicatif d'un champ est du texte : contraste de 4,5:1 au moins, en clair comme en sombre.
 - **FRM-24** : À même surface perçue, un cercle est environ 13 % plus grand qu'un carré : case à cocher et bouton radio ne partagent pas la même taille.
 - **CTL-09** : Une case parente a trois états : cochée, vide, tiret pour un mélange ; cliquer sur le tiret coche tout.
-- **CTL-10** : Le libellé fait partie du contrôle : toute la ligne de la case ou du radio est cliquable, avec une hauteur de 44 px au moins au doigt.
+- **CTL-10** : Le libellé fait partie du contrôle : toute la ligne de la case ou du radio est cliquable, avec une hauteur de 44 px au moins au doigt. Suit le choix Apple n° 1 (numérotation des choix Apple du projet Syndeo, à ne pas confondre avec le n° 1 des 101 choix) : 44 px au doigt, 28 px à la souris, jamais moins de 24. Code : case de 20 px sans hauteur de ligne, écart connu (`styles/ui-angular.css:152-160`).
 - **CTL-13** : Un interrupteur se bascule à la barre d'espace, montre un anneau de focus et annonce son état (role="switch", aria-checked).
 - **CTL-14** : La zone de prise d'un curseur est bien plus large que son rail de 4 px : toute la ligne réagit au glissement, avec 44 px de haut au doigt.
 - **CTL-15** : Le rail est rempli à gauche de la poignée : la valeur se lit avant le chiffre.

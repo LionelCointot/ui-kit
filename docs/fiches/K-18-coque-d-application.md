@@ -4,12 +4,12 @@
 
 **Composants du kit** : `lc-app-shell` (`navMode`, `navOpen`, `navCollapsed`, `navLabel`, `navSticky` : `layout/src/app-shell/app-shell.component.ts:129`), emplacements `[lcShellHeader]` et `[lcShellNav]` ; `lc-nav-list`, `lc-nav-group` (`label`, `collapsible`, `expanded`), `a[lcNavItem]` (`icon`, `badge`, `primary`, `tabLabel`, `subItems`) ; `lc-app-tabbar` (4 rubriques au plus, `LC_TABBAR_MAX_TABS`) ; `lc-shell-search`.
 
-**Une seule façon** (choix du kit : n° 63, 82, 95, 96 ; n° 23, 47, 91 à 94 sont des choix d'application, cités en exemple et non comptés)
+**Une seule façon** (valeurs du kit, toutes portées ici : n° 40, 63, 82, 95, 96 ; les n° 23, 47, 91 à 94 sont des choix d'application de Syndeo, cités en exemple et non comptés)
 - En-tête : fond neutre, ombre `shadow-1`, sans filet ; marque, recherche, profil.
-- Entrée de menu : libellé sur **une ligne**, coupé par « … ». Son aspect et celui du panneau flottant des sous-rubriques sont des choix d'application (n° 92, exemple non compté : 44 px, pas de trait d'accent, fermeture du sous-menu en 300 ms) ; le kit fournit `a[lcNavItem]` et le sous-menu de `lc-nav-list` (`subNav`).
+- Entrée de menu : libellé sur **une ligne**, coupé par « … » ; **44 px** de haut ; pas de trait d'accent ; fermeture du sous-menu du panneau flottant en **300 ms** ; le kit fournit `a[lcNavItem]` et le sous-menu de `lc-nav-list` (`subNav`). Le n° 92 de Syndeo donne les mêmes valeurs : c'est un exemple d'application, non compté.
 - **Seuil unique du téléphone : 768 px**, un seul pour tout le kit (`LC_PHONE_QUERY`, `layout/src/phone-query.ts`) : barre du bas, tableaux en cartes, dialogues en feuilles ; aucune autre valeur écrite à la main (exemples d'application : D591, n° 94, décisions consignées dans le projet Syndeo).
 - **Contrôle aux largeurs** 360, 768 et 1 280 px (1 024 px : à confirmer), sans défilement horizontal de page.
-- Compteur d'entrée : texte muet ; rouge seulement pour ce qui demande une décision ; un point quand le menu est replié (n° 82).
+- Compteur d'entrée : texte muet ; menu replié : un point (n° 82). Lecture combinée avec le n° 47 (un nombre qui dit seulement « combien » en texte muet ; en rouge seulement ce qui demande une décision ; un point pour « ça a changé ») : **lecture proposée, à confirmer**.
 - Recherche : Ctrl K (⌘ K) ouvre la recherche (n° 96).
 - Le tiroir reprend les mêmes groupes, un niveau par groupe.
 
@@ -19,7 +19,7 @@
 |---|---|
 | 1 024 px et plus | menu latéral 16 rem, réductible à 4,5 rem (DESIGN.md, Layout) |
 | 768 à 1 023 px | **barre d'icônes toujours visible, pas de tiroir** (n° 63) |
-| Téléphone (moins de 768 px) | barre du bas : 3 rubriques et « Plus » (menu complet en tiroir), libellés de 12 px au moins (n° 95 ; le nombre de rubriques est un choix d'application, n° 93) |
+| Téléphone (moins de 768 px) | barre du bas : 3 rubriques et « Plus » (menu complet en tiroir), libellés de 12 px au moins (n° 95 ; le nombre de rubriques est un choix d'application, exemple : n° 93 de Syndeo, 3 rubriques et « Plus ») |
 | Dialogue, feuille | sans objet |
 | Formulaire de parcours | barre du bas cachée seulement pendant la saisie (`lcTabbar: 'hidden'`) (D735 q18) |
 
@@ -45,7 +45,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **MOB-03** : La barre fixe du bas est décalée de la zone sûre de l'écran (encoche, barre d'accueil) et laisse de la place sous le contenu pour la dernière ligne. La page déclare viewport-fit=cover, sinon la zone sûre reste à 0.
 - **n° 40** : Durée d'un déplacement : le menu qui glisse : 280 ms à l'ouverture, 200 ms à la fermeture
 - **n° 63** : Navigation entre 768 et 1023 px (tablette) : Barre d'icônes toujours visible
-- **n° 82** : Le nombre de demandes à côté d'une entrée du menu : Texte muet, un point quand le menu est replié
+- **n° 82** : Le nombre d'éléments à côté d'une entrée du menu : Texte muet, un point quand le menu est replié
 - **n° 95** : Plus petit texte : le libellé de la barre du bas : 12 px au minimum
 - **n° 96** : Raccourci Ctrl K de la recherche : Recherche et palette ouvertes par Ctrl K
 

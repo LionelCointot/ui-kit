@@ -15,7 +15,7 @@
 
 | Endroit | Représentation |
 |---|---|
-| Tête de page | 24 px, avec le mot dessous (K-01) |
+| Tête de page | 24 px ; quelle action et avec quel mot : C-02 (forme du bouton : K-01) |
 | Ligne de tableau | 16 px, seule, avec info-bulle |
 | Carte de liste, téléphone | 16 à 24 px (à confirmer) |
 | Dialogue, formulaire | 16 px dans les messages ; 40 px dans un état vide |

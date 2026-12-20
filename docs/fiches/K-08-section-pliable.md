@@ -4,7 +4,7 @@
 
 **Composant du kit** : `lc-disclosure` (`expanded`, `headingLevel`, `disabled`, `lazy`, `bordered` ; `lcDisclosureGroup` `exclusive` : `layout/src/disclosure/disclosure.component.ts:104-109`). L'en-tête entier est le bouton.
 
-**Une seule façon** (D736 q10, n° 98, n° 42) : section **encadrée**, flèche **à droite**, une seule flèche (`chevron-right`) qui tourne d'un quart de tour vers le bas.
+**Une seule façon** (D736 q10, n° 98, n° 42) : section **encadrée**, flèche **à droite**, une seule flèche (`chevron-right`) qui tourne d'un quart de tour vers le bas, la même partout (choix n° 42 et 98, D736 q10).
 - **Manque au kit** : cadre fin complet, flèche à droite, quart de tour. `lc-disclosure` a des filets haut et bas (`bordered`, `disclosure.component.css:6-8`) et une flèche à gauche qui fait un demi-tour (`disclosure.component.ts:55`). À faire en faisant évoluer `lc-disclosure`.
 - Les cartes pliables (`lc-card collapsible`) et les sections nues prennent ce cadre.
 - Groupe de lignes, arbre, groupe du menu : `chevron-right` qui tourne d'un quart de tour (n° 42).
@@ -15,7 +15,7 @@
 |---|---|
 | Tête de page | pas de section pliable (à confirmer) |
 | Page, grand écran et téléphone | section encadrée, en-tête de 44 px de haut (à confirmer) |
-| Ligne de tableau | groupe de lignes : flèche à gauche de la ligne de groupe |
+| Ligne de tableau | groupe de lignes : la même flèche à droite, un quart de tour (n° 42, 98 ; D736 q10) |
 | Carte de liste, téléphone | carte repliable de `lc-table` `cards` (K-06) (comportement du code) |
 | Dialogue, formulaire | « réglages avancés » pliés par défaut (à confirmer) |
 

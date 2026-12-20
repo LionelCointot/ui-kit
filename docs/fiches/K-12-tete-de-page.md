@@ -7,15 +7,15 @@
 **Une seule façon**
 - Titre de page 24 px (n° 18), un seul `h1`. L'état sous le titre (`lcPageHeaderSubtitle`).
 - **Retour : un chevron seul** (`chevron-left`) à gauche du titre, sans mot (D736 q17), nom accessible « Retour à <parent> » ; pas de fil d'Ariane.
-- Marge de page 48 px sur grand écran (n° 12) ; **sur téléphone (sous 768 px) 16 px en haut et sur les côtés, 32 px en bas** (16 / 16 / 32) ; rien ne défile à l'horizontale à 360 px (choix de l'utilisateur sur les marges de page, 2026-12-20, relevé R-113) ; largeur maximale 1 280 px, 40 rem pour un formulaire seul (D736 q3).
+- Marge de page 48 px sur grand écran (n° 12) ; **sur téléphone (seuil de K-18) 16 px en haut et sur les côtés, 32 px en bas** (16 / 16 / 32) (proposé R-113, à confirmer : le n° 12 ne vise que les 48 px du grand écran, le n° 83 « 24 / 16 » est annulé, aucun choix de l'utilisateur ne donne 16 / 16 / 32) ; rien ne défile à l'horizontale à 360 px ; largeur maximale 1 280 px, 40 rem pour un formulaire seul (D736 q3).
 - **Pied d'action du téléphone** : **manque au kit** : zone collée en bas, au-dessus de la barre du bas, qui respecte la zone sûre (`env(safe-area-inset-bottom)`) et porte l'action principale `solid` pleine largeur (et le total, pour un pied collant) ; la page réserve la place.
 
 **Selon l'endroit** ([C-02](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), [C-08](../../.claude/skills/common-ui-rules/references/fiches/C-08-navigation.md))
 
 | Endroit | Représentation |
 |---|---|
-| Grand écran | retour, titre, état ; à droite : action principale `solid`, autres actions en icône avec le mot dessous, sans cadre |
-| Téléphone | retour et titre en haut ; **rien** en haut à droite ; action principale en bas (n° 67) ; Modifier, Supprimer, ⋮ : icône avec le mot dessous |
+| Grand écran | retour, titre, état ; les actions de page sont à droite : lesquelles et sous quelle forme, voir C-02 (n° 67, D737 E) |
+| Téléphone | retour et titre en haut ; l'action principale est dans le pied d'action en bas ; le reste des actions : voir C-02 |
 | Ligne de tableau, carte de liste | sans objet |
 | Dialogue, feuille | titre du dialogue (`lc-dialog`) ; pas de retour sauf feuille remplacée (n° 65) (à confirmer) |
 | Formulaire | titre ; pied : « Annuler » à gauche, action principale à droite (à confirmer) |

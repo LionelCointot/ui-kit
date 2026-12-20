@@ -16,20 +16,13 @@
 
 Plus de `size="large"` ni de `themeColor="warning"` (D736 q7). Les deux existent encore dans le type (`core/types.ts:2,4`).
 
-**Selon l'endroit** (règle d'écran : [C-02 actions selon l'endroit](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md))
+**Selon l'endroit** : cette fiche ne porte que la forme du bouton (plein, 44 px, place réservée, pied d'action). Quel bouton à quel endroit (tête de page, ligne, carte, dialogue, formulaire) : [C-02 actions selon l'endroit](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), seule porteuse du tableau (n° 67, D737 E). Retour de page : K-12 ; confirmation : K-04 ; menu ⋮ : K-10.
 
-| Endroit | Représentation |
-|---|---|
-| Tête de page, grand écran | action principale : `solid` à droite du titre ; autres actions : icône avec le mot dessous (manque au kit) ; retour : K-12 |
-| Tête de page, téléphone | action principale : `solid`, `fullWidth`, en bas (pied d'action : manque au kit, voir K-12) ; Modifier, Supprimer, ⋮ : icône avec le mot dessous |
-| Ligne de tableau | icône seule `flat` `neutral` `small`, info-bulle au survol, nom accessible « action + objet » ; plusieurs actions : le menu ⋮ seulement (K-10) |
-| Carte de liste, téléphone | ⋮ seul (K-10) ; une action unique garde son mot, petit bouton `flat` `neutral` `small` |
-| Dialogue, feuille | `outline` `neutral` à gauche, `solid` à droite ; confirmation : K-04 |
-| Formulaire | « Retour » `outline` `neutral` + `chevron-left` à gauche, « Continuer » `solid` + `chevron-right` à droite (étape) ; « Annuler » `outline` `neutral` |
+**Coins** : 8 px pour un bouton comme pour un champ (n° 1 ; ce choix est rangé « Syndeo » : la valeur vient de l'échelle de rayons du thème). L'espace de 8 px entre un libellé et son champ est le n° 16 (K-03), pas le n° 1.
 
-**États** : survol 8 % et appui 12 % de la couleur du texte ; focus : anneau de 2 px décalé de 2 px, au clavier seulement ; `loading` = `aria-busy`, clics ignorés, largeur conservée ; désactivé 38 % d'opacité, mais bouton **focalisable** avec `aria-disabled="true"` (`button.component.ts:70`) et la raison dans l'info-bulle (n° 74). Sur téléphone, la raison s'écrit près du bouton.
+**États** : survol 8 % et appui 12 % de la couleur du texte ; focus : anneau de 2 px décalé de 2 px, au clavier seulement ; `loading` = `aria-busy`, clics ignorés, largeur conservée ; désactivé 38 % d'opacité, mais bouton **focalisable** avec `aria-disabled="true"` (`button.component.ts:70`) et la raison dans l'info-bulle (n° 74). Sur téléphone, où une info-bulle n'existe pas, la raison s'écrit près du bouton (proposé, à confirmer).
 
-**Interdit** : deux `solid` dans la même zone ; `error` hors confirmation ; un bouton icône sans nom accessible ; « + » seul en haut de page sur téléphone (n° 67) ; un bouton grisé sans raison lisible.
+**Interdit** : deux `solid` dans la même zone ; `error` hors confirmation ; un bouton icône sans nom accessible ; « + » seul en haut de page sur téléphone (C-02) ; un bouton grisé sans raison lisible.
 
 **Source** : DESIGN.md du kit « Boutons », « Actions et icônes » ; D736 q7 et q8 ; D737 E ; n° 29, 67, 74, 97. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 
@@ -57,5 +50,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **n° 26** : Info-bulle : le délai avant qu'elle apparaisse : Apparaît après 300 ms
 - **n° 69** : Supprimer en maintenant le bouton appuyé : Maintenir 300 ms pour retirer
 - **n° 99** : Cibles tactiles de la croix des messages et des jours du calendrier : 44 px partout
+- **CTL-44** : Une info-bulle se ferme partout : sortie du pointeur, Échap, perte du focus, appui ailleurs. Code : `tooltip.directive.ts:50-52,110` (sortie du pointeur, perte du focus, Échap) ; au toucher il n'y a pas d'info-bulle (`:82-83`), donc « appui ailleurs » est sans objet. Placée ici avec `lcTooltip` du bouton icône (K-10 et K-15 n'ont pas d'info-bulle propre).
+- **CTL-45** : Une info-bulle fait 300 px de large au plus, une phrase : un indice, pas de la documentation. Code : largeur maximale 256 px (`tooltip.directive.ts:22`, 4 × `space-16`), dans la limite.
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**
