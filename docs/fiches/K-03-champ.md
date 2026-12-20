@@ -20,7 +20,7 @@
 | Barre de filtres d'un tableau | recherche : champ avec texte indicatif de l'objet (K-06) ; pas de `lc-form-field` visible, libellé caché (`labelHidden`) (à confirmer) |
 | Tête de page, ligne de tableau, carte de liste | pas de champ (la saisie en tableau est un formulaire en grille : `lc-table` avec `lcCell`) (comportement du code) |
 
-**États** : normal · survol · focus (anneau collé au bord, décalage 0, n° 100 ; au clavier et à la souris, pas au doigt) · désactivé (fond gris `neutral`, curseur interdit, sans opacité : n° 31) · erreur (bordure + message) · chargement (une recherche garde la saisie libre, filet fin sous le champ : n° 46). « Réussite » : coche **grise** dans le champ, pas de vert (D581, D736 q12) ; pas encore codée.
+**États** : normal · survol · focus (anneau collé au bord, décalage 0, n° 100 ; au clavier et à la souris, pas au doigt) · désactivé (fond gris `neutral`, curseur interdit, sans opacité : n° 31) · erreur (bordure + message) · chargement (une recherche garde la saisie libre, filet fin sous le champ : n° 46). « Réussite » : coche **grise** (`neutral`, ou `on-surface-subtle` pour le trait) dans le champ, pas de vert (D581, D736 q12) ; pas encore codée.
 
 **Interdit** : bloquer le collage ; effacer une saisie refusée ; erreur seulement par la couleur ; ligne d'aide à 2,1:1 (n° 76 remplacé par D736 q11) ; deux colonnes de champs.
 

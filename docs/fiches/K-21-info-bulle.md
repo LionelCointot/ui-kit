@@ -16,16 +16,16 @@
 
 | Endroit | Représentation |
 |---|---|
-| Tête de page, grand écran | sans objet : l'action porte son mot sous l'icône (D737 E, K-01) |
-| Tête de page, téléphone | aucune (pas d'info-bulle au toucher) |
+| Tête de page, grand écran | sans objet : l'action porte son mot sous l'icône (D737 E, K-01) ; « sans objet » (proposé, à confirmer) |
+| Tête de page, téléphone | aucune (pas d'info-bulle au toucher) (proposé, à confirmer) |
 | Ligne de tableau | icône seule avec info-bulle au survol (D737 E ; K-06) |
-| Carte de liste, téléphone | aucune (pas d'info-bulle au toucher) |
-| Dialogue, feuille | à confirmer |
-| Formulaire | à confirmer |
+| Carte de liste, téléphone | aucune (pas d'info-bulle au toucher) (proposé, à confirmer) |
+| Dialogue, feuille | (proposé, à confirmer) |
+| Formulaire | (proposé, à confirmer) |
 
 **États** : visible après le délai du n° 26 ; fermée par sortie du pointeur, perte du focus, Échap (CTL-44).
 
-**Interdit** : une information indispensable dans une info-bulle seule (elle n'existe pas au toucher) ; plus d'une phrase.
+**Interdit** : une information indispensable dans une info-bulle seule (elle n'existe pas au toucher) (proposé, à confirmer) ; plus d'une phrase (proposé, à confirmer : CTL-45 ne dit que « 300 px au plus, une phrase »).
 
 **Source** : n° 26, 74 ; CTL-43, CTL-44, CTL-45 ; DESIGN.md du kit « Noms accessibles ». Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 

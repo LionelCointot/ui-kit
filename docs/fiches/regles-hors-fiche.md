@@ -92,10 +92,18 @@ Liste unique des jetons qui manquent aux fichiers de jetons du kit (D737 et lot 
 | Rôle du texte d'aide sur verre sombre | aujourd'hui `--lc-ref-color-neutral-200`, un jeton de référence, pas un rôle (D737 B) | K-03 | `--lc-sys-color-on-glass-hint` |
 | Taille d'icône de 40 px (état vide) | valeur écrite en dur (`empty-state.component.css:13`) ; les tailles du thème s'arrêtent à `icon-size-lg` | K-15 | `--lc-sys-icon-size-xl` |
 | Rôles de texte (display, headline, title, label…) | aucun jeton de rôle ; les jetons `--lc-sys-font-size-*` et `--lc-sys-font-weight-*` existent (K-07) | K-07 (titre de section) | `--lc-sys-text-role-label` et ses voisins |
-| Police d'affichage des titres | `--app-font-display` est posée côté Syndeo, hors thème | aucune fiche K | `--lc-sys-font-family-display` |
+| Police d'affichage des titres | `--app-font-display` est posée côté application, hors thème (exemple d'application : Syndeo) | aucune fiche K | `--lc-sys-font-family-display` |
 | Couleur de fond et de texte d'une info-bulle | `--lc-tooltip-background` et `--lc-tooltip-color`, avec repli sur `on-surface` et `surface` (`tooltip.directive.ts:25-26`) ; absents des thèmes clair et sombre | K-21 | garder `--lc-tooltip-background` et `--lc-tooltip-color` |
 
 **Jeton à retirer** : `--lc-sys-color-on-surface-muted` (D737 C : un seul gris de texte secondaire, `on-surface-subtle`). Il est encore lu par `calendar.tokens.json:40`, `kpi-card.tokens.json:24` et `message-thread.tokens.json:86,90,102`, et défini dans `sys/default.tokens.json` et `sys/dark.tokens.json`. Retirer d'abord ces trois lecteurs.
+
+## Valeurs de règles d'origine sans composant
+
+Seuils de règles d'origine qu'aucun composant du kit ne porte : ils sont écrits ici seulement, et le skill commun y renvoie (« valeur : regles-hors-fiche du kit (ESP-18) ») sans recopier le chiffre. Texte de la règle d'origine, repris de `regles-detaillees.md` du skill commun ; pas de choix de l'utilisateur sur ces valeurs (proposé, à confirmer).
+
+- ESP-18 : Séparer et grouper par l'espace plutôt que par des filets : 24 px d'écart valent mieux qu'un trait de 1 px entre deux blocs (seuil de la règle d'origine ; échelle : fiches K). Suit les choix n° 2, 5, 6 et 7 : l'espace groupe d'abord ; le cadre fin des cartes et les traits de lignes de tableau restent.
+- ESP-20 : Deux bords décalés de 4 px (ou moins) se lisent comme une erreur : les aligner exactement, ou les décaler de 16 px ou plus (seuils de la règle d'origine ; échelle : fiches K).
+- ACT-16 : Pas d'écriture à chaque frappe : enregistrer après environ 800 ms de silence (seuil de la règle d'origine), la minuterie repartant à zéro à chaque frappe.
 
 ## Écarts de code connus (ce ne sont pas des règles)
 - Taille de dialogue : la règle est « une fenêtre est petite par défaut » (D735 q24, K-04) ; le composant prend `medium` sans réglage (`dialog.service.ts:78`). L'application règle `small` en attendant.
