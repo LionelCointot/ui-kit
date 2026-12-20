@@ -6,16 +6,16 @@
 
 | Pour dire | Représentation | Source |
 |---|---|---|
-| « C'est fait » | toast de 4 s plus 1 s par 10 mots (n° 51), icône `circle-check` **grise**, pas de vert | MSG-01 ; D736 q12 |
+| « C'est fait » | toast de 4 s plus 1 s par 10 mots (n° 51), icône `circle-check` **grise** (`neutral`), pas de vert | MSG-01 ; D736 q12 |
 | Action défaite possible | toast avec `action` « Annuler », **5 s** (n° 68) | n° 68 ; D735 q14 |
 | Information sans urgence | `lc-alert` `info` | D735 q21 |
-| État qui dure | `lc-alert` `warning` | R-109 |
+| État qui dure | `lc-alert` `warning` | (proposé, à confirmer : recommandation R-109, aucun choix de l'utilisateur) |
 | Refus d'étape, échec dans un dialogue | `lc-alert` `error`, bandeau simple | D735 q22 |
 | Erreur de chargement de page | K-13 | MSG-10 |
 | Erreur de saisie | sous le champ (K-03) | n° 33 |
 | Pas encore disponible | toast au clic, « Écran à venir » | D735 q16 |
 
-**Durée et pile** (n° 51, 66 ; MSG-04) : une seule lecture. Toast « C'est fait » : 4 s plus 1 s par 10 mots ; toast avec « Annuler » d'une action qu'on peut défaire : 5 s (n° 68) ; avertissement : 7 s ; l'erreur reste. Trois toasts au plus, le plus récent devant.
+**Durée et pile** (n° 51, 66 ; MSG-04) : une seule lecture, les durées sont celles du tableau ci-dessus et du n° 51 (réussite, action défaisable, avertissement ; l'erreur reste). Trois toasts au plus, le plus récent devant.
 
 **Selon l'endroit** ([C-04](../../.claude/skills/common-ui-rules/references/fiches/C-04-quel-message-pour-quoi.md))
 
@@ -25,7 +25,7 @@
 | Ligne de tableau, carte de liste | l'effet d'une action de ligne s'annonce par un toast (à confirmer) |
 | Dialogue, feuille | échec : `lc-alert` `error` dans le dialogue ; réussite : il se ferme, toast (à confirmer) |
 | Formulaire | erreur sous le champ ; échec global : bandeau `error` en tête (à confirmer) |
-| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 480 px, en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (comportement du code, à confirmer : `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` |
+| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 480 px, en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (comportement du code, à confirmer : `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**) |
 
 **États** : minuterie arrêtée au survol et au focus ; refermable (MSG-07) ; glissement pour fermer : absent.
 

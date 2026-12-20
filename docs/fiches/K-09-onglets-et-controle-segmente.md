@@ -15,10 +15,10 @@
 | Endroit | Représentation |
 |---|---|
 | Tête de page, grand écran | `lc-tabs` sous le titre (à confirmer) |
-| Tête de page, téléphone | contrôle segmenté jusqu'à cinq onglets ; au-delà, une feuille du bas (n° 64) |
+| Tête de page, téléphone | contrôle segmenté jusqu'à cinq onglets ; au-delà : voir C-08 (n° 64, porté par C-08) |
 | Ligne de tableau, carte de liste | sans objet |
 | Dialogue, feuille | `lc-tabs` seulement si le dialogue a plusieurs vues (à confirmer) |
-| Formulaire | pas d'onglets : un parcours est un `lc-stepper` (à confirmer) |
+| Formulaire | pas d'onglets : un parcours est un `lc-stepper` (K-19) (à confirmer) |
 
 **États** : survol · focus (anneau à l'intérieur, distinct du trait actif) · désactivé · sélectionné ; clavier : flèches, Début, Fin (NAV-36).
 
@@ -34,7 +34,7 @@
 
 Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
 
-- **NAV-35** : Quand il y a trop d'onglets, sur ordinateur : une seule rangée qui défile de côté, bords estompés, flèches ; jamais une seconde ligne. Sur téléphone, le choix n° 64 prime : contrôle segmenté jusqu'à cinq onglets, au-delà une feuille du bas.
+- **NAV-35** : Quand il y a trop d'onglets, sur ordinateur : une seule rangée qui défile de côté, bords estompés, flèches ; jamais une seconde ligne. Sur téléphone, le choix n° 64 (porté par C-08) prime.
 - **NAV-36** : Clavier des onglets : flèches entre onglets, Début et Fin aux extrémités, Tab vers le groupe suivant ; l'anneau de focus n'a pas la couleur du trait de l'onglet actif.
 - **n° 38** (règles d'origine : NAV-34 pour le trait ; NAV-38 remplacée par le choix n° 38 (le contenu change d'un coup)) : Changement d'onglet : Le trait glisse, le contenu change d'un coup
 

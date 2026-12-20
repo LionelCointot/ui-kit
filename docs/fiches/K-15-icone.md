@@ -5,7 +5,7 @@
 **Composant du kit** : `lc-icon` (`name` requis, `size`, `label`) ; un seul jeu, Lucide, registre `icon/default-icons.ts` ; une icône absente s'ajoute au registre du kit (`tools/generate-icons.mjs`), jamais dans l'application.
 
 **Une seule façon**
-- Tailles : 16 px dans une ligne, 24 px dans un bouton moyen, 40 px dans un état vide (D735 q25) ; jetons `--lc-sys-icon-size-sm|md|lg` (16, 20, 24).
+- Tailles (D735 q25) : **16 px** dans une ligne = `--lc-sys-icon-size-sm` (aussi l'icône d'un bouton `small`, `button.component.css:224`) ; **24 px** dans un bouton = `--lc-sys-icon-size-lg`, alors que le code donne aujourd'hui 20 px (`--lc-sys-icon-size-md`) au bouton moyen (`button.component.css:12`) : écart de code connu ; **40 px** dans un état vide : valeur écrite en dur dans le code (`empty-state.component.css:13`), aucun jeton : **jeton à ajouter au thème**. Le jeton `--lc-sys-icon-size-md` (20 px) n'a pas d'emploi dans les décisions : à trancher.
 - Une action = une icône (tableau « Actions et icônes » du DESIGN.md) ; jamais deux icônes pour une même action.
 - Icône décorative à côté d'un texte : sans `label` (déjà `aria-hidden`). Icône seule : nom accessible porté par le bouton.
 - Trait selon la graisse du texte voisin : 1,5 / 1,75 / 2 (n° 9).

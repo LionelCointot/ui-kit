@@ -16,6 +16,7 @@
 | Carte de liste, téléphone | empilé |
 | Dialogue, feuille | empilé si étroit (à confirmer) |
 | Formulaire | lecture seule d'un objet : même fiche ; saisie : K-03 (à confirmer) |
+| Récapitulatif de fin de parcours | liste de libellés et valeurs ; bouton « Modifier » par bloc et libellé du bouton d'envoi : **non décidé (à confirmer)**, aucune source (voir C-05) |
 
 **États** : chargement (squelette) · périmé · vide (`emptyMessage`, « — » par valeur).
 

@@ -7,7 +7,7 @@
 **Une seule façon** (n° 2, 15, 17, 21, 86, 87 ; D735 q13)
 - Cadre fin, **sans ombre** (`elevation="0"`), de la **couleur du fond de page**, coins `radius-lg` (12 px ; le thème dit sa valeur), marge intérieure 24 px (`space-6`, jamais 16).
 - **Titre de carte : 24 px**.
-- **Titre de section** (titre d'un groupe de contenu, pas d'une carte) : 14 px, rôle `label` (D736 q2) ; **32 px au-dessus** du titre et **16 px en dessous** (`space-section`, `space-default` ; n° 13).
+- **Titre de section** (titre d'un groupe de contenu, pas d'une carte) : 14 px, rôle Label du DESIGN.md du kit (D736 q2 ; ce n'est pas un jeton : `--lc-sys-font-size-sm` et `--lc-sys-font-weight-medium` existent, **jeton de rôle de texte à ajouter au thème**) ; **32 px au-dessus** du titre et **16 px en dessous** (`space-section`, `space-default` ; n° 13).
 - Écart entre **cartes de contenu** : 48 px sur grand écran (n° 14). L'écart d'une grille de tuiles est fixé par l'application (exemple d'application : D590, 16 px, décision consignée dans le projet Syndeo). L'ombre reste aux couches.
 - Carte entière cliquable (`lcCardLink`) : monte de 4 px au survol, en 450 ms (n° 11) ; aucun autre élément cliquable dedans. Le n° 10 (surface teintée de 8 % au survol) ne s'applique pas aux cartes ni aux tuiles : il est remplacé par la recommandation que l'utilisateur a acceptée (« on prendra tes recommandations », 2026-12-20 ; D590, point 4 des « Croisements » du `DESIGN.md` du projet Syndeo).
 - Carte de choix : même cadre que les cartes (D735 q22). Le n° 3 dit « un fond d'un cran plus foncé, pas de cadre » pour un bloc de saisie ; l'aspect d'une carte de choix choisie n'est écrit nulle part (à confirmer, sur rendus A et B).
@@ -23,7 +23,7 @@
 | Dialogue, feuille | pas de carte dans un dialogue (à confirmer) |
 | Formulaire | une carte par groupe de champs ; écart entre cartes sur téléphone : **à trancher** (n° 14 ne vise que le grand écran) |
 
-**États** : survol (carte lien) 4 px en 450 ms ; focus : anneau de 2 px ; chargement : squelette ; vide : K-13.
+**États** : survol (carte lien) : voir « Une seule façon » (n° 11) ; focus : anneau de 2 px ; chargement : squelette ; vide : K-13.
 
 **Interdit** : carte blanche avec ombre ; carte dans une carte (FRM-19, règle d'origine : aplatir l'intérieure, grouper par des séparateurs) ; `padding="4"` ; titre de 16, 18 ou 25 px.
 
@@ -43,12 +43,12 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **FRM-10** : L'élévation est une échelle de jetons d'au moins deux niveaux ; aucun composant n'a une ombre à lui.
 - **FRM-14** : Image bord à bord dans une carte arrondie : la carte la découpe (overflow caché) ; image en retrait : rayon de la carte moins la marge.
 - **n° 2** (règles d'origine : FRM-06 ; FRM-05 et FRM-17 remplacées par le choix n° 2 (cadre fin sur les cartes)) : Finition des cartes : filet et ombre au repos : Cadre fin, pas d'ombre ; l'ombre reste au menu
-- **n° 11** : Survol d'une carte à lien (kit) : Monte de 4 px en 450 ms ; ombre et teinte d'un coup
+- **n° 11** : Survol d'une carte à lien (kit) : mouvement et durée écrits dans « Une seule façon » ; ombre et teinte d'un coup
 - **n° 13** (règles d'origine : ESP-09) : Espace autour d'un titre de section : 32 px au-dessus, 16 px en dessous
 - **n° 14** (règles d'origine : ESP-14) : Espace entre les cartes et dans une carte : 48 px entre les cartes, 24 px dans la carte
 - **n° 15** (règles d'origine : ESP-01) : Marge intérieure des cartes : 24 px partout
 - **n° 17** (règles d'origine : TYP-04) : Taille du titre d'une carte : Titre de 24 px sur texte de 16 px ; tranché à 24 px (D735 q13)
-- **n° 21** (règles d'origine : COU-11) : Gris voisins : écart entre fond, carte et texte : Gris identiques : carte de la couleur du fond, un seul gris de texte
+- **n° 21** (règles d'origine : COU-11) : Gris voisins : écart entre fond, carte et texte : Gris identiques (jetons de gris du thème) : carte de la couleur du fond, un seul gris de texte
 - **n° 86** : Rayon d'une carte : 16 px ou 12 px : Coins de 12 px
 - **n° 87** : Marge intérieure d'une carte : 24 px ou 16 px : 24 px de marge par défaut
 

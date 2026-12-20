@@ -7,18 +7,19 @@
 | Intention | Réglage | Source |
 |---|---|---|
 | Action principale (une par zone) | `solid`, `themeColor="primary"`, `size="medium"` (44 px) | DESIGN.md « Boutons » ; D736 q7 |
-| Secondaire visible (Annuler, Exporter, Ajouter sous une liste de saisie…) | `outline`, `themeColor="neutral"` : contour gris, un seul bleu à l'écran, celui de l'action principale | D736 q7, q8 |
+| Secondaire visible (Annuler, Exporter, Ajouter sous une liste de saisie…) | `outline`, `themeColor="neutral"` : contour gris (`neutral`), un seul bleu (`primary`) à l'écran, celui de l'action principale | D736 q7, q8 |
 | Action de ligne, tertiaire | `flat`, `themeColor="neutral"`, `size="small"` (zone cliquable gardée à 44 px) | DESIGN.md « Boutons » |
 | Déclencheur d'une action destructive | `outline` ou `flat`, `neutral` ; jamais `error` | n° 97 ; R-86 |
 | Confirmation d'une action destructive | `solid`, `themeColor="error"`, seulement dans le dialogue | DESIGN.md « La règle du rouge » |
 | Icône seule | `iconOnly` + `aria-label` obligatoire (verbe + objet) ; `lcTooltip` du même texte | DESIGN.md « Noms accessibles » |
 | Icône avec le mot dessous, sans cadre (Modifier, Supprimer, ⋮ « Plus » en tête de page) | **manque au kit** : bouton `flat` `neutral` dont l'icône est au-dessus du libellé, cible de 44 px, même nom accessible que le texte visible | D737 E |
+| Étape d'un parcours : « Retour » et « Continuer » | « Retour » : `outline`, `neutral`, `chevron-left` avant, à gauche du pied de formulaire ; « Continuer » : `solid`, `primary`, `chevron-right` après, à droite de « Retour ». Fil d'étapes : K-19 | tableau « Actions et icônes » de DESIGN.md du kit (lignes « Étape précédente » et « Continuer ») ; aucun choix daté de l'utilisateur : **(à confirmer)** |
 
 Plus de `size="large"` ni de `themeColor="warning"` (D736 q7). Les deux existent encore dans le type (`core/types.ts:2,4`).
 
 **Selon l'endroit** : cette fiche ne porte que la forme du bouton (plein, 44 px, place réservée, pied d'action). Quel bouton à quel endroit (tête de page, ligne, carte, dialogue, formulaire) : [C-02 actions selon l'endroit](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), seule porteuse du tableau (n° 67, D737 E). Retour de page : K-12 ; confirmation : K-04 ; menu ⋮ : K-10.
 
-**Coins** : jeton de rayon du thème (champ et bouton), valeur choisie par le projet ; exemple d'application : Syndeo, choix n° 1 (décision de l'utilisateur, consignée dans le projet Syndeo). Un rayon vient d'un jeton, jamais d'une valeur en dur. L'espace de 8 px entre un libellé et son champ est le n° 16 (K-03), pas le n° 1.
+**Coins** : jeton de rayon du thème (champ et bouton), valeur choisie par le projet (exemple d'application : choix n° 1, décision de l'utilisateur consignée dans le projet Syndeo). Un rayon vient d'un jeton, jamais d'une valeur en dur. L'espace de 8 px entre un libellé et son champ est le n° 16 (K-03), pas le n° 1.
 
 **États** : survol 8 % et appui 12 % de la couleur du texte ; focus : anneau de 2 px décalé de 2 px, au clavier seulement ; `loading` = `aria-busy`, clics ignorés, largeur conservée ; désactivé 38 % d'opacité, mais bouton **focalisable** avec `aria-disabled="true"` (`button.component.ts:70`) et la raison dans l'info-bulle (n° 74). Sur téléphone, où une info-bulle n'existe pas, la raison s'écrit près du bouton (proposé, à confirmer).
 
@@ -41,7 +42,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **CTL-04** : À la réussite, l'indicateur du bouton devient une coche un instant avant la suite ; à l'échec, le bouton revient à l'état initial et affiche la raison. Le bouton se réactive à la réponse réelle, jamais sur une minuterie.
 - **CTL-05** : Chaque bouton d'un dialogue, croix de fermeture comprise, répond au survol (8 %) et à l'appui (12 %).
 - **CTL-43** : Une info-bulle est reliée à ce qu'elle explique par une flèche.
-- **ACT-07** : Le rouge est un budget : seulement pour la destruction ; un bouton « Se déconnecter » en rouge banalise « Supprimer ».
+- **ACT-07** : Le rouge (`error`) est un budget : seulement pour la destruction ; un bouton « Se déconnecter » en rouge (`error`) banalise « Supprimer ».
 - **MOB-01** : Au doigt, la zone d'appui fait 44 px de haut au moins (bouton, ligne, déclencheur), même si l'élément paraît plus petit. À la souris, la mise en page dense reste. Tester le pointeur (hover: hover, pointer: coarse), pas la largeur de l'écran ni le type d'appareil : une tablette avec souris garde le survol.
 - **ACC-07** : Un bouton Copier annonce « Copié » dans une zone aria-live (role="status") : un changement d'icône seul est muet pour un lecteur d'écran.
 - **ECR-57** : Le bouton « Copier » change son icône en coche à l'instant de la copie, pendant 2 s, puis la rend ; l'annonce vocale dit « Copié ».

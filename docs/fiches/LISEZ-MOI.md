@@ -14,16 +14,18 @@ Une fiche par élément du kit, une seule façon par rôle, avec le tableau « S
 | [K-08 section pliable](K-08-section-pliable.md) | encadrée, flèche à droite en quart de tour (manque au kit) |
 | [K-09 onglets et contrôle segmenté](K-09-onglets-et-controle-segmente.md) | onglet dans l'adresse ; segmenté sur téléphone |
 | [K-10 menu d'actions](K-10-menu-d-actions.md) | une action seule, plusieurs : le menu ⋮ seulement |
-| [K-11 carte de chiffre](K-11-carte-de-chiffre.md) | neutre, tabulaire, une seule carte pleine |
+| [K-11 carte de chiffre](K-11-carte-de-chiffre.md) | neutre, tabulaire, au plus une carte pleine (à confirmer) |
 | [K-12 tête de page](K-12-tete-de-page.md) | retour en chevron seul, action principale en bas sur téléphone (manque au kit) |
 | [K-13 états de page](K-13-etats-de-page.md) | vide avec une action, squelette après 300 ms, erreur avec « Réessayer » |
 | [K-14 lien](K-14-lien.md) | titre de ligne = le lien ; lien de phrase souligné |
 | [K-15 icône](K-15-icone.md) | 16, 24 ou 40 px selon le contexte, jamais seule sans nom |
 | [K-16 libellé et valeur](K-16-libelle-et-valeur.md) | `lc-description-list`, en ligne ou empilé selon la largeur |
 | [K-17 étiquette et marque](K-17-etiquette-et-marque.md) | étiquette de catégorie grise ; avatar photo puis initiales |
-| [K-18 coque d'application](K-18-coque-d-application.md) | menu, en-tête, barre du bas ; barre d'icônes de 768 à 1 023 px |
+| [K-18 coque d'application](K-18-coque-d-application.md) | menu, en-tête, barre du bas ; barre d'icônes sur tablette |
+| [K-19 étapes](K-19-etapes.md) | `lc-stepper` ; l'application tient l'étape, une seule forme de progression |
+| [K-20 envoi de fichier](K-20-envoi-de-fichier.md) | `lc-file-upload` ; progression honnête, « Réessayer » sur la ligne, un fichier par ligne |
 
-Légende : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur.
+Légende : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur. Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le rôle de couleur du thème, c'est-à-dire le jeton (`error`, `warning`, `neutral`, `primary`…), jamais une valeur écrite en dur.
 
 Hors fiche : [regles-hors-fiche.md](regles-hors-fiche.md) (règles transversales ou de composants sans fiche). Contrôle : `python3 docs/fiches/couverture.py` (aucune règle du kit ni aucun choix rangé dans le kit ne doit manquer).
 

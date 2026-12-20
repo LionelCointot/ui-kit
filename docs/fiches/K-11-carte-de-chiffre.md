@@ -6,7 +6,7 @@
 
 **Une seule façon**
 - `lc-kpi-card` neutre, une seule taille de valeur ; chiffres **tabulaires** (D735 q20).
-- Au plus une carte de chiffre pleine (`solid`) par page ; l'application choisit laquelle, les autres sont neutres (D582, décision de l'utilisateur consignée dans le projet Syndeo ; n° 59).
+- Au plus une carte de chiffre pleine (`solid`) par page ; l'application choisit laquelle, les autres sont neutres : **généralisation de D582 (proposé, à confirmer)** ; D582 et D735 q20 ne portent que la carte du solde d'un copropriétaire (décisions de l'utilisateur consignées dans le projet Syndeo). Exemple d'application : n° 59 (une tuile au fond plein).
 - Grille unique : cases de 12 rem au moins, écart 16 px (D735 q20).
 - Chiffre qui mène au détail : `lcKpiCardLink`.
 - Un montant tient sur une ligne ; le signe ne passe jamais seul à la ligne (MOB-11).
@@ -22,9 +22,9 @@
 
 **États** : chargement (squelette) · périmé (`stale`) · valeur vide « — » · survol de la carte lien.
 
-**Interdit** : chiffres proportionnels ; plus d'une carte pleine par page (D582) ; couleur de l'état sans mot ; une tuile d'icône colorée à côté de chaque chiffre : le chiffre est le héros (DON-28).
+**Interdit** : chiffres proportionnels ; plus d'une carte pleine par page (généralisation de D582, proposé, à confirmer) ; couleur de l'état sans mot ; une tuile d'icône colorée à côté de chaque chiffre : le chiffre est le héros (DON-28).
 
-**Source** : choix n° 59 de l'utilisateur (2026-12-20) ; D582 ; D735 q20 ; MOB-11, MOB-12 ; DON-28. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+**Source** : D582 et D735 q20 (carte du solde d'un copropriétaire) ; exemple d'application : n° 59 ; MOB-11, MOB-12 ; DON-28. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 
 **Image cible** : à produire.
 
@@ -37,6 +37,6 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ESP-25** : À chaque point de rupture la grille se reconfigure (12, 6, 4, 1 colonnes) ; elle ne disparaît pas.
 - **ESP-26** : La gouttière est un choix : 8 px serré et technique, 24 px équilibré, 32 ou 48 px aéré (la vidéo dit 40 px, ramené à l'échelle) ; 16 px par défaut.
 - **MOB-11** : Un montant tient sur une ligne ; sur téléphone, les grands chiffres sont réduits pour que le signe ne passe jamais seul à la ligne (insécable entre signe et chiffres).
-- **DON-28** : Pas une tuile d'icône colorée par chiffre (bleu, vert, violet, orange) : le chiffre est le héros. Cohérent avec n° 23, n° 59 et D581 (pas de vert ni de violet).
+- **DON-28** : Pas une tuile d'icône colorée par chiffre (bleu `primary`, vert, violet, orange `warning`) : le chiffre est le héros. Cohérent avec n° 23, n° 59 et D581 (pas de vert ni de violet).
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

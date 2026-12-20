@@ -8,9 +8,9 @@
 - `lc-sheet` (`open`, `title`, `closeLabel`, `closeText`, `fullHeight`) : feuille du bas sur téléphone, carte centrée au-dessus de 768 px (`sheet.component.ts:5-6`). Un dialogue ouvert sur téléphone devient une feuille.
 - `[lcDialogInitialFocus]` : pose le focus initial sur un élément choisi.
 
-**Une seule façon de confirmer** (D735 q14, n° 68, 70, 80)
-- Action qu'on peut défaire : pas de fenêtre, exécution immédiate, toast « Annuler » 5 s (K-05).
-- Sinon : deux verbes en miroir (« Garder la clé » / « Retirer la clé ») : `cancelLabel` = le bouton qui garde, `confirmLabel` = le verbe de l'action. Focus clavier sur le bouton qui garde ; Échap = garder. Jamais « OK », « Oui », « Confirmer ».
+**Une seule façon de confirmer** (D735 q14 ; le n° 80 est porté ici ; les n° 68 et 70, mots et délai, sont portés par [C-03](../../.claude/skills/common-ui-rules/references/fiches/C-03-vocabulaire-et-confirmation.md))
+- Action qu'on peut défaire : pas de fenêtre, exécution immédiate, toast « Annuler » (n° 68, C-03 ; durée : K-05).
+- Sinon : deux verbes en miroir (n° 70, C-03) : `cancelLabel` = le bouton qui garde, `confirmLabel` = le verbe de l'action. Focus clavier sur le bouton qui garde ; Échap = garder. Jamais « OK », « Oui », « Confirmer ».
 - « Annuler » reste le mot d'un dialogue de saisie (abandonner), pas d'une confirmation.
 - Rouge (`error`) seulement sur le bouton de confirmation d'une action destructive.
 
@@ -50,6 +50,6 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **MOB-19** : Sur ordinateur, la feuille devient un tiroir latéral de 320 px au moins et de 40 % de l'écran au plus.
 - **n° 39** (règles d'origine : MVT-03 remplacée par le choix n° 39 (durées du code)) : Durée d'entrée et de sortie d'un dialogue : Entrée 500 ms avec rebond, sortie 200 ms
 - **n° 65** (règles d'origine : MOB-20) : Une feuille ouverte depuis une feuille : Le contenu est remplacé, avec une flèche de retour
-- **n° 80** : Où est le curseur clavier quand la confirmation s'ouvre : Le clavier démarre sur « Annuler »
+- **n° 80** : Où est le curseur clavier quand la confirmation s'ouvre : Le clavier démarre sur « Annuler » ; avec les verbes en miroir, c'est le bouton qui garde (`cancelLabel`), comme dit plus haut
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

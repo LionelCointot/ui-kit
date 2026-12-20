@@ -144,21 +144,21 @@ Surface **Operate** : l'utilisateur règle, lit, compare. L'ambition se mesure e
 Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thèmes, `--lc-sys-*` pour les rôles, `--lc-<composant>-*` pour les composants). Valeurs de la palette : `packages/tokens/src/ref/color.tokens.json` ; rôles du thème clair : `packages/tokens/src/sys/default.tokens.json`.
 
 ### Primary
-- **Bleu de confiance** (`#1c5cab`, `--lc-sys-color-primary` ; sombre `#6da7ec`) : action principale, onglet et entrée de navigation actifs, curseur. Texte `#ffffff` dessus.
-- **Bleu pâle** (`#cde2fb`, `--lc-sys-color-primary-container`) : sélection, alerte d'information.
+- **Bleu de confiance** (`--lc-sys-color-primary` = `#1c5cab` ; sombre `#6da7ec`) : action principale, onglet et entrée de navigation actifs, curseur. Texte dessus : `--lc-sys-color-on-primary` (`#ffffff`).
+- **Bleu pâle** (`--lc-sys-color-primary-container` = `#cde2fb`) : sélection, alerte d'information.
 
 ### Secondary
-- **Graphite** (`#383835`, `--lc-sys-color-secondary` ; rôle `neutral` `#52514e`) : actions secondaires (contour gris, D736 q7) et plates en `themeColor="neutral"`.
+- **Graphite** (`--lc-sys-color-secondary` = `#383835` ; rôle `neutral`, `--lc-sys-color-neutral` = `#52514e`) : actions secondaires (contour gris, D736 q7) et plates en `themeColor="neutral"`.
 
 ### Status
-- **Vert posé** (`#006300`), **ambre** (`#fab219`, texte `#5c3c00` sur `#fdf0d0`), **rouge** (`#d03b3b`), **bleu info** (`#256abf`), **violet** (`highlight`, `#6250d6`, pour l'instable ou la mise en relief) : alertes, pastilles, erreurs de champ. Pas de vert pour un état ni pour une réussite (D581, D736 q12) : la coche `circle-check` est grise ; le violet ne sert pas non plus à un état. Icônes fixes dans `LC_STATUS_ICONS` : `info`, `circle-check`, `triangle-alert`, `circle-x`, `activity`, `minus` (neutre).
+- **Vert posé** (`--lc-sys-color-success` = `#006300`), **ambre** (`--lc-sys-color-warning` = `#fab219` ; texte `--lc-sys-color-on-warning-container` = `#5c3c00` sur `--lc-sys-color-warning-container` = `#fdf0d0`), **rouge** (`--lc-sys-color-error` = `#d03b3b`), **bleu info** (`--lc-sys-color-info` = `#256abf`), **violet** (`--lc-sys-color-highlight` = `#6250d6`, pour l'instable ou la mise en relief) : alertes, pastilles, erreurs de champ. Pas de vert pour un état ni pour une réussite (D581, D736 q12) : la coche `circle-check` est grise ; le violet ne sert pas non plus à un état. Icônes fixes dans `LC_STATUS_ICONS` : `info`, `circle-check`, `triangle-alert`, `circle-x`, `activity`, `minus` (neutre).
 
 ### Neutral
-- **Papier** (`#f9f9f7`, fond de page), **surface** (`#fcfcfb`), **surface relevée** (`#ffffff`, champs ; les cartes prennent la couleur du fond, n° 21), **surface enfoncée** (`#f0efec`, en-têtes de tableau).
-- **Encre** (`#0b0b0b`) et un seul gris de texte secondaire, **encre discrète** (`on-surface-subtle`, `#6b6a66`, 4,7:1) ; `on-surface-muted` est retiré (n° 21, D737 C ; encore dans le code).
-- **Filet** (`#e1e0d9`) et **filet fort** (`#898781`, bordures de contrôles, ≥ 3:1).
-- **Anneau de focus** (`#2a78d6` ; sombre `#6da7ec`).
-- Thème `dark` : fond `#0d0d0d`, surface `#1a1a19`, relevée `#232322`, encre `#f0efec`, erreur `#e66767`.
+- **Papier** (`--lc-sys-color-background` = `#f9f9f7`, fond de page), **surface** (`--lc-sys-color-surface` = `#fcfcfb`), **surface relevée** (`--lc-sys-color-surface-raised` = `#ffffff`, champs ; les cartes prennent la couleur du fond, n° 21), **surface enfoncée** (`--lc-sys-color-surface-sunken` = `#f0efec`, en-têtes de tableau).
+- **Encre** (`--lc-sys-color-on-surface` = `#0b0b0b`) et un seul gris de texte secondaire, **encre discrète** (`--lc-sys-color-on-surface-subtle` = `#6b6a66`, 4,7:1) ; `--lc-sys-color-on-surface-muted` (`#52514e`) est retiré (n° 21, D737 C) mais **encore dans le thème et lu par le code : jeton à retirer du thème**.
+- **Filet** (`--lc-sys-color-border` = `#e1e0d9`) et **filet fort** (`--lc-sys-color-border-strong` = `#898781`, bordures de contrôles, ≥ 3:1).
+- **Anneau de focus** (`--lc-sys-color-focus-ring` = `#2a78d6` ; sombre `#6da7ec`).
+- Thème `dark`, mêmes jetons : `background` `#0d0d0d`, `surface` `#1a1a19`, `surface-raised` `#232322`, `on-surface` `#f0efec`, `error` `#e66767`.
 
 ### Named Rules
 **La règle du seul accent.** Le bleu d'action couvre moins de 10 % de l'écran ; une couleur de statut ne sert jamais de couleur de série de graphique.
@@ -174,8 +174,8 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 - **Title** (600, 1,125 rem, 1,25) : aucun emploi décidé ; le titre de section est un Label de 14 px (D736 q2), le titre de carte un Headline.
 - Le titre de la barre de page (`lcPageHeader`) fait 24 px, comme un titre de carte (n° 18) ; il n'est jamais plus petit qu'un titre de carte. Le code est encore à 18 px.
 - **Body** (400, 1 rem, 1,5) : texte courant et champs ; mesure ≤ 75 ch.
-- **Label** (500, 0,875 rem, 1,5) : libellés de champs, aides, légendes ; `xs` (0,75 rem) pour badges et axes, jamais en dessous.
-- Chiffres **tabulaires** (`font-numeric-tabular`) dans tableaux, axes, champs numériques et KPI ; proportionnels seulement dans les phrases (D735 q20).
+- **Label** (500, 0,875 rem, 1,5) : libellés de champs, aides, légendes ; `--lc-sys-font-size-xs` (0,75 rem) pour badges et axes, jamais en dessous.
+- Chiffres **tabulaires** (`--lc-sys-font-numeric-tabular`) dans tableaux, axes, champs numériques et KPI ; proportionnels seulement dans les phrases (D735 q20).
 
 ### Named Rules
 **La règle du plancher.** Aucun texte sous 12 px ; aucun texte d'information sous 14 px hors axes et légendes.
@@ -219,7 +219,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 `lc-card` (couleur du fond, cadre fin, sans ombre, 12 px, marge 24 px, titre 24 px) ; `lc-card-header` avec `[lcCardActions]` pour les actions de l'objet ; `lc-page` avec `[lcPageActions]` pour les actions de page et `[lcPageToolbar]` pour la barre d'outils.
 
 ### Champs
-`lc-form-field` (libellé au-dessus, aide et erreur dessous avec icône) ; contrôles de `forms`. Bordure `border-strong`, hauteur 44 px. Dans l'en-tête de `lc-app-shell` en couleurs locales, le texte grisé d'un `lcInput` prend le texte discret de l'en-tête (`header-color-muted`, déjà contrôlé à 4,5 par `lc-tokens check`), pas le texte très discret de la page.
+`lc-form-field` (libellé au-dessus, aide et erreur dessous avec icône) ; contrôles de `forms`. Bordure `border-strong`, hauteur 44 px. Dans l'en-tête de `lc-app-shell` en couleurs locales, le texte grisé d'un `lcInput` prend le texte discret de l'en-tête (`header-color-muted` : valeur calculée par `lc-tokens check` à partir de `shell.header-color`, pas un jeton du thème ; `shell.header-color` n'est pas dans `shell.tokens.json` non plus : **jeton à ajouter au thème**), pas le texte très discret de la page.
 
 ### Dialogues et menus
 `lc-dialog` (via `LcDialogService.open`) : titre, contenu, pied d'actions (`[lcDialogActions]`, action principale à droite). `LcDialogService.confirm({ destructive: true })` (actions à fort impact seulement) : `role="alertdialog"`, deux verbes en miroir (« Garder la clé » / « Retirer la clé » : `cancelLabel` et `confirmLabel`, D735 q14), le bouton qui garde (outline neutral) à gauche reçoit le focus initial (à coder : aujourd'hui le focus va à la fenêtre, décision n° 80 du 2026-12-20), bouton de confirmation (`error` si destructif) à droite, pas de croix. « Annuler » reste le mot d'un dialogue de saisie. `lc-menu` + `button[lcMenuItem]` (`icon`, `destructive`, `lc-divider`).
@@ -326,16 +326,16 @@ En cas de doute, confirmer. Une action qu'on peut défaire s'exécute tout de su
 
 ## Décisions du 2026-12-20, à appliquer au code
 
-Choix de l'utilisateur sur des rendus comparés au code du kit (règles tirées de vidéos de design d'interface, des règles d'Apple et des textes du kit et de Syndeo). Trace complète, avec la preuve de chaque rendu : dépôt syndeo, `../syndeo/docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/choix-2026-12-20.md` (« n° » ci-dessous = numéro du choix). **Rien de cette section n'est encore dans le code, sauf la partie « Gardé tel quel »** : tant qu'une décision n'est pas codée, le code fait foi et un écran ne la suppose pas faite. Chaque décision passe par le workflow du kit (spec, puis code) ; un composant reste générique (durées, seuils et libellés sont des réglages). État du code relevé sur `main` b45db2d. Les renvois à `theme-default.css`, `theme-dark.css` et `lc-tokens.css` visent les feuilles générées par `packages/tokens` (absentes du dépôt) : leurs sources sont dans `packages/tokens/src` (`packages/tokens/src/sys/*.tokens.json`, `packages/tokens/src/components/*.tokens.json`).
+Choix de l'utilisateur sur des rendus comparés au code du kit (règles tirées de vidéos de design d'interface, des règles d'Apple et des textes du kit et de l'application qui le consomme, projet Syndeo). Trace complète, avec la preuve de chaque rendu : dépôt syndeo, `../syndeo/docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/choix-2026-12-20.md` (« n° » ci-dessous = numéro du choix). **Rien de cette section n'est encore dans le code, sauf la partie « Gardé tel quel »** : tant qu'une décision n'est pas codée, le code fait foi et un écran ne la suppose pas faite. Chaque décision passe par le workflow du kit (spec, puis code) ; un composant reste générique (durées, seuils et libellés sont des réglages). État du code relevé sur `main` b45db2d. Les renvois à `theme-default.css`, `theme-dark.css` et `lc-tokens.css` visent les feuilles générées par `packages/tokens` (absentes du dépôt) : leurs sources sont dans `packages/tokens/src` (`packages/tokens/src/sys/*.tokens.json`, `packages/tokens/src/components/*.tokens.json`).
 
 Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, ordre des actions) sont dans le skill commun `common-ui-rules` (dépôt project-template). Le reste de cette section dit seulement ce que les composants et les thèmes du kit doivent faire.
 
-**À confirmer avant de coder** (touchent l'identité du kit et toutes les applications) : n° 22 (gris teintés de l'accent au lieu des neutres chauds), n° 4 (ombres teintées), n° 19 (échelle ; le titre de carte à 24 px est tranché : D735 q13), n° 12 et 14 (marges de 48 px).
+**À vérifier dans le code avant de coder** (choix de l'utilisateur, qui touchent l'identité du kit et toutes les applications : il reste à vérifier leur effet sur chaque application, pas à les rediscuter, D734) : n° 22 (gris teintés de l'accent au lieu des neutres chauds), n° 4 (ombres teintées), n° 19 (échelle ; le titre de carte à 24 px est tranché : D735 q13), n° 12 et 14 (marges de 48 px).
 
 ### Thèmes (`default`, `dark`)
 - **n° 2 Cartes à plat.** `lc-card` : cadre fin, pas d'ombre au repos ; l'ombre reste aux couches (menus, dialogues). Aujourd'hui : `elevation` 1 par défaut (`card.component.ts:48`), filet intérieur et ombre (`card.component.css:15-17`) ; `elevation` 0 sait déjà le faire.
 - **n° 4 Couleur des ombres.** Teinte du fond de page, environ 8 %. Aujourd'hui : noir neutre `rgba(11,11,11,…)` (`theme-default.css:17-20`).
-- **n° 8 Filets en sombre.** Tous les traits en blanc à 8 %. Aujourd'hui : cartes en blanc 8 %, tableaux en gris plein `#2c2c2a` (`theme-dark.css:10` et `:84`).
+- **n° 8 Filets en sombre.** Tous les traits en blanc à 8 %. Aujourd'hui : cartes en blanc 8 %, tableaux en gris plein `--lc-sys-color-border` = `#2c2c2a` en sombre (`theme-dark.css:10` et `:84`).
 - **n° 20 Graisse en sombre.** Texte courant 400 en clair, 300 en sombre. Aujourd'hui : 400 dans les deux (`packages/tokens/src/sys/dark.tokens.json`:232-247). La pile système n'a pas toujours de 300 : le thème qui veut ce rendu charge une police qui l'a.
 - **n° 21 Gris voisins.** Carte de la couleur du fond, un seul gris de texte secondaire (deux gris : identiques ou au moins 15 points de clarté d'écart). Aujourd'hui : fond et carte à 2 points, deux gris de texte à 10 points (`theme-default.css:77-84`). D737 C : le gris unique est `on-surface-subtle`, `on-surface-muted` est retiré.
 - **n° 22 Gris teintés de l'accent** (environ 4 % de sa teinte) au lieu de gris chauds. Aujourd'hui : neutres de teinte 45 à 60° (`lc-tokens.css:6-21`).
@@ -372,7 +372,7 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 - **n° 78 Glisser une ligne sur téléphone révèle ses boutons** (glissement long : seuil d'action). Aujourd'hui : absent.
 
 ### Navigation, listes et tableaux
-- **n° 82 Compteur d'une entrée de menu (`lcNavItem`) en texte muet**, sans pastille ; menu replié : un point. Le rouge seulement pour ce qui demande une décision, un point pour « ça a changé » (règle n° 47 de `common-ui-rules` ; lecture combinée des n° 47 et 82 : proposée, à confirmer). Aujourd'hui : pastille grise, rien quand replié (`nav-item.component.css:62-79`).
+- **n° 82 Compteur d'une entrée de menu (`lcNavItem`) en texte discret**, sans pastille ; menu replié : un point. Le rouge seulement pour ce qui demande une décision, un point pour « ça a changé » (règle n° 47 de `common-ui-rules` ; lecture combinée des n° 47 et 82 : proposée, à confirmer). Aujourd'hui : pastille grise, rien quand replié (`nav-item.component.css:62-79`).
 - **n° 42 et 98 Une seule flèche qui tourne d'un quart de tour** : `chevron-right` replié, vers le bas déplié, pour l'arbre, les groupes de tableau, le volet et la carte repliable ; jamais d'icône remplacée. Aujourd'hui : icône remplacée (`tree-table.component.ts:64`, `table.component.ts:98`), demi-tour (`disclosure.component.css:64-71`) ; seul `nav-group` fait le quart de tour. Le tableau « Actions et icônes » est déjà corrigé. La section pliable encadrée (`lc-disclosure`) met la flèche à droite du titre (n° 98, D736 q10) : manque au kit.
 - **n° 5 Tableau : pas de trait sous la dernière ligne** (le cadre suffit). Aujourd'hui : `table.component.css:59` ; `lc-data-table` le fait déjà.
 - **n° 6 Liste de définitions : pas de trait après la dernière ligne.** Aujourd'hui : `description-list.component.css:20`.
@@ -385,7 +385,7 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 ### Messages et retours
 - **n° 51 Durée d'un toast selon le texte** : 4 s plus 1 s par 10 mots, 7 s pour un avertissement, l'erreur reste. Aujourd'hui : 5 s pour tous (`toast.service.ts:19`).
 - **n° 66 Toasts en pile, le plus récent devant**, trois au plus. Aujourd'hui : colonne, le plus récent en bas (`toast-outlet.component.css:8-10`).
-- **n° 60 Fil de messages** : un groupe par expéditeur tant que moins de 2 min séparent ses messages, 4 px entre bulles, 16 px entre groupes. Aujourd'hui : 5 min (`message-thread-grouping.ts:6`), 8 px entre bulles.
+- **n° 60 Fil de messages** : un groupe par expéditeur tant que moins de 2 min séparent ses messages, 4 px entre bulles ; 16 px entre groupes (proposé, à confirmer : le n° 60 ne dit que 2 min et 4 px). Aujourd'hui : 5 min (`message-thread-grouping.ts:6`), 8 px entre bulles.
 - **n° 61 Présence en ligne : un anneau vert autour de l'avatar**, doublé d'un libellé accessible ; tailles 24, 32 et 40 px. Aujourd'hui : rien ; avatars de 32, 40 et 48 px.
 
 ### Mouvement
@@ -406,20 +406,22 @@ Une fiche par élément, une seule façon par rôle, avec le tableau « Selon l'
 - [État : point, pastille, icône et mot](docs/fiches/K-02-etat.md) : quatre teintes sans vert, point et mot ; pastille ronde seulement pour l'échu et le retard.
 - [Champ](docs/fiches/K-03-champ.md) : libellé au-dessus à 8 px, 24 px entre champs, erreur sous le champ, focus sur la première erreur.
 - [Dialogue et feuille](docs/fiches/K-04-dialogue-et-feuille.md) : verbes en miroir pour confirmer, focus sur le bouton qui garde, jamais deux empilés.
-- [Toast et bandeau](docs/fiches/K-05-toast-et-bandeau.md) : réussite en toast gris de 5 s, « Annuler » par action, info et erreur en bandeau.
-- [Tableau et liste](docs/fiches/K-06-tableau-et-liste.md) : lignes de 48 px, toutes colonnes triables par défaut, cartes sous 768 px.
+- [Toast et bandeau](docs/fiches/K-05-toast-et-bandeau.md) : réussite en toast gris (durée : K-05), « Annuler » par action, info et erreur en bandeau.
+- [Tableau et liste](docs/fiches/K-06-tableau-et-liste.md) : lignes de 48 px, toutes colonnes triables par défaut, cartes sur téléphone (seuil : K-18).
 - [Carte de contenu](docs/fiches/K-07-carte-de-contenu.md) : cadre fin, sans ombre, couleur du fond, 12 px, marge 24 px, titre 24 px.
 - [Section pliable](docs/fiches/K-08-section-pliable.md) : encadrée, flèche à droite qui tourne d'un quart de tour (manque au kit).
 - [Onglets et contrôle segmenté](docs/fiches/K-09-onglets-et-controle-segmente.md) : onglet dans l'adresse, segmenté sur téléphone jusqu'à cinq.
 - [Menu d'actions ⋮](docs/fiches/K-10-menu-d-actions.md) : une action seule, plusieurs : le menu seulement, « Supprimer » en dernier.
-- [Carte de chiffre](docs/fiches/K-11-carte-de-chiffre.md) : neutre, chiffres tabulaires, une seule carte pleine par écran.
+- [Carte de chiffre](docs/fiches/K-11-carte-de-chiffre.md) : neutre, chiffres tabulaires, au plus une carte pleine (généralisation de D582, à confirmer).
 - [Tête de page](docs/fiches/K-12-tete-de-page.md) : retour en chevron seul, action principale en bas sur téléphone (manque au kit).
 - [États de page](docs/fiches/K-13-etats-de-page.md) : vide avec une action, squelette après 300 ms, erreur avec « Réessayer ».
 - [Lien](docs/fiches/K-14-lien.md) : titre de ligne = le lien, lien de phrase en `primary` souligné.
 - [Icône](docs/fiches/K-15-icone.md) : 16 px en ligne, 24 px en bouton, 40 px en état vide, jamais seule sans nom.
 - [Libellé et valeur](docs/fiches/K-16-libelle-et-valeur.md) : `lc-description-list`, en ligne sur grand écran, empilé sur téléphone.
 - [Étiquette, marque et avatar](docs/fiches/K-17-etiquette-et-marque.md) : étiquette de catégorie grise, avatar photo puis initiales.
-- [Coque d'application](docs/fiches/K-18-coque-d-application.md) : menu, en-tête, barre du bas ; barre d'icônes entre 768 et 1 023 px.
+- [Coque d'application](docs/fiches/K-18-coque-d-application.md) : menu, en-tête, barre du bas ; barre d'icônes sur tablette.
+- [Étapes d'un parcours](docs/fiches/K-19-etapes.md) : `lc-stepper` ; l'application tient l'étape, une seule forme de progression ; usage dans C-05.
+- [Envoi de fichier](docs/fiches/K-20-envoi-de-fichier.md) : `lc-file-upload` ; progression honnête, « Réessayer » sur la ligne, un fichier par ligne.
 
 ## Règles d'interface détaillées (relevées le 2026-12-19, rangées le 2026-12-20)
 
@@ -472,9 +474,9 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 - **COU-09** Icônes et bordures de champ : contraste d'au moins 3:1 ; un champ garde sa bordure, car sans bord il ressemble à du texte. Voir aussi : DESIGN.md kit, Colors (Neutral : filet fort, bordures de contrôles, ≥ 3:1). *fait : bordure de champ = border-strong #898781 : 3,59:1 sur surface-raised, 3,41 sur background, 3,12 sur surface-sunken ; sombre 4,38:1…*
 - **COU-10** `lc-form-field` : Le texte indicatif d'un champ est du texte : contraste de 4,5:1 au moins, en clair comme en sombre ; sur le verre sombre, `neutral-200` (6,5:1, D737 B). *en partie : placeholder : angular/styles/ui-angular.css:39-42 et forms/src/shared/field-frame.css:107-110 en on-surface-subtle ; clair #6b6a66 sur…*
 - **COU-13** Texte sur image : voile sombre, contraste vérifié sur le point le plus clair de l'image. Exemptés : boutons désactivés et logos. *en partie : aucun composant image + texte (bannière) ; en revanche tokens/theme/check-theme.js:42,79,93-100 calcule le contraste du texte sur chaque…*
-- **COU-14** Mode sombre : presque noir, jamais noir pur, pour laisser de la place aux couches en dessous. Voir aussi : DESIGN.md kit, Colors (Neutral : thème dark, fond #0d0d0d, surface #1a1a19, relevée #232322). *fait : tokens/dist/css/theme-dark.css:78-80 : background neutral-950 #0d0d0d (L* 3,6), surface neutral-900 #1a1a19, raised neutral-850 #232322…*
-- **COU-15** Mode sombre : texte principal à environ 87 % de blanc, secondaire à 60 %, désactivé à 38 %. **À trancher** : Contredit les valeurs écrites du kit : encre sombre #f0efec (≈ 94 %), atténuée #c3c2b7 (≈ 78 %) (DESIGN.md kit, Colors, thème dark ; D737 C retire ce gris). *en partie : texte sombre en gris pleins, pas en opacités : on-surface #f0efec (≈ 94 % de blanc, 16,9:1), atténué #c3c2b7 (≈ 78 %), discret #898781…*
-- **COU-16** Sur fond sombre, la couleur de marque est éclaircie et désaturée. Voir aussi : DESIGN.md kit, Colors (Primary : bleu de confiance #1c5cab ; sombre #6da7ec). *fait : primaire sombre blue-300 #6da7ec (OKLCH L 0,717, C 0,118) contre clair #1c5cab (L 0,48, C 0,142) : plus clair, moins chromatique ;…*
+- **COU-14** Mode sombre : presque noir, jamais noir pur, pour laisser de la place aux couches en dessous. Voir aussi : DESIGN.md kit, Colors (Neutral : thème dark, fond `background` #0d0d0d, `surface` #1a1a19, relevée `surface-raised` #232322). *fait : tokens/dist/css/theme-dark.css:78-80 : background neutral-950 #0d0d0d (L* 3,6), surface neutral-900 #1a1a19, raised neutral-850 #232322…*
+- **COU-15** Mode sombre : texte principal à environ 87 % de blanc, secondaire à 60 %, désactivé à 38 %. **À trancher** : Contredit les valeurs écrites du kit : encre sombre `on-surface` #f0efec (≈ 94 %), atténuée `on-surface-muted` #c3c2b7 (≈ 78 %) (DESIGN.md kit, Colors, thème dark ; D737 C retire ce gris). *en partie : texte sombre en gris pleins, pas en opacités : on-surface #f0efec (≈ 94 % de blanc, 16,9:1), atténué `on-surface-muted` #c3c2b7 (≈ 78 %), discret `on-surface-subtle` #898781…*
+- **COU-16** Sur fond sombre, la couleur de marque est éclaircie et désaturée. Voir aussi : DESIGN.md kit, Colors (Primary : bleu de confiance `primary` #1c5cab ; sombre #6da7ec). *fait : primaire sombre blue-300 #6da7ec (OKLCH L 0,717, C 0,118) contre clair `primary` #1c5cab (L 0,48, C 0,142) : plus clair, moins chromatique ;…*
 - **COU-21** Pas de dégradé décoratif (en-tête, bouton, remplissage de courbe) : un seul accent, en aplat. Voir aussi : DESIGN.md kit, Elevation & Depth (règle du plat au repos : aucun dégradé, sauf thème qui déclare une matière) et Do's and Don'ts. *en partie : plat par défaut : aucun dégradé dans theme-default/dark ; mais le kit prévoit des crochets*
 - **COU-22** Dégradé entre deux teintes éloignées : le calculer en OKLCH (`linear-gradient(in oklch, …)`) avec un arrêt au milieu choisi à la main ; deux teintes voisines se mélangent bien seules. *à coder*
 - **COU-23** Grain léger sur les grands dégradés sombres, pour cacher les bandes. *à coder*
@@ -558,7 +560,7 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 - **MOB-01** `lc-button, lc-nav-item, lc-tabs` : Au doigt, la zone d'appui fait 44 px de haut au moins (bouton, ligne, déclencheur), même si l'élément paraît plus petit. À la souris, la mise en page dense reste. Tester le pointeur (hover: hover, pointer: coarse), pas la largeur de l'écran ni le type d'appareil : une tablette avec souris garde le survol. *en partie : button.component.css:208-217 (zone de 44 px par ::before) ; maquette ticket-list-page.component.css:14-26 (liens sans hauteur minimale)*
 - **MOB-03** `lc-app-shell, lc-app-tabbar` : La barre fixe du bas est décalée de la zone sûre de l'écran (encoche, barre d'accueil) et laisse de la place sous le contenu pour la dernière ligne. La page déclare viewport-fit=cover, sinon la zone sûre reste à 0. *en partie : app-tabbar.component.css:13-23 ; ui-angular.css:15-19,330-334 ; maquette/src/index.html:7 (pas de viewport-fit=cover)*
 - **MOB-07** `lc-data-table / liste (à créer)` : Tirer pour actualiser ne se déclenche qu'au-delà d'un seuil, avec une résistance ; un petit retour haptique au seuil est un plus (la vibration n'existe pas partout sur le web) ; la liste reste utilisable pendant le rechargement. *à coder*
-- **MOB-08** `lc-data-table` : Sous le seuil téléphone du projet (la vidéo dit environ 640 px), chaque ligne de tableau devient une carte (ou seules les colonnes clés restent). Seuil unique du kit : 768 px (`LC_PHONE_QUERY`, K-18) ; le choix n° 94 de Syndeo n'en est qu'un exemple d'application. *fait : data-table.component.css:395 (@media max-width 767.98px) ; maquette ticket-list-page.component.html:8*
+- **MOB-08** `lc-data-table` : Sous le seuil téléphone du projet (la vidéo dit environ 640 px), chaque ligne de tableau devient une carte (ou seules les colonnes clés restent). Seuil unique du kit : voir K-18 (`LC_PHONE_QUERY`) ; exemple d'application : n° 94, décision consignée dans le projet Syndeo. *fait : data-table.component.css:395 (@media max-width 767.98px) ; maquette ticket-list-page.component.html:8*
 - **MOB-09** `lc-data-table` : Ne pas rétrécir le tableau, le restructurer : garder les colonnes par usage (identité, valeur, état) ; l'identifiant passe en premier. *fait : data-table.component.html:145 (lc-data-table__title) ; maquette ticket-list-page.component.ts:108-125 (show: 'cards' / 'table')*
 - **MOB-10** `lc-data-table` : En carte, deux lignes : le nom à gauche et la valeur ou le montant à droite ; l'état et l'échéance dessous. Pas de défilement horizontal. *en partie : data-table.component.css:426,455-470 (valeurs à droite, pas de défilement horizontal) ; maquette ticket-list-page.component.css:57-72…*
 - **MOB-11** `lc-kpi-card, lc-data-table` : Un montant tient sur une ligne ; sur téléphone, les grands chiffres sont réduits pour que le signe ne passe jamais seul à la ligne (insécable entre signe et chiffres). *à coder*
@@ -622,15 +624,15 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 - **DON-18** `lc-data-table, lc-alert, lc-file-upload` : Les URL et identifiants longs portent overflow-wrap: anywhere : sinon le conteneur s'étire et casse la mise en page. Le texte courant, lui, passe à la ligne par mots. Voir aussi : syndeo/DESIGN.md, Layout (« jamais lettre par lettre » pour le texte long). *fait : data-table.component.css:157,210,615 ; alert.component.css:58 ; 25 déclarations*
 - **DON-19** `lc-bar-chart, lc-area-chart` : L'axe d'un graphique en barres part de zéro : les barres comparent des longueurs. *fait : charts/src/builders/bar.builder.ts:82 (fromZero) ; shared.ts:184-187 ; types.ts:83-89*
 - **DON-26** `lc-line-chart, lc-bar-chart` : Pas de grille lourde, de barres en 3D ni d'ombres : chaque pixel est une donnée. *fait : charts/src/builders/shared.ts:201 ; theme-default.css:36 (--lc-sys-chart-gridline) ; theme-syndeo.css:46*
-- **DON-33** `vue Kanban (n'existe pas)` : Dans l'en-tête d'une colonne de kanban, la limite d'en-cours s'écrit « En cours 4 sur 4 » ; limite atteinte, l'en-tête passe en orange (avec un mot, pas la couleur seule). *sans objet*
-- **DON-34** `vue Kanban (n'existe pas)` : Une colonne repliée devient un libellé vertical avec son nombre (« Fait 42 ») ; défiler de côté, c'est avoir perdu le tableau. *sans objet*
-- **DON-35** `vue Kanban (n'existe pas)` : Pour séparer par équipe ou par priorité, utiliser des couloirs dans le même tableau avant d'ouvrir un second tableau : deux tableaux, deux vérités. *sans objet*
-- **DON-36** `vue Agenda (n'existe pas)` : Les heures s'écrivent sur la ligne de la grille, pas dans la case ; une ligne rouge marque maintenant, et la vue s'ouvre sur elle, pas sur minuit. *sans objet*
-- **DON-37** `vue Agenda (n'existe pas)` : Chaque agenda a sa couleur : liseré de 3 px à gauche, fond à 10 %, et le titre reste lisible sur chaque couleur. Sans objet aujourd'hui : Syndeo n'a pas d'agendas multiples ; la couleur ne viendra jamais seule (nom à côté). *sans objet*
-- **DON-38** `vue Agenda (n'existe pas)` : Les événements simultanés se placent côte à côte (moitié, tiers), jamais empilés ni cachés derrière « +1 ». *sans objet*
-- **DON-39** `vue Agenda (n'existe pas)` : La hauteur d'un événement est sa durée (1 h = 60 px) ; à 15 min le titre reste sur une ligne ; en dessous, une barre avec info-bulle. *sans objet*
-- **DON-40** `vue Agenda (n'existe pas)` : Glisser dans le vide crée un événement calé sur 15 min ; déplacer par le corps, redimensionner par le bas seulement ; l'heure se met à jour pendant le geste. *sans objet*
-- **DON-41** `vue Agenda (n'existe pas)` : Les événements « toute la journée » sont dans une rangée fixe au-dessus de la grille ; ils ne mangent jamais la matinée. *sans objet*
+- **DON-33** `composant de tableau kanban (n'existe pas dans le kit)` : Dans l'en-tête d'une colonne de kanban, la limite d'en-cours s'écrit « En cours 4 sur 4 » ; limite atteinte, l'en-tête passe en orange (avec un mot, pas la couleur seule). *sans objet*
+- **DON-34** `composant de tableau kanban (n'existe pas dans le kit)` : Une colonne repliée devient un libellé vertical avec son nombre (« Fait 42 ») ; défiler de côté, c'est avoir perdu le tableau. *sans objet*
+- **DON-35** `composant de tableau kanban (n'existe pas dans le kit)` : Pour séparer par équipe ou par priorité, utiliser des couloirs dans le même tableau avant d'ouvrir un second tableau : deux tableaux, deux vérités. *sans objet*
+- **DON-36** `composant d'agenda (n'existe pas dans le kit)` : Les heures s'écrivent sur la ligne de la grille, pas dans la case ; une ligne rouge marque maintenant, et la vue s'ouvre sur elle, pas sur minuit. *sans objet*
+- **DON-37** `composant d'agenda (n'existe pas dans le kit)` : Chaque agenda a sa couleur : liseré de 3 px à gauche, fond à 10 %, et le titre reste lisible sur chaque couleur. Sans objet tant que le kit n'a pas de composant à plusieurs agendas ; la couleur ne viendra jamais seule (nom à côté). *sans objet*
+- **DON-38** `composant d'agenda (n'existe pas dans le kit)` : Les événements simultanés se placent côte à côte (moitié, tiers), jamais empilés ni cachés derrière « +1 ». *sans objet*
+- **DON-39** `composant d'agenda (n'existe pas dans le kit)` : La hauteur d'un événement est sa durée (1 h = 60 px) ; à 15 min le titre reste sur une ligne ; en dessous, une barre avec info-bulle. *sans objet*
+- **DON-40** `composant d'agenda (n'existe pas dans le kit)` : Glisser dans le vide crée un événement calé sur 15 min ; déplacer par le corps, redimensionner par le bas seulement ; l'heure se met à jour pendant le geste. *sans objet*
+- **DON-41** `composant d'agenda (n'existe pas dans le kit)` : Les événements « toute la journée » sont dans une rangée fixe au-dessus de la grille ; ils ne mangent jamais la matinée. *sans objet*
 - **DON-42** `lc-tree-table` : Un cran de retrait par niveau et un fin trait vertical sous chaque dossier ouvert. *en partie : tree-table.component.css:4,12-18 (retrait 20 px) ; aucun trait vertical*
 - **DON-44** `lc-tree-table` : Tout au clavier dans un arbre : droite ouvre, gauche ferme, haut et bas changent de ligne. *fait : tree-table.component.ts:277-314 ; aria-level, aria-expanded (l.55-57)*
 - **DON-45** `lc-tree-table` : Un grand dossier charge ses enfants à l'ouverture, avec des lignes squelettes ; le reste de l'arbre reste utilisable. *à coder*
@@ -642,7 +644,7 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 - **MSG-07** `lc-toast-outlet` : Un toast est toujours refermable : bouton de fermeture, glissement sur téléphone, pause au survol ; sinon c'est un dialogue. *en partie : kit toast-outlet.component.ts:31-33 (bouton), :21-22 (pause survol et focus) ; aucun glissement*
 - **MSG-08** `lc-toast-outlet` : Chaque type de toast a une icône et un liseré de couleur à gauche : une teinte de fond seule ne suffit pas. Réussite : coche grise, liseré neutre (D736 q12). *fait : kit toast-outlet.component.ts:21, status-icons.ts:7-14, toast-outlet.component.css:33,46-56 (liseré de 4 px)*
 - **MSG-09** `lc-error-state` : Typer l'erreur (saisie, réseau, serveur, droits) : chaque type a sa forme et son texte ; pas un dialogue « 500 » pour une faute de frappe. *en partie : kit error-state.component.ts:11-40 (un seul état générique) ; form-field.component.ts:35-59 (saisie sous le champ) ; aucun type réseau,…*
-- **MSG-13** `lc-nav-item / lc-app-tabbar` : Un compteur de pastille plafonne à « 99+ » : la forme reste stable. Sur une icône de la barre d'onglets, la pastille est fixée au coin et l'icône ne bouge pas. Vaut pour la barre d'onglets du téléphone ; le compteur du menu reste un texte muet (n° 47, 82). *à coder*
+- **MSG-13** `lc-nav-item / lc-app-tabbar` : Un compteur de pastille plafonne à « 99+ » : la forme reste stable. Sur une icône de la barre d'onglets, la pastille est fixée au coin et l'icône ne bouge pas. Vaut pour la barre d'onglets du téléphone ; le compteur du menu reste un texte discret (n° 47, 82). *à coder*
 
 #### ACT — Actions : annuler, danger, sélection, édition et glissement
 

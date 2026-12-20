@@ -21,7 +21,7 @@
 | Dialogue, feuille | dans le contenu du dialogue (à confirmer) |
 | Formulaire | chargement des valeurs : squelette des champs (à confirmer) |
 
-**États du composant** : l'icône du vide est de 40 px (D735 q25) ; l'erreur garde ses détails techniques repliés.
+**États du composant** : taille de l'icône du vide : K-15 (D735 q25) ; l'erreur garde ses détails techniques repliés.
 
 **Interdit** : écran blanc ; roue seule pour un contenu dont on connaît la forme ; état vide sans action ; « Réessayer » isolé hors de `lc-error-state`.
 

@@ -54,7 +54,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ACT-26** : Les gestes de glissement sont invisibles : au premier lancement, la première ligne s'entrouvre puis se referme pour les montrer. [à trancher]
 - **ATT-06** : Un élément nouveau, pas encore confirmé par le serveur, s'affiche « en attente » à 60 % d'opacité, puis passe en plein à la confirmation.
 - **MOB-07** : Tirer pour actualiser ne se déclenche qu'au-delà d'un seuil, avec une résistance ; un petit retour haptique au seuil est un plus (la vibration n'existe pas partout sur le web) ; la liste reste utilisable pendant le rechargement.
-- **MOB-08** : Sous le seuil téléphone (la vidéo dit environ 640 px ; **cède au seuil unique de K-18**, 768 px), chaque ligne de tableau devient une carte (ou seules les colonnes clés restent).
+- **MOB-08** : Sous le seuil téléphone (la vidéo dit environ 640 px ; **cède au seuil unique de K-18**), chaque ligne de tableau devient une carte (ou seules les colonnes clés restent).
 - **MOB-09** : Ne pas rétrécir le tableau, le restructurer : garder les colonnes par usage (identité, valeur, état) ; l'identifiant passe en premier.
 - **MOB-10** : En carte, deux lignes : le nom à gauche et la valeur ou le montant à droite ; l'état et l'échéance dessous. Pas de défilement horizontal.
 - **MOB-12** : Le montant est toujours au même endroit (en haut à droite de la carte) et en chiffres tabulaires : une liste de cartes reste une colonne de nombres.

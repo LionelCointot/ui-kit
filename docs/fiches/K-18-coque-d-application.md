@@ -4,12 +4,12 @@
 
 **Composants du kit** : `lc-app-shell` (`navMode`, `navOpen`, `navCollapsed`, `navLabel`, `navSticky` : `layout/src/app-shell/app-shell.component.ts:129`), emplacements `[lcShellHeader]` et `[lcShellNav]` ; `lc-nav-list`, `lc-nav-group` (`label`, `collapsible`, `expanded`), `a[lcNavItem]` (`icon`, `badge`, `primary`, `tabLabel`, `subItems`) ; `lc-app-tabbar` (4 rubriques au plus, `LC_TABBAR_MAX_TABS`) ; `lc-shell-search`.
 
-**Une seule façon** (valeurs du kit, toutes portées ici : n° 40, 63, 82, 95, 96 ; les n° 23, 47, 91 à 94 sont des choix d'application de Syndeo, cités en exemple et non comptés)
+**Une seule façon** (portés ici, choix de colonne « kit » : n° 40, 63, 82, 95, 96 ; ce que dit le code s'écrit « comportement du code » ; n° 91 à 94 : exemples d'application, décisions consignées dans le projet Syndeo, non comptés ; n° 23 et 47 : portés par C-06)
 - En-tête : fond neutre, ombre `shadow-1`, sans filet ; marque, recherche, profil.
-- Entrée de menu : libellé sur **une ligne**, coupé par « … » ; **44 px** de haut ; pas de trait d'accent ; fermeture du sous-menu du panneau flottant en **300 ms** ; le kit fournit `a[lcNavItem]` et le sous-menu de `lc-nav-list` (`subNav`). Le n° 92 de Syndeo donne les mêmes valeurs : c'est un exemple d'application, non compté.
+- Entrée de menu : libellé sur **une ligne**, coupé par « … » ; **44 px** de haut ; pas de trait d'accent ; fermeture du sous-menu du panneau flottant en **300 ms** ; le kit fournit `a[lcNavItem]` et le sous-menu de `lc-nav-list` (`subNav`). Exemple d'application : n° 92 (mêmes valeurs, décision consignée dans le projet Syndeo), non compté.
 - **Seuil unique du téléphone : 768 px**, un seul pour tout le kit (`LC_PHONE_QUERY`, `layout/src/phone-query.ts`) : barre du bas, tableaux en cartes, dialogues en feuilles ; aucune autre valeur écrite à la main (exemples d'application : D591, n° 94, décisions consignées dans le projet Syndeo).
 - **Contrôle aux largeurs** 360, 768 et 1 280 px (1 024 px : à confirmer), sans défilement horizontal de page.
-- Compteur d'entrée : texte muet ; menu replié : un point (n° 82). Lecture combinée avec le n° 47 (un nombre qui dit seulement « combien » en texte muet ; en rouge seulement ce qui demande une décision ; un point pour « ça a changé ») : **lecture proposée, à confirmer**.
+- Compteur d'entrée : texte discret ; menu replié : un point (n° 82). Une pastille de compteur à « 99+ » (MSG-13) ne vaut que pour une icône de la barre du bas ; une entrée du menu n'en a pas (DESIGN.md du kit, MSG-13 : « le compteur du menu reste un texte discret, n° 47, 82 »). Pastille de compteur sur la barre du bas : aucun choix ne la prévoit ni ne l'interdit (à confirmer). Lecture combinée avec le n° 47 (un nombre qui dit seulement « combien » en texte muet ; en rouge seulement ce qui demande une décision ; un point pour « ça a changé ») : **lecture proposée, à confirmer**.
 - Recherche : Ctrl K (⌘ K) ouvre la recherche (n° 96).
 - Le tiroir reprend les mêmes groupes, un niveau par groupe.
 
@@ -19,7 +19,7 @@
 |---|---|
 | 1 024 px et plus | menu latéral 16 rem, réductible à 4,5 rem (DESIGN.md, Layout) |
 | 768 à 1 023 px | **barre d'icônes toujours visible, pas de tiroir** (n° 63) |
-| Téléphone (moins de 768 px) | barre du bas : 3 rubriques et « Plus » (menu complet en tiroir), libellés de 12 px au moins (n° 95 ; le nombre de rubriques est un choix d'application, exemple : n° 93 de Syndeo, 3 rubriques et « Plus ») |
+| Téléphone (moins de 768 px) | barre du bas : 3 rubriques et « Plus » (menu complet en tiroir), libellés de 12 px au moins (n° 95 ; le nombre de rubriques est un choix d'application, exemple d'application : n° 93, 3 rubriques et « Plus », décision consignée dans le projet Syndeo) |
 | Dialogue, feuille | sans objet |
 | Formulaire de parcours | barre du bas cachée seulement pendant la saisie (`lcTabbar: 'hidden'`) (D735 q18) |
 
@@ -27,7 +27,7 @@
 
 **Interdit** : arbre dans le menu ; libellé sur deux lignes ; tiroir entre 768 et 1 023 px ; « Plus » vide.
 
-**Source** : choix n° 40, 63, 82, 95, 96 de l'utilisateur (2026-12-20) ; exemples d'application non comptés : n° 23, 47, 91 à 94. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+**Source** : choix n° 40, 63, 82, 95, 96 de l'utilisateur (2026-12-20) ; exemples d'application non comptés : n° 91 à 94 ; portés par C-06 : n° 23, 47. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 
 **Image cible** : à produire.
 

@@ -2,13 +2,13 @@
 
 **Rôle** : demander une valeur à la personne, lui dire ce qui ne va pas, sans qu'elle perde sa saisie.
 
-**Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload`, `lc-message-composer`.
+**Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
 
 **Une seule façon**
 - Libellé **au-dessus** du champ, à 8 px (n° 16) ; 24 px entre deux champs ; une colonne.
-- Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`, coins : jeton de rayon du thème (champ et bouton), valeur choisie par le projet ; exemple d'application : Syndeo, choix n° 1 (décision de l'utilisateur, consignée dans le projet Syndeo).
+- Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`, coins : jeton de rayon du thème (champ et bouton), valeur choisie par le projet (exemple d'application : choix n° 1, décision de l'utilisateur consignée dans le projet Syndeo).
 - Obligatoire : l'astérisque du kit (`required`) ; facultatif : rien (D735 q24).
-- Aide : `hint` du kit, en `on-surface-subtle` (4,7:1 ; un seul gris de texte secondaire, D737 C) ; sur le verre sombre, `neutral-200` (6,5:1, D737 B : la valeur est dans le thème).
+- Aide : `hint` du kit, en `on-surface-subtle` (4,7:1 ; un seul gris de texte secondaire, D737 C) ; sur le verre sombre, `--lc-ref-color-neutral-200` (6,5:1, D737 B ; c'est un jeton de référence, il n'y a pas de jeton de rôle pour la ligne d'aide du verre sombre : **jeton à ajouter au thème**).
 - Erreur : sous le champ, icône + mot + couleur (SAI-15), place réservée pour que le bouton suivant ne bouge pas (n° 34), vérifiée à la sortie du champ puis à chaque frappe (n° 33). À l'envoi, le focus va au premier champ en erreur, sans résumé en haut (D735 q24, SAI-18).
 
 **Selon l'endroit**
@@ -20,7 +20,7 @@
 | Barre de filtres d'un tableau | recherche : champ avec texte indicatif de l'objet (K-06) ; pas de `lc-form-field` visible, libellé caché (`labelHidden`) (à confirmer) |
 | Tête de page, ligne de tableau, carte de liste | pas de champ (la saisie en tableau est un formulaire en grille : `lc-table` avec `lcCell`) (comportement du code) |
 
-**États** : normal · survol · focus (anneau collé au bord, décalage 0, n° 100 ; au clavier et à la souris, pas au doigt) · désactivé (fond gris, curseur interdit, sans opacité : n° 31) · erreur (bordure + message) · chargement (une recherche garde la saisie libre, filet fin sous le champ : n° 46). « Réussite » : coche **grise** dans le champ, pas de vert (D581, D736 q12) ; pas encore codée.
+**États** : normal · survol · focus (anneau collé au bord, décalage 0, n° 100 ; au clavier et à la souris, pas au doigt) · désactivé (fond gris `neutral`, curseur interdit, sans opacité : n° 31) · erreur (bordure + message) · chargement (une recherche garde la saisie libre, filet fin sous le champ : n° 46). « Réussite » : coche **grise** dans le champ, pas de vert (D581, D736 q12) ; pas encore codée.
 
 **Interdit** : bloquer le collage ; effacer une saisie refusée ; erreur seulement par la couleur ; ligne d'aide à 2,1:1 (n° 76 remplacé par D736 q11) ; deux colonnes de champs.
 
@@ -38,7 +38,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **COU-10** : Le texte indicatif d'un champ est du texte : contraste de 4,5:1 au moins, en clair comme en sombre.
 - **FRM-24** : À même surface perçue, un cercle est environ 13 % plus grand qu'un carré : case à cocher et bouton radio ne partagent pas la même taille.
 - **CTL-09** : Une case parente a trois états : cochée, vide, tiret pour un mélange ; cliquer sur le tiret coche tout.
-- **CTL-10** : Le libellé fait partie du contrôle : toute la ligne de la case ou du radio est cliquable, avec une hauteur de 44 px au moins au doigt. Suit le choix Apple n° 1 (numérotation des choix Apple du projet Syndeo, à ne pas confondre avec le n° 1 des 101 choix) : 44 px au doigt, 28 px à la souris, jamais moins de 24. Code : case de 20 px sans hauteur de ligne, écart connu (`styles/ui-angular.css:152-160`).
+- **CTL-10** : Le libellé fait partie du contrôle : toute la ligne de la case ou du radio est cliquable, avec une hauteur de 44 px au moins au doigt. Suit le choix Apple n° 1 (choix Apple n° 1 : source Apple, à ne pas confondre avec le n° 1 des 101 choix) : 44 px au doigt, 28 px à la souris, jamais moins de 24. Code : case de 20 px sans hauteur de ligne, écart connu (`styles/ui-angular.css:152-160`).
 - **CTL-13** : Un interrupteur se bascule à la barre d'espace, montre un anneau de focus et annonce son état (role="switch", aria-checked).
 - **CTL-14** : La zone de prise d'un curseur est bien plus large que son rail de 4 px : toute la ligne réagit au glissement, avec 44 px de haut au doigt.
 - **CTL-15** : Le rail est rempli à gauche de la poignée : la valeur se lit avant le chiffre.
@@ -63,27 +63,23 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **SAI-12** : Le masque est pour l'œil, la valeur pour le code : afficher formaté, stocker brut.
 - **SAI-14** : Styler l'erreur avec :user-invalid (après interaction seulement) et l'état d'une carte avec :has(:checked) : l'état vient du navigateur, pas d'un drapeau JavaScript.
 - **SAI-15** : Une erreur de champ tient en trois signes ensemble : couleur, icône, message dessous.
-- **SAI-16** : Un champ juste le dit dans le champ (coche verte avec le texte), pas par un toast. [coche grise, pas de verte : D581, D736 q12]
+- **SAI-16** : Un champ juste le dit dans le champ (coche verte, aucun jeton d'état vert, avec le texte), pas par un toast. [coche grise (`neutral`), pas de verte : D581, D736 q12]
 - **SAI-18** : À l'envoi d'un formulaire invalide, un résumé en haut liste les champs en erreur, chacun avec un lien vers son champ. [tranché : le focus va au premier champ en erreur, pas de résumé en haut (D735 q24)]
 - **SAI-21** : À la création d'un mot de passe, la liste des exigences est visible pendant la frappe, chacune cochée en direct ; jamais des règles révélées après l'envoi.
-- **SAI-22** : La jauge de force d'un mot de passe encourage (« presque ») plutôt qu'une barre rouge « faible ».
+- **SAI-22** : La jauge de force d'un mot de passe encourage (« presque ») plutôt qu'une barre rouge (`error`) « faible ».
 - **SAI-23** : Un bouton œil affiche le mot de passe ; le collage n'est jamais bloqué (gestionnaires de mots de passe).
 - **SAI-24** : À la création, autocomplete="new-password" laisse le navigateur proposer un mot de passe généré.
 - **SAI-25** : Coller un code à usage unique remplit toutes les cases (espaces retirés, un chiffre par case).
 - **SAI-26** : Un chiffre tapé passe à la case suivante ; retour arrière sur une case vide revient à la précédente.
 - **SAI-27** : Un code à cases est une seule valeur répartie sur ses cases, pas six champs à état séparé.
 - **SAI-28** : « Renvoyer le code » reste inactif derrière un compte à rebours de 30 s.
-- **SAI-29** : Code faux : secousse (650 ms, n° 41 ; avec mouvement réduit, fondu de 200 ms sans glissement, n° 43), cases vidées, focus sur la première ; code juste : cases verrouillées en vert. Jamais d'échec silencieux. [à confirmer : extension de D581 au composant de code, coche grise]
+- **SAI-29** : Code faux : secousse (650 ms, n° 41 ; avec mouvement réduit, fondu de 200 ms sans glissement, n° 43), cases vidées, focus sur la première ; code juste : cases verrouillées en vert (aucun jeton d'état vert). Jamais d'échec silencieux. [à confirmer : extension de D581 au composant de code, coche grise `neutral`]
 - **SAI-36** : La zone de message grandit vers le haut jusqu'à 5 lignes puis défile, barre d'outils en place ; Entrée envoie sur ordinateur (n° 76), Maj + Entrée va à la ligne ; les pièces jointes s'affichent en aperçu au-dessus du texte.
 - **SAI-37** : Un fichier déposé dans la zone de message s'ajoute sur place, sans fenêtre.
 - **NAV-12** : Une recherche répond pendant la frappe après 150 à 200 ms de silence, et met en évidence les lettres trouvées.
 - **NAV-13** : Le bouton d'effacement d'un champ de recherche n'apparaît que quand le champ contient du texte.
 - **NAV-25** : La recherche accepte les fautes de frappe et les lettres éloignées (« stg » trouve « Settings ») et surligne les lettres trouvées.
 - **NAV-27** : Tout se fait au clavier : flèches pour choisir, Entrée pour valider, Échap pour fermer.
-- **ECR-53** : Un envoi de fichier montre une progression honnête : pourcentage et temps restant estimé, pas une roue qui tourne.
-- **ECR-54** : Si un envoi échoue en cours de route, « Réessayer » est sur la ligne du fichier, qui reste : jamais repartir de zéro.
-- **ECR-55** : Une ligne de fichier envoyé prouve que c'est le bon : miniature (ou icône), nom, type et taille.
-- **ECR-56** : Pour plusieurs fichiers : une ligne, une progression et un « Réessayer » chacun ; un échec ne bloque pas les autres ; un compteur global (« 2 sur 5, 1 en échec »).
 - **ACT-12** : Un texte modifiable sur place le signale discrètement : crayon au survol, fond légèrement teinté.
 - **ACT-13** : Le passage du texte au champ ne bouge aucun pixel : même police, même taille, même marge, bordure transparente.
 - **ACT-14** : Dans une édition sur place, Entrée valide et Échap annule ; la perte du focus suit une seule règle (enregistrer ou abandonner), la même partout.
@@ -92,14 +88,13 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ACT-23** : Une liste structurée est aimantée aux lignes ou colonnes ; un canevas est libre : le mauvais choix fait lutter contre l'interface.
 - **n° 16** (règles d'origine : ESP-08) : Espaces dans un formulaire : Libellé à 8 px, champ suivant à 24 px
 - **n° 25** (règles d'origine : CTL-11 pour la forme du rail (proposé, à confirmer) ; CTL-12 remplacée par le choix n° 25 (durées du code)) : Interrupteur : forme et mouvement : Le bouton rebondit (465 ms), le rail suit (200 ms)
-- **n° 31** (règles d'origine : SAI-05) : Champ désactivé : Fond gris et curseur interdit, sans opacité
+- **n° 31** (règles d'origine : SAI-05) : Champ désactivé : Fond gris (`neutral`) et curseur interdit, sans opacité
 - **n° 32** (règles d'origine : SAI-07) : Champ rempli automatiquement par le navigateur : État dessiné exprès, assorti au thème
 - **n° 33** (règles d'origine : SAI-13) : Quand vérifier un champ : À la sortie du champ, puis à chaque frappe
 - **n° 34** (règles d'origine : SAI-17) : Place de l'erreur sous un champ : Place réservée sous le champ : le bouton reste
 - **n° 35** (règles d'origine : SAI-35) : Bouton d'envoi d'un message : Éteint tant qu'il n'y a rien à envoyer
 - **n° 36** (règles d'origine : NAV-14) : Touche Échap dans une recherche avec liste : Échap efface, puis ferme la liste
 - **n° 41** (règles d'origine : MVT-04) : Secousse d'un champ en erreur : Secousse de 650 ms qui s'amortit
-- **n° 73** (règles d'origine : ECR-52) : Zone de dépôt de fichier pendant le survol : Bordure, halo, texte, nom et taille
 - **n° 100** : Écart entre un champ et son anneau de focus : Champ : anneau collé au bord (0 px)
 - **n° 101** : Choisir une date dans le calendrier : animé ou d'un coup : Le rond de sélection apparaît en fondu
 
