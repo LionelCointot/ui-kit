@@ -16,7 +16,7 @@
 | Chose qui attend | Pastille ou point (`C-06`). |
 
 ## Durée d'un toast (n° 51, 66)
-4 s plus 1 s par 10 mots ; avertissement 7 s ; l'erreur reste jusqu'à la croix. Plusieurs toasts : une pile, le plus récent devant. Un toast qui détruit propose « Annuler » (`C-03`).
+Durées, pile et position (n° 51, 66) : `K-05-toast-et-bandeau.md`. Un toast qui détruit propose « Annuler » (`C-03`).
 
 ## États d'une page ou d'un bloc
 - **Vide** : `lc-empty-state` avec **une** action (le bouton qui crée le premier élément) et à quoi sert l'écran (ECR-05).

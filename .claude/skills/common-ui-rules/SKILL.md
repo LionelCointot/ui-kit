@@ -28,7 +28,7 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 ## Les règles
 
 ### Surfaces et couleur à l'écran
-- **n° 3 Grouper par le fond, pas par un cadre.** Un bloc de saisie (un titulaire, un lot) se pose sur un fond d'un cran plus foncé, sans cadre ; le cadre reste libre pour dire « sélectionné » (FRM-05, FRM-01).
+- **n° 3 Grouper par le fond, pas par un cadre.** Un bloc de saisie (un groupe de champs liés) se pose sur un fond d'un cran plus foncé, sans cadre ; le cadre reste libre pour dire « sélectionné » (FRM-05, FRM-01).
 - **n° 7 Un tableau dans une carte n'a pas de cadre à lui** : seulement ses traits de lignes ; une seule surface, la carte (FRM-19, FRM-13).
 - **n° 10 Survol d'une grande tuile de navigation** : la tuile est une carte à lien du kit (`lc-card` avec `lcCardLink`) ; au survol elle monte de 4 px, comme toute carte à lien (`../ui-kit/DESIGN.md`, n° 11 ; choix de l'utilisateur du 2026-12-20, D590 : décision de l'utilisateur, consignée dans le projet Syndeo). L'ancienne lecture « la surface se teinte de 8 % » est abandonnée (MVT-02).
 - **n° 23 La couleur forte est réservée à l'action.** En-tête et bandeaux neutres ; la couleur de la marque va sur l'accent (boutons, liens, élément actif), pas sur une grande surface (COU-01).

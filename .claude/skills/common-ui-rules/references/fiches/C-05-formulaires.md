@@ -11,14 +11,14 @@
 | Un arrêt complet | Une fenêtre (dialogue) |
 | Un parcours en plusieurs étapes | Une page |
 | Informations à côté du formulaire | Le volet de page (`lcPageAside`) |
-Une fenêtre est petite par défaut. Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de retour (n° 65). Au-delà d'une dizaine de champs : étapes groupées par contexte (SAI-30, SAI-32), progression montrée d'une seule façon (SAI-31), état gardé au retour (SAI-34).
+Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de retour (n° 65). Au-delà d'une dizaine de champs : étapes groupées par contexte (SAI-30, SAI-32), progression montrée d'une seule façon (SAI-31), état gardé au retour (SAI-34).
 
 ## Le champ
-- Une colonne, libellé au-dessus (ECR-34). Libellé à 8 px du champ, 24 px entre deux champs (n° 16).
+- Une colonne, libellé au-dessus (ECR-34) ; espaces : `K-03-champ.md` (n° 16).
 - **Obligatoire** : l'astérisque du kit ; **facultatif** : rien (D735, question 24).
-- **Aide** : la ligne d'aide du kit (`hint`) en gris de texte secondaire `on-surface-subtle` (`#6b6a66`, 4,7:1) ; sur verre sombre `neutral-200` (6,5:1) (D736 question 11, D737 B et C). Avec le raccourci quand il existe (« Entrée pour envoyer », ordinateur seulement, n° 76).
+- **Aide** : la ligne d'aide du champ garde un contraste de 4,5:1 au moins, avec le raccourci quand il existe (n° 76 ; D736 question 11) ; couleurs : `K-03-champ.md`.
 - Bon `type`, `inputmode`, `autocomplete` (SAI-03). Jamais de collage bloqué.
-- **Désactivé** : fond gris, curseur interdit, sans opacité (n° 31).
+- **Désactivé** : voir `K-03-champ.md` (n° 31).
 - **À l'arrivée** sur une étape, le curseur est dans le premier champ (n° 72).
 
 ## Vérifier et refuser
@@ -29,19 +29,16 @@ Une fenêtre est petite par défaut. Une feuille ouverte depuis une feuille remp
 ## Selon l'endroit
 | Endroit | Règle |
 |---|---|
-| Page, grand écran | Colonne de 40 rem au plus ; pied : « Annuler » contour à gauche, bouton plein à droite. |
+| Page, grand écran | Une colonne (largeur : `K-12-tete-de-page.md`) ; pied : « Annuler » contour à gauche, bouton plein à droite. |
 | Page, téléphone | Une colonne ; le bouton plein est en bas, pleine largeur (`C-02`). |
-| Dialogue ou feuille | Petit par défaut ; moyen au-delà de 6 champs (proposé, pas un choix daté). Le focus part sur le premier champ. |
-| Étape d'un parcours | « Retour » en contour avec `chevron-left` à gauche, « Continuer » plein à droite. |
-
-## Quand le formulaire demande un contexte déjà connu (D737 A, D736)
-Quand l'écran travaille déjà sur **un seul** élément de contexte (un seul dossier, un seul compte), le champ qui le redemande est **absent** : il est connu. Quand l'écran couvre **tout l'ensemble**, le champ est présent et propose tous les éléments de l'ensemble.
+| Dialogue ou feuille | Taille : **à trancher** (le kit prend `medium`, l'application règle `small` ; voir `K-04-dialogue-et-feuille.md`, question posée à l'utilisateur). Le focus part sur le premier champ. |
+| Étape d'un parcours | Bouton « Retour » en contour à gauche, « Continuer » plein à droite : règle écrite du kit (`K-01-bouton.md`), pas un choix daté (à confirmer). Autre contexte que le retour d'une page (`C-08`). |
 
 ## Source
-Choix n° 16, 31, 33, 34, 65, 72, 76, 81 de l'utilisateur, 2026-12-20 ; D735 (question 24), D736 (questions 11, 15), D737 A, B, C (décisions de l'utilisateur, consignées dans le projet Syndeo ; D737 en cours d'écriture) ; D584 ; ECR-34, SAI-03, SAI-30 à SAI-34, MOB-16.
+Choix n° 16, 31, 33, 34, 65, 72, 76, 81 de l'utilisateur, 2026-12-20 ; D735 (question 24), D736 (question 11), D737 B et C (décisions de l'utilisateur, consignées dans le projet Syndeo ) ; D584 ; ECR-34, SAI-03, SAI-30 à SAI-34, MOB-16.
 
 ## Questions ouvertes
-Aucune pour cette fiche. « Moyen au-delà de 6 champs » est une recommandation, pas un choix daté.
+Aucune pour cette fiche. Taille du dialogue : voir le tableau « Selon l'endroit ».
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).

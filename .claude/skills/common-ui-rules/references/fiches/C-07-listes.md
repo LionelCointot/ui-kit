@@ -7,11 +7,11 @@
 ## Les règles
 - **Recherche** : au-dessus de la liste, loupe à gauche dans le champ (NAV-09), texte indicatif qui dit ce qu'on cherche (n° 37) (D735, question 23).
 - **Tri** : **toutes les colonnes présentes se trient par défaut** ; le projet règle, page par page, celles qui restent triables (D735, question 23, correction de l'utilisateur). Une flèche seulement sur la colonne triée (n° 53).
-- **Chargement à la demande au-delà de 50 lignes** (D735, question 23). Pages numérotées pour sauter, « Afficher plus » pour garder la main ; défilement infini seulement pour un vrai fil de messages (NAV-31). Le numéro de page s'écrit dans l'adresse (NAV-33).
+- **Chargement à la demande au-delà d'un seuil de lignes** (D735, question 23 ; seuil : `K-06-tableau-et-liste.md`). Pages numérotées pour sauter, « Afficher plus » pour garder la main ; défilement infini seulement pour un vrai fil de messages (NAV-31). Le numéro de page s'écrit dans l'adresse (NAV-33).
 - **Filtres** : un bouton « Filtres », des pastilles, « x sur y » (D727) ; plus d'entonnoir au bureau.
-- **Hauteur de ligne** : une seule, 48 px ; une ligne à deux lignes de texte reste plus haute (D736, question 4, D727).
-- **Montants** : symbole dans l'en-tête (« Montant (€) »), chiffres seuls dans les cellules, alignés à droite, chiffres tabulaires (n° 54, D735 question 20).
-- **Titre d'une ligne** : le lien, en texte normal demi-gras, souligné au survol ; pas de bouton « Ouvrir » à côté ; un seul lien par ligne (D736, question 9).
+- **Hauteur de ligne** : une seule (D736, question 4, D727) : `K-06-tableau-et-liste.md`.
+- **Montants** : symbole dans l'en-tête, chiffres seuls dans les cellules (n° 54) ; alignement et chiffres tabulaires : `K-06-tableau-et-liste.md` (D735 question 20).
+- **Titre d'une ligne** : le lien (`K-14-lien.md`) ; pas de bouton « Ouvrir » à côté ; un seul lien par ligne (D736, question 9).
 - **Zéro résultat** n'est pas une impasse : effacer les filtres, une autre piste (NAV-21). Liste vide : `C-04`.
 - Une liste a une fin et un nombre total (PSY-10). Dates récentes en relatif, anciennes en absolu (DON-14, à trancher).
 

@@ -2,28 +2,28 @@
 
 **Rôle** : donner à toutes les pages la même respiration, pour que l'œil sache où il est. Une seule valeur par usage, prise dans l'échelle de jetons (0, 4, 8, 16, 24, 32, 48, 64 px), jamais tapée à la main (SYS-02).
 
-**Aspect des composants** : fiches du kit `K-07` (carte de contenu), `K-12` (tête de page), `K-16` (libellé et valeur), `K-18` (coque). Cette fiche ne dit que les distances et les largeurs entre eux.
+**Aspect et valeurs des composants** : fiches du kit `K-07-carte-de-contenu.md`, `K-12-tete-de-page.md`, `K-15-icone.md`, `K-16-libelle-et-valeur.md`, `K-18-coque-d-application.md`. Les valeurs (marges, largeurs, tailles, coins) y sont écrites une seule fois ; cette fiche ne dit que la règle d'usage et renvoie.
 
 ## Selon l'endroit
 
 | Endroit | Règle |
 |---|---|
-| Page, grand écran (768 px et plus) | Marges de 48 px tout autour (n° 12). Contenu : 1 280 px au plus ; un formulaire seul : 40 rem (environ 640 px) (D736, question 3). |
-| Page, téléphone (sous 768 px) | Marges 16 / 16 / 32 (haut et côtés / bas). Rien ne défile à l'horizontale à 360 px. |
-| Entre blocs | 32 px au-dessus d'un titre de section, 16 px en dessous (n° 13). 48 px entre deux cartes, 24 px de marge dans une carte (n° 14, 15, 87). |
-| Formulaire | Libellé à 8 px de son champ, 24 px entre deux champs (n° 16). Une colonne (ECR-34). |
+| Page, grand écran (768 px et plus) | Marges de page et largeur maximale du contenu (n° 12 ; D736, question 3) : `K-12-tete-de-page.md`. |
+| Page, téléphone (sous 768 px) | Marges de page : `K-12-tete-de-page.md`. Rien ne défile à l'horizontale à 360 px. |
+| Entre blocs | Espace au-dessus et en dessous d'un titre de section (n° 13), entre cartes et dans une carte (n° 14, 15, 87) : `K-07-carte-de-contenu.md`. |
+| Formulaire | Espaces libellé-champ et champ-champ (n° 16) : `K-03-champ.md`. Une colonne (ECR-34). |
 | Rangée de boutons | `space-tight` (8 px) entre deux boutons. |
-| Tuiles ou cartes en grille | 16 px entre elles (D590). |
-| Chiffres clés | Une seule grille, cases de 12 rem au moins, 16 px d'écart (D735, question 20). |
-| Dialogue, feuille | Fenêtre petite par défaut (D735, question 24). Marge intérieure : fiche `K-04`. |
+| Tuiles ou cartes en grille | Écart entre elles (D590) : `K-07-carte-de-contenu.md`. |
+| Chiffres clés | Une seule grille pour toutes les cartes de chiffre (D735, question 20) ; cases et écart : `K-11-carte-de-chiffre.md`. |
+| Dialogue, feuille | Taille et marge intérieure : `K-04-dialogue-et-feuille.md`. |
 
 ## Les règles
-- **Seuil du téléphone : 768 px**, un seul, celui du kit (n° 94, D591). De 768 à 1 023 px : barre d'icônes du menu toujours visible, pas de tiroir (n° 63). Vérifier à 360, 768, 1 024 et 1 280 px.
+- **Seuil du téléphone** : un seul, celui du kit (n° 94, D591 : `K-18-coque-d-application.md`). Vérifier à 360, 768, 1 024 et 1 280 px.
 - **Un seul pied collant par écran** : celui de l'action principale du téléphone (D735, question 25).
-- **Titres** : page 24 px (n° 18) ; titre de carte 24 px aussi (n° 17, D735 question 13) ; titre de section : le petit titre de 14 px, une seule façon (D736, question 2). Le reste suit l'échelle de 1,25 (n° 19).
-- **Icônes** : 16 px dans une ligne, 24 px dans un bouton, 40 px dans un écran vide (D735, question 25). Fiche `K-15`.
+- **Titres** : une seule façon d'écrire le titre de page, le titre de carte et le titre de section (n° 17, 18, 19 ; D735 question 13 ; D736 question 2) ; tailles : `K-12-tete-de-page.md` et `K-07-carte-de-contenu.md`.
+- **Icônes** : une taille par usage (ligne, bouton, écran vide) (D735, question 25) : `K-15-icone.md`.
 - **Alignement** : un seul bord gauche principal par écran (ESP-19) ; deux bords décalés de 4 px ou moins sont interdits (ESP-20) ; partage 1/3 – 2/3 sur une page de détail (ESP-23). Quand la place manque, on retire un élément avant de réduire un écart (ESP-16).
-- **Cartes** : à plat, cadre fin, sans ombre, coins de 12 px (n° 2, 86). Un bloc de saisie se groupe par un fond d'un cran plus foncé, sans cadre (n° 3).
+- **Cartes** : finition et coins (n° 2, 86) : `K-07-carte-de-contenu.md`. Un bloc de saisie se groupe par un fond d'un cran plus foncé, sans cadre (n° 3).
 - **Animation d'entrée d'une page** : celle du code, écrite dans la fiche de chaque projet (D735, question 25).
 
 ## Interdit

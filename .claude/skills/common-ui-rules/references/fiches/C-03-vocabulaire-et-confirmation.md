@@ -7,7 +7,7 @@
 ## Les trois verbes (D735, question 14)
 - **Retirer** : ôte de la liste ; l'objet existe encore ailleurs.
 - **Supprimer** : détruit l'objet.
-- **Détruire** : seulement pour un document (emploi légal non vérifié, voir questions).
+- **Détruire** : seulement pour un document ; à vérifier dans chaque projet.
 - Un verbe d'action ne sert pas à nommer un état (MSG-21) ; les verbes sont à l'infinitif, un seul par action.
 
 ## Comment on confirme
@@ -23,8 +23,8 @@ Le bouton rouge n'existe que dans la fenêtre de confirmation (n° 97). Le choix
 ## Selon l'endroit
 | Endroit | Représentation |
 |---|---|
-| Ligne de tableau | ⋮ → « Retirer » (n° 71) ; réversible : immédiat et toast ; sinon fenêtre. |
-| Carte de liste, téléphone | Même chose, par le ⋮ de la carte ; le toast reste visible au-dessus de la barre du bas. |
+| Ligne de tableau | Retirer : voir `C-02` (⋮ ou icône, **à trancher** pour une action unique) ; réversible : immédiat et toast ; sinon fenêtre. |
+| Carte de liste, téléphone | Même chose, par l'action de la carte (`C-02`) ; le toast reste visible au-dessus de la barre du bas. |
 | Tête de page (fiche) | « Supprimer » : icône et mot (`C-02`) ; ouvre la fenêtre, jamais d'effet sur un simple clic. |
 | Dialogue | Deux boutons : le bouton qui garde reçoit le focus ; le bouton destructeur n'est pas à la place du bouton de confirmation habituel (ACT-06, du kit). |
 | Formulaire | Quitter avec une saisie non enregistrée : prévenir ou garder le brouillon (ACT-20, à trancher). |
@@ -36,7 +36,8 @@ Choix n° 68, 69, 70, 71, 80, 97 de l'utilisateur, 2026-12-20. **D735, question 
 - ACT-08 (zone de danger, bordure rouge) : contredit la règle du rouge du kit ; à trancher sur rendus A et B.
 - ACT-02 (corbeille avec délai) et « Supprimer détruit » : à rapprocher ; non tranché.
 - ACT-20 (confirmation à la fermeture) : à trancher.
-- « Détruire » : le cas légal n'est pas vérifié.
+- « Détruire » : emploi à vérifier dans chaque projet.
+- Une ligne dont la seule action est « Retirer » : à trancher (voir `C-02`).
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).

@@ -5,12 +5,12 @@
 **Aspect** : onglets et contrôle segmenté `K-09`, tête de page `K-12`, coque d'application `K-18`, lien `K-14`.
 
 ## Les règles
-- **Retour** : un chevron seul à gauche du titre, sans mot dessous (D586, D736 question 17 : « on garde la même chose »). Le n° 29 ne vaut pas pour le retour.
+- **Retour d'une page** : un chevron seul à gauche du titre, sans mot dessous (D586 ; D736 question 17, l'utilisateur : « on garde la même chose »). Le n° 29 ne vaut pas pour lui. Le bouton « Retour » d'une **étape de parcours** est un autre contexte (`C-05`, `K-01-bouton.md`).
 - **Pas de fil d'Ariane** (écrit, non contesté) ; un lien d'un seul niveau n'en est pas un.
 - **L'adresse reflète l'état** : l'onglet choisi, la page, les filtres s'écrivent toujours dans l'adresse (D735, question 19 ; NAV-33). Au retour arrière, on revient sur la ligne quittée (NAV-06).
 - **Deux niveaux d'onglets au plus** (D735, question 19).
 - **Un contrôle segmenté ne sert que d'onglets** ; un filtre de liste prend les filtres du tableau (`C-07`) (D735, question 19).
-- **Sortie d'impasse** : un bouton « Retour à … » en contour (proposé, voir questions).
+- **Sortie d'impasse** : un bouton « Retour à … » en contour (proposé, pas un choix daté ; à trancher).
 - **Une page d'une cible absente** : « Écran à venir » (`C-04`).
 - **Palette** : `Ctrl K` ouvre la recherche et la palette ; tout ce qu'elle atteint reste atteignable par le menu (n° 96, NAV-04). Échap efface puis ferme (n° 36).
 
@@ -22,14 +22,14 @@
 | Téléphone | Barre d'onglets en bas : **3 entrées principales et « Plus »**, qui ouvre le menu complet en tiroir ; libellés de 12 px au moins (n° 93, 95). Le tiroir reprend les groupes, un niveau par groupe (D735, question 18). Onglets de page : contrôle segmenté jusqu'à cinq, feuille du bas au-delà (n° 64). |
 | Parcours de saisie | La barre du bas n'est cachée que pendant un parcours de saisie (D735, question 18). |
 | Compteur d'une entrée | Texte discret ; un point quand le menu est replié (n° 47, 82). Détail : `C-06`. |
-| Entrée active | Pastille `primary-container`, coins de 8 px, pas de trait d'accent, 44 px de haut (n° 92). |
+| Entrée active | Aspect de l'entrée active et hauteur (n° 92) : `K-18-coque-d-application.md`. |
 | Libellé trop long | Une ligne coupée par « … », texte entier en info-bulle (D735, question 18). |
 
 ## Source
 Choix n° 36, 38, 47, 63, 64, 82, 92, 93, 95, 96 de l'utilisateur, 2026-12-20 ; D586 ; D735 (questions 18, 19) et D736 (question 17) (décisions de l'utilisateur, consignées dans le projet Syndeo) ; NAV-01, NAV-04, NAV-06, NAV-33. Le libellé et la forme du menu propre à un projet : sa fiche `S-xx`.
 
 ## Questions ouvertes
-- Sortie d'impasse (« Retour à l'accueil », « Autres éléments ») et libellé du retour : recommandation sans choix daté ; à trancher.
+- Sortie d'impasse (« Retour à l'accueil », « Autres éléments ») : recommandation sans choix daté ; à trancher.
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
