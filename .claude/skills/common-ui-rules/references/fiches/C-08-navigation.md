@@ -34,9 +34,9 @@ Choix n° 36, 38, 47, 63, 64, 82, 92, 93, 95, 96 de l'utilisateur, 2026-12-20 ; 
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 10** Survol d'une tuile de navigation : une tuile est une carte à lien, la règle de survol est celle de `K-07-carte-de-contenu.md` (n° 11) ; la teinte de 8 % du n° 10 d'origine est remplacée par la recommandation acceptée (D590). (règles d'origine : **MVT-02**) (survol : teinte plutôt qu'élévation ; remplacée pour les tuiles par D590).
+- **n° 10** Survol d'une tuile de navigation : une tuile est une carte à lien, la règle de survol est celle de `K-07-carte-de-contenu.md` (n° 11) ; la teinte du n° 10 d'origine (valeur : `K-07-carte-de-contenu.md`) est remplacée par la recommandation acceptée (D590 : décision de l'utilisateur, consignée dans le projet Syndeo). (règles d'origine : **MVT-02**) (survol : teinte plutôt qu'élévation ; remplacée pour les tuiles par D590).
 - **n° 64** Onglets sur téléphone : contrôle segmenté jusqu'à cinq, feuille du bas au-delà. (règles d'origine : **NAV-37**)
-- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; au survol, toute la carte réagit selon `K-07-carte-de-contenu.md`, y compris une tuile de navigation (D590, remplace « teinte de 8 % »).
+- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; au survol, toute la carte réagit selon `K-07-carte-de-contenu.md`, y compris une tuile de navigation (D590, remplace la teinte du n° 10 d'origine ; valeur : `K-07-carte-de-contenu.md`).
 - **NAV-01** Sur téléphone, la navigation principale est une barre d'onglets en bas : 3 à 5 destinations, toujours visible, à portée du pouce.
 - **NAV-02** Grand écran : barre latérale quand le contenu est hiérarchique ou dépasse cinq sections ; persistante, repliable, jamais cachée derrière un clic. (À cinq sections ou moins et sans hiérarchie, la règle ne dit rien.)
 - **NAV-03** La navigation principale n'est jamais derrière une icône de menu (hamburger) ; ce qui est caché ne porte que le secondaire (réglages, compte, aide). Sur téléphone, la barre du bas porte les rubriques principales et « Plus » ouvre le menu complet (n° 93 : choix d'application).

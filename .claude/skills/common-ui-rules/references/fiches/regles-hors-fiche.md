@@ -35,10 +35,10 @@ Règles du skill qui ne vont dans aucune fiche C, avec la raison. Rien n'est per
 - **ECR-24** Dans un choix de rôle, chaque rôle a une ligne qui dit ce qu'il permet (qui voit la facturation, qui peut supprimer). *(raison : règle d'un type de page générique (réglages, partage, autorisations, accueil), pas d'un composant ; pas de fiche C)*
 
 ## Choix
-- **n° 56** Le nom de chaque courbe au bout de la courbe, sans légende (règles d\'origine : **DON-21**) *(raison : graphique, pas de fiche C)*.
-- **n° 57** Une série en couleur d'accent, les autres en gris (règles d\'origine : **DON-20**) *(raison : graphique)*.
-- **n° 58** Au-delà de cinq séries, un tableau triable (règles d\'origine : **DON-22**) *(raison : graphique)*.
-- **n° 77** Travail sans connexion : file d'attente et compteur (règles d\'origine : **ACT-18**) *(raison : architecture du produit, pas un écran)*.
+- **n° 56** Le nom de chaque courbe au bout de la courbe, sans légende (il faut de la place à droite) (règles d'origine : **DON-21**) *(raison : graphique, pas de fiche C)*. Le graphique du kit ne sait pas encore retirer la légende d'une courbe (à vérifier dans le kit).
+- **n° 57** Une série en couleur d'accent (`primary`), les autres en gris (`neutral`), quand une série compte plus que les autres (règles d'origine : **DON-20**) *(raison : graphique)*.
+- **n° 58** Au-delà de cinq séries, un tableau triable plutôt qu'un graphique avec « Autres » (règles d'origine : **DON-22**) *(raison : graphique)*.
+- **n° 77** Travail sans connexion : les modifications attendent dans une file, avec un compteur visible ; sujet d'architecture du produit, il peut contredire une décision écrite du projet (« pas de mode hors ligne ») : le dire à l'utilisateur plutôt que l'appliquer seul (règles d'origine : **ACT-18**) *(raison : architecture du produit, pas un écran)*.
 
 ## À trancher (aucune décision ne les tranche)
 - **NAV-05** Fil d'Ariane seulement au-delà de deux niveaux. *(à trancher : D586 et D736, question 17, ne parlent que du retour d'une page, une flèche seule ; ils ne disent rien d'un fil d'Ariane à trois niveaux et plus. Question pour l'utilisateur, sur rendus A et B, D734)*

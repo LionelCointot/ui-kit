@@ -25,55 +25,40 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 - Un constat cite sa preuve. Sans preuve, il s'écrit « non vérifié ».
 - Un écart entre un texte et le code est un constat à part : dire lequel des deux a raison est une question pour l'utilisateur.
 
-## Les règles
+## Les règles (index)
+
+Chaque règle vit dans une seule fiche (`references/fiches/`, ou `references/fiches/regles-hors-fiche.md`) ; cet index ne donne que le numéro du choix, quelques mots et la fiche. Aucune valeur ici : les valeurs sont dans les fiches K du kit (`../ui-kit/docs/fiches/`).
 
 ### Surfaces et couleur à l'écran
-Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le rôle de couleur du thème, c'est-à-dire le jeton (`error`, `warning`, `neutral`, `primary`…), jamais une valeur écrite en dur. Voir aussi SYS-04 (`references/fiches/C-01-mise-en-page.md`).
+Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le rôle de couleur du thème, c'est-à-dire le jeton (`error`, `warning`, `neutral`, `primary`…), jamais une valeur écrite en dur (SYS-04, `C-01-mise-en-page.md`).
+- n° 3 grouper un bloc de saisie par le fond, pas par un cadre : `C-01-mise-en-page.md`.
+- n° 7 un tableau dans une carte n'a pas de cadre à lui : `C-07-listes.md`.
+- n° 10 survol d'une tuile de navigation = règle de la carte à lien (D590 : décision de l'utilisateur, consignée dans le projet Syndeo) : `C-08-navigation.md`.
+- n° 23 couleur forte réservée à l'action : `C-06-couleur-d-etat.md`.
 
-- **n° 3 Grouper par le fond, pas par un cadre.** Un bloc de saisie (un groupe de champs liés) se pose sur un fond d'un cran plus foncé, sans cadre ; le cadre reste libre pour dire « sélectionné » (FRM-05, FRM-01).
-- **n° 7 Un tableau dans une carte n'a pas de cadre à lui** : seulement ses traits de lignes ; une seule surface, la carte (FRM-19, FRM-13).
-- **n° 10 Survol d'une grande tuile de navigation** : la tuile est une carte à lien du kit (`lc-card` avec `lcCardLink`) ; elle suit la règle de survol de toute carte à lien (fiche `K-07-carte-de-contenu.md`, n° 11 ; D590 : décision de l'utilisateur, consignée dans le projet Syndeo). Le n° 10 d'origine (« la surface se teinte de 8 % ») est remplacé par la recommandation acceptée (D590, MVT-02).
-- **n° 23 La couleur forte est réservée à l'action.** En-tête et bandeaux neutres ; la couleur de la marque va sur l'accent (boutons, liens, élément actif), pas sur une grande surface (COU-01).
+### États, pastilles et compteurs (`C-06-couleur-d-etat.md`)
+- n° 48 pas de vert (D581, D736) ; n° 88 pastille seulement pour l'échu et le retard ; n° 49 pastille petite ; n° 47 compteur d'une entrée de menu (lecture combinée avec le n° 82 : proposée, à confirmer).
 
-### États, pastilles et compteurs
-- **n° 48 Couleur d'état : pas de vert** (D581, confirmé le 2026-12-20 contre le n° 48 d'origine ; décision de l'utilisateur, consignée dans le projet Syndeo). Gris pour ce qui est en ordre (fait, payé, résolu, lu : la réussite est grise elle aussi, D736), orange pour ce qui est à surveiller, rouge pour l'échu, le retard et le refus, `info` pour l'attente d'un tiers. Le mot et l'icône distinguent les états, pas la couleur seule (MSG-18). Fiche : `references/fiches/C-06-couleur-d-etat.md`.
-- **n° 88 La pastille (`lc-badge`) est réservée à ce qui doit sauter aux yeux** : l'échu et le retard. Les autres états s'écrivent en texte, avec un petit point coloré dans une liste (composant : `../ui-kit/DESIGN.md`, n° 50).
-- **n° 49 Pastille petite** (taille et variante : fiche `K-02-etat.md`), pour que le nom de la ligne reste lu le premier (MSG-22).
-- **n° 47 Compteur d'une entrée de menu** : un nombre qui dit « combien » en texte discret ; le rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » ; lecture combinée des n° 47 et 82 : proposée, à confirmer (MSG-14, MSG-17).
+### Actions (`C-02-actions-selon-l-endroit.md`)
+- n° 29 un mot sous l'icône d'une action de page, selon l'endroit (D737 E) ; n° 30 action courante visible, rares derrière « Plus » ; n° 71 retirer une ligne par le menu ⋮ (une ligne à action unique « Retirer » : à trancher) ; n° 74 un bouton grisé dit pourquoi ; n° 81 « Continuer » reste actif ; n° 75 options secondaires d'un titre au survol ; n° 79 « Copier le lien » est le bouton principal.
+- n° 67 action principale du téléphone en bas, pleine largeur.
 
-### Actions
-- **n° 29 Un mot sous le bouton d'icône d'une action de page, selon l'endroit** (D737 E, 2026-12-20 ; décision de l'utilisateur, consignée dans le projet Syndeo) : tête de page, grand écran et téléphone, icône avec le mot dessous, sans cadre ; ligne de tableau, icône seule, info-bulle au survol, nom accessible « action + objet » ; carte de liste sur téléphone, ⋮ seul (une action unique garde son mot dans un petit bouton). Le retour reste un chevron seul ; l'action principale reste un bouton plein. « Partout » est abandonné : l'utilisateur a dit qu'une règle ne s'applique pas de la même façon sur toutes les vues (CTL-47). Fiche : `references/fiches/C-02-actions-selon-l-endroit.md`.
-- **n° 30 Sur une fiche, l'action courante est visible, les rares sont derrière « Plus »** (CTL-48). Pour une ligne de liste, la règle du kit (une action seule, ou seulement le menu ⋮) reste.
-- **n° 71 Retirer une ligne d'une liste passe par le menu ⋮ de la ligne**, pas par un bouton sur chaque ligne (ECR-25). Choix en vigueur tant que la question « ligne dont la seule action est Retirer » (D737 E : icône seule) n'est pas tranchée.
-- **n° 74 Un bouton grisé dit pourquoi**, dans une info-bulle (le bouton reste focalisable). Sur téléphone, où l'info-bulle ne s'affiche pas, la raison s'écrit près du bouton (ECR-22, proposé).
-- **n° 81 « Continuer » reste actif quand un champ obligatoire est vide** ; au clic, il refuse et dit ce qui manque. Le bouton d'envoi d'un message, lui, est éteint tant qu'il n'y a rien à envoyer (`../ui-kit/DESIGN.md`, n° 35).
-- **n° 75 Les options secondaires d'un titre n'apparaissent qu'au survol** et au focus clavier ; sur téléphone, sans survol, elles restent visibles (ECR-02).
-- **n° 79 Partager : « Copier le lien » est le bouton principal** (ECR-19).
-
-### Retirer et supprimer
-Lecture des choix 68, 69, 70 et 80, confirmée par l'utilisateur le 2026-12-20 (D735, question 14 ; décision de l'utilisateur, consignée dans le projet Syndeo). Fiche : `references/fiches/C-03-vocabulaire-et-confirmation.md`.
-- **n° 68 Une action réversible se fait tout de suite**, avec « Annuler » dans un toast (durée : `K-05-toast-et-bandeau.md`) ; ce qu'on retire doit vraiment pouvoir revenir. Une action irréversible ou financière garde une confirmation (ACT-01).
-- **n° 70 Les boutons d'une confirmation disent ce qui arrive**, en miroir : « Garder la clé » / « Retirer la clé », le focus sur le bouton qui garde (n° 80). Ce choix va contre Apple RET-10 (« Annuler ») : il a été fait en le sachant (MSG-12). Les verbes : « Retirer » ôte de la liste, « Supprimer » détruit, « Détruire » ne sert que pour un document (D735).
-- Voir n° 69 : l'appui maintenu (composant du kit, `../ui-kit/DESIGN.md`) remplace la confirmation quand on retire souvent la même sorte d'élément.
+### Retirer et supprimer (`C-03-vocabulaire-et-confirmation.md`)
+- n° 68 réversible : tout de suite, avec « Annuler » dans un toast ; n° 70 verbes en miroir (D735 question 14) ; n° 80 focus sur ce qui garde ; n° 69 appui maintenu à la place de la confirmation.
+- Rouge d'un bouton de confirmation et place de « Supprimer » sur une page de détail : à trancher, voir C-02 et C-03.
 
 ### Téléphone
-- **n° 67 L'action principale d'un écran est en bas, pleine largeur**, au-dessus de la barre du bas quand elle est visible (cachée pendant un parcours de saisie, D735 question 18) (MOB-05) ; pas d'action en haut à droite de la page sur téléphone (D737 E).
-- **n° 64 Les onglets d'une page deviennent un contrôle segmenté** jusqu'à cinq ; au-delà, une feuille du bas (NAV-37).
+- n° 67 : voir Actions ; n° 64 onglets d'une page en contrôle segmenté, feuille du bas au-delà : `C-08-navigation.md`.
 
 ### Recherche et saisie
-- **n° 37 Le texte indicatif d'une recherche dit ce qu'elle couvre** (exemple choisi : « Factures, personnes, fichiers » ; neutre : « Éléments, personnes, fichiers »), pas « Rechercher » (NAV-10).
-- **n° 46 Une recherche qui charge garde les anciens résultats**, montre un fin trait sous le champ et remplace les lignes une à une ; pas de roue qui tourne (NAV-22).
-- **n° 72 À l'arrivée sur une étape, le curseur est dans le premier champ** ; l'étape s'annonce autrement (titre de la page, région annoncée) (ECR-01).
-- **n° 76 Ligne d'aide d'un champ en gris pâle, avec le raccourci** (« Entrée pour envoyer », sur ordinateur seulement). **Tranché** (D736, question 11 ; D737 B et C ; décision de l'utilisateur, consignée dans le projet Syndeo) : pas le gris pâle du rendu (environ 2,1:1), qui est sous les 4,5:1 exigés pour tout texte ; la ligne d'aide prend le gris de texte secondaire unique (valeurs et contraste : fiche `K-03-champ.md`) (ECR-03).
+- n° 37 texte indicatif d'une recherche : `C-07-listes.md` ; n° 46 recherche qui charge : `C-04-quel-message-pour-quoi.md` ; n° 72 curseur dans le premier champ à l'arrivée sur une étape, et n° 76 ligne d'aide du champ (tranchée par D736 question 11, D737 B et C) : `C-05-formulaires.md`.
 
 ### Tableaux et graphiques
-- **n° 54 Colonne de montants : le symbole dans l'en-tête** (« Montant (€) »), les cellules n'ont que les chiffres (DON-15).
-- **n° 56 Le nom de chaque courbe au bout de la courbe**, sans légende (il faut de la place à droite) (DON-21). Le graphique du kit ne sait pas encore retirer la légende d'une courbe.
-- **n° 57 Une série en couleur d'accent, les autres en gris** quand une série compte plus que les autres (DON-20).
-- **n° 58 Au-delà de cinq séries, un tableau triable** plutôt qu'un graphique avec « Autres » (DON-22).
+- n° 54 colonne de montants : `C-07-listes.md`.
+- n° 56 nom de la courbe au bout de la courbe, n° 57 une série en couleur d'accent (`primary`) et les autres en gris (`neutral`), n° 58 au-delà de cinq séries un tableau triable : `references/fiches/regles-hors-fiche.md`.
 
 ### Produit
-- **n° 77 Travail sans connexion : les modifications attendent dans une file, avec un compteur visible** (ACT-18, ATT-07). Sujet d'architecture du produit ; il peut contredire une décision écrite du projet (« pas de mode hors ligne ») : le dire à l'utilisateur plutôt que l'appliquer seul.
+- n° 77 travail sans connexion (sujet d'architecture, à dire à l'utilisateur plutôt qu'à appliquer seul) : `references/fiches/regles-hors-fiche.md`.
 
 ## Règles détaillées
 

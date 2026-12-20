@@ -9,7 +9,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 
 ### ESP — Espacement, proximité et grille
 
-- **ESP-12** Une légende est plus près de sa photo (ou de sa pièce jointe) que du paragraphe suivant : la moitié de l'écart, ou moins.
+- **ESP-12** Une légende est plus près de sa photo que du paragraphe suivant : la moitié de l'écart, ou moins.
 - **ESP-16** Quand la place manque, retire un élément (ou range-le derrière « Plus ») avant de réduire les écarts de l'échelle d'espacement.
 - **ESP-17** Une barre d'outils groupe ses boutons par fonction (navigation, actions, réglages), avec un écart plus grand entre groupes ; même chose pour les liens d'un menu latéral. Voir aussi : ../ui-kit/DESIGN.md, Actions et icônes, règle de placement n° 3 (non destructives d'abord, Supprimer à l'extrémité, séparé) ; couvre une partie seulement.
 - **ESP-18** Séparer et grouper par l'espace plutôt que par des filets : 24 px d'écart valent mieux qu'un trait de 1 px entre deux blocs. Suit les choix n° 2, 5, 6 et 7 : l'espace groupe d'abord ; le cadre fin des cartes et les traits de lignes de tableau restent.
@@ -123,7 +123,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 ### ACT — Actions : annuler, danger, sélection, édition et glissement
 
 - **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.
-- **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. Friction voulue, réservée à l'irréversible : exception volontaire à la règle qui interdit de désactiver un bouton (n° 81). **À trancher** : ../ui-kit/DESIGN.md, Colors, La règle du rouge : le rouge signale un échec ou le bouton de confirmation, jamais un cadre ; la bordure rouge d'une zone entière est un nouvel emploi. Voir aussi Confirmation selon l'impact (dialogue lc-dialog).
+- **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge, jeton `error`) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. Friction voulue, réservée à l'irréversible : exception volontaire à la règle qui interdit de désactiver un bouton (n° 81). **À trancher** : ../ui-kit/DESIGN.md, Colors, La règle du rouge : le rouge signale un échec ou le bouton de confirmation, jamais un cadre ; la bordure rouge d'une zone entière est un nouvel emploi. Voir aussi Confirmation selon l'impact (dialogue lc-dialog).
 - **ACT-16** Pas d'écriture à chaque frappe : enregistrer après environ 800 ms de silence, la minuterie repartant à zéro à chaque frappe.
 - **ACT-17** L'indicateur d'enregistrement est une machine à états (saisie, enregistrement, enregistré, hors ligne, erreur) et ne ment jamais : on le croit plus que la fonction.
 - **ACT-19** Deux onglets ou deux personnes sur un même document : fusionner ou prévenir, jamais écraser en silence (« le dernier gagne » perd le travail de l'autre).

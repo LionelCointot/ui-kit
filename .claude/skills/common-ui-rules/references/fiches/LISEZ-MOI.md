@@ -18,6 +18,8 @@ Chaque fiche C a une section « Règles portées » (identifiants et choix n°) 
 
 Une fiche C se rattache à un composant ou à un contexte d'usage générique, ou énonce une règle globale pour tout écran. Aucune règle ne se rattache à une vue nommée d'un projet.
 
+**Sources** : les choix n° et les décisions D-numérotées sont tracés dans le projet Syndeo (décisions de l'utilisateur) : `docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/choix-2026-12-20.md` (chemin depuis la racine du projet Syndeo) ; les fiches l'appellent `choix-2026-12-20.md`.
+
 **Légende** : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur.
 
 **Couleurs** (SYS-04) : Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le rôle de couleur du thème, c'est-à-dire le jeton (`error`, `warning`, `neutral`, `primary`…), jamais une valeur écrite en dur.

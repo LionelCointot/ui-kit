@@ -32,7 +32,7 @@ Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de 
 | Page, grand écran | Une colonne (largeur : `K-12-tete-de-page.md`) ; pied : « Annuler » contour à gauche, bouton plein à droite (proposé, à confirmer). |
 | Page, téléphone | Une colonne ; le bouton plein est en bas, pleine largeur (`C-02`). |
 | Dialogue ou feuille | Petite par défaut (D735, question 24) ; valeurs : `K-04-dialogue-et-feuille.md`. Le focus part sur le premier champ. |
-| Étape d'un parcours | « Retour » et « Continuer » : forme, place et source dans `K-01-bouton.md` (section « Retour d'une étape »). Autre contexte que le retour d'une page (`C-08`). |
+| Étape d'un parcours | « Retour » et « Continuer » : forme, place et source dans `K-01-bouton.md` (ligne « Étape d'un parcours » du tableau). Autre contexte que le retour d'une page (`C-08`). |
 | Récapitulatif avant envoi | « Modifier » par bloc, libellé du bouton d'envoi : non décidé (à confirmer). |
 
 ## Source
@@ -43,8 +43,8 @@ Choix n° 16, 31, 33, 34, 65, 72, 76, 81 de l'utilisateur, 2026-12-20 ; D735 (qu
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 72** À l'arrivée sur une étape, le curseur est dans le premier champ. (règles d'origine : **ECR-01**) ; sur une page de création, le curseur est déjà dans le titre, sans bouton « Créer » à chercher.
-- **n° 76** Ligne d'aide du champ : gris de texte secondaire unique, avec le raccourci ; contraste : `K-03-champ.md` (tranché par D736 q11, D737 B et C). (règles d'origine : **ECR-03**) ; elle disparaît à la frappe et ne passe jamais pour du contenu.
+- **n° 72** À l'arrivée sur une étape, le curseur est dans le premier champ. (règles d'origine : **ECR-01**) ; sur une page de création, le curseur est déjà dans le titre, sans bouton « Créer » à chercher ; l'étape s'annonce autrement (titre de la page, région annoncée).
+- **n° 76** Ligne d'aide du champ : gris de texte secondaire unique, avec le raccourci (« Entrée pour envoyer », sur ordinateur seulement) ; contraste : `K-03-champ.md` (tranché par D736 q11, D737 B et C). (règles d'origine : **ECR-03**) ; elle disparaît à la frappe et ne passe jamais pour du contenu.
 - **CTL-02** Ne pas désactiver le bouton d'envoi d'un formulaire invalide : au clic, signaler les champs qui bloquent et mettre le focus sur le premier. Un bouton désactivé pour une autre raison dit pourquoi.
 - **CTL-06** Un interrupteur agit tout de suite, sans bouton « Enregistrer ». Une case à cocher ou un champ d'identité attend l'enregistrement (barre « Enregistrer / Annuler », adaptée à l'impact).
 - **CTL-07** Boutons radio jusqu'à 5 options, toutes visibles ; au-delà, une liste déroulante.
@@ -61,7 +61,7 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **SAI-34** Chaque changement d'étape garde l'état : « Retour » et le rafraîchissement de la page ne perdent rien.
 - **ECR-34** Un formulaire tient en une colonne, libellés au-dessus des champs.
 - **MOB-16** Pour modifier en gardant la page en vue : une feuille. Pour un arrêt complet (supprimer le compte) : un dialogue avec voile.
-- **ACT-16** Pas d'écriture à chaque frappe : enregistrer après environ 800 ms de silence, la minuterie repartant à zéro à chaque frappe.
+- **ACT-16** Pas d'écriture à chaque frappe : enregistrer après environ 800 ms de silence (seuil de la règle d'origine), la minuterie repartant à zéro à chaque frappe.
 - **ACT-19** Deux onglets ou deux personnes sur un même document : fusionner ou prévenir, jamais écraser en silence (« le dernier gagne » perd le travail de l'autre).
 
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

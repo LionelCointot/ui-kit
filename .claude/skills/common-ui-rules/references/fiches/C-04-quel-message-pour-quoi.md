@@ -42,7 +42,7 @@ Aucune. (La position exacte du toast sur grand écran n'est pas écrite : fiche 
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 46** Recherche qui charge : anciens résultats gardés, fin trait sous le champ, lignes remplacées une à une (NAV-22).
+- **n° 46** Recherche qui charge : anciens résultats gardés, fin trait sous le champ, lignes remplacées une à une, pas de roue qui tourne (NAV-22).
 - **MSG-01** La gravité choisit la surface : toast pour une info passagère (disparaît seul, avec « Annuler » si l'action détruit) ; bandeau pour un état du service (reste jusqu'à la croix) 
 - **MSG-05** Une erreur qui bloque ne va jamais dans un toast : elle reste près du champ en cause.
 - **MSG-10** Chaque erreur a une sortie et la dit : réessayer, rafraîchir, contacter, ou « Cette adresse a déjà un compte. Se connecter ? » plutôt que « Saisie invalide ». Une impasse est la pire expérience.
@@ -53,8 +53,8 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **ECR-27** Après une réussite, propose toujours l'action suivante (voir l'élément créé, en créer un autre) : une coche sans bouton est une impasse.
 - **ECR-43** Après l'envoi d'un paiement, l'opération passe de « en cours » à « effectuée » : on ne se demande jamais si l'argent est parti.
 - **ATT-05** Interface optimiste (succès affiché tout de suite) seulement pour une action réversible, sans enjeu et qui n'échoue presque jamais (cocher, réordonner, renommer).
-- **ECR-28** (partie « page qui reste », proposé, à confirmer) La forme suit l'enjeu : un réglage enregistré a un toast ; la confirmation d'une action qui engage (paiement, envoi) est une page qui reste, avec un reçu et un courriel, pas seulement un toast. Durée du toast : `K-05-toast-et-bandeau.md`.
-- **ATT-07** En cas d'échec, l'interface optimiste revient en arrière (compteur, interrupteur) et garde le brouillon, avec un message qui dit ce qui a échoué, jamais en silence ; jamais de faux succès pour un paiement, un virement ou un acte irréversible (suite de ATT-05). Le travail sans connexion est le n° 77 (hors fiche).
+- **ECR-28** (partie « page qui reste », proposé, à confirmer) La forme suit l'enjeu : un réglage enregistré a un toast ; la confirmation d'une action qui engage (règlement d'un montant, envoi) est une page qui reste, avec un reçu et un courriel, pas seulement un toast. Durée du toast : `K-05-toast-et-bandeau.md`.
+- **ATT-07** En cas d'échec, l'interface optimiste revient en arrière (compteur, interrupteur) et garde le brouillon, avec un message qui dit ce qui a échoué, jamais en silence ; jamais de faux succès pour un règlement ou un acte irréversible (suite de ATT-05). Le travail sans connexion est le n° 77 (hors fiche).
 - **ATT-08** Après la réponse du serveur, l'écran se redessine avec ce qu'il renvoie (identifiant créé, montant calculé), pas avec ce qu'il avait supposé.
 - **ACT-17** L'indicateur d'enregistrement est une machine à états (saisie, enregistrement, enregistré, hors ligne, erreur) et ne ment jamais : on le croit plus que la fonction.
 
