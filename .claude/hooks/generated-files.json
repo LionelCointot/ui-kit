@@ -1,0 +1,35 @@
+{
+  "_": "Fichiers générés : chemins relatifs à la racine du dépôt, un dossier se termine par « / ». Lu par guard-generated.py.",
+  "protected": [
+    {
+      "path": "packages/angular/CATALOGUE.md",
+      "command": "npm run catalogue:build",
+      "note": "`npm run catalogue:check` échoue si le fichier est périmé."
+    },
+    {
+      "path": "packages/tokens/theme/data.generated.js",
+      "command": "npm run tokens:build",
+      "note": "écrit par packages/tokens/lib/generate-theme-data.mjs à partir de src/sys, src/ref et src/checks : modifiez ces sources."
+    },
+    {
+      "path": "package-lock.json",
+      "command": "npm install (ou npm ci pour seulement installer)",
+      "note": "modifiez package.json puis laissez npm réécrire le verrou."
+    },
+    {
+      "path": "packages/tokens/dist/",
+      "command": "npm run tokens:build",
+      "note": "sortie de packages/tokens/lib/build-all.mjs (CSS, JSON, SCSS, JS des jetons)."
+    },
+    {
+      "path": "dist/",
+      "command": "npm run build (bibliothèque) ou npm run build-storybook (dist/storybook)",
+      "note": "sorties de build, non versionnées."
+    },
+    {
+      "path": "graphify-out/",
+      "command": "graphify update .",
+      "note": "graphe reconstruit par les hooks git, non versionné."
+    }
+  ]
+}
