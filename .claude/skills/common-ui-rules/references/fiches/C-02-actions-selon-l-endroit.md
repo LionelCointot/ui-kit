@@ -8,8 +8,8 @@
 | Endroit | Représentation |
 |---|---|
 | Tête de page, grand écran | Bouton plein (`solid`, `primary`), en haut à droite, sur la ligne du titre (D586). |
-| Tête de page, téléphone | Bouton plein **en bas**, au-dessus de la barre du bas (n° 67) ; **rien en haut à droite** (D737 E). Forme et place réservée : `K-01-bouton.md` et `K-12-tete-de-page.md`. |
-| Dialogue, formulaire | Pied : le bouton plein à droite, « Annuler » en contour à sa gauche. |
+| Tête de page, téléphone | Bouton plein **en bas de l'écran**, au-dessus de la barre du bas quand elle est visible ; la barre est cachée pendant un parcours de saisie (D735, question 18) (n° 67) ; **rien en haut à droite** (D737 E). Forme et place réservée : `K-01-bouton.md` et `K-12-tete-de-page.md`. |
+| Dialogue, formulaire | Pied : le bouton plein à droite, « Annuler » en contour à sa gauche (proposé, à confirmer ; forme : `K-12-tete-de-page.md`). |
 | Liste vide | Bouton plein (D736, question 8). |
 | Sous une liste de saisie | Bouton contour gris, pas plein (D736, question 8). |
 
@@ -20,17 +20,17 @@ Jamais deux boutons pleins dans la même zone ; un seul bleu à l'écran, celui 
 |---|---|
 | Tête de page, grand écran | Icône avec le mot dessous, sans cadre. |
 | Tête de page, téléphone | Idem : icône avec le mot dessous, sans cadre. |
-| Ligne de tableau | Icône seule, info-bulle au survol ; nom accessible « action + objet » (« Modifier l'élément 12 »). Plusieurs actions : seulement le ⋮ (`K-10-menu-d-actions.md`). Une ligne dont la seule action est « Retirer » : **à trancher** (le n° 71 dit ⋮ puis « Retirer », K-10, le n° 30 et D737 E disent icône seule ; question posée à l'utilisateur). |
+| Ligne de tableau | Icône seule, info-bulle au survol ; nom accessible « action + objet » (« Modifier l'élément 12 »). Plusieurs actions : seulement le ⋮ (`K-10-menu-d-actions.md`). Une ligne dont la seule action est « Retirer » : le n° 71 (⋮ puis « Retirer ») reste le choix en vigueur tant que la question n'est pas tranchée ; D737 E, plus récent, dit « icône seule » : **à trancher** (question posée à l'utilisateur, pas de réouverture silencieuse). |
 | Carte de liste, téléphone | ⋮ seul. Une action unique garde son mot, dans un petit bouton. |
 | Fiche | L'action courante visible, les rares derrière « Plus », le ⋮ du kit (n° 30). |
 
 Le **retour** reste un chevron seul, sans mot (D586, D736 question 17) : voir `C-08`. L'info-bulle ne porte jamais seule une information indispensable (pas de survol au doigt).
 
 ## Autres règles
-- **Bouton grisé** : reste focalisable, la raison dans une info-bulle ; sur téléphone, la raison s'écrit près du bouton (n° 74 ; MOB-02, ECR-22).
+- **Bouton grisé** : reste focalisable, la raison dans une info-bulle ; sur téléphone, la raison s'écrit près du bouton (n° 74 ; MOB-02 ; ECR-22, proposé).
 - **Envoi d'un formulaire** : « Continuer » reste actif, refuse au clic et dit ce qui manque (n° 81). Seul l'envoi d'un message est éteint tant qu'il n'y a rien à envoyer (n° 35).
-- **Retirer une ligne** : par le ⋮ de la ligne (n° 71) quand la ligne a plusieurs actions ; une ligne dont la seule action est « Retirer » : **à trancher** (question posée à l'utilisateur). Verbes et confirmation : `C-03`.
-- **Déclencheur d'une action destructive** : contour ou à plat neutre ; le rouge n'apparaît que dans le dialogue de confirmation et dans l'entrée « Supprimer » du menu (n° 97).
+- **Retirer une ligne** : par le ⋮ de la ligne (n° 71) quand la ligne a plusieurs actions ; une ligne dont la seule action est « Retirer » : le n° 71 reste en vigueur tant que la question n'est pas tranchée (D737 E dit « icône seule » : **à trancher**). Verbes et confirmation : `C-03`.
+- **Déclencheur d'une action destructive** : contour ou à plat neutre ; le rouge est celui de l'entrée « Supprimer » du menu ⋮ (n° 97) ; le rouge du bouton de la fenêtre de confirmation n'est pas décidé (proposé, à confirmer).
 - **Options secondaires d'un titre** : visibles au survol et au focus clavier ; toujours visibles sur téléphone (n° 75 ; MOB-02, ECR-02).
 - **Partager** : « Copier le lien » est le bouton principal (n° 79).
 - **Un lien est un lien** (`<a>`), une action est un bouton. Fiche `K-14`.
@@ -39,15 +39,15 @@ Le **retour** reste un chevron seul, sans mot (D586, D736 question 17) : voir `C
 Choix n° 29, 30, 35, 67, 71, 74, 75, 79, 81, 97 de l'utilisateur, 2026-12-20 ; D586 ; D736 (questions 7, 8, 17) ; D737 E et réponses A à E du 2026-12-20 (décisions de l'utilisateur, consignées dans le projet Syndeo ). Parole de l'utilisateur, 2026-12-20 : « tu as des règles qui ne s'appliquent pas uniformément sur toutes les vues. Par exemple, sur un tableau, on ne va pas mettre les noms des actions car il n'y a pas assez de place. »
 
 ## Questions ouvertes
-Aucune sur le fond. Le petit bouton d'une action unique sur carte : voir `K-01-bouton.md`.
+Une ligne dont la seule action est « Retirer » : n° 71 (⋮) ou D737 E (icône seule), à trancher. Le petit bouton d'une action unique sur carte : voir `K-01-bouton.md`.
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 29** Un mot sous l'icône d'une action de page, selon l'endroit (D737 E) : « partout » est remplacé. (règles d'origine : **CTL-47**)
 - **n° 30** Sur une fiche, l'action courante est visible, les rares derrière « Plus » (⋮). (règles d'origine : **CTL-48**)
 - **n° 67** Action principale sur téléphone : bouton plein en bas, pleine largeur. (règles d'origine : **MOB-05**)
-- **n° 71** Retirer une ligne passe par le ⋮ de la ligne (à trancher pour une ligne dont la seule action est « Retirer »). (règles d'origine : **ECR-25**) ; la confirmation dit ce que deviennent les éléments liés (C-03).
-- **n° 74** Un bouton grisé dit pourquoi, dans une info-bulle (près du bouton sur téléphone : MOB-02, ECR-22).
+- **n° 71** Retirer une ligne passe par le ⋮ de la ligne (choix en vigueur ; pour une ligne dont la seule action est « Retirer », D737 E dit « icône seule » : à trancher). (règles d'origine : **ECR-25**) ; la confirmation dit ce que deviennent les éléments liés (C-03).
+- **n° 74** Un bouton grisé dit pourquoi, dans une info-bulle (près du bouton sur téléphone : MOB-02 ; ECR-22, proposé).
 - **n° 75** Options secondaires d'un titre : au survol et au focus, visibles sur téléphone (MOB-02, ECR-02).
 - **n° 79** Partager : « Copier le lien » est le bouton principal. (règles d'origine : **ECR-19**)
 - **n° 81** « Continuer » reste actif et refuse au clic en disant ce qui manque.

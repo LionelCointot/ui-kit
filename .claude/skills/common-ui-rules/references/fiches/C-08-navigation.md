@@ -6,7 +6,7 @@
 
 ## Les règles
 - **Retour d'une page** : un chevron seul à gauche du titre, sans mot dessous (D586 ; D736 question 17, l'utilisateur : « on garde la même chose »). Le n° 29 ne vaut pas pour lui. Le bouton « Retour » d'une **étape de parcours** est un autre contexte (`C-05`, `K-01-bouton.md`).
-- **Pas de fil d'Ariane** (écrit, non contesté ; NAV-05 écartée, voir `regles-hors-fiche.md`) ; un lien d'un seul niveau n'en est pas un.
+- **Fil d'Ariane à trois niveaux et plus (NAV-05)** : à trancher. Aucune décision ne le tranche (D586 et D736, question 17, ne parlent que du retour) ; voir `regles-hors-fiche.md`. Un lien d'un seul niveau n'en est pas un.
 - **L'adresse reflète l'état** : l'onglet choisi, la page, les filtres s'écrivent toujours dans l'adresse (D735, question 19 ; NAV-33). Au retour arrière, on revient sur la ligne quittée (NAV-06).
 - **Deux niveaux d'onglets au plus** (D735, question 19).
 - **Un contrôle segmenté ne sert que d'onglets** ; un filtre de liste prend les filtres du tableau (`C-07`) (D735, question 19).
@@ -29,6 +29,7 @@
 Choix n° 36, 38, 47, 63, 64, 82, 92, 93, 95, 96 de l'utilisateur, 2026-12-20 ; D586 ; D735 (questions 18, 19) et D736 (question 17) (décisions de l'utilisateur, consignées dans le projet Syndeo) ; NAV-01, NAV-04, NAV-06, NAV-33. Le libellé et la forme du menu propre à un projet : sa fiche `S-xx`.
 
 ## Questions ouvertes
+- Fil d'Ariane à trois niveaux et plus (NAV-05) : à trancher.
 - Sortie d'impasse (« Retour à l'accueil », « Autres éléments ») : recommandation sans choix daté ; à trancher.
 
 ## Règles portées

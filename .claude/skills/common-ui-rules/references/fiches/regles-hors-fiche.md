@@ -40,8 +40,10 @@ Règles du skill qui ne vont dans aucune fiche C, avec la raison. Rien n'est per
 - **n° 58** Au-delà de cinq séries, un tableau triable (règles d\'origine : **DON-22**) *(raison : graphique)*.
 - **n° 77** Travail sans connexion : file d'attente et compteur (règles d\'origine : **ACT-18**) *(raison : architecture du produit, pas un écran)*.
 
+## À trancher (aucune décision ne les tranche)
+- **NAV-05** Fil d'Ariane seulement au-delà de deux niveaux. *(à trancher : D586 et D736, question 17, ne parlent que du retour d'une page, une flèche seule ; ils ne disent rien d'un fil d'Ariane à trois niveaux et plus. Question pour l'utilisateur, sur rendus A et B, D734)*
+
 ## Écartées (règles du skill qu'on n'applique pas)
-- **NAV-05** Fil d'Ariane seulement au-delà de deux niveaux. *(écartée : contredit D586, où le retour est une flèche seule et il n'y a plus de ligne de retour au-dessus du titre, et D736 question 17 ; le n° 62 est annulé et n'est pas la raison. « Pas de fil d'Ariane » de `C-08` est déduit de D586 : un fil d'Ariane serait un nouveau choix sur rendus A et B, D734)*
-- **DON-29** Pas quatre cartes identiques : un indicateur principal en grand, les secondaires plus petits. *(écartée : contredit le n° 59, « même taille de chiffre », `K-11-carte-de-chiffre.md` et D735 question 20, une seule grille de cases identiques ; « un indicateur mis en avant » est déjà pris par au plus une carte pleine par page, D582)*
+- **DON-29** Pas quatre cartes identiques : un indicateur principal en grand, les secondaires plus petits. *(écartée : contredit `K-11-carte-de-chiffre.md` et D735 question 20, une seule grille de cases identiques ; « un indicateur mis en avant » est déjà pris par la carte pleine du solde, D582 (sa généralisation à une carte par page : proposé, à confirmer))*
 
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

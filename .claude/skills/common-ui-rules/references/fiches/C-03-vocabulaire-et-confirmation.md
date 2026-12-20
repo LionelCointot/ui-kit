@@ -18,12 +18,12 @@
 | Même sorte d'élément retiré souvent | L'appui maintenu remplace la confirmation (n° 69 ; durée et composant : `K-01-bouton.md`). |
 | Suppression d'un objet entier | Zone de danger en bas de page, nom à taper : **à trancher** (ACT-08, voir questions). |
 
-Le bouton rouge n'existe que dans la fenêtre de confirmation (n° 97). Le choix des verbes en miroir va contre Apple RET-10 (« Annuler ») : il a été fait en le sachant.
+« Supprimer » s'écrit en rouge dans le menu ⋮ (n° 97) ; le rouge du bouton d'une fenêtre de confirmation n'est pas décidé (proposé, à confirmer, voir `C-02`). Le choix des verbes en miroir va contre Apple RET-10 (« Annuler ») : il a été fait en le sachant.
 
 ## Selon l'endroit
 | Endroit | Représentation |
 |---|---|
-| Ligne de tableau | Retirer : voir `C-02` (⋮ ou icône, **à trancher** pour une action unique) ; réversible : immédiat et toast ; sinon fenêtre. |
+| Ligne de tableau | Retirer : voir `C-02` (⋮, n° 71, en vigueur ; pour une action unique D737 E dit « icône seule » : **à trancher**) ; réversible : immédiat et toast ; sinon fenêtre. |
 | Carte de liste, téléphone | Même chose, par l'action de la carte (`C-02`) ; le toast reste visible au-dessus de la barre du bas. |
 | Tête de page (fiche) | « Supprimer » : icône et mot (`C-02`) ; ouvre la fenêtre, jamais d'effet sur un simple clic. |
 | Dialogue | Deux boutons : le bouton qui garde reçoit le focus ; le bouton destructeur n'est pas à la place du bouton de confirmation habituel (ACT-06, du kit). |
@@ -35,13 +35,13 @@ Choix n° 68, 69, 70, 71, 80, 97 de l'utilisateur, 2026-12-20. **D735, question 
 ## Questions ouvertes
 - ACT-08 (zone de danger, bordure rouge) : contredit la règle du rouge du kit ; à trancher sur rendus A et B.
 - ACT-02 (corbeille avec délai) et « Supprimer détruit » : à rapprocher ; non tranché.
-- ACT-20 (confirmation à la fermeture) : à trancher.
+- ACT-20 (garde de sortie : alerte du navigateur ou brouillon gardé) : à trancher.
 - « Détruire » : emploi à vérifier dans chaque projet.
-- Une ligne dont la seule action est « Retirer » : à trancher (voir `C-02`).
+- Une ligne dont la seule action est « Retirer » : le n° 71 reste en vigueur, D737 E (plus récent) dit « icône seule » : à trancher (voir `C-02`).
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 68** Action réversible : faite tout de suite, « Annuler » dans un toast, pendant la durée de `K-05-toast-et-bandeau.md`. (règles d'origine : **ACT-01**) ; la durée de 5 à 8 s et les 10 s d'une sélection groupée sont celles de `K-05-toast-et-bandeau.md`.
+- **n° 68** Action réversible : faite tout de suite, « Annuler » dans un toast, pendant la durée de `K-05-toast-et-bandeau.md`. (règles d'origine : **ACT-01**) .
 - **n° 70** Confirmation aux verbes en miroir (« Garder la clé » / « Retirer la clé »), confirmé par D735.
 - **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.
 - **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. (à trancher, voir la règle d'origine)

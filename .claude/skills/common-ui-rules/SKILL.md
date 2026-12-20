@@ -28,6 +28,8 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 ## Les règles
 
 ### Surfaces et couleur à l'écran
+Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le rôle de couleur du thème, c'est-à-dire le jeton (`error`, `warning`, `neutral`, `primary`…), jamais une valeur écrite en dur. Voir aussi SYS-04 (`references/fiches/C-01-mise-en-page.md`).
+
 - **n° 3 Grouper par le fond, pas par un cadre.** Un bloc de saisie (un groupe de champs liés) se pose sur un fond d'un cran plus foncé, sans cadre ; le cadre reste libre pour dire « sélectionné » (FRM-05, FRM-01).
 - **n° 7 Un tableau dans une carte n'a pas de cadre à lui** : seulement ses traits de lignes ; une seule surface, la carte (FRM-19, FRM-13).
 - **n° 10 Survol d'une grande tuile de navigation** : la tuile est une carte à lien du kit (`lc-card` avec `lcCardLink`) ; elle suit la règle de survol de toute carte à lien (fiche `K-07-carte-de-contenu.md`, n° 11 ; D590 : décision de l'utilisateur, consignée dans le projet Syndeo). Le n° 10 d'origine (« la surface se teinte de 8 % ») est remplacé par la recommandation acceptée (D590, MVT-02).
@@ -36,14 +38,14 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 ### États, pastilles et compteurs
 - **n° 48 Couleur d'état : pas de vert** (D581, confirmé le 2026-12-20 contre le n° 48 d'origine ; décision de l'utilisateur, consignée dans le projet Syndeo). Gris pour ce qui est en ordre (fait, payé, résolu, lu : la réussite est grise elle aussi, D736), orange pour ce qui est à surveiller, rouge pour l'échu, le retard et le refus, `info` pour l'attente d'un tiers. Le mot et l'icône distinguent les états, pas la couleur seule (MSG-18). Fiche : `references/fiches/C-06-couleur-d-etat.md`.
 - **n° 88 La pastille (`lc-badge`) est réservée à ce qui doit sauter aux yeux** : l'échu et le retard. Les autres états s'écrivent en texte, avec un petit point coloré dans une liste (composant : `../ui-kit/DESIGN.md`, n° 50).
-- **n° 49 Pastille petite** : 20 à 22 px de haut, texte de 12 px (variante `small` du kit ; fiche `K-02-etat.md`), pour que le nom de la ligne reste lu le premier (MSG-22).
-- **n° 47 Compteur d'une entrée de menu** : un nombre qui dit « combien » en texte discret ; le rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » ; jamais un nombre et un point sur la même ligne (MSG-14, MSG-17).
+- **n° 49 Pastille petite** (taille et variante : fiche `K-02-etat.md`), pour que le nom de la ligne reste lu le premier (MSG-22).
+- **n° 47 Compteur d'une entrée de menu** : un nombre qui dit « combien » en texte discret ; le rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » ; lecture combinée des n° 47 et 82 : proposée, à confirmer (MSG-14, MSG-17).
 
 ### Actions
 - **n° 29 Un mot sous le bouton d'icône d'une action de page, selon l'endroit** (D737 E, 2026-12-20 ; décision de l'utilisateur, consignée dans le projet Syndeo) : tête de page, grand écran et téléphone, icône avec le mot dessous, sans cadre ; ligne de tableau, icône seule, info-bulle au survol, nom accessible « action + objet » ; carte de liste sur téléphone, ⋮ seul (une action unique garde son mot dans un petit bouton). Le retour reste un chevron seul ; l'action principale reste un bouton plein. « Partout » est abandonné : l'utilisateur a dit qu'une règle ne s'applique pas de la même façon sur toutes les vues (CTL-47). Fiche : `references/fiches/C-02-actions-selon-l-endroit.md`.
 - **n° 30 Sur une fiche, l'action courante est visible, les rares sont derrière « Plus »** (CTL-48). Pour une ligne de liste, la règle du kit (une action seule, ou seulement le menu ⋮) reste.
-- **n° 71 Retirer une ligne d'une liste passe par le menu ⋮ de la ligne**, pas par un bouton sur chaque ligne (ECR-25).
-- **n° 74 Un bouton grisé dit pourquoi**, dans une info-bulle (le bouton reste focalisable). Sur téléphone, où l'info-bulle ne s'affiche pas, la raison s'écrit près du bouton (ECR-22).
+- **n° 71 Retirer une ligne d'une liste passe par le menu ⋮ de la ligne**, pas par un bouton sur chaque ligne (ECR-25). Choix en vigueur tant que la question « ligne dont la seule action est Retirer » (D737 E : icône seule) n'est pas tranchée.
+- **n° 74 Un bouton grisé dit pourquoi**, dans une info-bulle (le bouton reste focalisable). Sur téléphone, où l'info-bulle ne s'affiche pas, la raison s'écrit près du bouton (ECR-22, proposé).
 - **n° 81 « Continuer » reste actif quand un champ obligatoire est vide** ; au clic, il refuse et dit ce qui manque. Le bouton d'envoi d'un message, lui, est éteint tant qu'il n'y a rien à envoyer (`../ui-kit/DESIGN.md`, n° 35).
 - **n° 75 Les options secondaires d'un titre n'apparaissent qu'au survol** et au focus clavier ; sur téléphone, sans survol, elles restent visibles (ECR-02).
 - **n° 79 Partager : « Copier le lien » est le bouton principal** (ECR-19).
@@ -55,14 +57,14 @@ Lecture des choix 68, 69, 70 et 80, confirmée par l'utilisateur le 2026-12-20 (
 - Voir n° 69 : l'appui maintenu (composant du kit, `../ui-kit/DESIGN.md`) remplace la confirmation quand on retire souvent la même sorte d'élément.
 
 ### Téléphone
-- **n° 67 L'action principale d'un écran est en bas, pleine largeur**, au-dessus de la barre du bas (MOB-05) ; pas d'action en haut à droite de la page sur téléphone (D737 E).
+- **n° 67 L'action principale d'un écran est en bas, pleine largeur**, au-dessus de la barre du bas quand elle est visible (cachée pendant un parcours de saisie, D735 question 18) (MOB-05) ; pas d'action en haut à droite de la page sur téléphone (D737 E).
 - **n° 64 Les onglets d'une page deviennent un contrôle segmenté** jusqu'à cinq ; au-delà, une feuille du bas (NAV-37).
 
 ### Recherche et saisie
-- **n° 37 Le texte indicatif d'une recherche dit ce qu'elle couvre** (par exemple « Éléments, personnes, fichiers »), pas « Rechercher » (NAV-10).
+- **n° 37 Le texte indicatif d'une recherche dit ce qu'elle couvre** (exemple choisi : « Factures, personnes, fichiers » ; neutre : « Éléments, personnes, fichiers »), pas « Rechercher » (NAV-10).
 - **n° 46 Une recherche qui charge garde les anciens résultats**, montre un fin trait sous le champ et remplace les lignes une à une ; pas de roue qui tourne (NAV-22).
 - **n° 72 À l'arrivée sur une étape, le curseur est dans le premier champ** ; l'étape s'annonce autrement (titre de la page, région annoncée) (ECR-01).
-- **n° 76 Ligne d'aide d'un champ en gris pâle, avec le raccourci** (« Entrée pour envoyer », sur ordinateur seulement). **Tranché** (D736, question 11 ; D737 B et C ; décision de l'utilisateur, consignée dans le projet Syndeo) : pas le gris pâle du rendu (environ 2,1:1), qui est sous les 4,5:1 exigés pour tout texte ; la ligne d'aide prend le gris de texte secondaire unique, `on-surface-subtle` (`#6b6a66`, 4,7:1), et `neutral-200` (6,5:1) sur le verre sombre (ECR-03).
+- **n° 76 Ligne d'aide d'un champ en gris pâle, avec le raccourci** (« Entrée pour envoyer », sur ordinateur seulement). **Tranché** (D736, question 11 ; D737 B et C ; décision de l'utilisateur, consignée dans le projet Syndeo) : pas le gris pâle du rendu (environ 2,1:1), qui est sous les 4,5:1 exigés pour tout texte ; la ligne d'aide prend le gris de texte secondaire unique (valeurs et contraste : fiche `K-03-champ.md`) (ECR-03).
 
 ### Tableaux et graphiques
 - **n° 54 Colonne de montants : le symbole dans l'en-tête** (« Montant (€) »), les cellules n'ont que les chiffres (DON-15).

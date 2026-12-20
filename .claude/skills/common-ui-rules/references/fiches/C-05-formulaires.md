@@ -11,7 +11,7 @@
 | Un arrêt complet | Une fenêtre (dialogue) |
 | Un parcours en plusieurs étapes | Une page |
 | Informations à côté du formulaire | Le volet de page (`lcPageAside`) |
-Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de retour (n° 65). Au-delà d'une dizaine de champs : étapes groupées par contexte (SAI-30, SAI-32), progression montrée d'une seule façon (SAI-31), état gardé au retour (SAI-34).
+Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de retour (n° 65). Au-delà d'une dizaine de champs : étapes groupées par contexte (SAI-30, SAI-32), progression montrée d'une seule façon (SAI-31 ; forme : `K-19-etapes.md`), état gardé au retour (SAI-34). Envoi de fichier : `K-20-envoi-de-fichier.md`.
 
 ## Le champ
 - Une colonne, libellé au-dessus (ECR-34) ; espaces : `K-03-champ.md` (n° 16).
@@ -29,16 +29,17 @@ Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de 
 ## Selon l'endroit
 | Endroit | Règle |
 |---|---|
-| Page, grand écran | Une colonne (largeur : `K-12-tete-de-page.md`) ; pied : « Annuler » contour à gauche, bouton plein à droite. |
+| Page, grand écran | Une colonne (largeur : `K-12-tete-de-page.md`) ; pied : « Annuler » contour à gauche, bouton plein à droite (proposé, à confirmer). |
 | Page, téléphone | Une colonne ; le bouton plein est en bas, pleine largeur (`C-02`). |
 | Dialogue ou feuille | Petite par défaut (D735, question 24) ; valeurs : `K-04-dialogue-et-feuille.md`. Le focus part sur le premier champ. |
-| Étape d'un parcours | Bouton « Retour » en contour à gauche, « Continuer » plein à droite : règle écrite du kit (`K-01-bouton.md`), pas un choix daté (à confirmer). Autre contexte que le retour d'une page (`C-08`). |
+| Étape d'un parcours | « Retour » et « Continuer » : forme, place et source dans `K-01-bouton.md` (section « Retour d'une étape »). Autre contexte que le retour d'une page (`C-08`). |
+| Récapitulatif avant envoi | « Modifier » par bloc, libellé du bouton d'envoi : non décidé (à confirmer). |
 
 ## Source
 Choix n° 16, 31, 33, 34, 65, 72, 76, 81 de l'utilisateur, 2026-12-20 ; D735 (question 24), D736 (question 11), D737 B et C (décisions de l'utilisateur, consignées dans le projet Syndeo ) ; D584 ; ECR-34, SAI-03, SAI-30 à SAI-34, MOB-16.
 
 ## Questions ouvertes
-Aucune pour cette fiche.
+- Récapitulatif d'un parcours (« Modifier » par bloc, libellé du bouton d'envoi) et page où l'on atterrit après l'enregistrement (`C-04`) : non décidés (à confirmer).
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).

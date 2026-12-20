@@ -29,7 +29,7 @@
 ## Interdit
 - Une valeur d'espace hors de l'échelle du kit, ou un jeton qui n'existe pas.
 - Un second seuil de téléphone : seul celui du kit compte (`K-18-coque-d-application.md`).
-- Une largeur maximale propre à une page.
+- Une largeur maximale propre à une page, sauf pour un formulaire seul (D736, question 3) : valeur dans `K-12-tete-de-page.md`.
 
 ## Source
 Choix n° 1, 2, 3, 12, 13, 14, 15, 16, 17, 18, 19, 63, 86, 87, 94 de l'utilisateur, 2026-12-20 ; D590, D591 ; D735 (questions 13, 20, 24, 25) et D736 (questions 2, 3) (décisions de l'utilisateur, consignées dans le projet Syndeo) ; ESP-16, ESP-19, ESP-20, ESP-23, SYS-02 (`../regles-detaillees.md`).
@@ -37,7 +37,7 @@ Choix n° 1, 2, 3, 12, 13, 14, 15, 16, 17, 18, 19, 63, 86, 87, 94 de l'utilisate
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 3** Un bloc de saisie se pose sur un fond d'un cran plus foncé, sans cadre. (règles d'origine : **FRM-01**)
-- **ESP-12**
+- **ESP-12** Une légende est plus près de sa photo (ou de sa pièce jointe) que du paragraphe suivant : la moitié de l'écart, ou moins.
 - **FRM-13** Coins imbriqués : le rayon extérieur égale le rayon intérieur plus la marge entre les deux ; le même rayon partout donne des coins pincés. Valeurs : rayons du kit (fiches K). Une légende est plus près de sa photo (ou de sa pièce jointe) que du paragraphe suivant : la moitié de l'écart, ou moins.
 - **ESP-16** Quand la place manque, retire un élément (ou range-le derrière « Plus ») avant de réduire les écarts de l'échelle d'espacement.
 - **ESP-17** Une barre d'outils groupe ses boutons par fonction (navigation, actions, réglages), avec un écart plus grand entre groupes ; même chose pour les liens d'un menu latéral.

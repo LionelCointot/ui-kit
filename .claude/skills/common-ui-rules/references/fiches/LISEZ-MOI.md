@@ -12,7 +12,6 @@ Une fiche = un rôle, le composant à prendre pour ce rôle, une seule façon, e
 | [C-06 couleur d'état](C-06-couleur-d-etat.md) | Pas de vert ; point coloré et mot dans une liste, pastille seulement pour l'échu et le retard. |
 | [C-07 listes](C-07-listes.md) | Recherche au-dessus, toutes les colonnes triables par défaut, chargement à la demande au-delà du seuil de la fiche. |
 | [C-08 navigation](C-08-navigation.md) | Retour en chevron seul ; l'onglet s'écrit dans l'adresse ; téléphone : barre du bas et « Plus » (nombre d'entrées choisi par l'application). |
-
 | [Règles hors fiche](regles-hors-fiche.md) | Règles du skill qui n'ont pas de fiche d'élément (principes, graphiques, écrans types), avec la raison. |
 
 Chaque fiche C a une section « Règles portées » (identifiants et choix n°) ; `python3 couverture.py` vérifie que les 104 règles du skill, 26 règles rangées sous un choix n° et les 28 choix rangés « commun » sont tous quelque part (attendu : 0 manquant).
@@ -21,7 +20,7 @@ Une fiche C se rattache à un composant ou à un contexte d'usage générique, o
 
 **Légende** : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur.
 
-**Légende** : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur.
+**Couleurs** (SYS-04) : Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le rôle de couleur du thème, c'est-à-dire le jeton (`error`, `warning`, `neutral`, `primary`…), jamais une valeur écrite en dur.
 
 ## Les trois dossiers de fiches
 - **Fiches C** (ici, `.claude/skills/common-ui-rules/references/fiches/`) : quel composant prendre pour quel rôle, et comment il se comporte selon le contexte (tête de page grand écran ou téléphone, ligne de tableau, carte de liste, dialogue, formulaire). Contextes génériques, valables pour tout projet.

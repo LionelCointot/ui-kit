@@ -9,11 +9,12 @@
 |---|---|
 | « C'est fait » | Toast, qui disparaît seul. Icône de coche **grise**, jamais verte (D736, question 12). Il dit précisément ce qui s'est passé (ECR-26) et propose la suite (ECR-27). |
 | Information sans urgence | Bandeau bleu `lc-alert` `info` (D735, question 21). |
-| Avertissement qui dure | Bandeau `warning` jusqu'à la croix. |
+| Avertissement qui dure | Bandeau `warning` jusqu'à la croix (R-109, proposé, à confirmer). |
 | Échec, refus d'étape | Bandeau d'erreur simple `lc-alert` `error`, sans enveloppe maison (D735, question 22). |
 | Erreur qui bloque la saisie | Près du champ, jamais dans un toast (MSG-05) : voir `C-05`. |
 | Décision obligatoire | Dialogue (`C-03`). |
 | Chose qui attend | Pastille ou point (`C-06`). |
+| Après l'enregistrement d'un formulaire | Confirmation et page où l'on atterrit : non décidé (à confirmer) ; voir ECR-28 (`C-04`, règles portées). |
 
 ## Durée d'un toast (n° 51, 66)
 Durées, pile et position (n° 51, 66) : `K-05-toast-et-bandeau.md`. Un toast qui détruit propose « Annuler » (`C-03`).
@@ -29,7 +30,7 @@ Durées, pile et position (n° 51, 66) : `K-05-toast-et-bandeau.md`. Un toast qu
 | Endroit | Règle |
 |---|---|
 | Grand écran | Bandeau sous la tête de page ; place du toast : fiche `K-05`. |
-| Téléphone | Le toast ne cache ni la barre du bas ni l'action principale (place exacte : fiche `K-05`) ; la raison d'un bouton grisé s'écrit près du bouton, pas en info-bulle. |
+| Téléphone | Le toast ne cache ni la barre du bas ni l'action principale (place exacte : fiche `K-05`) ; la raison d'un bouton grisé s'écrit près du bouton, pas en info-bulle (ECR-22, proposé). |
 | Dialogue | L'erreur du dialogue s'affiche dans le dialogue. |
 | Formulaire | Erreur sous le champ ; refus à l'envoi : focus sur le premier champ (`C-05`). |
 
