@@ -33,4 +33,18 @@ Inventaire des contenus (non revérifié) : 1 colonne triable (le reste est à o
 - La liste des colonnes triables de chaque page se décide page par page par le projet (D735) : à écrire dans sa fiche.
 - DON-14 (dates relatives) : à trancher pour Syndeo.
 
+## Règles portées
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+- **n° 7** Un tableau dans une carte n'a pas de cadre à lui, seulement des traits.
+- **n° 37** Le texte indicatif d'une recherche dit ce qu'elle couvre.
+- **n° 54** Colonne de montants : symbole dans l'en-tête, chiffres seuls dans les cellules.
+- **DON-14** Récent : temps relatif (« il y a 2 h », dernière activité « il y a 3 mois »). Ancien : date absolue.
+- **NAV-08** Le défilement infini rend le pied de page inaccessible : proposer un bouton « Afficher plus », ou placer ailleurs ce que contient le pied de page. Le choix de la forme d'une liste longue est dans NAV-31.
+- **NAV-09** Dans un champ de recherche, la loupe est à gauche, à l'intérieur du champ : la recherche se reconnaît à sa forme avant d'être lue.
+- **NAV-20** Dans une recherche globale, classer les suggestions par usage (le plus utilisé d'abord) plutôt que par ordre alphabétique, avec un badge de catégorie sur chacune ; en montrer peu : trois résultats valent mieux que dix.
+- **NAV-21** Zéro résultat n'est pas une impasse : proposer une sortie (effacer les filtres, une orthographe voisine, des recherches fréquentes ou une autre catégorie).
+- **NAV-31** Choisir la forme de la liste longue : pages numérotées pour sauter, « Afficher plus » pour garder la main ; défilement infini seulement pour un vrai fil (messages), jamais dans un outil de travail.
+- **NAV-33** Le numéro de page s'écrit dans l'adresse : le lien se partage et survit au rafraîchissement.
+- **MOB-14** Sur téléphone, le tri devient un contrôle. Un appui sur une ligne la déplie sur place ou ouvre une feuille ; jamais une nouvelle page pour un simple coup d'œil.
+
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

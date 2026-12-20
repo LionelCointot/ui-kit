@@ -44,4 +44,22 @@ D'après l'inventaire des actions (non revérifié) : 5 écrans avec « + » seu
 ## Questions ouvertes
 Aucune sur le fond. Taille du « petit bouton » d'une action unique sur carte : non écrite, à fixer dans la fiche `K-01`.
 
+## Règles portées
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+- **n° 29** Un mot sous l'icône d'une action de page, selon l'endroit (D737 E) : « partout » est remplacé.
+- **n° 30** Sur une fiche, l'action courante est visible, les rares derrière « Plus » (⋮).
+- **n° 67** Action principale sur téléphone : bouton plein en bas, pleine largeur.
+- **n° 71** Retirer une ligne passe par le ⋮ de la ligne.
+- **n° 74** Un bouton grisé dit pourquoi, dans une info-bulle (près du bouton sur téléphone).
+- **n° 75** Options secondaires d'un titre : au survol et au focus, visibles sur téléphone.
+- **n° 79** Partager : « Copier le lien » est le bouton principal.
+- **n° 81** « Continuer » reste actif et refuse au clic en disant ce qui manque.
+- **CTL-01** Un seul bouton plein (couleur d'accent) par écran ou par zone ; les autres actions en contour, à plat ou en lien texte, pour que l'œil sache où se poser.
+- **CTL-46** Dans une barre d'outils, garder les 3 à 5 outils servis chaque jour, comptés sur l'usage réel ; le reste derrière « Plus ».
+- **CTL-49** Grouper les outils d'une barre par tâche : deux groupes courts se lisent plus vite qu'une longue rangée.
+- **CTL-50** Offrir des raccourcis clavier aux experts (recherche, actions fréquentes), qui sautent le menu.
+- **MOB-02** Le survol révèle des extras, jamais l'action principale : ce qui n'existe qu'au survol n'existe pas au doigt. Mettre l'action dans la carte, un glissement ou une feuille.
+- **DON-10** Les actions secondaires d'une ligne ou d'une carte sont dans un seul menu « ⋮ » (visible au survol ou au focus à la souris, toujours visible au doigt) : pas un crayon par ligne, pas un mur d'icônes.
+- **ECR-44** Une action d'urgence (bloquer la carte, signaler une fuite) se trouve sur l'écran de l'objet concerné, à un appui, pas enfouie dans les réglages.
+
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

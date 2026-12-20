@@ -35,4 +35,14 @@ Inventaire de la navigation (non revérifié) : 4 façons de faire un retour (ch
 - Sortie d'impasse (« Retour à l'accueil », « Autres copropriétés ») et libellé du retour : une recommandation du relevé (R-22), pas de choix daté ; à trancher.
 - Forme de la marque (séparateur) : fiche du projet.
 
+## Règles portées
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+- **n° 10** Survol d'une tuile de navigation : elle monte de 4 px (D590), la teinte de 8 % est abandonnée.
+- **n° 64** Onglets sur téléphone : contrôle segmenté jusqu'à cinq, feuille du bas au-delà.
+- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; au survol, toute la carte réagit : la carte à lien monte de 4 px, y compris la tuile de rubrique (D590, remplace « teinte de 8 % »).
+- **NAV-01** Sur téléphone, la navigation principale est une barre d'onglets en bas : 3 à 5 destinations, toujours visible, à portée du pouce.
+- **NAV-04** La palette de commandes complète la navigation, elle ne la remplace pas : tout ce qu'on atteint par la palette reste atteignable par le menu, car un nouvel utilisateur ignore qu'elle existe.
+- **NAV-06** Au retour arrière ou au retour depuis une fiche, revenir sur la ligne quittée avec la position de défilement de chaque page de l'historique, pas en haut de la page.
+- **NAV-43** Garder d'une visite à l'autre les réglages d'affichage choisis par la personne (largeur d'un panneau, menu replié ou non), par utilisateur.
+
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

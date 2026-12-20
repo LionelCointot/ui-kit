@@ -46,4 +46,27 @@ Inventaire des actions (non revérifié) : 6 façons d'écrire obligatoire ou fa
 ## Questions ouvertes
 Aucune pour cette fiche. « Moyen au-delà de 6 champs » est une recommandation du relevé (R-101), pas un choix daté.
 
+## Règles portées
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+- **n° 72** À l'arrivée sur une étape, le curseur est dans le premier champ.
+- **n° 76** Ligne d'aide du champ : gris de texte secondaire à 4,7:1, avec le raccourci (tranché par D736 q11, D737 B et C).
+- **CTL-02** Ne pas désactiver le bouton d'envoi d'un formulaire invalide : au clic, signaler les champs qui bloquent et mettre le focus sur le premier. Un bouton désactivé pour une autre raison dit pourquoi.
+- **CTL-06** Un interrupteur agit tout de suite, sans bouton « Enregistrer ». Une case à cocher ou un champ d'identité attend l'enregistrement (barre « Enregistrer / Annuler », adaptée à l'impact).
+- **CTL-07** Boutons radio jusqu'à 5 options, toutes visibles ; au-delà, une liste déroulante.
+- **CTL-08** Pour 2 à 4 options exclusives qui doivent rester visibles, utiliser un contrôle segmenté.
+- **SAI-01** Le libellé d'un champ reste visible hors du champ : le texte indicatif disparaît à la frappe et ne remplace pas la question.
+- **SAI-03** Donner à chaque champ le bon type, inputmode et autocomplete : le clavier et le remplissage automatique font la moitié du travail. Courriel, code reçu (autocomplete="one-time-code", pavé numérique sur téléphone).
+- **SAI-09** Ce qui se déduit d'une saisie s'affiche tout de suite (le code postal donne la commune ; l'IBAN donne la banque).
+- **SAI-19** Le navigateur valide d'abord (retour immédiat, sans réseau) ; le serveur revalide tout : une entrée du client n'est jamais crue.
+- **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite).
+- **SAI-30** Au-delà d'une dizaine de champs, découper le formulaire en étapes ; trois champs se lisent sans effort.
+- **SAI-31** Un formulaire en étapes montre sa progression d'une seule façon (barre, points numérotés ou libellés d'étapes) pour qu'on sente la fin proche.
+- **SAI-32** Grouper les étapes par contexte (identité, adresse, paiement, récapitulatif), pas par nombre de champs.
+- **SAI-33** Valider dans l'étape, sans désactiver « Continuer » : une faute de l'étape 1 ne surgit pas à l'étape 4 ; au clic, signaler les champs qui bloquent et mettre le focus sur le premier.
+- **SAI-34** Chaque changement d'étape garde l'état : « Retour » et le rafraîchissement de la page ne perdent rien.
+- **ECR-34** Un formulaire tient en une colonne, libellés au-dessus des champs.
+- **MOB-16** Pour modifier en gardant la page en vue : une feuille. Pour un arrêt complet (supprimer le compte) : un dialogue avec voile.
+- **ACT-16** Pas d'écriture à chaque frappe : enregistrer après environ 800 ms de silence, la minuterie repartant à zéro à chaque frappe.
+- **ACT-19** Deux onglets ou deux personnes sur un même document : fusionner ou prévenir, jamais écraser en silence (« le dernier gagne » perd le travail de l'autre).
+
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

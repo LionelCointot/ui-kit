@@ -41,4 +41,13 @@ Inventaire des actions (non revérifié) : 45 confirmations avec « Annuler » c
 - ACT-20 (confirmation à la fermeture) : à trancher pour Syndeo.
 - « Détruire » : le cas légal n'est pas vérifié.
 
+## Règles portées
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+- **n° 68** Action réversible : faite tout de suite, « Annuler » 5 secondes.
+- **n° 70** Confirmation aux verbes en miroir (« Garder la clé » / « Retirer la clé »), confirmé par D735.
+- **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.
+- **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. (à trancher, voir la règle d'origine)
+- **ACT-20** Fermeture avec du travail non enregistré : beforeunload demande confirmation.
+- **ECR-42** Avant l'envoi d'un paiement ou d'un virement, un écran récapitule à qui, combien et quand l'argent arrive : un mauvais nom se voit avant que l'argent parte.
+
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

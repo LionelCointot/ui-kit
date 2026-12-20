@@ -42,4 +42,16 @@ Inventaire des contenus (non revérifié) : 6 teintes dans le code, dont un vert
 ## Questions ouvertes
 Aucune ici. Le vert de présence en ligne (anneau d'avatar, n° 61) n'est pas un état métier : voir `K-17`.
 
+## Règles portées
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+- **n° 23** La couleur forte est réservée à l'action ; exception : la carte du solde (D582).
+- **n° 47** Compteur du menu : texte discret, rouge seulement pour une décision, un point pour « ça a changé ».
+- **n° 48** Couleur d'état : pas de vert (D581 l'emporte) ; gris, orange, rouge, `info`.
+- **n° 49** Pastille petite : 20 à 22 px de haut, texte de 12 px.
+- **n° 88** Pastille seulement pour l'échu et le retard ; l'état s'écrit en texte, point coloré et mot.
+- **COU-02** Une seule couleur d'accent, seulement là où il faut regarder (boutons, liens, chiffres clés), sur trois éléments au plus par écran ; le reste neutre.
+- **MSG-15** Le point « ça a changé » s'efface dès qu'on ouvre la vue : une pastille qui reste apprend à toutes les ignorer. Vaut pour le point « ça a changé » ; le nombre de ce qui reste à traiter ne s'efface pas (n° 47, 82).
+- **MSG-21** Nommer l'état, pas l'action : « Payé », « En échec », jamais « Payer » ; un verbe sur une pastille ressemble à un bouton.
+- **ECR-41** Chaque opération dit à qui, combien, et porte un signe : moins pour une sortie, plus pour une entrée. Un remboursement ne ressemble jamais à un paiement.
+
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

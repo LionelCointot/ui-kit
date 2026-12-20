@@ -43,4 +43,20 @@ Inventaire des retours (non revérifié) : 75 toasts de réussite verts ; 5 faç
 ## Questions ouvertes
 Aucune. (La position exacte du toast sur grand écran n'est pas écrite : fiche `K-05`.)
 
+## Règles portées
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+- **n° 46** Recherche qui charge : anciens résultats gardés, fin trait sous le champ, lignes remplacées une à une.
+- **MSG-01** La gravité choisit la surface : toast pour une info passagère (disparaît seul, avec « Annuler » si l'action détruit) ; bandeau pour un état du service (reste jusqu'à la croix) 
+- **MSG-05** Une erreur qui bloque ne va jamais dans un toast : elle reste près du champ en cause.
+- **MSG-10** Chaque erreur a une sortie et la dit : réessayer, rafraîchir, contacter, ou « Cette adresse a déjà un compte. Se connecter ? » plutôt que « Saisie invalide ». Une impasse est la pire expérience.
+- **MSG-11** Écrire comme une personne : dire ce qui se passe et ce qui va suivre (« Connexion perdue, reconnexion dans 5 s »). Jamais « Opération échouée », « Entrée invalide » ni « Une erreur est survenue ».
+- **ECR-05** Un état vide a une action principale : le bouton qui crée le premier élément (« Ajouter un/une <objet> »), jamais une liste blanche ni « Rafraîchir ». Il explique aussi à quoi sert l'écran.
+- **ECR-06** Dessiner quatre états vides distincts : premier usage, aucun résultat, erreur, tout filtré.
+- **ECR-26** Un message de réussite dit précisément ce qui s'est passé (« Facture envoyée à Northwind, échéance le 12 octobre »), jamais un « Succès » vague.
+- **ECR-27** Après une réussite, propose toujours l'action suivante (voir l'élément créé, en créer un autre) : une coche sans bouton est une impasse.
+- **ECR-43** Après l'envoi d'un paiement, l'opération passe de « en cours » à « effectuée » : on ne se demande jamais si l'argent est parti.
+- **ATT-05** Interface optimiste (succès affiché tout de suite) seulement pour une action réversible, sans enjeu et qui n'échoue presque jamais (cocher, réordonner, renommer).
+- **ATT-08** Après la réponse du serveur, l'écran se redessine avec ce qu'il renvoie (identifiant créé, montant calculé), pas avec ce qu'il avait supposé.
+- **ACT-17** L'indicateur d'enregistrement est une machine à états (saisie, enregistrement, enregistré, hors ligne, erreur) et ne ment jamais : on le croit plus que la fonction.
+
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

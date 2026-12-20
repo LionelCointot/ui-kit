@@ -13,6 +13,10 @@ Une fiche = un élément ou un rôle, une seule façon, et ce qu'elle devient se
 | [C-07 listes](C-07-listes.md) | Recherche au-dessus, toutes les colonnes triables par défaut, chargement à la demande au-delà de 50 lignes. |
 | [C-08 navigation](C-08-navigation.md) | Retour en chevron seul ; l'onglet s'écrit dans l'adresse ; téléphone : 3 rubriques et « Plus ». |
 
+| [Règles hors fiche](regles-hors-fiche.md) | Règles du skill qui n'ont pas de fiche d'élément (principes, graphiques, écrans types), avec la raison. |
+
+Chaque fiche C a une section « Règles portées » (identifiants et choix n°) ; `python3 couverture.py` vérifie que les 104 règles du skill et les 28 choix rangés « commun » sont tous quelque part (attendu : 0 manquant).
+
 ## Les trois dossiers de fiches
 - **Fiches C** (ici, `.claude/skills/common-ui-rules/references/fiches/`) : règles d'écran sans composant unique.
 - **Fiches K** (`docs/fiches/` du dépôt `ui-kit`, noms `K-xx-….md`) : l'aspect d'un composant du kit, ses entrées, ses états. Les fiches C y renvoient, sans le recopier.
