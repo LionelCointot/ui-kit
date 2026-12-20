@@ -75,7 +75,7 @@ Lecture proposée des choix 68, 69 et 70, à confirmer par l'utilisateur.
 
 ## Règles détaillées
 
-`references/regles-detaillees.md` : 100 règles d'écran de plus, tirées des mêmes vidéos, qui ne contredisent aucun choix (rangées le 2026-12-20), par thème : espacement, texte, couleur, boutons, formulaires, actions, navigation, messages, attente, données, téléphone, accessibilité, honnêteté, écrans types (connexion, accueil, réglages, factures, messages). À lire quand on conçoit ou relit un écran de ces thèmes. Celles marquées « À trancher » ne s'appliquent pas avant le choix de l'utilisateur.
+`references/regles-detaillees.md` : 100 règles d'écran de plus, tirées des mêmes vidéos, qui ne contredisent aucun choix (rangées le 2026-12-20), par thème : espacement, texte, couleur, boutons, formulaires, actions, navigation, messages, attente, données, téléphone, accessibilité, honnêteté, écrans types (connexion, accueil, réglages, factures, messages). **À lire avant de concevoir ou de relire un écran** : la section de chaque thème que l'écran touche (un formulaire : SAI, CTL, ACT ; une liste : DON, NAV, MOB ; un écran d'attente : ATT, MSG), et la même section dans « Règles d'interface détaillées » de `../ui-kit/DESIGN.md` pour les composants. Un constat cite l'identifiant (« SAI-14 »). Celles marquées « À trancher » ne s'appliquent pas avant le choix de l'utilisateur.
 
 ## Ce qui n'est pas ici
 - Règles détaillées des composants (205, mêmes vidéos) : `../ui-kit/DESIGN.md`, section « Règles d'interface détaillées ».

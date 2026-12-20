@@ -26,6 +26,8 @@ Applique la grille `review-checklist`. En plus, **contrôle du mode `ponytail`**
 - Raccourci assumé sans son commentaire `shortcut: <limite>, <quand le lever>`.
 - À l'inverse : rien de ce qui ne se rogne pas (validation aux frontières, gestion d'erreur qui évite une perte de données, sécurité, accessibilité) n'a été retiré.
 
+**Écrans** (diff qui touche l'interface) : si le skill `common-ui-rules` est présent, charge-le et vérifie le diff contre ses règles, contre le `DESIGN.md` du projet et contre la section « Décisions du 2026-12-20 » de `../ui-kit/DESIGN.md` ; un constat d'interface cite le numéro de la règle. Ce que fait un composant du kit se vérifie dans son code (`fichier:ligne`), pas d'après un texte. Pour les thèmes touchés par le diff, vérifie aussi les règles détaillées : `common-ui-rules/references/regles-detaillees.md` et la section « Règles d'interface détaillées » de `../ui-kit/DESIGN.md` ; citer l'identifiant (« NAV-12 »).
+
 **Tests du développeur** : toute logique nouvelle non triviale (branche, boucle, calcul, analyse d'entrée) a son test unitaire, qui teste le comportement et pas l'implémentation. Aucun test désactivé, ignoré ou assoupli dans le diff ; aucun test d'acceptation (`CA-n`) modifié par le développeur.
 
 ## Mode audit de simplification
