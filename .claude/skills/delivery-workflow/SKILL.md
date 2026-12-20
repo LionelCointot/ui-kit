@@ -85,7 +85,7 @@ Dans le doute, l'angle est ouvert. Un angle fermé se justifie en une ligne dans
 
 ### Phase 1 : cadrage
 - Avant tout : à quel jalon la demande appartient-elle ? Hors du jalon ouvert, elle s'écrit dans le plan et le cadrage s'arrête là, sauf décision contraire de l'utilisateur.
-- Besoin flou : **une question à la fois**, fermée quand c'est possible, jusqu'à pouvoir écrire le besoin en trois phrases. Puis deux ou trois approches avec leurs compromis et une recommandation ; l'utilisateur choisit.
+- Besoin flou : **des questions par tours** (skill `grilling` : à chaque tour, toutes les questions qu'on peut déjà trancher, numérotées, chacune avec sa recommandation), fermées quand c'est possible, jusqu'à pouvoir écrire le besoin en trois phrases. Puis deux ou trois approches avec leurs compromis et une recommandation ; l'utilisateur choisit.
 - La fiche de cadrage (section 0 de la spec) garde **les mots de l'utilisateur**, les objectifs, les non-objectifs, les décisions prises, la taille et les angles.
 - `cadreur` reçoit ces mots tels quels. Ses questions sont posées à l'utilisateur avant de concevoir.
 
