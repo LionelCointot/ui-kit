@@ -57,7 +57,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **SAI-02** : Un champ fait 44 px de haut et son texte 16 px au moins : en dessous, Safari sur iPhone zoome la page au focus. Pas de taille small de champ sur téléphone.
 - **SAI-04** : Un champ dessine six états : normal, focus, erreur, réussite, désactivé, chargement ; un état oublié se voit comme un bogue.
 - **SAI-06** : Pendant une vérification à distance, une petite roue s'affiche dans le champ et la saisie est bloquée le temps de la réponse. Exception (choix n° 46) : une recherche qui charge garde la saisie libre et n'a pas de roue (fin trait sous le champ).
-- **SAI-08** : Grouper les chiffres pendant la frappe (quatre par quatre pour un IBAN ou une carte) : une suite de chiffres est illisible. [à trancher]
+- **SAI-08** : Grouper les chiffres pendant la frappe (quatre par quatre pour un IBAN ou une carte) : une suite de chiffres est illisible. Retenu : le groupement se fait pendant la frappe ; l'application garde le curseur à sa place et accepte un collage avec ou sans espaces (D738 q27). Le kit n'a pas de champ à masque : le groupement vient de l'application.
 - **SAI-10** : Quand un caractère d'un masque est inséré pendant la frappe, le curseur reste là où était le doigt.
 - **SAI-11** : Coller une valeur pleine de tirets ou d'espaces : la nettoyer et la reformater, ne jamais refuser ce qu'on peut nettoyer.
 - **SAI-12** : Le masque est pour l'œil, la valeur pour le code : afficher formaté, stocker brut.

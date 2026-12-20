@@ -53,7 +53,7 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **SAI-03** Donner à chaque champ le bon type, inputmode et autocomplete : le clavier et le remplissage automatique font la moitié du travail. Courriel, code reçu (autocomplete="one-time-code", pavé numérique sur téléphone).
 - **SAI-09** Ce qui se déduit d'une saisie s'affiche tout de suite (le code postal donne la commune).
 - **SAI-19** Le navigateur valide d'abord (retour immédiat, sans réseau) ; le serveur revalide tout : une entrée du client n'est jamais crue.
-- **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite).
+- **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite). Non retenue en l'état (D738 q28) ; chaque projet garde sa règle de mot de passe.
 - **SAI-30** Au-delà d'une dizaine de champs, découper le formulaire en étapes ; trois champs se lisent sans effort.
 - **SAI-31** Un formulaire en étapes montre sa progression d'une seule façon (barre, points numérotés ou libellés d'étapes) pour qu'on sente la fin proche.
 - **SAI-32** Grouper les étapes par contexte (identité, adresse, règlement, récapitulatif ; exemple d'origine : paiement), pas par nombre de champs.

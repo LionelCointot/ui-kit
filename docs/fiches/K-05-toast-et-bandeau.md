@@ -25,7 +25,7 @@
 | Ligne de tableau, carte de liste | l'effet d'une action de ligne s'annonce par un toast (à confirmer) |
 | Dialogue, feuille | échec : `lc-alert` `error` dans le dialogue ; réussite : il se ferme, toast (à confirmer) |
 | Formulaire | erreur sous le champ ; échec global : bandeau `error` en tête (à confirmer) |
-| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 480 px, en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (comportement du code, à confirmer : `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**, liste unique dans `regles-hors-fiche.md`) |
+| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 768 px (seuil du téléphone de K-18), en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (D738 q26 ; écart de code connu : le code coupe encore à 480 px, `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**, liste unique dans `regles-hors-fiche.md`) |
 
 **États** : minuterie arrêtée au survol et au focus ; refermable (MSG-07) ; glissement pour fermer : absent.
 
@@ -42,7 +42,7 @@
 
 Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
 
-- **MSG-03** : Une seule position pour tous les toasts : bas droite sur ordinateur, jamais sur le bouton principal. Dans le code : en bas à droite sur ordinateur, sous 480 px en bas sur toute la largeur, 16 px au-dessus de la barre du bas (comportement du code, à confirmer ; le texte d'origine disait « bas centre » sur téléphone, et la question « en haut sur téléphone ? » reste sans choix de l'utilisateur). Voir le tableau « Selon l'endroit ».
+- **MSG-03** : Une seule position pour tous les toasts : bas droite sur ordinateur, jamais sur le bouton principal. Dans le code : en bas à droite sur ordinateur, sous 768 px (seuil de K-18, D738 q26 ; le code est encore à 480 px) en bas sur toute la largeur, 16 px au-dessus de la barre du bas (le texte d'origine disait « bas centre » sur téléphone, et la question « en haut sur téléphone ? » reste sans choix de l'utilisateur). Voir le tableau « Selon l'endroit ».
 - **MSG-04** : Trois toasts au plus empilés, le plus récent devant ; jamais plusieurs dialogues à la fois (la seconde moitié : K-04).
 - **MSG-06** : Quand le même message arrive deux fois, mettre à jour le toast existant avec un compteur au lieu d'en empiler un second.
 - **MSG-07** : Un toast est toujours refermable : bouton de fermeture, glissement sur téléphone, pause au survol ; sinon c'est un dialogue.

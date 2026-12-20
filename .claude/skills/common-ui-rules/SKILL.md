@@ -37,15 +37,15 @@ Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le r
 - n° 23 couleur forte réservée à l'action : `C-06-couleur-d-etat.md`.
 
 ### États, pastilles et compteurs (`C-06-couleur-d-etat.md`)
-- n° 48 pas de vert (D581, D736) ; n° 88 pastille seulement pour l'échu et le retard ; n° 49 pastille petite ; n° 47 compteur d'une entrée de menu (lecture combinée avec le n° 82 : proposée, à confirmer).
+- n° 48 pas de vert (D581, D736) ; n° 88 pastille seulement pour l'échu et le retard ; n° 49 pastille petite ; n° 47 compteur d'une entrée de menu (lecture combinée avec le n° 82 : retenue, D738 q30).
 
 ### Actions (`C-02-actions-selon-l-endroit.md`)
-- n° 29 un mot sous l'icône d'une action de page, selon l'endroit (D737 E) ; n° 30 action courante visible, rares derrière « Plus » ; n° 71 retirer une ligne par le menu ⋮ (une ligne à action unique « Retirer » : à trancher) ; n° 74 un bouton grisé dit pourquoi ; n° 81 « Continuer » reste actif ; n° 75 options secondaires d'un titre au survol ; n° 79 « Copier le lien » est le bouton principal.
+- n° 29 un mot sous l'icône d'une action de page, selon l'endroit (D737 E) ; n° 30 action courante visible, rares derrière « Plus » ; n° 71 retirer une ligne par le menu ⋮ (une ligne à action unique « Retirer » : icône poubelle au survol et au focus, D738 q19) ; n° 74 un bouton grisé dit pourquoi ; n° 81 « Continuer » reste actif ; n° 75 options secondaires d'un titre au survol ; n° 79 « Copier le lien » est le bouton principal.
 - n° 67 action principale du téléphone en bas, pleine largeur.
 
 ### Retirer et supprimer (`C-03-vocabulaire-et-confirmation.md`)
 - n° 68 réversible : tout de suite, avec « Annuler » dans un toast ; n° 70 verbes en miroir (D735 question 14) ; n° 80 focus sur ce qui garde ; n° 69 appui maintenu à la place de la confirmation.
-- Rouge d'un bouton de confirmation et place de « Supprimer » sur une page de détail : à trancher, voir C-02 et C-03.
+- Rouge du bouton de confirmation (D738 q16), garde à gauche et verbe de l'action à droite (q17), « Supprimer » dernier du menu « Plus » d'une page de détail (q18), pas de zone de danger (q20), brouillon gardé à la sortie d'un formulaire (q15) : voir C-02 et C-03.
 
 ### Téléphone
 - n° 67 : voir Actions ; n° 64 onglets d'une page en contrôle segmenté, feuille du bas au-delà : `C-08-navigation.md`.

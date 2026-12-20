@@ -7,8 +7,8 @@
 **Une seule façon**
 - Déclencheur : `lcButton` `flat` `neutral` `small`, `iconOnly`, icône `ellipsis-vertical`, nom accessible « Autres actions pour <objet> ».
 - Une seule action : on l'affiche seule ; plusieurs, pour une ligne ou une carte : **seulement** le menu, jamais le menu et une action côte à côte (règle du kit rappelée par le n° 30 ; aucun choix daté ne la porte : proposé, à confirmer). Sur une page, le n° 30 dit : l'action courante visible, les rares derrière « Plus » (C-02).
-- **À trancher** (D737 E) : quand la seule action d'une ligne est « Retirer », le n° 71 dit « ⋮ sur la ligne, Retirer dans le menu » ; D737 E, plus récent, dit « ligne de tableau : icône seule avec info-bulle ». Question posée à l'utilisateur ; **le n° 71 reste le choix en vigueur tant qu'elle n'est pas tranchée** (pas de réouverture silencieuse). Même question dans C-02 et C-03.
-- **À trancher** (D737 E contre n° 97 et CTL-34) : place de « Supprimer » en tête d'une page de détail. D737 E range « Supprimer » parmi les actions de page visibles, en icône avec le mot dessous (Modifier, Supprimer, ⋮ « Plus ») ; le n° 97 et CTL-34 le mettent en dernier dans le menu, en rouge (`error`). Aucune source ne dit lequel l'emporte en tête de page. Même question dans C-02 et C-03 ; K-01 y renvoie.
+- **Une seule action « Retirer » sur une ligne** (D738 q19, qui tranche D737 E contre le n° 71 pour ce cas) : pas de menu à un seul item ; icône `trash-2` seule, visible au survol de la ligne sur ordinateur et dès que le focus clavier arrive sur la ligne ; l'info-bulle et le nom accessible disent l'action et l'objet (« Retirer l'élément 12 »). Sur téléphone, la ligne devient une carte qui garde un petit bouton `trash-2` avec le mot « Retirer ». Même icône pour « Retirer » et « Supprimer » : le mot les distingue (D735 q14). Dès qu'une deuxième action apparaît, le ⋮ du n° 71 revient. Même règle dans C-02 et C-03.
+- **Place de « Supprimer » en tête d'une page de détail** (D738 q18, qui revient sur D737 E pour cette place) : dernier du menu « Plus », après un séparateur, en rouge (`error`) (n° 97, n° 30, CTL-34). « Modifier » et « Plus » gardent l'icône avec le mot dessous (D737 E). Sur téléphone, « Plus » ouvre la liste des actions (rendu en feuille du bas : proposition du rendu montré, non décidée ; le code ouvre un `lc-menu`). Même règle dans C-02 et C-03 ; K-01 y renvoie.
 - Items avec icône ; « Retirer » (réversible) et « Supprimer » (destructif) dans le menu ; « Supprimer » en dernier après un `lc-divider`, `destructive`, en rouge (`error`) (n° 97).
 - Ouverture : fondu et saut à rebond (n° 27) ; Échap ferme un seul niveau ; une lettre saute à l'action (CTL-36).
 
@@ -17,16 +17,16 @@
 | Endroit | Représentation |
 |---|---|
 | Tête de page, grand écran et téléphone | ⋮ avec le mot « Plus » dessous, sans cadre (D737 E ; bouton à mot dessous : manque au kit, voir K-01) |
-| Ligne de tableau | ⋮ en icône seule, info-bulle « Autres actions pour <objet> » |
-| Carte de liste, téléphone | ⋮ seul ; une action unique garde son mot dans un petit bouton |
+| Ligne de tableau | ⋮ en icône seule, info-bulle « Autres actions pour <objet> » ; une seule action « Retirer » : icône `trash-2` au survol de la ligne et au focus clavier (D738 q19) |
+| Carte de liste, téléphone | ⋮ seul ; une action unique garde son mot dans un petit bouton (« Retirer » : `trash-2` avec le mot, D738 q19) |
 | Dialogue, feuille | pas de ⋮ ; les actions sont dans le pied (à confirmer) |
 | Formulaire | pas de ⋮ (à confirmer) |
 
 **États** : survol 8 % · focus · ouvert (`aria-expanded`) ; le menu se place dans la fenêtre, jamais coupé (CTL-33).
 
-**Interdit** : « Supprimer » en haut du menu (CTL-34) ; menu et action côte à côte (proposé, à confirmer) ; menu à un seul item (proposé, à confirmer, sauf le cas « Retirer » ci-dessus, où le n° 71 est en vigueur).
+**Interdit** : « Supprimer » en haut du menu (CTL-34) ; menu et action côte à côte (proposé, à confirmer) ; menu à un seul item (proposé, à confirmer ; le cas d'une seule action « Retirer » est réglé ci-dessus, D738 q19).
 
-**Source** : choix n° 27, 30, 71, 97 de l'utilisateur (2026-12-20) ; D737 E ; CTL-33, CTL-34, CTL-36. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+**Source** : choix n° 27, 30, 71, 97 de l'utilisateur (2026-12-20) ; D737 E ; D738 q18, q19 ; CTL-33, CTL-34, CTL-36. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 
 **Image cible** : à produire.
 

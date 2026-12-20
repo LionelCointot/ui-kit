@@ -7,12 +7,13 @@
 | Intention | Réglage | Source |
 |---|---|---|
 | Action principale (une par zone) | `solid`, `themeColor="primary"`, `size="medium"` (44 px) | DESIGN.md « Boutons » ; D736 q7 |
-| Secondaire visible (Annuler, Exporter, Ajouter sous une liste de saisie…) | `outline`, `themeColor="neutral"` : contour gris (`neutral`), un seul bleu (`primary`) à l'écran, celui de l'action principale | D736 q7, q8 |
+| Secondaire visible (Annuler, Exporter, Ajouter sous une liste de saisie…) | `outline`, `themeColor="neutral"` : contour gris (`neutral`), un seul bleu (`primary`) à l'écran, celui de l'action principale (exception : le bouton-lien de K-14, D738 q23) | D736 q7, q8 |
 | Action de ligne, tertiaire | `flat`, `themeColor="neutral"`, `size="small"` (zone cliquable gardée à 44 px) | DESIGN.md « Boutons » |
 | Déclencheur d'une action destructive | `outline` ou `flat`, `neutral` ; jamais `error` | n° 97 ; R-86 |
-| Confirmation d'une action destructive | `solid`, `themeColor="error"`, seulement dans le dialogue **(proposé, à confirmer : aucun choix ni aucune décision de l'utilisateur ne dit que le bouton de confirmation est rouge ; le n° 97 ne vise que l'item « Supprimer » d'un menu)** | DESIGN.md « La règle du rouge » (texte du kit, pas un choix daté) |
+| Confirmation d'une action destructive | `solid`, `themeColor="error"`, seulement dans le dialogue (D738 q16 ; le n° 97 vise l'item « Supprimer » d'un menu) | D738 q16 ; DESIGN.md « La règle du rouge » |
 | Icône seule | `iconOnly` + `aria-label` obligatoire (verbe + objet) ; info-bulle du même texte : K-21 | DESIGN.md « Noms accessibles » |
-| Icône avec le mot dessous, sans cadre (Modifier, Supprimer, ⋮ « Plus » en tête de page ; place de « Supprimer » : **à trancher**, voir K-10) | **manque au kit** : bouton `flat` `neutral` dont l'icône est au-dessus du libellé, cible de 44 px, même nom accessible que le texte visible | D737 E |
+| Icône avec le mot dessous, sans cadre (Modifier, ⋮ « Plus » en tête de page ; « Supprimer » n'en fait pas partie : dernier du menu « Plus », en rouge, D738 q18, voir K-10) | **manque au kit** : bouton `flat` `neutral` dont l'icône est au-dessus du libellé, cible de 44 px, même nom accessible que le texte visible | D737 E |
+| Retirer, seule action d'une ligne | `flat`, `neutral`, `small`, `iconOnly`, icône `trash-2` : sur ordinateur elle apparaît au survol de la ligne et au focus clavier ; sur téléphone, petit bouton `trash-2` avec le mot « Retirer ». Nom accessible et info-bulle : action et objet. Même icône que « Supprimer » : le mot les distingue | D738 q19 ; K-10 |
 | Étape d'un parcours : « Retour » et « Continuer » | « Retour » : `outline`, `neutral`, `chevron-left` avant, à gauche du pied de formulaire ; « Continuer » : `solid`, `primary`, `chevron-right` après, à droite de « Retour ». Fil d'étapes : K-19 | tableau « Actions et icônes » de DESIGN.md du kit (lignes « Étape précédente » et « Continuer ») ; aucun choix daté de l'utilisateur : **(à confirmer)** |
 
 Plus de `size="large"` ni de `themeColor="warning"` (D736 q7). Les deux existent encore dans le type (`core/types.ts:2,4`).
@@ -23,7 +24,7 @@ Plus de `size="large"` ni de `themeColor="warning"` (D736 q7). Les deux existent
 
 **États** : survol 8 % et appui 12 % de la couleur du texte ; focus : anneau de 2 px décalé de 2 px, au clavier seulement ; `loading` = `aria-busy`, clics ignorés, largeur conservée ; désactivé 38 % d'opacité, mais bouton **focalisable** avec `aria-disabled="true"` (`button.component.ts:70`) et la raison dans l'info-bulle (n° 74 ; info-bulle : K-21). Sur téléphone, où une info-bulle n'existe pas, la raison s'écrit près du bouton (proposé, à confirmer).
 
-**Interdit** : deux `solid` dans la même zone ; `error` hors confirmation ; un bouton icône sans nom accessible ; « + » seul en haut de page sur téléphone (C-02) ; un bouton grisé sans raison lisible.
+**Interdit** : deux `solid` dans la même zone ; `error` hors confirmation (exception : « Réessayer » d'une bulle de message en échec, ECR-62, D738 q21) ; un bouton icône sans nom accessible ; « + » seul en haut de page sur téléphone (C-02) ; un bouton grisé sans raison lisible.
 
 **Source** : DESIGN.md du kit « Boutons », « Actions et icônes » ; info-bulle : K-21 ; D736 q7 et q8 ; D737 E ; n° 29, 67, 74, 97. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
 

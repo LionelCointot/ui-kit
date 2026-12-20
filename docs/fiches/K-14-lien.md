@@ -7,7 +7,7 @@
 **Une seule façon**
 - **Titre d'une ligne qui ouvre l'élément** : texte normal, demi-gras, souligné au survol, cible de 44 px sur téléphone ; **un seul lien par ligne**, pas de bouton « Ouvrir » à côté (D736 q9).
 - **Lien dans une phrase** : couleur `primary`, souligné (D736 q9).
-- **Bouton-lien vers un écran** (**à trancher** : `flat` `primary` est un second bleu à l'écran, alors que D736 q7 dit « un seul bleu à l'écran, celui de l'action principale » ; D736 q9 ne parle que du titre de ligne et du lien de phrase ; la source du bouton-lien est le tableau « Actions et icônes » de DESIGN.md du kit) : `a[lcButton]` `flat` `primary`, `arrow-right` après, « Ouvrir <objet> » ou « Voir <destination> » ; `solid` seulement si c'est l'action de la carte.
+- **Bouton-lien vers un écran** (D738 q23 : l'utilisateur garde `flat` `primary`, car il montre aussi que c'est un lien ; c'est une exception à « un seul bleu à l'écran, celui de l'action principale » de D736 q7, limitée à ce bouton-lien ; la source est le tableau « Actions et icônes » de DESIGN.md du kit) : `a[lcButton]` `flat` `primary`, `arrow-right` après, « Ouvrir <objet> » ou « Voir <destination> » ; `solid` seulement si c'est l'action de la carte.
 - **Lien externe** : `a[lcButton]` `flat` `neutral`, `external-link` après, `target="_blank"`.
 - « Voir le détail » seulement sans titre cliquable.
 

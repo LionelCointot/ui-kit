@@ -4,7 +4,7 @@
 
 **Composants du kit**
 - `LcDialogService.open(composant, { size, placement, role })` et `<lc-dialog title hideClose>` : titre, contenu, pied `[lcDialogActions]` (`overlay/src/dialog/dialog.service.ts:18,57`). Tailles `small` | `medium` | `large` | `fullscreen` ; **une fenêtre est petite par défaut** (D735 q24) ; écart de code connu : le composant prend `medium` sans réglage, donc l'application règle `small` (ligne dans `regles-hors-fiche.md`).
-- `LcDialogService.confirm({ title, message, confirmLabel, cancelLabel, destructive })` : `role="alertdialog"`, taille `small`, pas de croix, bouton de gauche `outline` `neutral`, bouton de droite `solid` (`error` si `destructive`) (`confirm-dialog.component.ts:15-16`). Comportement du code : ni la place des boutons (garde à gauche, confirmation à droite) ni le rouge du bouton de confirmation ne sont portés par un choix daté de l'utilisateur : **(proposé, à confirmer)** ; ACT-06 (place du bouton destructeur) reste **à trancher**.
+- `LcDialogService.confirm({ title, message, confirmLabel, cancelLabel, destructive })` : `role="alertdialog"`, taille `small`, pas de croix, bouton de gauche `outline` `neutral`, bouton de droite `solid` (`error` si `destructive`) (`confirm-dialog.component.ts:15-16`). Place des boutons (garde à gauche, confirmation à droite, là où va d'habitude « Enregistrer ») et rouge du bouton de confirmation : retenus (D738 q17 et q16). ACT-06 (le destructeur jamais à la place habituelle) n'est pas retenue (D738 q17).
 - `lc-sheet` (`open`, `title`, `closeLabel`, `closeText`, `fullHeight`) : feuille du bas sur téléphone, carte centrée au-dessus du seuil de mise en page (valeur : K-18 ; `sheet.component.ts:5-6`). Un dialogue ouvert sur téléphone devient une feuille.
 - `[lcDialogInitialFocus]` : pose le focus initial sur un élément choisi.
 
@@ -12,7 +12,7 @@
 - Action qu'on peut défaire : pas de fenêtre, exécution immédiate, toast « Annuler » (n° 68, C-03 ; durée : K-05).
 - Sinon : deux verbes en miroir (n° 70, C-03) : `cancelLabel` = le bouton qui garde, `confirmLabel` = le verbe de l'action. Focus clavier sur le bouton qui garde ; Échap = garder. Jamais « OK », « Oui », « Confirmer ».
 - « Annuler » reste le mot d'un dialogue de saisie (abandonner), pas d'une confirmation. Ce que disent les sources : le n° 80 (« le clavier démarre sur « Annuler » », texte du kit) et le n° 70 (verbes en miroir) ont été lus ensemble ; D735 q14 (décision de l'utilisateur, consignée dans le projet Syndeo) confirme cette lecture : verbes en miroir, focus sur le bouton qui garde. Aucune source ne se contredit sur ce point ; l'exemple « Annuler » du n° 80 vaut pour une saisie.
-- Rouge (`error`) seulement sur le bouton de confirmation d'une action destructive **(proposé, à confirmer : aucun choix ni aucune décision ne le dit ; le n° 97 vise l'item « Supprimer » d'un menu, pas ce bouton)**.
+- Rouge (`error`) seulement sur le bouton de confirmation d'une action destructive (D738 q16 ; le n° 97 vise l'item « Supprimer » d'un menu, pas ce bouton).
 
 **Selon l'endroit** (règles d'écran : [C-02](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), [C-03](../../.claude/skills/common-ui-rules/references/fiches/C-03-vocabulaire-et-confirmation.md))
 
@@ -44,7 +44,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **FRM-12** : Un élément collé à un bord n'a pas de rayon de ce côté : feuille du bas, coins hauts arrondis, bas à zéro.
 - **MVT-09** : Un dialogue grandit depuis le bouton qui l'ouvre ; sur téléphone, il devient une feuille qui monte du bas.
 - **ACC-04** : Dans un dialogue ouvert, le focus reste enfermé et boucle ; Échap le ferme et rend le focus au bouton qui l'a ouvert.
-- **ACT-06** : Le bouton destructeur n'est jamais à la place du bouton de confirmation habituel : la mémoire du geste clique à l'aveugle. [à trancher]
+- **ACT-06** : Le bouton destructeur n'est jamais à la place du bouton de confirmation habituel : la mémoire du geste clique à l'aveugle. Non retenue (D738 q17) : la garde est à gauche (contour neutre, focus), le verbe de l'action à droite (plein, `error` si destructeur) ; les deux verbes sont différents (n° 70) et le focus part sur le bouton qui garde, donc un clic à l'aveugle ne détruit pas.
 - **MOB-17** : Une feuille a trois positions (aperçu, moitié, plein) et revient à la plus proche quand on la lâche.
 - **MOB-18** : Fermer en glissant se juge à la vitesse : un geste vif ferme de partout, un glissement lent doit passer la moitié de la hauteur.
 - **MOB-19** : Sur ordinateur, la feuille devient un tiroir latéral de 320 px au moins et de 40 % de l'écran au plus.

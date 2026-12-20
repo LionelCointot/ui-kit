@@ -68,7 +68,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 - **SAI-03** Donner à chaque champ le bon type, inputmode et autocomplete : le clavier et le remplissage automatique font la moitié du travail. Courriel, code reçu (autocomplete="one-time-code", pavé numérique sur téléphone). Les codes et les codes postaux ne sont pas des quantités : inputmode="numeric", jamais type="number".
 - **SAI-09** Ce qui se déduit d'une saisie s'affiche tout de suite (le code postal donne la commune).
 - **SAI-19** Le navigateur valide d'abord (retour immédiat, sans réseau) ; le serveur revalide tout : une entrée du client n'est jamais crue.
-- **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite).
+- **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite). Non retenue en l'état (D738 q28) : voir `fiches/C-05-formulaires.md`.
 - **SAI-30** Au-delà d'une dizaine de champs, découper le formulaire en étapes ; trois champs se lisent sans effort.
 - **SAI-31** Un formulaire en étapes montre sa progression d'une seule façon (barre, points numérotés ou libellés d'étapes) pour qu'on sente la fin proche.
 - **SAI-32** Grouper les étapes par contexte (identité, adresse, paiement, récapitulatif), pas par nombre de champs.
@@ -102,7 +102,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 ### DON — Données : tableaux, graphiques, tableaux de bord, agenda, arborescence
 
 - **DON-10** Les actions secondaires d'une ligne ou d'une carte sont dans un seul menu « ⋮ » (visible au survol ou au focus à la souris, toujours visible au doigt) : pas un crayon par ligne, pas un mur d'icônes. Voir aussi : common-ui-rules n° 71 et n° 30 ; ui-kit/DESIGN.md, tableau « Actions et icônes » (Autres actions : une seule action, ou le menu seul).
-- **DON-14** Récent : temps relatif (« il y a 2 h », dernière activité « il y a 3 mois »). Ancien : date absolue.
+- **DON-14** Récent : temps relatif (« il y a 2 h », dernière activité « il y a 3 mois »). Ancien : date absolue (D738 q12 ; seuil : voir `fiches/C-07-listes.md`).
 - **DON-23** Une courte note sur un pic (« jour du lancement ») pour que personne n'ait à demander.
 - **DON-24** Barres pour comparer, lignes pour l'évolution. Un camembert casse au-delà de cinq parts (l'œil ne classe pas les angles) : au-delà de cinq séries, un tableau triable (n° 58). Voir aussi : common-ui-rules n° 58.
 - **DON-25** La couleur code une donnée : catégorielle pour des groupes, séquentielle pour une échelle, divergente pour ce qui est au-dessus et au-dessous d'un seuil. Voir aussi : common-ui-rules n° 57 (une série en accent, les autres en gris).
@@ -123,11 +123,11 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 ### ACT — Actions : annuler, danger, sélection, édition et glissement
 
 - **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.
-- **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge, jeton `error`) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. Friction voulue, réservée à l'irréversible : exception volontaire à la règle qui interdit de désactiver un bouton (n° 81). **À trancher** : ../ui-kit/DESIGN.md, Colors, La règle du rouge : le rouge signale un échec ou le bouton de confirmation, jamais un cadre ; la bordure rouge d'une zone entière est un nouvel emploi. Voir aussi Confirmation selon l'impact (dialogue lc-dialog).
+- **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge, jeton `error`) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. Friction voulue, réservée à l'irréversible : exception volontaire à la règle qui interdit de désactiver un bouton (n° 81). **Écartée (D738 q20)** : pas de zone de danger ; ../ui-kit/DESIGN.md, Colors, La règle du rouge : le rouge signale un échec ou le bouton de confirmation, jamais un cadre ; « Supprimer » est dans le menu « Plus » et une fenêtre de confirmation suit. Voir aussi Confirmation selon l'impact (dialogue lc-dialog).
 - **ACT-16** Pas d'écriture à chaque frappe : enregistrer après environ 800 ms de silence, la minuterie repartant à zéro à chaque frappe.
 - **ACT-17** L'indicateur d'enregistrement est une machine à états (saisie, enregistrement, enregistré, hors ligne, erreur) et ne ment jamais : on le croit plus que la fonction.
 - **ACT-19** Deux onglets ou deux personnes sur un même document : fusionner ou prévenir, jamais écraser en silence (« le dernier gagne » perd le travail de l'autre).
-- **ACT-20** Fermeture avec du travail non enregistré : beforeunload demande confirmation.
+- **ACT-20** Fermeture avec du travail non enregistré : beforeunload demande confirmation. Remplacée (D738 q15) : brouillon gardé, voir `fiches/C-03-vocabulaire-et-confirmation.md`.
 
 ### ECR — Écrans types
 
