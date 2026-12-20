@@ -6,7 +6,9 @@
 
 **Une seule façon** (choix du kit : n° 63, 82, 95, 96 ; n° 23, 47, 91 à 94 sont des choix d'application, cités en exemple et non comptés)
 - En-tête : fond neutre, ombre `shadow-1`, sans filet ; marque, recherche, profil.
-- Entrée de menu : 44 px, pastille `primary-container`, coins 8 px ; libellé sur **une ligne**, coupé par « … ».
+- Entrée de menu : libellé sur **une ligne**, coupé par « … ». Son aspect et celui du panneau flottant des sous-rubriques sont des choix d'application (n° 92, exemple non compté : 44 px, pas de trait d'accent, fermeture du sous-menu en 300 ms) ; le kit fournit `a[lcNavItem]` et le sous-menu de `lc-nav-list` (`subNav`).
+- **Seuil unique du téléphone : 768 px**, un seul pour tout le kit (`LC_PHONE_QUERY`, `layout/src/phone-query.ts`) : barre du bas, tableaux en cartes, dialogues en feuilles ; aucune autre valeur écrite à la main (exemples d'application : D591, n° 94, décisions consignées dans le projet Syndeo).
+- **Contrôle aux largeurs** 360, 768 et 1 280 px (1 024 px : à confirmer), sans défilement horizontal de page.
 - Compteur d'entrée : texte muet ; rouge seulement pour ce qui demande une décision ; un point quand le menu est replié (n° 82).
 - Recherche : Ctrl K (⌘ K) ouvre la recherche (n° 96).
 - Le tiroir reprend les mêmes groupes, un niveau par groupe.

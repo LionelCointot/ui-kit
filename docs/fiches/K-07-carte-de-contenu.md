@@ -7,7 +7,8 @@
 **Une seule façon** (n° 2, 15, 17, 21, 86, 87 ; D735 q13)
 - Cadre fin, **sans ombre** (`elevation="0"`), de la **couleur du fond de page**, coins `radius-lg` (12 px ; le thème dit sa valeur), marge intérieure 24 px (`space-6`, jamais 16).
 - **Titre de carte : 24 px**.
-- Écart entre cartes : 48 px au bureau (n° 14). L'ombre reste aux couches.
+- **Titre de section** (titre d'un groupe de contenu, pas d'une carte) : 14 px, rôle `label` (D736 q2) ; **32 px au-dessus** du titre et **16 px en dessous** (`space-section`, `space-default` ; n° 13).
+- Écart entre **cartes de contenu** : 48 px sur grand écran (n° 14). L'écart d'une grille de tuiles est fixé par l'application (exemple d'application : D590, 16 px, décision consignée dans le projet Syndeo). L'ombre reste aux couches.
 - Carte entière cliquable (`lcCardLink`) : monte de 4 px au survol (n° 11) ; aucun autre élément cliquable dedans.
 - Carte de choix : même cadre ; choisie = cadre d'accent (n° 3, D735 q22).
 - Pliable : K-08. Chiffre : K-11. Un bloc qui a un sens métier est un assemblage de l'application (D599).
@@ -43,6 +44,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **FRM-14** : Image bord à bord dans une carte arrondie : la carte la découpe (overflow caché) ; image en retrait : rayon de la carte moins la marge.
 - **n° 2** : Finition des cartes : filet et ombre au repos : Cadre fin, pas d'ombre ; l'ombre reste au menu
 - **n° 11** : Survol d'une carte à lien (kit) : Monte de 4 px en 450 ms ; ombre et teinte d'un coup
+- **n° 13** : Espace autour d'un titre de section : 32 px au-dessus, 16 px en dessous
 - **n° 14** : Espace entre les cartes et dans une carte : 48 px entre les cartes, 24 px dans la carte
 - **n° 15** : Marge intérieure des cartes : 24 px partout
 - **n° 17** : Taille du titre d'une carte : Titre de 24 px sur texte de 16 px ; tranché à 24 px (D735 q13)

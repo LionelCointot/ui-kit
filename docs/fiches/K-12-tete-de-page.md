@@ -7,7 +7,7 @@
 **Une seule façon**
 - Titre de page 24 px (n° 18), un seul `h1`. L'état sous le titre (`lcPageHeaderSubtitle`).
 - **Retour : un chevron seul** (`chevron-left`) à gauche du titre, sans mot (D736 q17), nom accessible « Retour à <parent> » ; pas de fil d'Ariane.
-- Marge de page 48 px sur grand écran (n° 12) ; largeur maximale 1 280 px, 40 rem pour un formulaire seul (D736 q3).
+- Marge de page 48 px sur grand écran (n° 12) ; **sur téléphone (sous 768 px) 16 px en haut et sur les côtés, 32 px en bas** (16 / 16 / 32) ; rien ne défile à l'horizontale à 360 px (choix de l'utilisateur sur les marges de page, 2026-12-20, relevé R-113) ; largeur maximale 1 280 px, 40 rem pour un formulaire seul (D736 q3).
 - **Pied d'action du téléphone** : **manque au kit** : zone collée en bas, au-dessus de la barre du bas, qui respecte la zone sûre (`env(safe-area-inset-bottom)`) et porte l'action principale `solid` pleine largeur (et le total, pour un pied collant) ; la page réserve la place.
 
 **Selon l'endroit** ([C-02](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), [C-08](../../.claude/skills/common-ui-rules/references/fiches/C-08-navigation.md))
