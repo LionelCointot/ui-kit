@@ -107,7 +107,7 @@ components:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.on-surface}"
     rounded: "{rounded.lg}"
-    padding: "{spacing.4}"
+    padding: "{spacing.6}"
   input:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.on-surface}"
@@ -136,7 +136,7 @@ Surface **Operate** : l'utilisateur règle, lit, compare. L'ambition se mesure e
 - Neutres chauds, un seul accent bleu ; thèmes `default` (clair) et `dark` réglés séparément.
 - Profondeur tonale d'abord ; ombres réservées aux couches (menus, tiroirs, dialogues).
 - Aucune information portée par la couleur seule : icône et mot toujours.
-- Cibles tactiles de 44 px, focus visible partout (2 px, décalage 2 px).
+- Cibles tactiles de 44 px, focus visible partout (2 px, décalage 2 px ; collé au bord, décalage 0, sur les champs de saisie, et à l'intérieur sur les éléments de liste, de menu et d'onglet : choix de l'utilisateur du 2026-12-20, le code le fait déjà).
 - **Le contour de focus ne s'affiche qu'au clavier**, jamais après un clic ou un appui du doigt, même quand le code remet le focus (fermeture d'une feuille, d'un menu, d'une fenêtre : le focus revient au déclencheur, sans contour) ; il suit la forme de l'élément (bouton rond, contour rond). `provideLcUiKit()` pose `data-lc-modality` sur `<html>` (`keyboard`, `mouse`, `touch`) et la feuille globale retire les contours sauf au clavier ; un champ de texte (cadres de champ, boîte de saisie de message compris) garde le sien à la souris, pour voir quel champ est actif, mais n'en a pas au doigt : le curseur et le clavier du téléphone suffisent (Messages d'iOS), y compris pendant la frappe, car le clavier à l'écran ne repasse pas en « clavier » (seuls Tab et Échap le font). L'état invalide (bordure) reste visible. Sans l'attribut, `:focus-visible` du navigateur décide seul. Jamais de contour sur `:focus` seul.
 - Un seul jeu d'icônes (Lucide, registre `lc-icon`) ; un seul vocabulaire d'actions (voir « Actions et icônes »).
 
@@ -163,7 +163,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 
 ### Named Rules
 **La règle du seul accent.** Le bleu d'action couvre moins de 10 % de l'écran ; une couleur de statut ne sert jamais de couleur de série de graphique.
-**La règle du rouge.** Le rouge (`error`) signale un échec ou le bouton de confirmation d'une action destructive à fort impact, jamais une simple option ni un déclencheur.
+**La règle du rouge.** Le rouge (`error`) signale un échec ou le bouton de confirmation d'une action destructive à fort impact, jamais une simple option ni un bouton déclencheur. Seule exception, l'élément `destructive` d'un menu (« Supprimer ») s'écrit en rouge, pour qu'on le repère avant de cliquer (choix de l'utilisateur du 2026-12-20, le code le fait déjà : `menu-item.component.css:34-36`).
 
 ## Typography
 
@@ -243,7 +243,7 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 - **Don't** écrire de couleur, taille ou durée en dur ; ne pas utiliser `innerHTML` pour des contenus non fiables.
 - **Don't** écrire de durée ni de courbe de mouvement en dur : elles viennent des rôles `--lc-sys-duration-*` et `--lc-sys-easing-*`. Le mouvement n'ajoute jamais d'information, il montre d'où vient et où va un élément ; avec `prefers-reduced-motion`, aucune animation.
 - **Texte coupé qui défile** (`lcTruncate`, titre de `lcPageHeader`) : vitesse constante, jamais de retour instantané. Trois modes : `once` (aller puis retour sans pause au bout), `back-and-forth` (pause au bout ; défaut du titre), `loop` (continu, un clic ou un toucher l'arrête et le relance ; défaut de `lcTruncate`). Réglage par le thème (`sys.text-scroll.*`, `page-header.title-scroll-*`, `truncate.*` : mode, vitesse en px/s, pause ; défauts 40 px/s et 1,5 s) ou par l'élément (`[lcTruncate]="{ mode: 'once' }"`). Déclencheur de `lcTruncate` (`truncate.trigger`, ou `{ trigger }`) : `hover` (survol et focus) `visible` (défile tant que le texte est visible à l'écran, sans pointeur) ou `auto` (défaut : survol et focus de la zone avec un pointeur fin, sinon un seul passage à l'apparition sur téléphone). Mouvement réduit : rien ne bouge.
-- **Don't** animer `lc-badge [status]`, `lc-tooltip`, le survol d'une ligne ou la sélection d'une date : ils changent d'un coup, exprès, pour ne pas distraire d'une information importante.
+- **Don't** animer `lc-badge [status]`, `lc-tooltip` ou le survol d'une ligne : ils changent d'un coup, exprès, pour ne pas distraire d'une information importante. La sélection d'une date, elle, apparaît en fondu (`--lc-calendar-duration`), sans mouvement (choix de l'utilisateur du 2026-12-20, le code le fait déjà : `ui-angular.css:792,879,1020`).
 - **Exception** : le point « live » (`.lc-pulse`) boucle sans fin : il est décoratif, jamais seul porteur d'information, et le mouvement réduit l'arrête (WCAG 2.2.2).
 
 ## Actions et icônes
@@ -309,7 +309,7 @@ En cas de doute, confirmer. Une action à faible impact reste annoncée (règle 
 ### Règles de placement des actions destructives
 
 1. **Fort impact : jamais seule sans confirmation.** Supprimer un enregistrement, rétablir plusieurs réglages, importer en remplaçant, arrêter une tâche qui perd du travail passent par `LcDialogService.confirm({ destructive: true })`. Faible impact : aucune fenêtre (voir ci-dessus).
-2. **Jamais l'action principale.** Le déclencheur est `flat` ou `outline` en `neutral`, jamais `solid`, jamais `error`. Le rouge n'apparaît que sur le bouton de confirmation.
+2. **Jamais l'action principale.** Le déclencheur est `flat` ou `outline` en `neutral`, jamais `solid`, jamais `error`. Le rouge n'apparaît que sur le bouton de confirmation et sur l'élément `destructive` d'un menu (voir « La règle du rouge »).
 3. **Dernière position, séparée.** Dans une ligne ou un en-tête de carte : actions non destructives d'abord (`⋮` ou icône), Supprimer à l'extrémité. Dans un pied de dialogue : Annuler à gauche, confirmation à droite. Dans un menu : `lcMenuItem destructive` en dernier, après un `lc-divider`.
 4. **Focus initial sur l'option sûre.** Le dialogue de confirmation s'ouvre avec le focus sur « Annuler » (ordre des boutons, croix masquée) ; un dialogue personnalisé reproduit cet ordre. Échap annule.
 5. **Message qui dit quoi.** Titre « Supprimer <objet> » ; texte « Supprimer « <nom> » ? Cette action est définitive. » (ou ce qui est récupérable, ou ce qui est perdu : « Revenir au mode simple remet 3 réglages avancés à leur valeur de départ. ») ; bouton = le verbe de l'action, jamais « OK », « Oui » ni « Confirmer ».
@@ -323,6 +323,80 @@ En cas de doute, confirmer. Une action à faible impact reste annoncée (règle 
 - Icône décorative à côté d'un texte : `lc-icon` sans `label` (déjà `aria-hidden`).
 - Bouton à bascule : `[pressed]` (`true` ou `false`) pose `aria-pressed` et, si `true`, l'anneau et le fond teinté ; le nom accessible **ne change pas** avec l'état (« Notifications », pas « Notifications activées »). Si l'icône change aussi (cloche, cloche barrée), elle reste décorative.
 - Info-bulle : `lcTooltipPosition` donne la position souhaitée ; près d'un bord de la fenêtre, l'info-bulle se replie sur la première position qui tient (opposé, puis côtés). Elle ne porte jamais d'information indispensable.
+
+## Décisions du 2026-12-20, à appliquer au code
+
+Choix de l'utilisateur sur des rendus comparés au code du kit (règles tirées de vidéos de design d'interface, des règles d'Apple et des textes du kit et de Syndeo). Trace complète, avec la preuve de chaque rendu : dépôt syndeo, `docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/choix-2026-12-20.md` (« n° » ci-dessous = numéro du choix). **Rien de cette section n'est encore dans le code, sauf la partie « Gardé tel quel »** : tant qu'une décision n'est pas codée, le code fait foi et un écran ne la suppose pas faite. Chaque décision passe par le workflow du kit (spec, puis code) ; un composant reste générique (durées, seuils et libellés sont des réglages). État du code relevé sur `main` b45db2d.
+
+Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, ordre des actions) sont dans le skill commun `common-ui-rules` (dépôt project-template). Le reste de cette section dit seulement ce que les composants et les thèmes du kit doivent faire.
+
+**À confirmer avant de coder** (touchent l'identité du kit et toutes les applications) : n° 22 (gris teintés de l'accent au lieu des neutres chauds), n° 4 (ombres teintées), n° 17 à 19 (tailles de titre ; 24 ou 25 px à trancher), n° 12 et 14 (marges de 48 px).
+
+### Thèmes (`default`, `dark`)
+- **n° 2 Cartes à plat.** `lc-card` : cadre fin, pas d'ombre au repos ; l'ombre reste aux couches (menus, dialogues). Aujourd'hui : `elevation` 1 par défaut (`card.component.ts:48`), filet intérieur et ombre (`card.component.css:15-17`) ; `elevation` 0 sait déjà le faire.
+- **n° 4 Couleur des ombres.** Teinte du fond de page, environ 8 %. Aujourd'hui : noir neutre `rgba(11,11,11,…)` (`theme-default.css:17-20`).
+- **n° 8 Filets en sombre.** Tous les traits en blanc à 8 %. Aujourd'hui : cartes en blanc 8 %, tableaux en gris plein `#2c2c2a` (`theme-dark.css:10` et `:84`).
+- **n° 20 Graisse en sombre.** Texte courant 400 en clair, 300 en sombre. Aujourd'hui : 400 dans les deux (`sys/dark.tokens.json:232-247`). La pile système n'a pas toujours de 300 : le thème qui veut ce rendu charge une police qui l'a.
+- **n° 21 Gris voisins.** Carte de la couleur du fond, un seul gris de texte secondaire (deux gris : identiques ou au moins 15 points de clarté d'écart). Aujourd'hui : fond et carte à 2 points, deux gris de texte à 10 points (`theme-default.css:77-84`).
+- **n° 22 Gris teintés de l'accent** (environ 4 % de sa teinte) au lieu de gris chauds. Aujourd'hui : neutres de teinte 45 à 60° (`lc-tokens.css:6-21`).
+- **n° 24 Contraste renforcé.** Clair et sombre ont chacun une variante à contraste renforcé (`prefers-contrast: more`). Aujourd'hui : aucune ; `more` ne fait que retirer le flou et la transparence.
+- **n° 86 Rayon des cartes : 12 px** (`lg`), comme le dit « Shapes ». Aujourd'hui : 16 px (`card.component.css:6` lit `radius-xl` ; `card.tokens.json:3-5`).
+- **n° 95 Libellé de la barre d'onglets : 12 px au moins**, le plancher du kit. Aujourd'hui : 11 px (`--lc-tabbar-label-size`, `lc-tokens.css:200`).
+
+### Texte
+- **n° 19 Échelle unique de rapport 1,25** au-dessus de 16 px (20, 25, 31, 39). Aujourd'hui : sept tailles, rapports de 1,11 à 1,25 (`lc-tokens.css:105-111`).
+- **n° 17 et 18 Titres de carte et de barre de page à 24 px** sur un texte de 16 (rôle Title). Aujourd'hui : 18 px (`card-header.component.css:15-20`, `ui-angular.css:378-387`). Avec l'échelle du n° 19, le cran voisin est 25 : à trancher.
+
+### Mise en page
+- **n° 12 Marges de page : 48 px tout autour** sur grand écran (`lc-page`, coque). Aujourd'hui : 24 px en haut et en bas, 16 sur les côtés (`page.component.css:6-8`). La largeur maximale du contenu reste à décider.
+- **n° 13 Titre de section : 32 px au-dessus, 16 en dessous** (`space-section`, `space-default`) ; le kit n'a pas encore de titre de section.
+- **n° 14 Entre deux cartes : 48 px** sur grand écran (au moins deux fois l'espace intérieur), 24 dans la carte. Aujourd'hui : chaque écran pose 16 px.
+- **n° 15 Marge intérieure d'une carte : 24 px partout** (le défaut actuel, `card.component.ts:49` ; ne pas le réduire à 16 sur les cartes de saisie).
+- **n° 16 Formulaire : libellé à 8 px de son champ, 24 px entre deux champs.** Aujourd'hui : 4 px (`form-field.component.css:4`), 16 entre champs dans les écrans.
+- **n° 63 Entre 768 et 1023 px : barre d'icônes du menu toujours visible**, pas de tiroir. Aujourd'hui : tiroir derrière ☰ sous 1024 px (`app-shell.component.ts:151-152`) ; la forme réduite (4,5 rem) existe déjà au-dessus de 1024.
+
+### Contrôles et saisie
+- **n° 9 Trait des icônes selon la graisse du texte voisin** (1,5 / 1,75 / 2). Aujourd'hui : `stroke-width="2"` partout (`default-icons.ts`).
+- **n° 26 Info-bulle après 300 ms.** Aujourd'hui : 500 ms (`tooltip.directive.ts:7`).
+- **n° 28 Pastilles de filtre sur téléphone : une seule rangée qui défile, bord estompé.** Aujourd'hui : elles passent à la ligne (`data-table.component.css:55-63`).
+- **n° 31 Champ désactivé : fond gris et curseur interdit, sans opacité.** Aujourd'hui : opacité 0,38 (`ui-angular.css:55-58`, `field-frame.css:40-43`).
+- **n° 32 Champ rempli par le navigateur : état dessiné, assorti au thème** (`:autofill`). Aujourd'hui : rien, la couleur du navigateur.
+- **n° 33 Vérifier un champ à sa sortie, puis à chaque frappe.** Aujourd'hui : les erreurs passées par `[errors]` s'affichent toujours (`form-field.component.ts:83-92`).
+- **n° 34 Place réservée sous un champ pour son erreur** : le bouton suivant ne bouge pas. Aujourd'hui : `.lc-form-field__messages:empty { display: none }` (`form-field.component.css:46-48`).
+- **n° 35 Bouton d'envoi d'un message éteint tant qu'il n'y a rien à envoyer** (un message, pas une étape : « Continuer » reste actif, voir `common-ui-rules`). Aujourd'hui : toujours actif, erreur au clic (`message-composer.component.ts:152-157`, `:508-519`).
+- **n° 36 Échap dans une recherche avec liste : efface d'abord, puis ferme.** Aujourd'hui : ferme, puis efface (`combobox.component.ts:499-508`).
+- **n° 73 Zone de dépôt pendant le survol** : bordure, halo, « Relâcher pour envoyer », nom et taille du fichier. Aujourd'hui : bordure et fond seulement (`file-upload.component.css:47-58`).
+- **n° 99 Cibles de 44 px partout**, croix des alertes et des toasts et jours du calendrier compris. Aujourd'hui : croix à 36 px (`alert.component.css:66-67`, `toast-outlet.component.css:73,92`), jour à 40 px (`--lc-calendar-cell-size`).
+- **n° 96 Ctrl K (⌘ K) ouvre la recherche et la palette de commandes.** Aujourd'hui : ni palette ni raccourci dans le kit.
+- **n° 69 Appui maintenu** : composant générique (durée, icône, libellé réglables), anneau qui se remplit, relâcher avant annule ; 300 ms pour retirer un élément qu'on retire souvent. Aujourd'hui : absent.
+- **n° 78 Glisser une ligne sur téléphone révèle ses boutons** (glissement long : seuil d'action). Aujourd'hui : absent.
+
+### Navigation, listes et tableaux
+- **n° 82 Compteur d'une entrée de menu (`lcNavItem`) en texte muet**, sans pastille ; menu replié : un point. Le rouge seulement pour ce qui demande une décision, un point pour « ça a changé » (règle n° 47 de `common-ui-rules`). Aujourd'hui : pastille grise, rien quand replié (`nav-item.component.css:62-79`).
+- **n° 42 et 98 Une seule flèche qui tourne d'un quart de tour** : `chevron-right` replié, vers le bas déplié, pour l'arbre, les groupes de tableau, le volet et la carte repliable ; jamais d'icône remplacée. Aujourd'hui : icône remplacée (`tree-table.component.ts:64`, `table.component.ts:98`), demi-tour (`disclosure.component.css:64-71`, et le tableau « Actions et icônes » dit `chevron-down` → `chevron-up`) ; seul `nav-group` fait le quart de tour. Ce tableau change avec le code.
+- **n° 5 Tableau : pas de trait sous la dernière ligne** (le cadre suffit). Aujourd'hui : `table.component.css:59` ; `lc-data-table` le fait déjà.
+- **n° 6 Liste de définitions : pas de trait après la dernière ligne.** Aujourd'hui : `description-list.component.css:20`.
+- **n° 52 Trois densités de tableau : lignes de 56, 48 et 40 px**, la taille du texte suivant la ligne. Aujourd'hui : deux, seule la marge change (`table.component.ts:242`) ; `lc-data-table` n'en a pas.
+- **n° 53 Flèche de tri seulement sur la colonne triée.** Aujourd'hui : double flèche estompée sur chaque colonne triable (`table-shared.ts:17-19`).
+- **n° 50 État dans une liste : petit point coloré et mot**, sans fond ; `lc-badge` reste pour ce qui doit ressortir. Aujourd'hui : pas de point d'état dans le kit, seulement la pastille.
+- **n° 65 Une feuille ouverte depuis une feuille remplace son contenu**, avec une flèche de retour ; jamais deux feuilles ou deux dialogues empilés. Aujourd'hui : empilées (`dialog.service.ts:44-49`).
+- **n° 80 Confirmation : le focus clavier démarre sur « Annuler »** (l'option qui ne détruit rien), comme le disent « Dialogues et menus » et la règle de placement. Aujourd'hui : sur la fenêtre (`dialog.service.ts:107-109` ; pas de `lcDialogInitialFocus` dans `confirm-dialog.component.ts:15-16`).
+
+### Messages et retours
+- **n° 51 Durée d'un toast selon le texte** : 4 s plus 1 s par 10 mots, 7 s pour un avertissement, l'erreur reste. Aujourd'hui : 5 s pour tous (`toast.service.ts:19`).
+- **n° 66 Toasts en pile, le plus récent devant**, trois au plus. Aujourd'hui : colonne, le plus récent en bas (`toast-outlet.component.css:8-10`).
+- **n° 60 Fil de messages** : un groupe par expéditeur tant que moins de 2 min séparent ses messages, 4 px entre bulles, 16 px entre groupes. Aujourd'hui : 5 min (`message-thread-grouping.ts:6`), 8 px entre bulles.
+- **n° 61 Présence en ligne : un anneau vert autour de l'avatar**, doublé d'un libellé accessible ; tailles 24, 32 et 40 px. Aujourd'hui : rien ; avatars de 32, 40 et 48 px.
+
+### Mouvement
+- **n° 40 Menu latéral (tiroir) : 280 ms à l'ouverture, 200 ms à la fermeture.** Aujourd'hui : 500 et 250 ms (`app-shell.component.css:143-160`).
+- **n° 41 Secousse d'un champ en erreur : 650 ms qui s'amortit.** Aujourd'hui : 250 ms sèche, ±4 px (`motion.css:480-495`).
+- **n° 43 Mouvement réduit : fondu de 200 ms, sans glissement**, au lieu de tout couper. Aujourd'hui : toute animation à 0,01 ms (`tokens/src/base.css`). Le point « live » s'arrête toujours.
+- **n° 44 Squelette : un reflet le traverse**, au lieu de pulser. Aujourd'hui : pulsation de 1,5 s (`skeleton.component.css:10-14`).
+- **n° 45 Rien avant 300 ms, puis le squelette.** Aujourd'hui : squelette tout de suite (`core/data-state.ts:8-12`).
+
+### Gardé tel quel (le code a été préféré à la règle)
+n° 11 carte à lien qui monte de 4 px (450 ms) ; n° 25 interrupteur dont le bouton rebondit ; n° 27 ouverture d'un menu (fondu et saut à rebond) ; n° 38 onglets (le trait glisse, le contenu change d'un coup) ; n° 39 dialogue (500 ms à l'ouverture avec rebond, 200 ms à la fermeture) ; n° 55 texte long coupé qui défile. Textes corrigés le même jour pour suivre le code : marge de carte 24 px (n° 87), « Supprimer » en rouge dans un menu (n° 97), anneau de focus collé aux champs (n° 100), sélection d'une date en fondu (n° 101).
 
 ## Vérifier la cohérence
 
