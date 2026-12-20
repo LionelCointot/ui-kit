@@ -4,20 +4,24 @@ Une fiche = un rôle, le composant à prendre pour ce rôle, une seule façon, e
 
 | Fiche | Règle en une phrase |
 |---|---|
-| [C-01 mise en page](C-01-mise-en-page.md) | Une valeur par usage : marges de 48 px, seuil du téléphone à 768 px, 32 / 16 entre sections, 24 px dans une carte. |
+| [C-01 mise en page](C-01-mise-en-page.md) | Une valeur par usage, prise dans l'échelle du kit (valeurs : fiches K) ; un seul seuil du téléphone ; police du thème. |
 | [C-02 actions selon l'endroit](C-02-actions-selon-l-endroit.md) | Un seul bouton plein par zone, en bas sur téléphone ; icône et mot en tête de page, icône seule dans une ligne de tableau, ⋮ seul sur une carte. |
-| [C-03 vocabulaire et confirmation](C-03-vocabulaire-et-confirmation.md) | Retirer ôte, supprimer détruit ; ce qu'on peut défaire se fait tout de suite avec « Annuler » 5 s, le reste demande des verbes en miroir. |
+| [C-03 vocabulaire et confirmation](C-03-vocabulaire-et-confirmation.md) | Retirer ôte, supprimer détruit ; ce qu'on peut défaire se fait tout de suite avec « Annuler », le reste demande des verbes en miroir. |
 | [C-04 quel message pour quoi](C-04-quel-message-pour-quoi.md) | Toast pour « c'est fait » (coche grise), bandeau pour un état, dialogue pour un choix, erreur près du champ. |
 | [C-05 formulaires](C-05-formulaires.md) | Une colonne, obligatoire = astérisque, erreur sous le champ, au refus le focus va au premier champ en erreur. |
 | [C-06 couleur d'état](C-06-couleur-d-etat.md) | Pas de vert ; point coloré et mot dans une liste, pastille seulement pour l'échu et le retard. |
-| [C-07 listes](C-07-listes.md) | Recherche au-dessus, toutes les colonnes triables par défaut, chargement à la demande au-delà de 50 lignes. |
-| [C-08 navigation](C-08-navigation.md) | Retour en chevron seul ; l'onglet s'écrit dans l'adresse ; téléphone : 3 entrées principales et « Plus ». |
+| [C-07 listes](C-07-listes.md) | Recherche au-dessus, toutes les colonnes triables par défaut, chargement à la demande au-delà du seuil de la fiche. |
+| [C-08 navigation](C-08-navigation.md) | Retour en chevron seul ; l'onglet s'écrit dans l'adresse ; téléphone : barre du bas et « Plus » (nombre d'entrées choisi par l'application). |
 
 | [Règles hors fiche](regles-hors-fiche.md) | Règles du skill qui n'ont pas de fiche d'élément (principes, graphiques, écrans types), avec la raison. |
 
 Chaque fiche C a une section « Règles portées » (identifiants et choix n°) ; `python3 couverture.py` vérifie que les 104 règles du skill et les 28 choix rangés « commun » sont tous quelque part (attendu : 0 manquant).
 
 Une fiche C se rattache à un composant ou à un contexte d'usage générique, ou énonce une règle globale pour tout écran. Aucune règle ne se rattache à une vue nommée d'un projet.
+
+**Légende** : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur.
+
+**Légende** : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur.
 
 ## Les trois dossiers de fiches
 - **Fiches C** (ici, `.claude/skills/common-ui-rules/references/fiches/`) : quel composant prendre pour quel rôle, et comment il se comporte selon le contexte (tête de page grand écran ou téléphone, ligne de tableau, carte de liste, dialogue, formulaire). Contextes génériques, valables pour tout projet.

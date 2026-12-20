@@ -16,7 +16,7 @@ Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de 
 ## Le champ
 - Une colonne, libellé au-dessus (ECR-34) ; espaces : `K-03-champ.md` (n° 16).
 - **Obligatoire** : l'astérisque du kit ; **facultatif** : rien (D735, question 24).
-- **Aide** : la ligne d'aide du champ garde un contraste de 4,5:1 au moins, avec le raccourci quand il existe (n° 76 ; D736 question 11) ; couleurs : `K-03-champ.md`.
+- **Aide** : la ligne d'aide du champ, avec le raccourci quand il existe (n° 76 ; D736 question 11) ; un seul gris et un seul seuil de contraste : `K-03-champ.md`.
 - Bon `type`, `inputmode`, `autocomplete` (SAI-03). Jamais de collage bloqué.
 - **Désactivé** : voir `K-03-champ.md` (n° 31).
 - **À l'arrivée** sur une étape, le curseur est dans le premier champ (n° 72).
@@ -31,19 +31,19 @@ Une feuille ouverte depuis une feuille remplace le contenu, avec une flèche de 
 |---|---|
 | Page, grand écran | Une colonne (largeur : `K-12-tete-de-page.md`) ; pied : « Annuler » contour à gauche, bouton plein à droite. |
 | Page, téléphone | Une colonne ; le bouton plein est en bas, pleine largeur (`C-02`). |
-| Dialogue ou feuille | Taille : **à trancher** (le kit prend `medium`, l'application règle `small` ; voir `K-04-dialogue-et-feuille.md`, question posée à l'utilisateur). Le focus part sur le premier champ. |
+| Dialogue ou feuille | Petite par défaut (D735, question 24) ; valeurs : `K-04-dialogue-et-feuille.md`. Le focus part sur le premier champ. |
 | Étape d'un parcours | Bouton « Retour » en contour à gauche, « Continuer » plein à droite : règle écrite du kit (`K-01-bouton.md`), pas un choix daté (à confirmer). Autre contexte que le retour d'une page (`C-08`). |
 
 ## Source
 Choix n° 16, 31, 33, 34, 65, 72, 76, 81 de l'utilisateur, 2026-12-20 ; D735 (question 24), D736 (question 11), D737 B et C (décisions de l'utilisateur, consignées dans le projet Syndeo ) ; D584 ; ECR-34, SAI-03, SAI-30 à SAI-34, MOB-16.
 
 ## Questions ouvertes
-Aucune pour cette fiche. Taille du dialogue : voir le tableau « Selon l'endroit ».
+Aucune pour cette fiche.
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 72** À l'arrivée sur une étape, le curseur est dans le premier champ.
-- **n° 76** Ligne d'aide du champ : gris de texte secondaire à 4,7:1, avec le raccourci (tranché par D736 q11, D737 B et C).
+- **n° 76** Ligne d'aide du champ : gris de texte secondaire unique, avec le raccourci ; contraste : `K-03-champ.md` (tranché par D736 q11, D737 B et C).
 - **CTL-02** Ne pas désactiver le bouton d'envoi d'un formulaire invalide : au clic, signaler les champs qui bloquent et mettre le focus sur le premier. Un bouton désactivé pour une autre raison dit pourquoi.
 - **CTL-06** Un interrupteur agit tout de suite, sans bouton « Enregistrer ». Une case à cocher ou un champ d'identité attend l'enregistrement (barre « Enregistrer / Annuler », adaptée à l'impact).
 - **CTL-07** Boutons radio jusqu'à 5 options, toutes visibles ; au-delà, une liste déroulante.

@@ -8,9 +8,9 @@
 
 | Endroit | Règle |
 |---|---|
-| Page, grand écran (768 px et plus) | Marges de page et largeur maximale du contenu (n° 12 ; D736, question 3) : `K-12-tete-de-page.md`. |
-| Page, téléphone (sous 768 px) | Marges de page sur téléphone : `K-12-tete-de-page.md`. Rien ne défile à l'horizontale à 360 px. |
-| Entre blocs | Espace au-dessus et en dessous d'un titre de section (n° 13, titre de 14 px), entre cartes et dans une carte (n° 14, 15, 87) : `K-07-carte-de-contenu.md`. |
+| Page, grand écran | Marges de page et largeur maximale du contenu (n° 12 ; D736, question 3) : `K-12-tete-de-page.md`. |
+| Page, téléphone | Marges de page sur téléphone : `K-12-tete-de-page.md`. Pas de défilement horizontal de la page : `K-07-carte-de-contenu.md`, `K-12-tete-de-page.md`. |
+| Entre blocs | Espace au-dessus et en dessous d'un titre de section (n° 13), entre cartes et dans une carte (n° 14, 15, 87) : `K-07-carte-de-contenu.md`. |
 | Formulaire | Espaces libellé-champ et champ-champ (n° 16) : `K-03-champ.md`. Une colonne (ECR-34). |
 | Rangée de boutons | Écart entre deux boutons : `K-01-bouton.md`. |
 | Tuiles ou cartes en grille | Écart entre elles (D590) : fixé par l'application, voir la fiche du projet. |
@@ -18,7 +18,7 @@
 | Dialogue, feuille | Taille et marge intérieure : `K-04-dialogue-et-feuille.md`. |
 
 ## Les règles
-- **Seuil du téléphone** : un seul, celui du kit (n° 94, D591 : `K-18-coque-d-application.md`). Vérifier à 360, 768, 1 024 et 1 280 px.
+- **Seuil du téléphone** : un seul, celui du kit (`K-18-coque-d-application.md`) ; le n° 94, D591 en est une application. Largeurs à contrôler : `K-18-coque-d-application.md`.
 - **Un seul pied collant par écran** : celui de l'action principale du téléphone (D735, question 25).
 - **Titres** : une seule façon d'écrire le titre de page, le titre de carte et le titre de section (n° 17, 18, 19 ; D735 question 13 ; D736 question 2) ; titre de page : `K-12-tete-de-page.md` ; titres de carte et de section : `K-07-carte-de-contenu.md`.
 - **Icônes** : une taille par usage (ligne, bouton, écran vide) (D735, question 25) : `K-15-icone.md`.
@@ -27,8 +27,8 @@
 - **Animation d'entrée d'une page** : celle du code, écrite dans la fiche de chaque projet (D735, question 25).
 
 ## Interdit
-- Une valeur d'espace hors échelle (12, 20 px) ou un jeton qui n'existe pas (`space-3`, `space-5`).
-- Un second seuil de téléphone (480, 600, 900…) ; seul 768 px compte.
+- Une valeur d'espace hors de l'échelle du kit, ou un jeton qui n'existe pas.
+- Un second seuil de téléphone : seul celui du kit compte (`K-18-coque-d-application.md`).
 - Une largeur maximale propre à une page.
 
 ## Source
@@ -48,10 +48,14 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **ESP-24** Sur la grille de 12 colonnes, choisir le rapport selon le message : 4 + 8 hiérarchise, 6 + 6 met à égalité, 3 + 9 pousse d'un côté.
 - **FRM-16** Une carte = un objet, un titre, une destination ; une section de formulaire n'est pas une carte (utiliser un titre de section).
 - **FRM-20** Les images d'une grille de cartes ont le même rapport (16:9 par défaut), recadrées, jamais étirées.
+- **TYP-12** La police vient du monde du produit, pas de la pile par défaut ; elle se règle une fois, dans le thème (jeton), jamais dans un composant. Sa valeur est celle du thème du kit : un projet n'en change que par un choix de l'utilisateur sur rendus A et B (D734).
+- **TYP-13** La police du thème est servie par l'application (fichiers embarqués) ; on la contrôle sur une machine qui ne l'a pas installée, sinon c'est la police de secours qui s'affiche.
 - **TYP-02** Quatre ou cinq tailles de texte par écran ; jamais deux tailles à 1 px d'écart.
 - **TYP-11** Texte courant aligné à gauche, jamais justifié.
 - **SYS-01** Avant d'inventer une valeur, lire ce que le projet a déjà décidé : DESIGN.md, configuration, variables CSS, jetons, composant le plus réutilisé.
 - **SYS-02** Chaque valeur d'un écran vient d'un jeton, jamais tapée à la main. Une valeur hors système est soit une extension approuvée et écrite avec sa raison, soit signalée et remplacée par le jeton le plus proche.
+- **ACC-03** L'ordre à l'écran suit l'ordre du document : pas de `order`, de placement de grille ni de `flex-direction: *-reverse` qui change la lecture ; on réordonne dans le HTML, sinon la tabulation saute d'un bout à l'autre de la page.
 - **SYS-03** Une décision explicite par axe : texte, couleur, espace, finition. Pour la finition, choisir parmi bordure, ombre, plan à plat : ne pas cumuler les trois.
+- **SYS-04** Une couleur se nomme par son rôle (fond, surface, texte, discret, principal, erreur), jamais par sa teinte ni en valeur brute ; la gamme de nuances vient de la teinte choisie ; le mode sombre change les rôles, pas les composants. Gammes et rôles du kit : `K-02-etat.md`.
 
 Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).

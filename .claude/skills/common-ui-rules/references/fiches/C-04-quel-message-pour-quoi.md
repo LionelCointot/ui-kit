@@ -23,7 +23,7 @@ Durées, pile et position (n° 51, 66) : `K-05-toast-et-bandeau.md`. Un toast qu
 - **Erreur de chargement** : `lc-error-state` avec « Réessayer » (MSG-10).
 - **Introuvable** : « … introuvable. » avec retour à la liste (D735, question 22).
 - **Chargement** : squelette à la forme du contenu, affiché après un court délai (n° 44, 45 ; valeur : `K-13-etats-de-page.md`).
-- **Recherche qui charge** : anciens résultats gardés, fin trait sous le champ (n° 46).
+- **Recherche qui charge** : anciens résultats gardés, fin trait sous le champ (n° 46 ; NAV-22).
 
 ## Selon l'endroit
 | Endroit | Règle |
@@ -41,7 +41,7 @@ Aucune. (La position exacte du toast sur grand écran n'est pas écrite : fiche 
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 46** Recherche qui charge : anciens résultats gardés, fin trait sous le champ, lignes remplacées une à une.
+- **n° 46** Recherche qui charge : anciens résultats gardés, fin trait sous le champ, lignes remplacées une à une (NAV-22).
 - **MSG-01** La gravité choisit la surface : toast pour une info passagère (disparaît seul, avec « Annuler » si l'action détruit) ; bandeau pour un état du service (reste jusqu'à la croix) 
 - **MSG-05** Une erreur qui bloque ne va jamais dans un toast : elle reste près du champ en cause.
 - **MSG-10** Chaque erreur a une sortie et la dit : réessayer, rafraîchir, contacter, ou « Cette adresse a déjà un compte. Se connecter ? » plutôt que « Saisie invalide ». Une impasse est la pire expérience.

@@ -30,13 +30,13 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 ### Surfaces et couleur à l'écran
 - **n° 3 Grouper par le fond, pas par un cadre.** Un bloc de saisie (un groupe de champs liés) se pose sur un fond d'un cran plus foncé, sans cadre ; le cadre reste libre pour dire « sélectionné » (FRM-05, FRM-01).
 - **n° 7 Un tableau dans une carte n'a pas de cadre à lui** : seulement ses traits de lignes ; une seule surface, la carte (FRM-19, FRM-13).
-- **n° 10 Survol d'une grande tuile de navigation** : la tuile est une carte à lien du kit (`lc-card` avec `lcCardLink`) ; au survol elle monte de 4 px, comme toute carte à lien (`../ui-kit/DESIGN.md`, n° 11 ; choix de l'utilisateur du 2026-12-20, D590 : décision de l'utilisateur, consignée dans le projet Syndeo). L'ancienne lecture « la surface se teinte de 8 % » est abandonnée (MVT-02).
+- **n° 10 Survol d'une grande tuile de navigation** : la tuile est une carte à lien du kit (`lc-card` avec `lcCardLink`) ; elle suit la règle de survol de toute carte à lien (fiche `K-07-carte-de-contenu.md`, n° 11 ; D590 : décision de l'utilisateur, consignée dans le projet Syndeo). Le n° 10 d'origine (« la surface se teinte de 8 % ») est remplacé par la recommandation acceptée (D590, MVT-02).
 - **n° 23 La couleur forte est réservée à l'action.** En-tête et bandeaux neutres ; la couleur de la marque va sur l'accent (boutons, liens, élément actif), pas sur une grande surface (COU-01).
 
 ### États, pastilles et compteurs
 - **n° 48 Couleur d'état : pas de vert** (D581, confirmé le 2026-12-20 contre le n° 48 d'origine ; décision de l'utilisateur, consignée dans le projet Syndeo). Gris pour ce qui est en ordre (fait, payé, résolu, lu : la réussite est grise elle aussi, D736), orange pour ce qui est à surveiller, rouge pour l'échu, le retard et le refus, `info` pour l'attente d'un tiers. Le mot et l'icône distinguent les états, pas la couleur seule (MSG-18). Fiche : `references/fiches/C-06-couleur-d-etat.md`.
 - **n° 88 La pastille (`lc-badge`) est réservée à ce qui doit sauter aux yeux** : l'échu et le retard. Les autres états s'écrivent en texte, avec un petit point coloré dans une liste (composant : `../ui-kit/DESIGN.md`, n° 50).
-- **n° 49 Pastille petite** : 20 à 22 px de haut, texte de 12 px (variante `small` du kit), pour que le nom de la ligne reste lu le premier (MSG-22).
+- **n° 49 Pastille petite** : 20 à 22 px de haut, texte de 12 px (variante `small` du kit ; fiche `K-02-etat.md`), pour que le nom de la ligne reste lu le premier (MSG-22).
 - **n° 47 Compteur d'une entrée de menu** : un nombre qui dit « combien » en texte discret ; le rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » ; jamais un nombre et un point sur la même ligne (MSG-14, MSG-17).
 
 ### Actions
@@ -50,7 +50,7 @@ Leçon du 2026-12-20 : une première comparaison faite d'après les textes (`DES
 
 ### Retirer et supprimer
 Lecture des choix 68, 69, 70 et 80, confirmée par l'utilisateur le 2026-12-20 (D735, question 14 ; décision de l'utilisateur, consignée dans le projet Syndeo). Fiche : `references/fiches/C-03-vocabulaire-et-confirmation.md`.
-- **n° 68 Une action réversible se fait tout de suite**, avec « Annuler » pendant 5 s ; ce qu'on retire doit vraiment pouvoir revenir. Une action irréversible ou financière garde une confirmation (ACT-01).
+- **n° 68 Une action réversible se fait tout de suite**, avec « Annuler » dans un toast (durée : `K-05-toast-et-bandeau.md`) ; ce qu'on retire doit vraiment pouvoir revenir. Une action irréversible ou financière garde une confirmation (ACT-01).
 - **n° 70 Les boutons d'une confirmation disent ce qui arrive**, en miroir : « Garder la clé » / « Retirer la clé », le focus sur le bouton qui garde (n° 80). Ce choix va contre Apple RET-10 (« Annuler ») : il a été fait en le sachant (MSG-12). Les verbes : « Retirer » ôte de la liste, « Supprimer » détruit, « Détruire » ne sert que pour un document (D735).
 - Voir n° 69 : l'appui maintenu (composant du kit, `../ui-kit/DESIGN.md`) remplace la confirmation quand on retire souvent la même sorte d'élément.
 

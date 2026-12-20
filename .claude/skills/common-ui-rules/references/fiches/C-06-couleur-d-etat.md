@@ -2,15 +2,11 @@
 
 **Rôle** : un même état porte la même couleur, le même mot et la même icône sur tous les écrans, dans toutes les mises en page et variantes (D581). Pas de vert : tout ce qui est en ordre reste gris, la réussite aussi (D736, question 12).
 
-**Aspect** : point, pastille, icône et mot : `K-02-etat.md` ; étiquette et marque : `K-17-etiquette-et-marque.md`. Tailles, forme et teintes exactes y sont écrites. Cette fiche dit quelle teinte pour quel état et où l'écrire.
+**Aspect** : point, pastille, icône et mot : `K-02-etat.md` ; étiquette et marque : `K-17-etiquette-et-marque.md`. Teintes, tailles et forme y sont écrites, une seule fois. Cette fiche dit quand une pastille, quand une couleur, et où l'écrire.
 
-## Les teintes (D581, confirmée le 2026-12-20 contre le n° 48)
-| Rôle | Pour |
-|---|---|
-| `neutral` (gris) | Tout ce qui est en ordre : fait, payé, résolu, lu, brouillon, réussi. Aucun vert. Rôles exacts : `K-02-etat.md`. |
-| `warning` (orange) | À surveiller, à échoir, à revoir. |
-| `error` (rouge) | Échu, en retard, refusé, bloquant. |
-| `info` | En attente d'un tiers. |
+## Quelle couleur pour quel état (D581, confirmée le 2026-12-20 contre le n° 48)
+Quatre rôles : neutre pour tout ce qui est en ordre (jamais de vert), avertissement pour ce qui est à surveiller, erreur pour l'échu, le retard, le refus et le bloquant, `info` pour l'attente d'un tiers. Teintes et correspondance exacte : `K-02-etat.md`.
+
 Toujours un mot, et une icône ou un point : jamais la couleur seule.
 
 ## Selon l'endroit
@@ -27,11 +23,11 @@ Toujours un mot, et une icône ou un point : jamais la couleur seule.
 
 ## Autres règles
 - **Même état, même mot, même icône** : un tableau unique des libellés d'état métier, dans la fiche de chaque projet.
-- **Une icône ne sert qu'à un état** ; un verbe sur une pastille ressemble à un bouton, on nomme l'état (MSG-21).
+- **Une icône ne sert qu'à un état (MSG-20)** ; un verbe sur une pastille ressemble à un bouton, on nomme l'état (MSG-21).
 - **Étiquette de catégorie** (non-état) et marques « exemple », « proposé », « simulé » : `K-17-etiquette-et-marque.md` (D735, question 21).
 - **Verdict d'un total** : icône et mot, gris ou rouge, sans fond (D735, question 21).
 - Un fait se dit une fois par écran : pas de pastille quand le libellé de la colonne dit déjà l'état.
-- **Compteur du menu** : texte discret pour « combien » ; rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » (n° 47, 82).
+- **Compteur du menu** : texte discret pour « combien » ; rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » (n° 47, 82). Lecture proposée, à confirmer (`choix-2026-12-20.md`).
 
 ## Source
 D581, D582 (2026-12-14) ; choix n° 47, 49, 50, 82, 88 de l'utilisateur, 2026-12-20 ; D735 (questions 6, 21, 22), D736 (questions 5, 12) (décisions de l'utilisateur, consignées dans le projet Syndeo). Le n° 48 d'origine (quatre teintes dont le vert) est remplacé : D581 l'emporte.
@@ -42,12 +38,13 @@ Aucune ici. Le vert de présence en ligne (anneau d'avatar, n° 61) n'est pas un
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 23** La couleur forte est réservée à l'action ; exception : au plus une carte de chiffre pleine par page, que l'application choisit (D582, décision de l'utilisateur, consignée dans le projet Syndeo ; `K-11-carte-de-chiffre.md`).
-- **n° 47** Compteur du menu : texte discret, rouge seulement pour une décision, un point pour « ça a changé ».
-- **n° 48** Couleur d'état : pas de vert (D581 l'emporte) ; gris, orange, rouge, `info`.
-- **n° 49** Pastille petite, pour que le nom de la ligne reste lu le premier : taille dans `K-02-etat.md`.
+- **n° 47** Compteur du menu : texte discret, rouge seulement pour une décision, un point pour « ça a changé » (lecture combinée avec le n° 82 : proposée, à confirmer).
+- **n° 48** Couleur d'état : pas de vert (D581 et la recommandation acceptée l'emportent) ; teintes : `K-02-etat.md`.
+- **n° 49** Pastille petite, pour que le nom de la ligne reste lu le premier : taille : `K-02-etat.md`.
 - **n° 88** Pastille seulement pour l'échu et le retard ; l'état s'écrit en texte, point coloré et mot.
 - **COU-02** Une seule couleur d'accent, seulement là où il faut regarder (boutons, liens, chiffres clés), sur trois éléments au plus par écran ; le reste neutre.
 - **MSG-15** Le point « ça a changé » s'efface dès qu'on ouvre la vue : une pastille qui reste apprend à toutes les ignorer. Vaut pour le point « ça a changé » ; le nombre de ce qui reste à traiter ne s'efface pas (n° 47, 82).
+- **MSG-20** Une icône par état (coche, horloge, croix) : un homme sur 12 ne distingue pas le rouge du vert ; le mot et l'icône portent l'état, jamais la couleur seule. (Le point d'état du n° 50 reste admis : le mot porte l'état.)
 - **MSG-21** Nommer l'état, pas l'action : « Payé », « En échec », jamais « Payer » ; un verbe sur une pastille ressemble à un bouton.
 - **ECR-41** Chaque opération dit à qui, combien, et porte un signe : moins pour une sortie, plus pour une entrée. Un remboursement ne ressemble jamais à un paiement.
 

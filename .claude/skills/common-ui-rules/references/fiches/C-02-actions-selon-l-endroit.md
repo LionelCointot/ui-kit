@@ -27,11 +27,11 @@ Jamais deux boutons pleins dans la même zone ; un seul bleu à l'écran, celui 
 Le **retour** reste un chevron seul, sans mot (D586, D736 question 17) : voir `C-08`. L'info-bulle ne porte jamais seule une information indispensable (pas de survol au doigt).
 
 ## Autres règles
-- **Bouton grisé** : reste focalisable, la raison dans une info-bulle ; sur téléphone, la raison s'écrit près du bouton (n° 74).
+- **Bouton grisé** : reste focalisable, la raison dans une info-bulle ; sur téléphone, la raison s'écrit près du bouton (n° 74 ; MOB-02, ECR-22).
 - **Envoi d'un formulaire** : « Continuer » reste actif, refuse au clic et dit ce qui manque (n° 81). Seul l'envoi d'un message est éteint tant qu'il n'y a rien à envoyer (n° 35).
 - **Retirer une ligne** : par le ⋮ de la ligne (n° 71) quand la ligne a plusieurs actions ; une ligne dont la seule action est « Retirer » : **à trancher** (question posée à l'utilisateur). Verbes et confirmation : `C-03`.
 - **Déclencheur d'une action destructive** : contour ou à plat neutre ; le rouge n'apparaît que dans le dialogue de confirmation et dans l'entrée « Supprimer » du menu (n° 97).
-- **Options secondaires d'un titre** : visibles au survol et au focus clavier ; toujours visibles sur téléphone (n° 75).
+- **Options secondaires d'un titre** : visibles au survol et au focus clavier ; toujours visibles sur téléphone (n° 75 ; MOB-02, ECR-02).
 - **Partager** : « Copier le lien » est le bouton principal (n° 79).
 - **Un lien est un lien** (`<a>`), une action est un bouton. Fiche `K-14`.
 
@@ -47,8 +47,8 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **n° 30** Sur une fiche, l'action courante est visible, les rares derrière « Plus » (⋮).
 - **n° 67** Action principale sur téléphone : bouton plein en bas, pleine largeur.
 - **n° 71** Retirer une ligne passe par le ⋮ de la ligne (à trancher pour une ligne dont la seule action est « Retirer »).
-- **n° 74** Un bouton grisé dit pourquoi, dans une info-bulle (près du bouton sur téléphone).
-- **n° 75** Options secondaires d'un titre : au survol et au focus, visibles sur téléphone.
+- **n° 74** Un bouton grisé dit pourquoi, dans une info-bulle (près du bouton sur téléphone : MOB-02, ECR-22).
+- **n° 75** Options secondaires d'un titre : au survol et au focus, visibles sur téléphone (MOB-02, ECR-02).
 - **n° 79** Partager : « Copier le lien » est le bouton principal.
 - **n° 81** « Continuer » reste actif et refuse au clic en disant ce qui manque.
 - **CTL-01** Un seul bouton plein (couleur d'accent) par écran ou par zone ; les autres actions en contour, à plat ou en lien texte, pour que l'œil sache où se poser.
