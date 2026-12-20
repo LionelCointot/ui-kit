@@ -39,7 +39,7 @@ Le **retour** reste un chevron seul, sans mot (D586, D736 question 17) : voir `C
 Choix n° 29, 30, 35, 67, 71, 74, 75, 79, 81, 97 de l'utilisateur, 2026-12-20 ; D586 ; D736 (questions 7, 8, 17) ; D737 E et réponses A à E du 2026-12-20 (décisions de l'utilisateur, consignées dans le projet Syndeo ). Parole de l'utilisateur, 2026-12-20 : « tu as des règles qui ne s'appliquent pas uniformément sur toutes les vues. Par exemple, sur un tableau, on ne va pas mettre les noms des actions car il n'y a pas assez de place. »
 
 ## Questions ouvertes
-Aucune sur le fond. Taille du « petit bouton » d'une action unique sur carte : non écrite, à fixer dans la fiche `K-01`.
+Aucune sur le fond. Le petit bouton d'une action unique sur carte : voir `K-01-bouton.md`.
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).

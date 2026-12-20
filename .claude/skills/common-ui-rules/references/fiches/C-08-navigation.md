@@ -19,7 +19,7 @@
 |---|---|
 | Grand écran, 1 024 px et plus | Menu latéral fixe ; sous-entrées en panneau flottant, jamais d'arbre (n° 92). Onglets de page : `lc-tabs`, le trait glisse (n° 38). |
 | De 768 à 1 023 px | Barre d'icônes toujours visible, pas de tiroir (n° 63). |
-| Téléphone | Barre d'onglets en bas : **3 entrées principales et « Plus »**, qui ouvre le menu complet en tiroir ; libellés de 12 px au moins (n° 93, 95). Le tiroir reprend les groupes, un niveau par groupe (D735, question 18). Onglets de page : contrôle segmenté jusqu'à cinq, feuille du bas au-delà (n° 64). |
+| Téléphone | Barre d'onglets en bas : **3 entrées principales et « Plus »**, qui ouvre le menu complet en tiroir ; taille des libellés : `K-18-coque-d-application.md` (n° 93, 95). Le tiroir reprend les groupes, un niveau par groupe (D735, question 18). Onglets de page : contrôle segmenté jusqu'à cinq, feuille du bas au-delà (n° 64). |
 | Parcours de saisie | La barre du bas n'est cachée que pendant un parcours de saisie (D735, question 18). |
 | Compteur d'une entrée | Texte discret ; un point quand le menu est replié (n° 47, 82). Détail : `C-06`. |
 | Entrée active | Aspect de l'entrée active et hauteur (n° 92) : `K-18-coque-d-application.md`. |

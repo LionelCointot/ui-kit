@@ -22,7 +22,7 @@ Durées, pile et position (n° 51, 66) : `K-05-toast-et-bandeau.md`. Un toast qu
 - **Vide** : `lc-empty-state` avec **une** action (le bouton qui crée le premier élément) et à quoi sert l'écran (ECR-05).
 - **Erreur de chargement** : `lc-error-state` avec « Réessayer » (MSG-10).
 - **Introuvable** : « … introuvable. » avec retour à la liste (D735, question 22).
-- **Chargement** : squelette à la forme du contenu, affiché après 300 ms (n° 44, 45).
+- **Chargement** : squelette à la forme du contenu, affiché après un court délai (n° 44, 45 ; valeur : `K-13-etats-de-page.md`).
 - **Recherche qui charge** : anciens résultats gardés, fin trait sous le champ (n° 46).
 
 ## Selon l'endroit

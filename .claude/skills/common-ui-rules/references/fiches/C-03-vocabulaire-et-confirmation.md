@@ -13,9 +13,9 @@
 ## Comment on confirme
 | Cas | Règle |
 |---|---|
-| Action qu'on peut défaire | Faite **tout de suite**, un toast « Annuler » reste **5 secondes** (n° 68). Ce qu'on retire doit vraiment pouvoir revenir. |
+| Action qu'on peut défaire | Faite **tout de suite**, un toast « Annuler » (n° 68 ; durée : `K-05-toast-et-bandeau.md`). Ce qu'on retire doit vraiment pouvoir revenir. |
 | Action irréversible ou financière | Une fenêtre aux **verbes en miroir** : « Garder la clé » / « Retirer la clé ». Le focus part sur le bouton qui **garde** (n° 70, 80). |
-| Même sorte d'élément retiré souvent | L'appui maintenu de 300 ms remplace la confirmation (n° 69 ; composant du kit, à coder). |
+| Même sorte d'élément retiré souvent | L'appui maintenu remplace la confirmation (n° 69 ; durée et composant : `K-13-etats-de-page.md` et `K-01-bouton.md`). |
 | Suppression d'un objet entier | Zone de danger en bas de page, nom à taper : **à trancher** (ACT-08, voir questions). |
 
 Le bouton rouge n'existe que dans la fenêtre de confirmation (n° 97). Le choix des verbes en miroir va contre Apple RET-10 (« Annuler ») : il a été fait en le sachant.
@@ -41,7 +41,7 @@ Choix n° 68, 69, 70, 71, 80, 97 de l'utilisateur, 2026-12-20. **D735, question 
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 68** Action réversible : faite tout de suite, « Annuler » 5 secondes.
+- **n° 68** Action réversible : faite tout de suite, « Annuler » pendant quelques secondes (`K-05-toast-et-bandeau.md`).
 - **n° 70** Confirmation aux verbes en miroir (« Garder la clé » / « Retirer la clé »), confirmé par D735.
 - **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.
 - **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. (à trancher, voir la règle d'origine)

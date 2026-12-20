@@ -23,7 +23,7 @@ Toujours un mot, et une icône ou un point : jamais la couleur seule.
 | Délai | « Avant le … » ou « échu depuis … », texte avec icône ; rouge seulement si échu. |
 | « Expire bientôt » | Texte avec icône, sans pastille (D735, question 6). |
 | Toast, bandeau | Icône (coche grise pour la réussite) ; voir `C-04`. |
-| Carte de chiffre | Neutre ; son libellé porte l'état. Au plus une carte de chiffre pleine par page, celle qui porte le montant que l'utilisateur doit payer : elle prend la couleur pleine de son état (D582, décision de l'utilisateur, consignée dans le projet Syndeo ; elle l'emporte sur le n° 23). |
+| Carte de chiffre | Neutre ; son libellé porte l'état. Au plus une carte de chiffre pleine par page ; l'application choisit laquelle (`K-11-carte-de-chiffre.md`) ; elle prend la couleur pleine de son état (D582, décision de l'utilisateur, consignée dans le projet Syndeo ; elle l'emporte sur le n° 23). |
 
 ## Autres règles
 - **Même état, même mot, même icône** : un tableau unique des libellés d'état métier, dans la fiche de chaque projet.
@@ -41,7 +41,7 @@ Aucune ici. Le vert de présence en ligne (anneau d'avatar, n° 61) n'est pas un
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 23** La couleur forte est réservée à l'action ; exception : la carte du solde (D582).
+- **n° 23** La couleur forte est réservée à l'action ; exception : au plus une carte de chiffre pleine par page, que l'application choisit (D582, décision de l'utilisateur, consignée dans le projet Syndeo ; `K-11-carte-de-chiffre.md`).
 - **n° 47** Compteur du menu : texte discret, rouge seulement pour une décision, un point pour « ça a changé ».
 - **n° 48** Couleur d'état : pas de vert (D581 l'emporte) ; gris, orange, rouge, `info`.
 - **n° 49** Pastille petite, pour que le nom de la ligne reste lu le premier : taille dans `K-02-etat.md`.

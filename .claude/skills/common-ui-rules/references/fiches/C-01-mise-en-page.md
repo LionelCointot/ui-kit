@@ -1,6 +1,6 @@
 # C-01 · Mise en page : largeurs, marges, espacements, grilles, seuil du téléphone
 
-**Rôle** : donner à toutes les pages la même respiration, pour que l'œil sache où il est. Une seule valeur par usage, prise dans l'échelle de jetons (0, 4, 8, 16, 24, 32, 48, 64 px), jamais tapée à la main (SYS-02).
+**Rôle** : donner à toutes les pages la même respiration, pour que l'œil sache où il est. Une seule valeur par usage, prise dans l'échelle de jetons du kit, jamais tapée à la main (SYS-02).
 
 **Aspect et valeurs des composants** : fiches du kit `K-07-carte-de-contenu.md`, `K-12-tete-de-page.md`, `K-15-icone.md`, `K-16-libelle-et-valeur.md`, `K-18-coque-d-application.md`. Les valeurs (marges, largeurs, tailles, coins) y sont écrites une seule fois ; cette fiche ne dit que la règle d'usage et renvoie.
 
@@ -9,18 +9,18 @@
 | Endroit | Règle |
 |---|---|
 | Page, grand écran (768 px et plus) | Marges de page et largeur maximale du contenu (n° 12 ; D736, question 3) : `K-12-tete-de-page.md`. |
-| Page, téléphone (sous 768 px) | Marges de page : `K-12-tete-de-page.md`. Rien ne défile à l'horizontale à 360 px. |
-| Entre blocs | Espace au-dessus et en dessous d'un titre de section (n° 13), entre cartes et dans une carte (n° 14, 15, 87) : `K-07-carte-de-contenu.md`. |
+| Page, téléphone (sous 768 px) | Marges de page sur téléphone : `K-12-tete-de-page.md`. Rien ne défile à l'horizontale à 360 px. |
+| Entre blocs | Espace au-dessus et en dessous d'un titre de section (n° 13, titre de 14 px), entre cartes et dans une carte (n° 14, 15, 87) : `K-07-carte-de-contenu.md`. |
 | Formulaire | Espaces libellé-champ et champ-champ (n° 16) : `K-03-champ.md`. Une colonne (ECR-34). |
-| Rangée de boutons | `space-tight` (8 px) entre deux boutons. |
-| Tuiles ou cartes en grille | Écart entre elles (D590) : `K-07-carte-de-contenu.md`. |
+| Rangée de boutons | Écart entre deux boutons : `K-01-bouton.md`. |
+| Tuiles ou cartes en grille | Écart entre elles (D590) : fixé par l'application, voir la fiche du projet. |
 | Chiffres clés | Une seule grille pour toutes les cartes de chiffre (D735, question 20) ; cases et écart : `K-11-carte-de-chiffre.md`. |
 | Dialogue, feuille | Taille et marge intérieure : `K-04-dialogue-et-feuille.md`. |
 
 ## Les règles
 - **Seuil du téléphone** : un seul, celui du kit (n° 94, D591 : `K-18-coque-d-application.md`). Vérifier à 360, 768, 1 024 et 1 280 px.
 - **Un seul pied collant par écran** : celui de l'action principale du téléphone (D735, question 25).
-- **Titres** : une seule façon d'écrire le titre de page, le titre de carte et le titre de section (n° 17, 18, 19 ; D735 question 13 ; D736 question 2) ; tailles : `K-12-tete-de-page.md` et `K-07-carte-de-contenu.md`.
+- **Titres** : une seule façon d'écrire le titre de page, le titre de carte et le titre de section (n° 17, 18, 19 ; D735 question 13 ; D736 question 2) ; titre de page : `K-12-tete-de-page.md` ; titres de carte et de section : `K-07-carte-de-contenu.md`.
 - **Icônes** : une taille par usage (ligne, bouton, écran vide) (D735, question 25) : `K-15-icone.md`.
 - **Alignement** : un seul bord gauche principal par écran (ESP-19) ; deux bords décalés de 4 px ou moins sont interdits (ESP-20) ; partage 1/3 – 2/3 sur une page de détail (ESP-23). Quand la place manque, on retire un élément avant de réduire un écart (ESP-16).
 - **Cartes** : finition et coins (n° 2, 86) : `K-07-carte-de-contenu.md`. Un bloc de saisie se groupe par un fond d'un cran plus foncé, sans cadre (n° 3).
