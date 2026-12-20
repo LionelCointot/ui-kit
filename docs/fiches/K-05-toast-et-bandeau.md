@@ -1,0 +1,52 @@
+# K-05 · Toast et bandeau        Classe : D    Statut : en vigueur ; durées, pile et couleur de réussite pas encore codées
+
+**Rôle** : dire ce qui vient de se passer (toast) ou ce qui dure (bandeau), sans bloquer.
+
+**Composants du kit** : `LcToastService.show({ kind, message, action?, durationMs? })` + `lc-toast-outlet` (`feedback/src/toast/toast.service.ts:5-11`) ; `kind` = `info` | `success` | `warning` | `error` ; `action: { label, run }` porte « Annuler » ; trois toasts au plus ; l'erreur reste. `lc-alert` (`kind`, `title`, `dismissible`, `live` ; `alert.component.ts:38-42`).
+
+| Pour dire | Représentation | Source |
+|---|---|---|
+| « C'est fait » | toast de 5 s, icône `circle-check` **grise**, pas de vert | MSG-01 ; D736 q12 |
+| Action défaite possible | toast avec `action` « Annuler » 5 s | n° 68 ; D735 q14 |
+| Information sans urgence | `lc-alert` `info` | D735 q21 |
+| État qui dure | `lc-alert` `warning` | R-109 |
+| Refus d'étape, échec dans un dialogue | `lc-alert` `error`, bandeau simple | D735 q22 |
+| Erreur de chargement de page | K-13 | MSG-10 |
+| Erreur de saisie | sous le champ (K-03) | n° 33 |
+| Pas encore disponible | toast au clic, « Écran à venir » | D735 q16 |
+
+**Durée et pile** (n° 51, 66) : 4 s plus 1 s par 10 mots, 7 s pour un avertissement, l'erreur reste ; le plus récent devant.
+
+**Selon l'endroit** ([C-04](../../.claude/skills/common-ui-rules/references/fiches/C-04-quel-message-pour-quoi.md))
+
+| Endroit | Représentation |
+|---|---|
+| Tête de page, grand écran et téléphone | bandeau `lc-alert` sous la tête, avant le contenu (à confirmer) |
+| Ligne de tableau, carte de liste | l'effet d'une action de ligne s'annonce par un toast (à confirmer) |
+| Dialogue, feuille | échec : `lc-alert` `error` dans le dialogue ; réussite : il se ferme, toast (à confirmer) |
+| Formulaire | erreur sous le champ ; échec global : bandeau `error` en tête (à confirmer) |
+| Toast sur téléphone, au-dessus de la barre du bas ou non | non vérifié |
+
+**États** : minuterie arrêtée au survol et au focus ; refermable (MSG-07) ; glissement pour fermer : absent.
+
+**Interdit** : bandeau de succès ; vert pour une réussite ; toast pour une erreur de champ ; information indispensable dans un toast seul.
+
+**Source** : MSG-01 ; n° 51, 66, 68 ; D735 q14, q16, q21, q22 ; D736 q12 ; D581. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+
+**Image cible** : à produire.
+
+**Textes** : phrase courte au passé (« Clé retirée ») ; « Annuler ».
+
+
+## Règles portées
+
+Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
+
+- **MSG-06** : Quand le même message arrive deux fois, mettre à jour le toast existant avec un compteur au lieu d'en empiler un second.
+- **MSG-07** : Un toast est toujours refermable : bouton de fermeture, glissement sur téléphone, pause au survol ; sinon c'est un dialogue.
+- **MSG-08** : Chaque type de toast a une icône et un liseré de couleur à gauche : une teinte de fond seule ne suffit pas. [réussite : coche grise, liseré neutre : D736 q12]
+- **ACC-06** : Un message d'état (alerte, chargement, total, copie réussie) est dans un conteneur role="status" : le lecteur d'écran l'annonce sans prendre le focus.
+- **n° 51** : Combien de temps reste un toast : 4 s + 1 s par 10 mots, avertissement 7 s, l'erreur reste
+- **n° 66** : Pile de messages éphémères : Pile : le plus récent devant
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

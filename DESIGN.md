@@ -1,8 +1,8 @@
 ---
 name: ui-kit
-description: Socle visuel et vocabulaire d'actions commun aux applications finance-credit, finance-rent-vs-buy, finance-hub et qa-platform : neutres chauds, un seul bleu d'action, statuts toujours en icône et en mot.
+description: Socle visuel et vocabulaire d'actions commun aux applications finance-credit, finance-rent-vs-buy, finance-hub et qa-platform : neutres chauds, un seul bleu d'action, statuts toujours en mot, avec une icône ou un point.
 colors:
-  # Valeurs résolues du thème `default` (clair). Source : packages/tokens/src/ref et sys/default.tokens.json. Le thème `dark` est réglé à part (voir Colors).
+  # Valeurs résolues du thème `default` (clair), moins ce que les choix du 2026-12-20 ont changé (cartes de la couleur du fond, un seul gris de texte, bouton secondaire gris : le code en est en partie en retard, voir « Décisions du 2026-12-20 »). Source : packages/tokens/src/ref et sys/default.tokens.json. Le thème `dark` est réglé à part (voir Colors).
   primary: "#1c5cab"
   on-primary: "#ffffff"
   primary-container: "#cde2fb"
@@ -26,7 +26,6 @@ colors:
   surface-raised: "#ffffff"
   surface-sunken: "#f0efec"
   on-surface: "#0b0b0b"
-  on-surface-muted: "#52514e"
   on-surface-subtle: "#6b6a66"
   border: "#e1e0d9"
   border-strong: "#898781"
@@ -85,9 +84,9 @@ components:
     rounded: "{rounded.md}"
     height: "44px"
     padding: "0 16px"
-  button-outline-primary:
+  button-outline-neutral:
     backgroundColor: "transparent"
-    textColor: "{colors.on-primary-container}"
+    textColor: "{colors.on-surface}"
     rounded: "{rounded.md}"
     height: "44px"
     padding: "0 16px"
@@ -104,7 +103,7 @@ components:
     height: "44px"
     padding: "0 16px"
   card:
-    backgroundColor: "{colors.surface-raised}"
+    backgroundColor: "{colors.background}"
     textColor: "{colors.on-surface}"
     rounded: "{rounded.lg}"
     padding: "{spacing.6}"
@@ -135,7 +134,7 @@ Surface **Operate** : l'utilisateur règle, lit, compare. L'ambition se mesure e
 **Key Characteristics:**
 - Neutres chauds, un seul accent bleu ; thèmes `default` (clair) et `dark` réglés séparément.
 - Profondeur tonale d'abord ; ombres réservées aux couches (menus, tiroirs, dialogues).
-- Aucune information portée par la couleur seule : icône et mot toujours.
+- Aucune information portée par la couleur seule : le mot toujours, avec une icône ou un point d'état (n° 50).
 - Cibles tactiles de 44 px, focus visible partout (2 px, décalage 2 px ; collé au bord, décalage 0, sur les champs de saisie, et à l'intérieur sur les éléments de liste, de menu et d'onglet : choix de l'utilisateur du 2026-12-20, le code le fait déjà).
 - **Le contour de focus ne s'affiche qu'au clavier**, jamais après un clic ou un appui du doigt, même quand le code remet le focus (fermeture d'une feuille, d'un menu, d'une fenêtre : le focus revient au déclencheur, sans contour) ; il suit la forme de l'élément (bouton rond, contour rond). `provideLcUiKit()` pose `data-lc-modality` sur `<html>` (`keyboard`, `mouse`, `touch`) et la feuille globale retire les contours sauf au clavier ; un champ de texte (cadres de champ, boîte de saisie de message compris) garde le sien à la souris, pour voir quel champ est actif, mais n'en a pas au doigt : le curseur et le clavier du téléphone suffisent (Messages d'iOS), y compris pendant la frappe, car le clavier à l'écran ne repasse pas en « clavier » (seuls Tab et Échap le font). L'état invalide (bordure) reste visible. Sans l'attribut, `:focus-visible` du navigateur décide seul. Jamais de contour sur `:focus` seul.
 - Un seul jeu d'icônes (Lucide, registre `lc-icon`) ; un seul vocabulaire d'actions (voir « Actions et icônes »).
@@ -149,14 +148,14 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 - **Bleu pâle** (`#cde2fb`, `--lc-sys-color-primary-container`) : sélection, alerte d'information.
 
 ### Secondary
-- **Graphite** (`#383835`, `--lc-sys-color-secondary` ; rôle `neutral` `#52514e`) : actions secondaires et plates en `themeColor="neutral"`.
+- **Graphite** (`#383835`, `--lc-sys-color-secondary` ; rôle `neutral` `#52514e`) : actions secondaires (contour gris, D736 q7) et plates en `themeColor="neutral"`.
 
 ### Status
-- **Vert posé** (`#006300`), **ambre** (`#fab219`, texte `#5c3c00` sur `#fdf0d0`), **rouge** (`#d03b3b`), **bleu info** (`#256abf`), **violet** (`highlight`, `#6250d6`, pour l'instable ou la mise en relief) : alertes, badges, erreurs de champ. Icônes fixes dans `LC_STATUS_ICONS` : `info`, `circle-check`, `triangle-alert`, `circle-x`, `activity`, `minus` (neutre).
+- **Vert posé** (`#006300`), **ambre** (`#fab219`, texte `#5c3c00` sur `#fdf0d0`), **rouge** (`#d03b3b`), **bleu info** (`#256abf`), **violet** (`highlight`, `#6250d6`, pour l'instable ou la mise en relief) : alertes, pastilles, erreurs de champ. Pas de vert pour un état ni pour une réussite (D581, D736 q12) : la coche `circle-check` est grise ; le violet ne sert pas non plus à un état. Icônes fixes dans `LC_STATUS_ICONS` : `info`, `circle-check`, `triangle-alert`, `circle-x`, `activity`, `minus` (neutre).
 
 ### Neutral
-- **Papier** (`#f9f9f7`, fond de page), **surface** (`#fcfcfb`), **surface relevée** (`#ffffff`, cartes et champs), **surface enfoncée** (`#f0efec`, en-têtes de tableau).
-- **Encre** (`#0b0b0b`), **encre atténuée** (`#52514e`), **encre discrète** (`#6b6a66`).
+- **Papier** (`#f9f9f7`, fond de page), **surface** (`#fcfcfb`), **surface relevée** (`#ffffff`, champs ; les cartes prennent la couleur du fond, n° 21), **surface enfoncée** (`#f0efec`, en-têtes de tableau).
+- **Encre** (`#0b0b0b`) et un seul gris de texte secondaire, **encre discrète** (`on-surface-subtle`, `#6b6a66`, 4,7:1) ; `on-surface-muted` est retiré (n° 21, D737 C ; encore dans le code).
 - **Filet** (`#e1e0d9`) et **filet fort** (`#898781`, bordures de contrôles, ≥ 3:1).
 - **Anneau de focus** (`#2a78d6` ; sombre `#6da7ec`).
 - Thème `dark` : fond `#0d0d0d`, surface `#1a1a19`, relevée `#232322`, encre `#f0efec`, erreur `#e66767`.
@@ -170,27 +169,27 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 **Police :** pile système (`--lc-sys-font-family-base`), sans police externe (usage hors ligne) ; **monospace** `--lc-sys-font-family-mono` pour SHA, chemins, journaux.
 
 ### Hierarchy
-- **Display** (600, 1,875 rem, 1,25) : valeur de KPI (`lc-kpi-card`), chiffres proportionnels.
-- **Headline** (600, 1,5 rem, 1,25) : `<h1>` de `lc-page`, un par écran.
-- **Title** (600, 1,125 rem, 1,25) : titres de carte (`lc-card-header`) et de section.
-- Le titre du `lcPageHeader` en en-tête compact prend le rôle Title (1,125 rem, `sys.font.size.lg`), celui des titres de carte : il n'est jamais plus petit qu'un titre de carte, sans jeton à régler.
+- **Display** (600, 1,875 rem, 1,25) : valeur de KPI (`lc-kpi-card`), chiffres tabulaires (D735 q20).
+- **Headline** (600, 1,5 rem, 1,25) : `<h1>` de `lc-page`, un par écran ; titre de carte (`lc-card-header`) et titre de barre de page (n° 17 et 18, D735 q13).
+- **Title** (600, 1,125 rem, 1,25) : aucun emploi décidé ; le titre de section est un Label de 14 px (D736 q2), le titre de carte un Headline.
+- Le titre de la barre de page (`lcPageHeader`) fait 24 px, comme un titre de carte (n° 18) ; il n'est jamais plus petit qu'un titre de carte. Le code est encore à 18 px.
 - **Body** (400, 1 rem, 1,5) : texte courant et champs ; mesure ≤ 75 ch.
 - **Label** (500, 0,875 rem, 1,5) : libellés de champs, aides, légendes ; `xs` (0,75 rem) pour badges et axes, jamais en dessous.
-- Chiffres **tabulaires** (`font-numeric-tabular`) dans tableaux, axes et champs numériques ; proportionnels dans les phrases et les KPI.
+- Chiffres **tabulaires** (`font-numeric-tabular`) dans tableaux, axes, champs numériques et KPI ; proportionnels seulement dans les phrases (D735 q20).
 
 ### Named Rules
 **La règle du plancher.** Aucun texte sous 12 px ; aucun texte d'information sous 14 px hors axes et légendes.
 
 ## Layout
 
-**Grille d'espacement** (spec `docs/specs/2026-12-grille-d-espacement.md`, décision de l'utilisateur du 2026-12-09) : une seule échelle, 0, 4, 8, 16, 24, 32, 48, 64 px (`space-0`, `-1`, `-2`, `-4`, `-6`, `-8`, `-12`, `-16`), et rien d'autre : ni 12, ni 20, ni 40, ni une valeur en dur. Trois rôles d'abord : `space-tight` (8) entre éléments d'un même groupe, `space-default` (16) entre groupes et à l'intérieur d'un contrôle (l'intérieur d'une carte prend 24, `space-6` : défaut de `lc-card`, n° 15 et 87 des décisions du 2026-12-20), `space-section` (32) entre sections ; le reste de l'échelle seulement quand aucun rôle ne convient (4 pour un écart minime, 24 pour une grande carte, 48 et 64 pour les marges de page). Une taille (largeur, hauteur, diamètre) n'est pas un écart : elle garde sa valeur et n'emprunte pas un jeton d'espacement. Contrôle : `npx lc-tokens spacing <dossier>` échoue sur tout écart hors échelle et propose le cran (12 → 8 ou 16, 20 → 16 ou 24, 40 → 32 ou 48) ; dans le kit, `tools/qa/espacements.static.test.mjs`. Gouttière 16 px. Cibles ≥ 44 px (`control-height-md` ; `small` 36 px garde une zone cliquable de 44 px par pseudo-élément, `large` 52 px). Grille `lc-grid` (colonnes par point de rupture), `lc-stack` pour les rangées d'actions (`gap` `space-tight`). Coque `lc-app-shell` : navigation 16 rem (4,5 rem repliée), tiroir sous 1024 px. Vérifier à 360, 768 et 1280 px, sans défilement horizontal de page.
+**Grille d'espacement** (spec `docs/specs/2026-12-grille-d-espacement.md`, décision de l'utilisateur du 2026-12-09) : une seule échelle, 0, 4, 8, 16, 24, 32, 48, 64 px (`space-0`, `-1`, `-2`, `-4`, `-6`, `-8`, `-12`, `-16`), et rien d'autre : ni 12, ni 20, ni 40, ni une valeur en dur. Trois rôles d'abord : `space-tight` (8) entre éléments d'un même groupe, `space-default` (16) entre groupes et à l'intérieur d'un contrôle (l'intérieur d'une carte prend 24, `space-6` : défaut de `lc-card`, n° 15 et 87 des décisions du 2026-12-20), `space-section` (32) entre sections ; le reste de l'échelle seulement quand aucun rôle ne convient (4 pour un écart minime, 24 pour une grande carte, 48 et 64 pour les marges de page). Une taille (largeur, hauteur, diamètre) n'est pas un écart : elle garde sa valeur et n'emprunte pas un jeton d'espacement. Contrôle : `npx lc-tokens spacing <dossier>` échoue sur tout écart hors échelle et propose le cran (12 → 8 ou 16, 20 → 16 ou 24, 40 → 32 ou 48) ; dans le kit, `tools/qa/espacements.static.test.mjs`. Gouttière 16 px. Cibles ≥ 44 px (`control-height-md` ; `small` 36 px garde une zone cliquable de 44 px par pseudo-élément ; plus de `large`, D736 q7). Grille `lc-grid` (colonnes par point de rupture), `lc-stack` pour les rangées d'actions (`gap` `space-tight`). Coque `lc-app-shell` : navigation 16 rem (4,5 rem repliée) à partir de 1 024 px ; de 768 à 1 023 px, barre d'icônes toujours visible, sans tiroir (n° 63) ; sous 768 px, barre du bas et tiroir (n° 93). Largeur maximale du contenu : 1 280 px pour une page, 40 rem pour un formulaire seul (D736 q3). Une seule hauteur de ligne de tableau, 48 px (D736 q4). Vérifier à 360, 768 et 1 280 px (1 024 px : à confirmer), sans défilement horizontal de page.
 
 ## Elevation & Depth
 
-Hybride, **tonal d'abord** : `background` < `surface` < `surface-raised` + filet `border` 1 px. Pas d'ombre au repos sur les cartes imbriquées.
+Hybride, **tonal d'abord** : `background` < `surface` < `surface-raised` + filet `border` 1 px. Pas d'ombre au repos sur les cartes (n° 2).
 
 ### Shadow Vocabulary
-- **Relevé** (`--lc-sys-shadow-1`) : bande collante, et cartes aujourd'hui (décision n° 2 du 2026-12-20 : cartes à plat, sans ombre au repos).
+- **Relevé** (`--lc-sys-shadow-1`) : bande collante et en-tête. Les cartes sont à plat, sans ombre au repos (n° 2) ; le code garde encore `elevation` 1 par défaut.
 - **Menu** (`shadow-3`) : menus, combobox, info-bulles, tiroir.
 - **Dialogue** (`shadow-4`).
 
@@ -199,7 +198,7 @@ Hybride, **tonal d'abord** : `background` < `surface` < `surface-raised` + filet
 
 ## Shapes
 
-`md` (8 px) boutons et champs ; `lg` (12 px) cartes, KPI, dialogues ; `sm` (4 px) badges et marques ; `full` pastilles et poignées. Bordure 1 px (`border-width-thin`), 2 px pour l'anneau de focus et la sélection (`thick`). Icônes Lucide 24 × 24, trait 2 aujourd'hui (décision n° 9 du 2026-12-20 : trait selon la graisse du texte), `currentColor`, tailles 16 / 20 / 24 px (`--lc-sys-icon-size-sm|md|lg`).
+`md` (8 px) boutons et champs ; `lg` (12 px) cartes, KPI, dialogues ; `sm` (4 px) reste dans l'échelle ; son usage est à confirmer ; `full` pastilles (toutes rondes : D736 q5, le code l'est déjà) et poignées. Les coins de 12 px des cartes sont la valeur de `lg` ; le thème dit sa valeur (n° 86). Bordure 1 px (`border-width-thin`), 2 px pour l'anneau de focus et la sélection (`thick`). Icônes Lucide 24 × 24, trait 2 aujourd'hui (décision n° 9 du 2026-12-20 : trait selon la graisse du texte), `currentColor`, tailles 16 / 20 / 24 px (`--lc-sys-icon-size-sm|md|lg`).
 
 ### Named Rules
 **La règle des coins concentriques.** Une boîte dans une autre a pour rayon celui de la boîte qui la contient moins l'écart qui les sépare (cadre plus marge), jamais négatif : pastille de la barre d'onglets, boîte de saisie dans son pied flottant, anneau de focus, bouton rond dans le coin d'une boîte. Un élément qui grandit (zone de saisie sur plusieurs lignes) borne son rayon à la moitié de sa hauteur sur une ligne : pilule sur une ligne, coins constants ensuite, boutons du bas dans le coin. Un thème qui demande un rayon « plein » (`9999px`) reçoit cette borne. Un élément qui touche le bord de l'écran compte la zone sûre une seule fois ; l'écart au-dessus d'elle se règle par un jeton (`message-thread.foot-offset`, `tabbar.offset`), et la part de la zone sûre qu'il peut recouvrir par un seul jeton système, `sys.safe-area.overlap` (défaut 0). Les rayons intérieurs (éléments de menu, pastille de la barre d'onglets) se calculent, sans jeton : on règle le rayon du contenant (`menu.radius`, `tabbar.radius`).
@@ -209,21 +208,21 @@ Hybride, **tonal d'abord** : `background` < `surface` < `surface-raised` + filet
 Tous les composants viennent du ui-kit ; une application ne redéfinit ni un token ni un composant du kit : elle l'étend dans le kit.
 
 ### Boutons (`button[lcButton]`, `a[lcButton]`)
-- **Remplissage (`fillMode`) :** `solid` = action principale (une par zone) ; `outline` = actions secondaires visibles ; `flat` = actions de ligne, d'en-tête de carte, tertiaires.
-- **Couleur (`themeColor`) :** `primary` par défaut ; `neutral` pour les actions de ligne et de barre ; `error` **uniquement** pour le bouton de confirmation d'une action destructive.
+- **Remplissage (`fillMode`) :** `solid` = action principale (une par zone) ; `outline` = actions secondaires visibles, toujours en `neutral` (contour gris, D736 q7) ; `flat` = actions de ligne, d'en-tête de carte, tertiaires.
+- **Couleur (`themeColor`) :** `primary` seulement pour l'action principale (`solid`) ; `neutral` pour tout `outline` et `flat` (écrire `neutral` : le défaut du composant est `primary`) ; plus de `warning` (D736 q7) ; `error` **uniquement** pour le bouton de confirmation d'une action destructive.
 - **États :** survol et appui par mélange de `--_fg` (8 % et 12 %) ; désactivé 38 % ; `loading` = `aria-busy`, clics ignorés, largeur conservée.
-- **Bouton icône seule :** `iconOnly` + `aria-label` obligatoire (avertissement en dev) ; `lcTooltip` du même texte quand l'icône n'est pas évidente.
-- **Taille :** `medium` (44 px) par défaut ; `small` pour les actions de ligne, d'en-tête de carte et de barre d'outils dense.
+- **Bouton icône seule :** `iconOnly` + `aria-label` obligatoire (avertissement en dev) ; `lcTooltip` du même texte quand l'icône n'est pas évidente. Dans une tête de page, l'icône porte le mot dessous, sans cadre : **manque au kit** (D737 E) ; dans une ligne de tableau, icône seule avec info-bulle.
+- **Taille :** `medium` (44 px) par défaut ; `small` pour les actions de ligne, d'en-tête de carte et de barre d'outils dense ; plus de `large` (D736 q7).
 - **Icône + texte :** icône à gauche pour une action (`plus`, `download`, `save`…), à droite pour une direction (`arrow-right`, `chevron-right`, `chevron-down` d'un menu).
 
 ### Cartes et en-têtes
-`lc-card` (surface relevée, filet, 12 px) ; `lc-card-header` avec `[lcCardActions]` pour les actions de l'objet ; `lc-page` avec `[lcPageActions]` pour les actions de page et `[lcPageToolbar]` pour la barre d'outils.
+`lc-card` (couleur du fond, cadre fin, sans ombre, 12 px, marge 24 px, titre 24 px) ; `lc-card-header` avec `[lcCardActions]` pour les actions de l'objet ; `lc-page` avec `[lcPageActions]` pour les actions de page et `[lcPageToolbar]` pour la barre d'outils.
 
 ### Champs
 `lc-form-field` (libellé au-dessus, aide et erreur dessous avec icône) ; contrôles de `forms`. Bordure `border-strong`, hauteur 44 px. Dans l'en-tête de `lc-app-shell` en couleurs locales, le texte grisé d'un `lcInput` prend le texte discret de l'en-tête (`header-color-muted`, déjà contrôlé à 4,5 par `lc-tokens check`), pas le texte très discret de la page.
 
 ### Dialogues et menus
-`lc-dialog` (via `LcDialogService.open`) : titre, contenu, pied d'actions (`[lcDialogActions]`, action principale à droite). `LcDialogService.confirm({ destructive: true })` (actions à fort impact seulement) : `role="alertdialog"`, bouton **Annuler** (outline neutre) à gauche et reçoit le focus initial (à coder : aujourd'hui le focus va à la fenêtre, décision n° 80 du 2026-12-20), bouton de confirmation (`error` si destructif) à droite, pas de croix. `lc-menu` + `button[lcMenuItem]` (`icon`, `destructive`, `lc-divider`).
+`lc-dialog` (via `LcDialogService.open`) : titre, contenu, pied d'actions (`[lcDialogActions]`, action principale à droite). `LcDialogService.confirm({ destructive: true })` (actions à fort impact seulement) : `role="alertdialog"`, deux verbes en miroir (« Garder la clé » / « Retirer la clé » : `cancelLabel` et `confirmLabel`, D735 q14), le bouton qui garde (outline neutral) à gauche reçoit le focus initial (à coder : aujourd'hui le focus va à la fenêtre, décision n° 80 du 2026-12-20), bouton de confirmation (`error` si destructif) à droite, pas de croix. « Annuler » reste le mot d'un dialogue de saisie. `lc-menu` + `button[lcMenuItem]` (`icon`, `destructive`, `lc-divider`).
 
 ### Retours d'état
 `lc-alert`, `lc-toast-outlet`, `lc-error-state` (icône `circle-alert`, bouton « Réessayer »), `lc-empty-state`, `lc-skeleton`, `lc-spinner`, `lc-badge` avec `status`.
@@ -231,8 +230,9 @@ Tous les composants viennent du ui-kit ; une application ne redéfinit ni un tok
 ## Do's and Don'ts
 
 ### Do:
+- **Do** lire la fiche de l'élément (`docs/fiches/`, voir « Fiches d'éléments ») avant d'en poser un ; une fiche ne change que par un choix de l'utilisateur sur rendus A et B (D734).
 - **Do** prendre l'icône, le style et le nom d'une action dans le tableau « Actions et icônes ».
-- **Do** donner à chaque état un texte et une icône ; formater en français (`85,41 %`, signe moins U+2212, dates locales).
+- **Do** donner à chaque état un mot et une icône (ou le point d'état, quand il existera : n° 50) ; formater en français (`85,41 %`, signe moins U+2212, dates locales).
 - **Do** confirmer selon l'impact (voir « Confirmation selon l'impact ») : sans fenêtre pour une ligne de saisie, par `lc-dialog` pour le reste.
 - **Do** laisser le focus à un endroit logique après une suppression ou une fermeture (ligne voisine, titre de la liste, déclencheur).
 
@@ -256,38 +256,38 @@ Source unique du vocabulaire d'actions. Icônes du registre `packages/angular/sr
 
 | Action | Icône | Style de bouton | Libellé visible · nom accessible | Confirmation | Forme et lieu |
 |---|---|---|---|---|---|
-| Supprimer une ligne de saisie (**faible impact**) | `trash-2` | `flat` `neutral` `small` | « Supprimer le/la <objet> » | **Non** : immédiat, annonce « <Objet> supprimé » et focus sur la ligne voisine | Icône seule quand c'est la seule action de la ligne ou de l'en-tête de carte (`lcCardActions`) ; s'il y a plusieurs actions, dernier item du menu « Autres actions » |
-| Supprimer, retirer, réinitialiser (**fort impact**) | `trash-2` (réinitialiser : voir « Rétablir ») | `flat` `neutral` `small` ; confirmation en `solid` `error` | « Supprimer le/la <objet> » (confirmation : titre « Supprimer <objet> », bouton « Supprimer ») | **Oui**, `lc-dialog` (`confirm`, `destructive`) | Icône seule quand c'est la seule action ; s'il y a plusieurs actions, dernier item du menu « Autres actions » ; même place que la suppression à faible impact |
+| Retirer une ligne de saisie (**faible impact**, réversible) | `trash-2` (icône de l'item) | item « Retirer » du menu ⋮ (`flat` `neutral` `small`, `iconOnly`) | « Retirer le/la <objet> » | **Non** : immédiat, toast « <Objet> retiré » avec « Annuler » 5 s, focus sur la ligne voisine (n° 68, 71 ; D735 q14) | Menu ⋮ sur la ligne, plus de corbeille seule (n° 71). **À confirmer** : D737 E demande une icône seule dans une ligne de tableau pour une action unique non destructive |
+| Supprimer, réinitialiser (**fort impact**, détruit) | `trash-2` (réinitialiser : voir « Rétablir ») | item `destructive` du menu ⋮ ; confirmation en `solid` `error` | « Supprimer le/la <objet> » (confirmation : titre « Supprimer <objet> », verbes en miroir) | **Oui**, `lc-dialog` (`confirm`, `destructive`) | Dernier item du menu ⋮, après un séparateur ; même place que « Retirer » |
 | Retirer (d'une sélection, d'un filtre, d'une liste sans détruire la source) | `x` | `flat` `neutral` `small` | « Retirer <objet> » | Non (réversible : on peut le ré-ajouter) | Icône seule, dans la puce ou la ligne concernée |
-| Ajouter | `plus` | `outline` `primary` ; `solid` seulement si c'est l'action principale de l'écran vide | « Ajouter un/une <objet> » | Non | Icône + texte, **sous** la liste, à gauche ; dans `lcEmptyActions` si la liste est vide. Menu de choix : `chevron-down` après le texte |
-| Modifier | `pencil` | `flat` `neutral` `small` (ligne) ; `outline` (page) | « Modifier <objet> » | Non | Icône seule en ligne ou en en-tête de carte ; icône + texte en action de page |
+| Ajouter | `plus` | action de page : `solid` `primary` (en bas, pleine largeur, sur téléphone) ; sous une liste de saisie : `outline` `neutral` ; liste vide : `solid` `primary` ; jamais deux boutons pleins pour la même chose (D736 q8) | « Ajouter un/une <objet> » | Non | Icône + texte ; dans `lcEmptyActions` si la liste est vide. Menu de choix : `chevron-down` après le texte |
+| Modifier | `pencil` | `flat` `neutral` `small` | « Modifier <objet> » | Non | Ligne de tableau : icône seule avec info-bulle ; tête de page, grand écran et téléphone : icône avec le mot dessous, sans cadre (D737 E ; manque au kit) |
 | Dupliquer | `copy` | `flat` `neutral` `small` | « Dupliquer <objet> » | Non | Icône seule en ligne ; `lcMenuItem icon="copy"` « Dupliquer » si la ligne a ≥ 2 actions non destructives |
-| Annuler (abandonner une saisie ou un dialogue) | aucune | `outline` `neutral` | « Annuler » | Non | Texte seul, à gauche de l'action principale, pied de dialogue ou de formulaire |
+| Annuler (abandonner une saisie ou un dialogue) | aucune | `outline` `neutral` | « Annuler » | Non | Texte seul, à gauche de l'action principale, pied de dialogue de saisie ou de formulaire ; une confirmation prend des verbes en miroir (D735 q14) |
 | Fermer | `x` | `flat` `neutral` `small` | « Fermer » (`LC_LABELS.close`) | Non | Icône seule en haut à droite (dialogue, alerte, toast : déjà fournie par le kit). Seul bouton d'un pied de dialogue : texte « Fermer » en `solid` |
 | Enregistrer | `save` | `solid` `primary` ; « Enregistrer sous » : `outline` | « Enregistrer » · « Enregistrer sous » | Non | Icône + texte, action principale d'un formulaire ou d'une barre d'actions |
-| Exporter | `download` | `outline` `primary` | « Exporter en <format> » (ex. « Exporter en CSV ») | Non | Icône + texte, en-tête du tableau ou de la section exportée (barre d'actions) |
-| Importer | `upload` | `outline` `primary` | « Importer » (« Importer un fichier ») | **Oui si** l'import remplace la saisie en cours (bouton « Remplacer ») | Icône + texte, barre d'actions |
+| Exporter | `download` | `outline` `neutral` | « Exporter en <format> » (ex. « Exporter en CSV ») | Non | Icône + texte, en-tête du tableau ou de la section exportée (barre d'actions) |
+| Importer | `upload` | `outline` `neutral` | « Importer » (« Importer un fichier ») | **Oui si** l'import remplace la saisie en cours (bouton « Remplacer ») | Icône + texte, barre d'actions |
 | Copier | `copy` → `check` pendant 2 s | `flat` `neutral` `small` | « Copier <objet> » · retour « Copié » (statut lu) | Non | Icône seule contre la valeur (SHA) ; icône + texte dans une barre (« Copier le journal ») |
 | Réessayer | `rotate-ccw` | `outline` `neutral` | « Réessayer » | Non | Icône + texte, dans `lc-error-state` (sortie `retry`), jamais un bouton isolé |
 | Rétablir (valeurs par défaut, exemple) | `rotate-ccw` | `flat` `neutral` | « Rétablir <ce qui> » (ex. « Rétablir l'exemple ») | **Oui** (fort impact : efface plusieurs réglages), bouton « Rétablir » | Icône + texte, en-tête de page ou de section |
-| Ouvrir le détail (panneau, dialogue, tiroir) | aucune | `flat` `primary` ou `outline` `small` | « Voir le détail » · « Voir le détail de <objet> » | Non | Texte seul, en fin de ligne |
+| Ouvrir le détail (panneau, dialogue, tiroir) | aucune | `flat` `primary` ; seulement sans titre cliquable : le titre de la ligne est le lien (D736 q9) | « Voir le détail » · « Voir le détail de <objet> » | Non | Texte seul, en fin de ligne |
 | Aller vers (autre écran) | `arrow-right` après le texte | `<a lcButton>` : `solid` si CTA de la carte, sinon `flat` `primary` | « Ouvrir <objet> », « Voir <destination> » | Non | Icône + texte, fin de carte ou de ligne |
 | Lien externe | `external-link` après le texte | `<a lcButton>` `flat` `neutral`, `target="_blank"` | « <Destination> » (le kit ajoute `rel`) | Non | Icône + texte, en-tête de carte |
-| Retour · Précédent · Suivant | `chevron-left` avant · `chevron-left` avant · `chevron-right` après | `outline` (retour) ; `flat` `neutral` (précédent, suivant) | « Retour » · « <Objet> précédent » · « <Objet> suivant » | Non | Icône + texte ; retour à gauche du pied de formulaire, précédent et suivant en en-tête de page |
-| Déplier / replier (carte, section, panneau) | `chevron-down` replié → `chevron-up` déplié | l'en-tête entier est le bouton (`aria-expanded`, `aria-controls`) | titre de la carte | Non | Icône à gauche du titre (`lc-card collapsible` ; cartes de `lc-table` en mode `cards`) |
-| Déplier / replier (ligne, groupe, arbre, volet) | `chevron-right` replié → `chevron-down` déplié | idem | « Déplier le groupe <nom> » / « Replier le groupe <nom> » | Non | Icône à gauche (lignes de groupe de `lc-table`, `lc-tree-table`, `lc-nav-group`, `lc-disclosure`) |
-| Autres actions (menu) | `ellipsis-vertical` | `flat` `neutral` `small`, `lcMenuTriggerFor` | « Autres actions pour <objet> » | Non | Icône seule. **Une seule action : on affiche l'action ; plusieurs : on affiche seulement ce menu, jamais le menu et une action côte à côte** (décision de l'utilisateur du 2026-12-03). Le menu contient alors toutes les actions (items avec icône), Supprimer en dernier, en item `destructive` |
+| Retour (page) · Étape précédente · Précédent · Suivant | `chevron-left` seul · `chevron-left` avant · `chevron-left` avant · `chevron-right` après | `flat` `neutral` `iconOnly` (retour de page) ; `outline` `neutral` (étape précédente) ; `flat` `neutral` (précédent, suivant) | « Retour à <parent> » (nom accessible) · « Retour » · « <Objet> précédent » · « <Objet> suivant » | Non | Retour de page : chevron seul à gauche du titre, sans mot (D736 q17) ; étape précédente : à gauche du pied de formulaire ; précédent et suivant en en-tête de page |
+| Déplier / replier (carte, section, panneau) | `chevron-right` replié, qui tourne d'un quart de tour vers le bas déplié (n° 42, 98) | l'en-tête entier est le bouton (`aria-expanded`, `aria-controls`) | titre de la section | Non | Flèche à droite du titre d'une section encadrée (D736 q10) : manque au kit sous cette forme (fiche K-08) |
+| Déplier / replier (ligne, groupe, arbre, volet) | `chevron-right` replié, quart de tour vers le bas déplié (n° 42) | idem | « Déplier le groupe <nom> » / « Replier le groupe <nom> » | Non | Icône à gauche (lignes de groupe de `lc-table`, `lc-tree-table`, `lc-nav-group`, `lc-disclosure`) |
+| Autres actions (menu) | `ellipsis-vertical` | `flat` `neutral` `small`, `lcMenuTriggerFor` | « Autres actions pour <objet> » | Non | Icône seule en ligne de tableau ; en tête de page, le mot « Plus » dessous (D737 E). **Une seule action : on affiche l'action ; plusieurs : on affiche seulement ce menu, jamais le menu et une action côte à côte** (décision de l'utilisateur du 2026-12-03). Le menu contient alors toutes les actions (items avec icône), Supprimer en dernier, en item `destructive` |
 | Lancer | `play` | `solid` `primary` | « Lancer <objet> » (« Lancer les tests ») | Non | Icône + texte, en-tête de page ou barre d'actions |
 | Arrêter | `square` | `outline` `neutral` ; confirmation en `solid` `error` | « Arrêter <objet> » | **Oui** si l'arrêt perd du travail en cours (bouton « Arrêter ») | Icône + texte, **à la place de** « Lancer » pendant l'exécution (même position) |
 | Rafraîchir | `refresh-cw` | `outline` `neutral` | « Actualiser » · « Actualiser <les données> » | Non | Icône + texte ; icône seule + `lcTooltip` sous 768 px |
 | Aide | `info` en attendant `circle-help` (**à ajouter au registre** ; bascule dès qu'il est livré) | `flat` `neutral` `small` | « Aide : <sujet> » | Non | Icône seule à côté du libellé du champ ou du titre ; ouvre une info-bulle (courte) ou un dialogue (longue) |
 | Continuer (étape suivante d'un parcours) | `chevron-right` après | `solid` `primary` (la seule par écran) | « Continuer » | Non | Icône + texte, pied du parcours, à droite de « Retour » |
-| Aller à une section (même page) | `arrow-down` après | carte-lien ou `outline` `primary` | « Aller à <section> » (ex. « Aller au rapport détaillé ») | Non | Icône + texte ; défile puis place le focus sur le titre de la section |
+| Aller à une section (même page) | `arrow-down` après | carte-lien ou `outline` `neutral` | « Aller à <section> » (ex. « Aller au rapport détaillé ») | Non | Icône + texte ; défile puis place le focus sur le titre de la section |
 | Gérer <objets> (ouvre la liste de ses objets enregistrés) | `settings` avant | `flat` `neutral` | « Gérer <objets> » (ex. « Gérer mes modèles ») | Non (la suppression, dans le dialogue, suit « Supprimer ») | Icône + texte, sous la liste concernée |
-| Essayer (calculer avec une autre valeur, sans rien changer d'autre) | `calculator` avant | `outline` `primary` | « Essayer <valeur> » (ex. « Essayer avec 20 ans ») | Non | Icône + texte, dans le message qui propose la valeur. `calculator` car l'action recalcule ; `play` reste réservé à « Lancer » |
+| Essayer (calculer avec une autre valeur, sans rien changer d'autre) | `calculator` avant | `outline` `neutral` | « Essayer <valeur> » (ex. « Essayer avec 20 ans ») | Non | Icône + texte, dans le message qui propose la valeur. `calculator` car l'action recalcule ; `play` reste réservé à « Lancer » |
 | Revenir à <valeur> (annuler un essai ou un import, une seule valeur) | `rotate-ccw` avant | `flat` `neutral` | « Revenir à <valeur> » (ex. « Revenir à 25 ans ») | Non (réversible, une seule valeur) | Icône + texte, à côté de la valeur. Même icône que « Rétablir » mais sans confirmation : « Rétablir » touche plusieurs réglages |
 
-Libellés : verbe à l'infinitif, pas de point, **un seul verbe par action** (« Réessayer », jamais « Relancer » pour la même chose ; « Supprimer », jamais « Effacer » ou « Retirer » pour une donnée détruite). Les libellés internes des composants viennent de `LC_LABELS` ; une application ne les réécrit pas.
+Libellés : verbe à l'infinitif, pas de point, **un seul verbe par action** (« Réessayer », jamais « Relancer » pour la même chose ; « Supprimer », jamais « Effacer » ou « Retirer » pour une donnée détruite ; « Retirer » ôte de la liste sans détruire ; « Détruire » ne sert que pour un document : D735 q14). Les libellés internes des composants viennent de `LC_LABELS` ; une application ne les réécrit pas.
 
 ### Confirmation selon l'impact
 
@@ -304,14 +304,14 @@ Fort impact, **confirmé par `lc-dialog`** (irréversible, ou qui touche autre c
 - réinitialiser plusieurs réglages (« Rétablir l'exemple », revenir en Simple alors que des réglages avancés ont été modifiés) ;
 - importer en remplaçant la saisie, arrêter une tâche qui perd du travail.
 
-En cas de doute, confirmer. Une action à faible impact reste annoncée (règle 7) et jamais en `error`.
+En cas de doute, confirmer. Une action qu'on peut défaire s'exécute tout de suite, avec un toast « Annuler » de 5 s (n° 68, D735 q14) ; sinon une fenêtre à deux verbes en miroir, focus sur le bouton qui garde. Une action à faible impact reste annoncée (règle 7) et jamais en `error`.
 
 ### Règles de placement des actions destructives
 
 1. **Fort impact : jamais seule sans confirmation.** Supprimer un enregistrement, rétablir plusieurs réglages, importer en remplaçant, arrêter une tâche qui perd du travail passent par `LcDialogService.confirm({ destructive: true })`. Faible impact : aucune fenêtre (voir ci-dessus).
 2. **Jamais l'action principale.** Le déclencheur est `flat` ou `outline` en `neutral`, jamais `solid`, jamais `error`. Le rouge n'apparaît que sur le bouton de confirmation et sur l'élément `destructive` d'un menu (voir « La règle du rouge »).
-3. **Dernière position, séparée.** Dans une ligne ou un en-tête de carte : actions non destructives d'abord (`⋮` ou icône), Supprimer à l'extrémité. Dans un pied de dialogue : Annuler à gauche, confirmation à droite. Dans un menu : `lcMenuItem destructive` en dernier, après un `lc-divider`.
-4. **Focus initial sur l'option sûre.** Le dialogue de confirmation s'ouvre avec le focus sur « Annuler » (à coder : décision n° 80 du 2026-12-20) (ordre des boutons, croix masquée) ; un dialogue personnalisé reproduit cet ordre. Échap annule.
+3. **Dernière position, séparée.** Dans une ligne ou un en-tête de carte : une action seule s'affiche seule ; plusieurs, le menu ⋮ seulement, « Supprimer » en dernier. Dans un pied de dialogue : le bouton qui garde (« Annuler » pour une saisie) à gauche, confirmation à droite. Dans un menu : `lcMenuItem destructive` en dernier, après un `lc-divider`.
+4. **Focus initial sur l'option sûre.** Le dialogue de confirmation s'ouvre avec le focus sur le bouton qui garde (« Annuler » quand les verbes ne sont pas en miroir ; à coder : décision n° 80 du 2026-12-20) (ordre des boutons, croix masquée) ; un dialogue personnalisé reproduit cet ordre. Échap annule.
 5. **Message qui dit quoi.** Titre « Supprimer <objet> » ; texte « Supprimer « <nom> » ? Cette action est définitive. » (ou ce qui est récupérable, ou ce qui est perdu : « Revenir au mode simple remet 3 réglages avancés à leur valeur de départ. ») ; bouton = le verbe de l'action, jamais « OK », « Oui » ni « Confirmer ».
 6. **Désactivé = expliqué.** Un Supprimer désactivé (ex. dernier élément) garde un `aria-describedby` vers une note visible (« Il faut au moins un placement »).
 7. **Après coup.** Annonce vocale ou toast « <Objet> supprimé », focus sur la ligne voisine ou le titre de la liste (suppression immédiate comprise : c'est le seul retour de l'action).
@@ -330,14 +330,14 @@ Choix de l'utilisateur sur des rendus comparés au code du kit (règles tirées 
 
 Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, ordre des actions) sont dans le skill commun `common-ui-rules` (dépôt project-template). Le reste de cette section dit seulement ce que les composants et les thèmes du kit doivent faire.
 
-**À confirmer avant de coder** (touchent l'identité du kit et toutes les applications) : n° 22 (gris teintés de l'accent au lieu des neutres chauds), n° 4 (ombres teintées), n° 17 à 19 (tailles de titre ; 24 ou 25 px à trancher), n° 12 et 14 (marges de 48 px).
+**À confirmer avant de coder** (touchent l'identité du kit et toutes les applications) : n° 22 (gris teintés de l'accent au lieu des neutres chauds), n° 4 (ombres teintées), n° 19 (échelle ; le titre de carte à 24 px est tranché : D735 q13), n° 12 et 14 (marges de 48 px).
 
 ### Thèmes (`default`, `dark`)
 - **n° 2 Cartes à plat.** `lc-card` : cadre fin, pas d'ombre au repos ; l'ombre reste aux couches (menus, dialogues). Aujourd'hui : `elevation` 1 par défaut (`card.component.ts:48`), filet intérieur et ombre (`card.component.css:15-17`) ; `elevation` 0 sait déjà le faire.
 - **n° 4 Couleur des ombres.** Teinte du fond de page, environ 8 %. Aujourd'hui : noir neutre `rgba(11,11,11,…)` (`theme-default.css:17-20`).
 - **n° 8 Filets en sombre.** Tous les traits en blanc à 8 %. Aujourd'hui : cartes en blanc 8 %, tableaux en gris plein `#2c2c2a` (`theme-dark.css:10` et `:84`).
 - **n° 20 Graisse en sombre.** Texte courant 400 en clair, 300 en sombre. Aujourd'hui : 400 dans les deux (`packages/tokens/src/sys/dark.tokens.json`:232-247). La pile système n'a pas toujours de 300 : le thème qui veut ce rendu charge une police qui l'a.
-- **n° 21 Gris voisins.** Carte de la couleur du fond, un seul gris de texte secondaire (deux gris : identiques ou au moins 15 points de clarté d'écart). Aujourd'hui : fond et carte à 2 points, deux gris de texte à 10 points (`theme-default.css:77-84`).
+- **n° 21 Gris voisins.** Carte de la couleur du fond, un seul gris de texte secondaire (deux gris : identiques ou au moins 15 points de clarté d'écart). Aujourd'hui : fond et carte à 2 points, deux gris de texte à 10 points (`theme-default.css:77-84`). D737 C : le gris unique est `on-surface-subtle`, `on-surface-muted` est retiré.
 - **n° 22 Gris teintés de l'accent** (environ 4 % de sa teinte) au lieu de gris chauds. Aujourd'hui : neutres de teinte 45 à 60° (`lc-tokens.css:6-21`).
 - **n° 24 Contraste renforcé.** Clair et sombre ont chacun une variante à contraste renforcé (`prefers-contrast: more`). Aujourd'hui : aucune ; `more` ne fait que retirer le flou et la transparence.
 - **n° 86 Rayon des cartes : 12 px** (`lg`), comme le dit « Shapes ». Aujourd'hui : 16 px (`card.component.css:6` lit `radius-xl` ; `card.tokens.json:3-5`).
@@ -345,10 +345,10 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 
 ### Texte
 - **n° 19 Échelle unique de rapport 1,25** au-dessus de 16 px (20, 25, 31, 39). Aujourd'hui : sept tailles, rapports de 1,11 à 1,25 (`lc-tokens.css:105-111`).
-- **n° 17 et 18 Titres de carte et de barre de page à 24 px** sur un texte de 16 (rôle Title). Aujourd'hui : 18 px (`card-header.component.css:15-20`, `ui-angular.css:378-387`). Avec l'échelle du n° 19, le cran voisin est 25 : à trancher.
+- **n° 17 et 18 Titres de carte et de barre de page à 24 px** sur un texte de 16 (rôle Title). Aujourd'hui : 18 px (`card-header.component.css:15-20`, `ui-angular.css:378-387`). Le cran voisin de l'échelle est 25, mais le titre de carte reste à 24 px (D735 q13).
 
 ### Mise en page
-- **n° 12 Marges de page : 48 px tout autour** sur grand écran (`lc-page`, coque). Aujourd'hui : 24 px en haut et en bas, 16 sur les côtés (`page.component.css:6-8`). La largeur maximale du contenu reste à décider.
+- **n° 12 Marges de page : 48 px tout autour** sur grand écran (`lc-page`, coque). Aujourd'hui : 24 px en haut et en bas, 16 sur les côtés (`page.component.css:6-8`). Largeur maximale du contenu : 1 280 px pour une page, 40 rem pour un formulaire seul (D736 q3).
 - **n° 13 Titre de section : 32 px au-dessus, 16 en dessous** (`space-section`, `space-default`) ; le kit n'a pas encore de titre de section.
 - **n° 14 Entre deux cartes : 48 px** sur grand écran (au moins deux fois l'espace intérieur), 24 dans la carte. Aujourd'hui : chaque écran pose 16 px.
 - **n° 15 Marge intérieure d'une carte : 24 px partout** (le défaut actuel, `card.component.ts:49` ; ne pas le réduire à 16 sur les cartes de saisie).
@@ -373,12 +373,12 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 
 ### Navigation, listes et tableaux
 - **n° 82 Compteur d'une entrée de menu (`lcNavItem`) en texte muet**, sans pastille ; menu replié : un point. Le rouge seulement pour ce qui demande une décision, un point pour « ça a changé » (règle n° 47 de `common-ui-rules`). Aujourd'hui : pastille grise, rien quand replié (`nav-item.component.css:62-79`).
-- **n° 42 et 98 Une seule flèche qui tourne d'un quart de tour** : `chevron-right` replié, vers le bas déplié, pour l'arbre, les groupes de tableau, le volet et la carte repliable ; jamais d'icône remplacée. Aujourd'hui : icône remplacée (`tree-table.component.ts:64`, `table.component.ts:98`), demi-tour (`disclosure.component.css:64-71`, et le tableau « Actions et icônes » dit `chevron-down` → `chevron-up`) ; seul `nav-group` fait le quart de tour. Ce tableau change avec le code.
+- **n° 42 et 98 Une seule flèche qui tourne d'un quart de tour** : `chevron-right` replié, vers le bas déplié, pour l'arbre, les groupes de tableau, le volet et la carte repliable ; jamais d'icône remplacée. Aujourd'hui : icône remplacée (`tree-table.component.ts:64`, `table.component.ts:98`), demi-tour (`disclosure.component.css:64-71`) ; seul `nav-group` fait le quart de tour. Le tableau « Actions et icônes » est déjà corrigé. La section pliable encadrée (`lc-disclosure`) met la flèche à droite du titre (n° 98, D736 q10) : manque au kit.
 - **n° 5 Tableau : pas de trait sous la dernière ligne** (le cadre suffit). Aujourd'hui : `table.component.css:59` ; `lc-data-table` le fait déjà.
 - **n° 6 Liste de définitions : pas de trait après la dernière ligne.** Aujourd'hui : `description-list.component.css:20`.
-- **n° 52 Trois densités de tableau : lignes de 56, 48 et 40 px**, la taille du texte suivant la ligne. Aujourd'hui : deux, seule la marge change (`table.component.ts:242`) ; `lc-data-table` n'en a pas.
-- **n° 53 Flèche de tri seulement sur la colonne triée.** Aujourd'hui : double flèche estompée sur chaque colonne triable (`table-shared.ts:17-19`).
-- **n° 50 État dans une liste : petit point coloré et mot**, sans fond ; `lc-badge` reste pour ce qui doit ressortir. Aujourd'hui : pas de point d'état dans le kit, seulement la pastille.
+- **n° 52 remplacé par D736 q4 : une seule hauteur de ligne de tableau, 48 px** (deux lignes de texte : plus haute ; en cartes sur téléphone, la hauteur ne s'applique pas). Aujourd'hui : deux densités, seule la marge change (`table.component.ts:242`) ; `lc-data-table` n'en a pas.
+- **n° 53 Flèche de tri seulement sur la colonne triée.** Toutes les colonnes présentes se trient par défaut ; l'application règle celles qui restent triables (D735 q23). Aujourd'hui : double flèche estompée sur chaque colonne triable (`table-shared.ts:17-19`), et colonne triable seulement si `sortable` (`table-model.ts:16`).
+- **n° 50 État dans une liste : petit point coloré et mot**, sans fond ; `lc-badge` (toute ronde, D736 q5) est réservé à l'échu et au retard (n° 88) ; « Expire bientôt » est un texte avec icône (D735 q6). Aujourd'hui : pas de point d'état dans le kit, seulement la pastille.
 - **n° 65 Une feuille ouverte depuis une feuille remplace son contenu**, avec une flèche de retour ; jamais deux feuilles ou deux dialogues empilés. Aujourd'hui : empilées (`dialog.service.ts:44-49`).
 - **n° 80 Confirmation : le focus clavier démarre sur « Annuler »** (l'option qui ne détruit rien), (ou le bouton qui garde, quand les boutons sont en miroir : « Garder la clé »), comme le disent « Dialogues et menus » et la règle de placement. Aujourd'hui : sur la fenêtre (`dialog.service.ts:107-109` ; pas de `lcDialogInitialFocus` dans `confirm-dialog.component.ts:15-16`).
 
@@ -398,9 +398,32 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 ### Gardé tel quel (le code a été préféré à la règle)
 n° 11 carte à lien qui monte de 4 px (450 ms) ; n° 25 interrupteur dont le bouton rebondit ; n° 27 ouverture d'un menu (fondu et saut à rebond) ; n° 38 onglets (le trait glisse, le contenu change d'un coup) ; n° 39 dialogue (500 ms à l'ouverture avec rebond, 200 ms à la fermeture) ; n° 55 texte long coupé qui défile. Textes corrigés le même jour pour suivre le code : marge de carte 24 px (n° 87), « Supprimer » en rouge dans un menu (n° 97), anneau de focus collé aux champs (n° 100), sélection d'une date en fondu (n° 101).
 
+## Fiches d'éléments
+
+Une fiche par élément, une seule façon par rôle, avec le tableau « Selon l'endroit » et les règles qu'elle porte. Elles sont dans `docs/fiches/` ; l'index ci-dessous est ce que lit l'outil Impeccable. Les règles d'écran qui ne dépendent pas d'un seul composant (mise en page, actions selon l'endroit, vocabulaire et confirmation, quel message pour quoi, formulaires, couleur d'état, listes, navigation) sont dans le skill commun `common-ui-rules`, dossier `.claude/skills/common-ui-rules/references/fiches/` (fiches C-01 à C-08). Une fiche ne change que par un choix de l'utilisateur sur rendus A et B (D734). Les règles du kit qui ne vont dans aucune fiche : `docs/fiches/regles-hors-fiche.md` ; contrôle : `python3 docs/fiches/couverture.py`.
+
+- [Bouton](docs/fiches/K-01-bouton.md) : une action = un style : principale pleine, secondaire en contour gris, ligne plate grise, icône seule avec nom accessible.
+- [État : point, pastille, icône et mot](docs/fiches/K-02-etat.md) : quatre teintes sans vert, point et mot ; pastille ronde seulement pour l'échu et le retard.
+- [Champ](docs/fiches/K-03-champ.md) : libellé au-dessus à 8 px, 24 px entre champs, erreur sous le champ, focus sur la première erreur.
+- [Dialogue et feuille](docs/fiches/K-04-dialogue-et-feuille.md) : verbes en miroir pour confirmer, focus sur le bouton qui garde, jamais deux empilés.
+- [Toast et bandeau](docs/fiches/K-05-toast-et-bandeau.md) : réussite en toast gris de 5 s, « Annuler » par action, info et erreur en bandeau.
+- [Tableau et liste](docs/fiches/K-06-tableau-et-liste.md) : lignes de 48 px, toutes colonnes triables par défaut, cartes sous 768 px.
+- [Carte de contenu](docs/fiches/K-07-carte-de-contenu.md) : cadre fin, sans ombre, couleur du fond, 12 px, marge 24 px, titre 24 px.
+- [Section pliable](docs/fiches/K-08-section-pliable.md) : encadrée, flèche à droite qui tourne d'un quart de tour (manque au kit).
+- [Onglets et contrôle segmenté](docs/fiches/K-09-onglets-et-controle-segmente.md) : onglet dans l'adresse, segmenté sur téléphone jusqu'à cinq.
+- [Menu d'actions ⋮](docs/fiches/K-10-menu-d-actions.md) : une action seule, plusieurs : le menu seulement, « Supprimer » en dernier.
+- [Carte de chiffre](docs/fiches/K-11-carte-de-chiffre.md) : neutre, chiffres tabulaires, une seule carte pleine par écran.
+- [Tête de page](docs/fiches/K-12-tete-de-page.md) : retour en chevron seul, action principale en bas sur téléphone (manque au kit).
+- [États de page](docs/fiches/K-13-etats-de-page.md) : vide avec une action, squelette après 300 ms, erreur avec « Réessayer ».
+- [Lien](docs/fiches/K-14-lien.md) : titre de ligne = le lien, lien de phrase en `primary` souligné.
+- [Icône](docs/fiches/K-15-icone.md) : 16 px en ligne, 24 px en bouton, 40 px en état vide, jamais seule sans nom.
+- [Libellé et valeur](docs/fiches/K-16-libelle-et-valeur.md) : `lc-description-list`, en ligne sur grand écran, empilé sur téléphone.
+- [Étiquette, marque et avatar](docs/fiches/K-17-etiquette-et-marque.md) : étiquette de catégorie grise, avatar photo puis initiales.
+- [Coque d'application](docs/fiches/K-18-coque-d-application.md) : menu, en-tête, barre du bas ; barre d'icônes entre 768 et 1 023 px.
+
 ## Règles d'interface détaillées (relevées le 2026-12-19, rangées le 2026-12-20)
 
-Règles des vidéos de design d'interface qui portent sur un composant ou un jeton du kit et ne contredisent aucun choix écrit, relues une à une contre leur texte d'origine. Chaque ligne donne l'état du code du kit (`fait`, `en partie`, `à coder`, `sans objet` quand le composant n'existe pas encore et qu'aucun écran ne le demande) et sa preuve (chemins sous `packages/angular/` sauf mention). Les règles d'écran communes sont dans le skill `common-ui-rules` (`.claude/skills/common-ui-rules/references/regles-detaillees.md`) ; la place des 468 règles est dans le dépôt syndeo, docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/rangement-2026-12-20.md. « **À trancher** » : la règle contredit un texte ou le code du kit ; l'utilisateur choisit sur deux rendus avant tout changement. Les décisions écrites plus haut priment.
+Règles des vidéos de design d'interface qui portent sur un composant ou un jeton du kit et ne contredisent aucun choix écrit, relues une à une contre leur texte d'origine. Chaque ligne donne l'état du code du kit (`fait`, `en partie`, `à coder`, `sans objet` quand le composant n'existe pas encore et qu'aucun écran ne le demande) et sa preuve (chemins sous `packages/angular/` sauf mention). Chaque règle est portée par une fiche (`docs/fiches/`, section « Règles portées ») ou figure dans `docs/fiches/regles-hors-fiche.md`. Les règles d'écran communes sont dans le skill `common-ui-rules` (`.claude/skills/common-ui-rules/references/regles-detaillees.md`) ; la place des 468 règles est dans le dépôt syndeo, docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/rangement-2026-12-20.md. « **À trancher** » : la règle contredit un texte ou le code du kit ; l'utilisateur choisit sur deux rendus avant tout changement. Les décisions écrites plus haut priment.
 
 #### ESP — Espacement, proximité et grille
 
@@ -411,7 +434,7 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 - **ESP-10** `lc-description-list` : Sur une ligne large, un libellé et sa valeur restent à environ 600 px l'un de l'autre au plus : limiter la largeur de la liste de définitions ou serrer la valeur contre son libellé. *à coder*
 - **ESP-11** `lc-dialog` : Le bouton d'un formulaire est à 16 ou 24 px sous le dernier champ, jamais rejeté dans un coin lointain. *en partie : overlay/src/dialog/dialog.component.css:47 (contenu padding-bottom 16 px) + :56 (actions padding-top 16 px) = 32 px entre la dernière…*
 - **ESP-21** Tous les écarts et les bords tombent sur la grille de 4 px ; le pas courant est 8 (8, 16, 24, 32). Contrôle : superposer la grille, chaque bord tombe sur une ligne. Voir aussi : DESIGN.md kit, Layout (grille d'espacement 0/4/8/16/24/32/48/64 ; `npx lc-tokens spacing`). *fait : tokens/dist/css/lc-tokens.css:88-95 (--lc-ref-space-0…16 : 0, 4, 8, 16, 24, 32, 48, 64) ; tokens/dist/css/theme-default.css:103-111 et…*
-- **ESP-25** `lc-grid` : À chaque point de rupture la grille se reconfigure (12, 6, 4, 1 colonnes) ; elle ne disparaît pas. Voir aussi : DESIGN.md kit, Layout (grille `lc-grid`, colonnes par point de rupture, vérifier à 360, 768 et 1280 px). *fait : layout/src/grid/grid.component.css:13-39 : requêtes de conteneur à 360/768/1024/1280 px, chaque propriété columns/span se reconfigure…*
+- **ESP-25** `lc-grid` : À chaque point de rupture la grille se reconfigure (12, 6, 4, 1 colonnes) ; elle ne disparaît pas. Voir aussi : DESIGN.md kit, Layout (grille `lc-grid`, colonnes par point de rupture, vérifier à 360, 768 et 1 280 px (1 024 px : à confirmer)). *fait : layout/src/grid/grid.component.css:13-39 : requêtes de conteneur à 360/768/1024/1280 px, chaque propriété columns/span se reconfigure…*
 - **ESP-26** `lc-grid` : La gouttière est un choix : 8 px serré et technique, 24 px équilibré, 32 ou 48 px aéré (la vidéo dit 40 px, ramené à l'échelle) ; 16 px par défaut. Voir aussi : DESIGN.md kit, Layout (« Gouttière 16 px ») ; n° 14 des décisions (48 px entre cartes). *fait : layout/src/grid/grid.component.ts:32 : gap = LcSpace (défaut '4' = 16 px, tout cran de l'échelle possible : 8, 24…) ; DESIGN.md kit…*
 - **ESP-28** Deux choses différentes doivent l'être franchement : au moins 10 % d'écart entre deux crans voisins d'une échelle (espacements, rayons, tailles), sinon la différence a l'air d'une erreur. Voir aussi : DESIGN.md kit, Layout (échelle d'espacement) et Shapes (rayons). *fait : échelles du kit : espacements 4/8/16/24/32/48/64 (écart minimal 33 %) ; rayons 4/8/12/16/24 (lc-tokens.css:96-102) ; tailles de texte…*
 - **ESP-29** Deux écarts d'un même écran sont égaux, ou l'un est le double de l'autre : jamais 12 à côté de 14. Exception écrite par le choix n° 16 : 8 px du libellé à son champ, 24 px entre deux champs. *en partie : rôles 8 / 16 / 32 (theme-default.css:199-201) : chaque rôle double le précédent ; l'échelle garde aussi 24 et 48 (rapport 1,5 avec 16 et 32)*
@@ -434,23 +457,23 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 
 - **TYP-03** Texte courant à 16 px au moins ; plus petit seulement pour libellés, légendes et données de tableau (14 px), jamais sous 12 px. Voir aussi : DESIGN.md kit, Typography (Body 1 rem ; règle du plancher : aucun texte sous 12 px, aucun texte d'information sous 14 px). *en partie : tokens/dist/css/base.css:17-23 (body 16 px, interligne 1,5) ; mais angular/data/src/data-table/data-table.component.css:218-221…*
 - **TYP-05** Deux graisses suffisent : normale pour le texte, demi-grasse (600) pour ce qui mène ; pas de graisse fine en légende. **À trancher** : DESIGN.md kit, Typography écrit trois graisses (400, 500 pour les libellés, 600) et le choix n° 20 ajoute 300 en sombre. À départager. *en partie : usage compté dans angular/**/*.css : semibold 54 fois, medium 16, regular 3, bold 3 (+ tokens/dist/css/lc-tokens.css:288,327-328 :…*
-- **TYP-06** Peu de couleurs de texte : le texte principal et un seul gris secondaire (choix n° 21 ; la vidéo en compte trois), et peu de tailles : la couleur classe dans une ligne, la taille entre les blocs. Voir aussi : DESIGN.md kit, Colors (Neutral : encre, atténuée, discrète). *fait : tokens/dist/css/theme-default.css:81-83 : on-surface (#0b0b0b), on-surface-muted (#52514e), on-surface-subtle (#6b6a66) ; trois rôles,…*
+- **TYP-06** Peu de couleurs de texte : le texte principal et un seul gris secondaire (choix n° 21 ; la vidéo en compte trois), et peu de tailles : la couleur classe dans une ligne, la taille entre les blocs. Voir aussi : DESIGN.md kit, Colors (Neutral : encre et encre discrète ; `on-surface-muted` retiré, D737 C). *en partie (le code garde trois rôles) : tokens/dist/css/theme-default.css:81-83 : on-surface (#0b0b0b), on-surface-muted (#52514e), on-surface-subtle (#6b6a66) ; trois rôles,…*
 - **TYP-07** Au-dessus de 24 px, resserrer l'approche d'environ 2 % ; petits libellés en capitales : l'ouvrir d'environ 5 %. *en partie : angular/data/src/kpi-card/kpi-card.component.css:44 + tokens/dist/css/lc-tokens.css:165 : --lc-kpi-card-value-letter-spacing existe mais…*
 - **TYP-08** L'interligne baisse quand la taille monte : environ 1,1 à 1,2 sur les titres, 1,5 sur le texte courant ; jamais la même valeur partout. **À trancher** : DESIGN.md kit, Typography écrit 1,25 pour les titres (Display, Headline, Title), pas 1,1 à 1,2. *en partie : tokens/dist/css/lc-tokens.css:116-118 : tight 1,25 / normal 1,5 / relaxed 1,7 ; titres et valeur de KPI en tight (page.component.css:23,…*
 - **TYP-09** Lignes plus longues, interligne plus grand : vers 75 caractères, passer de 1,4 à 1,6 ; le jeton « relaxed » (1,7) sert aux textes longs. *à coder*
 - **TYP-10** Lignes de 45 à 75 caractères (environ 65) : limiter la largeur du texte (`max-width` en `ch`), pas celle de la page. Voir aussi : DESIGN.md kit, Typography (Body : mesure ≤ 75 ch). *en partie : angular/layout/src/page/page.component.css:51 (description 70ch) ; angular/feedback/src/empty-state/empty-state.component.css:25 et…*
 - **TYP-14** `lc-table / lc-data-table` : Tableaux denses : chiffres tabulaires et police dont les lettres restent distinctes en petite taille (l/I, 0/O). Voir aussi : DESIGN.md kit, Typography (« Chiffres tabulaires dans tableaux, axes et champs numériques »). *en partie : tabulaires sur tout le tableau : angular/data/src/data-table/data-table.component.css:185 et…*
-- **TYP-15** Chiffres tabulaires sur tout nombre en colonne ou mis à jour en direct, pour que la ligne ne bouge pas. Dans un tableau de bord, une petite courbe plutôt qu'un badge de variation. Voir aussi : DESIGN.md kit, Typography (Display : chiffres proportionnels pour le KPI ; tabulaires dans tableaux, axes, champs). **À trancher** : DESIGN.md kit, Typography dit « proportionnels dans les phrases et les KPI » ; le code met déjà le KPI en tabulaire. À départager pour un KPI mis à jour en direct. *en partie : tabulaire : tokens/dist/css/base.css:43-45 (.lc-tabular-nums), data-table.component.css:185, table.component.css:28,…*
+- **TYP-15** Chiffres tabulaires sur tout nombre en colonne ou mis à jour en direct, pour que la ligne ne bouge pas. Dans un tableau de bord, une petite courbe plutôt qu'un badge de variation. Voir aussi : DESIGN.md kit, Typography (tabulaires dans tableaux, axes, champs et KPI). Tranché : D735 q20 (le KPI est tabulaire aussi). *en partie : tabulaire : tokens/dist/css/base.css:43-45 (.lc-tabular-nums), data-table.component.css:185, table.component.css:28,…*
 - **TYP-16** Police à chasse fixe seulement pour les chaînes qu'on copie (identifiant, référence) ; le reste en police normale. Voir aussi : DESIGN.md kit, Typography (monospace pour SHA, chemins, journaux). *fait : angular/feedback/src/error-state/error-state.component.css:47-50 (détails techniques d'une erreur) et…*
 
 #### COU — Couleur, contraste, mode sombre et dégradés
 
 - **COU-06** Une couleur se juge dans son contexte : vérifier chaque jeton de texte et de trait sur tous les fonds où il sera posé, dans chaque thème. Voir aussi : DESIGN.md kit, Vérifier la cohérence, point 8 (contrastes AA dans les deux thèmes). *fait : tokens/src/checks/contrast-pairs.json : 32 paires texte/fond et non-texte contrôlées (surface, surface-raised, conteneurs) ; contrôle…*
 - **COU-09** Icônes et bordures de champ : contraste d'au moins 3:1 ; un champ garde sa bordure, car sans bord il ressemble à du texte. Voir aussi : DESIGN.md kit, Colors (Neutral : filet fort, bordures de contrôles, ≥ 3:1). *fait : bordure de champ = border-strong #898781 : 3,59:1 sur surface-raised, 3,41 sur background, 3,12 sur surface-sunken ; sombre 4,38:1…*
-- **COU-10** `lc-form-field` : Le texte indicatif d'un champ est du texte : contraste de 4,5:1 au moins, en clair comme en sombre. *en partie : placeholder : angular/styles/ui-angular.css:39-42 et forms/src/shared/field-frame.css:107-110 en on-surface-subtle ; clair #6b6a66 sur…*
+- **COU-10** `lc-form-field` : Le texte indicatif d'un champ est du texte : contraste de 4,5:1 au moins, en clair comme en sombre ; sur le verre sombre, `neutral-200` (6,5:1, D737 B). *en partie : placeholder : angular/styles/ui-angular.css:39-42 et forms/src/shared/field-frame.css:107-110 en on-surface-subtle ; clair #6b6a66 sur…*
 - **COU-13** Texte sur image : voile sombre, contraste vérifié sur le point le plus clair de l'image. Exemptés : boutons désactivés et logos. *en partie : aucun composant image + texte (bannière) ; en revanche tokens/theme/check-theme.js:42,79,93-100 calcule le contraste du texte sur chaque…*
 - **COU-14** Mode sombre : presque noir, jamais noir pur, pour laisser de la place aux couches en dessous. Voir aussi : DESIGN.md kit, Colors (Neutral : thème dark, fond #0d0d0d, surface #1a1a19, relevée #232322). *fait : tokens/dist/css/theme-dark.css:78-80 : background neutral-950 #0d0d0d (L* 3,6), surface neutral-900 #1a1a19, raised neutral-850 #232322…*
-- **COU-15** Mode sombre : texte principal à environ 87 % de blanc, secondaire à 60 %, désactivé à 38 %. **À trancher** : Contredit les valeurs écrites du kit : encre sombre #f0efec (≈ 94 %), atténuée #c3c2b7 (≈ 78 %) (DESIGN.md kit, Colors, thème dark). *en partie : texte sombre en gris pleins, pas en opacités : on-surface #f0efec (≈ 94 % de blanc, 16,9:1), atténué #c3c2b7 (≈ 78 %), discret #898781…*
+- **COU-15** Mode sombre : texte principal à environ 87 % de blanc, secondaire à 60 %, désactivé à 38 %. **À trancher** : Contredit les valeurs écrites du kit : encre sombre #f0efec (≈ 94 %), atténuée #c3c2b7 (≈ 78 %) (DESIGN.md kit, Colors, thème dark ; D737 C retire ce gris). *en partie : texte sombre en gris pleins, pas en opacités : on-surface #f0efec (≈ 94 % de blanc, 16,9:1), atténué #c3c2b7 (≈ 78 %), discret #898781…*
 - **COU-16** Sur fond sombre, la couleur de marque est éclaircie et désaturée. Voir aussi : DESIGN.md kit, Colors (Primary : bleu de confiance #1c5cab ; sombre #6da7ec). *fait : primaire sombre blue-300 #6da7ec (OKLCH L 0,717, C 0,118) contre clair #1c5cab (L 0,48, C 0,142) : plus clair, moins chromatique ;…*
 - **COU-21** Pas de dégradé décoratif (en-tête, bouton, remplissage de courbe) : un seul accent, en aplat. Voir aussi : DESIGN.md kit, Elevation & Depth (règle du plat au repos : aucun dégradé, sauf thème qui déclare une matière) et Do's and Don'ts. *en partie : plat par défaut : aucun dégradé dans theme-default/dark ; mais le kit prévoit des crochets*
 - **COU-22** Dégradé entre deux teintes éloignées : le calculer en OKLCH (`linear-gradient(in oklch, …)`) avec un arrêt au milieu choisi à la main ; deux teintes voisines se mélangent bien seules. *à coder*
@@ -516,8 +539,8 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 - **SAI-12** `lc-number-input, lc-date-input` : Le masque est pour l'œil, la valeur pour le code : afficher formaté, stocker brut. *fait : ui-kit forms/src/numeric/number-input.component.ts:80 ; maquette banque/accounts-section.component.ts:87 (normalizeIban) et html:29…*
 - **SAI-14** `lc-form-field` : Styler l'erreur avec :user-invalid (après interaction seulement) et l'état d'une carte avec :has(:checked) : l'état vient du navigateur, pas d'un drapeau JavaScript. *en partie : ui-kit forms/src/form-field/form-field.component.ts:78-93 (touched()+invalid()) ; choice-card.component.css:51,59,116 (:has(:checked) fait)*
 - **SAI-15** `lc-form-field` : Une erreur de champ tient en trois signes ensemble : couleur, icône, message dessous. Voir aussi : ui-kit/DESIGN.md, Champs (« aide et erreur dessous avec icône »). *fait : ui-kit forms/src/form-field/form-field.component.ts:34-38 ; form-field.component.css:51-65*
-- **SAI-16** `lc-form-field` : Un champ juste le dit dans le champ (coche verte avec le texte), pas par un toast. *à coder*
-- **SAI-18** `lc-form-field, lcRevealFirstError` : À l'envoi d'un formulaire invalide, un résumé en haut liste les champs en erreur, chacun avec un lien vers son champ. **À trancher** : CTL-02 et common-ui-rules n° 81 : au clic, le focus va au premier champ en erreur ; un résumé en haut prend normalement le focus. Les deux ne se cumulent pas sans choix. *à coder*
+- **SAI-16** `lc-form-field` : Un champ juste le dit dans le champ (coche grise avec le texte, pas de vert : D581, D736 q12), pas par un toast. *à coder*
+- **SAI-18** `lc-form-field, lcRevealFirstError` : À l'envoi d'un formulaire invalide, le focus va au premier champ en erreur, message sous le champ ; pas de résumé en haut (tranché : D735 q24, remplace la règle de la vidéo). *à coder*
 - **SAI-21** `lc-password-input` : À la création d'un mot de passe, la liste des exigences est visible pendant la frappe, chacune cochée en direct ; jamais des règles révélées après l'envoi. *à coder*
 - **SAI-22** `lc-password-input, lc-progress-bar` : La jauge de force d'un mot de passe encourage (« presque ») plutôt qu'une barre rouge « faible ». *à coder*
 - **SAI-23** `lc-password-input` : Un bouton œil affiche le mot de passe ; le collage n'est jamais bloqué (gestionnaires de mots de passe). *fait : ui-kit forms/src/password-input/password-input.component.ts:52-56 ; spec :57,:78*
@@ -526,7 +549,7 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 - **SAI-26** `lc-otp-input (à créer)` : Un chiffre tapé passe à la case suivante ; retour arrière sur une case vide revient à la précédente. *à coder*
 - **SAI-27** `lc-otp-input (à créer)` : Un code à cases est une seule valeur répartie sur ses cases, pas six champs à état séparé. *à coder*
 - **SAI-28** `lc-otp-input (à créer)` : « Renvoyer le code » reste inactif derrière un compte à rebours de 30 s. *à coder*
-- **SAI-29** `lc-otp-input (à créer)` : Code faux : secousse (650 ms, n° 41 ; avec mouvement réduit, fondu de 200 ms sans glissement, n° 43), cases vidées, focus sur la première ; code juste : cases verrouillées en vert. Jamais d'échec silencieux. *à coder*
+- **SAI-29** `lc-otp-input (à créer)` : Code faux : secousse (650 ms, n° 41 ; avec mouvement réduit, fondu de 200 ms sans glissement, n° 43), cases vidées, focus sur la première ; code juste : cases verrouillées, coche grise (à confirmer : extension de D581 au composant de code). Jamais d'échec silencieux. *à coder*
 - **SAI-36** `lc-message-composer` : La zone de message grandit vers le haut jusqu'à 5 lignes puis défile, barre d'outils en place ; Entrée envoie sur ordinateur (n° 76), Maj + Entrée va à la ligne ; les pièces jointes s'affichent en aperçu au-dessus du texte. Voir aussi : common-ui-rules/SKILL.md, Recherche et saisie (n° 76, ligne d'aide « Entrée pour envoyer », ordinateur seulement) ; DESIGN.md, Décisions du 2026-12-20, n° 35 (bouton d'envoi éteint tant qu'il n'y a rien à envoyer). *en partie : ui-kit forms/src/message-composer/message-composer.component.ts:205 (maxRows 7), :386-400, :430-434,503-507, :95-124*
 - **SAI-37** `lc-message-composer` : Un fichier déposé dans la zone de message s'ajoute sur place, sans fenêtre. *fait : ui-kit forms/src/message-composer/message-composer.component.ts:86-92,162 ; maquette tickets/detail/composer-files.ts:5-20*
 
@@ -587,9 +610,9 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 #### DON — Données : tableaux, graphiques, tableaux de bord, agenda, arborescence
 
 - **DON-01** `lc-table, lc-data-table` : Tableau : filets horizontaux seulement, pas de filets verticaux ni de lignes zébrées ; la ligne survolée est éclairée. Zébrage seulement pour des lignes très larges. Voir aussi : syndeo/DESIGN.md, Components « Tableaux et listes » (filets très légers entre lignes ; tableau à plat dans une carte). *fait : table.component.css:59 ; data-table.component.css:218-219 (border-block seulement) ; aucun nth-child even/odd*
-- **DON-04** `lc-table, lc-tree-table` : La densité (lignes serrées) vaut pour les tableaux et les listes, jamais pour les formulaires : aucun réglage de densité sur les champs. Voir aussi : ui-kit/DESIGN.md, n° 52 (trois densités de tableau) ; syndeo/DESIGN.md, Layout (listes de travail serrées). *en partie : CATALOGUE.md:52,54 (density sur les tableaux seulement) ; densité du constructeur de thème décale tout l'espacement*
-- **DON-05** `lc-table (réglage de densité)` : Le choix de densité est gardé par utilisateur et par vue. *à coder*
-- **DON-06** `lc-table` : Densité par défaut selon le pointeur : confortable (56 px) au doigt, compacte à la souris. Voir aussi : ui-kit/DESIGN.md, n° 52 (trois densités : 56, 48, 40 px). *à coder*
+- **DON-04** `lc-table, lc-tree-table` : La densité (lignes serrées) vaut pour les tableaux et les listes, jamais pour les formulaires : aucun réglage de densité sur les champs. Voir aussi : ui-kit/DESIGN.md, n° 52 (remplacé par D736 q4 : une seule hauteur, 48 px) ; syndeo/DESIGN.md, Layout (listes de travail serrées). *en partie : CATALOGUE.md:52,54 (density sur les tableaux seulement) ; densité du constructeur de thème décale tout l'espacement*
+- **DON-05** `lc-table (réglage de densité)` : Le choix de densité est gardé par utilisateur et par vue. **Sans objet** depuis D736 q4 (une seule hauteur de ligne). *à coder*
+- **DON-06** `lc-table` : Densité par défaut selon le pointeur : confortable (56 px) au doigt, compacte à la souris. **Sans objet** : D736 q4 impose une seule hauteur, 48 px (n° 52 remplacé). *à coder*
 - **DON-07** `lc-data-table, lc-table` : Au défilement, la première colonne et l'en-tête restent figés : on ne perd jamais le nom de la ligne. *en partie : table.component.css:81-107 (première colonne collante ; en-tête collant avec stickyHeader, défaut false) ; maquette : aucun stickyHeader*
 - **DON-08** `FormatService (cellule de tableau)` : Une cellule vide affiche un tiret « — » : une valeur manquante, un zéro et un chargement ne se confondent pas. Zéro s'écrit « 0 » ; le chargement est un squelette. *fait : core/format.service.ts:6,25,36,74 (EMPTY_VALUE) ; core/data-state.ts:5-7*
 - **DON-12** `lc-table` : Dans un tableau, les chiffres sont alignés à droite et le texte à gauche, dans toutes les colonnes, en-tête compris. Voir aussi : syndeo/DESIGN.md, Components « Tableaux et listes » (Montants alignés à droite). *fait : table-model.ts:79-82 (money, percent, number, integer : end) ; table.component.ts:62*
@@ -617,13 +640,13 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 
 - **MSG-06** `lc-toast-outlet` : Quand le même message arrive deux fois, mettre à jour le toast existant avec un compteur au lieu d'en empiler un second. *à coder*
 - **MSG-07** `lc-toast-outlet` : Un toast est toujours refermable : bouton de fermeture, glissement sur téléphone, pause au survol ; sinon c'est un dialogue. *en partie : kit toast-outlet.component.ts:31-33 (bouton), :21-22 (pause survol et focus) ; aucun glissement*
-- **MSG-08** `lc-toast-outlet` : Chaque type de toast a une icône et un liseré de couleur à gauche : une teinte de fond seule ne suffit pas. *fait : kit toast-outlet.component.ts:21, status-icons.ts:7-14, toast-outlet.component.css:33,46-56 (liseré de 4 px)*
+- **MSG-08** `lc-toast-outlet` : Chaque type de toast a une icône et un liseré de couleur à gauche : une teinte de fond seule ne suffit pas. Réussite : coche grise, liseré neutre (D736 q12). *fait : kit toast-outlet.component.ts:21, status-icons.ts:7-14, toast-outlet.component.css:33,46-56 (liseré de 4 px)*
 - **MSG-09** `lc-error-state` : Typer l'erreur (saisie, réseau, serveur, droits) : chaque type a sa forme et son texte ; pas un dialogue « 500 » pour une faute de frappe. *en partie : kit error-state.component.ts:11-40 (un seul état générique) ; form-field.component.ts:35-59 (saisie sous le champ) ; aucun type réseau,…*
 - **MSG-13** `lc-nav-item / lc-app-tabbar` : Un compteur de pastille plafonne à « 99+ » : la forme reste stable. Sur une icône de la barre d'onglets, la pastille est fixée au coin et l'icône ne bouge pas. Vaut pour la barre d'onglets du téléphone ; le compteur du menu reste un texte muet (n° 47, 82). *à coder*
 
 #### ACT — Actions : annuler, danger, sélection, édition et glissement
 
-- **ACT-06** `lc-confirm-dialog` : Le bouton destructeur n'est jamais à la place du bouton de confirmation habituel : la mémoire du geste clique à l'aveugle. Voir aussi : DESIGN.md, Actions et icônes, règle 2 « Jamais l'action principale » (pour le déclencheur seulement). **À trancher** : DESIGN.md, Components / Dialogues et règle 3 : « Annuler à gauche, confirmation (error si destructif) à droite », c'est la place du bouton principal ; et n° 70 (boutons en miroir) à accorder. *en partie : kit confirm-dialog.component.ts:15-16 (Annuler à gauche, confirmation destructive en error à droite, à la place du bouton principal) ;…*
+- **ACT-06** `lc-confirm-dialog` : Le bouton destructeur n'est jamais à la place du bouton de confirmation habituel : la mémoire du geste clique à l'aveugle. Voir aussi : DESIGN.md, Actions et icônes, règle 2 « Jamais l'action principale » (pour le déclencheur seulement). **À trancher** : DESIGN.md, Components / Dialogues et règle 3 : « Annuler à gauche, confirmation (error si destructif) à droite », c'est la place du bouton principal ; et n° 70 (boutons en miroir) à accorder. D735 q14 tranche les verbes en miroir et le focus sur le bouton qui garde ; reste à trancher la place du bouton destructeur. *en partie : kit confirm-dialog.component.ts:15-16 (Annuler à gauche, confirmation destructive en error à droite, à la place du bouton principal) ;…*
 - **ACT-07** `lc-button` : Le rouge est un budget : seulement pour la destruction ; un bouton « Se déconnecter » en rouge banalise « Supprimer ». Voir aussi : DESIGN.md, Colors, La règle du rouge (dont l'exception du menu, n° 97) ; Do's and Don'ts (« error uniquement sur le bouton de confirmation »). *en partie : kit confirm-dialog.component.ts:16, button.component.ts:42,61 (error accepté sur n'importe quel bouton, aucun garde-fou) ; maquette :…*
 - **ACT-09** `lc-table` : « Tout sélectionner » prend les lignes visibles et dit leur nombre ; un second geste propose « Sélectionner les 247 » (nombre mis à jour avec le filtre). *en partie : kit data/src/table/table.component.ts:55-57,255,276-285 (case d'en-tête = toutes les lignes) ; :189-191 selectAllHint ; :193 annonce…*
 - **ACT-10** `lc-table` : Maj + clic sélectionne une plage de lignes. *à coder*
@@ -657,16 +680,17 @@ Règles des vidéos de design d'interface qui portent sur un composant ou un jet
 
 ## Vérifier la cohérence
 
-La revue de conformité d'une application (`/impeccable critique`, `audit`) contrôle, écran rendu à 360 et 1280 px, par rapport à ce fichier :
+La revue de conformité d'une application (`/impeccable critique`, `audit`) contrôle, écran rendu à 360, 768 et 1 280 px (1 024 px : à confirmer), par rapport à ce fichier :
 
 1. **Icône** : chaque action du tableau utilise l'icône du registre indiquée, jamais un SVG ou une icône d'un autre jeu ; une même icône ne désigne pas deux actions sans texte.
 2. **Style et taille** : `fillMode`, `themeColor` et `size` conformes ; une seule action `solid` par zone ; `error` seulement sur la confirmation d'une action à fort impact.
-3. **Destructif, selon l'impact** : chaque action à fort impact (voir les deux listes) ouvre le dialogue de confirmation (règles 1 à 7) ; test au clavier : le focus initial est sur « Annuler ». Une suppression de ligne de saisie à faible impact s'exécute **sans** fenêtre, est annoncée et rend le focus à la ligne voisine : une confirmation y est un écart, comme son absence sur une action à fort impact.
+3. **Destructif, selon l'impact** : chaque action à fort impact (voir les deux listes) ouvre le dialogue de confirmation (règles 1 à 7) ; test au clavier : le focus initial est sur le bouton qui garde (« Annuler » si les verbes ne sont pas en miroir). Une suppression de ligne de saisie à faible impact s'exécute **sans** fenêtre, est annoncée et rend le focus à la ligne voisine : une confirmation y est un écart, comme son absence sur une action à fort impact.
 4. **Nom accessible** : tout `iconOnly` a un `aria-label` verbe + objet ; le nom contient le texte visible ; aucun avertissement `[lcButton]` ni `[lc-icon]` en console.
 5. **Libellés** : un verbe par action (voir le tableau), tous en français courant ; pas de libellé réécrit pour un texte du kit.
 6. **Placement** : actions de ligne dans `lcCardActions`, actions de page dans `lcPageActions`, Annuler à gauche, Supprimer en dernier ; réessayer via `lc-error-state`.
 7. **Pas de doublon** : aucun composant d'application qui refait un composant du kit (dépliant, état d'erreur, confirmation) ; les écarts répétés ≥ 3 fois se proposent au kit.
 8. **Tokens** : aucune couleur, taille ou durée en dur ; contrastes AA dans les deux thèmes.
+9. **Fiches** : chaque élément posé suit sa fiche (`docs/fiches/`).
 
 ## Écarts constatés au 2026-11-14 (annexe temporaire)
 

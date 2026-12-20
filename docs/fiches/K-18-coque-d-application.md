@@ -1,0 +1,50 @@
+# K-18 · Coque d'application : menu, en-tête, barre du bas, tiroir        Classe : D    Statut : en vigueur ; n° 63 pas codé
+
+**Rôle** : naviguer entre les rubriques.
+
+**Composants du kit** : `lc-app-shell` (`navMode`, `navOpen`, `navCollapsed`, `navLabel`, `navSticky` : `layout/src/app-shell/app-shell.component.ts:129`), emplacements `[lcShellHeader]` et `[lcShellNav]` ; `lc-nav-list`, `lc-nav-group` (`label`, `collapsible`, `expanded`), `a[lcNavItem]` (`icon`, `badge`, `primary`, `tabLabel`, `subItems`) ; `lc-app-tabbar` (4 rubriques au plus, `LC_TABBAR_MAX_TABS`) ; `lc-shell-search`.
+
+**Une seule façon** (choix du kit : n° 63, 82, 95, 96 ; n° 23, 47, 91 à 94 sont des choix d'application, cités en exemple et non comptés)
+- En-tête : fond neutre, ombre `shadow-1`, sans filet ; marque, recherche, profil.
+- Entrée de menu : 44 px, pastille `primary-container`, coins 8 px ; libellé sur **une ligne**, coupé par « … ».
+- Compteur d'entrée : texte muet ; rouge seulement pour ce qui demande une décision ; un point quand le menu est replié (n° 82).
+- Recherche : Ctrl K (⌘ K) ouvre la recherche (n° 96).
+- Le tiroir reprend les mêmes groupes, un niveau par groupe.
+
+**Selon l'endroit** ([C-01](../../.claude/skills/common-ui-rules/references/fiches/C-01-mise-en-page.md), [C-08](../../.claude/skills/common-ui-rules/references/fiches/C-08-navigation.md))
+
+| Endroit | Représentation |
+|---|---|
+| 1 024 px et plus | menu latéral 16 rem, réductible à 4,5 rem (DESIGN.md, Layout) |
+| 768 à 1 023 px | **barre d'icônes toujours visible, pas de tiroir** (n° 63) |
+| Téléphone (moins de 768 px) | barre du bas : 3 rubriques et « Plus » (menu complet en tiroir), libellés de 12 px au moins (n° 95 ; le nombre de rubriques est un choix d'application, n° 93) |
+| Dialogue, feuille | sans objet |
+| Formulaire de parcours | barre du bas cachée seulement pendant la saisie (`lcTabbar: 'hidden'`) (D735 q18) |
+
+**États** : entrée active · survol · focus à l'intérieur · replié · tiroir ouvert (focus piégé, Échap ferme) ; mouvement du tiroir 280 ms à l'ouverture, 200 ms à la fermeture (n° 40).
+
+**Interdit** : arbre dans le menu ; libellé sur deux lignes ; tiroir entre 768 et 1 023 px ; « Plus » vide.
+
+**Source** : choix n° 40, 63, 82, 95, 96 de l'utilisateur (2026-12-20) ; exemples d'application non comptés : n° 23, 47, 91 à 94. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+
+**Image cible** : à produire.
+
+**Textes** : « Plus » ; libellés d'un ou deux mots.
+
+## Règles portées
+
+Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
+
+- **NAV-11** : Le champ de recherche affiche son raccourci à droite (Ctrl K, ⌘K sur Mac, choix n° 96 ; ou /) et le raccourci marche depuis toute la page.
+- **NAV-15** : Sur téléphone, la recherche s'ouvre en feuille plein écran : une seule tâche à la fois.
+- **NAV-18** : Avant la frappe, la recherche propose les recherches récentes : la plupart des recherches commencent par un appui.
+- **MSG-13** : Un compteur de pastille plafonne à « 99+ » : la forme reste stable. Sur une icône de la barre d'onglets, la pastille est fixée au coin et l'icône ne bouge pas.
+- **ACC-05** : Le premier élément de la page est un lien « Aller au contenu », invisible tant qu'il n'a pas le focus.
+- **MOB-03** : La barre fixe du bas est décalée de la zone sûre de l'écran (encoche, barre d'accueil) et laisse de la place sous le contenu pour la dernière ligne. La page déclare viewport-fit=cover, sinon la zone sûre reste à 0.
+- **n° 40** : Durée d'un déplacement : le menu qui glisse : 280 ms à l'ouverture, 200 ms à la fermeture
+- **n° 63** : Navigation entre 768 et 1023 px (tablette) : Barre d'icônes toujours visible
+- **n° 82** : Le nombre de demandes à côté d'une entrée du menu : Texte muet, un point quand le menu est replié
+- **n° 95** : Plus petit texte : le libellé de la barre du bas : 12 px au minimum
+- **n° 96** : Raccourci Ctrl K de la recherche : Recherche et palette ouvertes par Ctrl K
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

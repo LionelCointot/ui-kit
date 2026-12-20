@@ -1,0 +1,42 @@
+# K-12 · Tête de page        Classe : D    Statut : en vigueur ; pied d'action du téléphone et icône avec mot manquent
+
+**Rôle** : dire où on est, permettre de revenir, porter l'action principale.
+
+**Composants du kit** : `lc-page` (`title` requis, `description`, `[lcPageActions]`, `[lcPageToolbar]` : `layout/src/page/page.component.ts:31-32`) ; ou barre de page `ng-template[lcPageHeader]` avec `lcPageHeaderTitle`, `lcPageHeaderSubtitle`, `lcPageHeaderActions` ; volet `lcPageAside`.
+
+**Une seule façon**
+- Titre de page 24 px (n° 18), un seul `h1`. L'état sous le titre (`lcPageHeaderSubtitle`).
+- **Retour : un chevron seul** (`chevron-left`) à gauche du titre, sans mot (D736 q17), nom accessible « Retour à <parent> » ; pas de fil d'Ariane.
+- Marge de page 48 px sur grand écran (n° 12) ; largeur maximale 1 280 px, 40 rem pour un formulaire seul (D736 q3).
+- **Pied d'action du téléphone** : **manque au kit** : zone collée en bas, au-dessus de la barre du bas, qui respecte la zone sûre (`env(safe-area-inset-bottom)`) et porte l'action principale `solid` pleine largeur (et le total, pour un pied collant) ; la page réserve la place.
+
+**Selon l'endroit** ([C-02](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), [C-08](../../.claude/skills/common-ui-rules/references/fiches/C-08-navigation.md))
+
+| Endroit | Représentation |
+|---|---|
+| Grand écran | retour, titre, état ; à droite : action principale `solid`, autres actions en icône avec le mot dessous, sans cadre |
+| Téléphone | retour et titre en haut ; **rien** en haut à droite ; action principale en bas (n° 67) ; Modifier, Supprimer, ⋮ : icône avec le mot dessous |
+| Ligne de tableau, carte de liste | sans objet |
+| Dialogue, feuille | titre du dialogue (`lc-dialog`) ; pas de retour sauf feuille remplacée (n° 65) (à confirmer) |
+| Formulaire | titre ; pied : « Annuler » à gauche, action principale à droite (à confirmer) |
+
+**États** : titre trop long : coupé par « … » qui défile (n° 55) ; sur téléphone, au défilement, le titre remplace le contenu d'en-tête ; chargement : titre affiché, contenu en squelette.
+
+**Interdit** : « + » seul en haut sur téléphone ; mot sous le chevron de retour ; deux actions `solid` ; action de page posée dans le contenu.
+
+**Source** : choix n° 12, 18, 55, 67 de l'utilisateur (2026-12-20) ; D586, D736 q3, q17 ; D737 E. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+
+**Image cible** : à produire.
+
+**Textes** : titre = nom de la page ; retour = nom de la page parente.
+
+## Règles portées
+
+Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
+
+- **ESP-04** : Toutes les pages d'une même largeur d'écran commencent à la même marge : même marge de page en haut, sur les côtés et en bas, quelle que soit la page (liste ou fiche).
+- **NAV-07** : Sous un en-tête collant, décaler les cibles d'ancre de sa hauteur (scroll-margin-top ou scroll-padding-top) : le lien ou scrollIntoView ne doit jamais placer la cible sous l'en-tête.
+- **n° 12** : Marges de page : 48 px tout autour sur grand écran
+- **n° 18** : Taille du titre de la barre de page : Titre de barre de 24 px
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

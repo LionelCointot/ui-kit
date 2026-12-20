@@ -1,0 +1,28 @@
+# Fiches d'éléments du kit
+
+Une fiche par élément du kit, une seule façon par rôle, avec le tableau « Selon l'endroit » (tête de page sur grand écran et sur téléphone, ligne de tableau, carte de liste sur téléphone, dialogue ou feuille, formulaire) et les règles qu'elle porte (« Règles portées »). Les règles valent pour tout projet qui consomme le kit. Une fiche ne change que par un choix de l'utilisateur sur rendus A et B (D734, décision de l'utilisateur consignée dans le projet Syndeo).
+
+| Fiche | Règle en une phrase |
+|---|---|
+| [K-01 bouton](K-01-bouton.md) | principale pleine, secondaire en contour gris, ligne plate grise ; icône seule avec nom accessible |
+| [K-02 état](K-02-etat.md) | quatre teintes sans vert, point et mot ; pastille ronde seulement pour l'échu et le retard |
+| [K-03 champ](K-03-champ.md) | libellé au-dessus à 8 px, erreur sous le champ, focus sur la première erreur |
+| [K-04 dialogue et feuille](K-04-dialogue-et-feuille.md) | verbes en miroir pour confirmer, focus sur le bouton qui garde |
+| [K-05 toast et bandeau](K-05-toast-et-bandeau.md) | réussite en toast gris, « Annuler » par action, information et erreur en bandeau |
+| [K-06 tableau et liste](K-06-tableau-et-liste.md) | lignes de 48 px, colonnes triables par défaut, cartes sur téléphone |
+| [K-07 carte de contenu](K-07-carte-de-contenu.md) | cadre fin sans ombre, couleur du fond, titre de 24 px |
+| [K-08 section pliable](K-08-section-pliable.md) | encadrée, flèche à droite en quart de tour (manque au kit) |
+| [K-09 onglets et contrôle segmenté](K-09-onglets-et-controle-segmente.md) | onglet dans l'adresse ; segmenté sur téléphone |
+| [K-10 menu d'actions](K-10-menu-d-actions.md) | une action seule, plusieurs : le menu ⋮ seulement |
+| [K-11 carte de chiffre](K-11-carte-de-chiffre.md) | neutre, tabulaire, une seule carte pleine |
+| [K-12 tête de page](K-12-tete-de-page.md) | retour en chevron seul, action principale en bas sur téléphone (manque au kit) |
+| [K-13 états de page](K-13-etats-de-page.md) | vide avec une action, squelette après 300 ms, erreur avec « Réessayer » |
+| [K-14 lien](K-14-lien.md) | titre de ligne = le lien ; lien de phrase souligné |
+| [K-15 icône](K-15-icone.md) | 16, 24 ou 40 px selon le contexte, jamais seule sans nom |
+| [K-16 libellé et valeur](K-16-libelle-et-valeur.md) | `lc-description-list`, en ligne ou empilé selon la largeur |
+| [K-17 étiquette et marque](K-17-etiquette-et-marque.md) | étiquette de catégorie grise ; avatar photo puis initiales |
+| [K-18 coque d'application](K-18-coque-d-application.md) | menu, en-tête, barre du bas ; barre d'icônes de 768 à 1 023 px |
+
+Hors fiche : [regles-hors-fiche.md](regles-hors-fiche.md) (règles transversales ou de composants sans fiche). Contrôle : `python3 docs/fiches/couverture.py` (aucune règle du kit ni aucun choix rangé dans le kit ne doit manquer).
+
+Autres dossiers : règles d'écran communes dans le skill `common-ui-rules` (`.claude/skills/common-ui-rules/references/fiches/`, fiches C-01 à C-08) ; assemblages propres à une application dans le dépôt de l'application.

@@ -1,0 +1,61 @@
+# K-01 · Bouton (`button[lcButton]`, `a[lcButton]`)        Classe : D    Statut : en vigueur (une partie du code reste à aligner)
+
+**Rôle** : faire une action ou aller ailleurs. Une seule façon par intention : principale, secondaire, de ligne, icône seule, destructive.
+
+**Composant du kit** : `LcButtonComponent` (`packages/angular/src/lib/button/button.component.ts:42-55`). Entrées : `themeColor`, `fillMode` (`solid` | `outline` | `flat`), `size`, `rounded`, `loading`, `iconOnly`, `fullWidth`, `pressed`.
+
+| Intention | Réglage | Source |
+|---|---|---|
+| Action principale (une par zone) | `solid`, `themeColor="primary"`, `size="medium"` (44 px) | DESIGN.md « Boutons » ; D736 q7 |
+| Secondaire visible (Annuler, Exporter, Ajouter sous une liste de saisie…) | `outline`, `themeColor="neutral"` : contour gris, un seul bleu à l'écran, celui de l'action principale | D736 q7, q8 |
+| Action de ligne, tertiaire | `flat`, `themeColor="neutral"`, `size="small"` (zone cliquable gardée à 44 px) | DESIGN.md « Boutons » |
+| Déclencheur d'une action destructive | `outline` ou `flat`, `neutral` ; jamais `error` | n° 97 ; R-86 |
+| Confirmation d'une action destructive | `solid`, `themeColor="error"`, seulement dans le dialogue | DESIGN.md « La règle du rouge » |
+| Icône seule | `iconOnly` + `aria-label` obligatoire (verbe + objet) ; `lcTooltip` du même texte | DESIGN.md « Noms accessibles » |
+| Icône avec le mot dessous, sans cadre (Modifier, Supprimer, ⋮ « Plus » en tête de page) | **manque au kit** : bouton `flat` `neutral` dont l'icône est au-dessus du libellé, cible de 44 px, même nom accessible que le texte visible | D737 E |
+
+Plus de `size="large"` ni de `themeColor="warning"` (D736 q7). Les deux existent encore dans le type (`core/types.ts:2,4`).
+
+**Selon l'endroit** (règle d'écran : [C-02 actions selon l'endroit](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md))
+
+| Endroit | Représentation |
+|---|---|
+| Tête de page, grand écran | action principale : `solid` à droite du titre ; autres actions : icône avec le mot dessous (manque au kit) ; retour : K-12 |
+| Tête de page, téléphone | action principale : `solid`, `fullWidth`, en bas (pied d'action : manque au kit, voir K-12) ; Modifier, Supprimer, ⋮ : icône avec le mot dessous |
+| Ligne de tableau | icône seule `flat` `neutral` `small`, info-bulle au survol, nom accessible « action + objet » ; plusieurs actions : le menu ⋮ seulement (K-10) |
+| Carte de liste, téléphone | ⋮ seul (K-10) ; une action unique garde son mot, petit bouton `flat` `neutral` `small` |
+| Dialogue, feuille | `outline` `neutral` à gauche, `solid` à droite ; confirmation : K-04 |
+| Formulaire | « Retour » `outline` `neutral` + `chevron-left` à gauche, « Continuer » `solid` + `chevron-right` à droite (étape) ; « Annuler » `outline` `neutral` |
+
+**États** : survol 8 % et appui 12 % de la couleur du texte ; focus : anneau de 2 px décalé de 2 px, au clavier seulement ; `loading` = `aria-busy`, clics ignorés, largeur conservée ; désactivé 38 % d'opacité, mais bouton **focalisable** avec `aria-disabled="true"` (`button.component.ts:70`) et la raison dans l'info-bulle (n° 74). Sur téléphone, la raison s'écrit près du bouton.
+
+**Interdit** : deux `solid` dans la même zone ; `error` hors confirmation ; un bouton icône sans nom accessible ; « + » seul en haut de page sur téléphone (n° 67) ; un bouton grisé sans raison lisible.
+
+**Source** : DESIGN.md du kit « Boutons », « Actions et icônes » ; D736 q7 et q8 ; D737 E ; n° 29, 67, 74, 97. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+
+**Image cible** : à produire.
+
+**Textes** : verbe à l'infinitif, sans point, un seul verbe par action (voir [C-03](../../.claude/skills/common-ui-rules/references/fiches/C-03-vocabulaire-et-confirmation.md)).
+
+
+## Règles portées
+
+Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
+
+- **ESP-03** : Dans un bouton ou une pastille, la marge de côté vaut 1,5 à 2 fois la marge du haut (les lignes de texte portent déjà de l'air).
+- **FRM-25** : Le texte d'un bouton paraît bas : le centrer sur les capitales avec `text-box: trim-both cap alphabetic` là où c'est pris en charge, sinon le remonter d'environ 2 px.
+- **CTL-03** : Dès l'appui, le bouton passe en « en cours » (une intention, une requête ; garde aussi dans le code et clé d'idempotence côté serveur) : largeur gardée, indicateur à la place du libellé, second clic ignoré, focus conservé, aria-busy. « Désactivé » et « en cours » sont deux états distincts.
+- **CTL-04** : À la réussite, l'indicateur du bouton devient une coche un instant avant la suite ; à l'échec, le bouton revient à l'état initial et affiche la raison. Le bouton se réactive à la réponse réelle, jamais sur une minuterie.
+- **CTL-05** : Chaque bouton d'un dialogue, croix de fermeture comprise, répond au survol (8 %) et à l'appui (12 %).
+- **CTL-43** : Une info-bulle est reliée à ce qu'elle explique par une flèche.
+- **ACT-07** : Le rouge est un budget : seulement pour la destruction ; un bouton « Se déconnecter » en rouge banalise « Supprimer ».
+- **MOB-01** : Au doigt, la zone d'appui fait 44 px de haut au moins (bouton, ligne, déclencheur), même si l'élément paraît plus petit. À la souris, la mise en page dense reste. Tester le pointeur (hover: hover, pointer: coarse), pas la largeur de l'écran ni le type d'appareil : une tablette avec souris garde le survol.
+- **ACC-07** : Un bouton Copier annonce « Copié » dans une zone aria-live (role="status") : un changement d'icône seul est muet pour un lecteur d'écran.
+- **ECR-57** : Le bouton « Copier » change son icône en coche à l'instant de la copie, pendant 2 s, puis la rend ; l'annonce vocale dit « Copié ».
+- **ECR-58** : « Copier » écrit la valeur brute dans le presse-papiers, pas le texte mis en forme (retours à la ligne, caractères invisibles).
+- **ECR-59** : Si l'API du presse-papiers échoue (origine non sécurisée), prévois un repli (sélectionner le texte) et un message : un bouton silencieux ment.
+- **n° 26** : Info-bulle : le délai avant qu'elle apparaisse : Apparaît après 300 ms
+- **n° 69** : Supprimer en maintenant le bouton appuyé : Maintenir 300 ms pour retirer
+- **n° 99** : Cibles tactiles de la croix des messages et des jours du calendrier : 44 px partout
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

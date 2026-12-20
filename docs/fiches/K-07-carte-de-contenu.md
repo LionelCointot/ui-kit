@@ -1,0 +1,53 @@
+# K-07 · Carte de contenu        Classe : D    Statut : en vigueur dans les choix ; le code du kit est en retard
+
+**Rôle** : regrouper des informations qui vont ensemble.
+
+**Composants du kit** : `lc-card` (`elevation` 0 | 1 | 2, `padding`, `collapsible`, `expanded` : `layout/src/card/card.component.ts:48-51`), `lc-card-header` (`title`, `subtitle`, `headingLevel`, `[lcCardActions]`), `a[lcCardLink]`, `lc-card-stack`, `lc-choice-card` (`title`, `description`, `icon`, `layout`).
+
+**Une seule façon** (n° 2, 15, 17, 21, 86, 87 ; D735 q13)
+- Cadre fin, **sans ombre** (`elevation="0"`), de la **couleur du fond de page**, coins `radius-lg` (12 px ; le thème dit sa valeur), marge intérieure 24 px (`space-6`, jamais 16).
+- **Titre de carte : 24 px**.
+- Écart entre cartes : 48 px au bureau (n° 14). L'ombre reste aux couches.
+- Carte entière cliquable (`lcCardLink`) : monte de 4 px au survol (n° 11) ; aucun autre élément cliquable dedans.
+- Carte de choix : même cadre ; choisie = cadre d'accent (n° 3, D735 q22).
+- Pliable : K-08. Chiffre : K-11. Un bloc qui a un sens métier est un assemblage de l'application (D599).
+
+**Selon l'endroit**
+
+| Endroit | Représentation |
+|---|---|
+| Tête de page, grand écran et téléphone | pas de carte autour de la tête (à confirmer) |
+| Ligne de tableau | une ligne n'est pas une carte (à confirmer) |
+| Carte de liste, téléphone | une carte par ligne (K-06), même cadre |
+| Dialogue, feuille | pas de carte dans un dialogue (à confirmer) |
+| Formulaire | une carte par groupe de champs ; écart entre cartes sur téléphone : **à trancher** (n° 14 ne vise que le grand écran) |
+
+**États** : survol (carte lien) 4 px en 450 ms ; focus : anneau de 2 px ; chargement : squelette ; vide : K-13.
+
+**Interdit** : carte blanche avec ombre ; cartes imbriquées ; `padding="4"` ; titre de 16, 18 ou 25 px.
+
+**Source** : n° 2, 3, 11, 14, 15, 17, 21, 86, 87 ; D735 q13, q22 ; D599. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+
+**Image cible** : à produire.
+
+**Textes** : nom de ce que la carte contient.
+
+
+## Règles portées
+
+Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
+
+- **ESP-02** : Dans un conteneur, le contenu n'est jamais plus près du bord que de son voisin : marge intérieure de 24 px quand les écarts internes sont de 16 px au plus.
+- **FRM-09** : Une seule source de lumière, d'en haut : décalage vertical positif, horizontal nul, pour toutes les ombres.
+- **FRM-10** : L'élévation est une échelle de jetons d'au moins deux niveaux ; aucun composant n'a une ombre à lui.
+- **FRM-14** : Image bord à bord dans une carte arrondie : la carte la découpe (overflow caché) ; image en retrait : rayon de la carte moins la marge.
+- **n° 2** : Finition des cartes : filet et ombre au repos : Cadre fin, pas d'ombre ; l'ombre reste au menu
+- **n° 11** : Survol d'une carte à lien (kit) : Monte de 4 px en 450 ms ; ombre et teinte d'un coup
+- **n° 14** : Espace entre les cartes et dans une carte : 48 px entre les cartes, 24 px dans la carte
+- **n° 15** : Marge intérieure des cartes : 24 px partout
+- **n° 17** : Taille du titre d'une carte : Titre de 24 px sur texte de 16 px ; tranché à 24 px (D735 q13)
+- **n° 21** : Gris voisins : écart entre fond, carte et texte : Gris identiques : carte de la couleur du fond, un seul gris de texte
+- **n° 86** : Rayon d'une carte : 16 px ou 12 px : Coins de 12 px
+- **n° 87** : Marge intérieure d'une carte : 24 px ou 16 px : 24 px de marge par défaut
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

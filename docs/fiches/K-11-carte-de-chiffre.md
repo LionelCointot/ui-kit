@@ -1,0 +1,41 @@
+# K-11 · Carte de chiffre        Classe : D    Statut : en vigueur
+
+**Rôle** : montrer une valeur clé et, au besoin, mener à son détail.
+
+**Composants du kit** : `lc-kpi-card` (`label`, `value`, `format`, `valueText`, `delta`, `hint`, `loading`, `stale`, `themeColor` neutre par défaut, `fillMode` `outline` | `solid`, `layout`, `visualFill` : `data/src/kpi-card/kpi-card.component.ts:75-98`) ; `a[lcKpiCardLink]` pour le lien vers le détail ; `lc-grid` pour la grille.
+
+**Une seule façon**
+- `lc-kpi-card` neutre, une seule taille de valeur ; chiffres **tabulaires** (D735 q20).
+- Au plus une carte de chiffre pleine (`solid`) par page ; l'application choisit laquelle, les autres sont neutres (D582, décision de l'utilisateur consignée dans le projet Syndeo ; n° 59).
+- Grille unique : cases de 12 rem au moins, écart 16 px (D735 q20).
+- Chiffre qui mène au détail : `lcKpiCardLink`.
+- Un montant tient sur une ligne ; le signe ne passe jamais seul à la ligne (MOB-11).
+
+**Selon l'endroit**
+
+| Endroit | Représentation |
+|---|---|
+| Tête de page, grand écran | rangée de cartes en grille sous la tête (à confirmer) |
+| Tête de page, téléphone | une colonne ; valeur réduite au besoin (à confirmer) |
+| Ligne de tableau, carte de liste | sans objet (le montant d'une ligne est du texte tabulaire, K-06) |
+| Dialogue, formulaire | total ou résultat dans un pied d'action (K-12) (à confirmer) |
+
+**États** : chargement (squelette) · périmé (`stale`) · valeur vide « — » · survol de la carte lien.
+
+**Interdit** : chiffres proportionnels ; plus d'une carte pleine par page ; couleur de l'état sans mot.
+
+**Source** : choix n° 59 de l'utilisateur (2026-12-20) ; D582 ; D735 q20 ; MOB-11, MOB-12. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+
+**Image cible** : à produire.
+
+**Textes** : libellé court ; format français (`1 159,92 €`).
+
+## Règles portées
+
+Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
+
+- **ESP-25** : À chaque point de rupture la grille se reconfigure (12, 6, 4, 1 colonnes) ; elle ne disparaît pas.
+- **ESP-26** : La gouttière est un choix : 8 px serré et technique, 24 px équilibré, 32 ou 48 px aéré (la vidéo dit 40 px, ramené à l'échelle) ; 16 px par défaut.
+- **MOB-11** : Un montant tient sur une ligne ; sur téléphone, les grands chiffres sont réduits pour que le signe ne passe jamais seul à la ligne (insécable entre signe et chiffres).
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

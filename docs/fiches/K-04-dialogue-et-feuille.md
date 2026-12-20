@@ -1,0 +1,55 @@
+# K-04 · Dialogue et feuille        Classe : D    Statut : en vigueur ; verbes en miroir et focus pas encore codés
+
+**Rôle** : demander une réponse ou une saisie en gardant la page dessous : confirmer, modifier, arrêter.
+
+**Composants du kit**
+- `LcDialogService.open(composant, { size, placement, role })` et `<lc-dialog title hideClose>` : titre, contenu, pied `[lcDialogActions]` (`overlay/src/dialog/dialog.service.ts:18,57`). Tailles `small` | `medium` | `large` | `fullscreen` ; le kit prend `medium` sans réglage ; l'application règle `small` (D735 q24).
+- `LcDialogService.confirm({ title, message, confirmLabel, cancelLabel, destructive })` : `role="alertdialog"`, taille `small`, pas de croix, bouton de gauche `outline` `neutral`, bouton de droite `solid` (`error` si `destructive`) (`confirm-dialog.component.ts:15-16`).
+- `lc-sheet` (`open`, `title`, `closeLabel`, `closeText`, `fullHeight`) : feuille du bas sur téléphone, carte centrée au-dessus de 768 px (`sheet.component.ts:5-6`). Un dialogue ouvert sur téléphone devient une feuille.
+- `[lcDialogInitialFocus]` : pose le focus initial sur un élément choisi.
+
+**Une seule façon de confirmer** (D735 q14, n° 68, 70, 80)
+- Action qu'on peut défaire : pas de fenêtre, exécution immédiate, toast « Annuler » 5 s (K-05).
+- Sinon : deux verbes en miroir (« Garder la clé » / « Retirer la clé ») : `cancelLabel` = le bouton qui garde, `confirmLabel` = le verbe de l'action. Focus clavier sur le bouton qui garde ; Échap = garder. Jamais « OK », « Oui », « Confirmer ».
+- « Annuler » reste le mot d'un dialogue de saisie (abandonner), pas d'une confirmation.
+- Rouge (`error`) seulement sur le bouton de confirmation d'une action destructive.
+
+**Selon l'endroit** (règles d'écran : [C-02](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md), [C-03](../../.claude/skills/common-ui-rules/references/fiches/C-03-vocabulaire-et-confirmation.md))
+
+| Endroit | Représentation |
+|---|---|
+| Tête de page, grand écran | l'action destructive ouvre la confirmation, dialogue centré `small` |
+| Tête de page, téléphone | la confirmation devient une feuille du bas, boutons pleine largeur (à confirmer ; comportement du code : un dialogue devient une feuille sous 768 px, `sheet.component.ts:5-6`) |
+| Ligne de tableau | l'item « Supprimer » du menu ⋮ (K-10) ouvre la confirmation ; « Retirer » (réversible) n'en ouvre pas (D735 q14) |
+| Carte de liste, téléphone | idem, feuille du bas (à confirmer ; comportement du code : feuille sous 768 px) |
+| Dialogue, feuille | jamais deux empilés : une feuille ouverte depuis une feuille **remplace** son contenu, avec une flèche de retour (n° 65) ; Échap ferme un seul niveau |
+| Formulaire | feuille pour modifier en gardant la page, dialogue pour un arrêt, page pour un parcours (D735 q24) |
+
+**États** : ouverture avec rebond (n° 39) ; focus enfermé, rendu au déclencheur à la fermeture ; bouton de confirmation en `loading` ; échec : `lc-alert` `error` dans le dialogue.
+
+**Interdit** : deux dialogues empilés ; confirmation d'un geste réversible ; croix dans une confirmation ; focus initial sur le bouton destructeur.
+
+**Source** : n° 39, 65, 68, 70, 72, 80 ; D735 q14, q24 ; DESIGN.md « Règles de placement des actions destructives ». Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
+
+**Image cible** : à produire.
+
+**Textes** : titre « Supprimer <objet> » ; message qui dit ce qui est perdu ou récupérable.
+
+
+## Règles portées
+
+Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
+
+- **ESP-11** : Le bouton d'un formulaire est à 16 ou 24 px sous le dernier champ, jamais rejeté dans un coin lointain.
+- **FRM-12** : Un élément collé à un bord n'a pas de rayon de ce côté : feuille du bas, coins hauts arrondis, bas à zéro.
+- **MVT-09** : Un dialogue grandit depuis le bouton qui l'ouvre ; sur téléphone, il devient une feuille qui monte du bas.
+- **ACC-04** : Dans un dialogue ouvert, le focus reste enfermé et boucle ; Échap le ferme et rend le focus au bouton qui l'a ouvert.
+- **ACT-06** : Le bouton destructeur n'est jamais à la place du bouton de confirmation habituel : la mémoire du geste clique à l'aveugle. [à trancher]
+- **MOB-17** : Une feuille a trois positions (aperçu, moitié, plein) et revient à la plus proche quand on la lâche.
+- **MOB-18** : Fermer en glissant se juge à la vitesse : un geste vif ferme de partout, un glissement lent doit passer la moitié de la hauteur.
+- **MOB-19** : Sur ordinateur, la feuille devient un tiroir latéral de 320 px au moins et de 40 % de l'écran au plus.
+- **n° 39** : Durée d'entrée et de sortie d'un dialogue : Entrée 500 ms avec rebond, sortie 200 ms
+- **n° 65** : Une feuille ouverte depuis une feuille : Le contenu est remplacé, avec une flèche de retour
+- **n° 80** : Où est le curseur clavier quand la confirmation s'ouvre : Le clavier démarre sur « Annuler »
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**
