@@ -1,7 +1,7 @@
 // lcFlip en navigateur réel (spec 2026-12-mouvement-v2) : CA-17 (position visuelle à currentTime = 0 égale à l'ancienne ± 0,5 px, fin à la nouvelle place, aucun saut
 // si un deuxième changement arrive en cours, 200 éléments : toutes les lectures avant la première écriture), CA-18 (entrée lcReveal et FLIP simultanés : déplacement par image ≤ FLIP seul + 0,5 px),
 // CA-3 (mouvement réduit : état final immédiat, aucune animation).
-// Issu de l'essai `spike/motion-flip` (flip-spike.mjs), réécrit en assertions sur la future directive du kit.
+// Issu de l'essai de l'étiquette `archive/spike-motion-flip` (ancienne branche `spike/motion-flip`, flip-spike.mjs), réécrit en assertions sur la future directive du kit.
 //   node tools/qa/flip-browser.mjs                Storybook statique (STORYBOOK_DIR ou dist/storybook) ; BASE=http://… pour un Storybook déjà lancé
 // Story attendue (à écrire par T7, `*.acceptance.qa.stories.ts`) : `qa-motion-flip-acceptance--flip`, qui lit dans l'URL `n` (nombre de lignes, 8 par défaut) et `reveal` (1 : les lignes portent aussi `lcReveal`) :
 //   `#list` (porte `lcFlip`) contient les lignes `.row[data-k]` de 36 px de haut, empilées, clés 1 à n ; boutons `#reverse` (inverse), `#filter` (garde les clés paires), `#prepend` (ajoute en tête la clé 1000, puis 1001…),

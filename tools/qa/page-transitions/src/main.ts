@@ -1,4 +1,4 @@
-// Harnais des transitions de page (spec 2026-12-mouvement-v2, CA-32 à CA-35) : application `lc-app-shell` à routeur réel, reprise de l'essai `spike/motion-pages`.
+// Harnais des transitions de page (spec 2026-12-mouvement-v2, CA-32 à CA-35) : application `lc-app-shell` à routeur réel, reprise de l'essai de l'étiquette `archive/spike-motion-pages` (ancienne branche `spike/motion-pages`).
 // Elle ne contient aucune logique de transition ni aucune directive de transition : `lc-app-shell` pose `lcPageTransitions` sur son `main` (contrat de T13b).
 // CONTRAT (utilisé par tools/qa/page-transitions-browser.mjs ; le développeur ne le change pas, il le signale) :
 //   routes : /requests (titre « Mes demandes », niveau 1) > /requests/:id (« Demande n° :id », niveau 2) > /requests/:id/history (« Historique », niveau 3) ; /notifications (« Notifications », niveau 1, 2e rubrique) ;

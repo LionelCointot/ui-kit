@@ -1,7 +1,7 @@
 // Transitions de page avec un routeur réel (spec 2026-12-mouvement-v2) : CA-32 (sens pour chaque cas de §5.4.3 ; ?query, fragment, skipLocationChange et route `data: { lcPageTransition: false }` ne déclenchent rien),
 // CA-33 (ordinateur : empilement iOS absent, contenu seul qui bouge ; téléphone : empilement), CA-34a (retour au geste, 360 px tactile), CA-35 (une seule page interactive, un seul h1, aucun id en double,
 // focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
-// Issu de l'essai `spike/motion-pages` (tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
+// Issu de l'essai de l'étiquette `archive/spike-motion-pages` (ancienne branche `spike/motion-pages`,tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
 //   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : retourApresCreation, sens, copie, defilement, bureau, telephone, barre, habillage, fuite, entete, sansParent, reduit, geste, gestePanneaux (tous par défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.

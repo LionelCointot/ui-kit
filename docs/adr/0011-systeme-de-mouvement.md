@@ -9,7 +9,7 @@
 - Le mouvement « sobre » livré le 2026-11-21 ne suffit pas : l'utilisateur veut reproduire le mouvement du site Talmo (« juste prenium et pas sobre », « le but c'est harmoniser ») et que les développeurs d'application animent leurs propres éléments sans connaître les courbes.
 - Le code de mouvement est dispersé (core, data-table, message-thread) et l'attribut `[lcReveal]` actuel (transition permanente sur `transform`) entre en conflit avec le survol et la réorganisation de liste (essai 2 : saut de 20 px).
 - Contraintes : Baseline 2024 (ADR-0009), tokens à 3 couches (ADR-0001), interdiction d'importer un point d'entrée secondaire depuis un autre (CLAUDE.md), rendu serveur possible, mouvement réduit non négociable.
-- Trois essais techniques (branches `spike/motion-*`) ont prouvé la sortie animée par directive, le FLIP par directive et les transitions de page sans View Transitions.
+- Trois essais techniques (étiquettes `archive/spike-motion-flip`, `-pages` et `-sortie`, anciennes branches `spike/motion-*`) ont prouvé la sortie animée par directive, le FLIP par directive et les transitions de page sans View Transitions.
 
 ## Options considérées
 1. **GSAP comme Talmo** : courbes et ressorts exacts ; dépendance de plus de 30 Ko, inutile pour la plupart des cas, contraire à la ligne « primitives natives » du kit.
