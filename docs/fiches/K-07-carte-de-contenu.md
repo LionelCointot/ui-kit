@@ -42,13 +42,13 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **FRM-09** : Une seule source de lumière, d'en haut : décalage vertical positif, horizontal nul, pour toutes les ombres.
 - **FRM-10** : L'élévation est une échelle de jetons d'au moins deux niveaux ; aucun composant n'a une ombre à lui.
 - **FRM-14** : Image bord à bord dans une carte arrondie : la carte la découpe (overflow caché) ; image en retrait : rayon de la carte moins la marge.
-- **n° 2** : Finition des cartes : filet et ombre au repos : Cadre fin, pas d'ombre ; l'ombre reste au menu
+- **n° 2** (règles d'origine : FRM-06 ; FRM-05 et FRM-17 remplacées par le choix n° 2 (cadre fin sur les cartes)) : Finition des cartes : filet et ombre au repos : Cadre fin, pas d'ombre ; l'ombre reste au menu
 - **n° 11** : Survol d'une carte à lien (kit) : Monte de 4 px en 450 ms ; ombre et teinte d'un coup
-- **n° 13** : Espace autour d'un titre de section : 32 px au-dessus, 16 px en dessous
-- **n° 14** : Espace entre les cartes et dans une carte : 48 px entre les cartes, 24 px dans la carte
-- **n° 15** : Marge intérieure des cartes : 24 px partout
-- **n° 17** : Taille du titre d'une carte : Titre de 24 px sur texte de 16 px ; tranché à 24 px (D735 q13)
-- **n° 21** : Gris voisins : écart entre fond, carte et texte : Gris identiques : carte de la couleur du fond, un seul gris de texte
+- **n° 13** (règles d'origine : ESP-09) : Espace autour d'un titre de section : 32 px au-dessus, 16 px en dessous
+- **n° 14** (règles d'origine : ESP-14) : Espace entre les cartes et dans une carte : 48 px entre les cartes, 24 px dans la carte
+- **n° 15** (règles d'origine : ESP-01) : Marge intérieure des cartes : 24 px partout
+- **n° 17** (règles d'origine : TYP-04) : Taille du titre d'une carte : Titre de 24 px sur texte de 16 px ; tranché à 24 px (D735 q13)
+- **n° 21** (règles d'origine : COU-11) : Gris voisins : écart entre fond, carte et texte : Gris identiques : carte de la couleur du fond, un seul gris de texte
 - **n° 86** : Rayon d'une carte : 16 px ou 12 px : Coins de 12 px
 - **n° 87** : Marge intérieure d'une carte : 24 px ou 16 px : 24 px de marge par défaut
 

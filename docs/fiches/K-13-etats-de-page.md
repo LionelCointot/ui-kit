@@ -37,7 +37,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 
 - **MSG-09** : Typer l'erreur (saisie, réseau, serveur, droits) : chaque type a sa forme et son texte ; pas un dialogue « 500 » pour une faute de frappe.
 - **ATT-04** : Une barre de progression part vite et ralentit à la fin, seulement si elle suit l'avancement réel ; sans valeur connue, elle est indéterminée. Elle n'affiche jamais un faux pourcentage.
-- **n° 44** : Écran de chargement : le squelette : Un reflet traverse le squelette
-- **n° 45** : Squelette affiché sans délai : Rien avant 300 ms, puis le squelette
+- **n° 44** (règles d'origine : ATT-02) : Écran de chargement : le squelette : Un reflet traverse le squelette
+- **n° 45** (règles d'origine : ATT-01 ; ATT-03 pour le squelette ; la roue (attente courte, moins de 3 s) et la barre de progression (pourcentage connu ou plus de 3 s) (proposé, à confirmer)) : Squelette affiché sans délai : Rien avant 300 ms, puis le squelette
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

@@ -48,7 +48,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **MSG-07** : Un toast est toujours refermable : bouton de fermeture, glissement sur téléphone, pause au survol ; sinon c'est un dialogue.
 - **MSG-08** : Chaque type de toast a une icône et un liseré de couleur à gauche : une teinte de fond seule ne suffit pas. [réussite : coche grise, liseré neutre : D736 q12]
 - **ACC-06** : Un message d'état (alerte, chargement, total, copie réussie) est dans un conteneur role="status" : le lecteur d'écran l'annonce sans prendre le focus.
-- **n° 51** : Combien de temps reste un toast : 4 s + 1 s par 10 mots, avertissement 7 s, l'erreur reste
+- **n° 51** (règles d'origine : MSG-02 ; ECR-28 pour la durée du toast seulement) : Combien de temps reste un toast : 4 s + 1 s par 10 mots, avertissement 7 s, l'erreur reste
 - **n° 66** : Pile de messages éphémères : Pile : le plus récent devant
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

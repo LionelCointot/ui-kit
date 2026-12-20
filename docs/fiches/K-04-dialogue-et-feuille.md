@@ -48,8 +48,8 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **MOB-17** : Une feuille a trois positions (aperçu, moitié, plein) et revient à la plus proche quand on la lâche.
 - **MOB-18** : Fermer en glissant se juge à la vitesse : un geste vif ferme de partout, un glissement lent doit passer la moitié de la hauteur.
 - **MOB-19** : Sur ordinateur, la feuille devient un tiroir latéral de 320 px au moins et de 40 % de l'écran au plus.
-- **n° 39** : Durée d'entrée et de sortie d'un dialogue : Entrée 500 ms avec rebond, sortie 200 ms
-- **n° 65** : Une feuille ouverte depuis une feuille : Le contenu est remplacé, avec une flèche de retour
+- **n° 39** (règles d'origine : MVT-03 remplacée par le choix n° 39 (durées du code)) : Durée d'entrée et de sortie d'un dialogue : Entrée 500 ms avec rebond, sortie 200 ms
+- **n° 65** (règles d'origine : MOB-20) : Une feuille ouverte depuis une feuille : Le contenu est remplacé, avec une flèche de retour
 - **n° 80** : Où est le curseur clavier quand la confirmation s'ouvre : Le clavier démarre sur « Annuler »
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

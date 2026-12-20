@@ -36,7 +36,8 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 
 - **ESP-04** : Toutes les pages d'une même largeur d'écran commencent à la même marge : même marge de page en haut, sur les côtés et en bas, quelle que soit la page (liste ou fiche).
 - **NAV-07** : Sous un en-tête collant, décaler les cibles d'ancre de sa hauteur (scroll-margin-top ou scroll-padding-top) : le lien ou scrollIntoView ne doit jamais placer la cible sous l'en-tête.
-- **n° 12** : Marges de page : 48 px tout autour sur grand écran
+- **n° 12** (règles d'origine : ESP-06 ; ESP-05 est écrite à part dans cette fiche) : Marges de page : 48 px tout autour sur grand écran
+- **ESP-05** : Sur téléphone, la marge de page de chaque côté est de 16 px (jeton d'espacement) ; le grand écran suit le n° 12. (proposé, à confirmer)
 - **n° 18** : Taille du titre de la barre de page : Titre de barre de 24 px
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

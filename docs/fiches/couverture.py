@@ -10,7 +10,9 @@ regles = set(re.findall(r'\*\*([A-Z]{3}-\d{2})\*\*', sec))
 CHOIX = set(map(str, [2,4,5,6,8,9,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,31,32,33,34,35,36,38,39,40,41,42,43,44,45,49,50,51,52,53,55,60,61,63,65,66,69,73,78,80,82,86,87,95,96,97,98,99,100,101]))
 # règles retrouvées après le rangement, écrites seulement dans les fiches K et regles-hors-fiche.md (lot du 2026-12-20, K18)
 PERDUES = {'COU-07','COU-08','COU-18','CTL-44','CTL-45','MVT-10','DON-28','MSG-03','MSG-04','MSG-19'}
-voulus = regles | PERDUES | {f'n° {n}' for n in CHOIX}
+# 55 règles d'origine rangées d'abord « sous un choix n° X » : chacune doit être citée par son identifiant (D734)
+CITEES = 'ACT-05 ACT-24 ATT-01 ATT-02 ATT-03 COU-03 COU-04 COU-05 COU-11 COU-12 COU-17 COU-19 CTL-11 CTL-12 CTL-26 CTL-41 CTL-42 DON-02 DON-03 DON-09 DON-11 DON-31 DON-43 ECR-28 ECR-52 ECR-60 ECR-72 ESP-01 ESP-05 ESP-06 ESP-08 ESP-09 ESP-14 FRM-02 FRM-05 FRM-06 FRM-07 FRM-08 FRM-17 FRM-22 MOB-20 MSG-02 MVT-03 MVT-04 MVT-06 NAV-14 NAV-34 NAV-38 SAI-05 SAI-07 SAI-13 SAI-17 SAI-35 TYP-01 TYP-04'.split()
+voulus = regles | set(CITEES) & {'COU-05','ESP-05','MVT-06'} | PERDUES | {f'n° {n}' for n in CHOIX}
 vus, ou = {}, {}
 for p in sorted(glob.glob(os.path.join(ICI, 'K-*.md')) + [os.path.join(ICI, 'regles-hors-fiche.md')]):
     nom = os.path.basename(p)
@@ -23,4 +25,7 @@ for p in sorted(glob.glob(os.path.join(ICI, 'K-*.md')) + [os.path.join(ICI, 'reg
 manque = sorted(voulus - set(ou)); doubles = {k: v for k, v in ou.items() if len(v) > 1}; inconnus = sorted(set(ou) - voulus)
 print(f'règles du kit : {len(regles)} ; choix rangés dans le kit : {len(CHOIX)} ; trouvés : {len(set(ou) & voulus)}')
 print('manquants :', manque or 'aucun'); print('en double :', doubles or 'aucun'); print('inconnus :', inconnus or 'aucun')
-sys.exit(1 if manque or doubles or inconnus else 0)
+texte = ''.join(open(p, encoding='utf-8').read() for p in glob.glob(os.path.join(ICI, 'K-*.md')) + [os.path.join(ICI, 'regles-hors-fiche.md')])
+sans = [i for i in CITEES if not re.search(r'(?<![A-Z0-9-])' + i + r'(?!\d)', texte)]
+print('règles d\'origine sans identifiant cité :', sans or 'aucune')
+sys.exit(1 if sans or manque or doubles or inconnus else 0)

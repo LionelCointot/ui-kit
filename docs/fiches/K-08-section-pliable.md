@@ -34,7 +34,7 @@
 
 Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
 
-- **n° 42** : Ouverture d'une branche : la flèche : La même flèche, un quart de tour partout
+- **n° 42** (règles d'origine : DON-43) : Ouverture d'une branche : la flèche : La même flèche, un quart de tour partout
 - **n° 98** : Flèche d'une section qui se déplie : Flèche à droite, qui bascule vers le bas
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

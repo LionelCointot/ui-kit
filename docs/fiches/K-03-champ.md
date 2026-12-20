@@ -6,7 +6,7 @@
 
 **Une seule façon**
 - Libellé **au-dessus** du champ, à 8 px (n° 16) ; 24 px entre deux champs ; une colonne.
-- Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`, coins de 8 px (n° 1 des 101 choix, rangé « Syndeo » : la valeur vient de l'échelle de rayons du thème).
+- Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`, coins : jeton de rayon du thème (champ et bouton), valeur choisie par le projet ; exemple d'application : Syndeo, choix n° 1 (décision de l'utilisateur, consignée dans le projet Syndeo).
 - Obligatoire : l'astérisque du kit (`required`) ; facultatif : rien (D735 q24).
 - Aide : `hint` du kit, en `on-surface-subtle` (4,7:1 ; un seul gris de texte secondaire, D737 C) ; sur le verre sombre, `neutral-200` (6,5:1, D737 B : la valeur est dans le thème).
 - Erreur : sous le champ, icône + mot + couleur (SAI-15), place réservée pour que le bouton suivant ne bouge pas (n° 34), vérifiée à la sortie du champ puis à chaque frappe (n° 33). À l'envoi, le focus va au premier champ en erreur, sans résumé en haut (D735 q24, SAI-18).
@@ -90,16 +90,16 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ACT-21** : À la saisie d'un élément qu'on déplace, trois signaux : le curseur change, l'élément se soulève (ombre, et inclinaison d'environ 3° pour une carte de kanban), sa place d'origine est atténuée.
 - **ACT-22** : La zone de dépôt parle d'abord : ligne d'insertion entre deux éléments, zone surlignée au-dessus d'un conteneur ; l'emplacement a la taille exacte de l'élément, la colonne s'ouvre une fois et rien d'autre ne bouge (pas un trait fin qui fait sauter les cartes).
 - **ACT-23** : Une liste structurée est aimantée aux lignes ou colonnes ; un canevas est libre : le mauvais choix fait lutter contre l'interface.
-- **n° 16** : Espaces dans un formulaire : Libellé à 8 px, champ suivant à 24 px
-- **n° 25** : Interrupteur : forme et mouvement : Le bouton rebondit (465 ms), le rail suit (200 ms)
-- **n° 31** : Champ désactivé : Fond gris et curseur interdit, sans opacité
-- **n° 32** : Champ rempli automatiquement par le navigateur : État dessiné exprès, assorti au thème
-- **n° 33** : Quand vérifier un champ : À la sortie du champ, puis à chaque frappe
-- **n° 34** : Place de l'erreur sous un champ : Place réservée sous le champ : le bouton reste
-- **n° 35** : Bouton d'envoi d'un message : Éteint tant qu'il n'y a rien à envoyer
-- **n° 36** : Touche Échap dans une recherche avec liste : Échap efface, puis ferme la liste
-- **n° 41** : Secousse d'un champ en erreur : Secousse de 650 ms qui s'amortit
-- **n° 73** : Zone de dépôt de fichier pendant le survol : Bordure, halo, texte, nom et taille
+- **n° 16** (règles d'origine : ESP-08) : Espaces dans un formulaire : Libellé à 8 px, champ suivant à 24 px
+- **n° 25** (règles d'origine : CTL-11 pour la forme du rail (proposé, à confirmer) ; CTL-12 remplacée par le choix n° 25 (durées du code)) : Interrupteur : forme et mouvement : Le bouton rebondit (465 ms), le rail suit (200 ms)
+- **n° 31** (règles d'origine : SAI-05) : Champ désactivé : Fond gris et curseur interdit, sans opacité
+- **n° 32** (règles d'origine : SAI-07) : Champ rempli automatiquement par le navigateur : État dessiné exprès, assorti au thème
+- **n° 33** (règles d'origine : SAI-13) : Quand vérifier un champ : À la sortie du champ, puis à chaque frappe
+- **n° 34** (règles d'origine : SAI-17) : Place de l'erreur sous un champ : Place réservée sous le champ : le bouton reste
+- **n° 35** (règles d'origine : SAI-35) : Bouton d'envoi d'un message : Éteint tant qu'il n'y a rien à envoyer
+- **n° 36** (règles d'origine : NAV-14) : Touche Échap dans une recherche avec liste : Échap efface, puis ferme la liste
+- **n° 41** (règles d'origine : MVT-04) : Secousse d'un champ en erreur : Secousse de 650 ms qui s'amortit
+- **n° 73** (règles d'origine : ECR-52) : Zone de dépôt de fichier pendant le survol : Bordure, halo, texte, nom et taille
 - **n° 100** : Écart entre un champ et son anneau de focus : Champ : anneau collé au bord (0 px)
 - **n° 101** : Choisir une date dans le calendrier : animé ou d'un coup : Le rond de sélection apparaît en fondu
 

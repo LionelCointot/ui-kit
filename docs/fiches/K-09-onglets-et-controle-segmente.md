@@ -36,6 +36,6 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 
 - **NAV-35** : Quand il y a trop d'onglets, sur ordinateur : une seule rangée qui défile de côté, bords estompés, flèches ; jamais une seconde ligne. Sur téléphone, le choix n° 64 prime : contrôle segmenté jusqu'à cinq onglets, au-delà une feuille du bas.
 - **NAV-36** : Clavier des onglets : flèches entre onglets, Début et Fin aux extrémités, Tab vers le groupe suivant ; l'anneau de focus n'a pas la couleur du trait de l'onglet actif.
-- **n° 38** : Changement d'onglet : Le trait glisse, le contenu change d'un coup
+- **n° 38** (règles d'origine : NAV-34 pour le trait ; NAV-38 remplacée par le choix n° 38 (le contenu change d'un coup)) : Changement d'onglet : Le trait glisse, le contenu change d'un coup
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

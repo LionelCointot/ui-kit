@@ -37,6 +37,6 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **FRM-21** : Un seul jeu d'icônes par produit (Lucide) ; une icône absente s'ajoute au registre du kit.
 - **FRM-23** : Une icône dont la forme est lourde d'un côté se centre sur son centre de gravité visuel, pas sur sa boîte : le triangle « lecture » se décale un peu à droite.
 - **COU-09** : Icônes et bordures de champ : contraste d'au moins 3:1 ; un champ garde sa bordure, car sans bord il ressemble à du texte.
-- **n° 9** : Épaisseur du trait des icônes : Trait suivant la graisse du texte (1,5 / 1,75 / 2)
+- **n° 9** (règles d'origine : FRM-22) : Épaisseur du trait des icônes : Trait suivant la graisse du texte (1,5 / 1,75 / 2)
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

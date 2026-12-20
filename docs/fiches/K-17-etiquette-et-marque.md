@@ -38,6 +38,6 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ECR-69** : La couleur d'un avatar vient du nom ou de l'identifiant : même personne, même couleur partout et à chaque session.
 - **ECR-70** : Un avatar porte deux initiales ; une seule seulement en très petite taille.
 - **ECR-71** : Un groupe d'avatars se superpose, plafonné à trois visages puis « +5 ».
-- **n° 61** : Présence en ligne sur un avatar : Un anneau vert autour de l'avatar en ligne ; 24, 32, 40 px
+- **n° 61** (règles d'origine : ECR-72) : Présence en ligne sur un avatar : Un anneau vert autour de l'avatar en ligne ; 24, 32, 40 px
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

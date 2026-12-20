@@ -75,11 +75,11 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **DON-44** : Tout au clavier dans un arbre : droite ouvre, gauche ferme, haut et bas changent de ligne.
 - **DON-45** : Un grand dossier charge ses enfants à l'ouverture, avec des lignes squelettes ; le reste de l'arbre reste utilisable.
 - **DON-46** : Un fichier glissé sur un dossier fermé l'ouvre après une courte pause.
-- **n° 5** : Filet sous la dernière ligne d'un tableau : Un seul trait en bas : celui du cadre
-- **n° 28** : Pastilles de filtre sur téléphone : Une seule rangée qui défile, bord estompé
-- **n° 52** : Densité des tableaux : Trois densités : lignes de 56, 48 ou 40 px, texte compris ; remplacé par une seule hauteur de 48 px (D736 q4)
-- **n° 53** : Flèches de tri : Une flèche seulement sur la colonne triée
-- **n° 55** : Texte long coupé : Coupé par « … », le texte défile
-- **n° 78** : Glisser une ligne sur téléphone : Glisser révèle les boutons
+- **n° 5** (règles d'origine : FRM-02) : Filet sous la dernière ligne d'un tableau : Un seul trait en bas : celui du cadre
+- **n° 28** (règles d'origine : CTL-26) : Pastilles de filtre sur téléphone : Une seule rangée qui défile, bord estompé
+- **n° 52** (règles d'origine : DON-02, DON-03 remplacées par le choix n° 52, lui-même remplacé par une seule hauteur de 48 px (D736 q4)) : Densité des tableaux : Trois densités : lignes de 56, 48 ou 40 px, texte compris ; remplacé par une seule hauteur de 48 px (D736 q4)
+- **n° 53** (règles d'origine : DON-11) : Flèches de tri : Une flèche seulement sur la colonne triée
+- **n° 55** (règles d'origine : DON-09 ; l'info-bulle au survol et « un nombre n'est jamais coupé » ne sont pas dans le choix (proposé, à confirmer)) : Texte long coupé : Coupé par « … », le texte défile
+- **n° 78** (règles d'origine : ACT-24 ; seul « glisser révèle les boutons » est choisi : le second seuil, long, qui déclenche l'action au relâchement (proposé, à confirmer)) : Glisser une ligne sur téléphone : Glisser révèle les boutons
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

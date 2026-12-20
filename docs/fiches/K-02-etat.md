@@ -34,7 +34,7 @@
 
 Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
 
-- **n° 50** : Marquer un état dans une liste : Petit point coloré et mot, sans fond
+- **n° 50** (règles d'origine : DON-31 ; COU-03 remplacée par le choix n° 50 pour l'état dans une liste (point et mot, pas une icône)) : Marquer un état dans une liste : Petit point coloré et mot, sans fond
 - **n° 49** : Taille des pastilles d'état : 20 à 22 px de haut, texte de 12 px
 - **MSG-19** : Une pastille n'est jamais un aplat plein : fond clair de sa teinte, texte d'une nuance plus foncée, pour qu'un tableau entier reste calme. Code : `badge.component.css:120-122,147` (conteneur d'erreur et son texte) ; le « 12 % » du texte d'origine n'est pas vérifié, on écrit « fond clair de la teinte ». Voisines : « Interdit : fond coloré derrière le point » et n° 88.
 

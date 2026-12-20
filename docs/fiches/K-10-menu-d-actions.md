@@ -40,7 +40,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **CTL-35** : Un sous-menu a une zone d'intention entre le curseur et lui : il ne se ferme pas quand la souris traverse.
 - **CTL-36** : Au clavier : flèches pour parcourir, une lettre saute à l'action, Échap ferme un seul niveau.
 - **CTL-37** : Sur téléphone, un appui long sur une ligne ouvre les mêmes actions que son menu ⋮, dans une feuille du bas.
-- **n° 27** : Ouverture d'un menu ou d'une liste : Fondu 150 ms et saut avec rebond de 400 ms
+- **n° 27** (règles d'origine : CTL-41) : Ouverture d'un menu ou d'une liste : Fondu 150 ms et saut avec rebond de 400 ms
 - **n° 97** : « Supprimer » en rouge dans un menu d'actions : « Supprimer » en rouge dans le menu
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**
