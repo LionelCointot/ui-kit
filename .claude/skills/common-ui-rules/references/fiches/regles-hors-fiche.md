@@ -35,10 +35,10 @@ Règles du skill qui ne vont dans aucune fiche C, avec la raison. Rien n'est per
 - **ECR-24** Dans un choix de rôle, chaque rôle a une ligne qui dit ce qu'il permet (qui voit la facturation, qui peut supprimer). *(raison : règle d'un type de page générique (réglages, partage, autorisations, accueil), pas d'un composant ; pas de fiche C)*
 
 ## Choix
-- **n° 56** Le nom de chaque courbe au bout de la courbe, sans légende *(raison : graphique, pas de fiche C)*.
-- **n° 57** Une série en couleur d'accent, les autres en gris *(raison : graphique)*.
-- **n° 58** Au-delà de cinq séries, un tableau triable *(raison : graphique)*.
-- **n° 77** Travail sans connexion : file d'attente et compteur *(raison : architecture du produit, pas un écran)*.
+- **n° 56** Le nom de chaque courbe au bout de la courbe, sans légende (règles d\'origine : **DON-21**) *(raison : graphique, pas de fiche C)*.
+- **n° 57** Une série en couleur d'accent, les autres en gris (règles d\'origine : **DON-20**) *(raison : graphique)*.
+- **n° 58** Au-delà de cinq séries, un tableau triable (règles d\'origine : **DON-22**) *(raison : graphique)*.
+- **n° 77** Travail sans connexion : file d'attente et compteur (règles d\'origine : **ACT-18**) *(raison : architecture du produit, pas un écran)*.
 
 ## Écartées (règles du skill qu'on n'applique pas)
 - **NAV-05** Fil d'Ariane seulement au-delà de deux niveaux. *(écartée : contredit D586, où le retour est une flèche seule et il n'y a plus de ligne de retour au-dessus du titre, et D736 question 17 ; le n° 62 est annulé et n'est pas la raison. « Pas de fil d'Ariane » de `C-08` est déduit de D586 : un fil d'Ariane serait un nouveau choix sur rendus A et B, D734)*

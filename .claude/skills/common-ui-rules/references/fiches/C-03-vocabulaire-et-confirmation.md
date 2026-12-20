@@ -41,7 +41,7 @@ Choix n° 68, 69, 70, 71, 80, 97 de l'utilisateur, 2026-12-20. **D735, question 
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 68** Action réversible : faite tout de suite, « Annuler » dans un toast, pendant la durée de `K-05-toast-et-bandeau.md`.
+- **n° 68** Action réversible : faite tout de suite, « Annuler » dans un toast, pendant la durée de `K-05-toast-et-bandeau.md`. (règles d'origine : **ACT-01**) ; la durée de 5 à 8 s et les 10 s d'une sélection groupée sont celles de `K-05-toast-et-bandeau.md`.
 - **n° 70** Confirmation aux verbes en miroir (« Garder la clé » / « Retirer la clé »), confirmé par D735.
 - **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.
 - **ACT-08** Zone de danger en dernière position de la page, encadrée (bordure rouge) et titrée ; supprimer l'objet y exige de taper son nom, bouton inactif tant qu'il ne correspond pas. (à trancher, voir la règle d'origine)

@@ -36,8 +36,9 @@ Choix n° 1, 2, 3, 12, 13, 14, 15, 16, 17, 18, 19, 63, 86, 87, 94 de l'utilisate
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 3** Un bloc de saisie se pose sur un fond d'un cran plus foncé, sans cadre.
-- **ESP-12** Une légende est plus près de sa photo (ou de sa pièce jointe) que du paragraphe suivant : la moitié de l'écart, ou moins.
+- **n° 3** Un bloc de saisie se pose sur un fond d'un cran plus foncé, sans cadre. (règles d'origine : **FRM-01**)
+- **ESP-12**
+- **FRM-13** Coins imbriqués : le rayon extérieur égale le rayon intérieur plus la marge entre les deux ; le même rayon partout donne des coins pincés. Valeurs : rayons du kit (fiches K). Une légende est plus près de sa photo (ou de sa pièce jointe) que du paragraphe suivant : la moitié de l'écart, ou moins.
 - **ESP-16** Quand la place manque, retire un élément (ou range-le derrière « Plus ») avant de réduire les écarts de l'échelle d'espacement.
 - **ESP-17** Une barre d'outils groupe ses boutons par fonction (navigation, actions, réglages), avec un écart plus grand entre groupes ; même chose pour les liens d'un menu latéral.
 - **ESP-18** Séparer et grouper par l'espace plutôt que par des filets : 24 px d'écart valent mieux qu'un trait de 1 px entre deux blocs. Suit les choix n° 2, 5, 6 et 7 : l'espace groupe d'abord 

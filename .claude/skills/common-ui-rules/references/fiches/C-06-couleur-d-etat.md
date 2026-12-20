@@ -37,10 +37,10 @@ Aucune ici. Le vert de présence en ligne (anneau d'avatar, n° 61) n'est pas un
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 23** La couleur forte est réservée à l'action ; exception : au plus une carte de chiffre pleine par page, que l'application choisit (D582, décision de l'utilisateur, consignée dans le projet Syndeo ; `K-11-carte-de-chiffre.md`).
-- **n° 47** Compteur du menu : texte discret, rouge seulement pour une décision, un point pour « ça a changé » (lecture combinée avec le n° 82 : proposée, à confirmer).
-- **n° 48** Couleur d'état : pas de vert (D581 et la recommandation acceptée l'emportent) ; teintes : `K-02-etat.md`.
-- **n° 49** Pastille petite, pour que le nom de la ligne reste lu le premier : taille : `K-02-etat.md`.
+- **n° 23** La couleur forte est réservée à l'action ; exception : au plus une carte de chiffre pleine par page, que l'application choisit (D582, décision de l'utilisateur, consignée dans le projet Syndeo ; `K-11-carte-de-chiffre.md`). (règles d'origine : **COU-01**) ; ses parts chiffrées (60/30/10) ne s'appliquent pas, le choix l'emporte ; le test du flou (trois zones, pas des confettis) reste valable. (règles d'origine : **COU-03**, partie accent) : l'accent n'est que sur la ligne choisie et le bouton principal, le reste en gris, ce qui s'accorde avec ce choix. La partie « l'état par une icône plutôt qu'une pastille » est remplacée par le n° 88 (point coloré et mot).
+- **n° 47** Compteur du menu : texte discret, rouge seulement pour une décision, un point pour « ça a changé » (lecture combinée avec le n° 82 : proposée, à confirmer). (règles d'origine : **MSG-14**, **MSG-17**) ; « vert = en ligne » de MSG-14 est remplacé par le choix n° 48 (pas de vert) ; un compteur et un point sont deux objets, jamais les deux ; ne pastiller que ce qui demande une décision.
+- **n° 48** Couleur d'état : pas de vert (D581 et la recommandation acceptée l'emportent) ; teintes : `K-02-etat.md`. (règles d'origine : **MSG-18**) (remplacée par le choix n° 48 : quatre couleurs dont un vert, caduc).
+- **n° 49** Pastille petite, pour que le nom de la ligne reste lu le premier : taille : `K-02-etat.md`. (règles d'origine : **MSG-22**)
 - **n° 88** Pastille seulement pour l'échu et le retard ; l'état s'écrit en texte, point coloré et mot.
 - **COU-02** Une seule couleur d'accent, seulement là où il faut regarder (boutons, liens, chiffres clés), sur trois éléments au plus par écran ; le reste neutre.
 - **MSG-15** Le point « ça a changé » s'efface dès qu'on ouvre la vue : une pastille qui reste apprend à toutes les ignorer. Vaut pour le point « ça a changé » ; le nombre de ce qui reste à traiter ne s'efface pas (n° 47, 82).

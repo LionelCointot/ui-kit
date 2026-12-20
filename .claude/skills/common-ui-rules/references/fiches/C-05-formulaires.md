@@ -42,8 +42,8 @@ Aucune pour cette fiche.
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 72** À l'arrivée sur une étape, le curseur est dans le premier champ.
-- **n° 76** Ligne d'aide du champ : gris de texte secondaire unique, avec le raccourci ; contraste : `K-03-champ.md` (tranché par D736 q11, D737 B et C).
+- **n° 72** À l'arrivée sur une étape, le curseur est dans le premier champ. (règles d'origine : **ECR-01**) ; sur une page de création, le curseur est déjà dans le titre, sans bouton « Créer » à chercher.
+- **n° 76** Ligne d'aide du champ : gris de texte secondaire unique, avec le raccourci ; contraste : `K-03-champ.md` (tranché par D736 q11, D737 B et C). (règles d'origine : **ECR-03**) ; elle disparaît à la frappe et ne passe jamais pour du contenu.
 - **CTL-02** Ne pas désactiver le bouton d'envoi d'un formulaire invalide : au clic, signaler les champs qui bloquent et mettre le focus sur le premier. Un bouton désactivé pour une autre raison dit pourquoi.
 - **CTL-06** Un interrupteur agit tout de suite, sans bouton « Enregistrer ». Une case à cocher ou un champ d'identité attend l'enregistrement (barre « Enregistrer / Annuler », adaptée à l'impact).
 - **CTL-07** Boutons radio jusqu'à 5 options, toutes visibles ; au-delà, une liste déroulante.

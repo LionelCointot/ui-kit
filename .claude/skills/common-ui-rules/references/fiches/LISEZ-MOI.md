@@ -15,7 +15,7 @@ Une fiche = un rôle, le composant à prendre pour ce rôle, une seule façon, e
 
 | [Règles hors fiche](regles-hors-fiche.md) | Règles du skill qui n'ont pas de fiche d'élément (principes, graphiques, écrans types), avec la raison. |
 
-Chaque fiche C a une section « Règles portées » (identifiants et choix n°) ; `python3 couverture.py` vérifie que les 104 règles du skill et les 28 choix rangés « commun » sont tous quelque part (attendu : 0 manquant).
+Chaque fiche C a une section « Règles portées » (identifiants et choix n°) ; `python3 couverture.py` vérifie que les 104 règles du skill, 26 règles rangées sous un choix n° et les 28 choix rangés « commun » sont tous quelque part (attendu : 0 manquant).
 
 Une fiche C se rattache à un composant ou à un contexte d'usage générique, ou énonce une règle globale pour tout écran. Aucune règle ne se rattache à une vue nommée d'un projet.
 

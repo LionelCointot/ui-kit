@@ -33,8 +33,8 @@ Choix n° 5, 6, 7, 28, 37, 53, 54 de l'utilisateur, 2026-12-20 ; D727 (2026-12-1
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 7** Un tableau dans une carte n'a pas de cadre à lui, seulement des traits.
-- **n° 37** Le texte indicatif d'une recherche dit ce qu'elle couvre.
-- **n° 54** Colonne de montants : symbole dans l'en-tête, chiffres seuls dans les cellules.
+- **n° 37** Le texte indicatif d'une recherche dit ce qu'elle couvre. (règles d'origine : **NAV-10**)
+- **n° 54** Colonne de montants : symbole dans l'en-tête, chiffres seuls dans les cellules. (règles d'origine : **DON-15**) (remplacée par le choix n° 54 : le symbole va dans l'en-tête).
 - **DON-14** Récent : temps relatif (« il y a 2 h », dernière activité « il y a 3 mois »). Ancien : date absolue.
 - **NAV-08** Le défilement infini rend le pied de page inaccessible : proposer un bouton « Afficher plus », ou placer ailleurs ce que contient le pied de page. Le choix de la forme d'une liste longue est dans NAV-31.
 - **NAV-09** Dans un champ de recherche, la loupe est à gauche, à l'intérieur du champ : la recherche se reconnaît à sa forme avant d'être lue.

@@ -43,13 +43,13 @@ Aucune sur le fond. Le petit bouton d'une action unique sur carte : voir `K-01-b
 
 ## Règles portées
 Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
-- **n° 29** Un mot sous l'icône d'une action de page, selon l'endroit (D737 E) : « partout » est remplacé.
-- **n° 30** Sur une fiche, l'action courante est visible, les rares derrière « Plus » (⋮).
-- **n° 67** Action principale sur téléphone : bouton plein en bas, pleine largeur.
-- **n° 71** Retirer une ligne passe par le ⋮ de la ligne (à trancher pour une ligne dont la seule action est « Retirer »).
+- **n° 29** Un mot sous l'icône d'une action de page, selon l'endroit (D737 E) : « partout » est remplacé. (règles d'origine : **CTL-47**)
+- **n° 30** Sur une fiche, l'action courante est visible, les rares derrière « Plus » (⋮). (règles d'origine : **CTL-48**)
+- **n° 67** Action principale sur téléphone : bouton plein en bas, pleine largeur. (règles d'origine : **MOB-05**)
+- **n° 71** Retirer une ligne passe par le ⋮ de la ligne (à trancher pour une ligne dont la seule action est « Retirer »). (règles d'origine : **ECR-25**) ; la confirmation dit ce que deviennent les éléments liés (C-03).
 - **n° 74** Un bouton grisé dit pourquoi, dans une info-bulle (près du bouton sur téléphone : MOB-02, ECR-22).
 - **n° 75** Options secondaires d'un titre : au survol et au focus, visibles sur téléphone (MOB-02, ECR-02).
-- **n° 79** Partager : « Copier le lien » est le bouton principal.
+- **n° 79** Partager : « Copier le lien » est le bouton principal. (règles d'origine : **ECR-19**)
 - **n° 81** « Continuer » reste actif et refuse au clic en disant ce qui manque.
 - **CTL-01** Un seul bouton plein (couleur d'accent) par écran ou par zone ; les autres actions en contour, à plat ou en lien texte, pour que l'œil sache où se poser.
 - **CTL-46** Dans une barre d'outils, garder les 3 à 5 outils servis chaque jour, comptés sur l'usage réel ; le reste derrière « Plus ».

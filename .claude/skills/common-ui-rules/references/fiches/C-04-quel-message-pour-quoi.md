@@ -52,6 +52,8 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **ECR-27** Après une réussite, propose toujours l'action suivante (voir l'élément créé, en créer un autre) : une coche sans bouton est une impasse.
 - **ECR-43** Après l'envoi d'un paiement, l'opération passe de « en cours » à « effectuée » : on ne se demande jamais si l'argent est parti.
 - **ATT-05** Interface optimiste (succès affiché tout de suite) seulement pour une action réversible, sans enjeu et qui n'échoue presque jamais (cocher, réordonner, renommer).
+- **ECR-28** (partie « page qui reste », proposé, à confirmer) La forme suit l'enjeu : un réglage enregistré a un toast ; la confirmation d'une action qui engage (paiement, envoi) est une page qui reste, avec un reçu et un courriel, pas seulement un toast. Durée du toast : `K-05-toast-et-bandeau.md`.
+- **ATT-07** En cas d'échec, l'interface optimiste revient en arrière (compteur, interrupteur) et garde le brouillon, avec un message qui dit ce qui a échoué, jamais en silence ; jamais de faux succès pour un paiement, un virement ou un acte irréversible (suite de ATT-05). Le travail sans connexion est le n° 77 (hors fiche).
 - **ATT-08** Après la réponse du serveur, l'écran se redessine avec ce qu'il renvoie (identifiant créé, montant calculé), pas avec ce qu'il avait supposé.
 - **ACT-17** L'indicateur d'enregistrement est une machine à états (saisie, enregistrement, enregistré, hors ligne, erreur) et ne ment jamais : on le croit plus que la fonction.
 
