@@ -20,7 +20,7 @@ Jamais deux boutons pleins dans la même zone ; un seul bleu à l'écran, celui 
 |---|---|
 | Tête de page, grand écran | Icône avec le mot dessous, sans cadre. |
 | Tête de page, téléphone | Idem : icône avec le mot dessous, sans cadre. |
-| Ligne de tableau | Icône seule, info-bulle au survol ; nom accessible « action + objet » (« Modifier la facture 12 »). Plusieurs actions : seulement le ⋮ (n° 71). |
+| Ligne de tableau | Icône seule, info-bulle au survol ; nom accessible « action + objet » (« Modifier l'élément 12 »). Plusieurs actions : seulement le ⋮ (n° 71). |
 | Carte de liste, téléphone | ⋮ seul. Une action unique garde son mot, dans un petit bouton. |
 | Fiche | L'action courante visible, les rares derrière « Plus », le ⋮ du kit (n° 30). |
 
@@ -36,16 +36,13 @@ Le **retour** reste un chevron seul, sans mot (D586, D736 question 17) : voir `C
 - **Un lien est un lien** (`<a>`), une action est un bouton. Fiche `K-14`.
 
 ## Source
-Choix n° 29, 30, 35, 67, 71, 74, 75, 79, 81, 97 (2026-12-20) ; D586 ; D736 (questions 7, 8, 17) ; D737 E et réponses A à E du 2026-12-20 (décisions de l'utilisateur, projet Syndeo ; D737 en cours d'écriture dans le dépôt Syndeo). Parole de l'utilisateur, 2026-12-20 : « tu as des règles qui ne s'appliquent pas uniformément sur toutes les vues. Par exemple, sur un tableau, on ne va pas mettre les noms des actions car il n'y a pas assez de place. »
-
-## Code à aligner
-D'après l'inventaire des actions (non revérifié) : 5 écrans avec « + » seul en haut sur téléphone (`app/tickets/ticket-list-page.component.html:3`, `app/fournisseurs/suppliers-list.component.ts:53`, `app/import/import-lots-page.component.ts:46`, `app/shell/group-page.component.html:7,9`, `app/comptabilite/compte/account-route.component.ts:38`) ; une action cachée sur téléphone (`app/comptabilite/budgets/budgets-list.component.ts:50`) ; 4 tableaux avec action et ⋮ ensemble ; 77 boutons grisés dont 46 non focalisables. Le kit n'a pas de pied d'écran pour téléphone ni d'action de page « icône et mot ».
+Choix n° 29, 30, 35, 67, 71, 74, 75, 79, 81, 97 de l'utilisateur, 2026-12-20 ; D586 ; D736 (questions 7, 8, 17) ; D737 E et réponses A à E du 2026-12-20 (décisions de l'utilisateur, consignées dans le projet Syndeo ; D737 en cours d'écriture). Parole de l'utilisateur, 2026-12-20 : « tu as des règles qui ne s'appliquent pas uniformément sur toutes les vues. Par exemple, sur un tableau, on ne va pas mettre les noms des actions car il n'y a pas assez de place. »
 
 ## Questions ouvertes
 Aucune sur le fond. Taille du « petit bouton » d'une action unique sur carte : non écrite, à fixer dans la fiche `K-01`.
 
 ## Règles portées
-Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 29** Un mot sous l'icône d'une action de page, selon l'endroit (D737 E) : « partout » est remplacé.
 - **n° 30** Sur une fiche, l'action courante est visible, les rares derrière « Plus » (⋮).
 - **n° 67** Action principale sur téléphone : bouton plein en bas, pleine largeur.

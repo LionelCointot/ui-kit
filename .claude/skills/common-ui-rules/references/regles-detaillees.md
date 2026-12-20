@@ -1,6 +1,6 @@
 # Règles détaillées d'interface (annexe de `common-ui-rules`)
 
-Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui ne contredisent aucun choix écrit, rangées et relues le 2026-12-20. Elles valent pour tout écran d'application de gestion, quel que soit le projet. Le code en gras (ESP-02…) renvoie à la règle d'origine (dépôt syndeo, `docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/regles-triees.md` ; place de chacune des 468 règles : `rangement-2026-12-20.md`, même dossier).
+Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui ne contredisent aucun choix écrit, rangées et relues le 2026-12-20. Elles valent pour tout écran d'application de gestion, quel que soit le projet. Le code en gras (ESP-02…) renvoie à la règle d'origine (trace consignée dans le projet Syndeo, décision de l'utilisateur : `docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/regles-triees.md` ; place de chacune des 468 règles : `rangement-2026-12-20.md`, même dossier).
 
 - Les règles des composants (bouton, champ, tableau, toast…) sont dans `../ui-kit/DESIGN.md`, section « Règles d'interface détaillées ».
 - L'état dans le code et les choix propres à un projet sont dans son `DESIGN.md`.
@@ -22,7 +22,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 ### FRM — Formes : bordures, ombres, rayons, icônes et équilibre
 
 - **FRM-16** Une carte = un objet, un titre, une destination ; une section de formulaire n'est pas une carte (utiliser un titre de section).
-- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; deux boutons dedans, c'est un panneau, pas une carte cliquable. Au survol, toute la carte réagit (la vidéo la soulève) : la carte à lien monte de 4 px, et la tuile de rubrique est une carte à lien (D590, 2026-12-20). Voir aussi : ../ui-kit/DESIGN.md, « Décisions du 2026-12-20 », n° 11 (carte à lien : monte de 4 px) ; common-ui-rules, n° 10 (tuile de rubrique : monte de 4 px aussi).
+- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; deux boutons dedans, c'est un panneau, pas une carte cliquable. Au survol, toute la carte réagit (la vidéo la soulève) : la carte à lien monte de 4 px, et une tuile de navigation est une carte à lien (D590, 2026-12-20 ; décision de l'utilisateur, consignée dans le projet Syndeo). Voir aussi : ../ui-kit/DESIGN.md, « Décisions du 2026-12-20 », n° 11 (carte à lien : monte de 4 px) ; common-ui-rules, n° 10 (tuile de navigation : monte de 4 px aussi).
 - **FRM-20** Les images d'une grille de cartes ont le même rapport (16:9 par défaut), recadrées, jamais étirées.
 
 ### TYP — Typographie et texte
@@ -66,7 +66,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 
 - **SAI-01** Le libellé d'un champ reste visible hors du champ : le texte indicatif disparaît à la frappe et ne remplace pas la question. Seules exceptions : la recherche (texte indicatif choisi, n° 37) et la zone de message, dont le libellé reste en nom accessible. Voir aussi : ../ui-kit/DESIGN.md, Champs (« libellé au-dessus ») et « Décisions du 2026-12-20 », n° 16 (libellé à 8 px).
 - **SAI-03** Donner à chaque champ le bon type, inputmode et autocomplete : le clavier et le remplissage automatique font la moitié du travail. Courriel, code reçu (autocomplete="one-time-code", pavé numérique sur téléphone). Les codes et les codes postaux ne sont pas des quantités : inputmode="numeric", jamais type="number".
-- **SAI-09** Ce qui se déduit d'une saisie s'affiche tout de suite (le code postal donne la commune ; l'IBAN donne la banque).
+- **SAI-09** Ce qui se déduit d'une saisie s'affiche tout de suite (le code postal donne la commune).
 - **SAI-19** Le navigateur valide d'abord (retour immédiat, sans réseau) ; le serveur revalide tout : une entrée du client n'est jamais crue.
 - **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite).
 - **SAI-30** Au-delà d'une dizaine de champs, découper le formulaire en étapes ; trois champs se lisent sans effort.
@@ -148,7 +148,7 @@ Règles tirées des vidéos de design d'interface relevées le 2026-12-19, qui n
 - **ECR-21** Les invitations en attente ont leur propre section, jamais mêlées aux membres : avatar en pointillés, mention « En attente », âge de l'invitation, date d'expiration (7 jours est courant) et bouton « Renvoyer ».
 - **ECR-23** Quand le nombre de places est limité, affiche-le à côté du bouton « Inviter » (« 8 sur 10 ») : on voit la limite avant de l'atteindre.
 - **ECR-24** Dans un choix de rôle, chaque rôle a une ligne qui dit ce qu'il permet (qui voit la facturation, qui peut supprimer).
-- **ECR-26** Un message de réussite dit précisément ce qui s'est passé (« Facture envoyée à Northwind, échéance le 12 octobre »), jamais un « Succès » vague.
+- **ECR-26** Un message de réussite dit précisément ce qui s'est passé (« Document envoyé à Martin, échéance le 12 octobre »), jamais un « Succès » vague.
 - **ECR-27** Après une réussite, propose toujours l'action suivante (voir l'élément créé, en créer un autre) : une coche sans bouton est une impasse.
 - **ECR-34** Un formulaire tient en une colonne, libellés au-dessus des champs. Voir aussi : ui-kit/DESIGN.md, lc-form-field (libellé au-dessus), en partie.
 - **ECR-41** Chaque opération dit à qui, combien, et porte un signe : moins pour une sortie, plus pour une entrée. Un remboursement ne ressemble jamais à un paiement.

@@ -27,22 +27,19 @@ Le bouton rouge n'existe que dans la fenêtre de confirmation (n° 97). Le choix
 | Carte de liste, téléphone | Même chose, par le ⋮ de la carte ; le toast reste visible au-dessus de la barre du bas. |
 | Tête de page (fiche) | « Supprimer » : icône et mot (`C-02`) ; ouvre la fenêtre, jamais d'effet sur un simple clic. |
 | Dialogue | Deux boutons : le bouton qui garde reçoit le focus ; le bouton destructeur n'est pas à la place du bouton de confirmation habituel (ACT-06, du kit). |
-| Formulaire | Quitter avec une saisie non enregistrée : prévenir ou garder le brouillon (ACT-20, à trancher pour Syndeo). |
+| Formulaire | Quitter avec une saisie non enregistrée : prévenir ou garder le brouillon (ACT-20, à trancher). |
 
 ## Source
-Choix n° 68, 69, 70, 71, 80, 97 (2026-12-20). **D735, question 14** (2026-12-20) : lecture des choix 68, 69, 70 et 80 confirmée, verbes fixés (décision de l'utilisateur, projet Syndeo). MSG-12, MSG-21, ACT-06.
-
-## Code à aligner
-Inventaire des actions (non revérifié) : 45 confirmations avec « Annuler » contre 4 avec verbes en miroir ; 0 toast « Annuler » de 5 s ; 6 façons de retirer une ligne (4 grilles à passer au ⋮) ; refus d'IBAN avec bouton rouge en 3 endroits. Le kit lit encore « Annuler » comme bouton qui garde (`lcConfirm`, focus initial : n° 80).
+Choix n° 68, 69, 70, 71, 80, 97 de l'utilisateur, 2026-12-20. **D735, question 14** (2026-12-20) : lecture des choix 68, 69, 70 et 80 confirmée, verbes fixés (décision de l'utilisateur, consignée dans le projet Syndeo). MSG-12, MSG-21, ACT-06.
 
 ## Questions ouvertes
 - ACT-08 (zone de danger, bordure rouge) : contredit la règle du rouge du kit ; à trancher sur rendus A et B.
 - ACT-02 (corbeille avec délai) et « Supprimer détruit » : à rapprocher ; non tranché.
-- ACT-20 (confirmation à la fermeture) : à trancher pour Syndeo.
+- ACT-20 (confirmation à la fermeture) : à trancher.
 - « Détruire » : le cas légal n'est pas vérifié.
 
 ## Règles portées
-Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 68** Action réversible : faite tout de suite, « Annuler » 5 secondes.
 - **n° 70** Confirmation aux verbes en miroir (« Garder la clé » / « Retirer la clé »), confirmé par D735.
 - **ACT-02** Supprimer est un état, pas un événement : marquer « supprimé », garder dans une corbeille avec un délai pour annuler (14 ou 30 jours selon l'enjeu), puis effacer pour de bon.

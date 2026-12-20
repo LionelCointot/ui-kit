@@ -1,6 +1,6 @@
-# Fiches C : règles d'écran communes à tous les projets
+# Fiches C : usage des composants, valable pour tout projet
 
-Une fiche = un élément ou un rôle, une seule façon, et ce qu'elle devient selon l'endroit (tête de page grand écran ou téléphone, ligne de tableau, carte de liste, dialogue, formulaire). Une règle vit dans une seule fiche ; les autres y renvoient.
+Une fiche = un rôle, le composant à prendre pour ce rôle, une seule façon, et son comportement selon le contexte (tête de page grand écran ou téléphone, ligne de tableau, carte de liste, dialogue, formulaire). Une règle vit dans une seule fiche ; les autres y renvoient.
 
 | Fiche | Règle en une phrase |
 |---|---|
@@ -11,19 +11,21 @@ Une fiche = un élément ou un rôle, une seule façon, et ce qu'elle devient se
 | [C-05 formulaires](C-05-formulaires.md) | Une colonne, obligatoire = astérisque, erreur sous le champ, au refus le focus va au premier champ en erreur. |
 | [C-06 couleur d'état](C-06-couleur-d-etat.md) | Pas de vert ; point coloré et mot dans une liste, pastille seulement pour l'échu et le retard. |
 | [C-07 listes](C-07-listes.md) | Recherche au-dessus, toutes les colonnes triables par défaut, chargement à la demande au-delà de 50 lignes. |
-| [C-08 navigation](C-08-navigation.md) | Retour en chevron seul ; l'onglet s'écrit dans l'adresse ; téléphone : 3 rubriques et « Plus ». |
+| [C-08 navigation](C-08-navigation.md) | Retour en chevron seul ; l'onglet s'écrit dans l'adresse ; téléphone : 3 entrées principales et « Plus ». |
 
 | [Règles hors fiche](regles-hors-fiche.md) | Règles du skill qui n'ont pas de fiche d'élément (principes, graphiques, écrans types), avec la raison. |
 
 Chaque fiche C a une section « Règles portées » (identifiants et choix n°) ; `python3 couverture.py` vérifie que les 104 règles du skill et les 28 choix rangés « commun » sont tous quelque part (attendu : 0 manquant).
 
+Une fiche C se rattache à un composant ou à un contexte d'usage générique, ou énonce une règle globale pour tout écran. Aucune règle ne se rattache à une vue nommée d'un projet.
+
 ## Les trois dossiers de fiches
-- **Fiches C** (ici, `.claude/skills/common-ui-rules/references/fiches/`) : règles d'écran sans composant unique.
+- **Fiches C** (ici, `.claude/skills/common-ui-rules/references/fiches/`) : quel composant prendre pour quel rôle, et comment il se comporte selon le contexte (tête de page grand écran ou téléphone, ligne de tableau, carte de liste, dialogue, formulaire). Contextes génériques, valables pour tout projet.
 - **Fiches K** (`docs/fiches/` du dépôt `ui-kit`, noms `K-xx-….md`) : l'aspect d'un composant du kit, ses entrées, ses états. Les fiches C y renvoient, sans le recopier.
-- **Fiches S** (`docs/maquettes/fiches/` du dépôt Syndeo, noms `S-xx-….md`) : les assemblages propres au projet. Un autre projet met les siennes dans `docs/maquettes/fiches/` ou un dossier équivalent.
+- **Fiches S** (noms `S-xx-….md`, dans `docs/maquettes/fiches/` ou un dossier équivalent du projet) : les assemblages propres au projet.
 
 **Ordre de lecture** : fiche du projet, puis fiche C, puis fiche K. En cas d'écart, la fiche du projet prime (ses choix sont datés), puis `DESIGN.md` du kit tant qu'une décision n'est pas codée.
 
-**Règle D734** : un choix de l'utilisateur ne change que par un nouveau choix de sa part, sur des rendus A et B. Chaque fiche finit par cette phrase. Les D-numéros sont des décisions de l'utilisateur du projet Syndeo, dont le dépôt garde la source (`docs/stb/stb-2-7-decisions-de-l-utilisateur.md`) ; les choix n° viennent de `docs/documentation/notes/regles-ui-designmotionhq-2026-12-19/choix-2026-12-20.md` du même dépôt.
+**Règle D734** : un choix de l'utilisateur ne change que par un nouveau choix de sa part, sur des rendus A et B. Chaque fiche finit par cette phrase. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo ; un choix n° est un choix de l'utilisateur sur rendus A et B, daté du 2026-12-20.
 
 Règles d'écran plus fines (une ligne chacune, identifiants ESP, CTL, SAI…) : `../regles-detaillees.md`. Les règles du skill : `../../SKILL.md`.

@@ -31,23 +31,20 @@ Une fenêtre est petite par défaut. Une feuille ouverte depuis une feuille remp
 |---|---|
 | Page, grand écran | Colonne de 40 rem au plus ; pied : « Annuler » contour à gauche, bouton plein à droite. |
 | Page, téléphone | Une colonne ; le bouton plein est en bas, pleine largeur (`C-02`). |
-| Dialogue ou feuille | Petit par défaut ; moyen au-delà de 6 champs (proposé, R-101). Le focus part sur le premier champ. |
+| Dialogue ou feuille | Petit par défaut ; moyen au-delà de 6 champs (proposé, pas un choix daté). Le focus part sur le premier champ. |
 | Étape d'un parcours | « Retour » en contour avec `chevron-left` à gauche, « Continuer » plein à droite. |
 
-## Quand le formulaire demande une copropriété (Syndeo, D737 A, règle du périmètre D736)
-Périmètre sur **une** structure : le champ est **absent**, elle est déjà connue. Périmètre sur **tout le portefeuille** : le champ est présent et propose toutes les structures du portefeuille.
+## Quand le formulaire demande un contexte déjà connu (D737 A, D736)
+Quand l'écran travaille déjà sur **un seul** élément de contexte (un seul dossier, un seul compte), le champ qui le redemande est **absent** : il est connu. Quand l'écran couvre **tout l'ensemble**, le champ est présent et propose tous les éléments de l'ensemble.
 
 ## Source
-Choix n° 16, 31, 33, 34, 65, 72, 76, 81 (2026-12-20) ; D735 (question 24), D736 (questions 11, 15), D737 A, B, C (décisions de l'utilisateur, projet Syndeo ; D737 en cours d'écriture) ; D584 ; ECR-34, SAI-03, SAI-30 à SAI-34, MOB-16.
-
-## Code à aligner
-Inventaire des actions (non revérifié) : 6 façons d'écrire obligatoire ou facultatif ; 28 alertes de formulaire en résumé ; `[errors]` du kit toujours affichées (n° 33 non codé) ; 4 façons d'ouvrir un formulaire de création ; 4 tailles de dialogue ; 10 fichiers sur 51 posent le focus à l'ouverture ; grilles de saisie à 3 façons de poser un libellé. Le kit garde le résumé d'erreurs SAI-18 dans son `DESIGN.md` (« à trancher »), alors que D735 le tranche : voir fiche `K-03`.
+Choix n° 16, 31, 33, 34, 65, 72, 76, 81 de l'utilisateur, 2026-12-20 ; D735 (question 24), D736 (questions 11, 15), D737 A, B, C (décisions de l'utilisateur, consignées dans le projet Syndeo ; D737 en cours d'écriture) ; D584 ; ECR-34, SAI-03, SAI-30 à SAI-34, MOB-16.
 
 ## Questions ouvertes
-Aucune pour cette fiche. « Moyen au-delà de 6 champs » est une recommandation du relevé (R-101), pas un choix daté.
+Aucune pour cette fiche. « Moyen au-delà de 6 champs » est une recommandation, pas un choix daté.
 
 ## Règles portées
-Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 72** À l'arrivée sur une étape, le curseur est dans le premier champ.
 - **n° 76** Ligne d'aide du champ : gris de texte secondaire à 4,7:1, avec le raccourci (tranché par D736 q11, D737 B et C).
 - **CTL-02** Ne pas désactiver le bouton d'envoi d'un formulaire invalide : au clic, signaler les champs qui bloquent et mettre le focus sur le premier. Un bouton désactivé pour une autre raison dit pourquoi.
@@ -56,7 +53,7 @@ Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detail
 - **CTL-08** Pour 2 à 4 options exclusives qui doivent rester visibles, utiliser un contrôle segmenté.
 - **SAI-01** Le libellé d'un champ reste visible hors du champ : le texte indicatif disparaît à la frappe et ne remplace pas la question.
 - **SAI-03** Donner à chaque champ le bon type, inputmode et autocomplete : le clavier et le remplissage automatique font la moitié du travail. Courriel, code reçu (autocomplete="one-time-code", pavé numérique sur téléphone).
-- **SAI-09** Ce qui se déduit d'une saisie s'affiche tout de suite (le code postal donne la commune ; l'IBAN donne la banque).
+- **SAI-09** Ce qui se déduit d'une saisie s'affiche tout de suite (le code postal donne la commune).
 - **SAI-19** Le navigateur valide d'abord (retour immédiat, sans réseau) ; le serveur revalide tout : une entrée du client n'est jamais crue.
 - **SAI-20** La force d'un mot de passe vient de sa longueur, pas de cases de types de caractères à cocher (« P@ssw0rd » passe les règles et tombe vite).
 - **SAI-30** Au-delà d'une dizaine de champs, découper le formulaire en étapes ; trois champs se lisent sans effort.

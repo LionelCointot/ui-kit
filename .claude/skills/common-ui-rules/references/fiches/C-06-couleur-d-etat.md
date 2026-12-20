@@ -23,10 +23,10 @@ Toujours un mot, et une icône ou un point : jamais la couleur seule.
 | Délai | « Avant le … » ou « échu depuis … », texte avec icône ; rouge seulement si échu. |
 | « Expire bientôt » | Texte avec icône, sans pastille (D735, question 6). |
 | Toast, bandeau | Icône (coche grise pour la réussite) ; voir `C-04`. |
-| Carte de chiffre | Neutre ; son libellé porte l'état. Seule la carte du solde d'un copropriétaire prend la couleur pleine de son état (D582, qui l'emporte sur le n° 23). |
+| Carte de chiffre | Neutre ; son libellé porte l'état. Une carte de chiffre qui représente un solde peut prendre la couleur pleine de son état (D582, qui l'emporte sur le n° 23). |
 
 ## Autres règles
-- **Même état, même mot, même icône** : un tableau unique des libellés d'état métier, dans la fiche du projet.
+- **Même état, même mot, même icône** : un tableau unique des libellés d'état métier, dans la fiche de chaque projet.
 - **Une icône ne sert qu'à un état** ; un verbe sur une pastille ressemble à un bouton, on nomme l'état (MSG-21).
 - **Étiquette de catégorie** (non-état) : texte gris sur fond `surface-sunken`, sans bleu ; les marques « exemple », « proposé », « simulé » sont un seul composant (D735, question 21).
 - **Verdict d'un total** : icône et mot, gris ou rouge, sans fond (D735, question 21).
@@ -34,16 +34,13 @@ Toujours un mot, et une icône ou un point : jamais la couleur seule.
 - **Compteur du menu** : texte discret pour « combien » ; rouge seulement pour ce qui demande une décision ; un point pour « ça a changé » (n° 47, 82).
 
 ## Source
-D581, D582 (2026-12-14) ; choix n° 47, 49, 50, 82, 88 (2026-12-20) ; D735 (questions 6, 21, 22), D736 (questions 5, 12) (décisions de l'utilisateur, projet Syndeo). Le n° 48 d'origine (quatre teintes dont le vert) est remplacé : D581 l'emporte.
-
-## Code à aligner
-Inventaire des contenus (non revérifié) : 6 teintes dans le code, dont un vert sur environ 30 libellés et un violet sur 3 ; 6 façons d'écrire l'état d'une ligne, 0 point ; 162 pastilles à revoir (130 moyennes, 32 petites) ; 75 toasts verts ; 14 libellés incohérents ; fonds verts sur les verdicts de total. Le point d'état manque au kit.
+D581, D582 (2026-12-14) ; choix n° 47, 49, 50, 82, 88 de l'utilisateur, 2026-12-20 ; D735 (questions 6, 21, 22), D736 (questions 5, 12) (décisions de l'utilisateur, consignées dans le projet Syndeo). Le n° 48 d'origine (quatre teintes dont le vert) est remplacé : D581 l'emporte.
 
 ## Questions ouvertes
 Aucune ici. Le vert de présence en ligne (anneau d'avatar, n° 61) n'est pas un état métier : voir `K-17`.
 
 ## Règles portées
-Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 23** La couleur forte est réservée à l'action ; exception : la carte du solde (D582).
 - **n° 47** Compteur du menu : texte discret, rouge seulement pour une décision, un point pour « ça a changé ».
 - **n° 48** Couleur d'état : pas de vert (D581 l'emporte) ; gris, orange, rouge, `info`.

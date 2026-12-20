@@ -13,7 +13,7 @@
 - **Montants** : symbole dans l'en-tête (« Montant (€) »), chiffres seuls dans les cellules, alignés à droite, chiffres tabulaires (n° 54, D735 question 20).
 - **Titre d'une ligne** : le lien, en texte normal demi-gras, souligné au survol ; pas de bouton « Ouvrir » à côté ; un seul lien par ligne (D736, question 9).
 - **Zéro résultat** n'est pas une impasse : effacer les filtres, une autre piste (NAV-21). Liste vide : `C-04`.
-- Une liste a une fin et un nombre total (PSY-10). Dates récentes en relatif, anciennes en absolu (DON-14, à trancher pour Syndeo).
+- Une liste a une fin et un nombre total (PSY-10). Dates récentes en relatif, anciennes en absolu (DON-14, à trancher).
 
 ## Selon l'endroit
 | Endroit | Représentation |
@@ -24,17 +24,14 @@
 | Dialogue | Pas de tableau : une liste courte. |
 
 ## Source
-Choix n° 5, 6, 7, 28, 37, 53, 54 (2026-12-20) ; D727 (2026-12-18), D735 (questions 20, 23) et D736 (questions 4, 9) (décisions de l'utilisateur, projet Syndeo) ; NAV-09, NAV-21, NAV-31, NAV-33, MOB-14, PSY-10.
-
-## Code à aligner
-Inventaire des contenus (non revérifié) : 1 colonne triable (le reste est à ouvrir, D735) ; 0 chargement à la demande ; 34 tableaux avec `chips="never"` ; `lc-data-table` 64, `lc-table` 19 et des `ul` faits main ; 4 présentations sur téléphone ; 6 façons d'écrire le titre d'une ligne ; 2 densités de fait (le kit : `lc-table`, 2 densités). La limite du kit est de 2 000 lignes.
+Choix n° 5, 6, 7, 28, 37, 53, 54 de l'utilisateur, 2026-12-20 ; D727 (2026-12-18), D735 (questions 20, 23) et D736 (questions 4, 9) (décisions de l'utilisateur, consignées dans le projet Syndeo) ; NAV-09, NAV-21, NAV-31, NAV-33, MOB-14, PSY-10.
 
 ## Questions ouvertes
-- La liste des colonnes triables de chaque page se décide page par page par le projet (D735) : à écrire dans sa fiche.
-- DON-14 (dates relatives) : à trancher pour Syndeo.
+- La liste des colonnes qui restent triables se décide page par page, dans chaque projet (D735).
+- DON-14 (dates relatives) : à trancher.
 
 ## Règles portées
-Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 7** Un tableau dans une carte n'a pas de cadre à lui, seulement des traits.
 - **n° 37** Le texte indicatif d'une recherche dit ce qu'elle couvre.
 - **n° 54** Colonne de montants : symbole dans l'en-tête, chiffres seuls dans les cellules.

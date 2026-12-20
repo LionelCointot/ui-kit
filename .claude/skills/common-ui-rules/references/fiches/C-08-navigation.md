@@ -17,29 +17,25 @@
 ## Selon l'endroit
 | Endroit | Représentation |
 |---|---|
-| Grand écran, 1 024 px et plus | Menu latéral fixe ; sous-rubriques en panneau flottant, jamais d'arbre (n° 92). Onglets de page : `lc-tabs`, le trait glisse (n° 38). |
+| Grand écran, 1 024 px et plus | Menu latéral fixe ; sous-entrées en panneau flottant, jamais d'arbre (n° 92). Onglets de page : `lc-tabs`, le trait glisse (n° 38). |
 | De 768 à 1 023 px | Barre d'icônes toujours visible, pas de tiroir (n° 63). |
-| Téléphone | Barre d'onglets en bas : **3 rubriques et « Plus »**, qui ouvre le menu complet en tiroir ; libellés de 12 px au moins (n° 93, 95). Le tiroir reprend les groupes, un niveau par groupe (D735, question 18). Onglets de page : contrôle segmenté jusqu'à cinq, feuille du bas au-delà (n° 64). |
+| Téléphone | Barre d'onglets en bas : **3 entrées principales et « Plus »**, qui ouvre le menu complet en tiroir ; libellés de 12 px au moins (n° 93, 95). Le tiroir reprend les groupes, un niveau par groupe (D735, question 18). Onglets de page : contrôle segmenté jusqu'à cinq, feuille du bas au-delà (n° 64). |
 | Parcours de saisie | La barre du bas n'est cachée que pendant un parcours de saisie (D735, question 18). |
 | Compteur d'une entrée | Texte discret ; un point quand le menu est replié (n° 47, 82). Détail : `C-06`. |
 | Entrée active | Pastille `primary-container`, coins de 8 px, pas de trait d'accent, 44 px de haut (n° 92). |
 | Libellé trop long | Une ligne coupée par « … », texte entier en info-bulle (D735, question 18). |
 
 ## Source
-Choix n° 36, 38, 47, 63, 64, 82, 92, 93, 95, 96 (2026-12-20) ; D586 ; D735 (questions 18, 19) et D736 (question 17) (décisions de l'utilisateur, projet Syndeo) ; NAV-01, NAV-04, NAV-06, NAV-33. Le libellé et la forme du menu propre à un projet : sa fiche `S-xx`.
-
-## Code à aligner
-Inventaire de la navigation (non revérifié) : 4 façons de faire un retour (chevron seul dans 59 fichiers, 3 têtes maison, 2 barres du kit) ; 3 câblages de l'onglet choisi (adresse en paramètre, en segment, mémoire) et un écran à 3 niveaux ; `lc-tabs` sur téléphone dans 12 écrans ; libellés de la barre du bas à 11 px dans le kit ; le kit dit encore « tiroir » entre 768 et 1 023 px.
+Choix n° 36, 38, 47, 63, 64, 82, 92, 93, 95, 96 de l'utilisateur, 2026-12-20 ; D586 ; D735 (questions 18, 19) et D736 (question 17) (décisions de l'utilisateur, consignées dans le projet Syndeo) ; NAV-01, NAV-04, NAV-06, NAV-33. Le libellé et la forme du menu propre à un projet : sa fiche `S-xx`.
 
 ## Questions ouvertes
-- Sortie d'impasse (« Retour à l'accueil », « Autres copropriétés ») et libellé du retour : une recommandation du relevé (R-22), pas de choix daté ; à trancher.
-- Forme de la marque (séparateur) : fiche du projet.
+- Sortie d'impasse (« Retour à l'accueil », « Autres éléments ») et libellé du retour : recommandation sans choix daté ; à trancher.
 
 ## Règles portées
-Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et `choix-2026-12-20.md` (dépôt Syndeo).
+Chaque règle vit ici et nulle part ailleurs ; texte complet : `../regles-detaillees.md` et la trace des choix de l'utilisateur du 2026-12-20 (projet Syndeo, `choix-2026-12-20.md`).
 - **n° 10** Survol d'une tuile de navigation : elle monte de 4 px (D590), la teinte de 8 % est abandonnée.
 - **n° 64** Onglets sur téléphone : contrôle segmenté jusqu'à cinq, feuille du bas au-delà.
-- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; au survol, toute la carte réagit : la carte à lien monte de 4 px, y compris la tuile de rubrique (D590, remplace « teinte de 8 % »).
+- **FRM-18** Une carte cliquable l'est partout et ne porte qu'une action ; au survol, toute la carte réagit : la carte à lien monte de 4 px, y compris une tuile de navigation (D590, remplace « teinte de 8 % »).
 - **NAV-01** Sur téléphone, la navigation principale est une barre d'onglets en bas : 3 à 5 destinations, toujours visible, à portée du pouce.
 - **NAV-04** La palette de commandes complète la navigation, elle ne la remplace pas : tout ce qu'on atteint par la palette reste atteignable par le menu, car un nouvel utilisateur ignore qu'elle existe.
 - **NAV-06** Au retour arrière ou au retour depuis une fiche, revenir sur la ligne quittée avec la position de défilement de chaque page de l'historique, pas en haut de la page.
