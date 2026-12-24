@@ -1465,23 +1465,30 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
     --_page-input-border-invalid: var(--lc-input-border-invalid);
     --_page-input-placeholder: var(--lc-input-placeholder-color);
     --_page-relief-pressed: var(--lc-sys-relief-pressed);
+    --_page-relief-raised: var(--lc-sys-relief-raised);
+    --_page-relief-face: var(--lc-sys-relief-face);
+    --_page-relief-solid-raised: var(--lc-sys-relief-solid-raised);
 
     /*
-     * Relief (`sys.relief.pressed`) pensé pour le fond de la page : sa lumière fait un halo sur un en-tête coloré. Avec une couleur d'en-tête, il y est à plat ;
-     * `--lc-shell-header-relief-pressed` donne un enfoncement adapté à ce fond. Ombre transparente et non valeur invalide : celle-ci rendrait la main à la page.
+     * Relief (`sys.relief.raised`, `pressed`, `face`) pensé pour le fond de la page : sa lumière fait un halo sur un en-tête coloré. Avec une couleur d'en-tête, il y est à plat ;
+     * `--lc-shell-header-relief-*` donne un relief adapté à ce fond. Ombre transparente et non valeur invalide : celle-ci rendrait la main à la page.
      */
     --_t-relief-pressed: var(--lc-shell-header-relief-pressed, 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)));
+    --_t-relief-raised: var(--lc-shell-header-relief-raised, 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)));
+    --_t-relief-face: var(--lc-shell-header-relief-face, linear-gradient(color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)), transparent));
 
     /* Teintes : invalides tant que `--lc-shell-header-color` manque. Le fond et l'accent passent par un mélange à 0 % vers le texte (calc(… * 0), sans pourcentage écrit) pour dépendre du déclencheur sans changer de valeur. */
     /* Les champs, filets et textes atténués de l'en-tête sont toujours pleins : ils se mêlent à la teinte opaque de repli (`-solid`) quand le thème rend l'en-tête transparent. */
     --_h-solid: var(--lc-sys-material-chrome-header-fill-solid, var(--lc-shell-header-background));
     --_t-fg: var(--lc-shell-header-color);
     --_t-surface: color-mix(in srgb, var(--_h-solid), var(--_t-fg) calc(var(--_mix-sunken) * 0));
+    --_t-field: color-mix(in srgb, var(--lc-shell-header-field-background, var(--_h-solid)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
     --_t-sunken: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-sunken));
     --_t-muted: color-mix(in srgb, var(--_t-fg), var(--_h-solid) var(--_mix-muted));
     --_t-subtle: color-mix(in srgb, var(--_t-fg), var(--_h-solid) var(--_mix-subtle));
     --_t-border: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-border));
     --_t-border-strong: color-mix(in srgb, var(--_h-solid), var(--_t-fg) var(--_mix-border-strong));
+    --_t-field-border: color-mix(in srgb, var(--lc-shell-header-field-border, var(--_t-border-strong)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
     --_t-primary: color-mix(in srgb, var(--lc-shell-header-accent, var(--_page-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
     --_t-on-primary: color-mix(in srgb, var(--lc-shell-header-on-accent, var(--_page-on-primary-container)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
 
@@ -1495,11 +1502,13 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
   :where(lc-app-shell .lc-shell__page-bar:not(.lc-shell__page-bar--top)) {
     --_t-fg: var(--_pb-fg);
     --_t-surface: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) calc(var(--_mix-sunken) * 0));
+    --_t-field: var(--_t-surface);
     --_t-sunken: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-sunken));
     --_t-muted: color-mix(in srgb, var(--_pb-fg), var(--_pb-bg) var(--_mix-muted));
     --_t-subtle: color-mix(in srgb, var(--_pb-fg), var(--_pb-bg) var(--_mix-subtle));
     --_t-border: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border));
     --_t-border-strong: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border-strong));
+    --_t-field-border: var(--_t-border-strong);
   }
 
   :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar) {
@@ -1517,8 +1526,8 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
     --lc-sys-color-on-primary: var(--_t-on-primary, var(--_page-on-primary));
     --lc-sys-color-on-primary-container: var(--_t-on-primary, var(--_page-on-primary-container));
     --lc-sys-color-focus-ring: var(--_t-fg, var(--_page-focus-ring));
-    --lc-input-background: var(--_t-surface, var(--_page-input-background));
-    --lc-input-border: var(--_t-border-strong, var(--_page-input-border));
+    --lc-input-background: var(--_t-field, var(--_page-input-background));
+    --lc-input-border: var(--_t-field-border, var(--_page-input-border));
     --lc-input-border-invalid: var(--_page-input-border-invalid);
     --lc-input-placeholder-color: var(--_t-muted, var(--_page-input-placeholder));
     color: var(--_t-fg);
@@ -1527,9 +1536,27 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
   /* L'en-tête et la barre qui le remplace au téléphone, seuls à porter son fond ; la barre de page d'ordinateur et les panneaux CDK gardent le relief de la page. */
   :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) {
     --lc-sys-relief-pressed: var(--_t-relief-pressed, var(--_page-relief-pressed));
+    --lc-sys-relief-raised: var(--_t-relief-raised, var(--_page-relief-raised));
+    --lc-sys-relief-face: var(--_t-relief-face, var(--_page-relief-face));
+    /* Surfaces pleines (`solid-*`) : seule la sortie jette une lumière autour d'elle, elle prend donc celle de l'en-tête ; la face et le creux restent dans le bouton. */
+    --lc-sys-relief-solid-raised: var(--_t-relief-raised, var(--_page-relief-solid-raised));
   }
 }
 /* lc-scope:end */
+
+/*
+ * Boutons plats de l'en-tête et de la barre qui le remplace au téléphone (menu, retour, loupe, contenu projeté) : ils sortent quand le thème règle `shell.header-relief-raised`, et seulement alors.
+ * « Annuler » de la recherche reste un texte. Classe doublée : la face l'emporte sur le `background` (raccourci) du survol, qui l'effacerait.
+ */
+:is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat.lc-button--flat:not(.lc-button--pressed):not(.lc-shell-search__cancel):not(:disabled):not([aria-disabled='true']) {
+  background-image: var(--lc-shell-header-relief-face, none);
+  box-shadow: var(--lc-shell-header-relief-raised, none);
+}
+
+:is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat.lc-button--flat:active:not(.lc-button--pressed):not(.lc-shell-search__cancel):not(:disabled):not([aria-disabled='true']) {
+  background-image: none;
+  box-shadow: var(--lc-shell-header-relief-pressed, none);
+}
 
 /*
  * Matière des surfaces (docs/specs/2026-12-effets-et-decor.md, § 5.1 et 5.3, ADR-0015) : trois familles, cadre, contenus, couches.
