@@ -9,7 +9,7 @@ import { SCOPE_MIX } from './scope-mix.mjs';
 import { resolvedTokens } from './tokens.mjs';
 
 /** Jetons de couleur de l'en-tête de `lc-app-shell` qu'un thème peut poser, en littéraux (ADR 0014). */
-const SHELL_HEADER_TOKENS = ['shell.header-background', 'shell.header-color', 'shell.header-accent', 'shell.header-on-accent', 'shell.page-bar-color'];
+const SHELL_HEADER_TOKENS = ['shell.header-background', 'shell.header-color', 'shell.header-accent', 'shell.header-on-accent', 'shell.header-field-background', 'shell.page-bar-color'];
 /** Zone de contenu et fond de la barre de page de `lc-app-shell` : couleur littérale, transparence admise (un thème verre met la zone de contenu à `rgba(0, 0, 0, 0)` pour laisser voir le décor). */
 const SHELL_TRANSLUCENT_TOKENS = ['shell.content-background', 'shell.page-bar-background'];
 const MIN_TEXT_CONTRAST = 4.5;
@@ -52,6 +52,13 @@ function shellHeaderPairs(resolved, isSet) {
     pairs.push(['shell.header-color', text, 'shell.header-background', background]);
     const muted = mixToward(text, background, SCOPE_MIX.muted);
     if (muted) pairs.push(['shell.header-color-muted', muted, 'shell.header-background', background]);
+  }
+  // Champ creusé : la saisie et le texte grisé, sur le fond propre aux champs.
+  const field = resolved.get('shell.header-field-background');
+  if (text !== undefined && field !== undefined) {
+    pairs.push(['shell.header-color', text, 'shell.header-field-background', field]);
+    const placeholder = mixToward(text, background, SCOPE_MIX.muted);
+    if (placeholder) pairs.push(['shell.header-color-muted', placeholder, 'shell.header-field-background', field]);
   }
   // Comme le CSS : un seul des deux posé, l'absent prend la valeur de la page.
   if (text !== undefined && (accent !== undefined || onAccent !== undefined)) {
