@@ -28,7 +28,7 @@ const MEDIA = '@media (prefers-reduced-transparency: reduce), (prefers-contrast:
 const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 // Relief (spec 2026-12-theme-relief-surfaces) : à plat sous contraste élevé, couleurs forcées et impression. `initial` rend à chaque lecteur son repli.
 const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
-const RELIEF_VARS = ['layer', 'isolation', 'host-shadow', 'chosen-press', 'raised', 'pressed', 'face', 'pressed-tint', 'groove', 'raised-edge', 'pressed-edge', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity'].map((name) => `--lc-sys-relief-${name}`);
+const RELIEF_VARS = ['layer', 'isolation', 'host-shadow', 'chosen-press', 'layer-overflow', 'raised', 'pressed', 'face', 'pressed-tint', 'groove', 'raised-edge', 'pressed-edge', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity'].map((name) => `--lc-sys-relief-${name}`);
 /**
  * Bords par rôle (`relief.raised-edge`, `relief.pressed-edge`) : reportés sur les jetons de bord que le kit déclare toujours, dont le repli ne jouerait jamais dans une feuille
  * de composant. Les autres composants lisent le rôle eux-mêmes. À plat, le rôle vaut `initial` et le trait franc revient.
@@ -55,9 +55,9 @@ const FIELD_TOKENS = ['input.shadow', 'input.background'];
 const FIELD_BACKGROUNDS = ['input.background', 'message-composer.background'];
 /**
  * Couches d'appui (`.lc-press-layers`, `styles/ui-angular.css`) : le relief sorti et le creux sont deux pseudo-éléments dont seule l'opacité s'anime. Sans ces variables
- * ils n'existent pas (`content: none`) et l'hôte n'est pas isolé. `host-shadow` retire de l'hôte l'ombre que la couche porte ; `chosen-press` garde un bouton choisi creusé.
+ * ils n'existent pas (`content: none`) et l'hôte n'est pas isolé. `host-shadow` retire de l'hôte l'ombre que la couche porte ; `chosen-press` garde un bouton choisi creusé ; `layer-overflow` lève le rognage d'une surface qui coupait son contenu (avatar), donc l'ombre de la couche.
  */
-const RELIEF_LAYER = [['--lc-sys-relief-layer', "''"], ['--lc-sys-relief-isolation', 'isolate'], ['--lc-sys-relief-host-shadow', '0 0 transparent'], ['--lc-sys-relief-chosen-press', '1']];
+const RELIEF_LAYER = [['--lc-sys-relief-layer', "''"], ['--lc-sys-relief-isolation', 'isolate'], ['--lc-sys-relief-host-shadow', '0 0 transparent'], ['--lc-sys-relief-chosen-press', '1'], ['--lc-sys-relief-layer-overflow', 'visible']];
 /** La même couche sur les boutons seuls, pour un thème sans relief qui les éclaire à l'appui. */
 const GLOW_LAYER = [['--lc-sys-material-press-layer', "''"], ['--lc-sys-material-press-isolation', 'isolate']];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
@@ -140,6 +140,12 @@ export function materialCss(overrides, background, selector) {
   }
   if (CARD_FRAME.some((path) => get(path) !== undefined)) main.push(['--lc-data-table-card-frame-overflow', 'visible']);
   if (FIELD_TOKENS.some((path) => get(path) !== undefined)) main.push(['--lc-input-background-clip', 'padding-box']);
+  // Étiquette creusée : son fond s'arrête au même bord intérieur que le creux, sinon il dépasse sous la bordure transparente et dessine un liseré.
+  if (/\binset\b/.test(get('badge.shadow') ?? '')) {
+    main.push(['--lc-badge-background-clip', 'padding-box']);
+    // Sur une couleur pleine, son arête claire, faite pour les teintes pâles, bave en halo : une étiquette pleine prend le creux des petits contrôles pleins.
+    if (get('relief.control-solid-pressed') !== undefined) main.push(['--lc-badge-solid-shadow', 'var(--lc-sys-relief-control-solid-pressed)']);
+  }
   // Une ombre intérieure part du bord intérieur de la bordure : l'arête claire d'un bouton plein n'est au bord que sans bordure (il la rend en marge).
   if (get('relief.solid-raised') !== undefined) main.push(['--lc-sys-relief-solid-border-width', '0px']);
   // Le creux dit l'appui : la teinte dans la couleur du texte éclaircirait une surface qui s'enfonce (elle revient à plat).
@@ -165,6 +171,7 @@ export function materialCss(overrides, background, selector) {
     if (get('nav-item.indicator-shadow') === undefined) main.push(['--lc-nav-item-indicator-shadow', '0 0 transparent']);
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));
     flat.push(...RELIEF_COMPONENTS.filter((path) => get(path) !== undefined).map((path) => [`--lc-${path.replaceAll('.', '-')}`, 'initial']));
+    if (get('badge.shadow') !== undefined) flat.push(['--lc-badge-background-clip', 'initial'], ['--lc-badge-solid-shadow', 'initial']);
     if (FIELD_TOKENS.some((path) => get(path) !== undefined)) flat.push(['--lc-input-shadow', 'initial'], ['--lc-input-background-clip', 'initial']);
     flat.push(...FIELD_BACKGROUNDS.filter((path) => get(path) !== undefined).map((path) => [`--lc-${path.replaceAll('.', '-')}`, 'var(--lc-sys-color-surface-raised)']));
     // Ombres à deux tons du thème : neutralisées, pas `initial`, car elles entrent dans des listes à côté du filet des cartes.

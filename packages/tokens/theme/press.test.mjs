@@ -10,7 +10,7 @@ const valid = (overrides) => validateTheme(theme(overrides)).valid;
 const css = (overrides) => renderThemeCss(theme(overrides));
 const SHADOW = 'inset 0 0 12px rgba(255, 255, 255, 0.7)';
 const FLAT = '@media (prefers-contrast: more), (forced-colors: active), print';
-const RELIEF_LAYER = { '--lc-sys-relief-layer': "''", '--lc-sys-relief-isolation': 'isolate', '--lc-sys-relief-host-shadow': '0 0 transparent', '--lc-sys-relief-chosen-press': '1' };
+const RELIEF_LAYER = { '--lc-sys-relief-layer': "''", '--lc-sys-relief-isolation': 'isolate', '--lc-sys-relief-host-shadow': '0 0 transparent', '--lc-sys-relief-chosen-press': '1', '--lc-sys-relief-layer-overflow': 'visible' };
 const GLOW_LAYER = { '--lc-sys-material-press-layer': "''", '--lc-sys-material-press-isolation': 'isolate' };
 const example = async (file, base) => fromDtcg(JSON.parse(await readFile(new URL(`../test-fixtures/${file}.tokens.json`, import.meta.url), 'utf8')), { name: 'essai', extends: base }).overrides;
 
