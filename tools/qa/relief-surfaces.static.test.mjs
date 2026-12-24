@@ -35,8 +35,8 @@ test('CA-5 : en couleurs forcées, bascule enfoncée et entonnoir ouvert gardent
 });
 
 test('CA-9 : un bouton désactivé ou plat ne reçoit ni sortie ni face', () => {
-  const relief = [...BUTTON.matchAll(/([^{}]+)\{([^{}]*--lc-sys-relief-(?:raised|face|pressed, none)[^{}]*)\}/g)];
-  assert.ok(relief.length >= 3, 'règles de relief du bouton');
+  const relief = [...BUTTON.matchAll(/([^{}]+)\{([^{}]*--lc-sys-relief-(?:raised|face|solid-raised|solid-face|solid-pressed-face|pressed, none)[^{}]*)\}/g)];
+  assert.ok(relief.length >= 5, 'règles de relief du bouton');
   for (const [, selectors] of relief) {
     for (const selector of selectors.split(/,(?= *:host)/)) {
       assert.match(selector, /:not\(:disabled\)/, selector);
@@ -65,4 +65,30 @@ test('en-tête coloré : ses champs ne prennent pas l’enfoncement de la page, 
   assert.match(GLOBAL, /--_page-relief-pressed: var\(--lc-sys-relief-pressed\)/);
   const selector = ':where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) {';
   assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed: var\(--_t-relief-pressed, var\(--_page-relief-pressed\)\)/);
+});
+
+test('CA-10 et CA-13 : chaque surface pleine lit les jetons partagés, avec son rendu actuel en repli', () => {
+  const KPI = css('data/src/kpi-card/kpi-card.component.css');
+  const SEGMENTED = css('forms/src/segmented-control/segmented-control.component.css');
+  assert.match(rule(BUTTON, ':host(:where(.lc-button--solid:not('), /var\(--lc-sys-relief-solid-raised, var\(--lc-sys-relief-raised, none\)\)/);
+  assert.match(rule(BUTTON, ':host(:where(.lc-button--solid:active'), /var\(--lc-sys-relief-solid-pressed, var\(--lc-sys-relief-pressed, none\)\)/);
+  assert.match(rule(BUTTON, ':host(.lc-button--solid:not(.lc-button--pressed):not(:disabled)'), /--_face: var\(--lc-sys-relief-solid-face\)/);
+  assert.match(rule(BUTTON, ':host(.lc-button--solid:active:not('), /--_face: var\(--lc-sys-relief-solid-pressed-face\); --_press-opacity: var\(--lc-sys-relief-solid-pressed-opacity\)/);
+  // Le dégradé d'action du thème garde la priorité sur la face du relief.
+  assert.match(rule(BUTTON, ':host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary)'), /var\(--lc-button-solid-primary-image, var\(--_face, none\)\)/);
+  assert.match(rule(KPI, ':host(.lc-kpi-card--solid.lc-kpi-card--solid)'), /--lc-kpi-card-solid-shadow, var\( --lc-sys-relief-solid-raised, inset 0 0 0 .*--lc-sys-shadow-1.*background-image: var\(--lc-sys-relief-solid-face, none\)/);
+  assert.match(rule(GLOBAL, '.lc-kpi-card--solid.lc-lift:hover'), /linear-gradient\(var\(--_over\), var\(--_over\)\), var\(--lc-sys-relief-solid-face\)/);
+  assert.match(rule(GLOBAL, '.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kpi-card-link:active)'), /--lc-sys-relief-solid-pressed, inset .*--lc-sys-relief-solid-pressed-face, var\(--lc-sys-relief-pressed-tint/);
+  assert.match(rule(SEGMENTED, '.lc-segmented-control__indicator::before'), /right: var\(--_trailing, 0px\);.*--lc-sys-relief-solid-face, none.*--lc-sys-relief-solid-raised, none.*transition: inherit/);
+});
+
+test('CA-12 : la bordure retirée du bouton plein est rendue en marge intérieure', () => {
+  assert.match(rule(BUTTON, ':host(.lc-button--solid:not(.lc-button--pressed))'), /--_border-width: var\(--lc-sys-relief-solid-border-width, var\(--lc-sys-border-width-thin\)\)/);
+  const base = rule(BUTTON, ':host');
+  for (const padding of ['padding-block: calc(var(--lc-sys-space-1) +', 'padding-inline: calc(var(--_padding) +']) assert.ok(base.includes(`${padding} var(--lc-sys-border-width-thin) - var(--_border-width))`), padding);
+});
+
+test('les petites marques pleines restent plates', () => {
+  for (const file of ['navigation/src/stepper/stepper.component.css', 'forms/src/switch/switch.component.css', 'feedback/src/badge/badge.component.css', 'data/src/data-table/data-table.component.css']) assert.ok(!css(file).includes('--lc-sys-relief-solid-'), file);
+  assert.doesNotMatch(rule(GLOBAL, ".lc-calendar__day[aria-selected='true']::before"), /relief/);
 });
