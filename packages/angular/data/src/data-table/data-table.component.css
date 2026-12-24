@@ -462,9 +462,9 @@ lc-data-table {
     display: none;
   }
 
-  /* Sillon d'un thème en relief (`sys.relief.groove`, transparent sans lui) : lèvre claire sous le filet de ligne. */
+  /* Sillon d'un thème en relief (`sys.relief.groove`) : lèvre claire sous le filet de ligne. Sans repli exprès : jeton absent, déclaration invalide, aucune ombre. */
   .lc-data-table__table tbody td {
-    box-shadow: inset 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove, transparent);
+    box-shadow: inset 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove);
   }
 }
 
@@ -675,7 +675,7 @@ lc-data-table {
 
 .lc-data-table__section {
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  box-shadow: 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove, transparent);
+  box-shadow: 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove);
 }
 
 .lc-data-table__section-title {
