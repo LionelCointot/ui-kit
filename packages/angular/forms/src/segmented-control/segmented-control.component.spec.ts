@@ -270,6 +270,23 @@ describe('LcSegmentedControlComponent : pastille sur piste creusée', () => {
     expect(indicator.hidden).toBe(true);
   });
 
+  it('CA-30 : sans pastille à texte propre (`pill-fg`), aucune copie du texte ; avec elle, une copie sans texte dans le DOM, cachée aux lecteurs d\'écran', async () => {
+    const fixture = TestBed.createComponent(PillHostComponent);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.lc-segmented-control__ink')).toBeNull();
+    document.documentElement.style.setProperty('--lc-segmented-control-pill-fg', 'white');
+    try {
+      fixture.componentInstance.value.set('b');
+      await fixture.whenStable();
+      const ink = element.querySelector<HTMLElement>('.lc-segmented-control__ink')!;
+      expect(ink.getAttribute('aria-hidden')).toBe('true');
+      expect(ink.textContent!.trim()).toBe('');
+      expect([...ink.querySelectorAll('[data-label]')].map((label) => label.getAttribute('data-label'))).toEqual(['A', 'B']);
+      expect(ink.querySelectorAll('button, [role]').length).toBe(0);
+    } finally { document.documentElement.style.removeProperty('--lc-segmented-control-pill-fg'); }
+  });
+
   it('CA-8 : plus d\'entrée fillMode, plus de classe ni de règle propres à une variante', async () => {
     const fixture = TestBed.createComponent(PillHostComponent);
     await fixture.whenStable();

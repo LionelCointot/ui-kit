@@ -35,27 +35,33 @@
   width: 100%;
 }
 
-.lc-segmented-control__option {
+/* Le segment et sa copie dans l'encre du trajet (plus bas) ont la même mise en page. */
+.lc-segmented-control__option,
+.lc-segmented-control__ink-segment {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--lc-sys-space-2);
   min-height: var(--_height);
-  margin: 0;
   padding-block: var(--lc-sys-space-1);
   padding-inline: var(--lc-sys-space-4);
+  font: inherit;
+  font-weight: var(--lc-sys-font-weight-semibold);
+  --lc-icon-size: var(--lc-sys-icon-size-md);
+}
+
+.lc-segmented-control__option {
+  margin: 0;
   border: 0;
   border-radius: var(--_pill-radius);
   background: transparent;
   color: var(--lc-segmented-control-muted-fg, var(--lc-sys-color-on-surface-muted));
-  font: inherit;
-  font-weight: var(--lc-sys-font-weight-semibold);
   cursor: pointer;
   position: relative;
-  --lc-icon-size: var(--lc-sys-icon-size-md);
 }
 
-:host(.lc-segmented-control--small) .lc-segmented-control__option {
+:host(.lc-segmented-control--small) .lc-segmented-control__option,
+:host(.lc-segmented-control--small) .lc-segmented-control__ink-segment {
   padding-inline: var(--lc-sys-space-tight);
   font-size: var(--lc-sys-font-size-sm);
   --lc-icon-size: var(--lc-sys-icon-size-sm);
@@ -64,7 +70,9 @@
 /* Téléphone : marges réduites, quatre options tiennent dans 328 px sans faire défiler la page. */
 @media (max-width: 767.98px) {
   .lc-segmented-control__option,
-  :host(.lc-segmented-control--small) .lc-segmented-control__option {
+  .lc-segmented-control__ink-segment,
+  :host(.lc-segmented-control--small) .lc-segmented-control__option,
+  :host(.lc-segmented-control--small) .lc-segmented-control__ink-segment {
     gap: var(--lc-sys-space-1);
     padding-inline: var(--lc-sys-space-2);
   }
@@ -129,9 +137,13 @@
   filter: drop-shadow(var(--lc-segmented-control-pill-shadow));
 }
 
-.lc-segmented-control__indicator {
+.lc-segmented-control__indicator,
+.lc-segmented-control__ink {
   --_front: var(--lc-segmented-control-indicator-front-duration) var(--lc-segmented-control-indicator-front-easing);
   --_back: var(--lc-segmented-control-indicator-back-duration) var(--lc-segmented-control-indicator-back-easing) var(--lc-segmented-control-indicator-back-delay);
+}
+
+.lc-segmented-control__indicator {
   --_indicator-radius: var(--_pill-radius); /* lu aussi par le `clip-path` posé par `lcPlaceIndicator` */
 
   position: absolute;
@@ -170,6 +182,74 @@
   clip-path: inset(0 round var(--_indicator-radius));
 }
 
+/*
+ * Encre du trajet : les mêmes libellés dans la couleur de la pastille, rognés à ses deux bords (`left` : l'enveloppe, `right` : son enfant), avec les durées et
+ * les courbes de la pastille. Sans elle, l'ancien libellé et ceux que la pastille traverse se lisent dans la couleur de la piste sur une pastille foncée. Elle
+ * n'existe que si le thème règle `segmented-control.pill-fg`, et ne se voit que pendant le trajet ; le segment choisi reprend alors la couleur de la piste.
+ */
+.lc-segmented-control__ink {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  color: var(--lc-segmented-control-pill-fg);
+  pointer-events: none;
+  transition: clip-path var(--_back);
+}
+
+.lc-segmented-control__ink-edge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0%, 1fr);
+  gap: var(--_inset);
+  padding: var(--_inset);
+  transition: clip-path var(--_front);
+}
+
+.lc-segmented-control__ink[data-direction='backward'] {
+  transition: clip-path var(--_front);
+}
+
+.lc-segmented-control__ink[data-direction='backward'] .lc-segmented-control__ink-edge {
+  transition: clip-path var(--_back);
+}
+
+.lc-segmented-control__ink-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-segmented-control__ink-label::before {
+  content: attr(data-label);
+}
+
+.lc-segmented-control__ink-segment--disabled {
+  opacity: var(--lc-sys-state-disabled-opacity);
+}
+
+:host(.lc-segmented-control--gliding) .lc-segmented-control__ink {
+  visibility: visible;
+}
+
+:host(.lc-segmented-control--gliding) .lc-segmented-control__option[aria-checked='true'] > * {
+  color: var(--lc-segmented-control-muted-fg, var(--lc-sys-color-on-surface-muted));
+}
+
+.lc-segmented-control__ink.lc-segmented-control__ink--instant,
+.lc-segmented-control__ink--instant .lc-segmented-control__ink-edge.lc-segmented-control__ink-edge {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-segmented-control__ink.lc-segmented-control__ink,
+  .lc-segmented-control__ink .lc-segmented-control__ink-edge.lc-segmented-control__ink-edge {
+    transition: none;
+  }
+}
+
 /* Premier placement, remesure et suivi du doigt : pas de glissement. */
 .lc-segmented-control__indicator--instant,
 .lc-segmented-control__indicator--instant[data-direction='backward'],
@@ -187,7 +267,12 @@
 }
 
 @media (forced-colors: active) {
-  .lc-segmented-control__indicator {
+  .lc-segmented-control__indicator,
+  .lc-segmented-control__ink {
     display: none;
+  }
+
+  :host(.lc-segmented-control--gliding) .lc-segmented-control__option[aria-checked='true'] > * {
+    color: inherit;
   }
 }
