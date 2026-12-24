@@ -154,6 +154,8 @@ export function materialCss(overrides, background, selector) {
     // Un jeton posé par le thème gagne sur le report.
     if (get(`relief.${role}`) !== undefined && get(path) === undefined) main.push([`--lc-${path.replaceAll('.', '-')}`, `var(--lc-sys-relief-${role}, var(--lc-sys-color-border-strong))`]);
   }
+  // En-tête sans plaque (`shell.header-fade`) : interrupteur vide, comme ceux des petits contrôles. Il reste à plat : les boutons y gagnent un bord franc.
+  if (parseFloat(get('shell.header-fade') ?? '0') > 0) main.push(['--lc-shell-header-floating', '']);
   const flat = [];
   if (CONTROL_VARS.some((name) => get(`relief.${name}`) !== undefined)) {
     const toggles = ['--lc-control-drawn', ...(get('relief.control-pressed') !== undefined ? ['--lc-control-hollow'] : [])];

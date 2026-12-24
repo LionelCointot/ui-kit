@@ -47,6 +47,33 @@ describe('LcShellSearchComponent', () => {
     expect(document.activeElement).toBe(input());
   });
 
+  it('le champ reçoit le focus pendant l\'appui lui-même, sans attendre une image (Safari iOS n\'ouvre le clavier qu\'à cette condition), puis rend la main à la feuille de style', async () => {
+    // Replié, comme sous 768 px : le champ est masqué par `visibility`, donc non focalisable tel quel.
+    const field = el.querySelector<HTMLElement>('.lc-shell-search__field')!;
+    const style = document.createElement('style');
+    style.className = 'qa-phone';
+    style.textContent = 'lc-shell-search:not(.lc-shell-search--open) .lc-shell-search__field { visibility: hidden; transition: visibility 200ms linear; }';
+    document.head.append(style);
+    toggle().click();
+    expect(document.activeElement).toBe(input());
+    await frame();
+    expect(document.activeElement).toBe(input());
+    expect(field.style.visibility).toBe('');
+    expect(field.style.transition).toBe('');
+  });
+
+  it('ouverte, la loupe quitte le clavier et l\'arbre d\'accessibilité (un thème sans plaque la garde visible, c\'est le fond du champ)', async () => {
+    expect(toggle().hasAttribute('aria-hidden')).toBe(false);
+    toggle().click();
+    await frame();
+    expect(toggle().getAttribute('aria-hidden')).toBe('true');
+    expect(toggle().getAttribute('tabindex')).toBe('-1');
+    cancel()!.click();
+    await frame();
+    expect(toggle().hasAttribute('aria-hidden')).toBe(false);
+    expect(toggle().hasAttribute('tabindex')).toBe(false);
+  });
+
   it('Annuler et Échap ferment, vident le champ (événement `input` compris) et rendent le focus à la loupe', async () => {
     for (const close of [() => cancel()!.click(), () => input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))]) {
       toggle().click();
@@ -107,6 +134,7 @@ describe('LcShellSearchComponent', () => {
 
   it('les libellés viennent de LC_LABELS : « Annuler » est toujours là', () => {
     expect(cancel()!.textContent!.trim()).toBe('Annuler');
+    expect(cancel()!.getAttribute('aria-label')).toBe('Annuler'); // sous un thème sans plaque, le texte cède la place à une croix
   });
 
   describe('perte de focus', () => {

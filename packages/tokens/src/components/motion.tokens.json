@@ -235,6 +235,10 @@
     "enter-stagger": { "$value": "30ms", "$type": "duration" },
     "enter-delay": { "$value": "80ms", "$type": "duration", "$description": "Start of the load-time entrance of the top bar (Talmo site)." }
   },
+  "shell-search": {
+    "open-duration": { "$value": "420ms", "$type": "duration", "$description": "Growth of the search pill from its button on a phone, and its way back, under a theme without a header plate (`shell.header-fade`)." },
+    "open-easing": { "$value": "cubic-bezier(0.3, 1.25, 0.45, 1)", "$type": "cubicBezier", "$description": "Slight overshoot (about 2 %): the pill stays inside the screen margin." }
+  },
   "disclosure": {
     "enter-duration": { "$value": "300ms", "$type": "duration" },
     "exit-duration": { "$value": "100ms", "$type": "duration" },

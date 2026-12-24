@@ -586,7 +586,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
  * comme dans `app-shell.component.css` (un en-tête sur plusieurs lignes est plus haut). Sans écart, la marge est nulle : le défilement ne change pas.
  */
 :root {
-  scroll-padding-block-start: min(calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + 2 * var(--lc-shell-gap, 0px)), calc(var(--lc-shell-gap, 0px) * 9999));
+  scroll-padding-block-start: calc(var(--lc-shell-header-fade, 0px) + min(calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + 2 * var(--lc-shell-gap, 0px)), calc(var(--lc-shell-gap, 0px) * 9999)));
 }
 
 /* Plein écran seulement pour un panneau latéral `dismissible: false` : les autres se présentent en feuille du bas sous 768 px. */
@@ -649,6 +649,53 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     pointer-events: none;
     transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility var(--lc-sys-duration-exit) linear;
   }
+
+  /*
+   * En-tête sans plaque (`shell.header-fade`, variables `--_float-*` écrites par lc-app-shell, invalides ailleurs) : l'avatar reste, recherche ouverte ou titre affiché au défilement ;
+   * les autres éléments glissent vers le début en s'effaçant, et sortent quand le titre prend leur place (dans les autres thèmes, leur parent est déjà masqué).
+   */
+  .lc-shell__header:has(.lc-shell-search--open) .lc-shell__header-content > :is(.lc-avatar, :has(.lc-avatar)) {
+    opacity: var(--_float-one, 0);
+    visibility: var(--_float-visible, hidden);
+    pointer-events: var(--_float-auto, none);
+  }
+
+  .lc-shell__header:has(.lc-shell-search--open) .lc-shell__header-content > :not(.lc-shell-search, .lc-avatar, :has(.lc-avatar)) {
+    --_slide: var(--lc-shell-header-floating) calc(-1 * var(--lc-sys-space-default));
+    translate: var(--_slide, none);
+    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility var(--lc-sys-duration-exit) linear, translate var(--lc-sys-duration-normal) var(--lc-sys-easing-out);
+  }
+
+  .lc-shell__header:has(.lc-shell-search--open) .lc-shell__header-content > :not(.lc-shell-search, .lc-avatar, :has(.lc-avatar)):dir(rtl) {
+    --_slide: var(--lc-shell-header-floating) var(--lc-sys-space-default);
+  }
+
+  .lc-shell__header-content--hidden > :not(.lc-shell-search, .lc-avatar, :has(.lc-avatar)) {
+    display: none;
+  }
+
+  /* Le champ est transparent, posé sur la loupe élargie : elle porte le fond, le creux et l'icône, il ne garde que le texte et l'anneau de focus. */
+  :where(.lc-shell-search) .lc-input {
+    border-color: var(--_float-clear, var(--lc-input-border, var(--lc-sys-color-border-strong)));
+    background-color: var(--_float-clear, var(--lc-input-background, var(--lc-sys-color-surface-raised)));
+    box-shadow: var(--_float-none, var(--lc-input-shadow, var(--lc-sys-relief-pressed, none)));
+    padding-inline: var(--_float-size, var(--lc-sys-space-default));
+  }
+
+  .lc-shell-search [lcPrefix] {
+    position: var(--_float-absolute, static);
+    visibility: var(--_float-hidden, inherit);
+  }
+
+  /* Une seule croix : celle qui ferme. */
+  .lc-shell-search .lc-input::-webkit-search-cancel-button {
+    visibility: var(--_float-hidden, visible);
+  }
+}
+
+/* Recherche d'un en-tête sans plaque : en pastille, comme les boutons ; partout ailleurs, les coins des champs. */
+:where(.lc-shell-search) .lc-input {
+  border-radius: var(--_float-radius, var(--lc-input-radius, var(--lc-sys-radius-md)));
 }
 
 /* Barre de page (`lcPageHeader`) : zones rendues dans la barre en haut du contenu de lc-app-shell. Hors téléphone, elles s'alignent sur la ligne de la barre ; le placement en grille est dans la requête ci-dessus. */
@@ -1776,9 +1823,16 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
  * « Annuler » de la recherche reste un texte. Peint par les couches d'appui, comme les autres boutons.
  */
 :is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat:not(.lc-button--pressed):not(.lc-shell-search__cancel):not(:disabled):not([aria-disabled='true']) {
-  --_raised: var(--lc-shell-header-relief-raised);
-  --_raised-face: var(--lc-shell-header-relief-face);
-  --_sunk: var(--lc-shell-header-relief-pressed);
+  --_raised: var(--lc-shell-header-relief-raised, var(--_float-raised));
+  --_raised-face: var(--lc-shell-header-relief-face, var(--_float-face));
+  --_sunk: var(--lc-shell-header-relief-pressed, var(--_float-sunk));
+}
+
+/* En-tête sans plaque (`shell.header-fade`, § 17) : ces boutons sont des pastilles posées sur la page, comme un bouton neutre. Ailleurs, les valeurs d'un bouton plat. */
+:is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat:not(.lc-shell-search__cancel) {
+  --_bg: var(--_float-surface, transparent);
+  --_border: var(--_float-edge, transparent);
+  border-radius: var(--_float-radius, var(--_radius));
 }
 
 /*

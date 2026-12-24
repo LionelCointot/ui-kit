@@ -11,6 +11,7 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui
  * Ouverte, la recherche se ferme aussi quand le focus la quitte, comme Annuler mais sans rendre le focus à la loupe (il est déjà ailleurs) : un focus qui passe du champ à la croix d'effacement ou à Annuler ne ferme pas ;
  * une fenêtre ou un onglet qui perd la main (`document.hasFocus()` faux ou page cachée) ne ferme pas, la recherche est toujours ouverte au retour ; le clavier qui se replie sans autre cible ferme.
  * `aria-expanded` de la loupe n'est lisible que repliée : ouverte, elle sort de l'arbre d'accessibilité et le focus est dans le champ.
+ * Sous un thème qui règle `shell.header-fade` (en-tête sans plaque), la loupe elle-même s'élargit et se creuse pour devenir le champ, l'avatar reste, et une croix du même nom remplace « Annuler » ; rien d'autre ne change.
  * shortcut: l'élargissement part de la position de la loupe mesurée à l'ouverture (pas de suivi d'un redimensionnement pendant l'ouverture).
  */
 @Component({
@@ -18,11 +19,11 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui
   imports: [LcButtonComponent, LcIconComponent],
   template: `
     <button #toggle lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" class="lc-shell-search__toggle"
-      [attr.aria-label]="labels.search" [attr.aria-expanded]="open()" (click)="open.set(true)">
+      [attr.aria-label]="labels.search" [attr.aria-expanded]="open()" [attr.aria-hidden]="open() ? true : null" [attr.tabindex]="open() ? -1 : null" (click)="openFromTouch()">
       <lc-icon name="search" />
     </button>
     <div #field class="lc-shell-search__field" (keydown.escape)="escape($event)"><ng-content /></div>
-    <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell-search__cancel" (click)="open.set(false)">{{ labels.cancel }}</button>
+    <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell-search__cancel" [attr.aria-label]="labels.cancel" (click)="open.set(false)"><span class="lc-shell-search__cancel-text">{{ labels.cancel }}</span><lc-icon class="lc-shell-search__cross" name="x" /></button>
   `,
   styleUrl: './shell-search.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +55,19 @@ export class LcShellSearchComponent {
     });
   }
 
+  /**
+   * Safari iOS n'ouvre le clavier que si le champ reçoit le focus pendant l'événement du toucher. Le champ est encore replié (`visibility: hidden`) : il est rendu visible tout de suite, sans transition,
+   * et la feuille de style reprend la main au rendu suivant. Un `open` piloté de l'extérieur garde le focus au rendu (`onOpen`).
+   */
+  protected openFromTouch(): void {
+    this.open.set(true);
+    const style = this.field().nativeElement.style;
+    style.setProperty('transition', 'none');
+    style.setProperty('visibility', 'visible');
+    this.textField()?.focus({ preventScroll: true });
+    afterNextRender(() => { style.removeProperty('transition'); style.removeProperty('visibility'); }, { injector: this.injector });
+  }
+
   protected escape(event: Event): void {
     if (!this.open()) return;
     event.stopPropagation();
@@ -73,6 +87,9 @@ export class LcShellSearchComponent {
     const reach = this.toggle().nativeElement.getBoundingClientRect();
     const field = this.field().nativeElement;
     field.style.setProperty('--lc-shell-search-origin', `${reach.left + reach.width / 2 - field.getBoundingClientRect().left}px`);
+    // En-tête sans plaque (`shell.header-fade`) : la loupe s'élargit jusqu'au début de la barre, distance mesurée dans le sens de lecture.
+    const bar = this.host.closest('.lc-shell__header')?.getBoundingClientRect();
+    if (bar) this.host.style.setProperty('--lc-shell-search-reach', `${getComputedStyle(this.host).direction === 'rtl' ? bar.right - reach.left : reach.right - bar.left}px`);
     this.focusAfterPaint(() => this.textField());
   }
 
