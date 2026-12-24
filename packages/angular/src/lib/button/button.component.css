@@ -98,6 +98,11 @@
   background-image: var(--_face, none);
 }
 
+/* Ce qui sort a le bord du relief (`sys.relief.raised-edge`), quelle que soit la couleur ; désactivé ou choisi, le bouton garde son trait. */
+:host(:where(.lc-button--outline:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true']))) {
+  --_raised-edge: var(--lc-sys-relief-raised-edge);
+}
+
 /* Face bombée du bouton contour, au repos et au survol : plus spécifique que le `background` (raccourci) du survol, qui l'effacerait. */
 :host(.lc-button--outline:not(.lc-button--pressed):not(:active):not(:disabled):not([aria-disabled='true'])) {
   background-image: var(--lc-sys-relief-face, none);
@@ -207,7 +212,7 @@
 
 :host(.lc-button--outline.lc-button--primary) {
   --_fg: var(--lc-button-outline-primary-fg, var(--lc-sys-color-on-primary-container));
-  --_border: var(--lc-button-outline-primary-border, var(--lc-sys-color-primary));
+  --_border: var(--lc-button-outline-primary-border, var(--_raised-edge, var(--lc-sys-color-primary)));
 }
 
 :host(.lc-button--flat.lc-button--primary) {
@@ -216,7 +221,7 @@
 
 :host(.lc-button--outline.lc-button--secondary) {
   --_fg: var(--lc-button-outline-secondary-fg, var(--lc-sys-color-on-secondary-container));
-  --_border: var(--lc-button-outline-secondary-border, var(--lc-sys-color-secondary));
+  --_border: var(--lc-button-outline-secondary-border, var(--_raised-edge, var(--lc-sys-color-secondary)));
 }
 
 :host(.lc-button--flat.lc-button--secondary) {
@@ -225,7 +230,7 @@
 
 :host(.lc-button--outline.lc-button--success) {
   --_fg: var(--lc-button-outline-success-fg, var(--lc-sys-color-on-success-container));
-  --_border: var(--lc-button-outline-success-border, var(--lc-sys-color-success));
+  --_border: var(--lc-button-outline-success-border, var(--_raised-edge, var(--lc-sys-color-success)));
 }
 
 :host(.lc-button--flat.lc-button--success) {
@@ -234,7 +239,7 @@
 
 :host(.lc-button--outline.lc-button--warning) {
   --_fg: var(--lc-button-outline-warning-fg, var(--lc-sys-color-on-warning-container));
-  --_border: var(--lc-button-outline-warning-border, var(--lc-sys-color-warning));
+  --_border: var(--lc-button-outline-warning-border, var(--_raised-edge, var(--lc-sys-color-warning)));
 }
 
 :host(.lc-button--flat.lc-button--warning) {
@@ -243,7 +248,7 @@
 
 :host(.lc-button--outline.lc-button--error) {
   --_fg: var(--lc-button-outline-error-fg, var(--lc-sys-color-on-error-container));
-  --_border: var(--lc-button-outline-error-border, var(--lc-sys-color-error));
+  --_border: var(--lc-button-outline-error-border, var(--_raised-edge, var(--lc-sys-color-error)));
 }
 
 :host(.lc-button--flat.lc-button--error) {
@@ -252,7 +257,7 @@
 
 :host(.lc-button--outline.lc-button--highlight) {
   --_fg: var(--lc-button-outline-highlight-fg, var(--lc-sys-color-on-highlight-container));
-  --_border: var(--lc-button-outline-highlight-border, var(--lc-sys-color-highlight));
+  --_border: var(--lc-button-outline-highlight-border, var(--_raised-edge, var(--lc-sys-color-highlight)));
 }
 
 :host(.lc-button--flat.lc-button--highlight) {
@@ -261,7 +266,7 @@
 
 :host(.lc-button--outline.lc-button--neutral) {
   --_fg: var(--lc-button-outline-neutral-fg, var(--lc-sys-color-on-surface));
-  --_border: var(--lc-button-outline-neutral-border, var(--lc-sys-color-border-strong));
+  --_border: var(--lc-button-outline-neutral-border, var(--_raised-edge, var(--lc-sys-color-border-strong)));
 }
 
 :host(.lc-button--flat.lc-button--neutral) {
