@@ -75,6 +75,20 @@ Les jetons de bord que le kit déclare toujours à la racine (`input.border`, `m
 
 Un trait de couleur ne dit qu'un état : choisi, erreur, focus. Un thème qui ne règle ni bord ni `edge-border` garde chaque trait actuel.
 
+Cadre flottant et en-tête (§ 7 bis) ; sans réglage, le rendu d'avant :
+
+| Jeton | Défaut | Rôle |
+|---|---|---|
+| `shell.gap` | `0` | écart du cadre ; au-dessus de 0, le cadre est en plaques |
+| `shell.plate-radius` | `radius.md` + `space.tight` | coins des plaques, concentriques avec les boutons |
+| `shell.plate-shadow` ; `shell.header-plate-shadow` | aucune ; `shell.plate-shadow` | ombre des plaques, arête claire comprise |
+| `shell.header-fill-image` | aucun | dégradé de la plaque de l'en-tête |
+| `shell.nav-width` ; `shell.nav-collapsed-width` | 16rem ; 4,5rem | largeurs du menu (variables CSS existantes, désormais réglables par un thème) |
+| `shell.header-relief-raised` ; `shell.header-relief-face` | à plat | sortie des boutons de l'en-tête ; la première fait aussi sortir ses boutons plats |
+| `shell.header-field-background` ; `shell.header-field-border` | fond de l'en-tête ; mélange fort du fond et du texte | champ creusé de l'en-tête, contour effaçable |
+| `nav-item.indicator-bar` | `transparent` | barre d'accent droite de la rubrique et de l'onglet choisis |
+| `tabbar.active-background` ; `tabbar.active-color` ; `tabbar.indicator-shadow` | accent plein ; aucune | onglet choisi |
+
 ### 2.3 Existants, à rendre réglables par un thème
 
 Ajoutés à `THEME_COMPONENT_TOKENS` avec ceux du § 2.2 : `table.shadow`, `table.line-color`, `table.header-background`, `segmented-control.pill-shadow`, `segmented-control.pill-bg`, `segmented-control.pill-fg`, `nav-item.indicator-shadow`.
@@ -134,7 +148,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 64 | pastilles neutres, compteur du menu | les pastilles `lc-badge` suivent `badge.shadow` ; compteur du menu abandonné |
 | 65 | bulle de message | abandonnée, même raison |
 | 66 | boîte de saisie | existant `message-composer.shadow` |
-| 67 | pastille de la barre d'onglets | abandonnée |
+| 67 | pastille de la barre d'onglets | `tabbar.indicator-shadow`, `tabbar.active-background`, `tabbar.active-color` (§ 7 bis) |
 | 68 | mouvement réduit | abandonnée (plus de transition) |
 
 ## 4. États
@@ -144,7 +158,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | Repos | contour ou fond du kit ; face sur le bouton contour |
 | Survol | teinte du kit (boutons, lignes, options, onglets), bord plus sombre (champs) |
 | Appui | bouton : teinte 12 % et échelle 0,97 (plein en relief : échelle et face inversée, sans teinte) ; carte lien et ligne : `pressed-tint` ; carte pleine : face inversée |
-| Choisi | bascule : anneau 2 px ; entonnoir et filtre actif : icône pleine et fond ou bord primaire ; segment : coche et graisse, plus contour `border-strong` (pâle) ou pastille primaire (rempli) ; onglet : trait ; rubrique : barre primaire de 3 px (`nav-item.indicator-shadow`) ; interrupteur : position |
+| Choisi | bascule : anneau 2 px ; entonnoir et filtre actif : icône pleine et fond ou bord primaire ; segment : coche et graisse, plus contour `border-strong` (pâle) ou pastille primaire (rempli) ; onglet : trait ; rubrique et onglet du téléphone : fond teinté et barre primaire droite de 3 px (`nav-item.indicator-bar`) ; interrupteur : position |
 | Désactivé | opacité 38 %, ni `raised` ni `face` (rien ne doit sembler appuyable) |
 | Focus visible | anneau du kit, inchangé, dessiné hors des ombres |
 
@@ -202,7 +216,22 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête
 - **Cadre des cartes sur téléphone** : effacé par `card-frame-shadow: none`, `card-frame-background` et `card-frame-line-color` transparents ; les marges intérieures (outils, filtres, cartes) restent. Régler un de ces jetons fait écrire par `lc-tokens` `--lc-data-table-card-frame-overflow: visible` (une variable calculée, pas un jeton) : le rognage de l'hôte (`overflow: clip`) couperait sinon l'ombre des cartes ; les autres thèmes gardent `clip`. Sans cadre, les cartes ont besoin de leur fond (`card-background`), sinon elles prennent celui de la page et les pastilles neutres s'y perdent. `lc-filter-bar` perd son cadre avec les mêmes jetons. En contraste élevé, couleurs forcées et impression, le cadre revient avec son contour.
 - **Barre segmentée** : piste `pressed`, pastille avec `pill-shadow` ; en couleurs forcées, le contour `Highlight` actuel reste.
 
-- **En-tête de `lc-app-shell` coloré** (`shell.header-color`) : l'enfoncement de la page y ferait un halo clair ; les champs sont à plat, ou prennent `shell.header-relief-pressed` (sans lumière claire ; `none` refusé). L'en-tête et la barre qui le remplace au téléphone seulement : barre de page d'ordinateur, menus et panneaux gardent le relief de la page. `raised` et `face` y restent ceux de la page, jusqu'au choix du relief de l'en-tête.
+- **En-tête de `lc-app-shell` coloré** (`shell.header-color`) : l'enfoncement de la page y ferait un halo clair ; les champs sont à plat, ou prennent `shell.header-relief-pressed` (sans lumière claire ; `none` refusé). L'en-tête et la barre qui le remplace au téléphone seulement : barre de page d'ordinateur, menus et panneaux gardent le relief de la page. `raised` et `face` suivent la même règle : à plat, ou `shell.header-relief-raised` et `-face`. Un bouton plein posé dans l'en-tête n'a donc plus le halo de la page. `solid-raised` y prend aussi la valeur de `shell.header-relief-raised`, sans jeton de plus ; `solid-face` et `solid-pressed`, dessinés dans le bouton, restent ceux de la page.
+
+## 7 bis. Cadre flottant
+
+Rendu choisi par l'utilisateur : l'en-tête et le menu sont des plaques détachées des bords, la même grille vaut au téléphone.
+
+- **Interrupteur** : `shell.gap` seul, par des longueurs (`min(x, écart * 9999)`), sans script ni classe. À 0, bandes et plaques ont une taille nulle.
+- **Ordinateur** : l'écart sépare les bords, l'en-tête, le menu, le contenu et le volet. Filets retirés, volet et menu arrondis, menu en place haut comme la fenêtre moins l'en-tête et l'écart.
+- **Téléphone** : l'écart sur les côtés ; en haut et en bas, `min(shell.gap, tabbar.offset)`. En-tête, barre d'onglets et tiroir sont alignés.
+- **Défilement** : l'élément d'en-tête garde toute la largeur et le fond du contenu (`shell.content-background`) ; la plaque est dessinée dedans. Une bande fait de même sous la barre d'onglets. Un menu trop haut défile dans sa plaque ; l'ombre, à l'extérieur de la boîte, n'est pas rognée.
+- **Menu replié** : l'icône est centrée dans un carré de la hauteur de la ligne, dépliée comme repliée ; à 60 px (44 px et deux marges de 8 px), elle est sous le bouton du menu et ne bouge pas.
+- **Rubrique et onglet choisis** : fond teinté, creux et barre d'accent droite. Creux et barre sont dessinés dans la zone visible du fond glissant, dont la boîte est plus haute (le bas du creux était rogné).
+- **Au-dessus de la page** (tiroir, panneau des sous-rubriques, menus) : une couche, pas une plaque. Une seule ombre portée, un trait fin (`material.layer.edge-border`, sinon le filet ordinaire), contenu à plat ; la barre d'accent reste.
+- **Traits** : aucun au repos. Le champ de l'en-tête n'a que son creux ; son contour revient sous contraste élevé, couleurs forcées et impression, où les plaques reçoivent aussi un bord de 1 px.
+- **Focus et ancres** : `scroll-padding` de la hauteur des plaques sur `:root`, seulement avec un écart.
+- **Recherche au téléphone** : elle lit les marges du contenu de l'en-tête (`--lc-shell-header-inset-block` et `-inline`, internes) au lieu de 8 et 16 px.
 
 ## 8. Valeurs du thème
 
@@ -267,10 +296,18 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-17 : champs, listes, combobox, interrupteur, boîte de message et zone de dépôt sont creux, sans trait au repos ; le trait revient, sans creux, en contraste élevé, en couleurs forcées et à l'impression.
 - [x] CA-18 : erreur, focus et choix gardent leur trait de couleur ; bouton à contour désactivé à plat avec son filet ; champ désactivé pâle.
 - [x] CA-19 : ce qui flotte a le trait fin de la couche et une seule ombre sombre ; trait franc en contraste élevé.
+- [ ] CA-20 : sans `shell.gap` ni les jetons du § 7 bis, le cadre, le menu et la barre d'onglets sont identiques au pixel (`themes-pixels.mjs`).
+- [ ] CA-21 : avec un écart de 16 px et `tabbar.offset` à 8 px, plaques à 16 px des bords et entre elles, 8 px en haut et en bas au téléphone, sans filet ; le contenu qui défile n'apparaît jamais derrière une plaque ni dans son écart.
+- [ ] CA-22 : menu à 60 px, icônes sous le bouton du menu, sans déplacement pendant le repli.
+- [ ] CA-23 : rubrique et onglet choisis reconnaissables sans ombre (barre d'accent à 3 au moins contre le fond de l'onglet).
+- [ ] CA-24 : boutons de l'en-tête au relief tiré de sa couleur, plats comme pleins ; champ creusé sans contour ; à plat et bordé sous contraste élevé, couleurs forcées et impression.
+- [ ] CA-25 : aucun élément qui prend le focus au clavier, ni aucune ancre, ne s'arrête sous une plaque, à 1440 × 420 et 390 × 600 ; tiroir et menu en miroir de droite à gauche.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
 CA-16 à CA-19 : `tools/qa/relief-edges-browser.mjs`, sous Chromium.
+
+Contrôle de CA-21 à CA-25 : `node tools/qa/shell-gap-browser.mjs` (`SANS=<propriété>` retire un réglage du thème pour voir tomber la partie qui en dépend).
 
 ## 11. Choix faits sur images
 
@@ -284,7 +321,7 @@ Bords par rôle (2026-12-24) : § 2.2.1, § 5 et § 8.
 
 - Restent à plat, sans changement : étiquette à contour, vignette de `lc-message-thread`, entonnoir ouvert (son anneau dit l'état), `lcTooltip` (boîte sombre pleine, sans ombre). Le fond des cases et radios natives ne suit aucun jeton.
 - Champ désactivé : creux pâle (opacité 38 %), sans filet, comme au repos.
-- En-tête de `lc-app-shell` coloré : la portée redéfinit `--lc-input-border`, ses champs gardent donc leur trait.
+- En-tête de `lc-app-shell` coloré : la portée redéfinit `--lc-input-border`, ses champs gardent donc leur trait, sauf si le thème règle `shell.header-field-border` (les thèmes d'exemple l'effacent).
 - Un thème qui réglait déjà `material.layer.edge-border` voit aussi le calendrier, la bulle d'aide et les toasts le prendre.
 - `sys.shadow.3` est aussi lue par la barre du bas du téléphone et par la tuile saisie de `lc-list-editor`.
 - Coins des cartes du téléphone : 16 px, la valeur de l'essai (24 px y est le rayon des dialogues).
@@ -294,6 +331,10 @@ Bords par rôle (2026-12-24) : § 2.2.1, § 5 et § 8.
 - Surfaces pleines : quatre jetons `sys` au lieu de trois, car la face s'inverse à l'appui ; ombre propre à la carte, deux fois plus ample que celle d'un bouton.
 - CA-6 : test de jetons en clair et en sombre ; `axe` non passé sur les thèmes relief.
 - Les hauteurs de contrôle de l'essai ne sont pas reprises.
+- Cadre flottant, au téléphone : la barre de page (`lcPageHeader`) est plus haute de 5 px que l'en-tête et son titre sans sous-titre n'y est pas centré. Défaut antérieur (81 px au lieu de 61 dans tous les thèmes), réduit ici, pas corrigé.
+- `scroll-padding` compte un en-tête sur une ligne : s'il passe à deux lignes, une ancre peut s'arrêter dessous.
+- Tiroir de droite à gauche : il était rangé vers la gauche, donc en travers de l'écran ; il sort désormais par la droite.
+- Un champ posé dans la barre de page d'ordinateur garde le contour fort de cette barre.
 
 ## 13. Surfaces pleines de couleur
 
@@ -337,4 +378,4 @@ Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques ni
 - **Appui** : un thème qui règle `solid-pressed` reçoit `--lc-sys-relief-solid-pressed-opacity: 0` ; la teinte dans la couleur du texte éclaircirait une surface qui s'enfonce, et coûterait du contraste.
 - **Segment** : la boîte de la pastille va jusqu'au dernier segment et sa fin est rognée ; `lcPlaceIndicator` donne la partie rognée (`--_trailing`) pour que le relief s'arrête à la zone visible.
 - **Variante à segment pâle** (sans `pill-bg`) : le voile et les arêtes s'y posent aussi, plus discrets.
-- **En-tête de `lc-app-shell` coloré** : la lumière externe des boutons pleins y est celle de la page, comme `raised` ; à régler avec le relief de l'en-tête.
+- **En-tête de `lc-app-shell` coloré** : la sortie des boutons pleins y prend `shell.header-relief-raised`, sinon elle est à plat (§ 7) : pas de halo clair de la page.
