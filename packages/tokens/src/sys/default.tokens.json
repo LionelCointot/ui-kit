@@ -1044,6 +1044,9 @@
           }
         }
       },
+      "press": {
+        "glow": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Lumière d'un bouton pendant l'appui, en ombres intérieures : claire au bord, éteinte sous le texte." }
+      },
       "action": {
         "fill-image": {
           "$value": "none",

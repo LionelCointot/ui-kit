@@ -189,6 +189,7 @@ Rôles (`--lc-sys-*`, valeurs du thème par défaut) :
 Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton dont la valeur est reprise) :
 
 - `button` : `press-scale` 0.97 · `press-duration` 100ms · `spinner-duration` → spinner-duration
+- `press` : `in-duration` 100ms · `out-duration` 250ms · `easing` → sys-easing-out
 - `message-thread` : `enter-duration` 550ms · `enter-fade-duration` → sys-duration-normal · `enter-stagger` → sys-motion-stagger-normal · `enter-easing` linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.088 30.6%, 1.03 37.7%, 1.008 41.4%, 0.993 45.8%, 0.988 50%, 0.993 59.8%, 1.002 75.4%, 1) · `enter-scale` 0.6
 - `reveal` : `duration` 550ms · `easing` → sys-easing-out · `tilt-duration` → sys-duration-title · `tilt-pace` 70ms · `card-duration` 800ms · `card-easing` → sys-easing-entrance · `card-scale` 0.985
 - `tabs` : `indicator-front-duration` 380ms · `indicator-front-easing` → sys-easing-title · `indicator-back-duration` 400ms · `indicator-back-easing` → sys-easing-inout · `indicator-back-delay` 80ms
