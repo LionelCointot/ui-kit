@@ -9,13 +9,15 @@ Un troisième thème veut des surfaces sorties qui s'enfoncent à l'appui. Comme
 ## Options considérées
 1. **Feuille de règles dans le thème ou l'application** : rien à changer dans le kit, mais elle vise des classes internes, casse à chaque évolution et remplace des ombres porteuses de sens (anneau, filet).
 2. **Jetons par composant seulement** : précis, mais des dizaines de jetons pour le même couple sorti / enfoncé.
-3. **Cinq jetons système et quelques jetons de composant** : les composants les composent avec leurs propres ombres.
+3. **Quelques jetons système et quelques jetons de composant** : les composants les composent avec leurs propres ombres.
 
 ## Décision
 Option 3.
 
-- `sys.relief.raised`, `pressed` (shadow), `face`, `pressed-tint` (gradient), `groove` (color), tous `emitWhenSet`.
-- Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.line-color`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.funnel-shadow`, `card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `card-background`, `card-frame-shadow`, `card-frame-background`, `card-frame-line-color`, `combobox.option-active-ring`, `shell.header-relief-pressed`.
+- `sys.relief.raised`, `pressed` (shadow), `face`, `pressed-tint` (gradient), `groove`, `raised-edge`, `pressed-edge` (color), tous `emitWhenSet`.
+- Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.line-color`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.funnel-shadow`, `card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `card-background`, `card-frame-shadow`, `card-frame-background`, `card-frame-line-color`, `combobox.option-active-ring`, `shell.header-relief-pressed`, `select.shadow`, `data-table.chip-background`, `toggletip.shadow`, `sheet.shadow`.
+- **Bords par rôle** : `border-strong` servait à la fois à ce qui sort et à ce qui est creux. `raised-edge` et `pressed-edge` les séparent ; ce qui flotte prend `material.layer.edge-border` et une ombre à lui. Le rôle est reporté par `lc-tokens` sur les jetons de bord que le kit déclare toujours à la racine, et lu directement par les autres composants.
+- **Ombre et contour d'un contrôle** : par défaut, une ombre ne délimite jamais seule un contrôle. Un thème en relief peut y déroger par `pressed-edge`, en connaissance de l'écart au 3:1 (spec § 5) ; les traits reviennent en contraste élevé, couleurs forcées et impression.
 - **Replis côté lecteur** : chaque lecteur retombe sur sa valeur actuelle (`none`, ou `0 0 transparent` dans une liste d'ombres).
 - **`none` refusé** pour `relief.raised`, `pressed`, `face`, `pressed-tint` : dans une liste, il invaliderait toute la déclaration. Pour ne pas avoir de relief, on ne règle pas le jeton.
 - **`segmented-control.pill-shadow`** est lu par un `drop-shadow` : une seule ombre externe, sans `inset`, étalement ni liste ; le contrôle le refuse.
