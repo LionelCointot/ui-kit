@@ -9,15 +9,16 @@ Un troisième thème veut des surfaces sorties qui s'enfoncent à l'appui. Comme
 ## Options considérées
 1. **Feuille de règles dans le thème ou l'application** : rien à changer dans le kit, mais elle vise des classes internes, casse à chaque évolution et remplace des ombres porteuses de sens (anneau, filet).
 2. **Jetons par composant seulement** : précis, mais des dizaines de jetons pour le même couple sorti / enfoncé.
-3. **Cinq jetons système et quelques jetons de composant** : les composants les composent avec leurs propres ombres.
+3. **Quelques jetons système et quelques jetons de composant** : les composants les composent avec leurs propres ombres.
 
 ## Décision
 Option 3.
 
 - `sys.relief.raised`, `pressed` (shadow), `face`, `pressed-tint` (gradient), `groove` (color), tous `emitWhenSet`.
+- Surfaces pleines de couleur : `sys.relief.solid-face`, `solid-raised`, `solid-pressed`, `solid-pressed-face` (mêmes règles), et `kpi-card.solid-shadow`. Les faces sont des voiles (alpha 0,5 au plus) : une valeur pour les sept couleurs. `material.action.fill-image` ne convient pas : bouton principal seulement, opaque.
 - Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `combobox.option-active-ring`, `shell.header-relief-pressed`.
 - **Replis côté lecteur** : chaque lecteur retombe sur sa valeur actuelle (`none`, ou `0 0 transparent` dans une liste d'ombres).
-- **`none` refusé** pour `relief.raised`, `pressed`, `face`, `pressed-tint` : dans une liste, il invaliderait toute la déclaration. Pour ne pas avoir de relief, on ne règle pas le jeton.
+- **`none` refusé** pour `relief.raised`, `pressed`, `face`, `pressed-tint` et `solid-*` : dans une liste, il invaliderait toute la déclaration. Pour ne pas avoir de relief, on ne règle pas le jeton.
 - **`segmented-control.pill-shadow`** est lu par un `drop-shadow` : une seule ombre externe, sans `inset`, étalement ni liste ; le contrôle le refuse.
 - **Contraste renforcé, couleurs forcées, impression** : pour un thème qui règle un `sys.relief.*`, le kit émet un bloc qui remet à `initial` le relief et les ombres de composant du thème, neutralise `shadow.1` et `.2` et donne aux filets `border-strong`.
 - **En-tête de `lc-app-shell` coloré** (`shell.header-color`) : `relief.pressed` y vaut une ombre transparente, ou `shell.header-relief-pressed`. Même déclencheur que la portée de couleurs (ADR 0014) : sans lui, rien ne change.
