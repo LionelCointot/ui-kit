@@ -48,8 +48,9 @@
   .lc-file-upload__zone {
     padding: var(--lc-sys-space-4);
     border-style: dashed;
-    border-color: var(--lc-file-upload-zone-border-color, var(--lc-sys-color-border-strong));
+    border-color: var(--lc-file-upload-zone-border-color, var(--lc-sys-relief-pressed-edge, var(--lc-sys-color-border-strong)));
     background: var(--lc-file-upload-zone-background, var(--lc-sys-color-surface-sunken));
+    box-shadow: var(--lc-sys-relief-pressed, none);
   }
 
   .lc-file-upload__zone--active {

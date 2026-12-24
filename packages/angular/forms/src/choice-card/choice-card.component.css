@@ -28,6 +28,17 @@
   cursor: pointer;
 }
 
+/* Relief : la carte sort, avec le bord de ce qui sort, et s'enfonce à l'appui ; désactivée, elle reste à plat avec son trait. */
+.lc-choice-card__label:where(:not(:has(:disabled))) {
+  --_border: var(--lc-choice-card-border, var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border-strong)));
+
+  box-shadow: var(--lc-sys-relief-raised, none);
+}
+
+.lc-choice-card__label:where(:active:not(:has(:disabled))) {
+  box-shadow: var(--lc-sys-relief-pressed, none);
+}
+
 /* Voile de survol : même opacité d'état que les autres contrôles. Seulement avec un pointeur qui survole vraiment : sur écran tactile,
    `:hover` reste collé après un toucher et la carte paraîtrait grisée (donc désactivée). */
 .lc-choice-card__label::before {
@@ -53,7 +64,7 @@
 
   background: var(--lc-choice-card-background-selected, var(--lc-sys-color-primary-container));
   color: var(--lc-sys-color-on-primary-container);
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border), var(--lc-sys-relief-pressed, 0 0 transparent);
 }
 
 .lc-choice-card__label:has(:checked) .lc-choice-card__description {

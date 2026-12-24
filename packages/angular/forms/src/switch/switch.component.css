@@ -22,7 +22,7 @@
   flex: none;
   width: var(--_track-width);
   height: var(--_track-height);
-  border: var(--lc-sys-border-width-thin) solid var(--lc-switch-border, var(--lc-sys-color-border-strong));
+  border: var(--lc-sys-border-width-thin) solid var(--lc-switch-border, var(--lc-sys-relief-pressed-edge, var(--lc-sys-color-border-strong)));
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-switch-track, var(--lc-sys-color-surface-sunken));
   box-shadow: var(--lc-sys-relief-pressed, none);

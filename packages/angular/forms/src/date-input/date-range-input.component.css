@@ -61,11 +61,17 @@
   inline-size: var(--_button-size);
   block-size: var(--_button-size);
   padding: 0;
-  border: var(--lc-sys-border-width-thin) solid var(--lc-input-border, var(--lc-sys-color-border-strong));
+  /* Un bouton, pas un champ : en relief il sort, avec le bord de ce qui sort ; sans lui, le trait des champs. */
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-relief-raised-edge, var(--lc-input-border, var(--lc-sys-color-border-strong)));
   border-radius: var(--lc-input-radius, var(--lc-sys-radius-md));
   background: transparent;
+  box-shadow: var(--lc-sys-relief-raised, none);
   color: var(--lc-sys-color-on-surface-muted);
   cursor: pointer;
+}
+
+.lc-date-range-input__button:active {
+  box-shadow: var(--lc-sys-relief-pressed, none);
 }
 
 @media (hover: hover) {
