@@ -334,7 +334,7 @@ Bords par rôle (2026-12-24) : § 2.2.1, § 5 et § 8.
 - Barre de page au téléphone (corrigé, tous les thèmes) : elle a la hauteur de l'en-tête (61 px, 76 px dans une plaque ; elle en faisait jusqu'à 81), son titre seul est au milieu ; avec un sous-titre, les deux lignes sont serrées. Elle ne grandit que de ce que demande son texte (titre sur deux lignes, texte agrandi).
 - `scroll-padding` compte un en-tête sur une ligne : s'il passe à deux lignes, une ancre peut s'arrêter dessous.
 - Tiroir de droite à gauche : il était rangé vers la gauche, donc en travers de l'écran ; il sort désormais par la droite.
-- Un champ posé dans la barre de page d'ordinateur garde le contour fort de cette barre.
+- Champ posé dans la barre de page d'ordinateur (corrigé) : il suit `relief.pressed-edge`, donc creux seul en relief ; sans ce jeton ou à plat, le trait fort de la barre.
 
 ## 13. Surfaces pleines de couleur
 
