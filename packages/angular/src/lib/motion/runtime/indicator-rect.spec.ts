@@ -1,4 +1,4 @@
-import { lcIndicatorRect, lcPlaceIndicator } from './indicator-rect';
+import { lcIndicatorRect, lcPlaceIndicator, lcStretchRelief } from './indicator-rect';
 
 describe('lcIndicatorRect', () => {
   const rects = [{ left: 0, width: 100 }, { left: 100, width: 60 }, { left: 160, width: 140 }];
@@ -26,6 +26,7 @@ describe('lcPlaceIndicator', () => {
     expect(indicator.style.width).toBe('200px');
     expect(indicator.style.clipPath).toContain('inset(0 140px 0 0');
     expect(indicator.style.getPropertyValue('--_extent')).toBe('60px');
+    expect(indicator.style.getPropertyValue('--_trailing')).toBe('140px');
   });
   it('axe y : top, height et rognage du bas', () => {
     const indicator = document.createElement('span');
@@ -58,5 +59,49 @@ describe('lcPlaceIndicator', () => {
     expect([indicator.style.left, indicator.style.right]).toEqual(['100px', '140px']);
     expect([indicator.style.width, indicator.style.clipPath]).toEqual(['', '']);
     expect(indicator.dataset['direction']).toBe('forward');
+  });
+});
+
+describe('lcStretchRelief', () => {
+  const RELIEF = '--lc-sys-relief-layer';
+  let finish: (() => void)[] = [];
+  const indicator = (relief: string, moving: boolean): HTMLElement => {
+    const element = document.body.appendChild(document.createElement('span'));
+    element.style.setProperty(RELIEF, relief);
+    element.getAnimations = () => (moving ? [Object.assign(Object.create(CSSTransition.prototype) as CSSTransition, { transitionProperty: 'left', finished: new Promise<void>((done) => finish.push(done)) })] : []);
+    return element;
+  };
+  const stretched = (element: HTMLElement): boolean => element.hasAttribute('data-stretched');
+
+  beforeEach(() => {
+    finish = [];
+    vi.stubGlobal('CSSTransition', class {});
+    vi.stubGlobal('CSSAnimation', class {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.replaceChildren();
+  });
+
+  it('en relief : posé pendant le trajet, retiré à l’arrivée', async () => {
+    const element = indicator("''", true);
+    lcStretchRelief(element);
+    expect(stretched(element)).toBe(true);
+    finish.forEach((done) => done());
+    await vi.waitFor(() => expect(stretched(element)).toBe(false));
+  });
+  it('nouveau trajet avant l’arrivée : la fin du premier ne le retire pas', async () => {
+    const element = indicator("''", true);
+    lcStretchRelief(element);
+    lcStretchRelief(element);
+    finish[0]();
+    await new Promise((done) => setTimeout(done));
+    expect(stretched(element)).toBe(true);
+  });
+  it('sans relief, ou sans mouvement : rien', () => {
+    for (const element of [indicator('', true), indicator("''", false)]) {
+      lcStretchRelief(element);
+      expect(stretched(element)).toBe(false);
+    }
   });
 });

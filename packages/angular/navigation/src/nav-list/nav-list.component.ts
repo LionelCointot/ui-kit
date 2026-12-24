@@ -2,7 +2,7 @@ import { CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, TemplateRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { LC_LABELS, LcIconComponent, LcNavRegistry, lcPlaceIndicator } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcIconComponent, LcNavRegistry, lcPlaceIndicator, lcStretchRelief } from '@lionelcointot/ui-angular';
 import { filter } from 'rxjs';
 import { LcNavMenuAimDirective, LcNavTrigger, lcNavSubActive, lcNavSubCurrent } from './nav-sub';
 import type { LcNavSubItem, LcNavSubItemContext } from './nav-sub.model';
@@ -26,7 +26,7 @@ export interface NavLevel {
   selector: 'lc-nav-list',
   imports: [CdkMenu, CdkMenuItem, LcNavMenuAimDirective, LcNavTrigger, LcIconComponent, NgTemplateOutlet, RouterLink],
   template: `
-    <span #indicator class="lc-nav-list__indicator lc-nav-list__indicator--hidden" aria-hidden="true"></span>
+    <span #indicator class="lc-nav-list__indicator lc-nav-list__indicator--hidden" aria-hidden="true"><span class="lc-nav-list__stretch"></span></span>
     <ng-content />
 
     <!-- Forme niveau par niveau : les rubriques projetées sont masquées par la feuille globale ; les lignes ne sont jamais des lcNavItem (registre de navigation). -->
@@ -253,6 +253,7 @@ export class LcNavListComponent {
       // `scrollTop` : la position est relative au contenu de la liste, qui peut défiler. Bord fixe de la boîte : bas de la liste (`scrollHeight` compterait l'indicateur lui-même).
       const start = box.top - host.getBoundingClientRect().top + host.scrollTop;
       lcPlaceIndicator(indicator, 'y', start, start + box.height, Math.max(start + box.height, host.clientHeight + host.scrollTop));
+      lcStretchRelief(indicator);
     }
     this.placedItem = visible ? item : null;
     this.ready.set(true);

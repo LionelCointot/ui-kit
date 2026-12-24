@@ -16,7 +16,7 @@ const norm = (el: HTMLElement) =>
 const ICON = '<lc-icon class="lc-icon lc-nav-item__icon" aria-hidden="true"><svg></svg></lc-icon>';
 const LINK = (indicated: boolean) => `<a data-lc-truncate-zone="" lcnavitem="" routerlink="/docs" icon="landmark" class="lc-nav-item${indicated ? ' lc-nav-item--indicated' : ''}" href="/docs">${ICON}<span data-lc-truncate-own="" lctruncate="" class="lc-truncate lc-nav-item__label">Documents</span></a>`;
 const BUTTON = (indicated: boolean) => `<button data-lc-truncate-zone="" lcnavitem="" type="button" icon="settings" class="lc-nav-item${indicated ? ' lc-nav-item--indicated' : ''}">${ICON}<span data-lc-truncate-own="" lctruncate="" class="lc-truncate lc-nav-item__label">Réglages</span></button>`;
-const LIST = `<lc-nav-list class="lc-nav-list lc-nav-list--ready"><span aria-hidden="true" class="lc-nav-list__indicator lc-nav-list__indicator--hidden"></span>${LINK(true)}${BUTTON(true)}</lc-nav-list>`;
+const LIST = `<lc-nav-list class="lc-nav-list lc-nav-list--ready"><span aria-hidden="true" class="lc-nav-list__indicator lc-nav-list__indicator--hidden"><span class="lc-nav-list__stretch"></span></span>${LINK(true)}${BUTTON(true)}</lc-nav-list>`;
 const BARE = `${LINK(false)}${BUTTON(false)}`;
 
 @Component({ template: '' })
