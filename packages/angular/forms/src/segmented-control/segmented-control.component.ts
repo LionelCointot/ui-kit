@@ -53,6 +53,11 @@ interface SegmentView<T> {
         </button>
       }
     </div>
+    <span class="lc-segmented-control__floor" aria-hidden="true">
+      @for (segment of segments(); track $index) {
+        <span class="lc-segmented-control__option" [class.lc-segmented-control__option--icon]="segment.option.icon || segment.selected" [attr.data-label]="segment.option.label"></span>
+      }
+    </span>
   `,
   styleUrl: './segmented-control.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

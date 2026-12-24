@@ -104,7 +104,7 @@ Un seul moteur, `lcTruncate`, posé **par les composants eux-mêmes** sur leurs 
 | `lc-description-list` | terme, valeur (sauf `wrap`), `detail` | valeur `wrap: true` | le terme garde au plus 40 % de la ligne et rétrécit après la valeur ; pastille et action `flex: none` ; l'action est alignée sur la ligne de la valeur et ne change pas la hauteur de la rangée (cible tactile gardée par une zone qui déborde en marge, pas par la hauteur de ligne) ; `min-width: 0` sur la colonne de texte ; contenu d'un modèle : voir 5.1 |
 | `lc-kpi-card` | libellé, détail | valeur, si elle ne tient pas (cas rare) | la **valeur n'est jamais coupée ni réduite** (un chiffre coupé ment) : elle passe à la ligne entre deux mots, comme aujourd'hui |
 | `lc-badge` | texte, dans tous les modes | — | largeur max : voir 5.3 |
-| `lc-segmented-control` | libellés | — | segments de largeur égale gardés, à la largeur du plus long, coche comprise ; un libellé n'est coupé que si le conteneur est trop étroit ; à côté d'un texte (barre, tableau), c'est le texte qui passe à la ligne (correctif du 2026-12-24) |
+| `lc-segmented-control` | libellés | — | segments de largeur égale gardés, à la largeur du plus long, coche comprise ; seul dans son conteneur, un libellé n'est coupé que si la place manque ; à côté d'un texte long, le contrôle peut descendre à la somme des libellés (correctif du 2026-12-24) |
 | `lcNavItem`, `lcNavGroup` (libellé d'entrée) | libellé | — | pastille de compte `flex: none` ; zone : le lien de l'entrée |
 | `lc-data-table` (bureau) | cellules texte (sauf colonne `wrap`) ; largeur par `width`, `minWidth` et le jeton de 5.3 (`table-layout: fixed`) | colonne `wrap: true` ; en-têtes de colonne | — |
 | `lc-data-table` (cartes) | titre, valeurs | colonne `wrap: true` | — |

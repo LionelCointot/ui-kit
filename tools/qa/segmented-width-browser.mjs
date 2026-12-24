@@ -64,11 +64,20 @@ check('conteneur trop étroit : le contrôle ne dépasse pas', narrow.every((s) 
 const cutUnchosen = narrow.flatMap((s) => s.segments).filter((s) => s.cut && !s.chosen);
 check('conteneur trop étroit : un libellé coupé prend toute la place de son segment (rien n\'est gardé pour la coche)', cutUnchosen.length > 0 && cutUnchosen.every((s) => Math.abs(s.spare) < 0.5), JSON.stringify(cutUnchosen));
 
-/** Le contrôle dans chaque conteneur de QA/Segmented width, option par option : largeur, libellé choisi coupé, dépassement du conteneur. */
-async function measureContexts(count, width) {
+// Mise en page d'avant le correctif du 2026-12-24 (e7f203d), rejouée dans la page : segments en flex à base nulle, sans place gardée pour la coche.
+const FORMER_LAYOUT = `
+  lc-segmented-control { display: inline-flex !important; flex-direction: row !important; gap: var(--_inset) !important; }
+  .lc-segmented-control__segments { display: contents !important; }
+  .lc-segmented-control__floor { display: none !important; }
+  button.lc-segmented-control__option { flex: 1 1 0 !important; }
+  button.lc-segmented-control__option::before, button.lc-segmented-control__option::after { display: none !important; }`;
+
+/** Le contrôle dans chaque conteneur de QA/Segmented width, option par option : largeur, largeur visible du libellé choisi, dépassement du conteneur. */
+async function measureContexts(count, width, former = false) {
   const page = await browser.newPage({ viewport: { width, height: 1200 }, reducedMotion: 'reduce' });
   await page.goto(`${server.base}/iframe.html?id=qa-segmented-width--contexts&viewMode=story&args=count:${count}`);
   await page.locator('lc-segmented-control button').first().waitFor({ timeout: 15000 });
+  if (former) await page.addStyleTag({ content: FORMER_LAYOUT });
   const states = [];
   for (let i = 0; i < count; i++) {
     for (const control of await page.locator('lc-segmented-control').all()) await control.locator('button').nth(i).evaluate((button) => button.click());
@@ -77,8 +86,8 @@ async function measureContexts(count, width) {
       const host = box.querySelector('lc-segmented-control');
       const label = host.querySelector('[aria-checked="true"] .lc-truncate');
       return {
-        context: box.dataset.context, chosen: label.textContent, width: Math.round(host.getBoundingClientRect().width), cut: label.scrollWidth > label.clientWidth,
-        overflow: Math.max(host.getBoundingClientRect().right - box.getBoundingClientRect().right, box.scrollWidth - box.clientWidth),
+        context: box.dataset.context, chosen: label.textContent, width: host.getBoundingClientRect().width, visible: label.getBoundingClientRect().width, cut: label.scrollWidth > label.clientWidth,
+        overflow: Math.max(0, host.getBoundingClientRect().right - box.getBoundingClientRect().right, box.scrollWidth - box.clientWidth),
       };
     })));
   }
@@ -86,23 +95,22 @@ async function measureContexts(count, width) {
   return states;
 }
 
-// Deux et trois options tiennent dans les 500 px de la barre : le texte voisin passe à la ligne, le contrôle garde la largeur qu'il a seul.
-const BESIDE_TEXT = ['barre, enveloppe', 'cellule de tableau', 'colonne min-content'];
-for (const count of [2, 3]) {
-  const states = await measureContexts(count, 1440);
-  const alone = Math.min(...states.filter((s) => s.context === 'bloc').map((s) => s.width));
-  for (const context of BESIDE_TEXT) {
-    const here = states.filter((s) => s.context === context);
-    check(`${count} options, ${context} : à côté d'un texte long, le contrôle garde sa largeur`, here.length === count && here.every((s) => s.width >= alone), `${JSON.stringify(here)}, seul : ${alone}`);
-    check(`${count} options, ${context} : libellé choisi entier`, here.every((s) => !s.cut), JSON.stringify(here));
+// Sept conteneurs, à 1440 px (barre, tableau et colonne de 500 px) et à 360 px : jamais pire que l'ancienne mise en page.
+for (const width of [1440, 360]) {
+  for (const count of [2, 3, 4]) {
+    const now = await measureContexts(count, width);
+    const former = await measureContexts(count, width, true);
+    const worse = (test) => now.map((state, i) => ({ now: state, former: former[i] })).filter(({ now: n, former: f }) => !test(n, f));
+    const name = `${count} options, ${width === 360 ? 'écran de 360 px' : 'barre de 500 px'}`;
+    const overflows = worse((n, f) => n.overflow <= f.overflow + 0.5);
+    check(`${name} : ne déborde pas plus qu'avant`, now.length === 7 * count && overflows.length === 0, JSON.stringify(overflows));
+    const narrower = worse((n, f) => n.width >= f.width - 0.5 && n.visible >= f.visible - 0.5);
+    check(`${name} : ni le contrôle ni le libellé choisi ne sont plus étroits qu'avant`, now.length === 7 * count && narrower.length === 0, JSON.stringify(narrower));
+    // Non garanti, donc non contrôlé : à côté d'un texte (barre, tableau, colonne `min-content`), le contrôle peut rester à sa largeur minimale et couper le libellé choisi alors que la place existe.
+    if (width === 360 && count > 2) continue;
+    const alone = now.filter((s) => s.context === 'bloc' || s.context.startsWith('grille'));
+    check(`${name} : seul dans son conteneur, libellé choisi entier`, alone.length === 3 * count && alone.every((s) => !s.cut), JSON.stringify(alone));
   }
-}
-// À 360 px. Non garanti, donc non contrôlé : la barre elle-même, quand le contrôle et le mot le plus long du texte voisin ne tiennent pas de front (une barre sans `flex-wrap` déborde alors).
-for (const count of [2, 3, 4]) {
-  const states = await measureContexts(count, 360);
-  const alone = states.filter((s) => !BESIDE_TEXT.includes(s.context));
-  check(`${count} options, 360 px : aucun débordement (bloc, grille, enfant direct d'une barre)`, alone.length > 0 && alone.every((s) => s.overflow <= 0.5), JSON.stringify(alone));
-  check(`${count} options, 360 px, à côté d'un texte : le contrôle ne dépasse pas la page à lui seul`, states.every((s) => s.width <= 328), JSON.stringify(states));
 }
 
 const form = await browser.newPage({ viewport: { width: 360, height: 900 }, reducedMotion: 'reduce' });

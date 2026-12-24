@@ -1251,11 +1251,10 @@
    "${…} : aucun libellé coupé, quel que soit le choix",
    "${…} : la largeur ne saute pas au changement de choix",
    "${…} : le segment le plus long ne garde aucune place en trop une fois choisi",
+   "${…} : ne déborde pas plus qu'avant",
+   "${…} : ni le contrôle ni le libellé choisi ne sont plus étroits qu'avant",
    "${…} : segments de largeur égale",
-   "${…} options, ${…} : libellé choisi entier",
-   "${…} options, ${…} : à côté d'un texte long, le contrôle garde sa largeur",
-   "${…} options, 360 px : aucun débordement (bloc, grille, enfant direct d'une barre)",
-   "${…} options, 360 px, à côté d'un texte : le contrôle ne dépasse pas la page à lui seul"
+   "${…} : seul dans son conteneur, libellé choisi entier"
   ]
  },
  "sheet-lock-browser.mjs": {

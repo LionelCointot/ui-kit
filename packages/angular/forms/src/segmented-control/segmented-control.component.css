@@ -8,6 +8,7 @@
   --_pill-radius: var(--lc-segmented-control-pill-radius, var(--lc-sys-radius-md));
 
   display: inline-flex;
+  flex-direction: column;
   /* Dans une grille, un libellé coupé (lcTruncate) ne doit pas élargir le contrôle. */
   min-width: 0;
   max-width: 100%;
@@ -30,19 +31,38 @@
   width: 100%;
 }
 
-/*
- * Colonnes égales, à la largeur du segment le plus long. `max-content` vaut aussi pour la largeur minimale que lisent une barre, un tableau ou une colonne :
- * un texte voisin passe à la ligne avant que le contrôle soit coupé. Cette demande s'arrête à la largeur d'une page de téléphone (l'écran moins ses marges),
- * pour ne pas la faire défiler. Dans le contrôle lui-même, la rangée suit la place reçue : elle rétrécit (flex) et remplit (`min-width`).
- */
+/* Colonnes égales, à la largeur du segment le plus long tant que le conteneur le permet. */
 .lc-segmented-control__segments {
   display: grid;
+  flex: 1 0 auto;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--_inset);
-  width: max-content;
-  min-width: 100%;
-  max-width: calc(100vw - 2 * (var(--lc-sys-space-default) + var(--_inset)));
+}
+
+/*
+ * Largeur minimale que lisent une enveloppe dans une barre, un tableau ou une colonne `min-content` : la somme des libellés. La rangée seule vaudrait presque
+ * zéro (colonnes `minmax(0, 1fr)`) et un texte voisin l'écraserait. Copie invisible et sans hauteur ; le libellé vient d'un attribut, il n'est donc pas lu deux fois.
+ */
+.lc-segmented-control__floor {
+  display: flex;
+  gap: var(--_inset);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.lc-segmented-control__floor > .lc-segmented-control__option {
+  white-space: nowrap;
+}
+
+.lc-segmented-control__floor > .lc-segmented-control__option::after {
+  content: attr(data-label);
+}
+
+.lc-segmented-control__floor > .lc-segmented-control__option--icon::before {
+  content: '';
+  width: var(--lc-icon-size);
 }
 
 .lc-segmented-control__option {
@@ -87,18 +107,18 @@
  * Place de la coche, gardée en deux moitiés de part et d'autre du libellé tant que le segment n'est pas choisi : la largeur ne change pas avec le choix.
  * Les moitiés cèdent avant le libellé quand la place manque ; la marge négative annule l'écart du segment.
  */
-.lc-segmented-control__option:not(:has(> lc-icon))::before,
-.lc-segmented-control__option:not(:has(> lc-icon))::after {
+button.lc-segmented-control__option:not(:has(> lc-icon))::before,
+button.lc-segmented-control__option:not(:has(> lc-icon))::after {
   content: '';
   flex: 0 9999 auto;
   width: calc((var(--lc-icon-size) + var(--_gap)) / 2);
 }
 
-.lc-segmented-control__option:not(:has(> lc-icon))::before {
+button.lc-segmented-control__option:not(:has(> lc-icon))::before {
   margin-inline-end: calc(var(--_gap) * -1);
 }
 
-.lc-segmented-control__option:not(:has(> lc-icon))::after {
+button.lc-segmented-control__option:not(:has(> lc-icon))::after {
   margin-inline-start: calc(var(--_gap) * -1);
 }
 
