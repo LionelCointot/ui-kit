@@ -156,7 +156,7 @@
 /*
  * Relief du segment choisi (`sys.relief.solid-*`), sur la seule zone visible : la boîte de la pastille va jusqu'au dernier segment. Large
  * comme le segment (`--_extent`, écrite par `lcPlaceIndicator`) et accroché au bord gauche, il glisse avec lui, sans transition à lui ; pendant le trajet, la
- * partie étirée de la pastille est plate. L'ombre extérieure est rognée : `pill-shadow` la remplace.
+ * partie étirée de la pastille est plate. L'ombre extérieure est rognée ici, sinon elle tomberait sur cette partie étirée : `pill-shadow` la remplace.
  */
 .lc-segmented-control__indicator::before {
   content: '';
@@ -167,6 +167,7 @@
   border-radius: inherit;
   background-image: var(--lc-sys-relief-solid-face, none);
   box-shadow: var(--lc-sys-relief-solid-raised, none);
+  clip-path: inset(0 round var(--_indicator-radius));
 }
 
 /* Premier placement, remesure et suivi du doigt : pas de glissement. */

@@ -123,6 +123,7 @@ for (const [name, media] of [['couleurs forcées', { forcedColors: 'active' }], 
   check(`${name} : le segment choisi, et lui seul, est entouré`, outlines.length > 1 && outlines.every((o) => (o.style === 'solid' && o.width >= 2 && !o.color.endsWith(', 0)')) === o.chosen), JSON.stringify(outlines));
   // Au clavier, l'anneau de focus (vers l'extérieur) remplace ce contour (vers l'intérieur) : sinon le focus du segment choisi ne se verrait pas.
   await page.keyboard.press('Tab');
+  await page.waitForTimeout(100); // en mouvement réduit, une transition de 0,01 ms rend encore l'ancien contour dans l'image de la touche
   const focused = await page.evaluate(() => { const style = getComputedStyle(document.activeElement); return { chosen: document.activeElement.ariaChecked, style: style.outlineStyle, offset: parseFloat(style.outlineOffset) }; });
   check(`${name} : l'anneau de focus se voit sur le segment choisi`, focused.chosen === 'true' && focused.style === 'solid' && focused.offset >= 0, JSON.stringify(focused));
   await page.close();
