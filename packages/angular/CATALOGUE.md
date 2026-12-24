@@ -271,6 +271,7 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `table` | `line-color` | color | sys.color.border | Contour du cadre des tableaux et de la barre de filtres ; la couleur du tableau l'efface. |
 | `table` | `header-background` | color | sys.color.surface-sunken | Fond des en-têtes de tableau. |
 | `nav-item` | `indicator-shadow` | shadow | aucune | Ombre de la rubrique choisie, dessinée dans sa zone visible. |
+| `nav-item` | `badge-background` | color | sys.color.secondary-container | Fond du compteur d'une rubrique du menu ; son texte reste sys.color.on-secondary-container. |
 | `nav-item` | `indicator-bar` | color | transparent | Barre d'accent droite de la rubrique choisie, dans le menu et dans la barre d'onglets du téléphone. |
 | `segmented-control` | `pill-shadow` | dropShadow | 0 1px 2px rgba(11, 11, 11, 0.1) | Ombre de la pastille (un seul `drop-shadow`). |
 | `segmented-control` | `pill-bg` | color | sys.color.surface-raised | Fond de la pastille. |

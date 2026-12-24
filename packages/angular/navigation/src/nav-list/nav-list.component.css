@@ -100,7 +100,7 @@
   --_front: var(--lc-nav-item-indicator-front-duration) var(--lc-nav-item-indicator-front-easing);
   --_back: var(--lc-nav-item-indicator-back-duration) var(--lc-nav-item-indicator-back-easing) var(--lc-nav-item-indicator-back-delay);
   --_indicator-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
-  --_hollow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
+  --_hollow: var(--lc-nav-item-indicator-shadow), var(--lc-nav-item-pressed, var(--lc-sys-relief-pressed, 0 0 transparent));
   --_blend: var(--lc-sys-border-width-thick);
 
   position: absolute;

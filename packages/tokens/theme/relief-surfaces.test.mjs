@@ -224,7 +224,7 @@ test('cadre flottant : ses jetons sont réglables, le relief de l\'en-tête refu
   assert.equal(valid({
     'shell.gap': '16px', 'shell.plate-radius': '20px', 'shell.plate-shadow': SHADOW, 'shell.header-plate-shadow': SHADOW, 'shell.header-fill-image': GRADIENT, 'shell.nav-width': '240px', 'shell.nav-collapsed-width': '60px',
     'shell.header-relief-raised': SHADOW, 'shell.header-relief-face': GRADIENT, 'shell.header-field-background': '#244059', 'shell.header-field-border': 'rgba(0, 0, 0, 0)',
-    'nav-item.indicator-bar': '#34506a', 'tabbar.active-background': '#dae3eb', 'tabbar.active-color': '#26394a', 'tabbar.indicator-shadow': SHADOW,
+    'nav-item.badge-background': '#e2dfd9', 'nav-item.indicator-bar': '#34506a', 'tabbar.active-background': '#dae3eb', 'tabbar.active-color': '#26394a', 'tabbar.indicator-shadow': SHADOW,
   }), true);
   for (const name of ['shell.header-relief-raised', 'shell.header-relief-face', 'nav-item.indicator-shadow']) assert.equal(valid({ [name]: 'none' }), false, name);
 });
@@ -250,6 +250,13 @@ test('cadre flottant : dans les thèmes d\'exemple, l\'onglet et la rubrique cho
       const ratio = contrastRatio(overrides[front], overrides[back]);
       assert.ok(ratio >= min, `${file} : ${front} sur ${back} = ${ratio.toFixed(2)}`);
     }
+  }
+});
+
+test('CA-43 : dans les thèmes d\'exemple, le compteur du menu a le fond de l\'étiquette neutre', async () => {
+  for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+    const { overrides } = await example(file, base);
+    assert.equal(overrides['nav-item.badge-background'], overrides['badge.status-neutral-bg'] ?? overrides['color.surface-sunken'], file);
   }
 });
 

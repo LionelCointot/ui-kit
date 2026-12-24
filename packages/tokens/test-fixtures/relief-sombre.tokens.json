@@ -246,6 +246,10 @@
     }
   },
   "nav-item": {
+    "badge-background": {
+      "$value": "#1e2328",
+      "$type": "color"
+    },
     "indicator-bar": {
       "$value": "#9db9d4",
       "$type": "color"
