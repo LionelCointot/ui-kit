@@ -1,0 +1,61 @@
+// Thème en relief (docs/specs/2026-12-theme-relief-surfaces.md) : ce que les feuilles des composants doivent garder sous relief.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const css = (file) => readFileSync(new URL(`../../packages/angular/${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+const BUTTON = css('src/lib/button/button.component.css');
+const DATA_TABLE = css('data/src/data-table/data-table.component.css');
+const GLOBAL = css('styles/ui-angular.css');
+const PRESSED = 'var(--lc-sys-relief-pressed, 0 0 transparent)';
+
+/** Corps de la première règle dont le sélecteur contient `selector`, à partir de `from`. */
+function rule(sheet, selector, from = 0) {
+  const at = sheet.indexOf(selector, from);
+  assert.notEqual(at, -1, `règle absente : ${selector}`);
+  const open = sheet.indexOf('{', at);
+  return sheet.slice(open + 1, sheet.indexOf('}', open));
+}
+
+test('CA-4 : le relief s’ajoute aux anneaux et aux traits, il ne les remplace pas', () => {
+  assert.ok(rule(BUTTON, ':host(.lc-button--outline.lc-button--pressed)').includes(`inset 0 0 0 var(--lc-sys-border-width-thick) var(--_fg), ${PRESSED}`));
+  assert.ok(rule(DATA_TABLE, '.lc-data-table__field.lc-data-table__field--on').includes(`var(--lc-sys-color-primary), ${PRESSED}`));
+  assert.ok(rule(DATA_TABLE, ".lc-data-table__funnel[aria-expanded='true']").includes(`var(--lc-sys-color-border-strong), ${PRESSED}`));
+  for (const elevation of [1, 2]) assert.match(rule(GLOBAL, `.lc-card--elevation-${elevation}:has(`), /inset 0 0 0 var\(--lc-sys-border-width-thin\) var\(--lc-card-line-color.*--lc-sys-relief-pressed/);
+  for (const file of ['navigation/src/nav-list/nav-item.component.css', 'navigation/src/nav-list/nav-list.component.css']) {
+    assert.ok(css(file).includes(`var(--lc-nav-item-indicator-shadow), ${PRESSED}`), file);
+  }
+});
+
+test('CA-5 : en couleurs forcées, bascule enfoncée et entonnoir ouvert gardent un contour', () => {
+  for (const [sheet, selector] of [[BUTTON, ':host(.lc-button--pressed:not(:focus-visible))'], [DATA_TABLE, ".lc-data-table__funnel[aria-expanded='true']:not(:focus-visible)"]]) {
+    const forced = sheet.indexOf('@media (forced-colors: active)');
+    assert.match(rule(sheet, selector, forced), /outline: var\(--lc-sys-border-width-thick\) solid Highlight/);
+  }
+});
+
+test('CA-9 : un bouton désactivé ou plat ne reçoit ni sortie ni face', () => {
+  const relief = [...BUTTON.matchAll(/([^{}]+)\{([^{}]*--lc-sys-relief-(?:raised|face|pressed, none)[^{}]*)\}/g)];
+  assert.ok(relief.length >= 3, 'règles de relief du bouton');
+  for (const [, selectors] of relief) {
+    for (const selector of selectors.split(/,(?= *:host)/)) {
+      assert.match(selector, /:not\(:disabled\)/, selector);
+      assert.match(selector, /:not\(\[aria-disabled='true'\]\)/, selector);
+      assert.doesNotMatch(selector, /lc-button--flat/, selector);
+      assert.match(selector, /lc-button--(solid|outline)/, selector);
+    }
+  }
+  assert.match(rule(css('forms/src/switch/switch.component.css'), ':host(:disabled) .lc-switch__thumb'), /box-shadow: none/);
+  assert.match(rule(GLOBAL, '.lc-select:where(:disabled)'), /box-shadow: none/);
+});
+
+test('le sillon de ligne n’entre pas dans les cartes de `lc-table`, qui suivent le conteneur', () => {
+  const cards = css('data/src/table/table-cards.css');
+  assert.match(rule(cards, ':host(.lc-table--cards) .lc-table__row > td', cards.indexOf('@container lc-table (width < 50rem)')), /box-shadow: none/);
+});
+
+test('la teinte d’appui l’emporte sur le survol `lc-lift` (deux classes sur l’hôte)', () => {
+  for (const selector of ['.lc-card.lc-card--linked:has(.lc-card-link:active)', 'lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active)']) {
+    assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed-tint/);
+  }
+});

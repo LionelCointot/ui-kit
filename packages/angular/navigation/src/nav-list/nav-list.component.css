@@ -101,7 +101,7 @@
   inset-inline: 0;
   border-radius: var(--_indicator-radius);
   background: var(--lc-nav-item-active-background, var(--lc-sys-color-primary-container));
-  box-shadow: var(--lc-nav-item-indicator-shadow);
+  box-shadow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
   pointer-events: none;
 }
 

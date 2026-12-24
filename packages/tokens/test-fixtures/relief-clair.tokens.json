@@ -177,7 +177,7 @@
   },
   "nav-item": {
     "indicator-shadow": {
-      "$value": "inset 3px 0 0 #34506a, inset 3px 3px 7px rgba(92, 84, 68, 0.3)",
+      "$value": "inset 3px 0 0 #34506a",
       "$type": "shadow"
     }
   },

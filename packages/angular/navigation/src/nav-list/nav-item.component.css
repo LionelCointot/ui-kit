@@ -31,7 +31,8 @@
 
 :host(.lc-nav-item--active:not(.lc-nav-item--indicated)) {
   background: var(--lc-nav-item-active-background, var(--lc-sys-color-primary-container));
-  box-shadow: var(--lc-nav-item-indicator-shadow);
+  /* L'enfoncement du relief s'ajoute au trait : il se met à plat avec `sys.relief.*`, le trait reste. */
+  box-shadow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
 }
 
 :host(.lc-nav-item--active) {
