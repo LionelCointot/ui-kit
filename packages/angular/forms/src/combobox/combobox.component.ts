@@ -250,7 +250,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
 
   protected readonly open = signal(false);
   protected readonly status = signal<SearchStatus>('idle');
-  /** Panne constatée à la dernière recherche terminée ; seule une recherche réussie l'efface (ni une recherche annulée, ni une nouvelle saisie). */
+  /** Panne constatée à la dernière recherche terminée ; une recherche réussie ou une nouvelle fonction `search` l'efface (ni une recherche annulée, ni une nouvelle saisie). */
   private readonly failure = signal<'unavailable' | 'rate-limited' | null>(null);
   private readonly remoteItems = signal<readonly T[]>([]);
   protected readonly announcement = signal('');
@@ -313,7 +313,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   /** Texte de la panne en cours, le même dans la liste, sous le champ quitté et dans l'annonce ; `null` quand la recherche marche. */
   protected readonly failureMessage = computed<string | null>(() => {
     const failure = this.failure();
-    if (failure === null) return null;
+    if (failure === null || this.mode() !== 'async') return null;
     return failure === 'rate-limited' ? this.labels.comboboxTooManyRequests : this.labels.comboboxSearchUnavailable;
   });
 
@@ -649,6 +649,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   }
 
   private resetResults(): void {
+    this.failure.set(null);
     if (this.status() === 'idle' && this.remoteItems().length === 0) return;
     this.cancelPending();
     this.remoteItems.set([]);
