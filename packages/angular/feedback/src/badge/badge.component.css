@@ -13,6 +13,7 @@
   border: var(--lc-sys-border-width-thin) solid var(--_border);
   border-radius: var(--lc-badge-radius, var(--lc-sys-radius-full));
   background: var(--_bg);
+  box-shadow: var(--lc-badge-shadow, none);
   color: var(--_fg);
   font-size: var(--lc-sys-font-size-xs);
   font-weight: var(--lc-sys-font-weight-semibold);
