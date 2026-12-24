@@ -218,6 +218,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `calendar` : `duration` → overlay-enter-duration · `easing` → overlay-easing · `slide-offset` 18px · `slide-duration` → sys-duration-enter · `slide-opacity` 0.14 · `row-stagger` 30ms
 - `chart` : `sparkline-duration` 1300ms · `update-duration` → sys-duration-view · `update-stagger` 20ms
 - `topbar` : `enter-offset` 10px · `enter-duration` → sys-duration-move · `enter-stagger` 30ms · `enter-delay` 80ms
+- `shell-search` : `open-duration` 420ms · `open-easing` cubic-bezier(0.3, 1.25, 0.45, 1)
 - `disclosure` : `enter-duration` 300ms · `exit-duration` 100ms · `offset` -5px · `chevron-duration` → disclosure-enter-duration
 - `theme-toggle` : `duration` → sys-duration-enter · `easing` cubic-bezier(0.65, 0, 0.35, 1)
 - `spinner` : `duration` 700ms · `pulse-duration` 1500ms
@@ -305,6 +306,7 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `shell` | `plate-shadow` | shadow | aucune (barre d'onglets : sys.shadow.3) | Ombre des plaques, arête claire comprise ; le tiroir, une couche au-dessus de la page, garde sys.shadow.4 et prend le trait sys.material.layer.edge-border. |
 | `shell` | `header-plate-shadow` | shadow | shell.plate-shadow | Ombre de la plaque de l'en-tête, quand son arête suit une autre couleur. |
 | `shell` | `header-fill-image` | gradient | sys.material.chrome.layers, sinon aucun | Dégradé de la plaque de l'en-tête. |
+| `shell` | `header-fade` | dimension | 0 | Voile sous l'en-tête, au-delà de son bord : au-dessus de 0, l'en-tête et la barre qui le remplace au téléphone n'ont plus de plaque, leurs boutons flottent en pastilles sur le fond de la page, où le contenu s'efface. |
 | `shell` | `nav-width` | dimension | 16rem | Largeur du menu latéral ; le tiroir y ajoute deux fois l'écart du cadre. |
 | `shell` | `nav-collapsed-width` | dimension | 4.5rem | Largeur du menu réduit aux icônes. |
 | `shell` | `header-background` | color | sys.color.surface | Fond de l'en-tête (et de la barre de page). |

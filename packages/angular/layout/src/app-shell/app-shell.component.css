@@ -21,6 +21,30 @@
   /* Creux de la page, lu ici : le tiroir met le sien à plat, sauf pour la rubrique choisie. */
   --_page-pressed: var(--lc-sys-relief-pressed);
 
+  /*
+   * En-tête sans plaque (même spec, § 17) : `shell.header-fade` au-dessus de 0. `lc-tokens` déclare alors `--lc-shell-header-floating`, vide : ces variables valent leur valeur, et sont invalides
+   * sans lui, si bien que chaque lecteur retombe sur la sienne. Lues par le cadre, `lc-shell-search` et la feuille globale (boutons et contenu projeté).
+   */
+  --_float-none: var(--lc-shell-header-floating) none;
+  --_float-clear: var(--lc-shell-header-floating) transparent;
+  --_float-hidden: var(--lc-shell-header-floating) hidden;
+  --_float-visible: var(--lc-shell-header-floating) visible;
+  --_float-auto: var(--lc-shell-header-floating) auto;
+  --_float-flex: var(--lc-shell-header-floating) flex;
+  --_float-relative: var(--lc-shell-header-floating) relative;
+  --_float-absolute: var(--lc-shell-header-floating) absolute;
+  --_float-zero: var(--lc-shell-header-floating) 0;
+  --_float-one: var(--lc-shell-header-floating) 1;
+  --_float-size: var(--lc-shell-header-floating) var(--lc-sys-control-height-md);
+  --_float-radius: var(--lc-shell-header-floating) var(--lc-sys-radius-full);
+  /* Pastille d'un bouton de l'en-tête : la surface, le relief et le bord d'un bouton neutre de la page ; à plat, le bord devient franc. */
+  --_float-surface: var(--lc-shell-header-floating) var(--lc-sys-color-surface);
+  --_float-edge: var(--lc-shell-header-floating) var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border-strong));
+  --_float-raised: var(--lc-shell-header-floating) var(--lc-sys-relief-raised);
+  --_float-face: var(--lc-shell-header-floating) var(--lc-sys-relief-face);
+  --_float-sunk: var(--lc-shell-header-floating) var(--lc-sys-relief-pressed);
+  --_float-ground: var(--lc-shell-header-floating) var(--_ground);
+
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -37,7 +61,8 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--lc-sys-color-background);
+  /* En-tête sans plaque : en haut de page, son voile laisse voir ce fond ; il prend donc celui du contenu, sinon une ligne se dessine au bas de l'en-tête. */
+  background-color: var(--_float-ground, var(--lc-sys-color-background));
   background-image: var(--lc-sys-decor-background-image, none);
 }
 
@@ -72,8 +97,8 @@
   box-sizing: border-box;
   min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--_line) + 2 * var(--lc-shell-gap-block));
   padding: var(--lc-shell-header-inset-block) var(--lc-shell-header-inset-inline);
-  border-block-end: var(--_line) solid var(--lc-sys-color-border);
-  background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+  border-block-end: var(--_line) solid var(--_float-clear, var(--lc-sys-color-border));
+  background-color: var(--_float-clear, var(--lc-shell-header-background, var(--lc-sys-color-surface)));
 }
 
 /*
@@ -90,16 +115,22 @@
   pointer-events: none;
 }
 
+/* Sans plaque, le même fond devient un voile : plein jusqu'au bas des boutons, il s'éteint au-delà de l'en-tête (`shell.header-fade`), sans ligne nette. */
 .lc-shell__header::before,
 .lc-shell__page-bar--top::before {
-  inset-block: 0;
+  --_fade: linear-gradient(var(--lc-sys-color-on-surface) calc(100% - var(--lc-shell-header-fade) - var(--lc-shell-header-inset-block)), transparent);
+  --_veil: var(--lc-shell-header-floating) var(--_fade);
+  --_full: var(--lc-shell-header-floating) 100%;
+  inset-block: 0 calc(-1 * var(--lc-shell-header-fade, 0px));
   inset-inline-start: 0;
-  inline-size: min(100%, var(--_far));
+  inline-size: var(--_full, min(100%, var(--_far)));
   background: linear-gradient(var(--_ground), var(--_ground)) var(--lc-sys-color-background);
+  mask-image: var(--_veil, none);
 }
 
 .lc-shell__header::after,
 .lc-shell__page-bar--top::after {
+  content: var(--_float-none, '');
   inset-block: var(--lc-shell-gap-block);
   inset-inline-start: var(--_gap);
   inline-size: min(calc(100% - 2 * var(--_gap)), var(--_far));
@@ -138,7 +169,7 @@
 .lc-shell__page-bar--top {
   min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--_line) + 2 * var(--lc-shell-gap-block));
   padding: var(--lc-shell-header-inset-block) var(--lc-shell-header-inset-inline);
-  background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+  background-color: var(--_float-clear, var(--lc-shell-header-background, var(--lc-sys-color-surface)));
 }
 
 .lc-shell__bar-back {
@@ -322,9 +353,9 @@
     flex-basis: 0;
   }
 
-  /* Titre affiché au défilement : le contenu projeté n'a plus de place, il cède (le shell le rend aussi `inert`, hors clavier et lecteurs d'écran). */
+  /* Titre affiché au défilement : le contenu projeté n'a plus de place, il cède. En-tête sans plaque : la recherche et l'avatar restent (`ui-angular.css` retire les autres éléments). */
   .lc-shell__header-content--hidden {
-    display: none;
+    display: var(--_float-flex, none);
   }
 
   .lc-shell__back-text {
@@ -356,6 +387,11 @@
     /* Dans une plaque, le texte s'écarte du coin arrondi. */
     padding-inline-start: min(var(--lc-sys-space-2), var(--_gap));
     opacity: 1;
+  }
+
+  /* Sans plaque, la recherche s'ouvre aussi page défilée : elle passe sur le titre. */
+  .lc-shell__header:has(.lc-shell-search--open) .lc-shell__title--shown {
+    opacity: var(--_float-zero, 1);
   }
 
   /* En-tête du cadre cédé à la barre de page (`headerAway`) : masqué sans réserver sa place. Le shell le rend aussi `inert` : c'est ce qui le retire du clavier et des lecteurs d'écran quand la feuille de style manque (environnement sans CSS) et dans les tests. */

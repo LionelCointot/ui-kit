@@ -12,46 +12,66 @@
 }
 
 /* Téléphone : la loupe seule dans la barre ; ouvert, le champ (posé sur la barre, hors du flux : la barre garde sa hauteur) se dévoile depuis la loupe.
-   `clip-path` et `opacity` seulement : le texte n'est jamais déformé. Durées et courbes du kit ; « réduire les animations » est coupé par la règle globale de base.css. */
+   `clip-path` et `opacity` seulement : le texte n'est jamais déformé. Durées et courbes du kit ; « réduire les animations » est coupé par la règle globale de base.css.
+   En-tête sans plaque (`--_float-*`, écrites par `lc-app-shell`, invalides dans les autres thèmes) : la loupe est elle-même le fond du champ. Elle s'élargit jusqu'au début de la barre et passe de sortie à
+   creusée (ses couches d'appui), le champ transparent grandit au même pas par-dessus, et une croix remplace « Annuler ». */
 @media (max-width: 767.98px) {
   :host {
     --_cancel-width: 5rem;
     --_edge: var(--lc-shell-header-inset-inline, var(--lc-sys-space-4));
     --_bleed: var(--lc-sys-space-4);
     --_bleed-neg: calc(-1 * var(--_bleed));
+    /* La recherche prend la place libre et range la loupe au bout, contre l'avatar. */
+    --_float-grow: var(--lc-shell-header-floating) 1 1 auto;
+    /* Du début de la barre à la fin de la loupe, mesuré à l'ouverture : l'avatar, après elle, reste. */
+    --_float-reach: var(--lc-shell-header-floating) calc(var(--lc-shell-search-reach, var(--lc-sys-control-height-md)) - var(--_edge));
+    --_float-start: var(--lc-shell-header-floating) flex-start;
+    --_float-icon-inset: var(--lc-shell-header-floating) calc((var(--lc-sys-control-height-md) - var(--lc-sys-icon-size-md)) / 2 - var(--lc-sys-border-width-thin));
+    --_grow: inline-size var(--lc-shell-search-open-duration) var(--lc-shell-search-open-easing);
+    position: var(--_float-relative, static);
+    z-index: var(--_float-one, auto);
     display: flex;
-    flex: none;
+    flex: var(--_float-grow, none);
+    min-inline-size: var(--_float-size, 0);
+    min-block-size: var(--_float-size, auto);
     max-inline-size: none;
   }
 
   .lc-shell-search__toggle {
+    position: var(--_float-absolute, relative);
+    inset-block-start: var(--_float-zero, auto);
+    inset-inline-end: var(--_float-zero, auto);
     display: inline-flex;
+    justify-content: var(--_float-start, center);
     inline-size: var(--lc-sys-control-height-md);
     min-inline-size: 0;
-    padding-inline: 0;
+    padding-inline: var(--_float-icon-inset, 0);
   }
 
   /* La loupe s'efface comme le reste de la barre (`ui-angular.css`) ; la propriété `transition` s'écrase : on y reprend la liste d'un `lcButton`. */
   .lc-shell-search__toggle {
-    transition: opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance), var(--lc-button-transition);
+    transition: var(--_grow), opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance), var(--lc-button-transition);
   }
 
   :host(.lc-shell-search--open) .lc-shell-search__toggle {
-    opacity: 0;
-    visibility: hidden;
+    --_press: var(--_float-one, 0);
+    inline-size: var(--_float-reach, var(--lc-sys-control-height-md));
+    opacity: var(--_float-one, 0);
+    visibility: var(--_float-visible, hidden);
     pointer-events: none;
-    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility var(--lc-sys-duration-exit) linear;
+    transition: var(--_grow), opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit), visibility var(--lc-sys-duration-exit) linear;
   }
 
   .lc-shell-search__field,
   .lc-shell-search__cancel {
     position: absolute;
     /* Marges du contenu de l'en-tête, écrites par `lc-app-shell` (elles suivent `shell.gap`) : le champ et Annuler se posent exactement à la place du contenu. */
-    inset-block-start: var(--lc-shell-header-inset-block, var(--lc-sys-space-2));
+    inset-block-start: var(--_float-zero, var(--lc-shell-header-inset-block, var(--lc-sys-space-2)));
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition:
+      var(--_grow),
       opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-exit),
       clip-path var(--lc-sys-duration-exit) var(--lc-sys-easing-exit),
       visibility var(--lc-sys-duration-exit) linear;
@@ -59,16 +79,18 @@
 
   /* Fermé : une fente à la position de la loupe ; la marge négative laisse passer l'anneau de focus une fois ouvert. */
   .lc-shell-search__field {
-    inset-inline: var(--_edge) calc(var(--_edge) + var(--_cancel-width));
-    clip-path: inset(var(--_bleed-neg) calc(100% - var(--lc-shell-search-origin, 100%)) var(--_bleed-neg) var(--lc-shell-search-origin, 100%));
+    inset-inline: var(--_float-auto, var(--_edge)) var(--_float-zero, calc(var(--_edge) + var(--_cancel-width)));
+    inline-size: var(--_float-size, auto);
+    clip-path: var(--_float-none, inset(var(--_bleed-neg) calc(100% - var(--lc-shell-search-origin, 100%)) var(--_bleed-neg) var(--lc-shell-search-origin, 100%)));
   }
 
   .lc-shell-search__cancel {
     display: inline-flex;
-    inset-inline: auto var(--_edge);
-    inline-size: var(--_cancel-width);
+    inset-inline: auto var(--_float-zero, var(--_edge));
+    inline-size: var(--_float-size, var(--_cancel-width));
     min-inline-size: 0;
     padding-inline: 0;
+    border-radius: var(--_float-radius, var(--_radius));
   }
 
   :host(.lc-shell-search--open) .lc-shell-search__field,
@@ -77,11 +99,28 @@
     visibility: visible;
     pointer-events: auto;
     transition:
+      var(--_grow),
       opacity var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance),
       clip-path var(--lc-sys-duration-enter) var(--lc-sys-easing-entrance);
   }
 
   :host(.lc-shell-search--open) .lc-shell-search__field {
-    clip-path: inset(var(--_bleed-neg));
+    inline-size: var(--_float-reach, auto);
+    clip-path: var(--_float-none, inset(var(--_bleed-neg)));
+  }
+
+  /* « Annuler » en toutes lettres, ou la croix qui grossit dans le champ. */
+  .lc-shell-search__cancel-text {
+    display: var(--_float-none, inline);
+  }
+
+  .lc-shell-search__cross {
+    display: var(--_float-flex, none);
+    scale: 0.6;
+    transition: scale var(--lc-sys-duration-normal) var(--lc-sys-easing-out);
+  }
+
+  :host(.lc-shell-search--open) .lc-shell-search__cross {
+    scale: 1;
   }
 }

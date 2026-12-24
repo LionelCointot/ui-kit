@@ -38,12 +38,12 @@ describe('LcAppShellComponent : contenu projeté de l\'en-tête quand le titre e
     else Reflect.deleteProperty(window, 'scrollY');
   });
 
-  it('téléphone : masqué et inerte quand le titre est affiché, de retour en haut', async () => {
+  it('téléphone : masqué quand le titre est affiché, de retour en haut ; jamais inerte (`display: none` suffit, et un thème sans plaque y garde la recherche et l\'avatar)', async () => {
     const { content, scrollTo } = await setup(true);
     expect(content().hasAttribute('inert')).toBe(false);
     await scrollTo(200);
     expect(content().classList.contains('lc-shell__header-content--hidden')).toBe(true);
-    expect(content().hasAttribute('inert')).toBe(true);
+    expect(content().hasAttribute('inert')).toBe(false);
     await scrollTo(0);
     expect(content().classList.contains('lc-shell__header-content--hidden')).toBe(false);
     expect(content().hasAttribute('inert')).toBe(false);

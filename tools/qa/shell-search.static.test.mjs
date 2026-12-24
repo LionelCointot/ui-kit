@@ -10,8 +10,8 @@ const css = read('packages/angular/layout/src/app-shell/shell-search.component.c
 const global = read('packages/angular/styles/ui-angular.css');
 
 test('le champ s\'élargit par clip-path et opacity, jamais par transform (le texte ne s\'écrase pas)', () => {
-  assert.match(css, /clip-path:\s*inset\(/);
-  assert.doesNotMatch(css, /scale/);
+  assert.match(css, /clip-path:\s*(?:var\(--_float-none, )?inset\(/);
+  for (const [, selector] of css.matchAll(/([^{};]*)\{[^{}]*\bscale:/g)) assert.match(selector, /__cross/, selector); // seule la croix d'un thème sans plaque grossit, jamais un texte
   assert.doesNotMatch(css, /transform:\s*(?!var)/);
 });
 
