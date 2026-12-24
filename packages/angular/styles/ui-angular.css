@@ -161,15 +161,129 @@ textarea.lc-input.lc-input--auto-resize {
   font-size: var(--lc-sys-font-size-lg);
 }
 
-/* ---------- input[type=checkbox][lcCheckbox], input[type=radio][lcRadio] ---------- */
+/* ---------- input[type=checkbox][lcCheckbox], input[type=radio][lcRadio] ----------
+   Contrôle du navigateur, sauf sous un thème qui règle un `sys.relief.control-*` : `lc-tokens` y déclare `--lc-control-drawn`, vide. Absente (autre thème, contraste élevé,
+   couleurs forcées, impression), elle invalide chaque variable privée qui la lit : le repli, natif, joue. Dessiné, le contrôle est un creux, d'où sort une pastille de couleur. */
 .lc-checkbox,
 .lc-radio {
+  --_accent: var(--lc-checkbox-accent, var(--lc-sys-color-primary));
+  --_appearance: var(--lc-control-drawn) none;
+  --_position: var(--lc-control-drawn) relative;
+  --_mark: var(--lc-control-drawn) block;
+  --_radius: var(--lc-control-drawn) var(--lc-sys-radius-sm);
+  --_well: var(--lc-control-drawn) var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-sunken));
+  --_well-shadow: var(--lc-control-drawn) inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-relief-control-edge, transparent), var(--lc-sys-relief-control-pressed, 0 0 transparent);
+  --_inset: var(--lc-sys-border-width-thick);
+
   flex: none;
+  position: var(--_position, static);
   width: var(--lc-sys-icon-size-md);
   height: var(--lc-sys-icon-size-md);
   margin: 0;
-  accent-color: var(--lc-checkbox-accent, var(--lc-sys-color-primary));
+  border-radius: var(--_radius, 0);
+  background: var(--_well, none);
+  box-shadow: var(--_well-shadow, none);
+  appearance: var(--_appearance, auto);
+  accent-color: var(--_accent);
   cursor: pointer;
+}
+
+.lc-radio {
+  --_radius: var(--lc-control-drawn) 50%;
+  --_inset: var(--lc-sys-space-1);
+}
+
+/* Pastille, puis signe de la case. Ils montent avec le rebond de l'interrupteur et repartent sans ; seuls l'échelle et l'opacité bougent. */
+.lc-checkbox::before,
+.lc-checkbox::after,
+.lc-radio::before {
+  content: '';
+  position: absolute;
+  inset: var(--_inset);
+  display: var(--_mark, none);
+  opacity: 0;
+  scale: var(--lc-checkbox-enter-scale);
+  pointer-events: none;
+}
+
+.lc-checkbox::before,
+.lc-radio::before {
+  border-radius: calc(var(--lc-sys-radius-sm) - var(--_inset));
+  background: var(--lc-sys-relief-solid-face, none) var(--_accent);
+  box-shadow: var(--lc-sys-relief-control-raised, none);
+}
+
+.lc-radio::before {
+  border-radius: 50%;
+}
+
+/* Coche : deux côtés d'un rectangle tourné, sans image (aucune source à autoriser). */
+.lc-checkbox::after {
+  box-sizing: border-box;
+  inline-size: 30%;
+  block-size: 50%;
+  margin: auto;
+  border: solid var(--lc-sys-color-on-primary);
+  border-width: 0 var(--lc-sys-border-width-thick) var(--lc-sys-border-width-thick) 0;
+  translate: 0 -10%;
+  rotate: 45deg;
+}
+
+/* État mixte : un trait. */
+.lc-checkbox:indeterminate::after {
+  inline-size: var(--lc-sys-space-2);
+  block-size: var(--lc-sys-border-width-thick);
+  border-width: 0 0 var(--lc-sys-border-width-thick);
+  translate: none;
+  rotate: none;
+}
+
+:is(.lc-checkbox, .lc-radio):checked::before,
+.lc-checkbox:checked::after,
+.lc-checkbox:indeterminate::before,
+.lc-checkbox:indeterminate::after {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Le retour prend la transition du repos, sans rebond. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.lc-checkbox, .lc-radio)::before,
+  .lc-checkbox::after {
+    transition: opacity var(--lc-checkbox-fade-duration) var(--lc-sys-easing-out), scale var(--lc-checkbox-fade-duration) var(--lc-sys-easing-out);
+  }
+
+  :is(.lc-checkbox, .lc-radio):is(:checked, :indeterminate)::before,
+  .lc-checkbox:is(:checked, :indeterminate)::after {
+    transition: opacity var(--lc-checkbox-fade-duration) var(--lc-sys-easing-out), scale var(--lc-checkbox-enter-duration) var(--lc-checkbox-enter-easing);
+  }
+}
+
+@media (hover: hover) {
+  :is(.lc-checkbox, .lc-radio):hover:not(:disabled) {
+    --_well: var(--lc-control-drawn) color-mix(in srgb, var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-sunken)));
+  }
+}
+
+:is(.lc-checkbox, .lc-radio):active:not(:disabled) {
+  --_well: var(--lc-control-drawn) color-mix(in srgb, var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-pressed-opacity) * 100%), var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-sunken)));
+}
+
+:is(.lc-checkbox, .lc-radio):active:not(:disabled)::before {
+  box-shadow: var(--lc-sys-relief-control-solid-pressed, none);
+}
+
+/* En erreur, dans tous les thèmes : anneau rouge autour du contrôle, natif ou dessiné. Une carte de choix porte déjà le sien. */
+.lc-checkbox[aria-invalid='true'],
+.lc-radio[aria-invalid='true']:not(:where(.lc-choice-card *)) {
+  outline: var(--lc-sys-border-width-thick) solid var(--lc-sys-color-error);
+  outline-offset: var(--lc-sys-border-width-thin);
+}
+
+/* Au focus, l'anneau du focus passe autour de celui de l'erreur. */
+.lc-checkbox[aria-invalid='true']:focus-visible,
+.lc-radio[aria-invalid='true']:not(:where(.lc-choice-card *)):focus-visible {
+  box-shadow: 0 0 0 var(--lc-sys-border-width-thick) var(--lc-sys-color-error), var(--_well-shadow, 0 0 transparent);
 }
 
 .lc-checkbox:focus-visible,
@@ -178,9 +292,19 @@ textarea.lc-input.lc-input--auto-resize {
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
 
+/* Désactivé et dessiné : à plat, pâle, avec un trait franc. */
 .lc-checkbox:disabled,
 .lc-radio:disabled {
+  --_disabled-opacity: var(--lc-control-drawn) var(--lc-sys-state-disabled-opacity);
+  --_well: var(--lc-control-drawn) none;
+  --_well-shadow: var(--lc-control-drawn) inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-border-strong);
+
+  opacity: var(--_disabled-opacity, 1);
   cursor: not-allowed;
+}
+
+:is(.lc-checkbox, .lc-radio):disabled::before {
+  box-shadow: none;
 }
 
 /* Radio dans une carte de choix : aligné sur la première ligne du titre. */
