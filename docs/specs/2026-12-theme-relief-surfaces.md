@@ -1,6 +1,6 @@
 # Spec : thème « relief » (surfaces sorties et enfoncées)
 
-- **Statut** : Réalisée sur `feat/relief-surfaces`, corrigée après relecture d'architecture ; aspect (pastilles, segment) à choisir sur captures
+- **Statut** : Réalisée sur `feat/theme-relief`, corrigée après relecture ; aspect choisi sur images (§ 11, § 16) ; contrôle au pixel des thèmes existants (CA-1, CA-20) à faire après la réunion des branches
 - **Auteur** : `frontend-developer`
 - **Date** : 2026-12-24
 - **ADR liés** : 0015 (effets et décor) ; 0017 (jetons de relief)
@@ -282,7 +282,7 @@ Toutes les valeurs : `packages/tokens/test-fixtures/relief-clair.tokens.json` et
 
 ### Ce que l'essai fait mal
 
-- Sa police diffère entre clair et sombre : une règle de l'application (`html[data-theme]`) pose Montserrat ; le bloc clair, plus loin et de même spécificité, la garde, le bloc sombre, plus spécifique, remet la pile système. Les deux fichiers du thème doivent avoir les mêmes jetons hors couleurs et ombres.
+- Sa police diffère entre clair et sombre. Les deux fichiers d'un thème doivent avoir les mêmes jetons hors couleurs et ombres.
 - Il remplace des ombres porteuses de sens (anneau de bascule, filet de carte, anneau d'entonnoir).
 - Ses replis ne couvrent qu'une partie des éléments (ni menus, ni pastilles, ni lignes, ni entonnoirs).
 - Il copie tout le thème de base dans chaque bloc au lieu des seuls écarts.
@@ -297,7 +297,7 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 
 ## 10. Critères d'acceptation
 
-- [ ] CA-1 : les thèmes existants (`default`, `dark`, verre clair et sombre) sont identiques au pixel avant et après (captures des stories à 1440 et 390 px par `tools/qa/themes-pixels.mjs`, `shoot` avant et après puis `compare`, zéro pixel d'écart hors bruit entre deux passes identiques) et ne déclarent aucune variable `--lc-sys-relief-*`.
+- [ ] CA-1 : les thèmes existants (`default`, `dark`, verre clair et sombre) sont identiques au pixel avant et après (captures des stories à 1440 et 390 px par `tools/qa/themes-pixels.mjs`, `shoot` avant et après puis `compare`, zéro pixel d'écart hors bruit entre deux passes identiques) et ne déclarent aucune variable `--lc-sys-relief-*`. Écarts annoncés : liste sous les critères.
 - [ ] CA-2 : les fichiers du thème relief passent `lc-tokens check` ; aucune règle CSS n'est écrite dans le thème.
 - [ ] CA-3 : `lc-tokens check` refuse `none` pour les quatre jetons du § 2.1, et `inset`, étalement ou liste pour `pill-shadow`.
 - [ ] CA-4 : sous relief, au navigateur, chaque élément du § 3 a l'ombre attendue au repos, à l'appui et choisi ; anneaux de bascule, d'entonnoir, d'erreur, filet de carte et bande de sélection présents.
@@ -353,6 +353,19 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-54 : dès 768 px, le champ est toujours ouvert, creusé, en pastille.
 - [x] CA-55 : au téléphone, page défilée, le titre vient au début, la loupe et l'avatar ne bougent pas, et la recherche s'ouvre par-dessus le titre.
 - [x] CA-56 : la barre haute de page suit la même règle, titre au centre.
+
+Écarts annoncés des thèmes existants (CA-1), à retrouver, et eux seuls, au contrôle au pixel. Liste tirée de la lecture du code et de l'historique, pas encore d'une comparaison d'images :
+
+- Segment choisi : la coche est retirée, la pastille le marque seule ; en contraste élevé et en couleurs forcées, un contour s'y ajoute. Largeur du contrôle : celle de son contenu.
+- Segment non choisi, au survol : le texte prend `color.on-surface`.
+- `material.layer.edge-border`, quand le thème le règle : trait du calendrier, de la bulle d'aide et des toasts aussi. Aucun des quatre thèmes du contrôle ne le règle : rien à y voir.
+- Verres d'essai : case et radio dessinées par le kit (ils règlent `relief.control-edge`, donc déclarent cette variable `--lc-sys-relief-*`), lumière au bord des boutons à l'appui (`material.press.glow`). `default` et `dark` ne les ont pas.
+- Pastille de filtre : teintée d'un seul tenant au survol de son texte ; la croix garde sa teinte.
+- Appui bref : l'état appuyé tient jusqu'à la fin de l'enfoncement, seulement dans un thème à couches d'appui (verres d'essai).
+- Case et radio, tous thèmes : anneau rouge en erreur (CA-29), centrage sur la première ligne d'un libellé en ligne (CA-31).
+- Barre de page au téléphone : hauteur de l'en-tête, titre au milieu ; tiroir de droite à gauche, rangé à droite (§ 12).
+- `lc-stepper` à 360 px : il tient dans l'écran.
+- Couleurs forcées : contour des bascules enfoncées et de l'entonnoir ouvert (ADR 0017).
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
