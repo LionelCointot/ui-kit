@@ -55,6 +55,12 @@
         "$value": "radial-gradient(circle at 10% 10%, #1f3347 0%, rgba(31, 51, 71, 0) 60%), radial-gradient(circle at 90% 10%, #3a3023 0%, rgba(58, 48, 35, 0) 60%), radial-gradient(circle at 50% 100%, #1f3328 0%, rgba(31, 51, 40, 0) 60%), radial-gradient(circle at 100% 100%, #2a3f55 0%, rgba(42, 63, 85, 0) 60%)",
         "$type": "gradient"
       }
+    },
+    "relief": {
+      "control-edge": {
+        "$value": "#898781",
+        "$type": "color"
+      }
     }
   },
   "shell": {
@@ -65,6 +71,16 @@
     "content-background": {
       "$value": "rgba(0, 0, 0, 0)",
       "$type": "color"
+    }
+  },
+  "checkbox": {
+    "enter-duration": {
+      "$value": "150ms",
+      "$type": "duration"
+    },
+    "enter-scale": {
+      "$value": "1",
+      "$type": "number"
     }
   }
 }

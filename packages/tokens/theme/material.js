@@ -39,6 +39,11 @@ const EDGE_REPORT = [
   ['calendar.title-border', 'raised-edge'],
   ['table.line-color', 'raised-edge'],
 ];
+/**
+ * Petits contrôles (`relief.control-*`). Deux interrupteurs vides, variables calculées et non jetons : `--_x: var(--lc-control-drawn) valeur` vaut la valeur sous le thème, et rien sans lui,
+ * si bien que la feuille du composant retombe sur le contrôle du navigateur. `drawn` : case et radio dessinées par le kit, dès qu'un de ces jetons est réglé ; `hollow` : fond creux des pistes, avec `control-pressed`.
+ */
+const CONTROL_VARS = ['control-pressed', 'control-raised', 'control-solid-pressed', 'control-edge'];
 /** Cadre des tableaux en cartes : un thème qui l'efface en lève le rognage, sinon l'ombre des cartes serait coupée à son bord. */
 const CARD_FRAME = ['data-table.card-frame-shadow', 'data-table.card-frame-background', 'data-table.card-frame-line-color'];
 /** Jetons de composant qu'un thème en relief pose : retirés avec le relief. */
@@ -132,7 +137,13 @@ export function materialCss(overrides, background, selector) {
     if (get(`relief.${role}`) !== undefined && get(path) === undefined) main.push([`--lc-${path.replaceAll('.', '-')}`, `var(--lc-sys-relief-${role}, var(--lc-sys-color-border-strong))`]);
   }
   const flat = [];
-  if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.'))) {
+  if (CONTROL_VARS.some((name) => get(`relief.${name}`) !== undefined)) {
+    const toggles = ['--lc-control-drawn', ...(get('relief.control-pressed') !== undefined ? ['--lc-control-hollow'] : [])];
+    main.push(...toggles.map((name) => [name, '']));
+    flat.push(...[...CONTROL_VARS.map((name) => `--lc-sys-relief-${name}`), ...toggles].map((name) => [name, 'initial']));
+  }
+  // Un thème plat qui ne règle que ses petits contrôles garde ses ombres et ses filets.
+  if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.') && !tokenPath.startsWith('relief.control-'))) {
     // Le menu compose cette ombre avec `relief.pressed` : son défaut, `none`, invaliderait la liste et la rubrique choisie ne serait plus creusée.
     if (get('nav-item.indicator-shadow') === undefined) main.push(['--lc-nav-item-indicator-shadow', '0 0 transparent']);
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));

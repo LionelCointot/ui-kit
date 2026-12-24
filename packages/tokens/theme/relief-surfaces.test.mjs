@@ -221,3 +221,21 @@ test('cadre flottant : dans les thèmes d\'exemple, l\'onglet et la rubrique cho
     }
   }
 });
+
+test('CA-27 : petits contrôles, bascules émises avec leurs jetons et retirées dans les trois replis', () => {
+  const css = renderThemeCss(theme({ 'relief.control-pressed': SHADOW, 'relief.control-raised': SHADOW, 'relief.control-solid-pressed': SHADOW, 'relief.control-edge': '#7e7c78' }));
+  const flat = css.slice(css.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));
+  for (const name of ['lc-control-drawn', 'lc-control-hollow']) {
+    assert.ok(css.includes(`--${name}: ;`), `${name} déclarée, vide`);
+    assert.ok(flat.includes(`--${name}: initial;`), `${name} retirée à plat`);
+  }
+  for (const name of ['control-pressed', 'control-raised', 'control-solid-pressed', 'control-edge']) assert.ok(flat.includes(`--lc-sys-relief-${name}: initial;`), name);
+  for (const name of ['control-pressed', 'control-raised', 'control-solid-pressed']) assert.equal(valid({ [`relief.${name}`]: 'none' }), false, `${name} : none`);
+});
+
+test('CA-27 : le trait seul dessine la case à plat, sans creux ni le reste du relief ; sans lui, rien', () => {
+  const css = renderThemeCss(theme({ 'relief.control-edge': '#5f6469' }));
+  assert.match(css, /--lc-control-drawn: ;/);
+  assert.doesNotMatch(css, /--lc-control-hollow|--lc-color-line|--lc-nav-item-indicator-shadow|--lc-sys-relief-raised/);
+  assert.doesNotMatch(renderThemeCss(theme({ 'relief.raised': SHADOW, 'relief.pressed': SHADOW })), /--lc-control-/);
+});

@@ -123,6 +123,7 @@ const WHITELIST = [
   { file: 'layout/src/card/card-header.component.css', motif: 'transform numérique', contient: 'rotate(180deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
   { file: 'data/src/table/table-cards.css', motif: 'transform numérique', contient: 'rotate(180deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
   { file: 'navigation/src/nav-group/nav-group.component.css', motif: 'transform numérique', contient: 'rotate(90deg)', raison: 'orientation du chevron (état)', tache: 'permanent' },
+  { file: 'styles/ui-angular.css', motif: 'transform numérique', contient: 'rotate: 45deg', raison: 'forme de la coche (rectangle tourné)', tache: 'permanent' },
   { file: 'overlay/src/toggletip/toggletip.component.css', motif: 'transform numérique', contient: 'rotate(45deg)', raison: 'forme de la flèche (carré tourné)', tache: 'permanent' },
   // Valeurs à remplacer par des tokens (§5.4.1) : tâche à confirmer par l'orchestrateur quand §11 ne nomme pas le composant.
   { file: 'forms/src/slider/slider.component.css', motif: 'transform numérique', contient: 'scale(1.1)', raison: 'échelle du pouce du slider, à recaler sur un token (§5.4.1 : « valeurs recalées sur les tokens »)', tache: 'T8' },

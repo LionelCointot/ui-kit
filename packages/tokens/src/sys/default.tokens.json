@@ -874,7 +874,11 @@
       "solid-pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface pleine enfoncée : creux tiré de sa couleur." },
       "solid-pressed-face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true, "max": 0.5 } }, "$description": "Face d'une surface pleine pendant l'appui : `solid-face`, lumière inversée." },
       "raised-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Bord de ce qui sort (bouton à contour, pastille de filtre, carte de choix, tableaux) ; absent, chaque composant garde son trait." },
-      "pressed-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Bord de ce qui est creux (champs, liste déroulante, interrupteur, boîte de message, zone de dépôt), transparent pour le creux seul ; absent, chaque composant garde son trait." }
+      "pressed-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Bord de ce qui est creux (champs, liste déroulante, interrupteur, boîte de message, zone de dépôt), transparent pour le creux seul ; absent, chaque composant garde son trait." },
+      "control-pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Creux d'un petit contrôle (case, radio, curseur, piste de l'interrupteur, progression, étape à venir) : le relief à sa taille." },
+      "control-raised": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Partie qui bouge d'un petit contrôle (pastille cochée, poignée, pouce, remplissage) : elle sort de son creux." },
+      "control-solid-pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Creux d'une surface de couleur à la taille d'un petit contrôle : pastille ou poignée pendant l'appui, piste de l'interrupteur allumé." },
+      "control-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Trait fin autour du creux d'un petit contrôle ; à lui seul, il fait dessiner la case et la radio par le kit, à plat." }
     },
     "material": {
       "chrome": {
