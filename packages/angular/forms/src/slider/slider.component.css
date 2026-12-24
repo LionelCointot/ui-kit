@@ -5,7 +5,12 @@
 :host {
   --_track-height: var(--lc-slider-track-height, var(--lc-sys-space-2));
   --_thumb: var(--lc-slider-thumb-size, var(--lc-sys-space-6));
-  --_track-color: var(--lc-slider-track-color, var(--lc-sys-color-border-strong));
+  /* Relief : piste creuse et poignée sortie, à la taille des petits contrôles (`sys.relief.control-*`) ; `--lc-control-hollow`, vide, n'existe que sous un thème qui creuse. */
+  --_hollow: var(--lc-control-hollow) var(--lc-sys-color-surface-sunken);
+  --_hollow-shadow: var(--lc-control-hollow) inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-relief-control-edge, transparent), var(--lc-sys-relief-control-pressed);
+  --_thumb-border: var(--lc-control-hollow) 0;
+  --_thumb-face: var(--lc-control-hollow) var(--lc-sys-relief-solid-face);
+  --_track-color: var(--lc-slider-track-color, var(--_hollow, var(--lc-sys-color-border-strong)));
   --_fill-color: var(--lc-slider-fill-color, var(--lc-sys-color-primary));
   --_thumb-color: var(--lc-slider-thumb-color, var(--lc-sys-color-primary));
   --_stop: calc(var(--lc-slider-ratio, 0) * (100% - var(--_thumb)) + var(--_thumb) / 2);
@@ -92,12 +97,14 @@
   height: var(--_track-height);
   border-radius: var(--lc-sys-radius-full);
   background: linear-gradient(to right, var(--_fill-color) 0 var(--_stop), var(--_track-color) var(--_stop) 100%);
+  box-shadow: var(--_hollow-shadow, none);
 }
 
 .lc-slider__input::-moz-range-track {
   height: var(--_track-height);
   border-radius: var(--lc-sys-radius-full);
   background: linear-gradient(to right, var(--_fill-color) 0 var(--_stop), var(--_track-color) var(--_stop) 100%);
+  box-shadow: var(--_hollow-shadow, none);
 }
 
 .lc-slider__input::-webkit-slider-thumb {
@@ -105,10 +112,10 @@
   width: var(--_thumb);
   height: var(--_thumb);
   margin-top: calc((var(--_track-height) - var(--_thumb)) / 2);
-  border: var(--lc-sys-border-width-thick) solid var(--lc-sys-color-surface-raised);
+  border: var(--_thumb-border, var(--lc-sys-border-width-thick) solid var(--lc-sys-color-surface-raised));
   border-radius: var(--lc-sys-radius-full);
-  background: var(--_thumb-color);
-  box-shadow: var(--lc-sys-shadow-1);
+  background: var(--_thumb-face, none) var(--_thumb-color);
+  box-shadow: var(--lc-sys-relief-control-raised, var(--lc-sys-shadow-1));
   appearance: none;
   -webkit-appearance: none;
   transition: transform var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
@@ -118,15 +125,16 @@
   box-sizing: border-box;
   width: var(--_thumb);
   height: var(--_thumb);
-  border: var(--lc-sys-border-width-thick) solid var(--lc-sys-color-surface-raised);
+  border: var(--_thumb-border, var(--lc-sys-border-width-thick) solid var(--lc-sys-color-surface-raised));
   border-radius: var(--lc-sys-radius-full);
-  background: var(--_thumb-color);
-  box-shadow: var(--lc-sys-shadow-1);
+  background: var(--_thumb-face, none) var(--_thumb-color);
+  box-shadow: var(--lc-sys-relief-control-raised, var(--lc-sys-shadow-1));
   transition: transform var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
 }
 
 :host(:not(.lc-slider--disabled):not(.lc-slider--readonly)) .lc-slider__input:active::-webkit-slider-thumb {
   transform: scale(1.1);
+  box-shadow: var(--lc-sys-relief-control-solid-pressed, var(--lc-sys-relief-control-raised, var(--lc-sys-shadow-1)));
 }
 
 @media (hover: hover) {
@@ -137,6 +145,7 @@
 
 :host(:not(.lc-slider--disabled):not(.lc-slider--readonly)) .lc-slider__input:active::-moz-range-thumb {
   transform: scale(1.1);
+  box-shadow: var(--lc-sys-relief-control-solid-pressed, var(--lc-sys-relief-control-raised, var(--lc-sys-shadow-1)));
 }
 
 @media (hover: hover) {
@@ -180,7 +189,7 @@
 .lc-slider__tick {
   width: var(--lc-sys-border-width-thin);
   height: var(--lc-sys-space-1);
-  background: var(--_track-color);
+  background: var(--lc-slider-track-color, var(--lc-sys-color-border-strong));
 }
 
 .lc-slider__mark-label {
