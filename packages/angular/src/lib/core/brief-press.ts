@@ -8,6 +8,13 @@ export const LC_BRIEF_PRESS_ATTRIBUTE = 'data-lc-brief-press';
 /** Ce sur quoi on appuie ; les surfaces du kit (carte à lien, pastille, avatar) suivent l'élément natif qu'elles contiennent ou qui les contient. */
 const PRESSABLE = 'button, a[href], label';
 
+/** Appui en cours. `duration` : l'enfoncement, en ms ; `shown` : instant de sa première image, d'où part la transition, `null` tant qu'elle n'est pas venue. */
+interface Press {
+  readonly element: Element;
+  readonly duration: number;
+  shown: number | null;
+}
+
 /**
  * Un appui plus court que l'enfoncement (`--lc-press-in-duration`) laisse quand même le creux ou la lumière arriver au bout, puis s'en aller. Le CSS seul n'y suffit pas : au relâchement,
  * la transition repart de la valeur atteinte, et un délai la fige là ; selon l'instant, une seule image du creux était peinte. L'élément garde donc l'attribut le temps qui manque, posé
@@ -17,8 +24,7 @@ const PRESSABLE = 'button, a[href], label';
 export function provideLcBriefPress(): EnvironmentProviders {
   return provideEnvironmentInitializer(() => {
     const document = inject(DOCUMENT);
-    /** `shown` : instant de la première image de l'appui, d'où part la transition ; `null` tant qu'elle n'est pas venue. */
-    let pressed: { readonly element: Element; shown: number | null } | null = null;
+    let pressed: Press | null = null;
     let held: Element | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
@@ -32,12 +38,13 @@ export function provideLcBriefPress(): EnvironmentProviders {
     const onPointerdown = (event: PointerEvent): void => {
       if (!event.isPrimary || event.button !== 0) return;
       drop();
+      pressed = null;
       const element = pressable(event);
-      if (!element) {
-        pressed = null;
-        return;
-      }
-      const current: { readonly element: Element; shown: number | null } = { element, shown: null };
+      if (!element) return;
+      // Lu à l'appui, jamais au relâchement : Chromium y a déjà levé `:active`, et lire le style sans l'attribut couperait la transition en cours (elle repartait de 0,44).
+      const style = getComputedStyle(element);
+      if (!['--lc-sys-relief-layer', '--lc-sys-material-press-layer'].some((name) => style.getPropertyValue(name).trim())) return;
+      const current: Press = { element, duration: lcCssMs(style, '--lc-press-in-duration'), shown: null };
       pressed = current;
       // Au doigt, le navigateur attend avant de dire `:active` (il peut s'agir d'un défilement) : parfois jusqu'après le relâchement.
       const watch = (): void => {
@@ -51,10 +58,7 @@ export function provideLcBriefPress(): EnvironmentProviders {
       const last = pressed;
       pressed = null;
       if (!last || pressable(event) !== last.element) return;
-      const style = getComputedStyle(last.element);
-      if (!['--lc-sys-relief-layer', '--lc-sys-material-press-layer'].some((name) => style.getPropertyValue(name).trim())) return;
-      const duration = lcCssMs(style, '--lc-press-in-duration');
-      const missing = last.shown === null ? duration : duration - (performance.now() - last.shown);
+      const missing = last.shown === null ? last.duration : last.duration - (performance.now() - last.shown);
       if (!(missing > 0)) return;
       held = last.element;
       held.setAttribute(LC_BRIEF_PRESS_ATTRIBUTE, '');
