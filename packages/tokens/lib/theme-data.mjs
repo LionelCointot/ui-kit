@@ -74,6 +74,10 @@ export const THEME_COMPONENT_TOKENS = [
   ['segmented-control.pill-bg', 'color', 'sys.color.surface-raised', 'Fond de la pastille.'],
   ['segmented-control.pill-fg', 'color', 'sys.color.on-surface', 'Texte du segment choisi.'],
   ['segmented-control.selected-outline', 'color', 'transparent', 'Contour du segment choisi, à poser quand la pastille se voit mal.'],
+  ['select.shadow', 'shadow', 'sys.relief.pressed, sinon aucune', 'Ombre de la liste déroulante au repos, creuse comme un champ ; la valeur de `sys.relief.raised` la fait sortir.'],
+  ['toggletip.shadow', 'shadow', 'sys.shadow.2', 'Ombre de la bulle d\'aide ouverte, quand ce qui flotte n\'a pas la même ombre qu\'une carte posée.'],
+  ['sheet.shadow', 'shadow', 'sys.shadow.3', 'Ombre de la fenêtre centrée de `lc-sheet` (dès 768 px), posée sur un fond assombri comme un dialogue.'],
+  ['data-table.chip-background', 'color', 'sys.color.secondary-container', 'Fond des pastilles de filtre.'],
   ['data-table.funnel-shadow', 'shadow', 'sys.relief.raised, sinon aucune', 'Ombre d\'un entonnoir au repos ; `none` le laisse à plat, appuyé, ouvert et actif restent enfoncés.'],
   ['data-table.card-shadow', 'shadow', 'aucune', 'Ombre des lignes en cartes (sous 768 px).'],
   ['data-table.card-gap', 'dimension', '0', 'Écart et retrait des lignes en cartes.'],
@@ -171,8 +175,8 @@ export async function buildThemeData() {
   for (const [tokenPath, token] of leaves(components)) {
     if (!NOT_THEMEABLE.has(tokenPath)) addMotion(tokenPath, `--lc-${tokenPath.replaceAll('.', '-')}`, token, tokenPath);
   }
-  // `none` refusé pour l'enfoncement de l'en-tête, comme pour `sys.relief.pressed` qu'il remplace : il entre dans des listes d'ombres.
-  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }), ...(tokenPath === 'shell.header-relief-pressed' && { noNone: true }) });
+  // `none` refusé pour l'enfoncement de l'en-tête et l'ombre de la liste déroulante, comme pour `sys.relief.pressed` qu'ils remplacent : ils entrent dans des listes d'ombres.
+  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }), ...(['shell.header-relief-pressed', 'select.shadow'].includes(tokenPath) && { noNone: true }) });
   const base = {};
   for (const theme of BASE_THEMES) {
     base[theme] = {};

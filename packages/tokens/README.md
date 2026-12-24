@@ -19,7 +19,7 @@ Un thème peut donner une matière (verre) aux surfaces et un décor à l'applic
 | `sys.material.<famille>.backdrop` | backdrop | `none` | `blur(1 à 40px)`, puis `saturate(1 à 2)`, puis `brightness(0.9 à 1.1)`, dans cet ordre |
 | `sys.material.<famille>.fill-image` | gradient | `none` | voir ci-dessous |
 | `sys.material.<famille>.edge` | color | `transparent` | reflet de 1 px en haut |
-| `sys.material.layer.edge-border` | color | `transparent` | contour entier des couches (dialogue, feuille, menus) ; émis seulement s'il est réglé, sinon le filet ordinaire |
+| `sys.material.layer.edge-border` | color | `transparent` | contour entier des couches (dialogue, feuille, menus, calendrier, bulle d'aide, toast) ; émis seulement s'il est réglé, sinon le filet ordinaire |
 | `sys.material.action.fill-image` | gradient | `none` | dégradé du bouton principal plein |
 | `sys.decor.background-image` | gradient | `none` | fond de l'application, au-dessus de `sys.color.background` |
 
@@ -94,4 +94,4 @@ Une seule échelle (spec `docs/specs/2026-12-grille-d-espacement.md`) : `--lc-sy
 
 ## Relief (ADR 0017)
 
-Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove` et quelques jetons de composant (`badge.shadow`, `data-table.funnel-shadow`, `data-table.card-*` et `card-frame-*`, `table.line-color`, `segmented-control.*`, `combobox.option-active-ring`). Absents, rien ne change ; `none` est refusé pour les `sys.relief.*`. Exemples : `test-fixtures/relief-*.tokens.json`.
+Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove`, régler le bord de ce qui sort et de ce qui est creux par `raised-edge` et `pressed-edge`, et quelques jetons de composant (`badge.shadow`, `data-table.funnel-shadow`, `data-table.card-*` et `card-frame-*`, `table.line-color`, `data-table.chip-background`, `segmented-control.*`, `combobox.option-active-ring`, `select.shadow`, `toggletip.shadow`, `sheet.shadow`). Absents, rien ne change ; `none` est refusé pour les `sys.relief.*` et `select.shadow`. Sans trait au repos (`pressed-edge` à `rgba(0, 0, 0, 0)`), le bord d'un champ passe sous 3:1 : à choisir en connaissance de cause (spec `2026-12-theme-relief-surfaces`, § 5) ; le trait revient en contraste élevé, couleurs forcées et impression. Exemples : `test-fixtures/relief-*.tokens.json`.

@@ -868,7 +868,9 @@
       "pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface enfoncée : champs, pistes, appui, choisi." },
       "face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Face bombée d'un bouton contour." },
       "pressed-tint": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Teinte uniforme pendant l'appui d'une carte ou d'une ligne." },
-      "groove": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Lèvre claire sous un filet de ligne." }
+      "groove": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Lèvre claire sous un filet de ligne." },
+      "raised-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Bord de ce qui sort (bouton à contour, pastille de filtre, carte de choix, tableaux) ; absent, chaque composant garde son trait." },
+      "pressed-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Bord de ce qui est creux (champs, liste déroulante, interrupteur, boîte de message, zone de dépôt), transparent pour le creux seul ; absent, chaque composant garde son trait." }
     },
     "material": {
       "chrome": {

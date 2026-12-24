@@ -28,11 +28,21 @@ const MEDIA = '@media (prefers-reduced-transparency: reduce), (prefers-contrast:
 const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 // Relief (spec 2026-12-theme-relief-surfaces) : à plat sous contraste élevé, couleurs forcées et impression. `initial` rend à chaque lecteur son repli.
 const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
-const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove'].map((name) => `--lc-sys-relief-${name}`);
+const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove', 'raised-edge', 'pressed-edge'].map((name) => `--lc-sys-relief-${name}`);
+/**
+ * Bords par rôle (`relief.raised-edge`, `relief.pressed-edge`) : reportés sur les jetons de bord que le kit déclare toujours, dont le repli ne jouerait jamais dans une feuille
+ * de composant. Les autres composants lisent le rôle eux-mêmes. À plat, le rôle vaut `initial` et le trait franc revient.
+ */
+const EDGE_REPORT = [
+  ['input.border', 'pressed-edge'],
+  ['message-composer.border-color', 'pressed-edge'],
+  ['calendar.title-border', 'raised-edge'],
+  ['table.line-color', 'raised-edge'],
+];
 /** Cadre des tableaux en cartes : un thème qui l'efface en lève le rognage, sinon l'ombre des cartes serait coupée à son bord. */
 const CARD_FRAME = ['data-table.card-frame-shadow', 'data-table.card-frame-background', 'data-table.card-frame-line-color'];
 /** Jetons de composant qu'un thème en relief pose : retirés avec le relief. */
-const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.funnel-shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
+const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.funnel-shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'select.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -112,6 +122,10 @@ export function materialCss(overrides, background, selector) {
     supports.push(pair);
   }
   if (CARD_FRAME.some((path) => get(path) !== undefined)) main.push(['--lc-data-table-card-frame-overflow', 'visible']);
+  for (const [path, role] of EDGE_REPORT) {
+    // Un jeton posé par le thème gagne sur le report.
+    if (get(`relief.${role}`) !== undefined && get(path) === undefined) main.push([`--lc-${path.replaceAll('.', '-')}`, `var(--lc-sys-relief-${role}, var(--lc-sys-color-border-strong))`]);
+  }
   const flat = [];
   if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.'))) {
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));
@@ -122,6 +136,8 @@ export function materialCss(overrides, background, selector) {
     flat.push(['--lc-sys-color-line', 'var(--lc-sys-color-border-strong)']);
     // Même raison pour un tableau dont le thème efface le contour.
     if (get('table.line-color') !== undefined) flat.push(['--lc-table-line-color', 'var(--lc-sys-color-border-strong)']);
+    // Le trait fin de ce qui flotte (menus, calendrier, dialogues) redevient franc lui aussi.
+    if (get('material.layer.edge-border') !== undefined) flat.push(['--lc-sys-material-layer-edge-border', 'var(--lc-sys-color-border-strong)']);
   }
   for (const [name, value] of [...main, ...media]) {
     if (!isSafeCssValue(value)) throw new Error(`Valeur refusée pour ${name}.`);
