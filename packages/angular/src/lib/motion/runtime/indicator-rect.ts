@@ -46,5 +46,7 @@ export function lcPlaceIndicator(indicator: HTMLElement, axis: 'x' | 'y', start:
   indicator.style.setProperty(position, `${start}px`);
   indicator.style.setProperty(size, `${Math.max(bound - start, 0)}px`);
   const trailing = `${Math.max(bound - end, 0)}px`;
+  // Partie rognée, lue par un composant qui dessine un relief sur la seule zone visible.
+  indicator.style.setProperty('--_trailing', trailing);
   indicator.style.clipPath = `inset(${axis === 'x' ? `0 ${trailing} 0 0` : `0 0 ${trailing} 0`} round var(--_indicator-radius, 0px))`;
 }
