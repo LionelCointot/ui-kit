@@ -25,6 +25,11 @@ test('les jetons de composant du relief sont réglables', () => {
   }), true);
 });
 
+test('l\'en-tête a son propre enfoncement, sans `none`', () => {
+  assert.equal(valid({ 'shell.header-relief-pressed': SHADOW }), true);
+  assert.equal(valid({ 'shell.header-relief-pressed': 'none' }), false);
+});
+
 test('pill-shadow est un seul drop-shadow : ni inset, ni étalement, ni liste, ni none', () => {
   assert.equal(valid({ 'segmented-control.pill-shadow': '2px 3px 4px rgba(92, 84, 68, 0.3)' }), true);
   for (const value of ['inset 0 1px 2px #000000', '0 1px 2px 3px #000000', '0 1px 2px #000000, 0 2px 4px #000000', 'none']) {
@@ -36,6 +41,7 @@ test('CA-7 : un thème qui règle un sys.relief.* reçoit son bloc à plat', () 
   const components = {
     'badge.shadow': SHADOW, 'table.shadow': SHADOW, 'data-table.card-shadow': SHADOW, 'data-table.card-line-color': '#000000',
     'message-composer.shadow': SHADOW, 'segmented-control.pill-shadow': '2px 3px 4px rgba(0, 0, 0, 0.3)',
+    'shell.header-relief-pressed': SHADOW,
   };
   const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shadow.1': SHADOW, 'nav-item.indicator-shadow': 'inset 3px 0 0 #34506a', ...components }));
   const flat = css.slice(css.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));

@@ -83,6 +83,7 @@ export const THEME_COMPONENT_TOKENS = [
   ['shell.header-color', 'color', 'aucune (déclenche la portée de couleurs de l\'en-tête)', 'Texte et icônes opaques de l\'en-tête ; sa présence active la portée locale.'],
   ['shell.header-accent', 'color', 'accent de la page', 'Fond du bouton plein de l\'en-tête.'],
   ['shell.header-on-accent', 'color', 'texte sur l\'accent de la page', 'Texte sur cet accent.'],
+  ['shell.header-relief-pressed', 'shadow', 'à plat sous `shell.header-color`, sinon sys.relief.pressed', 'Enfoncement des champs de l\'en-tête, adapté à son fond.'],
   ['shell.page-bar-background', 'color', 'shell.header-background', 'Fond de la barre de page sur ordinateur (transparence admise).'],
   ['shell.page-bar-color', 'color', 'shell.header-color', 'Texte opaque de la barre de page sur ordinateur.'],
 ];
@@ -163,7 +164,8 @@ export async function buildThemeData() {
   for (const [tokenPath, token] of leaves(components)) {
     if (!NOT_THEMEABLE.has(tokenPath)) addMotion(tokenPath, `--lc-${tokenPath.replaceAll('.', '-')}`, token, tokenPath);
   }
-  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }) });
+  // `none` refusé pour l'enfoncement de l'en-tête, comme pour `sys.relief.pressed` qu'il remplace : il entre dans des listes d'ombres.
+  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }), ...(tokenPath === 'shell.header-relief-pressed' && { noNone: true }) });
   const base = {};
   for (const theme of BASE_THEMES) {
     base[theme] = {};

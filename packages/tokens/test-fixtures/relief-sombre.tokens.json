@@ -182,15 +182,13 @@
       "$value": "2px 3px 4px rgba(0, 0, 0, 0.5)",
       "$type": "shadow"
     },
-    "selected-outline": {
-      "$value": "#8b9097",
+    "pill-bg": {
+      "$value": "#9db9d4",
       "$type": "color"
-    }
-  },
-  "badge": {
-    "shadow": {
-      "$value": "2px 2px 5px rgba(0, 0, 0, 0.5), -2px -2px 4px rgba(255, 255, 255, 0.055)",
-      "$type": "shadow"
+    },
+    "pill-fg": {
+      "$value": "#10202e",
+      "$type": "color"
     }
   },
   "data-table": {

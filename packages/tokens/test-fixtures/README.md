@@ -18,7 +18,9 @@ Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et réfé
 
 ## Thème de démonstration « Relief »
 
-`relief-clair.tokens.json` (`--extends default`) et `relief-sombre.tokens.json` (`--extends dark`), spec `docs/specs/2026-12-theme-relief-surfaces.md` : des jetons seulement, aucune règle CSS ; `npx lc-tokens check --theme <fichier> [--extends dark]` passe. Variantes, par jetons seuls :
+`relief-clair.tokens.json` (`--extends default`) et `relief-sombre.tokens.json` (`--extends dark`), spec `docs/specs/2026-12-theme-relief-surfaces.md` : des jetons seulement, aucune règle CSS ; `npx lc-tokens check --theme <fichier> [--extends dark]` passe. Choix retenu : pastilles à plat, segment choisi rempli. Variantes, par jetons seuls :
 
-- pastilles à plat : retirer `badge.shadow` ;
-- segment choisi rempli au lieu de pâle : retirer `segmented-control.selected-outline` et régler `segmented-control.pill-bg` (couleur primaire) et `segmented-control.pill-fg` (`#ffffff` en clair, `#10202e` en sombre).
+- pastilles en relief : régler `badge.shadow` (clair : `2px 2px 5px rgba(92, 84, 68, 0.3), -2px -2px 4px rgba(255, 255, 255, 0.85)`) ;
+- segment choisi pâle : retirer `segmented-control.pill-bg` et `pill-fg`, et régler `segmented-control.selected-outline` (couleur `border-strong`).
+
+En-tête de `lc-app-shell` coloré (`shell.header-color`) : ses champs sont à plat ; `shell.header-relief-pressed` leur rend un enfoncement, sans lumière claire (par exemple `inset 2px 2px 5px rgba(0, 0, 0, 0.35)`).

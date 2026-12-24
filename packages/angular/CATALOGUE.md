@@ -278,6 +278,7 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `shell` | `header-color` | color | aucune (déclenche la portée de couleurs de l'en-tête) | Texte et icônes opaques de l'en-tête ; sa présence active la portée locale. |
 | `shell` | `header-accent` | color | accent de la page | Fond du bouton plein de l'en-tête. |
 | `shell` | `header-on-accent` | color | texte sur l'accent de la page | Texte sur cet accent. |
+| `shell` | `header-relief-pressed` | shadow | à plat sous `shell.header-color`, sinon sys.relief.pressed | Enfoncement des champs de l'en-tête, adapté à son fond. |
 | `shell` | `page-bar-background` | color | shell.header-background | Fond de la barre de page sur ordinateur (transparence admise). |
 | `shell` | `page-bar-color` | color | shell.header-color | Texte opaque de la barre de page sur ordinateur. |
 

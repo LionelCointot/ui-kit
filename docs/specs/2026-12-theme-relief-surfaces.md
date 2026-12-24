@@ -36,6 +36,7 @@ La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres
 |---|---|---|
 | `badge.shadow` | `none` | pastilles en relief ; ne pas le régler les laisse à plat |
 | `segmented-control.selected-outline` | `transparent` | contour de 1 px du segment choisi |
+| `shell.header-relief-pressed` | voir § 7 | enfoncement des champs d'un en-tête coloré |
 | `data-table.card-shadow` | `none` | ombre des lignes en cartes |
 | `data-table.card-line-color` | `color.border` | filet entre cartes (transparent sous relief) |
 | `data-table.card-gap` | `0px` | écart et retrait des lignes en cartes (sous 768 px) |
@@ -163,6 +164,8 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 - **`lc-filter-bar`** (absente de l'essai) : c'est un `lc-data-table` ; ses champs sont des `lcButton` contour, sortis et bombés sans rien ajouter. Champ actif (`.lc-data-table__field--on`) : anneau primaire puis `pressed`, icône pleine. Pastilles et bouton « Filtres (N) » du téléphone : comme le tableau. L'anneau du champ actif reste plus spécifique que la sortie du bouton, et se compose avec `pressed`.
 - **Barre segmentée** : piste `pressed`, pastille avec `pill-shadow` ; en couleurs forcées, le contour `Highlight` actuel reste.
 
+- **En-tête de `lc-app-shell` coloré** (`shell.header-color`) : l'enfoncement de la page y ferait un halo clair ; les champs sont à plat, ou prennent `shell.header-relief-pressed` (sans lumière claire ; `none` refusé). L'en-tête et la barre qui le remplace au téléphone seulement : barre de page d'ordinateur, menus et panneaux gardent le relief de la page. `raised` et `face` y restent ceux de la page, jusqu'au choix du relief de l'en-tête.
+
 ## 8. Valeurs du thème
 
 | Jeton | Clair | Sombre |
@@ -203,10 +206,9 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [ ] CA-8 : mesure manuelle consignée au § 6 (200 lignes sur téléphone, processeur ralenti), sans seuil en CI.
 - [ ] CA-9 : bouton désactivé sans `raised` ni `face`.
 
-## 11. À choisir sur captures
+## 11. Choix faits sur images
 
-1. Pastilles en relief (`badge.shadow`) ou à plat.
-2. Segment choisi pâle (coche, graisse, contour) ou rempli en couleur primaire.
+Pastilles à plat (`badge.shadow` non réglé) et segment choisi rempli en couleur primaire : c'est l'état des deux fichiers d'exemple. Les variantes restent possibles par les seuls jetons (`badge.shadow` ; `selected-outline` sans `pill-bg` ni `pill-fg`), voir `test-fixtures/README.md`. Sans ombre de pastille, le tableau d'ordinateur est presque plat.
 
 ## 12. Écarts constatés à l'implémentation
 
