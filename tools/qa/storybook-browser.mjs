@@ -1002,15 +1002,17 @@ const popRef = (demo, target) => {
 // Valeurs de la spec (§5.4.1) : `menu.*` pour le menu, la liste du combobox, les calendriers et le menu de filtre ; `popover.*` pour lc-toggletip.
 const MENU = { tokens: 'menu', enterMs: 400, exitMs: 150, scale: 0.92, ref: popRef('d28', 'div.menu-panel') };
 const POPOVER = { tokens: 'popover', enterMs: 450, exitMs: 150, scale: 0.95, ref: popRef('d39', 'div#d39pop'), revive: false };
+// `flip` (CA-7b) : hauteurs de fenêtre avant et après, déclencheur à mi-hauteur. Le panneau tient dessous dans la première, plus dans la seconde (1000 → 480 sinon).
+const FLIP = [1000, 480];
 const PANELS = {
-  menu: { ...MENU, pane: '.cdk-overlay-pane.lc-menu-overlay', open: '#trigger', host: '#trigger', reopen: 'Enter' },
+  menu: { ...MENU, pane: '.cdk-overlay-pane.lc-menu-overlay', open: '#trigger', host: '#trigger', reopen: 'Enter', flip: [1000, 220] },
   combobox: { ...MENU, pane: '.cdk-overlay-pane.lc-combobox-overlay', open: 'lc-combobox input', host: 'lc-combobox', reopen: 'ArrowDown' },
   date: { ...MENU, pane: '.cdk-overlay-pane.lc-calendar-overlay', open: 'lc-date-input button[aria-expanded]', host: 'lc-date-input', reopen: 'Enter' },
-  range: { ...MENU, pane: '.cdk-overlay-pane.lc-calendar-overlay', open: 'lc-date-range-input button[aria-expanded]', host: 'lc-date-range-input', reopen: 'Enter' },
+  range: { ...MENU, pane: '.cdk-overlay-pane.lc-calendar-overlay', open: 'lc-date-range-input button[aria-expanded]', host: 'lc-date-range-input', reopen: 'Enter', flip: [1200, 480] },
   // Menu de filtre de lc-data-table : ordinateur seulement, pas de place « middle » dans sa story ; il partage la règle CSS des panneaux et passe aux valeurs `menu.*`.
   filter: { ...MENU, pane: '.cdk-overlay-pane.lc-data-table__overlay', open: '[id$="-funnel-cat"]', host: '[id$="-funnel-cat"]', reopen: 'Enter', table: true },
   // lc-toggletip : le conteneur du panneau porte `lc-toggletip-overlay` (et `lc-overlay--above` quand il s'ouvre au-dessus), comme les autres panneaux.
-  toggletip: { ...POPOVER, pane: '.cdk-overlay-pane.lc-toggletip-overlay', open: '#trigger', host: '#trigger', reopen: 'Enter' },
+  toggletip: { ...POPOVER, pane: '.cdk-overlay-pane.lc-toggletip-overlay', open: '#trigger', host: '#trigger', reopen: 'Enter', flip: [1000, 160] },
 };
 const panelStory = (spec, control, place) => (spec.table ? ['qa-motion-data-table--table', `place:${place}`] : ['qa-motion-acceptance--panel', `control:${control};place:${place}`]);
 const msList = (value) => value.split(',').map((v) => v.trim()).map((v) => (v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000));
@@ -1825,13 +1827,14 @@ async function motion(browser, base, fragments = []) {
       if (!reduced && width === 1280) {
         for (const [control, spec] of Object.entries(PANELS)) {
           if (spec.table) continue;
+          const [before, after] = spec.flip ?? FLIP;
           const { page } = await motionPage(context, base, 'qa-motion-acceptance--panel', `control:${control};place:middle`);
-          await page.setViewportSize({ width, height: 1000 });
+          await page.setViewportSize({ width, height: before });
           await page.evaluate((selector) => window.__qa.watchPane(selector), spec.pane);
           await page.click(spec.open);
           if (!(await panelOpened(page))) { check(false, `CA-7b ${tag} ${control} le panneau n'apparaît pas`); await page.close(); continue; }
           await page.evaluate(async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
-          await page.setViewportSize({ width, height: 480 });
+          await page.setViewportSize({ width, height: after });
           const flipped = await page.waitForFunction(() => window.__qa.flip, undefined, { timeout: 3000 }).then((h) => h.jsonValue()).catch(() => null);
           check(flipped !== null && flipped.above && flipped.entering === 0, `CA-7b ${tag} ${control} retournement`, flipped === null ? 'le panneau ne s\'est pas retourné (classe lc-overlay--above non posée)' : `au-dessus=${flipped.above}, nouvelles animations sur le contenu après le retournement=${flipped.entering}`);
           await page.close();
