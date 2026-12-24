@@ -66,7 +66,9 @@ Surfaces pleines de couleur (§ 13), `none` refusé aussi :
 | `data-table.card-background` | `transparent` | fond de ces cartes, à régler quand le cadre n'a plus le sien |
 | `data-table.card-frame-shadow`, `card-frame-background`, `card-frame-line-color` | ceux du tableau (`table.*`) | cadre autour de ces cartes, `lc-filter-bar` comprise, sous 768 px seulement |
 | `combobox.option-active-ring` | `transparent` | anneau de 2 px de l'option active |
-| `select.shadow` | `sys.relief.pressed` | ombre de `lcSelect` au repos : creuse par défaut ; un thème qui la veut sortie y écrit la valeur de `relief.raised` (`none` refusé) |
+| `input.shadow` | `sys.relief.pressed` | creux propre aux champs : `lcInput`, zone de texte, `lcSelect`, cadres de champ, combobox ; l'en-tête coloré garde `shell.header-relief-pressed`, le tiroir reste à plat (`none` refusé) |
+| `input.background` ; `message-composer.background` | `color.surface-raised` | fond des champs, de la boîte de message |
+| `select.shadow` | `input.shadow`, sinon `sys.relief.pressed` | ombre de `lcSelect` au repos : creuse par défaut ; un thème qui la veut sortie y écrit la valeur de `relief.raised` (`none` refusé) |
 | `data-table.chip-background` | `color.secondary-container` | fond de la pastille de filtre |
 | `toggletip.shadow` | `sys.shadow.2` | ombre de la bulle d'aide, qui partageait le niveau des cartes d'élévation 2 |
 | `sheet.shadow` | `sys.shadow.3` | ombre de la fenêtre centrée de `lc-sheet` (dès 768 px), posée sur un fond assombri comme un dialogue |
@@ -79,7 +81,7 @@ Les jetons de bord que le kit déclare toujours à la racine (`input.border`, `m
 |---|---|---|---|
 | Sort | `relief.raised` | `relief.raised-edge`, jamais de trait gris | bouton à contour, pastille de filtre, carte de choix, tableau, bouton de période, titre et raccourcis du calendrier |
 | Petit contrôle | `relief.control-pressed` pour le chemin, `control-raised` pour ce qui bouge | `relief.control-edge` | case, radio, curseur, interrupteur, progression, étapes (§ 14) |
-| Creux | `relief.pressed` | `relief.pressed-edge` | `lcInput`, `lcSelect`, cadres de champ, combobox, boîte de message, zone de dépôt |
+| Creux | `relief.pressed` ; pour les champs, `input.shadow` s'il est réglé | `relief.pressed-edge` | `lcInput`, `lcSelect`, cadres de champ, combobox, boîte de message, zone de dépôt |
 | Flotte au-dessus de la page | `sys.shadow.3`, `.4`, `toggletip.shadow`, `sheet.shadow` : une seule ombre sombre, sans lumière claire | `sys.material.layer.edge-border`, trait fin | menus, options du combobox, panneau de filtre, calendrier, bulle d'aide, dialogues, panneaux latéraux, feuille, toasts |
 | À plat | aucune | un filet, ou rien | bouton désactivé, entonnoir au repos, vignette, étiquette à contour |
 
@@ -180,12 +182,13 @@ Calculé avec `contrastRatio` du kit sur les couleurs de l'essai (fond clair `#e
 |---|---|---|
 | texte / fond (4,5) | 16,07 | 12,91 |
 | texte discret / fond, enfoncé (4,5) | 5,47 ; 5,03 | 6,58 ; 7,02 |
+| texte, texte atténué, texte indicatif / fond des champs `#171b1f` (4,5) | — | 15,06 ; 9,66 ; 7,67 |
 | texte discret sur teinte de survol 9 % (4,5) | 4,52 | 5,09 |
 | bord de champ `border-strong` / fond, enfoncé (3) | 3,56 ; 3,28 | 4,62 ; 4,93 |
 | trait fin de ce qui flotte / surface (3) | 3,40 | 3,42 |
 | trait fin d'un petit contrôle / fond, creux (3) | 3,40 ; 3,13 | 3,42 ; 3,65 |
 | pastille cochée / creux (3) | 6,31 | 7,78 |
-| **bord d'un champ vide au repos** dans les thèmes d'exemple (3) | **1,37** | **1,19** |
+| **bord d'un champ vide au repos** dans les thèmes d'exemple (3) | **1,37** | **1,33** |
 | `border-strong` sur la face la plus sombre ou claire (3) | 3,24 | 3,97 |
 | texte sur bouton principal, pire face (4,5) | 5,46 | 6,04 |
 | pastilles de statut (4,5) | 5,54 au pire | 9,03 au pire |
@@ -203,7 +206,7 @@ Calculé avec `contrastRatio` du kit sur les couleurs de l'essai (fond clair `#e
 
 Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête du thème sombre (§ 8) 1,56. Règle par défaut du kit et des autres thèmes : elles ne délimitent jamais un contrôle à elles seules. Un thème en relief peut y déroger par `relief.pressed-edge`.
 
-**Écart connu des thèmes d'exemple.** Leur `pressed-edge` est transparent : au repos, un champ ou une liste n'est délimité que par son creux, à 1,37 en clair et 1,19 en sombre, sous le minimum de 3:1 du critère WCAG 1.4.11. C'est un choix de l'utilisateur, fait en connaissance de ces mesures (2026-12-24). Pour le lever, régler `pressed-edge` à la valeur de `border-strong`. Restent visibles sans l'ombre : le trait au survol, l'anneau de focus, le trait d'erreur, le libellé et le chevron. Le trait `border-strong` revient en contraste élevé, en couleurs forcées et à l'impression.
+**Écart connu des thèmes d'exemple.** Leur `pressed-edge` est transparent : au repos, un champ ou une liste n'est délimité que par son creux, à 1,37 en clair et 1,33 en sombre (1,19 avant `input.shadow`), sous le minimum de 3:1 du critère WCAG 1.4.11. C'est un choix de l'utilisateur, fait en connaissance de ces mesures (2026-12-24). Pour le lever, régler `pressed-edge` à la valeur de `border-strong`. Restent visibles sans l'ombre : le trait au survol, l'anneau de focus, le trait d'erreur, le libellé et le chevron. Le trait `border-strong` revient en contraste élevé, en couleurs forcées et à l'impression.
 
 ### Replis
 
@@ -251,6 +254,8 @@ Rendu choisi par l'utilisateur : l'en-tête et le menu sont des plaques détach�
 |---|---|---|
 | `relief.raised` | `4px 4px 9px rgba(92, 84, 68, 0.3), -3px -3px 8px rgba(255, 255, 255, 0.85)` | `4px 4px 9px rgba(0, 0, 0, 0.5), -3px -3px 8px rgba(255, 255, 255, 0.055)` |
 | `relief.pressed` | `inset 3px 3px 7px rgba(92, 84, 68, 0.3), inset -3px -3px 6px rgba(255, 255, 255, 0.85)` | `inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.055)` |
+| `input.shadow`, `message-composer.shadow` | non réglé ; la valeur de `relief.pressed` | `inset 5px 5px 10px rgba(0, 0, 0, 0.8), inset -2px -2px 5px rgba(255, 255, 255, 0.14)` |
+| `input.background`, `message-composer.background` | non réglés | `#171b1f` |
 | `relief.face` | `linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(92, 84, 68, 0.07))` | `linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.12))` |
 | `relief.pressed-tint` | noir 8 % uniforme | blanc 8 % uniforme |
 | arête, en tête de `shadow.1`, `shadow.2`, `table.shadow` et `data-table.card-shadow` | aucune | `-1px -1px 0 rgba(255, 255, 255, 0.14)` |
@@ -319,6 +324,8 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-28 : interrupteur, curseur, progression (seule, message, fichier), étapes : chemin creux, partie qui bouge sortie ; choix d'icône et ligne de liste modifiable comme une carte de choix ; axe sans défaut, clair et sombre.
 - [x] CA-29 : case et radio en erreur ont un anneau rouge dans tous les thèmes ; au focus, l'anneau du focus s'y ajoute.
 - [x] CA-30 : l'interrupteur garde 465 ms et son rebond dans tous les thèmes ; la pastille monte avec le même rebond et repart sans (Relief), en fondu (Verre) ; mouvement réduit respecté.
+- [x] CA-31 : sous le thème sombre, chaque champ a le creux et le fond `input.*`, sans trait au repos ni fond sous le bord : au repos, au survol, au focus, en erreur (derrière l'anneau), désactivé, en lecture seule et rempli par le navigateur ; le même dans une carte, une fenêtre, une feuille, un tableau et une barre de filtres. À plat, il retrouve le fond et le trait du kit. Le thème clair ne change pas.
+- [x] CA-32 : le champ de l'en-tête coloré garde son creux et son fond ; les autres creux gardent `relief.pressed`.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
@@ -326,11 +333,15 @@ CA-16 à CA-19 : `tools/qa/relief-edges-browser.mjs`, sous Chromium.
 
 CA-26 à CA-30 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
 
+CA-31 et CA-32 : `tools/qa/relief-fields-browser.mjs`, sous Chromium.
+
 Contrôle de CA-21 à CA-25 : `node tools/qa/shell-gap-browser.mjs` (`SANS=<propriété>` retire un réglage du thème pour voir tomber la partie qui en dépend).
 
 ## 11. Choix faits sur images
 
 Pastilles à plat (`badge.shadow` non réglé) et segment choisi rempli en couleur primaire : c'est l'état des deux fichiers d'exemple. Les variantes restent possibles par les seuls jetons (`badge.shadow` ; `selected-outline` sans `pill-bg` ni `pill-fg`), voir `test-fixtures/README.md`. Sans ombre de pastille ni d'entonnoir, le tableau d'ordinateur est presque plat, exprès : seul son cadre sort.
+
+Champs du thème sombre (2026-12-24), choix sur une image à trois degrés : « Nettement plus creusé pour les champs ». Le clair ne change pas ; aucun trait au repos.
 
 ## 12. Écarts constatés à l'implémentation
 
@@ -354,6 +365,10 @@ Bords par rôle (2026-12-24) : § 2.2.1, § 5 et § 8.
 - `scroll-padding` compte un en-tête sur une ligne : s'il passe à deux lignes, une ancre peut s'arrêter dessous.
 - Tiroir de droite à gauche : il était rangé vers la gauche, donc en travers de l'écran ; il sort désormais par la droite.
 - Champ posé dans la barre de page d'ordinateur (corrigé) : il suit `relief.pressed-edge`, donc creux seul en relief ; sans ce jeton ou à plat, le trait fort de la barre.
+- Fond des champs : dès que le thème règle `input.shadow` ou `input.background`, `lc-tokens` émet `--lc-input-background-clip: padding-box` (variable calculée, pas un jeton). Sans elle, le fond dépasse de 1 px sous le bord transparent et dessine un trait. La boîte de message la lit aussi, ainsi que le champ de l'en-tête, qui perd ce liseré.
+- Champ de la barre de page d'ordinateur : le creux des champs, sur le fond de la barre (sa portée de couleurs redéfinit `--lc-input-background`).
+- Remplissage automatique : la teinte du navigateur couvre le cadre des champs composites ; le champ interne redessine le creux (`:autofill`).
+- Zone de dépôt de fichier : un creux, pas un champ ; elle garde `relief.pressed`.
 
 ## 13. Surfaces pleines de couleur
 

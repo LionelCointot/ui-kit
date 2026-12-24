@@ -46,7 +46,7 @@ test('CA-9 : un bouton désactivé ou plat ne reçoit ni sortie ni face', () => 
     }
   }
   assert.match(rule(css('forms/src/switch/switch.component.css'), ':host(:disabled) .lc-switch__thumb'), /box-shadow: none/);
-  assert.match(rule(GLOBAL, '.lc-select:where(:active, :disabled)'), /box-shadow: var\(--lc-sys-relief-pressed, none\)/, 'liste déroulante désactivée : creuse, jamais sortie');
+  assert.match(rule(GLOBAL, '.lc-select:where(:active, :disabled)'), /box-shadow: var\(--lc-input-shadow, var\(--lc-sys-relief-pressed, none\)\)/, 'liste déroulante désactivée : creuse, jamais sortie');
 });
 
 test('le sillon de ligne n’entre pas dans les cartes de `lc-table`, qui suivent le conteneur', () => {
@@ -78,14 +78,15 @@ test('en-tête coloré : ses champs ne prennent pas l’enfoncement de la page, 
 
 test('un champ en erreur garde son creux derrière l’anneau (liste déroulante : `select.shadow` au repos, enfoncée à l’appui et désactivée)', () => {
   const RING = 'inset 0 0 0 var(--lc-sys-border-width-thin) ';
-  const frame = `box-shadow: ${RING}var(--_border), ${PRESSED};`;
+  const FIELD = `var(--lc-input-shadow, ${PRESSED})`;
+  const frame = `box-shadow: ${RING}var(--_border), ${FIELD};`;
   assert.ok(rule(css('forms/src/shared/field-frame.css'), ':host(.lc-field--invalid) {').includes(frame), 'cadre commun : nombre, montant, date, mot de passe');
   assert.ok(rule(css('forms/src/combobox/combobox.component.css'), ':host(.lc-combobox--invalid) .lc-combobox__frame').includes(frame), 'combobox');
-  assert.ok(rule(GLOBAL, '.lc-input.lc-input--invalid').includes(`--lc-sys-color-error)), ${PRESSED};`), 'lcInput, zone de texte comprise');
+  assert.ok(rule(GLOBAL, '.lc-input.lc-input--invalid').includes(`--lc-sys-color-error)), ${FIELD};`), 'lcInput, zone de texte comprise');
   assert.match(rule(css('forms/src/message-composer/message-composer.component.css'), '.lc-message-composer__box--invalid'), /--lc-sys-color-error\)\), var\(--lc-message-composer-shadow, 0 0 transparent\)/);
   const select = '.lc-select.lc-select--invalid';
-  assert.ok(rule(GLOBAL, `${select} {`).includes('box-shadow: var(--_ring), var(--lc-select-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));'));
-  assert.ok(rule(GLOBAL, `${select}:is(:active, :disabled)`).includes(`var(--_ring), ${PRESSED}`));
+  assert.ok(rule(GLOBAL, `${select} {`).includes(`box-shadow: var(--_ring), var(--lc-select-shadow, ${FIELD});`));
+  assert.ok(rule(GLOBAL, `${select}:is(:active, :disabled)`).includes(`var(--_ring), ${FIELD}`));
 });
 
 test('cartes de `lc-data-table` : le cadre s’efface sur téléphone seulement, sans rogner leur ombre ni changer sans jeton', () => {
@@ -203,4 +204,33 @@ test('CA-28 : partie qui bouge sortie, chemin creux', () => {
   const slider = css('forms/src/slider/slider.component.css');
   for (const vendor of ['webkit-slider-thumb', 'moz-range-thumb']) assert.match(rule(slider, `.lc-slider__input::-${vendor}`), /--lc-sys-relief-control-raised, var\(--lc-sys-shadow-1\)/, vendor);
   for (const vendor of ['webkit-slider-runnable-track', 'moz-range-track']) assert.match(rule(slider, `.lc-slider__input::-${vendor}`), /box-shadow: var\(--_hollow-shadow, none\)/, vendor);
+});
+
+test('chaque champ lit l’ombre des champs, puis l’enfoncement commun ; son fond s’arrête au bord intérieur, en lecture seule aussi', () => {
+  const FIELD = 'var(--lc-input-shadow, var(--lc-sys-relief-pressed, none))', LISTED = 'var(--lc-input-shadow, var(--lc-sys-relief-pressed, 0 0 transparent))';
+  const CLIP = 'background-clip: var(--lc-input-background-clip, border-box);';
+  const frame = css('forms/src/shared/field-frame.css'), combobox = css('forms/src/combobox/combobox.component.css');
+  for (const [name, sheet, base, invalid] of [
+    ['lcInput', GLOBAL, '.lc-input {', '.lc-input.lc-input--invalid {'],
+    ['cadre commun', frame, ':host {', ':host(.lc-field--invalid) {'],
+    ['combobox', combobox, '.lc-combobox__frame {', ':host(.lc-combobox--invalid) .lc-combobox__frame {'],
+  ]) {
+    assert.ok(rule(sheet, base).includes(`box-shadow: ${FIELD};`), name);
+    assert.ok(rule(sheet, base).includes(CLIP), `${name} : fond`);
+    assert.ok(rule(sheet, invalid).includes(`, ${LISTED};`), `${name} : erreur`);
+  }
+  assert.ok(rule(GLOBAL, '.lc-select {').includes(`box-shadow: var(--lc-select-shadow, ${FIELD});`));
+  assert.ok(rule(GLOBAL, '.lc-select {').includes(CLIP));
+  assert.ok(rule(GLOBAL, '.lc-select:where(:active, :disabled) {').includes(`box-shadow: ${FIELD};`));
+  assert.ok(rule(css('forms/src/message-composer/message-composer.component.css'), '.lc-message-composer__box {').includes(CLIP));
+  // Le raccourci `background` remettrait le fond sous le bord.
+  for (const [sheet, selector] of [[GLOBAL, '.lc-input[readonly] {'], [frame, ':host(.lc-field--readonly) {'], [combobox, ':host(.lc-combobox--readonly) .lc-combobox__frame {'], [frame, ':host(.lc-field--flat) {'], [combobox, ':host(.lc-combobox--flat) .lc-combobox__frame {']]) {
+    assert.match(rule(sheet, selector), /background-color: var\(--lc-sys-color-surface-sunken\)/, selector);
+  }
+});
+
+test('l’en-tête garde son creux, le tiroir reste à plat : l’ombre des champs de la page n’y entre pas', () => {
+  assert.match(GLOBAL, /--_page-input-shadow: var\(--lc-input-shadow\);/);
+  assert.ok(rule(GLOBAL, ':where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) {').includes('--lc-input-shadow: var(--_t-relief-pressed, var(--_page-input-shadow));'));
+  assert.match(rule(css('layout/src/app-shell/app-shell.component.css'), '.lc-shell__nav--drawer {'), /--lc-input-shadow: initial;/);
 });
