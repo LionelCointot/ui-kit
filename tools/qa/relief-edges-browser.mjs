@@ -1,4 +1,4 @@
-// Bords par rôle d'un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md §5, CA-10 à CA-13), en navigateur réel, sous les deux thèmes d'exemple (packages/tokens/test-fixtures/relief-*.tokens.json).
+// Bords par rôle d'un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md §5, CA-16 à CA-19), en navigateur réel, sous les deux thèmes d'exemple (packages/tokens/test-fixtures/relief-*.tokens.json).
 //   node tools/qa/relief-edges-browser.mjs [--browser chromium|webkit]   Storybook statique (STORYBOOK_DIR ou dist/storybook)
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -46,9 +46,9 @@ const roles = () => page.evaluate(() => Object.fromEntries(Object.entries({
 const look = async (selector) => { await calm(page, 100); return page.locator(selector).first().evaluate((e) => window.look(e)); };
 const CLEAR = /^rgba\(\d+, \d+, \d+, 0\)$/;
 
-// CA-10 : ce qui sort. Chaque élément visible qui porte l'ombre `relief.raised` a le bord de ce rôle, ou aucun ; jamais un trait gris.
+// CA-16 : ce qui sort. Chaque élément visible qui porte l'ombre `relief.raised` a le bord de ce rôle, ou aucun ; jamais un trait gris.
 const RAISED = ['buttons-button--variants', 'buttons-button--states', 'buttons-button--pressed', 'data-data-table--active-filters', 'data-data-table--always-chips', 'data-filter-bar--active', 'forms-choice-card--playground', 'forms-choice-card--disabled', 'forms-date-range-input--closed-empty', 'forms-date-input--calendar-states', 'forms-form-field--complete-form', 'forms-switch--states'];
-// CA-11 : ce qui est creux, sans trait au repos ; le trait revient dans chacun des trois replis.
+// CA-17 : ce qui est creux, sans trait au repos ; le trait revient dans chacun des trois replis.
 const HOLLOW = [
   ['forms-form-field--complete-form', 'input.lc-input:not(:disabled, .lc-input--invalid)'], ['forms-form-field--complete-form', '.lc-select:not(:disabled, .lc-select--invalid)'],
   ['forms-combobox--playground', '.lc-combobox__frame'], ['forms-switch--playground', '.lc-switch__track'], ['forms-message-composer--playground', '.lc-message-composer__box'],
@@ -66,54 +66,54 @@ for (const theme of THEMES) {
       return { who: `${e.tagName.toLowerCase()}.${e.className}`, grey: sides.some((color) => color === strong || color === soft) };
     }), await roles());
     raised += found.length;
-    check(found.every((e) => !e.grey), `CA-10 ${theme.name} ${story} : aucune surface sortie ne garde un trait gris`, found.filter((e) => e.grey).map((e) => e.who).slice(0, 4).join(' ; '));
+    check(found.every((e) => !e.grey), `CA-16 ${theme.name} ${story} : aucune surface sortie ne garde un trait gris`, found.filter((e) => e.grey).map((e) => e.who).slice(0, 4).join(' ; '));
   }
-  check(raised > 20, `CA-10 ${theme.name} : des surfaces sorties ont bien été lues`, `${raised}`);
+  check(raised > 20, `CA-16 ${theme.name} : des surfaces sorties ont bien été lues`, `${raised}`);
 
   for (const [story, selector] of HOLLOW) {
     await open(story, theme);
     const role = await roles();
     const rest = await look(selector);
-    check(CLEAR.test(rest.border) && rest.shadow.includes(role.pressed), `CA-11 ${theme.name} ${selector} : creux, sans trait au repos`, JSON.stringify(rest));
+    check(CLEAR.test(rest.border) && rest.shadow.includes(role.pressed), `CA-17 ${theme.name} ${selector} : creux, sans trait au repos`, JSON.stringify(rest));
     for (const [name, media] of FLAT) {
       await page.emulateMedia(media);
       const flat = await look(selector);
-      check(!CLEAR.test(flat.border) && !flat.shadow.includes('inset') && (media.forcedColors || flat.border === (await roles()).strong), `CA-11 ${theme.name} ${selector} : ${name}, trait franc et aucun creux`, JSON.stringify(flat));
+      check(!CLEAR.test(flat.border) && !flat.shadow.includes('inset') && (media.forcedColors || flat.border === (await roles()).strong), `CA-17 ${theme.name} ${selector} : ${name}, trait franc et aucun creux`, JSON.stringify(flat));
       await page.emulateMedia({ media: null, contrast: null, forcedColors: null });
     }
   }
 
-  // CA-12 : la couleur ne dit qu'un état ; un désactivé ne sort pas et garde un signe.
+  // CA-18 : la couleur ne dit qu'un état ; un désactivé ne sort pas et garde un signe.
   await open('forms-form-field--complete-form', theme);
   let role = await roles();
   const input = page.locator('input.lc-input:not(:disabled)').first();
   await input.evaluate((e) => { e.classList.add('lc-input--invalid'); });
   let state = await look('input.lc-input--invalid');
-  check(state.border === role.error && state.shadow.includes(role.pressed), `CA-12 ${theme.name} : champ en erreur, trait d'erreur et creux`, JSON.stringify(state));
+  check(state.border === role.error && state.shadow.includes(role.pressed), `CA-18 ${theme.name} : champ en erreur, trait d'erreur et creux`, JSON.stringify(state));
   await input.evaluate((e) => { e.classList.remove('lc-input--invalid'); });
   await page.keyboard.press('Tab');
   await input.focus();
   const outline = await input.evaluate((e) => { const s = getComputedStyle(e); return `${s.outlineStyle} ${s.outlineWidth}`; });
-  check(/^solid [1-9]/.test(outline), `CA-12 ${theme.name} : champ au focus, anneau visible`, outline);
+  check(/^solid [1-9]/.test(outline), `CA-18 ${theme.name} : champ au focus, anneau visible`, outline);
   await input.evaluate((e) => { e.blur(); e.disabled = true; });
   state = await look('input.lc-input:disabled');
-  check(Number(state.opacity) < 1, `CA-12 ${theme.name} : champ désactivé, pâle`, JSON.stringify(state));
+  check(Number(state.opacity) < 1, `CA-18 ${theme.name} : champ désactivé, pâle`, JSON.stringify(state));
   await open('buttons-button--variants', theme);
   role = await roles();
   const button = '.lc-button--outline.lc-button--neutral';
   state = await look(button);
-  check(state.border === role.raisedEdge && state.shadow.includes(role.raised), `CA-12 ${theme.name} : bouton à contour, bord de ce qui sort`, JSON.stringify(state));
+  check(state.border === role.raisedEdge && state.shadow.includes(role.raised), `CA-18 ${theme.name} : bouton à contour, bord de ce qui sort`, JSON.stringify(state));
   await page.locator(button).first().evaluate((e) => { e.disabled = true; });
   state = await look(button);
-  check(state.border === role.strong && state.shadow === 'none', `CA-12 ${theme.name} : bouton à contour désactivé, à plat avec son filet`, JSON.stringify(state));
+  check(state.border === role.strong && state.shadow === 'none', `CA-18 ${theme.name} : bouton à contour désactivé, à plat avec son filet`, JSON.stringify(state));
   await open('forms-choice-card--playground', theme);
   role = await roles();
   await page.locator('.lc-choice-card__label').first().click();
   await calm(page);
   state = await look('.lc-choice-card__label:has(:checked)');
-  check(state.border === role.primary && state.shadow.includes(role.pressed), `CA-12 ${theme.name} : carte choisie, trait de couleur et creux`, JSON.stringify(state));
+  check(state.border === role.primary && state.shadow.includes(role.pressed), `CA-18 ${theme.name} : carte choisie, trait de couleur et creux`, JSON.stringify(state));
 
-  // CA-13 : ce qui flotte. Trait fin de la couche, ombre sombre seule ; trait franc dans les replis.
+  // CA-19 : ce qui flotte. Trait fin de la couche, ombre sombre seule ; trait franc dans les replis.
   const FLOATING = [
     ['navigation-menu--playground', '.lc-menu-panel', 'shadow3', () => page.locator('#storybook-root button').first().click()],
     ['forms-combobox--playground', '.lc-combobox-panel', 'shadow3', async () => { await page.locator('#storybook-root input').first().click(); await page.keyboard.press('ArrowDown'); }],
@@ -131,10 +131,10 @@ for (const theme of THEMES) {
     const wanted = await roles();
     const now = await look(selector);
     const single = (now.shadow.match(/rgba?\(/g) ?? []).length === 1 && !now.shadow.includes('inset');
-    check(now.border === wanted.layer && single && (!level || now.shadow === wanted[level]), `CA-13 ${theme.name} ${selector} : trait fin de la couche et une seule ombre`, JSON.stringify(now));
+    check(now.border === wanted.layer && single && (!level || now.shadow === wanted[level]), `CA-19 ${theme.name} ${selector} : trait fin de la couche et une seule ombre`, JSON.stringify(now));
     await page.emulateMedia({ contrast: 'more' });
     const flat = await look(selector);
-    check(flat.border === (await roles()).strong, `CA-13 ${theme.name} ${selector} : contraste élevé, trait franc`, JSON.stringify(flat));
+    check(flat.border === (await roles()).strong, `CA-19 ${theme.name} ${selector} : contraste élevé, trait franc`, JSON.stringify(flat));
   }
 }
 await browser.close();
