@@ -54,7 +54,7 @@ Surfaces pleines de couleur (§ 13), `none` refusé aussi :
 
 | Jeton | Défaut | Rôle |
 |---|---|---|
-| `badge.shadow` | `none` | pastilles en relief ; ne pas le régler les laisse à plat |
+| `badge.shadow` | `none` | relief des étiquettes et compteurs (§ 16) ; ne pas le régler les laisse à plat |
 | `segmented-control.selected-outline` | `transparent` | contour de 1 px du segment choisi |
 | `shell.header-relief-pressed` | voir § 7 | enfoncement des champs d'un en-tête coloré |
 | `data-table.funnel-shadow` | `sys.relief.raised` | entonnoir au repos ; `none` le laisse à plat |
@@ -156,8 +156,8 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 51 | section du tableau | `groove` sous le filet existant |
 | 52 à 55 | onglets refaits en piste et touche | abandonnées : mise en page, et le trait souligné, marque non colorée du choix, disparaissait |
 | 56 à 62, 69 | case et radio redessinées | reprises (choix de l'utilisateur du 2026-12-24, § 14) : l'`input` natif, dessiné seulement si le thème règle un `relief.control-*` ; en couleurs forcées, contraste élevé et impression, le contrôle du navigateur revient |
-| 63 | pastilles `lc-badge` | `badge.shadow` ; à plat si le thème ne le règle pas (choix sur captures) |
-| 64 | pastilles neutres, compteur du menu | les pastilles `lc-badge` suivent `badge.shadow` ; compteur du menu abandonné |
+| 63 | pastilles `lc-badge` | `badge.shadow` ; un peu creusées dans les thèmes d'exemple (choix de l'utilisateur, § 16) ; à plat si le thème ne le règle pas |
+| 64 | pastilles neutres, compteur du menu | les deux suivent `badge.shadow` (§ 16) |
 | 65 | bulle de message | abandonnée, même raison |
 | 66 | boîte de saisie | existant `message-composer.shadow` |
 | 67 | pastille de la barre d'onglets | `tabbar.indicator-shadow`, `tabbar.active-background`, `tabbar.active-color` (§ 7 bis) |
@@ -327,11 +327,15 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-31 : dans un libellé en ligne, tous thèmes, case et radio sont centrées à 1 px près sur la première ligne du texte (14, 16 et 32 px, une ou deux lignes), sans agrandir la ligne ; rien ne bouge dans un flex ou une grille.
 - [x] CA-32 : sous le thème sombre, chaque champ a le creux et le fond `input.*`, sans trait au repos ni fond sous le bord : au repos, au survol, au focus, en erreur (derrière l'anneau), désactivé, en lecture seule et rempli par le navigateur ; le même dans une carte, une fenêtre, une feuille, un tableau et une barre de filtres. À plat, il retrouve le fond et le trait du kit. Le thème clair ne change pas.
 - [x] CA-33 : le champ de l'en-tête coloré garde son creux et son fond ; les autres creux gardent `relief.pressed`.
-- [x] CA-34 : sous relief, une surface qui s'enfonce croise deux couches en opacité, 100 ms à l'appui et 250 ms à la remontée ; ni ombre, ni taille, ni position animée ; un appui de 40 ms passe la moitié du creux ; un état choisi reste creusé ; aucune couche en contraste élevé, couleurs forcées ou impression ; aucune transition en mouvement réduit.
-- [x] CA-35 : sous verre, un bouton s'éclaire en 100 ms et s'éteint en 220 ms, sans flou ni ombre animés ; cartes inchangées.
+- [x] CA-34 : sous relief, une surface qui s'enfonce croise deux couches en opacité, 100 ms à l'appui et 250 ms à la remontée ; ni ombre, ni taille, ni position animée ; tout appui plus court que l'enfoncement, à la souris comme au doigt et quel que soit l'instant du relâchement, passe la moitié du creux et reste visible plus de 60 ms, sans retarder le clic ni allonger un appui de 100 ms ou plus ; un état choisi reste creusé ; aucune couche en contraste élevé, couleurs forcées ou impression ; aucune transition en mouvement réduit.
+- [x] CA-35 : sous verre, un bouton s'éclaire en 100 ms et s'éteint en 220 ms, sans flou ni ombre animés ; un appui bref se voit comme sous relief (CA-34) ; cartes inchangées.
 - [x] CA-36 : thèmes par défaut et sombre : aucune couche, aucun contexte d'empilement, rétrécissement à 0,97.
 - [x] CA-37 : pendant le trajet du segment, chaque morceau de libellé garde 3:1 au moins contre ce qui est peint derrière lui.
 - [x] CA-38 : la couleur du texte suit les deux bords de la pastille, dont les durées et courbes ne changent pas ; rien de plus sans `segmented-control.pill-fg`, en mouvement réduit ou en couleurs forcées.
+- [x] CA-39 : sous relief, toute étiquette et tout compteur (`lc-badge` de tous tons, tailles et variantes, compteur du menu, étiquettes d'un indicateur, d'un fichier et d'une liste à éditer) sont creusés, dans un tableau, une ligne choisie et l'en-tête coloré compris ; texte à 4,5:1 au moins ; la pastille de filtre reste sortie ; à plat en contraste élevé, couleurs forcées et impression.
+- [x] CA-40 : sous relief, l'avatar d'un bouton ou d'un lien de l'en-tête sort et s'enfonce comme les boutons voisins (100 et 250 ms), avec sa couleur, une photo, au téléphone et avec un en-tête sans couleur ; l'anneau de focus passe devant son ombre.
+- [x] CA-41 : un avatar sur lequel on n'appuie pas, ou dont le bouton est désactivé, reste plat ; les autres thèmes ne changent pas.
+- [x] CA-42 : sous relief, la pastille du segment et le fond actif du menu gardent une seule forme pendant le trajet : aucune arête au milieu, chaque bout avec son relief du repos ; courbes, durées et rendu au repos inchangés.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
@@ -341,13 +345,15 @@ CA-26 à CA-31 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
 
 CA-32 et CA-33 : `tools/qa/relief-fields-browser.mjs`, sous Chromium.
 
-CA-34 à CA-38 : `tools/qa/press-browser.mjs` (story `QA/Press`), sous Chromium, et `theme/press.test.mjs`. Avec un dossier en argument, il enregistre les étapes.
+CA-39 à CA-41 : `tools/qa/relief-badges-browser.mjs` (stories `QA/Badges relief` et cadre flottant), sous Chromium, et `theme/relief-surfaces.test.mjs`.
+
+CA-34 à CA-38 et CA-42 : `tools/qa/press-browser.mjs` (story `QA/Press`), sous Chromium, et `theme/press.test.mjs`. Avec un dossier en argument, il enregistre les étapes.
 
 Contrôle de CA-21 à CA-25 : `node tools/qa/shell-gap-browser.mjs` (`SANS=<propriété>` retire un réglage du thème pour voir tomber la partie qui en dépend).
 
 ## 11. Choix faits sur images
 
-Pastilles à plat (`badge.shadow` non réglé) et segment choisi rempli en couleur primaire : c'est l'état des deux fichiers d'exemple. Les variantes restent possibles par les seuls jetons (`badge.shadow` ; `selected-outline` sans `pill-bg` ni `pill-fg`), voir `test-fixtures/README.md`. Sans ombre de pastille ni d'entonnoir, le tableau d'ordinateur est presque plat, exprès : seul son cadre sort.
+Segment choisi rempli en couleur primaire : c'est l'état des deux fichiers d'exemple. Les étiquettes, d'abord à plat, y sont un peu creusées depuis le choix de l'utilisateur du 2026-12-24 (§ 16). Les variantes restent possibles par les seuls jetons (`badge.shadow` ; `selected-outline` sans `pill-bg` ni `pill-fg`), voir `test-fixtures/README.md`. Sans ombre d'entonnoir, le tableau d'ordinateur est presque plat, exprès : seul son cadre sort.
 
 Champs du thème sombre (2026-12-24), choix sur une image à trois degrés : « Nettement plus creusé pour les champs ». Le clair ne change pas ; aucun trait au repos.
 
@@ -425,7 +431,7 @@ Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques ni
 
 ## 14. Petits contrôles
 
-Choix de l'utilisateur sur une page d'essai (2026-12-24) : un creux vide, puis une pastille de couleur qui en sort. Règle commune : ce qui bouge sort, son chemin est creux. Étiquettes, onglets, avatar, alertes et bulles restent plats.
+Choix de l'utilisateur sur une page d'essai (2026-12-24) : un creux vide, puis une pastille de couleur qui en sort. Règle commune : ce qui bouge sort, son chemin est creux. Onglets, alertes et bulles restent plats ; étiquettes et avatar de l'en-tête : § 16.
 
 | Jeton | Clair | Sombre |
 |---|---|---|
@@ -460,12 +466,15 @@ Demande : « animation propre à chaque thème », en gardant les rebonds d'aujo
 - `::before` et `::after` d'un bouton sont pris (zone de frappe, anneau de chargement) : son gabarit et celui de la carte de choix finissent par un `<span class="lc-press-layers">` vide, en `display: contents`, donc sans boîte. Cartes à lien et pastille de filtre portent les couches elles-mêmes.
 - `lc-tokens` émet les variables qui les font exister (`--lc-sys-relief-layer`, `-isolation`, `-host-shadow`, `-chosen-press`) seulement si le thème règle un `relief.*` autre que `control-*` (§ 14), et `--lc-sys-material-press-layer` s'il règle la lumière.
 - Suivent : bouton plein et à contour, boutons de l'en-tête, `lc-card` et `lc-kpi-card` à lien, carte de choix, pastille de filtre (tout entière, texte ou croix).
-- Un relâchement pendant l'enfoncement raccourcit la remontée d'autant (règle des transitions CSS) : un appui de 40 ms monte à 0,72 du creux et reste au-dessus de 0,15 pendant 84 ms.
+- **Appui bref** : au relâchement, la transition repart de la valeur atteinte. Un appui de 40 ms montait à 0,72 du creux, mais à 0,44 pour une seule image, ou rien, selon l'instant du relâchement : 80 appuis sur 320 à la souris, et le premier appui au doigt, où le navigateur tarde à dire `:active`. `provideLcBriefPress`, inclus dans `provideLcUiKit`, garde l'état appuyé (`data-lc-brief-press`) le temps qui manque aux 100 ms, compté depuis la première image de l'appui. Le clic part au relâchement, comme avant ; un appui de 100 ms ou plus n'est pas touché ; teinte et échelle suivent toujours `:active` seul.
+- Le CSS seul n'y suffit pas : un délai avant la remontée fige la valeur atteinte (essai à 60 ms : 58 appuis trop faibles sur 160), et une animation de remontée jouerait aussi à l'affichage de la page.
 - Verre : la lumière est au bord, pas sous le texte. Un voile blanc uniforme à 22 % ferait tomber le texte d'un bouton de danger à 3,46:1.
 
 ### Segment
 
 Avec une pastille foncée, l'ancien libellé et ceux qu'elle traverse se lisaient dans la couleur de la piste, et le nouveau dans celle de la pastille avant son arrivée : de 1,00 à 1,33 de contraste, mesuré. Une copie des libellés dans la couleur de la pastille, cachée aux lecteurs d'écran, est rognée à ses deux bords pendant le trajet avec les mêmes durées et courbes. Elle vaut aussi quand la pastille suit le doigt. Les thèmes sans `pill-fg` restaient au-dessus de 6:1 et ne changent pas.
+
+Le relief de la pastille avait la largeur du segment : pendant le trajet, son bord droit se voyait au milieu de la partie étirée. Il est maintenant dessiné en trois morceaux tant que la pastille glisse (`data-stretched`) : le début suit le bord gauche, la fin suit le bord droit par `translate`, avec la durée et la courbe du rognage, et le milieu étire la colonne centrale du dégradé. Même défaut et même remède pour le creux du menu. Le trait des onglets n'a pas de relief, et la pastille de la barre d'onglets a pour boîte sa zone visible : rien à corriger.
 
 ### Écarts
 
@@ -475,3 +484,19 @@ Avec une pastille foncée, l'ancien libellé et ceux qu'elle traverse se lisaien
 - Case et radio dessinées (§ 14) : la pastille se creuse à l'appui comme un bouton, sans changer de taille, mais d'un coup, sans fondu.
 - Un thème changé en route puis un choix fait par le code, sans pointeur ni focus sur le contrôle : l'encre du segment n'arrive qu'au trajet suivant.
 - Non vérifié : WebKit, Firefox, téléphone réel (fluidité et consommation), droite à gauche.
+
+## 16. Étiquettes et avatar de l'en-tête
+
+Demande : « Ouai la A et aussi en haut a droite le bade de profile, il faut aussi un effet de relief ». La version A creuse un peu les étiquettes ; elle remplace le choix précédent (à plat).
+
+| `badge.shadow` | Valeur |
+|---|---|
+| Clair | `inset 1px 1px 3px rgba(60, 50, 24, 0.34), inset -1px -1px 2px rgba(255, 255, 255, 0.75)` |
+| Sombre | `inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 2px rgba(255, 255, 255, 0.1)` |
+
+- **Étiquettes** : une ombre `inset` dans `badge.shadow` fait écrire par `lc-tokens` `--lc-badge-background-clip: padding-box` ; sinon le fond dessine un liseré sous le bord. Une étiquette pleine, ou posée sur l'en-tête coloré, prend `relief.control-solid-pressed` : l'arête blanche à 75 % y ferait un halo.
+- Suivent aussi : compteur du menu, variation d'un indicateur, statut d'un fichier, étiquette d'une liste à éditer. Restent plats : point du fil d'activité, jour du fil de messages, nombres du filtre de colonne.
+- **Filtre et étiquette** : la pastille de filtre, sur laquelle on appuie, sort ; l'étiquette est creusée.
+- **Avatar** : dans l'en-tête ou la barre haute de page, un `lc-avatar` placé dans un bouton actif ou un lien porte les deux couches du § 15, avec `shell.header-relief-raised`, `-pressed` et `-face`. L'application n'a rien à changer. Sa boîte ne rogne plus son contenu (`--lc-sys-relief-layer-overflow`), pour laisser passer l'ombre ; la photo garde son arrondi.
+- Contraste mesuré du texte, sous Chromium, au pire des 47 cas : 5,08 en clair (« Urgente », petite ; 5,54 à plat) et 5,12 en sombre (pleine, ton `highlight`).
+- Non vérifié : WebKit, Firefox, téléphone réel.
