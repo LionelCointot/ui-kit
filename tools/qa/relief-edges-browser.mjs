@@ -47,7 +47,7 @@ const look = async (selector) => { await calm(page, 100); return page.locator(se
 const CLEAR = /^rgba\(\d+, \d+, \d+, 0\)$/;
 
 // CA-16 : ce qui sort. Chaque élément visible qui porte l'ombre `relief.raised` a le bord de ce rôle, ou aucun ; jamais un trait gris.
-const RAISED = ['buttons-button--variants', 'buttons-button--states', 'buttons-button--pressed', 'data-data-table--active-filters', 'data-data-table--always-chips', 'data-filter-bar--active', 'forms-choice-card--playground', 'forms-choice-card--disabled', 'forms-date-range-input--closed-empty', 'forms-date-input--calendar-states', 'forms-form-field--complete-form', 'forms-switch--states'];
+const RAISED = ['forms-icon-picker--playground', 'forms-list-editor--playground', 'buttons-button--variants', 'buttons-button--states', 'buttons-button--pressed', 'data-data-table--active-filters', 'data-data-table--always-chips', 'data-filter-bar--active', 'forms-choice-card--playground', 'forms-choice-card--disabled', 'forms-date-range-input--closed-empty', 'forms-date-input--calendar-states', 'forms-form-field--complete-form', 'forms-switch--states'];
 // CA-17 : ce qui est creux, sans trait au repos ; le trait revient dans chacun des trois replis.
 const HOLLOW = [
   ['forms-form-field--complete-form', 'input.lc-input:not(:disabled, .lc-input--invalid)'], ['forms-form-field--complete-form', '.lc-select:not(:disabled, .lc-select--invalid)'],
