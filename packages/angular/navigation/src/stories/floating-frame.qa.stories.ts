@@ -13,7 +13,8 @@ import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcNavItem
 
 // Support de `node tools/qa/shell-gap-browser.mjs` et des captures du cadre flottant (`shell.gap`, spec 2026-12-theme-relief-surfaces, § 7) : le thème est posé par le script.
 // Paramètres d'URL : `?collapsed` (menu replié), `?long` (menu plus haut que l'écran), `?detail` (barre de page et volet ; avec `title`, `subtitle`, `actions`, `field` : ce que porte la barre), `?rtl`,
-// `?profile` (l'avatar ouvre un menu ; `profile=disabled` : inactif), `?photo`, `?badges` (étiquettes dans l'en-tête), `?counts` (compteurs du menu).
+// `?profile` (l'avatar ouvre un menu ; `profile=disabled` : inactif), `?photo`, `?badges` (étiquettes dans l'en-tête), `?counts` (compteurs du menu), `?bell` (bouton d'icône avec compteur, avant la recherche),
+// `?heading=` (titre affiché dans l'en-tête au défilement).
 const params = new URLSearchParams(location.search);
 
 @Component({
@@ -67,7 +68,7 @@ class FrameDetailPageComponent {
 const PATHS = ['home', 'projects', 'files', 'calendar', 'settings'];
 const ROUTES: Routes = PATHS.map((path) => ({
   path,
-  title: path === 'projects' ? 'Projets' : 'Rubrique',
+  title: path === 'projects' ? (params.get('heading') ?? 'Projets') : 'Rubrique',
   data: { lcPageTransition: false },
   children: [{ path: '', component: FramePageComponent }, { path: ':id', component: FrameDetailPageComponent, data: { lcPageTransition: false } }],
 }));
@@ -83,6 +84,8 @@ const ROUTES: Routes = PATHS.map((path) => ({
   // Au téléphone, l'en-tête tient sur une ligne : bouton plat, loupe, avatar.
   styles: `
     @media (max-width: 767.98px) { #qa-solid, strong { display: none; } }
+    #qa-bell { position: relative; margin-inline-start: auto; }
+    #qa-bell lc-badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; pointer-events: none; }
     #qa-profile {
       padding: 0; border: 0; border-radius: var(--lc-sys-radius-full); background: none; font-family: inherit;
       --lc-avatar-background: var(--lc-shell-header-accent); --lc-avatar-color: var(--lc-shell-header-on-accent);
@@ -90,14 +93,17 @@ const ROUTES: Routes = PATHS.map((path) => ({
   template: `
     <lc-app-shell navSticky [(navCollapsed)]="collapsed">
       <strong lcShellHeader lcShellBrand>Application</strong>
-      <button lcShellHeader lcButton type="button" id="qa-flat" fillMode="flat" themeColor="neutral">Équipe Nord</button>
+      <button lcShellHeader lcButton type="button" id="qa-flat" fillMode="flat" themeColor="neutral">{{ bell ? 'Équipe' : 'Équipe Nord' }}</button>
       <button lcShellHeader lcButton type="button" id="qa-solid">Créer</button>
+      @if (bell) {
+        <button lcShellHeader lcButton type="button" iconOnly id="qa-bell" fillMode="flat" themeColor="neutral" aria-label="Alertes, 3 non lues"><lc-icon name="bell" /><lc-badge themeColor="error" fillMode="solid" size="small" aria-hidden="true">3</lc-badge></button>
+      }
       <lc-shell-search lcShellHeader>
         <lc-form-field label="Rechercher" labelHidden><lc-icon lcPrefix name="search" /><input lcInput type="search" placeholder="Rechercher" /></lc-form-field>
       </lc-shell-search>
       @if (badges) { <ng-container lcShellHeader><lc-badge status="error" size="small">Urgente</lc-badge><lc-badge size="small">Essai</lc-badge></ng-container> }
       @if (profile) {
-        <button lcShellHeader type="button" id="qa-profile" aria-label="Élodie Martin" style="margin-inline-start:auto" [lcMenuTriggerFor]="profileMenu" [disabled]="profileDisabled"><lc-avatar name="Élodie Martin" [src]="photo" /></button>
+        <button lcShellHeader type="button" id="qa-profile" aria-label="Élodie Martin" [style.margin-inline-start]="bell ? null : 'auto'" [lcMenuTriggerFor]="profileMenu" [disabled]="profileDisabled"><lc-avatar name="Élodie Martin" [src]="photo" /></button>
       } @else {
         <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" style="margin-inline-start:auto" />
       }
@@ -118,6 +124,7 @@ class QaFloatingFrameComponent {
   protected readonly rtl = params.has('rtl');
   protected readonly badges = params.has('badges');
   protected readonly counts = params.has('counts');
+  protected readonly bell = params.has('bell');
   protected readonly profile = params.has('profile');
   protected readonly profileDisabled = params.get('profile') === 'disabled';
   /** Photo neutre, sans réseau : un dégradé clair. */
