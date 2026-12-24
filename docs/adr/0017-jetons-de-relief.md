@@ -25,6 +25,7 @@ Option 3.
 - **Contraste renforcé, couleurs forcées, impression** : pour un thème qui règle un `sys.relief.*`, le kit émet un bloc qui remet à `initial` le relief et les ombres de composant du thème, neutralise `shadow.1` et `.2` et donne aux filets `border-strong`.
 - **En-tête de `lc-app-shell` coloré** (`shell.header-color`) : `relief.raised`, `pressed` et `face` y sont à plat, ou valent `shell.header-relief-*`. Même déclencheur que la portée de couleurs (ADR 0014) : sans lui, rien ne change.
 - **Cadre des tableaux en cartes** : un thème qui règle un `data-table.card-frame-*` reçoit aussi `--lc-data-table-card-frame-overflow: visible`, calculé par `lc-tokens` : `overflow` n'est pas une valeur de jeton, et lever le rognage pour tous changerait les autres thèmes.
+- **Appui** : sorti et creux sont deux couches (pseudo-éléments) qui se croisent en opacité, réglées par `press.in-duration`, `press.out-duration` et `press.easing` ; `button.press-scale` règle l'échelle et `sys.material.press.glow` la lumière d'un thème sans relief. Écarté : animer `box-shadow` (repeinte à chaque image). Les couches n'existent que si le thème règle un relief ou la lumière. Les rebonds sont communs à tous les thèmes : aucun thème d'exemple n'y touche (spec § 14).
 - Les bascules enfoncées et l'entonnoir ouvert reçoivent un `outline` en couleurs forcées, où les anneaux en ombre disparaissent.
 
 ## Conséquences

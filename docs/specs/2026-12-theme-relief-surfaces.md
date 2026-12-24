@@ -302,10 +302,17 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [ ] CA-23 : rubrique et onglet choisis reconnaissables sans ombre (barre d'accent à 3 au moins contre le fond de l'onglet).
 - [ ] CA-24 : boutons de l'en-tête au relief tiré de sa couleur, plats comme pleins ; champ creusé sans contour ; à plat et bordé sous contraste élevé, couleurs forcées et impression.
 - [ ] CA-25 : aucun élément qui prend le focus au clavier, ni aucune ancre, ne s'arrête sous une plaque, à 1440 × 420 et 390 × 600 ; tiroir et menu en miroir de droite à gauche.
+- [x] CA-26 : sous relief, une surface qui s'enfonce croise deux couches en opacité, 100 ms à l'appui et 250 ms à la remontée ; ni ombre, ni taille, ni position animée ; un appui de 40 ms passe la moitié du creux ; un état choisi reste creusé ; aucune couche en contraste élevé, couleurs forcées ou impression ; aucune transition en mouvement réduit.
+- [x] CA-27 : sous verre, un bouton s'éclaire en 100 ms et s'éteint en 220 ms, sans flou ni ombre animés ; cartes inchangées.
+- [x] CA-28 : thèmes par défaut et sombre : aucune couche, aucun contexte d'empilement, rétrécissement à 0,97.
+- [x] CA-29 : pendant le trajet du segment, chaque morceau de libellé garde 3:1 au moins contre ce qui est peint derrière lui.
+- [x] CA-30 : la couleur du texte suit les deux bords de la pastille, dont les durées et courbes ne changent pas ; rien de plus sans `segmented-control.pill-fg`, en mouvement réduit ou en couleurs forcées.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
 CA-16 à CA-19 : `tools/qa/relief-edges-browser.mjs`, sous Chromium.
+
+CA-26 à CA-30 : `tools/qa/press-browser.mjs` (story `QA/Press`), sous Chromium, et `theme/press.test.mjs`. Avec un dossier en argument, il enregistre les étapes.
 
 Contrôle de CA-21 à CA-25 : `node tools/qa/shell-gap-browser.mjs` (`SANS=<propriété>` retire un réglage du thème pour voir tomber la partie qui en dépend).
 
@@ -379,3 +386,37 @@ Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques ni
 - **Segment** : la boîte de la pastille va jusqu'au dernier segment et sa fin est rognée ; `lcPlaceIndicator` donne la longueur visible (`--_extent`). Le relief a cette taille, accroché au bord de départ : il glisse avec la boîte sans animer de position ; pendant le trajet, la partie étirée est plate. De même pour la rubrique choisie du menu.
 - **Variante à segment pâle** (sans `pill-bg`) : le voile et les arêtes s'y posent aussi, plus discrets.
 - **En-tête de `lc-app-shell` coloré** : la sortie des boutons pleins y prend `shell.header-relief-raised`, sinon elle est à plat (§ 7) : pas de halo clair de la page.
+
+## 14. Mouvement par thème
+
+Demande : « animation propre à chaque thème », en gardant les rebonds d'aujourd'hui. Seule la matière de l'appui change ; interrupteur, menus, dialogues, bulles, feuille, étapes, tiroir et glissement du segment gardent leurs ressorts dans tous les thèmes.
+
+| | Défaut et sombre | Relief | Verre |
+|---|---|---|---|
+| Appui d'un bouton | teinte, échelle 0,97 | s'enfonce, échelle 1 | teinte, échelle 0,97, lumière au bord |
+| `press.in-duration` | sans effet | 100 ms | 100 ms |
+| `press.out-duration` | sans effet | 250 ms | 220 ms |
+| `press.easing` | sans effet | `cubic-bezier(0.215, 0.61, 0.355, 1)` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `button.press-scale` | 0,97 | 1 | 0,97 |
+| `sys.material.press.glow` | absent | absent | clair : `inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.7)` ; sombre : 0,5 et 0,45 |
+
+### Couches d'appui
+
+- Deux pseudo-éléments superposés, sorti et creux, dont seule l'opacité s'anime : une ombre animée serait repeinte à chaque image.
+- `::before` et `::after` d'un bouton sont pris (zone de frappe, anneau de chargement) : son gabarit et celui de la carte de choix finissent par un `<span class="lc-press-layers">` vide, en `display: contents`, donc sans boîte. Cartes à lien et pastille de filtre portent les couches elles-mêmes.
+- `lc-tokens` émet les variables qui les font exister (`--lc-sys-relief-layer`, `-isolation`, `-host-shadow`, `-chosen-press`) seulement si le thème règle un `relief.*`, et `--lc-sys-material-press-layer` s'il règle la lumière.
+- Suivent : bouton plein et à contour, boutons de l'en-tête, `lc-card` et `lc-kpi-card` à lien, carte de choix, pastille de filtre (tout entière, texte ou croix).
+- Un relâchement pendant l'enfoncement raccourcit la remontée d'autant (règle des transitions CSS) : un appui de 40 ms monte à 0,72 du creux et reste au-dessus de 0,15 pendant 84 ms.
+- Verre : la lumière est au bord, pas sous le texte. Un voile blanc uniforme à 22 % ferait tomber le texte d'un bouton de danger à 3,46:1.
+
+### Segment
+
+Avec une pastille foncée, l'ancien libellé et ceux qu'elle traverse se lisaient dans la couleur de la piste, et le nouveau dans celle de la pastille avant son arrivée : de 1,00 à 1,33 de contraste, mesuré. Une copie des libellés dans la couleur de la pastille, cachée aux lecteurs d'écran, est rognée à ses deux bords pendant le trajet avec les mêmes durées et courbes. Elle vaut aussi quand la pastille suit le doigt. Les thèmes sans `pill-fg` restaient au-dessus de 6:1 et ne changent pas.
+
+### Écarts
+
+- Bascule choisie : son creux, prévu au § 13, était perdu par une règle plus spécifique ; il s'affiche maintenant.
+- Restent sans fondu, l'ombre change d'un coup : titre et raccourcis du calendrier, bouton de période, entonnoir, `lcSelect`, lignes d'un tableau en cartes.
+- Lumière du verre : boutons seulement.
+- Un thème changé en route puis un choix fait par le code, sans pointeur ni focus sur le contrôle : l'encre du segment n'arrive qu'au trajet suivant.
+- Non vérifié : WebKit, Firefox, téléphone réel (fluidité et consommation), droite à gauche.
