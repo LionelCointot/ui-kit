@@ -80,6 +80,14 @@
       "2": {
         "$value": "11px 12px 26px rgba(92, 84, 68, 0.3), -9px -9px 20px rgba(255, 255, 255, 0.9)",
         "$type": "shadow"
+      },
+      "3": {
+        "$value": "6px 7px 18px rgba(60, 54, 42, 0.36)",
+        "$type": "shadow"
+      },
+      "4": {
+        "$value": "9px 10px 28px rgba(11, 11, 11, 0.45)",
+        "$type": "shadow"
       }
     },
     "chart": {
@@ -138,6 +146,22 @@
       "solid-pressed-face": {
         "$value": "linear-gradient(135deg, rgba(0, 25, 45, 0.15), rgba(190, 235, 255, 0.05))",
         "$type": "gradient"
+      },
+      "raised-edge": {
+        "$value": "rgba(255, 255, 255, 0.35)",
+        "$type": "color"
+      },
+      "pressed-edge": {
+        "$value": "rgba(0, 0, 0, 0)",
+        "$type": "color"
+      }
+    },
+    "material": {
+      "layer": {
+        "edge-border": {
+          "$value": "#7e7c78",
+          "$type": "color"
+        }
       }
     }
   },
@@ -173,10 +197,6 @@
       "$type": "shadow"
     },
     "header-background": {
-      "$value": "#eae8e3",
-      "$type": "color"
-    },
-    "line-color": {
       "$value": "#eae8e3",
       "$type": "color"
     }
@@ -220,6 +240,10 @@
     }
   },
   "data-table": {
+    "chip-background": {
+      "$value": "#eae8e3",
+      "$type": "color"
+    },
     "funnel-shadow": {
       "$value": "none",
       "$type": "shadow"
@@ -261,6 +285,18 @@
     "option-active-ring": {
       "$value": "#256abf",
       "$type": "color"
+    }
+  },
+  "toggletip": {
+    "shadow": {
+      "$value": "4px 5px 14px rgba(60, 54, 42, 0.32)",
+      "$type": "shadow"
+    }
+  },
+  "sheet": {
+    "shadow": {
+      "$value": "9px 10px 28px rgba(11, 11, 11, 0.45)",
+      "$type": "shadow"
     }
   }
 }

@@ -270,6 +270,10 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `segmented-control` | `pill-bg` | color | sys.color.surface-raised | Fond de la pastille. |
 | `segmented-control` | `pill-fg` | color | sys.color.on-surface | Texte du segment choisi. |
 | `segmented-control` | `selected-outline` | color | transparent | Contour du segment choisi, à poser quand la pastille se voit mal. |
+| `select` | `shadow` | shadow | sys.relief.pressed, sinon aucune | Ombre de la liste déroulante au repos, creuse comme un champ ; la valeur de `sys.relief.raised` la fait sortir. |
+| `toggletip` | `shadow` | shadow | sys.shadow.2 | Ombre de la bulle d'aide ouverte, quand ce qui flotte n'a pas la même ombre qu'une carte posée. |
+| `sheet` | `shadow` | shadow | sys.shadow.3 | Ombre de la fenêtre centrée de `lc-sheet` (dès 768 px), posée sur un fond assombri comme un dialogue. |
+| `data-table` | `chip-background` | color | sys.color.secondary-container | Fond des pastilles de filtre. |
 | `data-table` | `funnel-shadow` | shadow | sys.relief.raised, sinon aucune | Ombre d'un entonnoir au repos ; `none` le laisse à plat, appuyé, ouvert et actif restent enfoncés. |
 | `kpi-card` | `solid-shadow` | shadow | sys.relief.solid-raised, sinon l'ombre de la carte | Ombre d'une carte de chiffres clés pleine (plus ample que celle d'un bouton). |
 | `data-table` | `card-shadow` | shadow | aucune | Ombre des lignes en cartes (sous 768 px). |

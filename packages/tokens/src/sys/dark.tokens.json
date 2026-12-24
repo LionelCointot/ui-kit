@@ -872,7 +872,9 @@
       "solid-face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true, "max": 0.5 } }, "$description": "Lumière et ombre posées sur toute surface pleine de couleur : arrêts translucides (alpha 0,5 au plus), la couleur et sa teinte de survol restent visibles dessous." },
       "solid-raised": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface pleine sortie : arête claire et ombre intérieures, puis ombre et lumière sur la page." },
       "solid-pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface pleine enfoncée : creux tiré de sa couleur." },
-      "solid-pressed-face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true, "max": 0.5 } }, "$description": "Face d'une surface pleine pendant l'appui : `solid-face`, lumière inversée." }
+      "solid-pressed-face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true, "max": 0.5 } }, "$description": "Face d'une surface pleine pendant l'appui : `solid-face`, lumière inversée." },
+      "raised-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Bord de ce qui sort (bouton à contour, pastille de filtre, carte de choix, tableaux) ; absent, chaque composant garde son trait." },
+      "pressed-edge": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Bord de ce qui est creux (champs, liste déroulante, interrupteur, boîte de message, zone de dépôt), transparent pour le creux seul ; absent, chaque composant garde son trait." }
     },
     "material": {
       "chrome": {
