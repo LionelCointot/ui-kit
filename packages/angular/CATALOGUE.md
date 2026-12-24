@@ -207,6 +207,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `menu` : `enter-duration` 400ms · `enter-easing` → sys-easing-pop · `enter-scale` 0.92 · `enter-offset` -6px · `exit-duration` → sys-duration-fast
 - `toast` : `enter-duration` → sys-duration-move · `enter-easing` → sys-easing-pop · `enter-offset` 30px · `enter-scale` 0.94 · `exit-duration` → sys-duration-normal · `exit-offset` → sys-motion-offset-md · `exit-easing` cubic-bezier(0.55, 0.085, 0.68, 0.53) · `tabbar-gap` → sys-motion-offset-md
 - `switch` : `duration` 465ms · `easing` → sys-easing-pop · `track-duration` → sys-duration-exit
+- `checkbox` : `enter-duration` 280ms · `enter-easing` → sys-easing-pop · `enter-scale` 0.5 · `fade-duration` → sys-duration-fast
 - `steps` : `bar-duration` 800ms · `bar-stagger` 117ms · `dot-duration` → sys-duration-long · `dot-easing` → sys-easing-pop-strong · `dot-scale` 0.6 · `dot-delay` → sys-motion-stagger-normal
 - `count-up` : `duration` 1200ms
 - `flash` : `duration` → sys-duration-fill · `easing` → sys-easing-title
