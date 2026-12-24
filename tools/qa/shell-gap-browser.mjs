@@ -264,6 +264,31 @@ for (const [name, options] of Object.entries(BAR_THEMES)) await run(`barre de pa
   }
 });
 
+// Le champ d'une barre de page d'ordinateur suit le bord des creux (`relief.pressed-edge`) : sans contour en relief, le contour de la barre dans les autres thèmes et les replis.
+await run('champ de la barre de page', async () => {
+  const clear = (c) => /^rgba.*, 0\)$|\/ 0\)$/.test(c);
+  const read = (page) => page.evaluate(() => {
+    const strong = document.createElement('i'); strong.style.color = 'var(--lc-sys-color-border-strong)'; document.querySelector('.lc-shell__page-bar').append(strong);
+    const r = { border: css('#qa-bar-field', 'borderTopColor'), width: css('#qa-bar-field', 'borderTopWidth'), shadow: css('#qa-bar-field', 'boxShadow'), outline: css('#qa-bar-field', 'outlineStyle'), strong: getComputedStyle(strong).color };
+    strong.remove(); return r;
+  });
+  for (const mode of ['clair', 'sombre']) {
+    const page = await open({ mode, query: 'detail&field' });
+    const r = await read(page);
+    check(clear(r.border) && r.shadow.includes('inset'), `[${mode}] champ de la barre de page d'ordinateur : creusé, sans contour`, r);
+    await page.focus('#qa-bar-field');
+    await calm(page, 200);
+    const focused = await read(page);
+    check(r.outline === 'none' && focused.outline === 'solid', `[${mode}] champ de la barre de page : le focus se voit`, focused);
+  }
+  for (const [name, options, media] of [['contraste élevé', { contrast: 'more' }], ['couleurs forcées', { forcedColors: 'active' }], ['impression', {}, 'print'], ['sans relief', { css: THEMES.clair.replace(/^\s*--lc-(sys-relief|input)-.*$/gm, '') }]]) {
+    const page = await open({ query: 'detail&field', ...options });
+    if (media) { await page.emulateMedia({ media }); await calm(page, 200); }
+    const r = await read(page);
+    check(!clear(r.border) && r.width !== '0px' && (options.forcedColors || same(r.border, r.strong)), `${name} : le champ de la barre de page garde son contour`, r);
+  }
+});
+
 await run('en-tête sans couleur', async () => {
   const css = THEMES.clair.replace(/^\s*--lc-shell-header-.*$/gm, '').replace(/^\s*--lc-shell-page-bar-.*$/gm, '');
   const page = await open({ css });

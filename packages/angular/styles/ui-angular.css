@@ -1526,7 +1526,8 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
     --_t-subtle: color-mix(in srgb, var(--_pb-fg), var(--_pb-bg) var(--_mix-subtle));
     --_t-border: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border));
     --_t-border-strong: color-mix(in srgb, var(--_pb-bg), var(--_pb-fg) var(--_mix-border-strong));
-    --_t-field-border: var(--_t-border-strong);
+    /* La barre garde le relief de la page : son champ suit donc le bord des creux (`relief.pressed-edge`), à défaut le trait fort de la barre. */
+    --_t-field-border: color-mix(in srgb, var(--lc-sys-relief-pressed-edge, var(--_t-border-strong)), var(--_t-fg) calc(var(--_mix-sunken) * 0));
   }
 
   :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar) {
