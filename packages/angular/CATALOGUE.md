@@ -271,6 +271,7 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `segmented-control` | `pill-fg` | color | sys.color.on-surface | Texte du segment choisi. |
 | `segmented-control` | `selected-outline` | color | transparent | Contour du segment choisi, à poser quand la pastille se voit mal. |
 | `data-table` | `funnel-shadow` | shadow | sys.relief.raised, sinon aucune | Ombre d'un entonnoir au repos ; `none` le laisse à plat, appuyé, ouvert et actif restent enfoncés. |
+| `kpi-card` | `solid-shadow` | shadow | sys.relief.solid-raised, sinon l'ombre de la carte | Ombre d'une carte de chiffres clés pleine (plus ample que celle d'un bouton). |
 | `data-table` | `card-shadow` | shadow | aucune | Ombre des lignes en cartes (sous 768 px). |
 | `data-table` | `card-gap` | dimension | 0 | Écart et retrait des lignes en cartes. |
 | `data-table` | `card-radius` | dimension | 0 | Coins des lignes en cartes. |

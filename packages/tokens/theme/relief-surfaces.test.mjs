@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkContrast, contrastRatio, fromDtcg, renderThemeCss, resolveTheme, validateTheme } from './index.js';
+import { checkContrast, contrastRatio, fromDtcg, renderThemeCss, resolveTheme, themeContrastIssues, validateTheme } from './index.js';
 import { fillSolid } from './material.js';
 
 const theme = (overrides) => ({ name: 'essai', extends: 'default', overrides });
+const css = (overrides) => renderThemeCss(theme(overrides));
 const valid = (overrides) => validateTheme(theme(overrides)).valid;
 const SHADOW = 'inset 3px 3px 7px rgba(92, 84, 68, 0.3)';
 const GRADIENT = 'linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(92, 84, 68, 0.07))';
@@ -14,7 +15,8 @@ const GRADIENT = 'linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(92, 84,
 const example = async (file, base) => ({ ...fromDtcg(JSON.parse(await readFile(new URL(`../test-fixtures/${file}.tokens.json`, import.meta.url), 'utf8')), { name: 'essai', extends: base }), name: 'essai', extends: base });
 
 test('CA-3 : les jetons sys.relief.* acceptent une valeur et refusent `none`', () => {
-  for (const [name, value] of [['raised', SHADOW], ['pressed', SHADOW], ['face', GRADIENT], ['pressed-tint', GRADIENT], ['groove', 'rgba(255, 255, 255, 0.9)']]) {
+  for (const [name, value] of [['raised', SHADOW], ['pressed', SHADOW], ['face', GRADIENT], ['pressed-tint', GRADIENT], ['groove', 'rgba(255, 255, 255, 0.9)'],
+    ['solid-face', GRADIENT], ['solid-raised', SHADOW], ['solid-pressed', SHADOW], ['solid-pressed-face', GRADIENT]]) {
     assert.equal(valid({ [`relief.${name}`]: value }), true, name);
     assert.equal(valid({ [`relief.${name}`]: 'none' }), false, `${name} : none`);
   }
@@ -47,11 +49,11 @@ test('CA-7 : un thème qui règle un sys.relief.* reçoit son bloc à plat', () 
     'badge.shadow': SHADOW, 'table.shadow': SHADOW, 'data-table.funnel-shadow': SHADOW, 'data-table.card-shadow': SHADOW, 'data-table.card-line-color': '#000000',
     'data-table.card-background': '#eae8e3', 'data-table.card-frame-shadow': 'none', 'data-table.card-frame-background': 'rgba(0, 0, 0, 0)',
     'data-table.card-frame-line-color': 'rgba(0, 0, 0, 0)', 'message-composer.shadow': SHADOW, 'segmented-control.pill-shadow': '2px 3px 4px rgba(0, 0, 0, 0.3)',
-    'shell.header-relief-pressed': SHADOW,
+    'shell.header-relief-pressed': SHADOW, 'kpi-card.solid-shadow': SHADOW,
   };
   const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shadow.1': SHADOW, 'nav-item.indicator-shadow': 'inset 3px 0 0 #34506a', 'table.line-color': '#eae8e3', ...components }));
   const flat = css.slice(css.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));
-  for (const name of ['raised', 'pressed', 'face', 'pressed-tint', 'groove']) assert.match(flat, new RegExp(`--lc-sys-relief-${name}: initial;`));
+  for (const name of ['raised', 'pressed', 'face', 'pressed-tint', 'groove', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity']) assert.match(flat, new RegExp(`--lc-sys-relief-${name}: initial;`));
   for (const path of Object.keys(components)) assert.match(flat, new RegExp(`--lc-${path.replaceAll('.', '-')}: initial;`), path);
   // Le trait de la rubrique choisie reste : seul l'enfoncement (`sys.relief.pressed`) se met à plat.
   assert.doesNotMatch(flat, /indicator-shadow/);
@@ -99,12 +101,41 @@ test('CA-1 : sans relief, ni variable ni bloc', () => {
   assert.doesNotMatch(css, /forced-colors/);
 });
 
+test('CA-10 : la face d\'une surface pleine est un voile, un arrêt plus opaque que 0,5 est refusé', () => {
+  for (const name of ['solid-face', 'solid-pressed-face']) {
+    assert.equal(valid({ [`relief.${name}`]: 'linear-gradient(135deg, rgba(255, 255, 255, 0.5), #00000080)' }), false, '#00000080 vaut un peu plus de 0,5');
+    assert.equal(valid({ [`relief.${name}`]: 'linear-gradient(135deg, rgba(255, 255, 255, 0.5), #0000007f)' }), true);
+    for (const stop of ['#3c5873', '#fff', 'rgb(60, 88, 115)', 'rgba(60, 88, 115, 0.6)']) assert.equal(valid({ [`relief.${name}`]: `linear-gradient(135deg, ${stop}, rgba(0, 0, 0, 0.1))` }), false, stop);
+  }
+  // La face des surfaces claires n'est pas bornée.
+  assert.equal(valid({ 'relief.face': 'linear-gradient(135deg, #ffffff, #eeeeee)' }), true);
+});
+
+test('CA-12 : `solid-raised` retire la bordure du bouton plein, `solid-pressed` sa teinte d\'appui', () => {
+  assert.match(css({ 'relief.solid-raised': SHADOW }), /--lc-sys-relief-solid-border-width: 0px;/);
+  assert.match(css({ 'relief.solid-pressed': SHADOW }), /--lc-sys-relief-solid-pressed-opacity: 0;/);
+  assert.doesNotMatch(css({ 'color.primary': '#34506a' }), /solid-/);
+  const [main] = css({ 'relief.raised': SHADOW }).split('@media');
+  assert.doesNotMatch(main, /solid-/);
+});
+
+test('CA-14 : un voile qui rend un texte illisible est refusé, au repos, au survol et à l\'appui', () => {
+  const failing = (overrides) => themeContrastIssues(theme(overrides)).map(({ message }) => message).join('\n');
+  assert.match(failing({ 'relief.solid-face': 'linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.1))' }), /on-primary.*solid-face/);
+  assert.match(failing({ 'relief.solid-pressed-face': 'linear-gradient(135deg, rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.45))' }), /on-primary.*solid-pressed-face à l'appui/);
+  // Lisible au repos (4,84), pas sous la teinte de survol (4,17).
+  assert.match(failing({ 'color.primary': '#6b6b6b', 'relief.solid-face': 'linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.1))' }), /on-primary.*solid-face au survol/);
+});
+
 test('CA-2 et CA-6 : les thèmes d\'exemple sont valides et lisibles, en clair et en sombre', async () => {
   for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
     const definition = await example(file, base);
     assert.deepEqual(validateTheme(definition).errors, [], file);
     const resolved = resolveTheme(definition);
     assert.deepEqual(checkContrast(resolved).filter((pair) => !pair.pass), [], file);
+    assert.deepEqual(themeContrastIssues(definition), [], file);
+    for (const token of ['solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face']) assert.ok(definition.overrides[`relief.${token}`], `${file} : ${token}`);
+    assert.ok(definition.overrides['kpi-card.solid-shadow'], file);
     const color = (name) => resolved[`--lc-sys-color-${name}`];
     for (const ground of ['background', 'surface-sunken']) {
       for (const [name, min] of [['border-strong', 3], ['focus-ring', 3], ['primary', 3], ['error', 4.5], ['on-surface-subtle', 4.5]]) {

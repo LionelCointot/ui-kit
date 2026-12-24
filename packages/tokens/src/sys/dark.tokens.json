@@ -868,7 +868,11 @@
       "pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface enfoncée : champs, pistes, appui, choisi." },
       "face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Face bombée d'un bouton contour." },
       "pressed-tint": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Teinte uniforme pendant l'appui d'une carte ou d'une ligne." },
-      "groove": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Lèvre claire sous un filet de ligne." }
+      "groove": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Lèvre claire sous un filet de ligne." },
+      "solid-face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true, "max": 0.5 } }, "$description": "Lumière et ombre posées sur toute surface pleine de couleur : arrêts translucides (alpha 0,5 au plus), la couleur et sa teinte de survol restent visibles dessous." },
+      "solid-raised": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface pleine sortie : arête claire et ombre intérieures, puis ombre et lumière sur la page." },
+      "solid-pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface pleine enfoncée : creux tiré de sa couleur." },
+      "solid-pressed-face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true, "max": 0.5 } }, "$description": "Face d'une surface pleine pendant l'appui : `solid-face`, lumière inversée." }
     },
     "material": {
       "chrome": {
