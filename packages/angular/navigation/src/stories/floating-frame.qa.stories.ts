@@ -5,12 +5,13 @@ import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@st
 import { LcAvatarComponent, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 import { LcFormFieldComponent, LcInputDirective } from '@lionelcointot/ui-angular/forms';
 import {
-  LcAppShellComponent, LcCardComponent, LcPageAsideDirective, LcPageComponent, LcPageHeaderDirective, LcPageHeaderTitleDirective, LcShellSearchComponent,
+  LcAppShellComponent, LcCardComponent, LcPageAsideDirective, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective,
+  LcShellSearchComponent,
 } from '@lionelcointot/ui-angular/layout';
 import { LcNavItemComponent, LcNavListComponent, type LcNavSubItem } from '@lionelcointot/ui-angular/navigation';
 
 // Support de `node tools/qa/shell-gap-browser.mjs` et des captures du cadre flottant (`shell.gap`, spec 2026-12-theme-relief-surfaces, § 7) : le thème est posé par le script.
-// Paramètres d'URL : `?collapsed` (menu replié), `?long` (menu plus haut que l'écran), `?detail` (barre de page et volet), `?rtl`.
+// Paramètres d'URL : `?collapsed` (menu replié), `?long` (menu plus haut que l'écran), `?detail` (barre de page et volet ; avec `title`, `subtitle`, `actions`, `field` : ce que porte la barre), `?rtl`.
 const params = new URLSearchParams(location.search);
 
 @Component({
@@ -40,15 +41,24 @@ class FramePageComponent {
 }
 
 @Component({
-  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageAsideDirective, LcCardComponent, LcButtonComponent],
+  imports: [LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcPageAsideDirective, LcCardComponent, LcButtonComponent, LcIconComponent, LcFormFieldComponent, LcInputDirective],
   template: `
-    <ng-template lcPageHeader><h1 lcPageHeaderTitle>Projet 1</h1></ng-template>
+    <ng-template lcPageHeader>
+      <h1 lcPageHeaderTitle>{{ title }}</h1>
+      @if (subtitle) { <span lcPageHeaderSubtitle>Terminé</span> }
+      @if (actions) { <div lcPageHeaderActions><button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Informations"><lc-icon name="info" /></button></div> }
+      @if (field) { <lc-form-field lcPageHeaderActions label="Filtrer" labelHidden><input lcInput id="qa-bar-field" placeholder="Filtrer" /></lc-form-field> }
+    </ng-template>
     <ng-template lcPageAside="Informations"><h2 style="margin:0">Informations</h2><p>Équipe Nord, créé en mars.</p></ng-template>
     <div style="display:grid;gap:var(--lc-sys-space-4);padding:var(--lc-sys-space-4)">
       @for (n of lines; track n) { <lc-card><p>Étape {{ n }}</p><button lcButton type="button" fillMode="outline">Modifier l'étape {{ n }}</button></lc-card> }
     </div>`,
 })
 class FrameDetailPageComponent {
+  protected readonly title = params.get('title') ?? 'Projet 1';
+  protected readonly subtitle = params.has('subtitle');
+  protected readonly actions = params.has('actions');
+  protected readonly field = params.has('field');
   protected readonly lines = Array.from({ length: 12 }, (_, i) => i + 1);
 }
 
