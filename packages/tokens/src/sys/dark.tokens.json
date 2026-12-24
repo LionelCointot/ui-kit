@@ -863,6 +863,13 @@
         "$description": "Share of the cycle spent at rest between two passes (unitless, 0 to 1)."
       }
     },
+    "relief": {
+      "raised": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface sortie (ce qui s'appuie)." },
+      "pressed": { "$value": "none", "$type": "shadow", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Surface enfoncée : champs, pistes, appui, choisi." },
+      "face": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Face bombée d'un bouton contour." },
+      "pressed-tint": { "$value": "none", "$type": "gradient", "$extensions": { "lc": { "emitWhenSet": true, "noNone": true } }, "$description": "Teinte uniforme pendant l'appui d'une carte ou d'une ligne." },
+      "groove": { "$value": "transparent", "$type": "color", "$extensions": { "lc": { "emitWhenSet": true } }, "$description": "Lèvre claire sous un filet de ligne." }
+    },
     "material": {
       "chrome": {
         "header-fill": {

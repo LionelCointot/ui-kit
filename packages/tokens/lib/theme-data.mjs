@@ -64,6 +64,20 @@ export const THEME_COMPONENT_TOKENS = [
   ['message-composer.backdrop', 'backdrop', 'aucun', 'Flou de la boîte de saisie (sans panneau, c\'est lui qui lui rend le flou).'],
   // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise, voir `sys.safe-area.overlap`).
   ['tabbar.offset', 'dimension', 'sys.space.default', 'Écart entre la barre d\'onglets du téléphone et le bas de l\'écran, zone sûre non comprise.'],
+  // Surfaces d'un thème en relief (spec 2026-12-theme-relief-surfaces) ; les repères communs sont `sys.relief.*`.
+  ['badge.shadow', 'shadow', 'aucune', 'Ombre des pastilles.'],
+  ['table.shadow', 'shadow', 'aucune', 'Ombre du cadre des tableaux et de la barre de filtres.'],
+  ['table.header-background', 'color', 'sys.color.surface-sunken', 'Fond des en-têtes de tableau.'],
+  ['nav-item.indicator-shadow', 'shadow', 'aucune', 'Ombre de la rubrique choisie (barre intérieure comprise).'],
+  ['segmented-control.pill-shadow', 'dropShadow', '0 1px 2px rgba(11, 11, 11, 0.1)', 'Ombre de la pastille (un seul `drop-shadow`).'],
+  ['segmented-control.pill-bg', 'color', 'sys.color.surface-raised', 'Fond de la pastille.'],
+  ['segmented-control.pill-fg', 'color', 'sys.color.on-surface', 'Texte du segment choisi.'],
+  ['segmented-control.selected-outline', 'color', 'transparent', 'Contour du segment choisi, à poser quand la pastille se voit mal.'],
+  ['data-table.card-shadow', 'shadow', 'aucune', 'Ombre des lignes en cartes (sous 768 px).'],
+  ['data-table.card-gap', 'dimension', '0', 'Écart et retrait des lignes en cartes.'],
+  ['data-table.card-radius', 'dimension', '0', 'Coins des lignes en cartes.'],
+  ['data-table.card-line-color', 'color', 'sys.color.border', 'Filet en haut de chaque ligne en carte.'],
+  ['combobox.option-active-ring', 'color', 'transparent', 'Anneau de l\'option active.'],
   // En-tête et barre de page de `lc-app-shell`.
   ['shell.header-background', 'color', 'sys.color.surface', 'Fond de l\'en-tête (et de la barre de page).'],
   ['shell.header-color', 'color', 'aucune (déclenche la portée de couleurs de l\'en-tête)', 'Texte et icônes opaques de l\'en-tête ; sa présence active la portée locale.'],
@@ -92,6 +106,7 @@ const GROUP_BY_ROOT = {
   // Matière et décor (spec 2026-12-effets-et-decor) : hors de THEME_GROUPS, donc pas encore dans le Theme builder (jalon suivant).
   material: 'material',
   decor: 'material',
+  relief: 'material',
 };
 
 function groupOf(tokenPath) {
@@ -125,12 +140,12 @@ export async function buildThemeData() {
   const emitWhenSetPaths = new Set();
   for (const [tokenPath, token] of leaves(defaultTree.sys)) {
     if (EXCLUDED_ROOTS.has(tokenPath.split('.')[0]) || !EDITABLE_TYPES.has(token.$type)) continue;
-    // `$extensions.lc` : `emitWhenSet` (variable CSS émise seulement si le thème règle le token), bornes `min` et `max` appliquées par validateTheme.
-    const { emitWhenSet, min, max } = token.$extensions?.lc ?? {};
+    // `$extensions.lc` : `emitWhenSet` (variable CSS émise seulement si le thème règle le token), `noNone` (`none` refusé), bornes `min` et `max` appliquées par validateTheme.
+    const { emitWhenSet, min, max, noNone } = token.$extensions?.lc ?? {};
     if (emitWhenSet) emitWhenSetPaths.add(tokenPath);
     const entry = {
       path: tokenPath, cssVar: `--lc-sys-${tokenPath.replaceAll('.', '-')}`, type: token.$type, group: groupOf(tokenPath), label: labelOf(tokenPath),
-      ...(emitWhenSet && { emitWhenSet: true }), ...(min !== undefined && { min }), ...(max !== undefined && { max }),
+      ...(emitWhenSet && { emitWhenSet: true }), ...(min !== undefined && { min }), ...(max !== undefined && { max }), ...(noNone && { noNone }),
     };
     schema.push(isSimple(tokenPath) ? { ...entry, simple: true } : entry);
   }
