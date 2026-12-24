@@ -261,6 +261,19 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `message-composer` | `shadow` | shadow | aucune | Ombre de la boîte de saisie. |
 | `message-composer` | `backdrop` | backdrop | aucun | Flou de la boîte de saisie (sans panneau, c'est lui qui lui rend le flou). |
 | `tabbar` | `offset` | dimension | sys.space.default | Écart entre la barre d'onglets du téléphone et le bas de l'écran, zone sûre non comprise. |
+| `badge` | `shadow` | shadow | aucune | Ombre des pastilles. |
+| `table` | `shadow` | shadow | aucune | Ombre du cadre des tableaux et de la barre de filtres. |
+| `table` | `header-background` | color | sys.color.surface-sunken | Fond des en-têtes de tableau. |
+| `nav-item` | `indicator-shadow` | shadow | aucune | Ombre de la rubrique choisie (barre intérieure comprise). |
+| `segmented-control` | `pill-shadow` | dropShadow | 0 1px 2px rgba(11, 11, 11, 0.1) | Ombre de la pastille (un seul `drop-shadow`). |
+| `segmented-control` | `pill-bg` | color | sys.color.surface-raised | Fond de la pastille. |
+| `segmented-control` | `pill-fg` | color | sys.color.on-surface | Texte du segment choisi. |
+| `segmented-control` | `selected-outline` | color | transparent | Contour du segment choisi, à poser quand la pastille se voit mal. |
+| `data-table` | `card-shadow` | shadow | aucune | Ombre des lignes en cartes (sous 768 px). |
+| `data-table` | `card-gap` | dimension | 0 | Écart et retrait des lignes en cartes. |
+| `data-table` | `card-radius` | dimension | 0 | Coins des lignes en cartes. |
+| `data-table` | `card-line-color` | color | sys.color.border | Filet en haut de chaque ligne en carte. |
+| `combobox` | `option-active-ring` | color | transparent | Anneau de l'option active. |
 | `shell` | `header-background` | color | sys.color.surface | Fond de l'en-tête (et de la barre de page). |
 | `shell` | `header-color` | color | aucune (déclenche la portée de couleurs de l'en-tête) | Texte et icônes opaques de l'en-tête ; sa présence active la portée locale. |
 | `shell` | `header-accent` | color | accent de la page | Fond du bouton plein de l'en-tête. |

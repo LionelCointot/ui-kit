@@ -20,6 +20,8 @@ const DIMENSION = /^(?:0|\d+(?:\.\d+)?(?:px|rem|em))$/;
 const NUMBER = /^\d+(?:\.\d+)?$/;
 const DURATION = /^\d+(?:\.\d+)?(?:ms|s)$/;
 const SHADOW_LAYER = new RegExp(`^(?:inset\\s+)?${LENGTH_SOURCE}(?:\\s+${LENGTH_SOURCE}){1,3}\\s+${COLOR_SOURCE}$`);
+// `drop-shadow()` : une seule ombre, sans `inset` ni étalement (trois longueurs au plus).
+const DROP_SHADOW = new RegExp(`^${LENGTH_SOURCE}(?:\\s+${LENGTH_SOURCE}){1,2}\\s+${COLOR_SOURCE}$`);
 const FONT_NAME = /^[A-Za-z][A-Za-z0-9 -]{0,63}$/;
 const CSS_WIDE_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
 
@@ -160,13 +162,14 @@ export function isValidValue(type, value, knownFontStacks, bounds = {}) {
       const parsed = parseBackdrop(value);
       return parsed !== null && withinBackdropBounds(parsed, bounds);
     }
-    case 'gradient': return isGradient(value);
+    case 'gradient': return !(bounds.noNone && value === 'none') && isGradient(value);
     case 'dimension': return DIMENSION.test(value);
     case 'number': return NUMBER.test(value);
     case 'duration': return DURATION.test(value);
     case 'textScrollMode': return value === 'once' || value === 'back-and-forth' || value === 'loop';
     case 'textScrollTrigger': return value === 'auto' || value === 'hover' || value === 'visible';
-    case 'shadow': return isShadow(value);
+    case 'shadow': return !(bounds.noNone && value === 'none') && isShadow(value);
+    case 'dropShadow': return DROP_SHADOW.test(value);
     default: return false;
   }
 }

@@ -26,6 +26,11 @@ const COMPONENT_BACKDROPS = Object.freeze(MOTION_SCHEMA.filter((entry) => entry.
 
 const MEDIA = '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print';
 const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
+// Relief (spec 2026-12-theme-relief-surfaces) : à plat sous contraste élevé, couleurs forcées et impression. `initial` rend à chaque lecteur son repli.
+const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
+const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove'].map((name) => `--lc-sys-relief-${name}`);
+/** Ombres de composant qu'un thème en relief pose : retirées avec le relief. */
+const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -104,6 +109,13 @@ export function materialCss(overrides, background, selector) {
     media.push(pair);
     supports.push(pair);
   }
+  const flat = [];
+  if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.'))) {
+    flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));
+    flat.push(...RELIEF_COMPONENTS.filter((path) => get(path) !== undefined).map((path) => [`--lc-${path.replaceAll('.', '-')}`, 'initial']));
+    // Sans ombre, le bord d'une carte en relief ne tiendrait plus qu'à un filet clair.
+    flat.push(['--lc-sys-color-line', 'var(--lc-sys-color-border-strong)']);
+  }
   for (const [name, value] of [...main, ...media]) {
     if (!isSafeCssValue(value)) throw new Error(`Valeur refusée pour ${name}.`);
   }
@@ -112,6 +124,6 @@ export function materialCss(overrides, background, selector) {
   const solidSelector = splitSelectors(selector).map((part) => `${part}${SOLID_ATTRIBUTE}`).join(', ');
   return {
     lines: main.map(([name, value]) => `  ${name}: ${value};`),
-    after: media.length === 0 ? '' : nested(MEDIA, media) + nested(SUPPORTS, supports) + block(solidSelector, media),
+    after: (media.length === 0 ? '' : nested(MEDIA, media) + nested(SUPPORTS, supports) + block(solidSelector, media)) + (flat.length === 0 ? '' : nested(FLAT_MEDIA, flat)),
   };
 }
