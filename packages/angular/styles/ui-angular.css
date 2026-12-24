@@ -270,6 +270,24 @@ lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
   background-image: var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none));
 }
 
+/* Tuile pleine survolée (`lc-lift`) : la teinte passe au-dessus de la face. Sans face, la déclaration est invalide : aucune image, comme au repos. */
+@media (hover: hover) and (pointer: fine) {
+  lc-kpi-card.lc-kpi-card--solid.lc-kpi-card--solid.lc-lift:hover {
+    --_over: color-mix(in srgb, currentColor var(--lc-lift-surface-mix), transparent);
+    background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-sys-relief-solid-face);
+  }
+}
+
+/* Tuile pleine appuyée : le creux est tiré de sa couleur, sans filet ; à défaut, la règle de `lc-kpi-card` ci-dessus. Plus spécifique que sa teinte de survol. */
+lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kpi-card-link:active) {
+  box-shadow: var(
+    --lc-sys-relief-solid-pressed,
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)),
+    var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1))))
+  );
+  background-image: var(--lc-sys-relief-solid-pressed-face, var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none)));
+}
+
 /* ---------- lc-card-stack : cartes projetées [lcCardStackItem] ; la pile règle leur transform et leur opacity ---------- */
 .lc-card-stack--stacked > .lc-card-stack__item {
   position: absolute;
