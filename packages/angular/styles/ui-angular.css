@@ -584,14 +584,15 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
 /*
  * Cadre flottant de lc-app-shell (`shell.gap`) : une ancre, un lien d'évitement ou un élément qui prend le focus ne s'arrête jamais sous une plaque. Hauteur minimale de l'en-tête,
  * comme dans `app-shell.component.css` (un en-tête sur plusieurs lignes est plus haut). Sans écart, la marge est nulle : le défilement ne change pas.
+ * `:where()` : sans poids, pour que le `scroll-padding` d'une application, même posé sur `html`, l'emporte.
  */
-:root {
+:where(:root) {
   scroll-padding-block-start: min(calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + 2 * var(--lc-shell-gap, 0px)), calc(var(--lc-shell-gap, 0px) * 9999));
 }
 
 /* Plein écran seulement pour un panneau latéral `dismissible: false` : les autres se présentent en feuille du bas sous 768 px. */
 @media (max-width: 767.98px) {
-  :root.lc-has-tabbar {
+  :where(:root.lc-has-tabbar) {
     scroll-padding-block-end: min(calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-1)), calc(var(--lc-shell-gap, 0px) * 9999));
   }
 
