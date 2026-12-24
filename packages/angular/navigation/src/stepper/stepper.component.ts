@@ -58,7 +58,8 @@ interface StepMove {
  * (`stepSelect`) : avec `linear` (défaut), les étapes faites ; sans, toute étape non désactivée.
  * L'étape en cours porte `aria-current="step"`. Le composant ne change jamais lui-même l'étape : le consommateur met `steps` à jour.
  * Au changement d'étape, la classe `lc-stepper--forward` ou `--backward` est posée sur l'hôte le temps de l'animation et `directionChange` est émis.
- * Sous 768 px (`compact` = `auto`), les libellés sont masqués visuellement et « Étape n sur N : nom » s'affiche sous la piste.
+ * Sous 768 px (`compact` = `auto`), les libellés sont masqués visuellement et « Étape n sur N : nom » s'affiche sous la piste ;
+ * les étapes passent sur deux rangées quand leurs cibles de 44 px ne tiennent pas de front (huit étapes à 360 px).
  * `variant="rail"` : « fil du projet » (réponse, détail et actions de chaque étape), voir `variant`.
  */
 @Component({
@@ -118,11 +119,11 @@ interface StepMove {
       </nav>
     } @else {
       <nav [attr.aria-label]="ariaLabel()">
-        <div class="lc-stepper__body" [style.--lc-stepper-count]="steps().length">
+        <div class="lc-stepper__body" [style.--lc-stepper-count]="steps().length" [style.--lc-stepper-columns]="columns()">
           @if (steps().length > 1) {
             <span class="lc-stepper__rail" aria-hidden="true">
               @for (segment of segments(); track segment) {
-                <span class="lc-stepper__segment"><span class="lc-stepper__fill" [class.lc-stepper__fill--on]="segment < shownIndex()"></span></span>
+                <span class="lc-stepper__segment" [class.lc-stepper__segment--turn]="segment === columns() - 1"><span class="lc-stepper__fill" [class.lc-stepper__fill--on]="segment < shownIndex()"></span></span>
               }
             </span>
           }
@@ -224,6 +225,9 @@ export class LcStepperComponent {
 
   /** Un segment de piste entre deux pastilles voisines (forme `default`). */
   protected readonly segments = computed(() => Array.from({ length: Math.max(this.steps().length - 1, 0) }, (_, index) => index));
+
+  /** Étapes de la première rangée quand la forme compacte passe sur deux rangées (la feuille de style décide si elle y passe). */
+  protected readonly columns = computed(() => Math.ceil(this.steps().length / 2));
 
   /** Index affiché à la passe précédente : sert à ne faire animer que ce qui vient d'être atteint. */
   private previousShown: number | null = null;
