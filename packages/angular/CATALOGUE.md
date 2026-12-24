@@ -275,7 +275,10 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `segmented-control` | `pill-bg` | color | sys.color.surface-raised | Fond de la pastille. |
 | `segmented-control` | `pill-fg` | color | sys.color.on-surface | Texte du segment choisi. |
 | `segmented-control` | `selected-outline` | color | transparent | Contour du segment choisi, à poser quand la pastille se voit mal. |
-| `select` | `shadow` | shadow | sys.relief.pressed, sinon aucune | Ombre de la liste déroulante au repos, creuse comme un champ ; la valeur de `sys.relief.raised` la fait sortir. |
+| `input` | `shadow` | shadow | sys.relief.pressed, sinon aucune | Creux propre aux champs (texte, zone de texte, liste, combobox, nombre, date, mot de passe), quand il doit différer des autres creux. Pas dans l'en-tête coloré (`shell.header-relief-pressed`). |
+| `input` | `background` | color | sys.color.surface-raised | Fond des champs ; il s'arrête au bord intérieur, sans dépasser sous un trait transparent. |
+| `message-composer` | `background` | color | sys.color.surface-raised | Fond de la boîte de saisie. |
+| `select` | `shadow` | shadow | input.shadow, sinon sys.relief.pressed, sinon aucune | Ombre de la liste déroulante au repos, creuse comme un champ ; la valeur de `sys.relief.raised` la fait sortir. |
 | `toggletip` | `shadow` | shadow | sys.shadow.2 | Ombre de la bulle d'aide ouverte, quand ce qui flotte n'a pas la même ombre qu'une carte posée. |
 | `sheet` | `shadow` | shadow | sys.shadow.3 | Ombre de la fenêtre centrée de `lc-sheet` (dès 768 px), posée sur un fond assombri comme un dialogue. |
 | `data-table` | `chip-background` | color | sys.color.secondary-container | Fond des pastilles de filtre. |

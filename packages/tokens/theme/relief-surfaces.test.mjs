@@ -42,6 +42,37 @@ test('la liste déroulante a son ombre, sans `none` : elle entre dans une liste 
   assert.equal(valid({ 'select.shadow': 'none' }), false);
 });
 
+const FIELD = 'inset 5px 5px 10px rgba(0, 0, 0, 0.8), inset -2px -2px 5px rgba(255, 255, 255, 0.14)';
+
+test('champs : ombre et fond propres, sans `none` ; un fond réglé s\'arrête au bord intérieur, sinon il dépasse sous un trait transparent', () => {
+  assert.equal(valid({ 'input.shadow': FIELD, 'input.background': '#171b1f', 'message-composer.background': '#171b1f' }), true);
+  assert.equal(valid({ 'input.shadow': 'none' }), false);
+  for (const overrides of [{ 'input.shadow': FIELD }, { 'input.background': '#171b1f' }]) assert.match(css(overrides), /--lc-input-background-clip: padding-box;/);
+  assert.doesNotMatch(css({ 'relief.pressed': SHADOW, 'relief.pressed-edge': 'rgba(0, 0, 0, 0)' }), /--lc-input-(?:background|shadow)/, 'jetons absents : rien ne change');
+});
+
+test('champs : à plat, ils retrouvent le fond, le bord et l\'absence de creux du kit', () => {
+  const sheet = css({ 'relief.pressed': SHADOW, 'input.shadow': FIELD, 'input.background': '#171b1f', 'message-composer.background': '#171b1f' });
+  const flat = sheet.slice(sheet.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));
+  for (const name of ['input-shadow', 'input-background-clip']) assert.ok(flat.includes(`--lc-${name}: initial;`), name);
+  for (const name of ['input-background', 'message-composer-background']) assert.ok(flat.includes(`--lc-${name}: var(--lc-sys-color-surface-raised);`), name);
+});
+
+test('thème d\'exemple sombre : champs nettement creusés, textes lisibles sur leur fond ; le clair ne change pas', async () => {
+  const dark = (await example('relief-sombre', 'dark')).overrides;
+  assert.equal(dark['input.shadow'], FIELD);
+  assert.equal(dark['message-composer.shadow'], FIELD);
+  assert.equal(dark['input.background'], '#171b1f');
+  assert.equal(dark['message-composer.background'], '#171b1f');
+  const light = (await example('relief-clair', 'default')).overrides;
+  assert.deepEqual(Object.keys(light).filter((path) => path.startsWith('input.') || path === 'message-composer.background'), []);
+  const values = resolveTheme(await example('relief-sombre', 'dark'));
+  for (const [name, minimum] of [['on-surface', 4.5], ['on-surface-muted', 4.5], ['on-surface-subtle', 4.5], ['error', 3], ['focus-ring', 3]]) {
+    const ratio = contrastRatio(values[`--lc-sys-color-${name}`], '#171b1f');
+    assert.ok(ratio >= minimum, `${name} : ${ratio}`);
+  }
+});
+
 const REPORTED = { 'raised-edge': ['calendar-title-border', 'table-line-color'], 'pressed-edge': ['input-border', 'message-composer-border-color'] };
 
 test('bords par rôle : reportés sur les jetons que le kit déclare toujours, un rôle à la fois, trait franc quand le rôle se retire', () => {

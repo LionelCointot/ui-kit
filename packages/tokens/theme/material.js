@@ -49,6 +49,10 @@ const CARD_FRAME = ['data-table.card-frame-shadow', 'data-table.card-frame-backg
 /** Jetons de composant qu'un thème en relief pose : retirés avec le relief. */
 const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.funnel-shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'select.shadow', 'segmented-control.pill-shadow', 'kpi-card.solid-shadow',
   'shell.header-relief-pressed', 'shell.header-relief-raised', 'shell.header-relief-face', 'shell.header-field-border', 'shell.header-fill-image', 'shell.plate-shadow', 'shell.header-plate-shadow', 'tabbar.indicator-shadow'];
+/** Champs (`input.shadow`, `input.background`) : un fond propre se rogne au bord intérieur, sinon il dépasse sous un trait transparent et en dessine un. */
+const FIELD_TOKENS = ['input.shadow', 'input.background'];
+/** Fonds de champ que le kit déclare toujours : à plat, `initial` ne rendrait pas leur défaut. */
+const FIELD_BACKGROUNDS = ['input.background', 'message-composer.background'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -128,6 +132,7 @@ export function materialCss(overrides, background, selector) {
     supports.push(pair);
   }
   if (CARD_FRAME.some((path) => get(path) !== undefined)) main.push(['--lc-data-table-card-frame-overflow', 'visible']);
+  if (FIELD_TOKENS.some((path) => get(path) !== undefined)) main.push(['--lc-input-background-clip', 'padding-box']);
   // Une ombre intérieure part du bord intérieur de la bordure : l'arête claire d'un bouton plein n'est au bord que sans bordure (il la rend en marge).
   if (get('relief.solid-raised') !== undefined) main.push(['--lc-sys-relief-solid-border-width', '0px']);
   // Le creux dit l'appui : la teinte dans la couleur du texte éclaircirait une surface qui s'enfonce (elle revient à plat).
@@ -148,6 +153,8 @@ export function materialCss(overrides, background, selector) {
     if (get('nav-item.indicator-shadow') === undefined) main.push(['--lc-nav-item-indicator-shadow', '0 0 transparent']);
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));
     flat.push(...RELIEF_COMPONENTS.filter((path) => get(path) !== undefined).map((path) => [`--lc-${path.replaceAll('.', '-')}`, 'initial']));
+    if (FIELD_TOKENS.some((path) => get(path) !== undefined)) flat.push(['--lc-input-shadow', 'initial'], ['--lc-input-background-clip', 'initial']);
+    flat.push(...FIELD_BACKGROUNDS.filter((path) => get(path) !== undefined).map((path) => [`--lc-${path.replaceAll('.', '-')}`, 'var(--lc-sys-color-surface-raised)']));
     // Ombres à deux tons du thème : neutralisées, pas `initial`, car elles entrent dans des listes à côté du filet des cartes.
     flat.push(...['shadow.1', 'shadow.2'].filter((path) => get(path) !== undefined).map((path) => [`--lc-sys-${path.replace('.', '-')}`, '0 0 transparent']));
     // Sans ombre, le bord d'une carte en relief ne tiendrait plus qu'à un filet clair.

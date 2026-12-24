@@ -225,10 +225,24 @@
       "$type": "dimension"
     }
   },
+  "input": {
+    "shadow": {
+      "$value": "inset 5px 5px 10px rgba(0, 0, 0, 0.8), inset -2px -2px 5px rgba(255, 255, 255, 0.14)",
+      "$type": "shadow"
+    },
+    "background": {
+      "$value": "#171b1f",
+      "$type": "color"
+    }
+  },
   "message-composer": {
     "shadow": {
-      "$value": "inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.055)",
+      "$value": "inset 5px 5px 10px rgba(0, 0, 0, 0.8), inset -2px -2px 5px rgba(255, 255, 255, 0.14)",
       "$type": "shadow"
+    },
+    "background": {
+      "$value": "#171b1f",
+      "$type": "color"
     }
   },
   "nav-item": {

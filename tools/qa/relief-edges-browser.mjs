@@ -37,7 +37,7 @@ async function open(story, theme) {
   await calm(page);
 }
 const roles = () => page.evaluate(() => Object.fromEntries(Object.entries({
-  raised: ['boxShadow', 'var(--lc-sys-relief-raised, none)'], pressed: ['boxShadow', 'var(--lc-sys-relief-pressed, none)'],
+  raised: ['boxShadow', 'var(--lc-sys-relief-raised, none)'], pressed: ['boxShadow', 'var(--lc-sys-relief-pressed, none)'], field: ['boxShadow', 'var(--lc-input-shadow, var(--lc-sys-relief-pressed, none))'],
   raisedEdge: ['borderTopColor', 'var(--lc-sys-relief-raised-edge)'], strong: ['borderTopColor', 'var(--lc-sys-color-border-strong)'], soft: ['borderTopColor', 'var(--lc-sys-color-border)'],
   layer: ['borderTopColor', 'var(--lc-sys-material-layer-edge-border)'], shadow3: ['boxShadow', 'var(--lc-sys-shadow-3)'], shadow4: ['boxShadow', 'var(--lc-sys-shadow-4)'],
   error: ['borderTopColor', 'var(--lc-sys-color-error)'], primary: ['borderTopColor', 'var(--lc-sys-color-primary)'],
@@ -50,8 +50,8 @@ const CLEAR = /^rgba\(\d+, \d+, \d+, 0\)$/;
 const RAISED = ['forms-icon-picker--playground', 'forms-list-editor--playground', 'buttons-button--variants', 'buttons-button--states', 'buttons-button--pressed', 'data-data-table--active-filters', 'data-data-table--always-chips', 'data-filter-bar--active', 'forms-choice-card--playground', 'forms-choice-card--disabled', 'forms-date-range-input--closed-empty', 'forms-date-input--calendar-states', 'forms-form-field--complete-form', 'forms-switch--states'];
 // CA-17 : ce qui est creux, sans trait au repos ; le trait revient dans chacun des trois replis.
 const HOLLOW = [
-  ['forms-form-field--complete-form', 'input.lc-input:not(:disabled, .lc-input--invalid)'], ['forms-form-field--complete-form', '.lc-select:not(:disabled, .lc-select--invalid)'],
-  ['forms-combobox--playground', '.lc-combobox__frame'], ['forms-message-composer--playground', '.lc-message-composer__box'],
+  ['forms-form-field--complete-form', 'input.lc-input:not(:disabled, .lc-input--invalid)', 'field'], ['forms-form-field--complete-form', '.lc-select:not(:disabled, .lc-select--invalid)', 'field'],
+  ['forms-combobox--playground', '.lc-combobox__frame', 'field'], ['forms-message-composer--playground', '.lc-message-composer__box', 'field'],
   ['forms-file-upload--empty', '.lc-file-upload__zone'],
 ];
 const FLAT = [['contraste élevé', { contrast: 'more' }], ['couleurs forcées', { forcedColors: 'active' }], ['impression', { media: 'print' }]].filter(([, media]) => !(media.forcedColors && engine === 'webkit'));
@@ -70,11 +70,11 @@ for (const theme of THEMES) {
   }
   check(raised > 20, `CA-16 ${theme.name} : des surfaces sorties ont bien été lues`, `${raised}`);
 
-  for (const [story, selector] of HOLLOW) {
+  for (const [story, selector, hollow = 'pressed'] of HOLLOW) {
     await open(story, theme);
     const role = await roles();
     const rest = await look(selector);
-    check(CLEAR.test(rest.border) && rest.shadow.includes(role.pressed), `CA-17 ${theme.name} ${selector} : creux, sans trait au repos`, JSON.stringify(rest));
+    check(CLEAR.test(rest.border) && rest.shadow.includes(role[hollow]), `CA-17 ${theme.name} ${selector} : creux, sans trait au repos`, JSON.stringify(rest));
     for (const [name, media] of FLAT) {
       await page.emulateMedia(media);
       const flat = await look(selector);
@@ -89,7 +89,7 @@ for (const theme of THEMES) {
   const input = page.locator('input.lc-input:not(:disabled)').first();
   await input.evaluate((e) => { e.classList.add('lc-input--invalid'); });
   let state = await look('input.lc-input--invalid');
-  check(state.border === role.error && state.shadow.includes(role.pressed), `CA-18 ${theme.name} : champ en erreur, trait d'erreur et creux`, JSON.stringify(state));
+  check(state.border === role.error && state.shadow.includes(role.field), `CA-18 ${theme.name} : champ en erreur, trait d'erreur et creux`, JSON.stringify(state));
   await input.evaluate((e) => { e.classList.remove('lc-input--invalid'); });
   await page.keyboard.press('Tab');
   await input.focus();
