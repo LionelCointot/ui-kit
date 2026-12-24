@@ -66,3 +66,16 @@ test('en-tête coloré : ses champs ne prennent pas l’enfoncement de la page, 
   const selector = ':where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) {';
   assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed: var\(--_t-relief-pressed, var\(--_page-relief-pressed\)\)/);
 });
+
+test('un champ en erreur garde son creux derrière l’anneau (liste déroulante : sa sortie, enfoncée à l’appui, à plat désactivée)', () => {
+  const RING = 'inset 0 0 0 var(--lc-sys-border-width-thin) ';
+  const frame = `box-shadow: ${RING}var(--_border), ${PRESSED};`;
+  assert.ok(rule(css('forms/src/shared/field-frame.css'), ':host(.lc-field--invalid) {').includes(frame), 'cadre commun : nombre, montant, date, mot de passe');
+  assert.ok(rule(css('forms/src/combobox/combobox.component.css'), ':host(.lc-combobox--invalid) .lc-combobox__frame').includes(frame), 'combobox');
+  assert.ok(rule(GLOBAL, '.lc-input.lc-input--invalid').includes(`--lc-sys-color-error)), ${PRESSED};`), 'lcInput, zone de texte comprise');
+  assert.match(rule(css('forms/src/message-composer/message-composer.component.css'), '.lc-message-composer__box--invalid'), /--lc-sys-color-error\)\), var\(--lc-message-composer-shadow, 0 0 transparent\)/);
+  const select = '.lc-select.lc-select--invalid';
+  assert.match(rule(GLOBAL, `${select} {`), /box-shadow: var\(--_ring\), var\(--lc-sys-relief-raised, 0 0 transparent\);/);
+  assert.ok(rule(GLOBAL, `${select}:active`).includes(`var(--_ring), ${PRESSED}`));
+  assert.match(rule(GLOBAL, `${select}:disabled`), /box-shadow: var\(--_ring\);/);
+});
