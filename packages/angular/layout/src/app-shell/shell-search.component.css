@@ -16,6 +16,7 @@
 @media (max-width: 767.98px) {
   :host {
     --_cancel-width: 5rem;
+    --_edge: var(--lc-shell-header-inset-inline, var(--lc-sys-space-4));
     --_bleed: var(--lc-sys-space-4);
     --_bleed-neg: calc(-1 * var(--_bleed));
     display: flex;
@@ -45,8 +46,8 @@
   .lc-shell-search__field,
   .lc-shell-search__cancel {
     position: absolute;
-    /* Hypothèse : la barre de `lc-app-shell` a un remplissage vertical de `space-2` (`.lc-shell__header`) ; le champ et Annuler s'y posent au bord haut du contenu. */
-    inset-block-start: var(--lc-sys-space-2);
+    /* Marges du contenu de l'en-tête, écrites par `lc-app-shell` (elles suivent `shell.gap`) : le champ et Annuler se posent exactement à la place du contenu. */
+    inset-block-start: var(--lc-shell-header-inset-block, var(--lc-sys-space-2));
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -58,13 +59,13 @@
 
   /* Fermé : une fente à la position de la loupe ; la marge négative laisse passer l'anneau de focus une fois ouvert. */
   .lc-shell-search__field {
-    inset-inline: var(--lc-sys-space-4) calc(var(--lc-sys-space-4) + var(--_cancel-width));
+    inset-inline: var(--_edge) calc(var(--_edge) + var(--_cancel-width));
     clip-path: inset(var(--_bleed-neg) calc(100% - var(--lc-shell-search-origin, 100%)) var(--_bleed-neg) var(--lc-shell-search-origin, 100%));
   }
 
   .lc-shell-search__cancel {
     display: inline-flex;
-    inset-inline: auto var(--lc-sys-space-4);
+    inset-inline: auto var(--_edge);
     inline-size: var(--_cancel-width);
     min-inline-size: 0;
     padding-inline: 0;
