@@ -84,7 +84,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 34 | marge du panneau de combobox | abandonnée : mise en page |
 | 35 | option active | `combobox.option-active-ring` |
 | 36 | en-têtes de `lc-data-table` | existant `table.header-background`, opaque |
-| 37, 39, 40 | filets remplacés par un dégradé sur `tr` | filet existant (`color.border`) + `groove` sur les cellules, à partir de 768 px, dans les deux tableaux (après la bande de sélection) |
+| 37, 39, 40 | filets remplacés par un dégradé sur `tr` | filet existant (`color.border`) + `groove` sur les cellules, à partir de 768 px de fenêtre, dans les deux tableaux (après la bande de sélection) ; les cartes de `lc-table`, qui suivent le conteneur (moins de 50rem), le retirent |
 | 38 | filet sous les pastilles | abandonnée : on garde le filet |
 | 41, 46 | survol des lignes | abandonnées : la teinte de survol du kit suffit |
 | 42, 43 | cadre du tableau effacé sur téléphone | abandonnées : les cartes restent dans le cadre, qui a la couleur du fond |
@@ -186,7 +186,7 @@ Toutes les valeurs : `packages/tokens/test-fixtures/relief-clair.tokens.json` et
 ## 9. Fichiers modifiés
 
 - `packages/tokens` : `src/sys/default.tokens.json` et `dark.tokens.json`, `lib/theme-data.mjs`, `theme/values.js` (refus de `none` et de `drop-shadow` invalide), `theme/material.js` (replis), `theme/data.generated.js` (généré), `theme/relief-surfaces.test.mjs`, `test-fixtures/relief-*.tokens.json`.
-- `packages/angular` : `button.component.css`, `field-frame.css`, `combobox.component.css`, `switch.component.css`, `segmented-control.component.css`, `badge.component.css`, `table.component.css`, `data-table.component.css`, `styles/ui-angular.css` (`lcInput`, `lcSelect`, cartes liées, option active). `table/table-cards.css` inchangé : le sillon est limité à 768 px et plus, les cartes ne le reçoivent pas.
+- `packages/angular` : `button.component.css`, `field-frame.css`, `combobox.component.css`, `switch.component.css`, `segmented-control.component.css`, `badge.component.css`, `table.component.css`, `data-table.component.css`, `styles/ui-angular.css` (`lcInput`, `lcSelect`, cartes liées, option active). `table/table-cards.css` retire le sillon des cellules de carte (conteneur étroit dans une fenêtre large) ; `nav-item.component.css` et `nav-list.component.css` composent le trait de la rubrique choisie avec `relief.pressed`.
 - `tools/qa/themes-pixels.mjs`, `packages/angular/CATALOGUE.md`, `docs/adr/0017-jetons-de-relief.md`.
 
 Le sélecteur de thème et la copie du thème dans l'application sont à faire côté application.
@@ -211,5 +211,8 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 ## 12. Écarts constatés à l'implémentation
 
 - Coins des cartes du téléphone : 16 px, la valeur de l'essai (24 px y est le rayon des dialogues).
+- Rubrique choisie : `indicator-shadow` ne porte que le trait ; l'enfoncement vient de `relief.pressed`, mis à plat en contraste élevé et à l'impression.
+- Le survol d'un segment non choisi lit `color.on-surface` et ne suit plus `--lc-segmented-control-pill-fg` surchargé par une application.
+- Pour la description de la PR : le « ! » du commit `f8ca26e` est inexact, il n'y a aucune rupture.
 - CA-6 : test de jetons en clair et en sombre ; `axe` non passé sur les thèmes relief.
 - Les hauteurs de contrôle de l'essai ne sont pas reprises.

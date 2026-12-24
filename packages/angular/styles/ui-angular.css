@@ -241,9 +241,9 @@ lc-form-field [lcSuffix] {
 
 /*
  * Relief (spec 2026-12-theme-relief-surfaces) : une carte liée s'enfonce et se teinte pendant l'appui, son filet gardé. Sans les jetons `sys.relief.*`,
- * chaque valeur retombe sur celle du repos.
+ * chaque valeur retombe sur celle du repos. Deux classes sur l'hôte : le `background` de `.lc-lift:hover` effacerait sinon la teinte à la souris.
  */
-.lc-card--linked:has(.lc-card-link:active) {
+.lc-card.lc-card--linked:has(.lc-card-link:active) {
   background-image: var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none));
 }
 
@@ -263,7 +263,7 @@ lc-form-field [lcSuffix] {
     var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-sys-shadow-2)));
 }
 
-lc-kpi-card:has(.lc-kpi-card-link:active) {
+lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
   box-shadow:
     inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)),
     var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1))));

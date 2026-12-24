@@ -173,7 +173,7 @@
   },
   "nav-item": {
     "indicator-shadow": {
-      "$value": "inset 3px 0 0 #9db9d4, inset 3px 3px 7px rgba(0, 0, 0, 0.5)",
+      "$value": "inset 3px 0 0 #9db9d4",
       "$type": "shadow"
     }
   },

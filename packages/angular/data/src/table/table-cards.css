@@ -192,6 +192,8 @@
     padding: 0;
     border: 0;
     background: transparent;
+    /* Les cartes suivent le conteneur, le sillon du tableau la fenêtre : aucun sillon dans une carte. */
+    box-shadow: none;
     white-space: normal;
   }
 

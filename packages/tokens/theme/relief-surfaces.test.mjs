@@ -33,13 +33,22 @@ test('pill-shadow est un seul drop-shadow : ni inset, ni étalement, ni liste, n
 });
 
 test('CA-7 : un thème qui règle un sys.relief.* reçoit son bloc à plat', () => {
-  const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'badge.shadow': SHADOW, 'shadow.1': SHADOW }));
+  const components = {
+    'badge.shadow': SHADOW, 'table.shadow': SHADOW, 'data-table.card-shadow': SHADOW, 'data-table.card-line-color': '#000000',
+    'message-composer.shadow': SHADOW, 'segmented-control.pill-shadow': '2px 3px 4px rgba(0, 0, 0, 0.3)',
+  };
+  const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shadow.1': SHADOW, 'nav-item.indicator-shadow': 'inset 3px 0 0 #34506a', ...components }));
   const flat = css.slice(css.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));
   for (const name of ['raised', 'pressed', 'face', 'pressed-tint', 'groove']) assert.match(flat, new RegExp(`--lc-sys-relief-${name}: initial;`));
-  assert.match(flat, /--lc-badge-shadow: initial;/);
-  assert.doesNotMatch(flat, /--lc-table-shadow/);
+  for (const path of Object.keys(components)) assert.match(flat, new RegExp(`--lc-${path.replaceAll('.', '-')}: initial;`), path);
+  // Le trait de la rubrique choisie reste : seul l'enfoncement (`sys.relief.pressed`) se met à plat.
+  assert.doesNotMatch(flat, /indicator-shadow/);
   assert.match(flat, /--lc-sys-shadow-1: 0 0 transparent;/);
   assert.match(flat, /--lc-sys-color-line: var\(--lc-sys-color-border-strong\);/);
+});
+
+test('CA-7 : un composant non réglé par le thème n’est pas remis à zéro', () => {
+  assert.doesNotMatch(renderThemeCss(theme({ 'relief.raised': SHADOW })), /--lc-table-shadow/);
 });
 
 test('CA-1 : sans relief, ni variable ni bloc', () => {

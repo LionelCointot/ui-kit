@@ -1,7 +1,7 @@
 /** Thème de base : fixe les valeurs de départ et le `color-scheme`. */
 export type LcThemeBase = 'default' | 'dark';
 
-export type LcThemeTokenType = 'color' | 'dimension' | 'fontFamily' | 'number' | 'duration' | 'cubicBezier' | 'shadow' | 'backdrop' | 'gradient';
+export type LcThemeTokenType = 'color' | 'dimension' | 'fontFamily' | 'number' | 'duration' | 'cubicBezier' | 'shadow' | 'dropShadow' | 'backdrop' | 'gradient';
 
 export type LcThemeGroupId = 'brand' | 'status' | 'surface' | 'charts' | 'typography' | 'shape' | 'spacing' | 'shadows' | 'material';
 
