@@ -144,7 +144,7 @@ export class LcAppShellComponent {
   protected readonly backText = computed(() => this.backTitle() || this.labels.back);
   protected readonly backLabel = computed(() => { const title = this.backTitle(); return title ? this.labels.backTo(title) : this.labels.back; });
   protected readonly scrolled = signal(false);
-  /** Téléphone, titre affiché au défilement : le contenu projeté de l'en-tête n'a plus de place, il est masqué jusqu'au retour en haut (`display: none` : ni clavier, ni lecteur d'écran), sauf la recherche et l'avatar sous un thème sans plaque (`shell.header-fade`). */
+  /** Téléphone, titre affiché au défilement : le contenu projeté de l'en-tête n'a plus de place, il est masqué jusqu'au retour en haut (`display: none` : ni clavier, ni lecteur d'écran), sauf les boutons d'icône, la recherche et l'avatar sous un thème sans plaque (`shell.header-fade`). */
   protected readonly titleReplacesContent = computed(() => this.phone() && this.scrolled() && this.nav.title() !== '');
 
   protected readonly navId = lcUniqueId('shell-nav');

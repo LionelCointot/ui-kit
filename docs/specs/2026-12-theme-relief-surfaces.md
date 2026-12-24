@@ -366,6 +366,7 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - Barre de page au téléphone : hauteur de l'en-tête, titre au milieu ; tiroir de droite à gauche, rangé à droite (§ 12).
 - `lc-stepper` à 360 px : il tient dans l'écran.
 - Couleurs forcées : contour des bascules enfoncées et de l'entonnoir ouvert (ADR 0017).
+- Chevrons tournés par `rotate` (§ 17) : 4 à 6 pixels de lissage.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
