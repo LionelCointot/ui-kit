@@ -3,15 +3,17 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcAvatarComponent, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
+import { LcBadgeComponent } from '@lionelcointot/ui-angular/feedback';
 import { LcFormFieldComponent, LcInputDirective } from '@lionelcointot/ui-angular/forms';
 import {
   LcAppShellComponent, LcCardComponent, LcPageAsideDirective, LcPageComponent, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective,
   LcShellSearchComponent,
 } from '@lionelcointot/ui-angular/layout';
-import { LcNavItemComponent, LcNavListComponent, type LcNavSubItem } from '@lionelcointot/ui-angular/navigation';
+import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcNavItemComponent, LcNavListComponent, type LcNavSubItem } from '@lionelcointot/ui-angular/navigation';
 
 // Support de `node tools/qa/shell-gap-browser.mjs` et des captures du cadre flottant (`shell.gap`, spec 2026-12-theme-relief-surfaces, § 7) : le thème est posé par le script.
-// Paramètres d'URL : `?collapsed` (menu replié), `?long` (menu plus haut que l'écran), `?detail` (barre de page et volet ; avec `title`, `subtitle`, `actions`, `field` : ce que porte la barre), `?rtl`.
+// Paramètres d'URL : `?collapsed` (menu replié), `?long` (menu plus haut que l'écran), `?detail` (barre de page et volet ; avec `title`, `subtitle`, `actions`, `field` : ce que porte la barre), `?rtl`,
+// `?profile` (l'avatar ouvre un menu ; `profile=disabled` : inactif), `?photo`, `?badges` (étiquettes dans l'en-tête).
 const params = new URLSearchParams(location.search);
 
 @Component({
@@ -73,10 +75,18 @@ const ROUTES: Routes = PATHS.map((path) => ({
 /** Cadre complet : en-tête (bouton de menu, bouton plat, bouton plein, recherche, avatar), menu à sous-rubriques, barre d'onglets, page longue. */
 @Component({
   selector: 'lc-qa-floating-frame',
-  imports: [LcAppShellComponent, LcAvatarComponent, LcButtonComponent, LcFormFieldComponent, LcIconComponent, LcInputDirective, LcNavItemComponent, LcNavListComponent, LcShellSearchComponent, RouterLink, RouterOutlet],
+  imports: [
+    LcAppShellComponent, LcAvatarComponent, LcBadgeComponent, LcButtonComponent, LcFormFieldComponent, LcIconComponent, LcInputDirective, LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcNavItemComponent, LcNavListComponent,
+    LcShellSearchComponent, RouterLink, RouterOutlet,
+  ],
   host: { '[attr.dir]': 'rtl ? "rtl" : null' },
   // Au téléphone, l'en-tête tient sur une ligne : bouton plat, loupe, avatar.
-  styles: `@media (max-width: 767.98px) { #qa-solid, strong { display: none; } }`,
+  styles: `
+    @media (max-width: 767.98px) { #qa-solid, strong { display: none; } }
+    #qa-profile {
+      padding: 0; border: 0; border-radius: var(--lc-sys-radius-full); background: none; font-family: inherit;
+      --lc-avatar-background: var(--lc-shell-header-accent); --lc-avatar-color: var(--lc-shell-header-on-accent);
+    }`,
   template: `
     <lc-app-shell navSticky [(navCollapsed)]="collapsed">
       <strong lcShellHeader lcShellBrand>Application</strong>
@@ -85,7 +95,12 @@ const ROUTES: Routes = PATHS.map((path) => ({
       <lc-shell-search lcShellHeader>
         <lc-form-field label="Rechercher" labelHidden><lc-icon lcPrefix name="search" /><input lcInput type="search" placeholder="Rechercher" /></lc-form-field>
       </lc-shell-search>
-      <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" style="margin-inline-start:auto" />
+      @if (badges) { <ng-container lcShellHeader><lc-badge status="error" size="small">Urgente</lc-badge><lc-badge size="small">Essai</lc-badge></ng-container> }
+      @if (profile) {
+        <button lcShellHeader type="button" id="qa-profile" aria-label="Élodie Martin" style="margin-inline-start:auto" [lcMenuTriggerFor]="profileMenu" [disabled]="profileDisabled"><lc-avatar name="Élodie Martin" [src]="photo" /></button>
+      } @else {
+        <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" style="margin-inline-start:auto" />
+      }
       <lc-nav-list lcShellNav subNav="flyout" [collapsed]="collapsed()">
         <a lcNavItem routerLink="/home" icon="house" primary>Accueil</a>
         <a lcNavItem routerLink="/projects" icon="list-checks" primary [subItems]="subItems">Projets</a>
@@ -95,12 +110,20 @@ const ROUTES: Routes = PATHS.map((path) => ({
         @for (n of more; track n) { <a lcNavItem routerLink="/files" [queryParams]="{ n }" icon="file-text">Dossier {{ n }}</a> }
       </lc-nav-list>
       <router-outlet />
-    </lc-app-shell>`,
+    </lc-app-shell>
+    <lc-menu #profileMenu ariaLabel="Profil"><button lcMenuItem icon="settings">Préférences</button><button lcMenuItem icon="x">Se déconnecter</button></lc-menu>`,
 })
 class QaFloatingFrameComponent {
   protected readonly collapsed = signal(params.has('collapsed'));
   protected readonly rtl = params.has('rtl');
-  protected readonly more = params.has('long') ? Array.from({ length: 20 }, (_, i) => i + 1) : [];
+  protected readonly badges = params.has('badges');
+  protected readonly profile = params.has('profile');
+  protected readonly profileDisabled = params.get('profile') === 'disabled';
+  /** Photo neutre, sans réseau : un dégradé clair. */
+  protected readonly photo = params.has('photo')
+    ? `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e7c9a9"/><circle cx="20" cy="16" r="8" fill="#8a5a3c"/><path d="M4 40c2-12 30-12 32 0" fill="#3f6f7f"/></svg>')}`
+    : undefined;
+  protected readonly more =params.has('long') ? Array.from({ length: 20 }, (_, i) => i + 1) : [];
   protected readonly subItems: readonly LcNavSubItem[] = [{ label: 'En cours', routerLink: '/projects/1' }, { label: 'Terminés', routerLink: '/projects/2' }];
 
   constructor() {

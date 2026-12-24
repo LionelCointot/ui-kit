@@ -377,8 +377,9 @@ lc-form-field [lcSuffix] {
  * `--_raised`, `--_raised-face` (sorti), `--_sunk`, `--_sunk-face` (creux), `--_ring` (anneau d'un état choisi, au-dessus du creux), `--_glow` (lumière), `--_press` (0 au repos, 1 appuyé
  * ou choisi), `--_press-duration` (posée pendant l'appui seulement : la remontée a la sienne) et `--_border-width` (bordure de la surface, que les couches recouvrent).
  * `lc-tokens` n'émet `--lc-sys-relief-layer` et `--lc-sys-relief-isolation` que pour un thème qui règle un `sys.relief.*` (hors `control-*`) : sans eux, aucune boîte et aucun contexte d'empilement.
+ * Avatar de l'en-tête : seul celui d'un bouton ou d'un lien actif porte des couches (§ 16) ; dans un `lcButton`, le bouton a déjà les siennes. `:where()` : la liste garde sa spécificité.
  */
-:where(.lc-button, .lc-choice-card__label, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked) {
+:where(.lc-button, .lc-choice-card__label, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked, :is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar) {
   --_raised: initial;
   --_raised-face: initial;
   --_sunk: initial;
@@ -396,8 +397,8 @@ lc-form-field [lcSuffix] {
   border-radius: inherit;
 }
 
-:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::before,
-:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked, :where(:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar))::before,
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked, :where(:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar))::after {
   content: var(--lc-sys-relief-layer, none);
   position: absolute;
   inset: calc(var(--_border-width, 0px) * -1);
@@ -408,13 +409,13 @@ lc-form-field [lcSuffix] {
   transition: opacity var(--_press-duration, var(--lc-press-out-duration)) var(--lc-press-easing);
 }
 
-:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::before {
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked, :where(:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar))::before {
   opacity: calc(1 - var(--_press));
   background: var(--_raised-face, none);
   box-shadow: var(--_raised, none);
 }
 
-:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked, :where(:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar))::after {
   opacity: var(--_press);
   background: var(--_sunk-face, none);
   box-shadow: var(--_ring, 0 0 transparent), var(--_glow, 0 0 transparent), var(--_sunk, 0 0 transparent);
@@ -426,8 +427,8 @@ lc-form-field [lcSuffix] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::before,
-  :is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {
+  :is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked, :where(:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar))::before,
+  :is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked, :where(:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar))::after {
     transition: none;
   }
 }
@@ -1680,6 +1681,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     --_page-input-placeholder: var(--lc-input-placeholder-color);
     --_page-input-shadow: var(--lc-input-shadow);
     --_page-relief-pressed: var(--lc-sys-relief-pressed);
+    --_page-badge-shadow: var(--lc-badge-shadow);
     --_page-relief-raised: var(--lc-sys-relief-raised);
     --_page-relief-face: var(--lc-sys-relief-face);
     --_page-relief-solid-raised: var(--lc-sys-relief-solid-raised);
@@ -1689,6 +1691,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
      * `--lc-shell-header-relief-*` donne un relief adapté à ce fond. Ombre transparente et non valeur invalide : celle-ci rendrait la main à la page.
      */
     --_t-relief-pressed: var(--lc-shell-header-relief-pressed, 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)));
+    --_t-badge-shadow: var(--lc-badge-solid-shadow), 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0));
     --_t-relief-raised: var(--lc-shell-header-relief-raised, 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)));
     --_t-relief-face: var(--lc-shell-header-relief-face, linear-gradient(color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)), transparent));
 
@@ -1758,6 +1761,11 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     /* Surfaces pleines (`solid-*`) : seule la sortie jette une lumière autour d'elle, elle prend donc celle de l'en-tête ; la face et le creux restent dans le bouton. */
     --lc-sys-relief-solid-raised: var(--_t-relief-raised, var(--_page-relief-solid-raised));
   }
+
+  /* Étiquettes neutres ou à contour : leur fond est celui de l'en-tête, elles prennent donc le creux des surfaces pleines ; les teintées gardent leur fond pâle et leur creux. */
+  :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) :where(.lc-badge--neutral, .lc-badge--status-neutral, .lc-badge--outline) {
+    --lc-badge-shadow: var(--_t-badge-shadow, var(--_page-badge-shadow));
+  }
 }
 /* lc-scope:end */
 
@@ -1769,6 +1777,43 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   --_raised: var(--lc-shell-header-relief-raised);
   --_raised-face: var(--lc-shell-header-relief-face);
   --_sunk: var(--lc-shell-header-relief-pressed);
+}
+
+/*
+ * Avatar qui ouvre le profil, dans un simple bouton ou un lien de l'en-tête : il sort et s'enfonce comme ses voisins (en-tête sans couleur : relief de la page). Sa face est le voile
+ * des surfaces pleines, posé sur sa propre couleur. L'avatar rognait sa photo : le thème lève ce rognage (`layer-overflow`), sinon l'ombre serait coupée, et la photo prend l'arrondi.
+ */
+:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']) .lc-avatar {
+  --_raised: var(--lc-shell-header-relief-raised, var(--lc-sys-relief-raised));
+  --_raised-face: var(--lc-sys-relief-solid-face, var(--lc-shell-header-relief-face));
+  --_sunk: var(--lc-shell-header-relief-pressed, var(--lc-sys-relief-pressed));
+  --_sunk-face: var(--lc-sys-relief-solid-pressed-face);
+  position: relative;
+  overflow: var(--lc-sys-relief-layer-overflow, hidden);
+}
+
+:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']):active .lc-avatar {
+  --_press: 1;
+  --_press-duration: var(--lc-press-in-duration);
+}
+
+/* L'anneau de focus, dessiné par le bouton, passe devant l'ombre de l'avatar. */
+:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button, a):not(.lc-button):focus-visible {
+  isolation: isolate;
+}
+
+:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button, a):not(.lc-button):focus-visible .lc-avatar {
+  z-index: -1;
+}
+
+/* Photo : elle couvre le fond de l'avatar, le creux passe donc par-dessus, sans voile. */
+:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button, a) .lc-avatar__image {
+  border-radius: inherit;
+}
+
+:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button, a) .lc-avatar:has(> .lc-avatar__image)::after {
+  z-index: 0;
+  background: none;
 }
 
 /*
