@@ -270,3 +270,22 @@ test('CA-27 : le trait seul dessine la case à plat, sans creux ni le reste du r
   assert.doesNotMatch(css, /--lc-control-hollow|--lc-color-line|--lc-nav-item-indicator-shadow|--lc-sys-relief-raised/);
   assert.doesNotMatch(renderThemeCss(theme({ 'relief.raised': SHADOW, 'relief.pressed': SHADOW })), /--lc-control-/);
 });
+
+test('CA-39 : une étiquette creusée arrête son fond au bord intérieur ; ombre portée ou aucune : rien de plus ; à plat, tout revient', () => {
+  const HOLLOW = 'inset 1px 1px 3px rgba(60, 50, 24, 0.34), inset -1px -1px 2px rgba(255, 255, 255, 0.75)';
+  const sheet = css({ 'relief.pressed': SHADOW, 'badge.shadow': HOLLOW });
+  const at = sheet.indexOf('@media (prefers-contrast: more), (forced-colors: active), print');
+  assert.match(sheet.slice(0, at), /--lc-badge-background-clip: padding-box;/);
+  for (const name of ['badge-shadow', 'badge-background-clip', 'badge-solid-shadow']) assert.ok(sheet.slice(at).includes(`--lc-${name}: initial;`), name);
+  for (const overrides of [{ 'relief.pressed': SHADOW }, { 'badge.shadow': '2px 2px 5px rgba(0, 0, 0, 0.3)' }]) assert.doesNotMatch(css(overrides), /badge-(background-clip|solid-shadow)/);
+  // Sur une couleur pleine, l'arête claire d'un creux de page ferait un halo : le creux des petits contrôles pleins, s'il est réglé.
+  assert.doesNotMatch(sheet.slice(0, at), /badge-solid-shadow/);
+  assert.match(css({ 'badge.shadow': HOLLOW, 'relief.pressed': SHADOW, 'relief.control-solid-pressed': SHADOW }), /--lc-badge-solid-shadow: var\(--lc-sys-relief-control-solid-pressed\);/);
+});
+
+test('CA-39 : les thèmes d’exemple creusent un peu les étiquettes ; le thème verre n’y touche pas', async () => {
+  const read = async (file) => JSON.parse(await readFile(new URL(`../test-fixtures/${file}.tokens.json`, import.meta.url), 'utf8')).badge?.shadow?.$value;
+  assert.equal(await read('relief-clair'), 'inset 1px 1px 3px rgba(60, 50, 24, 0.34), inset -1px -1px 2px rgba(255, 255, 255, 0.75)');
+  assert.equal(await read('relief-sombre'), 'inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 2px rgba(255, 255, 255, 0.1)');
+  for (const file of ['verre-clair', 'verre-sombre']) assert.equal(await read(file), undefined);
+});
