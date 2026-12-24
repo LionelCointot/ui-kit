@@ -369,8 +369,8 @@
   .lc-shell__page-bar {
     display: grid;
     grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
-    /* Dans une plaque, la barre a la hauteur de l'en-tête : pas d'espace entre le titre et la ligne vide du sous-titre. */
-    row-gap: max(0px, calc(var(--lc-sys-space-default) - var(--_far)));
+    /* La barre a la hauteur de l'en-tête : le titre et le sous-titre y tiennent serrés. */
+    row-gap: 0;
   }
 
   .lc-shell__bar-back {

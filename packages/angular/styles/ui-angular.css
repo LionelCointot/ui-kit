@@ -411,7 +411,13 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
   /* Barre de page (`lcPageHeader`) : placement dans la grille de la barre de lc-app-shell (titre au centre, sous-titre dessous, actions à droite). */
   .lc-shell__page-bar .lc-page-header__title {
     grid-column: 2;
+    grid-row: 1 / span 2; /* seul : au milieu de la barre */
+  }
+
+  /* Suivi d'un sous-titre : première ligne, serrée pour que les deux tiennent dans la hauteur de l'en-tête. */
+  .lc-shell__page-bar:has(.lc-page-header__subtitle) .lc-page-header__title {
     grid-row: 1;
+    line-height: var(--lc-sys-font-line-height-tight);
   }
 
   .lc-shell__page-bar .lc-page-header__subtitle {

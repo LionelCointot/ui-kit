@@ -13,13 +13,13 @@ import { launch } from './launch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const work = await mkdtemp(path.join(os.tmpdir(), 'lc-shell-gap-'));
-const sheet = async (mode) => {
-  const out = path.join(work, `${mode}.css`);
-  execFileSync('node', ['packages/tokens/bin/lc-tokens.mjs', 'build', '--theme', `packages/tokens/test-fixtures/relief-${mode}.tokens.json`, '--name', 'relief', '--out', out, '--extends', mode === 'sombre' ? 'dark' : 'default'], { cwd: root, stdio: 'pipe' });
+const sheet = async (mode, family = 'relief') => {
+  const out = path.join(work, `${family}-${mode}.css`);
+  execFileSync('node', ['packages/tokens/bin/lc-tokens.mjs', 'build', '--theme', `packages/tokens/test-fixtures/${family}-${mode}.tokens.json`, '--name', 'relief', '--out', out, '--extends', mode === 'sombre' ? 'dark' : 'default'], { cwd: root, stdio: 'pipe' });
   const css = await readFile(out, 'utf8');
   return process.env.SANS ? css.replace(new RegExp(`^\\s*${process.env.SANS}:.*$`, 'gm'), '') : css;
 };
-const THEMES = { clair: await sheet('clair'), sombre: await sheet('sombre') };
+const THEMES = { clair: await sheet('clair'), sombre: await sheet('sombre'), verre: await sheet('clair', 'verre') };
 await rm(work, { recursive: true });
 
 const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
@@ -30,9 +30,9 @@ const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(
 const same = (a, b) => { const [x, y] = [a, b].map((c) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => (c.startsWith('color(') ? v * 255 : +v))); return x.length === 3 && x.every((v, i) => Math.abs(v - y[i]) <= 1); };
 const near = (a, b, t = 0.6) => Math.abs(a - b) <= t;
 
-async function open({ mode = 'clair', css = THEMES[mode], width = 1440, height = 900, query = '', reducedMotion = 'reduce', ...context } = {}) {
+async function open({ mode = 'clair', theme = mode === 'sombre' ? 'dark' : 'default', css = THEMES[mode], width = 1440, height = 900, query = '', reducedMotion = 'reduce', ...context } = {}) {
   const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion, ...context })).newPage();
-  await page.goto(`${server.base}/iframe.html?id=qa-navigation-floating-frame--frame&viewMode=story&globals=theme:${mode === 'sombre' ? 'dark' : 'default'}&${query}`);
+  await page.goto(`${server.base}/iframe.html?id=qa-navigation-floating-frame--frame&viewMode=story&globals=theme:${theme}&${query}`);
   await page.waitForSelector('#storybook-root h1', { timeout: 20000 });
   if (css) { await page.addStyleTag({ content: css }); await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'relief')); }
   await calm(page, 300);
@@ -233,6 +233,35 @@ await run('droite à gauche', async () => {
   const phone = await open({ query: 'rtl', width: 390, height: 844 });
   const d = await phone.evaluate(() => box('.lc-shell__nav'));
   check(d.x >= 390, 'droite à gauche : tiroir rangé hors du bord droit', d);
+});
+
+// La barre de page remplace l'en-tête au téléphone : même hauteur, titre (et sous-titre) au milieu, dans tous les thèmes ; elle ne grandit que de ce que demande son texte (deux lignes, texte agrandi).
+const BAR_THEMES = { défaut: { css: '' }, sombre: { css: '', theme: 'dark' }, verre: { css: THEMES.verre }, 'relief clair': {}, 'relief sombre': { mode: 'sombre' } };
+for (const [name, options] of Object.entries(BAR_THEMES)) await run(`barre de page ${name}`, async () => {
+  const phone = { ...options, width: 390, height: 844 };
+  const header = await (await open(phone)).evaluate(() => box('.lc-shell__header').h);
+  const long = 'title=Rapport de la semaine passée';
+  for (const [label, query, wraps] of [['titre seul', 'detail'], ['sous-titre', 'detail&subtitle'], ['actions', 'detail&actions'], ['sous-titre et actions', 'detail&subtitle&actions'], ['titre trop long', `detail&subtitle&actions&${long}`],
+    ['titre sur deux lignes', `detail&actions&${long}`, true], ['deux lignes et sous-titre', `detail&subtitle&actions&${long}`, true], ['droite à gauche', 'detail&subtitle&actions&rtl']]) {
+    const page = await open({ ...phone, query });
+    if (wraps) await page.addStyleTag({ content: '.lc-page-header__title, .lc-page-header__title * { white-space: normal !important; }' });
+    for (const text of ['100%', '125%', '200%']) {
+      await page.evaluate((v) => { document.documentElement.style.fontSize = v; }, text);
+      await calm(page, 200);
+      const r = await page.evaluate(() => {
+        const bar = box('.lc-shell__page-bar'), style = getComputedStyle(document.querySelector('.lc-shell__page-bar')), title = box('h1.lc-page-header__title');
+        const at = (s) => (document.querySelector(s) ? box(s) : null);
+        const subtitle = at('.lc-page-header__subtitle'), back = at('.lc-shell__bar-back'), actions = at('.lc-page-header__actions'), last = subtitle ?? title;
+        const top = bar.y + parseFloat(style.paddingTop), bottom = bar.b - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth);
+        const apart = (a, b) => !a || !b || a.r <= b.x + 0.5 || b.r <= a.x + 0.5;
+        return { bar: bar.h, wanted: Math.max(parseFloat(style.minHeight), last.b - title.y + bar.h - (bottom - top)), middle: (top + bottom) / 2, text: (title.y + last.b) / 2, across: [title.cx, subtitle?.cx ?? title.cx, bar.cx], inside: title.y >= top - 0.5 && last.b <= bottom + 0.5, stacked: !subtitle || (subtitle.y >= title.b - 0.5 && subtitle.y <= title.b + 2),
+          sides: [back, actions].every((e) => !e || Math.abs(e.cy - (top + bottom) / 2) <= 0.6), apart: apart(back, title) && apart(actions, title) && apart(back, subtitle) && apart(actions, subtitle), over: document.querySelector('.lc-shell__page-bar').scrollWidth - document.querySelector('.lc-shell__page-bar').clientWidth };
+      });
+      check((wraps || text !== '100%' ? near(r.bar, r.wanted) : near(r.bar, header)) && (!wraps || r.bar > header) && near(r.text, r.middle, 1) && near(r.across[0], r.across[2]) && near(r.across[1], r.across[2]) && r.inside && r.stacked && r.sides && r.apart && r.over <= 0,
+        `[${name}] téléphone, ${label}, texte à ${text} : ${wraps || text !== '100%' ? 'barre à la hauteur de son texte' : 'barre de la hauteur de l\'en-tête'}, titre au milieu`, { header, ...r });
+    }
+    await page.close();
+  }
 });
 
 await run('en-tête sans couleur', async () => {

@@ -1340,6 +1340,7 @@
    "[${…}] rubrique choisie : barre d'accent droite, centrée, sur un fond teinté",
    "[${…}] rubrique choisie : creux entier, posé sur la zone visible du fond glissant",
    "[${…}] survol : le bouton garde sa face et son relief",
+   "[${…}] téléphone, ${…}, texte à ${…} : ${wraps || text !== '100%' ? 'barre à la hauteur de son texte' : 'barre de la hauteur de l'en-tête'}, titre au milieu",
    "sans réglage, ${…} px : en-tête de 61 px, filets, ni bande, ni plaque, ni marge de défilement, ni relief"
   ]
  },
