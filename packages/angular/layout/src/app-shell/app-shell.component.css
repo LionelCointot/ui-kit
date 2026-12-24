@@ -351,9 +351,14 @@
     flex-basis: 0;
   }
 
-  /* Titre affiché au défilement : le contenu projeté n'a plus de place, il cède. En-tête sans plaque : la recherche et l'avatar restent (`ui-angular.css` retire les autres éléments). */
+  /* Titre affiché au défilement : le contenu projeté n'a plus de place, il cède. En-tête sans plaque : les boutons d'icône, la recherche et l'avatar restent (`ui-angular.css` retire les autres éléments),
+     à la fin de la barre et à leur largeur ; le titre se tronque. */
   .lc-shell__header-content--hidden {
     display: var(--_float-flex, none);
+    flex: none;
+    /* Sur une ligne même le temps d'une image : un en-tête plus haut décalerait la page. */
+    flex-wrap: nowrap;
+    margin-inline-start: auto;
   }
 
   .lc-shell__back-text {

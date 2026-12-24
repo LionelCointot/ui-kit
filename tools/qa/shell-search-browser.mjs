@@ -150,6 +150,26 @@ for (const [name, base_] of [['relief-clair', 'default'], ['relief-sombre', 'dar
     check((await page.evaluate((s) => box(s).x, toggle)) === 24 && !(await shown(page, '.lc-shell__title')) && await page.evaluate(() => document.activeElement?.tagName === 'INPUT'), t('CA-55 page défilée : la recherche s\'ouvre et passe sur le titre'), JSON.stringify(await page.evaluate((s) => ({ x: box(s).x, title: style('.lc-shell__title', 'opacity'), focus: document.activeElement?.tagName, y: scrollY }), toggle)));
     await context.close();
   }
+  // Bouton d'icône de l'application (une cloche et son compteur) : il reste à sa place au défilement, le titre se tronque.
+  // De droite à gauche, le tiroir fermé fait déborder la page de 1 px (dans tous les thèmes, avant ce changement) : tolérance d'un pixel.
+  for (const [width, query] of [[320, 'bell'], [390, 'bell'], [320, 'bell&heading=Un+titre+de+page+bien+trop+long+pour+la+barre'], [390, 'bell&rtl']]) {
+    const { context, page } = await frame(width, query);
+    const read = () => page.evaluate((s) => ({ bell: box('#qa-bell'), toggle: box(s), avatar: box('#qa-profile'), title: box('.lc-shell__title'), cut: ((e) => e.scrollWidth > e.clientWidth)(document.querySelector('.lc-shell__title')), wide: document.documentElement.scrollWidth }), toggle);
+    const same = (a, b) => a.toggle.x - a.bell.r < 16 && a.toggle.y === 16 && ['bell', 'toggle', 'avatar'].every((k) => Math.abs(a[k].x - b[k].x) < 0.5 && Math.abs(a[k].y - b[k].y) < 0.5 && Math.abs(a[k].w - b[k].w) < 0.5);
+    const rest = await read();
+    await page.evaluate(() => scrollTo(0, 400)); await settle(page);
+    const down = await read(), rtl = query.includes('rtl'), slack = rtl ? 1.5 : 0.5, u = (label) => t(`CA-55 ${width} px, ${query} : ${label}`);
+    check(same(rest, down) && await shown(page, '#qa-bell') && await shown(page, toggle) && await shown(page, '#qa-profile') && !(await shown(page, '#qa-flat')), u('défilé, cloche, loupe et avatar gardent leur place, le bouton de texte cède'), JSON.stringify({ rest, down }));
+    check(await shown(page, '.lc-shell__title') && (rtl ? down.title.x >= down.bell.r : down.title.r <= down.bell.x) && down.title.w >= 48 && down.cut === query.includes('heading') && down.wide <= width + slack, u('le titre tient avant les boutons, tronqué s\'il le faut'), JSON.stringify(down));
+    // `click()` du navigateur : celui de Playwright fait défiler la page pour amener la cible, ce que ces contrôles mesurent.
+    const press = async (s) => { await page.evaluate((q) => document.querySelector(q).click(), s); await settle(page); };
+    await press(toggle);
+    const open_ = await read();
+    check(!(await shown(page, '#qa-bell')) && !(await shown(page, '.lc-shell__title')) && await shown(page, '#qa-profile') && Math.abs(open_.avatar.x - rest.avatar.x) < slack && Math.abs(rtl ? open_.toggle.r - (width - 24) : open_.toggle.x - 24) < slack, u('recherche ouverte : elle couvre le titre et la cloche, l\'avatar reste'), JSON.stringify(open_));
+    await press('.lc-shell-search__cancel');
+    check(await page.evaluate(() => scrollY) === 400 && same(rest, await read()) && await shown(page, '#qa-bell') && await shown(page, '.lc-shell__title'), u('refermée, tout revient et la page n\'a pas bougé'), JSON.stringify([await read(), await page.evaluate(() => ({ y: scrollY, hidden: document.querySelector('.lc-shell__header-content').className, bell: [style('#qa-bell', 'visibility'), style('#qa-bell', 'opacity')], title: style('.lc-shell__title', 'opacity') }))]));
+    await context.close();
+  }
   {
     const { context, page } = await frame(390, 'rtl');
     await page.tap(toggle); await settle(page);

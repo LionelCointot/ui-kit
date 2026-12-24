@@ -1515,6 +1515,10 @@
    "<expr> t('CA-55 page défilée : titre au début, loupe et avatar à leur place')",
    "<expr> t('CA-56 barre haute de page : sans plaque, titre au centre, retour en pastille sortie')",
    "<expr> t(`CA-51 ${label} : bord visible sans ombre`)",
+   "<expr> u('défilé, cloche, loupe et avatar gardent leur place, le bouton de texte cède')",
+   "<expr> u('le titre tient avant les boutons, tronqué s\\'il le faut')",
+   "<expr> u('recherche ouverte : elle couvre le titre et la cloche, l\\'avatar reste')",
+   "<expr> u('refermée, tout revient et la page n\\'a pas bougé')",
    "CA-53 focus dans l'appui (${…})",
    "CA-53 refermé, le champ est de nouveau hors du clavier (${…})"
   ]

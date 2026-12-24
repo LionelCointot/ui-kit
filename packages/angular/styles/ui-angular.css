@@ -671,8 +671,14 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     --_slide: var(--lc-shell-header-floating) var(--lc-sys-space-default);
   }
 
-  .lc-shell__header-content--hidden > :not(.lc-shell-search, .lc-avatar, :has(.lc-avatar)) {
+  /* Titre affiché au défilement : les boutons d'icône (`iconOnly`) sont des actions, ils restent aussi ; ce qui porte du texte cède au titre. */
+  .lc-shell__header-content--hidden > :not(.lc-shell-search, .lc-avatar, :has(.lc-avatar), .lc-button--icon-only) {
     display: none;
+  }
+
+  /* Après un bouton d'icône, la loupe reste contre lui : la place libre va avant lui, pas entre les deux. */
+  .lc-shell__header-content > .lc-button--icon-only ~ .lc-shell-search {
+    flex-grow: 0;
   }
 
   /* Le champ est transparent, posé sur la loupe élargie : elle porte le fond, le creux et l'icône, il ne garde que le texte et l'anneau de focus. */
