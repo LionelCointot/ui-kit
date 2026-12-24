@@ -1,7 +1,7 @@
 // Thème en relief (docs/specs/2026-12-theme-relief-surfaces.md) : ce que les feuilles des composants doivent garder sous relief.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const css = (file) => readFileSync(new URL(`../../packages/angular/${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
 const BUTTON = css('src/lib/button/button.component.css');
@@ -46,7 +46,7 @@ test('CA-9 : un bouton désactivé ou plat ne reçoit ni sortie ni face', () => 
     }
   }
   assert.match(rule(css('forms/src/switch/switch.component.css'), ':host(:disabled) .lc-switch__thumb'), /box-shadow: none/);
-  assert.match(rule(GLOBAL, '.lc-select:where(:disabled)'), /box-shadow: none/);
+  assert.match(rule(GLOBAL, '.lc-select:where(:active, :disabled)'), /box-shadow: var\(--lc-sys-relief-pressed, none\)/, 'liste déroulante désactivée : creuse, jamais sortie');
 });
 
 test('le sillon de ligne n’entre pas dans les cartes de `lc-table`, qui suivent le conteneur', () => {
@@ -76,7 +76,7 @@ test('en-tête coloré : ses champs ne prennent pas l’enfoncement de la page, 
   assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed: var\(--_t-relief-pressed, var\(--_page-relief-pressed\)\)/);
 });
 
-test('un champ en erreur garde son creux derrière l’anneau (liste déroulante : sa sortie, enfoncée à l’appui, à plat désactivée)', () => {
+test('un champ en erreur garde son creux derrière l’anneau (liste déroulante : `select.shadow` au repos, enfoncée à l’appui et désactivée)', () => {
   const RING = 'inset 0 0 0 var(--lc-sys-border-width-thin) ';
   const frame = `box-shadow: ${RING}var(--_border), ${PRESSED};`;
   assert.ok(rule(css('forms/src/shared/field-frame.css'), ':host(.lc-field--invalid) {').includes(frame), 'cadre commun : nombre, montant, date, mot de passe');
@@ -84,9 +84,8 @@ test('un champ en erreur garde son creux derrière l’anneau (liste déroulante
   assert.ok(rule(GLOBAL, '.lc-input.lc-input--invalid').includes(`--lc-sys-color-error)), ${PRESSED};`), 'lcInput, zone de texte comprise');
   assert.match(rule(css('forms/src/message-composer/message-composer.component.css'), '.lc-message-composer__box--invalid'), /--lc-sys-color-error\)\), var\(--lc-message-composer-shadow, 0 0 transparent\)/);
   const select = '.lc-select.lc-select--invalid';
-  assert.match(rule(GLOBAL, `${select} {`), /box-shadow: var\(--_ring\), var\(--lc-sys-relief-raised, 0 0 transparent\);/);
-  assert.ok(rule(GLOBAL, `${select}:active`).includes(`var(--_ring), ${PRESSED}`));
-  assert.match(rule(GLOBAL, `${select}:disabled`), /box-shadow: var\(--_ring\);/);
+  assert.ok(rule(GLOBAL, `${select} {`).includes('box-shadow: var(--_ring), var(--lc-select-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));'));
+  assert.ok(rule(GLOBAL, `${select}:is(:active, :disabled)`).includes(`var(--_ring), ${PRESSED}`));
 });
 
 test('cartes de `lc-data-table` : le cadre s’efface sur téléphone seulement, sans rogner leur ombre ni changer sans jeton', () => {
@@ -138,4 +137,47 @@ test('CA-12 : la bordure retirée du bouton plein est rendue en marge intérieur
 test('les petites marques pleines restent plates', () => {
   for (const file of ['navigation/src/stepper/stepper.component.css', 'forms/src/switch/switch.component.css', 'feedback/src/badge/badge.component.css', 'data/src/data-table/data-table.component.css']) assert.ok(!css(file).includes('--lc-sys-relief-solid-'), file);
   assert.doesNotMatch(rule(GLOBAL, ".lc-calendar__day[aria-selected='true']::before"), /relief/);
+});
+
+// Bords par rôle. Les jetons de bord que le kit déclare toujours reçoivent le rôle du thème (EDGE_REPORT de theme/material.js) ; les autres composants le lisent.
+const EDGES = [
+  ['raised-edge', 'data/src/data-table/data-table.component.css', '.lc-data-table__chip {'],
+  ['raised-edge', 'forms/src/date-input/date-range-input.component.css', '.lc-date-range-input__button {'],
+  ['raised-edge', 'forms/src/choice-card/choice-card.component.css', '.lc-choice-card__label:where(:not(:has(:disabled))) {'],
+  ['raised-edge', 'src/lib/button/button.component.css', '.lc-button--outline.lc-button--neutral) {', '--_raised-edge'],
+  ['pressed-edge', 'forms/src/switch/switch.component.css', '.lc-switch__track {'],
+  ['pressed-edge', 'forms/src/file-upload/file-upload.component.css', '.lc-file-upload__zone { padding'],
+];
+
+test('bords : chaque composant lit le bord de son rôle, avec son trait actuel pour repli', () => {
+  for (const [role, file, selector, variable = `--lc-sys-relief-${role}`] of EDGES) {
+    const body = rule(css(file), selector);
+    assert.ok(body.includes(`var(${variable}, var(--lc-sys-color-border-strong))`) || body.includes(`var(${variable}, var(--lc-input-border, var(--lc-sys-color-border-strong)))`), `${file} : ${selector}`);
+  }
+  for (const color of ['primary', 'secondary', 'success', 'warning', 'error', 'highlight', 'neutral']) assert.match(rule(BUTTON, `.lc-button--outline.lc-button--${color}) {`), /--_border: var\([^,]+, var\(--_raised-edge, /, color);
+  assert.match(rule(BUTTON, ':host(:where(.lc-button--outline:not(.lc-button--pressed):not(:disabled):not([aria-disabled=\'true\']))) { --_raised-edge'), /var\(--lc-sys-relief-raised-edge\)/, 'ni choisi ni désactivé');
+});
+
+test('bords : ce qui sort ne garde pas de trait gris écrit en dur', () => {
+  const files = readdirSync(new URL('../../packages/angular/', import.meta.url), { recursive: true }).filter((file) => file.endsWith('.css') && !/node_modules|dist/.test(file));
+  let seen = 0;
+  for (const file of files) {
+    for (const [, selector, body] of css(file).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!body.includes('var(--lc-sys-relief-raised')) continue;
+      seen++;
+      const border = body.match(/(?:^|[ ;])(?:border|border-color|--_border): ([^;]+)/)?.[1];
+      if (border?.includes('--lc-sys-color-border')) assert.match(border, /relief-raised-edge/, `${file} : ${selector.trim()}`);
+    }
+  }
+  assert.ok(seen >= 8, `${seen} surfaces sorties lues`);
+});
+
+test('ce qui flotte lit le trait des couches et une ombre à lui', () => {
+  const EDGE = 'var(--lc-sys-material-layer-edge-border, ';
+  for (const [sheet, selector] of [[GLOBAL, '.lc-combobox-panel {'], [GLOBAL, '.lc-menu-panel {'], [GLOBAL, '.lc-calendar {'], [css('feedback/src/toast/toast-outlet.component.css'), '.lc-toast {'], [css('overlay/src/toggletip/toggletip.component.css'), '.lc-toggletip {'], [css('overlay/src/sheet/sheet.component.css'), '.lc-sheet__dialog {'], [css('overlay/src/dialog/dialog.component.css'), ':host {']]) {
+    assert.ok(rule(sheet, selector).includes(EDGE), selector);
+    assert.doesNotMatch(rule(sheet, selector), /relief-raised/, selector);
+  }
+  assert.match(rule(css('overlay/src/toggletip/toggletip.component.css'), '.lc-toggletip__box {'), /box-shadow: var\(--lc-toggletip-shadow, var\(--lc-sys-shadow-2\)\)/);
+  assert.match(css('overlay/src/sheet/sheet.component.css'), /box-shadow: var\(--lc-sheet-shadow, var\(--lc-sys-shadow-3\)\)/);
 });
