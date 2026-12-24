@@ -91,3 +91,7 @@ Une seule échelle (spec `docs/specs/2026-12-grille-d-espacement.md`) : `--lc-sy
 - **`prefers-reduced-transparency`** est absent de Firefox et de Safari : le verre y reste, le contrôle de contraste garantit la lecture, et `prefers-contrast: more` couvre macOS et iOS.
 - **Surcharges locales** : une variable de composant ou de `sys` redéfinie par une application sous un parent n'est ni contrôlée ni repliée ; dans un thème qui règle une teinte, redéfinir les couleurs `sys` ne change plus les surfaces de cette famille.
 - **Mouvement** : flou, teintes et décor ne sont jamais animés. Coût du flou sur téléphone ancien non mesuré. Langue : français seulement, l'écriture de droite à gauche n'est pas testée.
+
+## Relief (ADR 0017)
+
+Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove` et quelques jetons de composant (`badge.shadow`, `data-table.card-*`, `segmented-control.*`, `combobox.option-active-ring`). Absents, rien ne change ; `none` est refusé. Exemples : `test-fixtures/relief-*.tokens.json`.

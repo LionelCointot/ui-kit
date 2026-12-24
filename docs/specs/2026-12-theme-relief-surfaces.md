@@ -1,9 +1,9 @@
 # Spec : thème « relief » (surfaces sorties et enfoncées)
 
-- **Statut** : Brouillon, à valider avant de coder
-- **Auteur** : `frontend-developer` (conception seule)
+- **Statut** : Réalisée sur `feat/relief-surfaces`, corrigée après relecture d'architecture ; aspect (pastilles, segment) à choisir sur captures
+- **Auteur** : `frontend-developer`
 - **Date** : 2026-12-24
-- **ADR liés** : 0015 (effets et décor) ; 0017 à écrire (jetons `sys.relief.*`)
+- **ADR liés** : 0015 (effets et décor) ; 0017 (jetons de relief)
 - Sans rapport avec `2026-12-relief.md` (ombres du thème par défaut).
 
 ## 0. Fiche de cadrage
@@ -28,21 +28,29 @@ Un jeton absent ne change rien : les jetons nouveaux sont `emitWhenSet`, et chaq
 | `sys.relief.pressed-tint` | gradient | teinte uniforme pendant l'appui d'une carte ou d'une ligne | image actuelle (`material.content.layers` ou `none`) |
 | `sys.relief.groove` | color | lèvre claire du sillon, sous un filet de ligne (`inset 0 1px 0`) | `transparent` |
 
-La valeur `none` est refusée pour ces cinq jetons : dans une liste d'ombres elle invaliderait toute la déclaration.
+La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres elle invaliderait toute la déclaration (`groove` est une couleur).
 
 ### 2.2 Nouveaux : composant
 
 | Jeton | Défaut | Rôle |
 |---|---|---|
+| `badge.shadow` | `none` | pastilles en relief ; ne pas le régler les laisse à plat |
+| `segmented-control.selected-outline` | `transparent` | contour de 1 px du segment choisi |
+| `data-table.card-shadow` | `none` | ombre des lignes en cartes |
+| `data-table.card-line-color` | `color.border` | filet entre cartes (transparent sous relief) |
 | `data-table.card-gap` | `0px` | écart et retrait des lignes en cartes (sous 768 px) |
 | `data-table.card-radius` | `0px` | coins de ces cartes |
 | `combobox.option-active-ring` | `transparent` | anneau de 2 px de l'option active |
 
 ### 2.3 Existants, à rendre réglables par un thème
 
-Les ajouter à `THEME_COMPONENT_TOKENS` : `table.shadow`, `table.line-color`, `table.header-background`, `segmented-control.pill-shadow`, `segmented-control.pill-bg`, `segmented-control.pill-fg`, `nav-item.indicator-shadow`, `calendar.shadow`.
+Ajoutés à `THEME_COMPONENT_TOKENS` avec ceux du § 2.2 : `table.shadow`, `table.header-background`, `segmented-control.pill-shadow`, `segmented-control.pill-bg`, `segmented-control.pill-fg`, `nav-item.indicator-shadow`.
 
-Suffisent déjà : `sys.shadow.1` et `.2` (cartes, tuiles, cartes de `lc-table` sur téléphone), `sys.shadow.3` (menus), `sys.material.action.fill-image` (face du bouton principal plein), `message-composer.shadow`, les couleurs `sys.color.*`, les rayons.
+`pill-shadow` est lu par un `drop-shadow` : une seule ombre externe, `inset`, étalement et liste refusés. `pill-fg` colore le texte sur la pastille seulement ; le survol d'un segment non choisi lit `color.on-surface`.
+
+Les filets de ligne des tableaux lisent `color.border` : le thème le règle (`table.line-color` ne colore que le cadre).
+
+Suffisent déjà : `sys.shadow.1` et `.2`, `sys.shadow.3` (menus, calendriers), `sys.material.action.fill-image` (face du bouton principal plein), `message-composer.shadow`, les couleurs `sys.color.*`, les rayons.
 
 ## 3. Chaque règle de l'essai
 
@@ -55,14 +63,14 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 9, 10, 27, 28 | variables privées `--r-*` | remplacées par les jetons du § 2 ; `--r-up-strong`, `--r-in-strong`, `--r-chip`, `--r-well`, `--r-key`, `--r-edge`, `--r-tint` abandonnées (un seul couple sorti / enfoncé) |
 | 9 | `nav-item.indicator-shadow`, `table.shadow` | existants (§ 2.3) |
 | 11 | transition d'ombre des boutons | abandonnée : repeint à chaque image ; l'appui a déjà teinte et échelle |
-| 12 | bouton contour : face et sortie | `face` + `raised` ; la face est reposée au survol (le raccourci `background` l'efface) |
+| 12 | bouton contour : face et sortie | `face` + `raised` ; la face est reposée au survol (le raccourci `background` l'efface) ; rien sur un bouton plat ou désactivé |
 | 13 | bouton plein : face et sortie | `raised` ; face du principal par `material.action.fill-image` ; autres couleurs sans face (abandonnée : un jeton de plus pour un détail) |
 | 14, 15 | bouton appuyé ou bascule enfoncée | `pressed`, ajouté APRÈS l'anneau de 2 px de la bascule (l'essai le supprimait) |
 | 16 | `lcInput`, cadres de champ | `pressed` au repos ; l'anneau d'erreur garde la priorité |
 | 17 | piste d'interrupteur, barre segmentée | `pressed` |
 | 18 | interrupteur coché | `pressed` (le pouce déplacé porte l'état) |
 | 19 | pouce d'interrupteur | `raised` |
-| 20 | pastille segmentée | existant `segmented-control.pill-shadow` (une seule ombre : c'est un `drop-shadow`) |
+| 20 | pastille segmentée | existant `segmented-control.pill-shadow` |
 | 21, 25 | transitions des cartes et mouvement réduit | abandonnées (plus de transition) |
 | 22 | carte lien au repos | existant `sys.shadow.1`, filet gardé |
 | 23 | carte lien à l'appui | `pressed` + `pressed-tint`, filet gardé ; même règle pour `lc-kpi-card` avec lien |
@@ -72,15 +80,15 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 30 | `lcSelect` à l'appui | `pressed` |
 | 31 | `lcSelect:open` | abandonnée : `:open` est hors de la cible Baseline 2024 |
 | 32 | cadre de `lc-combobox` | `pressed` |
-| 33 | panneaux et calendrier | existants `sys.shadow.3` et `calendar.shadow` ; bord abandonné (décoratif) |
+| 33 | panneaux et calendrier | existant `sys.shadow.3` ; bord abandonné (décoratif) |
 | 34 | marge du panneau de combobox | abandonnée : mise en page |
 | 35 | option active | `combobox.option-active-ring` |
-| 36 | en-têtes de `lc-data-table` | existant `table.header-background`, opaque (pas `transparent`) |
-| 37, 39, 40 | filets remplacés par un dégradé sur `tr` | filet existant `table.line-color` + `groove` sur les cellules (un dégradé sur `tr` se rend mal d'un navigateur à l'autre) ; dans `lc-table` aussi, après la bande de sélection |
+| 36 | en-têtes de `lc-data-table` | existant `table.header-background`, opaque |
+| 37, 39, 40 | filets remplacés par un dégradé sur `tr` | filet existant (`color.border`) + `groove` sur les cellules, à partir de 768 px, dans les deux tableaux (après la bande de sélection) |
 | 38 | filet sous les pastilles | abandonnée : on garde le filet |
 | 41, 46 | survol des lignes | abandonnées : la teinte de survol du kit suffit |
 | 42, 43 | cadre du tableau effacé sur téléphone | abandonnées : les cartes restent dans le cadre, qui a la couleur du fond |
-| 44 | ligne en carte | `raised` + `data-table.card-gap` et `card-radius` |
+| 44 | ligne en carte | `data-table.card-shadow` (valeur de `shadow.1`, comme l'essai), `card-gap` 16 px (retrait égal, l'ombre n'est pas rognée de façon visible), `card-radius` 16 px (valeur de l'essai), `card-line-color` transparent |
 | 45 | ligne appuyée | `pressed` + `pressed-tint` (`tr:has(a:active, button:active)`) |
 | 47 | pastille de filtre | `raised` ; bord et fond inchangés |
 | 48 | entonnoir | `raised` |
@@ -89,11 +97,11 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 51 | section du tableau | `groove` sous le filet existant |
 | 52 à 55 | onglets refaits en piste et touche | abandonnées : mise en page, et le trait souligné, marque non colorée du choix, disparaissait |
 | 56 à 62, 69 | case et radio redessinées | abandonnées : le contrôle natif (`accent-color`) garde couleurs forcées, état mixte et clavier |
-| 63 | pastilles `lc-badge` | abandonnée : une pastille ne s'appuie pas, le relief la ferait passer pour un bouton (question 1) |
-| 64 | pastilles neutres, compteur du menu | abandonnée, même raison |
+| 63 | pastilles `lc-badge` | `badge.shadow` ; à plat si le thème ne le règle pas (choix sur captures) |
+| 64 | pastilles neutres, compteur du menu | les pastilles `lc-badge` suivent `badge.shadow` ; compteur du menu abandonné |
 | 65 | bulle de message | abandonnée, même raison |
 | 66 | boîte de saisie | existant `message-composer.shadow` |
-| 67 | pastille de la barre d'onglets | `pressed` (fond primaire inchangé) |
+| 67 | pastille de la barre d'onglets | abandonnée |
 | 68 | mouvement réduit | abandonnée (plus de transition) |
 
 ## 4. États
@@ -103,7 +111,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | Repos | contour ou fond du kit ; face sur le bouton contour |
 | Survol | teinte du kit (boutons, lignes, options, onglets), bord plus sombre (champs) |
 | Appui | bouton : teinte 12 % et échelle 0,97 ; carte lien et ligne : `pressed-tint` |
-| Choisi | bascule : anneau 2 px ; entonnoir et filtre actif : icône pleine et fond ou bord primaire ; segment : pastille pleine primaire ; onglet : trait ; rubrique : barre primaire de 3 px (`nav-item.indicator-shadow`) ; interrupteur : position |
+| Choisi | bascule : anneau 2 px ; entonnoir et filtre actif : icône pleine et fond ou bord primaire ; segment : coche et graisse, plus contour `border-strong` (pâle) ou pastille primaire (rempli) ; onglet : trait ; rubrique : barre primaire de 3 px (`nav-item.indicator-shadow`) ; interrupteur : position |
 | Désactivé | opacité 38 %, ni `raised` ni `face` (rien ne doit sembler appuyable) |
 | Focus visible | anneau du kit, inchangé, dessiné hors des ombres |
 
@@ -129,7 +137,7 @@ Calculé avec `contrastRatio` du kit sur les couleurs de l'essai (fond clair `#e
 | bord de la boîte de saisie (blanc 20 %), sombre | 1,92 | `border-strong` (ne pas régler le jeton) | 4,62 |
 | `color.error` `#d03b3b` en texte, clair, fond et enfoncé | 3,92 ; 3,61 | `#a82c2c` | 5,60 ; 5,16 (blanc dessus 6,86) |
 | anneau de focus `#2a78d6` sur une surface teintée, clair | 2,98 | `#256abf` | 3,64 (4,41 sur le fond) |
-| segment choisi : pastille / piste | 1,09 ; 1,07 (sombre) | `pill-bg` primaire, `pill-fg` « on-primary » | 6,31 ; 7,78 |
+| segment choisi pâle : pastille / piste | 1,09 ; 1,07 (sombre) | `selected-outline` = `border-strong` (ou variante remplie : `pill-bg` primaire, `pill-fg` « on-primary ») | au moins 3 |
 | rubrique choisie : fond teinté / fond | 1,06 ; 1,25 (sombre) | barre primaire de 3 px | 6,86 ; 7,30 |
 
 Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles ne délimitent jamais un contrôle à elles seules.
@@ -138,8 +146,8 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 
 Émis par le kit dans le CSS d'un thème qui règle un `sys.relief.*`, sans règle écrite par le thème :
 
-- `prefers-contrast: more`, `forced-colors: active`, `print` : les cinq variables valent `initial`, donc chaque lecteur reprend son repli (rendu plat du kit) ; `--lc-sys-color-line` prend `border-strong` (sinon le bord d'une carte ne tient qu'à l'ombre claire).
-- Couleurs forcées : le navigateur retire déjà les `box-shadow` ; le repli sert surtout à retirer les dégradés.
+- `prefers-contrast: more`, `forced-colors: active`, `print` : les cinq variables et les ombres de composant réglées par le thème (`badge`, `table`, `data-table`, `message-composer`, pastille segmentée) valent `initial` ; `--lc-sys-shadow-1` et `-2` valent `0 0 transparent` ; `--lc-sys-color-line` prend `border-strong`.
+- Couleurs forcées : bascule enfoncée et entonnoir ouvert reçoivent un `outline` `Highlight` (leurs anneaux en ombre disparaissent).
 - Moins de mouvement : rien à faire, le relief n'ajoute aucune transition.
 
 ## 6. Performance
@@ -147,12 +155,12 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 - Aucune transition ni animation d'ombre, pas de `filter` ni de `will-change` sur les lignes.
 - Ordinateur : une ligne de tableau n'a qu'une ombre interne de 1 px sans flou (`groove`).
 - Téléphone : au plus 2 ombres floues externes par carte, flou de 18 px au plus.
-- Non mesuré : à vérifier avec 200 lignes (CA-8). Si le critère échoue, `data-table` reçoit une ombre de carte à une seule couche.
+- Mesure manuelle du 2026-12-24 (CA-8), Chromium sans écran à 390 px, processeur ralenti 4 fois, 200 lignes, défilement de 240 images, 3 passes, 95e centile : défaut 16,8 / 16,8 / 33,3 ms, relief 16,8 / 16,8 / 16,8 ms. Sans processeur graphique ni appareil réel.
 
 ## 7. Composition
 
 - **`lc-data-table`** : entonnoirs, pastilles, sillons et lignes en cartes selon le § 3 ; le titre collant reste plein.
-- **`lc-filter-bar`** (absente de l'essai) : c'est un `lc-data-table` ; ses champs sont des `lcButton` contour, sortis et bombés sans rien ajouter. Champ actif (`.lc-data-table__field--on`) : anneau primaire puis `pressed`, icône pleine. Pastilles et bouton « Filtres (N) » du téléphone : comme le tableau. Sa feuille globale pose déjà une ombre sur le champ actif : la composer, ne pas l'écraser.
+- **`lc-filter-bar`** (absente de l'essai) : c'est un `lc-data-table` ; ses champs sont des `lcButton` contour, sortis et bombés sans rien ajouter. Champ actif (`.lc-data-table__field--on`) : anneau primaire puis `pressed`, icône pleine. Pastilles et bouton « Filtres (N) » du téléphone : comme le tableau. L'anneau du champ actif reste plus spécifique que la sortie du bouton, et se compose avec `pressed`.
 - **Barre segmentée** : piste `pressed`, pastille avec `pill-shadow` ; en couleurs forcées, le contour `Highlight` actuel reste.
 
 ## 8. Valeurs du thème
@@ -164,9 +172,9 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 | `relief.face` | `linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(92, 84, 68, 0.07))` | `linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.12))` |
 | `relief.pressed-tint` | noir 8 % uniforme | blanc 8 % uniforme |
 | `relief.groove` | `rgba(255, 255, 255, 0.9)` | `rgba(255, 255, 255, 0.07)` |
-| `table.line-color` | `rgba(92, 84, 68, 0.26)` | `rgba(0, 0, 0, 0.5)` |
+| `color.border` | `#c5c2ba` | `#16191d` |
 
-Les autres valeurs (couleurs, `shadow.1` et `.2`, rayons, hauteurs) sont celles de l'essai, avec les corrections du § 5.
+Toutes les valeurs : `packages/tokens/test-fixtures/relief-clair.tokens.json` et `relief-sombre.tokens.json` (couleurs, `shadow.1` et `.2`, rayons de l'essai, corrections du § 5). Les hauteurs de contrôle restent celles du kit. Variantes : `test-fixtures/README.md`.
 
 ### Ce que l'essai fait mal
 
@@ -175,29 +183,33 @@ Les autres valeurs (couleurs, `shadow.1` et `.2`, rayons, hauteurs) sont celles 
 - Ses replis ne couvrent qu'une partie des éléments (ni menus, ni pastilles, ni lignes, ni entonnoirs).
 - Il copie tout le thème de base dans chaque bloc au lieu des seuls écarts.
 
-## 9. Fichiers à modifier
+## 9. Fichiers modifiés
 
-- `packages/tokens/src/sys/default.tokens.json`, `dark.tokens.json` : les cinq jetons `emitWhenSet`.
-- `packages/tokens/src/components/data-table.tokens.json`, et le jeton `combobox` (nouveau fichier `combobox.tokens.json`).
-- `packages/tokens/lib/theme-data.mjs` (groupe `relief`, § 2.3), `theme/data.generated.js` (généré), `theme/validate.js` ou `values.js` (refus de `none`), `theme/material.js` (replis).
-- `packages/angular/src/lib/button/button.component.css` ; `forms/src/shared/field-frame.css`, `combobox/combobox.component.css`, `switch/switch.component.css`, `segmented-control/segmented-control.component.css` ; `layout/src/card/card.component.css`, `app-shell/app-tabbar.component.css` ; `data/src/kpi-card/kpi-card.component.css`, `data-table/data-table.component.css`, `table/table.component.css` ; `styles/ui-angular.css` (`lcInput`, `lcSelect`, option active).
-- `packages/tokens/test-fixtures/relief-clair.tokens.json`, `relief-sombre.tokens.json`, et leur `README.md` ; `packages/tokens/README.md` ; `packages/angular/CATALOGUE.md` (généré) ; `docs/adr/0017-jetons-de-relief.md`.
+- `packages/tokens` : `src/sys/default.tokens.json` et `dark.tokens.json`, `lib/theme-data.mjs`, `theme/values.js` (refus de `none` et de `drop-shadow` invalide), `theme/material.js` (replis), `theme/data.generated.js` (généré), `theme/relief-surfaces.test.mjs`, `test-fixtures/relief-*.tokens.json`.
+- `packages/angular` : `button.component.css`, `field-frame.css`, `combobox.component.css`, `switch.component.css`, `segmented-control.component.css`, `badge.component.css`, `table.component.css`, `data-table.component.css`, `styles/ui-angular.css` (`lcInput`, `lcSelect`, cartes liées, option active). `table/table-cards.css` inchangé : le sillon est limité à 768 px et plus, les cartes ne le reçoivent pas.
+- `tools/qa/themes-pixels.mjs`, `packages/angular/CATALOGUE.md`, `docs/adr/0017-jetons-de-relief.md`.
 
 Le sélecteur de thème et la copie du thème dans l'application sont à faire côté application.
 
 ## 10. Critères d'acceptation
 
-- [ ] CA-1 : les thèmes existants (`default`, `dark`, verre clair et sombre) sont identiques au pixel avant et après (captures des stories, ordinateur et téléphone, zéro pixel d'écart) et ne déclarent aucune variable `--lc-sys-relief-*`.
+- [ ] CA-1 : les thèmes existants (`default`, `dark`, verre clair et sombre) sont identiques au pixel avant et après (captures des stories à 1440 et 390 px par `tools/qa/themes-pixels.mjs`, `shoot` avant et après puis `compare`, zéro pixel d'écart hors bruit entre deux passes identiques) et ne déclarent aucune variable `--lc-sys-relief-*`.
 - [ ] CA-2 : les fichiers du thème relief passent `lc-tokens check` ; aucune règle CSS n'est écrite dans le thème.
-- [ ] CA-3 : `lc-tokens check` refuse `none` pour un `sys.relief.*`.
+- [ ] CA-3 : `lc-tokens check` refuse `none` pour les quatre jetons du § 2.1, et `inset`, étalement ou liste pour `pill-shadow`.
 - [ ] CA-4 : sous relief, au navigateur, chaque élément du § 3 a l'ombre attendue au repos, à l'appui et choisi ; anneaux de bascule, d'entonnoir, d'erreur, filet de carte et bande de sélection présents.
 - [ ] CA-5 : chaque état du § 4 reste reconnaissable sans `box-shadow` (vérifié en couleurs forcées).
 - [ ] CA-6 : les ratios du § 5, corrections comprises, sont prouvés par un test de jetons en clair et en sombre ; `axe` vert.
 - [ ] CA-7 : sous contraste élevé, couleurs forcées et impression, aucun dégradé ni ombre de relief.
-- [ ] CA-8 : 200 lignes sur téléphone, défilement sous Chromium avec processeur ralenti 4 fois : temps d'image au 95e centile au plus 1,2 fois celui du thème par défaut.
+- [ ] CA-8 : mesure manuelle consignée au § 6 (200 lignes sur téléphone, processeur ralenti), sans seuil en CI.
 - [ ] CA-9 : bouton désactivé sans `raised` ni `face`.
 
-## 11. Questions ouvertes
+## 11. À choisir sur captures
 
-1. Pastilles et bulles sans relief (recommandé : oui, le relief signifie « s'appuie »).
-2. Segment choisi rempli en couleur primaire au lieu de la touche pâle de l'essai (recommandé : oui, sinon le choix ne se voit qu'à l'ombre).
+1. Pastilles en relief (`badge.shadow`) ou à plat.
+2. Segment choisi pâle (coche, graisse, contour) ou rempli en couleur primaire.
+
+## 12. Écarts constatés à l'implémentation
+
+- Coins des cartes du téléphone : 16 px, la valeur de l'essai (24 px y est le rayon des dialogues).
+- CA-6 : test de jetons en clair et en sombre ; `axe` non passé sur les thèmes relief.
+- Les hauteurs de contrôle de l'essai ne sont pas reprises.

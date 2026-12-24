@@ -1,0 +1,28 @@
+# ADR-0017 : jetons de relief réglables par un thème
+
+- **Statut** : Proposée
+- **Date** : 2026-12-24
+
+## Contexte
+Un troisième thème veut des surfaces sorties qui s'enfoncent à l'appui. Comme pour la matière (ADR 0015), il ne doit écrire aucune règle sur les classes du kit, et les thèmes existants doivent rester identiques au pixel. Spec : `docs/specs/2026-12-theme-relief-surfaces.md`.
+
+## Options considérées
+1. **Feuille de règles dans le thème ou l'application** : rien à changer dans le kit, mais elle vise des classes internes, casse à chaque évolution et remplace des ombres porteuses de sens (anneau, filet).
+2. **Jetons par composant seulement** : précis, mais des dizaines de jetons pour le même couple sorti / enfoncé.
+3. **Cinq jetons système et quelques jetons de composant** : les composants les composent avec leurs propres ombres.
+
+## Décision
+Option 3.
+
+- `sys.relief.raised`, `pressed` (shadow), `face`, `pressed-tint` (gradient), `groove` (color), tous `emitWhenSet`.
+- Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `combobox.option-active-ring`.
+- **Replis côté lecteur** : chaque lecteur retombe sur sa valeur actuelle (`none`, ou `0 0 transparent` dans une liste d'ombres).
+- **`none` refusé** pour `relief.raised`, `pressed`, `face`, `pressed-tint` : dans une liste, il invaliderait toute la déclaration. Pour ne pas avoir de relief, on ne règle pas le jeton.
+- **`segmented-control.pill-shadow`** est lu par un `drop-shadow` : une seule ombre externe, sans `inset`, étalement ni liste ; le contrôle le refuse.
+- **Contraste renforcé, couleurs forcées, impression** : pour un thème qui règle un `sys.relief.*`, le kit émet un bloc qui remet à `initial` le relief et les ombres de composant du thème, neutralise `shadow.1` et `.2` et donne aux filets `border-strong`.
+- Les bascules enfoncées et l'entonnoir ouvert reçoivent un `outline` en couleurs forcées, où les anneaux en ombre disparaissent.
+
+## Conséquences
+- Positives : un thème relief n'est qu'un fichier de jetons (`packages/tokens/test-fixtures/relief-*.tokens.json`) ; variantes (pastilles à plat, segment rempli ou pâle) par les seuls jetons.
+- Négatives / dette : contrat public élargi ; les composants nouveaux doivent penser à composer le relief sans remplacer leurs anneaux ; en couleurs forcées, le thème par défaut gagne aussi le contour des bascules et de l'entonnoir ouvert.
+- À surveiller : coût de défilement des cartes à ombres sur un téléphone réel.
