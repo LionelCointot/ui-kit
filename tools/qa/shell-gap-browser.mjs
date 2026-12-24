@@ -90,9 +90,9 @@ await run('téléphone', async () => {
   check(r.nav.x === 16 && r.nav.y === 8 && r.nav.b === 836 && r.nav.w === 272, 'téléphone : tiroir sur la même grille', r);
   const d = await page.evaluate(() => {
     document.documentElement.style.setProperty('--lc-sys-material-layer-edge-border', 'rgb(1, 2, 3)'); // le trait des couches, partagé avec les menus et les feuilles
-    return { outline: [css('.lc-shell__nav', 'outlineWidth'), css('.lc-shell__nav', 'outlineColor')], shadow: css('.lc-shell__nav', 'boxShadow'), layer: P('boxShadow', 'var(--lc-sys-shadow-4)'), item: css('.lc-nav-list__indicator', 'boxShadow', '::after'), bar: css('.lc-nav-list__indicator', 'backgroundColor', '::before') };
+    return { outline: [css('.lc-shell__nav', 'outlineWidth'), css('.lc-shell__nav', 'outlineColor')], shadow: css('.lc-shell__nav', 'boxShadow'), layer: P('boxShadow', 'var(--lc-sys-shadow-4)'), item: css('.lc-nav-list__indicator', 'boxShadow', '::after'), sunk: P('boxShadow', 'var(--lc-sys-relief-pressed)'), bar: css('.lc-nav-list__indicator', 'backgroundColor', '::before') };
   });
-  check(d.outline.join() === '1px,rgb(1, 2, 3)' && d.shadow === d.layer && !d.shadow.includes('inset') && !d.item.includes('inset') && d.bar !== 'rgba(0, 0, 0, 0)', 'téléphone : tiroir au-dessus de la page : ombre de couche, trait fin des couches, contenu à plat', d);
+  check(d.outline.join() === '1px,rgb(1, 2, 3)' && d.shadow === d.layer && !d.shadow.includes('inset') && d.sunk.includes('inset') && d.item.endsWith(d.sunk) && d.bar !== 'rgba(0, 0, 0, 0)', 'téléphone : tiroir au-dessus de la page : ombre de couche, trait fin des couches, rubrique choisie creusée', d);
 });
 
 await run('défilement', async () => {

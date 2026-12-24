@@ -1214,7 +1214,15 @@
    "[${…}] CA-41 : ${…}, avatar plat",
    "[${…}] CA-41 : avatar inchangé",
    "[${…}] CA-41 : bouton inactif, avatar plat",
-   "[${…}] CA-41 : un avatar sur lequel on n'appuie pas reste plat"
+   "[${…}] CA-41 : un avatar sur lequel on n'appuie pas reste plat",
+   "[${…}] CA-43 : chiffre à ${…}:1 au moins, ligne choisie comprise",
+   "[${…}] CA-43 : compteur du menu au fond et au creux de l'étiquette neutre, colonne et tiroir",
+   "[${…}] CA-43 et CA-44 : ${…}, compteur et rubrique à plat",
+   "[${…}] CA-43 et CA-44 : compteur et rubrique choisie inchangés",
+   "[${…}] CA-44 : le reste du tiroir est à plat",
+   "[${…}] CA-44 : panneau des sous-rubriques de l'ordinateur à plat",
+   "[${…}] CA-44 : rubrique choisie creusée dans le tiroir comme dans la colonne",
+   "[${…}] CA-44 : sous-rubrique choisie creusée dans le tiroir"
   ]
  },
  "relief-browser.mjs": {
@@ -1432,7 +1440,7 @@
    "téléphone : 16 px sur les côtés, 8 px en haut et en bas, barre du bas sans filet",
    "téléphone : bande au fond de la page derrière la barre du bas",
    "téléphone : recherche ouverte dans la plaque, à la place du contenu",
-   "téléphone : tiroir au-dessus de la page : ombre de couche, trait fin des couches, contenu à plat",
+   "téléphone : tiroir au-dessus de la page : ombre de couche, trait fin des couches, rubrique choisie creusée",
    "téléphone : tiroir sur la même grille"
   ],
   "dynamiques": [
