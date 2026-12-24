@@ -29,7 +29,7 @@
   align-items: flex-start;
   gap: var(--lc-sys-space-tight);
   padding: var(--lc-sys-space-default) var(--lc-sys-space-tight) var(--lc-sys-space-default) var(--lc-sys-space-default);
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-inline-start: calc(var(--lc-sys-border-width-thick) * 2) solid var(--_accent);
   border-radius: var(--lc-sys-radius-md);
   background: var(--lc-sys-color-surface-raised);

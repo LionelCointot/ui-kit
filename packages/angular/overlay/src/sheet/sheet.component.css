@@ -147,7 +147,7 @@ html[data-lc-sheet-lock] {
     margin: auto;
     border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
     border-radius: var(--lc-sheet-radius, var(--lc-sys-radius-lg));
-    box-shadow: var(--lc-sys-shadow-3);
+    box-shadow: var(--lc-sheet-shadow, var(--lc-sys-shadow-3));
   }
 
   .lc-sheet__dialog[data-closing]::backdrop {
