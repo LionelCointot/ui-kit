@@ -1,6 +1,6 @@
 # ADR-0017 : jetons de relief réglables par un thème
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-24
 
 ## Contexte
