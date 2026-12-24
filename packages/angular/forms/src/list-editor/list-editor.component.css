@@ -26,9 +26,10 @@
 
   /* Marges verticales portées par `__main` (et `__actions` en colonne) : la zone qui glisse remplit la tuile de haut en bas. */
   padding: 0 var(--lc-sys-space-default);
-  border: var(--lc-sys-border-width-thin) solid var(--lc-list-editor-row-border-color, var(--lc-sys-color-border));
+  border: var(--lc-sys-border-width-thin) solid var(--lc-list-editor-row-border-color, var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border)));
   border-radius: var(--lc-list-editor-row-radius, var(--lc-sys-radius-md));
   background: var(--lc-list-editor-row-background, var(--lc-sys-color-surface-raised));
+  box-shadow: var(--lc-sys-relief-raised, none);
 }
 
 /* Zone qui glisse la tuile (poignée du CDK, comme le bouton de poignée) : tout sauf les commandes. */
