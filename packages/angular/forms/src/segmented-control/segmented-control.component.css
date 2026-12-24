@@ -7,12 +7,15 @@
   --_inset: var(--lc-segmented-control-track-padding, var(--lc-sys-space-1));
   --_pill-radius: var(--lc-segmented-control-pill-radius, var(--lc-sys-radius-md));
 
-  display: inline-flex;
-  flex-direction: column;
+  /* Colonnes égales. `0%`, pas `0` : vaut `auto` dans la largeur minimale (somme des libellés, un voisin n'écrase pas le contrôle), puis 0 (libellé coupé). */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0%, 1fr);
   /* Dans une grille, un libellé coupé (lcTruncate) ne doit pas élargir le contrôle. */
   min-width: 0;
   max-width: 100%;
   padding: var(--_inset);
+  gap: var(--_inset);
   border-radius: var(--lc-segmented-control-track-radius, var(--lc-sys-radius-lg));
   background: var(--lc-segmented-control-track-bg, var(--lc-sys-color-surface-sunken));
   box-shadow: var(--lc-sys-relief-pressed, none);
@@ -28,52 +31,15 @@
 }
 
 :host(.lc-segmented-control--full-width) {
-  display: flex;
+  display: grid;
   width: 100%;
 }
 
-/* Colonnes égales, à la largeur du segment le plus long tant que le conteneur le permet. */
-.lc-segmented-control__segments {
-  display: grid;
-  flex: 1 0 auto;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--_inset);
-}
-
-/*
- * Largeur minimale que lisent une enveloppe dans une barre, un tableau ou une colonne `min-content` : la somme des libellés. La rangée seule vaudrait presque
- * zéro (colonnes `minmax(0, 1fr)`) et un texte voisin l'écraserait. Copie invisible et sans hauteur ; le libellé vient d'un attribut, il n'est donc pas lu deux fois.
- */
-.lc-segmented-control__floor {
-  display: flex;
-  gap: var(--_inset);
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-}
-
-.lc-segmented-control__floor > .lc-segmented-control__option {
-  white-space: nowrap;
-}
-
-.lc-segmented-control__floor > .lc-segmented-control__option::after {
-  content: attr(data-label);
-}
-
-.lc-segmented-control__floor > .lc-segmented-control__option--icon::before {
-  content: '';
-  width: var(--lc-icon-size);
-}
-
 .lc-segmented-control__option {
-  --_gap: var(--lc-sys-space-2);
-
   display: inline-flex;
-  min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: var(--_gap);
+  gap: var(--lc-sys-space-2);
   min-height: var(--_height);
   margin: 0;
   padding-block: var(--lc-sys-space-1);
@@ -99,39 +65,19 @@
 @media (max-width: 767.98px) {
   .lc-segmented-control__option,
   :host(.lc-segmented-control--small) .lc-segmented-control__option {
-    --_gap: var(--lc-sys-space-1);
+    gap: var(--lc-sys-space-1);
     padding-inline: var(--lc-sys-space-2);
   }
-}
-
-/*
- * Place de la coche, gardée en deux moitiés de part et d'autre du libellé tant que le segment n'est pas choisi : la largeur ne change pas avec le choix.
- * Les moitiés cèdent avant le libellé quand la place manque ; la marge négative annule l'écart du segment.
- */
-button.lc-segmented-control__option:not(:has(> lc-icon))::before,
-button.lc-segmented-control__option:not(:has(> lc-icon))::after {
-  content: '';
-  flex: 0 9999 auto;
-  width: calc((var(--lc-icon-size) + var(--_gap)) / 2);
-}
-
-button.lc-segmented-control__option:not(:has(> lc-icon))::before {
-  margin-inline-end: calc(var(--_gap) * -1);
-}
-
-button.lc-segmented-control__option:not(:has(> lc-icon))::after {
-  margin-inline-start: calc(var(--_gap) * -1);
 }
 
 @media (hover: hover) {
   /* Segments non choisis seulement : `pill-fg` est la couleur du texte SUR la pastille, illisible sur la piste. */
   .lc-segmented-control__option:hover:not(:disabled):not([aria-checked='true']) {
-    background: transparent;
     color: var(--lc-sys-color-on-surface);
   }
 }
 
-/* Sélection : la pastille porte seule la marque du choix, le segment ne change que de couleur (et porte la coche sans icône). */
+/* Sélection : la pastille porte seule la marque du choix, le segment ne change que de couleur. */
 .lc-segmented-control__option[aria-checked='true'] {
   color: var(--lc-segmented-control-pill-fg, var(--lc-sys-color-on-surface));
 }
@@ -145,7 +91,6 @@ button.lc-segmented-control__option:not(:has(> lc-icon))::after {
 }
 
 .lc-segmented-control__option:focus-visible {
-  position: relative;
   z-index: 1;
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: var(--lc-sys-focus-ring-offset);
@@ -154,6 +99,12 @@ button.lc-segmented-control__option:not(:has(> lc-icon))::after {
 .lc-segmented-control__option:disabled {
   opacity: var(--lc-sys-state-disabled-opacity);
   cursor: not-allowed;
+}
+
+@media (prefers-contrast: more) and (forced-colors: none) {
+  .lc-segmented-control__option[aria-checked='true']:not(:focus-visible) {
+    outline: var(--lc-sys-border-width-thick) solid currentcolor;
+  }
 }
 
 @media (forced-colors: active) {

@@ -87,15 +87,15 @@ describe('LcSegmentedControlComponent', () => {
     });
   });
 
-  describe('coche de l\'option active', () => {
-    it('l\'option active sans icône affiche la coche, une option avec icône garde son icône, et aria-checked', async () => {
+  describe('icône des options', () => {
+    it('aucune coche sur l\'option active, une option avec icône garde son icône, et aria-checked', async () => {
       const fixture = TestBed.createComponent(SegmentedHostComponent);
       await fixture.whenStable();
       const radios = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="radio"]'));
       const icon = (radio: HTMLElement) =>
         fixture.debugElement.queryAll(By.directive(LcIconComponent))
           .find((debug) => radio.contains(debug.nativeElement))?.componentInstance.name() ?? null;
-      expect(radios.map(icon)).toEqual(['check', null, 'calendar']);
+      expect(radios.map(icon)).toEqual([null, null, 'calendar']);
       radios[2].click();
       await fixture.whenStable();
       expect(radios.map(icon)).toEqual([null, null, 'calendar']);

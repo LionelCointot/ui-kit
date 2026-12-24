@@ -66,7 +66,7 @@ class ControlledDemoComponent {
 }
 
 /**
- * Exclusive choice between a few options, shown as a row of segments (`lc-segmented-control`). A light pill slides under the active option over a sunken track, so the state never relies on colour alone; an option without icon shows a check when active. In controlled mode, a click is only a request (`valueRequest`).
+ * Exclusive choice between a few options, shown as a row of segments (`lc-segmented-control`). A raised pill slides under the active option over a sunken track and is the only mark of the choice (plus an outline in forced colours and in high contrast). In controlled mode, a click is only a request (`valueRequest`).
  *
  * Import: `import { LcSegmentedControlComponent } from '@lionelcointot/ui-angular/forms';`
  */
