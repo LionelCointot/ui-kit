@@ -8,6 +8,8 @@ const pointer = (type: string, target: EventTarget, button = 0): void => void ta
 describe('provideLcBriefPress (CA-34 : un appui bref se voit)', () => {
   let button: HTMLButtonElement;
   let label: HTMLElement;
+  /** jsdom ne connaît pas `:active` : l'état que le navigateur dirait. */
+  let active = true;
   const held = (): boolean => button.hasAttribute(LC_BRIEF_PRESS_ATTRIBUTE);
 
   beforeEach(() => {
@@ -15,6 +17,8 @@ describe('provideLcBriefPress (CA-34 : un appui bref se voit)', () => {
     document.documentElement.style.setProperty('--lc-sys-relief-layer', "''");
     document.documentElement.style.setProperty('--lc-press-in-duration', '100ms');
     button = document.body.appendChild(document.createElement('button'));
+    active = true;
+    vi.spyOn(button, 'matches').mockImplementation(() => active);
     label = button.appendChild(document.createElement('span'));
     TestBed.configureTestingModule({ providers: [provideLcBriefPress()] });
     TestBed.inject(EnvironmentInjector); // crée l'injecteur : l'initialiseur s'exécute
@@ -42,6 +46,18 @@ describe('provideLcBriefPress (CA-34 : un appui bref se voit)', () => {
     pointer('pointerdown', label);
     pointer('pointerup', label);
     expect(held()).toBe(true);
+    vi.advanceTimersToNextFrame();
+    vi.advanceTimersByTime(99);
+    expect(held()).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(held()).toBe(false);
+  });
+
+  it('au doigt, le navigateur tarde à dire `:active` : le temps d’attente ne compte pas', () => {
+    active = false;
+    pointer('pointerdown', label);
+    vi.advanceTimersByTime(60);
+    pointer('pointerup', label);
     vi.advanceTimersToNextFrame();
     vi.advanceTimersByTime(99);
     expect(held()).toBe(true);
