@@ -64,12 +64,16 @@ export const THEME_COMPONENT_TOKENS = [
   ['message-composer.backdrop', 'backdrop', 'aucun', 'Flou de la boîte de saisie (sans panneau, c\'est lui qui lui rend le flou).'],
   // Barre d'onglets : écart au bas de l'écran (zone sûre non comprise, voir `sys.safe-area.overlap`).
   ['tabbar.offset', 'dimension', 'sys.space.default', 'Écart entre la barre d\'onglets du téléphone et le bas de l\'écran, zone sûre non comprise.'],
+  ['tabbar.active-background', 'color', 'sys.color.primary', 'Fond de la pastille de l\'onglet choisi.'],
+  ['tabbar.active-color', 'color', 'sys.color.on-primary', 'Texte et icône de l\'onglet choisi, sur ce fond.'],
+  ['tabbar.indicator-shadow', 'shadow', 'aucune', 'Ombre de la pastille de l\'onglet choisi (onglet creusé).'],
   // Surfaces d'un thème en relief (spec 2026-12-theme-relief-surfaces) ; les repères communs sont `sys.relief.*`.
   ['badge.shadow', 'shadow', 'aucune', 'Ombre des pastilles.'],
   ['table.shadow', 'shadow', 'aucune', 'Ombre du cadre des tableaux et de la barre de filtres.'],
   ['table.line-color', 'color', 'sys.color.border', 'Contour du cadre des tableaux et de la barre de filtres ; la couleur du tableau l\'efface.'],
   ['table.header-background', 'color', 'sys.color.surface-sunken', 'Fond des en-têtes de tableau.'],
-  ['nav-item.indicator-shadow', 'shadow', 'aucune', 'Ombre de la rubrique choisie (barre intérieure comprise).'],
+  ['nav-item.indicator-shadow', 'shadow', 'aucune', 'Ombre de la rubrique choisie, dessinée dans sa zone visible.'],
+  ['nav-item.indicator-bar', 'color', 'transparent', 'Barre d\'accent droite de la rubrique choisie, dans le menu et dans la barre d\'onglets du téléphone.'],
   ['segmented-control.pill-shadow', 'dropShadow', '0 1px 2px rgba(11, 11, 11, 0.1)', 'Ombre de la pastille (un seul `drop-shadow`).'],
   ['segmented-control.pill-bg', 'color', 'sys.color.surface-raised', 'Fond de la pastille.'],
   ['segmented-control.pill-fg', 'color', 'sys.color.on-surface', 'Texte du segment choisi.'],
@@ -90,15 +94,28 @@ export const THEME_COMPONENT_TOKENS = [
   ['data-table.card-frame-background', 'color', 'fond du tableau', 'Fond de ce cadre.'],
   ['data-table.card-frame-line-color', 'color', 'table.line-color', 'Contour de ce cadre.'],
   ['combobox.option-active-ring', 'color', 'transparent', 'Anneau de l\'option active.'],
+  // Cadre flottant de `lc-app-shell` (spec 2026-12-theme-relief-surfaces, § 7) : l'écart est le déclencheur, à 0 rien ne change.
+  ['shell.gap', 'dimension', '0', 'Écart du cadre : au-dessus de 0, l\'en-tête, le menu, le tiroir, le volet et la barre d\'onglets sont des plaques détachées des bords, sans filet. Sur téléphone, en haut et en bas, il ne dépasse pas `tabbar.offset`.'],
+  ['shell.plate-radius', 'dimension', 'sys.radius.md + sys.space.tight', 'Coins des plaques (concentriques avec les boutons).'],
+  ['shell.plate-shadow', 'shadow', 'aucune (barre d\'onglets : sys.shadow.3)', 'Ombre des plaques, arête claire comprise ; le tiroir, une couche au-dessus de la page, garde sys.shadow.4 et prend le trait sys.material.layer.edge-border.'],
+  ['shell.header-plate-shadow', 'shadow', 'shell.plate-shadow', 'Ombre de la plaque de l\'en-tête, quand son arête suit une autre couleur.'],
+  ['shell.header-fill-image', 'gradient', 'sys.material.chrome.layers, sinon aucun', 'Dégradé de la plaque de l\'en-tête.'],
+  ['shell.nav-width', 'dimension', '16rem', 'Largeur du menu latéral ; le tiroir y ajoute deux fois l\'écart du cadre.'],
+  ['shell.nav-collapsed-width', 'dimension', '4.5rem', 'Largeur du menu réduit aux icônes.'],
   // En-tête et barre de page de `lc-app-shell`.
   ['shell.header-background', 'color', 'sys.color.surface', 'Fond de l\'en-tête (et de la barre de page).'],
   ['shell.header-color', 'color', 'aucune (déclenche la portée de couleurs de l\'en-tête)', 'Texte et icônes opaques de l\'en-tête ; sa présence active la portée locale.'],
   ['shell.header-accent', 'color', 'accent de la page', 'Fond du bouton plein de l\'en-tête.'],
   ['shell.header-on-accent', 'color', 'texte sur l\'accent de la page', 'Texte sur cet accent.'],
-  ['shell.header-relief-pressed', 'shadow', 'à plat sous `shell.header-color`, sinon sys.relief.pressed', 'Enfoncement des champs de l\'en-tête, adapté à son fond.'],
+  ['shell.header-relief-pressed', 'shadow', 'à plat sous `shell.header-color`, sinon sys.relief.pressed', 'Enfoncement des champs et des boutons appuyés de l\'en-tête, adapté à son fond.'],
+  ['shell.header-relief-raised', 'shadow', 'à plat sous `shell.header-color`, sinon sys.relief.raised', 'Sortie des boutons de l\'en-tête (ombre, lumière et arête tirées de son fond) ; le régler fait aussi sortir ses boutons plats.'],
+  ['shell.header-relief-face', 'gradient', 'aucune sous `shell.header-color`, sinon sys.relief.face', 'Face bombée de ces boutons, translucide pour laisser voir la teinte du survol.'],
+  ['shell.header-field-background', 'color', 'shell.header-background', 'Fond opaque des champs de l\'en-tête (creusé : plus sombre que lui).'],
+  ['shell.header-field-border', 'color', 'mélange de shell.header-background et de shell.header-color', 'Contour des champs de l\'en-tête ; transparent, le creux suffit. Il revient sous contraste élevé, couleurs forcées et impression.'],
   ['shell.page-bar-background', 'color', 'shell.header-background', 'Fond de la barre de page sur ordinateur (transparence admise).'],
   ['shell.page-bar-color', 'color', 'shell.header-color', 'Texte opaque de la barre de page sur ordinateur.'],
 ];
+const NO_NONE = /^(?:shell\.header-relief-\w+|nav-item\.indicator-shadow|select\.shadow)$/;
 const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);
 const SIMPLE_PATHS = new Set(['color.primary', 'color.secondary', 'color.neutral', 'color.surface', 'color.background', 'radius.md', 'font.family.base']);
 const BRAND_COLORS = /^color\.(on-)?(primary|secondary|neutral)(-container)?$/;
@@ -176,8 +193,8 @@ export async function buildThemeData() {
   for (const [tokenPath, token] of leaves(components)) {
     if (!NOT_THEMEABLE.has(tokenPath)) addMotion(tokenPath, `--lc-${tokenPath.replaceAll('.', '-')}`, token, tokenPath);
   }
-  // `none` refusé pour l'enfoncement de l'en-tête et l'ombre de la liste déroulante, comme pour `sys.relief.pressed` qu'ils remplacent : ils entrent dans des listes d'ombres.
-  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }), ...(['shell.header-relief-pressed', 'select.shadow'].includes(tokenPath) && { noNone: true }) });
+  // `none` refusé pour le relief de l'en-tête, comme pour les `sys.relief.*` qu'il remplace, et pour l'ombre de la rubrique choisie et celle de la liste déroulante : ils entrent dans des listes d'ombres.
+  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }), ...(NO_NONE.test(tokenPath) && { noNone: true }) });
   const base = {};
   for (const theme of BASE_THEMES) {
     base[theme] = {};
