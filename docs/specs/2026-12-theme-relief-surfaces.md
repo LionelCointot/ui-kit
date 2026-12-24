@@ -67,7 +67,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 12 | bouton contour : face et sortie | `face` + `raised` ; la face est reposée au survol (le raccourci `background` l'efface) ; rien sur un bouton plat ou désactivé |
 | 13 | bouton plein : face et sortie | `raised` ; face du principal par `material.action.fill-image` ; autres couleurs sans face (abandonnée : un jeton de plus pour un détail) |
 | 14, 15 | bouton appuyé ou bascule enfoncée | `pressed`, ajouté APRÈS l'anneau de 2 px de la bascule (l'essai le supprimait) |
-| 16 | `lcInput`, cadres de champ | `pressed` au repos ; l'anneau d'erreur garde la priorité |
+| 16 | `lcInput`, cadres de champ | `pressed` au repos ; en erreur, l'anneau d'abord, `pressed` derrière lui |
 | 17 | piste d'interrupteur, barre segmentée | `pressed` |
 | 18 | interrupteur coché | `pressed` (le pouce déplacé porte l'état) |
 | 19 | pouce d'interrupteur | `raised` |
@@ -77,7 +77,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 23 | carte lien à l'appui | `pressed` + `pressed-tint`, filet gardé ; même règle pour `lc-kpi-card` avec lien |
 | 24 | tuile de marque de l'application | abandonnée : classe de l'application, pas du kit |
 | 26 | repli contraste, couleurs forcées, impression | repli émis par le kit (§ 6) |
-| 29 | `lcSelect` | `raised` ; bord `border-strong` inchangé (`--r-edge` est sous 3:1) |
+| 29 | `lcSelect` | `raised`, derrière l'anneau en erreur ; bord `border-strong` inchangé (`--r-edge` est sous 3:1) |
 | 30 | `lcSelect` à l'appui | `pressed` |
 | 31 | `lcSelect:open` | abandonnée : `:open` est hors de la cible Baseline 2024 |
 | 32 | cadre de `lc-combobox` | `pressed` |
