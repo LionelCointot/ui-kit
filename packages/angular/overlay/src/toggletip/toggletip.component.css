@@ -6,7 +6,8 @@
 .lc-toggletip {
   --_gap: var(--lc-sys-space-2);
   --_arrow: 12px; /* taille de la pointe, pas un écart */
-  --_border: var(--lc-sys-border-width-thin) solid var(--lc-toggletip-border-color, var(--lc-sys-color-border));
+  --_edge-color: var(--lc-toggletip-border-color, var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border)));
+  --_border: var(--lc-sys-border-width-thin) solid var(--_edge-color);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -37,7 +38,7 @@
   height: var(--_arrow);
   /* La flèche, hors de la boîte et sans flou, garde une teinte pleine. */
   background: var(--lc-toggletip-background, var(--lc-sys-material-layer-fill-solid, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised))));
-  border: 0 solid var(--lc-toggletip-border-color, var(--lc-sys-color-border));
+  border: 0 solid var(--_edge-color);
   transform: rotate(45deg);
   /* Le coin qui pointe vers le bouton porte la bordure ; son centre est posé sur le bord de la boîte. */
   --_edge: calc(var(--_gap) - var(--_arrow) / 2);

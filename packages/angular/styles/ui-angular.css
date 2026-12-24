@@ -769,7 +769,8 @@ lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
   max-block-size: calc(100dvh - 2 * var(--lc-sys-space-2) - 2 * var(--lc-sys-space-1));
   /* Le contour est compté dans le padding : la largeur totale reste 7 cellules + 2 marges (312 px). */
   padding: calc(var(--lc-calendar-padding, var(--lc-sys-space-default)) - var(--lc-sys-border-width-thin));
-  border: var(--lc-sys-border-width-thin) solid var(--lc-calendar-border, var(--lc-sys-color-border));
+  /* Il s'ouvre au-dessus de la page : trait des couches d'abord, car `--lc-calendar-border` (aussi celui des séparations) est toujours déclarée. */
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-calendar-border, var(--lc-sys-color-border)));
   border-radius: var(--lc-calendar-radius, var(--lc-sys-radius-md));
   background: var(--lc-calendar-background, var(--lc-sys-color-surface-raised));
   box-shadow: var(--lc-calendar-shadow, var(--lc-sys-shadow-3));
