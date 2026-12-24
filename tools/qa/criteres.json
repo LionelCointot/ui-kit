@@ -182,7 +182,9 @@
   ]
  },
  "data-table-narrow-browser.mjs": {
-  "fixes": [],
+  "fixes": [
+   "Entonnoirs à 390 px : rien ne déborde de la page ni du tableau"
+  ],
   "dynamiques": [
    "CA-10 [J1e]${…} : aucun arrêt de tabulation n'est de 1 px ou moins, masqué, inerte ou sous un aria-hidden",
    "CA-10 [J1e]${…} : chaque columnheader garde son nom accessible",
@@ -192,7 +194,12 @@
    "CA-20 [J1e]${…} : avec les premières lignes la légende a son décompte",
    "CA-20 [J1e]${…} : la source est encore retenue à la lecture, squelette affiché (témoin)",
    "CA-20 [J1e]${…} : source retenue, aucune zone aria-live n'annonce de décompte",
-   "CA-20 [J1e]${…} : source retenue, la légende n'a que le titre, sans décompte"
+   "CA-20 [J1e]${…} : source retenue, la légende n'a que le titre, sans décompte",
+   "Entonnoirs à ${…} px : aucun point du libellé triable ni du bouton de tri n'est pris",
+   "Entonnoirs à ${…} px : des colonnes filtrables et triables sont mesurées (témoin)",
+   "Entonnoirs à ${…} px : le clic au-dessus et au-dessous de l'icône, jusqu'au bas de l'en-tête, atteint l'entonnoir",
+   "Entonnoirs à ${…} px : ni la première ligne ni la cellule voisine ne sont prises",
+   "Entonnoirs à ${…} px : zone de clic de 32 × 44 px"
   ]
  },
  "effets-decor-browser.mjs": {
