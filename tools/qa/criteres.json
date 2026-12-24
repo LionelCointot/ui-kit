@@ -1173,7 +1173,7 @@
    "<expr> t('CA-37 libellés lisibles pendant tout le trajet')",
    "<expr> t('CA-38 demi-tour en plein trajet : l’encre suit encore')",
    "<expr> t('CA-38 l’encre s’efface à l’arrivée')",
-   "<expr> t(`${criterion} ${seen.length} appuis de 16 à 49 ms se voient, sur chaque surface`)",
+   "<expr> t(`${criterion} ${seen.length} appuis de 16 à 49 ms se voient, sur ${new Set(seen.map((tap) => tap.surface)).size} surfaces`)",
    "<expr> t(`${criterion} appui bref : le clic part au relâchement`)",
    "<expr> t(`CA-34 ${label} : aucune couche`)",
    "<expr> t(`CA-34 ${surface} : creux en 100 ms à l’appui`)",
