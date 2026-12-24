@@ -343,7 +343,7 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-46 : sous 768 px, la loupe de 44 px s'élargit jusqu'au début de la barre et se creuse ; l'avatar reste, les autres éléments s'effacent, une croix nommée « Annuler » ferme, vide et rend le focus. De droite à gauche aussi. Texte et texte grisé à 4,5:1 au moins.
 - [x] CA-47 : dans tous les thèmes, le champ reçoit le focus pendant l'appui sur la loupe, mouvement réduit compris ; refermé, il est hors du clavier.
 - [x] CA-48 : dès 768 px, le champ est toujours ouvert, creusé, en pastille.
-- [x] CA-49 : au téléphone, page défilée, le titre vient au début, la loupe et l'avatar ne bougent pas, et la recherche s'ouvre par-dessus le titre.
+- [x] CA-49 : au téléphone, page défilée, le titre vient au début et se tronque au besoin ; les boutons d'icône de l'application, la loupe et l'avatar ne bougent pas, et la recherche s'ouvre par-dessus le titre et ces boutons, puis se referme sans faire défiler la page.
 - [x] CA-50 : la barre haute de page suit la même règle, titre au centre.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
@@ -526,8 +526,8 @@ Retirés des deux thèmes : `shell.header-background`, `-color`, `-plate-shadow`
 - **Interrupteur** : `lc-tokens` déclare `--lc-shell-header-floating`, vide, dès que `header-fade` dépasse 0 (même procédé qu'au § 14). Le cadre en tire ses variables `--_float-*`, invalides dans les autres thèmes, où chaque règle retombe sur sa valeur d'avant.
 - **Voile** : le fond du contenu, plein jusqu'au bas des boutons, puis éteint par un dégradé qui dépasse l'en-tête de `header-fade`. Pas de `mask` : il couperait le flou d'un thème verre.
 - **Recherche** : la loupe est la forme elle-même. Sa largeur s'anime (`shell-search.open-duration`, 420 ms, et `open-easing`, dépassement de 2 % environ), ses couches d'appui (§ 15) la font passer de sortie à creusée, et le champ transparent grandit au même pas. Animer une largeur est un écart assumé à la règle « `transform` et `opacity` » : une seule forme, sans voisin à repousser, et un rognage couperait son ombre.
-- **Clavier d'iOS** : le focus était donné une image après l'appui, sur un champ encore en `visibility: hidden`. Safari n'ouvre le clavier que pendant l'événement. Corrigé pour tous les thèmes.
-- **Titre au défilement** : le contenu de l'en-tête n'est plus rendu `inert`, `display: none` suffisait ; sans plaque, la recherche et l'avatar restent.
+- **Clavier d'iOS** : le focus était donné une image après l'appui, sur un champ encore en `visibility: hidden`. Safari n'ouvre le clavier que pendant l'événement. Corrigé pour tous les thèmes. Le focus rendu à la loupe ne fait plus défiler la page (`preventScroll`) : elle remontait en haut à la fermeture.
+- **Titre au défilement** : le contenu de l'en-tête n'est plus rendu `inert`, `display: none` suffisait ; sans plaque, la recherche et l'avatar restent. Les boutons d'icône projetés dans `[lcShellHeader]` (`lcButton` avec `iconOnly`, une cloche par exemple) restent aussi : ce sont des actions. Ce qui porte du texte cède au titre. Ni emplacement ni attribut de plus : les poser avant la recherche, avec une marge automatique au début (`margin-inline-start: auto`) ; la loupe se range contre eux.
 
 ### Écarts et limites
 

@@ -122,6 +122,6 @@ export class LcShellSearchComponent {
 
   /** Au premier calcul de style après le changement d'état, la visibilité du champ est encore en transition (en « réduire les animations », durées forcées à 0,01 ms) : il n'est pas focalisable. Une image plus tard, il l'est. */
   private focusAfterPaint(target: () => HTMLElement | null): void {
-    afterNextRender(() => { this.frame = requestAnimationFrame(() => target()?.focus()); }, { injector: this.injector });
+    afterNextRender(() => { this.frame = requestAnimationFrame(() => target()?.focus({ preventScroll: true })); }, { injector: this.injector });
   }
 }
