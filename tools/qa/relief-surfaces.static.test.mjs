@@ -71,7 +71,7 @@ test('la teinte d’appui des cartes à lien est sur la couche creuse : le survo
   assert.match(rule(GLOBAL, '.lc-card.lc-card--linked, lc-kpi-card.lc-kpi-card--linked {'), /--_sunk-face: var\(--lc-sys-relief-pressed-tint\)/);
 });
 
-test('CA-26 : les couches d’appui n’animent que leur opacité, et rien en mouvement réduit', () => {
+test('CA-34 : les couches d’appui n’animent que leur opacité, et rien en mouvement réduit', () => {
   const both = ':is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {';
   assert.match(rule(GLOBAL, both), /content: var\(--lc-sys-relief-layer, none\);.*pointer-events: none; transition: opacity var\(--_press-duration, var\(--lc-press-out-duration\)\) var\(--lc-press-easing\);/);
   assert.match(rule(GLOBAL, both, GLOBAL.indexOf('.lc-button > .lc-press-layers::after')), /transition: none/);

@@ -270,7 +270,7 @@ describe('LcSegmentedControlComponent : pastille sur piste creusée', () => {
     expect(indicator.hidden).toBe(true);
   });
 
-  it('CA-30 : sans pastille à texte propre (`pill-fg`), aucune copie du texte ; avec elle, une copie sans texte dans le DOM, cachée aux lecteurs d\'écran', async () => {
+  it('CA-38 : sans pastille à texte propre (`pill-fg`), aucune copie du texte ; avec elle, une copie sans texte dans le DOM, cachée aux lecteurs d\'écran', async () => {
     const fixture = TestBed.createComponent(PillHostComponent);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;

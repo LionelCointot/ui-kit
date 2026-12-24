@@ -29,3 +29,7 @@ Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et réfé
 - liste déroulante sortie : régler `select.shadow` à la valeur de `relief.raised`.
 
 Les deux fichiers règlent aussi le cadre flottant (`shell.gap`, `shell.plate-shadow`…) et un en-tête coloré. Sous `shell.header-color`, le relief de la page ferait un halo : les champs et les boutons de l'en-tête sont à plat tant que `shell.header-relief-raised`, `-face` et `-pressed` ne sont pas réglés. Leurs couleurs sont calculées d'avance à partir du fond de l'en-tête (le kit n'accepte que l'hexadécimal et `rgb()`) : une autre couleur d'en-tête demande d'autres valeurs. Cadre collé aux bords : retirer `shell.gap`.
+
+## Appui des deux thèmes
+
+Relief s'enfonce sans rétrécir (`press.*`, `button.press-scale` à 1) ; Verre s'éclaire (`press.*`, `material.press.glow`) et garde le rétrécissement du kit. Aucun des deux ne règle un rebond. Valeurs : spec `docs/specs/2026-12-theme-relief-surfaces.md`, § 14.
