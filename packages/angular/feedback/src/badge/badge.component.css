@@ -13,6 +13,8 @@
   border: var(--lc-sys-border-width-thin) solid var(--_border);
   border-radius: var(--lc-badge-radius, var(--lc-sys-radius-full));
   background: var(--_bg);
+  /* Étiquette creusée par le thème : le fond s'arrête où le creux commence (`lc-tokens`, avec `badge.shadow`). */
+  background-clip: var(--lc-badge-background-clip, border-box);
   box-shadow: var(--lc-badge-shadow, none);
   color: var(--_fg);
   font-size: var(--lc-sys-font-size-xs);
@@ -37,6 +39,10 @@
 :host(.lc-badge--large) {
   padding-inline: var(--lc-sys-space-4);
   font-size: var(--lc-sys-font-size-sm);
+}
+
+:host(.lc-badge--solid) {
+  box-shadow: var(--lc-badge-solid-shadow, var(--lc-badge-shadow, none));
 }
 
 :host(.lc-badge--solid.lc-badge--neutral) {
