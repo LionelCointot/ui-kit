@@ -30,7 +30,7 @@ test('aucune durée ni courbe en dur : celles du kit', () => {
 });
 
 test('la règle de transition de l\'en-tête exige un `lc-shell-search` dans la barre (téléphone sans recherche : transitions des boutons intactes)', () => {
-  const rules = [...global.matchAll(/([^{}]*)\{\s*transition:[^}]*\}/g)].map((m) => m[1]).filter((selector) => /lc-shell__header/.test(selector));
+  const rules = [...global.matchAll(/([^{}]*)\{\s*transition:[^}]*\}/g)].map((m) => m[1]).filter((selector) => /lc-shell__header/.test(selector) && !/\.lc-avatar\)\)::(before|after)/.test(selector)); // couches d'appui de l'avatar : des pseudo-éléments à lui
   assert.ok(rules.length >= 1);
   for (const selector of rules) assert.match(selector, /:has\(\.lc-shell-search\)|:has\(\.lc-shell-search--open\)/, selector);
   assert.doesNotMatch(global, /(^|\n)\s*\.lc-shell__header > button,/);
