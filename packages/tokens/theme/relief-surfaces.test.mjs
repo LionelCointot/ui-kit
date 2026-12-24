@@ -297,7 +297,7 @@ test('CA-39 : les thèmes d’exemple creusent un peu les étiquettes ; le thèm
   for (const file of ['verre-clair', 'verre-sombre']) assert.equal(await read(file), undefined);
 });
 
-test('CA-44 : `shell.header-fade` au-dessus de 0 déclare l\'interrupteur vide de l\'en-tête sans plaque, qui reste à plat ; à 0 ou absent, rien', () => {
+test('CA-51 : `shell.header-fade` au-dessus de 0 déclare l\'interrupteur vide de l\'en-tête sans plaque, qui reste à plat ; à 0 ou absent, rien', () => {
   const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shell.header-fade': '16px' }));
   assert.match(css, /--lc-shell-header-fade: 16px;/);
   assert.match(css, /--lc-shell-header-floating: ;/);
@@ -305,7 +305,7 @@ test('CA-44 : `shell.header-fade` au-dessus de 0 déclare l\'interrupteur vide d
   for (const overrides of [{ 'relief.raised': SHADOW }, { 'relief.raised': SHADOW, 'shell.header-fade': '0px' }]) assert.doesNotMatch(renderThemeCss(theme(overrides)), /header-floating/);
 });
 
-test('CA-44 : les thèmes Relief d\'exemple n\'ont ni plaque ni couleur d\'en-tête, et leur avatar prend la couleur primaire', async () => {
+test('CA-51 : les thèmes Relief d\'exemple n\'ont ni plaque ni couleur d\'en-tête, et leur avatar prend la couleur primaire', async () => {
   for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
     const { overrides } = await example(file, base);
     assert.deepEqual(Object.keys(overrides).filter((path) => path.startsWith('shell.header-')), ['shell.header-fade', 'shell.header-accent', 'shell.header-on-accent'], file);

@@ -338,7 +338,7 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-40 : sous relief, l'avatar d'un bouton ou d'un lien de l'en-tête sort et s'enfonce comme les boutons voisins (100 et 250 ms), avec sa couleur, une photo, au téléphone et avec un en-tête sans couleur ; l'anneau de focus passe devant son ombre.
 - [x] CA-41 : un avatar sur lequel on n'appuie pas, ou dont le bouton est désactivé, reste plat ; les autres thèmes ne changent pas.
 - [x] CA-42 : sous relief, la pastille du segment et le fond actif du menu gardent une seule forme pendant le trajet : aucune arête au milieu, chaque bout avec son relief du repos ; courbes, durées et rendu au repos inchangés.
-- [x] CA-44 : `shell.header-fade` au-dessus de 0 est le seul interrupteur de l'en-tête sans plaque ; absent ou à 0, aucun thème ne change.
+- [x] CA-51 : `shell.header-fade` au-dessus de 0 est le seul interrupteur de l'en-tête sans plaque ; absent ou à 0, aucun thème ne change.
 - [x] CA-45 : ni plaque, ni ombre, ni fond d'en-tête ; le contenu s'efface dans un voile du fond de page. Les boutons plats sont des pastilles sorties, enfoncées à l'appui, avec un bord visible en contraste élevé, couleurs forcées et impression.
 - [x] CA-46 : sous 768 px, la loupe de 44 px s'élargit jusqu'au début de la barre et se creuse ; l'avatar reste, les autres éléments s'effacent, une croix nommée « Annuler » ferme, vide et rend le focus. De droite à gauche aussi. Texte et texte grisé à 4,5:1 au moins.
 - [x] CA-47 : dans tous les thèmes, le champ reçoit le focus pendant l'appui sur la loupe, mouvement réduit compris ; refermé, il est hors du clavier.
@@ -356,7 +356,7 @@ CA-32 et CA-33 : `tools/qa/relief-fields-browser.mjs`, sous Chromium.
 
 CA-39 à CA-41 : `tools/qa/relief-badges-browser.mjs` (stories `QA/Badges relief` et cadre flottant), sous Chromium, et `theme/relief-surfaces.test.mjs`.
 
-CA-44 : `theme/relief-surfaces.test.mjs`. CA-45 à CA-50 : `tools/qa/shell-search-browser.mjs`, sous Chromium. Les suites qui contrôlent un en-tête coloré en posent un (`tools/qa/coloured-header.mjs`) : les thèmes d'exemple n'en ont plus.
+CA-51 : `theme/relief-surfaces.test.mjs`. CA-45 à CA-50 : `tools/qa/shell-search-browser.mjs`, sous Chromium. Les suites qui contrôlent un en-tête coloré en posent un (`tools/qa/coloured-header.mjs`) : les thèmes d'exemple n'en ont plus.
 
 CA-34 à CA-38 et CA-42 : `tools/qa/press-browser.mjs` (story `QA/Press`), sous Chromium, et `theme/press.test.mjs`. Avec un dossier en argument, il enregistre les étapes.
 
