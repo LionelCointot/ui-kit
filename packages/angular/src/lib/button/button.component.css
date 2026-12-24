@@ -24,7 +24,8 @@
   padding-block: calc(var(--lc-sys-space-1) + var(--lc-sys-border-width-thin) - var(--_border-width));
   padding-inline: calc(var(--_padding) + var(--lc-sys-border-width-thin) - var(--_border-width));
   border: var(--_border-width) solid var(--_border);
-  border-radius: var(--_radius);
+  /* `--_header-radius` : pastille d'un en-tête sans plaque (`ui-angular.css`), absente ailleurs. */
+  border-radius: var(--_header-radius, var(--_radius));
   background: var(--_bg);
   color: var(--_fg);
   font-family: inherit;
