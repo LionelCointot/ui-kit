@@ -1,6 +1,6 @@
 // Contrôles d'un thème produit pour le CLI et le build : mêmes validation et contraste que le module navigateur.
 import { readFile } from 'node:fs/promises';
-import { baseContrastLines, checkMaterialContrast, contrastMessage, mixToward } from '../theme/check-theme.js';
+import { baseContrastLines, checkComponentContrast, checkMaterialContrast, contrastMessage, mixToward } from '../theme/check-theme.js';
 import { contrastRatio, cssVarOf, fromDtcg, parseColor, validateTheme } from '../theme/index.js';
 import { parseRgba } from '../theme/contrast.js';
 import { fillSolid } from '../theme/material.js';
@@ -90,6 +90,7 @@ export async function checkTheme(baseTheme, themeFile) {
   const header = text === undefined ? undefined : [{ path: 'shell.header-color', value: text }, { path: 'shell.header-color-muted', value: text, mix: SCOPE_MIX.muted }, { path: 'sys.color.border-strong', value: text, mix: SCOPE_MIX['border-strong'] }];
   const report = [
     ...baseContrastLines(systemVars(tokens)),
+    ...checkComponentContrast((tokenPath) => tokens.get(tokenPath), isSet),
     ...shellHeaderPairs(tokens, isSet),
     ...checkMaterialContrast((tokenPath) => tokens.get(`sys.${tokenPath}`), isSet, header),
   ];

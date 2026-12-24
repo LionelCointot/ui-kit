@@ -22,6 +22,20 @@ const HEADER_FILL = 'material.chrome.header-fill';
 const HEADER_BORDER = 'sys.color.border-strong';
 const COLOR_IN_GRADIENT = /#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)/g;
 
+/** Textes et fonds de composant qu'un thème règle : `[texte, fond]`, chacun du jeton lu par la feuille du composant à son repli `sys`. L'en-tête du cadre (`shell.*`) est contrôlé dans `lib/check.mjs`. */
+const COMPONENT_PAIRS = [
+  [['sys.color.on-surface'], ['input.background', 'sys.color.surface-raised']],
+  [['sys.color.on-surface-subtle'], ['input.background', 'sys.color.surface-raised']], // texte d'aide
+  [['sys.color.on-surface'], ['message-composer.background', 'sys.color.surface-raised']],
+  [['sys.color.on-surface-muted'], ['message-composer.background', 'sys.color.surface-raised']], // texte d'aide
+  [['sys.color.on-surface'], ['table.header-background', 'sys.color.surface-sunken']], // lc-table
+  [['sys.color.on-surface-muted'], ['table.header-background', 'sys.color.surface-sunken']], // lc-data-table
+  [['sys.color.on-secondary-container'], ['data-table.chip-background', 'sys.color.secondary-container']],
+  [['sys.color.on-secondary-container'], ['nav-item.badge-background', 'sys.color.secondary-container']],
+  [['segmented-control.pill-fg', 'sys.color.on-surface'], ['segmented-control.pill-bg', 'sys.color.surface-raised']],
+  [['tabbar.active-color', 'sys.color.on-primary'], ['tabbar.active-background', 'sys.color.primary']],
+];
+
 const isOpaque = (color) => parseColor(color) !== null;
 const hex = (color) => (isOpaque(color) ? toHex(parseColor(color)) : color);
 const stopsOf = (gradient) => (gradient && gradient !== 'none' ? gradient.match(COLOR_IN_GRADIENT) ?? [] : []);
@@ -135,6 +149,22 @@ export function checkMaterialContrast(get, isSet, header) {
   return lines;
 }
 
+/**
+ * Couleurs de composant réglées par le thème, contre leur texte ou leur fond. Une paire dont aucun jeton n'est réglé est déjà une paire de base ;
+ * une couleur translucide est ignorée, comme dans `checkContrast`.
+ * @param {(tokenPath: string) => string | undefined} get valeur d'un jeton, chemin complet (`sys.` compris)
+ * @param {(tokenPath: string) => boolean} isSet le thème règle ce jeton de composant
+ */
+export function checkComponentContrast(get, isSet) {
+  return COMPONENT_PAIRS.flatMap((pair) => {
+    const [foregroundPath, backgroundPath] = pair.map((candidates) => candidates.find((tokenPath) => tokenPath.startsWith('sys.') || isSet(tokenPath)));
+    if (foregroundPath.startsWith('sys.') && backgroundPath.startsWith('sys.')) return [];
+    const [foregroundValue, backgroundValue] = [get(foregroundPath), get(backgroundPath)];
+    const ratio = contrastRatio(foregroundValue, backgroundValue);
+    return ratio === null ? [] : [{ foregroundPath, backgroundPath, foregroundValue, backgroundValue, ratio, minimum: TEXT, ok: ratio >= TEXT, code: 'contrast-insufficient' }];
+  });
+}
+
 const contrastDetail = (line) =>
   `${line.foregroundPath} (${line.foregroundValue}) sur ${line.backgroundPath} (${line.backgroundValue}) = ${line.ratio.toFixed(2)}:1, minimum ${line.minimum}:1.`;
 
@@ -147,15 +177,17 @@ export const baseContrastLines = (resolved) => checkContrast(resolved).map(({ fg
 }));
 
 /**
- * Contrôle d'un thème enregistré à l'exécution : mêmes paires de base et de matière qu'au build. Un thème d'exécution ne peut pas régler
+ * Contrôle d'un thème enregistré à l'exécution : mêmes paires de base, de composant et de matière qu'au build. Un thème d'exécution ne peut pas régler
  * `shell.*` : l'en-tête est contrôlé comme au build sans `shell.header-color`, avec `on-surface` et `on-surface-muted`.
  * @param {{ extends: 'default' | 'dark', overrides: Readonly<Record<string, string>> }} definition thème déjà validé
  * @returns {Array<{ path: string, code: string, message: string }>} vide si le thème est lisible
  */
 export function themeContrastIssues(definition) {
   const values = { ...baseValuesByName[definition.extends], ...definition.overrides };
+  const isSet = (tokenPath) => Object.hasOwn(definition.overrides, tokenPath);
   return [
     ...baseContrastLines(resolveTheme(definition)),
-    ...checkMaterialContrast((tokenPath) => values[tokenPath], (tokenPath) => Object.hasOwn(definition.overrides, tokenPath)),
+    ...checkComponentContrast((tokenPath) => values[tokenPath.replace(/^sys\./, '')], isSet),
+    ...checkMaterialContrast((tokenPath) => values[tokenPath], isSet),
   ].filter((line) => !line.ok).map((line) => ({ path: line.foregroundPath.replace(/^sys\./, ''), code: line.code, message: `Contraste insuffisant (${line.code}) : ${contrastDetail(line)}` }));
 }

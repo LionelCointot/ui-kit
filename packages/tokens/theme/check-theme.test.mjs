@@ -1,7 +1,7 @@
 // Tests unitaires du contrôle de contraste de la matière et du décor (les critères CA-10 et CA-11 sont dans effets-decor-contrast.acceptance.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backgroundSamples, checkMaterialContrast, mixToward, themeContrastIssues } from './check-theme.js';
+import { backgroundSamples, checkComponentContrast, checkMaterialContrast, mixToward, themeContrastIssues } from './check-theme.js';
 import { fillSolid } from './material.js';
 
 const BASE = { 'color.background': '#f9f9f7', 'color.on-surface': '#0b0b0b', 'color.on-surface-muted': '#52514e', 'color.border-strong': '#898781', 'color.focus-ring': '#2a78d6', 'color.on-primary': '#ffffff', 'color.surface-raised': '#ffffff', 'color.surface': '#ffffff' };
@@ -93,4 +93,30 @@ test('en-tête : textes atténués et contour se mélangent vers la teinte sur c
   const result = headerLines({ 'material.chrome.header-fill': tint, 'decor.background-image': 'linear-gradient(#000000, #000000)' }, header);
   assert.equal(find(result, 'shell.header-color-muted', 'header-fill').foregroundValue, mixToward('#ffffff', solid, 15));
   assert.equal(find(result, 'sys.color.border-strong', 'header-fill').foregroundValue, mixToward(solid, '#ffffff', 65));
+});
+
+// Couleurs de composant réglables : le texte est celui que lit la feuille du composant, l'absent des deux prend sa valeur de repli. Base « default ».
+const componentIssues = (overrides) => themeContrastIssues({ extends: 'default', overrides }).map(({ path, code }) => `${path} ${code}`);
+
+test('couleurs de composant : un fond trop proche de son texte est refusé, chaque texte posé dessus est contrôlé', () => {
+  for (const [token, texts] of Object.entries({
+    'input.background': ['color.on-surface', 'color.on-surface-subtle'],
+    'message-composer.background': ['color.on-surface', 'color.on-surface-muted'],
+    'table.header-background': ['color.on-surface', 'color.on-surface-muted'],
+    'data-table.chip-background': ['color.on-secondary-container'],
+    'nav-item.badge-background': ['color.on-secondary-container'],
+    'segmented-control.pill-bg': ['color.on-surface'],
+  })) assert.deepEqual(componentIssues({ [token]: '#333333' }), texts.map((text) => `${text} contrast-insufficient`), token);
+  assert.deepEqual(componentIssues({ 'tabbar.active-background': '#ffffff' }), ['color.on-primary contrast-insufficient']);
+});
+
+test('couleurs de composant : texte seul contrôlé sur le fond de repli, texte et fond réglés contrôlés ensemble', () => {
+  assert.deepEqual(componentIssues({ 'segmented-control.pill-fg': '#ffffff' }), ['segmented-control.pill-fg contrast-insufficient']);
+  assert.deepEqual(componentIssues({ 'segmented-control.pill-fg': '#ffffff', 'segmented-control.pill-bg': '#34506a' }), []);
+  assert.deepEqual(componentIssues({ 'tabbar.active-color': '#0b0b0b', 'tabbar.active-background': '#0b0b0b' }), ['tabbar.active-color contrast-insufficient']);
+});
+
+test('couleurs de composant : translucide ignoré comme dans les paires de base, jeton absent sans paire de plus', () => {
+  assert.deepEqual(componentIssues({ 'input.background': 'rgba(0, 0, 0, 0.9)', 'segmented-control.pill-fg': 'rgba(255, 255, 255, 0.9)' }), []);
+  assert.deepEqual(checkComponentContrast(() => '#ffffff', () => false), []);
 });
