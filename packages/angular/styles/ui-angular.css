@@ -114,17 +114,14 @@ textarea.lc-input.lc-input--auto-resize {
   font-size: var(--lc-sys-font-size-md);
   line-height: var(--lc-sys-font-line-height-normal);
   appearance: none;
-  box-shadow: var(--lc-sys-relief-raised, none);
+  /* Creuse comme un champ ; `select.shadow` la fait sortir (l'appui l'enfonce alors). */
+  box-shadow: var(--lc-select-shadow, var(--lc-sys-relief-pressed, none));
   cursor: pointer;
 }
 
-/* `:where` : l'anneau d'erreur, plus spécifique, l'emporte (il recompose le relief derrière lui, plus bas). */
-.lc-select:where(:active:not(:disabled)) {
+/* Appui, ou désactivée : jamais sortie. `:where` : l'anneau d'erreur, plus spécifique, l'emporte (il recompose le relief derrière lui, plus bas). */
+.lc-select:where(:active, :disabled) {
   box-shadow: var(--lc-sys-relief-pressed, none);
-}
-
-.lc-select:where(:disabled) {
-  box-shadow: none;
 }
 
 @media (hover: hover) {
@@ -146,15 +143,11 @@ textarea.lc-input.lc-input--auto-resize {
 .lc-select.lc-select--invalid {
   --_ring: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error));
   border-color: var(--lc-input-border-invalid, var(--lc-sys-color-error));
-  box-shadow: var(--_ring), var(--lc-sys-relief-raised, 0 0 transparent);
+  box-shadow: var(--_ring), var(--lc-select-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
 }
 
-.lc-select.lc-select--invalid:active {
+.lc-select.lc-select--invalid:is(:active, :disabled) {
   box-shadow: var(--_ring), var(--lc-sys-relief-pressed, 0 0 transparent);
-}
-
-.lc-select.lc-select--invalid:disabled {
-  box-shadow: var(--_ring);
 }
 
 .lc-select.lc-select--small {
@@ -873,6 +866,17 @@ lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Relief : le titre cliquable et les raccourcis sortent et s'enfoncent à l'appui, comme un bouton à contour. */
+.lc-calendar__title:where(:not(.lc-calendar__title--text)),
+.lc-calendar__preset:where(:not(:disabled)) {
+  box-shadow: var(--lc-sys-relief-raised, none);
+}
+
+.lc-calendar__title:where(:active:not(.lc-calendar__title--text)),
+.lc-calendar__preset:where(:active:not(:disabled)) {
+  box-shadow: var(--lc-sys-relief-pressed, none);
 }
 
 @media (hover: hover) {

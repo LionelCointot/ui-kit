@@ -94,10 +94,10 @@ lc-data-table {
   align-items: stretch;
   max-inline-size: 100%;
   min-block-size: var(--lc-sys-control-height-sm);
-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border-strong);
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-sys-radius-full);
   transition: opacity var(--lc-chip-enter-duration) var(--lc-overlay-easing);
-  background: var(--lc-sys-color-secondary-container);
+  background: var(--lc-sys-relief-face, none) var(--lc-data-table-chip-background, var(--lc-sys-color-secondary-container));
   box-shadow: var(--lc-sys-relief-raised, none);
   color: var(--lc-sys-color-on-secondary-container);
   font-size: var(--lc-sys-font-size-sm);
