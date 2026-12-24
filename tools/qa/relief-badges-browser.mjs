@@ -1,4 +1,4 @@
-// Étiquettes creusées et avatar de l'en-tête sous un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md, § 16, CA-39 à CA-41), en navigateur réel.
+// Étiquettes creusées et avatar de l'en-tête sous un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md, § 16, CA-39 à CA-41, CA-43 et CA-44), en navigateur réel.
 //   node tools/qa/relief-badges-browser.mjs [dossier de captures]        Storybook statique (STORYBOOK_DIR ou dist/storybook)
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -219,6 +219,64 @@ for (const theme of OTHERS) {
   const seen = await avatar(page);
   check(!seen.up.drawn && !seen.down.drawn && seen.overflow === 'hidden', `[${theme.name}] CA-41 : avatar inchangé`, seen);
   await close();
+}
+
+// ---------- CA-43 et CA-44 : compteur du menu, rubrique choisie dans le tiroir ----------
+const menu = (page) => page.evaluate(() => {
+  const css = (selector, name, pseudo) => { const e = document.querySelector(selector); return e && getComputedStyle(e, pseudo)[name]; };
+  const probe = (parent, name, value) => { const e = document.createElement('i'); e.style[name] = value; parent.append(e); const v = getComputedStyle(e)[name]; e.remove(); return v; };
+  const nav = document.querySelector('.lc-shell__nav');
+  return {
+    chosen: css('.lc-nav-list__indicator', 'boxShadow', '::after'), sub: css('.lc-nav-sub-item--active', 'boxShadow'), counts: [...document.querySelectorAll('.lc-nav-item__badge')].map((e) => { const s = getComputedStyle(e); return { back: s.backgroundColor, shadow: s.boxShadow }; }),
+    sunk: shadowOf('var(--lc-sys-relief-pressed)'), badge: { back: probe(document.body, 'backgroundColor', 'var(--lc-badge-status-neutral-bg, var(--lc-sys-color-surface-sunken))'), shadow: shadowOf('var(--lc-badge-shadow)') },
+    old: probe(document.body, 'backgroundColor', 'var(--lc-sys-color-secondary-container)'),
+    rest: [probe(nav, 'boxShadow', 'var(--lc-sys-relief-raised, none)'), probe(nav, 'backgroundImage', 'var(--lc-sys-relief-face, none)'), probe(nav, 'boxShadow', 'var(--lc-input-shadow, var(--lc-sys-relief-pressed, none))')],
+  };
+});
+const PHONE = { viewport: { width: 390, height: 844 } };
+const drawer = async (theme, query) => { const page = await open(theme, FRAME, '.lc-tabbar', { query, ...PHONE }); await page.locator('.lc-tabbar button').last().click(); await calm(page, 400); return page; };
+for (const theme of [...RELIEF, ...OTHERS]) {
+  const relief = RELIEF.includes(theme);
+  let page = await open(theme, FRAME, '.lc-nav-item__badge', { query: 'counts' });
+  const column = await menu(page);
+  if (shots && relief) await page.screenshot({ path: path.join(shots, `menu-${theme.name}-colonne.png`), clip: { x: 0, y: 60, width: 320, height: 380 } });
+  const columnText = relief ? await contrast(page) : [];
+  await close();
+  page = await drawer(theme, 'counts');
+  const open1 = await menu(page);
+  if (shots && relief) await page.screenshot({ path: path.join(shots, `menu-${theme.name}-tiroir.png`) });
+  const drawerText = relief ? await contrast(page) : [];
+  await close();
+  const counts = [...column.counts, ...open1.counts];
+  if (!relief) {
+    check(counts.length === 4 && counts.every(({ back, shadow }) => back === column.old && shadow === 'none') && !open1.chosen.includes('inset') === !column.chosen.includes('inset'), `[${theme.name}] CA-43 et CA-44 : compteur et rubrique choisie inchangés`, { column, open1 });
+    continue;
+  }
+  check(counts.length === 4 && counts.every(({ back, shadow }) => back === column.badge.back && shadow === column.badge.shadow && shadow.includes('inset')) && column.badge.back !== column.old, `[${theme.name}] CA-43 : compteur du menu au fond et au creux de l'étiquette neutre, colonne et tiroir`, { counts, wanted: column.badge });
+  const texts = [...columnText, ...drawerText], worst = Math.min(...texts.map(({ ratio }) => ratio));
+  check(texts.length === 4 && texts.every(({ ratio, covered }) => ratio >= 4.5 && covered >= 8), `[${theme.name}] CA-43 : chiffre à ${worst}:1 au moins, ligne choisie comprise`, texts);
+  check(column.sunk.includes('inset') && open1.chosen === column.chosen && open1.chosen.endsWith(column.sunk), `[${theme.name}] CA-44 : rubrique choisie creusée dans le tiroir comme dans la colonne`, { drawer: open1.chosen, column: column.chosen });
+  check(open1.rest.every((value) => value === 'none'), `[${theme.name}] CA-44 : le reste du tiroir est à plat`, open1.rest);
+
+  page = await drawer(theme, 'detail');
+  if (!(await page.locator('.lc-nav-sub-item--active').count())) { await page.locator('.lc-shell__nav lc-nav-arrow button, .lc-shell__nav .lc-nav-item__arrow').first().click(); await calm(page, 400); }
+  const level = await menu(page);
+  if (shots) await page.screenshot({ path: path.join(shots, `menu-${theme.name}-sous-rubriques.png`) });
+  check(level.sub === level.sunk && level.sunk.includes('inset'), `[${theme.name}] CA-44 : sous-rubrique choisie creusée dans le tiroir`, { sub: level.sub, wanted: level.sunk });
+  await close();
+  page = await open(theme, FRAME, '.lc-nav-item__arrow', { query: 'detail' });
+  await page.locator('.lc-nav-item__arrow').first().click();
+  await page.waitForSelector('.lc-nav-panel .lc-nav-sub-item--active');
+  check((await menu(page)).sub === 'none', `[${theme.name}] CA-44 : panneau des sous-rubriques de l'ordinateur à plat`);
+  await close();
+  for (const [name, media] of FLAT) {
+    page = await drawer(theme, 'counts');
+    await page.emulateMedia(media);
+    await calm(page, 100);
+    const flat = await menu(page);
+    check(!`${flat.chosen}${flat.counts.map(({ shadow }) => shadow)}`.includes('inset'), `[${theme.name}] CA-43 et CA-44 : ${name}, compteur et rubrique à plat`, flat);
+    await close();
+  }
 }
 
 await browser.close();

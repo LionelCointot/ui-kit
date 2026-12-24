@@ -27,7 +27,7 @@ test('CA-4 : le relief s’ajoute aux anneaux et aux traits, il ne les remplace 
   assert.ok(rule(DATA_TABLE, ".lc-data-table__funnel[aria-expanded='true']").includes(`var(--lc-sys-color-border-strong), ${PRESSED}`));
   assert.match(rule(GLOBAL, '.lc-card--linked:is(.lc-card--elevation-1, .lc-card--elevation-2)'), /inset 0 0 0 var\(--lc-sys-border-width-thin\) var\(--lc-card-line-color.*--lc-sys-relief-host-shadow, var\(--_raised\)/);
   for (const file of ['navigation/src/nav-list/nav-item.component.css', 'navigation/src/nav-list/nav-list.component.css']) {
-    assert.ok(css(file).includes(`var(--lc-nav-item-indicator-shadow), ${PRESSED}`), file);
+    assert.ok(css(file).includes(`var(--lc-nav-item-indicator-shadow), var(--lc-nav-item-pressed, ${PRESSED})`), file);
   }
 });
 

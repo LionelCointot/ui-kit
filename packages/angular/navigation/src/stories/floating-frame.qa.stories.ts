@@ -13,7 +13,7 @@ import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcNavItem
 
 // Support de `node tools/qa/shell-gap-browser.mjs` et des captures du cadre flottant (`shell.gap`, spec 2026-12-theme-relief-surfaces, § 7) : le thème est posé par le script.
 // Paramètres d'URL : `?collapsed` (menu replié), `?long` (menu plus haut que l'écran), `?detail` (barre de page et volet ; avec `title`, `subtitle`, `actions`, `field` : ce que porte la barre), `?rtl`,
-// `?profile` (l'avatar ouvre un menu ; `profile=disabled` : inactif), `?photo`, `?badges` (étiquettes dans l'en-tête).
+// `?profile` (l'avatar ouvre un menu ; `profile=disabled` : inactif), `?photo`, `?badges` (étiquettes dans l'en-tête), `?counts` (compteurs du menu).
 const params = new URLSearchParams(location.search);
 
 @Component({
@@ -103,8 +103,8 @@ const ROUTES: Routes = PATHS.map((path) => ({
       }
       <lc-nav-list lcShellNav subNav="flyout" [collapsed]="collapsed()">
         <a lcNavItem routerLink="/home" icon="house" primary>Accueil</a>
-        <a lcNavItem routerLink="/projects" icon="list-checks" primary [subItems]="subItems">Projets</a>
-        <a lcNavItem routerLink="/files" icon="file-text" primary>Fichiers</a>
+        <a lcNavItem routerLink="/projects" icon="list-checks" primary [subItems]="subItems" [badge]="counts ? '3' : undefined">Projets</a>
+        <a lcNavItem routerLink="/files" icon="file-text" primary [badge]="counts ? '12' : undefined">Fichiers</a>
         <a lcNavItem routerLink="/calendar" icon="calendar">Agenda</a>
         <a lcNavItem routerLink="/settings" icon="settings">Réglages</a>
         @for (n of more; track n) { <a lcNavItem routerLink="/files" [queryParams]="{ n }" icon="file-text">Dossier {{ n }}</a> }
@@ -117,6 +117,7 @@ class QaFloatingFrameComponent {
   protected readonly collapsed = signal(params.has('collapsed'));
   protected readonly rtl = params.has('rtl');
   protected readonly badges = params.has('badges');
+  protected readonly counts = params.has('counts');
   protected readonly profile = params.has('profile');
   protected readonly profileDisabled = params.get('profile') === 'disabled';
   /** Photo neutre, sans réseau : un dégradé clair. */

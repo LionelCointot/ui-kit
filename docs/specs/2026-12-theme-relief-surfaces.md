@@ -66,7 +66,7 @@ Surfaces pleines de couleur (§ 13), `none` refusé aussi :
 | `data-table.card-background` | `transparent` | fond de ces cartes, à régler quand le cadre n'a plus le sien |
 | `data-table.card-frame-shadow`, `card-frame-background`, `card-frame-line-color` | ceux du tableau (`table.*`) | cadre autour de ces cartes, `lc-filter-bar` comprise, sous 768 px seulement |
 | `combobox.option-active-ring` | `transparent` | anneau de 2 px de l'option active |
-| `input.shadow` | `sys.relief.pressed` | creux propre aux champs : `lcInput`, zone de texte, `lcSelect`, cadres de champ, combobox ; l'en-tête coloré garde `shell.header-relief-pressed`, le tiroir reste à plat (`none` refusé) |
+| `input.shadow` | `sys.relief.pressed` | creux propre aux champs : `lcInput`, zone de texte, `lcSelect`, cadres de champ, combobox ; l'en-tête coloré garde `shell.header-relief-pressed`, dans le tiroir, les champs restent à plat (`none` refusé) |
 | `input.background` ; `message-composer.background` | `color.surface-raised` | fond des champs, de la boîte de message |
 | `select.shadow` | `input.shadow`, sinon `sys.relief.pressed` | ombre de `lcSelect` au repos : creuse par défaut ; un thème qui la veut sortie y écrit la valeur de `relief.raised` (`none` refusé) |
 | `data-table.chip-background` | `color.secondary-container` | fond de la pastille de filtre |
@@ -98,6 +98,7 @@ Cadre flottant et en-tête (§ 7 bis) ; sans réglage, le rendu d'avant :
 | `shell.nav-width` ; `shell.nav-collapsed-width` | 16rem ; 4,5rem | largeurs du menu (variables CSS existantes, désormais réglables par un thème) |
 | `shell.header-relief-raised` ; `shell.header-relief-face` | à plat | sortie des boutons de l'en-tête ; la première fait aussi sortir ses boutons plats |
 | `shell.header-field-background` ; `shell.header-field-border` | fond de l'en-tête ; mélange fort du fond et du texte | champ creusé de l'en-tête, contour effaçable |
+| `nav-item.badge-background` | `sys.color.secondary-container` | fond du compteur d'une rubrique (§ 16) |
 | `nav-item.indicator-bar` | `transparent` | barre d'accent droite de la rubrique et de l'onglet choisis |
 | `tabbar.active-background` ; `tabbar.active-color` ; `tabbar.indicator-shadow` | accent plein ; aucune | onglet choisi |
 
@@ -243,7 +244,7 @@ Rendu choisi par l'utilisateur : l'en-tête et le menu sont des plaques détach�
 - **Défilement** : l'élément d'en-tête garde toute la largeur et le fond du contenu (`shell.content-background`) ; la plaque est dessinée dedans. Une bande fait de même sous la barre d'onglets. Un menu trop haut défile dans sa plaque ; l'ombre, à l'extérieur de la boîte, n'est pas rognée.
 - **Menu replié** : l'icône est centrée dans un carré de la hauteur de la ligne, dépliée comme repliée ; à 60 px (44 px et deux marges de 8 px), elle est sous le bouton du menu et ne bouge pas.
 - **Rubrique et onglet choisis** : fond teinté, creux et barre d'accent droite. Creux et barre sont dessinés dans la zone visible du fond glissant, dont la boîte est plus haute (le bas du creux était rogné).
-- **Au-dessus de la page** (tiroir, panneau des sous-rubriques, menus) : une couche, pas une plaque. Une seule ombre portée, un trait fin (`material.layer.edge-border`, sinon le filet ordinaire), contenu à plat ; la barre d'accent reste.
+- **Au-dessus de la page** (tiroir, panneau des sous-rubriques, menus) : une couche, pas une plaque. Une seule ombre portée, un trait fin (`material.layer.edge-border`, sinon le filet ordinaire), contenu à plat ; la barre d'accent reste. Seule exception, dans le tiroir : la rubrique et la sous-rubrique choisies y sont creusées comme dans la colonne (§ 16).
 - **Traits** : aucun au repos. Le champ de l'en-tête n'a que son creux ; son contour revient sous contraste élevé, couleurs forcées et impression, où les plaques reçoivent aussi un bord de 1 px.
 - **Focus et ancres** : `scroll-padding` de la hauteur des plaques sur `:root`, seulement avec un écart.
 - **Recherche au téléphone** : elle lit les marges du contenu de l'en-tête (`--lc-shell-header-inset-block` et `-inline`, internes) au lieu de 8 et 16 px.
@@ -329,7 +330,7 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-31 : dans un libellé en ligne, tous thèmes, case et radio sont centrées à 1 px près sur la première ligne du texte (14, 16 et 32 px, une ou deux lignes), sans agrandir la ligne ; rien ne bouge dans un flex ou une grille.
 - [x] CA-32 : sous le thème sombre, chaque champ a le creux et le fond `input.*`, sans trait au repos ni fond sous le bord : au repos, au survol, au focus, en erreur (derrière l'anneau), désactivé, en lecture seule et rempli par le navigateur ; le même dans une carte, une fenêtre, une feuille, un tableau et une barre de filtres. À plat, il retrouve le fond et le trait du kit. Le thème clair ne change pas.
 - [x] CA-33 : le champ de l'en-tête coloré garde son creux et son fond ; les autres creux gardent `relief.pressed`.
-- [x] CA-34 : sous relief, une surface qui s'enfonce croise deux couches en opacité, 100 ms à l'appui et 250 ms à la remontée ; ni ombre, ni taille, ni position animée ; tout appui plus court que l'enfoncement, à la souris comme au doigt et quel que soit l'instant du relâchement, passe la moitié du creux et reste visible plus de 60 ms, sans retarder le clic ni allonger un appui de 100 ms ou plus ; un état choisi reste creusé ; aucune couche en contraste élevé, couleurs forcées ou impression ; aucune transition en mouvement réduit.
+- [ ] CA-34 (rouvert : le tout premier appui de 40 ms après l'ouverture de la page reste trop faible, 1 fois sur 80 par thème, cause non établie) : sous relief, une surface qui s'enfonce croise deux couches en opacité, 100 ms à l'appui et 250 ms à la remontée ; ni ombre, ni taille, ni position animée ; tout appui plus court que l'enfoncement, à la souris comme au doigt et quel que soit l'instant du relâchement, passe la moitié du creux et reste visible plus de 60 ms, sans retarder le clic ni allonger un appui de 100 ms ou plus ; un état choisi reste creusé ; aucune couche en contraste élevé, couleurs forcées ou impression ; aucune transition en mouvement réduit.
 - [x] CA-35 : sous verre, un bouton s'éclaire en 100 ms et s'éteint en 220 ms, sans flou ni ombre animés ; un appui bref se voit comme sous relief (CA-34) ; cartes inchangées.
 - [x] CA-36 : thèmes par défaut et sombre : aucune couche, aucun contexte d'empilement, rétrécissement à 0,97.
 - [x] CA-37 : pendant le trajet du segment, chaque morceau de libellé garde 3:1 au moins contre ce qui est peint derrière lui.
@@ -338,6 +339,8 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-40 : sous relief, l'avatar d'un bouton ou d'un lien de l'en-tête sort et s'enfonce comme les boutons voisins (100 et 250 ms), avec sa couleur, une photo, au téléphone et avec un en-tête sans couleur ; l'anneau de focus passe devant son ombre.
 - [x] CA-41 : un avatar sur lequel on n'appuie pas, ou dont le bouton est désactivé, reste plat ; les autres thèmes ne changent pas.
 - [x] CA-42 : sous relief, la pastille du segment et le fond actif du menu gardent une seule forme pendant le trajet : aucune arête au milieu, chaque bout avec son relief du repos ; courbes, durées et rendu au repos inchangés.
+- [x] CA-43 : sous relief, le compteur d'une rubrique a le fond et le creux de l'étiquette neutre, colonne et tiroir ; chiffre à 4,5:1 au moins, ligne choisie comprise ; les autres thèmes ne changent pas.
+- [x] CA-44 : sous relief, la rubrique et la sous-rubrique choisies sont creusées dans le tiroir comme dans la colonne ; le reste du tiroir et le panneau des sous-rubriques de l'ordinateur restent à plat ; à plat en contraste élevé, couleurs forcées et impression.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
@@ -347,7 +350,7 @@ CA-26 à CA-31 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
 
 CA-32 et CA-33 : `tools/qa/relief-fields-browser.mjs`, sous Chromium.
 
-CA-39 à CA-41 : `tools/qa/relief-badges-browser.mjs` (stories `QA/Badges relief` et cadre flottant), sous Chromium, et `theme/relief-surfaces.test.mjs`.
+CA-39 à CA-41, CA-43 et CA-44 : `tools/qa/relief-badges-browser.mjs` (stories `QA/Badges relief` et cadre flottant), sous Chromium, et `theme/relief-surfaces.test.mjs`.
 
 CA-34 à CA-38 et CA-42 : `tools/qa/press-browser.mjs` (story `QA/Press`), sous Chromium, et `theme/press.test.mjs`. Avec un dossier en argument, il enregistre les étapes.
 
@@ -498,6 +501,7 @@ Demande : « Ouai la A et aussi en haut a droite le bade de profile, il faut aus
 
 - **Étiquettes** : une ombre `inset` dans `badge.shadow` fait écrire par `lc-tokens` `--lc-badge-background-clip: padding-box` ; sinon le fond dessine un liseré sous le bord. Une étiquette pleine, ou posée sur l'en-tête coloré, prend `relief.control-solid-pressed` : l'arête blanche à 75 % y ferait un halo.
 - Suivent aussi : compteur du menu, variation d'un indicateur, statut d'un fichier, étiquette d'une liste à éditer. Restent plats : point du fil d'activité, jour du fil de messages, nombres du filtre de colonne.
+- **Menu** : demande du 2026-12-24, « Ca devrai egalement avoir le meme rendu de relier pour le selectionner et avoir le meme rendu du badge comme on a fait pour les cartes ». Le tiroir met le relief à plat ; il transmet le creux de la page à la seule navigation. Le compteur prend le fond de l'étiquette neutre par `nav-item.badge-background` (clair `#e2dfd9`, sombre `#1e2328`).
 - **Filtre et étiquette** : la pastille de filtre, sur laquelle on appuie, sort ; l'étiquette est creusée.
 - **Avatar** : dans l'en-tête ou la barre haute de page, un `lc-avatar` placé dans un bouton actif ou un lien porte les deux couches du § 15, avec `shell.header-relief-raised`, `-pressed` et `-face`. L'application n'a rien à changer. Sa boîte ne rogne plus son contenu (`--lc-sys-relief-layer-overflow`), pour laisser passer l'ombre ; la photo garde son arrondi.
 - Contraste mesuré du texte, sous Chromium, au pire des 47 cas : 5,08 en clair (« Urgente », petite ; 5,54 à plat) et 5,12 en sombre (pleine, ton `highlight`).
