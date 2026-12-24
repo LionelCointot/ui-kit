@@ -384,8 +384,20 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
   outline: none;
 }
 
+/*
+ * Cadre flottant de lc-app-shell (`shell.gap`) : une ancre, un lien d'évitement ou un élément qui prend le focus ne s'arrête jamais sous une plaque. Hauteur minimale de l'en-tête,
+ * comme dans `app-shell.component.css` (un en-tête sur plusieurs lignes est plus haut). Sans écart, la marge est nulle : le défilement ne change pas.
+ */
+:root {
+  scroll-padding-block-start: min(calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + 2 * var(--lc-shell-gap, 0px)), calc(var(--lc-shell-gap, 0px) * 9999));
+}
+
 /* Plein écran seulement pour un panneau latéral `dismissible: false` : les autres se présentent en feuille du bas sous 768 px. */
 @media (max-width: 767.98px) {
+  :root.lc-has-tabbar {
+    scroll-padding-block-end: min(calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-1)), calc(var(--lc-shell-gap, 0px) * 9999));
+  }
+
   .lc-drawer-panel {
     inline-size: 100vw;
   }
@@ -1708,6 +1720,11 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
     background-color: Canvas;
     color: CanvasText;
     border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+
+  /* Cadre flottant (`shell.gap`) : l'en-tête est une bande, son bord est celui de sa plaque. */
+  :root:root .lc-app-shell :is(.lc-shell__header, .lc-shell__page-bar--top) {
+    border-width: max(0px, calc(var(--lc-sys-border-width-thin) - var(--lc-shell-gap, 0px)));
   }
 
   /* Le cadre de l'application : ni flou ni dégradé, mais ni fond plein ni bordure (son décor est le ::before). */

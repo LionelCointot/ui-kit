@@ -5,7 +5,8 @@
   box-sizing: border-box;
   max-width: var(--lc-page-max-width, calc(var(--lc-sys-space-16) * 20));
   margin-inline: auto;
-  padding: var(--lc-page-padding, var(--lc-sys-space-6) var(--lc-sys-space-4));
+  /* Cadre flottant (`shell.gap`) : la bande sous l'en-tête compte dans la marge haute, qui reste la même à l'œil. */
+  padding: var(--lc-page-padding, max(0px, calc(var(--lc-sys-space-6) - var(--lc-shell-gap-block, 0px))) var(--lc-sys-space-4) var(--lc-sys-space-6));
 }
 
 .lc-page__header {
