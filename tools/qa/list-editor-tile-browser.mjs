@@ -98,6 +98,7 @@ await sec('CA-6b', async () => {
   await page.evaluate(() => { const sw = document.querySelector('.lc-list-editor__row[data-id="item-7"] [data-command="toggle"]'); window.__flips = 0; new MutationObserver((m) => { window.__flips += m.length; }).observe(sw, { attributes: true, attributeFilter: ['aria-checked'] }); });
   await clickAt('item-7', '[data-command="toggle"]'); await calm(page, 200);
   check('CA-6b clic sur l\'interrupteur : il bascule (aria-checked change)', (await page.evaluate(() => window.__flips)) >= 1, String(await page.evaluate(() => window.__flips)));
+  await page.locator('.lc-list-editor__row[data-id="item-8"]').scrollIntoViewIfNeeded(); await calm(page, 100); // sous le bas de l'écran à 390 × 900
   await clickAt('item-8', 'button[aria-label^="Retirer"]'); await calm(page, 100);
   check('CA-6b clic sur la corbeille : remove émis (item-8)', (await text(page, '#qa-removes')) === 'item-8', await text(page, '#qa-removes'));
   check('CA-6b aucune erreur de page', page.errors.length === 0, page.errors.join(' | '));
