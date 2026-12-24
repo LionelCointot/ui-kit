@@ -19,9 +19,11 @@
   box-sizing: border-box;
   min-height: var(--_height);
   margin: 0;
-  padding-block: var(--lc-sys-space-1);
-  padding-inline: var(--_padding);
-  border: var(--lc-sys-border-width-thin) solid var(--_border);
+  /* Bordure retirée (bouton plein en relief) : rendue en marge intérieure, la taille ne change pas. */
+  --_border-width: var(--lc-sys-border-width-thin);
+  padding-block: calc(var(--lc-sys-space-1) + var(--lc-sys-border-width-thin) - var(--_border-width));
+  padding-inline: calc(var(--_padding) + var(--lc-sys-border-width-thin) - var(--_border-width));
+  border: var(--_border-width) solid var(--_border);
   border-radius: var(--_radius);
   background: var(--_bg);
   color: var(--_fg);
@@ -51,22 +53,49 @@
 }
 
 :host(:active:not(:disabled):not([aria-disabled='true'])) {
-  background: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-pressed-opacity) * 100%), var(--_bg));
+  background: color-mix(in srgb, var(--_fg) calc(var(--_press-opacity, var(--lc-sys-state-pressed-opacity)) * 100%), var(--_bg));
   transform: scale(var(--lc-button-press-scale));
 }
 
 /*
  * Relief (spec 2026-12-theme-relief-surfaces) : sans les jetons `sys.relief.*`, rien ne change. Contour et plein seulement, jamais plat ni désactivé.
  * `:where` sur les ombres : spécificité de l'hôte seul, pour qu'un anneau posé par un composant (champ de filtre actif) l'emporte.
+ * Plein : ombres tirées de sa couleur (`sys.relief.solid-*`), à défaut celles des surfaces claires.
  */
-:host(:where(.lc-button--solid:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true']))),
+:host(:where(.lc-button--solid:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true']))) {
+  box-shadow: var(--lc-sys-relief-solid-raised, var(--lc-sys-relief-raised, none));
+}
+
 :host(:where(.lc-button--outline:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true']))) {
   box-shadow: var(--lc-sys-relief-raised, none);
 }
 
-:host(:where(.lc-button--solid:active:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true']))),
+:host(:where(.lc-button--solid:active:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true']))) {
+  box-shadow: var(--lc-sys-relief-solid-pressed, var(--lc-sys-relief-pressed, none));
+}
+
 :host(:where(.lc-button--outline:active:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true']))) {
   box-shadow: var(--lc-sys-relief-pressed, none);
+}
+
+/* Une ombre intérieure part du bord intérieur de la bordure, transparente ici : sans elle, l'arête claire est au bord du bouton. Variable posée par le kit avec `solid-raised`. La bascule enfoncée garde la sienne : elle sépare son anneau de la page. */
+:host(.lc-button--solid:not(.lc-button--pressed)) {
+  --_border-width: var(--lc-sys-relief-solid-border-width, var(--lc-sys-border-width-thin));
+}
+
+/* Face d'un bouton plein : un voile translucide, le fond et sa teinte de survol se voient dessous. À l'appui, sa lumière s'inverse et le creux remplace la teinte. */
+:host(.lc-button--solid:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true'])) {
+  --_face: var(--lc-sys-relief-solid-face);
+}
+
+:host(.lc-button--solid:active:not(.lc-button--pressed):not(:disabled):not([aria-disabled='true'])) {
+  --_face: var(--lc-sys-relief-solid-pressed-face);
+  --_press-opacity: var(--lc-sys-relief-solid-pressed-opacity);
+}
+
+/* Le bouton principal la compose avec son dégradé d'action, plus bas. */
+:host(.lc-button--solid:not(.lc-button--primary):not(:disabled):not([aria-disabled='true'])) {
+  background-image: var(--_face, none);
 }
 
 /* Face bombée du bouton contour, au repos et au survol : plus spécifique que le `background` (raccourci) du survol, qui l'effacerait. */
@@ -85,7 +114,12 @@
 }
 
 /* En relief, la bascule s'enfonce en plus de son anneau, jamais à sa place. */
-:host(.lc-button--solid.lc-button--pressed),
+:host(.lc-button--solid.lc-button--pressed) {
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thick) var(--_fg),
+    var(--lc-sys-relief-solid-pressed, var(--lc-sys-relief-pressed, 0 0 transparent));
+}
+
 :host(.lc-button--outline.lc-button--pressed) {
   box-shadow:
     inset 0 0 0 var(--lc-sys-border-width-thick) var(--_fg),
@@ -113,24 +147,26 @@
  * Classes doublées : il l'emporte sur le `background` (raccourci) du survol et de l'état enfoncé, qui remettrait l'image à `none`. Teinte, survol et texte inchangés.
  */
 :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary) {
-  background-image: var(--lc-button-solid-primary-image, none);
+  background-image: var(--lc-button-solid-primary-image, var(--_face, none));
 }
 
 /*
  * Survol, appui et état enfoncé sous le dégradé : le fond teinté qu'ils posent est caché par l'image, la même teinte passe donc en surcouche
- * au-dessus d'elle. Sans dégradé, `--lc-button-solid-primary-image` est absente : la déclaration est invalide et le fond teinté seul joue, inchangé.
- * Même spécificité entre les trois, l'ordre décide (l'état enfoncé en dernier).
+ * au-dessus d'elle. Sans dégradé, `--lc-button-solid-primary-image` est absente : `--_tinted` est invalide et le fond teinté seul joue, sous la face
+ * translucide du relief s'il y en a une. Même spécificité entre les trois, l'ordre décide (l'état enfoncé en dernier).
  */
 @media (hover: hover) {
   :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary:hover:not(:disabled):not([aria-disabled='true'])) {
     --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
-    background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+    --_tinted: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+    background-image: var(--_tinted, var(--_face, none));
   }
 }
 
 :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary:active:not(:disabled):not([aria-disabled='true'])) {
-  --_over: color-mix(in srgb, var(--_fg) calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
-  background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+  --_over: color-mix(in srgb, var(--_fg) calc(var(--_press-opacity, var(--lc-sys-state-pressed-opacity)) * 100%), transparent);
+  --_tinted: linear-gradient(var(--_over), var(--_over)), var(--lc-button-solid-primary-image);
+  background-image: var(--_tinted, var(--_face, none));
 }
 
 :host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary.lc-button--pressed:not(:disabled):not([aria-disabled='true'])),
