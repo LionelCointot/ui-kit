@@ -1297,6 +1297,50 @@
    "CA-9${…} : sans erreur de page"
   ]
  },
+ "shell-gap-browser.mjs": {
+  "fixes": [
+   "ancre : la cible s'arrête sous la plaque de l'en-tête",
+   "couleurs forcées : un seul cadre pour l'en-tête, sans dégradé",
+   "droite à gauche : menu, icônes et barre d'accent en miroir",
+   "droite à gauche : tiroir rangé hors du bord droit",
+   "défilement : rien ne passe sous la plaque de l'en-tête, le contenu est coupé net à 16 px dessous",
+   "en-tête sans couleur : plaque de la couleur des cartes, relief de la page",
+   "menu replié à 60 px : icônes sous le bouton du menu, dépliées comme repliées",
+   "menu trop haut : il défile dans sa plaque, son ombre n'est pas rognée",
+   "repli animé : les icônes ne bougent pas",
+   "sans repli : les plaques n'ont pas de bord",
+   "sans réglage : barre du bas avec son filet, sans bande",
+   "sans réglage : menu au bord, sous l'en-tête",
+   "téléphone : 16 px sur les côtés, 8 px en haut et en bas, barre du bas sans filet",
+   "téléphone : bande au fond de la page derrière la barre du bas",
+   "téléphone : recherche ouverte dans la plaque, à la place du contenu",
+   "téléphone : tiroir au-dessus de la page : ombre de couche, trait fin des couches, contenu à plat",
+   "téléphone : tiroir sur la même grille"
+  ],
+  "dynamiques": [
+   "${…} : barre du bas bordée, onglet choisi reconnaissable",
+   "${…} : exception",
+   "${…} : le champ de l'en-tête retrouve son contour",
+   "${…} : les plaques ont un bord visible",
+   "${…} px : lien d'évitement en premier, par-dessus la plaque",
+   "${…} px : ordre de lecture en-tête, menu, page",
+   "${…} × ${…} : 70 tabulations, aucun élément sous une plaque",
+   "[${…}] appui : le bouton s'enfonce",
+   "[${…}] aucun filet de séparation, aucun débordement",
+   "[${…}] bouton plein de l'en-tête : relief de l'en-tête, plus de halo de la page",
+   "[${…}] boutons plats de l'en-tête : relief tiré de sa couleur",
+   "[${…}] champ de recherche de l'en-tête : creusé, sur son propre fond, sans contour",
+   "[${…}] menu et volet à 16 px des bords et de l'en-tête",
+   "[${…}] onglet choisi : creux, fond et barre d'accent",
+   "[${…}] ordinateur : plaque de l'en-tête à 16 px des bords",
+   "[${…}] plaques : même rayon, une ombre",
+   "[${…}] relief des surfaces pleines : celui de l'en-tête dans l'en-tête, celui de la page ailleurs",
+   "[${…}] rubrique choisie : barre d'accent droite, centrée, sur un fond teinté",
+   "[${…}] rubrique choisie : creux entier, posé sur la zone visible du fond glissant",
+   "[${…}] survol : le bouton garde sa face et son relief",
+   "sans réglage, ${…} px : en-tête de 61 px, filets, ni bande, ni plaque, ni marge de défilement, ni relief"
+  ]
+ },
  "shell-search-browser.mjs": {
   "fixes": [
    "focus perdu : clavier replié (aucune cible), fermée et vidée, focus non rendu à la loupe",
