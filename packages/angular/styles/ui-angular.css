@@ -1419,6 +1419,13 @@ lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
     --_page-input-border: var(--lc-input-border);
     --_page-input-border-invalid: var(--lc-input-border-invalid);
     --_page-input-placeholder: var(--lc-input-placeholder-color);
+    --_page-relief-pressed: var(--lc-sys-relief-pressed);
+
+    /*
+     * Relief (`sys.relief.pressed`) pensé pour le fond de la page : sa lumière fait un halo sur un en-tête coloré. Avec une couleur d'en-tête, il y est à plat ;
+     * `--lc-shell-header-relief-pressed` donne un enfoncement adapté à ce fond. Ombre transparente et non valeur invalide : celle-ci rendrait la main à la page.
+     */
+    --_t-relief-pressed: var(--lc-shell-header-relief-pressed, 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)));
 
     /* Teintes : invalides tant que `--lc-shell-header-color` manque. Le fond et l'accent passent par un mélange à 0 % vers le texte (calc(… * 0), sans pourcentage écrit) pour dépendre du déclencheur sans changer de valeur. */
     /* Les champs, filets et textes atténués de l'en-tête sont toujours pleins : ils se mêlent à la teinte opaque de repli (`-solid`) quand le thème rend l'en-tête transparent. */
@@ -1470,6 +1477,11 @@ lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
     --lc-input-border-invalid: var(--_page-input-border-invalid);
     --lc-input-placeholder-color: var(--_t-muted, var(--_page-input-placeholder));
     color: var(--_t-fg);
+  }
+
+  /* L'en-tête et la barre qui le remplace au téléphone, seuls à porter son fond ; la barre de page d'ordinateur et les panneaux CDK gardent le relief de la page. */
+  :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) {
+    --lc-sys-relief-pressed: var(--_t-relief-pressed, var(--_page-relief-pressed));
   }
 }
 /* lc-scope:end */

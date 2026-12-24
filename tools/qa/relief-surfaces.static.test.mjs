@@ -59,3 +59,10 @@ test('la teinte d’appui l’emporte sur le survol `lc-lift` (deux classes sur 
     assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed-tint/);
   }
 });
+
+test('en-tête coloré : ses champs ne prennent pas l’enfoncement de la page, les panneaux le gardent', () => {
+  assert.match(GLOBAL, /--_t-relief-pressed: var\(--lc-shell-header-relief-pressed, 0 0 color-mix\(in srgb, transparent, var\(--lc-shell-header-color\)/);
+  assert.match(GLOBAL, /--_page-relief-pressed: var\(--lc-sys-relief-pressed\)/);
+  const selector = ':where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) {';
+  assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed: var\(--_t-relief-pressed, var\(--_page-relief-pressed\)\)/);
+});

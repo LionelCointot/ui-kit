@@ -30,7 +30,7 @@ const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
 const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove'].map((name) => `--lc-sys-relief-${name}`);
 /** Ombres de composant qu'un thème en relief pose : retirées avec le relief. */
-const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow', 'segmented-control.pill-shadow'];
+const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
