@@ -90,7 +90,7 @@ Demande du porteur du produit : un `lc-stepper` qui ressemble davantage au stepp
 
 ### 13.4 Orientation et petits écrans
 - Nouvelle entrée `orientation` : `'horizontal'` (défaut) ou `'vertical'` (pastilles en colonne, piste verticale, libellé à droite).
-- Forme compacte (`compact` vrai, ou `'auto'` sous 768 px) : les **pastilles et la piste restent** (sans libellés) ; sous la piste, le texte « Étape n sur N : nom » de la v1. Les étapes cliquables restent des boutons de 44 px de cible au moins (zone de clic plus large que la pastille). Quand N cibles de 44 px ne tiennent pas de front (huit étapes à 360 px : 352 px pour 328), les étapes passent sur deux rangées égales, chacune avec sa piste (correctif du 2026-12-24).
+- Forme compacte (`compact` vrai, ou `'auto'` sous 768 px) : les **pastilles et la piste restent** (sans libellés) ; sous la piste, le texte « Étape n sur N : nom » de la v1. Les étapes cliquables restent des boutons de 44 px de cible au moins (zone de clic plus large que la pastille). Quand N cibles de 44 px ne tiennent pas de front (huit étapes à 360 px : 352 px pour 328), les étapes passent sur deux rangées égales, chacune avec sa piste (correctif du 2026-12-24). Limite : deux rangées au plus, donc 14 étapes à 360 px et 12 à 320 ; au-delà les cibles se chevauchent.
 
 ### 13.5 Accessibilité
 - `nav[aria-label]` > `ol` conservés ; `aria-current="step"` sur l'étape en cours ; étape désactivée : `aria-disabled` sur le bouton ou absence de bouton ; erreur : texte masqué « (à corriger) » ajouté au nom ; facultative : « (facultative) ».
