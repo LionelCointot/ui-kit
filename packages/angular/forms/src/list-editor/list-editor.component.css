@@ -110,6 +110,7 @@
   padding: 0 var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-list-editor-badge-background, var(--lc-sys-color-surface-sunken));
+  box-shadow: var(--lc-badge-shadow, none);
   color: var(--lc-list-editor-badge-color, var(--lc-sys-color-on-surface));
   font-size: var(--lc-sys-font-size-xs);
   font-weight: var(--lc-sys-font-weight-medium);

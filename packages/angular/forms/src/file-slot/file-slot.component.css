@@ -40,7 +40,9 @@
   padding: 0 var(--lc-sys-space-tight);
   border: var(--lc-sys-border-width-thin) solid transparent;
   border-radius: var(--lc-sys-radius-full);
-  background: var(--lc-file-slot-missing-background, var(--lc-sys-color-warning-container));
+  background-color: var(--lc-file-slot-missing-background, var(--lc-sys-color-warning-container));
+  background-clip: var(--lc-badge-background-clip, border-box);
+  box-shadow: var(--lc-badge-shadow, none);
   color: var(--lc-file-slot-missing-color, var(--lc-sys-color-on-warning-container));
   font-size: var(--lc-sys-font-size-sm);
   font-weight: var(--lc-sys-font-weight-semibold);
@@ -49,7 +51,7 @@
 }
 
 .lc-file-slot__status--provided {
-  background: var(--lc-file-slot-provided-background, var(--lc-sys-color-success-container));
+  background-color: var(--lc-file-slot-provided-background,var(--lc-sys-color-success-container));
   color: var(--lc-file-slot-provided-color, var(--lc-sys-color-on-success-container));
 }
 
