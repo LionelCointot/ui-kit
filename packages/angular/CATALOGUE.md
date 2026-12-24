@@ -273,6 +273,10 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `data-table` | `card-gap` | dimension | 0 | Écart et retrait des lignes en cartes. |
 | `data-table` | `card-radius` | dimension | 0 | Coins des lignes en cartes. |
 | `data-table` | `card-line-color` | color | sys.color.border | Filet en haut de chaque ligne en carte. |
+| `data-table` | `card-background` | color | transparent | Fond des lignes en cartes ; à régler quand le cadre n'a plus le sien. |
+| `data-table` | `card-frame-shadow` | shadow | table.shadow | Ombre du cadre autour des cartes (sous 768 px) ; `none` pour ne pas mettre un relief dans un relief. |
+| `data-table` | `card-frame-background` | color | fond du tableau | Fond de ce cadre. |
+| `data-table` | `card-frame-line-color` | color | table.line-color | Contour de ce cadre. |
 | `combobox` | `option-active-ring` | color | transparent | Anneau de l'option active. |
 | `shell` | `header-background` | color | sys.color.surface | Fond de l'en-tête (et de la barre de page). |
 | `shell` | `header-color` | color | aucune (déclenche la portée de couleurs de l'en-tête) | Texte et icônes opaques de l'en-tête ; sa présence active la portée locale. |

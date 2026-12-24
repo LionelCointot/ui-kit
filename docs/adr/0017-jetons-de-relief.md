@@ -15,12 +15,13 @@ Un troisième thème veut des surfaces sorties qui s'enfoncent à l'appui. Comme
 Option 3.
 
 - `sys.relief.raised`, `pressed` (shadow), `face`, `pressed-tint` (gradient), `groove` (color), tous `emitWhenSet`.
-- Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `combobox.option-active-ring`, `shell.header-relief-pressed`.
+- Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `card-background`, `card-frame-shadow`, `card-frame-background`, `card-frame-line-color`, `combobox.option-active-ring`, `shell.header-relief-pressed`.
 - **Replis côté lecteur** : chaque lecteur retombe sur sa valeur actuelle (`none`, ou `0 0 transparent` dans une liste d'ombres).
 - **`none` refusé** pour `relief.raised`, `pressed`, `face`, `pressed-tint` : dans une liste, il invaliderait toute la déclaration. Pour ne pas avoir de relief, on ne règle pas le jeton.
 - **`segmented-control.pill-shadow`** est lu par un `drop-shadow` : une seule ombre externe, sans `inset`, étalement ni liste ; le contrôle le refuse.
 - **Contraste renforcé, couleurs forcées, impression** : pour un thème qui règle un `sys.relief.*`, le kit émet un bloc qui remet à `initial` le relief et les ombres de composant du thème, neutralise `shadow.1` et `.2` et donne aux filets `border-strong`.
 - **En-tête de `lc-app-shell` coloré** (`shell.header-color`) : `relief.pressed` y vaut une ombre transparente, ou `shell.header-relief-pressed`. Même déclencheur que la portée de couleurs (ADR 0014) : sans lui, rien ne change.
+- **Cadre des tableaux en cartes** : un thème qui règle un `data-table.card-frame-*` reçoit aussi `--lc-data-table-card-frame-overflow: visible`, calculé par `lc-tokens` : `overflow` n'est pas une valeur de jeton, et lever le rognage pour tous changerait les autres thèmes.
 - Les bascules enfoncées et l'entonnoir ouvert reçoivent un `outline` en couleurs forcées, où les anneaux en ombre disparaissent.
 
 ## Conséquences

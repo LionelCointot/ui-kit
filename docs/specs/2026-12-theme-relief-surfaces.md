@@ -41,6 +41,8 @@ La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres
 | `data-table.card-line-color` | `color.border` | filet entre cartes (transparent sous relief) |
 | `data-table.card-gap` | `0px` | écart et retrait des lignes en cartes (sous 768 px) |
 | `data-table.card-radius` | `0px` | coins de ces cartes |
+| `data-table.card-background` | `transparent` | fond de ces cartes, à régler quand le cadre n'a plus le sien |
+| `data-table.card-frame-shadow`, `card-frame-background`, `card-frame-line-color` | ceux du tableau (`table.*`) | cadre autour de ces cartes, `lc-filter-bar` comprise, sous 768 px seulement |
 | `combobox.option-active-ring` | `transparent` | anneau de 2 px de l'option active |
 
 ### 2.3 Existants, à rendre réglables par un thème
@@ -88,7 +90,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 37, 39, 40 | filets remplacés par un dégradé sur `tr` | filet existant (`color.border`) + `groove` sur les cellules, à partir de 768 px de fenêtre, dans les deux tableaux (après la bande de sélection) ; les cartes de `lc-table`, qui suivent le conteneur (moins de 50rem), le retirent |
 | 38 | filet sous les pastilles | abandonnée : on garde le filet |
 | 41, 46 | survol des lignes | abandonnées : la teinte de survol du kit suffit |
-| 42, 43 | cadre du tableau effacé sur téléphone | abandonnées : les cartes restent dans le cadre, qui a la couleur du fond |
+| 42, 43 | cadre du tableau effacé sur téléphone | `data-table.card-frame-*` (§ 7) : un cadre sorti autour de cartes sorties faisait un relief dans un relief |
 | 44 | ligne en carte | `data-table.card-shadow` (valeur de `shadow.1`, comme l'essai), `card-gap` 16 px (retrait égal, l'ombre n'est pas rognée de façon visible), `card-radius` 16 px (valeur de l'essai), `card-line-color` transparent |
 | 45 | ligne appuyée | `pressed` + `pressed-tint` (`tr:has(a:active, button:active)`) |
 | 47 | pastille de filtre | `raised` ; bord et fond inchangés |
@@ -162,6 +164,7 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 
 - **`lc-data-table`** : entonnoirs, pastilles, sillons et lignes en cartes selon le § 3 ; le titre collant reste plein.
 - **`lc-filter-bar`** (absente de l'essai) : c'est un `lc-data-table` ; ses champs sont des `lcButton` contour, sortis et bombés sans rien ajouter. Champ actif (`.lc-data-table__field--on`) : anneau primaire puis `pressed`, icône pleine. Pastilles et bouton « Filtres (N) » du téléphone : comme le tableau. L'anneau du champ actif reste plus spécifique que la sortie du bouton, et se compose avec `pressed`.
+- **Cadre des cartes sur téléphone** : effacé par `card-frame-shadow: none`, `card-frame-background` et `card-frame-line-color` transparents ; les marges intérieures (outils, filtres, cartes) restent. Régler un de ces jetons fait écrire par `lc-tokens` `--lc-data-table-card-frame-overflow: visible` (une variable calculée, pas un jeton) : le rognage de l'hôte (`overflow: clip`) couperait sinon l'ombre des cartes ; les autres thèmes gardent `clip`. Sans cadre, les cartes ont besoin de leur fond (`card-background`), sinon elles prennent celui de la page et les pastilles neutres s'y perdent. `lc-filter-bar` perd son cadre avec les mêmes jetons. En contraste élevé, couleurs forcées et impression, le cadre revient avec son contour.
 - **Barre segmentée** : piste `pressed`, pastille avec `pill-shadow` ; en couleurs forcées, le contour `Highlight` actuel reste.
 
 - **En-tête de `lc-app-shell` coloré** (`shell.header-color`) : l'enfoncement de la page y ferait un halo clair ; les champs sont à plat, ou prennent `shell.header-relief-pressed` (sans lumière claire ; `none` refusé). L'en-tête et la barre qui le remplace au téléphone seulement : barre de page d'ordinateur, menus et panneaux gardent le relief de la page. `raised` et `face` y restent ceux de la page, jusqu'au choix du relief de l'en-tête.

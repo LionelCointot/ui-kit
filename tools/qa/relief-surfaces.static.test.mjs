@@ -79,3 +79,16 @@ test('un champ en erreur garde son creux derrière l’anneau (liste déroulante
   assert.ok(rule(GLOBAL, `${select}:active`).includes(`var(--_ring), ${PRESSED}`));
   assert.match(rule(GLOBAL, `${select}:disabled`), /box-shadow: var\(--_ring\);/);
 });
+
+test('cartes de `lc-data-table` : le cadre s’efface sur téléphone seulement, sans rogner leur ombre ni changer sans jeton', () => {
+  const phone = DATA_TABLE.lastIndexOf('@media (max-width: 767.98px)');
+  const frame = rule(DATA_TABLE, 'lc-data-table {', phone);
+  const base = rule(DATA_TABLE, 'lc-data-table {');
+  const fallback = (property) => base.match(new RegExp(`(?:^| )${property}: ([^;]+);`))[1];
+  assert.ok(frame.includes('overflow: var(--lc-data-table-card-frame-overflow, clip);'));
+  assert.ok(frame.includes(`box-shadow: var(--lc-data-table-card-frame-shadow, ${fallback('box-shadow')});`));
+  assert.ok(frame.includes(`background: var(--lc-data-table-card-frame-background, ${fallback('background')});`));
+  assert.ok(frame.includes(`border-color: var(--lc-data-table-card-frame-line-color, ${fallback('border').replace(/^.* solid /, '')});`));
+  assert.doesNotMatch(base, /card-frame/);
+  assert.match(rule(DATA_TABLE, 'tbody tr:not(.lc-data-table__state) {', phone), /background-color: var\(--lc-data-table-card-background, transparent\)/);
+});

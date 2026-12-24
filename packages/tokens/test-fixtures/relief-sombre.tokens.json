@@ -207,6 +207,22 @@
     "card-line-color": {
       "$value": "rgba(0, 0, 0, 0)",
       "$type": "color"
+    },
+    "card-background": {
+      "$value": "#23282e",
+      "$type": "color"
+    },
+    "card-frame-shadow": {
+      "$value": "none",
+      "$type": "shadow"
+    },
+    "card-frame-background": {
+      "$value": "rgba(0, 0, 0, 0)",
+      "$type": "color"
+    },
+    "card-frame-line-color": {
+      "$value": "rgba(0, 0, 0, 0)",
+      "$type": "color"
     }
   },
   "combobox": {
