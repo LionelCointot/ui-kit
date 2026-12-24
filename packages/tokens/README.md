@@ -58,6 +58,8 @@ Toujours pleins, quel que soit le thème : champs, pastilles, badges, interrupte
 
 `lc-tokens build` et `lc-tokens check` composent l'alpha des teintes et des arrêts de dégradé sur des échantillons dérivés (`sys.color.background` et chaque arrêt de `decor.background-image`), prennent le pire ratio, et **échouent (code de sortie non nul)** pour toute paire en échec ; l'issue `contrast-translucent` nomme la paire, l'échantillon et le ratio. Seuils WCAG 2.2 inchangés.
 
+Les couleurs de composant réglées par le thème sont contrôlées contre leur texte (`contrast-insufficient`, 4,5:1) : `input.background`, `message-composer.background`, `table.header-background`, `data-table.chip-background`, `nav-item.badge-background`, `segmented-control.pill-bg` et `pill-fg`, `tabbar.active-background` et `active-color`. Une couleur translucide est ignorée, comme dans les autres paires de base : elle n'est pas contrôlée.
+
 À l'exécution, `registerThemes` fait le même contrôle, reste synchrone et renvoie `{ refused: [{ name, issues }] }` : un thème refusé n'est pas dans la feuille `#lc-runtime-themes` et `setCustomTheme(nom)` l'ignore. Les messages des issues sont du texte brut : ne jamais les insérer en HTML. Le contrôle ajoute environ 1,5 Ko compressé à toute application.
 
 ### Écrire et charger un thème
