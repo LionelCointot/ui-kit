@@ -182,6 +182,54 @@ describe('LcComboboxComponent (mode asynchrone)', () => {
     });
   });
 
+  describe('message du champ quitté pendant une panne', () => {
+    const CHOOSE = 'Choisissez une proposition dans la liste';
+    const UNAVAILABLE = 'Recherche indisponible pour le moment';
+    const hint = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.lc-combobox__hint');
+
+    async function failThenLeave(error: unknown): Promise<void> {
+      input.focus();
+      await type('ly');
+      host.source.calls[0].reject(error);
+      await flush();
+      input.blur();
+      await fixture.whenStable();
+    }
+
+    it('parle de l\'indisponibilité, pas d\'une liste absente, et le relie au champ', async () => {
+      await failThenLeave(new Error('réseau'));
+      expect(hint()?.textContent?.trim()).toBe(UNAVAILABLE);
+      expect(input.getAttribute('aria-describedby')).toContain(hint()!.id);
+      expect(input.value).toBe('ly');
+    });
+
+    it('HTTP 429 : même message que dans la liste', async () => {
+      await failThenLeave({ kind: 'rate-limited', status: 429 });
+      expect(hint()?.textContent?.trim()).toBe('Trop de recherches, réessayez dans un instant');
+    });
+
+    it('le garde quand on revient et qu\'on repart sans attendre la réponse', async () => {
+      await failThenLeave(new Error('réseau'));
+      input.focus();
+      await type('lyo');
+      input.blur();
+      await fixture.whenStable();
+      expect(host.source.calls[1].signal.aborted).toBe(true);
+      expect(hint()?.textContent?.trim()).toBe(UNAVAILABLE);
+    });
+
+    it('revient au message habituel quand la recherche remarche', async () => {
+      await failThenLeave(new Error('réseau'));
+      input.focus();
+      await type('lyo');
+      host.source.calls[1].resolve([LYON, LIMOGES]);
+      await flush();
+      input.blur();
+      await fixture.whenStable();
+      expect(hint()?.textContent?.trim()).toBe(CHOOSE);
+    });
+  });
+
   describe('annonce pour les lecteurs d’écran', () => {
     it('annonce le nombre de résultats 500 ms après la recherche, une seule fois', async () => {
       input.focus();
@@ -196,6 +244,25 @@ describe('LcComboboxComponent (mode asynchrone)', () => {
       await vi.advanceTimersByTimeAsync(500);
       fixture.detectChanges();
       expect(live.textContent).toBe('2 résultats disponibles');
+    });
+
+    it('annonce la panne une seule fois : la région se vide à la sortie, où le message du champ prend le relais', async () => {
+      input.focus();
+      await fixture.whenStable();
+      vi.useFakeTimers();
+      typeSync('ly');
+      host.source.calls[0].reject(new Error('réseau'));
+      await vi.advanceTimersByTimeAsync(500);
+      fixture.detectChanges();
+      const live = (fixture.nativeElement as HTMLElement).querySelector('[aria-live="polite"]')!;
+      expect(live.textContent).toBe('Recherche indisponible pour le moment');
+      input.blur();
+      await vi.advanceTimersByTimeAsync(1000);
+      fixture.detectChanges();
+      expect(live.textContent).toBe('');
+      const hint = (fixture.nativeElement as HTMLElement).querySelector('.lc-combobox__hint')!;
+      expect(hint.textContent?.trim()).toBe('Recherche indisponible pour le moment');
+      expect(hint.closest('[aria-live], [role="alert"], [role="status"]')).toBeNull();
     });
   });
 

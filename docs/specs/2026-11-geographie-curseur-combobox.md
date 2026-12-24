@@ -137,10 +137,10 @@ Gabarit d'option facultatif : `<ng-template lcComboboxOption let-item let-text="
 
 **Comportement**
 - Saisir un texte différent de `displayWith(value)` remet `value` à `null` (une seule émission de `selectionChange`).
-- À la sortie du champ : si le texte normalisé est égal à une seule option normalisée, elle est sélectionnée ; sinon le texte reste, `value` vaut `null` et le message `comboboxChooseProposal` est relié par `aria-describedby`. La validation « obligatoire » reste celle du formulaire du consommateur.
+- À la sortie du champ : si le texte normalisé est égal à une seule option normalisée, elle est sélectionnée ; sinon le texte reste, `value` vaut `null` et le message `comboboxChooseProposal` est relié par `aria-describedby`. Après une recherche en panne, ce message est celui de la panne (`comboboxSearchUnavailable` ou `comboboxTooManyRequests`), jusqu'à la prochaine recherche réussie (correctif du 2026-12-24). La validation « obligatoire » reste celle du formulaire du consommateur.
 - Asynchrone : chaque recherche annule la précédente (`AbortController`) ; seul le dernier résultat est affiché. Pendant la recherche : indicateur `lc-spinner` en suffixe, `aria-busy="true"` sur la liste.
 - États du panneau : résultats ; vide (`comboboxNoResults`) ; texte trop court (`comboboxMinLength`) ; erreur (`comboboxSearchUnavailable` ou `comboboxTooManyRequests`, avec une option « Réessayer » activable au clavier).
-- Région `aria-live="polite"` : annonce `comboboxResultsCount` 500 ms après la fin d'une recherche (une annonce par recherche).
+- Région `aria-live="polite"` : annonce `comboboxResultsCount`, ou le message de la panne, 500 ms après la fin d'une recherche (une annonce par recherche) ; vidée quand la liste se ferme.
 - Clavier (motif APG « combobox avec liste ») : Bas ouvre ou descend ; Haut monte ; Alt+Bas ouvre sans déplacer ; Entrée sélectionne l'option active ; Échap ferme, puis un second Échap vide le champ ; Tab ferme sans sélectionner ; Début et Fin restent dans le texte. Comportement fourni par `ActiveDescendantKeyManager` du CDK (ADR 0002).
 - ARIA : `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls`, `aria-activedescendant` ; options `role="option"`, `aria-selected`.
 - Panneau : `FlexibleConnectedPositionStrategy` (dessous, sinon dessus), largeur du champ, hauteur maximale par token `--lc-combobox-panel-max-height`, repositionné au défilement.
