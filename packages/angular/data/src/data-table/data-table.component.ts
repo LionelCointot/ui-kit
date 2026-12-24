@@ -22,6 +22,7 @@ import {
   LC_EMPTY_QUERY, LcDataColumn, LcDataSource, LcDateRange, LcDistinctValue, LcFilterValue, LcPage, LcTableQuery,
   cleanFilterValue, isDateRangeInverted, isFilterActive, lcLocalSource, withFilter,
 } from './data-table-model';
+import { LC_FILTER_BAR } from '../filter-bar/filter-bar.token';
 
 /** Lignes qui entrent en cascade à l'ouverture et après un changement de filtre ; les suivantes apparaissent sans animation. */
 const REVEAL_ROWS = 8;
@@ -37,6 +38,9 @@ const MENU_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', panelClass: 'lc-overlay--above' },
 ];
 
+/** Barre de filtres : les boutons sont alignés à gauche, le menu aussi. */
+const BAR_MENU_POSITIONS: ConnectedPosition[] = [MENU_POSITIONS[1], MENU_POSITIONS[0], MENU_POSITIONS[3], MENU_POSITIONS[2]];
+
 interface HeaderView<T> {
   readonly column: LcDataColumn<T>;
   /** Libellé sans son dernier mot (peut passer à la ligne) et dernier mot (reste collé aux icônes). */
@@ -48,6 +52,8 @@ interface HeaderView<T> {
   readonly sortIcon: string;
   readonly funnelLabel: string;
   readonly funnelTip: string;
+  /** Nom du bouton de `lc-filter-bar` (pas de « colonne »). */
+  readonly fieldLabel: string;
 }
 
 interface ChipView<T> {
@@ -85,6 +91,7 @@ interface ChipView<T> {
     'data-lc-material': 'content',
     '[class.lc-data-table--chips-always]': "chips() === 'always'",
     '[class.lc-data-table--chips-never]': "chips() === 'never'",
+    '[class.lc-data-table--bar]': 'bar',
   },
 })
 export class LcDataTableComponent<T> {
@@ -111,7 +118,9 @@ export class LcDataTableComponent<T> {
   readonly emptyMessage = input<string>();
 
   protected readonly uid = lcUniqueId('data-table');
-  protected readonly menuPositions = MENU_POSITIONS;
+  /** Présentation de `lc-filter-bar` : un bouton par filtre à la place du tableau. */
+  protected readonly bar = !!inject(LC_FILTER_BAR, { optional: true });
+  protected readonly menuPositions = this.bar ? BAR_MENU_POSITIONS : MENU_POSITIONS;
   protected readonly cellTemplates = computed(() => new Map(this.cells().map((cell) => [cell.lcCell(), cell.template])));
   private readonly cells = contentChildren(LcCellDirective);
   protected readonly narrow = toSignal(inject(BreakpointObserver).observe(NARROW).pipe(map((state) => state.matches)), { initialValue: false });
@@ -166,6 +175,7 @@ export class LcDataTableComponent<T> {
       sortIcon: sortIcon(direction),
       funnelLabel: this.text.filterColumn(column.header, state),
       funnelTip: active ? this.text.activeFilterTooltip(this.summary(column, value, true)) : this.text.filterTooltip,
+      fieldLabel: active ? this.text.editFilter(column.header, summary) : this.text.menuTitle(column.header),
     };
   }));
 
@@ -415,7 +425,9 @@ export class LcDataTableComponent<T> {
     const next = keys[index + 1] ?? keys[index - 1];
     const column = this.columns().find((candidate) => candidate.id === key);
     this.slideList(() => this.setQuery(withFilter(this.query(), key, undefined), this.text.announceRemoved(column?.header ?? key)));
-    this.focusLater(next ? `${this.uid}-chip-${next}` : `${this.uid}-filters`);
+    // Barre sur ordinateur : le bouton « Filtres » est masqué, le focus va au bouton du champ retiré.
+    const fallback = this.bar && !this.narrow() ? `${this.uid}-funnel-${key}` : `${this.uid}-filters`;
+    this.focusLater(next ? `${this.uid}-chip-${next}` : fallback);
   }
 
   // ---------- Panneau ----------

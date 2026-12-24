@@ -1,5 +1,5 @@
 <!-- Téléphone : bouton du panneau et tri -->
-@if (filterColumns().length || sortableColumns().length) {
+@if (filterColumns().length || (sortableColumns().length && !bar)) {
   <div class="lc-data-table__tools">
     @if (filterColumns().length) {
       <button lcButton type="button" fillMode="outline" themeColor="neutral" aria-haspopup="dialog" [id]="uid + '-filters'"
@@ -7,7 +7,7 @@
         <lc-icon name="funnel" />{{ text.filters(activeColumns().length) }}
       </button>
     }
-    @if (sortableColumns().length) {
+    @if (sortableColumns().length && !bar) {
       <label class="lc-data-table__hidden" [for]="uid + '-sort'">{{ text.sort }}</label>
       <select class="lc-select lc-data-table__sort-select" [id]="uid + '-sort'" (change)="onSortSelect($any($event.target).value)">
         <option value="" [selected]="sortValue() === ''">{{ text.defaultOrder }}</option>
@@ -16,6 +16,22 @@
           <option [value]="column.id + ':desc'" [selected]="sortValue() === column.id + ':desc'">{{ text.sortOption(column.header, 'desc') }}</option>
         }
       </select>
+    }
+  </div>
+}
+
+<!-- `lc-filter-bar` sur ordinateur : un bouton par filtre, qui ouvre le menu de l'entonnoir (mêmes identifiants, même focus) -->
+@if (bar && !narrow() && filterColumns().length) {
+  <div class="lc-data-table__fields" role="group" [attr.aria-label]="text.filters(0)">
+    @for (header of headers(); track header.column.id) {
+      @if (header.column.filter) {
+        <button lcButton type="button" fillMode="outline" themeColor="neutral" size="small" class="lc-data-table__field"
+          [class.lc-data-table__field--on]="header.active" [id]="uid + '-funnel-' + header.column.id" aria-haspopup="dialog"
+          [attr.aria-expanded]="menuColumn()?.id === header.column.id" [attr.aria-controls]="menuColumn()?.id === header.column.id ? uid + '-menu' : null"
+          [attr.aria-label]="header.fieldLabel" (click)="toggleMenu(header.column, $any($event.currentTarget))">
+          <lc-icon name="funnel" />{{ header.column.header }}<lc-icon name="chevron-down" />
+        </button>
+      }
     }
   </div>
 }
@@ -50,92 +66,100 @@
       <button lcButton type="button" fillMode="flat" themeColor="neutral" size="small" (click)="clearAll()">
         <lc-icon name="funnel-x" />{{ text.clearAll }}
       </button>
-    } @else {
+    } @else if (!bar || (narrow() && filterColumns().length)) {
       <p class="lc-data-table__no-filter"><lc-icon name="funnel" /><span>{{ text.noFilter }}</span></p>
     }
   }
   <p class="lc-data-table__count">@if (loaded()) {<b>{{ count() }}</b> {{ text.rowNoun(count()) }}@if (activeColumns().length) { {{ text.ofTotal(total()) }}}}</p>
 </div>
 
-<div class="lc-data-table__scroll">
-  <table lcTruncateGroup class="lc-data-table__table" [style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
-    <caption class="lc-data-table__caption" [class.lc-data-table__hidden]="captionHidden()">{{ captionText() }}</caption>
-    <colgroup>
-      @for (column of columns(); track column.id) {
-        <col [class.lc-data-table__card-only]="column.show === 'cards'"[style.inline-size]="column.width ?? null" />
-      }
-    </colgroup>
-    <thead>
-      <tr>
-        @for (header of headers(); track header.column.id) {
-          <th scope="col" [class]="'lc-data-table__cell lc-data-table__cell--' + align(header.column)" [class.lc-data-table__card-only]="header.column.show === 'cards'"
-            [class.lc-data-table__th--filtered]="header.active" [attr.aria-sort]="header.ariaSort">
-            <!-- Seul le début du libellé peut passer à la ligne : le dernier mot, l'icône de tri et l'entonnoir restent ensemble
-                 (un bouton ne se coupe pas : le début du libellé est hors du bouton de tri, cliquable aussi à la souris). -->
-            @if (header.column.sortable) {
-              <span class="lc-data-table__th-head lc-data-table__th-head--sortable" (click)="toggleSort(header.column)">{{ header.labelHead }}</span><button type="button" class="lc-data-table__sort"
-                [attr.tabindex]="narrow() ? -1 : null" [attr.aria-label]="header.column.header + text.sortHint(header.sortState)" (click)="toggleSort(header.column)">{{ header.labelTail }}<lc-icon [name]="header.sortIcon" /></button>
-            } @else {
-              <span class="lc-data-table__th-head">{{ header.labelHead }}</span>{{ header.labelTail }}
-            }
-            @if (header.column.filter && !narrow()) {
-                <button type="button" class="lc-data-table__funnel" [class.lc-data-table__funnel--on]="header.active" [id]="uid + '-funnel-' + header.column.id"
-                  aria-haspopup="dialog" [attr.aria-expanded]="menuColumn()?.id === header.column.id"
-                  [attr.aria-controls]="menuColumn()?.id === header.column.id ? uid + '-menu' : null"
-                  [attr.aria-label]="header.funnelLabel" [lcTooltip]="header.funnelTip" (click)="toggleMenu(header.column, $any($event.currentTarget))">
-                  <lc-icon name="funnel" />
-                </button>
-            }
-          </th>
+@if (!bar) {
+  <div class="lc-data-table__scroll">
+    <table lcTruncateGroup class="lc-data-table__table" [style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
+      <caption class="lc-data-table__caption" [class.lc-data-table__hidden]="captionHidden()">{{ captionText() }}</caption>
+      <colgroup>
+        @for (column of columns(); track column.id) {
+          <col [class.lc-data-table__card-only]="column.show === 'cards'"[style.inline-size]="column.width ?? null" />
         }
-      </tr>
-    </thead>
-    <tbody #body [lcFlip]="rows()" [class.lc-data-table__body--refill]="refill()">
-      @if (result.error()) {
-        <tr class="lc-data-table__state">
-          <td [attr.colspan]="span()">
-            <lc-alert kind="error" [title]="text.rowsError" [live]="true">
-              <button lcButton type="button" fillMode="outline" themeColor="neutral" size="small" (click)="result.reload()">
-                <lc-icon name="refresh-cw" />{{ labels.retry }}
-              </button>
-            </lc-alert>
-          </td>
+      </colgroup>
+      <thead>
+        <tr>
+          @for (header of headers(); track header.column.id) {
+            <th scope="col" [class]="'lc-data-table__cell lc-data-table__cell--' + align(header.column)" [class.lc-data-table__card-only]="header.column.show === 'cards'"
+              [class.lc-data-table__th--filtered]="header.active" [attr.aria-sort]="header.ariaSort">
+              <!-- Seul le début du libellé peut passer à la ligne : le dernier mot, l'icône de tri et l'entonnoir restent ensemble
+                   (un bouton ne se coupe pas : le début du libellé est hors du bouton de tri, cliquable aussi à la souris). -->
+              @if (header.column.sortable) {
+                <span class="lc-data-table__th-head lc-data-table__th-head--sortable" (click)="toggleSort(header.column)">{{ header.labelHead }}</span><button type="button" class="lc-data-table__sort"
+                  [attr.tabindex]="narrow() ? -1 : null" [attr.aria-label]="header.column.header + text.sortHint(header.sortState)" (click)="toggleSort(header.column)">{{ header.labelTail }}<lc-icon [name]="header.sortIcon" /></button>
+              } @else {
+                <span class="lc-data-table__th-head">{{ header.labelHead }}</span>{{ header.labelTail }}
+              }
+              @if (header.column.filter && !narrow()) {
+                  <button type="button" class="lc-data-table__funnel" [class.lc-data-table__funnel--on]="header.active" [id]="uid + '-funnel-' + header.column.id"
+                    aria-haspopup="dialog" [attr.aria-expanded]="menuColumn()?.id === header.column.id"
+                    [attr.aria-controls]="menuColumn()?.id === header.column.id ? uid + '-menu' : null"
+                    [attr.aria-label]="header.funnelLabel" [lcTooltip]="header.funnelTip" (click)="toggleMenu(header.column, $any($event.currentTarget))">
+                    <lc-icon name="funnel" />
+                  </button>
+              }
+            </th>
+          }
         </tr>
-      } @else if (!loaded()) {
-        @for (line of [0, 1, 2]; track line) {
+      </thead>
+      <tbody #body [lcFlip]="rows()" [class.lc-data-table__body--refill]="refill()">
+        @if (result.error()) {
           <tr class="lc-data-table__state">
-            <td [attr.colspan]="span()"><lc-skeleton [lines]="2" /></td>
+            <td [attr.colspan]="span()">
+              <lc-alert kind="error" [title]="text.rowsError" [live]="true">
+                <button lcButton type="button" fillMode="outline" themeColor="neutral" size="small" (click)="result.reload()">
+                  <lc-icon name="refresh-cw" />{{ labels.retry }}
+                </button>
+              </lc-alert>
+            </td>
           </tr>
-        }
-      } @else {
-        <!-- Un filtre différent vide la liste le temps d'un rendu, puis recrée toutes les lignes (cascade après `table.refill-delay`) ; un tri ou une suppression garde celles qui restent, `lcFlip` les fait glisser. -->
-        @if (!holding()) {
-          @for (row of rows(); track trackBy()(row)) {
-            <tr data-lc-truncate-item [lcReveal]="cascadeIndex($index) === null ? null : ''" [lcRevealIndex]="cascadeIndex($index) ?? undefined">
-              <ng-container [ngTemplateOutlet]="rowCells" [ngTemplateOutletContext]="{ $implicit: row }" />
-            </tr>
-          } @empty {
+        } @else if (!loaded()) {
+          @for (line of [0, 1, 2]; track line) {
             <tr class="lc-data-table__state">
-              <td [attr.colspan]="span()">
-                @if (activeColumns().length) {
-                  <lc-empty-state icon="search-x" [title]="text.noResultsTitle" [description]="text.noResultsHint">
-                    <button lcEmptyActions lcButton type="button" fillMode="outline" themeColor="neutral" (click)="clearAll()">
-                      <lc-icon name="funnel-x" />{{ text.clearFilters }}
-                    </button>
-                  </lc-empty-state>
-                } @else {
-                  <p class="lc-data-table__empty">{{ emptyMessage() ?? labels.noData }}</p>
-                }
-              </td>
+              <td [attr.colspan]="span()"><lc-skeleton [lines]="2" /></td>
             </tr>
           }
+        } @else {
+          <!-- Un filtre différent vide la liste le temps d'un rendu, puis recrée toutes les lignes (cascade après `table.refill-delay`) ; un tri ou une suppression garde celles qui restent, `lcFlip` les fait glisser. -->
+          @if (!holding()) {
+            @for (row of rows(); track trackBy()(row)) {
+              <tr data-lc-truncate-item [lcReveal]="cascadeIndex($index) === null ? null : ''" [lcRevealIndex]="cascadeIndex($index) ?? undefined">
+                <ng-container [ngTemplateOutlet]="rowCells" [ngTemplateOutletContext]="{ $implicit: row }" />
+              </tr>
+            } @empty {
+              <tr class="lc-data-table__state">
+                <td [attr.colspan]="span()">
+                  @if (activeColumns().length) {
+                    <lc-empty-state icon="search-x" [title]="text.noResultsTitle" [description]="text.noResultsHint">
+                      <button lcEmptyActions lcButton type="button" fillMode="outline" themeColor="neutral" (click)="clearAll()">
+                        <lc-icon name="funnel-x" />{{ text.clearFilters }}
+                      </button>
+                    </lc-empty-state>
+                  } @else {
+                    <p class="lc-data-table__empty">{{ emptyMessage() ?? labels.noData }}</p>
+                  }
+                </td>
+              </tr>
+            }
+          }
         }
-      }
-    </tbody>
-  </table>
-</div>
-@if (truncated()) {
-  <p class="lc-data-table__notice" role="status">{{ labels.truncatedRows(rows().length) }}</p>
+      </tbody>
+    </table>
+  </div>
+  @if (truncated()) {
+    <p class="lc-data-table__notice" role="status">{{ labels.truncatedRows(rows().length) }}</p>
+  }
+} @else if (result.error()) {
+  <lc-alert class="lc-data-table__bar-error" kind="error" [title]="text.rowsError" [live]="true">
+    <button lcButton type="button" fillMode="outline" themeColor="neutral" size="small" (click)="result.reload()">
+      <lc-icon name="refresh-cw" />{{ labels.retry }}
+    </button>
+  </lc-alert>
 }
 
 <!-- Cellules d'une ligne -->
