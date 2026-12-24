@@ -376,6 +376,6 @@ Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques ni
 
 - **Bordure** : une ombre intérieure part du bord intérieur de la bordure. Un thème qui règle `solid-raised` reçoit `--lc-sys-relief-solid-border-width: 0px`, et le bouton rend ce pixel en marge intérieure : même taille, arête au bord. En couleurs forcées, la bordure revient.
 - **Appui** : un thème qui règle `solid-pressed` reçoit `--lc-sys-relief-solid-pressed-opacity: 0` ; la teinte dans la couleur du texte éclaircirait une surface qui s'enfonce, et coûterait du contraste.
-- **Segment** : la boîte de la pastille va jusqu'au dernier segment et sa fin est rognée ; `lcPlaceIndicator` donne la partie rognée (`--_trailing`) pour que le relief s'arrête à la zone visible.
+- **Segment** : la boîte de la pastille va jusqu'au dernier segment et sa fin est rognée ; `lcPlaceIndicator` donne la longueur visible (`--_extent`). Le relief a cette taille, accroché au bord de départ : il glisse avec la boîte sans animer de position ; pendant le trajet, la partie étirée est plate. De même pour la rubrique choisie du menu.
 - **Variante à segment pâle** (sans `pill-bg`) : le voile et les arêtes s'y posent aussi, plus discrets.
 - **En-tête de `lc-app-shell` coloré** : la sortie des boutons pleins y prend `shell.header-relief-raised`, sinon elle est à plat (§ 7) : pas de halo clair de la page.

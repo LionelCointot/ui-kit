@@ -48,7 +48,5 @@ export function lcPlaceIndicator(indicator: HTMLElement, axis: 'x' | 'y', start:
   const trailing = `${Math.max(bound - end, 0)}px`;
   // Longueur visible, lue par un composant qui y dessine un relief : accroché au bord de départ, il glisse avec la boîte sans rien animer de plus.
   indicator.style.setProperty('--_extent', `${Math.max(Math.min(end, bound) - start, 0)}px`);
-  // Partie rognée : le segmenté la lit encore, en attendant de passer à `--_extent`.
-  indicator.style.setProperty('--_trailing', trailing);
   indicator.style.clipPath = `inset(${axis === 'x' ? `0 ${trailing} 0 0` : `0 0 ${trailing} 0`} round var(--_indicator-radius, 0px))`;
 }

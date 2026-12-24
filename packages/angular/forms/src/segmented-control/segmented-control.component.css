@@ -107,8 +107,9 @@
   }
 }
 
+/* L'anneau de focus garde la priorité, comme sur la bascule de `lcButton`. */
 @media (forced-colors: active) {
-  .lc-segmented-control__option[aria-checked='true'] {
+  .lc-segmented-control__option[aria-checked='true']:not(:focus-visible) {
     outline: var(--lc-sys-border-width-thick) solid Highlight;
     outline-offset: calc(var(--lc-sys-border-width-thick) * -1);
   }
@@ -142,31 +143,30 @@
   transition:
     left var(--_back),
     width var(--_back),
-    clip-path var(--_front),
-    right var(--_front);
+    clip-path var(--_front);
 }
 
 .lc-segmented-control__indicator[data-direction='backward'] {
   transition:
     left var(--_front),
     width var(--_front),
-    clip-path var(--_back),
-    right var(--_back);
+    clip-path var(--_back);
 }
 
 /*
- * Relief du segment choisi (`sys.relief.solid-*`), sur la seule zone visible : la boîte de la pastille va jusqu'au dernier segment. `right` suit la partie
- * rognée au même rythme (la transition est celle de la pastille, `none` comprise). L'ombre extérieure est rognée : `pill-shadow` la remplace.
+ * Relief du segment choisi (`sys.relief.solid-*`), sur la seule zone visible : la boîte de la pastille va jusqu'au dernier segment. Large
+ * comme le segment (`--_extent`, écrite par `lcPlaceIndicator`) et accroché au bord gauche, il glisse avec lui, sans transition à lui ; pendant le trajet, la
+ * partie étirée de la pastille est plate. L'ombre extérieure est rognée : `pill-shadow` la remplace.
  */
 .lc-segmented-control__indicator::before {
   content: '';
   position: absolute;
-  inset: 0;
-  right: var(--_trailing, 0px);
+  inset-block: 0;
+  left: 0;
+  width: var(--_extent, 100%);
   border-radius: inherit;
   background-image: var(--lc-sys-relief-solid-face, none);
   box-shadow: var(--lc-sys-relief-solid-raised, none);
-  transition: inherit;
 }
 
 /* Premier placement, remesure et suivi du doigt : pas de glissement. */
