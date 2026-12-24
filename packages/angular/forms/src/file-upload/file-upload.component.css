@@ -237,6 +237,7 @@
   block-size: var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-sys-color-surface-sunken);
+  box-shadow: var(--lc-sys-relief-control-pressed, none);
 }
 
 .lc-file-upload__bar-fill {
@@ -245,6 +246,7 @@
   block-size: 100%;
   border-radius: inherit;
   background: var(--lc-file-upload-bar-color, var(--lc-sys-color-primary));
+  box-shadow: var(--lc-sys-relief-control-raised, none);
 }
 
 .lc-file-upload__bar--indeterminate .lc-file-upload__bar-fill {
