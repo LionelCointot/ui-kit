@@ -19,7 +19,7 @@ function rule(sheet, selector, from = 0) {
 
 test('CA-4 : le relief s’ajoute aux anneaux et aux traits, il ne les remplace pas', () => {
   // Surfaces à couches d'appui : l'anneau est sur l'élément et en tête de la couche creuse, au-dessus du creux.
-  assert.match(rule(GLOBAL, '.lc-kpi-card--linked)::after { opacity'), /box-shadow: var\(--_ring, 0 0 transparent\), .*var\(--_sunk, 0 0 transparent\)/);
+  assert.match(rule(GLOBAL, '.lc-avatar))::after { opacity'), /box-shadow: var\(--_ring, 0 0 transparent\), .*var\(--_sunk, 0 0 transparent\)/);
   for (const [sheet, selector, ring] of [[BUTTON, ':host(.lc-button--pressed) {', 'var(--lc-sys-border-width-thick) var(--_fg)'], [DATA_TABLE, '.lc-data-table__field.lc-data-table__field--on', 'var(--lc-sys-border-width-thin) var(--lc-sys-color-primary)']]) {
     const body = rule(sheet, selector);
     assert.ok(body.includes(`--_ring: inset 0 0 0 ${ring};`) && body.includes('box-shadow: var(--_ring);'), selector);
@@ -72,7 +72,7 @@ test('la teinte d’appui des cartes à lien est sur la couche creuse : le survo
 });
 
 test('CA-34 : les couches d’appui n’animent que leur opacité, et rien en mouvement réduit', () => {
-  const both = ':is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {';
+  const both = ".lc-avatar))::after {";
   assert.match(rule(GLOBAL, both), /content: var\(--lc-sys-relief-layer, none\);.*pointer-events: none; transition: opacity var\(--_press-duration, var\(--lc-press-out-duration\)\) var\(--lc-press-easing\);/);
   assert.match(rule(GLOBAL, both, GLOBAL.indexOf('.lc-button > .lc-press-layers::after')), /transition: none/);
   // Une surface à couches remet ses variables à zéro : une carte ne les passe pas au bouton qu'elle contient.

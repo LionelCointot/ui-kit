@@ -39,7 +39,13 @@ export function provideLcBriefPress(): EnvironmentProviders {
       }
       const current: { readonly element: Element; shown: number | null } = { element, shown: null };
       pressed = current;
-      frame = requestAnimationFrame(() => { current.shown = performance.now(); });
+      // Au doigt, le navigateur attend avant de dire `:active` (il peut s'agir d'un défilement) : parfois jusqu'après le relâchement.
+      const watch = (): void => {
+        if (pressed !== current) return;
+        if (element.matches(':active')) current.shown = performance.now();
+        else frame = requestAnimationFrame(watch);
+      };
+      frame = requestAnimationFrame(watch);
     };
     const onPointerup = (event: PointerEvent): void => {
       const last = pressed;
