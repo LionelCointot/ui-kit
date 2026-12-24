@@ -15,7 +15,7 @@ const GRADIENT = 'linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(92, 84,
 const example = async (file, base) => ({ ...fromDtcg(JSON.parse(await readFile(new URL(`../test-fixtures/${file}.tokens.json`, import.meta.url), 'utf8')), { name: 'essai', extends: base }), name: 'essai', extends: base });
 
 test('CA-3 : les jetons sys.relief.* acceptent une valeur et refusent `none`', () => {
-  for (const [name, value] of [['raised', SHADOW], ['pressed', SHADOW], ['face', GRADIENT], ['pressed-tint', GRADIENT], ['groove', 'rgba(255, 255, 255, 0.9)'],
+  for (const [name, value] of [['raised', SHADOW], ['pressed', SHADOW], ['face', GRADIENT], ['pressed-tint', GRADIENT], ['groove', 'rgba(255, 255, 255, 0.9)'], ['raised-edge', 'rgba(255, 255, 255, 0.35)'], ['pressed-edge', 'rgba(0, 0, 0, 0)'],
     ['solid-face', GRADIENT], ['solid-raised', SHADOW], ['solid-pressed', SHADOW], ['solid-pressed-face', GRADIENT]]) {
     assert.equal(valid({ [`relief.${name}`]: value }), true, name);
     assert.equal(valid({ [`relief.${name}`]: 'none' }), false, `${name} : none`);
@@ -29,12 +29,41 @@ test('les jetons de composant du relief sont réglables', () => {
     'segmented-control.selected-outline': '#7b7972', 'data-table.card-shadow': SHADOW, 'data-table.card-gap': '16px',
     'data-table.card-radius': '16px', 'data-table.card-line-color': 'rgba(0, 0, 0, 0)', 'data-table.card-background': '#eae8e3',
     'data-table.card-frame-shadow': 'none', 'data-table.card-frame-background': 'rgba(0, 0, 0, 0)', 'data-table.card-frame-line-color': 'rgba(0, 0, 0, 0)', 'combobox.option-active-ring': '#256abf',
+    'data-table.chip-background': '#eae8e3', 'toggletip.shadow': SHADOW, 'sheet.shadow': SHADOW, 'select.shadow': SHADOW,
   }), true);
 });
 
 test('l\'en-tête a son propre enfoncement, sans `none`', () => {
   assert.equal(valid({ 'shell.header-relief-pressed': SHADOW }), true);
   assert.equal(valid({ 'shell.header-relief-pressed': 'none' }), false);
+});
+
+test('la liste déroulante a son ombre, sans `none` : elle entre dans une liste avec l\'anneau d\'erreur', () => {
+  assert.equal(valid({ 'select.shadow': 'none' }), false);
+});
+
+const REPORTED = { 'raised-edge': ['calendar-title-border', 'table-line-color'], 'pressed-edge': ['input-border', 'message-composer-border-color'] };
+
+test('bords par rôle : reportés sur les jetons que le kit déclare toujours, un rôle à la fois, trait franc quand le rôle se retire', () => {
+  for (const [role, variables] of Object.entries(REPORTED)) {
+    const css = renderThemeCss(theme({ [`relief.${role}`]: '#123456' }));
+    for (const name of variables) assert.ok(css.includes(`--lc-${name}: var(--lc-sys-relief-${role}, var(--lc-sys-color-border-strong));`), name);
+    for (const name of Object.values(REPORTED).flat().filter((other) => !variables.includes(other))) assert.doesNotMatch(css, new RegExp(`--lc-${name}:`), `${role} : ${name}`);
+  }
+  assert.doesNotMatch(renderThemeCss(theme({ 'relief.raised': SHADOW, 'relief.pressed': SHADOW })), /relief-\w+-edge:(?! initial)|--lc-(?:input-border|calendar-title-border|table-line-color|message-composer-border-color):/, 'sans bord réglé, aucun composant ne change de trait');
+});
+
+test('un jeton de bord posé par le thème gagne sur le rôle', () => {
+  const css = renderThemeCss(theme({ 'relief.raised-edge': '#123456', 'relief.pressed-edge': '#123456', 'table.line-color': '#abcdef', 'message-composer.border-color': '#fedcba' }));
+  assert.match(css, /--lc-table-line-color: #abcdef;/);
+  assert.match(css, /--lc-message-composer-border-color: #fedcba;/);
+  assert.doesNotMatch(css, /--lc-(?:table-line-color|message-composer-border-color): var\(--lc-sys-relief/);
+});
+
+test('ce qui flotte : le trait fin du thème redevient franc à plat, sous un thème en relief seulement', () => {
+  const edge = { 'material.layer.edge-border': '#7e7c78' };
+  assert.match(renderThemeCss(theme({ ...edge, 'relief.raised': SHADOW })), /--lc-sys-material-layer-edge-border: var\(--lc-sys-color-border-strong\);/);
+  assert.doesNotMatch(renderThemeCss(theme(edge)), /edge-border: var/);
 });
 
 test('pill-shadow est un seul drop-shadow : ni inset, ni étalement, ni liste, ni none', () => {
@@ -48,12 +77,12 @@ test('CA-7 : un thème qui règle un sys.relief.* reçoit son bloc à plat', () 
   const components = {
     'badge.shadow': SHADOW, 'table.shadow': SHADOW, 'data-table.funnel-shadow': SHADOW, 'data-table.card-shadow': SHADOW, 'data-table.card-line-color': '#000000',
     'data-table.card-background': '#eae8e3', 'data-table.card-frame-shadow': 'none', 'data-table.card-frame-background': 'rgba(0, 0, 0, 0)',
-    'data-table.card-frame-line-color': 'rgba(0, 0, 0, 0)', 'message-composer.shadow': SHADOW, 'segmented-control.pill-shadow': '2px 3px 4px rgba(0, 0, 0, 0.3)',
+    'data-table.card-frame-line-color': 'rgba(0, 0, 0, 0)', 'message-composer.shadow': SHADOW, 'select.shadow': SHADOW, 'segmented-control.pill-shadow': '2px 3px 4px rgba(0, 0, 0, 0.3)',
     'shell.header-relief-pressed': SHADOW, 'kpi-card.solid-shadow': SHADOW,
   };
   const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shadow.1': SHADOW, 'nav-item.indicator-shadow': 'inset 3px 0 0 #34506a', 'table.line-color': '#eae8e3', ...components }));
   const flat = css.slice(css.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));
-  for (const name of ['raised', 'pressed', 'face', 'pressed-tint', 'groove', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity']) assert.match(flat, new RegExp(`--lc-sys-relief-${name}: initial;`));
+  for (const name of ['raised', 'pressed', 'face', 'pressed-tint', 'groove', 'raised-edge', 'pressed-edge', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity']) assert.match(flat, new RegExp(`--lc-sys-relief-${name}: initial;`));
   for (const path of Object.keys(components)) assert.match(flat, new RegExp(`--lc-${path.replaceAll('.', '-')}: initial;`), path);
   // Le trait de la rubrique choisie reste : seul l'enfoncement (`sys.relief.pressed`) se met à plat.
   assert.doesNotMatch(flat, /indicator-shadow/);
@@ -79,7 +108,7 @@ test('thèmes d\'exemple : pas de relief dans un relief, ombre sans contour, ent
     assert.equal(overrides['data-table.card-frame-shadow'], 'none', file);
     for (const name of ['background', 'line-color']) assert.equal(overrides[`data-table.card-frame-${name}`], 'rgba(0, 0, 0, 0)', `${file} : ${name}`);
     assert.equal(overrides['data-table.funnel-shadow'], 'none', file);
-    assert.equal(overrides['table.line-color'], overrides['color.surface-raised'], `${file} : contour du tableau`);
+    assert.equal(overrides['table.line-color'], undefined, `${file} : le tableau a le bord de ce qui sort`);
     assert.equal(overrides['data-table.card-background'], overrides['color.surface-raised'], file);
   }
 });
@@ -92,6 +121,20 @@ test('thème sombre d\'exemple : une arête claire en haut à gauche détache ca
     assert.ok(edge, path);
     const ratio = contrastRatio(fillSolid(edge[1], overrides['color.background']), overrides['color.background']);
     assert.ok(ratio >= 1.4, `${path} : arête à ${ratio.toFixed(2)} du fond`);
+  }
+});
+
+test('thèmes d\'exemple : ce qui sort a le filet des tuiles, ce qui est creux n\'a pas de trait, ce qui flotte a une ombre sombre et un trait fin', async () => {
+  for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+    const { overrides } = await example(file, base);
+    assert.equal(overrides['relief.raised-edge'], overrides['color.line'], file);
+    assert.equal(overrides['relief.pressed-edge'], 'rgba(0, 0, 0, 0)', file);
+    assert.equal(overrides['data-table.chip-background'], overrides['color.surface-raised'], file);
+    // Une seule couche, vers le bas à droite, sans lumière claire.
+    for (const path of ['toggletip.shadow', 'shadow.3', 'shadow.4', 'sheet.shadow']) assert.match(overrides[path], /^[1-9]\d*px [1-9]\d*px \d+px rgba\((?:\d|[1-6]\d), (?:\d|[1-6]\d), (?:\d|[1-6]\d), [\d.]+\)$/, `${file} : ${path}`);
+    assert.equal(overrides['sheet.shadow'], overrides['shadow.4'], `${file} : fenêtre sur fond assombri`);
+    const ratio = contrastRatio(overrides['material.layer.edge-border'], overrides['color.surface-raised']);
+    assert.ok(ratio >= 3, `${file} : trait fin à ${ratio.toFixed(2)} de la surface`);
   }
 });
 
