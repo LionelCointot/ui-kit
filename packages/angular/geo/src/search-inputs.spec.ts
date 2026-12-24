@@ -65,6 +65,14 @@ describe('lc-commune-input et lc-address-input', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach((container) => (container.innerHTML = ''));
   });
 
+  it.each(['Commune', 'Adresse'])('source en panne : le message du champ « %s » quitté parle de l\'indisponibilité', async (label) => {
+    source.onSearch = () => Promise.reject(new Error('réseau coupé'));
+    await type(label, '8 bou');
+    input(label).blur();
+    await flush();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.lc-combobox__hint')?.textContent?.trim()).toBe('Recherche indisponible pour le moment');
+  });
+
   describe('commune', () => {
     it('« 69003 » : la valeur porte le code INSEE, le code postal et le département', async () => {
       source.communes = [LYON_3];

@@ -133,7 +133,7 @@ const NO_STYLES = { setActiveStyles: () => undefined, setInactiveStyles: () => u
       }
     </div>
     @if (showHint()) {
-      <p class="lc-combobox__hint" [id]="hintId"><lc-icon name="circle-alert" />{{ labels.comboboxChooseProposal }}</p>
+      <p class="lc-combobox__hint" [id]="hintId"><lc-icon name="circle-alert" />{{ failureMessage() ?? labels.comboboxChooseProposal }}</p>
     }
     <ng-template #panel>
       @if (entries().length > 0 || panelMessage()) {
@@ -250,7 +250,8 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
 
   protected readonly open = signal(false);
   protected readonly status = signal<SearchStatus>('idle');
-  private readonly errorKind = signal<'unavailable' | 'rate-limited'>('unavailable');
+  /** Panne constatée à la dernière recherche terminée ; seule une recherche réussie l'efface (ni une recherche annulée, ni une nouvelle saisie). */
+  private readonly failure = signal<'unavailable' | 'rate-limited' | null>(null);
   private readonly remoteItems = signal<readonly T[]>([]);
   protected readonly announcement = signal('');
   protected readonly activeIndex = signal(-1);
@@ -309,12 +310,19 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     }));
   });
 
+  /** Texte de la panne en cours, le même dans la liste, sous le champ quitté et dans l'annonce ; `null` quand la recherche marche. */
+  protected readonly failureMessage = computed<string | null>(() => {
+    const failure = this.failure();
+    if (failure === null) return null;
+    return failure === 'rate-limited' ? this.labels.comboboxTooManyRequests : this.labels.comboboxSearchUnavailable;
+  });
+
   /** Texte d'état au-dessus (ou à la place) de la liste : erreur, recherche, texte trop court, aucun résultat. */
   protected readonly panelMessage = computed<string | null>(() => {
     if (this.belowMinLength()) return this.labels.comboboxMinLength(this.minLengthResolved());
     if (this.mode() === 'async') {
       const status = this.status();
-      if (status === 'error') return this.errorKind() === 'rate-limited' ? this.labels.comboboxTooManyRequests : this.labels.comboboxSearchUnavailable;
+      if (status === 'error') return this.failureMessage();
       if (status === 'loading' && this.entries().length === 0) return this.labels.comboboxSearching;
       if (status === 'idle') return null;
     }
@@ -582,6 +590,8 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     if (!this.open()) return;
     if (this.overlayRef) void lcDetachAnimated(this.overlayRef);
     this.open.set(false);
+    // L'annonce parlait de la liste : elle ne doit pas doubler, à la lecture de la page, le message affiché sous le champ.
+    this.announcement.set('');
     this.keyManager.setActiveItem(-1);
     if (this.status() === 'loading') {
       this.cancelPending();
@@ -619,15 +629,17 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
         const result = await search(text, controller.signal);
         if (controller.signal.aborted) return;
         this.remoteItems.set(result);
+        this.failure.set(null);
         this.status.set('ready');
         this.keyManager.setActiveItem(this.initialActiveIndex());
         this.scheduleAnnouncement();
       } catch (error) {
         if (controller.signal.aborted) return;
-        this.errorKind.set(isRateLimited(error) ? 'rate-limited' : 'unavailable');
+        this.failure.set(isRateLimited(error) ? 'rate-limited' : 'unavailable');
         this.remoteItems.set([]);
         this.status.set('error');
         this.keyManager.setActiveItem(this.freeText() ? -1 : 0);
+        this.scheduleAnnouncement();
         this.searchFailed.emit(error);
       }
     };
@@ -650,12 +662,18 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     this.abortController = undefined;
   }
 
-  /** Une annonce `aria-live` par recherche, 500 ms après la fin : nombre de propositions ou « Aucun résultat ». */
+  /** Une annonce `aria-live` par recherche, 500 ms après la fin : panne, nombre de propositions ou « Aucun résultat ». */
   private scheduleAnnouncement(): void {
     clearTimeout(this.announceTimer);
     this.announcement.set('');
     this.announceTimer = setTimeout(() => {
-      if (!this.open() || this.belowMinLength()) return;
+      // Recherche relancée entre-temps : c'est sa fin qui sera annoncée.
+      if (!this.open() || this.belowMinLength() || this.status() === 'loading') return;
+      const failureMessage = this.failureMessage();
+      if (failureMessage !== null) {
+        this.announcement.set(failureMessage);
+        return;
+      }
       const count = this.items().length;
       if (count === 0 && this.freeText()) return;
       this.announcement.set(count === 0 ? this.labels.comboboxNoResults : this.labels.comboboxResultsCount(count));
