@@ -15,9 +15,12 @@ export const STORIES = [
   'forms-combobox--states', 'forms-message-composer--playground', 'feedback-badge--by-kind', 'data-data-table--playground',
   'data-data-table--active-filters', 'data-table--playground', 'data-table--groups-and-totals', 'data-filter-bar--active',
   'qa-data-table-cards--acceptance', 'data-kpi-card--relief', 'data-kpi-card--filled', 'data-kpi-card--row', 'layout-card--linked-cards', 'layout-card--card-grid',
-  'navigation-nav-item--playground', 'forms-password-input--states', 'forms-date-input--calendar-states', 'data-data-table--phone',
+  'forms-password-input--states', 'forms-date-input--calendar-states', 'data-data-table--phone',
   'data-data-table--always-chips', 'data-filter-bar--phone', 'data-filter-bar--above-tiles', 'data-table-collapsible-cards--collapsible-cards',
   'forms-choice-card--playground', 'forms-choice-card--disabled', 'forms-file-upload--empty', 'forms-date-range-input--closed-empty', 'overlays-dialog-side-panel--opens-at-start',
+  'navigation-nav-item--playground', 'navigation-nav-item--active-chosen-by-the-application', 'navigation-nav-list--playground', 'navigation-nav-list--three-levels', 'navigation-nav-list--collapsed',
+  'layout-app-shell--playground', 'layout-app-shell--sticky-navigation', 'layout-app-shell--collapsible-search', 'layout-app-shell--page-header', 'layout-app-shell--themed-header',
+  'layout-page--with-actions-and-toolbar', 'qa-layout-app-shell-tab-bar--tab-bar', 'qa-thèmes-effets-et-décor--cadre',
 ];
 const VIEWPORTS = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
 
