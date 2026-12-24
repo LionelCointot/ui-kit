@@ -22,10 +22,10 @@
   flex: none;
   width: var(--_track-width);
   height: var(--_track-height);
-  border: var(--lc-sys-border-width-thin) solid var(--lc-switch-border, var(--lc-sys-relief-pressed-edge, var(--lc-sys-color-border-strong)));
+  border: var(--lc-sys-border-width-thin) solid var(--lc-switch-border, var(--lc-sys-relief-control-edge, var(--lc-sys-relief-pressed-edge, var(--lc-sys-color-border-strong))));
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-switch-track, var(--lc-sys-color-surface-sunken));
-  box-shadow: var(--lc-sys-relief-pressed, none);
+  box-shadow: var(--lc-sys-relief-control-pressed, var(--lc-sys-relief-pressed, none));
   transition: background-color var(--lc-switch-track-duration) var(--lc-sys-easing-standard);
 }
 
@@ -41,7 +41,7 @@
   margin-block: auto;
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-sys-color-on-surface-muted);
-  box-shadow: var(--lc-sys-relief-raised, none);
+  box-shadow: var(--lc-sys-relief-control-raised, var(--lc-sys-relief-raised, none));
   translate: 0;
   transition: translate var(--lc-switch-duration) var(--lc-switch-easing);
 }
@@ -55,6 +55,7 @@
 :host(.lc-switch--checked) .lc-switch__track {
   border-color: var(--lc-switch-checked-track, var(--lc-sys-color-primary));
   background: var(--lc-switch-checked-track, var(--lc-sys-color-primary));
+  box-shadow: var(--lc-sys-relief-control-solid-pressed, var(--lc-sys-relief-pressed, none));
 }
 
 :host(.lc-switch--checked) .lc-switch__thumb {
