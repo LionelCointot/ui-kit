@@ -346,6 +346,18 @@
       "$value": "16px",
       "$type": "dimension"
     },
+    "header-fade": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "header-accent": {
+      "$value": "#34506a",
+      "$type": "color"
+    },
+    "header-on-accent": {
+      "$value": "#ffffff",
+      "$type": "color"
+    },
     "nav-width": {
       "$value": "240px",
       "$type": "dimension"
@@ -357,50 +369,6 @@
     "plate-shadow": {
       "$value": "inset 1px 1px 0 rgba(254, 252, 247, 0.9), 6px 6px 14px rgba(150, 147, 142, 0.55), -4px -4px 12px rgba(255, 255, 249, 0.8)",
       "$type": "shadow"
-    },
-    "header-background": {
-      "$value": "#34506a",
-      "$type": "color"
-    },
-    "header-color": {
-      "$value": "#ffffff",
-      "$type": "color"
-    },
-    "header-accent": {
-      "$value": "#dae3eb",
-      "$type": "color"
-    },
-    "header-on-accent": {
-      "$value": "#26394a",
-      "$type": "color"
-    },
-    "header-plate-shadow": {
-      "$value": "inset 1px 1px 0 rgba(138, 169, 198, 0.6), 6px 6px 14px rgba(150, 147, 142, 0.55), -4px -4px 12px rgba(255, 255, 249, 0.8)",
-      "$type": "shadow"
-    },
-    "header-fill-image": {
-      "$value": "linear-gradient(135deg, #3b5771, #34506a 23%)",
-      "$type": "gradient"
-    },
-    "header-relief-raised": {
-      "$value": "inset 1px 1px 0 rgba(155, 185, 216, 0.6), 3px 4px 8px rgba(2, 28, 51, 0.95), -3px -3px 7px rgba(93, 123, 151, 0.6)",
-      "$type": "shadow"
-    },
-    "header-relief-face": {
-      "$value": "linear-gradient(135deg, rgba(155, 185, 216, 0.24), rgba(155, 185, 216, 0.07))",
-      "$type": "gradient"
-    },
-    "header-relief-pressed": {
-      "$value": "inset 3px 3px 7px rgba(0, 23, 46, 0.9), inset -2px -2px 5px rgba(76, 106, 133, 0.55)",
-      "$type": "shadow"
-    },
-    "header-field-background": {
-      "$value": "#244059",
-      "$type": "color"
-    },
-    "header-field-border": {
-      "$value": "rgba(0, 0, 0, 0)",
-      "$type": "color"
     },
     "page-bar-background": {
       "$value": "#e2dfd9",
