@@ -141,11 +141,11 @@
   margin-inline-end: var(--lc-sys-space-tight);
   color: var(--lc-sys-color-on-surface-muted);
   pointer-events: none;
-  transition: transform var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
+  --_turn-duration: var(--lc-sys-duration-fast);
 }
 
 :host(.lc-combobox--open) .lc-combobox__chevron {
-  transform: rotate(180deg);
+  --_turn: 180deg;
 }
 
 .lc-combobox__hint {
@@ -158,7 +158,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lc-combobox__chevron,
   .lc-combobox__frame {
     transition: none;
   }

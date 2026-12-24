@@ -267,6 +267,11 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `tabbar` | `active-color` | color | sys.color.on-primary | Texte et icône de l'onglet choisi, sur ce fond. |
 | `tabbar` | `indicator-shadow` | shadow | aucune | Ombre de la pastille de l'onglet choisi (onglet creusé). |
 | `badge` | `shadow` | shadow | aucune | Ombre des pastilles. |
+| `icon` | `light` | color | aucun | Reflet des icônes, en haut à gauche ; avec `icon.shade` seulement. |
+| `icon` | `shade` | color | aucune | Ombre des icônes, en bas à droite ; avec `icon.light` seulement. |
+| `icon` | `solid-light` | color | icon.light | Reflet d'une icône posée sur un fond plein ou teinté (bouton plein, segment choisi, avatar, étiquette, en-tête coloré) ; translucide, il suit la couleur du fond. |
+| `icon` | `solid-shade` | color | icon.shade | Ombre d'une icône posée sur un fond plein ou teinté ; translucide, comme le reflet. |
+| `icon` | `stroke-width` | dimension | trait écrit dans l'icône | Trait des icônes, en px pour un dessin de 24 ; affiné sous 24 px (2.5px donne 2,2 à 16 px). |
 | `table` | `shadow` | shadow | aucune | Ombre du cadre des tableaux et de la barre de filtres. |
 | `table` | `line-color` | color | sys.color.border | Contour du cadre des tableaux et de la barre de filtres ; la couleur du tableau l'efface. |
 | `table` | `header-background` | color | sys.color.surface-sunken | Fond des en-têtes de tableau. |

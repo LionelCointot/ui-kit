@@ -62,12 +62,13 @@
 }
 
 .lc-disclosure__chevron {
+  --_turn-duration: var(--lc-disclosure-chevron-duration);
+
   flex: none;
-  transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
 }
 
 :host(.lc-disclosure--expanded) .lc-disclosure__chevron {
-  transform: rotate(180deg);
+  --_turn: 180deg;
 }
 
 .lc-disclosure__actions {
@@ -85,12 +86,6 @@
 .lc-disclosure__region-body {
   padding-inline: var(--lc-sys-space-2);
   padding-block-end: var(--lc-sys-space-default);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lc-disclosure__chevron {
-    transition: none;
-  }
 }
 
 @media (forced-colors: active) {

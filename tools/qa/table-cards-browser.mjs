@@ -249,7 +249,7 @@ async function motion() {
       for (let n = 0; n < 120 && (row.hasAttribute('data-lc-toggling') || row.getAnimations().length > 0); n++) await new Promise((res) => requestAnimationFrame(res)); // l'état est final quand data-lc-toggling a disparu et que la ligne n'a plus d'animation
       await Q.raf();
       const chev = row.querySelector('.lc-table__card-chevron');
-      return { before, anims: Q.heightAnims(list, row).length, next, settled: row.getBoundingClientRect().height, chevron: chev ? getComputedStyle(chev).transitionDuration : null };
+      return { before, anims: Q.heightAnims(list, row).length, next, settled: row.getBoundingClientRect().height, chevron: chev ? getComputedStyle(chev.querySelector('svg')).transitionDuration : null };
     });
     check('CA-23 mouvement réduit : aucune animation de hauteur créée après le clic ; à l\'image suivante aria-expanded et hauteur sont ceux de l\'état final', r.error === undefined && r.anims === 0 && r.next?.expanded === 'true' && r.next.h > r.before + 1 && near(r.next.h, r.settled), j(r));
     check('CA-23 mouvement réduit : la transition-duration calculée du chevron est d\'au plus 0,01 ms (règle globale du kit, base.css)', typeof r.chevron === 'string' && r.chevron.split(',').every((d) => (/ms$/.test(d.trim()) ? parseFloat(d) : parseFloat(d) * 1000) <= 0.01), j({ chevron: r.chevron }));
@@ -468,8 +468,8 @@ async function presentationMore() {
   await withCtx('CA-26', DESK, async (c) => {
     const page = await open(c, FORM);
     await calm(page, 200);
-    const r = await page.evaluate(() => { const t = (row) => getComputedStyle(row.querySelector('.lc-table__card-chevron')).transform; const m = (s) => s.match(/matrix\(([^)]+)\)/)?.[1].split(',').map(Number); return { collapsed: t(Q.rows()[3]), open: t(Q.rows()[0]), m: m(t(Q.rows()[0])) }; });
-    check('CA-26 la transformation du chevron d\'une carte repliée est none ; celle d\'une carte ouverte est une matrice dont a et d valent -1 (0,01 près)', r.collapsed === 'none' && !!r.m && near(r.m[0], -1, 0.01) && near(r.m[3], -1, 0.01), j(r));
+    const r = await page.evaluate(() => { const t = (row) => getComputedStyle(row.querySelector('.lc-table__card-chevron svg')).rotate; return { collapsed: t(Q.rows()[3]), open: t(Q.rows()[0]) }; });
+    check('CA-26 le dessin du chevron d\'une carte repliée ne tourne pas ; celui d\'une carte ouverte a tourné de 180 degrés', r.collapsed === 'none' && r.open === '180deg', j(r));
     await page.close();
   });
 

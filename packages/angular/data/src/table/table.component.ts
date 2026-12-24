@@ -110,7 +110,7 @@ let nextId = 0;
                 @if (cards()) {
                   <td class="lc-table__card-header">
                     <button type="button" class="lc-table__card-toggle" data-lc-truncate-zone [attr.aria-expanded]="!isCollapsed(item.row)" (click)="toggleCollapsed(item.row)">
-                      <lc-icon class="lc-table__card-chevron" name="chevron-down" aria-hidden="true" />
+                      <lc-icon class="lc-table__card-chevron" data-lc-turn name="chevron-down" aria-hidden="true" />
                       <span class="lc-table__card-title">
                         @if (cardTitle(); as title) {
                           <ng-container [ngTemplateOutlet]="title.template" [ngTemplateOutletContext]="{ $implicit: item.row }" />

@@ -129,7 +129,7 @@ const NO_STYLES = { setActiveStyles: () => undefined, setInactiveStyles: () => u
           (mousedown)="$event.preventDefault()" (click)="clear(); $event.stopPropagation()"><lc-icon name="x" /></button>
       }
       @if (openOnFocusResolved()) {
-        <lc-icon class="lc-combobox__chevron" name="chevron-down" aria-hidden="true" />
+        <lc-icon class="lc-combobox__chevron" data-lc-turn name="chevron-down" aria-hidden="true" />
       }
     </div>
     @if (showHint()) {

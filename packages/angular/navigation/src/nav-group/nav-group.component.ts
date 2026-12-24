@@ -17,7 +17,7 @@ import { LcNavListComponent } from '../nav-list/nav-list.component';
         <button type="button" class="lc-nav-group__title lc-nav-group__toggle" data-lc-truncate-zone [id]="titleId"
           [attr.aria-expanded]="expanded()" [attr.aria-controls]="itemsId" (click)="expanded.set(!expanded())">
           <span lcTruncate class="lc-nav-group__label">{{ label() }}</span>
-          <lc-icon class="lc-nav-group__chevron" name="chevron-right" aria-hidden="true" />
+          <lc-icon class="lc-nav-group__chevron" data-lc-turn name="chevron-right" aria-hidden="true" />
         </button>
       } @else {
         <p class="lc-nav-group__title" [id]="titleId"><span lcTruncate class="lc-nav-group__label">{{ label() }}</span></p>

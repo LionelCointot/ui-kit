@@ -732,11 +732,10 @@ lc-data-table {
 
 .lc-data-table__section-toggle > lc-icon {
   color: var(--lc-sys-color-on-surface-muted);
-  transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
 }
 
 .lc-data-table__section-toggle[aria-expanded='true'] > lc-icon {
-  transform: rotate(180deg);
+  --_turn: 180deg;
 }
 
 .lc-data-table__section-toggle:focus-visible {
@@ -805,7 +804,6 @@ lc-data-table {
 
 @media (prefers-reduced-motion: reduce) {
   .lc-data-table__funnel,
-  .lc-data-table__section-toggle > lc-icon,
   .lc-data-table__section-body,
   .lc-data-table__section-body--open,
   .lc-data-table__section-content,

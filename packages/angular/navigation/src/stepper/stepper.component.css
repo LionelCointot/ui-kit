@@ -122,6 +122,8 @@ button.lc-stepper__step:focus-visible {
 
 .lc-stepper__item--done .lc-stepper__badge {
   --_badge-border: var(--lc-control-hollow) 0px;
+  --_icon-light: var(--lc-icon-solid-light);
+  --_icon-shade: var(--lc-icon-solid-shade);
 
   border-color: var(--lc-stepper-done-background, var(--lc-sys-color-primary));
   background: var(--lc-sys-relief-solid-face, none) var(--lc-stepper-done-background, var(--lc-sys-color-primary));
@@ -131,6 +133,8 @@ button.lc-stepper__step:focus-visible {
 
 .lc-stepper__item--current .lc-stepper__badge {
   --_badge-border: var(--lc-control-hollow) 0px;
+  --_icon-light: var(--lc-icon-solid-light);
+  --_icon-shade: var(--lc-icon-solid-shade);
 
   inline-size: var(--_marker-size);
   block-size: var(--_marker-size);

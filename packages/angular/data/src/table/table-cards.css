@@ -66,18 +66,8 @@
   display: none;
 }
 
-.lc-table__card-chevron {
-  transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
-}
-
 .lc-table__row:not(.lc-table__row--collapsed) .lc-table__card-chevron {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lc-table__card-chevron {
-    transition: none;
-  }
+  --_turn: 180deg;
 }
 
 @container lc-table (width < 50rem) {

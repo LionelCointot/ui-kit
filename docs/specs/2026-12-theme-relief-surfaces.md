@@ -341,6 +341,11 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-42 : sous relief, la pastille du segment et le fond actif du menu gardent une seule forme pendant le trajet : aucune arête au milieu, chaque bout avec son relief du repos ; courbes, durées et rendu au repos inchangés.
 - [x] CA-43 : sous relief, le compteur d'une rubrique a le fond et le creux de l'étiquette neutre, colonne et tiroir ; chiffre à 4,5:1 au moins, ligne choisie comprise ; les autres thèmes ne changent pas.
 - [x] CA-44 : sous relief, la rubrique et la sous-rubrique choisies sont creusées dans le tiroir comme dans la colonne ; le reste du tiroir et le panneau des sous-rubriques de l'ordinateur restent à plat ; à plat en contraste élevé, couleurs forcées et impression.
+- [x] CA-45 : `icon.light`, `icon.shade`, `icon.solid-light`, `icon.solid-shade` et `icon.stroke-width` sont facultatifs ; sans eux (Actuel, sombre, Verre), aucun filtre et le trait écrit dans l'icône.
+- [x] CA-46 : sous relief, reflet en haut à gauche et ombre en bas à droite, en pixels entiers ; trait de 2,2 à 16 px, 2,35 à 20 px et 2,5 à 24 px ; reflet plus doux sous 20 px.
+- [x] CA-47 : sur un fond plein ou teinté (bouton plein, segment choisi, avatar, étiquette, en-tête coloré), reflet et ombre translucides, donc de la couleur du fond.
+- [x] CA-48 : icône à plat quand son contrôle est désactivé, en contraste élevé, en couleurs forcées et à l'impression ; aucun texte sous un filtre.
+- [x] CA-49 : une icône qui pivote garde son ombre à la même place pendant tout le mouvement.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
@@ -350,7 +355,7 @@ CA-26 à CA-31 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
 
 CA-32 et CA-33 : `tools/qa/relief-fields-browser.mjs`, sous Chromium.
 
-CA-39 à CA-41, CA-43 et CA-44 : `tools/qa/relief-badges-browser.mjs` (stories `QA/Badges relief` et cadre flottant), sous Chromium, et `theme/relief-surfaces.test.mjs`.
+CA-39 à CA-41 et CA-43 à CA-49 : `tools/qa/relief-badges-browser.mjs` (stories `QA/Badges relief`, `QA/Icons relief` et cadre flottant), sous Chromium, et `theme/relief-surfaces.test.mjs`.
 
 CA-34 à CA-38 et CA-42 : `tools/qa/press-browser.mjs` (story `QA/Press`), sous Chromium, et `theme/press.test.mjs`. Avec un dossier en argument, il enregistre les étapes.
 
@@ -506,3 +511,21 @@ Demande : « Ouai la A et aussi en haut a droite le bade de profile, il faut aus
 - **Avatar** : dans l'en-tête ou la barre haute de page, un `lc-avatar` placé dans un bouton actif ou un lien porte les deux couches du § 15, avec `shell.header-relief-raised`, `-pressed` et `-face`. L'application n'a rien à changer. Sa boîte ne rogne plus son contenu (`--lc-sys-relief-layer-overflow`), pour laisser passer l'ombre ; la photo garde son arrondi.
 - Contraste mesuré du texte, sous Chromium, au pire des 47 cas : 5,08 en clair (« Urgente », petite ; 5,54 à plat) et 5,12 en sombre (pleine, ton `highlight`).
 - Non vérifié : WebKit, Firefox, téléphone réel.
+
+## 17. Icônes en relief
+
+Demande : « Est ce uqe les icones peuvent etre en fonction du theme? Avoir le meme effet sur les icones? ». Choix sur quatre rendus : C, en relief.
+
+| Jeton | Clair | Sombre |
+|---|---|---|
+| `icon.light` | `rgba(255, 255, 255, 0.95)` | `rgba(255, 255, 255, 0.2)` |
+| `icon.shade` | `rgba(60, 50, 24, 0.55)` | `rgba(0, 0, 0, 0.95)` |
+| `icon.solid-light` | `rgba(255, 255, 255, 0.22)` | `rgba(255, 255, 255, 0.22)` |
+| `icon.solid-shade` | `rgba(0, 0, 0, 0.45)` | `rgba(0, 0, 0, 0.45)` |
+| `icon.stroke-width` | `2.5px` | `2.5px` |
+
+- Le thème règle les couleurs et le trait ; `lc-icon` calcule le décalage et le flou d'après la taille. Toutes les icônes du kit passent par `lc-icon`.
+- Décalage en pixels entiers : Chromium ramène celui de `drop-shadow` au pixel inférieur, à toute densité d'écran (mesuré : −0,4 devient −1, 0,8 devient 0). Une valeur proportionnelle dessinait un second trait à 1 px des petites icônes.
+- Icône qui pivote : l'attribut `data-lc-turn` et la variable `--_turn` font tourner le dessin, et l'élément porte l'ombre. Six chevrons du kit suivent ; l'icône d'attente du filtre de colonne reste à plat.
+- Une application qui fait tourner elle-même un `lc-icon` fait aussi tourner son ombre.
+- Non mesuré : coût du filtre au défilement d'un long tableau. Non vérifié : WebKit, Firefox, téléphone réel.
