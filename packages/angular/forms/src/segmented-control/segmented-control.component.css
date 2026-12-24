@@ -15,6 +15,7 @@
   gap: var(--_inset);
   border-radius: var(--lc-segmented-control-track-radius, var(--lc-sys-radius-lg));
   background: var(--lc-segmented-control-track-bg, var(--lc-sys-color-surface-sunken));
+  box-shadow: var(--lc-sys-relief-pressed, none);
   position: relative;
 }
 
@@ -70,15 +71,24 @@
 }
 
 @media (hover: hover) {
-  .lc-segmented-control__option:hover:not(:disabled) {
+  /* Segments non choisis seulement : `pill-fg` est la couleur du texte SUR la pastille, illisible sur la piste. */
+  .lc-segmented-control__option:hover:not(:disabled):not([aria-checked='true']) {
     background: transparent;
-    color: var(--lc-segmented-control-pill-fg, var(--lc-sys-color-on-surface));
+    color: var(--lc-sys-color-on-surface);
   }
 }
 
 /* Sélection : la pastille porte seule la marque du choix, le segment ne change que de couleur (et porte la coche sans icône). */
 .lc-segmented-control__option[aria-checked='true'] {
   color: var(--lc-segmented-control-pill-fg, var(--lc-sys-color-on-surface));
+}
+
+/* Contour du segment choisi, réglé par un thème dont la pastille pâle se voit mal (transparent par défaut). En couleurs forcées, le contour `Highlight` plus bas. */
+@media (forced-colors: none) {
+  .lc-segmented-control__option[aria-checked='true']:not(:focus-visible) {
+    outline: var(--lc-sys-border-width-thin) solid var(--lc-segmented-control-selected-outline, transparent);
+    outline-offset: calc(var(--lc-sys-border-width-thin) * -1);
+  }
 }
 
 .lc-segmented-control__option:focus-visible {

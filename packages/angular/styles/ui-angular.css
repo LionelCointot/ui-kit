@@ -29,6 +29,7 @@
   border: var(--lc-sys-border-width-thin) solid var(--lc-input-border, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-input-radius, var(--lc-sys-radius-md));
   background: var(--lc-input-background, var(--lc-sys-color-surface-raised));
+  box-shadow: var(--lc-sys-relief-pressed, none);
   color: var(--lc-sys-color-on-surface);
   font: inherit;
   font-size: var(--lc-sys-font-size-md);
@@ -113,7 +114,17 @@ textarea.lc-input.lc-input--auto-resize {
   font-size: var(--lc-sys-font-size-md);
   line-height: var(--lc-sys-font-line-height-normal);
   appearance: none;
+  box-shadow: var(--lc-sys-relief-raised, none);
   cursor: pointer;
+}
+
+/* `:where` : l'anneau d'erreur, plus spécifique, l'emporte. */
+.lc-select:where(:active:not(:disabled)) {
+  box-shadow: var(--lc-sys-relief-pressed, none);
+}
+
+.lc-select:where(:disabled) {
+  box-shadow: none;
 }
 
 @media (hover: hover) {
