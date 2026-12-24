@@ -319,12 +319,13 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-28 : interrupteur, curseur, progression (seule, message, fichier), étapes : chemin creux, partie qui bouge sortie ; choix d'icône et ligne de liste modifiable comme une carte de choix ; axe sans défaut, clair et sombre.
 - [x] CA-29 : case et radio en erreur ont un anneau rouge dans tous les thèmes ; au focus, l'anneau du focus s'y ajoute.
 - [x] CA-30 : l'interrupteur garde 465 ms et son rebond dans tous les thèmes ; la pastille monte avec le même rebond et repart sans (Relief), en fondu (Verre) ; mouvement réduit respecté.
+- [x] CA-31 : dans un libellé en ligne, tous thèmes, case et radio sont centrées à 1 px près sur la première ligne du texte (14, 16 et 32 px, une ou deux lignes), sans agrandir la ligne ; rien ne bouge dans un flex ou une grille.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
 CA-16 à CA-19 : `tools/qa/relief-edges-browser.mjs`, sous Chromium.
 
-CA-26 à CA-30 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
+CA-26 à CA-31 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
 
 Contrôle de CA-21 à CA-25 : `node tools/qa/shell-gap-browser.mjs` (`SANS=<propriété>` retire un réglage du thème pour voir tomber la partie qui en dépend).
 

@@ -1,4 +1,4 @@
-// Petits contrôles d'un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md §5, CA-26 à CA-30), en navigateur réel, sous les thèmes d'exemple (packages/tokens/test-fixtures/).
+// Petits contrôles d'un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md §5, CA-26 à CA-31), en navigateur réel, sous les thèmes d'exemple (packages/tokens/test-fixtures/).
 //   node tools/qa/relief-controls-browser.mjs [--browser chromium|webkit]   Storybook statique (STORYBOOK_DIR ou dist/storybook)
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -187,6 +187,24 @@ for (const story of [CASES, 'forms-choice-card--touch', 'data-table--selection-a
     rects.push(await touch.evaluate(() => [...document.querySelectorAll('.lc-checkbox, .lc-radio')].map((e) => { const r = e.getBoundingClientRect(); const l = e.closest('label')?.getBoundingClientRect(); return { size: `${r.width}×${r.height}`, middle: l ? Math.round(r.y + r.height / 2 - l.y - l.height / 2) : 0, target: l ? Math.round(l.height) : 0 }; })));
   }
   check(rects[0].length > 0 && JSON.stringify(rects[0]) === JSON.stringify(rects[1]), `cible et alignement inchangés : ${story}`, rects);
+}
+
+// CA-31 : libellé en ligne, contrôle centré sur la première ligne du texte (boîte de la police, dont le milieu est celui des capitales), sans agrandir la ligne.
+for (const theme of [...KIT, ...GLASS, ...RELIEF]) {
+  await open(CASES, theme);
+  const rows = await still.evaluate(() => {
+    const host = document.querySelector('#storybook-root');
+    const text = 'Un libellé assez long pour passer sur deux lignes';
+    return ['checkbox', 'radio'].flatMap((type) => [['14px', 'auto'], ['16px', 'auto'], ['32px', 'auto'], ['16px', '260px'], ['32px', '500px']].map(([size, width]) => {
+      host.innerHTML = `<div style="font-size:${size};width:${width};line-height:1.5"><label><input type="${type}" class="lc-${type}"> <span>${text}</span></label></div><div style="font-size:${size};line-height:1.5"><span>x</span></div>`;
+      const box = host.querySelector('input').getBoundingClientRect();
+      const line = host.querySelector('span').getClientRects();
+      const [filled, bare] = [...host.children].map((e) => e.getBoundingClientRect().height);
+      return { type, size, width, lines: line.length, gap: +(box.y + box.height / 2 - line[0].y - line[0].height / 2).toFixed(2), grown: +(filled - bare * line.length).toFixed(2) };
+    }));
+  });
+  const wrapped = rows.filter((row) => row.width !== 'auto');
+  check(wrapped.every((row) => row.lines === 2) && rows.every((row) => Math.abs(row.gap) <= 1 && Math.abs(row.grown) <= 0.5), `CA-31 ${theme.name} : contrôle centré sur la première ligne de son libellé`, rows.map((row) => `${row.type} ${row.size} ${row.lines} l. écart ${row.gap} hauteur +${row.grown}`).join(' ; '));
 }
 
 await browser.close();

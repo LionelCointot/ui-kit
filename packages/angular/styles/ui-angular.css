@@ -180,6 +180,9 @@ textarea.lc-input.lc-input--auto-resize {
   width: var(--lc-sys-icon-size-md);
   height: var(--lc-sys-icon-size-md);
   margin: 0;
+  /* Dans un libellé en ligne : centré sur les capitales de la première ligne, d'où la police du texte (`cap`). Sans effet dans un flex ou une grille. */
+  font: inherit;
+  vertical-align: calc((1cap - var(--lc-sys-icon-size-md)) / 2);
   border-radius: var(--_radius, 0);
   background: var(--_well, none);
   box-shadow: var(--_well-shadow, none);
