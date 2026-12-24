@@ -145,6 +145,7 @@
 
 .lc-segmented-control__indicator {
   --_indicator-radius: var(--_pill-radius); /* lu aussi par le `clip-path` posé par `lcPlaceIndicator` */
+  --_end: var(--_front); /* durée, courbe et délai du bord droit, repris par le relief qui le suit ; vide : il ne glisse pas */
 
   position: absolute;
   inset-block: var(--_inset);
@@ -159,6 +160,8 @@
 }
 
 .lc-segmented-control__indicator[data-direction='backward'] {
+  --_end: var(--_back);
+
   transition:
     left var(--_front),
     width var(--_front),
@@ -167,8 +170,8 @@
 
 /*
  * Relief du segment choisi (`sys.relief.solid-*`), sur la seule zone visible : la boîte de la pastille va jusqu'au dernier segment. Large
- * comme le segment (`--_extent`, écrite par `lcPlaceIndicator`) et accroché au bord gauche, il glisse avec lui, sans transition à lui ; pendant le trajet, la
- * partie étirée de la pastille est plate. L'ombre extérieure est rognée ici, sinon elle tomberait sur cette partie étirée : `pill-shadow` la remplace.
+ * comme le segment (`--_extent`, écrite par `lcPlaceIndicator`) et accroché au bord gauche, il glisse avec lui, sans transition à lui. L'ombre extérieure est
+ * rognée ici : `pill-shadow` la remplace.
  */
 .lc-segmented-control__indicator::before {
   content: '';
@@ -180,6 +183,74 @@
   background-image: var(--lc-sys-relief-solid-face, none);
   box-shadow: var(--lc-sys-relief-solid-raised, none);
   clip-path: inset(0 round var(--_indicator-radius));
+}
+
+/*
+ * Pendant le trajet (`data-stretched`, posé par `lcStretchRelief` si le thème a un relief), le même relief en trois morceaux bord à bord, pour une seule forme :
+ * la première moitié reste accrochée au bord gauche (`::before`) ; la seconde (`::after`) suit le bord droit par `translate`, avec la durée et la courbe du
+ * rognage ; entre les deux, le milieu : la colonne centrale de la face étirée en largeur (`::before` de `__stretch`), et les seules arêtes du haut et du bas
+ * (son `::after`). Rien n'est mis à l'échelle aux deux bouts : les coins et les ombres gardent leur dessin. Les morceaux se fondent l'un dans l'autre sur
+ * deux fois `--_blend` : coupés net entre deux pixels, ils laisseraient voir un trait. Dans un masque, seule l'opacité de la couleur compte.
+ */
+.lc-segmented-control__indicator {
+  --_blend: var(--lc-sys-border-width-thick);
+}
+
+.lc-segmented-control__indicator::after,
+.lc-segmented-control__stretch::before,
+.lc-segmented-control__stretch::after {
+  content: var(--lc-sys-relief-layer, none);
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: var(--_extent, 100%);
+  visibility: hidden;
+  translate: calc(var(--_trailing) * -1);
+  transition: translate var(--_end,);
+}
+
+.lc-segmented-control__indicator::after {
+  border-radius: inherit;
+  background-image: var(--lc-sys-relief-solid-face, none);
+  box-shadow: var(--lc-sys-relief-solid-raised, none);
+  mask-image: linear-gradient(to left, var(--lc-sys-color-on-surface) calc(50% - var(--_blend)), transparent calc(50% + var(--_blend)));
+}
+
+.lc-segmented-control__stretch {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--_extent, 100%) / 2 - var(--_blend));
+  right: 0;
+  overflow: clip;
+}
+
+.lc-segmented-control__indicator[data-stretched] .lc-segmented-control__stretch {
+  mask-image: linear-gradient(to right, transparent, var(--lc-sys-color-on-surface) calc(var(--_blend) * 2));
+}
+
+.lc-segmented-control__stretch::before {
+  --_scale: 100;
+
+  background-image: var(--lc-sys-relief-solid-face, none);
+  scale: var(--_scale) 1;
+  mask-image: linear-gradient(to right, var(--lc-sys-color-on-surface) calc(50% - var(--_blend) / var(--_scale)), transparent calc(50% + var(--_blend) / var(--_scale)));
+}
+
+.lc-segmented-control__stretch::after {
+  left: calc(var(--_extent, 100%) * -2);
+  width: auto;
+  box-shadow: var(--lc-sys-relief-solid-raised, none);
+  mask-image: linear-gradient(to left, transparent calc(var(--_extent, 100%) / 2 - var(--_blend)), var(--lc-sys-color-on-surface) calc(var(--_extent, 100%) / 2 + var(--_blend)));
+}
+
+.lc-segmented-control__indicator[data-stretched]::before {
+  mask-image: linear-gradient(to right, var(--lc-sys-color-on-surface) calc(50% - var(--_blend)), transparent calc(50% + var(--_blend)));
+}
+
+.lc-segmented-control__indicator[data-stretched]::after,
+.lc-segmented-control__indicator[data-stretched] .lc-segmented-control__stretch::before,
+.lc-segmented-control__indicator[data-stretched] .lc-segmented-control__stretch::after {
+  visibility: visible;
 }
 
 /*
@@ -255,6 +326,8 @@
 .lc-segmented-control__indicator--instant[data-direction='backward'],
 :host(.lc-segmented-control--tracked) .lc-segmented-control__indicator,
 :host(.lc-segmented-control--tracked) .lc-segmented-control__indicator[data-direction='backward'] {
+  --_end: initial;
+
   transition: none;
 }
 
@@ -262,6 +335,8 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-segmented-control__indicator,
   .lc-segmented-control__indicator[data-direction='backward'] {
+    --_end: initial;
+
     transition: none;
   }
 }

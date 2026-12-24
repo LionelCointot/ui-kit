@@ -90,13 +90,18 @@
  * Fond actif à deux bords : la boîte va du bord haut du fond au bas de la liste (`top` et `height` posés par le composant), le bord bas est rogné par
  * `clip-path`. Le bord avant (vers le bas) prend la durée « avant », l'autre la durée « arrière » décalée ; `data-direction` dit le sens, `forward` par défaut.
  * La boîte est plus haute que la zone visible : l'ombre intérieure et la barre d'accent sont dessinées dans `::after` et `::before`, posés sur la zone visible
- * (`--_extent`, sa hauteur, écrite par `lcPlaceIndicator`). Accrochés au bord haut, ils glissent avec lui, sans transition à eux : pendant le trajet, la partie
- * étirée du fond est plate. Une ombre portée est rognée avec la boîte.
+ * (`--_extent`, sa hauteur, écrite par `lcPlaceIndicator`). Accrochés au bord haut, ils glissent avec lui, sans transition à eux. Pendant le trajet
+ * (`data-stretched`, posé par `lcStretchRelief` si le thème a un relief), le creux est dessiné en trois morceaux bord à bord, pour une seule forme : sa première
+ * moitié reste en haut (`::after`), la seconde suit le bord bas par `translate`, avec la durée et la courbe du rognage (`::after` de `__stretch`), et le milieu
+ * n'a que les arêtes des côtés (son `::before`). Les morceaux se fondent l'un dans l'autre sur deux fois `--_blend` : coupés net entre deux pixels, ils
+ * laisseraient voir un trait. Une ombre portée est rognée avec la boîte.
  */
 .lc-nav-list__indicator {
   --_front: var(--lc-nav-item-indicator-front-duration) var(--lc-nav-item-indicator-front-easing);
   --_back: var(--lc-nav-item-indicator-back-duration) var(--lc-nav-item-indicator-back-easing) var(--lc-nav-item-indicator-back-delay);
   --_indicator-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
+  --_hollow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
+  --_blend: var(--lc-sys-border-width-thick);
 
   position: absolute;
   inset-block-start: 0;
@@ -126,7 +131,51 @@
   block-size: var(--_extent, 100%);
   inset-inline: 0;
   border-radius: var(--_indicator-radius);
-  box-shadow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: var(--_hollow);
+}
+
+.lc-nav-list__stretch {
+  position: absolute;
+  top: calc(var(--_extent, 100%) / 2 - var(--_blend));
+  bottom: 0;
+  inset-inline: 0;
+  overflow: clip;
+}
+
+.lc-nav-list__indicator[data-stretched] .lc-nav-list__stretch {
+  mask-image: linear-gradient(transparent, var(--lc-sys-color-on-surface) calc(var(--_blend) * 2));
+}
+
+.lc-nav-list__stretch::before,
+.lc-nav-list__stretch::after {
+  content: var(--lc-sys-relief-layer, none);
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  visibility: hidden;
+  box-shadow: var(--_hollow);
+  translate: 0 calc(var(--_trailing) * -1);
+  transition: translate var(--_end,);
+}
+
+.lc-nav-list__stretch::before {
+  top: calc(var(--_extent, 100%) * -2);
+  mask-image: linear-gradient(to top, transparent calc(var(--_extent, 100%) / 2 - var(--_blend)), var(--lc-sys-color-on-surface) calc(var(--_extent, 100%) / 2 + var(--_blend)));
+}
+
+.lc-nav-list__stretch::after {
+  block-size: var(--_extent, 100%);
+  border-radius: var(--_indicator-radius);
+  mask-image: linear-gradient(to top, var(--lc-sys-color-on-surface) calc(50% - var(--_blend)), transparent calc(50% + var(--_blend)));
+}
+
+.lc-nav-list__indicator[data-stretched]::after {
+  mask-image: linear-gradient(var(--lc-sys-color-on-surface) calc(50% - var(--_blend)), transparent calc(50% + var(--_blend)));
+}
+
+.lc-nav-list__indicator[data-stretched] .lc-nav-list__stretch::before,
+.lc-nav-list__indicator[data-stretched] .lc-nav-list__stretch::after {
+  visibility: visible;
 }
 
 /* Masqué (aucun élément actif visible) : sans fondu, ni au premier affichage ni à la réapparition. */
@@ -135,6 +184,8 @@
 }
 
 :host(.lc-nav-list--ready) .lc-nav-list__indicator {
+  --_end: var(--_front); /* durée, courbe et délai du bord bas, repris par le creux qui le suit ; vide : il ne glisse pas */
+
   transition:
     top var(--_back),
     height var(--_back),
@@ -142,6 +193,8 @@
 }
 
 :host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction='backward'] {
+  --_end: var(--_back);
+
   transition:
     top var(--_front),
     height var(--_front),
@@ -151,6 +204,8 @@
 /* Remesure non liée à une sélection, ou réapparition : le fond se pose sans glisser. */
 :host(.lc-nav-list--ready) .lc-nav-list__indicator--instant,
 :host(.lc-nav-list--ready) .lc-nav-list__indicator--instant[data-direction='backward'] {
+  --_end: initial;
+
   transition: none;
 }
 
@@ -158,6 +213,8 @@
 @media (prefers-reduced-motion: reduce) {
   :host(.lc-nav-list--ready) .lc-nav-list__indicator,
   :host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction='backward'] {
+    --_end: initial;
+
     transition: none;
   }
 }
