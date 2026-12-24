@@ -30,8 +30,8 @@ interface SegmentView<T> {
  * Contrôle segmenté (`role="radiogroup"`, options `role="radio"`) : un seul choix parmi quelques options.
  * Focus itinérant : les flèches déplacent le focus et la sélection, Début et Fin vont aux extrémités,
  * Tab sort du groupe. Implémente `FormValueControl<T | null>` (Signal Forms) et `[(value)]`.
- * Une pastille à deux bords glisse sous l'option active, claire sur une piste creusée :
- * l'état ne tient pas à la seule couleur. Les segments ont la même largeur ; un libellé trop long est coupé sur une ligne par « … » (`lcTruncate`). Une option sans icône porte une coche quand elle est active ; une option avec icône garde son icône. Avec `controlled`, un choix n'est qu'une demande
+ * Une pastille levée à deux bords glisse sous l'option active, sur une piste creusée ; elle marque seule le choix (pas de coche : décision de l'utilisateur,
+ * 2026-12-24). Les segments ont la même largeur ; un libellé trop long est coupé sur une ligne par « … » (`lcTruncate`). Avec `controlled`, un choix n'est qu'une demande
  * (`valueRequest`) : `value` ne change que quand le parent la modifie (par exemple après confirmation).
  */
 @Component({
@@ -39,25 +39,16 @@ interface SegmentView<T> {
   imports: [LcIconComponent, LcTruncateDirective],
   template: `
     <span class="lc-segmented-control__pill" aria-hidden="true"><span #indicator class="lc-segmented-control__indicator"></span></span>
-    <div class="lc-segmented-control__segments">
-      @for (segment of segments(); track $index) {
-        <button #segment type="button" role="radio" class="lc-segmented-control__option"
-          [attr.aria-checked]="segment.selected" [tabIndex]="segment.tabIndex" [disabled]="segment.disabled"
-          (click)="select(segment.option)" (keydown)="onKeydown($event, $index)" (blur)="touch.emit()">
-          @if (segment.option.icon) {
-            <lc-icon [name]="segment.option.icon" />
-          } @else if (segment.selected) {
-            <lc-icon name="check" />
-          }
-          <span lcTruncate>{{ segment.option.label }}</span>
-        </button>
-      }
-    </div>
-    <span class="lc-segmented-control__floor" aria-hidden="true">
-      @for (segment of segments(); track $index) {
-        <span class="lc-segmented-control__option" [class.lc-segmented-control__option--icon]="segment.option.icon || segment.selected" [attr.data-label]="segment.option.label"></span>
-      }
-    </span>
+    @for (segment of segments(); track $index) {
+      <button #segment type="button" role="radio" class="lc-segmented-control__option"
+        [attr.aria-checked]="segment.selected" [tabIndex]="segment.tabIndex" [disabled]="segment.disabled"
+        (click)="select(segment.option)" (keydown)="onKeydown($event, $index)" (blur)="touch.emit()">
+        @if (segment.option.icon) {
+          <lc-icon [name]="segment.option.icon" />
+        }
+        <span lcTruncate>{{ segment.option.label }}</span>
+      </button>
+    }
   `,
   styleUrl: './segmented-control.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

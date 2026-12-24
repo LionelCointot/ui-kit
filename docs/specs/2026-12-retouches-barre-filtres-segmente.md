@@ -56,7 +56,7 @@
 - Le rendu large (entonnoirs dans les en-têtes) ne change pas.
 
 ### 5.3 R3 : contrôle segmenté
-- L'entrée `fillMode` de `lc-segmented-control` est retirée. L'apparence unique est celle de `solid` : piste creusée, pastille levée qui glisse vers le choix, coche sur l'option active sans icône.
+- L'entrée `fillMode` de `lc-segmented-control` est retirée. L'apparence unique est celle de `solid` : piste creusée, pastille levée qui glisse vers le choix. La coche de l'option active sans icône est retirée (décision de l'utilisateur, 2026-12-24).
 - La classe `lc-segmented-control--solid` et les règles de la variante `outline` disparaissent ; les règles de `solid` deviennent les règles de base. Les jetons `--lc-segmented-control-*` qui ne servaient qu'à `outline` sont retirés, les autres gardent leur nom.
 - `indicatorProgress` : la pastille suit la position (comportement de `solid` aujourd'hui).
 - Dans le kit : stories, `theme-builder`, README de `forms`, `CATALOGUE.md` (régénéré), tests.

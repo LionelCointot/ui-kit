@@ -137,7 +137,7 @@ Usage visé (copro-ticket, niveau 1) :
 - Nouvelle sortie `selectionChange: output<{ id: string; source: 'tab' | 'swipe' }>()`, émise à chaque changement (clic, clavier ou glissement), pour qu'un consommateur distingue une entrée d'historique (`tab`) d'un remplacement (`swipe`) ; `selected` (`model`) inchangé.
 
 **`lc-segmented-control`** (`forms`)
-- `indicatorProgress` : `input<number | null>(null)`. `null` : rendu actuel. Un nombre : un fond `lc-segmented-control__indicator` (`aria-hidden`) se place par `lcIndicatorRect` entre les segments voisins ; le segment choisi perd son propre fond (la coche reste : l'état ne tient pas à la couleur seule). Sans transition quand la valeur change en continu ; transition des jetons de mouvement existants quand `value` change par clic.
+- `indicatorProgress` : `input<number | null>(null)`. `null` : rendu actuel. Un nombre : un fond `lc-segmented-control__indicator` (`aria-hidden`) se place par `lcIndicatorRect` entre les segments voisins ; le segment choisi perd son propre fond, que ce fond suivi remplace (plus de coche depuis le 2026-12-24). Sans transition quand la valeur change en continu ; transition des jetons de mouvement existants quand `value` change par clic.
 
 **`lc-message-thread`** (`feedback`)
 - Nouvelle sortie `systemAction: output<LcThreadMessage>()`.

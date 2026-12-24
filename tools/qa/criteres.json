@@ -1251,15 +1251,16 @@
  "segmented-width-browser.mjs": {
   "fixes": [
    "conteneur trop étroit : le contrôle ne dépasse pas",
-   "conteneur trop étroit : un libellé coupé prend toute la place de son segment (rien n'est gardé pour la coche)",
+   "conteneur trop étroit : un libellé coupé prend toute la place de son segment (rien n'est gardé à côté)",
    "formulaire complet, 360 px : la page ne défile pas de côté"
   ],
   "dynamiques": [
    "${…} : aucun libellé coupé, quel que soit le choix",
    "${…} : la largeur ne saute pas au changement de choix",
+   "${…} : le segment choisi, et lui seul, est entouré",
    "${…} : le segment le plus long ne garde aucune place en trop une fois choisi",
+   "${…} : libellé choisi jamais moins visible qu'avant, jamais à zéro",
    "${…} : ne déborde pas plus qu'avant",
-   "${…} : ni le contrôle ni le libellé choisi ne sont plus étroits qu'avant",
    "${…} : segments de largeur égale",
    "${…} : seul dans son conteneur, libellé choisi entier"
   ]
