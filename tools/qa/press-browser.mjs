@@ -101,7 +101,8 @@ async function press(page, surface, layer, ms, release = 'away') {
   return { held, begin, end, ...(await page.evaluate(() => window.stopRecord())) };
 }
 /**
- * Appuis très courts, relâchés à des instants différents entre deux images : chacun passe la moitié du creux (ou de la lumière) et reste visible plusieurs images, sur chaque surface.
+ * Appuis très courts, relâchés à des instants différents entre deux images : chacun passe la moitié du creux (ou de la lumière) et reste visible plusieurs images,
+ * sur chaque surface qui s'y prête : ni le bouton en chargement, ni la carte de choix (voir la boucle).
  * Le clic part au relâchement, sans attendre.
  */
 async function brief(page, surfaces, t, criterion) {
@@ -122,7 +123,7 @@ async function brief(page, surfaces, t, criterion) {
   await page.evaluate(() => window.stopBrief.abort());
   const lost = seen.filter(({ peak, shown }) => !(peak > 0.5 && shown > 60));
   const [peak, shown] = ['peak', 'shown'].map((key) => Math.min(...seen.map((tap) => tap[key])));
-  check(lost.length === 0, t(`${criterion} ${seen.length} appuis de 16 à 49 ms se voient, sur chaque surface`), JSON.stringify(lost.slice(0, 4)));
+  check(lost.length === 0, t(`${criterion} ${seen.length} appuis de 16 à 49 ms se voient, sur ${new Set(seen.map((tap) => tap.surface)).size} surfaces`), JSON.stringify(lost.slice(0, 4)));
   check(seen.every(({ wait }) => wait < 16), t(`${criterion} appui bref : le clic part au relâchement`), JSON.stringify(seen.filter(({ wait }) => !(wait < 16)).slice(0, 4)));
   console.log(`    appuis brefs : sommet ${peak.toFixed(2)} au moins, visibles ${Math.round(shown)} ms au moins`);
 }
