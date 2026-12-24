@@ -14,7 +14,7 @@ export const STORIES = [
   'forms-segmented-control--playground', 'forms-segmented-control--with-icons', 'forms-form-field--complete-form',
   'forms-combobox--states', 'forms-message-composer--playground', 'feedback-badge--by-kind', 'data-data-table--playground',
   'data-data-table--active-filters', 'data-table--playground', 'data-table--groups-and-totals', 'data-filter-bar--active',
-  'qa-data-table-cards--acceptance', 'data-kpi-card--relief', 'layout-card--linked-cards', 'layout-card--card-grid',
+  'qa-data-table-cards--acceptance', 'data-kpi-card--relief', 'data-kpi-card--filled', 'data-kpi-card--row', 'layout-card--linked-cards', 'layout-card--card-grid',
   'navigation-nav-item--playground', 'forms-password-input--states', 'forms-date-input--calendar-states', 'data-data-table--phone',
   'data-data-table--always-chips', 'data-filter-bar--phone', 'data-filter-bar--above-tiles', 'data-table-collapsible-cards--collapsible-cards',
 ];

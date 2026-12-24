@@ -1287,6 +1287,29 @@
    "${…} : replié, seule la loupe est dans la barre"
   ]
  },
+ "solid-relief-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "<expr> t('CA-10 boutons pleins des 7 couleurs : face et sortie teintées')",
+   "<expr> t('CA-10 carte non pleine : inchangée')",
+   "<expr> t('CA-10 cartes pleines : face et ombre ample, sans filet')",
+   "<expr> t('CA-10 le thème d’exemple règle chaque jeton des surfaces pleines')",
+   "<expr> t('CA-10 sans thème en relief : ni face ni ombre sur les surfaces pleines')",
+   "<expr> t('CA-12 bouton plein sans bordure, contour et bascule avec la leur')",
+   "<expr> t('CA-12 tailles inchangées avec et sans le relief')",
+   "<expr> t('CA-13 carte survolée : la teinte passe au-dessus de la face')",
+   "<expr> t('CA-14 texte à 4,5:1 au pixel : toutes les surfaces mesurées')",
+   "<expr> t('CA-14 texte à 4,5:1 au pixel')",
+   "<expr> t('CA-15 anneau de focus visible sur la carte')",
+   "<expr> t('CA-15 anneau de focus visible sur le bouton, relief gardé')",
+   "<expr> t('CA-15 bouton désactivé : ni face ni ombre')",
+   "<expr> t('CA-15 bouton en chargement : relief gardé')",
+   "<expr> t(`CA-11 segment « ${label} » : face et arêtes sur la zone visible`)",
+   "<expr> t(`CA-13 appui (${name}) : creux et face inversée`)",
+   "<expr> t(`CA-15 ${name} : tailles inchangées`)",
+   "<expr> t(`CA-15 ${name} : à plat, bordure du bouton rendue`)"
+  ]
+ },
  "split-text-browser.mjs": {
   "fixes": [
    "CA-16 (T6) h1 de lc-page : copie masquée = titre, sans aria-label",
