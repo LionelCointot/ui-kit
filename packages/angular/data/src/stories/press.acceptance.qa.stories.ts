@@ -6,7 +6,7 @@ import { LcChoiceCardComponent, LcRadioDirective, LcRadioGroupComponent, LcSegme
 import { LcCardComponent, LcCardLinkDirective } from '@lionelcointot/ui-angular/layout';
 
 /**
- * Harnais de docs/specs/2026-12-theme-relief-surfaces.md, § 14 (appui propre au thème) : chaque surface qui s'enfonce, et le segment dont la pastille
+ * Harnais de docs/specs/2026-12-theme-relief-surfaces.md, § 15 (appui propre au thème) : chaque surface qui s'enfonce, et le segment dont la pastille
  * passe sous les libellés. Lu par `tools/qa/press-browser.mjs` sous les thèmes d'exemple « relief » et « verre ».
  */
 @Component({

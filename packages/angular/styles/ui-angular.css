@@ -372,11 +372,11 @@ lc-form-field [lcSuffix] {
 }
 
 /*
- * Appui d'une surface sous un thème en relief (spec 2026-12-theme-relief-surfaces, § 14) : deux couches superposées, sorti (`::before`) et creux (`::after`), se croisent en
+ * Appui d'une surface sous un thème en relief (spec 2026-12-theme-relief-surfaces, § 15) : deux couches superposées, sorti (`::before`) et creux (`::after`), se croisent en
  * opacité. Rien d'autre ne s'anime : ni ombre repeinte, ni taille. La surface ne pose que ses variables, remises à zéro ici pour ne pas passer d'une carte au bouton qu'elle contient :
  * `--_raised`, `--_raised-face` (sorti), `--_sunk`, `--_sunk-face` (creux), `--_ring` (anneau d'un état choisi, au-dessus du creux), `--_glow` (lumière), `--_press` (0 au repos, 1 appuyé
  * ou choisi), `--_press-duration` (posée pendant l'appui seulement : la remontée a la sienne) et `--_border-width` (bordure de la surface, que les couches recouvrent).
- * `lc-tokens` n'émet `--lc-sys-relief-layer` et `--lc-sys-relief-isolation` que pour un thème qui règle un `sys.relief.*` : sans eux, aucune boîte et aucun contexte d'empilement.
+ * `lc-tokens` n'émet `--lc-sys-relief-layer` et `--lc-sys-relief-isolation` que pour un thème qui règle un `sys.relief.*` (hors `control-*`) : sans eux, aucune boîte et aucun contexte d'empilement.
  */
 :where(.lc-button, .lc-choice-card__label, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked) {
   --_raised: initial;

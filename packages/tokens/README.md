@@ -95,3 +95,18 @@ Une seule échelle (spec `docs/specs/2026-12-grille-d-espacement.md`) : `--lc-sy
 ## Relief (ADR 0017)
 
 Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove`, régler le bord de ce qui sort et de ce qui est creux par `raised-edge` et `pressed-edge`, et quelques jetons de composant (`badge.shadow`, `data-table.funnel-shadow`, `data-table.card-*` et `card-frame-*`, `table.line-color`, `data-table.chip-background`, `segmented-control.*`, `combobox.option-active-ring`, `input.shadow` et `input.background` (champs plus creusés que le reste ; le fond s'arrête alors au bord intérieur), `message-composer.background`, `select.shadow`, `toggletip.shadow`, `sheet.shadow`). Surfaces pleines de couleur (bouton plein, carte de chiffres clés pleine, segment choisi) : `sys.relief.solid-face` et `solid-pressed-face` (voiles, alpha 0,5 au plus), `solid-raised`, `solid-pressed`, et `kpi-card.solid-shadow` ; `lc-tokens check` en contrôle le contraste sur les sept couleurs. Petits contrôles (case, radio, curseur, interrupteur, progression, étapes) : `sys.relief.control-pressed` (creux), `control-raised` (ce qui bouge), `control-solid-pressed` (appui et piste allumée), `control-edge` (trait fin). En régler un fait dessiner case et radio par le kit ; `control-edge` seul les dessine à plat, et `checkbox.enter-scale` à 1 fait venir la pastille en fondu. Absents, rien ne change ; `none` est refusé pour les `sys.relief.*`, `input.shadow` et `select.shadow`. Sans trait au repos (`pressed-edge` à `rgba(0, 0, 0, 0)`), le bord d'un champ passe sous 3:1 : à choisir en connaissance de cause (spec `2026-12-theme-relief-surfaces`, § 5) ; le trait revient en contraste élevé, couleurs forcées et impression. Exemples : `test-fixtures/relief-*.tokens.json`.
+
+## Mouvement par thème
+
+La matière d'un appui appartient au thème ; les rebonds sont ceux du kit, dans tous les thèmes (interrupteur, menus, dialogues, bulles, feuille, étapes, tiroir, glissement du segment). Leurs jetons restent réglables, mais les thèmes d'exemple n'y touchent pas.
+
+| Jeton | Défaut | Rôle |
+|---|---|---|
+| `press.in-duration` | 100 ms | enfoncement, ou lumière qui s'allume |
+| `press.out-duration` | 250 ms | remontée, ou lumière qui s'éteint |
+| `press.easing` | `sys.easing.out` | courbe des deux |
+| `button.press-scale` | 0,97 | échelle du bouton appuyé ; 1 : il ne rétrécit pas |
+| `button.press-duration` | 100 ms | durée de ce rétrécissement |
+| `sys.material.press.glow` | absent | ombres intérieures claires du bouton appuyé, pour un thème sans relief ; `none` refusé |
+
+`press.*` n'a d'effet que si le thème règle un `sys.relief.*` autre que `control-*`, ou `sys.material.press.glow`. Les autres jetons de mouvement d'un thème sont ceux de `src/components/motion.tokens.json`, avec `sys.duration.*` et `sys.easing.*`. Garder la lumière au bord : le contrôle de contraste ne la compose pas avec le texte.
