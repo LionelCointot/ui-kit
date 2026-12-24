@@ -252,8 +252,8 @@ Rendu choisi par l'utilisateur : l'en-tête et le menu sont des plaques détach�
 
 | Jeton | Clair | Sombre |
 |---|---|---|
-| `relief.raised` | `4px 4px 9px rgba(92, 84, 68, 0.3), -3px -3px 8px rgba(255, 255, 255, 0.85)` | `4px 4px 9px rgba(0, 0, 0, 0.5), -3px -3px 8px rgba(255, 255, 255, 0.055)` |
-| `relief.pressed` | `inset 3px 3px 7px rgba(92, 84, 68, 0.3), inset -3px -3px 6px rgba(255, 255, 255, 0.85)` | `inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.055)` |
+| `relief.raised` | `4px 4px 9px rgba(92, 84, 68, 0.3), -3px -3px 8px rgba(255, 255, 255, 0.4)` | `4px 4px 9px rgba(0, 0, 0, 0.5), -3px -3px 8px rgba(255, 255, 255, 0.055)` |
+| `relief.pressed` | `inset 3px 3px 7px rgba(92, 84, 68, 0.3), inset -3px -3px 6px rgba(255, 255, 255, 0.65)` | `inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.055)` |
 | `input.shadow`, `message-composer.shadow` | non réglé ; la valeur de `relief.pressed` | `inset 5px 5px 10px rgba(0, 0, 0, 0.8), inset -2px -2px 5px rgba(255, 255, 255, 0.14)` |
 | `input.background`, `message-composer.background` | non réglés | `#171b1f` |
 | `relief.face` | `linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(92, 84, 68, 0.07))` | `linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.12))` |
@@ -272,6 +272,8 @@ Rendu choisi par l'utilisateur : l'en-tête et le menu sont des plaques détach�
 | `color.border` | `#c5c2ba` | `#16191d` |
 
 Surfaces pleines : valeurs au § 13.
+
+**Lumière du thème clair.** Choix de l'utilisateur (2026-12-24), qui la trouvait trop blanche : le blanc des ombres descend à 0,4 dehors (il était entre 0,8 et 0,9) et à 0,65 dans les creux (0,85 et 0,9). Les ombres sombres, `relief.groove`, les arêtes et les couleurs ne changent pas.
 
 Toutes les valeurs : `packages/tokens/test-fixtures/relief-clair.tokens.json` et `relief-sombre.tokens.json` (couleurs, `shadow.1` et `.2`, rayons de l'essai, corrections du § 5). Les hauteurs de contrôle restent celles du kit. Variantes : `test-fixtures/README.md`.
 
@@ -395,7 +397,7 @@ Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques ni
 | Jeton | Clair (`#34506a`) | Sombre (`#9db9d4`) |
 |---|---|---|
 | `relief.solid-face` | `linear-gradient(135deg, rgba(190, 235, 255, 0.05), rgba(0, 25, 45, 0.15))` | `linear-gradient(135deg, rgba(225, 245, 255, 0.1), rgba(0, 25, 45, 0.06))` |
-| `relief.solid-raised` | `inset 1px 1px 0 rgba(216, 249, 255, 0.16), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.32), 4px 4px 9px rgba(26, 53, 78, 0.5), -4px -4px 9px rgba(255, 255, 255, 0.85)` | `inset 1px 1px 0 rgba(220, 249, 255, 0.35), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.11), 4px 4px 9px rgba(0, 3, 18, 0.55), -4px -4px 9px rgba(255, 255, 255, 0.045)` |
+| `relief.solid-raised` | `inset 1px 1px 0 rgba(216, 249, 255, 0.16), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.32), 4px 4px 9px rgba(26, 53, 78, 0.5), -4px -4px 9px rgba(255, 255, 255, 0.4)` | `inset 1px 1px 0 rgba(220, 249, 255, 0.35), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.11), 4px 4px 9px rgba(0, 3, 18, 0.55), -4px -4px 9px rgba(255, 255, 255, 0.045)` |
 | `relief.solid-pressed` | `inset 5px 5px 12px rgba(0, 25, 50, 0.32), inset -5px -5px 12px rgba(190, 235, 255, 0.14), inset -1px -1px 0 rgba(216, 249, 255, 0.16)` | `inset 5px 5px 12px rgba(0, 25, 50, 0.11), inset -5px -5px 12px rgba(220, 249, 255, 0.24), inset -1px -1px 0 rgba(220, 249, 255, 0.35)` |
 | `relief.solid-pressed-face` | arrêts de `solid-face` échangés | arrêts de `solid-face` échangés |
 | `kpi-card.solid-shadow` | `solid-raised`, ombres externes `8px 8px 18px` et `-8px -8px 18px` | idem |
@@ -429,8 +431,8 @@ Choix de l'utilisateur sur une page d'essai (2026-12-24) : un creux vide, puis u
 
 | Jeton | Clair | Sombre |
 |---|---|---|
-| `relief.control-pressed` | `inset 2px 2px 4px rgba(92, 84, 68, 0.42), inset -1px -1px 3px rgba(255, 255, 255, 0.9)` | `inset 2px 2px 4px rgba(0, 0, 0, 0.65), inset -1px -1px 3px rgba(255, 255, 255, 0.09)` |
-| `relief.control-raised` | `inset 1px 1px 0 rgba(216, 249, 255, 0.3), inset -1px -1px 3px rgba(0, 25, 50, 0.35), 2px 2px 4px rgba(26, 53, 78, 0.5), -1px -1px 3px rgba(255, 255, 255, 0.8)` | `inset 1px 1px 0 rgba(235, 250, 255, 0.5), inset -1px -1px 3px rgba(0, 25, 50, 0.3), 2px 2px 4px rgba(0, 3, 18, 0.7), -1px -1px 3px rgba(255, 255, 255, 0.08)` |
+| `relief.control-pressed` | `inset 2px 2px 4px rgba(92, 84, 68, 0.42), inset -1px -1px 3px rgba(255, 255, 255, 0.65)` | `inset 2px 2px 4px rgba(0, 0, 0, 0.65), inset -1px -1px 3px rgba(255, 255, 255, 0.09)` |
+| `relief.control-raised` | `inset 1px 1px 0 rgba(216, 249, 255, 0.3), inset -1px -1px 3px rgba(0, 25, 50, 0.35), 2px 2px 4px rgba(26, 53, 78, 0.5), -1px -1px 3px rgba(255, 255, 255, 0.4)` | `inset 1px 1px 0 rgba(235, 250, 255, 0.5), inset -1px -1px 3px rgba(0, 25, 50, 0.3), 2px 2px 4px rgba(0, 3, 18, 0.7), -1px -1px 3px rgba(255, 255, 255, 0.08)` |
 | `relief.control-solid-pressed` | `inset 2px 2px 4px rgba(0, 12, 28, 0.6), inset -1px -1px 2px rgba(190, 235, 255, 0.28)` | `inset 2px 2px 4px rgba(0, 20, 40, 0.5), inset -1px -1px 2px rgba(235, 250, 255, 0.5)` |
 | `relief.control-edge` | `#7e7c78` | `#747a81` |
 
