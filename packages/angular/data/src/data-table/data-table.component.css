@@ -109,7 +109,7 @@ lc-data-table {
   font-size: var(--lc-sys-font-size-sm);
 }
 
-.lc-data-table__chip:has(button:active) {
+.lc-data-table__chip:has(button:is(:active, [data-lc-brief-press])) {
   --_press: 1;
   --_press-duration: var(--lc-press-in-duration);
 }

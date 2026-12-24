@@ -100,6 +100,32 @@ async function press(page, surface, layer, ms, release = 'away') {
   await calm(page, 200);
   return { held, begin, end, ...(await page.evaluate(() => window.stopRecord())) };
 }
+/**
+ * Appuis très courts, relâchés à des instants différents entre deux images : chacun passe la moitié du creux (ou de la lumière) et reste visible plusieurs images, sur chaque surface.
+ * Le clic part au relâchement, sans attendre.
+ */
+async function brief(page, surfaces, t, criterion) {
+  const list = [...Array.from({ length: 12 }, (_, i) => ['#outline', 16 + i * 3]), ...Object.keys(surfaces).map((surface) => [surface, 40])];
+  const seen = [];
+  await page.evaluate(() => {
+    window.stopBrief = new AbortController();
+    const options = { capture: true, signal: window.stopBrief.signal };
+    addEventListener('pointerup', () => { window.upAt = performance.now(); }, options);
+    addEventListener('click', (event) => { event.preventDefault(); window.wait = performance.now() - window.upAt; }, options);
+  });
+  for (const [surface, ms] of list) {
+    if (surface === '#loading' || surface.startsWith('lc-choice-card')) continue; // chargement : le clic ne part pas ; carte de choix : elle reste creusée une fois choisie
+    const tap = await press(page, surface, surfaces[surface], ms, 'on');
+    const visible = tap.samples.filter((s) => s.down > 0.15);
+    seen.push({ surface, ms, peak: Math.max(...tap.samples.map((s) => s.down)), shown: visible.length ? visible.at(-1).t - visible[0].t : 0, wait: await page.evaluate(() => window.wait) });
+  }
+  await page.evaluate(() => window.stopBrief.abort());
+  const lost = seen.filter(({ peak, shown }) => !(peak > 0.5 && shown > 60));
+  const [peak, shown] = ['peak', 'shown'].map((key) => Math.min(...seen.map((tap) => tap[key])));
+  check(lost.length === 0, t(`${criterion} ${seen.length} appuis de 16 à 49 ms se voient, sur chaque surface`), JSON.stringify(lost.slice(0, 4)));
+  check(seen.every(({ wait }) => wait < 16), t(`${criterion} appui bref : le clic part au relâchement`), JSON.stringify(seen.filter(({ wait }) => !(wait < 16)).slice(0, 4)));
+  console.log(`    appuis brefs : sommet ${peak.toFixed(2)} au moins, visibles ${Math.round(shown)} ms au moins`);
+}
 const near = (value, wanted) => Math.abs(value - wanted) < 0.02;
 const scales = (samples) => Math.min(...samples.map(({ transform }) => (transform === 'none' ? 1 : Number(transform.match(/matrix\(([^,]+)/)[1]))));
 
@@ -133,13 +159,7 @@ try {
     await calm(page, 200);
     check(await sizes() === before, t('CA-34 aucune taille ni position ne change'));
 
-    // Appui très court : le creux passe la moitié et reste visible plusieurs images. Relâcher en route raccourcit la remontée (règle des transitions CSS).
-    const tap = await press(page, '#solid', RELIEF['#solid'], 40, 'on');
-    const peak = Math.max(...tap.samples.map((s) => s.down));
-    const visible = tap.samples.filter((s) => s.down > 0.15);
-    const shown = visible.length ? visible.at(-1).t - visible[0].t : 0;
-    check(peak > 0.5 && shown > 60, t('CA-34 un appui de 40 ms se voit'), `sommet ${peak.toFixed(2)}, visible ${Math.round(shown)} ms`);
-    console.log(`    appui de 40 ms : sommet ${peak.toFixed(2)}, visible ${Math.round(shown)} ms`);
+    await brief(page, RELIEF, t, 'CA-34');
 
     // La bascule et la carte de choix restent creusées après le relâchement, sans repasser par l'état sorti.
     const toggle = await press(page, '#toggle', '#toggle > .lc-press-layers', 200, 'on');
@@ -191,6 +211,7 @@ try {
       check(near(r.held.down.opacity, 1) && r.held.down.duration === '0.1s' && r.held.down.shadow.includes('255, 255, 255'), t(`CA-35 ${surface} : s’éclaire en 100 ms, s’éteint en 220`), JSON.stringify(r.held));
       check(!r.animated.some((p) => /filter|shadow/.test(p)), t(`CA-35 ${surface} : ni flou ni ombre animés`), r.animated.join());
     }
+    await brief(page, GLOW, t, 'CA-35');
     // La lumière dit l'appui, pas le choix : une bascule choisie garde son rendu, sans second anneau par-dessus le sien.
     const toggled = await press(page, '#toggle', '#toggle > .lc-press-layers', 220, 'on');
     check(near(toggled.held.down.opacity, 1) && near(toggled.samples.at(-1).down, 0), t('CA-35 bascule choisie : éclairée à l’appui, puis éteinte'), JSON.stringify(toggled.samples.at(-1)));

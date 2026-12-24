@@ -55,6 +55,10 @@
 :host(:active:not(:disabled):not([aria-disabled='true'])) {
   background: color-mix(in srgb, var(--_fg) calc(var(--_press-opacity, var(--lc-sys-state-pressed-opacity)) * 100%), var(--_bg));
   transform: scale(var(--lc-button-press-scale));
+}
+
+/* Couches d'appui ; l'attribut garde le creux ou la lumière d'un appui plus court que leur arrivée (`provideLcBriefPress`). */
+:host(:is(:active, [data-lc-brief-press]):not(:disabled):not([aria-disabled='true'])) {
   --_press: 1;
   --_press-duration: var(--lc-press-in-duration);
 }

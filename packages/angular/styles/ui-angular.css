@@ -440,8 +440,8 @@ lc-kpi-card.lc-kpi-card--linked {
   --_sunk-face: var(--lc-sys-relief-pressed-tint);
 }
 
-.lc-card.lc-card--linked:has(.lc-card-link:active),
-lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
+.lc-card.lc-card--linked:has(.lc-card-link:is(:active, [data-lc-brief-press])),
+lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:is(:active, [data-lc-brief-press])) {
   --_press: 1;
   --_press-duration: var(--lc-press-in-duration);
 }
@@ -1792,7 +1792,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   overflow: var(--lc-sys-relief-layer-overflow, hidden);
 }
 
-:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']):active .lc-avatar {
+:is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']):is(:active, [data-lc-brief-press]) .lc-avatar {
   --_press: 1;
   --_press-duration: var(--lc-press-in-duration);
 }
