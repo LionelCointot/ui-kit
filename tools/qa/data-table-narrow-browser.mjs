@@ -1,12 +1,16 @@
 // `lc-data-table` sous 768 px, au clavier (spec 2026-12-corrections-audit-j1e, O5) : CA-10 (la tabulation ne tombe que sur des contrôles visibles, les en-têtes gardent leur nom accessible),
 // CA-11 (Entrée, Espace et Flèche bas sur chaque élément focalisable du tableau n'ouvrent aucun menu de filtre), CA-17 (rejeu avec `reducedMotion: 'reduce'`), CA-20 (légende sans décompte tant que la source n'a rien émis).
+// Pastille de filtre à la souris, à 1 440 px : sur son texte, la teinte couvre toute la pastille ; sur la croix, la croix seule.
 //   node tools/qa/data-table-narrow-browser.mjs        Storybook statique (STORYBOOK_DIR ou dist/storybook) ; BASE=http://… pour un Storybook déjà lancé
 // Zone de clic des entonnoirs, à 1 440 et 768 px : 44 px de haut (moins ce que couvre la première ligne), sans voler le clic du libellé triable, de la première ligne ni de la cellule voisine.
 // Story : Data/Data table, `data-data-table--phone`, à 390 px. Si la tabulation de WebKit sous Playwright n'atteint pas les contrôles, ces critères restent sous Chromium seulement (écrit au §13 de la spec).
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
+import { calm } from './wait.mjs';
+import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
@@ -135,6 +139,36 @@ for (const width of [1440, 768]) {
   await page.waitForSelector('lc-data-table tbody tr', { timeout: 20000 });
   const phone = await page.evaluate(() => { const scroll = document.querySelector('.lc-data-table__scroll'); return { page: document.documentElement.scrollWidth - innerWidth, table: scroll.scrollWidth - scroll.clientWidth }; });
   check(phone.page <= 0 && phone.table <= 0, 'Entonnoirs à 390 px : rien ne déborde de la page ni du tableau', JSON.stringify(phone));
+  await context.close();
+}
+
+// Teinte de survol de la pastille de filtre : deux points sans texte, à 2 px de part et d'autre de la limite entre le texte et la croix.
+for (const theme of ['default', 'relief-clair']) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(`${base}/iframe.html?id=data-data-table--always-chips&viewMode=story`);
+  await page.waitForSelector('.lc-data-table__chip', { timeout: 20000 });
+  if (theme !== 'default') {
+    const source = JSON.parse(await readFile(path.join(root, 'packages', 'tokens', 'test-fixtures', `${theme}.tokens.json`), 'utf8'));
+    await page.addStyleTag({ content: renderThemeCss({ ...fromDtcg(source, { name: theme, extends: 'default' }), name: theme, extends: 'default' }) });
+    await page.evaluate((name) => document.documentElement.setAttribute('data-theme', name), theme);
+  }
+  const box = await page.locator('.lc-data-table__chip-remove').first().boundingBox();
+  const points = async (target) => {
+    if (target) await page.locator(target).first().hover(); else await page.mouse.move(1, 1);
+    await calm(page, 400);
+    const image = (await page.screenshot({ clip: { x: Math.round(box.x) - 2, y: Math.round(box.y + box.height / 2), width: 4, height: 1 } })).toString('base64');
+    return page.evaluate(async (data) => {
+      const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode();
+      const c = new OffscreenCanvas(4, 1).getContext('2d'); c.drawImage(i, 0, 0);
+      return [0, 3].map((x) => c.getImageData(x, 0, 1, 1).data[0]);
+    }, image);
+  };
+  const rest = await points(null), text = await points('.lc-data-table__chip-edit'), cross = await points('.lc-data-table__chip-remove');
+  const shift = (now) => now.map((v, k) => rest[k] - v);
+  const [onText, onCross] = [shift(text), shift(cross)], j = JSON.stringify({ rest, onText, onCross });
+  check(onText[0] > 4 && Math.abs(onText[0] - onText[1]) <= 2, `Pastille de filtre (${theme}) : survolée sur son texte, une seule teinte, sans coupure devant la croix`, j);
+  check(onCross[1] > 4 && Math.abs(onCross[0]) <= 1, `Pastille de filtre (${theme}) : survolée sur sa croix, la croix seule se teinte`, j);
   await context.close();
 }
 

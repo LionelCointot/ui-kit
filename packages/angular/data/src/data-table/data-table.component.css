@@ -143,9 +143,18 @@ lc-data-table {
   inset-inline: 0;
 }
 
+/* Survol du texte : la teinte couvre toute la pastille, sans coupure devant la croix. Celui de la croix reste sur elle : elle agit à part. */
 @media (hover: hover) {
-  .lc-data-table__chip button:hover {
-    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  .lc-data-table__chip {
+    --_over: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  }
+
+  .lc-data-table__chip:has(.lc-data-table__chip-edit:hover) {
+    background-image: linear-gradient(var(--_over), var(--_over));
+  }
+
+  .lc-data-table__chip-remove:hover {
+    background: var(--_over);
   }
 }
 
