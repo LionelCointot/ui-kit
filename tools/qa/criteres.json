@@ -1211,6 +1211,7 @@
    "CA-30 ${…} : l'interrupteur garde sa durée et son rebond",
    "CA-30 ${…} : la pastille monte avec un rebond et repart sans",
    "CA-30 ${…} : mouvement réduit, aucune transition",
+   "CA-31 ${…} : contrôle centré sur la première ligne de son libellé",
    "axe ${…} ${…}",
    "cible et alignement inchangés : ${…}"
   ]
