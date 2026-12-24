@@ -212,6 +212,23 @@ for (const [name, base_] of [['relief-clair', 'default'], ['relief-sombre', 'dar
   }
 }
 
+// Le style de l'en-tête ne l'emporte pas sur une classe de l'application, et `rounded` reste lu.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 700 } });
+  const page = await context.newPage();
+  await page.goto(`${base}/iframe.html?id=qa-navigation-floating-frame--frame&viewMode=story&globals=theme:default&profile`);
+  await page.waitForSelector('#storybook-root h1', { timeout: 20000 });
+  const radius = () => page.evaluate(() => getComputedStyle(document.querySelector('#qa-flat')).borderTopLeftRadius);
+  const rest = await radius();
+  await page.evaluate(() => { document.querySelector('#qa-flat').classList.remove('lc-button--rounded-medium'); document.querySelector('#qa-flat').classList.add('lc-button--rounded-large'); });
+  const large = await radius();
+  await page.addStyleTag({ content: '.app-square { border-radius: 0 }' });
+  await page.evaluate(() => document.querySelector('#qa-flat').classList.add('app-square'));
+  const square = await radius();
+  check(square === '0px' && rest !== '0px' && large !== rest, "bouton plat de l'en-tête : une classe de l'application règle ses coins, sinon `rounded`", JSON.stringify({ rest, large, square }));
+  await context.close();
+}
+
 await browser.close();
 server.close();
 process.exit(failures ? 1 : 0);

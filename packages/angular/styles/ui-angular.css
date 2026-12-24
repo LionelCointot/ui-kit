@@ -1849,7 +1849,8 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
 :is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat:not(.lc-shell-search__cancel) {
   --_bg: var(--_float-surface, transparent);
   --_border: var(--_float-edge, transparent);
-  border-radius: var(--_float-radius, var(--_radius));
+  /* Lu par le bouton avant `--_radius` : une variable, pas `border-radius`, sinon cette règle l'emporterait sur une classe de l'application. */
+  --_header-radius: var(--_float-radius);
 }
 
 /*
