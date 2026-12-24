@@ -51,7 +51,7 @@ const RAISED = ['buttons-button--variants', 'buttons-button--states', 'buttons-b
 // CA-17 : ce qui est creux, sans trait au repos ; le trait revient dans chacun des trois replis.
 const HOLLOW = [
   ['forms-form-field--complete-form', 'input.lc-input:not(:disabled, .lc-input--invalid)'], ['forms-form-field--complete-form', '.lc-select:not(:disabled, .lc-select--invalid)'],
-  ['forms-combobox--playground', '.lc-combobox__frame'], ['forms-switch--playground', '.lc-switch__track'], ['forms-message-composer--playground', '.lc-message-composer__box'],
+  ['forms-combobox--playground', '.lc-combobox__frame'], ['forms-message-composer--playground', '.lc-message-composer__box'],
   ['forms-file-upload--empty', '.lc-file-upload__zone'],
 ];
 const FLAT = [['contraste élevé', { contrast: 'more' }], ['couleurs forcées', { forcedColors: 'active' }], ['impression', { media: 'print' }]].filter(([, media]) => !(media.forcedColors && engine === 'webkit'));

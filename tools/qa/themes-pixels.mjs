@@ -20,6 +20,8 @@ export const STORIES = [
   'forms-choice-card--playground', 'forms-choice-card--disabled', 'forms-file-upload--empty', 'forms-date-range-input--closed-empty', 'overlays-dialog-side-panel--opens-at-start',
   'navigation-nav-item--playground', 'navigation-nav-item--active-chosen-by-the-application', 'navigation-nav-list--playground', 'navigation-nav-list--three-levels', 'navigation-nav-list--collapsed',
   'layout-app-shell--playground', 'layout-app-shell--sticky-navigation', 'layout-app-shell--collapsible-search', 'layout-app-shell--page-header', 'layout-app-shell--themed-header',
+  'forms-checkbox--states', 'forms-choice-card--invalid', 'forms-slider--states', 'forms-slider--marks', 'feedback-progress-bar--values', 'navigation-stepper--playground', 'navigation-stepper--with-error', 'forms-icon-picker--playground',
+  'forms-list-editor--playground', 'data-table--selection-and-tones', 'forms-file-upload--uploading',
   'layout-page--with-actions-and-toolbar', 'qa-layout-app-shell-tab-bar--tab-bar', 'qa-thèmes-effets-et-décor--cadre',
 ];
 const VIEWPORTS = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };

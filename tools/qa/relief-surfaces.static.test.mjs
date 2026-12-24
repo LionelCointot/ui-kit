@@ -136,8 +136,8 @@ test('CA-12 : la bordure retirée du bouton plein est rendue en marge intérieur
   for (const padding of ['padding-block: calc(var(--lc-sys-space-1) +', 'padding-inline: calc(var(--_padding) +']) assert.ok(base.includes(`${padding} var(--lc-sys-border-width-thin) - var(--_border-width))`), padding);
 });
 
-test('les petites marques pleines restent plates', () => {
-  for (const file of ['navigation/src/stepper/stepper.component.css', 'forms/src/switch/switch.component.css', 'feedback/src/badge/badge.component.css', 'data/src/data-table/data-table.component.css']) assert.ok(!css(file).includes('--lc-sys-relief-solid-'), file);
+test('ce qui se lit sans se manier reste plat', () => {
+  for (const file of ['forms/src/switch/switch.component.css', 'feedback/src/badge/badge.component.css', 'data/src/data-table/data-table.component.css']) assert.ok(!css(file).includes('--lc-sys-relief-solid-'), file);
   assert.doesNotMatch(rule(GLOBAL, ".lc-calendar__day[aria-selected='true']::before"), /relief/);
 });
 
@@ -182,4 +182,25 @@ test('ce qui flotte lit le trait des couches et une ombre à lui', () => {
   }
   assert.match(rule(css('overlay/src/toggletip/toggletip.component.css'), '.lc-toggletip__box {'), /box-shadow: var\(--lc-toggletip-shadow, var\(--lc-sys-shadow-2\)\)/);
   assert.match(css('overlay/src/sheet/sheet.component.css'), /box-shadow: var\(--lc-sheet-shadow, var\(--lc-sys-shadow-3\)\)/);
+});
+
+test('CA-27 : case et radio, sans la bascule du thème, gardent le contrôle du navigateur', () => {
+  const base = rule(GLOBAL, '.lc-checkbox, .lc-radio');
+  for (const line of ['appearance: var(--_appearance, auto)', 'position: var(--_position, static)', 'border-radius: var(--_radius, 0)', 'background: var(--_well, none)', 'box-shadow: var(--_well-shadow, none)']) assert.ok(base.includes(line), line);
+  for (const [, name, value] of base.matchAll(/--_(appearance|position|mark|radius|well|well-shadow): ([^;]+);/g)) assert.ok(value.startsWith('var(--lc-control-drawn) '), name);
+  assert.match(rule(GLOBAL, '.lc-checkbox::before, .lc-checkbox::after, .lc-radio::before'), /display: var\(--_mark, none\)/);
+});
+
+test('CA-28 : partie qui bouge sortie, chemin creux', () => {
+  for (const [file, way, part] of [
+    ['feedback/src/progress-bar/progress-bar.component.css', ':host', '.lc-progress-bar__fill'],
+    ['forms/src/file-upload/file-upload.component.css', '.lc-file-upload__bar ', '.lc-file-upload__bar-fill'],
+    ['forms/src/message-composer/message-composer.component.css', '.lc-message-composer__progress ', '.lc-message-composer__progress-fill'],
+  ]) {
+    assert.match(rule(css(file), way), /box-shadow: var\(--lc-sys-relief-control-pressed, none\)/, file);
+    assert.match(rule(css(file), part), /box-shadow: var\(--lc-sys-relief-control-raised, none\)/, file);
+  }
+  const slider = css('forms/src/slider/slider.component.css');
+  for (const vendor of ['webkit-slider-thumb', 'moz-range-thumb']) assert.match(rule(slider, `.lc-slider__input::-${vendor}`), /--lc-sys-relief-control-raised, var\(--lc-sys-shadow-1\)/, vendor);
+  for (const vendor of ['webkit-slider-runnable-track', 'moz-range-track']) assert.match(rule(slider, `.lc-slider__input::-${vendor}`), /box-shadow: var\(--_hollow-shadow, none\)/, vendor);
 });
