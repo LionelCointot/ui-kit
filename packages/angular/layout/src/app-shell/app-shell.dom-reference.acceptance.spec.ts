@@ -27,10 +27,11 @@ class HostComponent {
   readonly bar = signal(false);
 }
 
-/** Retire ce qui change d'une exécution ou d'une version d'Angular à l'autre : encapsulation, version, réflexion des entrées, identifiants générés. */
+/** Retire ce qui change d'une exécution ou d'une version d'Angular à l'autre : encapsulation, version, réflexion des entrées, identifiants générés ; et les couches d'appui, vides et sans boîte, du gabarit de `lcButton` (pas du cadre). */
 const normalize = (html: string) => html
   .replace(/ (?:_ngcontent|_nghost)-[a-z0-9-]+=""/g, '')
   .replace(/ ng-version="[^"]*"/g, '')
+  .replace(/<span class="lc-press-layers"><\/span>/g, '')
   .replace(/ ng-reflect-[a-z-]+="[^"]*"/g, '')
   .replace(/\b([a-z]+(?:-[a-z]+)*)-\d+\b/g, '$1-N');
 

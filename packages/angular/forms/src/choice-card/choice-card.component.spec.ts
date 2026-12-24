@@ -299,7 +299,8 @@ describe('LcChoiceCardComponent : CSS (lecture des règles)', () => {
   it('CA-2 : bord de la carte cochée sur le token primary (1 px de bord + 1 px d\'ombre interne), sans décalage de mise en page', () => {
     const border = declarations(CHECKED, '--_border', FORCED_COLORS_MEDIA);
     expect(border).toEqual(['var(--lc-choice-card-border-selected, var(--lc-sys-color-primary))']);
-    expect(declarations(CHECKED, 'box-shadow', FORCED_COLORS_MEDIA)).toEqual(['inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border), var(--lc-sys-relief-pressed, 0 0 transparent)']);
+    expect(declarations(CHECKED, '--_ring', FORCED_COLORS_MEDIA)).toEqual(['inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border)']);
+    expect(declarations(CHECKED, 'box-shadow', FORCED_COLORS_MEDIA)).toEqual(['var(--_ring)']);
     // bord de base : 1 px (token thin) ; la carte cochée ne change ni bordure, ni rembourrage, ni marge, ni dimension
     expect(declarations('.lc-choice-card__label', 'border')).toEqual(['var(--lc-sys-border-width-thin) solid var(--_border)']);
     const checkedRules = choiceCardCss().filter((rule) => rule.selector.startsWith(CHECKED) && !rule.media.some((media) => FORCED_COLORS_MEDIA.test(media)));

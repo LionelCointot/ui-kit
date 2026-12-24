@@ -372,52 +372,118 @@ lc-form-field [lcSuffix] {
 }
 
 /*
- * Relief (spec 2026-12-theme-relief-surfaces) : une carte liée s'enfonce et se teinte pendant l'appui, son filet gardé. Sans les jetons `sys.relief.*`,
- * chaque valeur retombe sur celle du repos. Deux classes sur l'hôte : le `background` de `.lc-lift:hover` effacerait sinon la teinte à la souris.
+ * Appui d'une surface sous un thème en relief (spec 2026-12-theme-relief-surfaces, § 14) : deux couches superposées, sorti (`::before`) et creux (`::after`), se croisent en
+ * opacité. Rien d'autre ne s'anime : ni ombre repeinte, ni taille. La surface ne pose que ses variables, remises à zéro ici pour ne pas passer d'une carte au bouton qu'elle contient :
+ * `--_raised`, `--_raised-face` (sorti), `--_sunk`, `--_sunk-face` (creux), `--_ring` (anneau d'un état choisi, au-dessus du creux), `--_glow` (lumière), `--_press` (0 au repos, 1 appuyé
+ * ou choisi), `--_press-duration` (posée pendant l'appui seulement : la remontée a la sienne) et `--_border-width` (bordure de la surface, que les couches recouvrent).
+ * `lc-tokens` n'émet `--lc-sys-relief-layer` et `--lc-sys-relief-isolation` que pour un thème qui règle un `sys.relief.*` : sans eux, aucune boîte et aucun contexte d'empilement.
  */
-.lc-card.lc-card--linked:has(.lc-card-link:active) {
-  background-image: var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none));
+:where(.lc-button, .lc-choice-card__label, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked) {
+  --_raised: initial;
+  --_raised-face: initial;
+  --_sunk: initial;
+  --_sunk-face: initial;
+  --_ring: initial;
+  --_glow: initial;
+  --_press: 0;
+  --_press-duration: initial;
+  --_border-width: initial;
+  isolation: var(--lc-sys-relief-isolation, auto);
 }
 
-.lc-card.lc-card--linked.lc-card--elevation-0:has(.lc-card-link:active) {
-  box-shadow: var(--lc-sys-relief-pressed, none);
+.lc-press-layers {
+  display: contents;
+  border-radius: inherit;
 }
 
-.lc-card.lc-card--linked.lc-card--elevation-1:has(.lc-card-link:active) {
-  box-shadow:
-    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)),
-    var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-sys-shadow-1)));
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::before,
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {
+  content: var(--lc-sys-relief-layer, none);
+  position: absolute;
+  inset: calc(var(--_border-width, 0px) * -1);
+  z-index: -1;
+  border: var(--_border-width, 0px) solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity var(--_press-duration, var(--lc-press-out-duration)) var(--lc-press-easing);
 }
 
-.lc-card.lc-card--linked.lc-card--elevation-2:has(.lc-card-link:active) {
-  box-shadow:
-    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)),
-    var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-sys-shadow-2)));
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::before {
+  opacity: calc(1 - var(--_press));
+  background: var(--_raised-face, none);
+  box-shadow: var(--_raised, none);
 }
 
-lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
-  box-shadow:
-    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)),
-    var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1))));
-  background-image: var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none));
+:is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {
+  opacity: var(--_press);
+  background: var(--_sunk-face, none);
+  box-shadow: var(--_ring, 0 0 transparent), var(--_glow, 0 0 transparent), var(--_sunk, 0 0 transparent);
 }
 
-/* Tuile pleine survolée (`lc-lift`) : la teinte passe au-dessus de la face. Sans face, la déclaration est invalide : aucune image, comme au repos. */
-@media (hover: hover) and (pointer: fine) {
-  lc-kpi-card.lc-kpi-card--solid.lc-kpi-card--solid.lc-lift:hover {
-    --_over: color-mix(in srgb, currentColor var(--lc-lift-surface-mix), transparent);
-    background-image: linear-gradient(var(--_over), var(--_over)), var(--lc-sys-relief-solid-face);
+/* Bouton : la même couche porte la lumière d'appui d'un thème sans relief (`sys.material.press.glow`). */
+.lc-button > .lc-press-layers::after {
+  content: var(--lc-sys-relief-layer, var(--lc-sys-material-press-layer, none));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::before,
+  :is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {
+    transition: none;
   }
 }
 
-/* Tuile pleine appuyée : le creux est tiré de sa couleur, sans filet ; à défaut, la règle de `lc-kpi-card` ci-dessus. Plus spécifique que sa teinte de survol. */
-lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kpi-card-link:active) {
-  box-shadow: var(
+/* Carte liée : elle s'enfonce et se teinte pendant l'appui, son filet gardé. Son ombre passe sur la couche (`--lc-sys-relief-host-shadow`) ; sans thème en relief, l'hôte garde la sienne. */
+.lc-card.lc-card--linked,
+lc-kpi-card.lc-kpi-card--linked {
+  --_sunk: var(--lc-sys-relief-pressed, var(--_raised));
+  --_sunk-face: var(--lc-sys-relief-pressed-tint);
+}
+
+.lc-card.lc-card--linked:has(.lc-card-link:active),
+lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
+  --_press: 1;
+  --_press-duration: var(--lc-press-in-duration);
+}
+
+.lc-card.lc-card--linked.lc-card--elevation-0 {
+  --_border-width: var(--lc-sys-border-width-thin);
+}
+
+.lc-card.lc-card--linked.lc-card--elevation-1 {
+  --_raised: var(--lc-lift-shadow-hover, var(--lc-sys-shadow-1));
+}
+
+.lc-card.lc-card--linked.lc-card--elevation-2 {
+  --_raised: var(--lc-lift-shadow-hover, var(--lc-sys-shadow-2));
+}
+
+.lc-card.lc-card--linked:is(.lc-card--elevation-1, .lc-card--elevation-2) {
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-relief-host-shadow, var(--_raised));
+}
+
+lc-kpi-card.lc-kpi-card--linked:not(.lc-kpi-card--solid) {
+  --_raised: var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1)));
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)), var(--lc-sys-relief-host-shadow, var(--_raised));
+}
+
+/* Tuile pleine survolée (`lc-lift`) : la teinte passe au-dessus de la face. Sans face, la valeur est invalide : aucune image, comme au repos. */
+@media (hover: hover) and (pointer: fine) {
+  lc-kpi-card.lc-kpi-card--solid.lc-kpi-card--solid.lc-lift:hover {
+    --_over: color-mix(in srgb, currentColor var(--lc-lift-surface-mix), transparent);
+    --_raised-face: linear-gradient(var(--_over), var(--_over)), var(--lc-sys-relief-solid-face);
+  }
+}
+
+/* Tuile pleine à lien : le creux est tiré de sa couleur, sans filet ; à défaut, celui des surfaces claires. Ses deux faces sont sur les couches. */
+lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
+  --_sunk: var(
     --lc-sys-relief-solid-pressed,
     inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)),
     var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1))))
   );
-  background-image: var(--lc-sys-relief-solid-pressed-face, var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none)));
+  --_sunk-face: var(--lc-sys-relief-solid-pressed-face, var(--lc-sys-relief-pressed-tint));
+  box-shadow: var(--lc-sys-relief-host-shadow, var(--_raised));
+  background-image: none;
 }
 
 /* ---------- lc-card-stack : cartes projetées [lcCardStackItem] ; la pile règle leur transform et leur opacity ---------- */
@@ -1697,16 +1763,12 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
 
 /*
  * Boutons plats de l'en-tête et de la barre qui le remplace au téléphone (menu, retour, loupe, contenu projeté) : ils sortent quand le thème règle `shell.header-relief-raised`, et seulement alors.
- * « Annuler » de la recherche reste un texte. Classe doublée : la face l'emporte sur le `background` (raccourci) du survol, qui l'effacerait.
+ * « Annuler » de la recherche reste un texte. Peint par les couches d'appui, comme les autres boutons.
  */
-:is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat.lc-button--flat:not(.lc-button--pressed):not(.lc-shell-search__cancel):not(:disabled):not([aria-disabled='true']) {
-  background-image: var(--lc-shell-header-relief-face, none);
-  box-shadow: var(--lc-shell-header-relief-raised, none);
-}
-
-:is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat.lc-button--flat:active:not(.lc-button--pressed):not(.lc-shell-search__cancel):not(:disabled):not([aria-disabled='true']) {
-  background-image: none;
-  box-shadow: var(--lc-shell-header-relief-pressed, none);
+:is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat:not(.lc-button--pressed):not(.lc-shell-search__cancel):not(:disabled):not([aria-disabled='true']) {
+  --_raised: var(--lc-shell-header-relief-raised);
+  --_raised-face: var(--lc-shell-header-relief-face);
+  --_sunk: var(--lc-shell-header-relief-pressed);
 }
 
 /*

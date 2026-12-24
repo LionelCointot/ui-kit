@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { engine, launch } from './launch.mjs';
+import { PAINTED } from './painted.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 
@@ -22,9 +23,10 @@ const THEMES = [['relief-clair', 'default'], ['relief-sombre', 'dark']].map(([na
 /** Couleurs et ombres des rôles, puis bords et ombre des éléments visibles ; `P` rend la valeur calculée d'une déclaration. */
 const INIT = () => {
   window.P = (prop, value) => { const e = document.createElement('div'); e.style.borderStyle = 'solid'; e.style[prop] = value; document.body.append(e); const v = getComputedStyle(e)[prop]; e.remove(); return v; };
-  window.look = (e) => { const s = getComputedStyle(e); return { border: s.borderTopColor, shadow: s.boxShadow, opacity: s.opacity }; };
+  window.look = (e) => { const s = getComputedStyle(e); return { border: s.borderTopColor, shadow: painted(e).shadow, opacity: s.opacity }; };
 };
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage();
+await page.addInitScript(PAINTED);
 await page.addInitScript(INIT);
 await page.clock.setFixedTime(new Date('2026-12-15T10:00:00Z'));
 
@@ -60,7 +62,7 @@ for (const theme of THEMES) {
   let raised = 0;
   for (const story of RAISED) {
     await open(story, theme);
-    const found = await page.evaluate(({ raised, strong, soft }) => [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && getComputedStyle(e).boxShadow.includes(raised)).map((e) => {
+    const found = await page.evaluate(({ raised, strong, soft }) => [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && painted(e).shadow.includes(raised)).map((e) => {
       const s = getComputedStyle(e);
       const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((side) => s[`border${side}Style`] !== 'none' && parseFloat(s[`border${side}Width`]) > 0).map((side) => s[`border${side}Color`]);
       return { who: `${e.tagName.toLowerCase()}.${e.className}`, grey: sides.some((color) => color === strong || color === soft) };

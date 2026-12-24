@@ -1154,6 +1154,39 @@
    "marque ${…} : visible sur la rubrique"
   ]
  },
+ "press-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "<expr> t('CA-26 aucune taille ni position ne change')",
+   "<expr> t('CA-26 bascule : anneau au-dessus du creux')",
+   "<expr> t('CA-26 bascule : reste creusée au relâchement')",
+   "<expr> t('CA-26 bouton désactivé : à plat')",
+   "<expr> t('CA-26 bouton plat de l’en-tête : creux de l’en-tête')",
+   "<expr> t('CA-26 carte de choix : reste creusée une fois choisie')",
+   "<expr> t('CA-26 chargement : l’anneau tourne toujours')",
+   "<expr> t('CA-26 mouvement réduit : l’état change sans transition')",
+   "<expr> t('CA-26 pastille de filtre : s’enfonce tout entière')",
+   "<expr> t('CA-26 un appui de 40 ms se voit')",
+   "<expr> t('CA-27 bascule choisie : éclairée à l’appui, puis éteinte')",
+   "<expr> t('CA-27 cartes : inchangées')",
+   "<expr> t('CA-29 libellés lisibles pendant tout le trajet')",
+   "<expr> t('CA-30 demi-tour en plein trajet : l’encre suit encore')",
+   "<expr> t('CA-30 l’encre s’efface à l’arrivée')",
+   "<expr> t(`CA-26 ${label} : aucune couche`)",
+   "<expr> t(`CA-26 ${surface} : creux en 100 ms à l’appui`)",
+   "<expr> t(`CA-26 ${surface} : ni ombre ni mise en page animées`)",
+   "<expr> t(`CA-26 ${surface} : remontée en 250 ms, opacité seule`)",
+   "<expr> t(`CA-26 ${surface} : sans rétrécir`)",
+   "<expr> t(`CA-26 ${surface} : sorti au repos`)",
+   "<expr> t(`CA-27 ${surface} : ni flou ni ombre animés`)",
+   "<expr> t(`CA-27 ${surface} : s’éclaire en 100 ms, s’éteint en 220`)",
+   "<expr> t(`CA-27 ${surface} : éteint au repos`)",
+   "<expr> t(name ? 'CA-30 l’encre suit les deux bords de la pastille' : 'CA-30 thème du kit : aucune encre')",
+   "[${…}] CA-28 aucune couche, aucun contexte d’empilement",
+   "[${…}] CA-28 le bouton rétrécit à 0,97",
+   "[relief-clair] CA-30 ${…} : aucune encre"
+  ]
+ },
  "relief-browser.mjs": {
   "fixes": [],
   "dynamiques": [

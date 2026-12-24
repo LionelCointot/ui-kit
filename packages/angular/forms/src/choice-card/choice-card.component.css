@@ -28,15 +28,20 @@
   cursor: pointer;
 }
 
-/* Relief : la carte sort, avec le bord de ce qui sort, et s'enfonce à l'appui ; désactivée, elle reste à plat avec son trait. */
-.lc-choice-card__label:where(:not(:has(:disabled))) {
-  --_border: var(--lc-choice-card-border, var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border-strong)));
-
-  box-shadow: var(--lc-sys-relief-raised, none);
+/* Relief : la carte sort, avec le bord de ce qui sort, et s'enfonce à l'appui ; désactivée, elle reste à plat avec son trait. Ombres peintes par les couches d'appui (`.lc-press-layers`, feuille globale). */
+.lc-choice-card__label {
+  --_border-width: var(--lc-sys-border-width-thin);
+  --_sunk: var(--lc-sys-relief-pressed);
 }
 
-.lc-choice-card__label:where(:active:not(:has(:disabled))) {
-  box-shadow: var(--lc-sys-relief-pressed, none);
+.lc-choice-card__label:where(:not(:has(:disabled))) {
+  --_border: var(--lc-choice-card-border, var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border-strong)));
+  --_raised: var(--lc-sys-relief-raised);
+}
+
+.lc-choice-card__label:active:not(:has(:disabled)) {
+  --_press: 1;
+  --_press-duration: var(--lc-press-in-duration);
 }
 
 /* Voile de survol : même opacité d'état que les autres contrôles. Seulement avec un pointeur qui survole vraiment : sur écran tactile,
@@ -64,7 +69,9 @@
 
   background: var(--lc-choice-card-background-selected, var(--lc-sys-color-primary-container));
   color: var(--lc-sys-color-on-primary-container);
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border), var(--lc-sys-relief-pressed, 0 0 transparent);
+  --_ring: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border);
+  --_press: 1;
+  box-shadow: var(--_ring);
 }
 
 .lc-choice-card__label:has(:checked) .lc-choice-card__description {
