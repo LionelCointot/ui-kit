@@ -37,6 +37,7 @@ La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres
 | `badge.shadow` | `none` | pastilles en relief ; ne pas le régler les laisse à plat |
 | `segmented-control.selected-outline` | `transparent` | contour de 1 px du segment choisi |
 | `shell.header-relief-pressed` | voir § 7 | enfoncement des champs d'un en-tête coloré |
+| `data-table.funnel-shadow` | `sys.relief.raised` | entonnoir au repos ; `none` le laisse à plat |
 | `data-table.card-shadow` | `none` | ombre des lignes en cartes |
 | `data-table.card-line-color` | `color.border` | filet entre cartes (transparent sous relief) |
 | `data-table.card-gap` | `0px` | écart et retrait des lignes en cartes (sous 768 px) |
@@ -47,11 +48,11 @@ La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres
 
 ### 2.3 Existants, à rendre réglables par un thème
 
-Ajoutés à `THEME_COMPONENT_TOKENS` avec ceux du § 2.2 : `table.shadow`, `table.header-background`, `segmented-control.pill-shadow`, `segmented-control.pill-bg`, `segmented-control.pill-fg`, `nav-item.indicator-shadow`.
+Ajoutés à `THEME_COMPONENT_TOKENS` avec ceux du § 2.2 : `table.shadow`, `table.line-color`, `table.header-background`, `segmented-control.pill-shadow`, `segmented-control.pill-bg`, `segmented-control.pill-fg`, `nav-item.indicator-shadow`.
 
 `pill-shadow` est lu par un `drop-shadow` : une seule ombre externe, `inset`, étalement et liste refusés. `pill-fg` colore le texte sur la pastille seulement ; le survol d'un segment non choisi lit `color.on-surface`.
 
-Les filets de ligne des tableaux lisent `color.border` : le thème le règle (`table.line-color` ne colore que le cadre).
+Les filets de ligne des tableaux lisent `color.border` : le thème le règle. `table.line-color` ne colore que le cadre : réglé à la couleur du tableau (et non à transparent, qui laisserait voir 1 px de la page autour de `lc-table`), il aligne le tableau sur les cartes, une ombre sans contour.
 
 Suffisent déjà : `sys.shadow.1` et `.2`, `sys.shadow.3` (menus, calendriers), `sys.material.action.fill-image` (face du bouton principal plein), `message-composer.shadow`, les couleurs `sys.color.*`, les rayons.
 
@@ -94,7 +95,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 44 | ligne en carte | `data-table.card-shadow` (valeur de `shadow.1`, comme l'essai), `card-gap` 16 px (retrait égal, l'ombre n'est pas rognée de façon visible), `card-radius` 16 px (valeur de l'essai), `card-line-color` transparent |
 | 45 | ligne appuyée | `pressed` + `pressed-tint` (`tr:has(a:active, button:active)`) |
 | 47 | pastille de filtre | `raised` ; bord et fond inchangés |
-| 48 | entonnoir | `raised` |
+| 48 | entonnoir | `data-table.funnel-shadow`, sinon `raised` ; à plat dans les fichiers d'exemple (une rangée d'entonnoirs sortis charge l'en-tête) ; `pressed` à l'appui |
 | 49 | entonnoir ouvert | `pressed`, anneau gardé (l'essai le supprimait : état lisible à l'ombre seule) |
 | 50 | entonnoir actif | `pressed` ; fond primaire et icône pleine inchangés |
 | 51 | section du tableau | `groove` sous le filet existant |
@@ -149,7 +150,7 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 
 Émis par le kit dans le CSS d'un thème qui règle un `sys.relief.*`, sans règle écrite par le thème :
 
-- `prefers-contrast: more`, `forced-colors: active`, `print` : les cinq variables et les ombres de composant réglées par le thème (`badge`, `table`, `data-table`, `message-composer`, pastille segmentée) valent `initial` ; `--lc-sys-shadow-1` et `-2` valent `0 0 transparent` ; `--lc-sys-color-line` prend `border-strong`.
+- `prefers-contrast: more`, `forced-colors: active`, `print` : les cinq variables et les ombres de composant réglées par le thème (`badge`, `table`, `data-table`, `message-composer`, pastille segmentée) valent `initial` ; `--lc-sys-shadow-1` et `-2` valent `0 0 transparent` ; `--lc-sys-color-line` prend `border-strong`, et `--lc-table-line-color` aussi si le thème le règle.
 - Couleurs forcées : bascule enfoncée et entonnoir ouvert reçoivent un `outline` `Highlight` (leurs anneaux en ombre disparaissent).
 - Moins de mouvement : rien à faire, le relief n'ajoute aucune transition.
 

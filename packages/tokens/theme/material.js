@@ -32,7 +32,7 @@ const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove'].map(
 /** Cadre des tableaux en cartes : un thème qui l'efface en lève le rognage, sinon l'ombre des cartes serait coupée à son bord. */
 const CARD_FRAME = ['data-table.card-frame-shadow', 'data-table.card-frame-background', 'data-table.card-frame-line-color'];
 /** Jetons de composant qu'un thème en relief pose : retirés avec le relief. */
-const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
+const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.funnel-shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -120,6 +120,8 @@ export function materialCss(overrides, background, selector) {
     flat.push(...['shadow.1', 'shadow.2'].filter((path) => get(path) !== undefined).map((path) => [`--lc-sys-${path.replace('.', '-')}`, '0 0 transparent']));
     // Sans ombre, le bord d'une carte en relief ne tiendrait plus qu'à un filet clair.
     flat.push(['--lc-sys-color-line', 'var(--lc-sys-color-border-strong)']);
+    // Même raison pour un tableau dont le thème efface le contour.
+    if (get('table.line-color') !== undefined) flat.push(['--lc-table-line-color', 'var(--lc-sys-color-border-strong)']);
   }
   for (const [name, value] of [...main, ...media]) {
     if (!isSafeCssValue(value)) throw new Error(`Valeur refusée pour ${name}.`);

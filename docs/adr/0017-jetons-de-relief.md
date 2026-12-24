@@ -15,7 +15,7 @@ Un troisième thème veut des surfaces sorties qui s'enfoncent à l'appui. Comme
 Option 3.
 
 - `sys.relief.raised`, `pressed` (shadow), `face`, `pressed-tint` (gradient), `groove` (color), tous `emitWhenSet`.
-- Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `card-background`, `card-frame-shadow`, `card-frame-background`, `card-frame-line-color`, `combobox.option-active-ring`, `shell.header-relief-pressed`.
+- Jetons de composant réglables : `badge.shadow`, `table.shadow`, `table.line-color`, `table.header-background`, `nav-item.indicator-shadow`, `segmented-control.pill-shadow`, `pill-bg`, `pill-fg`, `selected-outline`, `data-table.funnel-shadow`, `card-shadow`, `card-gap`, `card-radius`, `card-line-color`, `card-background`, `card-frame-shadow`, `card-frame-background`, `card-frame-line-color`, `combobox.option-active-ring`, `shell.header-relief-pressed`.
 - **Replis côté lecteur** : chaque lecteur retombe sur sa valeur actuelle (`none`, ou `0 0 transparent` dans une liste d'ombres).
 - **`none` refusé** pour `relief.raised`, `pressed`, `face`, `pressed-tint` : dans une liste, il invaliderait toute la déclaration. Pour ne pas avoir de relief, on ne règle pas le jeton.
 - **`segmented-control.pill-shadow`** est lu par un `drop-shadow` : une seule ombre externe, sans `inset`, étalement ni liste ; le contrôle le refuse.
