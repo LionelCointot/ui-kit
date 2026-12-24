@@ -25,19 +25,24 @@ const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const MOTION_AXE_FRAGMENTS = ['--animation', 'qa-motion'];
 const NEW_STORY_FRAGMENTS = ['feedback-badge', 'data-tree-table', 'navigation-nav-group', 'navigation-nav-list', 'bar-chart--by-role', 'area-chart--by-role', 'buttons-button--variants', 'forms-slider', 'theme-builder'];
 
+/** Attente des animations finies (ms) avant axe ; au-delà, KO. Un titre de cette story défile une fois à la vitesse du thème : 26 s de durée finie. */
+const SETTLE_MS = 15000;
+const SETTLE_MS_BY_STORY = { 'qa-motion-text-scroll-acceptance--scroll': 40000 };
+const settledOr = (page, id, errors) => { const timeout = SETTLE_MS_BY_STORY[id] ?? SETTLE_MS; return settled(page, timeout).catch(() => errors.push(`animations finies encore en cours après ${timeout / 1000} s`)); }; // un KO écrit, pas un plantage
+
 /**
  * Rendu fini : story montrée par Storybook (`sb-show-main`), police chargée, puis aucune animation finie en cours 3 images de suite (les boucles infinies, comme .lc-pulse, ne finissent jamais : ignorées), sinon axe mesure le contraste d'un texte à mi-fondu.
  * Pourquoi : sous charge, `#storybook-root > *` existe avant que l'application ait rendu la story ; un contrôle « aucune animation » passe alors à vide, puis les révélations (`lcReveal`) démarrent et axe mesure en plein fondu (mesuré : animations en attente, opacité 0, au moment du contrôle).
  * Les images (rAF) comptent, pas les millisecondes : la charge ralentit les images, pas le nombre à attendre.
  */
-async function settled(page) {
+async function settled(page, timeout = SETTLE_MS) {
   await page.waitForFunction(() => document.body.classList.contains('sb-show-main'), null, { timeout: 15000 });
   await page.evaluate(() => { window.__qaCalm = 0; return document.fonts.ready; });
   await page.waitForFunction(() => {
     const running = document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending));
     window.__qaCalm = running ? 0 : (window.__qaCalm ?? 0) + 1;
     return window.__qaCalm >= 3;
-  }, null, { polling: 'raf', timeout: 15000 });
+  }, null, { polling: 'raf', timeout });
 }
 
 async function openStory(browser, base, id, theme, options = {}, withProbe = false) {
@@ -49,7 +54,7 @@ async function openStory(browser, base, id, theme, options = {}, withProbe = fal
   await page.goto(`${base}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
   // `attached` : une story dont le seul enfant est en `position:fixed` (overlays-tooltip--near-edges) a un hôte sans boîte, jamais « visible ».
   await page.waitForSelector('#storybook-root > *, #storybook-docs', { state: 'attached', timeout: 20000 });
-  await settled(page).catch(() => errors.push('animations finies encore en cours après 15 s')); // un KO écrit, pas un plantage
+  await settledOr(page, id, errors);
   return { page, context, errors };
 }
 
@@ -75,7 +80,7 @@ async function axeRun(browser, base, entries) {
           await page.waitForFunction(`(${sig.toString()})() !== window.__sigBefore`, null, { timeout: 5000 }).catch(() => undefined);
           await page.evaluate(`(async () => { const sig = ${sig.toString()}; let last = sig(), same = 0; while (same < 5) { await new Promise((r) => requestAnimationFrame(r)); const now = sig(); same = now === last ? same + 1 : 0; last = now; } })()`);
         }
-        await settled(page).catch(() => errors.push('animations finies encore en cours après 15 s'));
+        await settledOr(page, id, errors);
       }
       const exempt = AXE_CONTRAST_EXEMPT[id] ?? [];
       // L'addon a11y de Storybook peut avoir son propre axe.run en cours (sous charge) : axeIn attend qu'il finisse.
