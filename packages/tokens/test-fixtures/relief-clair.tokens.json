@@ -154,6 +154,22 @@
       "pressed-edge": {
         "$value": "rgba(0, 0, 0, 0)",
         "$type": "color"
+      },
+      "control-pressed": {
+        "$value": "inset 2px 2px 4px rgba(92, 84, 68, 0.42), inset -1px -1px 3px rgba(255, 255, 255, 0.9)",
+        "$type": "shadow"
+      },
+      "control-raised": {
+        "$value": "inset 1px 1px 0 rgba(216, 249, 255, 0.3), inset -1px -1px 3px rgba(0, 25, 50, 0.35), 2px 2px 4px rgba(26, 53, 78, 0.5), -1px -1px 3px rgba(255, 255, 255, 0.8)",
+        "$type": "shadow"
+      },
+      "control-solid-pressed": {
+        "$value": "inset 2px 2px 4px rgba(0, 12, 28, 0.6), inset -1px -1px 2px rgba(190, 235, 255, 0.28)",
+        "$type": "shadow"
+      },
+      "control-edge": {
+        "$value": "#7e7c78",
+        "$type": "color"
       }
     },
     "material": {
