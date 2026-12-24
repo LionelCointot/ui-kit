@@ -89,7 +89,14 @@ lc-data-table {
   min-block-size: 1lh;
 }
 
+/* En relief, la pastille sort et s'enfonce tout entière, que l'on appuie sur son texte ou sur sa croix : couches d'appui de la feuille globale. */
 .lc-data-table__chip {
+  --_border-width: var(--lc-sys-border-width-thin);
+  --_raised: var(--lc-sys-relief-raised);
+  --_raised-face: var(--lc-sys-relief-face);
+  --_sunk: var(--lc-sys-relief-pressed);
+
+  position: relative;
   display: inline-flex;
   align-items: stretch;
   max-inline-size: 100%;
@@ -97,10 +104,14 @@ lc-data-table {
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-sys-radius-full);
   transition: opacity var(--lc-chip-enter-duration) var(--lc-overlay-easing);
-  background: var(--lc-sys-relief-face, none) var(--lc-data-table-chip-background, var(--lc-sys-color-secondary-container));
-  box-shadow: var(--lc-sys-relief-raised, none);
+  background: var(--lc-data-table-chip-background, var(--lc-sys-color-secondary-container));
   color: var(--lc-sys-color-on-secondary-container);
   font-size: var(--lc-sys-font-size-sm);
+}
+
+.lc-data-table__chip:has(button:active) {
+  --_press: 1;
+  --_press-duration: var(--lc-press-in-duration);
 }
 
 /* Pastille en fondu de sortie (`animate.leave`) : hors du flux à sa place (left, top, width posés en ligne), plus cliquable. */
@@ -181,10 +192,12 @@ lc-data-table {
 
 /* Filtre actif : entonnoir plein et trait primaire (la forme pleine porte l'information, pas la couleur seule). */
 .lc-data-table__field.lc-data-table__field--on {
+  /* Creusé en relief, sous son anneau : couches d'appui du bouton. */
+  --_ring: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary);
+  --_press: var(--lc-sys-relief-chosen-press, 0);
+
   border-color: var(--lc-sys-color-primary);
-  box-shadow:
-    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary),
-    var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: var(--_ring);
 }
 
 .lc-data-table__field--on lc-icon:first-child svg path {

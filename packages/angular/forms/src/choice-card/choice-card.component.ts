@@ -23,6 +23,7 @@ import { LcRadioDirective } from '../radio/radio.directive';
           <span class="lc-choice-card__description" [id]="descriptionId">{{ description() }}</span>
         }
       </span>
+      <span class="lc-press-layers"></span>
     </label>
   `,
   imports: [LcIconComponent],

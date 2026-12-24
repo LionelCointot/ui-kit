@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 import { launch } from './launch.mjs';
+import { PAINTED } from './painted.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const work = await mkdtemp(path.join(os.tmpdir(), 'lc-shell-gap-'));
@@ -32,6 +33,7 @@ const near = (a, b, t = 0.6) => Math.abs(a - b) <= t;
 
 async function open({ mode = 'clair', theme = mode === 'sombre' ? 'dark' : 'default', css = THEMES[mode], width = 1440, height = 900, query = '', reducedMotion = 'reduce', ...context } = {}) {
   const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion, ...context })).newPage();
+  await page.addInitScript(PAINTED);
   await page.goto(`${server.base}/iframe.html?id=qa-navigation-floating-frame--frame&viewMode=story&globals=theme:${theme}&${query}`);
   await page.waitForSelector('#storybook-root h1', { timeout: 20000 });
   if (css) { await page.addStyleTag({ content: css }); await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'relief')); }
@@ -142,7 +144,7 @@ for (const mode of ['clair', 'sombre']) await run(`en-tête ${mode}`, async () =
   const read = () => page.evaluate(() => {
     const resolve = (v) => { const e = document.createElement('i'); e.style.boxShadow = v; document.querySelector('.lc-shell__header').append(e); const s = getComputedStyle(e).boxShadow; e.remove(); return s; };
     return { raised: resolve('var(--lc-shell-header-relief-raised)'), pageRaised: P('boxShadow', 'var(--lc-sys-relief-raised)'),
-      menu: css('.lc-shell__header > button', 'boxShadow'), flat: css('#qa-flat', 'boxShadow'), face: css('#qa-flat', 'backgroundImage'), solid: css('#qa-solid', 'boxShadow'), input: css('.lc-shell__header input', 'backgroundColor'), field: color('var(--lc-shell-header-field-background)'), header: color('var(--lc-shell-header-background)'), line: css('.lc-shell__header input', 'borderTopColor'),
+      menu: painted(document.querySelector('.lc-shell__header > button')).shadow, flat: painted(document.querySelector('#qa-flat')).shadow, face: painted(document.querySelector('#qa-flat')).image, solid: painted(document.querySelector('#qa-solid')).shadow, input: css('.lc-shell__header input', 'backgroundColor'), field: color('var(--lc-shell-header-field-background)'), header: color('var(--lc-shell-header-background)'), line: css('.lc-shell__header input', 'borderTopColor'),
       hollow: [...document.querySelectorAll('.lc-shell__header input, .lc-shell__header .lc-form-field__control')].map((e) => css(e, 'boxShadow')).join(' ') };
   });
   const r = await read();
@@ -292,7 +294,7 @@ await run('champ de la barre de page', async () => {
 await run('en-tête sans couleur', async () => {
   const css = THEMES.clair.replace(/^\s*--lc-shell-header-.*$/gm, '').replace(/^\s*--lc-shell-page-bar-.*$/gm, '');
   const page = await open({ css });
-  const r = await page.evaluate(() => ({ plate: css('.lc-shell__header', 'backgroundColor', '::after'), surface: color('var(--lc-sys-color-surface)'), shadow: css('.lc-shell__header', 'boxShadow', '::after'), text: css('.lc-shell__header', 'color'), on: color('var(--lc-sys-color-on-surface)'), flat: css('#qa-flat', 'boxShadow'), solid: css('#qa-solid', 'boxShadow') }));
+  const r = await page.evaluate(() => ({ plate: css('.lc-shell__header', 'backgroundColor', '::after'), surface: color('var(--lc-sys-color-surface)'), shadow: css('.lc-shell__header', 'boxShadow', '::after'), text: css('.lc-shell__header', 'color'), on: color('var(--lc-sys-color-on-surface)'), flat: painted(document.querySelector('#qa-flat')).shadow, solid: painted(document.querySelector('#qa-solid')).shadow }));
   check(r.plate === r.surface && r.shadow !== 'none' && r.text === r.on && r.flat === 'none' && r.solid !== 'none', 'en-tête sans couleur : plaque de la couleur des cartes, relief de la page', r);
 });
 

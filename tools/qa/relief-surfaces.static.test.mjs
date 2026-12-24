@@ -18,10 +18,14 @@ function rule(sheet, selector, from = 0) {
 }
 
 test('CA-4 : le relief s’ajoute aux anneaux et aux traits, il ne les remplace pas', () => {
-  assert.ok(rule(BUTTON, ':host(.lc-button--outline.lc-button--pressed)').includes(`inset 0 0 0 var(--lc-sys-border-width-thick) var(--_fg), ${PRESSED}`));
-  assert.ok(rule(DATA_TABLE, '.lc-data-table__field.lc-data-table__field--on').includes(`var(--lc-sys-color-primary), ${PRESSED}`));
+  // Surfaces à couches d'appui : l'anneau est sur l'élément et en tête de la couche creuse, au-dessus du creux.
+  assert.match(rule(GLOBAL, '.lc-kpi-card--linked)::after { opacity'), /box-shadow: var\(--_ring, 0 0 transparent\), .*var\(--_sunk, 0 0 transparent\)/);
+  for (const [sheet, selector, ring] of [[BUTTON, ':host(.lc-button--pressed) {', 'var(--lc-sys-border-width-thick) var(--_fg)'], [DATA_TABLE, '.lc-data-table__field.lc-data-table__field--on', 'var(--lc-sys-border-width-thin) var(--lc-sys-color-primary)']]) {
+    const body = rule(sheet, selector);
+    assert.ok(body.includes(`--_ring: inset 0 0 0 ${ring};`) && body.includes('box-shadow: var(--_ring);'), selector);
+  }
   assert.ok(rule(DATA_TABLE, ".lc-data-table__funnel[aria-expanded='true']").includes(`var(--lc-sys-color-border-strong), ${PRESSED}`));
-  for (const elevation of [1, 2]) assert.match(rule(GLOBAL, `.lc-card--elevation-${elevation}:has(`), /inset 0 0 0 var\(--lc-sys-border-width-thin\) var\(--lc-card-line-color.*--lc-sys-relief-pressed/);
+  assert.match(rule(GLOBAL, '.lc-card--linked:is(.lc-card--elevation-1, .lc-card--elevation-2)'), /inset 0 0 0 var\(--lc-sys-border-width-thin\) var\(--lc-card-line-color.*--lc-sys-relief-host-shadow, var\(--_raised\)/);
   for (const file of ['navigation/src/nav-list/nav-item.component.css', 'navigation/src/nav-list/nav-list.component.css']) {
     assert.ok(css(file).includes(`var(--lc-nav-item-indicator-shadow), ${PRESSED}`), file);
   }
@@ -36,7 +40,7 @@ test('CA-5 : en couleurs forcées, bascule enfoncée et entonnoir ouvert gardent
 
 test('CA-9 : un bouton désactivé ou plat ne reçoit ni sortie ni face', () => {
   const relief = [...BUTTON.matchAll(/([^{}]+)\{([^{}]*--lc-sys-relief-(?:raised|face|solid-raised|solid-face|solid-pressed-face|pressed, none)[^{}]*)\}/g)];
-  assert.ok(relief.length >= 5, 'règles de relief du bouton');
+  assert.ok(relief.length >= 3, 'règles de relief du bouton');
   for (const [, selectors] of relief) {
     for (const selector of selectors.split(/,(?= *:host)/)) {
       assert.match(selector, /:not\(:disabled\)/, selector);
@@ -63,10 +67,18 @@ test('sans thème en relief, une ligne de tableau n’a aucune ombre : le sillon
   assert.equal(table.match(/var\(--lc-sys-color-primary\), inset 0 var\(--lc-sys-border-width-thin\) 0 var\(--lc-sys-relief-groove, transparent\)/g).length, 2);
 });
 
-test('la teinte d’appui l’emporte sur le survol `lc-lift` (deux classes sur l’hôte)', () => {
-  for (const selector of ['.lc-card.lc-card--linked:has(.lc-card-link:active)', 'lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active)']) {
-    assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed-tint/);
-  }
+test('la teinte d’appui des cartes à lien est sur la couche creuse : le survol `lc-lift` ne peut pas l’effacer', () => {
+  assert.match(rule(GLOBAL, '.lc-card.lc-card--linked, lc-kpi-card.lc-kpi-card--linked {'), /--_sunk-face: var\(--lc-sys-relief-pressed-tint\)/);
+});
+
+test('CA-26 : les couches d’appui n’animent que leur opacité, et rien en mouvement réduit', () => {
+  const both = ':is(.lc-press-layers, .lc-data-table__chip, .lc-card--linked, .lc-kpi-card--linked)::after {';
+  assert.match(rule(GLOBAL, both), /content: var\(--lc-sys-relief-layer, none\);.*pointer-events: none; transition: opacity var\(--_press-duration, var\(--lc-press-out-duration\)\) var\(--lc-press-easing\);/);
+  assert.match(rule(GLOBAL, both, GLOBAL.indexOf('.lc-button > .lc-press-layers::after')), /transition: none/);
+  // Une surface à couches remet ses variables à zéro : une carte ne les passe pas au bouton qu'elle contient.
+  const reset = rule(GLOBAL, ':where(.lc-button, .lc-choice-card__label');
+  for (const name of ['raised', 'raised-face', 'sunk', 'sunk-face', 'ring', 'glow', 'press-duration', 'border-width']) assert.ok(reset.includes(`--_${name}: initial;`), name);
+  assert.ok(reset.includes('--_press: 0;'));
 });
 
 test('en-tête coloré : ses champs ne prennent pas l’enfoncement de la page, les panneaux le gardent', () => {
@@ -117,15 +129,15 @@ test('entonnoirs : à plat au repos si le thème le veut ; appuyé, ouvert et ac
 test('CA-10 et CA-13 : chaque surface pleine lit les jetons partagés, avec son rendu actuel en repli', () => {
   const KPI = css('data/src/kpi-card/kpi-card.component.css');
   const SEGMENTED = css('forms/src/segmented-control/segmented-control.component.css');
-  assert.match(rule(BUTTON, ':host(:where(.lc-button--solid:not('), /var\(--lc-sys-relief-solid-raised, var\(--lc-sys-relief-raised, none\)\)/);
-  assert.match(rule(BUTTON, ':host(:where(.lc-button--solid:active'), /var\(--lc-sys-relief-solid-pressed, var\(--lc-sys-relief-pressed, none\)\)/);
-  assert.match(rule(BUTTON, ':host(.lc-button--solid:not(.lc-button--pressed):not(:disabled)'), /--_face: var\(--lc-sys-relief-solid-face\)/);
-  assert.match(rule(BUTTON, ':host(.lc-button--solid:active:not('), /--_face: var\(--lc-sys-relief-solid-pressed-face\); --_press-opacity: var\(--lc-sys-relief-solid-pressed-opacity\)/);
+  assert.match(rule(BUTTON, ':host(.lc-button--solid:not(:disabled)'), /--_raised: var\(--lc-sys-relief-solid-raised, var\(--lc-sys-relief-raised\)\)/);
+  assert.match(rule(BUTTON, ':host(.lc-button--solid) {'), /--_sunk: var\(--lc-sys-relief-solid-pressed, var\(--lc-sys-relief-pressed\)\)/);
+  assert.match(rule(BUTTON, ':host(.lc-button--solid:not(.lc-button--pressed):not(:disabled)'), /--_raised-face: var\(--_action-image, var\(--lc-sys-relief-solid-face\)\); --_sunk-face: var\(--_action-image, var\(--lc-sys-relief-solid-pressed-face\)\)/);
+  assert.match(rule(BUTTON, ':host(.lc-button--solid:active:not('), /--_press-opacity: var\(--lc-sys-relief-solid-pressed-opacity\)/);
   // Le dégradé d'action du thème garde la priorité sur la face du relief.
-  assert.match(rule(BUTTON, ':host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary)'), /var\(--lc-button-solid-primary-image, var\(--_face, none\)\)/);
-  assert.match(rule(KPI, ':host(.lc-kpi-card--solid.lc-kpi-card--solid)'), /--lc-kpi-card-solid-shadow, var\( --lc-sys-relief-solid-raised, inset 0 0 0 .*--lc-sys-shadow-1.*background-image: var\(--lc-sys-relief-solid-face, none\)/);
-  assert.match(rule(GLOBAL, '.lc-kpi-card--solid.lc-lift:hover'), /linear-gradient\(var\(--_over\), var\(--_over\)\), var\(--lc-sys-relief-solid-face\)/);
-  assert.match(rule(GLOBAL, '.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kpi-card-link:active)'), /--lc-sys-relief-solid-pressed, inset .*--lc-sys-relief-solid-pressed-face, var\(--lc-sys-relief-pressed-tint/);
+  assert.match(rule(BUTTON, ':host(.lc-button--solid.lc-button--primary.lc-button--solid.lc-button--primary)'), /--_action-image: var\(--lc-button-solid-primary-image\); background-image: var\(--_action-image, none\)/);
+  assert.match(rule(KPI, ':host(.lc-kpi-card--solid.lc-kpi-card--solid)'), /--lc-kpi-card-solid-shadow, var\( --lc-sys-relief-solid-raised, inset 0 0 0 .*--lc-sys-shadow-1.*--_raised-face: var\(--lc-sys-relief-solid-face\); box-shadow: var\(--_raised\); background-image: var\(--_raised-face, none\)/);
+  assert.match(rule(GLOBAL, '.lc-kpi-card--solid.lc-lift:hover'), /--_raised-face: linear-gradient\(var\(--_over\), var\(--_over\)\), var\(--lc-sys-relief-solid-face\)/);
+  assert.match(rule(GLOBAL, 'lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {'), /--lc-sys-relief-solid-pressed, inset .*--lc-sys-relief-solid-pressed-face, var\(--lc-sys-relief-pressed-tint/);
   assert.match(rule(SEGMENTED, '.lc-segmented-control__indicator::before'), /left: 0; width: var\(--_extent, 100%\);.*--lc-sys-relief-solid-face, none.*--lc-sys-relief-solid-raised, none/);
   // Le relief glisse avec la boîte : une transition à lui animerait sa position (motion CA-5).
   assert.doesNotMatch(rule(SEGMENTED, '.lc-segmented-control__indicator::before'), /transition/);

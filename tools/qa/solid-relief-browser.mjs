@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { launch } from './launch.mjs';
+import { PAINTED } from './painted.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 
@@ -23,7 +24,7 @@ const SEGMENT = '.lc-segmented-control__option[aria-checked="true"]';
 const SURFACES = [SEGMENT, '#card', '#card-error', ...COLORS.map((color) => `button[data-color="${color}"]`)];
 const INIT = () => {
   window.computed = (prop, value) => { const e = document.createElement('div'); e.style[prop] = value; document.body.append(e); const v = getComputedStyle(e)[prop]; e.remove(); return v; };
-  window.look = (selector, pseudo) => { const s = getComputedStyle(document.querySelector(selector), pseudo); return { image: s.backgroundImage, shadow: s.boxShadow, border: s.borderTopWidth, outline: s.outlineStyle, opacity: s.opacity }; };
+  window.look = (selector, pseudo) => { const e = document.querySelector(selector), s = getComputedStyle(e, pseudo); return { ...(pseudo ? { image: s.backgroundImage, shadow: s.boxShadow } : painted(e)), border: s.borderTopWidth, outline: s.outlineStyle, opacity: s.opacity }; };
   window.sizes = () => [...document.querySelectorAll('button, lc-kpi-card')].map((e) => [e.offsetWidth, e.offsetHeight].join('x')).join(' ');
 };
 
@@ -65,6 +66,7 @@ async function worstContrast(page, surface) {
 
 async function open(kind, base, context) {
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', ...context })).newPage();
+  await page.addInitScript(PAINTED);
   await page.addInitScript(INIT);
   await page.goto(`${server.base}/iframe.html?id=qa-solid-relief--acceptance&viewMode=story&globals=theme:${base}`);
   await page.waitForSelector('#card .lc-kpi-card__value', { timeout: 20000 });
