@@ -117,6 +117,24 @@ test('le CLI et le module calculent les mêmes ratios de contraste', async () =>
   });
 });
 
+test('le CLI refuse une couleur de composant illisible, et admet les thèmes d\'exemple', () => {
+  withDirectory((directory) => {
+    const file = path.join(directory, 'champ.tokens.json');
+    writeFileSync(file, JSON.stringify({ input: { background: { $value: '#333333', $type: 'color' } }, 'nav-item': { 'badge-background': { $value: 'rgba(0, 0, 0, 0.9)', $type: 'color' } } }));
+    for (const command of ['check', 'build']) {
+      const { status, stdout, stderr } = runCli([command, '--theme', file, '--name', 'champ', '--out', path.join(directory, 'x.css')]);
+      assert.equal(status, 1, command);
+      assert.match(stdout + stderr, /contrast-insufficient : sys\.color\.on-surface \(#0b0b0b\) sur input\.background \(#333333\)/);
+      assert.doesNotMatch(stdout + stderr, /nav-item\.badge-background/, 'translucide : ignoré');
+    }
+  });
+  const fixtures = path.join(PACKAGE_ROOT, 'test-fixtures');
+  for (const file of readdirSync(fixtures).filter((name) => name.endsWith('.tokens.json'))) {
+    const { status, stderr } = runCli(['check', '--theme', path.join(fixtures, file), '--extends', file.includes('sombre') ? 'dark' : 'default']);
+    assert.equal(status, 0, `${file} : ${stderr}`);
+  }
+});
+
 test('le CLI refuse un nom de thème réservé', () => {
   withDirectory((directory) => {
     const file = path.join(directory, 'p.tokens.json');
