@@ -23,4 +23,4 @@ Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et réfé
 - pastilles en relief : régler `badge.shadow` (clair : `2px 2px 5px rgba(92, 84, 68, 0.3), -2px -2px 4px rgba(255, 255, 255, 0.85)`) ;
 - segment choisi pâle : retirer `segmented-control.pill-bg` et `pill-fg`, et régler `segmented-control.selected-outline` (couleur `border-strong`).
 
-En-tête de `lc-app-shell` coloré (`shell.header-color`) : ses champs sont à plat ; `shell.header-relief-pressed` leur rend un enfoncement, sans lumière claire (par exemple `inset 2px 2px 5px rgba(0, 0, 0, 0.35)`).
+Les deux fichiers règlent aussi le cadre flottant (`shell.gap`, `shell.plate-shadow`…) et un en-tête coloré. Sous `shell.header-color`, le relief de la page ferait un halo : les champs et les boutons de l'en-tête sont à plat tant que `shell.header-relief-raised`, `-face` et `-pressed` ne sont pas réglés. Leurs couleurs sont calculées d'avance à partir du fond de l'en-tête (le kit n'accepte que l'hexadécimal et `rgb()`) : une autre couleur d'en-tête demande d'autres valeurs. Cadre collé aux bords : retirer `shell.gap`.

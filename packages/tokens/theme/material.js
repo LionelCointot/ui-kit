@@ -30,7 +30,8 @@ const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
 const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove'].map((name) => `--lc-sys-relief-${name}`);
 /** Ombres de composant qu'un thème en relief pose : retirées avec le relief. */
-const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
+const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow', 'segmented-control.pill-shadow',
+  'shell.header-relief-pressed', 'shell.header-relief-raised', 'shell.header-relief-face', 'shell.header-field-border', 'shell.header-fill-image', 'shell.plate-shadow', 'shell.header-plate-shadow', 'tabbar.indicator-shadow'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -111,6 +112,8 @@ export function materialCss(overrides, background, selector) {
   }
   const flat = [];
   if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.'))) {
+    // Le menu compose cette ombre avec `relief.pressed` : son défaut, `none`, invaliderait la liste et la rubrique choisie ne serait plus creusée.
+    if (get('nav-item.indicator-shadow') === undefined) main.push(['--lc-nav-item-indicator-shadow', '0 0 transparent']);
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));
     flat.push(...RELIEF_COMPONENTS.filter((path) => get(path) !== undefined).map((path) => [`--lc-${path.replaceAll('.', '-')}`, 'initial']));
     // Ombres à deux tons du thème : neutralisées, pas `initial`, car elles entrent dans des listes à côté du filet des cartes.

@@ -81,3 +81,36 @@ test('CA-2 et CA-6 : les thèmes d\'exemple sont valides et lisibles, en clair e
     }
   }
 });
+
+test('cadre flottant : ses jetons sont réglables, le relief de l\'en-tête refuse `none`', () => {
+  assert.equal(valid({
+    'shell.gap': '16px', 'shell.plate-radius': '20px', 'shell.plate-shadow': SHADOW, 'shell.header-plate-shadow': SHADOW, 'shell.header-fill-image': GRADIENT, 'shell.nav-width': '240px', 'shell.nav-collapsed-width': '60px',
+    'shell.header-relief-raised': SHADOW, 'shell.header-relief-face': GRADIENT, 'shell.header-field-background': '#244059', 'shell.header-field-border': 'rgba(0, 0, 0, 0)',
+    'nav-item.indicator-bar': '#34506a', 'tabbar.active-background': '#dae3eb', 'tabbar.active-color': '#26394a', 'tabbar.indicator-shadow': SHADOW,
+  }), true);
+  for (const name of ['shell.header-relief-raised', 'shell.header-relief-face', 'nav-item.indicator-shadow']) assert.equal(valid({ [name]: 'none' }), false, name);
+});
+
+test('cadre flottant : ombres, dégradés et contour effacé de l\'en-tête reviennent à leur repli dans le bloc à plat ; l\'écart et la barre d\'accent restent', () => {
+  const flatOf = { 'shell.plate-shadow': SHADOW, 'shell.header-plate-shadow': SHADOW, 'shell.header-fill-image': GRADIENT, 'shell.header-relief-raised': SHADOW, 'shell.header-relief-face': GRADIENT, 'shell.header-field-border': 'rgba(0, 0, 0, 0)', 'tabbar.indicator-shadow': SHADOW };
+  const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shell.gap': '16px', 'nav-item.indicator-bar': '#34506a', ...flatOf }));
+  const flat = css.slice(css.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));
+  for (const path of Object.keys(flatOf)) assert.match(flat, new RegExp(`--lc-${path.replaceAll('.', '-')}: initial;`), path);
+  assert.doesNotMatch(flat, /--lc-shell-gap|indicator-bar/);
+});
+
+test('rubrique choisie : un thème en relief sans ombre propre reçoit une ombre neutre, sinon la liste avec `relief.pressed` serait invalide', () => {
+  assert.match(renderThemeCss(theme({ 'relief.pressed': SHADOW })), /--lc-nav-item-indicator-shadow: 0 0 transparent;/);
+  assert.doesNotMatch(renderThemeCss(theme({ 'relief.pressed': SHADOW, 'nav-item.indicator-shadow': SHADOW })), /indicator-shadow: 0 0 transparent/);
+  assert.doesNotMatch(renderThemeCss(theme({ 'color.primary': '#34506a' })), /indicator-shadow/);
+});
+
+test('cadre flottant : dans les thèmes d\'exemple, l\'onglet et la rubrique choisis, le champ de l\'en-tête et la barre d\'accent restent lisibles sans ombre', async () => {
+  for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+    const { overrides } = await example(file, base);
+    for (const [front, back, min] of [['tabbar.active-color', 'tabbar.active-background', 4.5], ['nav-item.indicator-bar', 'tabbar.active-background', 3], ['shell.header-color', 'shell.header-field-background', 4.5]]) {
+      const ratio = contrastRatio(overrides[front], overrides[back]);
+      assert.ok(ratio >= min, `${file} : ${front} sur ${back} = ${ratio.toFixed(2)}`);
+    }
+  }
+});
