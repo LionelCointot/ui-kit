@@ -14,7 +14,7 @@ Seuls les `.tokens.json` sont copiés ; le CSS est recompilé à chaque passage 
 
 ## Thème de démonstration « Verre » (T6)
 
-Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et référence pour les applications. `verre-clair.tokens.json` (`--extends default`) et `verre-sombre.tokens.json` (`--extends dark`) ; `npx lc-tokens check --theme <fichier> [--extends dark]` passe. La zone de contenu transparente (`shell.content-background: transparent`) n'est pas un jeton de thème : elle se pose en variable de composant dans la feuille de l'application.
+Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et référence pour les applications. `verre-clair.tokens.json` (`--extends default`) et `verre-sombre.tokens.json` (`--extends dark`) ; `npx lc-tokens check --theme <fichier> [--extends dark]` passe. La zone de contenu transparente (`shell.content-background: transparent`) n'est pas un jeton de thème : elle se pose en variable de composant dans la feuille de l'application. Il dessine les cases et radios à plat (`relief.control-edge`), avec une pastille en fondu (`checkbox.enter-scale` à 1).
 
 ## Thème de démonstration « Relief »
 
@@ -23,6 +23,7 @@ Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et réfé
 - pastilles en relief : régler `badge.shadow` (clair : `2px 2px 5px rgba(92, 84, 68, 0.3), -2px -2px 4px rgba(255, 255, 255, 0.85)`) ;
 - surfaces pleines (boutons, cartes de chiffres clés, segment choisi) à plat : retirer `relief.solid-*` et `kpi-card.solid-shadow` ; elles reprennent `relief.raised` et `relief.pressed` ;
 - segment choisi pâle : retirer `segmented-control.pill-bg` et `pill-fg`, et régler `segmented-control.selected-outline` (couleur `border-strong`).
+- case, radio, curseur et interrupteur sans trait autour du creux : `relief.control-edge` à `rgba(0, 0, 0, 0)` (sous 3:1, spec § 5) ;
 - champs avec un trait : régler `relief.pressed-edge` à la valeur de `color.border-strong` (l'exemple le laisse transparent, sous 3:1, spec § 5) ;
 - liste déroulante sortie : régler `select.shadow` à la valeur de `relief.raised`.
 

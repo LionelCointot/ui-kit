@@ -32,6 +32,15 @@ Un jeton absent ne change rien : les jetons nouveaux sont `emitWhenSet`, et chaq
 
 La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres elle invaliderait toute la déclaration (`groove` et les deux bords sont des couleurs ; pour n'avoir aucun trait, écrire `rgba(0, 0, 0, 0)`).
 
+Petits contrôles (§ 14), partagés eux aussi, jamais un par composant ; `none` refusé pour les trois ombres :
+
+| Jeton | Type | Rôle | Repli sans thème |
+|---|---|---|---|
+| `sys.relief.control-pressed` | shadow | creux : case et radio vides, piste du curseur, de l'interrupteur et des barres de progression, étape à venir | `relief.pressed` (interrupteur), sinon rien |
+| `sys.relief.control-raised` | shadow | ce qui bouge sort : pastille cochée, poignée, pouce, remplissage, étape faite ou en cours | `relief.raised` (interrupteur), `shadow.1` (curseur), sinon rien |
+| `sys.relief.control-solid-pressed` | shadow | creux d'une couleur : pastille ou poignée pendant l'appui, piste de l'interrupteur allumé | idem |
+| `sys.relief.control-edge` | color | trait fin du creux | trait actuel du composant |
+
 Surfaces pleines de couleur (§ 13), `none` refusé aussi :
 
 | Jeton | Type | Rôle | Repli sans thème |
@@ -69,7 +78,8 @@ Les jetons de bord que le kit déclare toujours à la racine (`input.border`, `m
 | Rôle | Ombre | Bord au repos | Qui |
 |---|---|---|---|
 | Sort | `relief.raised` | `relief.raised-edge`, jamais de trait gris | bouton à contour, pastille de filtre, carte de choix, tableau, bouton de période, titre et raccourcis du calendrier |
-| Creux | `relief.pressed` | `relief.pressed-edge` | `lcInput`, `lcSelect`, cadres de champ, combobox, interrupteur, boîte de message, zone de dépôt |
+| Petit contrôle | `relief.control-pressed` pour le chemin, `control-raised` pour ce qui bouge | `relief.control-edge` | case, radio, curseur, interrupteur, progression, étapes (§ 14) |
+| Creux | `relief.pressed` | `relief.pressed-edge` | `lcInput`, `lcSelect`, cadres de champ, combobox, boîte de message, zone de dépôt |
 | Flotte au-dessus de la page | `sys.shadow.3`, `.4`, `toggletip.shadow`, `sheet.shadow` : une seule ombre sombre, sans lumière claire | `sys.material.layer.edge-border`, trait fin | menus, options du combobox, panneau de filtre, calendrier, bulle d'aide, dialogues, panneaux latéraux, feuille, toasts |
 | À plat | aucune | un filet, ou rien | bouton désactivé, entonnoir au repos, vignette, étiquette à contour |
 
@@ -114,9 +124,9 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 13 | bouton plein : face et sortie | remplacée par le § 13 : `solid-face` et `solid-raised`, pour les sept couleurs |
 | 14, 15 | bouton appuyé ou bascule enfoncée | `pressed`, ajouté APRÈS l'anneau de 2 px de la bascule (l'essai le supprimait) |
 | 16 | `lcInput`, cadres de champ | `pressed` au repos ; en erreur, l'anneau d'abord, `pressed` derrière lui |
-| 17 | piste d'interrupteur, barre segmentée | `pressed` |
-| 18 | interrupteur coché | `pressed` (le pouce déplacé porte l'état) |
-| 19 | pouce d'interrupteur | `raised` |
+| 17 | piste d'interrupteur, barre segmentée | `pressed` ; interrupteur : `control-pressed` (§ 14) |
+| 18 | interrupteur coché | `control-solid-pressed`, sinon `pressed` (le pouce déplacé porte l'état) |
+| 19 | pouce d'interrupteur | `control-raised`, sinon `raised` |
 | 20 | pastille segmentée | existant `segmented-control.pill-shadow` |
 | 21, 25 | transitions des cartes et mouvement réduit | abandonnées (plus de transition) |
 | 22 | carte lien au repos | existant `sys.shadow.1`, filet gardé |
@@ -143,7 +153,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 50 | entonnoir actif | `pressed` ; fond primaire et icône pleine inchangés |
 | 51 | section du tableau | `groove` sous le filet existant |
 | 52 à 55 | onglets refaits en piste et touche | abandonnées : mise en page, et le trait souligné, marque non colorée du choix, disparaissait |
-| 56 à 62, 69 | case et radio redessinées | abandonnées : le contrôle natif (`accent-color`) garde couleurs forcées, état mixte et clavier |
+| 56 à 62, 69 | case et radio redessinées | reprises (choix de l'utilisateur du 2026-12-24, § 14) : l'`input` natif, dessiné seulement si le thème règle un `relief.control-*` ; en couleurs forcées, contraste élevé et impression, le contrôle du navigateur revient |
 | 63 | pastilles `lc-badge` | `badge.shadow` ; à plat si le thème ne le règle pas (choix sur captures) |
 | 64 | pastilles neutres, compteur du menu | les pastilles `lc-badge` suivent `badge.shadow` ; compteur du menu abandonné |
 | 65 | bulle de message | abandonnée, même raison |
@@ -173,6 +183,8 @@ Calculé avec `contrastRatio` du kit sur les couleurs de l'essai (fond clair `#e
 | texte discret sur teinte de survol 9 % (4,5) | 4,52 | 5,09 |
 | bord de champ `border-strong` / fond, enfoncé (3) | 3,56 ; 3,28 | 4,62 ; 4,93 |
 | trait fin de ce qui flotte / surface (3) | 3,40 | 3,42 |
+| trait fin d'un petit contrôle / fond, creux (3) | 3,40 ; 3,13 | 3,42 ; 3,65 |
+| pastille cochée / creux (3) | 6,31 | 7,78 |
 | **bord d'un champ vide au repos** dans les thèmes d'exemple (3) | **1,37** | **1,19** |
 | `border-strong` sur la face la plus sombre ou claire (3) | 3,24 | 3,97 |
 | texte sur bouton principal, pire face (4,5) | 5,46 | 6,04 |
@@ -293,7 +305,7 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-14 : texte à 4,5:1 au moins, mesuré au pixel derrière le texte, au repos, au survol et à l'appui ; `lc-tokens check` refuse un voile qui passe dessous, sur les sept couleurs.
 - [x] CA-15 : désactivé sans relief, chargement et focus avec ; à plat sous contraste élevé, couleurs forcées et impression, bordure du bouton rendue.
 - [x] CA-16 : sous les thèmes d'exemple, aucun élément portant `relief.raised` ne garde un trait gris.
-- [x] CA-17 : champs, listes, combobox, interrupteur, boîte de message et zone de dépôt sont creux, sans trait au repos ; le trait revient, sans creux, en contraste élevé, en couleurs forcées et à l'impression.
+- [x] CA-17 : champs, listes, combobox, boîte de message et zone de dépôt sont creux, sans trait au repos ; le trait revient, sans creux, en contraste élevé, en couleurs forcées et à l'impression.
 - [x] CA-18 : erreur, focus et choix gardent leur trait de couleur ; bouton à contour désactivé à plat avec son filet ; champ désactivé pâle.
 - [x] CA-19 : ce qui flotte a le trait fin de la couche et une seule ombre sombre ; trait franc en contraste élevé.
 - [ ] CA-20 : sans `shell.gap` ni les jetons du § 7 bis, le cadre, le menu et la barre d'onglets sont identiques au pixel (`themes-pixels.mjs`).
@@ -302,10 +314,17 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [ ] CA-23 : rubrique et onglet choisis reconnaissables sans ombre (barre d'accent à 3 au moins contre le fond de l'onglet).
 - [ ] CA-24 : boutons de l'en-tête au relief tiré de sa couleur, plats comme pleins ; champ creusé sans contour ; à plat et bordé sous contraste élevé, couleurs forcées et impression.
 - [ ] CA-25 : aucun élément qui prend le focus au clavier, ni aucune ancre, ne s'arrête sous une plaque, à 1440 × 420 et 390 × 600 ; tiroir et menu en miroir de droite à gauche.
+- [x] CA-26 : case et radio, un creux vide au trait fin ; cochée ou mixte, une pastille de couleur en sort ; Espace, clic, focus et état mixte sont ceux de l'`input` ; même place et même taille que le contrôle du navigateur, à 390 px au doigt aussi.
+- [x] CA-27 : contraste élevé, couleurs forcées et impression rendent le contrôle du navigateur et le curseur à plat ; sans jeton `relief.control-*`, rien n'est dessiné.
+- [x] CA-28 : interrupteur, curseur, progression (seule, message, fichier), étapes : chemin creux, partie qui bouge sortie ; choix d'icône et ligne de liste modifiable comme une carte de choix ; axe sans défaut, clair et sombre.
+- [x] CA-29 : case et radio en erreur ont un anneau rouge dans tous les thèmes ; au focus, l'anneau du focus s'y ajoute.
+- [x] CA-30 : l'interrupteur garde 465 ms et son rebond dans tous les thèmes ; la pastille monte avec le même rebond et repart sans (Relief), en fondu (Verre) ; mouvement réduit respecté.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
 CA-16 à CA-19 : `tools/qa/relief-edges-browser.mjs`, sous Chromium.
+
+CA-26 à CA-30 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
 
 Contrôle de CA-21 à CA-25 : `node tools/qa/shell-gap-browser.mjs` (`SANS=<propriété>` retire un réglage du thème pour voir tomber la partie qui en dépend).
 
@@ -319,7 +338,7 @@ Finitions après critique de l'écran (2026-12-24) : creux gardé en erreur (§ 
 
 Bords par rôle (2026-12-24) : § 2.2.1, § 5 et § 8.
 
-- Restent à plat, sans changement : étiquette à contour, vignette de `lc-message-thread`, entonnoir ouvert (son anneau dit l'état), `lcTooltip` (boîte sombre pleine, sans ombre). Le fond des cases et radios natives ne suit aucun jeton.
+- Restent à plat, sans changement : étiquette à contour, vignette de `lc-message-thread`, entonnoir ouvert (son anneau dit l'état), `lcTooltip` (boîte sombre pleine, sans ombre). Le fond des cases et radios suit `material.content.fill`, sinon `surface-sunken`, quand le thème les dessine (§ 14).
 - Champ désactivé : creux pâle (opacité 38 %), sans filet, comme au repos.
 - En-tête de `lc-app-shell` coloré : la portée redéfinit `--lc-input-border`, ses champs gardent donc leur trait, sauf si le thème règle `shell.header-field-border` (les thèmes d'exemple l'effacent).
 - Un thème qui réglait déjà `material.layer.edge-border` voit aussi le calendrier, la bulle d'aide et les toasts le prendre.
@@ -368,7 +387,8 @@ Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques ni
 | bascule pleine enfoncée | creux seulement, sous son anneau ; ni face ni sortie, elle garde sa bordure |
 | jour choisi du calendrier et bornes de période | plats : disque de 32 px dans une grille serrée, relié à la bande de période que l'ombre couperait |
 | onglet courant de la barre du téléphone | plat ici : décidé avec la barre elle-même |
-| étape courante, pouce et piste d'interrupteur, entonnoir actif, pastilles, barres de progression, traits | plats ou inchangés : petites marques, l'ombre y ferait du bruit |
+| entonnoir actif, étiquettes, avatar, bulles, alertes, traits | plats : ils se lisent, ils ne se manient pas |
+| étapes, interrupteur, curseur, progression, case, radio | relief à leur taille : § 14 |
 
 `lc-card` n'a pas de forme pleine.
 
@@ -379,3 +399,21 @@ Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques ni
 - **Segment** : la boîte de la pastille va jusqu'au dernier segment et sa fin est rognée ; `lcPlaceIndicator` donne la longueur visible (`--_extent`). Le relief a cette taille, accroché au bord de départ : il glisse avec la boîte sans animer de position ; pendant le trajet, la partie étirée est plate. De même pour la rubrique choisie du menu.
 - **Variante à segment pâle** (sans `pill-bg`) : le voile et les arêtes s'y posent aussi, plus discrets.
 - **En-tête de `lc-app-shell` coloré** : la sortie des boutons pleins y prend `shell.header-relief-raised`, sinon elle est à plat (§ 7) : pas de halo clair de la page.
+
+## 14. Petits contrôles
+
+Choix de l'utilisateur sur une page d'essai (2026-12-24) : un creux vide, puis une pastille de couleur qui en sort. Règle commune : ce qui bouge sort, son chemin est creux. Étiquettes, onglets, avatar, alertes et bulles restent plats.
+
+| Jeton | Clair | Sombre |
+|---|---|---|
+| `relief.control-pressed` | `inset 2px 2px 4px rgba(92, 84, 68, 0.42), inset -1px -1px 3px rgba(255, 255, 255, 0.9)` | `inset 2px 2px 4px rgba(0, 0, 0, 0.65), inset -1px -1px 3px rgba(255, 255, 255, 0.09)` |
+| `relief.control-raised` | `inset 1px 1px 0 rgba(216, 249, 255, 0.3), inset -1px -1px 3px rgba(0, 25, 50, 0.35), 2px 2px 4px rgba(26, 53, 78, 0.5), -1px -1px 3px rgba(255, 255, 255, 0.8)` | `inset 1px 1px 0 rgba(235, 250, 255, 0.5), inset -1px -1px 3px rgba(0, 25, 50, 0.3), 2px 2px 4px rgba(0, 3, 18, 0.7), -1px -1px 3px rgba(255, 255, 255, 0.08)` |
+| `relief.control-solid-pressed` | `inset 2px 2px 4px rgba(0, 12, 28, 0.6), inset -1px -1px 2px rgba(190, 235, 255, 0.28)` | `inset 2px 2px 4px rgba(0, 20, 40, 0.5), inset -1px -1px 2px rgba(235, 250, 255, 0.5)` |
+| `relief.control-edge` | `#7e7c78` | `#747a81` |
+
+- **Bascule** : le CSS ne sait pas tester si un jeton existe. `lc-tokens` déclare donc `--lc-control-drawn` (dès qu'un `relief.control-*` est réglé) et `--lc-control-hollow` (avec `control-pressed`), toutes deux vides. Une variable privée écrite `var(--lc-control-drawn) valeur` vaut `valeur` sous le thème et n'existe pas ailleurs : le repli, natif, joue. Elles valent `initial` en contraste élevé, couleurs forcées et impression.
+- **Case et radio** : l'`input` reste là, seul son aspect change (`appearance: none`). Pastille et signe sont ses deux pseudo-éléments ; la coche est tracée par deux bords, sans image. Désactivée : à plat, 38 %, trait franc.
+- **Erreur** : elle ne se voyait dans aucun thème. Anneau rouge de 2 px, natif ou dessiné ; sous Chromium il est carré autour d'une case native, comme l'anneau du focus (le navigateur y ignore le rayon).
+- **Thème plat** : `relief.control-edge` seul dessine la case à plat, sans creux ni autre relief. Les thèmes « Verre » d'exemple s'en servent, avec `checkbox.enter-scale` à 1 : la pastille y vient en fondu. Leurs cases ne sont donc plus celles du navigateur.
+- **Mouvement** : `checkbox.enter-duration` (280 ms), `enter-easing` (`sys.easing.pop`, la courbe de l'interrupteur), `enter-scale` (0,5), `fade-duration` (`sys.duration.fast`, aussi le retour, sans rebond). Interrupteur et étapes ne changent pas.
+- **Étapes** : à venir, creux au trait fin ; faite ou en cours, pastille sans bord ; en erreur, bord rouge de 2 px. Le halo de l'étape en cours garde sa taille.
