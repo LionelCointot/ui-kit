@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { engine, launch } from './launch.mjs';
+import { withColouredHeader } from './coloured-header.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 
@@ -19,7 +20,7 @@ const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(
 const example = async (name, base) => {
   const source = JSON.parse(await readFile(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8'));
   delete source.shell?.['content-background']; // variable de composant, pas un jeton de thème (test-fixtures/README.md)
-  return { name, base, css: renderThemeCss({ ...fromDtcg(source, { name, extends: base }), name, extends: base }) };
+  return { name, base, css: renderThemeCss({ ...fromDtcg(source.shell?.['header-fade'] ? withColouredHeader(source, base === 'dark' ? 'sombre' : 'clair') : source, { name, extends: base }), name, extends: base }) };
 };
 const RELIEF = [await example('relief-clair', 'default'), await example('relief-sombre', 'dark')];
 const OTHERS = [{ name: 'default', base: 'default', css: '' }, { name: 'dark', base: 'dark', css: '' }, await example('verre-clair', 'default'), await example('verre-sombre', 'dark')];

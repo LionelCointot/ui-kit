@@ -21,7 +21,8 @@ const addedLines = () => {
 };
 
 test('CA-7 aucune couleur littérale dans les lignes ajoutées', () => {
-  const colors = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(?:red|green|blue|white|black|gr[ae]y|orange|yellow|purple|pink|transparent)\b/i;
+  // `transparent` n'est pas une couleur choisie : c'est l'absence de fond (en-tête sans plaque).
+  const colors = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(?:red|green|blue|white|black|gr[ae]y|orange|yellow|purple|pink)\b/i;
   const bad = addedLines().filter((l) => colors.test(l));
   assert.deepEqual(bad, []);
 });

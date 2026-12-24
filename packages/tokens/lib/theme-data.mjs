@@ -110,8 +110,8 @@ export const THEME_COMPONENT_TOKENS = [
   ['shell.plate-shadow', 'shadow', 'aucune (barre d\'onglets : sys.shadow.3)', 'Ombre des plaques, arête claire comprise ; le tiroir, une couche au-dessus de la page, garde sys.shadow.4 et prend le trait sys.material.layer.edge-border.'],
   ['shell.header-plate-shadow', 'shadow', 'shell.plate-shadow', 'Ombre de la plaque de l\'en-tête, quand son arête suit une autre couleur.'],
   ['shell.header-fill-image', 'gradient', 'sys.material.chrome.layers, sinon aucun', 'Dégradé de la plaque de l\'en-tête.'],
-  // En-tête sans plaque (même spec, § 17) : le voile est l'interrupteur, à 0 rien ne change. À ne pas régler avec `shell.header-color`, dont le texte n'aurait plus son fond.
-  ['shell.header-fade', 'dimension', '0', 'Voile sous l\'en-tête, au-delà de son bord : au-dessus de 0, l\'en-tête et la barre qui le remplace au téléphone n\'ont plus de plaque, leurs boutons flottent en pastilles sur le fond de la page, où le contenu s\'efface.'],
+  // En-tête sans plaque (même spec, § 18) : le voile est l'interrupteur, à 0 rien ne change.
+  ['shell.header-fade', 'dimension', '0', 'Voile sous l\'en-tête, au-delà de son bord : au-dessus de 0, l\'en-tête et la barre qui le remplace au téléphone n\'ont plus de plaque, leurs boutons flottent en pastilles sur le fond de la page, où le contenu s\'efface. Un thème qui hérite d\'un en-tête coloré doit redéclarer ces couleurs (`shell.header-color`, `-background`, `-field-*`) aux valeurs de la page.'],
   ['shell.nav-width', 'dimension', '16rem', 'Largeur du menu latéral ; le tiroir y ajoute deux fois l\'écart du cadre.'],
   ['shell.nav-collapsed-width', 'dimension', '4.5rem', 'Largeur du menu réduit aux icônes.'],
   // En-tête et barre de page de `lc-app-shell`.

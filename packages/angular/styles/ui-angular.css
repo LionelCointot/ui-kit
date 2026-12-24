@@ -1833,7 +1833,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   --_sunk: var(--lc-shell-header-relief-pressed, var(--_float-sunk));
 }
 
-/* En-tête sans plaque (`shell.header-fade`, § 17) : ces boutons sont des pastilles posées sur la page, comme un bouton neutre. Ailleurs, les valeurs d'un bouton plat. */
+/* En-tête sans plaque (`shell.header-fade`, § 18) : ces boutons sont des pastilles posées sur la page, comme un bouton neutre. Ailleurs, les valeurs d'un bouton plat. */
 :is(.lc-shell__header, .lc-shell__page-bar--top) .lc-button--flat:not(.lc-shell-search__cancel) {
   --_bg: var(--_float-surface, transparent);
   --_border: var(--_float-edge, transparent);

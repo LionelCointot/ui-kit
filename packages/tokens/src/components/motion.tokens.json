@@ -237,7 +237,8 @@
   },
   "shell-search": {
     "open-duration": { "$value": "420ms", "$type": "duration", "$description": "Growth of the search pill from its button on a phone, and its way back, under a theme without a header plate (`shell.header-fade`)." },
-    "open-easing": { "$value": "cubic-bezier(0.3, 1.25, 0.45, 1)", "$type": "cubicBezier", "$description": "Slight overshoot (about 2 %): the pill stays inside the screen margin." }
+    "open-easing": { "$value": "cubic-bezier(0.3, 1.25, 0.45, 1)", "$type": "cubicBezier", "$description": "Slight overshoot (about 2 %): the pill stays inside the screen margin." },
+    "cross-scale": { "$value": "0.6", "$type": "number", "$description": "Scale the closing cross of that pill grows from (1 = plain fade)." }
   },
   "disclosure": {
     "enter-duration": { "$value": "300ms", "$type": "duration" },
