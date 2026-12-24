@@ -22,7 +22,8 @@ import { LcFillMode, LcRounded, LcSize, LcThemeColor } from '../core/types';
  */
 @Component({
   selector: 'button[lcButton], a[lcButton]',
-  template: '<ng-content />',
+  // Couches d'appui du relief (feuille globale) : `::before` de l'hôte est la zone de frappe, `::after` l'anneau de chargement. `display: contents` : sans thème qui les règle, aucune boîte.
+  template: '<ng-content /><span class="lc-press-layers"></span>',
   styleUrl: './button.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

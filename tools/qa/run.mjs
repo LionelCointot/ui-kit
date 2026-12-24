@@ -43,6 +43,7 @@ export const suites = [
   ...['indicators', 'reveal', 'fill-draw', 'count-flash', 'split-text', 'flip', 'theme-toggle', 'overlays-motion', 'sheet-lock', 'table-snap', 'table-cards', 'data-table-narrow', 'motion-runtime', 'relief', 'solid-relief', 'reloading', 'card-stack-sortable', 'card-stack-first-render', 'table-sticky-footer', 'list-editor-tile', 'stepper-unavailable', 'stepper-narrow', 'segmented-width', 'focus-modality', 'text-scroll', 'shell-search', 'shell-gap'].map((n) => browser(n, qa(`${n}-browser.mjs`), [...KIT, `tools/qa/${n}-browser.mjs`])),
   browser('effets-decor', qa('effets-decor-browser.mjs'), [...KIT, 'tools/qa/effets-decor-browser.mjs', 'tools/qa/effets-decor/**', 'packages/tokens/test-fixtures/**']),
   browser('relief-edges', qa('relief-edges-browser.mjs'), [...KIT, 'tools/qa/relief-edges-browser.mjs', 'packages/tokens/test-fixtures/**']),
+  browser('press', qa('press-browser.mjs'), [...KIT, 'tools/qa/press-browser.mjs', 'tools/qa/painted.mjs', 'packages/tokens/test-fixtures/**']),
   browser('breakpoints', qa('breakpoints-browser.mjs'), [...KIT, 'tools/qa/breakpoints-browser.mjs'], { chromiumSeul: true }), // J1f-1 O6 : police du navigateur à 20 px (CDP, Chromium seul)
   ...['dom', 'treegrid', 'filter-date', 'swipe'].map((n) => browser(n, qa('storybook-browser.mjs', n), [...KIT, 'tools/qa/storybook-browser.mjs'])),
   browser('snippets', qa('storybook-snippets.mjs'), [...STORIES, 'tools/qa/storybook-snippets.mjs']),
