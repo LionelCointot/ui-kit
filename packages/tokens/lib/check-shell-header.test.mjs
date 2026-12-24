@@ -17,7 +17,7 @@ const withTheme = async (values, run) => {
   const directory = mkdtempSync(path.join(tmpdir(), 'lc-tokens-shell-'));
   try {
     const file = path.join(directory, 't.tokens.json');
-    writeFileSync(file, JSON.stringify({ shell: Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { $value: value, $type: 'color' }])) }));
+    writeFileSync(file, JSON.stringify({ shell: Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { $value: value, $type: name === 'header-fade' ? 'dimension' : 'color' }])) }));
     return await run(file);
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -71,4 +71,22 @@ test('shell.content-background : admis en littéral, transparence comprise ; un 
   const issues = await withTheme({ 'content-background': 'red' }, (file) => validateThemeFile('default', file));
   assert.equal(issues.length, 1);
   assert.match(issues[0].message, /shell\.content-background/);
+});
+
+// En-tête sans plaque (`shell.header-fade`) : ni son fond ni sa teinte ne sont peints. Le texte se lit sur la zone de contenu, et sur la surface des boutons.
+const floating = async (values) => (await withTheme({ 'header-color': '#ffffff', 'header-background': '#101828', ...values }, (file) => checkTheme('default', file))).report.filter((line) => line.foregroundPath.startsWith('shell.header-color'));
+
+test('header-fade au-dessus de 0 : header-color est comparé à la page, pas au fond qui n\'est plus peint', async () => {
+  const plate = await floating({});
+  assert.deepEqual(plate.map((line) => [line.backgroundPath, line.ok]), [['shell.header-background', true], ['shell.header-background', true]]);
+  assert.deepEqual((await floating({ 'header-fade': '0px' })).map((line) => line.backgroundPath), plate.map((line) => line.backgroundPath));
+  const lost = await floating({ 'header-fade': '16px' });
+  assert.ok(lost.length > 0 && lost.every((line) => !line.ok && line.backgroundPath !== 'shell.header-background'), JSON.stringify(lost));
+  assert.ok((await floating({ 'header-fade': '16px', 'header-color': '#0b0b0b', 'header-background': '#ffffff' })).every((line) => line.ok));
+});
+
+test('header-fade : le fond du contenu réglé par le thème est celui qui compte, transparence composée sur la page', async () => {
+  const ground = async (value) => (await floating({ 'header-fade': '16px', 'content-background': value })).find((line) => line.backgroundPath === 'shell.content-background');
+  assert.equal((await ground('#101828')).ok, true);
+  assert.equal((await ground('rgba(0, 0, 0, 0)')).ok, false);
 });

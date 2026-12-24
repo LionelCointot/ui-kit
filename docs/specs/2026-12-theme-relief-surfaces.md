@@ -574,5 +574,5 @@ Retirés des deux thèmes : `shell.header-background`, `-color`, `-plate-shadow`
 - Un bouton de l'application qui porte `flex-grow` dans l'en-tête partage la largeur avec la recherche au téléphone : lui donner `flex: 0 1 auto`.
 - Bouton de menu et deux boutons d'icône à 320 px : le titre n'a plus de place et disparaît. Au-delà (trois à 320 px), l'en-tête déborde : l'application en garde moins.
 - La distance d'ouverture est mesurée à l'appui : une rotation pendant que la recherche est ouverte ne la recalcule pas.
-- `shell.header-color` avec `header-fade` n'est pas refusé par `lc-tokens check` : son texte n'aurait plus son fond.
+- `shell.header-color` avec `header-fade` : `lc-tokens check` compare ce texte à la zone de contenu et à la surface des boutons, plus à `header-background`, qui n'est plus peint.
 - Non vérifié : WebKit, ouverture réelle du clavier sur iPhone, Firefox, téléphone réel.

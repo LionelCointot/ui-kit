@@ -38,6 +38,18 @@ export async function validateThemeFile(baseTheme, themeFile) {
   return validateDefinition(await readDefinition(baseTheme, themeFile));
 }
 
+/** En-tête sans plaque (`shell.header-fade` au-dessus de 0) : ni `shell.header-background` ni la teinte `header-fill` ne sont peints. */
+const withoutPlate = (resolved) => parseFloat(resolved.get('shell.header-fade') ?? '0') > 0;
+
+/** Ce qu'il y a alors derrière son texte : la zone de contenu (`--_ground` de `lc-app-shell`), et la surface de la page dans les boutons en pastille. */
+function floatingHeaderGrounds(resolved) {
+  const ground = resolved.get('shell.content-background');
+  return [
+    ground === undefined ? ['sys.color.surface-sunken', resolved.get('sys.color.surface-sunken')] : ['shell.content-background', fillSolid(ground, resolved.get('sys.color.background'))],
+    ['sys.color.surface', resolved.get('sys.color.surface')],
+  ];
+}
+
 /**
  * Paires de texte de la portée de l'en-tête ; seulement quand le thème pose `shell.header-color` (le déclencheur).
  * Un thème qui règle `chrome.header-fill` sans poser `shell.header-background` peint l'en-tête avec la teinte reportée : ses paires se
@@ -48,10 +60,13 @@ function shellHeaderPairs(resolved, isSet) {
   const background = resolved.get('shell.header-background');
   const [accent, onAccent] = [resolved.get('shell.header-accent'), resolved.get('shell.header-on-accent')];
   const pairs = [];
-  if (text !== undefined && (!isSet('material.chrome.header-fill') || isSet('shell.header-background'))) {
-    pairs.push(['shell.header-color', text, 'shell.header-background', background]);
+  if (text !== undefined && (withoutPlate(resolved) || !isSet('material.chrome.header-fill') || isSet('shell.header-background'))) {
+    // Le texte grisé reste mélangé vers `header-background`, comme dans la feuille, même quand ce fond n'est plus peint.
     const muted = mixToward(text, background, SCOPE_MIX.muted);
-    if (muted) pairs.push(['shell.header-color-muted', muted, 'shell.header-background', background]);
+    for (const [path, value] of withoutPlate(resolved) ? floatingHeaderGrounds(resolved) : [['shell.header-background', background]]) {
+      pairs.push(['shell.header-color', text, path, value]);
+      if (muted) pairs.push(['shell.header-color-muted', muted, path, value]);
+    }
   }
   // Champ creusé : la saisie et le texte grisé, sur le fond propre aux champs.
   const field = resolved.get('shell.header-field-background');
@@ -92,7 +107,7 @@ export async function checkTheme(baseTheme, themeFile) {
     ...baseContrastLines(systemVars(tokens)),
     ...checkComponentContrast((tokenPath) => tokens.get(tokenPath), isSet),
     ...shellHeaderPairs(tokens, isSet),
-    ...checkMaterialContrast((tokenPath) => tokens.get(`sys.${tokenPath}`), isSet, header),
+    ...checkMaterialContrast((tokenPath) => tokens.get(`sys.${tokenPath}`), (tokenPath) => isSet(tokenPath) || (tokenPath === 'shell.header-background' && withoutPlate(tokens)), header),
   ];
   return { errors: report.filter((line) => !line.ok).map(contrastMessage), report };
 }
