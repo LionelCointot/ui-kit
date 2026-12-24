@@ -78,6 +78,7 @@ p {
   padding-block: calc(var(--lc-sys-space-1) / 2);
   padding-inline: var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-full);
+  box-shadow: var(--lc-badge-shadow, none);
   font-size: var(--lc-sys-font-size-sm);
   font-weight: var(--lc-sys-font-weight-bold);
 }
