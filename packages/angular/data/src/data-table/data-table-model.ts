@@ -60,6 +60,12 @@ export interface LcPage<T> {
   readonly total: number;
 }
 
+/** Compte fourni par la page à `lc-filter-bar` : résultats des filtres courants, et nombre sans aucun filtre (« 5 sur 22 »). */
+export interface LcFilterCount {
+  readonly shown: number;
+  readonly total: number;
+}
+
 /** Source de données serveur : une fonction pour les lignes, une pour les valeurs distinctes d'une colonne. */
 export interface LcDataSource<T> {
   rows(query: LcTableQuery): Observable<LcPage<T>>;

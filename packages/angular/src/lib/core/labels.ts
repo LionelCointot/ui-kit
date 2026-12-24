@@ -166,7 +166,8 @@ export interface LcLabels {
   readonly themeBuilder: LcThemeBuilderLabels;
   /** Bascule de thème (`lc-theme-toggle`). */
   readonly themeToggle: LcThemeToggleLabels;
-  /** Tableau filtrable (`lc-data-table`). Pour nommer les lignes (« demandes »), remplacer `rows`, `rowNoun`, `showRows`, `noResultsTitle`. */
+  /** Tableau filtrable (`lc-data-table`). Pour nommer les lignes (« demandes »), remplacer `rows`, `rowNoun`, `showRows`, `noResultsTitle`.
+   * `lc-filter-bar` prend `rowsError`, `multiHint`, `noValuesHint` et `valuesErrorUnchanged` dans `bar` : changer ceux du tableau ne change pas les siens. */
   readonly dataTable: LcDataTableLabels;
   /** Libellés des icônes et de leurs familles (`LC_ICON_CATALOG`) : une entrée par nom du registre, à compléter pour les icônes ajoutées par l'application. */
   readonly iconCatalog: LcIconCatalogLabels;
