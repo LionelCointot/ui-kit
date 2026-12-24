@@ -108,6 +108,16 @@ describe('provideLcBriefPress (CA-34 : un appui bref se voit)', () => {
     expect(held()).toBe(true);
   });
 
+  // Chromium lève `:active` avant d'émettre `pointerup` : un style lu à ce moment-là, sans l'attribut, coupe la transition en cours.
+  it('au relâchement, aucun style n’est lu avant que l’attribut soit posé', () => {
+    pointer('pointerdown', label);
+    const read = vi.spyOn(window, 'getComputedStyle');
+    pointer('pointerup', label);
+    expect(held()).toBe(true);
+    expect(read).not.toHaveBeenCalled();
+    read.mockRestore();
+  });
+
   it('fin de l’injecteur : écoute retirée et attribut rendu', () => {
     pointer('pointerdown', label);
     pointer('pointerup', label);
