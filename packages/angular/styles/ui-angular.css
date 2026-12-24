@@ -239,6 +239,37 @@ lc-form-field [lcSuffix] {
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
 
+/*
+ * Relief (spec 2026-12-theme-relief-surfaces) : une carte liée s'enfonce et se teinte pendant l'appui, son filet gardé. Sans les jetons `sys.relief.*`,
+ * chaque valeur retombe sur celle du repos.
+ */
+.lc-card--linked:has(.lc-card-link:active) {
+  background-image: var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none));
+}
+
+.lc-card.lc-card--linked.lc-card--elevation-0:has(.lc-card-link:active) {
+  box-shadow: var(--lc-sys-relief-pressed, none);
+}
+
+.lc-card.lc-card--linked.lc-card--elevation-1:has(.lc-card-link:active) {
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)),
+    var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-sys-shadow-1)));
+}
+
+.lc-card.lc-card--linked.lc-card--elevation-2:has(.lc-card-link:active) {
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)),
+    var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-sys-shadow-2)));
+}
+
+lc-kpi-card:has(.lc-kpi-card-link:active) {
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)),
+    var(--lc-sys-relief-pressed, var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1))));
+  background-image: var(--lc-sys-relief-pressed-tint, var(--lc-sys-material-content-layers, none));
+}
+
 /* ---------- lc-card-stack : cartes projetées [lcCardStackItem] ; la pile règle leur transform et leur opacity ---------- */
 .lc-card-stack--stacked > .lc-card-stack__item {
   position: absolute;
@@ -462,6 +493,8 @@ lc-form-field [lcSuffix] {
 .lc-combobox-panel__option--active {
   background: var(--lc-sys-color-primary-container);
   color: var(--lc-sys-color-on-primary-container);
+  /* Anneau d'un thème dont la teinte se voit mal (transparent par défaut). */
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thick) var(--lc-combobox-option-active-ring, transparent);
 }
 
 .lc-combobox-panel__option[aria-selected='true'] {

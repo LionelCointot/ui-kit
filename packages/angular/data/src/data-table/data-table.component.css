@@ -98,6 +98,7 @@ lc-data-table {
   border-radius: var(--lc-sys-radius-full);
   transition: opacity var(--lc-chip-enter-duration) var(--lc-overlay-easing);
   background: var(--lc-sys-color-secondary-container);
+  box-shadow: var(--lc-sys-relief-raised, none);
   color: var(--lc-sys-color-on-secondary-container);
   font-size: var(--lc-sys-font-size-sm);
 }
@@ -181,7 +182,9 @@ lc-data-table {
 /* Filtre actif : entonnoir plein et trait primaire (la forme pleine porte l'information, pas la couleur seule). */
 .lc-data-table__field.lc-data-table__field--on {
   border-color: var(--lc-sys-color-primary);
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary);
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary),
+    var(--lc-sys-relief-pressed, 0 0 transparent);
 }
 
 .lc-data-table__field--on lc-icon:first-child svg path {
@@ -367,6 +370,7 @@ lc-data-table {
   background: transparent;
   color: var(--lc-sys-color-on-surface-muted);
   cursor: pointer;
+  box-shadow: var(--lc-sys-relief-raised, none);
   --lc-icon-size: var(--lc-sys-icon-size-sm);
   transition: background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
 }
@@ -388,8 +392,15 @@ lc-data-table {
 
 .lc-data-table__funnel[aria-expanded='true'] {
   background: var(--lc-sys-color-surface-raised);
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-border-strong);
+  box-shadow:
+    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-border-strong),
+    var(--lc-sys-relief-pressed, 0 0 transparent);
   color: var(--lc-sys-color-on-surface);
+}
+
+/* Actif : enfoncé en relief ; ouvert, la règle précédente (plus spécifique) garde son anneau. */
+.lc-data-table__funnel--on {
+  box-shadow: var(--lc-sys-relief-pressed, none);
 }
 
 /* Filtre actif : entonnoir plein sur fond primaire (la forme pleine porte l'information, pas la couleur seule). */
@@ -444,6 +455,11 @@ lc-data-table {
 @media (min-width: 768px) {
   .lc-data-table__card-only {
     display: none;
+  }
+
+  /* Sillon d'un thème en relief (`sys.relief.groove`, transparent sans lui) : lèvre claire sous le filet de ligne. */
+  .lc-data-table__table tbody td {
+    box-shadow: inset 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove, transparent);
   }
 }
 
@@ -505,6 +521,24 @@ lc-data-table {
   .lc-data-table__table tbody tr {
     padding: var(--lc-sys-space-default);
     border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  }
+
+  /* Cartes détachées (jetons `data-table.card-*`, sans effet par défaut). Le retrait vaut l'écart : le rognage de l'hôte laisse la place de l'ombre. */
+  .lc-data-table__table tbody tr:not(.lc-data-table__state) {
+    margin-block-start: var(--lc-data-table-card-gap, 0);
+    margin-inline: var(--lc-data-table-card-gap, 0);
+    border-block-start-color: var(--lc-data-table-card-line-color, var(--lc-sys-color-border));
+    border-radius: var(--lc-data-table-card-radius, 0);
+    box-shadow: var(--lc-data-table-card-shadow, none);
+  }
+
+  .lc-data-table__table tbody tr:not(.lc-data-table__state):last-child {
+    margin-block-end: var(--lc-data-table-card-gap, 0);
+  }
+
+  .lc-data-table__table tbody tr:not(.lc-data-table__state):has(a:active, button:active) {
+    box-shadow: var(--lc-sys-relief-pressed, var(--lc-data-table-card-shadow, none));
+    background-image: var(--lc-sys-relief-pressed-tint, none);
   }
 
   .lc-data-table__table td,
@@ -624,6 +658,7 @@ lc-data-table {
 
 .lc-data-table__section {
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  box-shadow: 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove, transparent);
 }
 
 .lc-data-table__section-title {
@@ -746,5 +781,10 @@ lc-data-table {
 
   .lc-data-table__funnel--on {
     outline: 1px solid CanvasText;
+  }
+
+  /* L'anneau de l'entonnoir ouvert est une ombre, retirée en couleurs forcées. */
+  .lc-data-table__funnel[aria-expanded='true']:not(:focus-visible) {
+    outline: var(--lc-sys-border-width-thick) solid Highlight;
   }
 }

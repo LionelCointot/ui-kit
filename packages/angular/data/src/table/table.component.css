@@ -183,6 +183,25 @@ tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-chi
   box-shadow: inset calc(-1 * var(--lc-sys-border-width-thick)) 0 0 var(--lc-sys-color-primary);
 }
 
+/* Sillon d'un thème en relief (`sys.relief.groove`, transparent sans lui) : lèvre claire sous le filet de ligne, après la bande de sélection. Hors des cartes du téléphone. */
+@media (min-width: 768px) {
+  tbody td {
+    box-shadow: inset 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove, transparent);
+  }
+
+  tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
+    box-shadow:
+      inset var(--lc-sys-border-width-thick) 0 0 var(--lc-sys-color-primary),
+      inset 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove, transparent);
+  }
+
+  :host(:dir(rtl)) tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-child {
+    box-shadow:
+      inset calc(-1 * var(--lc-sys-border-width-thick)) 0 0 var(--lc-sys-color-primary),
+      inset 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove, transparent);
+  }
+}
+
 /* Colonne de cases : la zone de frappe fait 44 px (le libellé enveloppe la case). */
 .lc-table__select {
   inline-size: 1px;
