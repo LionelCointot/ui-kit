@@ -155,6 +155,16 @@ for (const theme of RELIEF) for (const [device, viewport] of [['ordinateur', { w
   await clip('menu');
   await page.keyboard.press('Escape');
   await calm(page, 300);
+  await page.evaluate(() => { const e = document.querySelector('#qa-profile lc-avatar'); window.deepest = 0; const step = () => { window.deepest = Math.max(window.deepest, Number(getComputedStyle(e, '::after').opacity)); requestAnimationFrame(step); }; step(); });
+  await page.hover('#qa-profile');
+  await page.mouse.down();
+  await page.waitForTimeout(20);
+  await page.mouse.up();
+  await calm(page, 300);
+  const deepest = await page.evaluate(() => window.deepest);
+  check(deepest > 0.5, `${label} CA-40 : un appui de 20 ms se voit`, String(deepest));
+  await page.keyboard.press('Escape');
+  await calm(page, 300);
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   const focus = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('#qa-profile')); return { id: document.activeElement.id, visible: document.activeElement.matches(':focus-visible'), outline: `${s.outlineStyle} ${parseFloat(s.outlineWidth)}` }; });

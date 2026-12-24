@@ -39,7 +39,7 @@
   --_raised: var(--lc-sys-relief-raised);
 }
 
-.lc-choice-card__label:active:not(:has(:disabled)) {
+.lc-choice-card__label:is(:active, [data-lc-brief-press]):not(:has(:disabled)) {
   --_press: 1;
   --_press-duration: var(--lc-press-in-duration);
 }
