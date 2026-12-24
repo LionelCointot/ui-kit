@@ -1181,6 +1181,40 @@
    "<expr> t(`${name} : exception`)"
   ]
  },
+ "relief-controls-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-26 ${…} : Espace coche",
+   "CA-26 ${…} : anneau du focus",
+   "CA-26 ${…} : case ${…}, pastille de couleur qui sort",
+   "CA-26 ${…} : case ${…}, signe visible",
+   "CA-26 ${…} : case désactivée à plat",
+   "CA-26 ${…} : case vide, aucun signe",
+   "CA-26 ${…} : case vide, creux au trait fin, 20 px",
+   "CA-26 ${…} : la pastille s'enfonce à l'appui",
+   "CA-26 ${…} : radio, creux rond et pastille",
+   "CA-27 ${…}, ${…} : case du navigateur",
+   "CA-27 ${…}, ${…} : curseur à plat",
+   "CA-28 ${…} : choix d'icône, comme une carte de choix",
+   "CA-28 ${…} : interrupteur",
+   "CA-28 ${…} : ligne de liste modifiable, comme une carte",
+   "CA-28 ${…} : piste du curseur creuse",
+   "CA-28 ${…} : progression",
+   "CA-28 ${…} : progression d'un fichier",
+   "CA-28 ${…} : étape en erreur, trait rouge",
+   "CA-28 ${…} : étapes",
+   "CA-29 ${…} : case en erreur, trait rouge",
+   "CA-29 ${…} : focus et erreur ensemble",
+   "CA-29 ${…} : radio en erreur, puis au focus",
+   "CA-30 ${…} : case du navigateur, rien de dessiné",
+   "CA-30 ${…} : fondu, sans changement d'échelle",
+   "CA-30 ${…} : l'interrupteur garde sa durée et son rebond",
+   "CA-30 ${…} : la pastille monte avec un rebond et repart sans",
+   "CA-30 ${…} : mouvement réduit, aucune transition",
+   "axe ${…} ${…}",
+   "cible et alignement inchangés : ${…}"
+  ]
+ },
  "relief-edges-browser.mjs": {
   "fixes": [],
   "dynamiques": [
