@@ -17,7 +17,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { LC_DEFAULTS, LcIconComponent, LcOption, LcSize, LcTruncateDirective, joinIds, lcAnimationCount, lcAnimationsSettled, lcIndicatorRect, lcPlaceIndicator, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_DEFAULTS, LcIconComponent, LcOption, LcSize, LcTruncateDirective, joinIds, lcAnimationCount, lcAnimationsSettled, lcIndicatorRect, lcPlaceIndicator, lcStretchRelief, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 
 interface SegmentView<T> {
@@ -39,7 +39,7 @@ interface SegmentView<T> {
   selector: 'lc-segmented-control',
   imports: [LcIconComponent, LcTruncateDirective],
   template: `
-    <span class="lc-segmented-control__pill" aria-hidden="true"><span #indicator class="lc-segmented-control__indicator"></span></span>
+    <span class="lc-segmented-control__pill" aria-hidden="true"><span #indicator class="lc-segmented-control__indicator"><span class="lc-segmented-control__stretch"></span></span></span>
     @for (segment of segments(); track $index) {
       <button #segment type="button" role="radio" class="lc-segmented-control__option"
         [attr.aria-checked]="segment.selected" [tabIndex]="segment.tabIndex" [disabled]="segment.disabled"
@@ -166,6 +166,7 @@ export class LcSegmentedControlComponent<T> implements FormValueControl<T | null
         indicator.classList.toggle('lc-segmented-control__indicator--instant', instant);
         const last = rects.at(-1)!;
         lcPlaceIndicator(indicator, 'x', rect.left, rect.left + rect.width, Math.max(last.left + last.width, rect.left + rect.width));
+        lcStretchRelief(indicator);
         if (ink) this.placeInk(ink, indicator, rect.left, this.host.clientWidth - rect.left - rect.width, instant);
       };
       place(tracked !== null || !this.placed);

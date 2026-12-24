@@ -301,6 +301,65 @@ try {
     check(await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(window.segmentEdges().ink === null)))), `[relief-clair] CA-38 ${Object.keys(media)[0]} : aucune encre`);
     await page.context().close();
   }
+  // CA-42 : une seule forme pendant le trajet. Le relief de la pastille du segment et le creux du menu suivent les deux bords : aucune arête au milieu, et chaque bout garde son dessin du repos.
+  const GLIDES = {
+    segment: { story: undefined, axis: 'x', host: 'lc-segmented-control', items: '.lc-segmented-control__option', indicator: '.lc-segmented-control__indicator', pairs: [[0, 1], [0, 2], [2, 0]], times: [40, 90, 140, 200, 300] },
+    menu: { story: ['qa-motion-navigation--nav', 'lc-nav-list a'], axis: 'y', host: 'lc-nav-list', items: 'lc-nav-list a[lcNavItem], lc-nav-list a.lc-nav-item', indicator: '.lc-nav-list__indicator', pairs: [[0, 1], [1, 0]], times: [60, 120, 180, 240, 320] },
+  };
+  for (const [kind, { story, axis, host, items, indicator, pairs, times }] of Object.entries(GLIDES)) for (const [name, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+    const page = await open(name, base, { deviceScaleFactor: 2 }, ...(story ?? []));
+    await page.addStyleTag({ content: `${items.split(', ').map((item) => `${item} > *`).join(', ')}, .lc-segmented-control__ink { visibility: hidden !important } ${indicator.replace('indicator', 'indicator::before')} { ${kind === 'menu' ? 'visibility: hidden !important' : ''} } ${items} { outline-color: transparent !important }` });
+    const go = (index) => page.evaluate(({ items, index }) => document.querySelectorAll(items)[index].click(), { items, index });
+    const profile = async (label) => {
+      const at = await page.evaluate(({ indicator, host, axis }) => {
+        const r = document.querySelector(indicator).getBoundingClientRect(), h = document.querySelector(host).getBoundingClientRect();
+        const v = getComputedStyle(document.querySelector(indicator)).clipPath.match(/inset\(([^)]*?)(?: round.*)?\)/)[1].split(' ').map(parseFloat);
+        return axis === 'x' ? [r.left - h.left, r.right - (v[1] ?? v[0]) - h.left, r.top - h.top, r.height] : [r.top - h.top, r.bottom - (v[2] ?? v[0]) - h.top, r.left - h.left, r.width];
+      }, { indicator, host, axis });
+      const png = await page.locator(host).screenshot();
+      if (shots && label) await writeFile(path.join(shots, `trajet-${kind}-${name}-${label}.png`), png);
+      // Moyenne de chaque rang de pixels le long du trajet, sur deux bandes : le milieu de la forme, et son bord (arête et ombre). Position en demi-pixels.
+      return page.evaluate(async ({ data, axis, at: [start, end, side, breadth] }) => {
+        const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode();
+        const x = new OffscreenCanvas(i.width, i.height).getContext('2d'); x.drawImage(i, 0, 0);
+        const bands = [[side + breadth * 0.35, breadth * 0.3], [side + 1, 3]].map((band) => band.map((v) => Math.round(v * 2))), line = [];
+        const a = Math.max(Math.round(start * 2), 0), b = Math.min(Math.round(end * 2), axis === 'x' ? i.width : i.height);
+        for (let p = a; p < b; p++) {
+          line.push(bands.flatMap(([from, size]) => {
+            const d = (axis === 'x' ? x.getImageData(p, from, 1, size) : x.getImageData(from, p, size, 1)).data;
+            return [0, 1, 2].map((c) => { let sum = 0; for (let k = c; k < d.length; k += 4) sum += d[k]; return sum / size; });
+          }));
+        }
+        return line;
+      }, { data: png.toString('base64'), axis, at });
+    };
+    const apart = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+    let edge = { jump: 0 }, ends = { gap: 0 }, longest = 0, restLength = 0;
+    for (const [from, to] of pairs) {
+      await go(from);
+      await page.mouse.move(1, 1);
+      await calm(page, 700);
+      const rest = await profile();
+      restLength = rest.length;
+      for (const at of times) {
+        await go(from);
+        await calm(page, 700);
+        await page.evaluate(({ items, to, at }) => { document.querySelectorAll(items)[to].click(); return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => { window.held = document.getAnimations(); for (const a of window.held) { a.pause(); a.currentTime = at; } done(); }))); }, { items, to, at });
+        const line = await profile(`${from + 1}-vers-${to + 1}-${String(at).padStart(3, '0')}ms`);
+        longest = Math.max(longest, line.length);
+        const margin = 24; // 12 px : la lumière et l'ombre des bouts
+        for (let p = margin; p < line.length - margin; p++) { const jump = apart(line[p], line[p - 1]); if (jump > edge.jump) edge = { jump: Math.round(jump * 10) / 10, from, to, at, p: p / 2 }; }
+        // Bouts : le milieu seulement ; au bord, l'arrondi tombe entre deux pixels.
+        for (let p = 3; p < margin; p++) for (const [side, a, b] of [['début', line[p], rest[p]], ['fin', line.at(-1 - p), rest.at(-1 - p)]]) { const gap = apart(a.slice(0, 3), b.slice(0, 3)); if (gap > ends.gap) ends = { gap: Math.round(gap * 10) / 10, side, from, to, at, p: p / 2 }; }
+        await page.evaluate(() => { for (const a of window.held) { try { a.finish(); } catch { /* animation sans fin */ } } });
+      }
+    }
+    check(longest > restLength * 1.2, `[${name}] CA-42 ${kind} : la forme s’étire pendant le trajet`, `${restLength / 2} px au repos, ${longest / 2} au plus`);
+    // Sur 255, d'un demi-pixel au suivant : de 5 à 64 avec deux formes emboîtées.
+    check(edge.jump <= 4, `[${name}] CA-42 ${kind} : aucune arête au milieu de la forme étirée`, JSON.stringify(edge));
+    check(ends.gap <= 8, `[${name}] CA-42 ${kind} : chaque bout garde son relief du repos`, JSON.stringify(ends));
+    await page.context().close();
+  }
 } finally { await browser.close(); server.close(); }
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');
 process.exit(failures > 0 ? 1 : 0);
