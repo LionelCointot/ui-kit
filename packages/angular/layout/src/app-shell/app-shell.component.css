@@ -1,6 +1,24 @@
 :host {
   /* Côté de l'en-tête de page : de quoi loger deux boutons d'icône (actions), le retour en prend un. */
   --lc-shell-header-side: calc(var(--lc-sys-control-height-md) * 2);
+
+  /*
+   * Cadre flottant (spec 2026-12-theme-relief-surfaces, § 7) : `shell.gap` détache l'en-tête, le menu, le tiroir et le volet en plaques. À 0 (défaut), rien ne change.
+   * L'écart sert d'interrupteur par des longueurs seulement : `min(x, écart * 9999)` vaut 0 sans écart et x dès qu'il y en a un ; `max(0px, filet - écart)` fait l'inverse.
+   */
+  --_gap: var(--lc-shell-gap, 0px);
+  --_far: calc(var(--_gap) * 9999);
+  /* Internes, écrits par le cadre : écart en haut et en bas (lu par `lc-page`), et marges du contenu de l'en-tête (lues par `lc-shell-search`). */
+  --lc-shell-gap-block: var(--_gap);
+  --lc-shell-header-inset-block: calc(var(--lc-shell-gap-block) + var(--lc-sys-space-2));
+  --lc-shell-header-inset-inline: max(var(--lc-sys-space-4), calc(var(--_gap) + var(--lc-sys-space-2)));
+  --_line: max(0px, calc(var(--lc-sys-border-width-thin) - var(--_gap)));
+  --_plate-radius: min(var(--lc-shell-plate-radius, calc(var(--lc-sys-radius-md) + var(--lc-sys-space-tight))), var(--_far));
+  /* Bord des plaques quand les ombres manquent (contraste élevé, couleurs forcées, impression). */
+  --_plate-outline: 0px;
+  /* Fond sur lequel les plaques flottent : celui du contenu, lu ici, car l'en-tête redéfinit ses rôles de couleur. */
+  --_ground: var(--lc-shell-content-background, var(--lc-sys-color-surface-sunken));
+
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -50,10 +68,45 @@
   align-items: center;
   gap: var(--lc-sys-space-default);
   box-sizing: border-box;
-  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--lc-sys-border-width-thin));
-  padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
-  border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--_line) + 2 * var(--lc-shell-gap-block));
+  padding: var(--lc-shell-header-inset-block) var(--lc-shell-header-inset-inline);
+  border-block-end: var(--_line) solid var(--lc-sys-color-border);
   background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+}
+
+/*
+ * En-tête flottant : l'élément garde toute la largeur et le fond plein de la page (`::before`), donc le contenu qui défile est coupé net sous lui ;
+ * la plaque (`::after`) est dessinée dedans. Sans écart, les deux ont une largeur nulle : rien n'est peint. La barre qui remplace l'en-tête au téléphone fait de même.
+ */
+.lc-shell__header::before,
+.lc-shell__header::after,
+.lc-shell__page-bar--top::before,
+.lc-shell__page-bar--top::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.lc-shell__header::before,
+.lc-shell__page-bar--top::before {
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: min(100%, var(--_far));
+  background: linear-gradient(var(--_ground), var(--_ground)) var(--lc-sys-color-background);
+}
+
+.lc-shell__header::after,
+.lc-shell__page-bar--top::after {
+  inset-block: var(--lc-shell-gap-block);
+  inset-inline-start: var(--_gap);
+  inline-size: min(calc(100% - 2 * var(--_gap)), var(--_far));
+  border-radius: var(--_plate-radius);
+  outline: var(--_plate-outline) solid var(--lc-sys-color-border-strong);
+  outline-offset: calc(-1 * var(--_plate-outline));
+  background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
+  background-image: var(--lc-shell-header-fill-image, var(--lc-sys-material-chrome-layers, none));
+  box-shadow: var(--lc-shell-header-plate-shadow, var(--lc-shell-plate-shadow, none));
 }
 
 .lc-shell__page-bar-host {
@@ -73,14 +126,16 @@
   align-items: center;
   gap: var(--lc-sys-space-default);
   box-sizing: border-box;
-  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--lc-sys-border-width-thin));
+  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--_line));
   padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
-  border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border-block-end: var(--_line) solid var(--lc-sys-color-border);
   background-color: var(--lc-shell-page-bar-background, var(--lc-shell-header-background, var(--lc-sys-color-surface)));
 }
 
-/* En haut du téléphone, la barre remplace l'en-tête : son fond. */
+/* En haut du téléphone, la barre remplace l'en-tête : son fond, sa hauteur et ses marges. */
 .lc-shell__page-bar--top {
+  min-height: calc(var(--lc-sys-control-height-md) + var(--lc-sys-space-4) + var(--_line) + 2 * var(--lc-shell-gap-block));
+  padding: var(--lc-shell-header-inset-block) var(--lc-shell-header-inset-inline);
   background-color: var(--lc-shell-header-background, var(--lc-sys-color-surface));
 }
 
@@ -115,16 +170,26 @@
   display: flex;
   flex: 1;
   min-height: 0;
+  /* Fond du contenu tout autour des plaques, sans écart de largeur nulle. */
+  background: linear-gradient(var(--_ground), var(--_ground)) 0 0 / min(100%, var(--_far)) 100% no-repeat;
 }
 
 .lc-shell__nav {
   flex: none;
   box-sizing: border-box;
+  /* Son ombre passe sur le fond de `<main>`, qui la rognerait. */
+  z-index: 1;
   inline-size: var(--lc-shell-nav-width, calc(var(--lc-sys-space-16) * 4));
+  margin-inline-start: var(--_gap);
+  margin-block-end: var(--lc-shell-gap-block);
   padding: var(--lc-sys-space-tight);
   overflow-y: auto;
-  border-inline-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border-inline-end: var(--_line) solid var(--lc-sys-color-border);
+  border-radius: var(--_plate-radius);
+  outline: var(--_plate-outline) solid var(--lc-sys-color-border-strong);
+  outline-offset: calc(-1 * var(--_plate-outline));
   background-color: var(--lc-shell-nav-background, var(--lc-sys-color-surface));
+  box-shadow: var(--lc-shell-plate-shadow, none);
   transition: inline-size var(--lc-shell-nav-duration, var(--lc-sys-duration-long)) var(--lc-sys-easing-standard);
 }
 
@@ -136,21 +201,39 @@
 .lc-shell__nav--sticky {
   position: sticky;
   inset-block-start: var(--lc-shell-header-height, 0px);
+  /* Avec un écart, même couche que l'en-tête : la lumière de la plaque passe sur sa bande au lieu d'y être coupée. `tan(atan2())` tire un nombre du rapport de deux longueurs ; sans écart, 1 : l'en-tête reste devant. */
+  z-index: calc(1 + (var(--lc-sys-z-sticky) - 1) * min(1, tan(atan2(var(--_gap), var(--lc-sys-border-width-thin)))));
   align-self: flex-start;
-  block-size: calc(100dvh - var(--lc-shell-header-height, 0px));
+  block-size: calc(100dvh - var(--lc-shell-header-height, 0px) - var(--lc-shell-gap-block));
 }
 
+/*
+ * Tiroir : posé sur la grille des deux barres, mais au-dessus de la page, donc une couche et non une plaque : une seule ombre portée, un trait fin tiré de sa surface
+ * (`sys.material.layer.edge-border`, celui des menus et des feuilles), contenu à plat (le relief s'y met à son repli).
+ */
 .lc-shell__nav--drawer {
+  --_plate-outline: min(var(--lc-sys-border-width-thin), var(--_gap));
+  --lc-sys-relief-raised: initial;
+  --lc-sys-relief-pressed: initial;
+  --lc-sys-relief-face: initial;
+  outline-color: var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
+  inset-block: var(--lc-shell-gap-block);
+  inset-inline-start: var(--_gap);
   z-index: var(--lc-sys-z-dialog);
+  inline-size: calc(var(--lc-shell-nav-width, calc(var(--lc-sys-space-16) * 4)) + 2 * var(--_gap));
+  margin: 0;
   max-inline-size: 85vw;
   overscroll-behavior: contain;
   box-shadow: var(--lc-sys-shadow-4);
   visibility: hidden;
-  transform: translateX(-100%);
+  transform: translateX(calc(-100% - 2 * var(--_gap)));
   transition: transform var(--lc-slide-exit-duration, var(--lc-sys-duration-normal)) var(--lc-sys-easing-standard), visibility var(--lc-slide-exit-duration, var(--lc-sys-duration-normal)) linear;
+}
+
+/* De droite à gauche, il est rangé hors du bord droit (`:dir()` sur l'hôte : la compilation le réécrit en `:lang()` sur un élément intérieur). */
+:host(:dir(rtl)) .lc-shell__nav--drawer:not(.lc-shell__nav--open) {
+  transform: translateX(calc(100% + 2 * var(--_gap)));
 }
 
 .lc-shell__nav--drawer.lc-shell__nav--open {
@@ -189,10 +272,21 @@
   flex: none;
   box-sizing: border-box;
   inline-size: var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5));
+  margin-inline-end: var(--_gap);
+  margin-block-end: var(--lc-shell-gap-block);
   padding: var(--lc-sys-space-4);
   overflow-y: auto;
-  border-inline-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border-inline-start: var(--_line) solid var(--lc-sys-color-border);
+  border-radius: var(--_plate-radius);
+  outline: var(--_plate-outline) solid var(--lc-sys-color-border-strong);
+  outline-offset: calc(-1 * var(--_plate-outline));
   background-color: var(--lc-shell-aside-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
+  box-shadow: var(--lc-shell-plate-shadow, none);
+}
+
+/* La bande sous l'en-tête compte dans la marge haute de `lc-page`, sauf quand la barre de page les sépare. */
+.lc-shell__main:has(.lc-shell__page-bar:not(.lc-shell__page-bar--top)) {
+  --lc-shell-gap-block: 0px;
 }
 
 .lc-shell__main:focus {
@@ -207,6 +301,11 @@
 }
 
 @media (max-width: 767.98px) {
+  /* Même écart en haut que sous la barre d'onglets, sans dépasser celui du cadre. */
+  :host {
+    --lc-shell-gap-block: min(var(--_gap), var(--lc-tabbar-offset, var(--lc-sys-space-default)));
+  }
+
   .lc-shell__back {
     display: inline-flex;
     flex: 0 1 auto;
@@ -249,6 +348,8 @@
     position: static;
     pointer-events: auto;
     min-inline-size: var(--lc-sys-space-12);
+    /* Dans une plaque, le texte s'écarte du coin arrondi. */
+    padding-inline-start: min(var(--lc-sys-space-2), var(--_gap));
     opacity: 1;
   }
 
@@ -268,6 +369,8 @@
   .lc-shell__page-bar {
     display: grid;
     grid-template-columns: var(--lc-shell-header-side) minmax(0, 1fr) var(--lc-shell-header-side);
+    /* Dans une plaque, la barre a la hauteur de l'en-tête : pas d'espace entre le titre et la ligne vide du sous-titre. */
+    row-gap: max(0px, calc(var(--lc-sys-space-default) - var(--_far)));
   }
 
   .lc-shell__bar-back {
@@ -319,9 +422,32 @@
   }
 }
 
+/* Sans leurs ombres, les plaques gardent un bord visible ; sans écart, l'épaisseur est nulle. */
+@media (prefers-contrast: more), (forced-colors: active), print {
+  :host {
+    --_plate-outline: min(var(--lc-sys-border-width-thin), var(--_gap));
+  }
+
+  .lc-shell__nav--drawer {
+    outline-color: var(--lc-sys-color-border-strong);
+  }
+}
+
 @media (forced-colors: active) {
   .lc-shell__header,
   .lc-shell__nav {
     border-color: CanvasText;
+  }
+
+  .lc-shell__header::after,
+  .lc-shell__page-bar--top::after {
+    background-image: none;
+  }
+
+  .lc-shell__header::after,
+  .lc-shell__page-bar--top::after,
+  .lc-shell__nav,
+  .lc-shell__aside {
+    outline-color: CanvasText;
   }
 }
