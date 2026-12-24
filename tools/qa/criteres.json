@@ -1234,20 +1234,20 @@
  },
  "relief-fields-browser.mjs": {
   "fixes": [
-   "CA-32 champ de l'en-tête coloré : creux et fond de l'en-tête",
-   "CA-32 piste du contrôle segmenté : creux commun, pas celui des champs"
+   "CA-33 champ de l'en-tête coloré : creux et fond de l'en-tête",
+   "CA-33 piste du contrôle segmenté : creux commun, pas celui des champs"
   ],
   "dynamiques": [
-   "CA-31 ${…} : ${…}, fond et trait du kit, aucun creux",
-   "CA-31 ${…} : creux et fond des champs, sans trait ni fond sous le bord",
-   "CA-31 ${…} : désactivé, creux pâle",
-   "CA-31 ${…} : erreur, anneau puis creux",
-   "CA-31 ${…} : focus, anneau et creux",
-   "CA-31 ${…} : lecture seule, creuse, fond de lecture seule sans trait",
-   "CA-31 ${…} : remplissage automatique, ${…}",
-   "CA-31 ${…} : survol, creux gardé",
-   "CA-31 ${…} : thème clair, sans jeton de champ, inchangé",
-   "CA-31 champ dans ${…} : même creux"
+   "CA-32 ${…} : ${…}, fond et trait du kit, aucun creux",
+   "CA-32 ${…} : creux et fond des champs, sans trait ni fond sous le bord",
+   "CA-32 ${…} : désactivé, creux pâle",
+   "CA-32 ${…} : erreur, anneau puis creux",
+   "CA-32 ${…} : focus, anneau et creux",
+   "CA-32 ${…} : lecture seule, creuse, fond de lecture seule sans trait",
+   "CA-32 ${…} : remplissage automatique, ${…}",
+   "CA-32 ${…} : survol, creux gardé",
+   "CA-32 ${…} : thème clair, sans jeton de champ, inchangé",
+   "CA-32 champ dans ${…} : même creux"
   ]
  },
  "reloading-browser.mjs": {
