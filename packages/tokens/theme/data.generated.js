@@ -444,6 +444,7 @@ export const MOTION_SCHEMA = [
   {"path":"table.line-color","cssVar":"--lc-table-line-color","type":"color"},
   {"path":"table.header-background","cssVar":"--lc-table-header-background","type":"color"},
   {"path":"nav-item.indicator-shadow","cssVar":"--lc-nav-item-indicator-shadow","type":"shadow","noNone":true},
+  {"path":"nav-item.badge-background","cssVar":"--lc-nav-item-badge-background","type":"color"},
   {"path":"nav-item.indicator-bar","cssVar":"--lc-nav-item-indicator-bar","type":"color"},
   {"path":"segmented-control.pill-shadow","cssVar":"--lc-segmented-control-pill-shadow","type":"dropShadow"},
   {"path":"segmented-control.pill-bg","cssVar":"--lc-segmented-control-pill-bg","type":"color"},

@@ -18,6 +18,8 @@
   --_plate-outline: 0px;
   /* Fond sur lequel les plaques flottent : celui du contenu, lu ici, car l'en-tête redéfinit ses rôles de couleur. */
   --_ground: var(--lc-shell-content-background, var(--lc-sys-color-surface-sunken));
+  /* Creux de la page, lu ici : le tiroir met le sien à plat, sauf pour la rubrique choisie. */
+  --_page-pressed: var(--lc-sys-relief-pressed);
 
   display: flex;
   flex-direction: column;
@@ -209,10 +211,12 @@
 
 /*
  * Tiroir : posé sur la grille des deux barres, mais au-dessus de la page, donc une couche et non une plaque : une seule ombre portée, un trait fin tiré de sa surface
- * (`sys.material.layer.edge-border`, celui des menus et des feuilles), contenu à plat (le relief s'y met à son repli).
+ * (`sys.material.layer.edge-border`, celui des menus et des feuilles), contenu à plat (le relief s'y met à son repli),
+ * sauf la rubrique et la sous-rubrique choisies : creusées comme dans la colonne (`--lc-nav-item-pressed`, interne, lue par la navigation).
  */
 .lc-shell__nav--drawer {
   --_plate-outline: min(var(--lc-sys-border-width-thin), var(--_gap));
+  --lc-nav-item-pressed: var(--_page-pressed);
   --lc-sys-relief-raised: initial;
   --lc-sys-relief-pressed: initial;
   --lc-input-shadow: initial;

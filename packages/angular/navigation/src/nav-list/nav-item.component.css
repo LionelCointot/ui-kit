@@ -35,7 +35,7 @@
 :host(.lc-nav-item--active:not(.lc-nav-item--indicated)) {
   background: var(--lc-nav-item-active-background, var(--lc-sys-color-primary-container));
   /* L'enfoncement du relief s'ajoute au trait : il se met à plat avec `sys.relief.*`, le trait reste. */
-  box-shadow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: var(--lc-nav-item-indicator-shadow), var(--lc-nav-item-pressed, var(--lc-sys-relief-pressed, 0 0 transparent));
 }
 
 /* Barre d'accent droite : la même que celle du fond glissant (`nav-list.component.css`), pour une rubrique hors d'une liste. */
@@ -90,7 +90,7 @@
   flex: none;
   padding: 0 var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-full);
-  background: var(--lc-sys-color-secondary-container);
+  background: var(--lc-nav-item-badge-background, var(--lc-sys-color-secondary-container));
   box-shadow: var(--lc-badge-shadow, none);
   color: var(--lc-sys-color-on-secondary-container);
   font-size: var(--lc-sys-font-size-xs);
