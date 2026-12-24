@@ -1,3 +1,6 @@
+import { lcAnimationsSettled } from './animations-settled';
+import { lcAnimationCount } from './element-animations';
+
 /** @internal Réservé aux points d'entrée du kit. */
 export interface LcIndicatorRect {
   readonly left: number;
@@ -46,7 +49,24 @@ export function lcPlaceIndicator(indicator: HTMLElement, axis: 'x' | 'y', start:
   indicator.style.setProperty(position, `${start}px`);
   indicator.style.setProperty(size, `${Math.max(bound - start, 0)}px`);
   const trailing = `${Math.max(bound - end, 0)}px`;
-  // Longueur visible, lue par un composant qui y dessine un relief : accroché au bord de départ, il glisse avec la boîte sans rien animer de plus.
+  // Longueur visible et partie rognée, lues par un composant qui y dessine un relief : son début est accroché à la boîte, sa fin la suit par `translate`.
   indicator.style.setProperty('--_extent', `${Math.max(Math.min(end, bound) - start, 0)}px`);
+  indicator.style.setProperty('--_trailing', trailing);
   indicator.style.clipPath = `inset(${axis === 'x' ? `0 ${trailing} 0 0` : `0 0 ${trailing} 0`} round var(--_indicator-radius, 0px))`;
+}
+
+const glides = new WeakMap<HTMLElement, number>();
+
+/**
+ * Pose `data-stretched` sur un indicateur en mode `clip` tant qu'il glisse, si le thème a un relief : le CSS du composant dessine alors ce relief en trois
+ * morceaux (début, milieu, fin) qui suivent les deux bords. À appeler après `lcPlaceIndicator`. Au repos et dans les autres thèmes, rien ne change.
+ *
+ * @internal Réservé aux points d'entrée du kit.
+ */
+export function lcStretchRelief(indicator: HTMLElement): void {
+  const glide = (glides.get(indicator) ?? 0) + 1;
+  glides.set(indicator, glide);
+  const stretched = getComputedStyle(indicator).getPropertyValue('--lc-sys-relief-layer').trim() !== '' && lcAnimationCount(indicator) > 0;
+  indicator.toggleAttribute('data-stretched', stretched);
+  if (stretched) void lcAnimationsSettled(indicator, ['left', 'width', 'top', 'height', 'clip-path']).then(() => { if (glides.get(indicator) === glide) indicator.removeAttribute('data-stretched'); });
 }
