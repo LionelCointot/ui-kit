@@ -199,7 +199,9 @@
    "Entonnoirs à ${…} px : des colonnes filtrables et triables sont mesurées (témoin)",
    "Entonnoirs à ${…} px : le clic au-dessus et au-dessous de l'icône, jusqu'au bas de l'en-tête, atteint l'entonnoir",
    "Entonnoirs à ${…} px : ni la première ligne ni la cellule voisine ne sont prises",
-   "Entonnoirs à ${…} px : zone de clic de 32 × 44 px"
+   "Entonnoirs à ${…} px : zone de clic de 32 × 44 px",
+   "Pastille de filtre (${…}) : survolée sur sa croix, la croix seule se teinte",
+   "Pastille de filtre (${…}) : survolée sur son texte, une seule teinte, sans coupure devant la croix"
   ]
  },
  "effets-decor-browser.mjs": {
