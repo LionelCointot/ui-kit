@@ -4,6 +4,11 @@
     "press-duration": { "$value": "100ms", "$type": "duration" },
     "spinner-duration": { "$value": "{spinner.duration}", "$type": "duration" }
   },
+  "press": {
+    "in-duration": { "$value": "100ms", "$type": "duration", "$description": "How long the press of a surface takes to show: sinking (relief) or lighting up (glass). Read only under a theme that sets `sys.relief.*` or `sys.material.press.glow`." },
+    "out-duration": { "$value": "250ms", "$type": "duration", "$description": "How long that surface takes to come back after release." },
+    "easing": { "$value": "{sys.easing.out}", "$type": "cubicBezier", "$description": "Fast start: a very short press already shows." }
+  },
   "message-thread": {
     "enter-duration": { "$value": "550ms", "$type": "duration", "$description": "Tuned to the spring of enter-easing." },
     "enter-fade-duration": { "$value": "{sys.duration.normal}", "$type": "duration" },

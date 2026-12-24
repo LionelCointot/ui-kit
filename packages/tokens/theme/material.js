@@ -28,7 +28,7 @@ const MEDIA = '@media (prefers-reduced-transparency: reduce), (prefers-contrast:
 const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 // Relief (spec 2026-12-theme-relief-surfaces) : à plat sous contraste élevé, couleurs forcées et impression. `initial` rend à chaque lecteur son repli.
 const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
-const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove', 'raised-edge', 'pressed-edge', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity'].map((name) => `--lc-sys-relief-${name}`);
+const RELIEF_VARS = ['layer', 'isolation', 'host-shadow', 'chosen-press', 'raised', 'pressed', 'face', 'pressed-tint', 'groove', 'raised-edge', 'pressed-edge', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity'].map((name) => `--lc-sys-relief-${name}`);
 /**
  * Bords par rôle (`relief.raised-edge`, `relief.pressed-edge`) : reportés sur les jetons de bord que le kit déclare toujours, dont le repli ne jouerait jamais dans une feuille
  * de composant. Les autres composants lisent le rôle eux-mêmes. À plat, le rôle vaut `initial` et le trait franc revient.
@@ -53,6 +53,13 @@ const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.funnel-sh
 const FIELD_TOKENS = ['input.shadow', 'input.background'];
 /** Fonds de champ que le kit déclare toujours : à plat, `initial` ne rendrait pas leur défaut. */
 const FIELD_BACKGROUNDS = ['input.background', 'message-composer.background'];
+/**
+ * Couches d'appui (`.lc-press-layers`, `styles/ui-angular.css`) : le relief sorti et le creux sont deux pseudo-éléments dont seule l'opacité s'anime. Sans ces variables
+ * ils n'existent pas (`content: none`) et l'hôte n'est pas isolé. `host-shadow` retire de l'hôte l'ombre que la couche porte ; `chosen-press` garde un bouton choisi creusé.
+ */
+const RELIEF_LAYER = [['--lc-sys-relief-layer', "''"], ['--lc-sys-relief-isolation', 'isolate'], ['--lc-sys-relief-host-shadow', '0 0 transparent'], ['--lc-sys-relief-chosen-press', '1']];
+/** La même couche sur les boutons seuls, pour un thème sans relief qui les éclaire à l'appui. */
+const GLOW_LAYER = [['--lc-sys-material-press-layer', "''"], ['--lc-sys-material-press-isolation', 'isolate']];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -147,8 +154,13 @@ export function materialCss(overrides, background, selector) {
     main.push(...toggles.map((name) => [name, '']));
     flat.push(...[...CONTROL_VARS.map((name) => `--lc-sys-relief-${name}`), ...toggles].map((name) => [name, 'initial']));
   }
+  if (get('material.press.glow') !== undefined) {
+    main.push(...GLOW_LAYER);
+    flat.push(...[...GLOW_LAYER.map(([name]) => name), '--lc-sys-material-press-glow'].map((name) => [name, 'initial']));
+  }
   // Un thème plat qui ne règle que ses petits contrôles garde ses ombres et ses filets.
   if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.') && !tokenPath.startsWith('relief.control-'))) {
+    main.push(...RELIEF_LAYER);
     // Le menu compose cette ombre avec `relief.pressed` : son défaut, `none`, invaliderait la liste et la rubrique choisie ne serait plus creusée.
     if (get('nav-item.indicator-shadow') === undefined) main.push(['--lc-nav-item-indicator-shadow', '0 0 transparent']);
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));

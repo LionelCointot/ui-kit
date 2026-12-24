@@ -173,6 +173,7 @@ export const THEME_SCHEMA = [
   {"path":"material.layer.fill-image","cssVar":"--lc-sys-material-layer-fill-image","type":"gradient","group":"material","label":"Material layer fill image","emitWhenSet":true},
   {"path":"material.layer.edge","cssVar":"--lc-sys-material-layer-edge","type":"color","group":"material","label":"Material layer edge","emitWhenSet":true},
   {"path":"material.layer.edge-border","cssVar":"--lc-sys-material-layer-edge-border","type":"color","group":"material","label":"Material layer edge border","emitWhenSet":true},
+  {"path":"material.press.glow","cssVar":"--lc-sys-material-press-glow","type":"shadow","group":"material","label":"Material press glow","emitWhenSet":true,"noNone":true},
   {"path":"material.action.fill-image","cssVar":"--lc-sys-material-action-fill-image","type":"gradient","group":"material","label":"Material action fill image","emitWhenSet":true},
   {"path":"decor.background-image","cssVar":"--lc-sys-decor-background-image","type":"gradient","group":"material","label":"Decor background image","emitWhenSet":true}
 ];
@@ -234,6 +235,9 @@ export const MOTION_SCHEMA = [
   {"path":"button.press-scale","cssVar":"--lc-button-press-scale","type":"number"},
   {"path":"button.press-duration","cssVar":"--lc-button-press-duration","type":"duration"},
   {"path":"button.spinner-duration","cssVar":"--lc-button-spinner-duration","type":"duration"},
+  {"path":"press.in-duration","cssVar":"--lc-press-in-duration","type":"duration"},
+  {"path":"press.out-duration","cssVar":"--lc-press-out-duration","type":"duration"},
+  {"path":"press.easing","cssVar":"--lc-press-easing","type":"cubicBezier"},
   {"path":"message-thread.enter-duration","cssVar":"--lc-message-thread-enter-duration","type":"duration"},
   {"path":"message-thread.enter-fade-duration","cssVar":"--lc-message-thread-enter-fade-duration","type":"duration"},
   {"path":"message-thread.enter-stagger","cssVar":"--lc-message-thread-enter-stagger","type":"duration"},

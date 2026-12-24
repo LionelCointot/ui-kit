@@ -42,6 +42,12 @@
           "$value": "rgba(255, 255, 255, 0.8)",
           "$type": "color"
         }
+      },
+      "press": {
+        "glow": {
+          "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.7)",
+          "$type": "shadow"
+        }
       }
     },
     "decor": {
@@ -89,6 +95,20 @@
     "enter-scale": {
       "$value": "1",
       "$type": "number"
+    }
+  },
+  "press": {
+    "in-duration": {
+      "$value": "100ms",
+      "$type": "duration"
+    },
+    "out-duration": {
+      "$value": "220ms",
+      "$type": "duration"
+    },
+    "easing": {
+      "$value": "cubic-bezier(0.2, 0, 0, 1)",
+      "$type": "cubicBezier"
     }
   }
 }
