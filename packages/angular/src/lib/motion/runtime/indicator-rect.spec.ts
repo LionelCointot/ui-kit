@@ -25,6 +25,7 @@ describe('lcPlaceIndicator', () => {
     expect(indicator.style.left).toBe('100px');
     expect(indicator.style.width).toBe('200px');
     expect(indicator.style.clipPath).toContain('inset(0 140px 0 0');
+    expect(indicator.style.getPropertyValue('--_extent')).toBe('60px');
     expect(indicator.style.getPropertyValue('--_trailing')).toBe('140px');
   });
   it('axe y : top, height et rognage du bas', () => {
@@ -49,6 +50,7 @@ describe('lcPlaceIndicator', () => {
     place(indicator, 250, 400, 300);
     expect(indicator.style.width).toBe('50px');
     expect(indicator.style.clipPath).toContain('inset(0 0px 0 0');
+    expect(indicator.style.getPropertyValue('--_extent')).toBe('50px');
   });
   it('mode edges : left et right sont les deux bords, sans width ni clip-path, et le sens reste suivi', () => {
     const indicator = document.createElement('span');

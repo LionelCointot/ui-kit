@@ -90,7 +90,8 @@
  * Fond actif à deux bords : la boîte va du bord haut du fond au bas de la liste (`top` et `height` posés par le composant), le bord bas est rogné par
  * `clip-path`. Le bord avant (vers le bas) prend la durée « avant », l'autre la durée « arrière » décalée ; `data-direction` dit le sens, `forward` par défaut.
  * La boîte est plus haute que la zone visible : l'ombre intérieure et la barre d'accent sont dessinées dans `::after` et `::before`, posés sur la zone visible
- * (`--_trailing`, la partie rognée, écrite par `lcPlaceIndicator`), et leur bord bas bouge comme le rognage. Une ombre portée est rognée avec la boîte.
+ * (`--_extent`, sa hauteur, écrite par `lcPlaceIndicator`). Accrochés au bord haut, ils glissent avec lui, sans transition à eux : pendant le trajet, la partie
+ * étirée du fond est plate. Une ombre portée est rognée avec la boîte.
  */
 .lc-nav-list__indicator {
   --_front: var(--lc-nav-item-indicator-front-duration) var(--lc-nav-item-indicator-front-easing);
@@ -109,20 +110,20 @@
 .lc-nav-list__indicator::after {
   content: '';
   position: absolute;
-  top: 0;
-  bottom: var(--_trailing, 0);
 }
 
 /* Barre d'accent droite (`nav-item.indicator-bar`), centrée sur la hauteur de la rubrique ; même dessin dans `nav-item.component.css`. */
 .lc-nav-list__indicator::before {
+  top: calc((var(--_extent, 100%) - var(--lc-sys-icon-size-md)) / 2);
   inset-inline-start: var(--lc-sys-space-1);
   inline-size: calc(var(--lc-sys-border-width-thin) + var(--lc-sys-border-width-thick));
   block-size: var(--lc-sys-icon-size-md);
-  margin-block: auto;
   background: var(--lc-nav-item-indicator-bar, transparent);
 }
 
 .lc-nav-list__indicator::after {
+  top: 0;
+  block-size: var(--_extent, 100%);
   inset-inline: 0;
   border-radius: var(--_indicator-radius);
   box-shadow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
@@ -140,11 +141,6 @@
     clip-path var(--_front);
 }
 
-:host(.lc-nav-list--ready) .lc-nav-list__indicator::before,
-:host(.lc-nav-list--ready) .lc-nav-list__indicator::after {
-  transition: bottom var(--_front);
-}
-
 :host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction='backward'] {
   transition:
     top var(--_front),
@@ -152,29 +148,16 @@
     clip-path var(--_back);
 }
 
-:host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction='backward']::before,
-:host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction='backward']::after {
-  transition: bottom var(--_back);
-}
-
 /* Remesure non liée à une sélection, ou réapparition : le fond se pose sans glisser. */
 :host(.lc-nav-list--ready) .lc-nav-list__indicator--instant,
-:host(.lc-nav-list--ready) .lc-nav-list__indicator--instant[data-direction='backward'],
-:host(.lc-nav-list--ready) .lc-nav-list__indicator--instant[data-direction]::before,
-:host(.lc-nav-list--ready) .lc-nav-list__indicator--instant[data-direction]::after,
-:host(.lc-nav-list--ready) .lc-nav-list__indicator--instant::before,
-:host(.lc-nav-list--ready) .lc-nav-list__indicator--instant::after {
+:host(.lc-nav-list--ready) .lc-nav-list__indicator--instant[data-direction='backward'] {
   transition: none;
 }
 
 /* Mouvement réduit : le fond saute (aucune transition, donc aucun objet animation, pas même de 0,01 ms). */
 @media (prefers-reduced-motion: reduce) {
   :host(.lc-nav-list--ready) .lc-nav-list__indicator,
-  :host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction='backward'],
-  :host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction]::before,
-  :host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction]::after,
-  :host(.lc-nav-list--ready) .lc-nav-list__indicator::before,
-  :host(.lc-nav-list--ready) .lc-nav-list__indicator::after {
+  :host(.lc-nav-list--ready) .lc-nav-list__indicator[data-direction='backward'] {
     transition: none;
   }
 }
