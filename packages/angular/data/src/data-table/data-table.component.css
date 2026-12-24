@@ -306,6 +306,7 @@ lc-data-table {
  * en bas : tous les entonnoirs sont sur la même ligne horizontale. Un espacement net (`space-tight`) précède l'entonnoir.
  */
 .lc-data-table__table th {
+  isolation: isolate;
   background: var(--lc-table-header-background, var(--lc-sys-color-surface-sunken));
   color: var(--lc-table-header-color, var(--lc-sys-color-on-surface-muted));
   font-size: var(--lc-sys-font-size-sm);
@@ -324,7 +325,10 @@ lc-data-table {
   color: var(--lc-sys-color-on-surface);
 }
 
+/* Devant la zone de clic de l'entonnoir, qui déborde sur la ligne du dessus ; `isolation` de `th` garde cet ordre dans la cellule. */
 .lc-data-table__th-head--sortable {
+  position: relative;
+  z-index: 1;
   cursor: pointer;
 }
 
@@ -380,12 +384,12 @@ lc-data-table {
   box-shadow: var(--lc-sys-relief-pressed, none);
 }
 
-/* Zone de clic de 44 px de haut pour une icône de 24 px. */
+/* Zone de clic de 44 px de haut pour une icône de 24 px. Passent devant : la première ligne de données (2 px) et un libellé triable passé à la ligne. */
 .lc-data-table__funnel::before {
   content: '';
   position: absolute;
   --_hit-size: var(--lc-button-hit-size, 44px); /* zone de frappe : une taille, pas un écart */
-  inset: calc((var(--_hit-size) -var(--lc-sys-space-6)) / -2) calc(var(--lc-sys-space-1) * -1);
+  inset: calc((var(--_hit-size) - var(--lc-sys-space-6)) / -2) calc(var(--lc-sys-space-1) * -1);
 }
 
 @media (hover: hover) {
