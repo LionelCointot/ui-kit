@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { checkContrast, contrastRatio, fromDtcg, renderThemeCss, resolveTheme, validateTheme } from './index.js';
+import { fillSolid } from './material.js';
 
 const theme = (overrides) => ({ name: 'essai', extends: 'default', overrides });
 const valid = (overrides) => validateTheme(theme(overrides)).valid;
@@ -78,6 +79,17 @@ test('thèmes d\'exemple : pas de relief dans un relief, ombre sans contour, ent
     assert.equal(overrides['data-table.funnel-shadow'], 'none', file);
     assert.equal(overrides['table.line-color'], overrides['color.surface-raised'], `${file} : contour du tableau`);
     assert.equal(overrides['data-table.card-background'], overrides['color.surface-raised'], file);
+  }
+});
+
+test('thème sombre d\'exemple : une arête claire en haut à gauche détache cartes et tableaux du fond', async () => {
+  const { overrides } = await example('relief-sombre', 'dark');
+  for (const path of ['shadow.1', 'shadow.2', 'table.shadow', 'data-table.card-shadow']) {
+    // Décalage vers le haut et la gauche, sans flou : la lumière du thème, et 1 px net.
+    const edge = /^-1px -1px 0 (rgba\([^)]+\)),/.exec(overrides[path]);
+    assert.ok(edge, path);
+    const ratio = contrastRatio(fillSolid(edge[1], overrides['color.background']), overrides['color.background']);
+    assert.ok(ratio >= 1.4, `${path} : arête à ${ratio.toFixed(2)} du fond`);
   }
 });
 

@@ -70,11 +70,11 @@
     },
     "shadow": {
       "1": {
-        "$value": "8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
+        "$value": "-1px -1px 0 rgba(255, 255, 255, 0.14), 8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
         "$type": "shadow"
       },
       "2": {
-        "$value": "11px 12px 26px rgba(0, 0, 0, 0.5), -8px -8px 18px rgba(255, 255, 255, 0.05)",
+        "$value": "-1px -1px 0 rgba(255, 255, 255, 0.14), 11px 12px 26px rgba(0, 0, 0, 0.5), -8px -8px 18px rgba(255, 255, 255, 0.05)",
         "$type": "shadow"
       }
     },
@@ -145,7 +145,7 @@
       "$type": "dimension"
     },
     "shadow": {
-      "$value": "8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
+      "$value": "-1px -1px 0 rgba(255, 255, 255, 0.14), 8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
       "$type": "shadow"
     },
     "header-background": {
@@ -201,7 +201,7 @@
       "$type": "shadow"
     },
     "card-shadow": {
-      "$value": "8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
+      "$value": "-1px -1px 0 rgba(255, 255, 255, 0.14), 8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
       "$type": "shadow"
     },
     "card-gap": {
