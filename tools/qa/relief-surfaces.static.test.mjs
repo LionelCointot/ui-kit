@@ -54,6 +54,15 @@ test('le sillon de ligne n’entre pas dans les cartes de `lc-table`, qui suiven
   assert.match(rule(cards, ':host(.lc-table--cards) .lc-table__row > td', cards.indexOf('@container lc-table (width < 50rem)')), /box-shadow: none/);
 });
 
+test('sans thème en relief, une ligne de tableau n’a aucune ombre : le sillon se lit sans repli', () => {
+  const groove = 'inset 0 var(--lc-sys-border-width-thin) 0 var(--lc-sys-relief-groove);';
+  const table = css('data/src/table/table.component.css');
+  assert.ok(rule(table, 'tbody td {', table.indexOf('@media (min-width: 768px) { tbody td')).includes(`box-shadow: ${groove}`), 'lc-table');
+  assert.equal(DATA_TABLE.match(/0 var\(--lc-sys-border-width-thin\) 0 var\(--lc-sys-relief-groove\);/g).length, 2, 'lc-data-table : cellules et sections du panneau');
+  // Avec la bande de sélection, le repli reste : sans lui, la bande tomberait avec le sillon.
+  assert.equal(table.match(/var\(--lc-sys-color-primary\), inset 0 var\(--lc-sys-border-width-thin\) 0 var\(--lc-sys-relief-groove, transparent\)/g).length, 2);
+});
+
 test('la teinte d’appui l’emporte sur le survol `lc-lift` (deux classes sur l’hôte)', () => {
   for (const selector of ['.lc-card.lc-card--linked:has(.lc-card-link:active)', 'lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active)']) {
     assert.match(rule(GLOBAL, selector), /--lc-sys-relief-pressed-tint/);

@@ -26,7 +26,7 @@ Un jeton absent ne change rien : les jetons nouveaux sont `emitWhenSet`, et chaq
 | `sys.relief.pressed` | shadow | surface enfoncée (champs, pistes, appui, choisi) | idem, ou l'ombre de repos (cartes) |
 | `sys.relief.face` | gradient | face bombée d'un bouton non plein | `none` |
 | `sys.relief.pressed-tint` | gradient | teinte uniforme pendant l'appui d'une carte ou d'une ligne | image actuelle (`material.content.layers` ou `none`) |
-| `sys.relief.groove` | color | lèvre claire du sillon, sous un filet de ligne (`inset 0 1px 0`) | `transparent` |
+| `sys.relief.groove` | color | lèvre claire du sillon, sous un filet de ligne (`inset 0 1px 0`) | aucun : déclaration invalide, donc aucune ombre ; `transparent` dans une liste (bande de sélection) |
 
 La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres elle invaliderait toute la déclaration (`groove` est une couleur).
 
