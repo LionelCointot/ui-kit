@@ -138,14 +138,31 @@
   transition:
     left var(--_back),
     width var(--_back),
-    clip-path var(--_front);
+    clip-path var(--_front),
+    right var(--_front);
 }
 
 .lc-segmented-control__indicator[data-direction='backward'] {
   transition:
     left var(--_front),
     width var(--_front),
-    clip-path var(--_back);
+    clip-path var(--_back),
+    right var(--_back);
+}
+
+/*
+ * Relief du segment choisi (`sys.relief.solid-*`), sur la seule zone visible : la boîte de la pastille va jusqu'au dernier segment. `right` suit la partie
+ * rognée au même rythme (la transition est celle de la pastille, `none` comprise). L'ombre extérieure est rognée : `pill-shadow` la remplace.
+ */
+.lc-segmented-control__indicator::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  right: var(--_trailing, 0px);
+  border-radius: inherit;
+  background-image: var(--lc-sys-relief-solid-face, none);
+  box-shadow: var(--lc-sys-relief-solid-raised, none);
+  transition: inherit;
 }
 
 /* Premier placement, remesure et suivi du doigt : pas de glissement. */
