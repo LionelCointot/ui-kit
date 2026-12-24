@@ -47,9 +47,8 @@ describe('LcShellSearchComponent', () => {
     expect(document.activeElement).toBe(input());
   });
 
-  it('le champ reçoit le focus pendant l\'appui lui-même, sans attendre une image (Safari iOS n\'ouvre le clavier qu\'à cette condition), puis rend la main à la feuille de style', async () => {
+  it('le champ reçoit le focus pendant l\'appui lui-même, sans attendre une image (Safari iOS n\'ouvre le clavier qu\'à cette condition) ; fermé, il dépend de nouveau de son conteneur', async () => {
     // Replié, comme sous 768 px : le champ est masqué par `visibility`, donc non focalisable tel quel.
-    const field = el.querySelector<HTMLElement>('.lc-shell-search__field')!;
     const style = document.createElement('style');
     style.className = 'qa-phone';
     style.textContent = 'lc-shell-search:not(.lc-shell-search--open) .lc-shell-search__field { visibility: hidden; transition: visibility 200ms linear; }';
@@ -58,8 +57,10 @@ describe('LcShellSearchComponent', () => {
     expect(document.activeElement).toBe(input());
     await frame();
     expect(document.activeElement).toBe(input());
-    expect(field.style.visibility).toBe('');
-    expect(field.style.transition).toBe('');
+    cancel()!.click();
+    await frame();
+    expect(input().style.visibility).toBe('');
+    expect(input().style.transition).toBe('');
   });
 
   it('ouverte, la loupe quitte le clavier et l\'arbre d\'accessibilité (un thème sans plaque la garde visible, c\'est le fond du champ)', async () => {

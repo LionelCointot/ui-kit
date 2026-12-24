@@ -170,3 +170,4 @@ Chaque ligne : le manque, la preuve (fichier et ligne de la maquette Syndeo, dat
 ### Non vérifié
 - Textes longs : WebKit et Safari (WebKit absent du conteneur), VoiceOver, vrai téléphone, thèmes verre et sombre.
 - Relief : étiquettes creusées, avatar de l'en-tête, appui bref et pastille en trois morceaux pendant le trajet : WebKit, Safari et Firefox, vrai téléphone (attente avant `:active` au doigt, fluidité du trajet), droite à gauche.
+- En-tête sans plaque et recherche au téléphone : WebKit et Safari, ouverture réelle du clavier sur iPhone (le focus est donné pendant l'appui, condition vérifiée sous Chromium seulement), Firefox, vrai téléphone.

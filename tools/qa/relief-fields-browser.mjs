@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { engine, launch } from './launch.mjs';
+import { withColouredHeader } from './coloured-header.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
 
@@ -13,9 +14,9 @@ const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, '
 const browser = await launch();
 let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
-const load = (name, base) => {
+const load = (name, base, coloured = false) => {
   const source = JSON.parse(readFileSync(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8'));
-  return { name, base, css: renderThemeCss({ ...fromDtcg(source, { name, extends: base }), name, extends: base }) };
+  return { name, base, css: renderThemeCss({ ...fromDtcg(coloured ? withColouredHeader(source, base === 'dark' ? 'sombre' : 'clair') : source, { name, extends: base }), name, extends: base }) };
 };
 const DARK = load('relief-sombre', 'dark'), LIGHT = load('relief-clair', 'default');
 
@@ -140,7 +141,7 @@ for (const [name, story, scope, action] of CONTAINERS) {
   const now = await look('.qa-field');
   check(now.shadow === await value('boxShadow', 'var(--lc-input-shadow)') && now.fill === await value('backgroundColor', 'var(--lc-input-background)'), `CA-32 champ dans ${name} : même creux`, j(now));
 }
-await open('layout-app-shell--playground', DARK);
+await open('layout-app-shell--playground', load('relief-sombre', 'dark', true));
 await addInput('.lc-shell__header');
 const header = await look('.qa-field');
 check(header.shadow === await value('boxShadow', 'var(--lc-shell-header-relief-pressed)') && header.fill === await value('backgroundColor', 'var(--lc-input-background)', '.lc-shell__header') && header.fill !== await value('backgroundColor', 'var(--lc-input-background)'), 'CA-33 champ de l\'en-tête coloré : creux et fond de l\'en-tête', j(header));

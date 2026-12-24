@@ -338,6 +338,13 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-40 : sous relief, l'avatar d'un bouton ou d'un lien de l'en-tête sort et s'enfonce comme les boutons voisins (100 et 250 ms), avec sa couleur, une photo, au téléphone et avec un en-tête sans couleur ; l'anneau de focus passe devant son ombre.
 - [x] CA-41 : un avatar sur lequel on n'appuie pas, ou dont le bouton est désactivé, reste plat ; les autres thèmes ne changent pas.
 - [x] CA-42 : sous relief, la pastille du segment et le fond actif du menu gardent une seule forme pendant le trajet : aucune arête au milieu, chaque bout avec son relief du repos ; courbes, durées et rendu au repos inchangés.
+- [x] CA-44 : `shell.header-fade` au-dessus de 0 est le seul interrupteur de l'en-tête sans plaque ; absent ou à 0, aucun thème ne change.
+- [x] CA-45 : ni plaque, ni ombre, ni fond d'en-tête ; le contenu s'efface dans un voile du fond de page. Les boutons plats sont des pastilles sorties, enfoncées à l'appui, avec un bord visible en contraste élevé, couleurs forcées et impression.
+- [x] CA-46 : sous 768 px, la loupe de 44 px s'élargit jusqu'au début de la barre et se creuse ; l'avatar reste, les autres éléments s'effacent, une croix nommée « Annuler » ferme, vide et rend le focus. De droite à gauche aussi. Texte et texte grisé à 4,5:1 au moins.
+- [x] CA-47 : dans tous les thèmes, le champ reçoit le focus pendant l'appui sur la loupe, mouvement réduit compris ; refermé, il est hors du clavier.
+- [x] CA-48 : dès 768 px, le champ est toujours ouvert, creusé, en pastille.
+- [x] CA-49 : au téléphone, page défilée, le titre vient au début, la loupe et l'avatar ne bougent pas, et la recherche s'ouvre par-dessus le titre.
+- [x] CA-50 : la barre haute de page suit la même règle, titre au centre.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
@@ -348,6 +355,8 @@ CA-26 à CA-31 : `tools/qa/relief-controls-browser.mjs`, sous Chromium.
 CA-32 et CA-33 : `tools/qa/relief-fields-browser.mjs`, sous Chromium.
 
 CA-39 à CA-41 : `tools/qa/relief-badges-browser.mjs` (stories `QA/Badges relief` et cadre flottant), sous Chromium, et `theme/relief-surfaces.test.mjs`.
+
+CA-44 : `theme/relief-surfaces.test.mjs`. CA-45 à CA-50 : `tools/qa/shell-search-browser.mjs`, sous Chromium. Les suites qui contrôlent un en-tête coloré en posent un (`tools/qa/coloured-header.mjs`) : les thèmes d'exemple n'en ont plus.
 
 CA-34 à CA-38 et CA-42 : `tools/qa/press-browser.mjs` (story `QA/Press`), sous Chromium, et `theme/press.test.mjs`. Avec un dossier en argument, il enregistre les étapes.
 
@@ -502,3 +511,27 @@ Demande : « Ouai la A et aussi en haut a droite le bade de profile, il faut aus
 - **Avatar** : dans l'en-tête ou la barre haute de page, un `lc-avatar` placé dans un bouton actif ou un lien porte les deux couches du § 15, avec `shell.header-relief-raised`, `-pressed` et `-face`. L'application n'a rien à changer. Sa boîte ne rogne plus son contenu (`--lc-sys-relief-layer-overflow`), pour laisser passer l'ombre ; la photo garde son arrondi.
 - Contraste mesuré du texte, sous Chromium, au pire des 47 cas : 5,08 en clair (« Urgente », petite ; 5,54 à plat) et 5,12 en sombre (pleine, ton `highlight`).
 - Non vérifié : WebKit, Firefox, téléphone réel.
+
+## 17. En-tête sans plaque
+
+Demande : « En fait, je me damnde s'il faudrait un comme safary , il n'y a pas ee bandeau, une icone loupe qui lorsque que l'in clique dessus il y a une animation pour mintrer l'input », puis « Loupe sur téléphone, champ toujours ouvert sur ordinateur ». Thème Relief seulement ; il remplace la plaque bleue du § 7.
+
+| Jeton | Clair | Sombre |
+|---|---|---|
+| `shell.header-fade` (nouveau, l'interrupteur) | `16px` | `16px` |
+| `shell.header-accent`, `shell.header-on-accent` (avatar) | `#34506a`, `#ffffff` | `#9db9d4`, `#10202e` |
+
+Retirés des deux thèmes : `shell.header-background`, `-color`, `-plate-shadow`, `-fill-image`, `-relief-*`, `-field-*`. Un thème qui hérite d'un en-tête coloré doit redéclarer ces couleurs : les retirer fait revenir celles dont il hérite.
+
+- **Interrupteur** : `lc-tokens` déclare `--lc-shell-header-floating`, vide, dès que `header-fade` dépasse 0 (même procédé qu'au § 14). Le cadre en tire ses variables `--_float-*`, invalides dans les autres thèmes, où chaque règle retombe sur sa valeur d'avant.
+- **Voile** : le fond du contenu, plein jusqu'au bas des boutons, puis éteint par un dégradé qui dépasse l'en-tête de `header-fade`. Pas de `mask` : il couperait le flou d'un thème verre.
+- **Recherche** : la loupe est la forme elle-même. Sa largeur s'anime (`shell-search.open-duration`, 420 ms, et `open-easing`, dépassement de 2 % environ), ses couches d'appui (§ 15) la font passer de sortie à creusée, et le champ transparent grandit au même pas. Animer une largeur est un écart assumé à la règle « `transform` et `opacity` » : une seule forme, sans voisin à repousser, et un rognage couperait son ombre.
+- **Clavier d'iOS** : le focus était donné une image après l'appui, sur un champ encore en `visibility: hidden`. Safari n'ouvre le clavier que pendant l'événement. Corrigé pour tous les thèmes.
+- **Titre au défilement** : le contenu de l'en-tête n'est plus rendu `inert`, `display: none` suffisait ; sans plaque, la recherche et l'avatar restent.
+
+### Écarts et limites
+
+- Un bouton de l'application qui porte `flex-grow` dans l'en-tête partage la largeur avec la recherche au téléphone : lui donner `flex: 0 1 auto`.
+- La distance d'ouverture est mesurée à l'appui : une rotation pendant que la recherche est ouverte ne la recalcule pas.
+- `shell.header-color` avec `header-fade` n'est pas refusé par `lc-tokens check` : son texte n'aurait plus son fond.
+- Non vérifié : WebKit, ouverture réelle du clavier sur iPhone, Firefox, téléphone réel.

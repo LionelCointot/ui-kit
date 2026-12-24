@@ -118,14 +118,12 @@
 /* Sans plaque, le même fond devient un voile : plein jusqu'au bas des boutons, il s'éteint au-delà de l'en-tête (`shell.header-fade`), sans ligne nette. */
 .lc-shell__header::before,
 .lc-shell__page-bar--top::before {
-  --_fade: linear-gradient(var(--lc-sys-color-on-surface) calc(100% - var(--lc-shell-header-fade) - var(--lc-shell-header-inset-block)), transparent);
-  --_veil: var(--lc-shell-header-floating) var(--_fade);
+  --_veil: var(--lc-shell-header-floating) linear-gradient(var(--_ground) calc(100% - var(--lc-shell-header-fade) - var(--lc-shell-header-inset-block)), transparent);
   --_full: var(--lc-shell-header-floating) 100%;
   inset-block: 0 calc(-1 * var(--lc-shell-header-fade, 0px));
   inset-inline-start: 0;
   inline-size: var(--_full, min(100%, var(--_far)));
-  background: linear-gradient(var(--_ground), var(--_ground)) var(--lc-sys-color-background);
-  mask-image: var(--_veil, none);
+  background: var(--_veil, linear-gradient(var(--_ground), var(--_ground)) var(--lc-sys-color-background));
 }
 
 .lc-shell__header::after,

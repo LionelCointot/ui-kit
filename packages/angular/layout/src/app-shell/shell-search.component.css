@@ -116,7 +116,7 @@
 
   .lc-shell-search__cross {
     display: var(--_float-flex, none);
-    scale: 0.6;
+    scale: var(--lc-shell-search-cross-scale);
     transition: scale var(--lc-sys-duration-normal) var(--lc-sys-easing-out);
   }
 

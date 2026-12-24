@@ -243,10 +243,10 @@ test('rubrique choisie : un thème en relief sans ombre propre reçoit une ombre
   assert.doesNotMatch(renderThemeCss(theme({ 'color.primary': '#34506a' })), /indicator-shadow/);
 });
 
-test('cadre flottant : dans les thèmes d\'exemple, l\'onglet et la rubrique choisis, le champ de l\'en-tête et la barre d\'accent restent lisibles sans ombre', async () => {
+test('cadre flottant : dans les thèmes d\'exemple, l\'onglet et la rubrique choisis, la barre d\'accent et l\'avatar de l\'en-tête restent lisibles sans ombre', async () => {
   for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
     const { overrides } = await example(file, base);
-    for (const [front, back, min] of [['tabbar.active-color', 'tabbar.active-background', 4.5], ['nav-item.indicator-bar', 'tabbar.active-background', 3], ['shell.header-color', 'shell.header-field-background', 4.5]]) {
+    for (const [front, back, min] of [['tabbar.active-color', 'tabbar.active-background', 4.5], ['nav-item.indicator-bar', 'tabbar.active-background', 3], ['shell.header-on-accent', 'shell.header-accent', 4.5]]) {
       const ratio = contrastRatio(overrides[front], overrides[back]);
       assert.ok(ratio >= min, `${file} : ${front} sur ${back} = ${ratio.toFixed(2)}`);
     }
@@ -295,4 +295,20 @@ test('CA-39 : les thèmes d’exemple creusent un peu les étiquettes ; le thèm
   assert.equal(await read('relief-clair'), 'inset 1px 1px 3px rgba(60, 50, 24, 0.34), inset -1px -1px 2px rgba(255, 255, 255, 0.75)');
   assert.equal(await read('relief-sombre'), 'inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 2px rgba(255, 255, 255, 0.1)');
   for (const file of ['verre-clair', 'verre-sombre']) assert.equal(await read(file), undefined);
+});
+
+test('CA-44 : `shell.header-fade` au-dessus de 0 déclare l\'interrupteur vide de l\'en-tête sans plaque, qui reste à plat ; à 0 ou absent, rien', () => {
+  const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shell.header-fade': '16px' }));
+  assert.match(css, /--lc-shell-header-fade: 16px;/);
+  assert.match(css, /--lc-shell-header-floating: ;/);
+  assert.doesNotMatch(css, /--lc-shell-header-floating: initial/);
+  for (const overrides of [{ 'relief.raised': SHADOW }, { 'relief.raised': SHADOW, 'shell.header-fade': '0px' }]) assert.doesNotMatch(renderThemeCss(theme(overrides)), /header-floating/);
+});
+
+test('CA-44 : les thèmes Relief d\'exemple n\'ont ni plaque ni couleur d\'en-tête, et leur avatar prend la couleur primaire', async () => {
+  for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+    const { overrides } = await example(file, base);
+    assert.deepEqual(Object.keys(overrides).filter((path) => path.startsWith('shell.header-')), ['shell.header-fade', 'shell.header-accent', 'shell.header-on-accent'], file);
+    assert.equal(overrides['shell.header-accent'], overrides['color.primary'], file);
+  }
 });

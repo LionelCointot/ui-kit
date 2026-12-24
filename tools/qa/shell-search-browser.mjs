@@ -1,11 +1,13 @@
 // `lc-shell-search` (docs/specs/2026-12-effets-et-decor.md, T12) sur le rendu réel, sous 768 px : l'appui sur la loupe ouvre le champ, le reste de la barre s'efface,
 // Annuler et Échap ferment, vident le champ et rendent le focus à la loupe ; sur grand écran la loupe et Annuler n'existent pas.
 //   node tools/qa/shell-search-browser.mjs     Storybook statique (STORYBOOK_DIR ou dist/storybook) ; BASE=http://… pour un Storybook déjà lancé
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
 import { calm } from './wait.mjs';
+import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
@@ -86,6 +88,94 @@ for (const closer of ['Annuler', 'Échap']) {
   const { context, page } = await open(1280);
   check(await shown(page, '.lc-shell-search__field') && !(await shown(page, '.lc-shell-search__toggle')) && !(await shown(page, '.lc-shell-search__cancel')), 'ordinateur : le champ est dans la barre, sans loupe ni Annuler');
   await context.close();
+}
+
+// Le champ reçoit le focus pendant l'événement `click` lui-même, thème par défaut compris : Safari iOS n'ouvre le clavier qu'à cette condition (ici : la condition, pas le clavier).
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const { context, page } = await open(390);
+  await page.emulateMedia({ reducedMotion });
+  await page.evaluate(() => addEventListener('click', () => { window.focused = document.activeElement?.tagName; }));
+  await page.tap('.lc-shell-search__toggle');
+  check((await page.evaluate(() => window.focused)) === 'INPUT', `CA-47 focus dans l'appui (${reducedMotion})`, await active(page));
+  await settle(page);
+  await page.tap('.lc-shell-search__cancel'); await settle(page);
+  check(!(await shown(page, 'lc-shell-search input')), `CA-47 refermé, le champ est de nouveau hors du clavier (${reducedMotion})`);
+  await context.close();
+}
+
+// En-tête sans plaque (`shell.header-fade`, docs/specs/2026-12-theme-relief-surfaces.md § 17), sous les thèmes Relief d'exemple.
+for (const [name, base_] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+  const source = JSON.parse(await readFile(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8'));
+  delete source.shell['content-background']; // variable de composant (test-fixtures/README.md)
+  const css = renderThemeCss({ ...fromDtcg(source, { name, extends: base_ }), name, extends: base_ });
+  const frame = async (width, query = '', options = {}) => {
+    const context = await browser.newContext({ viewport: { width, height: 700 }, hasTouch: width < 768, reducedMotion: 'reduce', ...options });
+    const page = await context.newPage();
+    await page.goto(`${base}/iframe.html?id=qa-navigation-floating-frame--frame&viewMode=story&globals=theme:${base_}&profile&${query}`);
+    await page.waitForSelector('#storybook-root h1', { timeout: 20000 });
+    await page.addStyleTag({ content: css });
+    await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), name);
+    await page.evaluate(() => {
+      window.box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, w: r.width, h: r.height }; };
+      window.style = (s, p, pseudo) => getComputedStyle(document.querySelector(s), pseudo)[p];
+      window.shadowOf = (v) => { const e = document.createElement('i'); e.style.boxShadow = v; document.body.append(e); const out = getComputedStyle(e).boxShadow; e.remove(); return out; };
+      window.contrast = (e) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); const rgb = (v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }; const l = (v) => { const [r, g, b] = rgb(v).map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const [a, b] = [l(e[0]), l(e[1])].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
+    });
+    await calm(page, 300);
+    return { context, page };
+  };
+  const t = (label) => `[${name}] ${label}`;
+  const toggle = '.lc-shell-search__toggle', layers = `${toggle} > .lc-press-layers`;
+
+  {
+    const { context, page } = await frame(390);
+    const rest = await page.evaluate(([toggle, layers]) => ({
+      plate: style('.lc-shell__header', 'content', '::after'), ground: style('.lc-shell__header', 'backgroundColor'), veil: style('.lc-shell__header', 'backgroundImage', '::before'), reach: parseFloat(style('.lc-shell__header', 'height', '::before')) - box('.lc-shell__header').h,
+      flat: [style('#qa-flat > .lc-press-layers', 'boxShadow', '::before'), shadowOf('var(--lc-sys-relief-raised)')], radius: parseFloat(style('#qa-flat', 'borderTopLeftRadius')), toggle: box(toggle), avatar: box('#qa-profile'), up: style(layers, 'opacity', '::before'), text: contrast([style('#qa-flat', 'color'), style('#qa-flat', 'backgroundColor')]),
+    }), [toggle, layers]);
+    check(rest.plate === 'none' && rest.ground === 'rgba(0, 0, 0, 0)' && rest.veil.includes('gradient') && rest.reach === 16, t('CA-45 ni plaque ni fond, un voile qui dépasse l\'en-tête de 16 px'), JSON.stringify(rest));
+    check(rest.flat[0] === rest.flat[1] && rest.flat[0] !== 'none' && rest.radius >= 22 && rest.text >= 4.5, t('CA-45 bouton plat : pastille sortie, relief de la page, texte lisible'), JSON.stringify(rest));
+    check(rest.toggle.w === 44 && rest.toggle.h === 44 && rest.up === '1' && rest.avatar.x - rest.toggle.r > 0 && rest.avatar.x - rest.toggle.r < 16, t('CA-46 loupe ronde de 44 px, sortie, contre l\'avatar'), JSON.stringify(rest));
+    await page.tap(toggle); await settle(page);
+    const wide = await page.evaluate(([toggle, layers]) => ({ toggle: box(toggle), field: box('.lc-shell-search__field'), input: box('lc-shell-search input'), cross: box('.lc-shell-search__cancel'), text: style('.lc-shell-search__cancel-text', 'display'), name: document.querySelector('.lc-shell-search__cancel').getAttribute('aria-label'), avatar: box('#qa-profile'), down: style(layers, 'opacity', '::after'), sunk: style(layers, 'boxShadow', '::after'), hint: contrast([getComputedStyle(document.querySelector('lc-shell-search input'), '::placeholder').color, style(toggle, 'backgroundColor')]) }), [toggle, layers]);
+    check(wide.toggle.x === 24 && wide.toggle.r === rest.toggle.r && wide.field.x === 24 && wide.input.w === wide.toggle.w && wide.toggle.h === 44, t('CA-46 ouverte : la loupe va du début de la barre à sa place, le champ la couvre'), JSON.stringify(wide));
+    check(wide.down === '1' && wide.sunk.includes('inset') && wide.hint >= 4.5, t('CA-46 ouverte : creusée, texte grisé lisible'), JSON.stringify(wide));
+    check(await shown(page, '#qa-profile') && wide.avatar.x === rest.avatar.x && !(await shown(page, '#qa-flat')) && wide.cross.w === 44 && wide.cross.h === 44 && wide.text === 'none' && wide.name === 'Annuler', t('CA-46 l\'avatar reste, le bouton voisin s\'efface, une croix de 44 px nommée Annuler'), JSON.stringify(wide));
+    await page.keyboard.type('fuite'); await page.tap('.lc-shell-search__cancel'); await settle(page);
+    check((await page.evaluate((s) => box(s).w, toggle)) === 44 && (await page.inputValue('lc-shell-search input')) === '' && await shown(page, '#qa-flat') && (await active(page)).includes('lc-shell-search__toggle'), t('CA-46 la croix ferme, vide et rend le focus à la loupe'));
+    await page.evaluate(() => scrollTo(0, 400)); await settle(page);
+    const down = await page.evaluate((s) => ({ title: box('.lc-shell__title'), flat: style('#qa-flat', 'display'), toggle: box(s), avatar: box('#qa-profile') }), toggle);
+    check(await shown(page, '.lc-shell__title') && down.title.x < 40 && down.flat === 'none' && down.toggle.x === rest.toggle.x && down.avatar.x === rest.avatar.x && await shown(page, '#qa-profile'), t('CA-49 page défilée : titre au début, loupe et avatar à leur place'), JSON.stringify(down));
+    await page.tap(toggle); await settle(page);
+    check((await page.evaluate((s) => box(s).x, toggle)) === 24 && !(await shown(page, '.lc-shell__title')) && await page.evaluate(() => document.activeElement?.tagName === 'INPUT'), t('CA-49 page défilée : la recherche s\'ouvre et passe sur le titre'), JSON.stringify(await page.evaluate((s) => ({ x: box(s).x, title: style('.lc-shell__title', 'opacity'), focus: document.activeElement?.tagName, y: scrollY }), toggle)));
+    await context.close();
+  }
+  {
+    const { context, page } = await frame(390, 'rtl');
+    await page.tap(toggle); await settle(page);
+    const r = await page.evaluate((s) => ({ toggle: box(s), avatar: box('#qa-profile') }), toggle);
+    check(r.toggle.r === 366 && r.avatar.r < r.toggle.x, t('CA-46 de droite à gauche : elle s\'élargit vers la droite'), JSON.stringify(r));
+    await context.close();
+  }
+  {
+    const { context, page } = await frame(1280);
+    const r = await page.evaluate(() => ({ field: box('lc-shell-search input'), radius: parseFloat(style('lc-shell-search input', 'borderTopLeftRadius')), shadow: style('lc-shell-search input', 'boxShadow') }));
+    check(await shown(page, '.lc-shell-search__field') && !(await shown(page, toggle)) && r.radius >= 22 && r.shadow.includes('inset') && r.field.w > 200, t('CA-48 ordinateur : champ toujours ouvert, creusé, en pastille'), JSON.stringify(r));
+    await context.close();
+  }
+  {
+    const { context, page } = await frame(390, 'detail&actions&title=Projet');
+    const r = await page.evaluate(() => ({ plate: style('.lc-shell__page-bar--top', 'content', '::after'), ground: style('.lc-shell__page-bar--top', 'backgroundColor'), title: box('h1.lc-page-header__title'), back: parseFloat(style('.lc-shell__bar-back', 'borderTopLeftRadius')), shadow: [style('.lc-shell__bar-back > .lc-press-layers', 'boxShadow', '::before'), shadowOf('var(--lc-sys-relief-raised)')] }));
+    check(r.plate === 'none' && r.ground === 'rgba(0, 0, 0, 0)' && Math.abs(r.title.x + r.title.w / 2 - 195) <= 1 && r.back >= 22 && r.shadow[0] === r.shadow[1], t('CA-50 barre haute de page : sans plaque, titre au centre, retour en pastille sortie'), JSON.stringify(r));
+    await context.close();
+  }
+  for (const [label, options, media] of [['contraste élevé', { contrast: 'more' }], ['couleurs forcées', { forcedColors: 'active' }], ['impression', {}, 'print']]) {
+    const { context, page } = await frame(390, '', options);
+    if (media) { await page.emulateMedia({ media }); await calm(page, 200); }
+    const r = await page.evaluate((s) => ['#qa-flat', s].map((e) => [style(e, 'borderTopWidth'), style(e, 'borderTopStyle'), style(e, 'borderTopColor'), style(`${e} > .lc-press-layers`, 'boxShadow', '::before')]), toggle);
+    check(r.every(([w, s, c, shadow]) => w === '1px' && s === 'solid' && !/^rgba.*, 0\)$|\/ 0\)$/.test(c) && shadow === 'none'), t(`CA-45 ${label} : bord visible sans ombre`), JSON.stringify(r));
+    await context.close();
+  }
 }
 
 await browser.close();
