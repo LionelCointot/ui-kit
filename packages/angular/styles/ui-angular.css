@@ -676,6 +676,11 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     display: none;
   }
 
+  /* La loupe est hors du flux : son hôte garde la largeur d'un bouton, même si la règle des enfants de la barre (`motion.css`) est chargée après les styles du composant. */
+  .lc-shell__header-content > .lc-shell-search {
+    min-inline-size: var(--_float-size, 0);
+  }
+
   /* Après un bouton d'icône, la loupe reste contre lui : la place libre va avant lui, pas entre les deux. */
   .lc-shell__header-content > .lc-button--icon-only ~ .lc-shell-search {
     flex-grow: 0;
