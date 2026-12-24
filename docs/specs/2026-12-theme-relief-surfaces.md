@@ -27,8 +27,10 @@ Un jeton absent ne change rien : les jetons nouveaux sont `emitWhenSet`, et chaq
 | `sys.relief.face` | gradient | face bombée d'un bouton non plein | `none` |
 | `sys.relief.pressed-tint` | gradient | teinte uniforme pendant l'appui d'une carte ou d'une ligne | image actuelle (`material.content.layers` ou `none`) |
 | `sys.relief.groove` | color | lèvre claire du sillon, sous un filet de ligne (`inset 0 1px 0`) | aucun : déclaration invalide, donc aucune ombre ; `transparent` dans une liste (bande de sélection) |
+| `sys.relief.raised-edge` | color | bord de ce qui sort (bouton à contour, pastille de filtre, carte de choix, tableau, titre et bouton du calendrier) | trait actuel du composant |
+| `sys.relief.pressed-edge` | color | bord au repos de ce qui est creux (champs, listes, combobox, interrupteur, boîte de message, zone de dépôt) | trait actuel du composant |
 
-La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres elle invaliderait toute la déclaration (`groove` est une couleur).
+La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres elle invaliderait toute la déclaration (`groove` et les deux bords sont des couleurs ; pour n'avoir aucun trait, écrire `rgba(0, 0, 0, 0)`).
 
 Surfaces pleines de couleur (§ 13), `none` refusé aussi :
 
@@ -55,6 +57,23 @@ Surfaces pleines de couleur (§ 13), `none` refusé aussi :
 | `data-table.card-background` | `transparent` | fond de ces cartes, à régler quand le cadre n'a plus le sien |
 | `data-table.card-frame-shadow`, `card-frame-background`, `card-frame-line-color` | ceux du tableau (`table.*`) | cadre autour de ces cartes, `lc-filter-bar` comprise, sous 768 px seulement |
 | `combobox.option-active-ring` | `transparent` | anneau de 2 px de l'option active |
+| `select.shadow` | `sys.relief.pressed` | ombre de `lcSelect` au repos : creuse par défaut ; un thème qui la veut sortie y écrit la valeur de `relief.raised` (`none` refusé) |
+| `data-table.chip-background` | `color.secondary-container` | fond de la pastille de filtre |
+| `toggletip.shadow` | `sys.shadow.2` | ombre de la bulle d'aide, qui partageait le niveau des cartes d'élévation 2 |
+| `sheet.shadow` | `sys.shadow.3` | ombre de la fenêtre centrée de `lc-sheet` (dès 768 px), posée sur un fond assombri comme un dialogue |
+
+Les jetons de bord que le kit déclare toujours à la racine (`input.border`, `message-composer.border-color`, `calendar.title-border`, `table.line-color`) ne laisseraient jamais jouer un repli écrit dans une feuille : `lc-tokens` y reporte le rôle quand le thème le règle. Un jeton posé par le thème garde la priorité.
+
+### 2.2.1 Quatre rôles, une règle de bord chacun
+
+| Rôle | Ombre | Bord au repos | Qui |
+|---|---|---|---|
+| Sort | `relief.raised` | `relief.raised-edge`, jamais de trait gris | bouton à contour, pastille de filtre, carte de choix, tableau, bouton de période, titre et raccourcis du calendrier |
+| Creux | `relief.pressed` | `relief.pressed-edge` | `lcInput`, `lcSelect`, cadres de champ, combobox, interrupteur, boîte de message, zone de dépôt |
+| Flotte au-dessus de la page | `sys.shadow.3`, `.4`, `toggletip.shadow`, `sheet.shadow` : une seule ombre sombre, sans lumière claire | `sys.material.layer.edge-border`, trait fin | menus, options du combobox, panneau de filtre, calendrier, bulle d'aide, dialogues, panneaux latéraux, feuille, toasts |
+| À plat | aucune | un filet, ou rien | bouton désactivé, entonnoir au repos, vignette, étiquette à contour |
+
+Un trait de couleur ne dit qu'un état : choisi, erreur, focus. Un thème qui ne règle ni bord ni `edge-border` garde chaque trait actuel.
 
 ### 2.3 Existants, à rendre réglables par un thème
 
@@ -77,7 +96,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 9, 10, 27, 28 | variables privées `--r-*` | remplacées par les jetons du § 2 ; `--r-up-strong`, `--r-in-strong`, `--r-chip`, `--r-well`, `--r-key`, `--r-edge`, `--r-tint` abandonnées (un seul couple sorti / enfoncé) |
 | 9 | `nav-item.indicator-shadow`, `table.shadow` | existants (§ 2.3) |
 | 11 | transition d'ombre des boutons | abandonnée : repeint à chaque image ; l'appui a déjà teinte et échelle |
-| 12 | bouton contour : face et sortie | `face` + `raised` ; la face est reposée au survol (le raccourci `background` l'efface) ; rien sur un bouton plat ou désactivé |
+| 12 | bouton contour : face et sortie | `face` + `raised` + `raised-edge` (sauf désactivé et bascule enfoncée, qui gardent leur trait) ; la face est reposée au survol (le raccourci `background` l'efface) ; rien sur un bouton plat ou désactivé |
 | 13 | bouton plein : face et sortie | remplacée par le § 13 : `solid-face` et `solid-raised`, pour les sept couleurs |
 | 14, 15 | bouton appuyé ou bascule enfoncée | `pressed`, ajouté APRÈS l'anneau de 2 px de la bascule (l'essai le supprimait) |
 | 16 | `lcInput`, cadres de champ | `pressed` au repos ; en erreur, l'anneau d'abord, `pressed` derrière lui |
@@ -90,11 +109,11 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 23 | carte lien à l'appui | `pressed` + `pressed-tint`, filet gardé ; même règle pour `lc-kpi-card` avec lien |
 | 24 | tuile de marque de l'application | abandonnée : classe de l'application, pas du kit |
 | 26 | repli contraste, couleurs forcées, impression | repli émis par le kit (§ 6) |
-| 29 | `lcSelect` | `raised`, derrière l'anneau en erreur ; bord `border-strong` inchangé (`--r-edge` est sous 3:1) |
-| 30 | `lcSelect` à l'appui | `pressed` |
+| 29 | `lcSelect` | creux comme les autres champs (`pressed`, derrière l'anneau en erreur), par `select.shadow` ; bord par `relief.pressed-edge` |
+| 30 | `lcSelect` à l'appui, désactivé | `pressed` |
 | 31 | `lcSelect:open` | abandonnée : `:open` est hors de la cible Baseline 2024 |
 | 32 | cadre de `lc-combobox` | `pressed` |
-| 33 | panneaux et calendrier | existant `sys.shadow.3` ; bord abandonné (décoratif) |
+| 33 | panneaux et calendrier | existant `sys.shadow.3` ; bord par `material.layer.edge-border` (§ 2.2.1) |
 | 34 | marge du panneau de combobox | abandonnée : mise en page |
 | 35 | option active | `combobox.option-active-ring` |
 | 36 | en-têtes de `lc-data-table` | existant `table.header-background`, opaque |
@@ -104,7 +123,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 42, 43 | cadre du tableau effacé sur téléphone | `data-table.card-frame-*` (§ 7) : un cadre sorti autour de cartes sorties faisait un relief dans un relief |
 | 44 | ligne en carte | `data-table.card-shadow` (valeur de `shadow.1`, comme l'essai), `card-gap` 16 px (retrait égal, l'ombre n'est pas rognée de façon visible), `card-radius` 16 px (valeur de l'essai), `card-line-color` transparent |
 | 45 | ligne appuyée | `pressed` + `pressed-tint` (`tr:has(a:active, button:active)`) |
-| 47 | pastille de filtre | `raised` ; bord et fond inchangés |
+| 47 | pastille de filtre | `raised`, `face` et `raised-edge` ; fond par `data-table.chip-background` |
 | 48 | entonnoir | `data-table.funnel-shadow`, sinon `raised` ; à plat dans les fichiers d'exemple (une rangée d'entonnoirs sortis charge l'en-tête) ; `pressed` à l'appui |
 | 49 | entonnoir ouvert | `pressed`, anneau gardé (l'essai le supprimait : état lisible à l'ombre seule) |
 | 50 | entonnoir actif | `pressed` ; fond primaire et icône pleine inchangés |
@@ -139,6 +158,8 @@ Calculé avec `contrastRatio` du kit sur les couleurs de l'essai (fond clair `#e
 | texte discret / fond, enfoncé (4,5) | 5,47 ; 5,03 | 6,58 ; 7,02 |
 | texte discret sur teinte de survol 9 % (4,5) | 4,52 | 5,09 |
 | bord de champ `border-strong` / fond, enfoncé (3) | 3,56 ; 3,28 | 4,62 ; 4,93 |
+| trait fin de ce qui flotte / surface (3) | 3,40 | 3,42 |
+| **bord d'un champ vide au repos** dans les thèmes d'exemple (3) | **1,37** | **1,19** |
 | `border-strong` sur la face la plus sombre ou claire (3) | 3,24 | 3,97 |
 | texte sur bouton principal, pire face (4,5) | 5,46 | 6,04 |
 | pastilles de statut (4,5) | 5,54 au pire | 9,03 au pire |
@@ -147,20 +168,22 @@ Calculé avec `contrastRatio` du kit sur les couleurs de l'essai (fond clair `#e
 
 | Défaut de l'essai | Ratio | Correction | Ratio obtenu |
 |---|---|---|---|
-| bord de `lcSelect` et de pastille de filtre (`border-strong` à 75 %), clair | 2,45 | `border-strong` | 3,56 |
+| bord de `lcSelect` et de pastille de filtre (`border-strong` à 75 %), clair | 2,45 | `border-strong`, puis bords par rôle (§ 2.2.1) | 3,56 |
 | bord de la boîte de saisie (blanc 20 %), sombre | 1,92 | `border-strong` (ne pas régler le jeton) | 4,62 |
 | `color.error` `#d03b3b` en texte, clair, fond et enfoncé | 3,92 ; 3,61 | `#a82c2c` | 5,60 ; 5,16 (blanc dessus 6,86) |
 | anneau de focus `#2a78d6` sur une surface teintée, clair | 2,98 | `#256abf` | 3,64 (4,41 sur le fond) |
 | segment choisi pâle : pastille / piste | 1,09 ; 1,07 (sombre) | `selected-outline` = `border-strong` (ou variante remplie : `pill-bg` primaire, `pill-fg` « on-primary ») | au moins 3 |
 | rubrique choisie : fond teinté / fond | 1,06 ; 1,25 (sombre) | barre primaire de 3 px | 6,86 ; 7,30 |
 
-Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête du thème sombre (§ 8) 1,56 : elles ne délimitent jamais un contrôle à elles seules.
+Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête du thème sombre (§ 8) 1,56. Règle par défaut du kit et des autres thèmes : elles ne délimitent jamais un contrôle à elles seules. Un thème en relief peut y déroger par `relief.pressed-edge`.
+
+**Écart connu des thèmes d'exemple.** Leur `pressed-edge` est transparent : au repos, un champ ou une liste n'est délimité que par son creux, à 1,37 en clair et 1,19 en sombre, sous le minimum de 3:1 du critère WCAG 1.4.11. C'est un choix de l'utilisateur, fait en connaissance de ces mesures (2026-12-24). Pour le lever, régler `pressed-edge` à la valeur de `border-strong`. Restent visibles sans l'ombre : le trait au survol, l'anneau de focus, le trait d'erreur, le libellé et le chevron. Le trait `border-strong` revient en contraste élevé, en couleurs forcées et à l'impression.
 
 ### Replis
 
 Émis par le kit dans le CSS d'un thème qui règle un `sys.relief.*`, sans règle écrite par le thème :
 
-- `prefers-contrast: more`, `forced-colors: active`, `print` : les variables `sys.relief.*` et les ombres de composant réglées par le thème (`badge`, `table`, `data-table`, `message-composer`, `kpi-card.solid-shadow`, pastille segmentée) valent `initial` ; `--lc-sys-shadow-1` et `-2` valent `0 0 transparent` ; `--lc-sys-color-line` prend `border-strong`, et `--lc-table-line-color` aussi si le thème le règle.
+- `prefers-contrast: more`, `forced-colors: active`, `print` : les variables `sys.relief.*` et les ombres de composant réglées par le thème (`badge`, `select`, `table`, `data-table`, `message-composer`, `kpi-card.solid-shadow`, pastille segmentée) valent `initial` ; `--lc-sys-shadow-1` et `-2` valent `0 0 transparent` ; `--lc-sys-color-line` prend `border-strong`, ainsi que `--lc-table-line-color` et `--lc-sys-material-layer-edge-border` si le thème les règle. Les bords par rôle valant `initial`, chaque composant retrouve son trait.
 - Couleurs forcées : bascule enfoncée et entonnoir ouvert reçoivent un `outline` `Highlight` (leurs anneaux en ombre disparaissent).
 - Moins de mouvement : rien à faire, le relief n'ajoute aucune transition.
 
@@ -192,7 +215,13 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête
 | arête, en tête de `shadow.1`, `shadow.2`, `table.shadow` et `data-table.card-shadow` | aucune | `-1px -1px 0 rgba(255, 255, 255, 0.14)` |
 | `data-table.funnel-shadow`, `data-table.card-frame-shadow` | `none` | `none` |
 | `data-table.card-frame-background`, `card-frame-line-color` | transparent | transparent |
-| `data-table.card-background`, `table.line-color` (couleur du tableau) | `#eae8e3` | `#23282e` |
+| `data-table.card-background`, `data-table.chip-background` | `#eae8e3` | `#23282e` |
+| `relief.raised-edge` (le filet des cartes, `color.line`) | `rgba(255, 255, 255, 0.35)` | `rgba(255, 255, 255, 0.04)` |
+| `relief.pressed-edge` | `rgba(0, 0, 0, 0)` | `rgba(0, 0, 0, 0)` |
+| `material.layer.edge-border` | `#7e7c78` | `#747a81` |
+| `toggletip.shadow` | `4px 5px 14px rgba(60, 54, 42, 0.32)` | `4px 5px 14px rgba(0, 0, 0, 0.6)` |
+| `shadow.3` | `6px 7px 18px rgba(60, 54, 42, 0.36)` | `6px 7px 18px rgba(0, 0, 0, 0.65)` |
+| `shadow.4`, `sheet.shadow` | `9px 10px 28px rgba(11, 11, 11, 0.45)` | `9px 10px 28px rgba(0, 0, 0, 0.75)` |
 | `relief.groove` | `rgba(255, 255, 255, 0.9)` | `rgba(255, 255, 255, 0.07)` |
 | `color.border` | `#c5c2ba` | `#16191d` |
 
@@ -227,15 +256,21 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [ ] CA-6 : les ratios du § 5, corrections comprises, sont prouvés par un test de jetons en clair et en sombre ; `axe` vert.
 - [ ] CA-7 : sous contraste élevé, couleurs forcées et impression, aucun dégradé ni ombre de relief.
 - [ ] CA-8 : mesure manuelle consignée au § 6 (200 lignes sur téléphone, processeur ralenti), sans seuil en CI.
-- [ ] CA-9 : bouton désactivé sans `raised` ni `face`.
+- [ ] CA-9 : bouton désactivé sans `raised` ni `face` ; liste déroulante désactivée jamais sortie.
 - [x] CA-10 : sous relief, les boutons pleins des sept couleurs et les cartes de chiffres clés pleines ont la face et l'ombre `solid-*` ; sans thème en relief, ni face ni ombre. Un arrêt de face d'alpha supérieur à 0,5 est refusé.
 - [x] CA-11 : le relief du segment choisi couvre la seule zone visible, à chaque position.
 - [x] CA-12 : l'arête claire est au bord du bouton plein ; les tailles sont les mêmes avec et sans relief.
 - [x] CA-13 : la teinte de survol d'une carte pleine passe au-dessus de la face ; à l'appui, creux et face inversée.
 - [x] CA-14 : texte à 4,5:1 au moins, mesuré au pixel derrière le texte, au repos, au survol et à l'appui ; `lc-tokens check` refuse un voile qui passe dessous, sur les sept couleurs.
 - [x] CA-15 : désactivé sans relief, chargement et focus avec ; à plat sous contraste élevé, couleurs forcées et impression, bordure du bouton rendue.
+- [x] CA-16 : sous les thèmes d'exemple, aucun élément portant `relief.raised` ne garde un trait gris.
+- [x] CA-17 : champs, listes, combobox, interrupteur, boîte de message et zone de dépôt sont creux, sans trait au repos ; le trait revient, sans creux, en contraste élevé, en couleurs forcées et à l'impression.
+- [x] CA-18 : erreur, focus et choix gardent leur trait de couleur ; bouton à contour désactivé à plat avec son filet ; champ désactivé pâle.
+- [x] CA-19 : ce qui flotte a le trait fin de la couche et une seule ombre sombre ; trait franc en contraste élevé.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
+
+CA-16 à CA-19 : `tools/qa/relief-edges-browser.mjs`, sous Chromium.
 
 ## 11. Choix faits sur images
 
@@ -245,6 +280,13 @@ Pastilles à plat (`badge.shadow` non réglé) et segment choisi rempli en coule
 
 Finitions après critique de l'écran (2026-12-24) : creux gardé en erreur (§ 3, n° 16 et 29), cadre des cartes effaçable (§ 7), entonnoirs à plat et tableau sans contour (§ 2.3 et n° 48), arête du thème sombre (§ 8).
 
+Bords par rôle (2026-12-24) : § 2.2.1, § 5 et § 8.
+
+- Restent à plat, sans changement : étiquette à contour, vignette de `lc-message-thread`, entonnoir ouvert (son anneau dit l'état), `lcTooltip` (boîte sombre pleine, sans ombre). Le fond des cases et radios natives ne suit aucun jeton.
+- Champ désactivé : creux pâle (opacité 38 %), sans filet, comme au repos.
+- En-tête de `lc-app-shell` coloré : la portée redéfinit `--lc-input-border`, ses champs gardent donc leur trait.
+- Un thème qui réglait déjà `material.layer.edge-border` voit aussi le calendrier, la bulle d'aide et les toasts le prendre.
+- `sys.shadow.3` est aussi lue par la barre du bas du téléphone et par la tuile saisie de `lc-list-editor`.
 - Coins des cartes du téléphone : 16 px, la valeur de l'essai (24 px y est le rayon des dialogues).
 - Rubrique choisie : `indicator-shadow` ne porte que le trait ; l'enfoncement vient de `relief.pressed`, mis à plat en contraste élevé et à l'impression.
 - Le survol d'un segment non choisi lit `color.on-surface` et ne suit plus `--lc-segmented-control-pill-fg` surchargé par une application.
