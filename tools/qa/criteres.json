@@ -1174,6 +1174,23 @@
    "<expr> t(`${name} : exception`)"
   ]
  },
+ "relief-edges-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-10 ${…} ${…} : aucune surface sortie ne garde un trait gris",
+   "CA-10 ${…} : des surfaces sorties ont bien été lues",
+   "CA-11 ${…} ${…} : ${…}, trait franc et aucun creux",
+   "CA-11 ${…} ${…} : creux, sans trait au repos",
+   "CA-12 ${…} : bouton à contour désactivé, à plat avec son filet",
+   "CA-12 ${…} : bouton à contour, bord de ce qui sort",
+   "CA-12 ${…} : carte choisie, trait de couleur et creux",
+   "CA-12 ${…} : champ au focus, anneau visible",
+   "CA-12 ${…} : champ désactivé, pâle",
+   "CA-12 ${…} : champ en erreur, trait d'erreur et creux",
+   "CA-13 ${…} ${…} : contraste élevé, trait franc",
+   "CA-13 ${…} ${…} : trait fin de la couche et une seule ombre"
+  ]
+ },
  "reloading-browser.mjs": {
   "fixes": [],
   "dynamiques": [

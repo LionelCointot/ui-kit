@@ -17,6 +17,7 @@ export const STORIES = [
   'qa-data-table-cards--acceptance', 'data-kpi-card--relief', 'layout-card--linked-cards', 'layout-card--card-grid',
   'navigation-nav-item--playground', 'forms-password-input--states', 'forms-date-input--calendar-states', 'data-data-table--phone',
   'data-data-table--always-chips', 'data-filter-bar--phone', 'data-filter-bar--above-tiles', 'data-table-collapsible-cards--collapsible-cards',
+  'forms-choice-card--playground', 'forms-choice-card--disabled', 'forms-file-upload--empty', 'forms-date-range-input--closed-empty', 'overlays-dialog-side-panel--opens-at-start',
 ];
 const VIEWPORTS = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
 
