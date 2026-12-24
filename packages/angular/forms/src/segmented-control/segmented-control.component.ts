@@ -39,18 +39,20 @@ interface SegmentView<T> {
   imports: [LcIconComponent, LcTruncateDirective],
   template: `
     <span class="lc-segmented-control__pill" aria-hidden="true"><span #indicator class="lc-segmented-control__indicator"></span></span>
-    @for (segment of segments(); track $index) {
-      <button #segment type="button" role="radio" class="lc-segmented-control__option"
-        [attr.aria-checked]="segment.selected" [tabIndex]="segment.tabIndex" [disabled]="segment.disabled"
-        (click)="select(segment.option)" (keydown)="onKeydown($event, $index)" (blur)="touch.emit()">
-        @if (segment.option.icon) {
-          <lc-icon [name]="segment.option.icon" />
-        } @else if (segment.selected) {
-          <lc-icon name="check" />
-        }
-        <span lcTruncate>{{ segment.option.label }}</span>
-      </button>
-    }
+    <div class="lc-segmented-control__segments">
+      @for (segment of segments(); track $index) {
+        <button #segment type="button" role="radio" class="lc-segmented-control__option"
+          [attr.aria-checked]="segment.selected" [tabIndex]="segment.tabIndex" [disabled]="segment.disabled"
+          (click)="select(segment.option)" (keydown)="onKeydown($event, $index)" (blur)="touch.emit()">
+          @if (segment.option.icon) {
+            <lc-icon [name]="segment.option.icon" />
+          } @else if (segment.selected) {
+            <lc-icon name="check" />
+          }
+          <span lcTruncate>{{ segment.option.label }}</span>
+        </button>
+      }
+    </div>
   `,
   styleUrl: './segmented-control.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

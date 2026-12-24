@@ -1251,13 +1251,18 @@
  "segmented-width-browser.mjs": {
   "fixes": [
    "conteneur trop étroit : le contrôle ne dépasse pas",
-   "conteneur trop étroit : un libellé coupé prend toute la place de son segment (rien n'est gardé pour la coche)"
+   "conteneur trop étroit : un libellé coupé prend toute la place de son segment (rien n'est gardé pour la coche)",
+   "formulaire complet, 360 px : la page ne défile pas de côté"
   ],
   "dynamiques": [
    "${…} : aucun libellé coupé, quel que soit le choix",
    "${…} : la largeur ne saute pas au changement de choix",
    "${…} : le segment le plus long ne garde aucune place en trop une fois choisi",
-   "${…} : segments de largeur égale"
+   "${…} : segments de largeur égale",
+   "${…} options, ${…} : libellé choisi entier",
+   "${…} options, ${…} : à côté d'un texte long, le contrôle garde sa largeur",
+   "${…} options, 360 px : aucun débordement (bloc, grille, enfant direct d'une barre)",
+   "${…} options, 360 px, à côté d'un texte : le contrôle ne dépasse pas la page à lui seul"
   ]
  },
  "sheet-lock-browser.mjs": {
