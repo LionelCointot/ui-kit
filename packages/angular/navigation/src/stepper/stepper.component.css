@@ -6,15 +6,29 @@
   color: var(--lc-sys-color-on-surface);
 }
 
-/* Corps : piste (derrière) + liste des étapes. Chaque étape occupe 1/N de l'espace ; sa pastille en occupe le centre. */
+/*
+ * Corps : piste (derrière) + liste des étapes. Chaque étape occupe 1/N de l'espace ; sa pastille en occupe le centre.
+ * Forme compacte (`--_min-step` posé) : quand N cibles ne tiennent pas de front, `--_step-size` passe d'un coup de 1/N à 1/`columns`, donc deux rangées.
+ * Le facteur `--_switch` fait de `clamp` un interrupteur ; les pourcentages sont ceux du conteneur flex où la variable est lue.
+ */
 .lc-stepper__body {
+  --_count: var(--lc-stepper-count);
+  --_columns: var(--lc-stepper-columns);
+  --_switch: 99999;
+  --_step-size: clamp(100% / var(--_count), (var(--_min-step, 0px) * var(--_count) - 100%) * var(--_switch), 100% / var(--_columns));
+  --_row-gap: var(--lc-sys-space-2);
+  /* Marge d'arrondi : N largeurs arrondies ne doivent pas dépasser la rangée d'une fraction de pixel et faire passer la dernière étape à la ligne. */
+  --_rounding: 0.05px;
+
   position: relative;
 }
 
 .lc-stepper__list {
-  display: grid;
+  display: var(--_list-display, grid);
   grid-auto-flow: column;
   grid-auto-columns: minmax(var(--lc-sys-control-height-md), 1fr);
+  flex-wrap: wrap;
+  row-gap: var(--_row-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -23,7 +37,9 @@
 .lc-stepper__item {
   position: relative;
   display: flex;
+  flex: 0 0 calc(var(--_step-size) - var(--_rounding));
   justify-content: center;
+  box-sizing: border-box;
   min-inline-size: 0;
   padding-inline: var(--lc-sys-space-1);
 }
@@ -173,19 +189,32 @@ button.lc-stepper__step:focus-visible {
   white-space: nowrap;
 }
 
-/* Piste : trait de 2 px derrière les pastilles, de la première à la dernière, en un segment par intervalle ; le segment parcouru est rempli. */
+/*
+ * Piste : trait de 2 px derrière les pastilles, de la première à la dernière, en un segment par intervalle ; le segment parcouru est rempli.
+ * Sur deux rangées, les segments passent à la ligne comme les étapes ; celui du passage d'une rangée à l'autre (`--turn`) n'a plus de largeur.
+ */
 .lc-stepper__rail {
+  --_min-track: calc(var(--_min-step, 0px) * (var(--_count) - 1) - var(--_rounding));
+
   position: absolute;
   inset-block-start: calc(var(--_marker-size) / 2 - var(--lc-sys-border-width-thick) / 2);
-  inset-inline: calc(100% / (2 * var(--lc-stepper-count)));
+  inset-inline: calc(var(--_step-size) / 2);
   display: flex;
+  flex-wrap: wrap;
+  row-gap: calc(var(--lc-sys-control-height-md) + var(--_row-gap) - var(--lc-sys-border-width-thick));
   block-size: var(--lc-sys-border-width-thick);
   background: var(--lc-stepper-track, var(--lc-sys-color-border));
 }
 
 .lc-stepper__segment {
-  flex: 1;
+  flex: 0 0 calc(clamp(100% / (var(--_count) - 1), (var(--_min-track) - 100%) * var(--_switch), 100% / (var(--_columns) - 1)) - var(--_rounding));
   min-inline-size: 0;
+  block-size: var(--lc-sys-border-width-thick);
+  background: inherit;
+}
+
+.lc-stepper__segment--turn {
+  flex-basis: clamp(0px, (100% - var(--_min-track)) * var(--_switch), 100% / (var(--_count) - 1) - var(--_rounding));
 }
 
 /* Remplissage d'un segment ou d'une barre : vide (échelle nulle sur l'axe de la piste) tant qu'il n'est pas atteint ; le composant le trace (`scale`) à l'arrivée. */
@@ -214,7 +243,12 @@ button.lc-stepper__step:focus-visible {
   text-align: center;
 }
 
-/* Forme compacte (horizontal) : pastilles et piste restent, libellés masqués à l'écran, texte sous la piste. */
+/* Forme compacte (horizontal) : pastilles et piste restent, libellés masqués à l'écran, texte sous la piste ; étapes sur deux rangées si la place manque. */
+:host(.lc-stepper--compact:not(.lc-stepper--vertical)) {
+  --_list-display: flex;
+  --_min-step: var(--lc-sys-control-height-md);
+}
+
 :host(.lc-stepper--compact:not(.lc-stepper--vertical)) .lc-stepper__summary {
   display: block;
 }
@@ -230,6 +264,11 @@ button.lc-stepper__step:focus-visible {
 }
 
 @media (max-width: 767.98px) {
+  :host(:not(.lc-stepper--full, .lc-stepper--vertical)) {
+    --_list-display: flex;
+    --_min-step: var(--lc-sys-control-height-md);
+  }
+
   :host(:not(.lc-stepper--full, .lc-stepper--vertical)) .lc-stepper__summary {
     display: block;
   }
@@ -250,6 +289,7 @@ button.lc-stepper__step:focus-visible {
   grid-auto-flow: row;
   grid-auto-columns: auto;
   grid-auto-rows: minmax(var(--lc-sys-space-16), 1fr);
+  row-gap: 0;
 }
 
 :host(.lc-stepper--vertical) .lc-stepper__item {
@@ -273,13 +313,16 @@ button.lc-stepper__step:focus-visible {
   inset-inline: auto;
   inset-inline-start: calc(var(--_marker-size) / 2 - var(--lc-sys-border-width-thick) / 2);
   flex-direction: column;
+  row-gap: 0;
   inline-size: var(--lc-sys-border-width-thick);
   block-size: auto;
 }
 
 :host(.lc-stepper--vertical) .lc-stepper__segment {
+  flex: 1;
   min-inline-size: auto;
   min-block-size: 0;
+  block-size: auto;
 }
 
 :host(.lc-stepper--vertical) .lc-stepper__fill {

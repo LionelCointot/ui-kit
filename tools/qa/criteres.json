@@ -1348,6 +1348,16 @@
    "bloc ${…} interrompu"
   ]
  },
+ "stepper-narrow-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "${…} : chaque étape reste dans le fil",
+   "${…} : cibles d'au moins 44 × 44 px, sans chevauchement",
+   "${…} : la page ne défile pas de côté",
+   "${…} : la piste relie les pastilles de chaque rangée",
+   "${…} : rangées ${…}"
+  ]
+ },
  "stepper-unavailable-browser.mjs": {
   "fixes": [],
   "dynamiques": [
