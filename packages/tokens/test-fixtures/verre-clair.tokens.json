@@ -63,6 +63,12 @@
         "$value": "#eef1f4",
         "$type": "color"
       }
+    },
+    "relief": {
+      "control-edge": {
+        "$value": "#5f6469",
+        "$type": "color"
+      }
     }
   },
   "shell": {
@@ -73,6 +79,16 @@
     "content-background": {
       "$value": "rgba(0, 0, 0, 0)",
       "$type": "color"
+    }
+  },
+  "checkbox": {
+    "enter-duration": {
+      "$value": "150ms",
+      "$type": "duration"
+    },
+    "enter-scale": {
+      "$value": "1",
+      "$type": "number"
     }
   }
 }

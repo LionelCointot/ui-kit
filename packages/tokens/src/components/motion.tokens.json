@@ -167,6 +167,12 @@
     "easing": { "$value": "{sys.easing.pop}", "$type": "cubicBezier" },
     "track-duration": { "$value": "{sys.duration.exit}", "$type": "duration" }
   },
+  "checkbox": {
+    "enter-duration": { "$value": "280ms", "$type": "duration", "$description": "Time the mark of a drawn checkbox or radio takes to rise; the browser's own control ignores the four tokens." },
+    "enter-easing": { "$value": "{sys.easing.pop}", "$type": "cubicBezier", "$description": "Same bounce as the switch thumb." },
+    "enter-scale": { "$value": "0.5", "$type": "number", "$description": "Scale the mark rises from (1 = plain fade)." },
+    "fade-duration": { "$value": "{sys.duration.fast}", "$type": "duration", "$description": "Fade of the mark, and its way back, without a bounce." }
+  },
   "steps": {
     "bar-duration": { "$value": "800ms", "$type": "duration" },
     "bar-stagger": { "$value": "117ms", "$type": "duration" },
