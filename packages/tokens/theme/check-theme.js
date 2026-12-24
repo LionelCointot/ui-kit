@@ -15,6 +15,8 @@ const NON_TEXT = 3;
 const FALLBACKS = { 'chrome.bar-fill': 'color.surface' };
 /** Teinte (chemin sans `sys.`), valeur de repli, famille (portée du dégradé `fill-image`) : les familles viennent de `material.js`. */
 const TINTS = Object.entries(FAMILIES).flatMap(([family, tints]) => tints.map((tint) => [`material.${family}.${tint}`, FALLBACKS[`${family}.${tint}`] ?? 'color.surface-raised', family]));
+/** Couleurs des boutons et des cartes pleines (`LcThemeColor`). */
+const SOLID_COLORS = ['primary', 'secondary', 'success', 'warning', 'error', 'highlight', 'neutral'];
 const HEADER_FILL = 'material.chrome.header-fill';
 /** Chemin de l'entrée de `header` qui porte la force (`mix`, %) du mélange de `border-strong` dans la portée de l'en-tête (`--_mix-border-strong`, ADR 0014). */
 const HEADER_BORDER = 'sys.color.border-strong';
@@ -98,6 +100,13 @@ export function checkMaterialContrast(get, isSet, header) {
   if (isSet('material.action.fill-image')) {
     const buttons = (samples.length > 0 ? samples : [null]).flatMap((sample) => stopsOf(get('material.action.fill-image')).map((stop) => ({ name: `sys.material.action.fill-image (arrêt ${hex(stop)})`, color: over(stop, sample) }))).filter((surface) => isOpaque(surface.color));
     evaluate('sys.color.on-primary', get('color.on-primary'), buttons, TEXT);
+  }
+  // Voiles des surfaces pleines : texte de chaque couleur sur les arrêts, au repos, sous la teinte de survol et à l'appui (sans teinte).
+  const veils = [['solid-face', ' au repos', 0], ['solid-face', ' au survol', Number(get('state.hover-opacity')) * 100], ['solid-pressed-face', ' à l\'appui', 0]].filter(([token]) => isSet(`relief.${token}`));
+  for (const name of veils.length > 0 ? SOLID_COLORS : []) {
+    const [color, text] = [get(`color.${name}`), get(`color.on-${name}`)];
+    if (!isOpaque(color) || !isOpaque(text)) continue;
+    evaluate(`sys.color.on-${name}`, text, veils.flatMap(([token, when, tint]) => stopsOf(get(`relief.${token}`)).map((stop) => ({ name: `sys.color.${name} sous sys.relief.${token}${when} (arrêt ${hex(stop)})`, color: fillSolid(stop, mixToward(color, text, tint)) }))), TEXT);
   }
 
   // `shell.header-background` réglé : c'est lui qui peint l'en-tête, la teinte `header-fill` n'y est pas lue (ses paires sont dans `shellHeaderPairs`).
