@@ -29,8 +29,10 @@ const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 // Relief (spec 2026-12-theme-relief-surfaces) : à plat sous contraste élevé, couleurs forcées et impression. `initial` rend à chaque lecteur son repli.
 const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
 const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove'].map((name) => `--lc-sys-relief-${name}`);
-/** Ombres de composant qu'un thème en relief pose : retirées avec le relief. */
-const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
+/** Cadre des tableaux en cartes : un thème qui l'efface en lève le rognage, sinon l'ombre des cartes serait coupée à son bord. */
+const CARD_FRAME = ['data-table.card-frame-shadow', 'data-table.card-frame-background', 'data-table.card-frame-line-color'];
+/** Jetons de composant qu'un thème en relief pose : retirés avec le relief. */
+const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -109,6 +111,7 @@ export function materialCss(overrides, background, selector) {
     media.push(pair);
     supports.push(pair);
   }
+  if (CARD_FRAME.some((path) => get(path) !== undefined)) main.push(['--lc-data-table-card-frame-overflow', 'visible']);
   const flat = [];
   if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.'))) {
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));
