@@ -12,11 +12,12 @@ import {
   output,
   afterNextRender,
   afterRenderEffect,
+  signal,
   viewChild,
   viewChildren,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { LC_DEFAULTS, LcIconComponent, LcOption, LcSize, LcTruncateDirective, joinIds, lcIndicatorRect, lcPlaceIndicator, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_DEFAULTS, LcIconComponent, LcOption, LcSize, LcTruncateDirective, joinIds, lcAnimationCount, lcAnimationsSettled, lcIndicatorRect, lcPlaceIndicator, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 
 interface SegmentView<T> {
@@ -49,6 +50,21 @@ interface SegmentView<T> {
         <span lcTruncate>{{ segment.option.label }}</span>
       </button>
     }
+    <!-- Libellés dans la couleur de la pastille, rognés à ses deux bords pendant le trajet : la feuille du composant. Texte par attribut, pour ne pas le répéter dans la page. -->
+    @if (inked()) {
+      <span #ink class="lc-segmented-control__ink" aria-hidden="true">
+        <span class="lc-segmented-control__ink-edge">
+          @for (segment of segments(); track $index) {
+            <span class="lc-segmented-control__ink-segment" [class.lc-segmented-control__ink-segment--disabled]="segment.disabled">
+              @if (segment.option.icon) {
+                <lc-icon [name]="segment.option.icon" />
+              }
+              <span class="lc-segmented-control__ink-label" [attr.data-label]="segment.option.label"></span>
+            </span>
+          }
+        </span>
+      </span>
+    }
   `,
   styleUrl: './segmented-control.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +80,8 @@ interface SegmentView<T> {
     '[class]': "'lc-segmented-control--' + resolvedSize()",
     '[class.lc-segmented-control--full-width]': 'fullWidth()',
     '[class.lc-segmented-control--tracked]': 'indicatorProgress() !== null',
+    '(pointerenter)': 'readInk()',
+    '(focusin)': 'readInk()',
   },
 })
 export class LcSegmentedControlComponent<T> implements FormValueControl<T | null>, LcFormFieldControl {
@@ -101,7 +119,12 @@ export class LcSegmentedControlComponent<T> implements FormValueControl<T | null
   protected readonly resolvedSize = computed(() => this.size() ?? this.defaults.size);
   protected readonly describedBy = computed(() => joinIds(this.field?.describedBy(), this.extraDescribedBy()));
 
+  private readonly ink = viewChild<ElementRef<HTMLElement>>('ink');
+  /** Le thème donne au texte une couleur propre à la pastille : elle ne se lit pas sur la piste, ni celle de la piste sur la pastille. */
+  protected readonly inked = signal(false);
+
   private placed = false;
+  private inkRun = 0;
 
   protected readonly segments = computed<readonly SegmentView<T>[]>(() => {
     const options = this.options();
@@ -123,6 +146,8 @@ export class LcSegmentedControlComponent<T> implements FormValueControl<T | null
       const selected = segments.findIndex((segment) => segment.selected);
       const progress = tracked ?? selected;
       const buttons = this.buttons();
+      const ink = this.ink()?.nativeElement;
+      this.readInk();
       if (!indicator) {
         this.placed = false;
         return;
@@ -141,6 +166,7 @@ export class LcSegmentedControlComponent<T> implements FormValueControl<T | null
         indicator.classList.toggle('lc-segmented-control__indicator--instant', instant);
         const last = rects.at(-1)!;
         lcPlaceIndicator(indicator, 'x', rect.left, rect.left + rect.width, Math.max(last.left + last.width, rect.left + rect.width));
+        if (ink) this.placeInk(ink, indicator, rect.left, this.host.clientWidth - rect.left - rect.width, instant);
       };
       place(tracked !== null || !this.placed);
       this.placed = true;
@@ -160,6 +186,25 @@ export class LcSegmentedControlComponent<T> implements FormValueControl<T | null
         }
       });
     }
+  }
+
+  /** Relu aussi à l'approche du pointeur ou du focus : après un changement de thème, l'encre doit être en place avant le premier trajet. */
+  protected readInk(): void {
+    this.inked.set(getComputedStyle(this.host).getPropertyValue('--lc-segmented-control-pill-fg').trim() !== '');
+  }
+
+  /** Rogne l'encre aux deux bords de la pastille (mêmes durées et courbes, en CSS) et ne la montre que pendant le trajet, ou entre deux segments quand la pastille suit le doigt. */
+  private placeInk(ink: HTMLElement, indicator: HTMLElement, left: number, right: number, instant: boolean): void {
+    ink.classList.toggle('lc-segmented-control__ink--instant', instant);
+    ink.dataset['direction'] = indicator.dataset['direction'] ?? 'forward';
+    ink.style.clipPath = `inset(0 0 0 ${left}px)`;
+    (ink.firstElementChild as HTMLElement).style.clipPath = `inset(0 ${right}px 0 0)`;
+    const run = ++this.inkRun;
+    const glide = (on: boolean): void => { this.host.classList.toggle('lc-segmented-control--gliding', on); };
+    const progress = this.indicatorProgress();
+    const moving = progress === null && lcAnimationCount(indicator) > 0;
+    glide(moving || (progress !== null && !Number.isInteger(progress)));
+    if (moving) void lcAnimationsSettled(indicator, ['left', 'width', 'clip-path']).then(() => { if (run === this.inkRun) glide(false); });
   }
 
   focus(options?: FocusOptions): void {
