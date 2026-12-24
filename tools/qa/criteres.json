@@ -1248,6 +1248,18 @@
    "bloc ${…} interrompu"
   ]
  },
+ "segmented-width-browser.mjs": {
+  "fixes": [
+   "conteneur trop étroit : le contrôle ne dépasse pas",
+   "conteneur trop étroit : un libellé coupé prend toute la place de son segment (rien n'est gardé pour la coche)"
+  ],
+  "dynamiques": [
+   "${…} : aucun libellé coupé, quel que soit le choix",
+   "${…} : la largeur ne saute pas au changement de choix",
+   "${…} : le segment le plus long ne garde aucune place en trop une fois choisi",
+   "${…} : segments de largeur égale"
+  ]
+ },
  "sheet-lock-browser.mjs": {
   "fixes": [],
   "dynamiques": [

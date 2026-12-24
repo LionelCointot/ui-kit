@@ -7,7 +7,10 @@
   --_inset: var(--lc-segmented-control-track-padding, var(--lc-sys-space-1));
   --_pill-radius: var(--lc-segmented-control-pill-radius, var(--lc-sys-radius-md));
 
-  display: inline-flex;
+  /* Colonnes égales, à la largeur du segment le plus long tant que le conteneur le permet ; en flex, chaque segment ne recevait que la moyenne des libellés. */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   /* Dans une grille, un libellé coupé (lcTruncate) ne doit pas élargir le contrôle. */
   min-width: 0;
   max-width: 100%;
@@ -28,18 +31,18 @@
 }
 
 :host(.lc-segmented-control--full-width) {
-  display: flex;
+  display: grid;
   width: 100%;
 }
 
 .lc-segmented-control__option {
+  --_gap: var(--lc-sys-space-2);
+
   display: inline-flex;
-  /* Largeur égale : la base est nulle, le libellé long est coupé (lcTruncate) au lieu d'élargir son segment. */
-  flex: 1 1 0;
   min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: var(--lc-sys-space-2);
+  gap: var(--_gap);
   min-height: var(--_height);
   margin: 0;
   padding-block: var(--lc-sys-space-1);
@@ -65,9 +68,28 @@
 @media (max-width: 767.98px) {
   .lc-segmented-control__option,
   :host(.lc-segmented-control--small) .lc-segmented-control__option {
-    gap: var(--lc-sys-space-1);
+    --_gap: var(--lc-sys-space-1);
     padding-inline: var(--lc-sys-space-2);
   }
+}
+
+/*
+ * Place de la coche, gardée en deux moitiés de part et d'autre du libellé tant que le segment n'est pas choisi : la largeur ne change pas avec le choix.
+ * Les moitiés cèdent avant le libellé quand la place manque ; la marge négative annule l'écart du segment.
+ */
+.lc-segmented-control__option:not(:has(> lc-icon))::before,
+.lc-segmented-control__option:not(:has(> lc-icon))::after {
+  content: '';
+  flex: 0 9999 auto;
+  width: calc((var(--lc-icon-size) + var(--_gap)) / 2);
+}
+
+.lc-segmented-control__option:not(:has(> lc-icon))::before {
+  margin-inline-end: calc(var(--_gap) * -1);
+}
+
+.lc-segmented-control__option:not(:has(> lc-icon))::after {
+  margin-inline-start: calc(var(--_gap) * -1);
 }
 
 @media (hover: hover) {
