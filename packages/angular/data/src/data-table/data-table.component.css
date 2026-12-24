@@ -170,6 +170,62 @@ lc-data-table {
   display: none;
 }
 
+/* ---------- Barre de filtres (`lc-filter-bar`) ---------- */
+.lc-data-table__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-sys-space-2);
+  padding: var(--lc-sys-space-default) var(--lc-sys-space-4) var(--lc-sys-space-2);
+}
+
+/* Filtre actif : entonnoir plein et trait primaire (la forme pleine porte l'information, pas la couleur seule). */
+.lc-data-table__field.lc-data-table__field--on {
+  border-color: var(--lc-sys-color-primary);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary);
+}
+
+.lc-data-table__field--on lc-icon:first-child svg path {
+  fill: currentColor;
+}
+
+/* Rien sous la dernière rangée : pas de trait en double avec le bord de l'hôte. */
+.lc-data-table--bar .lc-data-table__chips {
+  border-block-end: 0;
+}
+
+.lc-data-table__bar-error {
+  margin: 0 var(--lc-sys-space-4) var(--lc-sys-space-4);
+}
+
+/* Barre sur téléphone (DESIGN.md n° 28) : les pastilles tiennent sur une rangée qui défile, bord de fin estompé. */
+@media (max-width: 767.98px) {
+  .lc-data-table--bar .lc-data-table__chip-list {
+    /* `relative` : une pastille sortante (hors flux) garde sa place dans la rangée défilée. */
+    position: relative;
+    display: flex;
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    gap: var(--lc-sys-space-tight);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    /* La place autour des pastilles garde entiers l'anneau de focus et la zone de frappe de 44 px ; la marge négative la reprend. */
+    margin: calc(var(--lc-sys-space-2) * -1) calc(var(--lc-sys-space-1) * -1);
+    padding: var(--lc-sys-space-2) var(--lc-sys-space-8) var(--lc-sys-space-2) var(--lc-sys-space-1);
+    mask-image: linear-gradient(to right, var(--lc-sys-color-on-surface) calc(100% - var(--lc-sys-space-8)), transparent);
+    scroll-padding-inline: var(--lc-sys-space-8);
+  }
+
+  .lc-data-table--bar .lc-data-table__chip {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .lc-data-table--bar .lc-data-table__count {
+    flex-basis: auto;
+    margin-inline-start: auto;
+  }
+}
+
 /* ---------- Tableau ---------- */
 .lc-data-table__scroll {
   overflow-x: auto;

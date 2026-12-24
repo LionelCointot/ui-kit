@@ -48,6 +48,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `a[lcKpiCardLink]` | LcKpiCardLinkDirective | directive | – | – |
 | `lc-data-table` | LcDataTableComponent | composant | source (requis), columns (requis), trackBy (requis), caption (requis), captionHidden, query (model), chips, emptyMessage | – |
 | `lc-description-list` | LcDescriptionListComponent | composant | items (requis), loading, stale, emptyMessage, layout | itemAction |
+| `lc-filter-bar` | LcFilterBarComponent | composant | source (requis), columns (requis), query (model) | – |
 | `lc-kpi-card` | LcKpiCardComponent | composant | label (requis), value, format, valueText, delta, hint, loading, stale, themeColor, fillMode, layout, visualFill | – |
 | `lc-table` | LcTableComponent | composant | data (requis), loading, stale, columns (requis), trackBy (requis), caption (requis), captionHidden, groupBy, footer, sort (model), sortMode, stickyHeader, stickyFooter, density, emptyMessage, selectable, selection (model), cards, showCollapseAll, collapsedRows (model), rowClass | groupToggled |
 | `lc-timeline-bar` | LcTimelineBarComponent | composant | segments, lanes, axisEnd, reference, axisLabel, label (requis), description (requis), startLabel, endLabel, minLabelShare, emptyMessage, stale, loading, ticks | – |

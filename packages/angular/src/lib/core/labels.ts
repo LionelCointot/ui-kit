@@ -308,6 +308,8 @@ export interface LcDataTableLabels {
   readonly announceAllCleared: string;
   readonly announceFiltersApplied: string;
   readonly announceDraftCleared: string;
+  /** Textes que `lc-filter-bar` met à la place de ceux qui parlent de tableau ou de lignes. */
+  readonly bar: Pick<LcDataTableLabels, 'rowsError' | 'multiHint' | 'noValuesHint' | 'valuesErrorUnchanged'>;
 }
 
 const DATA_TABLE_FR: LcDataTableLabels = {
@@ -372,6 +374,12 @@ const DATA_TABLE_FR: LcDataTableLabels = {
   announceAllCleared: 'Filtres effacés.',
   announceFiltersApplied: 'Filtres appliqués.',
   announceDraftCleared: 'Tous les choix sont effacés.',
+  bar: {
+    rowsError: 'Impossible de charger les résultats.',
+    multiHint: 'Valeurs disponibles, selon les autres filtres.',
+    noValuesHint: 'Les autres filtres actifs ne laissent aucun résultat. Retirez-en un pour retrouver des valeurs ici.',
+    valuesErrorUnchanged: 'La liste n\'a pas pu être obtenue. Les filtres ne sont pas modifiés.',
+  },
 };
 
 const DATA_TABLE_EN: LcDataTableLabels = {
@@ -435,6 +443,12 @@ const DATA_TABLE_EN: LcDataTableLabels = {
   announceAllCleared: 'Filters cleared.',
   announceFiltersApplied: 'Filters applied.',
   announceDraftCleared: 'All choices cleared.',
+  bar: {
+    rowsError: 'The results could not be loaded.',
+    multiHint: 'Available values, given the other filters.',
+    noValuesHint: 'The other active filters leave no results. Remove one to get values back here.',
+    valuesErrorUnchanged: 'The list could not be retrieved. The filters are unchanged.',
+  },
 };
 
 /** Textes de `lc-theme-toggle` : nom du groupe et des trois choix. */
