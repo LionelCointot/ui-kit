@@ -1,4 +1,4 @@
-// Champs d'un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md, CA-31 et CA-32) : creux propre (`input.shadow`), fond propre (`input.background`), leurs états, leurs contenants et leurs replis.
+// Champs d'un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md, CA-32 et CA-33) : creux propre (`input.shadow`), fond propre (`input.background`), leurs états, leurs contenants et leurs replis.
 //   node tools/qa/relief-fields-browser.mjs [--browser chromium|webkit]   Storybook statique (STORYBOOK_DIR ou dist/storybook)
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -63,25 +63,25 @@ for (const [kind, story, selector, invalid, readonly] of FIELDS) {
   const sunken = await value('backgroundColor', 'var(--lc-sys-color-surface-sunken)'), error = await value('borderTopColor', 'var(--lc-sys-color-error)');
   const field = page.locator(selector).first();
   let now = await look(selector);
-  check(hollow.includes('inset') && now.shadow === hollow && now.fill === fill && now.clip.startsWith('padding-box') && CLEAR.test(now.border), `CA-31 ${kind} : creux et fond des champs, sans trait ni fond sous le bord`, j(now));
+  check(hollow.includes('inset') && now.shadow === hollow && now.fill === fill && now.clip.startsWith('padding-box') && CLEAR.test(now.border), `CA-32 ${kind} : creux et fond des champs, sans trait ni fond sous le bord`, j(now));
   await field.hover();
   now = await look(selector);
-  check(now.shadow === hollow && now.fill === fill, `CA-31 ${kind} : survol, creux gardé`, j(now));
+  check(now.shadow === hollow && now.fill === fill, `CA-32 ${kind} : survol, creux gardé`, j(now));
   await page.mouse.move(0, 0);
   await page.keyboard.press('Tab');
   await field.evaluate((e) => (e.matches('input, textarea, select') ? e : e.querySelector('input, textarea, [tabindex]')).focus());
   now = await look(selector);
   const outline = await field.evaluate((e) => getComputedStyle(e).outlineStyle);
-  check(now.shadow === hollow && outline === 'solid', `CA-31 ${kind} : focus, anneau et creux`, `${outline} ${j(now)}`);
+  check(now.shadow === hollow && outline === 'solid', `CA-32 ${kind} : focus, anneau et creux`, `${outline} ${j(now)}`);
   await page.evaluate(() => document.activeElement?.blur());
   await field.evaluate((e, name) => { if (name) e.classList.add(name); else e.closest('lc-combobox').classList.add('lc-combobox--invalid'); }, invalid);
   now = await look(selector);
-  check(now.shadow.startsWith(error) && now.shadow.endsWith(hollow) && now.fill === fill, `CA-31 ${kind} : erreur, anneau puis creux`, j(now));
+  check(now.shadow.startsWith(error) && now.shadow.endsWith(hollow) && now.fill === fill, `CA-32 ${kind} : erreur, anneau puis creux`, j(now));
   await field.evaluate((e, name) => { if (name) e.classList.remove(name); else e.closest('lc-combobox').classList.remove('lc-combobox--invalid'); }, invalid);
   if (readonly !== null) {
     await field.evaluate((e, name) => { if (name) e.classList.add(name); else if (e.matches('input, textarea')) e.readOnly = true; else e.closest('lc-combobox').classList.add('lc-combobox--readonly'); }, readonly);
     now = await look(selector);
-    check(now.shadow === hollow && now.fill === sunken && now.clip === 'padding-box', `CA-31 ${kind} : lecture seule, creuse, fond de lecture seule sans trait`, j(now));
+    check(now.shadow === hollow && now.fill === sunken && now.clip === 'padding-box', `CA-32 ${kind} : lecture seule, creuse, fond de lecture seule sans trait`, j(now));
   }
   for (const [name, media] of [['contraste élevé', { contrast: 'more' }], ['couleurs forcées', { forcedColors: 'active' }], ['impression', { media: 'print' }]]) {
     if (media.forcedColors && engine === 'webkit') continue;
@@ -89,11 +89,11 @@ for (const [kind, story, selector, invalid, readonly] of FIELDS) {
     await page.emulateMedia(media);
     now = await look(selector);
     const raised = await value('backgroundColor', 'var(--lc-sys-color-surface-raised)');
-    check(now.shadow === 'none' && now.clip.startsWith('border-box') && !CLEAR.test(now.border) && (media.forcedColors || now.fill === raised), `CA-31 ${kind} : ${name}, fond et trait du kit, aucun creux`, j(now));
+    check(now.shadow === 'none' && now.clip.startsWith('border-box') && !CLEAR.test(now.border) && (media.forcedColors || now.fill === raised), `CA-32 ${kind} : ${name}, fond et trait du kit, aucun creux`, j(now));
   }
   await openField(story, selector, LIGHT);
   now = await look(selector);
-  check(now.clip.startsWith('border-box') && now.shadow === await value('boxShadow', 'var(--lc-sys-relief-pressed)') && now.fill === await value('backgroundColor', 'var(--lc-sys-color-surface-raised)'), `CA-31 ${kind} : thème clair, sans jeton de champ, inchangé`, j(now));
+  check(now.clip.startsWith('border-box') && now.shadow === await value('boxShadow', 'var(--lc-sys-relief-pressed)') && now.fill === await value('backgroundColor', 'var(--lc-sys-color-surface-raised)'), `CA-32 ${kind} : thème clair, sans jeton de champ, inchangé`, j(now));
 }
 
 // Remplissage automatique du navigateur : sa teinte couvre le cadre, le creux reste dessiné. Pseudo-classe forcée par le protocole de Chromium.
@@ -109,7 +109,7 @@ if (engine === 'chromium') {
       await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['autofill'] });
       const now = await look(selector);
       const wanted = theme === DARK ? await value('boxShadow', 'var(--lc-input-shadow)') : before.shadow;
-      check(now.fill !== before.fill && now.shadow === wanted, `CA-31 ${kind} : remplissage automatique, ${theme === DARK ? 'creux gardé' : 'thème clair inchangé'}`, `${j(before)} ${j(now)}`);
+      check(now.fill !== before.fill && now.shadow === wanted, `CA-32 ${kind} : remplissage automatique, ${theme === DARK ? 'creux gardé' : 'thème clair inchangé'}`, `${j(before)} ${j(now)}`);
       await cdp.detach();
     }
   }
@@ -120,7 +120,7 @@ await open('forms-form-field--complete-form', DARK);
 for (const selector of ['input.lc-input', 'select.lc-select']) {
   await page.locator(selector).first().evaluate((e) => { e.disabled = true; });
   const now = await look(selector);
-  check(now.opacity < 1 && now.shadow === await value('boxShadow', 'var(--lc-input-shadow)'), `CA-31 ${selector} : désactivé, creux pâle`, j(now));
+  check(now.opacity < 1 && now.shadow === await value('boxShadow', 'var(--lc-input-shadow)'), `CA-32 ${selector} : désactivé, creux pâle`, j(now));
 }
 
 // Contenants : le champ y est le même. En-tête coloré : son creux à lui. Les autres creux (piste, bascule) gardent `relief.pressed`.
@@ -138,15 +138,15 @@ for (const [name, story, scope, action] of CONTAINERS) {
   await page.waitForSelector(scope, { timeout: 5000 });
   await addInput(scope);
   const now = await look('.qa-field');
-  check(now.shadow === await value('boxShadow', 'var(--lc-input-shadow)') && now.fill === await value('backgroundColor', 'var(--lc-input-background)'), `CA-31 champ dans ${name} : même creux`, j(now));
+  check(now.shadow === await value('boxShadow', 'var(--lc-input-shadow)') && now.fill === await value('backgroundColor', 'var(--lc-input-background)'), `CA-32 champ dans ${name} : même creux`, j(now));
 }
 await open('layout-app-shell--playground', DARK);
 await addInput('.lc-shell__header');
 const header = await look('.qa-field');
-check(header.shadow === await value('boxShadow', 'var(--lc-shell-header-relief-pressed)') && header.fill === await value('backgroundColor', 'var(--lc-input-background)', '.lc-shell__header') && header.fill !== await value('backgroundColor', 'var(--lc-input-background)'), 'CA-32 champ de l\'en-tête coloré : creux et fond de l\'en-tête', j(header));
+check(header.shadow === await value('boxShadow', 'var(--lc-shell-header-relief-pressed)') && header.fill === await value('backgroundColor', 'var(--lc-input-background)', '.lc-shell__header') && header.fill !== await value('backgroundColor', 'var(--lc-input-background)'), 'CA-33 champ de l\'en-tête coloré : creux et fond de l\'en-tête', j(header));
 await open('forms-segmented-control--playground', DARK);
 const track = await look('lc-segmented-control');
-check(track.shadow === await value('boxShadow', 'var(--lc-sys-relief-pressed)') && track.shadow !== await value('boxShadow', 'var(--lc-input-shadow)'), 'CA-32 piste du contrôle segmenté : creux commun, pas celui des champs', j(track));
+check(track.shadow === await value('boxShadow', 'var(--lc-sys-relief-pressed)') && track.shadow !== await value('boxShadow', 'var(--lc-input-shadow)'), 'CA-33 piste du contrôle segmenté : creux commun, pas celui des champs', j(track));
 
 await browser.close();
 server.close();

@@ -155,9 +155,9 @@ for (const theme of [...KIT, ...GLASS, ...RELIEF]) {
   // La radio, hors carte de choix, suit la même règle.
   await still.evaluate(() => { document.querySelector('.lc-checkbox').outerHTML = '<input type="radio" class="lc-radio" aria-invalid="true">'; });
   const lone = await look('.lc-radio');
-  await still.locator('.lc-radio').focus();
+  // Depuis la case suivante, sans quitter la page : avant le premier champ, le focus sort du document et son retour dépend du navigateur.
+  await still.locator('.lc-checkbox:not(:disabled)').first().focus();
   await still.keyboard.press('Shift+Tab');
-  await still.keyboard.press('Tab');
   const ringed = await look('.lc-radio');
   check(lone.outline === `solid 2px ${error}` && !ringed.outline.endsWith(error) && ringed.shadow.startsWith(error), `CA-29 ${theme.name} : radio en erreur, puis au focus`, { lone, ringed });
 }
