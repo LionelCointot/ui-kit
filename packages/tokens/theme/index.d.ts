@@ -33,8 +33,10 @@ export interface LcThemeTokenSchema {
   readonly emitWhenSet?: boolean;
   /** Borne basse appliquée par `validateTheme` : alpha minimal d'une couleur, ou `{ blur, saturate, brightness }` d'un `backdrop`. */
   readonly min?: number | Readonly<Record<string, number>>;
-  /** Borne haute d'un `backdrop`, de même forme que `min`. */
-  readonly max?: Readonly<Record<string, number>>;
+  /** Borne haute : alpha maximal des arrêts d'un dégradé, ou `{ blur, saturate, brightness }` d'un `backdrop`. */
+  readonly max?: number | Readonly<Record<string, number>>;
+  /** `none` refusé : dans une liste d'ombres ou d'images, il annulerait toute la déclaration. */
+  readonly noNone?: boolean;
 }
 
 /** Token de mouvement qu'un thème peut surcharger, hors du builder. */
@@ -45,6 +47,8 @@ export interface LcThemeMotionSchema {
   readonly type: LcThemeTokenType;
   /** Famille d'unité d'une distance (`length` : px, rem, em, %, dvh) ou d'un angle (`angle` : deg, turn) ; absent hors `dimension`. */
   readonly unit?: 'length' | 'angle';
+  /** `none` refusé, comme dans `LcThemeTokenSchema`. */
+  readonly noNone?: boolean;
 }
 
 export interface LcThemeGroup {
