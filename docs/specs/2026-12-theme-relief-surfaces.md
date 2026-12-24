@@ -30,6 +30,15 @@ Un jeton absent ne change rien : les jetons nouveaux sont `emitWhenSet`, et chaq
 
 La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres elle invaliderait toute la déclaration (`groove` est une couleur).
 
+Surfaces pleines de couleur (§ 13), `none` refusé aussi :
+
+| Jeton | Type | Rôle | Repli sans thème |
+|---|---|---|---|
+| `sys.relief.solid-face` | gradient | voile posé sur la couleur, au repos et au survol ; arrêts d'alpha 0,5 au plus | aucune image |
+| `sys.relief.solid-raised` | shadow | arête claire et ombre intérieures, puis ombre et lumière sur la page | `relief.raised`, sinon l'ombre actuelle |
+| `sys.relief.solid-pressed` | shadow | creux pendant l'appui | `relief.pressed`, sinon l'ombre actuelle |
+| `sys.relief.solid-pressed-face` | gradient | voile pendant l'appui, lumière inversée ; même borne | aucune image (carte : `relief.pressed-tint`) |
+
 ### 2.2 Nouveaux : composant
 
 | Jeton | Défaut | Rôle |
@@ -38,6 +47,7 @@ La valeur `none` est refusée pour les quatre premiers : dans une liste d'ombres
 | `segmented-control.selected-outline` | `transparent` | contour de 1 px du segment choisi |
 | `shell.header-relief-pressed` | voir § 7 | enfoncement des champs d'un en-tête coloré |
 | `data-table.funnel-shadow` | `sys.relief.raised` | entonnoir au repos ; `none` le laisse à plat |
+| `kpi-card.solid-shadow` | `sys.relief.solid-raised` | ombre d'une carte de chiffres clés pleine, plus ample que celle d'un bouton |
 | `data-table.card-shadow` | `none` | ombre des lignes en cartes |
 | `data-table.card-line-color` | `color.border` | filet entre cartes (transparent sous relief) |
 | `data-table.card-gap` | `0px` | écart et retrait des lignes en cartes (sous 768 px) |
@@ -68,7 +78,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | 9 | `nav-item.indicator-shadow`, `table.shadow` | existants (§ 2.3) |
 | 11 | transition d'ombre des boutons | abandonnée : repeint à chaque image ; l'appui a déjà teinte et échelle |
 | 12 | bouton contour : face et sortie | `face` + `raised` ; la face est reposée au survol (le raccourci `background` l'efface) ; rien sur un bouton plat ou désactivé |
-| 13 | bouton plein : face et sortie | `raised` ; face du principal par `material.action.fill-image` ; autres couleurs sans face (abandonnée : un jeton de plus pour un détail) |
+| 13 | bouton plein : face et sortie | remplacée par le § 13 : `solid-face` et `solid-raised`, pour les sept couleurs |
 | 14, 15 | bouton appuyé ou bascule enfoncée | `pressed`, ajouté APRÈS l'anneau de 2 px de la bascule (l'essai le supprimait) |
 | 16 | `lcInput`, cadres de champ | `pressed` au repos ; en erreur, l'anneau d'abord, `pressed` derrière lui |
 | 17 | piste d'interrupteur, barre segmentée | `pressed` |
@@ -114,7 +124,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 |---|---|
 | Repos | contour ou fond du kit ; face sur le bouton contour |
 | Survol | teinte du kit (boutons, lignes, options, onglets), bord plus sombre (champs) |
-| Appui | bouton : teinte 12 % et échelle 0,97 ; carte lien et ligne : `pressed-tint` |
+| Appui | bouton : teinte 12 % et échelle 0,97 (plein en relief : échelle et face inversée, sans teinte) ; carte lien et ligne : `pressed-tint` ; carte pleine : face inversée |
 | Choisi | bascule : anneau 2 px ; entonnoir et filtre actif : icône pleine et fond ou bord primaire ; segment : coche et graisse, plus contour `border-strong` (pâle) ou pastille primaire (rempli) ; onglet : trait ; rubrique : barre primaire de 3 px (`nav-item.indicator-shadow`) ; interrupteur : position |
 | Désactivé | opacité 38 %, ni `raised` ni `face` (rien ne doit sembler appuyable) |
 | Focus visible | anneau du kit, inchangé, dessiné hors des ombres |
@@ -150,7 +160,7 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête
 
 Émis par le kit dans le CSS d'un thème qui règle un `sys.relief.*`, sans règle écrite par le thème :
 
-- `prefers-contrast: more`, `forced-colors: active`, `print` : les cinq variables et les ombres de composant réglées par le thème (`badge`, `table`, `data-table`, `message-composer`, pastille segmentée) valent `initial` ; `--lc-sys-shadow-1` et `-2` valent `0 0 transparent` ; `--lc-sys-color-line` prend `border-strong`, et `--lc-table-line-color` aussi si le thème le règle.
+- `prefers-contrast: more`, `forced-colors: active`, `print` : les variables `sys.relief.*` et les ombres de composant réglées par le thème (`badge`, `table`, `data-table`, `message-composer`, `kpi-card.solid-shadow`, pastille segmentée) valent `initial` ; `--lc-sys-shadow-1` et `-2` valent `0 0 transparent` ; `--lc-sys-color-line` prend `border-strong`, et `--lc-table-line-color` aussi si le thème le règle.
 - Couleurs forcées : bascule enfoncée et entonnoir ouvert reçoivent un `outline` `Highlight` (leurs anneaux en ombre disparaissent).
 - Moins de mouvement : rien à faire, le relief n'ajoute aucune transition.
 
@@ -186,6 +196,8 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête
 | `relief.groove` | `rgba(255, 255, 255, 0.9)` | `rgba(255, 255, 255, 0.07)` |
 | `color.border` | `#c5c2ba` | `#16191d` |
 
+Surfaces pleines : valeurs au § 13.
+
 Toutes les valeurs : `packages/tokens/test-fixtures/relief-clair.tokens.json` et `relief-sombre.tokens.json` (couleurs, `shadow.1` et `.2`, rayons de l'essai, corrections du § 5). Les hauteurs de contrôle restent celles du kit. Variantes : `test-fixtures/README.md`.
 
 **Arête du thème sombre.** Une ombre se voit mal sur un fond sombre : cartes et page se confondaient. `color.line` ne colore que le filet de `lc-card`, `lc-kpi-card` et des cartes de `lc-table` (et, dans un en-tête coloré, sa propre valeur) ; le monter de 0,04 à 0,09 n'aurait atteint ni les tableaux ni les lignes en cartes, et aurait éclairé aussi le bas et la droite, à l'ombre. L'arête, externe et sans flou, suit la lumière du thème et atteint toutes ces surfaces : 1,56 contre le fond (1,13 pour le filet à 0,04, 1,32 à 0,09). Elle disparaît avec les ombres dans les replis, où le filet passe à `border-strong`.
@@ -216,6 +228,14 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [ ] CA-7 : sous contraste élevé, couleurs forcées et impression, aucun dégradé ni ombre de relief.
 - [ ] CA-8 : mesure manuelle consignée au § 6 (200 lignes sur téléphone, processeur ralenti), sans seuil en CI.
 - [ ] CA-9 : bouton désactivé sans `raised` ni `face`.
+- [x] CA-10 : sous relief, les boutons pleins des sept couleurs et les cartes de chiffres clés pleines ont la face et l'ombre `solid-*` ; sans thème en relief, ni face ni ombre. Un arrêt de face d'alpha supérieur à 0,5 est refusé.
+- [x] CA-11 : le relief du segment choisi couvre la seule zone visible, à chaque position.
+- [x] CA-12 : l'arête claire est au bord du bouton plein ; les tailles sont les mêmes avec et sans relief.
+- [x] CA-13 : la teinte de survol d'une carte pleine passe au-dessus de la face ; à l'appui, creux et face inversée.
+- [x] CA-14 : texte à 4,5:1 au moins, mesuré au pixel derrière le texte, au repos, au survol et à l'appui ; `lc-tokens check` refuse un voile qui passe dessous, sur les sept couleurs.
+- [x] CA-15 : désactivé sans relief, chargement et focus avec ; à plat sous contraste élevé, couleurs forcées et impression, bordure du bouton rendue.
+
+CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
 ## 11. Choix faits sur images
 
@@ -229,5 +249,50 @@ Finitions après critique de l'écran (2026-12-24) : creux gardé en erreur (§ 
 - Rubrique choisie : `indicator-shadow` ne porte que le trait ; l'enfoncement vient de `relief.pressed`, mis à plat en contraste élevé et à l'impression.
 - Le survol d'un segment non choisi lit `color.on-surface` et ne suit plus `--lc-segmented-control-pill-fg` surchargé par une application.
 - Pour la description de la PR : le « ! » du commit `f8ca26e` est inexact, il n'y a aucune rupture.
+- Surfaces pleines : quatre jetons `sys` au lieu de trois, car la face s'inverse à l'appui ; ombre propre à la carte, deux fois plus ample que celle d'un bouton.
 - CA-6 : test de jetons en clair et en sombre ; `axe` non passé sur les thèmes relief.
 - Les hauteurs de contrôle de l'essai ne sont pas reprises.
+
+## 13. Surfaces pleines de couleur
+
+Rendu choisi par l'utilisateur sur images (« lumière et ombre », sans grain). Source d'inspiration : les principes de « neu » (https://neu.beyondtheinnovation.com, licence MIT), sans reprise de son code : ombre, lumière et face tirées de la couleur de la surface, lumière en haut à gauche, arête claire d'un pixel, appui en creux.
+
+### Pourquoi des jetons de plus
+
+- `relief.face` a un blanc à 40 %, fait pour les surfaces claires : sur une couleur, il la délave et fait tomber le contraste.
+- `material.action.fill-image` ne peut pas fournir la face : il ne vise que le bouton principal plein, il est opaque dans les thèmes qui le règlent, et l'étendre aux cartes changerait le thème verre. S'il est réglé, il garde la priorité sur ce bouton.
+- La face est un voile translucide : la même valeur va aux sept couleurs, et la teinte de survol reste visible dessous. D'où la borne d'alpha.
+
+### Valeurs
+
+Calculées d'avance pour le bleu principal (écart au rendu choisi : quelques niveaux sur 255), en hexadécimal ou `rgba()`.
+
+| Jeton | Clair (`#34506a`) | Sombre (`#9db9d4`) |
+|---|---|---|
+| `relief.solid-face` | `linear-gradient(135deg, rgba(190, 235, 255, 0.05), rgba(0, 25, 45, 0.15))` | `linear-gradient(135deg, rgba(225, 245, 255, 0.1), rgba(0, 25, 45, 0.06))` |
+| `relief.solid-raised` | `inset 1px 1px 0 rgba(216, 249, 255, 0.16), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.32), 4px 4px 9px rgba(26, 53, 78, 0.5), -4px -4px 9px rgba(255, 255, 255, 0.85)` | `inset 1px 1px 0 rgba(220, 249, 255, 0.35), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.11), 4px 4px 9px rgba(0, 3, 18, 0.55), -4px -4px 9px rgba(255, 255, 255, 0.045)` |
+| `relief.solid-pressed` | `inset 5px 5px 12px rgba(0, 25, 50, 0.32), inset -5px -5px 12px rgba(190, 235, 255, 0.14), inset -1px -1px 0 rgba(216, 249, 255, 0.16)` | `inset 5px 5px 12px rgba(0, 25, 50, 0.11), inset -5px -5px 12px rgba(220, 249, 255, 0.24), inset -1px -1px 0 rgba(220, 249, 255, 0.35)` |
+| `relief.solid-pressed-face` | arrêts de `solid-face` échangés | arrêts de `solid-face` échangés |
+| `kpi-card.solid-shadow` | `solid-raised`, ombres externes `8px 8px 18px` et `-8px -8px 18px` | idem |
+
+### Qui suit, qui reste plat
+
+| Surface | Décision |
+|---|---|
+| bouton plein, sept couleurs dont danger | suit : c'est une touche, et une action de danger à plat à côté d'un bouton principal sorti se lirait comme désactivée. Son ombre sur la page garde la teinte bleutée du thème |
+| `lc-kpi-card` pleine, sept couleurs, avec ou sans lien | suit ; l'arête claire remplace le filet |
+| segment choisi | suit : face et arêtes ; son ombre externe reste `pill-shadow` |
+| bascule pleine enfoncée | creux seulement, sous son anneau ; ni face ni sortie, elle garde sa bordure |
+| jour choisi du calendrier et bornes de période | plats : disque de 32 px dans une grille serrée, relié à la bande de période que l'ombre couperait |
+| onglet courant de la barre du téléphone | plat ici : décidé avec la barre elle-même |
+| étape courante, pouce et piste d'interrupteur, entonnoir actif, pastilles, barres de progression, traits | plats ou inchangés : petites marques, l'ombre y ferait du bruit |
+
+`lc-card` n'a pas de forme pleine.
+
+### Fonctionnement
+
+- **Bordure** : une ombre intérieure part du bord intérieur de la bordure. Un thème qui règle `solid-raised` reçoit `--lc-sys-relief-solid-border-width: 0px`, et le bouton rend ce pixel en marge intérieure : même taille, arête au bord. En couleurs forcées, la bordure revient.
+- **Appui** : un thème qui règle `solid-pressed` reçoit `--lc-sys-relief-solid-pressed-opacity: 0` ; la teinte dans la couleur du texte éclaircirait une surface qui s'enfonce, et coûterait du contraste.
+- **Segment** : la boîte de la pastille va jusqu'au dernier segment et sa fin est rognée ; `lcPlaceIndicator` donne la partie rognée (`--_trailing`) pour que le relief s'arrête à la zone visible.
+- **Variante à segment pâle** (sans `pill-bg`) : le voile et les arêtes s'y posent aussi, plus discrets.
+- **En-tête de `lc-app-shell` coloré** : la lumière externe des boutons pleins y est celle de la page, comme `raised` ; à régler avec le relief de l'en-tête.
