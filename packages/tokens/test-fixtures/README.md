@@ -15,3 +15,10 @@ Seuls les `.tokens.json` sont copiés ; le CSS est recompilé à chaque passage 
 ## Thème de démonstration « Verre » (T6)
 
 Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et référence pour les applications. `verre-clair.tokens.json` (`--extends default`) et `verre-sombre.tokens.json` (`--extends dark`) ; `npx lc-tokens check --theme <fichier> [--extends dark]` passe. La zone de contenu transparente (`shell.content-background: transparent`) n'est pas un jeton de thème : elle se pose en variable de composant dans la feuille de l'application.
+
+## Thème de démonstration « Relief »
+
+`relief-clair.tokens.json` (`--extends default`) et `relief-sombre.tokens.json` (`--extends dark`), spec `docs/specs/2026-12-theme-relief-surfaces.md` : des jetons seulement, aucune règle CSS ; `npx lc-tokens check --theme <fichier> [--extends dark]` passe. Variantes, par jetons seuls :
+
+- pastilles à plat : retirer `badge.shadow` ;
+- segment choisi rempli au lieu de pâle : retirer `segmented-control.selected-outline` et régler `segmented-control.pill-bg` (couleur primaire) et `segmented-control.pill-fg` (`#ffffff` en clair, `#10202e` en sombre).

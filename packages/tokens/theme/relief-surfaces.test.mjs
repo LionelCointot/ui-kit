@@ -1,7 +1,8 @@
 // Thème en relief (spec docs/specs/2026-12-theme-relief-surfaces.md) : jetons, refus de `none`, liste réglable, replis à plat.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderThemeCss, validateTheme } from './index.js';
+import { readFile } from 'node:fs/promises';
+import { checkContrast, contrastRatio, fromDtcg, renderThemeCss, resolveTheme, validateTheme } from './index.js';
 
 const theme = (overrides) => ({ name: 'essai', extends: 'default', overrides });
 const valid = (overrides) => validateTheme(theme(overrides)).valid;
@@ -32,11 +33,12 @@ test('pill-shadow est un seul drop-shadow : ni inset, ni étalement, ni liste, n
 });
 
 test('CA-7 : un thème qui règle un sys.relief.* reçoit son bloc à plat', () => {
-  const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'badge.shadow': SHADOW }));
+  const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'badge.shadow': SHADOW, 'shadow.1': SHADOW }));
   const flat = css.slice(css.indexOf('@media (prefers-contrast: more), (forced-colors: active), print'));
   for (const name of ['raised', 'pressed', 'face', 'pressed-tint', 'groove']) assert.match(flat, new RegExp(`--lc-sys-relief-${name}: initial;`));
   assert.match(flat, /--lc-badge-shadow: initial;/);
   assert.doesNotMatch(flat, /--lc-table-shadow/);
+  assert.match(flat, /--lc-sys-shadow-1: 0 0 transparent;/);
   assert.match(flat, /--lc-sys-color-line: var\(--lc-sys-color-border-strong\);/);
 });
 
@@ -44,4 +46,23 @@ test('CA-1 : sans relief, ni variable ni bloc', () => {
   const css = renderThemeCss(theme({ 'color.primary': '#34506a' }));
   assert.doesNotMatch(css, /relief/);
   assert.doesNotMatch(css, /forced-colors/);
+});
+
+/** Thème d'exemple → `{ définition }` que lit le cœur de thème. */
+const example = async (file, base) => ({ ...fromDtcg(JSON.parse(await readFile(new URL(`../test-fixtures/${file}.tokens.json`, import.meta.url), 'utf8')), { name: 'essai', extends: base }), name: 'essai', extends: base });
+
+test('CA-2 et CA-6 : les thèmes d\'exemple sont valides et lisibles, en clair et en sombre', async () => {
+  for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+    const definition = await example(file, base);
+    assert.deepEqual(validateTheme(definition).errors, [], file);
+    const resolved = resolveTheme(definition);
+    assert.deepEqual(checkContrast(resolved).filter((pair) => !pair.pass), [], file);
+    const color = (name) => resolved[`--lc-sys-color-${name}`];
+    for (const ground of ['background', 'surface-sunken']) {
+      for (const [name, min] of [['border-strong', 3], ['focus-ring', 3], ['primary', 3], ['error', 4.5], ['on-surface-subtle', 4.5]]) {
+        const ratio = contrastRatio(color(name), color(ground));
+        assert.ok(ratio >= min, `${file} : ${name} sur ${ground} = ${ratio.toFixed(2)}`);
+      }
+    }
+  }
 });

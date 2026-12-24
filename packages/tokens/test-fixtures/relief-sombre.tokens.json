@@ -1,0 +1,220 @@
+{
+  "sys": {
+    "color": {
+      "primary": {
+        "$value": "#9db9d4",
+        "$type": "color"
+      },
+      "primary-container": {
+        "$value": "#26394a",
+        "$type": "color"
+      },
+      "on-primary-container": {
+        "$value": "#dae3eb",
+        "$type": "color"
+      },
+      "background": {
+        "$value": "#23282e",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#23282e",
+        "$type": "color"
+      },
+      "surface-raised": {
+        "$value": "#23282e",
+        "$type": "color"
+      },
+      "surface-sunken": {
+        "$value": "#1e2328",
+        "$type": "color"
+      },
+      "on-surface-subtle": {
+        "$value": "#a9adb2",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "#16191d",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "rgba(255, 255, 255, 0.04)",
+        "$type": "color"
+      },
+      "border-strong": {
+        "$value": "#8b9097",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#10202e",
+        "$type": "color"
+      }
+    },
+    "radius": {
+      "sm": {
+        "$value": "6px",
+        "$type": "dimension"
+      },
+      "md": {
+        "$value": "12px",
+        "$type": "dimension"
+      },
+      "lg": {
+        "$value": "16px",
+        "$type": "dimension"
+      },
+      "xl": {
+        "$value": "24px",
+        "$type": "dimension"
+      }
+    },
+    "shadow": {
+      "1": {
+        "$value": "8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
+        "$type": "shadow"
+      },
+      "2": {
+        "$value": "11px 12px 26px rgba(0, 0, 0, 0.5), -8px -8px 18px rgba(255, 255, 255, 0.05)",
+        "$type": "shadow"
+      }
+    },
+    "chart": {
+      "surface": {
+        "$value": "#23282e",
+        "$type": "color"
+      },
+      "categorical": {
+        "1": {
+          "$value": "#7f9fc0",
+          "$type": "color"
+        },
+        "3": {
+          "$value": "#4fa6ad",
+          "$type": "color"
+        },
+        "5": {
+          "$value": "#9aa1a8",
+          "$type": "color"
+        }
+      }
+    },
+    "relief": {
+      "raised": {
+        "$value": "4px 4px 9px rgba(0, 0, 0, 0.5), -3px -3px 8px rgba(255, 255, 255, 0.055)",
+        "$type": "shadow"
+      },
+      "pressed": {
+        "$value": "inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.055)",
+        "$type": "shadow"
+      },
+      "face": {
+        "$value": "linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.12))",
+        "$type": "gradient"
+      },
+      "pressed-tint": {
+        "$value": "linear-gradient(0deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08))",
+        "$type": "gradient"
+      },
+      "groove": {
+        "$value": "rgba(255, 255, 255, 0.07)",
+        "$type": "color"
+      }
+    }
+  },
+  "card": {
+    "radius": {
+      "$value": "16px",
+      "$type": "dimension"
+    }
+  },
+  "kpi-card": {
+    "radius": {
+      "$value": "16px",
+      "$type": "dimension"
+    }
+  },
+  "choice-card": {
+    "radius": {
+      "$value": "16px",
+      "$type": "dimension"
+    }
+  },
+  "table": {
+    "radius": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "shadow": {
+      "$value": "8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
+      "$type": "shadow"
+    },
+    "header-background": {
+      "$value": "#23282e",
+      "$type": "color"
+    }
+  },
+  "menu": {
+    "radius": {
+      "$value": "16px",
+      "$type": "dimension"
+    }
+  },
+  "dialog": {
+    "radius": {
+      "$value": "24px",
+      "$type": "dimension"
+    }
+  },
+  "message-composer": {
+    "shadow": {
+      "$value": "inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.055)",
+      "$type": "shadow"
+    }
+  },
+  "nav-item": {
+    "indicator-shadow": {
+      "$value": "inset 3px 0 0 #9db9d4, inset 3px 3px 7px rgba(0, 0, 0, 0.5)",
+      "$type": "shadow"
+    }
+  },
+  "segmented-control": {
+    "pill-shadow": {
+      "$value": "2px 3px 4px rgba(0, 0, 0, 0.5)",
+      "$type": "shadow"
+    },
+    "selected-outline": {
+      "$value": "#8b9097",
+      "$type": "color"
+    }
+  },
+  "badge": {
+    "shadow": {
+      "$value": "2px 2px 5px rgba(0, 0, 0, 0.5), -2px -2px 4px rgba(255, 255, 255, 0.055)",
+      "$type": "shadow"
+    }
+  },
+  "data-table": {
+    "card-shadow": {
+      "$value": "8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
+      "$type": "shadow"
+    },
+    "card-gap": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "card-radius": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "card-line-color": {
+      "$value": "rgba(0, 0, 0, 0)",
+      "$type": "color"
+    }
+  },
+  "combobox": {
+    "option-active-ring": {
+      "$value": "#6da7ec",
+      "$type": "color"
+    }
+  }
+}
