@@ -125,7 +125,9 @@ test('CA-10 et CA-13 : chaque surface pleine lit les jetons partagés, avec son 
   assert.match(rule(KPI, ':host(.lc-kpi-card--solid.lc-kpi-card--solid)'), /--lc-kpi-card-solid-shadow, var\( --lc-sys-relief-solid-raised, inset 0 0 0 .*--lc-sys-shadow-1.*background-image: var\(--lc-sys-relief-solid-face, none\)/);
   assert.match(rule(GLOBAL, '.lc-kpi-card--solid.lc-lift:hover'), /linear-gradient\(var\(--_over\), var\(--_over\)\), var\(--lc-sys-relief-solid-face\)/);
   assert.match(rule(GLOBAL, '.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kpi-card-link:active)'), /--lc-sys-relief-solid-pressed, inset .*--lc-sys-relief-solid-pressed-face, var\(--lc-sys-relief-pressed-tint/);
-  assert.match(rule(SEGMENTED, '.lc-segmented-control__indicator::before'), /right: var\(--_trailing, 0px\);.*--lc-sys-relief-solid-face, none.*--lc-sys-relief-solid-raised, none.*transition: inherit/);
+  assert.match(rule(SEGMENTED, '.lc-segmented-control__indicator::before'), /left: 0; width: var\(--_extent, 100%\);.*--lc-sys-relief-solid-face, none.*--lc-sys-relief-solid-raised, none/);
+  // Le relief glisse avec la boîte : une transition à lui animerait sa position (motion CA-5).
+  assert.doesNotMatch(rule(SEGMENTED, '.lc-segmented-control__indicator::before'), /transition/);
 });
 
 test('CA-12 : la bordure retirée du bouton plein est rendue en marge intérieure', () => {

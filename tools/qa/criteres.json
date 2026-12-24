@@ -1273,6 +1273,7 @@
   ],
   "dynamiques": [
    "${…} : aucun libellé coupé, quel que soit le choix",
+   "${…} : l'anneau de focus se voit sur le segment choisi",
    "${…} : la largeur ne saute pas au changement de choix",
    "${…} : le segment choisi, et lui seul, est entouré",
    "${…} : le segment le plus long ne garde aucune place en trop une fois choisi",
