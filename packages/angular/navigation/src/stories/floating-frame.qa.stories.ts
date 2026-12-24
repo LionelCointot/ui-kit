@@ -14,7 +14,7 @@ import { LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective, LcNavItem
 // Support de `node tools/qa/shell-gap-browser.mjs` et des captures du cadre flottant (`shell.gap`, spec 2026-12-theme-relief-surfaces, § 7) : le thème est posé par le script.
 // Paramètres d'URL : `?collapsed` (menu replié), `?long` (menu plus haut que l'écran), `?detail` (barre de page et volet ; avec `title`, `subtitle`, `actions`, `field` : ce que porte la barre), `?rtl`,
 // `?profile` (l'avatar ouvre un menu ; `profile=disabled` : inactif), `?photo`, `?badges` (étiquettes dans l'en-tête), `?counts` (compteurs du menu), `?bell` (bouton d'icône avec compteur, avant la recherche),
-// `?heading=` (titre affiché dans l'en-tête au défilement).
+// `?heading=` (titre affiché dans l'en-tête au défilement), `?menu` (sans barre d'onglets : le bouton de menu revient au téléphone), `?extra=2` (autres boutons d'icône).
 const params = new URLSearchParams(location.search);
 
 @Component({
@@ -95,6 +95,7 @@ const ROUTES: Routes = PATHS.map((path) => ({
       <strong lcShellHeader lcShellBrand>Application</strong>
       <button lcShellHeader lcButton type="button" id="qa-flat" fillMode="flat" themeColor="neutral">{{ bell ? 'Équipe' : 'Équipe Nord' }}</button>
       <button lcShellHeader lcButton type="button" id="qa-solid">Créer</button>
+      @for (n of extra; track n) { <button lcShellHeader lcButton type="button" iconOnly class="qa-extra" fillMode="flat" themeColor="neutral" [attr.aria-label]="'Action ' + n"><lc-icon name="info" /></button> }
       @if (bell) {
         <button lcShellHeader lcButton type="button" iconOnly id="qa-bell" fillMode="flat" themeColor="neutral" aria-label="Alertes, 3 non lues"><lc-icon name="bell" /><lc-badge themeColor="error" fillMode="solid" size="small" aria-hidden="true">3</lc-badge></button>
       }
@@ -108,9 +109,9 @@ const ROUTES: Routes = PATHS.map((path) => ({
         <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" style="margin-inline-start:auto" />
       }
       <lc-nav-list lcShellNav subNav="flyout" [collapsed]="collapsed()">
-        <a lcNavItem routerLink="/home" icon="house" primary>Accueil</a>
-        <a lcNavItem routerLink="/projects" icon="list-checks" primary [subItems]="subItems" [badge]="counts ? '3' : undefined">Projets</a>
-        <a lcNavItem routerLink="/files" icon="file-text" primary [badge]="counts ? '12' : undefined">Fichiers</a>
+        <a lcNavItem routerLink="/home" icon="house" [primary]="!menu">Accueil</a>
+        <a lcNavItem routerLink="/projects" icon="list-checks" [primary]="!menu" [subItems]="subItems" [badge]="counts ? '3' : undefined">Projets</a>
+        <a lcNavItem routerLink="/files" icon="file-text" [primary]="!menu" [badge]="counts ? '12' : undefined">Fichiers</a>
         <a lcNavItem routerLink="/calendar" icon="calendar">Agenda</a>
         <a lcNavItem routerLink="/settings" icon="settings">Réglages</a>
         @for (n of more; track n) { <a lcNavItem routerLink="/files" [queryParams]="{ n }" icon="file-text">Dossier {{ n }}</a> }
@@ -125,6 +126,8 @@ class QaFloatingFrameComponent {
   protected readonly badges = params.has('badges');
   protected readonly counts = params.has('counts');
   protected readonly bell = params.has('bell');
+  protected readonly menu = params.has('menu');
+  protected readonly extra = Array.from({ length: Number(params.get('extra') ?? 0) }, (_, i) => i + 1);
   protected readonly profile = params.has('profile');
   protected readonly profileDisabled = params.get('profile') === 'disabled';
   /** Photo neutre, sans réseau : un dégradé clair. */

@@ -383,12 +383,15 @@
   }
 
   .lc-shell__title--shown {
-    /* Visible, le titre garde de quoi montrer quelques caractères et l'ellipse, même devant un contenu projeté large. */
+    /* Visible, le titre garde de quoi montrer quelques caractères et l'ellipse, même devant un contenu projeté large. En-tête sans plaque : les boutons restent, le titre cède jusqu'à zéro pour que rien ne sorte de l'écran. */
     position: static;
     pointer-events: auto;
-    min-inline-size: var(--lc-sys-space-12);
-    /* Dans une plaque, le texte s'écarte du coin arrondi. */
-    padding-inline-start: min(var(--lc-sys-space-2), var(--_gap));
+    min-inline-size: var(--_float-zero, var(--lc-sys-space-12));
+    /* Dans une plaque, le texte s'écarte du coin arrondi. Sans plaque, même retrait, mais en `text-indent` : une marge intérieure empêcherait le titre de céder toute sa place. */
+    --_inset: min(var(--lc-sys-space-2), var(--_gap));
+    --_indent: var(--lc-shell-header-floating) var(--_inset);
+    padding-inline-start: var(--_float-zero, var(--_inset));
+    text-indent: var(--_indent, 0);
     opacity: 1;
   }
 

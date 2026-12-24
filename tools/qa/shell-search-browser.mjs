@@ -175,6 +175,15 @@ for (const [name, base_] of [['relief-clair', 'default'], ['relief-sombre', 'dar
     check(await page.evaluate(() => scrollY) === 400 && same(rest, await read()) && await shown(page, '#qa-bell') && await shown(page, '.lc-shell__title'), u('refermée, tout revient et la page n\'a pas bougé'), JSON.stringify([await read(), await page.evaluate(() => ({ y: scrollY, hidden: document.querySelector('.lc-shell__header-content').className, bell: [style('#qa-bell', 'visibility'), style('#qa-bell', 'opacity')], title: style('.lc-shell__title', 'opacity') }))]));
     await context.close();
   }
+  // Bouton de menu (pas de barre d'onglets) et plusieurs boutons d'icône : rien ne sort de l'écran, le titre prend ce qui reste.
+  for (const [width, query] of [[320, 'menu&bell&extra=1'], [390, 'menu&bell&extra=2'], [390, 'bell&extra=2']]) {
+    const { context, page } = await frame(width, query);
+    await page.addStyleTag({ content: globalSheet });
+    await page.evaluate(() => scrollTo(0, 400)); await settle(page);
+    const r = await page.evaluate((s) => ({ wide: document.documentElement.scrollWidth, title: box('.lc-shell__title'), extra: [...document.querySelectorAll('.qa-extra')].map((e) => e.getBoundingClientRect()).map((e) => [e.left, e.width]), bell: box('#qa-bell'), toggle: box(s), avatar: box('#qa-profile') }), toggle);
+    check(r.wide <= width && r.avatar.r <= width - 24 + 0.5 && r.avatar.w === 40 && r.toggle.w === 44 && r.extra.every(([, w]) => w === 44) && r.title.r <= r.extra[0][0], t(`CA-55 ${width} px, ${query} : défilé, aucun débordement`), JSON.stringify(r));
+    await context.close();
+  }
   {
     const { context, page } = await frame(390, 'rtl');
     await page.tap(toggle); await settle(page);
