@@ -26,7 +26,7 @@ class FakeSearch {
 @Component({
   imports: [LcComboboxComponent],
   template: `
-    <lc-combobox ariaLabel="Commune" [search]="source.search" [displayWith]="display" [trackBy]="key" [searchSettings]="{ debounceMs: debounce() }"
+    <lc-combobox ariaLabel="Commune" [options]="localOptions()" [search]="source.search" [displayWith]="display" [trackBy]="key" [searchSettings]="{ debounceMs: debounce() }"
       [(value)]="value" (selectionChange)="changes.push($event)" (searchFailed)="failures.push($event)" />
   `,
 })
@@ -38,6 +38,7 @@ class AsyncHostComponent {
   replaceSource(next: FakeSearch): void {
     this.current.set(next);
   }
+  readonly localOptions = signal<readonly City[] | null>(null);
   readonly debounce = signal(0);
   readonly value = signal<City | null>(null);
   readonly changes: (City | null)[] = [];
@@ -228,6 +229,20 @@ describe('LcComboboxComponent (mode asynchrone)', () => {
       await fixture.whenStable();
       expect(hint()?.textContent?.trim()).toBe(CHOOSE);
     });
+
+    it('oublie la panne quand le champ passe à une liste locale', async () => {
+      await failThenLeave(new Error('réseau'));
+      host.localOptions.set([LYON, LIMOGES]);
+      await fixture.whenStable();
+      expect(hint()?.textContent?.trim()).toBe(CHOOSE);
+    });
+
+    it('oublie la panne de l\'ancienne source quand `search` est remplacée', async () => {
+      await failThenLeave(new Error('réseau'));
+      host.replaceSource(new FakeSearch());
+      await fixture.whenStable();
+      expect(hint()?.textContent?.trim()).toBe(CHOOSE);
+    });
   });
 
   describe('annonce pour les lecteurs d’écran', () => {
@@ -263,6 +278,24 @@ describe('LcComboboxComponent (mode asynchrone)', () => {
       const hint = (fixture.nativeElement as HTMLElement).querySelector('.lc-combobox__hint')!;
       expect(hint.textContent?.trim()).toBe('Recherche indisponible pour le moment');
       expect(hint.closest('[aria-live], [role="alert"], [role="status"]')).toBeNull();
+    });
+
+    it('recherche relancée dans les 500 ms : la première fin n\'est pas annoncée, seule la seconde l\'est', async () => {
+      input.focus();
+      await fixture.whenStable();
+      vi.useFakeTimers();
+      typeSync('ly');
+      host.source.calls[0].reject(new Error('réseau'));
+      await vi.advanceTimersByTimeAsync(300);
+      typeSync('lyo');
+      await vi.advanceTimersByTimeAsync(300);
+      const live = (fixture.nativeElement as HTMLElement).querySelector('[aria-live="polite"]')!;
+      fixture.detectChanges();
+      expect(live.textContent).toBe('');
+      host.source.calls[1].resolve([LYON, LIMOGES]);
+      await vi.advanceTimersByTimeAsync(500);
+      fixture.detectChanges();
+      expect(live.textContent).toBe('2 résultats disponibles');
     });
   });
 
