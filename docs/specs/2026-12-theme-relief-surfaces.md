@@ -158,7 +158,7 @@ Numéros : ordre des blocs relief dans la feuille de l'essai.
 | Repos | contour ou fond du kit ; face sur le bouton contour |
 | Survol | teinte du kit (boutons, lignes, options, onglets), bord plus sombre (champs) |
 | Appui | bouton : teinte 12 % et échelle 0,97 (plein en relief : échelle et face inversée, sans teinte) ; carte lien et ligne : `pressed-tint` ; carte pleine : face inversée |
-| Choisi | bascule : anneau 2 px ; entonnoir et filtre actif : icône pleine et fond ou bord primaire ; segment : coche et graisse, plus contour `border-strong` (pâle) ou pastille primaire (rempli) ; onglet : trait ; rubrique et onglet du téléphone : fond teinté et barre primaire droite de 3 px (`nav-item.indicator-bar`) ; interrupteur : position |
+| Choisi | bascule : anneau 2 px ; entonnoir et filtre actif : icône pleine et fond ou bord primaire ; segment : pastille levée, avec contour `border-strong` (pâle) ou pastille primaire (rempli) (coche retirée le 2026-12-24) ; onglet : trait ; rubrique et onglet du téléphone : fond teinté et barre primaire droite de 3 px (`nav-item.indicator-bar`) ; interrupteur : position |
 | Désactivé | opacité 38 %, ni `raised` ni `face` (rien ne doit sembler appuyable) |
 | Focus visible | anneau du kit, inchangé, dessiné hors des ombres |
 
