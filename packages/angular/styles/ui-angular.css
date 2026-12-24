@@ -741,6 +741,19 @@ lc-kpi-card.lc-kpi-card--linked:has(.lc-kpi-card-link:active) {
 .lc-nav-sub-item.lc-nav-sub-item--active {
   background: var(--lc-nav-item-active-background, var(--lc-sys-color-primary-container));
   color: var(--lc-nav-item-active-color, var(--lc-sys-color-on-primary-container));
+  position: relative;
+}
+
+/* Même barre d'accent que la rubrique choisie (`nav-item.indicator-bar`, `nav-list.component.css`), sans creux : ce qui s'ouvre au-dessus de la page a un contenu à plat. */
+.lc-nav-sub-item--active::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--lc-sys-space-1);
+  inline-size: calc(var(--lc-sys-border-width-thin) + var(--lc-sys-border-width-thick));
+  block-size: var(--lc-sys-icon-size-md);
+  margin-block: auto;
+  background: var(--lc-nav-item-indicator-bar, transparent);
 }
 
 .lc-nav-sub-item[aria-disabled='true'] {

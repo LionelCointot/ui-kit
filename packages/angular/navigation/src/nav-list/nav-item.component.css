@@ -3,7 +3,10 @@
   align-items: center;
   gap: var(--lc-sys-space-tight);
   min-height: var(--lc-sys-control-height-md);
+  /* Cadre flottant (`shell.gap`) : l'icône est au milieu d'un carré de la hauteur de la ligne, donc sous le bouton du menu ; sans écart, la marge ordinaire. */
+  --_far: calc(var(--lc-shell-gap, 0px) * 9999);
   padding: 0 var(--lc-sys-space-default);
+  padding-inline-start: max(calc((var(--lc-sys-control-height-md) - var(--lc-icon-size, var(--lc-sys-icon-size-sm))) / 2), calc(var(--lc-sys-space-default) - var(--_far)));
   border-radius: var(--lc-nav-item-radius, var(--lc-sys-radius-md));
   color: var(--lc-sys-color-on-surface);
   font-weight: var(--lc-sys-font-weight-medium);
@@ -35,6 +38,18 @@
   box-shadow: var(--lc-nav-item-indicator-shadow), var(--lc-sys-relief-pressed, 0 0 transparent);
 }
 
+/* Barre d'accent droite : la même que celle du fond glissant (`nav-list.component.css`), pour une rubrique hors d'une liste. */
+:host(.lc-nav-item--active:not(.lc-nav-item--indicated))::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--lc-sys-space-1);
+  inline-size: calc(var(--lc-sys-border-width-thin) + var(--lc-sys-border-width-thick));
+  block-size: var(--lc-sys-icon-size-md);
+  margin-block: auto;
+  background: var(--lc-nav-item-indicator-bar, transparent);
+}
+
 :host(.lc-nav-item--active) {
   color: var(--lc-nav-item-active-color, var(--lc-sys-color-on-primary-container));
 }
@@ -57,6 +72,8 @@
 :host(.lc-nav-item--collapsed) {
   justify-content: center;
   padding: 0;
+  /* Cadre flottant : centrée dans ce même carré et non dans la ligne qui rétrécit, l'icône ne bouge pas pendant le repli. */
+  padding-inline-end: min(max(0px, calc(100% - var(--lc-sys-control-height-md))), var(--_far));
 }
 
 :host(.lc-nav-item--collapsed) .lc-nav-item__label,
