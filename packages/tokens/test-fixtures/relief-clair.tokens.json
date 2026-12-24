@@ -155,6 +155,10 @@
     "header-background": {
       "$value": "#eae8e3",
       "$type": "color"
+    },
+    "line-color": {
+      "$value": "#eae8e3",
+      "$type": "color"
     }
   },
   "menu": {
@@ -196,6 +200,10 @@
     }
   },
   "data-table": {
+    "funnel-shadow": {
+      "$value": "none",
+      "$type": "shadow"
+    },
     "card-shadow": {
       "$value": "8px 8px 18px rgba(92, 84, 68, 0.24), -7px -7px 16px rgba(255, 255, 255, 0.85)",
       "$type": "shadow"

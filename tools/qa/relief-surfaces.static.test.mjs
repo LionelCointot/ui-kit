@@ -92,3 +92,15 @@ test('cartes de `lc-data-table` : le cadre s’efface sur téléphone seulement,
   assert.doesNotMatch(base, /card-frame/);
   assert.match(rule(DATA_TABLE, 'tbody tr:not(.lc-data-table__state) {', phone), /background-color: var\(--lc-data-table-card-background, transparent\)/);
 });
+
+test('entonnoirs : à plat au repos si le thème le veut ; appuyé, ouvert et actif gardent leurs signes', () => {
+  const funnel = '.lc-data-table__funnel';
+  assert.match(rule(DATA_TABLE, `${funnel} {`), /box-shadow: var\(--lc-data-table-funnel-shadow, var\(--lc-sys-relief-raised, none\)\)/);
+  assert.match(rule(DATA_TABLE, `${funnel}:active {`), /box-shadow: var\(--lc-sys-relief-pressed, none\)/);
+  // Même spécificité : l'anneau de l'entonnoir ouvert doit suivre l'appui dans la feuille, sinon il disparaît pendant l'appui.
+  assert.ok(DATA_TABLE.indexOf(`${funnel}:active {`) < DATA_TABLE.indexOf(`${funnel}[aria-expanded='true'] {`));
+  assert.match(rule(DATA_TABLE, `${funnel}[aria-expanded='true'] {`), /background: var\(--lc-sys-color-surface-raised\)/);
+  assert.match(rule(DATA_TABLE, `${funnel}--on, ${funnel}--on[aria-expanded='true'] {`), /background: var\(--lc-sys-color-primary\)/);
+  assert.match(rule(DATA_TABLE, `${funnel}:focus-visible {`), /outline: var\(--lc-sys-focus-ring-width\)/);
+  assert.equal(DATA_TABLE.match(/--lc-data-table-funnel-shadow/g).length, 1, 'lu au repos seulement');
+});

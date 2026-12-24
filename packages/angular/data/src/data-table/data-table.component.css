@@ -370,9 +370,14 @@ lc-data-table {
   background: transparent;
   color: var(--lc-sys-color-on-surface-muted);
   cursor: pointer;
-  box-shadow: var(--lc-sys-relief-raised, none);
+  box-shadow: var(--lc-data-table-funnel-shadow, var(--lc-sys-relief-raised, none));
   --lc-icon-size: var(--lc-sys-icon-size-sm);
   transition: background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
+}
+
+/* Appui : enfoncé en relief, même quand le thème laisse l'entonnoir à plat au repos. */
+.lc-data-table__funnel:active {
+  box-shadow: var(--lc-sys-relief-pressed, none);
 }
 
 /* Zone de clic de 44 px de haut pour une icône de 24 px. */
