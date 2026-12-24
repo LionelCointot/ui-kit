@@ -144,7 +144,7 @@ Calculé avec `contrastRatio` du kit sur les couleurs de l'essai (fond clair `#e
 | segment choisi pâle : pastille / piste | 1,09 ; 1,07 (sombre) | `selected-outline` = `border-strong` (ou variante remplie : `pill-bg` primaire, `pill-fg` « on-primary ») | au moins 3 |
 | rubrique choisie : fond teinté / fond | 1,06 ; 1,25 (sombre) | barre primaire de 3 px | 6,86 ; 7,30 |
 
-Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles ne délimitent jamais un contrôle à elles seules.
+Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond, l'arête du thème sombre (§ 8) 1,56 : elles ne délimitent jamais un contrôle à elles seules.
 
 ### Replis
 
@@ -157,6 +157,7 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 ## 6. Performance
 
 - Aucune transition ni animation d'ombre, pas de `filter` ni de `will-change` sur les lignes.
+- L'arête du thème sombre est une ombre d'un pixel sans flou, en plus des deux floues.
 - Ordinateur : une ligne de tableau n'a qu'une ombre interne de 1 px sans flou (`groove`).
 - Téléphone : au plus 2 ombres floues externes par carte, flou de 18 px au plus.
 - Mesure manuelle du 2026-12-24 (CA-8), Chromium sans écran à 390 px, processeur ralenti 4 fois, 200 lignes, défilement de 240 images, 3 passes, 95e centile : défaut 16,8 / 16,8 / 33,3 ms, relief 16,8 / 16,8 / 16,8 ms. Sans processeur graphique ni appareil réel.
@@ -178,10 +179,16 @@ Les ombres valent au plus 1,55 (clair) et 1,24 (sombre) contre le fond : elles n
 | `relief.pressed` | `inset 3px 3px 7px rgba(92, 84, 68, 0.3), inset -3px -3px 6px rgba(255, 255, 255, 0.85)` | `inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.055)` |
 | `relief.face` | `linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(92, 84, 68, 0.07))` | `linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.12))` |
 | `relief.pressed-tint` | noir 8 % uniforme | blanc 8 % uniforme |
+| arête, en tête de `shadow.1`, `shadow.2`, `table.shadow` et `data-table.card-shadow` | aucune | `-1px -1px 0 rgba(255, 255, 255, 0.14)` |
+| `data-table.funnel-shadow`, `data-table.card-frame-shadow` | `none` | `none` |
+| `data-table.card-frame-background`, `card-frame-line-color` | transparent | transparent |
+| `data-table.card-background`, `table.line-color` (couleur du tableau) | `#eae8e3` | `#23282e` |
 | `relief.groove` | `rgba(255, 255, 255, 0.9)` | `rgba(255, 255, 255, 0.07)` |
 | `color.border` | `#c5c2ba` | `#16191d` |
 
 Toutes les valeurs : `packages/tokens/test-fixtures/relief-clair.tokens.json` et `relief-sombre.tokens.json` (couleurs, `shadow.1` et `.2`, rayons de l'essai, corrections du § 5). Les hauteurs de contrôle restent celles du kit. Variantes : `test-fixtures/README.md`.
+
+**Arête du thème sombre.** Une ombre se voit mal sur un fond sombre : cartes et page se confondaient. `color.line` ne colore que le filet de `lc-card`, `lc-kpi-card` et des cartes de `lc-table` (et, dans un en-tête coloré, sa propre valeur) ; le monter de 0,04 à 0,09 n'aurait atteint ni les tableaux ni les lignes en cartes, et aurait éclairé aussi le bas et la droite, à l'ombre. L'arête, externe et sans flou, suit la lumière du thème et atteint toutes ces surfaces : 1,56 contre le fond (1,13 pour le filet à 0,04, 1,32 à 0,09). Elle disparaît avec les ombres dans les replis, où le filet passe à `border-strong`.
 
 ### Ce que l'essai fait mal
 
@@ -212,9 +219,11 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 
 ## 11. Choix faits sur images
 
-Pastilles à plat (`badge.shadow` non réglé) et segment choisi rempli en couleur primaire : c'est l'état des deux fichiers d'exemple. Les variantes restent possibles par les seuls jetons (`badge.shadow` ; `selected-outline` sans `pill-bg` ni `pill-fg`), voir `test-fixtures/README.md`. Sans ombre de pastille, le tableau d'ordinateur est presque plat.
+Pastilles à plat (`badge.shadow` non réglé) et segment choisi rempli en couleur primaire : c'est l'état des deux fichiers d'exemple. Les variantes restent possibles par les seuls jetons (`badge.shadow` ; `selected-outline` sans `pill-bg` ni `pill-fg`), voir `test-fixtures/README.md`. Sans ombre de pastille ni d'entonnoir, le tableau d'ordinateur est presque plat, exprès : seul son cadre sort.
 
 ## 12. Écarts constatés à l'implémentation
+
+Finitions après critique de l'écran (2026-12-24) : creux gardé en erreur (§ 3, n° 16 et 29), cadre des cartes effaçable (§ 7), entonnoirs à plat et tableau sans contour (§ 2.3 et n° 48), arête du thème sombre (§ 8).
 
 - Coins des cartes du téléphone : 16 px, la valeur de l'essai (24 px y est le rayon des dialogues).
 - Rubrique choisie : `indicator-shadow` ne porte que le trait ; l'enfoncement vient de `relief.pressed`, mis à plat en contraste élevé et à l'impression.
