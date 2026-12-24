@@ -19,7 +19,7 @@ import { LC_TABLE_MAX_ROWS, LcSort, columnAlign, nextSort } from '../table/table
 import { ariaSort, cellText, sortIcon } from '../table/table-shared';
 import { LcColumnFilterComponent, LcNativeDatePickerDirective } from './column-filter.component';
 import {
-  LC_EMPTY_QUERY, LcDataColumn, LcDataSource, LcDateRange, LcDistinctValue, LcFilterValue, LcPage, LcTableQuery,
+  LC_EMPTY_QUERY, LcDataColumn, LcDataSource, LcDateRange, LcDistinctValue, LcFilterCount, LcFilterValue, LcPage, LcTableQuery,
   cleanFilterValue, isDateRangeInverted, isFilterActive, lcLocalSource, withFilter,
 } from './data-table-model';
 import { LC_FILTER_BAR } from '../filter-bar/filter-bar.token';
@@ -119,7 +119,8 @@ export class LcDataTableComponent<T> {
 
   protected readonly uid = lcUniqueId('data-table');
   /** Présentation de `lc-filter-bar` : un bouton par filtre à la place du tableau. */
-  protected readonly bar = !!inject(LC_FILTER_BAR, { optional: true });
+  private readonly barHost = inject(LC_FILTER_BAR, { optional: true });
+  protected readonly bar = !!this.barHost;
   protected readonly menuPositions = this.bar ? BAR_MENU_POSITIONS : MENU_POSITIONS;
   protected readonly cellTemplates = computed(() => new Map(this.cells().map((cell) => [cell.lcCell(), cell.template])));
   private readonly cells = contentChildren(LcCellDirective);
@@ -130,8 +131,19 @@ export class LcDataTableComponent<T> {
     return Array.isArray(source) ? lcLocalSource(source as readonly T[], this.columns()) : (source as LcDataSource<T>);
   });
 
+  /** `count` de `lc-filter-bar` : `'auto'` = le composant compte par `source.rows`. */
+  private readonly external = computed(() => (this.barHost ? this.barHost.count() : 'auto'));
+  private readonly counted = computed(() => this.external() === 'auto');
+  /** Dernier compte fourni connu : gardé pendant que la page recharge. */
+  private readonly given = linkedSignal<LcFilterCount | 'auto' | null | undefined, LcFilterCount | undefined>({
+    source: this.external,
+    computation: (count, previous) => (count === 'auto' ? undefined : count ?? previous?.value),
+  });
+  /** Signe d'attente du compte de la barre. */
+  protected readonly recounting = computed(() => this.bar && this.loaded() && (this.counted() ? this.result.isLoading() : !this.external()));
+
   protected readonly result = rxResource({
-    params: () => ({ source: this.dataSource(), query: this.query() }),
+    params: () => (this.counted() ? { source: this.dataSource(), query: this.query() } : undefined),
     stream: ({ params }) => params.source.rows(params.query),
   });
   /** Dernière page reçue : gardée pendant un rechargement ou après une erreur. */
@@ -139,11 +151,11 @@ export class LcDataTableComponent<T> {
     source: () => (this.result.hasValue() ? this.result.value() : undefined),
     computation: (page, previous) => page ?? previous?.value,
   });
-  protected readonly loaded = computed(() => this.page() !== undefined);
-  protected readonly count = computed(() => this.page()?.rows.length ?? 0);
-  protected readonly total = computed(() => this.page()?.total ?? 0);
+  protected readonly loaded = computed(() => (this.counted() ? this.page() : this.given()) !== undefined);
+  protected readonly count = computed(() => (this.counted() ? this.page()?.rows.length : this.given()?.shown) ?? 0);
+  protected readonly total = computed(() => (this.counted() ? this.page()?.total : this.given()?.total) ?? 0);
   protected readonly rows = computed(() => (this.page()?.rows ?? []).slice(0, LC_TABLE_MAX_ROWS));
-  protected readonly truncated = computed(() => this.count() > LC_TABLE_MAX_ROWS);
+  protected readonly truncated = computed(() => !this.bar && this.count() > LC_TABLE_MAX_ROWS);
 
   protected readonly filterColumns = computed(() => this.columns().filter((column) => column.filter));
   protected readonly sortableColumns = computed(() => this.columns().filter((column) => column.sortable));
@@ -227,7 +239,8 @@ export class LcDataTableComponent<T> {
     return { filters, sort: this.query().sort };
   });
   private readonly panelResult = rxResource({
-    params: () => (this.panelOpen() ? { source: this.dataSource(), query: this.panelQuery() } : undefined),
+    // Compte fourni : pas de requête, la feuille dit « Appliquer » sans nombre.
+    params: () => (this.panelOpen() && this.counted() ? { source: this.dataSource(), query: this.panelQuery() } : undefined),
     stream: ({ params }) => params.source.rows(params.query),
   });
   protected readonly panelCount = computed(() => (this.panelResult.hasValue() ? this.panelResult.value().rows.length : null));
@@ -284,6 +297,14 @@ export class LcDataTableComponent<T> {
       const count = this.result.value().rows.length;
       if (this.pendingAnnouncement === null) return;
       const rows = this.text.rows(count);
+      this.announcer.announce(`${this.pendingAnnouncement} ${rows.charAt(0).toUpperCase()}${rows.slice(1)}.`, 'polite');
+      this.pendingAnnouncement = null;
+    });
+    // Compte fourni par la page : le message est complété quand un nouveau compte arrive.
+    effect(() => {
+      const count = this.external();
+      if (count === 'auto' || !count || this.pendingAnnouncement === null) return;
+      const rows = this.text.rows(count.shown);
       this.announcer.announce(`${this.pendingAnnouncement} ${rows.charAt(0).toUpperCase()}${rows.slice(1)}.`, 'polite');
       this.pendingAnnouncement = null;
     });
@@ -511,6 +532,8 @@ export class LcDataTableComponent<T> {
 
   private setQuery(query: LcTableQuery, announcement: string | null = null): void {
     this.pendingAnnouncement = announcement;
+    // Compte fourni : il peut ne pas changer, le message du filtre n'attend donc pas.
+    if (announcement && !this.counted()) this.announcer.announce(announcement, 'polite');
     this.query.set(query);
   }
 

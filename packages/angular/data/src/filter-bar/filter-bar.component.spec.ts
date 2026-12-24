@@ -1,10 +1,10 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, signal } from '@angular/core';
+import { Component, Injectable, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { LcDataTableComponent } from '../data-table/data-table.component';
-import { LcDataColumn, LcDataSource, LcTableQuery } from '../data-table/data-table-model';
+import { LcDataColumn, LcDataSource, LcDistinctValue, LcFilterCount, LcTableQuery, lcLocalSource } from '../data-table/data-table-model';
 import { LcFilterBarComponent } from './filter-bar.component';
 
 interface Product { id: number; name: string; category: string; stock: string }
@@ -36,6 +36,30 @@ class HostComponent {
   readonly query = signal<LcTableQuery>({ filters: {}, sort: null });
   readonly withTable = signal(false);
   readonly trackBy = (row: Product) => row.id;
+}
+
+/** Service de page : garde les choix, et un compte venu d'ailleurs. */
+@Injectable()
+class OrderFilters {
+  readonly query = signal<LcTableQuery>({ filters: {}, sort: null });
+  readonly count = signal<LcFilterCount | null | undefined>(undefined);
+  readonly emitted: LcTableQuery[] = [];
+  choose(query: LcTableQuery): void {
+    this.emitted.push(query);
+    this.query.set(query);
+  }
+}
+
+@Component({
+  imports: [LcFilterBarComponent],
+  providers: [OrderFilters],
+  template: `<lc-filter-bar [source]="source" [columns]="columns" [query]="filters.query()" (queryChange)="filters.choose($event)" [count]="filters.count()" />`,
+})
+class ServiceHostComponent {
+  readonly filters = inject(OrderFilters);
+  readonly columns = COLUMNS;
+  readonly local = lcLocalSource(PRODUCTS, COLUMNS);
+  readonly source = { rows: vi.fn((query: LcTableQuery) => this.local.rows(query)), distinct: (key: string, query: LcTableQuery) => this.local.distinct(key, query) };
 }
 
 describe('LcFilterBarComponent', () => {
@@ -178,5 +202,92 @@ describe('LcFilterBarComponent', () => {
     await stable();
     await click(el.querySelector('.lc-data-table__funnel')!);
     expect([...document.querySelectorAll('.lc-data-table__menu-head p')].map((p) => p.textContent)).toContain('Valeurs présentes dans le tableau, selon les autres filtres.');
+  });
+
+  it.each([
+    ['valeurs vides', () => of([]), 'Les autres filtres actifs ne laissent aucun résultat.'],
+    ['valeurs en erreur', () => throwError(() => new Error('x')), 'Les filtres ne sont pas modifiés.'],
+  ] satisfies [string, () => Observable<readonly LcDistinctValue[]>, string][])('CA-9 : %s : texte de la barre', async (_, distinct, expected) => {
+    await setup({ source: { rows: (query) => lcLocalSource(PRODUCTS, COLUMNS).rows(query), distinct } });
+    await click(fields()[0]);
+    expect(menu()!.textContent).toContain(expected);
+  });
+
+  it('CA-9 : erreur de chargement : « résultats », pas « lignes »', async () => {
+    await setup({ source: { rows: () => throwError(() => new Error('x')), distinct: () => of([]) } });
+    expect(bar().querySelector('.lc-data-table__bar-error')!.textContent).toContain('Impossible de charger les résultats.');
+  });
+
+  it('CA-12 : sans pastille, pas de région « Filtres actifs »', async () => {
+    await setup();
+    expect(bar().querySelector('[role="region"]')).toBeNull();
+    host.query.set({ filters: { stock: ['oui'] }, sort: null });
+    await stable();
+    expect(bar().querySelector('[role="region"]')!.getAttribute('aria-label')).toBe('Filtres actifs');
+  });
+
+  describe('compte fourni et service (CA-11)', () => {
+    let page: ServiceHostComponent;
+    let announce: ReturnType<typeof vi.fn>;
+
+    async function mount(narrow = false) {
+      announce = vi.fn().mockResolvedValue(undefined);
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: LiveAnnouncer, useValue: { announce } },
+          { provide: BreakpointObserver, useValue: { observe: () => of({ matches: narrow, breakpoints: {} }) } },
+        ],
+      });
+      const mounted = TestBed.createComponent(ServiceHostComponent);
+      fixture = mounted as unknown as ComponentFixture<HostComponent>;
+      page = mounted.componentInstance;
+      el = mounted.nativeElement as HTMLElement;
+      document.body.append(el);
+      await stable();
+    }
+
+    const countLine = () => bar().querySelector('.lc-data-table__count')!;
+
+    it('un choix = une émission ; une écriture du service = aucune ; source.rows jamais appelé', async () => {
+      await mount();
+      expect(countLine().textContent!.trim()).toBe('');
+      page.filters.count.set({ shown: 4000, total: 9000 });
+      await stable();
+      expect(count()).toBe('4000 résultats');
+      expect(bar().querySelector('.lc-data-table__notice')).toBeNull();
+
+      await click(fields()[0]);
+      await check(menu()!, 'Bureau');
+      await click(menu()!.querySelectorAll('.lc-data-table__menu-foot button')[1]);
+      expect(page.filters.emitted).toEqual([{ filters: { category: ['Bureau'] }, sort: null }]);
+      expect(announce).toHaveBeenCalledWith('Filtre Catégorie appliqué.', 'polite');
+
+      page.filters.count.set(null);
+      await stable();
+      expect(countLine().getAttribute('aria-busy')).toBe('true');
+      expect(count()).toBe('4000 résultats sur 9000');
+      page.filters.count.set({ shown: 2, total: 9000 });
+      await stable();
+      expect(countLine().getAttribute('aria-busy')).toBeNull();
+      expect(count()).toBe('2 résultats sur 9000');
+      expect(announce).toHaveBeenCalledWith('Filtre Catégorie appliqué. 2 résultats.', 'polite');
+
+      page.filters.query.set({ filters: { stock: ['oui'] }, sort: { columnId: 'name', direction: 'asc' } });
+      await stable();
+      expect(page.filters.emitted).toHaveLength(1);
+      expect(page.source.rows).not.toHaveBeenCalled();
+    });
+
+    it('téléphone : la feuille propose « Appliquer » sans nombre et ne compte pas', async () => {
+      await mount(true);
+      await click(bar().querySelector('.lc-data-table__tools button')!);
+      await click(bar().querySelector('.lc-data-table__section-toggle')!);
+      await check(bar().querySelector('.lc-data-table__section')!, 'Salon');
+      const apply = bar().querySelector<HTMLButtonElement>('.lc-data-table__panel-apply')!;
+      expect(apply.textContent!.trim()).toBe('Appliquer');
+      await click(apply);
+      expect(page.filters.emitted).toEqual([{ filters: { category: ['Salon'] }, sort: null }]);
+      expect(page.source.rows).not.toHaveBeenCalled();
+    });
   });
 });

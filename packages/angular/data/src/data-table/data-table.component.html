@@ -47,7 +47,8 @@
 }
 
 <!-- Pastilles (téléphone avec chips='auto', partout avec 'always') et nombre de lignes -->
-<div class="lc-data-table__chips" role="region" [attr.aria-label]="text.activeFilters">
+<!-- La barre sans pastille ne contient que le compte : pas de région « Filtres actifs ». -->
+<div class="lc-data-table__chips" [attr.role]="bar && !chipViews().length ? null : 'region'" [attr.aria-label]="bar && !chipViews().length ? null : text.activeFilters">
   @if (chips() !== 'never') {
     @if (chipViews().length) {
       <ul class="lc-data-table__chip-list">
@@ -70,7 +71,7 @@
       <p class="lc-data-table__no-filter"><lc-icon name="funnel" /><span>{{ text.noFilter }}</span></p>
     }
   }
-  <p class="lc-data-table__count">@if (loaded()) {<b>{{ count() }}</b> {{ text.rowNoun(count()) }}@if (activeColumns().length) { {{ text.ofTotal(total()) }}}}</p>
+  <p class="lc-data-table__count" [class.lc-reloading__value]="recounting()" [attr.aria-busy]="recounting() || null">@if (loaded()) {<b>{{ count() }}</b> {{ text.rowNoun(count()) }}@if (activeColumns().length) { {{ text.ofTotal(total()) }}}}</p>
 </div>
 
 @if (!bar) {

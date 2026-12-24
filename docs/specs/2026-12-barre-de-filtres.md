@@ -14,9 +14,16 @@
 
 | Nom | Type | Rôle |
 |---|---|---|
-| `source` (requis) | `LcDataSource<T>` ou `readonly T[]` | valeurs distinctes et nombre de résultats |
+| `source` (requis) | `LcDataSource<T>` ou `readonly T[]` | valeurs distinctes des menus et, sans `count`, nombre de résultats |
+| `count` | `LcFilterCount` (`{ shown, total }`), `'auto'` (défaut), `null` ou `undefined` | compte fourni par la page |
 | `columns` (requis) | `readonly LcDataColumn<T>[]` | les champs ; seuls ceux qui ont un `filter` ont un bouton |
 | `query` (model) | `LcTableQuery` | les choix ; la même entrée que le tableau, `sort` est conservé tel quel |
+
+**Mode par défaut (`count` non lié)**, limites : la barre appelle `source.rows` en plus de la requête de la page ; un changement de tri seul la relance ; le nombre est faux si `rows` ne rend qu'une page.
+
+**Compte fourni** : la barre n'appelle jamais `source.rows`. `null` ou `undefined` = pas encore connu (le dernier compte reste, avec un signe d'attente). La feuille du téléphone dit « Appliquer », sans « Afficher n résultats » : la page ne connaît pas le compte de choix pas encore appliqués. Les erreurs de chargement sont à la charge de la page.
+
+**Changement cassant** : `LcDataTableLabels` gagne la clé obligatoire `bar`.
 
 La page filtre son propre contenu : `filterRows(rows, columns, query.filters)` pour des lignes locales, ou `source.rows(query)` de sa source.
 
@@ -42,11 +49,13 @@ Tests : `packages/angular/data/src/filter-bar/filter-bar.component.spec.ts`.
 - [x] CA-7 : la source en erreur montre une alerte avec « Réessayer ».
 - [x] CA-8 : les tests existants de `lc-data-table` passent sans modification.
 - [x] CA-9 : la barre ne dit ni « tableau » ni « lignes » (`LC_LABELS.dataTable.bar` : aide du menu, valeurs vides, erreurs) ; le tableau garde ses textes.
+- [x] CA-11 : avec `count`, aucun appel à `source.rows` (feuille comprise) ; avec `[query]` et `(queryChange)` sur un service, un choix = une émission, une écriture du service = aucune.
+- [x] CA-12 : sans pastille, la barre n'a pas de région « Filtres actifs ».
 - [x] CA-10 : sous 768 px, les pastilles de la barre tiennent sur une rangée qui défile, bord estompé (`DESIGN.md` n° 28 ; vérifié sur captures, pas par un test).
 
 ## 5. Limites
 - `LcDataTableLabels` gagne la clé `bar` : une application qui écrit tous ses libellés doit l'ajouter.
 - **Écart** : `DESIGN.md` n° 28 n'est appliqué qu'à la barre ; les pastilles de `lc-data-table` passent toujours à la ligne (rendu du tableau inchangé).
 - Le bord estompé est à droite (écriture de gauche à droite).
-- La barre appelle `source.rows` pour compter : avec une source serveur, la page et la barre font chacune leur requête.
+- Sans `count`, la barre appelle `source.rows` pour compter (limites au §1).
 - Une barre et un tableau sur une source serveur qui fournit des `label` : chacun n'apprend un libellé qu'en ouvrant son propre filtre (`filter.format` évite cela).
