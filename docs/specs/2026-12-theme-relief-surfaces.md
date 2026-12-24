@@ -351,7 +351,7 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - [x] CA-52 : sous 768 px, la loupe de 44 px s'élargit jusqu'au début de la barre et se creuse ; l'avatar reste, les autres éléments s'effacent, une croix nommée « Annuler » ferme, vide et rend le focus. De droite à gauche aussi. Texte et texte grisé à 4,5:1 au moins.
 - [x] CA-53 : dans tous les thèmes, le champ reçoit le focus pendant l'appui sur la loupe, mouvement réduit compris ; refermé, il est hors du clavier.
 - [x] CA-54 : dès 768 px, le champ est toujours ouvert, creusé, en pastille.
-- [x] CA-55 : au téléphone, page défilée, le titre vient au début et se tronque au besoin ; les boutons d'icône de l'application, la loupe et l'avatar ne bougent pas, et la recherche s'ouvre par-dessus le titre et ces boutons, puis se referme sans faire défiler la page.
+- [x] CA-55 : au téléphone, page défilée, le titre vient au début et se tronque au besoin ; les boutons d'icône de l'application, la loupe et l'avatar ne bougent pas, et la recherche s'ouvre par-dessus le titre et ces boutons, puis se referme sans faire défiler la page. Rien ne sort de l'écran avec le bouton de menu et deux boutons d'icône à 320 px, trois à 390 px.
 - [x] CA-56 : la barre haute de page suit la même règle, titre au centre.
 
 Écarts annoncés des thèmes existants (CA-1), à retrouver, et eux seuls, au contrôle au pixel. Liste tirée de la lecture du code et de l'historique, pas encore d'une comparaison d'images :
@@ -572,6 +572,7 @@ Retirés des deux thèmes : `shell.header-background`, `-color`, `-plate-shadow`
 ### Écarts et limites
 
 - Un bouton de l'application qui porte `flex-grow` dans l'en-tête partage la largeur avec la recherche au téléphone : lui donner `flex: 0 1 auto`.
+- Bouton de menu et deux boutons d'icône à 320 px : le titre n'a plus de place et disparaît. Au-delà (trois à 320 px), l'en-tête déborde : l'application en garde moins.
 - La distance d'ouverture est mesurée à l'appui : une rotation pendant que la recherche est ouverte ne la recalcule pas.
 - `shell.header-color` avec `header-fade` n'est pas refusé par `lc-tokens check` : son texte n'aurait plus son fond.
 - Non vérifié : WebKit, ouverture réelle du clavier sur iPhone, Firefox, téléphone réel.
