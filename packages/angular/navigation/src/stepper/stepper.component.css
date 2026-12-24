@@ -88,7 +88,11 @@ button.lc-stepper__step:focus-visible {
   block-size: var(--_marker-size);
 }
 
+/* Relief : à venir, un creux au trait fin ; faite ou en cours, une pastille de couleur qui en sort. Sans `--lc-control-hollow` (autre thème, repli à plat), le trait de 2 px. */
 .lc-stepper__badge {
+  --_hollow: var(--lc-control-hollow) var(--lc-sys-color-surface-sunken);
+  --_badge-border: var(--lc-control-hollow) var(--lc-sys-border-width-thin);
+
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -96,9 +100,10 @@ button.lc-stepper__step:focus-visible {
   box-sizing: border-box;
   inline-size: var(--lc-sys-space-8);
   block-size: var(--lc-sys-space-8);
-  border: var(--lc-sys-border-width-thick) solid var(--lc-sys-color-border-strong);
+  border: var(--_badge-border, var(--lc-sys-border-width-thick)) solid var(--lc-sys-relief-control-edge, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-sys-radius-full);
-  background: var(--lc-sys-color-surface);
+  background: var(--_hollow, var(--lc-sys-color-surface));
+  box-shadow: var(--lc-sys-relief-control-pressed, none);
   color: var(--lc-sys-color-on-surface-muted);
   font-size: var(--lc-sys-font-size-sm);
   font-weight: var(--lc-sys-font-weight-medium);
@@ -109,23 +114,29 @@ button.lc-stepper__step:focus-visible {
 .lc-stepper__badge::after {
   content: '';
   position: absolute;
-  inset: calc(-1 * var(--lc-sys-space-1) - var(--lc-sys-border-width-thick));
+  inset: calc(-1 * var(--lc-sys-space-1) - var(--_badge-border, var(--lc-sys-border-width-thick)));
   border: var(--lc-sys-space-1) solid var(--lc-sys-color-primary-container);
   border-radius: var(--lc-sys-radius-full);
   opacity: 0;
 }
 
 .lc-stepper__item--done .lc-stepper__badge {
+  --_badge-border: var(--lc-control-hollow) 0px;
+
   border-color: var(--lc-stepper-done-background, var(--lc-sys-color-primary));
-  background: var(--lc-stepper-done-background, var(--lc-sys-color-primary));
+  background: var(--lc-sys-relief-solid-face, none) var(--lc-stepper-done-background, var(--lc-sys-color-primary));
+  box-shadow: var(--lc-sys-relief-control-raised, none);
   color: var(--lc-sys-color-on-primary);
 }
 
 .lc-stepper__item--current .lc-stepper__badge {
+  --_badge-border: var(--lc-control-hollow) 0px;
+
   inline-size: var(--_marker-size);
   block-size: var(--_marker-size);
   border-color: var(--lc-stepper-current-background, var(--lc-sys-color-primary));
-  background: var(--lc-stepper-current-background, var(--lc-sys-color-primary));
+  background: var(--lc-sys-relief-solid-face, none) var(--lc-stepper-current-background, var(--lc-sys-color-primary));
+  box-shadow: var(--lc-sys-relief-control-raised, none);
   color: var(--lc-sys-color-on-primary);
 }
 
@@ -135,8 +146,11 @@ button.lc-stepper__step:focus-visible {
 
 /* En erreur : bord et icône `error`, quel que soit l'état. */
 .lc-stepper__item--invalid .lc-stepper__badge {
+  --_badge-border: initial;
+
   border-color: var(--lc-sys-color-error);
-  background: var(--lc-sys-color-surface);
+  background: var(--_hollow, var(--lc-sys-color-surface));
+  box-shadow: var(--lc-sys-relief-control-pressed, none);
   color: var(--lc-sys-color-error);
 }
 

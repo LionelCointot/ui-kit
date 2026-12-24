@@ -390,9 +390,9 @@ describe('LcStepperComponent', () => {
       const { element } = await setup();
       expect(iconInBadge(items(element)[3])).toBeNull();
       expect(items(element)[3].querySelector('.lc-stepper__badge')!.textContent!.trim()).toBe('4');
-      expect(declared('.lc-stepper__badge', 'background')).toBe('var(--lc-sys-color-surface)');
+      expect(declared('.lc-stepper__badge', 'background')).toBe('var(--_hollow, var(--lc-sys-color-surface))');
       expect(declared('.lc-stepper__badge', 'color')).toBe('var(--lc-sys-color-on-surface-muted)');
-      expect(declared('.lc-stepper__badge', 'border')).toMatch(/^var\(--lc-sys-border-width-thick\) solid var\(--lc-sys-color-border-strong\)$/);
+      expect(declared('.lc-stepper__badge', 'border')).toMatch(/^var\(--_badge-border, var\(--lc-sys-border-width-thick\)\) solid var\(--lc-sys-relief-control-edge, var\(--lc-sys-color-border-strong\)\)$/);
       expect(tokenPx('var(--lc-sys-border-width-thick)')).toBe(2);
     });
 
