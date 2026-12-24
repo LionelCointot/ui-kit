@@ -49,6 +49,8 @@ const CARD_FRAME = ['data-table.card-frame-shadow', 'data-table.card-frame-backg
 /** Jetons de composant qu'un thème en relief pose : retirés avec le relief. */
 const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.funnel-shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'select.shadow', 'segmented-control.pill-shadow', 'kpi-card.solid-shadow',
   'shell.header-relief-pressed', 'shell.header-relief-raised', 'shell.header-relief-face', 'shell.header-field-border', 'shell.header-fill-image', 'shell.plate-shadow', 'shell.header-plate-shadow', 'tabbar.indicator-shadow'];
+/** Icônes en relief (`icon.*`) : retirées à plat, que le thème règle ou non un `relief.*`. */
+const ICON_TOKENS = ['icon.light', 'icon.shade', 'icon.solid-light', 'icon.solid-shade', 'icon.stroke-width'];
 /** Champs (`input.shadow`, `input.background`) : un fond propre se rogne au bord intérieur, sinon il dépasse sous un trait transparent et en dessine un. */
 const FIELD_TOKENS = ['input.shadow', 'input.background'];
 /** Fonds de champ que le kit déclare toujours : à plat, `initial` ne rendrait pas leur défaut. */
@@ -164,6 +166,7 @@ export function materialCss(overrides, background, selector) {
     main.push(...GLOW_LAYER);
     flat.push(...[...GLOW_LAYER.map(([name]) => name), '--lc-sys-material-press-glow'].map((name) => [name, 'initial']));
   }
+  flat.push(...ICON_TOKENS.filter((path) => get(path) !== undefined).map((path) => [`--lc-${path.replaceAll('.', '-')}`, 'initial']));
   // Un thème plat qui ne règle que ses petits contrôles garde ses ombres et ses filets.
   if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.') && !tokenPath.startsWith('relief.control-'))) {
     main.push(...RELIEF_LAYER);

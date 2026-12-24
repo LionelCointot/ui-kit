@@ -1,36 +1,92 @@
+/*
+ * Relief d'un thème (`icon.*`, spec 2026-12-theme-relief-surfaces, § 17) : reflet en haut à gauche, ombre en bas à droite. Sans ces jetons, `--_icon-relief` est invalide :
+ * `filter: none`, rendu identique. Décalage en pixels entiers, 1 jusqu'à 29 px puis 2 : Chromium ramène celui de `drop-shadow` au pixel inférieur (-0,4 devient -1, et 0,8 devient 0).
+ * C'est donc le flou qui suit la taille : sous 20 px, un reflet plus doux ne dessine pas de second trait à côté du premier.
+ */
 lc-icon {
+  --_icon-size: var(--lc-icon-size, 1em);
+  --_icon-offset: max(1px, round(var(--_icon-size) * 0.05, 1px));
+  --_icon-relief:
+    drop-shadow(calc(var(--_icon-offset) * -1) calc(var(--_icon-offset) * -1) max(0.5px, 1.3px - var(--_icon-size) * 0.04) var(--_icon-light, var(--lc-icon-light)))
+    drop-shadow(var(--_icon-offset) var(--_icon-offset) max(0.8px, var(--_icon-size) * 0.054) var(--_icon-shade, var(--lc-icon-shade)));
+
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--lc-icon-size, 1em);
-  height: var(--lc-icon-size, 1em);
+  width: var(--_icon-size);
+  height: var(--_icon-size);
   color: inherit;
   vertical-align: middle;
 }
 
 lc-icon.lc-icon--small {
-  width: var(--lc-sys-icon-size-sm);
-  height: var(--lc-sys-icon-size-sm);
+  --_icon-size: var(--lc-sys-icon-size-sm);
 }
 
 lc-icon.lc-icon--medium {
-  width: var(--lc-sys-icon-size-md);
-  height: var(--lc-sys-icon-size-md);
+  --_icon-size: var(--lc-sys-icon-size-md);
 }
 
 lc-icon.lc-icon--large {
-  width: var(--lc-sys-icon-size-lg);
-  height: var(--lc-sys-icon-size-lg);
+  --_icon-size: var(--lc-sys-icon-size-lg);
 }
 
 lc-icon > svg {
   display: block;
   width: 100%;
   height: 100%;
+  filter: var(--_icon-relief, none);
 }
 
 /* Les tracés suivent la couleur de l'icône sans transition, toujours : la couleur change à l'image près ; sans cette règle, `base.css` (0,01 ms sur `all` sous mouvement réduit) leur ferait une transition `color` à chaque changement. */
 lc-icon > svg * {
   transition: none;
+}
+
+/*
+ * Trait d'un thème : plein à 24 px, affiné en dessous pour que les petites icônes ne se bouchent pas (2,5 px donne 2,2 à 16 px). Posé sur les tracés et non sur le SVG :
+ * sans jeton la valeur est invalide et le tracé hérite du trait écrit dans l'icône. Un tracé qui a son propre trait le garde.
+ */
+:where(lc-icon > svg > :not([stroke-width])) {
+  stroke-width: min(var(--lc-icon-stroke-width), calc(var(--lc-icon-stroke-width) * 0.64 + var(--_icon-size) * 0.0375));
+}
+
+/* Fonds pleins ou teintés : reflet et ombre translucides, qui prennent donc la couleur du fond (l'étape faite ou en cours le dit dans la feuille des étapes). */
+.lc-button--solid,
+.lc-badge,
+.lc-avatar,
+.lc-alert,
+.lc-segmented-control__ink,
+.lc-segmented-control__option[aria-checked='true'],
+.lc-tabbar__tab--under,
+.lc-kpi-card--solid,
+.lc-kpi-card__delta,
+.lc-data-table__funnel--on {
+  --_icon-light: var(--lc-icon-solid-light);
+  --_icon-shade: var(--lc-icon-solid-shade);
+}
+
+/* Icône qui pivote (`data-lc-turn`, angle `--_turn`) : le dessin tourne dans l'élément, qui porte l'ombre ; elle reste donc en bas à droite. */
+lc-icon[data-lc-turn] {
+  filter: var(--_icon-relief, none);
+}
+
+lc-icon[data-lc-turn] > svg {
+  rotate: var(--_turn, none);
+  transition: rotate var(--_turn-duration, var(--lc-disclosure-chevron-duration)) var(--lc-sys-easing-standard);
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  lc-icon[data-lc-turn] > svg {
+    transition: none;
+  }
+}
+
+/* Désactivé : à plat. Une icône qui tourne sans fin aussi, son ombre tournerait avec elle. */
+:is(:disabled, [aria-disabled='true'], [class*='--disabled'], [class*='--unavailable'], label:has(:disabled)) lc-icon,
+:is(:disabled, [aria-disabled='true'], [class*='--disabled'], [class*='--unavailable'], label:has(:disabled)) lc-icon > svg,
+lc-icon.lc-column-filter__spin > svg {
+  filter: none;
 }

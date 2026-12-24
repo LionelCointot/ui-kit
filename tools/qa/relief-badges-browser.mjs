@@ -1,4 +1,4 @@
-// Étiquettes creusées et avatar de l'en-tête sous un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md, § 16, CA-39 à CA-41, CA-43 et CA-44), en navigateur réel.
+// Étiquettes creusées et avatar de l'en-tête sous un thème en relief (docs/specs/2026-12-theme-relief-surfaces.md, § 16, CA-39 à CA-41, CA-43 et CA-44) ; icônes en relief (§ 17, CA-45 à CA-49), en navigateur réel.
 //   node tools/qa/relief-badges-browser.mjs [dossier de captures]        Storybook statique (STORYBOOK_DIR ou dist/storybook)
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -44,6 +44,7 @@ async function open(theme, story, ready, { query = '', ...context } = {}) {
 }
 const close = () => Promise.all(browser.contexts().map((context) => context.close()));
 const BADGES = 'qa-badges-relief--acceptance';
+const ICONS = 'qa-icons-relief--acceptance';
 const FRAME = 'qa-navigation-floating-frame--frame';
 
 /**
@@ -275,6 +276,75 @@ for (const theme of [...RELIEF, ...OTHERS]) {
     await calm(page, 100);
     const flat = await menu(page);
     check(!`${flat.chosen}${flat.counts.map(({ shadow }) => shadow)}`.includes('inset'), `[${theme.name}] CA-43 et CA-44 : ${name}, compteur et rubrique à plat`, flat);
+    await close();
+  }
+}
+
+// ---------- Icônes en relief (§ 17) ----------
+/** Chaque icône : ombres du dessin (ou de l'élément, s'il pivote), trait calculé, taille, et le conteneur à identifiant où elle est. */
+const icons = (page) => page.evaluate(() => [...document.querySelectorAll('lc-icon')].filter((e) => e.checkVisibility()).map((host) => {
+  const svg = host.querySelector('svg'), turns = host.hasAttribute('data-lc-turn');
+  const relief = getComputedStyle(turns ? host : svg).filter;
+  const shadows = [...relief.matchAll(/drop-shadow\((rgba?\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px\)/g)].map(([, color, x, y, blur]) => ({ color, x: Number(x), y: Number(y), blur: Number(blur) }));
+  return { zone: host.closest('[id]:is(div, lc-segmented-control, lc-disclosure):not(#storybook-root)')?.id ?? '', size: host.offsetWidth, relief, shadows, twice: turns && getComputedStyle(svg).filter !== 'none', stroke: Number.parseFloat(getComputedStyle(svg.firstElementChild).strokeWidth) };
+}));
+const color = (page, name) => page.evaluate((token) => { const e = document.createElement('i'); e.style.color = `var(${token})`; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; }, name);
+/** Éléments filtrés qui contiennent du texte : l'ombre des icônes ne doit jamais toucher un mot. */
+const filteredText = (page) => page.evaluate(() => [...document.querySelectorAll('#storybook-root *')].filter((e) => getComputedStyle(e).filter.includes('drop-shadow') && e.textContent.trim()).map((e) => e.className));
+
+for (const theme of OTHERS) {
+  const page = await open(theme, ICONS, '#turn');
+  const list = await icons(page);
+  check(list.length > 60 && list.every(({ relief, stroke }) => relief === 'none' && stroke === 2), `[${theme.name}] CA-45 : icônes sans filtre, trait de 2`, list.filter(({ relief, stroke }) => relief !== 'none' || stroke !== 2));
+  await close();
+}
+for (const theme of RELIEF) {
+  let page = await open(theme, ICONS, '#turn');
+  const token = { light: await color(page, '--lc-icon-light'), shade: await color(page, '--lc-icon-shade'), solidLight: await color(page, '--lc-icon-solid-light'), solidShade: await color(page, '--lc-icon-solid-shade') };
+  const list = await icons(page);
+  const zone = (id) => list.filter((icon) => icon.zone === id);
+  for (const [size, offset, stroke] of [[16, 1, 2.2], [20, 1, 2.35], [24, 1, 2.5], [40, 2, 2.5]]) {
+    const row = zone(`size-${size}`);
+    check(row.length === 10 && row.every(({ size: width, shadows: [light, shade], stroke: s }) => width === size && light.color === token.light && shade.color === token.shade
+      && light.x === -offset && light.y === -offset && shade.x === offset && shade.y === offset && Math.abs(s - stroke) < 0.01), `[${theme.name}] CA-46 : ${size} px, reflet et ombre à ${offset} px entier, trait de ${stroke}`, row[0]);
+  }
+  check(zone('size-16')[0].shadows[0].blur > zone('size-24')[0].shadows[0].blur, `[${theme.name}] CA-46 : reflet plus doux à 16 px qu'à 24`);
+  const page1 = ({ shadows: [light, shade] = [] }) => light?.color === token.light && shade?.color === token.shade;
+  const solid = ({ shadows: [light, shade] = [] }) => light?.color === token.solidLight && shade?.color === token.solidShade;
+  check(token.light !== token.solidLight && [...zone('solid'), ...zone('tinted')].length === 16 && [...zone('solid'), ...zone('tinted')].every(solid), `[${theme.name}] CA-47 : boutons pleins, avatars et étiquettes prennent les valeurs des fonds pleins`, [...zone('solid'), ...zone('tinted')]);
+  check(zone('page').length === 2 && zone('page').every(page1), `[${theme.name}] CA-47 : boutons à contour et plats gardent celles de la page`, zone('page'));
+  check(zone('disabled').length === 2 && zone('disabled').every(({ relief }) => relief === 'none'), `[${theme.name}] CA-48 : bouton désactivé, icône à plat`, zone('disabled'));
+  check((await filteredText(page)).length === 0, `[${theme.name}] CA-48 : aucun texte sous un filtre`, await filteredText(page));
+
+  // L'ombre d'une icône qui pivote reste où elle est : seul le dessin tourne, avec un angle intermédiaire en chemin.
+  const chevron = () => page.evaluate(() => { const host = document.querySelector('#turn lc-icon'), svg = host.firstElementChild, s = getComputedStyle(host); return { shadow: s.filter, still: s.transform === 'none' && s.rotate === 'none', angle: getComputedStyle(svg).rotate, own: getComputedStyle(svg).filter }; });
+  const before = await chevron();
+  const during = await page.evaluate(async () => {
+    document.querySelector('#turn button').click();
+    const host = document.querySelector('#turn lc-icon'), svg = host.firstElementChild, seen = [];
+    for (let i = 0; i < 40; i += 1) { await new Promise(requestAnimationFrame); const s = getComputedStyle(host); seen.push({ shadow: s.filter, still: s.transform === 'none' && s.rotate === 'none', angle: Number.parseFloat(getComputedStyle(svg).rotate) }); }
+    return seen;
+  });
+  const after = await chevron();
+  check(before.shadow.includes('drop-shadow') && during.every(({ shadow, still }) => still && shadow === before.shadow) && during.some(({ angle }) => angle > 1 && angle < 179) && after.angle === '180deg' && before.own === 'none',
+    `[${theme.name}] CA-49 : le chevron tourne, son ombre ne bouge pas`, { before, after });
+  if (shots) { await page.mouse.move(0, 0); await page.screenshot({ path: path.join(shots, `icones-${theme.name}.png`), fullPage: true }); }
+  await close();
+
+  page = await open(theme, FRAME, '.lc-shell__header lc-icon');
+  const header = await page.evaluate(() => [...document.querySelectorAll('.lc-shell__header lc-icon svg')].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).filter));
+  // La portée de l'en-tête écrit la couleur par `color-mix` : seule l'opacité se compare d'une écriture à l'autre.
+  const alpha = (value) => Number(value.match(/[\d.]+(?=\))/)?.[0]);
+  const wanted = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lc-shell-header-color')) ? token.solidLight : token.light;
+  check(header.length > 0 && header.every((value) => Math.abs(alpha(value) - alpha(wanted)) < 0.01), `[${theme.name}] CA-47 : en-tête coloré, valeurs des fonds pleins ; sans couleur, celles de la page`, header);
+  await close();
+
+  for (const [name, media] of FLAT) {
+    page = await open(theme, ICONS, '#turn');
+    await page.emulateMedia(media);
+    await calm(page, 100);
+    const flat = await icons(page);
+    check(flat.length > 60 && flat.every(({ relief, stroke }) => relief === 'none' && stroke === 2), `[${theme.name}] CA-48 : ${name}, icônes à plat`, flat.find(({ relief }) => relief !== 'none'));
     await close();
   }
 }

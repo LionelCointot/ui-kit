@@ -1222,7 +1222,17 @@
    "[${…}] CA-44 : le reste du tiroir est à plat",
    "[${…}] CA-44 : panneau des sous-rubriques de l'ordinateur à plat",
    "[${…}] CA-44 : rubrique choisie creusée dans le tiroir comme dans la colonne",
-   "[${…}] CA-44 : sous-rubrique choisie creusée dans le tiroir"
+   "[${…}] CA-44 : sous-rubrique choisie creusée dans le tiroir",
+   "[${…}] CA-45 : icônes sans filtre, trait de 2",
+   "[${…}] CA-46 : ${…} px, reflet et ombre à ${…} px entier, trait de ${…}",
+   "[${…}] CA-46 : reflet plus doux à 16 px qu'à 24",
+   "[${…}] CA-47 : boutons pleins, avatars et étiquettes prennent les valeurs des fonds pleins",
+   "[${…}] CA-47 : boutons à contour et plats gardent celles de la page",
+   "[${…}] CA-47 : en-tête coloré, valeurs des fonds pleins ; sans couleur, celles de la page",
+   "[${…}] CA-48 : ${…}, icônes à plat",
+   "[${…}] CA-48 : aucun texte sous un filtre",
+   "[${…}] CA-48 : bouton désactivé, icône à plat",
+   "[${…}] CA-49 : le chevron tourne, son ombre ne bouge pas"
   ]
  },
  "relief-browser.mjs": {
@@ -1815,7 +1825,7 @@
    "CA-24 second clic à la moitié de l'ouverture : à currentTime = 0 des nouvelles animations, la hauteur égale celle d'avant le clic",
    "CA-25 collapsedRows change pour 35 lignes d'un coup : exactement 30 animations de ligne, sur les 30 premières lignes",
    "CA-25 les 35 lignes sont dans leur état final (repliées, sans data-lc-toggling) une fois les animations finies",
-   "CA-26 la transformation du chevron d'une carte repliée est none ; celle d'une carte ouverte est une matrice dont a et d valent -1 (0,01 près)",
+   "CA-26 le dessin du chevron d'une carte repliée ne tourne pas ; celui d'une carte ouverte a tourné de 180 degrés",
    "CA-27 carte qui vient de s'ouvrir : la liste du lc-combobox n'est pas dans la ligne, est dans la fenêtre, reçoit le point central et touche le contrôle (2 px près)",
    "CA-28 en cartes, après .lc-table__scroll : par carte bouton de repli, action, champs de la carte ouverte dans l'ordre des colonnes ; carte repliée : bouton de repli, action",
    "CA-28 en cartes, avant .lc-table__scroll : le seul arrêt du tableau est « Tout replier »",

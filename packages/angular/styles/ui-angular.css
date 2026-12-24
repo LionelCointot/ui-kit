@@ -1696,6 +1696,9 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     --_t-badge-shadow: var(--lc-badge-solid-shadow), 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0));
     --_t-relief-raised: var(--lc-shell-header-relief-raised, 0 0 color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)));
     --_t-relief-face: var(--lc-shell-header-relief-face, linear-gradient(color-mix(in srgb, transparent, var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0)), transparent));
+    /* Icônes : le reflet et l'ombre des fonds pleins (`icon.solid-*`), sur un en-tête coloré seulement. */
+    --_t-icon-light: color-mix(in srgb, var(--lc-icon-solid-light), var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0));
+    --_t-icon-shade: color-mix(in srgb, var(--lc-icon-solid-shade), var(--lc-shell-header-color) calc(var(--_mix-sunken) * 0));
 
     /* Teintes : invalides tant que `--lc-shell-header-color` manque. Le fond et l'accent passent par un mélange à 0 % vers le texte (calc(… * 0), sans pourcentage écrit) pour dépendre du déclencheur sans changer de valeur. */
     /* Les champs, filets et textes atténués de l'en-tête sont toujours pleins : ils se mêlent à la teinte opaque de repli (`-solid`) quand le thème rend l'en-tête transparent. */
@@ -1762,6 +1765,8 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     --lc-sys-relief-face: var(--_t-relief-face, var(--_page-relief-face));
     /* Surfaces pleines (`solid-*`) : seule la sortie jette une lumière autour d'elle, elle prend donc celle de l'en-tête ; la face et le creux restent dans le bouton. */
     --lc-sys-relief-solid-raised: var(--_t-relief-raised, var(--_page-relief-solid-raised));
+    --_icon-light: var(--_t-icon-light);
+    --_icon-shade: var(--_t-icon-shade);
   }
 
   /* Étiquettes neutres ou à contour : leur fond est celui de l'en-tête, elles prennent donc le creux des surfaces pleines ; les teintées gardent leur fond pâle et leur creux. */

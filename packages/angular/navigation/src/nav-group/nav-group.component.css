@@ -45,11 +45,10 @@
 
 .lc-nav-group__chevron {
   flex: none;
-  transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
 }
 
 .lc-nav-group__toggle[aria-expanded='true'] .lc-nav-group__chevron {
-  transform: rotate(90deg);
+  --_turn: 90deg;
 }
 
 /*
@@ -93,7 +92,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lc-nav-group__chevron,
   .lc-nav-group__items,
   .lc-nav-group__items--open,
   .lc-nav-group__items-body,

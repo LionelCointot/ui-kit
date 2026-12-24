@@ -296,3 +296,21 @@ test('CA-39 : les thèmes d’exemple creusent un peu les étiquettes ; le thèm
   assert.equal(await read('relief-sombre'), 'inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 2px rgba(255, 255, 255, 0.1)');
   for (const file of ['verre-clair', 'verre-sombre']) assert.equal(await read(file), undefined);
 });
+
+test('CA-45 : les cinq jetons des icônes sont facultatifs, écrits tels quels et retirés à plat, même sans autre relief', async () => {
+  const ICON = { 'icon.light': 'rgba(255, 255, 255, 0.95)', 'icon.shade': '#3c3218', 'icon.solid-light': 'rgba(255, 255, 255, 0.22)', 'icon.solid-shade': 'rgba(0, 0, 0, 0.45)', 'icon.stroke-width': '2.5px' };
+  assert.equal(valid(ICON), true);
+  assert.equal(valid({ 'icon.light': 'none' }), false);
+  assert.equal(valid({ 'icon.stroke-width': 'thick' }), false);
+  const sheet = css(ICON), at = sheet.indexOf('@media (prefers-contrast: more), (forced-colors: active), print');
+  for (const [path, value] of Object.entries(ICON)) {
+    const name = `--lc-${path.replaceAll('.', '-')}`;
+    assert.ok(sheet.slice(0, at).includes(`${name}: ${value};`), path);
+    assert.ok(sheet.slice(at).includes(`${name}: initial;`), `${path} à plat`);
+  }
+  assert.doesNotMatch(css({ 'relief.raised': SHADOW }), /--lc-icon-/);
+  for (const [file, set] of [['relief-clair', true], ['relief-sombre', true], ['verre-clair', false], ['verre-sombre', false]]) {
+    const { icon } = JSON.parse(await readFile(new URL(`../test-fixtures/${file}.tokens.json`, import.meta.url), 'utf8'));
+    assert.equal(Object.keys(icon ?? {}).length, set ? 5 : 0, file);
+  }
+});

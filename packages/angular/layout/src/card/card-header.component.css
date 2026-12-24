@@ -52,17 +52,10 @@
 /* Même rotation que le chevron de `lc-disclosure` : l'icône est fixe, ouverte elle pointe vers le haut. */
 .lc-card-header__chevron {
   flex: none;
-  transition: transform var(--lc-disclosure-chevron-duration) var(--lc-sys-easing-standard);
 }
 
 .lc-card-header__chevron--open {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lc-card-header__chevron {
-    transition: none;
-  }
+  --_turn: 180deg;
 }
 
 .lc-card-header__toggle:focus-visible {
