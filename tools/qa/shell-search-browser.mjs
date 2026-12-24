@@ -103,6 +103,8 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await context.close();
 }
 
+const globalSheet = (await Promise.all(['motion.css', 'ui-angular.css'].map((file) => readFile(path.join(root, 'packages', 'angular', 'styles', file), 'utf8')))).join('\n').replace(/^@import .*$/gm, '');
+
 // En-tête sans plaque (`shell.header-fade`, docs/specs/2026-12-theme-relief-surfaces.md § 17), sous les thèmes Relief d'exemple.
 for (const [name, base_] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
   const source = JSON.parse(await readFile(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8'));
@@ -154,8 +156,11 @@ for (const [name, base_] of [['relief-clair', 'default'], ['relief-sombre', 'dar
   // De droite à gauche, le tiroir fermé fait déborder la page de 1 px (dans tous les thèmes, avant ce changement) : tolérance d'un pixel.
   for (const [width, query] of [[320, 'bell'], [390, 'bell'], [320, 'bell&heading=Un+titre+de+page+bien+trop+long+pour+la+barre'], [390, 'bell&rtl']]) {
     const { context, page } = await frame(width, query);
+    // Dans une application, la feuille globale peut venir après celles des composants ; dans Storybook, elle vient avant. On contrôle l'ordre défavorable.
+    await page.addStyleTag({ content: globalSheet }); await calm(page, 200);
     const read = () => page.evaluate((s) => ({ bell: box('#qa-bell'), toggle: box(s), avatar: box('#qa-profile'), title: box('.lc-shell__title'), cut: ((e) => e.scrollWidth > e.clientWidth)(document.querySelector('.lc-shell__title')), wide: document.documentElement.scrollWidth }), toggle);
-    const same = (a, b) => a.toggle.x - a.bell.r < 16 && a.toggle.y === 16 && ['bell', 'toggle', 'avatar'].every((k) => Math.abs(a[k].x - b[k].x) < 0.5 && Math.abs(a[k].y - b[k].y) < 0.5 && Math.abs(a[k].w - b[k].w) < 0.5);
+    const gap = (r) => query.includes('rtl') ? r.bell.x - r.toggle.r : r.toggle.x - r.bell.r;
+    const same = (a, b) => gap(a) >= 0 && gap(a) < 16 && a.toggle.y === 16 && ['bell', 'toggle', 'avatar'].every((k) => Math.abs(a[k].x - b[k].x) < 0.5 && Math.abs(a[k].y - b[k].y) < 0.5 && Math.abs(a[k].w - b[k].w) < 0.5);
     const rest = await read();
     await page.evaluate(() => scrollTo(0, 400)); await settle(page);
     const down = await read(), rtl = query.includes('rtl'), slack = rtl ? 1.5 : 0.5, u = (label) => t(`CA-49 ${width} px, ${query} : ${label}`);
