@@ -94,4 +94,4 @@ Une seule échelle (spec `docs/specs/2026-12-grille-d-espacement.md`) : `--lc-sy
 
 ## Relief (ADR 0017)
 
-Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove` et quelques jetons de composant (`badge.shadow`, `data-table.card-*`, `segmented-control.*`, `combobox.option-active-ring`). Absents, rien ne change ; `none` est refusé. Exemples : `test-fixtures/relief-*.tokens.json`.
+Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove` et quelques jetons de composant (`badge.shadow`, `data-table.card-*`, `segmented-control.*`, `combobox.option-active-ring`). Absents, rien ne change ; `none` est refusé. Surfaces pleines de couleur (bouton plein, carte de chiffres clés pleine, segment choisi) : `sys.relief.solid-face` et `solid-pressed-face` (voiles, alpha 0,5 au plus), `solid-raised`, `solid-pressed`, et `kpi-card.solid-shadow` ; `lc-tokens check` en contrôle le contraste sur les sept couleurs. Exemples : `test-fixtures/relief-*.tokens.json`.

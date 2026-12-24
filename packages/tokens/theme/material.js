@@ -28,9 +28,9 @@ const MEDIA = '@media (prefers-reduced-transparency: reduce), (prefers-contrast:
 const SUPPORTS = '@supports not (backdrop-filter: blur(1px))';
 // Relief (spec 2026-12-theme-relief-surfaces) : à plat sous contraste élevé, couleurs forcées et impression. `initial` rend à chaque lecteur son repli.
 const FLAT_MEDIA = '@media (prefers-contrast: more), (forced-colors: active), print';
-const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove'].map((name) => `--lc-sys-relief-${name}`);
+const RELIEF_VARS = ['raised', 'pressed', 'face', 'pressed-tint', 'groove', 'solid-face', 'solid-raised', 'solid-pressed', 'solid-pressed-face', 'solid-border-width', 'solid-pressed-opacity'].map((name) => `--lc-sys-relief-${name}`);
 /** Ombres de composant qu'un thème en relief pose : retirées avec le relief. */
-const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed'];
+const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'message-composer.shadow', 'segmented-control.pill-shadow', 'shell.header-relief-pressed', 'kpi-card.solid-shadow'];
 const SOLID_ATTRIBUTE = '[data-lc-surfaces="solid"]';
 
 /**
@@ -109,6 +109,10 @@ export function materialCss(overrides, background, selector) {
     media.push(pair);
     supports.push(pair);
   }
+  // Une ombre intérieure part du bord intérieur de la bordure : l'arête claire d'un bouton plein n'est au bord que sans bordure (il la rend en marge).
+  if (get('relief.solid-raised') !== undefined) main.push(['--lc-sys-relief-solid-border-width', '0px']);
+  // Le creux dit l'appui : la teinte dans la couleur du texte éclaircirait une surface qui s'enfonce (elle revient à plat).
+  if (get('relief.solid-pressed') !== undefined) main.push(['--lc-sys-relief-solid-pressed-opacity', '0']);
   const flat = [];
   if (Object.keys(overrides).some((tokenPath) => tokenPath.startsWith('relief.'))) {
     flat.push(...RELIEF_VARS.map((name) => [name, 'initial']));

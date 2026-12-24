@@ -122,6 +122,22 @@
       "groove": {
         "$value": "rgba(255, 255, 255, 0.9)",
         "$type": "color"
+      },
+      "solid-face": {
+        "$value": "linear-gradient(135deg, rgba(190, 235, 255, 0.05), rgba(0, 25, 45, 0.15))",
+        "$type": "gradient"
+      },
+      "solid-raised": {
+        "$value": "inset 1px 1px 0 rgba(216, 249, 255, 0.16), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.32), 4px 4px 9px rgba(26, 53, 78, 0.5), -4px -4px 9px rgba(255, 255, 255, 0.85)",
+        "$type": "shadow"
+      },
+      "solid-pressed": {
+        "$value": "inset 5px 5px 12px rgba(0, 25, 50, 0.32), inset -5px -5px 12px rgba(190, 235, 255, 0.14), inset -1px -1px 0 rgba(216, 249, 255, 0.16)",
+        "$type": "shadow"
+      },
+      "solid-pressed-face": {
+        "$value": "linear-gradient(135deg, rgba(0, 25, 45, 0.15), rgba(190, 235, 255, 0.05))",
+        "$type": "gradient"
       }
     }
   },
@@ -135,6 +151,10 @@
     "radius": {
       "$value": "16px",
       "$type": "dimension"
+    },
+    "solid-shadow": {
+      "$value": "inset 1px 1px 0 rgba(216, 249, 255, 0.16), inset -3px -3px 8px -3px rgba(0, 25, 50, 0.32), 8px 8px 18px rgba(26, 53, 78, 0.5), -8px -8px 18px rgba(255, 255, 255, 0.85)",
+      "$type": "shadow"
     }
   },
   "choice-card": {

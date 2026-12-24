@@ -73,6 +73,7 @@ export const THEME_COMPONENT_TOKENS = [
   ['segmented-control.pill-bg', 'color', 'sys.color.surface-raised', 'Fond de la pastille.'],
   ['segmented-control.pill-fg', 'color', 'sys.color.on-surface', 'Texte du segment choisi.'],
   ['segmented-control.selected-outline', 'color', 'transparent', 'Contour du segment choisi, à poser quand la pastille se voit mal.'],
+  ['kpi-card.solid-shadow', 'shadow', 'sys.relief.solid-raised, sinon l\'ombre de la carte', 'Ombre d\'une carte de chiffres clés pleine (plus ample que celle d\'un bouton).'],
   ['data-table.card-shadow', 'shadow', 'aucune', 'Ombre des lignes en cartes (sous 768 px).'],
   ['data-table.card-gap', 'dimension', '0', 'Écart et retrait des lignes en cartes.'],
   ['data-table.card-radius', 'dimension', '0', 'Coins des lignes en cartes.'],
@@ -141,7 +142,7 @@ export async function buildThemeData() {
   const emitWhenSetPaths = new Set();
   for (const [tokenPath, token] of leaves(defaultTree.sys)) {
     if (EXCLUDED_ROOTS.has(tokenPath.split('.')[0]) || !EDITABLE_TYPES.has(token.$type)) continue;
-    // `$extensions.lc` : `emitWhenSet` (variable CSS émise seulement si le thème règle le token), `noNone` (`none` refusé), bornes `min` et `max` appliquées par validateTheme.
+    // `$extensions.lc` : `emitWhenSet` (variable CSS émise seulement si le thème règle le token), `noNone` (`none` refusé), bornes `min` et `max` (alpha des arrêts pour un dégradé) appliquées par validateTheme.
     const { emitWhenSet, min, max, noNone } = token.$extensions?.lc ?? {};
     if (emitWhenSet) emitWhenSetPaths.add(tokenPath);
     const entry = {

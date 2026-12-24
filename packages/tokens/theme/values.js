@@ -138,6 +138,10 @@ function alphaOf(color) {
   return alpha === undefined ? 1 : Number(alpha);
 }
 
+const GRADIENT_COLOR = /#[0-9a-f]+|rgba?\([^)]*\)/g;
+/** Dégradé posé en voile sur une couleur : aucun arrêt plus opaque que `max`. */
+const withinGradientAlpha = (value, max) => typeof max !== 'number' || (value.toLowerCase().match(GRADIENT_COLOR) ?? []).every((color) => alphaOf(color) <= max);
+
 /** Valeurs du backdrop dans leurs bornes `min`/`max` du schéma (`{ blur, saturate, brightness }`). */
 function withinBackdropBounds(parsed, { min = {}, max = {} }) {
   return Object.entries(parsed).every(([name, number]) => number >= (min[name] ?? -Infinity) && number <= (max[name] ?? Infinity));
@@ -148,7 +152,7 @@ function withinBackdropBounds(parsed, { min = {}, max = {} }) {
  * @param {string} type
  * @param {unknown} value
  * @param {ReadonlySet<string>} knownFontStacks piles de polices fournies (valeurs exactes)
- * @param {{ min?: unknown, max?: unknown }} [bounds] bornes `min`/`max` du schéma : alpha minimal d'une couleur, bornes de chaque fonction d'un backdrop
+ * @param {{ min?: unknown, max?: unknown }} [bounds] bornes `min`/`max` du schéma : alpha minimal d'une couleur, alpha maximal des arrêts d'un dégradé, bornes de chaque fonction d'un backdrop
  */
 export function isValidValue(type, value, knownFontStacks, bounds = {}) {
   const maxLength = type === 'gradient' ? MAX_GRADIENT_LENGTH : MAX_VALUE_LENGTH;
@@ -162,7 +166,7 @@ export function isValidValue(type, value, knownFontStacks, bounds = {}) {
       const parsed = parseBackdrop(value);
       return parsed !== null && withinBackdropBounds(parsed, bounds);
     }
-    case 'gradient': return !(bounds.noNone && value === 'none') && isGradient(value);
+    case 'gradient': return !(bounds.noNone && value === 'none') && isGradient(value) && withinGradientAlpha(value, bounds.max);
     case 'dimension': return DIMENSION.test(value);
     case 'number': return NUMBER.test(value);
     case 'duration': return DURATION.test(value);
