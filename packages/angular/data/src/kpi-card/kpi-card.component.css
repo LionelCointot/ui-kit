@@ -275,6 +275,22 @@ p {
   color: var(--lc-sys-color-on-neutral);
 }
 
+/*
+ * Relief d'une tuile pleine (spec 2026-12-theme-relief-surfaces) : face et ombres tirées de sa couleur, l'arête claire remplace le filet. Sans les jetons
+ * `sys.relief.solid-*`, rien ne change. Classe doublée : la face l'emporte sur le `background` (raccourci) de chaque couleur. Survol et appui : feuille globale.
+ */
+:host(.lc-kpi-card--solid.lc-kpi-card--solid) {
+  box-shadow: var(
+    --lc-kpi-card-solid-shadow,
+    var(
+      --lc-sys-relief-solid-raised,
+      inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-kpi-card-border-color, var(--lc-sys-color-line)),
+      var(--lc-lift-shadow-hover, var(--lc-kpi-card-shadow, var(--lc-sys-shadow-1)))
+    )
+  );
+  background-image: var(--lc-sys-relief-solid-face, none);
+}
+
 @media (forced-colors: active) {
   :host {
     border: var(--lc-sys-border-width-thin) solid CanvasText;
