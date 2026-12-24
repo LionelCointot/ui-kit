@@ -109,4 +109,6 @@ La matière d'un appui appartient au thème ; les rebonds sont ceux du kit, dans
 | `button.press-duration` | 100 ms | durée de ce rétrécissement |
 | `sys.material.press.glow` | absent | ombres intérieures claires du bouton appuyé, pour un thème sans relief ; `none` refusé |
 
+Une ombre `inset` dans `badge.shadow` fait aussi écrire `--lc-badge-background-clip: padding-box` et, si `relief.control-solid-pressed` est réglé, `--lc-badge-solid-shadow` (étiquettes pleines). Ces variables sont calculées : ne pas les régler à la main.
+
 `press.*` n'a d'effet que si le thème règle un `sys.relief.*` autre que `control-*`, ou `sys.material.press.glow`. Les autres jetons de mouvement d'un thème sont ceux de `src/components/motion.tokens.json`, avec `sys.duration.*` et `sys.easing.*`. Garder la lumière au bord : le contrôle de contraste ne la compose pas avec le texte.
