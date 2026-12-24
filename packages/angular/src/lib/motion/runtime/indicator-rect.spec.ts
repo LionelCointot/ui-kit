@@ -25,6 +25,7 @@ describe('lcPlaceIndicator', () => {
     expect(indicator.style.left).toBe('100px');
     expect(indicator.style.width).toBe('200px');
     expect(indicator.style.clipPath).toContain('inset(0 140px 0 0');
+    expect(indicator.style.getPropertyValue('--_trailing')).toBe('140px');
   });
   it('axe y : top, height et rognage du bas', () => {
     const indicator = document.createElement('span');
