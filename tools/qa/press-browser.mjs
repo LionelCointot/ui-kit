@@ -195,8 +195,8 @@ try {
     await table.context().close();
     const frame = await open(name, base, {}, 'qa-navigation-floating-frame--frame', '#qa-flat');
     const h = await press(frame, '#qa-flat', '#qa-flat > .lc-press-layers', 220);
-    const wanted = await frame.evaluate(() => { const e = document.createElement('i'); e.style.boxShadow = 'var(--lc-shell-header-relief-pressed)'; document.querySelector('.lc-shell__header').append(e); const s = getComputedStyle(e).boxShadow; e.remove(); return s; });
-    check(near(h.held.down.opacity, 1) && h.held.down.shadow.endsWith(wanted) && wanted.includes('inset'), t('CA-34 bouton plat de l’en-tête : creux de l’en-tête'), JSON.stringify(h.held));
+    const wanted = await frame.evaluate(() => { const e = document.createElement('i'); e.style.boxShadow = 'var(--lc-sys-relief-pressed)'; document.querySelector('.lc-shell__header').append(e); const s = getComputedStyle(e).boxShadow; e.remove(); return s; });
+    check(near(h.held.down.opacity, 1) && h.held.down.shadow.endsWith(wanted) && wanted.includes('inset'), t('CA-34 bouton plat de l’en-tête sans plaque : creux de la page'), JSON.stringify(h.held));
     await frame.context().close();
   }
 

@@ -1163,7 +1163,7 @@
    "<expr> t('CA-34 bascule : anneau au-dessus du creux')",
    "<expr> t('CA-34 bascule : reste creusée au relâchement')",
    "<expr> t('CA-34 bouton désactivé : à plat')",
-   "<expr> t('CA-34 bouton plat de l’en-tête : creux de l’en-tête')",
+   "<expr> t('CA-34 bouton plat de l’en-tête sans plaque : creux de la page')",
    "<expr> t('CA-34 carte de choix : reste creusée une fois choisie')",
    "<expr> t('CA-34 chargement : l’anneau tourne toujours')",
    "<expr> t('CA-34 mouvement réduit : l’état change sans transition')",
@@ -1501,7 +1501,22 @@
    "${…} : le focus est rendu à la loupe",
    "${…} : ouvert, le champ et Annuler sont là",
    "${…} : ouvert, le reste de la barre et la loupe sont effacés (hors clavier et toucher)",
-   "${…} : replié, seule la loupe est dans la barre"
+   "${…} : replié, seule la loupe est dans la barre",
+   "<expr> t('CA-51 bouton plat : pastille sortie, relief de la page, texte lisible')",
+   "<expr> t('CA-51 ni plaque ni fond, un voile qui dépasse l\\'en-tête de 16 px')",
+   "<expr> t('CA-52 de droite à gauche : elle s\\'élargit vers la droite')",
+   "<expr> t('CA-52 l\\'avatar reste, le bouton voisin s\\'efface, une croix de 44 px nommée Annuler')",
+   "<expr> t('CA-52 la croix ferme, vide et rend le focus à la loupe')",
+   "<expr> t('CA-52 loupe ronde de 44 px, sortie, contre l\\'avatar')",
+   "<expr> t('CA-52 ouverte : creusée, texte grisé lisible')",
+   "<expr> t('CA-52 ouverte : la loupe va du début de la barre à sa place, le champ la couvre')",
+   "<expr> t('CA-54 ordinateur : champ toujours ouvert, creusé, en pastille')",
+   "<expr> t('CA-55 page défilée : la recherche s\\'ouvre et passe sur le titre')",
+   "<expr> t('CA-55 page défilée : titre au début, loupe et avatar à leur place')",
+   "<expr> t('CA-56 barre haute de page : sans plaque, titre au centre, retour en pastille sortie')",
+   "<expr> t(`CA-51 ${label} : bord visible sans ombre`)",
+   "CA-53 focus dans l'appui (${…})",
+   "CA-53 refermé, le champ est de nouveau hors du clavier (${…})"
   ]
  },
  "solid-relief-browser.mjs": {

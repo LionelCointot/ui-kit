@@ -37,6 +37,8 @@ export class LcShellSearchComponent {
   private readonly field = viewChild.required('field', { read: ElementRef<HTMLElement> });
   private frame = 0;
   private keepFocus = false;
+  /** Champ rendu visible par l'appui, tant que la recherche est ouverte. */
+  private reachable: HTMLElement | null = null;
 
   /** Champ ouvert (téléphone). */
   readonly open = model(false);
@@ -49,23 +51,34 @@ export class LcShellSearchComponent {
       const open = this.open();
       untracked(() => {
         if (open) this.onOpen();
-        else if (wasOpen) this.onClose();
+        else {
+          this.releaseField();
+          if (wasOpen) this.onClose();
+        }
         wasOpen = open;
       });
     });
   }
 
   /**
-   * Safari iOS n'ouvre le clavier que si le champ reçoit le focus pendant l'événement du toucher. Le champ est encore replié (`visibility: hidden`) : il est rendu visible tout de suite, sans transition,
-   * et la feuille de style reprend la main au rendu suivant. Un `open` piloté de l'extérieur garde le focus au rendu (`onOpen`).
+   * Safari iOS n'ouvre le clavier que si le champ reçoit le focus pendant l'événement du toucher. Son conteneur est encore replié (`visibility: hidden`) : l'`input` lui-même est rendu visible, sans transition
+   * (en « réduire les animations », `base.css` en donne une à chaque élément), jusqu'à la fermeture. Un `open` piloté de l'extérieur garde le focus au rendu (`onOpen`).
    */
   protected openFromTouch(): void {
     this.open.set(true);
-    const style = this.field().nativeElement.style;
-    style.setProperty('transition', 'none');
-    style.setProperty('visibility', 'visible');
-    this.textField()?.focus({ preventScroll: true });
-    afterNextRender(() => { style.removeProperty('transition'); style.removeProperty('visibility'); }, { injector: this.injector });
+    const input = this.textField();
+    if (!input) return;
+    input.style.setProperty('transition', 'none');
+    input.style.setProperty('visibility', 'visible');
+    input.focus({ preventScroll: true });
+    this.reachable = input;
+  }
+
+  /** Replié, le champ dépend de nouveau de son conteneur : hors du clavier et des lecteurs d'écran. */
+  private releaseField(): void {
+    this.reachable?.style.removeProperty('visibility');
+    this.reachable?.style.removeProperty('transition');
+    this.reachable = null;
   }
 
   protected escape(event: Event): void {

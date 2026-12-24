@@ -3,11 +3,12 @@
 //   node tools/qa/shell-gap-browser.mjs      Storybook statique (STORYBOOK_DIR ou dist/storybook), story « QA/Navigation/Floating frame ».
 //   SANS=<propriété> : retire ce réglage du thème (ex. SANS=--lc-shell-gap) ; la partie qui en dépend doit alors échouer.
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { withColouredHeader } from './coloured-header.mjs';
 import { calm } from './wait.mjs';
 import { launch } from './launch.mjs';
 import { PAINTED } from './painted.mjs';
@@ -15,8 +16,10 @@ import { PAINTED } from './painted.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const work = await mkdtemp(path.join(os.tmpdir(), 'lc-shell-gap-'));
 const sheet = async (mode, family = 'relief') => {
-  const out = path.join(work, `${family}-${mode}.css`);
-  execFileSync('node', ['packages/tokens/bin/lc-tokens.mjs', 'build', '--theme', `packages/tokens/test-fixtures/${family}-${mode}.tokens.json`, '--name', 'relief', '--out', out, '--extends', mode === 'sombre' ? 'dark' : 'default'], { cwd: root, stdio: 'pipe' });
+  const out = path.join(work, `${family}-${mode}.css`), file = path.join(work, `${family}-${mode}.tokens.json`);
+  const source = JSON.parse(await readFile(path.join(root, 'packages', 'tokens', 'test-fixtures', `${family}-${mode}.tokens.json`), 'utf8'));
+  await writeFile(file, JSON.stringify(family === 'relief' ? withColouredHeader(source, mode) : source));
+  execFileSync('node', ['packages/tokens/bin/lc-tokens.mjs', 'build', '--theme', file, '--name', 'relief', '--out', out, '--extends', mode === 'sombre' ? 'dark' : 'default'], { cwd: root, stdio: 'pipe' });
   const css = await readFile(out, 'utf8');
   return process.env.SANS ? css.replace(new RegExp(`^\\s*${process.env.SANS}:.*$`, 'gm'), '') : css;
 };
