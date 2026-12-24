@@ -29,7 +29,9 @@
   border: var(--lc-sys-border-width-thin) solid var(--lc-input-border, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-input-radius, var(--lc-sys-radius-md));
   background: var(--lc-input-background, var(--lc-sys-color-surface-raised));
-  box-shadow: var(--lc-sys-relief-pressed, none);
+  /* Réglé par le thème (jamais à la main) : un fond propre aux champs ne dépasse pas sous un bord transparent, où il dessinerait un trait. */
+  background-clip: var(--lc-input-background-clip, border-box);
+  box-shadow: var(--lc-input-shadow, var(--lc-sys-relief-pressed, none));
   color: var(--lc-sys-color-on-surface);
   font: inherit;
   font-size: var(--lc-sys-font-size-md);
@@ -59,12 +61,12 @@
 }
 
 .lc-input[readonly] {
-  background: var(--lc-sys-color-surface-sunken);
+  background-color: var(--lc-sys-color-surface-sunken);
 }
 
 .lc-input.lc-input--invalid {
   border-color: var(--lc-input-border-invalid, var(--lc-sys-color-error));
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error)), var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error)), var(--lc-input-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
 }
 
 .lc-input.lc-input--small {
@@ -106,6 +108,7 @@ textarea.lc-input.lc-input--auto-resize {
     calc(100% - var(--lc-sys-space-4) - var(--lc-sys-space-1)) 50%,
     calc(100% - var(--lc-sys-space-4)) 50%;
   background-repeat: no-repeat;
+  background-clip: var(--lc-input-background-clip, border-box);
   background-size:
     calc(var(--lc-sys-space-1) + var(--lc-sys-border-width-thin)) calc(var(--lc-sys-space-1) + var(--lc-sys-border-width-thin)),
     calc(var(--lc-sys-space-1) + var(--lc-sys-border-width-thin)) calc(var(--lc-sys-space-1) + var(--lc-sys-border-width-thin));
@@ -115,13 +118,13 @@ textarea.lc-input.lc-input--auto-resize {
   line-height: var(--lc-sys-font-line-height-normal);
   appearance: none;
   /* Creuse comme un champ ; `select.shadow` la fait sortir (l'appui l'enfonce alors). */
-  box-shadow: var(--lc-select-shadow, var(--lc-sys-relief-pressed, none));
+  box-shadow: var(--lc-select-shadow, var(--lc-input-shadow, var(--lc-sys-relief-pressed, none)));
   cursor: pointer;
 }
 
 /* Appui, ou désactivée : jamais sortie. `:where` : l'anneau d'erreur, plus spécifique, l'emporte (il recompose le relief derrière lui, plus bas). */
 .lc-select:where(:active, :disabled) {
-  box-shadow: var(--lc-sys-relief-pressed, none);
+  box-shadow: var(--lc-input-shadow, var(--lc-sys-relief-pressed, none));
 }
 
 @media (hover: hover) {
@@ -143,11 +146,11 @@ textarea.lc-input.lc-input--auto-resize {
 .lc-select.lc-select--invalid {
   --_ring: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error));
   border-color: var(--lc-input-border-invalid, var(--lc-sys-color-error));
-  box-shadow: var(--_ring), var(--lc-select-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
+  box-shadow: var(--_ring), var(--lc-select-shadow, var(--lc-input-shadow, var(--lc-sys-relief-pressed, 0 0 transparent)));
 }
 
 .lc-select.lc-select--invalid:is(:active, :disabled) {
-  box-shadow: var(--_ring), var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: var(--_ring), var(--lc-input-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
 }
 
 .lc-select.lc-select--small {
@@ -1482,6 +1485,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
     --_page-input-border: var(--lc-input-border);
     --_page-input-border-invalid: var(--lc-input-border-invalid);
     --_page-input-placeholder: var(--lc-input-placeholder-color);
+    --_page-input-shadow: var(--lc-input-shadow);
     --_page-relief-pressed: var(--lc-sys-relief-pressed);
     --_page-relief-raised: var(--lc-sys-relief-raised);
     --_page-relief-face: var(--lc-sys-relief-face);
@@ -1555,6 +1559,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid:has(.lc-kp
   /* L'en-tête et la barre qui le remplace au téléphone, seuls à porter son fond ; la barre de page d'ordinateur et les panneaux CDK gardent le relief de la page. */
   :where(lc-app-shell .lc-shell__header, lc-app-shell .lc-shell__page-bar--top) {
     --lc-sys-relief-pressed: var(--_t-relief-pressed, var(--_page-relief-pressed));
+    --lc-input-shadow: var(--_t-relief-pressed, var(--_page-input-shadow));
     --lc-sys-relief-raised: var(--_t-relief-raised, var(--_page-relief-raised));
     --lc-sys-relief-face: var(--_t-relief-face, var(--_page-relief-face));
     /* Surfaces pleines (`solid-*`) : seule la sortie jette une lumière autour d'elle, elle prend donc celle de l'en-tête ; la face et le creux restent dans le bouton. */

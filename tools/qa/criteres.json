@@ -1198,6 +1198,24 @@
    "CA-19 ${…} ${…} : trait fin de la couche et une seule ombre"
   ]
  },
+ "relief-fields-browser.mjs": {
+  "fixes": [
+   "CA-27 champ de l'en-tête coloré : creux et fond de l'en-tête",
+   "CA-27 piste du contrôle segmenté : creux commun, pas celui des champs"
+  ],
+  "dynamiques": [
+   "CA-26 ${…} : ${…}, fond et trait du kit, aucun creux",
+   "CA-26 ${…} : creux et fond des champs, sans trait ni fond sous le bord",
+   "CA-26 ${…} : désactivé, creux pâle",
+   "CA-26 ${…} : erreur, anneau puis creux",
+   "CA-26 ${…} : focus, anneau et creux",
+   "CA-26 ${…} : lecture seule, creuse, fond de lecture seule sans trait",
+   "CA-26 ${…} : remplissage automatique, ${…}",
+   "CA-26 ${…} : survol, creux gardé",
+   "CA-26 ${…} : thème clair, sans jeton de champ, inchangé",
+   "CA-26 champ dans ${…} : même creux"
+  ]
+ },
  "reloading-browser.mjs": {
   "fixes": [],
   "dynamiques": [

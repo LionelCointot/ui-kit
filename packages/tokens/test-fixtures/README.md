@@ -23,6 +23,7 @@ Pas une copie : thème écrit pour la spec (§ 5.4), témoin des tests et réfé
 - pastilles en relief : régler `badge.shadow` (clair : `2px 2px 5px rgba(92, 84, 68, 0.3), -2px -2px 4px rgba(255, 255, 255, 0.85)`) ;
 - surfaces pleines (boutons, cartes de chiffres clés, segment choisi) à plat : retirer `relief.solid-*` et `kpi-card.solid-shadow` ; elles reprennent `relief.raised` et `relief.pressed` ;
 - segment choisi pâle : retirer `segmented-control.pill-bg` et `pill-fg`, et régler `segmented-control.selected-outline` (couleur `border-strong`).
+- champs du thème sombre aussi creusés que le reste : retirer `input.shadow` et `input.background`, et remettre `message-composer.shadow` à la valeur de `relief.pressed` sans `message-composer.background` ;
 - champs avec un trait : régler `relief.pressed-edge` à la valeur de `color.border-strong` (l'exemple le laisse transparent, sous 3:1, spec § 5) ;
 - liste déroulante sortie : régler `select.shadow` à la valeur de `relief.raised`.
 

@@ -22,7 +22,8 @@
   border: var(--lc-sys-border-width-thin) solid var(--_border);
   border-radius: var(--_radius);
   background: var(--lc-input-background, var(--lc-sys-color-surface-raised));
-  box-shadow: var(--lc-sys-relief-pressed, none);
+  background-clip: var(--lc-input-background-clip, border-box);
+  box-shadow: var(--lc-input-shadow, var(--lc-sys-relief-pressed, none));
   color: var(--lc-sys-color-on-surface);
   cursor: text;
   transition: border-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
@@ -41,7 +42,7 @@
 
 :host(.lc-combobox--invalid) .lc-combobox__frame {
   --_border: var(--lc-input-border-invalid, var(--lc-sys-color-error));
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border), var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_border), var(--lc-input-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
 }
 
 :host(.lc-combobox--disabled) .lc-combobox__frame {
@@ -50,7 +51,7 @@
 }
 
 :host(.lc-combobox--readonly) .lc-combobox__frame {
-  background: var(--lc-sys-color-surface-sunken);
+  background-color: var(--lc-sys-color-surface-sunken);
   cursor: default;
 }
 
@@ -73,7 +74,7 @@
 :host(.lc-combobox--flat) .lc-combobox__frame {
   border-color: transparent;
   border-block-end-color: var(--_border);
-  background: var(--lc-sys-color-surface-sunken);
+  background-color: var(--lc-sys-color-surface-sunken);
 }
 
 :host(.lc-combobox--rounded-none) {
@@ -105,6 +106,11 @@
   font: inherit;
   line-height: var(--lc-sys-font-line-height-normal);
   text-overflow: ellipsis;
+}
+
+/* Rempli par le navigateur : sa teinte couvre le creux du cadre, le champ interne le redessine (rien sans `input.shadow`). */
+.lc-combobox__input:autofill {
+  box-shadow: var(--lc-input-shadow, none);
 }
 
 .lc-combobox__input:focus {

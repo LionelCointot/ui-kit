@@ -215,6 +215,7 @@
   --_plate-outline: min(var(--lc-sys-border-width-thin), var(--_gap));
   --lc-sys-relief-raised: initial;
   --lc-sys-relief-pressed: initial;
+  --lc-input-shadow: initial;
   --lc-sys-relief-face: initial;
   outline-color: var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   position: fixed;
