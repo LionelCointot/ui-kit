@@ -369,8 +369,9 @@ export class LcMessageComposerComponent implements FormValueControl<string>, LcF
       bar.addEventListener('click', onBarClick, true);
       this.destroyRef.onDestroy(() => bar.removeEventListener('click', onBarClick, true));
       if (typeof ResizeObserver === 'undefined') return;
+      // Le champ et non sa boîte : il peut s'élargir seul (barre compacte posée après la première mesure). Seule sa largeur compte : la hauteur est la nôtre, la suivre bouclerait.
       const observer = new ResizeObserver((entries) => this.width.set(Math.round(entries[0]?.contentRect.width ?? 0)));
-      observer.observe(this.box().nativeElement);
+      observer.observe(this.textarea().nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
 
