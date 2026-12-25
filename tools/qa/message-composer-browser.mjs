@@ -596,6 +596,24 @@ async function compact() {
     await rest(page);
     const mid = await page.evaluate(() => { const c = (e) => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; }; return { text: c(Q.ta()), attach: c(Q.attach()), send: c(Q.send()) }; });
     check(`${at} ligne vide : texte centré verticalement avec les boutons`, near(mid.text, mid.attach, 1.5) && near(mid.text, mid.send, 1.5), JSON.stringify(mid));
+    // Le champ s'élargit sans que sa boîte change (barre compacte posée après la première mesure) : il se remesure, une fois, sans boucler.
+    const late = await page.evaluate(async () => {
+      const ta = Q.ta(); const errors = []; const onError = (e) => errors.push(e.message);
+      addEventListener('error', onError);
+      ta.style.flex = 'none'; ta.style.width = '32px'; ta.style.minWidth = '0';
+      await Q.raf();
+      ta.value = 'Bonjour'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+      await Q.settle();
+      const narrow = ta.offsetHeight; let writes = 0;
+      const seen = new MutationObserver((list) => (writes += list.length)); seen.observe(ta, { attributes: true, attributeFilter: ['style'] });
+      for (const k of ['flex', 'width', 'min-width']) ta.style.removeProperty(k);
+      for (let i = 0; i < 10; i++) await Q.raf();
+      seen.disconnect(); removeEventListener('error', onError);
+      return { narrow, wide: ta.offsetHeight, writes, errors };
+    });
+    check(`${at} champ élargi sans que sa boîte change : revient à une ligne, sans boucle`, late.narrow > one.text + 5 && near(late.wide, one.text, 1) && late.writes <= 8 && !late.errors.length, JSON.stringify({ ...late, one: one.text }));
+    await page.locator(TA).fill('');
+    await rest(page);
     // Ordre de Tab = ordre affiché (WCAG 2.4.3 et 1.3.2) : trombone, champ, envoi, de gauche à droite.
     await page.evaluate(() => Q.attach().focus());
     const tabs = [{ n: 'Joindre un fichier', x: await page.evaluate(() => Q.attach().getBoundingClientRect().left) }];

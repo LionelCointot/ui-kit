@@ -686,6 +686,7 @@
    "CA-C12 axe ${…} px ${…} « ${…} » : exception",
    "CA-C18 ${…} : aucun fichier ajouté (le même collage est pris en compte une fois le composant actif)",
    "CA-C5 trombone au clavier (${…}) : le bouton est activé (clic reçu, Entrée non interceptée par l'envoi)",
+   "${…} champ élargi sans que sa boîte change : revient à une ligne, sans boucle",
    "CA-C6 ${…} : rien d'éclairé, le navigateur n'ouvre pas le fichier (dragover et drop annulés), rien d'émis"
   ]
  },
