@@ -129,6 +129,18 @@
   ],
   "dynamiques": []
  },
+ "clipped-edges-browser.mjs": {
+  "fixes": [
+   "ouverture : rogné pendant le mouvement, libre à l'arrivée",
+   "repli : le contenu reste rogné pendant et après"
+  ],
+  "dynamiques": [
+   "${…} : aucun débordement horizontal à 320 px, volets ouverts",
+   "[${…}] en défilement, aucune lettre coupée net au bord de début",
+   "[${…}] volet ouvert : aucun ancêtre ne rogne l'ombre du contenu",
+   "[${…}] à l'arrêt, le défilement ne déplace pas le texte"
+  ]
+ },
  "combobox-free-text-browser.mjs": {
   "fixes": [
    "CA-12 : exception",
@@ -674,6 +686,7 @@
    "${…} Tab : trombone, champ, puis envoi, dans l'ordre affiché, et rien de focalisable avant le trombone",
    "${…} boutons dans le rectangle du champ, trombone à gauche et envoi à droite du texte",
    "${…} boutons restent dans le rectangle et sur la dernière ligne du champ",
+   "${…} champ élargi sans que sa boîte change : revient à une ligne, sans boucle",
    "${…} l'envoi au clavier reste actif",
    "${…} la barre n'ajoute pas de rangée : le rectangle ne dépasse pas le champ de plus que son cadre (marge et bordure)",
    "${…} la hauteur grandit avec le texte (3 lignes)",
@@ -686,7 +699,6 @@
    "CA-C12 axe ${…} px ${…} « ${…} » : exception",
    "CA-C18 ${…} : aucun fichier ajouté (le même collage est pris en compte une fois le composant actif)",
    "CA-C5 trombone au clavier (${…}) : le bouton est activé (clic reçu, Entrée non interceptée par l'envoi)",
-   "${…} champ élargi sans que sa boîte change : revient à une ligne, sans boucle",
    "CA-C6 ${…} : rien d'éclairé, le navigateur n'ouvre pas le fichier (dragover et drop annulés), rien d'émis"
   ]
  },

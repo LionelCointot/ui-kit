@@ -578,3 +578,12 @@ Retirés des deux thèmes : `shell.header-background`, `-color`, `-plate-shadow`
 - La distance d'ouverture est mesurée à l'appui : une rotation pendant que la recherche est ouverte ne la recalcule pas.
 - `shell.header-color` avec `header-fade` : `lc-tokens check` compare ce texte à la zone de contenu et à la surface des boutons, plus à `header-background`, qui n'est plus peint.
 - Non vérifié : WebKit, ouverture réelle du clavier sur iPhone, Firefox, téléphone réel.
+
+## 19. Bords coupés vus sur un téléphone
+
+Deux défauts relevés sur un iPhone, en Relief sombre agrandi au doigt. Ils existent dans tous les thèmes et sous tous les navigateurs ; le Relief les rend visibles.
+
+- **Ombre tranchée** : `.lc-collapse__clip` (`lc-disclosure` et `lc-card` repliable) gardait `overflow: hidden` une fois ouvert. Le rognage ne dure plus que le temps du mouvement. Un contenu plus large que son volet n'est donc plus coupé : à lui de défiler ou de rétrécir. Un navigateur sans `transition` de `overflow` montre le contenu dès le début de l'ouverture.
+- **Première lettre entamée** (« La semaine » lu « _a semaine ») : ce n'est pas un défaut de rendu, mais le passage automatique d'un texte trop long (`lcTruncate`, déclencheur `auto` sans survol), saisi en route. Les lettres s'estompent désormais aux deux bords sur `space.1`, pris dans la marge : à l'arrêt, le texte ne bouge pas. Vaut aussi pour `lcTruncateGroup`.
+- Nos captures ne les ont pas montrés : elles visaient des composants posés dans une page, jamais dans un volet ouvert, sans agrandissement en sombre, et toujours textes à l'arrêt.
+- Contrôle : `tools/qa/clipped-edges-browser.mjs`. Non vérifié : WebKit, Firefox, téléphone réel.

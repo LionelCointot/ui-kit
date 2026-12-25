@@ -19,8 +19,15 @@
 }
 
 .lc-collapse__clip {
+  min-inline-size: 0;
   min-block-size: 0;
   overflow: hidden;
+}
+
+/* Ouvert, rien n'est rogné : l'ombre des cartes et des tableaux du contenu dépasse librement. Le rognage ne sert qu'au mouvement, il part à la fin de l'ouverture et revient dès le repli. */
+.lc-collapse--open > .lc-collapse__clip {
+  overflow: visible;
+  transition: overflow 0s var(--lc-disclosure-enter-duration) allow-discrete;
 }
 
 .lc-collapse__body {
@@ -40,6 +47,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-collapse,
   .lc-collapse--open,
+  .lc-collapse--open > .lc-collapse__clip,
   .lc-collapse__body,
   .lc-collapse--open > .lc-collapse__clip > .lc-collapse__body {
     transition: none;
