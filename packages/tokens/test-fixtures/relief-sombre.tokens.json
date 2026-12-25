@@ -417,19 +417,19 @@
   },
   "icon": {
     "light": {
-      "$value": "rgba(255, 255, 255, 0.2)",
+      "$value": "rgba(255, 255, 255, 0.03)",
       "$type": "color"
     },
     "shade": {
-      "$value": "rgba(0, 0, 0, 0.95)",
+      "$value": "rgba(0, 0, 0, 0.25)",
       "$type": "color"
     },
     "solid-light": {
-      "$value": "rgba(255, 255, 255, 0.22)",
+      "$value": "rgba(255, 255, 255, 0.04)",
       "$type": "color"
     },
     "solid-shade": {
-      "$value": "rgba(0, 0, 0, 0.45)",
+      "$value": "rgba(0, 0, 0, 0.14)",
       "$type": "color"
     },
     "stroke-width": {

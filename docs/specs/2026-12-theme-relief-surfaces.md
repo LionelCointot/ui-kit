@@ -542,12 +542,13 @@ Demande : « Est ce uqe les icones peuvent etre en fonction du theme? Avoir le m
 
 | Jeton | Clair | Sombre |
 |---|---|---|
-| `icon.light` | `rgba(255, 255, 255, 0.95)` | `rgba(255, 255, 255, 0.2)` |
-| `icon.shade` | `rgba(60, 50, 24, 0.55)` | `rgba(0, 0, 0, 0.95)` |
-| `icon.solid-light` | `rgba(255, 255, 255, 0.22)` | `rgba(255, 255, 255, 0.22)` |
-| `icon.solid-shade` | `rgba(0, 0, 0, 0.45)` | `rgba(0, 0, 0, 0.45)` |
+| `icon.light` | `rgba(255, 255, 255, 0.3)` | `rgba(255, 255, 255, 0.03)` |
+| `icon.shade` | `rgba(60, 50, 24, 0.07)` | `rgba(0, 0, 0, 0.25)` |
+| `icon.solid-light` | `rgba(255, 255, 255, 0.05)` | `rgba(255, 255, 255, 0.04)` |
+| `icon.solid-shade` | `rgba(0, 0, 0, 0.05)` | `rgba(0, 0, 0, 0.14)` |
 | `icon.stroke-width` | `2.5px` | `2.5px` |
 
+- Valeurs très atténuées, choix de l'utilisateur sur trois rendus : sur certains téléphones l'ombre portée des icônes perd son flou, donc une ombre franche doit rester presque invisible. Vu sur un iPhone, où les premières valeurs (reflet sombre à 0,2) dessinaient une seconde icône ; le même rendu s'obtient en Chromium avec un flou nul. Cause dans WebKit non établie.
 - Le thème règle les couleurs et le trait ; `lc-icon` calcule le décalage et le flou d'après la taille. Toutes les icônes du kit passent par `lc-icon`.
 - Décalage en pixels entiers : Chromium ramène celui de `drop-shadow` au pixel inférieur, à toute densité d'écran (mesuré : −0,4 devient −1, 0,8 devient 0). Une valeur proportionnelle dessinait un second trait à 1 px des petites icônes.
 - Icône qui pivote : l'attribut `data-lc-turn` et la variable `--_turn` font tourner le dessin, et l'élément porte l'ombre. Six chevrons du kit suivent ; l'icône d'attente du filtre de colonne reste à plat.
