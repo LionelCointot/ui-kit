@@ -296,7 +296,7 @@ async function collapse() {
         const all = Q.anims(box);
         const gr = all.filter((x) => x.prop === 'grid-template-rows');
         out.gr = gr.map((x) => ({ d: x.t.duration, e: x.ease })); out.easeTok = Q.ease('--lc-sys-easing-standard');
-        out.chev = all.filter((x) => x.prop === 'transform' && t.contains(x.el)).map((x) => x.t.duration); out.dur = dur;
+        out.chev = all.filter((x) => x.prop === 'rotate' && t.contains(x.el)).map((x) => x.t.duration); out.dur = dur;
         out.body = all.filter((x) => (x.prop === 'opacity' || x.prop === 'translate') && x.el === body).map((x) => ({ p: x.prop, d: x.t.duration, e: x.ease }));
         const tops = [], hs = []; const step = dur / 24; // pas relatif : le repli ne dure que 100 ms
         for (let ms = 0; ms <= dur; ms += step) { Q.at(box, ms); tops.push(gap()); hs.push(region.getBoundingClientRect().height); if (ms === 0) { out.body0 = { o: Number(getComputedStyle(body).opacity), y: bodyY() }; } }
@@ -305,7 +305,7 @@ async function collapse() {
         const topEnd = gap(), hEnd = region.getBoundingClientRect().height;
         out.hStart = hs[0]; out.hEnd = hEnd; out.top0 = top0; out.topEnd = topEnd; out.h0 = h0; out.tops = tops;
         out.visEnd = getComputedStyle(region).visibility; out.bodyOpacity = Number(getComputedStyle(body).opacity); out.regionText = region.innerText.trim().slice(0, 20);
-        const m = new DOMMatrix(getComputedStyle(t.querySelector('lc-icon, svg')).transform); out.angle = Math.round(Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI));
+        out.angle = Math.abs(parseFloat(getComputedStyle(t.querySelector('svg')).rotate)) || 0; // le dessin tourne dans lc-icon, qui porte l'ombre
         out.svg1 = t.innerHTML; return out;
       }, [open, k.deg]);
       const sameEase = (a, b) => a.startsWith('cubic-bezier') && (a.match(/-?[\d.]+/g) ?? []).every((n, i) => Math.abs(n - (b.match(/-?[\d.]+/g) ?? [])[i]) < 1e-3);
@@ -352,7 +352,7 @@ async function collapseMore() {
       const dur = Q.ms(${open} ? '--lc-disclosure-enter-duration' : '--lc-disclosure-exit-duration');
       const leaf = () => { let e = region.el; if (!e) return null; while (e.firstElementChild) e = e.firstElementChild; return e; };
       const opacity = () => { if (!leaf()) return 0; let o = 1; for (let e = leaf(); e && e !== box; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
-      const angle = () => { const i = t.querySelector('lc-icon, svg'); if (!i) return null; const m = new DOMMatrix(getComputedStyle(i).transform); return Math.round(Math.abs(Math.atan2(m.b, m.a) * 180 / Math.PI)); };
+      const angle = () => { const i = t.querySelector('svg'); return i && (Math.abs(parseFloat(getComputedStyle(i).rotate)) || 0); };
       const a0 = angle();
       window.__lcMotion.begin(true); // animations figées dès leur naissance : un repli de 100 ms ne finit pas avant la mesure sur une machine rapide
       t.click(); await Q.until(() => (t.getAttribute('aria-expanded') === 'true') === ${open}); await Q.raf(); window.__lcMotion.end();
