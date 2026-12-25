@@ -1650,8 +1650,13 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   }
 }
 
+/* En défilement, le texte s'estompe aux deux bords au lieu d'y être coupé net (« La » se lisait « _a »). La bande est prise dans la marge : à l'arrêt, la première lettre reste entière et à sa place. */
 .lc-truncate--scrolling {
+  --_fade: var(--lc-sys-space-1);
+  margin-inline: calc(var(--_fade) * -1);
+  padding-inline: var(--_fade);
   text-overflow: clip;
+  mask-image: linear-gradient(to right, transparent, black var(--_fade) calc(100% - var(--_fade)), transparent);
 }
 
 /* Modèle de valeur de lc-description-list (`lcDescriptionValue`) : le texte de l'application (lcTruncate) rétrécit, une pastille ou un lien voisin garde sa taille.

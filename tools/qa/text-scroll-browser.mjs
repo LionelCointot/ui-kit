@@ -68,7 +68,7 @@ const record = (page, kind, id, ms) => page.evaluate(([kind, id, ms]) => new Pro
   const begin = performance.now();
   const tick = () => {
     const cs = getComputedStyle(el);
-    const gap = (range.selectNodeContents(el), range.getBoundingClientRect().right - host.getBoundingClientRect().right);
+    const gap = (range.selectNodeContents(el), range.getBoundingClientRect().right - (host.getBoundingClientRect().right - parseFloat(getComputedStyle(host).paddingRight))); // sans la bande d'estompage
     samples.push({ t: document.timeline.currentTime, p: kind === 't' ? (cs.translate === 'none' ? 0 : -parseFloat(cs.translate)) : -parseFloat(cs.textIndent), n: el.getAnimations().length, gap });
     if (performance.now() - begin < ms) requestAnimationFrame(tick); else resolve({ t0, samples });
   };

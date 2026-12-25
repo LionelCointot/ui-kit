@@ -46,6 +46,7 @@ export const suites = [
   browser('relief-controls', qa('relief-controls-browser.mjs'), [...KIT, 'tools/qa/relief-controls-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('relief-fields', qa('relief-fields-browser.mjs'), [...KIT, 'tools/qa/relief-fields-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('relief-badges', qa('relief-badges-browser.mjs'), [...KIT, 'tools/qa/relief-badges-browser.mjs', 'packages/tokens/test-fixtures/**']),
+  browser('clipped-edges', qa('clipped-edges-browser.mjs'), [...KIT, 'tools/qa/clipped-edges-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('press', qa('press-browser.mjs'), [...KIT, 'tools/qa/press-browser.mjs', 'tools/qa/painted.mjs', 'packages/tokens/test-fixtures/**']),
   browser('breakpoints', qa('breakpoints-browser.mjs'), [...KIT, 'tools/qa/breakpoints-browser.mjs'], { chromiumSeul: true }), // J1f-1 O6 : police du navigateur à 20 px (CDP, Chromium seul)
   ...['dom', 'treegrid', 'filter-date', 'swipe'].map((n) => browser(n, qa('storybook-browser.mjs', n), [...KIT, 'tools/qa/storybook-browser.mjs'])),
