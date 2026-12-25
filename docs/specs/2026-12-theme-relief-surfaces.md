@@ -368,6 +368,8 @@ Le sélecteur de thème et la copie du thème dans l'application sont à faire c
 - Couleurs forcées : contour des bascules enfoncées et de l'entonnoir ouvert (ADR 0017).
 - Chevrons tournés par `rotate` (§ 17) : 4 à 6 pixels de lissage.
 - Recherche de l'en-tête (`lc-shell-search`), tous thèmes : la croix d'effacement est dessinée par le kit, dans la couleur du texte du champ. Celle du navigateur suivait `color-scheme` : 1,7:1 sur un en-tête coloré.
+- Volet ouvert (`lc-disclosure`, et `lc-card` repliable ou non), tous thèmes : le contenu n'est plus coupé au bord (§ 19). Son ombre est entière, ce qui est trop large dépasse. Dans les stories du contrôle, rien ne passe ce bord : rien à y voir.
+- Texte trop long qui défile (`lcTruncate`, `lcTruncateGroup`), tous thèmes : les lettres s'estompent aux deux bords, sur 4 px (§ 19). À l'arrêt, rien ne change. Le contrôle, en mouvement réduit, ne fait rien défiler : rien à y voir.
 
 CA-10 à CA-15 : `tools/qa/solid-relief-browser.mjs` (story `QA/Solid relief`), `theme/relief-surfaces.test.mjs` et `relief-surfaces.static.test.mjs`.
 
