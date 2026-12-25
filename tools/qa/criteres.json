@@ -1522,7 +1522,9 @@
    "<expr> u('recherche ouverte : elle couvre le titre et la cloche, l\\'avatar reste')",
    "<expr> u('refermée, tout revient et la page n\\'a pas bougé')",
    "CA-53 focus dans l'appui (${…})",
-   "CA-53 refermé, le champ est de nouveau hors du clavier (${…})"
+   "CA-53 refermé, le champ est de nouveau hors du clavier (${…})",
+   "[${…}] croix d'effacement : cible de 24 px, le champ reste ouvert",
+   "[${…}] croix d'effacement lisible sur un en-tête coloré"
   ]
  },
  "solid-relief-browser.mjs": {

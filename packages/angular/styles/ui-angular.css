@@ -705,6 +705,23 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   }
 }
 
+/*
+ * Croix d'effacement de la recherche : celle du navigateur suit `color-scheme`, pas l'en-tête, et devient illisible sur un en-tête coloré. Le kit la dessine dans la couleur du texte du champ, à la taille
+ * de l'icône `x`, par deux dégradés et non une image (aucune source à autoriser), dans une cible de 24 px. En couleurs forcées, celle du navigateur reste.
+ */
+@media (forced-colors: none) {
+  .lc-shell-search .lc-input::-webkit-search-cancel-button {
+    --_half: calc(var(--lc-sys-border-width-thick) / 2);
+    --_stroke: transparent calc(50% - var(--_half)), currentColor calc(50% - var(--_half) / 2) calc(50% + var(--_half) / 2), transparent calc(50% + var(--_half));
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--lc-sys-space-6);
+    block-size: var(--lc-sys-space-6);
+    background: linear-gradient(45deg, var(--_stroke)) center / 50% 50% no-repeat, linear-gradient(-45deg, var(--_stroke)) center / 50% 50% no-repeat;
+    cursor: pointer;
+  }
+}
+
 /* Recherche d'un en-tête sans plaque : en pastille, comme les boutons ; partout ailleurs, les coins des champs. */
 :where(.lc-shell-search) .lc-input {
   border-radius: var(--_float-radius, var(--lc-input-radius, var(--lc-sys-radius-md)));
