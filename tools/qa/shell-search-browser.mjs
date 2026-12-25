@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
 import { calm } from './wait.mjs';
+import { withColouredHeader } from './coloured-header.mjs';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -210,6 +211,45 @@ for (const [name, base_] of [['relief-clair', 'default'], ['relief-sombre', 'dar
     check(r.every(([w, s, c, shadow]) => w === '1px' && s === 'solid' && !/^rgba.*, 0\)$|\/ 0\)$/.test(c) && shadow === 'none'), t(`CA-51 ${label} : bord visible sans ombre`), JSON.stringify(r));
     await context.close();
   }
+}
+
+// Croix d'effacement sur un en-tête coloré : lue sur les pixels, la feuille ne dit pas ce que le navigateur peint. Elle doit garder 3:1, et effacer sur toute sa cible de 24 px.
+for (const [name, base_, mode] of [['relief-clair', 'default', 'clair'], ['relief-sombre', 'dark', 'sombre']]) {
+  const source = withColouredHeader(JSON.parse(await readFile(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8')), mode);
+  delete source.shell['content-background'];
+  const context = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto(`${base}/iframe.html?id=${STORY}&viewMode=story&globals=theme:${base_}`);
+  await page.waitForSelector('lc-shell-search', { timeout: 20000 });
+  await page.addStyleTag({ content: renderThemeCss({ ...fromDtcg(source, { name, extends: base_ }), name, extends: base_ }) });
+  await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), name);
+  await calm(page, 300);
+  await page.tap('.lc-shell-search__toggle'); await settle(page);
+  await page.keyboard.type('fuite');
+  const input = await page.locator('lc-shell-search input').boundingBox();
+  const clip = { x: Math.round(input.x + input.width - 44), y: Math.round(input.y + input.height / 2 - 12), width: 36, height: 24 };
+  const png = (await page.screenshot({ clip, caret: 'hide' })).toString('base64');
+  const cross = await page.evaluate(async (data) => {
+    const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height), c = canvas.getContext('2d'); c.drawImage(image, 0, 0);
+    const d = c.getImageData(0, 0, image.width, image.height).data;
+    const light = (i) => { const [r, g, b] = [d[i], d[i + 1], d[i + 2]].map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const count = new Map(); for (let i = 0; i < d.length; i += 4) { const k = [d[i], d[i + 1], d[i + 2]].join(); count.set(k, { n: (count.get(k)?.n ?? 0) + 1, i }); }
+    const ground = light([...count.values()].sort((a, b) => b.n - a.n)[0].i);
+    const ratio = (i) => { const [a, b] = [light(i), ground].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
+    let best = 1; const xs = [], ys = [];
+    for (let i = 0; i < d.length; i += 4) { const r = ratio(i); best = Math.max(best, r); if (r > 1.4) { xs.push((i / 4) % image.width); ys.push(Math.floor(i / 4 / image.width)); } }
+    return { best, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2, y: (Math.min(...ys) + Math.max(...ys) + 1) / 2, w: Math.max(...xs) - Math.min(...xs) + 1, h: Math.max(...ys) - Math.min(...ys) + 1 };
+  }, png);
+  check(cross.best >= 3 && cross.w <= 16 && cross.h <= 16, `[${name}] croix d'effacement lisible sur un en-tête coloré`, JSON.stringify(cross));
+  const cleared = [];
+  for (const [dx, dy] of [[0, 0], [-10, 0], [10, 0], [0, -10], [0, 10]]) {
+    await page.fill('lc-shell-search input', 'fuite');
+    await page.mouse.click(clip.x + cross.x + dx, clip.y + cross.y + dy);
+    cleared.push(await page.inputValue('lc-shell-search input') === '' && await shown(page, '.lc-shell-search__field'));
+  }
+  check(cleared.every(Boolean), `[${name}] croix d'effacement : cible de 24 px, le champ reste ouvert`, JSON.stringify(cleared));
+  await context.close();
 }
 
 // Le style de l'en-tête ne l'emporte pas sur une classe de l'application, et `rounded` reste lu.
