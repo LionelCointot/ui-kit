@@ -237,6 +237,30 @@
   outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
 }
 
+/* Sous la bulle : texte court et action, du côté de l'auteur. */
+.lc-message-thread__below {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-inline-size: 100%;
+  color: var(--lc-message-thread-meta-color, var(--lc-sys-color-on-surface-muted));
+  font-size: var(--lc-sys-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.lc-message-thread__group--mine .lc-message-thread__below {
+  justify-content: flex-end;
+}
+
+.lc-message-thread__below > * {
+  min-inline-size: 0;
+}
+
+/* Aligné sur le texte de la bulle, comme le libellé de l'action. */
+.lc-message-thread__caption {
+  padding-inline: var(--lc-sys-space-default);
+}
+
 .lc-message-thread__system time,
 .lc-message-thread__header time,
 .lc-message-thread__time {

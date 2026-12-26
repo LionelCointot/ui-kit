@@ -1,5 +1,6 @@
 // Acceptation navigateur de docs/specs/2026-11-fil-de-messages.md (lc-message-thread ; Chromium, Storybook statique dist/storybook ; STORYBOOK_DIR pour une autre construction).
 //   node tools/qa/message-thread-browser.mjs layout|systemAction|attach|text|motion|scroll|axe|engines|all
+//   below : CA-7 et CA-8 de docs/specs/2026-12-fil-de-messages-action-et-mention.md
 //   layout : CA-T1 T2 T5 T7 T17 · attach : T6 · text : T8 T15 T16 T17 (DOM) · motion : T3 T4 T13 · scroll : T9 T10 · axe : T11 (+ T19 rendu minimal) · engines : T10 sous Firefox et WebKit si Playwright les a
 // Stories : QA/Feedback/Message thread (Acceptance, AcceptanceEn, Bare) ; fil piloté par window.__thread, événements lus dans window.__qa.events.
 // Acceptation de docs/specs/2026-11-fil-de-messages.md. Code de sortie 1 au moindre échec.
@@ -8,10 +9,12 @@
 // Limites : le geste tactile réel et la lecture d'écran ne sont pas essayés ; les avertissements « développement » (CA-T17) sont dans message-thread.acceptance.spec.ts (Storybook statique = mode production).
 // Interprétations de la spec à confirmer (voir le rapport) : CA-T3(b) = aucun trou POSITIF > 1 px entre la dernière bulle précédente et la première nouvelle à t = 0 (la nouvelle bulle est réduite à enter-scale) ;
 //   CA-T1 écart entre groupes mesuré en minimum (≥ group-gap), le contenu de l'en-tête n'étant pas spécifié ; bord gauche des « autres » mesuré sans avatar, avec avatar on mesure l'avatar.
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { staticServer } from './static-server.mjs';
 import { launch } from './launch.mjs';
 import { axeRun } from './axe.mjs';
@@ -517,6 +520,67 @@ async function axe() {
   }
 }
 
+// ---------- texte court et action sous la bulle : CA-7 CA-8 (spec 2026-12-fil-de-messages-action-et-mention) ----------
+async function below() {
+  await withCtx('desk', async (c) => { // CA-7
+    const page = await open(c);
+    await patch(page, { height: 300 });
+    const list = Array.from({ length: 12 }, (_, i) => alt(i + 1));
+    const last = (o) => [...list.slice(0, -1), { ...list.at(-1), ...o }];
+    await put(page, list);
+    await page.evaluate(() => { Q.log().scrollTop = Q.log().scrollHeight; });
+    for (const [label, next, id, sel] of [
+      ['actionLabel ajouté', last({ actionLabel: 'Corriger' }), 'm12', '.lc-message-thread__action'],
+      ['caption ajouté', last({ actionLabel: 'Corriger', caption: 'Vu' }), 'm12', '.lc-message-thread__caption'],
+      ['actionLabel retiré', last({ caption: 'Vu' }), 'm12', '.lc-message-thread__caption'],
+      ['caption ajouté plus haut', last({ caption: 'Vu' }).map((m) => (m.id === 'm11' ? { ...m, caption: 'Vu' } : m)), 'm11', '.lc-message-thread__caption'],
+    ]) {
+      const r = await page.evaluate(async ({ next, id, sel }) => {
+        window.__thread.set(next); await Q.raf();
+        const el = document.querySelector(`[data-message-id="${id}"]`);
+        const entering = el.getAnimations({ subtree: true }).filter((a) => a.effect.getKeyframes().some((k) => 'opacity' in k || 'scale' in k)).length;
+        await Q.settle(); const l = Q.log();
+        return { shown: !!el.querySelector(sel), entering, gap: l.scrollHeight - l.scrollTop - l.clientHeight };
+      }, { next, id, sel });
+      check(`CA-7 ${label} : affiché, sans rejouer l'entrée, fil toujours en bas`, r.shown && r.entering === 0 && r.gap <= 2, JSON.stringify(r));
+    }
+    await page.close();
+  });
+
+  // CA-8 : 360 px, quatre thèmes.
+  const relief = (name, theme) => {
+    const source = JSON.parse(readFileSync(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8'));
+    return { name, theme, css: renderThemeCss({ ...fromDtcg(source, { name, extends: theme }), name, extends: theme }) };
+  };
+  const LONG = 'Vu par toutes les personnes de la conversation, il y a un instant';
+  const LIST = [mk(1, { caption: LONG, actionLabel: 'Signaler ce message à la personne responsable' }), me(2, { s: 60, caption: 'Vu', actionLabel: 'Corriger' }),
+    mk(3, { s: 90, kind: 'system', text: 'Nouveaux messages', sentAt: '', actionLabel: 'Voir' }), me(4, { s: 120, caption: 'x'.repeat(80), actionLabel: 'y'.repeat(60) })];
+  for (const { name, theme, css } of [{ name: 'clair', theme: 'default' }, { name: 'sombre', theme: 'dark' }, relief('relief-clair', 'default'), relief('relief-sombre', 'dark')]) {
+    await withCtx('phone', async (c) => {
+      const page = await open(c, ACC, { theme });
+      if (css) { await page.addStyleTag({ content: css }); await page.evaluate((n) => document.documentElement.setAttribute('data-theme', n), name); }
+      await patch(page, { height: null }); await put(page, LIST); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const R = Q.R, l = R(Q.log());
+        const parts = [...Q.log().querySelectorAll('.lc-message-thread__below, .lc-message-thread__caption, .lc-message-thread__action')];
+        const out = parts.filter((e) => { const b = R(e); return b.width === 0 || b.left < l.left - 0.5 || b.right > l.right + 0.5 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible'; }).map((e) => e.className);
+        const side = (n, edge) => { const m = document.querySelector(`[data-message-id="m${n}"]`); const row = [...m.querySelectorAll('.lc-message-thread__below > *')].map(R); const x = edge === 'left' ? Math.min(...row.map((b) => b.left)) : Math.max(...row.map((b) => b.right)); return x - R(m.querySelector('.lc-message-thread__bubble'))[edge]; };
+        const look = (e) => { const s = getComputedStyle(e); return [s.color, s.textDecorationLine, s.minHeight, s.backgroundColor, s.borderTopWidth].join(' '); };
+        return { n: parts.length, out, scroll: document.documentElement.scrollWidth <= innerWidth && Q.log().scrollWidth <= Q.log().clientWidth, other: side(1, 'left'), mine: side(2, 'right'),
+          message: look(document.querySelector('[data-message-id="m2"] button')), mark: look(document.querySelector('.lc-message-thread__system button')) };
+      });
+      // 10 = ligne, texte et bouton sous les 3 bulles (9), plus le bouton du repère m3, soumis lui aussi au débordement.
+      check(`CA-8 ${name} 360 px : lignes sous les bulles présentes, rien ne dépasse`, r.n === 10 && r.out.length === 0 && r.scroll, JSON.stringify(r));
+      check(`CA-1 ${name} : la ligne sous la bulle est du côté de l'auteur`, near(r.other, 0, 2) && near(r.mine, 0, 2), JSON.stringify(r));
+      check(`CA-2 ${name} : bouton d'un message de l'apparence de l'action d'un repère`, r.message === r.mark, JSON.stringify(r));
+      await page.addScriptTag({ content: axeSource });
+      const v = await axeRun(page, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] }, resultTypes: ['violations'] });
+      check(`CA-8 ${name} 360 px : axe sans violation, aucune erreur`, v.length === 0 && page.errors.length === 0, JSON.stringify({ v, e: page.errors }));
+      await page.close();
+    });
+  }
+}
+
 // ---------- Chromium, WebKit et Firefox : CA-T10 (chaque moteur lancé sous son vrai nom, quel que soit --browser) ----------
 async function engines() {
   const main = browser;
@@ -529,7 +593,7 @@ async function engines() {
 }
 
 try {
-  const modes = { layout, systemAction, attach, text, motion, scroll, axe, engines };
+  const modes = { layout, systemAction, attach, text, motion, scroll, axe, below, engines };
   const [mode = 'all'] = process.argv.slice(2);
   for (const m of mode === 'all' ? Object.keys(modes) : [mode]) { if (!modes[m]) { console.error(`Usage : message-thread-browser.mjs ${Object.keys(modes).join('|')}|all`); failures += 1; break; } console.log(`# ${m}`); try { await modes[m](); } catch (e) { failures += 1; console.log(`KO  ${m} : exception ${String(e.message).split('\n')[0]}`); } }
 } finally { await browser.close(); server.close(); }

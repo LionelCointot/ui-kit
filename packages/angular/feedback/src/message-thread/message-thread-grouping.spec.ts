@@ -89,4 +89,12 @@ describe('groupThreadMessages', () => {
     expect(run([msg('1', { text: '  ' }), msg('2', { text: undefined, attachments: [] })])).toEqual([]);
     expect(groups(run([msg('1', { text: undefined, attachments: [{ id: 'p', name: 'a.png' }] })]))).toHaveLength(1);
   });
+
+  it('avertissements : repère sans date muet, `caption` sur un repère signalé, `actionLabel` et `caption` admis sur un message', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    run([msg('1', { actionLabel: 'Corriger', caption: 'Vu' }), msg('2', { kind: 'system', sentAt: '' })]);
+    expect(warn).not.toHaveBeenCalled();
+    run([msg('3', { kind: 'system', caption: 'Vu' })]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
 });

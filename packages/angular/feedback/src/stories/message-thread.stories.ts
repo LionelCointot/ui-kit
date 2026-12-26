@@ -153,7 +153,7 @@ const meta: Meta<LcMessageThreadComponent> = {
   component: LcMessageThreadComponent,
   decorators: [moduleMetadata({ imports: [LcMessageThreadComponent, LcMessageComposerComponent, LcButtonComponent, StoryMotionNoticeComponent, InternalNoteThreadDemoComponent, ThreadWithComposerDemoComponent, UnframedThreadDemoComponent, ConversationThreadDemoComponent] })],
   args: { showAvatars: true, pageSize: 10, ariaLabel: 'Échanges' },
-  argTypes: { pageSize: { control: 'number' }, messages: { control: false }, attachmentOpen: { action: 'attachmentOpen' } },
+  argTypes: { pageSize: { control: 'number' }, messages: { control: false }, attachmentOpen: { action: 'attachmentOpen' }, messageAction: { action: 'messageAction' } },
 };
 export default meta;
 type Story = StoryObj<LcMessageThreadComponent>;
@@ -161,8 +161,8 @@ type Story = StoryObj<LcMessageThreadComponent>;
 /** Every input is bound: change them in the Controls panel (24 messages, ten shown first). */
 export const Playground: Story = {
   render: (args) => ({
-    props: { ...args, messages: LONG },
-    template: `<div style="height:28rem;display:flex;flex-direction:column"><lc-message-thread [messages]="messages" [showAvatars]="showAvatars" [pageSize]="pageSize" [ariaLabel]="ariaLabel" (attachmentOpen)="attachmentOpen($event)" /></div>`,
+    props: { ...args, messages: [...LONG.slice(0, -1), { ...LONG.at(-1)!, caption: 'Vu', actionLabel: 'Modifier' }] },
+    template: `<div style="height:28rem;display:flex;flex-direction:column"><lc-message-thread [messages]="messages" [showAvatars]="showAvatars" [pageSize]="pageSize" [ariaLabel]="ariaLabel" (attachmentOpen)="attachmentOpen($event)" (messageAction)="messageAction($event)" /></div>`,
   }),
 };
 
@@ -189,6 +189,22 @@ export const States: Story = {
 export const Conversation: Story = {
   parameters: fixedExample,
   render: () => ({ template: `<lc-conversation-thread-demo />` }),
+};
+
+/** Under a bubble: a short `caption` (« Vu ») and an `actionLabel` button (`messageAction` output). The unread mark is an ordinary system line with `sentAt: ''`, placed by the application. */
+export const SeenAndUnread: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    props: {
+      messages: [
+        person('me-1', 'Vous', at(1, 17, 40), 'Le compte rendu est prêt.', { mine: true, caption: 'Vu' }),
+        person('me-2', 'Vous', at(1, 17, 41), 'Je l\'envoie demain matin.', { mine: true, actionLabel: 'Modifier' }),
+        system('unread', '', 'Nouveaux messages', { tone: 'info' }),
+        person('camille-1', CAMILLE, at(0, 8, 30), 'Merci, je le lirai à mon arrivée.'),
+      ],
+    },
+    template: `<div style="max-width:32rem"><lc-message-thread [messages]="messages" /></div>`,
+  }),
 };
 
 /** Internal note: a `cssClass` on the message redefines the `--lc-message-thread-bubble-*` tokens (dashed border) and `mention` adds a short mark. */

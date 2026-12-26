@@ -49,6 +49,11 @@ function render(messages: LcThreadMessage[], setup?: (host: HostComponent) => vo
 describe('lc-message-thread', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('caption et actionLabel faits d\'espaces : ni ligne sous la bulle ni bouton de repère', () => {
+    const { qa } = render([msg('1', { caption: '  ', actionLabel: ' ' }), msg('2', { kind: 'system', actionLabel: ' ' })]);
+    expect(qa('.lc-message-thread__below, .lc-message-thread__action')).toEqual([]);
+  });
+
   it('CA-T19 : <lc-message-thread [messages] /> seul suffit', () => {
     const fixture = TestBed.createComponent(MinimalHostComponent);
     fixture.detectChanges();

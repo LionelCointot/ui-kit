@@ -172,3 +172,5 @@ Chaque ligne : le manque, la preuve (fichier et ligne de la maquette Syndeo, dat
 - Textes longs : WebKit et Safari (WebKit absent du conteneur), VoiceOver, vrai téléphone, thèmes verre et sombre.
 - Relief : étiquettes creusées, avatar de l'en-tête, appui bref et pastille en trois morceaux pendant le trajet : WebKit, Safari et Firefox, vrai téléphone (attente avant `:active` au doigt, fluidité du trajet), droite à gauche.
 - En-tête sans plaque et recherche au téléphone : WebKit et Safari, ouverture réelle du clavier sur iPhone (le focus est donné pendant l'appui, condition vérifiée sous Chromium seulement), Firefox, vrai téléphone.
+- `lc-code-input` (2026-12-26) : Safari, vrai iPhone et Android (code proposé par le clavier, menu Coller, composition), gestionnaire de mots de passe, lecteur d'écran. À lever sur un vrai téléphone avec un code reçu par SMS.
+- `lc-message-thread`, `caption` et `actionLabel` (2026-12-26) : Safari, Firefox, vrai téléphone, annonce de « Vu » par un lecteur d'écran (zone `role="log"`).

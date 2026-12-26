@@ -1,0 +1,77 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CA-4 sans caption ni actionLabel de message, DOM inchangé > CA-4 le fil (groupes, deux côtés, pièce jointe, repère avec et sans action) est celui d'avant 1`] = `
+"<div data-lc-material="content" role="log" class="lc-message-thread__log" aria-label="Échanges">
+<div class="lc-message-thread__inner">
+<div class="lc-message-thread__sentinel">
+</div>
+<time class="lc-message-thread__day" data-key="day-D" datetime="D">T</time>
+<div class="lc-message-thread__group" data-key="1">
+<lc-avatar class="lc-avatar lc-message-thread__avatar lc-avatar--medium lc-avatar--tone-8" aria-hidden="true">
+</lc-avatar>
+<div class="lc-message-thread__column">
+<p class="lc-message-thread__header">
+<bdi class="lc-message-thread__author">Alice</bdi>
+<time datetime="D">T</time>
+</p>
+<div class="lc-message-thread__message" data-message-id="1">
+<div class="lc-message-thread__bubble">
+<span class="lc-message-thread__text">t-1</span>
+</div>
+</div>
+<div class="lc-message-thread__message" data-message-id="2">
+<div class="lc-message-thread__bubble">
+<span class="lc-message-thread__text">t-2</span>
+</div>
+</div>
+</div>
+</div>
+<div class="lc-message-thread__group lc-message-thread__group--mine" data-key="3">
+<div class="lc-message-thread__column">
+<p class="lc-message-thread__header">
+<bdi class="lc-message-thread__author">Vous</bdi>
+<time datetime="D">T</time>
+</p>
+<div class="lc-message-thread__message" data-message-id="3">
+<div class="lc-message-thread__bubble">
+<span class="lc-message-thread__text">t-3</span>
+<div class="lc-message-thread__thumbs">
+<button type="button" class="lc-message-thread__thumb" aria-label="Ouvrir la pièce jointe : doc.pdf" title="doc.pdf">
+<lc-icon name="file-text" class="lc-icon" aria-hidden="true">
+</lc-icon>
+<span class="lc-message-thread__thumb-name">doc.pdf</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lc-message-thread__system" data-key="s">
+<span class="lc-message-thread__sr">Repère. Raison. T</span>
+<div aria-hidden="true" class="lc-message-thread__rule">
+<lc-badge size="small" class="lc-badge lc-badge--small lc-badge--status lc-badge--status-neutral">
+<lc-icon class="lc-icon lc-badge__icon" aria-hidden="true">
+</lc-icon>
+<span data-lc-truncate-own="" lctruncate="" class="lc-truncate lc-badge__label">Repère<time datetime="D">T</time>
+</span>
+</lc-badge>
+</div>
+<p aria-hidden="true" class="lc-message-thread__detail">Raison</p>
+<button type="button" class="lc-message-thread__action">Voir</button>
+</div>
+<div class="lc-message-thread__system" data-key="r">
+<span class="lc-message-thread__sr">Repère. T</span>
+<div aria-hidden="true" class="lc-message-thread__rule">
+<lc-badge size="small" class="lc-badge lc-badge--small lc-badge--status lc-badge--status-neutral">
+<lc-icon class="lc-icon lc-badge__icon" aria-hidden="true">
+</lc-icon>
+<span data-lc-truncate-own="" lctruncate="" class="lc-truncate lc-badge__label">Repère<time datetime="D">T</time>
+</span>
+</lc-badge>
+</div>
+</div>
+</div>
+</div>
+<div class="lc-message-thread__foot" data-lc-material="content">
+</div>"
+`;

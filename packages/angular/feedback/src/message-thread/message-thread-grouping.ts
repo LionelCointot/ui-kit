@@ -81,12 +81,13 @@ export function groupThreadMessages(messages: readonly LcThreadMessage[], ctx: L
     seen.add(message.id);
     const system = message.kind === 'system';
     if (!message.text?.trim() && (system || !message.attachments?.length)) continue;
-    if (!system && (message.tone || message.icon || message.detail || message.ariaLabel || message.actionLabel)) warn(`champs de repère ignorés sur un message qui n'est pas \`system\` : ${message.id}`);
+    if (!system && (message.tone || message.icon || message.detail || message.ariaLabel)) warn(`champs de repère ignorés sur un message qui n'est pas \`system\` : ${message.id}`);
+    if (system && message.caption) warn(`\`caption\` ignoré sur un repère : ${message.id}`);
 
     const date = new Date(message.sentAt);
     const ts = date.getTime();
     const valid = !Number.isNaN(ts);
-    if (!valid) warn(`date invalide pour le message ${message.id}`);
+    if (!valid && !(system && message.sentAt === '')) warn(`date invalide pour le message ${message.id}`);
     const time: LcThreadTime | null = valid ? { iso: date.toISOString(), text: timeFormat.format(date) } : null;
 
     const day = valid ? dayKey(date) : undefined;

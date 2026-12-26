@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, afterNextRender, afterRenderEffect, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
-import { LC_LABELS, LC_LOCALE, LcAvatarComponent, FLIP_THRESHOLD_PX, LcIconComponent, LcSkeletonComponent, isSafePreviewUrl, lcDataState, lcAnimate, lcCssMs, lcPrefersReducedMotion, lcStripUnsafeChars, staggerDelay } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LC_LOCALE, LcAvatarComponent, FLIP_THRESHOLD_PX, LcIconComponent, LcSkeletonComponent, isSafePreviewUrl, lcDataState, lcUniqueId, lcAnimate, lcCssMs, lcPrefersReducedMotion, lcStripUnsafeChars, staggerDelay } from '@lionelcointot/ui-angular';
 import { groupThreadMessages, type LcThreadItem, type LcThreadTime } from './message-thread-grouping';
 import { splitLinks, type LcTextPart } from './message-thread-links';
 import { LC_STATUS_ICONS } from '../status-icons';
@@ -27,11 +27,19 @@ interface ThreadBubble {
   /** `null` : message sans texte, aucune zone de texte. */
   parts: LcTextPart[] | null;
   thumbs: ThreadThumb[];
+  caption: string;
+  action: string;
 }
 type ThreadView =
   | { type: 'day'; key: string; label: string; date: string }
   | { type: 'system'; key: string; message: LcThreadMessage; text: string; detail: string; tone: LcStatusBadgeKind; icon: string | undefined; sentence: string; action: string; time: LcThreadTime | null }
   | { type: 'group'; key: string; authorName: string; mine: boolean; cssClass: string; mention: string | undefined; time: LcThreadTime | null; bubbles: ThreadBubble[] };
+
+/** Texte de l'application sans caractères de contrôle ni bidi ; `''` s'il ne reste que des espaces. */
+function label(value: string | undefined): string {
+  const clean = lcStripUnsafeChars(value ?? '');
+  return clean.trim() ? clean : '';
+}
 
 function toView(item: LcThreadItem): ThreadView {
   if (item.type === 'day') return item;
@@ -42,7 +50,7 @@ function toView(item: LcThreadItem): ThreadView {
     const tone = message.tone && message.tone in LC_STATUS_ICONS ? message.tone : 'neutral';
     // Sans `ariaLabel`, la phrase lue est le mot court, la seconde ligne et l'heure.
     const sentence = lcStripUnsafeChars(message.ariaLabel ?? '') || [text, detail, time?.text].filter(Boolean).join('. ');
-    return { type: 'system', key: item.key, message, text, detail, tone, icon: message.icon, sentence, action: lcStripUnsafeChars(message.actionLabel ?? ''), time };
+    return { type: 'system', key: item.key, message, text, detail, tone, icon: message.icon, sentence, action: label(message.actionLabel), time };
   }
   return {
     type: 'group', key: item.key, authorName: item.authorName, mine: item.mine, cssClass: item.cssClass, time: item.time,
@@ -51,6 +59,7 @@ function toView(item: LcThreadItem): ThreadView {
       const text = lcStripUnsafeChars(message.text ?? '');
       return {
         message, time,
+        caption: label(message.caption), action: label(message.actionLabel),
         parts: text.trim() ? splitLinks(text) : null,
         thumbs: (message.attachments ?? []).map((attachment) => ({
           attachment, name: lcStripUnsafeChars(attachment.name),
@@ -89,7 +98,7 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
         } @else if (state() === 'empty') {
           <p class="lc-message-thread__empty">{{ emptyMessage() || labels.noData }}</p>
         }
-        @for (item of view(); track item.key) {
+        @for (item of view(); track item.key; let itemIndex = $index) {
           @switch (item.type) {
             @case ('day') {
               <time class="lc-message-thread__day" [attr.data-key]="item.key" [attr.datetime]="item.date"><span>{{ item.label }}</span></time>
@@ -116,9 +125,10 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
                     @if (item.mention) { <span class="lc-message-thread__mention"><lc-icon name="lock" />{{ item.mention }}</span> }
                   </p>
                   @for (bubble of item.bubbles; track bubble.message.id) {
+                    @let bubbleId = idPrefix + '-' + itemIndex + '-' + $index;
                     <div class="lc-message-thread__message" [attr.data-message-id]="bubble.message.id">
                       @if (bubble.time; as t) { <p class="lc-message-thread__time"><time [attr.datetime]="t.iso">{{ t.text }}</time></p> }
-                      <div class="lc-message-thread__bubble">
+                      <div class="lc-message-thread__bubble" [attr.id]="bubble.action ? bubbleId : null">
                         @if (bubble.parts; as parts) {
                           <span class="lc-message-thread__text" [class.lc-reloading__value]="staleShown()">@for (part of parts; track $index) {@if (part.type === 'link') {<a [href]="part.href" target="_blank" rel="noopener noreferrer">{{ part.text }}</a>} @else {{{ part.text }}}}</span>
                         }
@@ -138,6 +148,12 @@ const ENTERING = '[data-message-id], .lc-message-thread__system';
                           </div>
                         }
                       </div>
+                      @if (bubble.caption || bubble.action) {
+                        <div class="lc-message-thread__below">
+                          @if (bubble.caption) { <span class="lc-message-thread__caption">{{ bubble.caption }}</span> }
+                          @if (bubble.action) { <button type="button" class="lc-message-thread__action" [attr.aria-describedby]="bubbleId" (click)="messageAction.emit(bubble.message)">{{ bubble.action }}</button> }
+                        </div>
+                      }
                     </div>
                   }
                 </div>
@@ -178,6 +194,10 @@ export class LcMessageThreadComponent {
   readonly attachmentOpen = output<LcThreadAttachmentOpenEvent>();
   /** Clic sur le bouton d'un repère (`actionLabel`). */
   readonly systemAction = output<LcThreadMessage>();
+  /** Clic sur le bouton sous la bulle d'un message (`actionLabel`). */
+  readonly messageAction = output<LcThreadMessage>();
+
+  protected readonly idPrefix = lcUniqueId('message-thread');
 
   private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly log = viewChild.required<ElementRef<HTMLElement>>('log');

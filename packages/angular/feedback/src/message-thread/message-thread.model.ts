@@ -20,7 +20,7 @@ export interface LcThreadMessage {
   authorName: string;
   /** Vrai : bulle à droite. */
   mine: boolean;
-  /** Date ISO 8601. */
+  /** Date ISO 8601. system : `''` pour un repère sans date (« Nouveaux messages »), sans heure ni avertissement. */
   sentAt: string;
   text?: string;
   attachments?: LcThreadAttachment[];
@@ -38,6 +38,8 @@ export interface LcThreadMessage {
   detail?: string;
   /** system : phrase lue à la place de la pastille, de la seconde ligne et de l'heure. */
   ariaLabel?: string;
-  /** system : libellé d'un bouton sous le repère ; un clic émet `systemAction`. */
+  /** Libellé d'un bouton sous la bulle (un clic émet `messageAction`) ou sous le repère (`systemAction`) ; vide : aucun bouton. */
   actionLabel?: string;
+  /** Message : texte court sous la bulle (« Vu ») ; ignoré sur un repère. */
+  caption?: string;
 }
