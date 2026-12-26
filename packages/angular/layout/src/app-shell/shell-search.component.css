@@ -135,10 +135,10 @@
 }
 
 /* `collapse="always"`, à partir de 768 px : la loupe garde sa place dans la barre, la place libre avant elle ; ouvert, loupe et champ s'élargissent au même pas vers le début de la ligne, par-dessus ce vide.
-   Rien d'autre ne bouge ni ne s'efface. `--lc-shell-search-room`, mesurée à l'ouverture, va du bord de fin de la loupe à l'élément précédent de la barre. */
+   Rien d'autre ne bouge ni ne s'efface. `--lc-shell-search-room`, mesurée à l'ouverture, va du bord de fin de la loupe à l'élément précédent de la barre ; sans place, le champ garde 12rem et le recouvre. */
 @media (min-width: 768px) {
   :host(.lc-shell-search--always) {
-    --_wide: max(var(--lc-sys-control-height-md), min(28rem, var(--lc-shell-search-room, 28rem) - var(--lc-sys-space-2)));
+    --_wide: max(12rem, min(28rem, var(--lc-shell-search-room, 28rem) - var(--lc-sys-space-2)));
     position: relative;
     z-index: 1;
     flex: none;

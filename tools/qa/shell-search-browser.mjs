@@ -104,6 +104,17 @@ for (const closer of ['Annuler', 'Échap']) {
   check(wide['.lc-shell-search__field'][1] === end && wide['.lc-shell-search__field'][2] === 448 && wide.strong[0] === rest.strong[0] && wide['lc-avatar'][0] === rest['lc-avatar'][0], 'toutes largeurs : 28rem vers le début de la ligne, rien ne bouge', JSON.stringify({ rest, wide }));
   await page.keyboard.press('Escape'); await settle(page);
   check(!(await shown(page, '.lc-shell-search__field')) && (await active(page)).includes('lc-shell-search__toggle'), 'toutes largeurs : Échap referme et rend le focus à la loupe', await active(page));
+  // Icône du champ exactement sur celle de la loupe.
+  await page.click('.lc-shell-search__toggle'); await settle(page);
+  const icons = await page.evaluate(() => ['.lc-shell-search__toggle lc-icon', '.lc-shell-search [lcPrefix]'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }));
+  check(icons[0].every((value, i) => Math.abs(value - icons[1][i]) < 0.5), 'toutes largeurs : icône du champ sur celle de la loupe', JSON.stringify(icons));
+  // Échap ferme aussi depuis la croix.
+  await page.focus('.lc-shell-search__cancel'); await page.keyboard.press('Escape'); await settle(page);
+  check(!(await shown(page, '.lc-shell-search__field')), 'toutes largeurs : Échap referme depuis la croix');
+  // Élément précédent étiré : aucune place, le champ garde 12rem.
+  await page.evaluate(() => { document.querySelector('.lc-shell__header-content > strong').style.flex = '1'; });
+  await page.click('.lc-shell-search__toggle'); await settle(page);
+  check((await boxes())['.lc-shell-search__field'][2] === 192, 'toutes largeurs : sans place libre, 12rem au moins', JSON.stringify(await boxes()));
   await context.close();
 }
 

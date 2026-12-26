@@ -6,7 +6,8 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui
  * Sur ordinateur (≥ 768 px) le champ reste dans la barre, sauf avec `collapse="always"`. Sur téléphone la barre ne montre que la loupe : un appui ouvre le champ sur toute la barre
  * (il s'élargit depuis la loupe, le reste de la barre s'efface), avec un bouton « Annuler » à droite (au doigt, Échap n'existe pas) ; la hauteur de la barre ne change pas.
  * `collapse="always"` replie aussi à partir de 768 px : la loupe seule à sa place, la place libre avant elle ; ouverte, loupe et champ s'élargissent (même durée, même courbe) vers le début de la ligne,
- * par-dessus ce vide, sans rien masquer d'autre : 28rem au plus, moins si l'élément précédent de la barre est plus près ; une croix, dans le champ, remplace « Annuler ».
+ * par-dessus ce vide : 28rem au plus, moins si l'élément précédent de la barre est plus près, 12rem au moins (il est alors recouvert) ; une croix, dans le champ, remplace « Annuler ».
+ * La place libre se mesure jusqu'à l'élément précédent : il ne doit ni s'étirer (`flex: 1`) ni porter de marge automatique.
  * Libellés de `LC_LABELS` (`search` : nom de la loupe, `cancel` : bouton). Réglages : `collapse` (`'phone'` par défaut) et `open` (`[(open)]`, lire, ouvrir, fermer ou suivre l'état ; piloté de l'extérieur, il se comporte comme l'appui sur la loupe).
  * À l'ouverture le focus va au premier `input` ou `textarea` projeté. Annuler et Échap ferment, rendent le focus à la loupe et vident ce champ en lui envoyant un événement `input`
  * (comme iOS : l'application qui filtre voit la valeur repasser à vide) ; Échap, quand il ferme, n'est pas propagé.
@@ -24,12 +25,12 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui
       [attr.aria-label]="labels.search" [attr.aria-expanded]="open()" [attr.aria-hidden]="open() ? true : null" [attr.tabindex]="open() ? -1 : null" (click)="openFromTouch()">
       <lc-icon name="search" />
     </button>
-    <div #field class="lc-shell-search__field" (keydown.escape)="escape($event)"><ng-content /></div>
+    <div #field class="lc-shell-search__field"><ng-content /></div>
     <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell-search__cancel" [attr.aria-label]="labels.cancel" (click)="open.set(false)"><span class="lc-shell-search__cancel-text">{{ labels.cancel }}</span><lc-icon class="lc-shell-search__cross" name="x" /></button>
   `,
   styleUrl: './shell-search.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-shell-search', '[class.lc-shell-search--open]': 'open()', '[class.lc-shell-search--always]': "collapse() === 'always'",'(focusout)': 'focusLeft($event)' },
+  host: { class: 'lc-shell-search', '[class.lc-shell-search--open]': 'open()', '[class.lc-shell-search--always]': "collapse() === 'always'", '(focusout)': 'focusLeft($event)', '(keydown.escape)': 'escape($event)' },
 })
 export class LcShellSearchComponent {
   protected readonly labels = inject(LC_LABELS);

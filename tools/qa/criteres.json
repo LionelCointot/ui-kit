@@ -1507,8 +1507,11 @@
    "focus perdu : retour de Annuler au champ, toujours ouvert",
    "ordinateur : le champ est dans la barre, sans loupe ni Annuler",
    "toutes largeurs : 28rem vers le début de la ligne, rien ne bouge",
+   "toutes largeurs : icône du champ sur celle de la loupe",
    "toutes largeurs : ouverte, champ et croix, le reste de la barre reste",
    "toutes largeurs : repliée sur ordinateur, seule la loupe est dans la barre",
+   "toutes largeurs : sans place libre, 12rem au moins",
+   "toutes largeurs : Échap referme depuis la croix",
    "toutes largeurs : Échap referme et rend le focus à la loupe"
   ],
   "dynamiques": [

@@ -55,6 +55,19 @@ describe('LcShellSearchComponent collapse="always"', () => {
       expect(fixture.componentInstance.open()).toBe(false);
       expect(host.classList).not.toContain('lc-shell-search--open');
     }
+    // Aucun élément précédent affiché : la place va jusqu'au début de la barre ; Échap ferme aussi depuis la croix.
+    fixture.componentInstance.dir.set('ltr');
+    await frame();
+    host.style.direction = 'ltr';
+    vi.spyOn(title, 'getClientRects').mockReturnValue([] as unknown as DOMRectList);
+    box(host.parentElement!, 0, 600);
+    box(host, 560, 40);
+    fixture.componentInstance.open.set(true);
+    await frame();
+    expect(parseFloat(host.style.getPropertyValue('--lc-shell-search-room'))).toBeCloseTo(600, 0);
+    el.querySelector('.lc-shell-search__cancel')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await frame();
+    expect(fixture.componentInstance.open()).toBe(false);
   });
 });
 
