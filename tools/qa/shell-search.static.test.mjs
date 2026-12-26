@@ -44,9 +44,9 @@ test('la liste des transitions d\'un bouton est écrite une fois (`--lc-button-t
   assert.doesNotMatch(global + css, /--lc-button-press-duration/);
 });
 
-test('API réduite à `open` : ni `label` ni `cancel`, libellés du kit', () => {
+test('API réduite à `open` et `collapse` : ni `label` ni `cancel`, libellés du kit', () => {
   const ts = read('packages/angular/layout/src/app-shell/shell-search.component.ts');
-  assert.doesNotMatch(ts, /input<|input\(/);
+  assert.deepEqual(ts.match(/\w+(?= = input(\.required)?[<(])/g), ['collapse']);
   assert.match(ts, /labels\.search/);
   assert.match(ts, /labels\.cancel/);
 });

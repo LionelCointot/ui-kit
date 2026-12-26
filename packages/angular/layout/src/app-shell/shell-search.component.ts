@@ -1,18 +1,20 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, effect, inject, model, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, effect, inject, input, model, untracked, viewChild } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 
 /**
  * Recherche repliable de l'en-tête de `lc-app-shell`, à poser dans `[lcShellHeader]` ; le champ se projette dans le contenu.
- * Sur ordinateur (≥ 768 px) le champ reste dans la barre. Sur téléphone la barre ne montre que la loupe : un appui ouvre le champ sur toute la barre
+ * Sur ordinateur (≥ 768 px) le champ reste dans la barre, sauf avec `collapse="always"`. Sur téléphone la barre ne montre que la loupe : un appui ouvre le champ sur toute la barre
  * (il s'élargit depuis la loupe, le reste de la barre s'efface), avec un bouton « Annuler » à droite (au doigt, Échap n'existe pas) ; la hauteur de la barre ne change pas.
- * Libellés de `LC_LABELS` (`search` : nom de la loupe, `cancel` : bouton). Seul réglage : `open` (`[(open)]`, lire, ouvrir, fermer ou suivre l'état ; piloté de l'extérieur, il se comporte comme l'appui sur la loupe).
+ * `collapse="always"` replie aussi à partir de 768 px : la loupe seule à sa place, la place libre avant elle ; ouverte, loupe et champ s'élargissent (même durée, même courbe) vers le début de la ligne,
+ * par-dessus ce vide, sans rien masquer d'autre : 28rem au plus, moins si l'élément précédent de la barre est plus près ; une croix, dans le champ, remplace « Annuler ».
+ * Libellés de `LC_LABELS` (`search` : nom de la loupe, `cancel` : bouton). Réglages : `collapse` (`'phone'` par défaut) et `open` (`[(open)]`, lire, ouvrir, fermer ou suivre l'état ; piloté de l'extérieur, il se comporte comme l'appui sur la loupe).
  * À l'ouverture le focus va au premier `input` ou `textarea` projeté. Annuler et Échap ferment, rendent le focus à la loupe et vident ce champ en lui envoyant un événement `input`
  * (comme iOS : l'application qui filtre voit la valeur repasser à vide) ; Échap, quand il ferme, n'est pas propagé.
  * Ouverte, la recherche se ferme aussi quand le focus la quitte, comme Annuler mais sans rendre le focus à la loupe (il est déjà ailleurs) : un focus qui passe du champ à la croix d'effacement ou à Annuler ne ferme pas ;
  * une fenêtre ou un onglet qui perd la main (`document.hasFocus()` faux ou page cachée) ne ferme pas, la recherche est toujours ouverte au retour ; le clavier qui se replie sans autre cible ferme.
  * `aria-expanded` de la loupe n'est lisible que repliée : ouverte, elle sort de l'arbre d'accessibilité et le focus est dans le champ.
  * Sous un thème qui règle `shell.header-fade` (en-tête sans plaque), la loupe elle-même s'élargit et se creuse pour devenir le champ, l'avatar reste, et une croix du même nom remplace « Annuler » ; rien d'autre ne change.
- * shortcut: l'élargissement part de la position de la loupe mesurée à l'ouverture (pas de suivi d'un redimensionnement pendant l'ouverture).
+ * shortcut: l'élargissement part des positions mesurées à l'ouverture (pas de suivi d'un redimensionnement pendant l'ouverture).
  */
 @Component({
   selector: 'lc-shell-search',
@@ -27,7 +29,7 @@ import { LC_LABELS, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui
   `,
   styleUrl: './shell-search.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-shell-search', '[class.lc-shell-search--open]': 'open()', '(focusout)': 'focusLeft($event)' },
+  host: { class: 'lc-shell-search', '[class.lc-shell-search--open]': 'open()', '[class.lc-shell-search--always]': "collapse() === 'always'",'(focusout)': 'focusLeft($event)' },
 })
 export class LcShellSearchComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -40,7 +42,9 @@ export class LcShellSearchComponent {
   /** Champ rendu visible par l'appui, tant que la recherche est ouverte. */
   private reachable: HTMLElement | null = null;
 
-  /** Champ ouvert (téléphone). */
+  /** Repliée en loupe sous 768 px seulement (`phone`) ou à toutes les largeurs (`always`). */
+  readonly collapse = input<'phone' | 'always'>('phone');
+  /** Champ ouvert (recherche repliée). */
   readonly open = model(false);
 
   constructor() {
@@ -103,7 +107,19 @@ export class LcShellSearchComponent {
     // En-tête sans plaque (`shell.header-fade`) : la loupe s'élargit jusqu'au début de la barre, distance mesurée dans le sens de lecture.
     const bar = this.host.closest('.lc-shell__header')?.getBoundingClientRect();
     if (bar) this.host.style.setProperty('--lc-shell-search-reach', `${getComputedStyle(this.host).direction === 'rtl' ? bar.right - reach.left : reach.right - bar.left}px`);
+    // Repliée aussi sur grand écran : le champ s'arrête à l'élément précédent affiché de la barre, sinon à son début.
+    if (this.collapse() === 'always') this.host.style.setProperty('--lc-shell-search-room', `${this.room()}px`);
     this.focusAfterPaint(() => this.textField());
+  }
+
+  /** Place du bord de fin de la recherche à ce qui la précède, dans le sens de lecture. */
+  private room(): number {
+    let before = this.host.previousElementSibling;
+    while (before && !before.getClientRects().length) before = before.previousElementSibling;
+    const host = this.host.getBoundingClientRect();
+    const edge = (before ?? this.host.parentElement!).getBoundingClientRect();
+    if (getComputedStyle(this.host).direction === 'rtl') return (before ? edge.left : edge.right) - host.left;
+    return host.right - (before ? edge.right : edge.left);
   }
 
   private onClose(): void {

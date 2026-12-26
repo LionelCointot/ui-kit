@@ -1505,7 +1505,11 @@
    "focus perdu : le champ est vidé",
    "focus perdu : le focus reste où il est, pas rendu à la loupe",
    "focus perdu : retour de Annuler au champ, toujours ouvert",
-   "ordinateur : le champ est dans la barre, sans loupe ni Annuler"
+   "ordinateur : le champ est dans la barre, sans loupe ni Annuler",
+   "toutes largeurs : 28rem vers le début de la ligne, rien ne bouge",
+   "toutes largeurs : ouverte, champ et croix, le reste de la barre reste",
+   "toutes largeurs : repliée sur ordinateur, seule la loupe est dans la barre",
+   "toutes largeurs : Échap referme et rend le focus à la loupe"
   ],
   "dynamiques": [
    "${…} : fermé, la barre est revenue",

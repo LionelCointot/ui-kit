@@ -5,7 +5,7 @@
 **Composants du kit** : `lc-app-shell` (`navMode`, `navOpen`, `navCollapsed`, `navLabel`, `navSticky` : `layout/src/app-shell/app-shell.component.ts:129`), emplacements `[lcShellHeader]` et `[lcShellNav]` ; `lc-nav-list`, `lc-nav-group` (`label`, `collapsible`, `expanded`), `a[lcNavItem]` (`icon`, `badge`, `primary`, `tabLabel`, `subItems`) ; `lc-app-tabbar` (4 rubriques au plus, `LC_TABBAR_MAX_TABS`) ; `lc-shell-search`.
 
 **Une seule façon** (portés ici, choix de colonne « kit » : n° 40, 63, 82, 95, 96 ; ce que dit le code s'écrit « comportement du code » ; n° 91 à 94 : exemples d'application, décisions consignées dans le projet Syndeo, non comptés ; n° 23 et 47 : portés par C-06)
-- En-tête : fond neutre, ombre `shadow-1`, sans filet ; marque, recherche, profil.
+- En-tête : fond neutre, ombre `shadow-1`, sans filet ; marque, recherche, profil. La recherche peut aussi être une loupe à toutes les largeurs (`lc-shell-search`, `collapse="always"`), au choix de l'application.
 - Entrée de menu : libellé sur **une ligne**, coupé par « … » ; **44 px** de haut ; pas de trait d'accent ; fermeture du sous-menu du panneau flottant en **300 ms** ; le kit fournit `a[lcNavItem]` et le sous-menu de `lc-nav-list` (`subNav`). Exemple d'application : n° 92 (mêmes valeurs, décision consignée dans le projet Syndeo), non compté.
 - **Seuil de mise en page du téléphone : 768 px** (`LC_PHONE_QUERY`, `layout/src/phone-query.ts`), porté ici pour tout le kit : barre du bas, tableaux en cartes, dialogues en feuilles ; aucune autre valeur de mise en page écrite à la main (exemples d'application : D591, n° 94, décisions consignées dans le projet Syndeo). **Deux composants ont encore un seuil propre de 480 px dans le code** : le toast (K-05, MSG-03) et `fullWidthMobile` de l'envoi de fichier (K-20) ; D738 q26 : ils suivent ce seuil de 768 px (écart de code connu, à aligner).
 - **Contrôle aux largeurs** 360, 768 et 1 280 px (1 024 px : à confirmer), sans défilement horizontal de page.
@@ -38,7 +38,7 @@
 Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient. Identifiants : DESIGN.md du kit, « Règles d'interface détaillées » ; « n° » : choix de l'utilisateur du 2026-12-20, « Décisions du 2026-12-20 ».
 
 - **NAV-11** : Le champ de recherche affiche son raccourci à droite (Ctrl K, ⌘K sur Mac, choix n° 96 ; ou /) et le raccourci marche depuis toute la page.
-- **NAV-15** : Sur téléphone, la recherche s'ouvre en feuille plein écran : une seule tâche à la fois (D738 q34, recommandation acceptée ; écart de code connu : la loupe ouvre aujourd'hui un champ sur toute la barre du haut, `shell-search.component.css:22-90`).
+- **NAV-15** : Sur téléphone, la recherche s'ouvre en feuille plein écran : une seule tâche à la fois (D738 q34, recommandation acceptée ; écart de code connu : la loupe ouvre aujourd'hui un champ sur toute la barre du haut, `shell-search.component.css:40-135`).
 - **NAV-18** : Avant la frappe, la recherche propose les recherches récentes : la plupart des recherches commencent par un appui.
 - **MSG-13** : Un compteur de pastille plafonne à « 99+ » : la forme reste stable. Sur une icône de la barre d'onglets, la pastille est fixée au coin et l'icône ne bouge pas.
 - **ACC-05** : Le premier élément de la page est un lien « Aller au contenu », invisible tant qu'il n'a pas le focus.

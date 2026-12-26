@@ -18,10 +18,10 @@ let failures = 0;
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 const STORY = 'layout-app-shell--collapsible-search';
 
-async function open(width) {
+async function open(width, story = STORY) {
   const context = await browser.newContext({ viewport: { width, height: 700 }, hasTouch: width < 768 });
   const page = await context.newPage();
-  await page.goto(`${base}/iframe.html?id=${STORY}&viewMode=story`);
+  await page.goto(`${base}/iframe.html?id=${story}&viewMode=story`);
   await page.waitForSelector('lc-shell-search', { timeout: 20000 });
   await calm(page);
   return { context, page };
@@ -88,6 +88,22 @@ for (const closer of ['Annuler', 'Échap']) {
 {
   const { context, page } = await open(1280);
   check(await shown(page, '.lc-shell-search__field') && !(await shown(page, '.lc-shell-search__toggle')) && !(await shown(page, '.lc-shell-search__cancel')), 'ordinateur : le champ est dans la barre, sans loupe ni Annuler');
+  await context.close();
+}
+
+// `collapse="always"` : la loupe seule à toutes les largeurs ; à partir de 768 px, rien d'autre ne bouge à l'ouverture.
+{
+  const { context, page } = await open(1440, 'layout-app-shell--always-collapsed-search');
+  const boxes = () => page.evaluate(() => Object.fromEntries(['.lc-shell__header-content > strong', '.lc-shell__header-content > lc-avatar', '.lc-shell-search__toggle', '.lc-shell-search__field'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s.split(' ').pop(), [r.left, r.right, r.width]]; })));
+  check(await shown(page, '.lc-shell-search__toggle') && !(await shown(page, '.lc-shell-search__field')), 'toutes largeurs : repliée sur ordinateur, seule la loupe est dans la barre');
+  const rest = await boxes();
+  await page.click('.lc-shell-search__toggle'); await settle(page);
+  const wide = await boxes();
+  const end = rest['.lc-shell-search__toggle'][1];
+  check(await shown(page, '.lc-shell-search__field') && await shown(page, '.lc-shell-search__cancel') && await shown(page, '.lc-shell__header-content > strong') && await shown(page, '.lc-shell__header-content > lc-avatar'), 'toutes largeurs : ouverte, champ et croix, le reste de la barre reste');
+  check(wide['.lc-shell-search__field'][1] === end && wide['.lc-shell-search__field'][2] === 448 && wide.strong[0] === rest.strong[0] && wide['lc-avatar'][0] === rest['lc-avatar'][0], 'toutes largeurs : 28rem vers le début de la ligne, rien ne bouge', JSON.stringify({ rest, wide }));
+  await page.keyboard.press('Escape'); await settle(page);
+  check(!(await shown(page, '.lc-shell-search__field')) && (await active(page)).includes('lc-shell-search__toggle'), 'toutes largeurs : Échap referme et rend le focus à la loupe', await active(page));
   await context.close();
 }
 

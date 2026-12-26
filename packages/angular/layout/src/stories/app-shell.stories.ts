@@ -109,6 +109,32 @@ export const CollapsibleSearch: Story = {
   }),
 };
 
+/**
+ * `collapse="always"`: the search is a magnifier at every width. From 768 px it keeps its place in the bar, the free space before it, and widens over that space towards the start of the line
+ * (28rem at most, less if the previous element is closer), the icon inside the field and a cross to close it; nothing else moves. Under 768 px, same as `Collapsible search`.
+ */
+export const AlwaysCollapsedSearch: Story = {
+  name: 'Search collapsed at every width',
+  parameters: fixedExample,
+  args: { navMode: 'none' },
+  decorators: [moduleMetadata({ imports: [LcShellSearchComponent, LcFormFieldComponent, LcInputDirective, LcAvatarComponent] })],
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-app-shell [navMode]="navMode">
+        <strong lcShellHeader>Application</strong>
+        <lc-shell-search lcShellHeader collapse="always">
+          <lc-form-field label="Rechercher" labelHidden>
+            <lc-icon lcPrefix name="search" />
+            <input lcInput type="search" placeholder="Rechercher" />
+          </lc-form-field>
+        </lc-shell-search>
+        <lc-avatar lcShellHeader name="Élodie Martin" label="Élodie Martin" />
+        <div style="padding:16px"><p>Appuyez sur la loupe.</p></div>
+      </lc-app-shell>`,
+  }),
+};
+
 @Component({
   imports: [LcPageComponent, RouterLink],
   template: `

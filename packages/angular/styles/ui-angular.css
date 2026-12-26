@@ -705,6 +705,36 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   }
 }
 
+/* `lc-shell-search` replié à toutes les largeurs (`collapse="always"`), à partir de 768 px : l'icône est dans le champ, exactement sur celle de la loupe, et la croix du kit est la seule. */
+@media (min-width: 768px) {
+  .lc-shell-search--always [lcPrefix] {
+    --lc-icon-size: var(--lc-sys-icon-size-md);
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    margin-block: auto;
+    inset-inline-start: calc(var(--_icon-inset) + var(--lc-sys-border-width-thin));
+    visibility: var(--_float-hidden, inherit);
+    pointer-events: none;
+  }
+
+  .lc-shell-search--always .lc-input {
+    /* La place de la croix suit la largeur du champ : presque refermé, deux marges fixes dépasseraient la loupe. */
+    --_room: calc(var(--lc-sys-control-height-md) - var(--lc-sys-border-width-thin) * 2);
+    padding-inline: var(--_room) clamp(0px, 100% - var(--lc-sys-control-height-md), var(--_room));
+  }
+
+  :where(.lc-shell-search--always) .lc-input {
+    border-color: var(--_float-clear, var(--lc-input-border, var(--lc-sys-color-border-strong)));
+    background-color: var(--_float-clear, var(--lc-input-background, var(--lc-sys-color-surface-raised)));
+    box-shadow: var(--_float-none, var(--lc-input-shadow, var(--lc-sys-relief-pressed, none)));
+  }
+
+  .lc-shell-search--always .lc-input::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
 /*
  * Croix d'effacement de la recherche : celle du navigateur suit `color-scheme`, pas l'en-tête, et devient illisible sur un en-tête coloré. Le kit la dessine dans la couleur du texte du champ, à la taille
  * de l'icône `x`, par deux dégradés et non une image (aucune source à autoriser), dans une cible de 24 px. En couleurs forcées, celle du navigateur reste.

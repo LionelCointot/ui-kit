@@ -132,7 +132,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-grid` | LcGridComponent | composant | columns, gap | – |
 | `lc-grid-item` | LcGridItemComponent | composant | span | – |
 | `lc-page` | LcPageComponent | composant | title (requis), description | – |
-| `lc-shell-search` | LcShellSearchComponent | composant | open (model) | – |
+| `lc-shell-search` | LcShellSearchComponent | composant | collapse, open (model) | – |
 | `lc-stack` | LcStackComponent | composant | direction, gap, align, justify, wrap | – |
 | `ng-template[lcDisclosureContent]` | LcDisclosureContentDirective | directive | – | – |
 | `ng-template[lcPageAside]` | LcPageAsideDirective | directive | lcPageAside (alias de label) | – |

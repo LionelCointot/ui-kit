@@ -10,6 +10,54 @@ class HostComponent {
   readonly open = signal(false);
 }
 
+@Component({
+  imports: [LcShellSearchComponent],
+  template: `
+    <div style="display: flex; inline-size: 600px" [dir]="dir()">
+      <span style="flex: none; inline-size: 100px">Titre</span>
+      <span style="display: none">masqué</span>
+      <lc-shell-search collapse="always" style="margin-inline-start: auto; inline-size: 40px" [(open)]="open"><input type="search" /></lc-shell-search>
+    </div>`,
+})
+class AlwaysHostComponent {
+  readonly dir = signal<'ltr' | 'rtl'>('ltr');
+  readonly open = signal(false);
+}
+
+describe('LcShellSearchComponent collapse="always"', () => {
+  it('pose la classe ; à l\'ouverture, mesure la place jusqu\'à l\'élément précédent affiché (LTR et RTL), puis ferme comme au téléphone', async () => {
+    const fixture = TestBed.createComponent(AlwaysHostComponent);
+    const el: HTMLElement = fixture.nativeElement;
+    const frame = async () => { fixture.detectChanges(); await fixture.whenStable(); await new Promise((resolve) => requestAnimationFrame(resolve)); };
+    await frame();
+    const host = el.querySelector<HTMLElement>('lc-shell-search')!;
+    expect(host.classList).toContain('lc-shell-search--always');
+    // Pas de mise en page dans le navigateur de test : les boîtes d'une barre de 600 px sont posées à la main (titre de 100 px, loupe de 40 px au bout).
+    const box = (node: Element, left: number, width: number) => {
+      vi.spyOn(node, 'getBoundingClientRect').mockReturnValue(new DOMRect(left, 0, width, 40));
+      vi.spyOn(node, 'getClientRects').mockReturnValue([new DOMRect(left, 0, width, 40)] as unknown as DOMRectList);
+    };
+    const [title, hidden] = Array.from(host.parentElement!.children);
+    vi.spyOn(hidden, 'getClientRects').mockReturnValue([] as unknown as DOMRectList);
+    for (const dir of ['ltr', 'rtl'] as const) {
+      fixture.componentInstance.dir.set(dir);
+      await frame();
+      host.style.direction = dir;
+      box(title, dir === 'ltr' ? 0 : 500, 100);
+      box(host, dir === 'ltr' ? 560 : 0, 40);
+      fixture.componentInstance.open.set(true);
+      await frame();
+      expect(host.classList).toContain('lc-shell-search--open');
+      // 600 px de barre moins les 100 px du titre.
+      expect(parseFloat(host.style.getPropertyValue('--lc-shell-search-room')), dir).toBeCloseTo(500, 0);
+      el.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await frame();
+      expect(fixture.componentInstance.open()).toBe(false);
+      expect(host.classList).not.toContain('lc-shell-search--open');
+    }
+  });
+});
+
 describe('LcShellSearchComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
   let el: HTMLElement;
@@ -136,6 +184,18 @@ describe('LcShellSearchComponent', () => {
   it('les libellés viennent de LC_LABELS : « Annuler » est toujours là', () => {
     expect(cancel()!.textContent!.trim()).toBe('Annuler');
     expect(cancel()!.getAttribute('aria-label')).toBe('Annuler'); // sous un thème sans plaque, le texte cède la place à une croix
+  });
+
+  describe('collapse', () => {
+    const host = () => el.querySelector<HTMLElement>('lc-shell-search')!;
+    const room = () => host().style.getPropertyValue('--lc-shell-search-room');
+
+    it('par défaut (`phone`) : ni classe `--always` ni mesure à l\'ouverture', async () => {
+      expect(host().classList).not.toContain('lc-shell-search--always');
+      toggle().click();
+      await frame();
+      expect(room()).toBe('');
+    });
   });
 
   describe('perte de focus', () => {
