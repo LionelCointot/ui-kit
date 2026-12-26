@@ -1920,6 +1920,7 @@ const CA5_ALLOW = [
   [['color'], '.lc-flash'], // lcFlash : l'hôte porte `lc-flash` (contrat fixé par la QA de T5, tools/qa/count-flash-browser.mjs)
   [['gridTemplateRows'], '.lc-disclosure__region, .lc-nav-group__items'],
   [['visibility'], '.lc-disclosure__region', undefined, 'transition'], // propriété discrète : ne passe à hidden qu'à la fin du repli (décision de l'orchestrateur), sans effet visible
+  [['overflowX', 'overflowY'], '.lc-collapse__clip', undefined, 'transition'], // propriété discrète, durée 0 : le rognage part d'un bloc à la fin de l'ouverture (collapse.css), sans mouvement
   [['inlineSize'], '.lc-shell__nav'], // barre latérale de lc-app-shell
   [['left', 'right'], '.lc-tabbar__indicator', undefined, 'transition'], // pastille de la barre du bas : deux bords, `left` et `right` (lcPlaceIndicator, mode edges), sans clip-path
   [['color'], '.lc-tabbar__tab', undefined, 'transition'], // le texte de l'onglet bascule d'un bloc (durée 0, délai) quand le bord de la pastille le recouvre
