@@ -2,7 +2,7 @@
 
 **Rôle** : demander une valeur à la personne, lui dire ce qui ne va pas, sans qu'elle perde sa saisie.
 
-**Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
+**Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-code-input` (code en cases, une par signe), `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
 
 **Une seule façon**
 - Libellé **au-dessus** du champ, à 8 px (n° 16) ; 24 px entre deux champs ; une colonne.
@@ -69,9 +69,9 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **SAI-22** : La jauge de force d'un mot de passe encourage (« presque ») plutôt qu'une barre rouge (`error`) « faible ».
 - **SAI-23** : Un bouton œil affiche le mot de passe ; le collage n'est jamais bloqué (gestionnaires de mots de passe).
 - **SAI-24** : À la création, autocomplete="new-password" laisse le navigateur proposer un mot de passe généré.
-- **SAI-25** : Coller un code à usage unique remplit toutes les cases (espaces retirés, un chiffre par case).
-- **SAI-26** : Un chiffre tapé passe à la case suivante ; retour arrière sur une case vide revient à la précédente.
-- **SAI-27** : Un code à cases est une seule valeur répartie sur ses cases, pas six champs à état séparé.
+- **SAI-25** : Coller un code à usage unique remplit toutes les cases (espaces retirés, un chiffre par case). Portée par `lc-code-input`.
+- **SAI-26** : Un chiffre tapé passe à la case suivante ; retour arrière sur une case vide revient à la précédente. Portée par `lc-code-input`.
+- **SAI-27** : Un code à cases est une seule valeur répartie sur ses cases, pas six champs à état séparé. Portée par `lc-code-input`.
 - **SAI-28** : « Renvoyer le code » reste inactif derrière un compte à rebours de 30 s.
 - **SAI-29** : Code faux : secousse (650 ms, n° 41 ; avec mouvement réduit, fondu de 200 ms sans glissement, n° 43), cases vidées, focus sur la première ; code juste : cases verrouillées en vert (le jeton `success` existe dans le thème, mais D581 et D736 q12 écartent le vert pour un état : voir le crochet). Jamais d'échec silencieux. [à confirmer : extension de D581 au composant de code, coche grise `neutral`]
 - **SAI-36** : La zone de message grandit vers le haut jusqu'à 5 lignes puis défile, barre d'outils en place ; Entrée envoie sur ordinateur (n° 76), Maj + Entrée va à la ligne ; les pièces jointes s'affichent en aperçu au-dessus du texte.

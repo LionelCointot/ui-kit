@@ -1,0 +1,135 @@
+/*
+ * Une case par signe, par-dessus lesquelles un `input` natif transparent couvre tout le bloc. Mêmes variables --lc-input-*
+ * que `.lc-input`. Le bloc passe à la ligne entre deux groupes ; une case ne rétrécit que si son groupe ne tient pas.
+ */
+:host {
+  display: block;
+  width: 100%;
+  /* La largeur naturelle des cases ne doit pas élargir le conteneur : c'est à elles de rétrécir. */
+  contain: inline-size;
+  direction: ltr;
+}
+
+.lc-code-input__box {
+  --_side: var(--lc-input-height, var(--lc-sys-control-height-md));
+  --_border: var(--lc-input-border, var(--lc-sys-color-border-strong));
+
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.lc-code-input__cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-sys-space-2) var(--lc-sys-space-4);
+}
+
+.lc-code-input__group {
+  display: flex;
+  gap: var(--lc-sys-space-2);
+  min-width: 0;
+}
+
+.lc-code-input__cell {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  /* `width`, pas `flex-basis` : c'est elle que compte la largeur naturelle du groupe, donc son passage à la ligne. */
+  width: var(--_side);
+  min-width: 0;
+  height: var(--_side);
+  border: var(--lc-sys-border-width-thin) solid var(--_border);
+  border-radius: var(--lc-input-radius, var(--lc-sys-radius-md));
+  background: var(--lc-input-background, var(--lc-sys-color-surface-raised));
+  background-clip: var(--lc-input-background-clip, border-box);
+  box-shadow: var(--lc-input-shadow, var(--lc-sys-relief-pressed, none));
+  color: var(--lc-sys-color-on-surface);
+  font-size: var(--lc-sys-font-size-lg);
+  transition: border-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
+}
+
+@media (hover: hover) {
+  :host(:not(.lc-code-input--disabled, .lc-code-input--readonly)) .lc-code-input__box:hover {
+    --_border: var(--lc-sys-color-on-surface-muted);
+  }
+}
+
+/* Pas de `:focus-visible` ici : la case active se voit au focus quelle que soit la modalité (au doigt comme à la souris). */
+.lc-code-input__cell--active {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: 0;
+}
+
+:host(.lc-code-input--readonly) .lc-code-input__cell {
+  background-color: var(--lc-sys-color-surface-sunken);
+}
+
+:host .lc-code-input__cell.lc-code-input__cell--selected {
+  background-color: var(--lc-sys-color-primary-container);
+  color: var(--lc-sys-color-on-primary-container);
+}
+
+:host(.lc-code-input--invalid) .lc-code-input__cell {
+  border-color: var(--lc-input-border-invalid, var(--lc-sys-color-error));
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-input-border-invalid, var(--lc-sys-color-error)), var(--lc-input-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
+}
+
+:host(.lc-code-input--disabled) .lc-code-input__box {
+  opacity: var(--lc-sys-state-disabled-opacity);
+}
+
+/* Présent (focus, menu Coller, copie, remplissage automatique) mais invisible : les signes sont ceux des cases. */
+.lc-code-input__field {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  /* 16 px au moins : en dessous, Safari sur iPhone zoome la page au focus. */
+  font-size: var(--lc-sys-font-size-md);
+}
+
+.lc-code-input__field::selection {
+  background: transparent;
+  color: transparent;
+}
+
+/* Le navigateur impose son fond et sa couleur de texte au champ qu'il remplit : seul l'effacer les cache. */
+.lc-code-input__field:autofill {
+  opacity: 0;
+}
+
+.lc-code-input__field:disabled {
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .lc-code-input__cell {
+    border-color: CanvasText;
+  }
+
+  .lc-code-input__cell--active {
+    outline-color: Highlight;
+  }
+
+  :host .lc-code-input__cell.lc-code-input__cell--selected {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .lc-code-input__field {
+    forced-color-adjust: none;
+  }
+}

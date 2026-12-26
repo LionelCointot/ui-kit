@@ -17,6 +17,7 @@ export { toIsoDate } from './date-input/date-math';
 export type { LcDateInterval, LcDateIntervalPreset } from './date-input/date-interval';
 export { LC_DATE_PICKER, type LcDatePickerMode } from './date-input/date-picker-mode';
 export * from './password-input/password-input.component';
+export * from './code-input/code-input.component';
 export * from './segmented-control/segmented-control.component';
 export * from './radio/radio-group.component';
 export * from './radio/radio.directive';

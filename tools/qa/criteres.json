@@ -141,6 +141,43 @@
    "[${…}] à l'arrêt, le défilement ne déplace pas le texte"
   ]
  },
+ "code-input-browser.mjs": {
+  "fixes": [
+   "CA-3 double clic : tout est sélectionné",
+   "CA-4 360 px, u2 : clic sur la 10e case (autre ligne) puis un signe la remplace",
+   "CA-4 Retour arrière au milieu puis un signe",
+   "CA-4 clic sur la 3e case : son signe est sélectionné",
+   "CA-4 clic sur une case vide : curseur à la fin du code",
+   "CA-4 puis « 9 » : 129456, la 4e case devient active",
+   "CA-4 signe de trop et signe refusé à la fin ignorés",
+   "CA-4 signe refusé sur une case sélectionnée : valeur et sélection inchangées",
+   "CA-5 collage : mêmes refus, sans message",
+   "CA-5 frappe : « a » devient « A », « 0 O 1 I L » refusés",
+   "CA-6 focus perdu, plus de case active",
+   "CA-6 sans focus, aucune case active",
+   "CA-8 1280 px, u2 : une ligne, un espace visible entre les groupes",
+   "CA-8 360 px, u2 : les groupes passent à la ligne"
+  ],
+  "dynamiques": [
+   "CA-2 U2 collage avec ${…}",
+   "CA-2 code plein, case ${…} cliquée, coller « ${…} »",
+   "CA-2 coller « ${…} » : ${…}",
+   "CA-3 ${…} : copier rend le code sans séparateur",
+   "CA-3 ${…} : tout sélectionner puis effacer vide le champ",
+   "CA-3 ${…} : tout sélectionner se voit sur toutes les cases",
+   "CA-4 « ${…} », curseur ${…} sans sélection, taper « ${…} » remplace le suivant",
+   "CA-6 vidé par le modèle pendant le focus (après ${…}) : la première case active, aucune teintée",
+   "CA-6 « ${…} », curseur ${…} : case ${…} seule active",
+   "CA-8 ${…} px : la page et le conteneur de 280 px ne débordent pas",
+   "CA-8 ${…} px, ${…}${…} : rien ne dépasse, aucun groupe coupé",
+   "CA-8 360 px, ${…} : cases d'au moins 40 px",
+   "CA-9 ${…} : axe, ${…}",
+   "CA-9 ${…} : case active visible",
+   "CA-9 ${…} : cases visibles",
+   "CA-9 ${…} : erreur visible sur toutes les cases",
+   "CA-9 ${…} : sélection visible (cases teintées)"
+  ]
+ },
  "combobox-free-text-browser.mjs": {
   "fixes": [
    "CA-12 : exception",
