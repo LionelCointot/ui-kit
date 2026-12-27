@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { fixedExample } from '@lc/storybook';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcTruncateDirective } from '@lionelcointot/ui-angular';
@@ -26,6 +26,31 @@ class DescriptionListDemoComponent {
   protected readonly last = signal<string | null>(null);
 }
 
+@Component({
+  selector: 'lc-description-list-rows-demo',
+  imports: [LcDescriptionListComponent],
+  template: `
+    <lc-description-list [items]="items" [layout]="layout()" (itemAction)="open($event)" />
+    <p style="margin-block-start:var(--lc-sys-space-4)">Dernière ligne touchée : {{ last() ?? 'aucune' }}</p>
+  `,
+})
+class DescriptionListRowsDemoComponent {
+  readonly layout = input<'inline' | 'stacked'>('inline');
+  protected readonly items: LcDescriptionItem[] = [
+    { term: 'Responsable', value: 'Camille Martin', action: { label: 'Modifier', wholeRow: true } },
+    { term: 'Catégorie', value: 'Atelier', action: { label: 'Modifier', wholeRow: true } },
+    { term: 'Date prévue', value: null, action: { label: 'Modifier', wholeRow: true } },
+    { term: 'Lieu', value: 'Salle B', action: { label: 'Modifier', wholeRow: true, busy: true } },
+    { term: 'Référence', value: 'A-012' },
+    { term: 'Budget', value: 1250, format: 'money', action: { label: 'Modifier', ariaLabel: 'Modifier : Budget' } },
+  ];
+  protected readonly last = signal<string | null>(null);
+
+  protected open(index: number): void {
+    this.last.set(this.items[index].term);
+  }
+}
+
 /**
  * Definition list (`<dl>`): one term and one formatted value per row, with an optional badge, an emphasised row and a per-row action.
  * `inline` puts the term and the value on one line; `stacked` puts the value under the term. `itemAction` emits the index of the row.
@@ -35,7 +60,7 @@ class DescriptionListDemoComponent {
 const meta: Meta<LcDescriptionListComponent> = {
   title: 'Data/Description list',
   component: LcDescriptionListComponent,
-  decorators: [moduleMetadata({ imports: [LcDescriptionListComponent, DescriptionListDemoComponent] })],
+  decorators: [moduleMetadata({ imports: [LcDescriptionListComponent, DescriptionListDemoComponent, DescriptionListRowsDemoComponent] })],
   args: { layout: 'inline' },
   argTypes: {
     layout: { control: 'inline-radio', options: ['inline', 'stacked'] },
@@ -66,7 +91,7 @@ export const States: Story = {
   }),
 };
 
-/** Long texts: term, value and detail stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a value wrap (address, note). Badge and action keep their size and sit on the value line. A `lcDescriptionValue` template replaces a value: the application cuts its own text with `lcTruncate`. */
+/** Long texts: term, value and detail stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a value wrap (address, note), `wrapTerm: true` lets a term wrap. Badge and action keep their size; the badge sits on the first line, and so does the action when `inline`. A `lcDescriptionValue` template replaces a value: the application cuts its own text with `lcTruncate`. */
 export const LongTexts: Story = {
   name: 'Textes longs',
   parameters: fixedExample,
@@ -81,6 +106,7 @@ export const LongTexts: Story = {
           { term: 'Charges', value: long, badge: 'estimation' },
           { term: 'Adresse', value: long, wrap: true },
           { id: 'statut', term: 'Statut', value: long },
+          { term: 'Montant total estimé pour la période choisie', value: '1 250 €', badge: 'estimation', wrapTerm: true, action: { label: 'Modifier' } },
         ],
       },
       template: `
@@ -113,5 +139,16 @@ export const PartialActions: Story = {
   render: () => ({
     props: { items: [WITH_ACTIONS[0], ITEMS[1], { ...ITEMS[2], emphasis: true, action: { label: 'Modifier' } }] },
     template: `<div style="max-width:28rem"><lc-description-list [items]="items" /></div>`,
+  }),
+};
+
+/** `action.wholeRow`: the whole row is the target (at least 44 px) and a chevron replaces the word; `busy` shows a spinner and emits nothing. A row without an action keeps the chevron's room, so values stay aligned; a row with its own button is unchanged. */
+export const TappableRows: Story = {
+  name: 'Lignes à toucher',
+  parameters: fixedExample,
+  render: () => ({
+    template: `<div style="display:grid;gap:var(--lc-sys-space-6);max-width:28rem">
+      <section data-qa="inline"><lc-description-list-rows-demo /></section>
+      <section data-qa="stacked"><lc-description-list-rows-demo layout="stacked" /></section></div>`,
   }),
 };

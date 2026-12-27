@@ -206,9 +206,33 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   for (let i = 0; i < 6 && !(await onAction()); i += 1) await page.keyboard.press('Tab');
   const reached = await onAction();
   if (reached) await page.keyboard.press('Enter');
+  // Le rendu suit la touche d'une image ou plus sur une machine chargée ; le texte reste exigé juste après.
+  await page.waitForFunction(() => document.querySelector('#qa-undone')?.textContent === 'annulé', null, { timeout: 5000 }).catch(() => {});
   const undone = await page.locator('#qa-undone').textContent();
   check('CA-3 toast au clavier : encore là après sa durée, « Annuler » atteint par Tab et exécuté', reached && undone === 'annulé', JSON.stringify({ reached, undone }));
   await context.close();
+}
+
+// K-05 : au doigt, l'action et la croix du toast font au moins 44 px ; à la souris, 36 px ; le toast ne grandit pas.
+{
+  const sizes = {};
+  for (const [kind, options] of [['souris', {}], ['doigt', { hasTouch: true, isMobile: true }]]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 }, ...options });
+    const page = await context.newPage();
+    await page.goto(`${base}/iframe.html?id=${TOAST}&viewMode=story`);
+    await page.click('#qa-show-action');
+    await page.waitForSelector('.lc-toast__action', { timeout: 5000 });
+    sizes[kind] = await page.evaluate(() => {
+      const size = (s) => { const e = document.querySelector(s); return [e.offsetWidth, e.offsetHeight]; };
+      return { coarse: matchMedia('(pointer: coarse)').matches, action: size('.lc-toast__action'), close: size('.lc-toast__close'), toast: size('.lc-toast')[1] };
+    });
+    await context.close();
+  }
+  const { souris, doigt } = sizes;
+  check('K-05 précondition : pointeur fin à la souris, grossier au doigt', !souris.coarse && doigt.coarse, JSON.stringify(sizes));
+  check('K-05 toast à la souris : action de 36 px de haut, croix de 36 × 36 px', souris.action[1] === 36 && souris.close.join() === '36,36', JSON.stringify(souris));
+  check('K-05 toast au doigt : action et croix de 44 × 44 px au moins', doigt.action[0] >= 44 && doigt.action[1] >= 44 && doigt.close[0] >= 44 && doigt.close[1] >= 44, JSON.stringify(doigt));
+  check('K-05 toast au doigt : pas plus haut qu\'à la souris', doigt.toast === souris.toast, JSON.stringify(sizes));
 }
 
 await browser.close();

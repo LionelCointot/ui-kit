@@ -20,6 +20,10 @@
   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
 }
 
+.lc-description-list__row:last-child {
+  border-block-end: 0;
+}
+
 :host(.lc-description-list--inline) .lc-description-list__row {
   flex-direction: row;
   /* Terme, valeur et action partent du haut et ont la hauteur d'une ligne (`1lh`) : leurs centres coïncident, avec ou sans détail sous la valeur. */
@@ -45,6 +49,16 @@
 
 .lc-description-list__term lc-badge {
   flex: none;
+}
+
+/* `wrapTerm` : la mention reste sur la première ligne du terme. */
+.lc-description-list__term--wrap {
+  align-items: baseline;
+}
+
+.lc-description-list__term--wrap .lc-description-list__term-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .lc-description-list__value {
@@ -117,4 +131,73 @@
 :host(.lc-description-list--inline) .lc-description-list__action {
   flex: none;
   block-size: 1lh;
+}
+
+/* Lignes à toucher (`action.wholeRow`) : le bouton recouvre la ligne et dépasse de space-2 de chaque côté (fond et anneau décollés du texte), le chevron en fin de ligne.
+   Le fond de survol et d'appui est peint derrière le texte par `::before`. */
+.lc-description-list__row--room {
+  --_chevron-room: calc(var(--lc-sys-icon-size-md) + var(--lc-sys-space-2));
+  padding-inline-end: var(--_chevron-room);
+}
+
+.lc-description-list__row--touch {
+  position: relative;
+  isolation: isolate;
+  --_hit: var(--lc-button-hit-size, 44px);
+  min-block-size: var(--_hit);
+  /* Une seule ligne de texte reste centrée dans la cible. */
+  padding-block: max(var(--lc-sys-space-2), (var(--_hit) - 1lh) / 2);
+}
+
+.lc-description-list__row--touch::before,
+.lc-description-list__row-button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--lc-sys-space-2) * -1);
+  border-radius: var(--lc-sys-radius-sm);
+}
+
+.lc-description-list__row--touch::before {
+  content: '';
+  z-index: -1;
+}
+
+@media (hover: hover) {
+  .lc-description-list__row--touch:has(.lc-description-list__row-button:not([aria-busy]):hover)::before {
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+  }
+}
+
+.lc-description-list__row--touch:has(.lc-description-list__row-button:not([aria-busy]):is(:active, [data-lc-brief-press]))::before {
+  background: var(--lc-sys-relief-pressed-tint, none) color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
+}
+
+/* Hors du flux : ni largeur ni écart de rangée (`gap`), les valeurs restent alignées avec les lignes sans action. */
+.lc-description-list__hit {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.lc-description-list__row-button {
+  --lc-icon-size: var(--lc-sys-icon-size-md);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  inline-size: calc(100% + var(--lc-sys-space-2) * 2);
+  padding: 0 var(--lc-sys-space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lc-description-list__row-button[aria-busy] {
+  cursor: progress;
+}
+
+.lc-description-list__row-button:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: calc(var(--lc-sys-focus-ring-width) * -1);
 }

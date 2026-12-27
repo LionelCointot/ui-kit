@@ -253,6 +253,28 @@
    "Pastille de filtre (${…}) : survolée sur son texte, une seule teinte, sans coupure devant la croix"
   ]
  },
+ "description-list-browser.mjs": {
+  "fixes": [
+   "CA-3 320 px : sans débordement, 44 px",
+   "CA-3 couleurs forcées : anneau visible",
+   "CA-3 texte à 200 % : sans débordement, 44 px",
+   "CA-5 busy : même hauteur",
+   "CA-5 busy : rien n’est émis, aria-busy, focus gardé, indicateur",
+   "CA-6 valeurs alignées, ligne sans action comprise"
+  ],
+  "dynamiques": [
+   "<expr> label",
+   "CA-1 ${…} Tab puis ${…} : la ligne suivante est atteinte et activée",
+   "CA-1 ${…} un arrêt au clavier par ligne",
+   "CA-1, CA-5 ${…} clic ${…} : une émission, focus sur le bouton, sans anneau à la souris",
+   "CA-3 ${…} 44 px au moins, bouton sur toute la ligne, chevron en fin de ligne, centré",
+   "CA-3 ${…} anneau de focus au clavier",
+   "CA-3 ${…} fond de survol puis d'appui sur la ligne",
+   "CA-3 axe ${…} ${…} px",
+   "CA-4 ${…} pas de trait après la dernière ligne",
+   "CA-6 ${…} le chevron ne recouvre pas la valeur"
+  ]
+ },
  "effets-decor-browser.mjs": {
   "fixes": [],
   "dynamiques": [
@@ -1230,7 +1252,11 @@
    "CA-4 [J1e] tiroir : la sortie démarre à un décalage supérieur ou égal à d",
    "CA-4 [J1e] tiroir : à Échap, le décalage calculé reste supérieur ou égal à d",
    "CA-5 [J1e] toast : au centre du toast sortant, elementFromPoint ne rend ni lui ni l'un de ses descendants",
-   "CA-5 [J1e] toast : la sortie est animée (le toast reste à l'écran pendant sa sortie)"
+   "CA-5 [J1e] toast : la sortie est animée (le toast reste à l'écran pendant sa sortie)",
+   "K-05 précondition : pointeur fin à la souris, grossier au doigt",
+   "K-05 toast au doigt : action et croix de 44 × 44 px au moins",
+   "K-05 toast au doigt : pas plus haut qu'à la souris",
+   "K-05 toast à la souris : action de 36 px de haut, croix de 36 × 36 px"
   ],
   "dynamiques": [
    "CA-17 [J1e] ${…} en mouvement réduit : aucune animation de déplacement à l'ouverture ni à la fermeture (CA-4)",
