@@ -87,8 +87,6 @@ interface Cell<T> {
   readonly lines: readonly Line[];
   readonly dots: readonly Look[];
   readonly overflow: boolean;
-  /** Rangée de la grille des repères étroits : sous le dernier trait. */
-  readonly dotsRow: number;
 }
 
 /** Ce qui a le focus dans la grille : un jour, un « + n » ou un événement (son `id`). */
@@ -168,11 +166,11 @@ function look(event: LcCalendarEvent): Look {
                         <span class="lc-event-calendar__number" aria-hidden="true">{{ cell.number }}</span>
                         <span class="lc-event-calendar__marks" aria-hidden="true">
                           @for (line of cell.lines; track line.id) {
-                            <span [class]="'lc-event-calendar__line lc-event-calendar__tone--' + line.themeColor" [style.grid-row]="line.lane + 1"
+                            <span [class]="'lc-event-calendar__line lc-event-calendar__tone--' + line.themeColor" [style.grid-row]="line.lane + 3"
                               [class.lc-event-calendar__line--starts]="line.starts" [class.lc-event-calendar__line--ends]="line.ends"
                               [class.lc-event-calendar__line--solid]="line.solid" [class.lc-event-calendar__mark--square]="line.square"></span>
                           }
-                          <span class="lc-event-calendar__dots" [style.grid-row]="cell.dotsRow">
+                          <span class="lc-event-calendar__dots">
                             @for (dot of cell.dots; track dot.id) {
                               @if (dot.icon) {
                                 <lc-icon [name]="dot.icon" [class]="'lc-event-calendar__dot-icon lc-event-calendar__tone--' + dot.themeColor" />
@@ -410,8 +408,6 @@ export class LcEventCalendarComponent<T = unknown> {
         .map((segment) => ({ ...look(segment.item.event), lane: segment.lane, starts: segment.item.from === date, ends: segment.item.to === date })),
       dots: single.slice(0, NARROW_MARKS).map((segment) => look(segment.item.event)),
       overflow: single.length > NARROW_MARKS || multi.some((segment) => segment.lane >= NARROW_MARKS),
-      // Les rangées vides au-dessus d'un trait gardent leur place : il reste à la même hauteur d'une case à l'autre.
-      dotsRow: Math.max(0, ...multi.filter((segment) => segment.lane < NARROW_MARKS).map((segment) => segment.lane + 1)) + 1,
     };
   }
 
@@ -517,9 +513,9 @@ export class LcEventCalendarComponent<T = unknown> {
     return this.host.querySelector<E & HTMLElement>(`[data-month="${this.month()}"] ${selector}`);
   }
 
-  private focusDay(date: string): HTMLElement | null {
+  private focusDay(date: string, options?: FocusOptions): HTMLElement | null {
     const day = this.inMonth<HTMLElement>(`[data-date="${date}"] .lc-event-calendar__day`);
-    day?.focus();
+    day?.focus(options);
     return day;
   }
 
@@ -557,8 +553,10 @@ export class LcEventCalendarComponent<T = unknown> {
     const follow = dateMoved && (held.kind === 'day' || month !== this.month());
     if (!follow && active === held.element && !this.gone(held.element)) return;
     const next = follow ? null : this.successor(held);
-    if (next) next.focus();
-    else if (follow || !this.focusDay(held.date)) this.focusDay(this.current());
+    // Rendre le focus ne déplace pas la page de la personne, qui a pu défiler.
+    const still = { preventScroll: true };
+    if (next) next.focus(still);
+    else if (follow || !this.focusDay(held.date, still)) this.focusDay(this.current(), still);
   }
 
   /** Rangées qui tiennent sous le numéro : la sonde a la hauteur d'une rangée et de son écart. */

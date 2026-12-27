@@ -322,6 +322,26 @@ await step('CA-19 points en étroit', { story: 'playground', width: 360 }, async
   check(marks.length > 0 && marks.every((m) => m.l >= c.l - 0.5 && m.r <= c.r + 0.5 && m.t >= c.t - 0.5 && m.b <= c.b + 0.5), 'CA-19 case chargée : points contenus dans la case', j([c, marks]));
 });
 
+const crowded = { date: '2026-12-14', events: [...[1, 2, 3].map((i) => ({ id: `qa-span-${i}`, title: `Réunion ${i}`, start: '2026-12-16', end: '2026-12-18' })), ...[1, 2, 3, 4].map((i) => ({ id: `qa-one-${i}`, title: `Atelier ${i}`, start: '2026-12-16' }))] };
+for (const [label, width, css] of [['320 px', 320, ''], ['360 px', 360, ''], ['600 px', 600, ''], ['texte à 200 %', 800, 'html { font-size: 200% !important; }']]) {
+  await step(`CA-12 repères contenus ${label}`, { story: 'playground', width }, async (page) => {
+    if (css) await page.addStyleTag({ content: css });
+    await show(page, crowded);
+    // Un trait continu rejoint la case voisine : pour lui, seul le haut et le bas comptent.
+    const { count, out } = await page.evaluate(([CELL, MARKS]) => {
+      let count = 0;
+      const out = [...document.querySelectorAll(CELL)].flatMap((cell) => {
+        const c = cell.getBoundingClientRect();
+        return [...cell.querySelectorAll(MARKS)].map((e) => [e.className.baseVal ?? e.className, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0 && b.height > 0 && ++count)
+          .filter(([name, b]) => b.top < c.top - 0.5 || b.bottom > c.bottom + 0.5 || (!String(name).includes('__line') && (b.left < c.left - 0.5 || b.right > c.right + 0.5)))
+          .map(([name, b]) => [cell.dataset.date, String(name).split(' ')[0], Math.round(b.bottom - c.bottom)]);
+      });
+      return { count, out };
+    }, [CELL, `${LINE}, ${MARK}, .lc-event-calendar__overflow`]);
+    check(count > 0 && out.length === 0, `CA-12 ${label} : tous les repères d'une case sont contenus dans la case`, j({ count, out: out.slice(0, 6) }));
+  });
+}
+
 const week = { date: '2026-12-14', events: [{ id: 'qa-long', title: 'Atelier', start: '2026-12-14', end: '2026-12-18' }] };
 await step('CA-9 anneau depuis un jour de suite', { story: 'playground' }, async (page) => {
   await show(page, week);

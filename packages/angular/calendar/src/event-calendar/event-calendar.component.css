@@ -398,17 +398,24 @@
     display: none;
   }
 
-  /* Une rangée de grille par trait : une rangée vide garde sa hauteur. */
+  /* Les points sous le numéro ; les trois rangées de traits, serrées, en bas de case : une rangée vide garde sa hauteur. */
+  .lc-event-calendar__day {
+    padding-block-end: 0;
+  }
+
   .lc-event-calendar__marks {
+    --_line: var(--lc-event-calendar-line-size, var(--lc-sys-space-1));
+
     display: grid;
+    flex: 1;
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: minmax(var(--lc-event-calendar-line-size, var(--lc-sys-space-1)), auto);
+    grid-template-rows: auto 1fr repeat(3, calc(var(--_line) + var(--lc-sys-space-1) / 2));
     align-self: stretch;
-    row-gap: var(--lc-sys-space-1);
   }
 
   .lc-event-calendar__line {
     display: block;
+    align-self: start;
     block-size: var(--lc-event-calendar-line-size, var(--lc-sys-space-1));
     background: var(--_mark);
   }
@@ -432,11 +439,14 @@
   /* Une icône, deux points et « + » tiennent dans la case d'un écran de 360 px, sans rien écraser. */
   .lc-event-calendar__dots {
     display: flex;
+    grid-row: 1;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     column-gap: calc(var(--lc-sys-space-1) / 2);
     font-size: var(--lc-sys-font-size-xs);
+    /* Pas d'interligne : la case garde sa hauteur, traits compris. */
+    line-height: 1;
     --lc-icon-size: calc(var(--lc-sys-space-2) + var(--lc-sys-space-1));
   }
 
@@ -480,10 +490,21 @@
   .lc-event-calendar__weekday-narrow {
     display: inline;
   }
+
+  /* Trois points et « + » passeraient à la ligne et pousseraient les traits hors de la case. */
+  .lc-event-calendar__dots:has(> .lc-event-calendar__overflow) > :nth-child(3) {
+    display: none;
+  }
 }
 
 /* Couleurs forcées : les fonds disparaissent. Les traits, l'étendue des barres et les repères passent aux couleurs du système. */
 @media (forced-colors: active) {
+  /* Les tuiles perdent leur fond : un filet garde les jours du mois affiché distincts des jours voisins. */
+  .lc-event-calendar__cell:not(.lc-event-calendar__cell--outside) {
+    outline: var(--lc-sys-border-width-thin) solid CanvasText;
+    outline-offset: calc(-1 * var(--lc-sys-border-width-thin));
+  }
+
   .lc-event-calendar__line,
   .lc-event-calendar__dot--solid {
     forced-color-adjust: none;

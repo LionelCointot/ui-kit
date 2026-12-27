@@ -293,6 +293,7 @@
    "CA-12 ${…} : des points, plus de bouton d'événement ni de « + n »",
    "CA-12 ${…} : la case, cible entière, fait 44 px de haut au moins",
    "CA-12 ${…} : le nom du jour donne le total",
+   "CA-12 ${…} : tous les repères d'une case sont contenus dans la case",
    "CA-12 trait du ${…} au ${…} : continu d'une case à l'autre",
    "CA-12 trait du ${…} au ${…} : présent dans chaque case",
    "CA-12 trait du ${…} au ${…} : à la même hauteur dans toutes les cases",

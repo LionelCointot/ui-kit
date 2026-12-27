@@ -143,7 +143,7 @@ Direction : la maquette validée.
 - **Barres** : une par semaine traversée, coupée net du côté où elle continue. Une seule rangée par semaine. Ordre : plusieurs jours d'abord (début, puis le plus long), puis sans heure, puis par heure, titre, ordre d'entrée. Une barre sans rangée libre est cachée sur toute la semaine et compte dans le « + n » de chacun de ses jours.
 - **Textes longs** : coupés (`lcTruncateGroup`, ADR 0016) ; le titre entier est dans le nom accessible et dans le détail de l'application.
 - **Formes** : bouts et teinte d'une barre suivent `marker` et `appearance`, l'icône s'ajoute devant le titre ; points à 3:1 de contraste.
-- **Calendrier étroit** : décidé par la largeur du composant (40 rem ou moins), pour que le texte agrandi compte aussi. Chaque événement d'un jour est un point (trois, puis « + »), chaque événement de plusieurs jours un trait continu sous les jours qu'il couvre ; la case entière est la cible, 44 px de haut au moins ; les boutons d'événement et « + n » y sont retirés du focus et du lecteur d'écran ; un focus qui s'y trouvait revient au jour.
+- **Calendrier étroit** : décidé par la largeur du composant (40 rem ou moins), pour que le texte agrandi compte aussi. Chaque événement d'un jour est un point (trois, puis « + » ; deux, puis « + », à 18 rem ou moins), chaque événement de plusieurs jours un trait continu sous les jours qu'il couvre ; la case entière est la cible, 44 px de haut au moins ; les boutons d'événement et « + n » y sont retirés du focus et du lecteur d'écran ; un focus qui s'y trouvait revient au jour.
 - **Cibles sur calendrier large** : barres et « + n » de 24 px au moins. Écart écrit aux 44 px du `DESIGN.md` : à 44 px, une case de trois événements dépasserait 130 px.
 - **Mouvement** : au changement de mois, l'ancien mois sort en entier d'un côté pendant que le nouveau entre de l'autre, selon le sens, sans bloquer le geste suivant ; choisir un jour du même mois n'anime rien ; rien en mouvement réduit.
 - **Chargement** : l'en-tête et la grille restent, un squelette remplace les seuls événements (`lcDataState`) ; le focus n'est jamais perdu. Sans événement, la grille reste, sans message : écart voulu à la règle 1 de l'ADR 0012, le calendrier vide se lit et sert à créer.
@@ -156,10 +156,59 @@ Direction : la maquette validée.
 - Titre de la période annoncé à chaque changement.
 
 **Règles déjà connues pour la suite** (lues dans la maquette, à détailler avant chaque livraison)
-- L2 : bande « toute la journée » fixe en haut ; chevauchements côte à côte ; ligne de l'heure ; retour vers le niveau au-dessus.
+- L2 : section 5.5.
 - L3 : bande des sept jours au-dessus du jour ; mois placés par calcul, seuls ceux proches de l'écran sont dessinés ; aucun glissement démarré au bord de l'écran, réservé au retour d'iOS.
 - L4 : la molette seule change de niveau quand le pointeur est sur le calendrier, Ctrl + molette et pincement aussi. Un niveau par geste, inertie comprise ; une page qui peut encore défiler défile d'abord ; rien si le geste a commencé hors du calendrier. Une touche et un bouton font la même chose. Le zoom de la page est retenu sur la grille seulement, d'où `zoomable` éteint par défaut. Pincement au pavé tactile de Safari : à vérifier.
 - L5 : souris, double clic ou tirer ; doigt, double appui, ou appui long puis tirer. Le jour retenu est celui du premier appui. Rien n'est émis avant le relâchement ; Échap ou un geste interrompu annule. Clavier : Alt + flèches ouvre un aperçu annoncé, puis les flèches seules ; Entrée valide, Échap annule ; l'événement d'origine garde le focus.
+
+### 5.5 Livraison 2 : la semaine et le jour
+**API ajoutée**
+
+| Entrée | Type, défaut |
+|---|---|
+| `view` (`model`) | `'month' \| 'week' \| 'day'`, `'month'` |
+| `dayStart`, `dayEnd` | heures entières, 8 et 19, `0 ≤ dayStart < dayEnd ≤ 24` : la part de la journée montrée à l'ouverture |
+
+`viewChange` dit un changement fait dans le composant, jamais celui écrit par l'application. Le gabarit reçoit `place: 'block'` dans la grille d'heures. Rien d'autre ne change dans le contrat de L1.
+
+**Ce qu'on voit**
+- **Semaine** : sept colonnes, lundi en premier, chacune sous un en-tête (« lun. 14 ») ; samedi et dimanche plus étroits quand ils n'ont pas d'événement à heure. Rond plein pour aujourd'hui, rond pâle pour le jour choisi, comme au mois. **Jour** : une colonne, sans en-tête de jour : le titre le dit.
+- **Grille d'heures** : les 24 heures existent, la grille s'ouvre à `dayStart` et défile. La fin montrée est la plus tardive de `dayEnd` et de la fin du dernier événement de la période, celle-ci comptée jusqu'à 21 h.
+- **Bande du haut** : ce qui n'a pas d'heure, ou dure 24 heures et plus, en barres comme au mois ; `maxPerDay` rangées au plus, puis « + n » par jour. Vide, elle ne prend aucune place.
+- **Blocs** : à la hauteur de leur durée, comptée 45 minutes au moins et sans dépasser minuit. Un événement de moins de 24 heures qui passe minuit donne un bloc par jour, marqué comme continuant.
+- **Chevauchements** : jugés sur cette même durée. Un groupe réunit les blocs qui se chevauchent de proche en proche ; tri par début, plus long, titre, ordre d'entrée ; chacun prend la première colonne libre ; largeur = 1 / colonnes du groupe. Un bloc garde 24 px de large au moins : le jour s'élargit et la grille défile de côté.
+- **Contenu par défaut d'un bloc** : titre, heures s'il dure plus d'une heure, description. Ce qui ne tient pas est coupé (ADR 0016), le titre en dernier ; un bloc court n'a que son titre, sur une ligne.
+- **Heure actuelle** : un trait sur toute la période, qui passe sous les blocs pour laisser leur texte lisible, plus épais aujourd'hui avec un point au-dessus, et l'heure dans la marge à la place du libellé qu'elle couvrirait. Absente si aujourd'hui n'est pas affiché.
+- **En-tête intégré** : titre « 14 – 20 décembre 2026 » (`formatRange`, y compris à cheval sur deux mois ou deux années) ou « Lundi 14 décembre 2026 » ; précédent et suivant avancent d'une semaine ou d'un jour et le disent dans leur nom ; au-dessus du titre, un bouton à plat, chevron et nom du niveau au-dessus (« ‹ Décembre 2026 »), y remonte. Le choix direct d'une vue reste à l'application.
+- **Texte** des barres et des blocs : 12 px, comme la maquette ; écart écrit aux 14 px du `DESIGN.md`, le détail étant à un appui.
+
+**Hauteurs et défilement**
+- Un seul élément défile, dans les deux sens ; en-têtes, bande et marge des heures y sont collés, sans synchronisation par le code.
+- Une heure = la plus grande de : un minimum réglable par jeton (en `rem`) ; (hauteur du défileur − ce qui est collé en haut) / heures montrées. On n'observe que le défileur et ce qui est collé en haut, dont la taille ne dépend jamais de la hauteur d'une heure.
+- Sans hauteur donnée à l'hôte, une hauteur par défaut réglable par jeton. La zone des heures garde une hauteur minimale en `rem` : à 200 % ou en paysage, c'est l'hôte qui grandit.
+- À l'ouverture et à chaque changement de période ou de vue, `dayStart` est en haut et `date` visible de côté. Ensuite, si les événements ou la place changent la hauteur d'une heure, l'heure en haut reste la même.
+- Étroit : une colonne garde une largeur minimale lisible, la semaine défile de côté dans le défileur, jamais la page. Les barres et « + n » de la bande restent (les règles étroites du mois ne s'y appliquent pas). La bande des sept jours du téléphone vient en L3.
+
+**Règles**
+- `rangeChange` : lundi à dimanche, ou le seul jour.
+- Changer de vue garde `date`. À la semaine, activer l'en-tête d'un jour choisit ce jour et passe à la vue jour ; `daySelect` reste émis par « + n », pas par cet en-tête. Ses `events` sont dans l'ordre du mois.
+- Changer de période glisse comme au mois ; changer de vue est immédiat, le mouvement de zoom vient en L4.
+- L'heure est relue à chaque minute pleine et au retour sur la page, seulement à la semaine ou au jour quand aujourd'hui est affiché ; elle met aussi à jour « aujourd'hui » à minuit.
+
+**Clavier et lecteur d'écran**
+- Le défileur est une région focalisable, nommée par `ariaLabel` et la période, qui porte `aria-busy` ; flèches et Page y défilent comme partout dans le navigateur. À la vue jour, gauche et droite y changent de jour. Ces touches n'agissent que si le focus est sur lui.
+- Ordre de Tab : défileur ; en-tête du jour choisi (semaine) ; ses événements dans la bande et son « + n » ; ses blocs dans l'ordre du temps. Les événements des autres jours sont hors tabulation, comme au mois.
+- En-tête d'un jour : un bouton. Gauche et droite : jour voisin, en changeant de semaine au besoin ; Début et Fin : lundi et dimanche ; Page : semaine voisine ; Entrée ou Espace : vue jour. Son nom : texte visible, date complète, nombre d'événements de la journée, bande comprise, et « choisi » ; `aria-current="date"` pour aujourd'hui.
+- Chaque colonne est un groupe nommé par sa date. Nom d'un bloc : titre, description, heures, date.
+- Un événement focalisé a son début visible, hors de ce qui est collé (`scroll-padding` en haut et au début).
+- Quand l'élément focalisé disparaît : vers la vue jour, le défileur ; vers la semaine ou un événement retiré, l'en-tête du jour choisi (au jour, le défileur) ; vers le mois, le bouton du jour.
+- Libellés d'heures, trait et heure actuelle sont cachés au lecteur d'écran.
+
+**Couleurs forcées** : lignes d'heures, séparation des colonnes, bord des blocs et heure actuelle en couleurs système ; aujourd'hui et jour choisi comme au mois.
+
+**Interne** : le composant public garde entrées, en-tête, `date`, `view`, aujourd'hui, `rangeChange`, gabarit, glissement et garde du focus ; la vue mois et la grille d'heures sont deux composants non exportés, chacun son rendu et ses touches ; l'aspect et le nom d'un événement sont dans un fichier commun ; la bande réutilise le placement du mois ; `hours-layout.ts` place les blocs, sans Angular. Rien n'est préparé pour L3 à L5.
+
+**Repères pour les tests** : défileur `.lc-event-calendar__hours` ; en-tête `button.lc-event-calendar__head[data-date]` ; case de bande `.lc-event-calendar__band[data-date]` ; colonne `.lc-event-calendar__column[data-date]` ; bloc et barre `.lc-event-calendar__event[data-event-id]` ; heure actuelle `.lc-event-calendar__now` ; bouton de niveau `.lc-event-calendar__up`.
 
 ## 6. Cas limites
 - Ignorés avec avertissement en développement, les autres s'affichent : `end` avant `start`, date impossible, « T24:00 », secondes, « Z » ou décalage, formes mêlées, `id` en double (le second).
@@ -186,44 +235,66 @@ Direction : la maquette validée.
 ## 9. Plan de test
 - Vitest : placement, dates, et tous les critères non marqués N.
 - Navigateur, marqués N : `tools/qa/event-calendar-browser.mjs`, sur des stories dédiées.
-- Architecture : `tools/qa/entrypoint-imports.test.mjs` découvre le nouveau point d'entrée ; s'y ajoute « `month-layout.ts` n'importe pas Angular ».
+- Architecture : `tools/qa/entrypoint-imports.test.mjs` découvre le nouveau point d'entrée ; s'y ajoute « `month-layout.ts` et `hours-layout.ts` n'importent pas Angular », et les vues internes ne sont pas exportées.
 
 ## 10. Critères d'acceptation (livraison 1)
-- [ ] CA-1 : semaines entières du mois affiché, lundi en premier : 4 (février 2027), 5 (décembre 2026), 6 (août 2027). Les jours voisins portent leurs événements et sont activables.
-- [ ] CA-2 (en partie N) : du vendredi 11 au mardi 15 décembre 2026, une barre du vendredi au dimanche, qui continue après, une du lundi au mardi, qui continue avant ; chacune couvre exactement ses cases. De même d'un mois sur l'autre.
-- [ ] CA-3 : dans une semaine, un événement garde une seule rangée ; deux événements qui partagent un jour n'ont jamais la même ; l'ordre est celui de la section 5.4.
-- [ ] CA-4 (hauteur : N) : à autant d'événements que de rangées, pas de « + n » ; il y a au plus `maxPerDay` rangées, moins si la hauteur manque, et le compte suit un redimensionnement ; au-delà, n est le nombre exact d'événements non montrés ce jour-là. L'activer émet `daySelect` une fois, avec tous les événements du jour dans l'ordre affiché, et `date` prend ce jour.
-- [ ] CA-5 : le gabarit reçoit l'événement, `place` et les deux marques de continuité justes sur chaque barre. Sans gabarit : heure de début puis titre, ou titre seul pour une journée entière.
-- [ ] CA-6 : au clic, à Entrée et à Espace, activer un événement émet `eventSelect` une fois, sans `daySelect` ni `dateChange`. Activer un jour émet `daySelect` une fois, et `dateChange` seulement si le jour change. Choisir un jour voisin affiche son mois, le focus suit.
-- [ ] CA-7 : précédent et suivant mènent `date` au même jour du mois voisin (31 janvier donne 28 février 2027), changent le titre, émettent `dateChange` et `rangeChange` une fois chacun, et pas `daySelect`. « Aujourd'hui » mène à aujourd'hui.
-- [ ] CA-8 : `rangeChange` est émis une fois à l'affichage, même avec `events` indéfini, puis une fois par changement des jours à charger ; jamais pour de nouveaux `events` ou `loading`. Une `date` écrite par l'application émet `rangeChange` si le mois change, jamais `dateChange`.
-- [ ] CA-9 (ordre de Tab : N) : touches de la section 5.4 ; chaque flèche émet `dateChange` une fois, sans `daySelect`, et le focus suit même quand le mois change ; Tab et Maj + Tab suivent l'ordre jour, ses événements, « + n », sortie, barre commencée plus tôt comprise.
-- [ ] CA-10 (axe : N, en clair, sombre et Relief) : noms de la section 5.4, « aujourd'hui » marqué, titre dans une zone annoncée, aucune violation axe.
-- [ ] CA-11 : `undefined` ou `loading` : squelette des événements, grille et focus gardés ; `null` ou `[]` : grille navigable ; `stale` : événements gardés, `aria-busy`.
-- [ ] CA-12 (N) : dans un conteneur étroit d'une page large, dans une page à 200 %, et avec le texte seul à 200 % : points, aucun défilement horizontal, chaque jour activable et son nom donne le total.
-- [ ] CA-13 : avec 500 puis 5 000 événements dans l'année, puis 500 le même jour, la borne de la section 7 tient.
-- [ ] CA-14 (N) : en mouvement réduit, changer de mois ne lance aucune animation ; sans la réduction, il y en a une.
-- [ ] CA-15 : chaque cas de la section 6.
-- [ ] CA-16 (N) : mêmes données sous UTC, Pacific/Kiritimati, America/Los_Angeles et America/Santiago (mois du changement d'heure) : mêmes jours, mêmes barres, mêmes noms.
-- [ ] CA-17 : le contenu `[lcCalendarActions]` est dans l'en-tête, atteignable au clavier ; `[header]="false"` ne garde que la grille, et écrire `date` y change de mois.
-- [ ] CA-18 : `currentId` marque l'événement ouvert dans toutes ses barres, à l'œil et pour le lecteur d'écran.
-- [ ] CA-19 : `themeColor`, `appearance`, `marker` et `icon` se lisent sur la barre et sur le point ; les défauts sont `primary`, `soft`, `circle`, sans icône.
+- [x] CA-1 : semaines entières du mois affiché, lundi en premier : 4 (février 2027), 5 (décembre 2026), 6 (août 2027). Les jours voisins portent leurs événements et sont activables.
+- [x] CA-2 (en partie N) : du vendredi 11 au mardi 15 décembre 2026, une barre du vendredi au dimanche, qui continue après, une du lundi au mardi, qui continue avant ; chacune couvre exactement ses cases. De même d'un mois sur l'autre.
+- [x] CA-3 : dans une semaine, un événement garde une seule rangée ; deux événements qui partagent un jour n'ont jamais la même ; l'ordre est celui de la section 5.4.
+- [x] CA-4 (hauteur : N) : à autant d'événements que de rangées, pas de « + n » ; il y a au plus `maxPerDay` rangées, moins si la hauteur manque, et le compte suit un redimensionnement ; au-delà, n est le nombre exact d'événements non montrés ce jour-là. L'activer émet `daySelect` une fois, avec tous les événements du jour dans l'ordre affiché, et `date` prend ce jour.
+- [x] CA-5 : le gabarit reçoit l'événement, `place` et les deux marques de continuité justes sur chaque barre. Sans gabarit : heure de début puis titre, ou titre seul pour une journée entière.
+- [x] CA-6 : au clic, à Entrée et à Espace, activer un événement émet `eventSelect` une fois, sans `daySelect` ni `dateChange`. Activer un jour émet `daySelect` une fois, et `dateChange` seulement si le jour change. Choisir un jour voisin affiche son mois, le focus suit.
+- [x] CA-7 : précédent et suivant mènent `date` au même jour du mois voisin (31 janvier donne 28 février 2027), changent le titre, émettent `dateChange` et `rangeChange` une fois chacun, et pas `daySelect`. « Aujourd'hui » mène à aujourd'hui.
+- [x] CA-8 : `rangeChange` est émis une fois à l'affichage, même avec `events` indéfini, puis une fois par changement des jours à charger ; jamais pour de nouveaux `events` ou `loading`. Une `date` écrite par l'application émet `rangeChange` si le mois change, jamais `dateChange`.
+- [x] CA-9 (ordre de Tab : N) : touches de la section 5.4 ; chaque flèche émet `dateChange` une fois, sans `daySelect`, et le focus suit même quand le mois change ; Tab et Maj + Tab suivent l'ordre jour, ses événements, « + n », sortie, barre commencée plus tôt comprise.
+- [x] CA-10 (axe : N, en clair, sombre et Relief) : noms de la section 5.4, « aujourd'hui » marqué, titre dans une zone annoncée, aucune violation axe.
+- [x] CA-11 : `undefined` ou `loading` : squelette des événements, grille et focus gardés ; `null` ou `[]` : grille navigable ; `stale` : événements gardés, `aria-busy`.
+- [x] CA-12 (N) : dans un conteneur étroit d'une page large, dans une page à 200 %, et avec le texte seul à 200 % : points, aucun défilement horizontal, chaque jour activable et son nom donne le total.
+- [x] CA-13 : avec 500 puis 5 000 événements dans l'année, puis 500 le même jour, la borne de la section 7 tient.
+- [x] CA-14 (N) : en mouvement réduit, changer de mois ne lance aucune animation ; sans la réduction, il y en a une.
+- [x] CA-15 : chaque cas de la section 6.
+- [x] CA-16 (N) : mêmes données sous UTC, Pacific/Kiritimati, America/Los_Angeles et America/Santiago (mois du changement d'heure) : mêmes jours, mêmes barres, mêmes noms.
+- [x] CA-17 : le contenu `[lcCalendarActions]` est dans l'en-tête, atteignable au clavier ; `[header]="false"` ne garde que la grille, et écrire `date` y change de mois.
+- [x] CA-18 : `currentId` marque l'événement ouvert dans toutes ses barres, à l'œil et pour le lecteur d'écran.
+- [x] CA-19 : `themeColor`, `appearance`, `marker` et `icon` se lisent sur la barre et sur le point ; les défauts sont `primary`, `soft`, `circle`, sans icône.
 
-Les critères des livraisons 2 à 5 s'écrivent avant chacune d'elles, maquette lue.
+**Livraison 2**
+- [ ] CA-20 : `view` change la vue dans tous les sens, garde `date` ; `rangeChange` donne lundi à dimanche ou le seul jour, une fois par changement ; `viewChange` n'est émis que par un geste dans le composant.
+- [ ] CA-21 : un événement à heure est dans la colonne de son jour, à la hauteur de ses heures (N) ; de 22:00 à 02:00, deux blocs marqués ; fin à 00:00, un seul ; un instant a un bloc ; sans heure ou de 24 heures et plus, dans la bande.
+- [ ] CA-22 : deux blocs ne se recouvrent jamais (N), y compris 09:00–09:15 et 09:15–09:30 ; deux qui se suivent sans autre chevauchement gardent toute la largeur ; A avec B, B avec C : deux colonnes ; vingt à la même heure gardent chacun 24 px (N).
+- [ ] CA-23 : la bande suit `maxPerDay`, son « + n » est exact par jour et émet `daySelect` une fois, avec tous les événements du jour dans l'ordre du mois.
+- [ ] CA-24 : l'heure actuelle est à sa place, avance sans action, remplace le libellé qu'elle couvre, manque si aujourd'hui n'est pas affiché ; à minuit, aujourd'hui change ; aucun minuteur au mois, hors d'aujourd'hui ou après destruction.
+- [ ] CA-25 (N) : `dayStart` en haut à l'ouverture et à chaque période, `date` visible de côté ; quand des événements arrivent et reculent la fin montrée, l'heure en haut reste la même ; en-têtes, bande et marge restent visibles pendant le défilement.
+- [ ] CA-26 (ordre de Tab et défilement : N) : clavier de la section 5.5 ; un événement focalisé a son début visible, hors de ce qui est collé.
+- [ ] CA-27 : titres (même mois, deux mois, deux années), noms de précédent et suivant, « Aujourd'hui », bouton de niveau à la semaine et au jour ; l'en-tête d'un jour ouvre ce jour sans émettre `daySelect`.
+- [ ] CA-28 (N) : axe dans les quatre thèmes ; à 360 px et à 200 %, les colonnes gardent leur largeur minimale, seul le défileur défile de côté, la bande garde ses barres, la zone des heures sa hauteur minimale ; en couleurs forcées, blocs, lignes et heure actuelle visibles ; en mouvement réduit, aucune animation.
+- [ ] CA-29 : gabarit avec `place: 'block'`, `currentId`, apparence, contenu par défaut d'un bloc court et long, squelette, `stale` et `aria-busy`.
+- [ ] CA-30 : `dayStart` et `dayEnd` non entiers, hors bornes, égaux ou inversés : 8 et 19, avec avertissement ; la fin montrée suit le dernier événement jusqu'à 21 h ; un jour de changement d'heure garde 24 heures ; semaines aux bornes 1000 et 9999.
+- [ ] CA-31 : avec 5 000 événements dans l'année, seuls ceux de la période sont rendus.
+- [ ] CA-32 : le focus va où la section 5.5 le dit à chaque changement de vue et quand un événement disparaît ; il n'est jamais volé.
+- [ ] CA-33 : week-end sans événement à heure plus étroit que la semaine (N), sans descendre sous la largeur minimale d'une colonne.
+- [ ] CA-34 : tous les critères de L1 restent verts.
+
+Les critères des livraisons 3 à 5 s'écrivent avant chacune d'elles, maquette lue.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.
-- [ ] **L1, le mois** : plusieurs jours, « + n », gabarit, choix d'un jour, navigation, points sur calendrier étroit.
+- [x] **L1, le mois** : plusieurs jours, « + n », gabarit, choix d'un jour, navigation, points sur calendrier étroit.
 - [ ] **L2, semaine et jour** : heures, bande toute la journée, ligne de l'heure, chevauchements.
 - [ ] **L3, téléphone** : mois qui se suivent (points, barres, titres), bande des sept jours, glissement de côté.
 - [ ] **L4, zoom** : molette et pincement.
 - [ ] **L5, créer et déplacer**.
 
 Tâches de L1, une à la fois :
-- [ ] T1 : dates partagées, `forms` corrigé (CA-16 pour partie)
-- [ ] T2 : `month-layout.ts` (CA-3, 13, 15)
-- [ ] T3 : point d'entrée, composant, clavier, noms, libellés (CA-1, 2, 4 à 11, 15, 17 à 19)
-- [ ] T4 : étroit, jetons, mouvement, thèmes, stories, fiche, `CLAUDE.md`, `README.md`, `CATALOGUE.md` (CA-2, 10, 12, 14, 16)
+- [x] T1 : dates partagées, `forms` corrigé (CA-16 pour partie)
+- [x] T2 : `month-layout.ts` (CA-3, 13, 15)
+- [x] T3 : point d'entrée, composant, clavier, noms, libellés (CA-1, 2, 4 à 11, 15, 17 à 19)
+- [x] T4 : étroit, jetons, mouvement, thèmes, stories, fiche, `CLAUDE.md`, `README.md`, `CATALOGUE.md` (CA-2, 10, 12, 14, 16)
+
+Tâches de L2 :
+- [ ] T5 : `hours-layout.ts` (CA-21, 22, 30) et vue mois extraite sans changement de comportement (CA-34)
+- [ ] T6 : grille d'heures, bande, heure actuelle, clavier, en-tête, libellés, stories (CA-20 à 27, 29 à 32)
+- [ ] T7 : étroit, thèmes, couleurs forcées, fiche, catalogue (CA-28, 33)
 
 ## 12. Risques et questions ouvertes
 - Safari, iPhone réel et lecteurs d'écran ne sont pas essayables ici : à porter dans `2026-12-reste-a-faire-du-kit.md`.
@@ -237,6 +308,8 @@ Tâches de L1, une à la fois :
 | 2026-12-27 | `qa-engineer` | plan de test | critères réécrits | repères du DOM, cas limites, plancher mesuré ; `now` écarté : les tests règlent l'horloge |
 | 2026-12-27 | `cadreur`, `architect`, `ui-ux-designer` | second tour | aligné, solide, conforme pour L1 | précisions ajoutées : jour voisin, jour actif, semaine, hauteur, points hors lecteur d'écran, double appui. Aucun désaccord restant |
 | 2026-12-27 | pilote, maquette validée | avant code | API acceptée | un seul jour au lieu de « regarder n'est pas choisir », rangées selon la hauteur, `header`, `currentId` ; `colorSlot` remplacé par `themeColor`, `appearance` et `icon`, qui disent ce que la maquette montre : aucun type à déplacer depuis `charts` ou `data` ; zoom avant création |
+| 2026-12-27 | `architect`, `ui-ux-designer` | livraison 2 | à revoir, corrigé | un seul défileur, heure en haut gardée, chevauchements jugés sur 45 minutes, 24 px par bloc, destinations du focus, libellés par vue, repères ; écartés : trait de l'heure au-dessus des blocs (la maquette le passe dessous), retrait des flèches de côté à la vue jour (elles sont dans la maquette) |
+| 2026-12-27 | `code-reviewer`, `qa-engineer`, `ui-ux-designer` | livraison 1 | approuvé, GO, conforme | trois tours ; corrigés : rangées mesurées sur l'ancien mois, traits discontinus, points écrasés ou hors de la case, contrastes, focus perdu, couleurs forcées ; preuves : `event-calendar.acceptance.spec.ts` et `tools/qa/event-calendar-browser.mjs` |
 
 **Écarts constatés à l'implémentation (livraison 1)**
 - Calendrier étroit : seuil à 40 rem de large ; au plus trois traits (les trois premières rangées) et trois points par case, puis « + ».

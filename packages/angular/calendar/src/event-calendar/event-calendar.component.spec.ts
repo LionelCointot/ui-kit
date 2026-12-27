@@ -82,7 +82,7 @@ describe('LcEventCalendarComponent', () => {
     vi.unstubAllGlobals();
   });
 
-  it('réserve les rangées vides des traits, les points dessous', async () => {
+  it('garde à chaque trait sa rangée, sous les points, même quand celles du dessus sont vides', async () => {
     const { fixture, root } = await mount();
     fixture.componentRef.setInput('events', [
       { id: 'a', title: 'a', start: '2026-12-14', end: '2026-12-15' },
@@ -91,8 +91,8 @@ describe('LcEventCalendarComponent', () => {
     ]);
     await fixture.whenStable();
     const cell = root.querySelector('[data-date="2026-12-16"]')!;
-    expect(cell.querySelector<HTMLElement>('.lc-event-calendar__line')!.style.gridRow).toBe('2');
-    expect(cell.querySelector<HTMLElement>('.lc-event-calendar__dots')!.style.gridRow).toBe('3');
+    // Rangées 1 et 2 : les points et l'espace libre ; les traits occupent les trois dernières.
+    expect(cell.querySelector<HTMLElement>('.lc-event-calendar__line')!.style.gridRow).toBe('4');
   });
 
   const EVENTS = [
@@ -116,6 +116,15 @@ describe('LcEventCalendarComponent', () => {
     fixture.componentRef.setInput('events', [{ ...EVENTS[0], title: 'Zèbre' }, EVENTS[1]]);
     await fixture.whenStable();
     expect(document.activeElement).toBe(root.querySelector(EVENT_M));
+  });
+
+  it('rend le focus sans faire défiler la page', async () => {
+    const { fixture, element } = await focused(EVENT_M);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    element.blur();
+    fixture.componentRef.setInput('events', [...EVENTS]);
+    await fixture.whenStable();
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
   it.each(['2026-12-22', '2027-02-03'])('le focus d’un jour suit `date` écrite par l’application (%s)', async (date) => {
