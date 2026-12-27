@@ -119,3 +119,27 @@ describe('LcCodeInputComponent', () => {
     expect(field.value).toBe('AB');
   });
 });
+
+describe('LcCodeInputComponent : fullWidth', () => {
+  async function render(inputs: Record<string, unknown>) {
+    const fixture = TestBed.createComponent(LcCodeInputComponent);
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    return { host, cells: host.querySelector<HTMLElement>('.lc-code-input__cells')! };
+  }
+
+  it('absent par défaut ; l’attribut seul suffit à l’activer', async () => {
+    expect((await render({})).host.classList).not.toContain('lc-code-input--full-width');
+    expect((await render({ fullWidth: '' })).host.classList).toContain('lc-code-input--full-width');
+  });
+
+  it('dit à la feuille si les groupes sont égaux, et les tailles', async () => {
+    const even = await render({ length: 8, groupSize: 4 });
+    const uneven = await render({ length: 8, groupSize: 3 });
+    expect(even.cells.classList).toContain('lc-code-input__cells--even');
+    expect(uneven.cells.classList).not.toContain('lc-code-input__cells--even');
+    expect(uneven.cells.style.getPropertyValue('--_size')).toBe('3');
+    expect(uneven.cells.lastElementChild!.getAttribute('style')).toContain('--_n: 2');
+  });
+});
