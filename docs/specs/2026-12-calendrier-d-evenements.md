@@ -117,7 +117,7 @@ Une entrée ou une sortie n'existe dans le code qu'à sa livraison.
 | | Nom | Forme |
 |---|---|---|
 | L2 | `view` (`model`) | `'month' \| 'week' \| 'day'`, `'month'` |
-| L3 | `density` (`model`) | `'dots' \| 'bars' \| 'titles'` : mois qui se suivent sur un calendrier étroit |
+| L3 | `continuous`, `density` (`model`), `shownMonthChange` | section 5.6 |
 | L4 | `zoomable` | `boolean`, `false` : mois, semaine, jour ; au téléphone, points, barres, titres, jour |
 | L5 | `creatable`, `movable` | `boolean`, `false` |
 | L5 | `createRequest` | `{ start, end?, origin }` : jour ou plage tirée ; rien n'est créé par le composant |
@@ -157,7 +157,7 @@ Direction : la maquette validée.
 
 **Règles déjà connues pour la suite** (lues dans la maquette, à détailler avant chaque livraison)
 - L2 : section 5.5.
-- L3 : bande des sept jours au-dessus du jour ; mois placés par calcul, seuls ceux proches de l'écran sont dessinés ; aucun glissement démarré au bord de l'écran, réservé au retour d'iOS.
+- L3 : section 5.6.
 - L4 : la molette seule change de niveau quand le pointeur est sur le calendrier, Ctrl + molette et pincement aussi. Un niveau par geste, inertie comprise ; une page qui peut encore défiler défile d'abord ; rien si le geste a commencé hors du calendrier. Une touche et un bouton font la même chose. Le zoom de la page est retenu sur la grille seulement, d'où `zoomable` éteint par défaut. Pincement au pavé tactile de Safari : à vérifier.
 - L5 : souris, double clic ou tirer ; doigt, double appui, ou appui long puis tirer. Le jour retenu est celui du premier appui. Rien n'est émis avant le relâchement ; Échap ou un geste interrompu annule. Clavier : Alt + flèches ouvre un aperçu annoncé, puis les flèches seules ; Entrée valide, Échap annule ; l'événement d'origine garde le focus.
 
@@ -209,6 +209,54 @@ Direction : la maquette validée.
 **Interne** : le composant public garde entrées, en-tête, `date`, `view`, aujourd'hui, `rangeChange`, gabarit, glissement et garde du focus ; la vue mois et la grille d'heures sont deux composants non exportés, chacun son rendu et ses touches ; l'aspect et le nom d'un événement sont dans un fichier commun ; la bande réutilise le placement du mois ; `hours-layout.ts` place les blocs, sans Angular. Rien n'est préparé pour L3 à L5.
 
 **Repères pour les tests** : défileur `.lc-event-calendar__hours` ; en-tête `button.lc-event-calendar__head[data-date]` ; case de bande `.lc-event-calendar__band[data-date]` ; colonne `.lc-event-calendar__column[data-date]` ; bloc et barre `.lc-event-calendar__event[data-event-id]` ; heure actuelle `.lc-event-calendar__now` ; bouton de niveau `.lc-event-calendar__up`.
+
+### 5.6 Livraison 3 : le téléphone
+**API ajoutée**
+
+| | Type, défaut |
+|---|---|
+| entrée `continuous` | `boolean`, `false` : sur un calendrier étroit (40 rem ou moins), les mois se suivent de haut en bas |
+| entrée `density` | `'dots' \| 'bars' \| 'titles'`, `'dots'` : ce que montre une case quand les mois se suivent ; sans effet autrement (L4, le pincement, en fera un `model`) |
+| sortie `shownMonthChange` | premier jour du mois lu, à l'ouverture puis pendant le défilement : pour un titre tenu par la page, à ne pas mettre dans une zone annoncée |
+
+Une entrée explicite : un écran déjà livré ne change pas sans le demander. En revanche, **la vue jour étroite change pour tous** : bande des sept jours et glissement.
+
+**Les mois qui se suivent**
+- Chaque mois a son nom et ses semaines, sans jours voisins : ils sont dans leur mois. Une barre s'arrête au bord du mois et reprend dans le suivant. Les noms des jours restent en haut.
+- Trois densités : points et traits (comme l'étroit de L1) ; barres sans texte ; titres. Barres et titres ont trois rangées, puis « + n » écrit. Un titre est coupé net, sans « … », en 12 px au moins : écart à l'ADR 0016, il ne tient que cinq ou six lettres. `maxPerDay` est sans effet.
+- La case entière est la seule cible. Points, barres et titres sont décoratifs : l'application liste le jour choisi, à toutes les densités.
+- Hauteur : celle de l'hôte, sinon un jeton. Rangées : un jeton par densité, en `rem` ; en points, les six rangées du plus long mois se partagent la hauteur, sans descendre sous 44 px.
+- Places calculées par une fonction pure (mois vers décalage) : cinq ans de part et d'autre du mois ouvert, recentrés au-delà. Seuls les mois à moins d'un écran du visible sont dessinés, et toujours celui de `date`.
+- **Mois lu** : celui qui couvre le premier tiers du défileur. Le titre de l'en-tête intégré le suit ; précédent et suivant partent de `date`.
+- En points, un mois se cale en haut à l'arrêt, seulement s'il tient dans la hauteur ; aux autres densités, le défilement s'arrête où il veut.
+- **À l'arrêt** : plus aucun `scroll` depuis un court délai et aucun doigt posé (`touchstart`, `touchend`) ; `scrollend` n'est pas requis (ADR 0009). Si le défilement vient du doigt, de la molette ou de la barre de défilement, et que la case de `date` n'est plus entièrement visible, `date` devient le 1er du mois lu, ou aujourd'hui si c'est le mois en cours. Un défilement fait par le clavier ou un lecteur d'écran ne choisit rien.
+- **Une `date` choisie par le défilement ne fait jamais défiler** et ne déplace pas le focus. Écrite par l'application, ou atteinte par « Aujourd'hui », précédent, suivant et flèches, elle amène le jour à l'écran : en douceur si son mois est déjà dessiné, d'un coup sinon, au clavier et en mouvement réduit.
+- `scrollTop` n'est jamais écrit pendant l'élan ; le recentrage attend l'arrêt.
+- `rangeChange` : du premier au dernier mois dessiné, avec deux mois de marge de chaque côté. Émis à l'arrêt s'il a changé, et pendant le défilement seulement quand un jour visible sort de la plage donnée. La documentation conseille `stale`, pas `loading`, pour ces chargements.
+- Changer de densité, de taille ou de texte garde l'ancre : le jour choisi s'il est visible, sinon l'endroit lu. La hauteur des rangées glisse, sauf en mouvement réduit. Passer 40 rem dans un sens ou dans l'autre garde `date`.
+
+**Le jour, sur un calendrier étroit**
+- Au-dessus de la grille d'heures, la bande des sept jours : jour court, numéro, rond plein pour aujourd'hui, rond pâle pour le jour choisi. Cibles de 44 px de haut, sans écart entre elles ; à 320 px elles font environ 41 px de large, écart écrit.
+- La grille se glisse d'un jour à l'autre, la bande d'une semaine à l'autre (même jour de la semaine) : la page voisine suit le doigt, avec l'élan du navigateur. Les trois pages partagent la même heure en haut et les mêmes heures montrées.
+- `date` ne change qu'à l'arrivée sur la page voisine, une fois. La page atteinte n'est ni recréée ni animée de nouveau.
+- Précédent, suivant et « Aujourd'hui » y glissent comme en L2. La semaine sur un calendrier étroit reste celle de L2.
+
+**Pages qu'on glisse** : trois pages côte à côte, suivies par leur date, défilement natif à accrochage, `overscroll-behavior-x: contain` ; arrivé sur une voisine et à l'arrêt, elle redevient celle du milieu. `lc-swipe-panels` n'est pas repris : il est dans `navigation`, ses panneaux sont fixes, il n'a pas de suite sans fin. Un redimensionnement ou une rotation ne tourne pas la page.
+
+**Clavier et lecteur d'écran**
+- Chaque mois est une grille nommée par son nom affiché, avec sa rangée d'en-têtes de jours masquée à l'œil ; la rangée visible est cachée au lecteur d'écran. Un seul jour dans l'ordre de tabulation pour toute la suite ; les flèches passent d'un mois à l'autre.
+- Une seule zone annoncée, à l'arrêt : le mois lu, ou la date complète en vue jour.
+- La bande est un groupe nommé par la semaine : le jour choisi seul dans l'ordre de tabulation, flèches gauche et droite, Début, Fin, Page ; « choisi » dans le nom et `aria-current` pour aujourd'hui, comme les en-têtes de la semaine.
+- Les pages voisines sont `inert`. Quand la page change par un geste alors que le focus était dedans, il passe au défileur de la nouvelle page.
+- Le glissement a toujours un équivalent : précédent, suivant, bande, clavier.
+
+**Gestes et système** : `touch-action`, posé à un seul endroit, laisse le zoom de la page ; aucun geste propre au bord de l'écran, réservé au retour du système.
+**Couleurs forcées** : bord système aux barres et aux titres ; points, traits et ronds comme en L1.
+**À trancher en L4** : un défileur défile, il ne zoome pas ; la maquette retire la molette aux heures et la remplace par deux boutons.
+
+**Interne** : `months-view` porte la mesure, le défilement et la suite ; la vue mois apprend à afficher un mois donné, sans jours voisins, à une densité, avec des marques décoratives, sans mesure ni glissement propres ; `pager` porte les pages ; la vue jour étroite pose la bande et la grille d'heures. Aucun n'est exporté.
+
+**Repères pour les tests** : défileur des mois `.lc-event-calendar__months` ; mois `[role=grid][data-month]` ; bande `.lc-event-calendar__strip`, ses boutons `[data-date]` ; page `.lc-event-calendar__page[data-date]`.
 
 ## 6. Cas limites
 - Ignorés avec avertissement en développement, les autres s'affichent : `end` avant `start`, date impossible, « T24:00 », secondes, « Z » ou décalage, formes mêlées, `id` en double (le second).
@@ -275,7 +323,23 @@ Direction : la maquette validée.
 - [ ] CA-33 : week-end sans événement à heure plus étroit que la semaine (N), sans descendre sous la largeur minimale d'une colonne.
 - [ ] CA-34 : tous les critères de L1 restent verts.
 
-Les critères des livraisons 3 à 5 s'écrivent avant chacune d'elles, maquette lue.
+**Livraison 3**
+- [ ] CA-35 : sans `continuous`, ou sur un calendrier large, la vue mois ne change pas ; passer 40 rem dans les deux sens garde `date`.
+- [ ] CA-36 (N) : défiler de 24 mois dans chaque sens : chaque jour une fois et une seule, aucun manquant ; une case repère ne bouge pas quand des mois se dessinent ; douze mois au plus dans le document.
+- [ ] CA-37 (N) : à l'arrêt d'un défilement au doigt ou à la molette, `date` est le 1er du mois lu, ou aujourd'hui, émis une fois et sans nouveau défilement ; rien tant que le doigt est posé, si le jour choisi est visible, ou si le défilement vient du clavier ou d'un script. Même résultat sans `scrollend`.
+- [ ] CA-38 : `shownMonthChange` à l'ouverture puis à chaque mois lu, avec ou sans en-tête ; `rangeChange` couvre toujours les jours visibles et compte moins d'émissions que de mois traversés.
+- [ ] CA-39 (N) : `date` écrite, « Aujourd'hui », boutons et flèches amènent le jour à l'écran, y compris au-delà de cinq ans et aux années 1000 et 9999.
+- [ ] CA-40 : points, barres sans texte, titres, « + n » exact ; une barre d'un mois sur l'autre est coupée au bord et reprend ; aucune marque n'est focalisable ni lue ; toucher une case émet `daySelect`.
+- [ ] CA-41 (N) : changer de densité ou de taille garde le jour choisi à l'écran ; six rangées de points tiennent dans la hauteur, 44 px au moins chacune.
+- [ ] CA-42 (N, toucher émulé) : glisser la grille d'heures passe au jour voisin, la bande à la semaine voisine, une fois par geste, dans le bon sens ; un geste trop court revient ; l'heure en haut est gardée ; la page atteinte n'est pas recréée ; une rotation ne change pas `date`.
+- [ ] CA-43 : bande des sept jours : repères, noms, clavier ; seulement sur un calendrier étroit, en vue jour.
+- [ ] CA-44 (N) : un seul jour atteignable au clavier dans toute la suite ; focus gardé quand le mois se dessine, se recentre ou que la page change ; une seule annonce, à l'arrêt.
+- [ ] CA-45 (N) : axe dans les quatre thèmes ; à 320 px, texte à 200 % et fenêtre de 500 px de haut : aucun défilement horizontal de la page, un jour entier toujours atteignable, pas d'accrochage qui empêche de voir le bas d'un mois ; couleurs forcées ; mouvement réduit sans animation.
+- [ ] CA-46 : avec 5 000 événements dans l'année, le nombre de marques ne dépasse pas cases dessinées × 6.
+- [ ] CA-47 : squelette et `stale` quand les mois se suivent ; le défilement et le focus restent en place.
+- [ ] CA-48 : tous les critères de L1 et L2 restent verts, sauf ceux de la vue jour étroite, adaptés à la bande.
+
+Les critères des livraisons 4 et 5 s'écrivent avant chacune d'elles, maquette lue.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.
@@ -296,6 +360,11 @@ Tâches de L2 :
 - [ ] T6 : grille d'heures, bande, heure actuelle, clavier, en-tête, libellés, stories (CA-20 à 27, 29 à 32)
 - [ ] T7 : étroit, thèmes, couleurs forcées, fiche, catalogue (CA-28, 33)
 
+Tâches de L3 :
+- [ ] T8 : `months-view`, densités, défilement (CA-35 à 41, 44, 46, 47)
+- [ ] T9 : `pager`, bande des sept jours (CA-42 à 44)
+- [ ] T10 : thèmes, étroit, documents (CA-45, 48)
+
 ## 12. Risques et questions ouvertes
 - Safari, iPhone réel et lecteurs d'écran ne sont pas essayables ici : à porter dans `2026-12-reste-a-faire-du-kit.md`.
 
@@ -310,6 +379,7 @@ Tâches de L2 :
 | 2026-12-27 | pilote, maquette validée | avant code | API acceptée | un seul jour au lieu de « regarder n'est pas choisir », rangées selon la hauteur, `header`, `currentId` ; `colorSlot` remplacé par `themeColor`, `appearance` et `icon`, qui disent ce que la maquette montre : aucun type à déplacer depuis `charts` ou `data` ; zoom avant création |
 | 2026-12-27 | `architect`, `ui-ux-designer` | livraison 2 | à revoir, corrigé | un seul défileur, heure en haut gardée, chevauchements jugés sur 45 minutes, 24 px par bloc, destinations du focus, libellés par vue, repères ; écartés : trait de l'heure au-dessus des blocs (la maquette le passe dessous), retrait des flèches de côté à la vue jour (elles sont dans la maquette) |
 | 2026-12-27 | `code-reviewer`, `qa-engineer`, `ui-ux-designer` | livraison 1 | approuvé, GO, conforme | trois tours ; corrigés : rangées mesurées sur l'ancien mois, traits discontinus, points écrasés ou hors de la case, contrastes, focus perdu, couleurs forcées ; preuves : `event-calendar.acceptance.spec.ts` et `tools/qa/event-calendar-browser.mjs` |
+| 2026-12-27 | `architect`, `ui-ux-designer` | livraison 3 | à revoir, corrigé | hauteur par défaut au lieu d'un mode qui oscille, pas de défilement quand la date vient du défilement, arrêt sans `scrollend`, clavier et lecteur d'écran qui ne choisissent rien, pages suivies par leur date, `density` en simple entrée |
 
 **Écarts constatés à l'implémentation (livraison 1)**
 - Calendrier étroit : seuil à 40 rem de large ; au plus trois traits (les trois premières rangées) et trois points par case, puis « + ».
