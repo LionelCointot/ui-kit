@@ -44,7 +44,7 @@ class UploadInFieldHostComponent {
 class OptionsHostComponent {
   readonly items = signal<readonly LcFileUploadItem[]>([]);
   readonly showSize = signal(true);
-  readonly chooseIcon = signal('upload');
+  readonly chooseIcon = signal('paperclip');
   readonly errorPlaceholderIcon = signal('file-text');
   readonly fullWidthMobile = signal(false);
   readonly removeLabelVisible = signal(false);
@@ -705,10 +705,9 @@ describe('LcFileUploadComponent', () => {
   });
 
   describe('libellés et sécurité (CA-L2-2, CA-L2-10)', () => {
-    it('libellés français par défaut sur le bouton, la zone et le pluriel', async () => {
+    it('libellés français par défaut sur le bouton, au singulier et au pluriel', async () => {
       const { root, choose, host, settle } = await setup();
       expect(choose().textContent!.trim()).toBe('Choisir des fichiers');
-      expect(root.querySelector('.lc-file-upload__hint')!.textContent).toBe('Glissez vos fichiers ici, ou');
       host.multiple.set(false);
       await settle();
       expect(choose().textContent!.trim()).toBe('Choisir un fichier');
@@ -773,7 +772,7 @@ describe('LcFileUploadComponent', () => {
       host.items.set([item('a'), item('e', { status: 'error' })]);
       await settle();
       const [done, error] = Array.from(root.querySelectorAll<HTMLElement>('.lc-file-upload__row'));
-      expect(iconIn(fixture, root.querySelector<HTMLElement>('.lc-file-upload__choose')!)).toBe('upload');
+      expect(iconIn(fixture, root.querySelector<HTMLElement>('.lc-file-upload__choose')!)).toBe('paperclip');
       expect(iconIn(fixture, error.querySelector<HTMLElement>('.lc-file-upload__preview')!)).toBe('file-text');
       expect(Array.from(root.querySelectorAll('.lc-file-upload__meta')).map((meta) => meta.textContent!.replace(/\s+/g, ' ').trim()))
         .toEqual(['1,5 Ko · Terminé', '1,5 Ko']);
@@ -832,9 +831,9 @@ describe('LcFileUploadComponent', () => {
       });
     });
 
-    it('chooseIcon : « upload » par défaut, remplacée sans changer le libellé du bouton', async () => {
+    it('chooseIcon : « paperclip » par défaut, remplacée sans changer le libellé du bouton', async () => {
       const { fixture, host, choose, settle } = await setupOptions();
-      expect(iconIn(fixture, choose())).toBe('upload');
+      expect(iconIn(fixture, choose())).toBe('paperclip');
       host.chooseIcon.set('image-plus');
       await settle();
       expect(iconIn(fixture, choose())).toBe('image-plus');
@@ -961,6 +960,56 @@ describe('LcFileUploadComponent', () => {
         await settle();
         expect(document.activeElement).toBe(choose());
       });
+    });
+  });
+
+  describe('grande zone dès 768 px', () => {
+    /** `matchMedia` simulé : `change` fait franchir le seuil. */
+    function viewport(wide: boolean) {
+      const listeners = new Set<(event: { matches: boolean; media: string }) => void>();
+      const list = { matches: wide, media: '', addListener: (l: never) => listeners.add(l), removeListener: (l: never) => listeners.delete(l) };
+      vi.stubGlobal('matchMedia', () => list);
+      return (next: boolean) => { list.matches = next; listeners.forEach((listener) => listener({ matches: next, media: '' })); };
+    }
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('la liste précède le bouton, dont le focus survit au passage de seuil', async () => {
+      const resize = viewport(true);
+      const { root, choose, settle } = await setup((h) => { h.items.set([item('a')]); });
+      document.body.appendChild(root);
+      const listFirst = () => (root.querySelector('ul')!.compareDocumentPosition(choose()) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      expect(listFirst()).toBe(true);
+      choose().focus();
+      resize(false);
+      await new Promise((done) => setTimeout(done)); // CDK émet le changement au tour suivant
+      await settle();
+      expect(listFirst()).toBe(false);
+      expect(document.activeElement).toBe(choose());
+      root.remove();
+    });
+
+    it('au survol d\'un fichier le texte change, pas le nom accessible', async () => {
+      viewport(true);
+      const { zone, choose, settle } = await setup();
+      zone().dispatchEvent(dragEvent('dragover', ['Files']));
+      await settle();
+      expect(choose().textContent).toContain('Relâcher pour joindre');
+      expect(choose().getAttribute('aria-label')).toBe('Choisir des fichiers');
+      zone().dispatchEvent(dragEvent('dragleave', ['Files']));
+      await settle();
+      expect(choose().textContent!.trim()).toBe('Choisir des fichiers');
+      expect(choose().hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('un passage de seuil pendant le survol d\'un fichier rend la zone au repos', async () => {
+      const resize = viewport(true);
+      const { root, zone, settle } = await setup();
+      zone().dispatchEvent(dragEvent('dragover', ['Files']));
+      await settle();
+      resize(false);
+      await new Promise((done) => setTimeout(done));
+      await settle();
+      expect(root.querySelector('.lc-file-upload__zone--active')).toBeNull();
     });
   });
 

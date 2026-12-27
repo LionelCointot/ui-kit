@@ -54,7 +54,6 @@ const RAISED = ['forms-icon-picker--playground', 'forms-list-editor--playground'
 const HOLLOW = [
   ['forms-form-field--complete-form', 'input.lc-input:not(:disabled, .lc-input--invalid)', 'field'], ['forms-form-field--complete-form', '.lc-select:not(:disabled, .lc-select--invalid)', 'field'],
   ['forms-combobox--playground', '.lc-combobox__frame', 'field'], ['forms-message-composer--playground', '.lc-message-composer__box', 'field'],
-  ['forms-file-upload--empty', '.lc-file-upload__zone'],
 ];
 const FLAT = [['contraste élevé', { contrast: 'more' }], ['couleurs forcées', { forcedColors: 'active' }], ['impression', { media: 'print' }]].filter(([, media]) => !(media.forcedColors && engine === 'webkit'));
 

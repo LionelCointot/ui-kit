@@ -92,7 +92,8 @@ const meta: Meta<LcFileUploadComponent> = {
   decorators: [moduleMetadata({ imports: [LcFileUploadComponent, LcFormFieldComponent, FileUploadDemoComponent] })],
   args: {
     accept: '', multiple: true, maxFiles: null, disabled: false, ariaLabel: 'Pièces jointes',
-    showSize: true, chooseIcon: 'upload', errorPlaceholderIcon: 'file-text', fullWidthMobile: false, removeLabelVisible: false,
+    showSize: true, chooseIcon: 'paperclip', chooseText: '', errorPlaceholderIcon: 'file-text', fullWidthMobile: false, removeLabelVisible: false,
+    items: [DONE, UPLOADING, PENDING],
   },
   argTypes: {
     maxFiles: { control: 'number' },
@@ -120,18 +121,18 @@ export const Playground: Story = {
   // Contrôles sans effet dans l'état initial (texte d'état vide, erreur affichée après interaction…) : vérifiés à la main.
   parameters: { controlsCheck: { stateDependent: ['errorPlaceholderIcon'] } },
   render: (args) => ({
-    props: { ...args, items: [DONE, UPLOADING, PENDING] },
+    props: args,
     template: `
       <div style="max-width:36rem">
         <lc-file-upload [items]="items" [accept]="accept" [multiple]="multiple" [maxFiles]="maxFiles"
-          [disabled]="disabled" [ariaLabel]="ariaLabel" [showSize]="showSize" [chooseIcon]="chooseIcon"
+          [disabled]="disabled" [ariaLabel]="ariaLabel" [showSize]="showSize" [chooseIcon]="chooseIcon" [chooseText]="chooseText"
           [errorPlaceholderIcon]="errorPlaceholderIcon" [fullWidthMobile]="fullWidthMobile" [removeLabelVisible]="removeLabelVisible"
           (filesAdded)="filesAdded($event)" (rejected)="rejected($event)" (remove)="remove($event)" (retry)="retry($event)" />
       </div>`,
   }),
 };
 
-/** No file: the button and the drop zone (the zone appears from 768 px). */
+/** No file: from 768 px the button is one large drop zone; below, a full-width button. */
 export const Empty: Story = fixed([]);
 
 /** One file being uploaded, with a thumbnail and a progress bar. */
@@ -167,6 +168,9 @@ export const CustomIcons: Story = fixed(
   [{ id: 'bad', name: 'IMG_0042.jpg', size: 3_100_000, status: 'error', errorMessage: 'Ce fichier n\'est pas une photo.' }],
   'accept="image/*" chooseIcon="image-plus" errorPlaceholderIcon="image-off"',
 );
+
+/** `chooseText`: the application's own words for the button (visible text and accessible name). */
+export const CustomText: Story = fixed([], 'chooseText="Joindre des photos" accept="image/*" multiple');
 
 /** `removeLabelVisible`: removal is a "Retirer" button (accessible name unchanged: "Retirer {name}"). */
 export const VisibleRemoveLabel: Story = fixed([DONE, FAILED], '[removeLabelVisible]="true"');

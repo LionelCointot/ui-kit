@@ -94,9 +94,9 @@ test('CA-C5 / M1 : file-filter.ts partagé, lc-file-upload l\'utilise sans recop
   assert.match(fu, /shared\/file-filter/); assert.ok(!/function matchesAccept/.test(fu), 'matchesAccept encore défini dans lc-file-upload');
 });
 
-test('CA-C5 : le spec de lc-file-upload, filet de M1, est resté intact', () => {
+test('CA-C5 : le spec de lc-file-upload, filet de M1, est resté intact (empreinte revue avec docs/specs/2026-12-zone-de-fichier-cliquable.md)', () => {
   const h = createHash('sha256').update(readFileSync(path.join(ng, 'forms/src/file-upload/file-upload.component.spec.ts'))).digest('hex');
-  assert.equal(h, 'dcf51be0474950e2ab73c79acc188af4360fef69e4a0cef537d29dd325123ba5');
+  assert.equal(h, '30e0bcd945281fc40419bc0fd8ff603795fb5194141fb254159da3e22eab1b10');
 });
 
 test('forms : lc-message-composer exporté par le point d\'entrée', () => {

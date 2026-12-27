@@ -65,7 +65,8 @@ export interface LcLabels {
   /** Dépôt de fichiers (`lc-file-upload`) : choix, zone de dépôt, limite, état et actions de chaque ligne, annonces. */
   readonly fileUploadChoose: string;
   readonly fileUploadChooseMany: string;
-  readonly fileUploadDropHint: string;
+  /** Texte de la zone pendant qu'un fichier la survole (dès 768 px). */
+  readonly fileUploadDropNow: string;
   readonly fileUploadList: string;
   readonly fileUploadLimitReached: (max: number) => string;
   readonly fileUploadRemove: (name: string) => string;
@@ -750,7 +751,7 @@ export const LC_LABELS_FR: LcLabels = {
   stepAnswers: 'Voir vos réponses',
   fileUploadChoose: 'Choisir un fichier',
   fileUploadChooseMany: 'Choisir des fichiers',
-  fileUploadDropHint: 'Glissez vos fichiers ici, ou',
+  fileUploadDropNow: 'Relâcher pour joindre',
   fileUploadList: 'Fichiers sélectionnés',
   fileUploadLimitReached: (max) => `Maximum atteint : ${max} ${max === 1 ? 'fichier' : 'fichiers'}. Vous ne pouvez plus en ajouter.`,
   fileUploadRemove: (name) => `Retirer ${name}`,
@@ -1035,7 +1036,7 @@ export const LC_LABELS_EN: LcLabels = {
   stepAnswers: 'View your answers',
   fileUploadChoose: 'Choose a file',
   fileUploadChooseMany: 'Choose files',
-  fileUploadDropHint: 'Drag your files here, or',
+  fileUploadDropNow: 'Release to attach',
   fileUploadList: 'Selected files',
   fileUploadLimitReached: (max) => `Limit reached: ${max} ${max === 1 ? 'file' : 'files'}. You cannot add more.`,
   fileUploadRemove: (name) => `Remove ${name}`,

@@ -334,6 +334,40 @@
    "CA-19 axe ${…} px ${…} story « Situations »"
   ]
  },
+ "file-upload-browser.mjs": {
+  "fixes": [
+   "CA-1 un seul arrêt au clavier",
+   "CA-2 (spec §1) au survol, le fond et le bord changent",
+   "CA-2 (spec §1) le nom accessible ne change pas pendant le survol",
+   "CA-2 la zone a la même hauteur au repos et au survol",
+   "CA-2 le fichier quitte la zone : le texte revient",
+   "CA-2 passer d’un élément à l’autre dans la zone garde « Relâcher »",
+   "CA-5 (spec §1) le texte de limite reste avec la zone, après la liste",
+   "CA-5 en erreur : la zone a le bord d’erreur",
+   "CA-5 limite atteinte : le clic n’ouvre rien",
+   "CA-6 couleurs forcées : la zone garde son bord"
+  ],
+  "dynamiques": [
+   "${…} : aucune erreur de page",
+   "<expr> label",
+   "CA-2 après le dépôt au coin ${…} le texte revient",
+   "CA-2 dépôt au coin ${…} : filesAdded une fois",
+   "CA-2 survol au coin ${…} : « ${…} »",
+   "CA-3 ${…} px : au clavier, la liste puis la zone",
+   "CA-3 ${…} px : au clavier, le bouton puis la liste",
+   "CA-3 ${…} px : bouton en pleine largeur, sans cadre",
+   "CA-3 ${…} px : la liste précède la zone, dans le document et à l'écran",
+   "CA-3 ${…} px : le bouton précède la liste, dans le document et à l'écran",
+   "CA-6 ${…} (spec §1) la zone est en pointillés",
+   "CA-6 ${…} : la zone n’a ni bosse ni creux au repos",
+   "CA-6 ${…} anneau de focus visible",
+   "CA-6 axe ${…} ${…}",
+   "CA-7 ${…}, ${…} : aucun défilement horizontal, texte entier",
+   "CA-8 ${…} px : le focus va à la ligne voisine",
+   "CA-8 ${…} px : sinon au bouton",
+   "CA-8 passage à ${…} px : le focus reste sur le bouton"
+  ]
+ },
  "fill-draw-browser.mjs": {
   "fixes": [
    "CA-12 axe x : la hauteur reste à 1 (scale à deux valeurs)",
