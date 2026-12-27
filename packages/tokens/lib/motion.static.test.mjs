@@ -161,6 +161,7 @@ const WHITELIST = [
   { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'durée en TypeScript', contient: 'CONFIRM_DELAY_MS', raison: 'écart minimal entre deux clics d\'assistance (comportement)', tache: 'permanent' },
   { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'setTimeout', contient: 'this.bubbleTimer', raison: 'retrait de la bulle (comportement)', tache: 'permanent' },
   { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'setTimeout', contient: 'this.gestureTimer', raison: 'fin de la marque d\'un geste réel, 1 s après le geste (comportement)', tache: 'permanent' },
+  { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'setTimeout', contient: 'listeners.abort(), GESTURE_GRACE_MS', raison: 'fin de la fenêtre où le relâchement d\'un appui abouti est avalé (comportement)', tache: 'permanent' },
   { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'durée en TypeScript', contient: 'GESTURE_GRACE_MS', raison: 'délai pendant lequel un click tardif (Safari au doigt) reste celui du geste (comportement)', tache: 'permanent' },
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'durée en TypeScript', contient: 'SHOW_DELAY_MS', raison: 'délai d\'affichage de l\'info-bulle (comportement)', tache: 'permanent' },
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'durée en TypeScript', contient: 'HIDE_GRACE_MS', raison: 'délai de grâce avant masquage de l\'info-bulle (comportement)', tache: 'permanent' },

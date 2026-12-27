@@ -157,6 +157,91 @@ describe('LcLongPressDirective', () => {
     expect(bubble()).toBeNull();
   });
 
+  /** Vrai si l'événement, reçu par un élément de la page hors du bouton, a été avalé avant lui. */
+  function swallowed(type: string, detail = 1): boolean {
+    let reached = false;
+    const below = document.body.appendChild(document.createElement('button'));
+    below.addEventListener(type, () => (reached = true));
+    below.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, detail }));
+    below.remove();
+    return !reached;
+  }
+
+  it('appui abouti, bouton détruit : le clic du relâchement n\'atteint pas ce qui est dessous, le suivant si', () => {
+    const { fixture, button, host } = setup();
+    pointer(button, 'pointerdown');
+    vi.advanceTimersByTime(1100);
+    host.shown.set(false);
+    fixture.detectChanges();
+    expect(swallowed('click')).toBe(false); // rien avant le `pointerup`
+    pointer(document, 'pointerup');
+    expect(['mousedown', 'mouseup', 'click'].map((type) => swallowed(type))).toEqual([true, true, true]);
+    expect(swallowed('click')).toBe(false);
+  });
+
+  it('après un appui abouti, un nouvel appui ou une seconde arrêtent d\'avaler', () => {
+    const { button } = setup();
+    for (const stop of [() => pointer(document.body, 'pointerdown'), () => vi.advanceTimersByTime(1000)]) {
+      pointer(button, 'pointerdown');
+      vi.advanceTimersByTime(1100);
+      pointer(document, 'pointerup');
+      stop();
+      expect(swallowed('click')).toBe(false);
+    }
+  });
+
+  it('un clic par programme ou au clavier passe sans arrêter d\'avaler le relâchement', () => {
+    const { button } = setup();
+    pointer(button, 'pointerdown');
+    vi.advanceTimersByTime(1100);
+    pointer(document, 'pointerup');
+    expect(swallowed('click', 0)).toBe(false);
+    expect(swallowed('click')).toBe(true);
+  });
+
+  it('`pointerup` perdu : un nouveau contact primaire retire les écouteurs', () => {
+    const { button } = setup();
+    pointer(button, 'pointerdown');
+    vi.advanceTimersByTime(1100);
+    pointer(document.body, 'pointerdown', 2);
+    pointer(document, 'pointerup');
+    expect(swallowed('click')).toBe(false);
+  });
+
+  it('Échap maintenu : ses répétitions sont consommées aussi', () => {
+    const { button } = setup();
+    document.body.appendChild(button.parentElement!);
+    key(button, 'keydown');
+    escape(button);
+    expect(escape(button, true)).toEqual({ reached: false, prevented: true });
+    button.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }));
+    expect(escape(button)).toEqual({ reached: true, prevented: false });
+  });
+
+  /** Échap tel que le verrait le volet qui contient le bouton. */
+  function escape(button: HTMLElement, repeat = false): { reached: boolean; prevented: boolean } {
+    let reached = false;
+    const listener = (): void => void (reached = true);
+    document.body.addEventListener('keydown', listener);
+    const event = new KeyboardEvent('keydown', { key: 'Escape', repeat, bubbles: true, cancelable: true });
+    button.dispatchEvent(event);
+    document.body.removeEventListener('keydown', listener);
+    return { reached, prevented: event.defaultPrevented };
+  }
+
+  it('l\'Échap qui annule un appui ou désarme est consommé, le suivant passe', () => {
+    const { button } = setup();
+    document.body.appendChild(button.parentElement!);
+    key(button, 'keydown');
+    expect(escape(button)).toEqual({ reached: false, prevented: true });
+    key(button, 'keyup');
+    expect(escape(button)).toEqual({ reached: true, prevented: false });
+    vi.advanceTimersByTime(1100);
+    button.click();
+    expect(escape(button)).toEqual({ reached: false, prevented: true });
+    expect(escape(button)).toEqual({ reached: true, prevented: false });
+  });
+
   it('au doigt, un clic qui arrive longtemps après un appui court n\'arme pas (Safari)', () => {
     const { button, host } = setup();
     for (let tap = 0; tap < 2; tap++) {

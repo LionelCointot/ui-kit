@@ -32,6 +32,8 @@ Une directive du point d'entrée `overlay` (elle réemploie la bulle et le place
 - « Sorti » se juge par `pointermove` contre le rectangle mesuré à l'appui (la capture du doigt empêche `pointerleave`), agrandi à la zone de frappe de 44 px et de 12 px de tolérance, pour une main qui tremble.
 - Une seule boucle `requestAnimationFrame` mesure le temps, écrit la progression (0 à 1) sur le bouton et déclenche : l'anneau et l'action ne peuvent pas se contredire. Aucune animation CSS (la règle globale du mouvement réduit les ramène à 0,01 ms).
 - Au bout de la durée : `lcLongPress` part une fois ; rien d'autre avant un nouvel appui, même si le doigt reste. Après une fin au clavier, les `keydown` répétés de la touche sont annulés sur le document jusqu'à son `keyup`, même bouton détruit : ils n'activent pas le bouton d'une fenêtre qui s'ouvre.
+- Après une fin à la souris ou au doigt, le relâchement n'active rien, même si l'action a retiré le bouton, sa feuille ou son volet : à partir du `pointerup` du même pointeur, `mousedown`, `mouseup` et `click` sont avalés sur le document, en capture, jusqu'au premier `click`, jusqu'à un nouveau `pointerdown` ou pendant une seconde. Un clic au clavier ou par programme (`detail` à 0 : un téléchargement que l'action lance) passe toujours.
+- L'Échap qui annule un appui, ou qui désarme, est consommé (`preventDefault`, propagation arrêtée) : la feuille, le volet ou la fenêtre qui contient le bouton reste ouvert.
 - Le `click` natif n'atteint jamais l'application ni le formulaire (capté et arrêté) : `(click)` ne sert pas sur ce bouton.
 - Pendant l'appui : ni sélection de texte, ni loupe, ni menu système (`user-select`, `-webkit-touch-callout`, `contextmenu` annulé). Le défilement reste possible.
 - Appui trop court : une bulle « Maintenir appuyé » pendant 4 s, retirée au nouvel appui, annoncée par `LiveAnnouncer`. Rien d'autre, même au second appui court. Bulle au-dessus au doigt (la main cache le dessous), au-dessous sinon (l'info-bulle est au-dessus).
@@ -62,7 +64,9 @@ Les systèmes prennent un appui long à 500 ms (iOS, `minimumPressDuration`) et 
 - [x] **CA-1** Souris, doigt : maintenu pendant la durée, `lcLongPress` part une fois, pas avant, pas deux fois si on garde l'appui ; un nouvel appui la refait partir.
 - [x] **CA-2** Annulation par chacun des cas du §2.2 : rien n'est émis, l'anneau disparaît ; un écart de moins de 12 px ne l'annule pas.
 - [x] **CA-2 bis** Molette, `blur` de la fenêtre et relâchement caché par un parent (`stopPropagation`) : rien n'est émis.
+- [x] **CA-2 ter** Échap pendant l'appui, ou armé, dans `lc-sheet`, `lc-dialog` et le menu en tiroir : seul l'appui s'annule ; l'Échap suivant ferme.
 - [x] **CA-3** Entrée et Espace maintenus : comme CA-1, répétitions ignorées ; relâchés avant : comme CA-4. Si l'action ouvre une fenêtre ou retire le bouton, la touche encore enfoncée n'active rien.
+- [x] **CA-3 bis** Appui abouti à la souris et au doigt, l'action ferme la feuille ou retire le bouton : ce qui se trouve dessous ne reçoit aucun clic au relâchement ; un nouvel appui, même aussitôt après, marche.
 - [x] **CA-4** Appui court, puis second appui court, à la souris, au doigt et au clavier : jamais d'émission ; « Maintenir appuyé » visible puis retiré, et annoncé.
 - [x] **CA-5** Clic d'assistance (`click` seul, ou précédé d'un `pointerdown` de signature synthétique) : le premier n'émet rien, arme, montre et annonce ; un second avant 500 ms n'émet rien ; après, il émet une fois ; perte du focus, Échap ou appui réel désarment et retirent la bulle. Le `click` qui suit un appui court ou annulé n'arme pas, même s'il arrive en retard.
 - [x] **CA-6** `(click)` de l'application et envoi du formulaire : jamais déclenchés ; Entrée deux fois dans un champ du formulaire n'arme rien, même si le gabarit écrit `type="submit"`.
@@ -96,3 +100,6 @@ Touché par la proposition, à trancher par l'utilisateur et laissé tel quel : 
 - **Questions à l'utilisateur** : couleur A ou B ; ouvrir le second clic à tous ; portée des textes [proposé] ; K-01 modifiée sans rendus A et B (D734).
 - **Non vérifié** : Safari (WebKit absent du poste), vrai iPhone (loupe, menu système, clic tardif), VoiceOver, TalkBack, NVDA, JAWS, commande vocale, contrôle de sélection, vraie bascule de fenêtre (simulée), WCAG 2.5.2, suite complète (réservée au passage sur main).
 - 3e tour : `qa-engineer` GO, `code-reviewer` APPROUVÉ.
+- Après livraison (2026-12-27), deux défauts trouvés à l'intégration dans une application : le clic du relâchement tombait sur l'élément découvert par la fermeture ; Échap fermait aussi le volet. CA-2 ter et CA-3 bis.
+- Relecture des correctifs : changements requis, retenus : laisser passer les clics au clavier et par programme, retirer l'écoute si le `pointerup` s'est perdu, Échap maintenu, prouver le cas du doigt.
+- Correctifs relus : `code-reviewer` APPROUVÉ.

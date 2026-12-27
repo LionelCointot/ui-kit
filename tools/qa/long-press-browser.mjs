@@ -363,6 +363,80 @@ for (const theme of [LIGHT, DARK]) {
   });
 }
 
+const sheetOpen = (page) => page.evaluate(() => document.querySelector('.lc-sheet__dialog').open);
+const openSheet = async (page) => {
+  await page.locator('#sheet-open').click();
+  await page.waitForSelector('.lc-sheet__dialog[open]');
+  await calm(page, 300);
+};
+
+// Seul le doigt prouve l'avalage : sans lui, Chromium émet le clic de compatibilité sur le bouton découvert (vérifié par mutation) ;
+// à la souris, le clic vise l'ancêtre commun de l'appui et du relâchement, le contrôle passe aussi sans.
+for (const method of ['souris', 'doigt']) {
+  await step(`CA-3 bis ${method}`, { width: 390, touch: method === 'doigt' }, async (page, context) => {
+    const finger = method === 'doigt' ? await touchDriver(page, context) : null;
+    await openSheet(page);
+    const p = await center(page, 'in-sheet');
+    // Le bouton de page vient exactement sous celui de la feuille.
+    await page.locator('#under').evaluate((e, p) => Object.assign(e.style, { position: 'fixed', left: `${p.x - e.offsetWidth / 2}px`, top: `${p.y - e.offsetHeight / 2}px` }), p);
+    if (finger) await finger.start(p);
+    else {
+      await page.mouse.move(p.x, p.y);
+      await page.mouse.down();
+    }
+    await waitDone(page, 'in-sheet', 1);
+    await page.waitForFunction(() => !document.querySelector('.lc-sheet__dialog').open);
+    if (finger) await finger.end();
+    else await page.mouse.up();
+    await page.waitForTimeout(300); // durée à observer : le click de compatibilité du toucher suit le relâchement
+    check(await done(page, 'under') === 0, `CA-3 bis ${method} : le relâchement après la fermeture de la feuille ne clique rien dessous`, j(await counts(page)));
+    if (finger) {
+      await finger.start(p);
+      await finger.end();
+    } else await page.mouse.click(p.x, p.y);
+    await waitDone(page, 'under', 1).catch(() => {});
+    check(await done(page, 'under') === 1, `CA-3 bis ${method} : un nouvel appui aussitôt après marche`, j(await counts(page)));
+  });
+}
+
+/** Volets qui se ferment à Échap : comment les ouvrir, et s'ils sont encore ouverts. */
+const PANELS = [
+  { name: 'lc-sheet', target: 'in-sheet', open: openSheet, shown: sheetOpen },
+  {
+    name: 'lc-dialog', target: 'in-dialog',
+    open: async (page) => { await page.locator('#in-dialog-open').click(); await page.locator('#in-dialog').waitFor(); await calm(page, 300); },
+    shown: (page) => page.evaluate(() => !!document.getElementById('in-dialog')),
+  },
+  {
+    name: 'tiroir', target: 'in-drawer', story: 'drawer',
+    open: async (page) => { await page.locator('.lc-shell__menu').click(); await calm(page, 500); },
+    shown: (page) => page.evaluate(() => document.querySelector('.lc-shell__nav').classList.contains('lc-shell__nav--open')),
+  },
+];
+for (const panel of PANELS) {
+  await step(`CA-2 ter ${panel.name}`, { width: 390 }, async (page) => {
+    if (panel.story) {
+      await page.goto(`${server.base}/iframe.html?id=qa-overlays-long-press--${panel.story}&viewMode=story`);
+      await page.waitForSelector('.lc-shell__menu');
+    }
+    await panel.open(page);
+    await page.focus(`#${panel.target}`);
+    await page.keyboard.down('Enter');
+    await page.keyboard.press('Escape');
+    await page.keyboard.up('Enter');
+    await page.waitForTimeout(1300); // durée à observer : ni action, ni fermeture
+    check(await panel.shown(page) && await done(page, panel.target) === 0, `CA-2 ter ${panel.name} : Échap pendant l'appui n'annule que l'appui`, j(await counts(page)));
+    await page.locator(`#${panel.target}`).dispatchEvent('click'); // clic d'assistance : arme
+    await bubble(page, 'Activer encore pour confirmer').waitFor();
+    await page.keyboard.press('Escape');
+    await calm(page, 500);
+    check(await panel.shown(page) && await bubble(page, 'Activer encore pour confirmer').count() === 0, `CA-2 ter ${panel.name} : Échap armé désarme sans fermer`, 'fermé ou encore armé');
+    await page.keyboard.press('Escape');
+    await calm(page, 800);
+    check(!await panel.shown(page), `CA-2 ter ${panel.name} : l'Échap suivant ferme`, 'encore ouvert');
+  });
+}
+
 await browser.close();
 server.close();
 process.exit(failures ? 1 : 0);

@@ -21,6 +21,12 @@ const PRESS_KEYS = ['Enter', ' '];
 const PRESSING_ATTRIBUTE = 'data-lc-long-press';
 const PROGRESS_PROPERTY = '--_long-press-progress';
 
+/** Ni effet natif, ni volet ou fenêtre qui se ferme derrière. */
+const consume = (event: Event): void => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
 /** Appui en cours. `done` : l'action est partie, l'anneau reste plein jusqu'au relâchement. */
 interface Press {
   readonly pointerId: number | null;
@@ -135,6 +141,7 @@ export class LcLongPressDirective {
       press.done = true;
       // Avant l'émission : l'action peut détruire le bouton ou déplacer le focus.
       if (key) this.swallowRepeats(key);
+      else if (pointerId !== null) this.swallowRelease(pointerId);
       this.lcLongPress.emit();
     };
     press.frame = requestAnimationFrame(step);
@@ -163,7 +170,8 @@ export class LcLongPressDirective {
       }, options);
       document.addEventListener('pointerdown', (event) => { if (!mine(event)) cancel(); }, options);
     }
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') cancel(); }, options);
+    // Action déjà partie : rien à annuler, l'Échap revient à ce qu'elle a ouvert.
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { if (!press.done) this.consumeEscape(event); cancel(); } }, options);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cancel(); }, options);
     this.onScroll(cancel, press.listeners.signal);
     // En capture, `window` voit aussi le `blur` des éléments : seul le sien compte.
@@ -193,25 +201,57 @@ export class LcLongPressDirective {
     this.element.removeAttribute(PRESSING_ATTRIBUTE);
   }
 
+  /** Maintenu, Échap répète : ses répétitions ne doivent pas fermer le volet que le premier a laissé ouvert. */
+  private consumeEscape(event: Event): void {
+    consume(event);
+    this.swallowRepeats('Escape');
+  }
+
   /** La touche encore enfoncée après l'action n'active rien, même bouton détruit ; l'écoute s'arrête à son relâchement. */
   private swallowRepeats(key: string): void {
     const listeners = new AbortController();
     const options = { capture: true, signal: listeners.signal };
-    const swallow = (event: KeyboardEvent): void => {
-      event.preventDefault();
-      event.stopPropagation();
-    };
     document.addEventListener('keydown', (event) => {
       if (event.key !== key) return;
-      if (event.repeat) swallow(event);
+      if (event.repeat) consume(event);
       else listeners.abort(); // `keyup` perdu (fenêtre quittée) : c'est un nouvel appui
     }, options);
     document.addEventListener('keyup', (event) => {
       if (event.key !== key) return;
-      swallow(event);
+      consume(event);
       this.endPress(); // le `keyup` arrêté ici n'atteint pas l'écoute de l'appui
       listeners.abort();
     }, options);
+  }
+
+  /**
+   * L'action a pu retirer le bouton : le relâchement tomberait sur ce qu'il découvre. Après le `pointerup`, les événements de souris
+   * sont avalés jusqu'au premier `click`, à un nouveau `pointerdown` ou pendant `GESTURE_GRACE_MS`. Survit à la destruction du bouton.
+   */
+  private swallowRelease(pointerId: number): void {
+    const listeners = new AbortController();
+    const options = { capture: true, signal: listeners.signal };
+    let released = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    listeners.signal.addEventListener('abort', () => clearTimeout(timer));
+    const end = (event: PointerEvent): void => {
+      if (released || event.pointerId !== pointerId) return;
+      released = true;
+      timer = setTimeout(() => listeners.abort(), GESTURE_GRACE_MS);
+    };
+    document.addEventListener('pointerup', end, options);
+    document.addEventListener('pointercancel', end, options);
+    // Même pointeur ou nouveau contact primaire avant tout relâchement : le `pointerup` s'est perdu (au doigt, l'identifiant change à chaque contact).
+    document.addEventListener('pointerdown', (event) => { if (released || event.isPrimary || event.pointerId === pointerId) listeners.abort(); }, options);
+    for (const type of ['mousedown', 'mouseup', 'click']) {
+      document.addEventListener(type, (event) => {
+        // `detail === 0` : clic par programme (téléchargement lancé par l'action) ou au clavier, pas le relâchement.
+        if (!released || (event as MouseEvent).detail === 0) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (type === 'click') listeners.abort();
+      }, options);
+    }
   }
 
   /** La marque dure jusqu'au `click` suivant, ou `GESTURE_GRACE_MS` après la fin du geste (une annulation ne l'efface pas). */
@@ -261,7 +301,7 @@ export class LcLongPressDirective {
     const listeners = new AbortController();
     this.armedListeners = listeners;
     const disarm = (): void => this.disarm();
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') disarm(); }, { capture: true, signal: listeners.signal });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { this.consumeEscape(event); disarm(); } }, { capture: true, signal: listeners.signal });
     this.onScroll(disarm, listeners.signal);
     const observer = new MutationObserver(() => { if (this.inactive()) disarm(); });
     observer.observe(this.element, { attributeFilter: ['disabled', 'aria-disabled', 'class'] });
