@@ -4,6 +4,8 @@
 
 **Composants du kit** : `lc-card` (`elevation` 0 | 1 | 2, `padding`, `collapsible`, `expanded` : `layout/src/card/card.component.ts:48-51`), `lc-card-header` (`title`, `subtitle`, `headingLevel`, `[lcCardActions]`), `a[lcCardLink]`, `lc-card-stack`, `lc-choice-card` (`title`, `description`, `icon`, `layout`).
 
+**Surface** : la carte dit son fond à son contenu (`--lc-surface-background`, survol compris) ; ce qui s'y colle au défilement le prend, sans rectangle d'une autre couleur.
+
 **Une seule façon** (n° 2, 15, 17, 21, 86, 87 ; D735 q13)
 - Cadre fin, **sans ombre** (`elevation="0"`), de la **couleur du fond de page**, coins : jeton de rayon du thème `radius-lg`, valeur choisie par le projet (exemple d'application : choix n° 86, 12 px, décision de l'utilisateur consignée dans le projet Syndeo), marge intérieure 24 px (`space-6`, jamais 16).
 - **Titre de carte : 24 px**.

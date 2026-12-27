@@ -26,6 +26,7 @@ Un thème peut donner une matière (verre) aux surfaces et un décor à l'applic
 - `backdrop` : motif fermé, espaces simples. `gradient` : `none` ou 1 à 6 `linear-gradient(...)` / `radial-gradient(...)` séparés par `, `, 2 à 8 arrêts chacun, couleurs hexadécimales ou `rgb()`/`rgba()` ; ni `url(`, ni `var(`, ni `conic-`, ni `repeating-`. Longueur maximale 1 200 caractères. Un thème ne peut pas écrire `transparent` pour `edge` (utiliser `rgba(0, 0, 0, 0)`).
 - Les bornes sont des métadonnées `min` / `max` du schéma, appliquées au build comme à l'exécution.
 - Les tokens de composant (`card.background`, `shell.header-background`…) gardent leur nom ; un thème qui règle la teinte d'une famille la reporte sur eux. Un jeton posé par une application sur un tel token de composant garde la priorité, sauf l'en-tête collant de `lc-table` (voir les limites).
+- `--lc-surface-background` (variable posée par les composants, pas un token de thème) : le fond opaque de la surface qui porte le contenu, posé par `lc-card` (survol compris), `lc-dialog`, le panneau latéral et `lc-sheet`. Ce qui colle au défilement (en-têtes de `lc-event-calendar`) la lit, avec `sys.color.background` en repli ; une application qui fait sa propre surface la pose de même.
 - Le fond de la zone de contenu de `lc-app-shell` reste `surface-sunken`. Pour laisser voir le décor, l'application pose `--lc-shell-content-background: transparent` dans sa feuille (ce n'est pas un token de thème).
 
 ### Variables dérivées

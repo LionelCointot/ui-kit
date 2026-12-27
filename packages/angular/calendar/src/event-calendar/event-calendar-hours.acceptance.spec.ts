@@ -837,6 +837,18 @@ describe('LcEventCalendar semaine et jour (acceptation)', () => {
     }
   });
 
+  it('CA-32 : au jour, Entrée sur le bouton de niveau monte à la semaine et le focus y reste ; une seconde Entrée monte au mois', async () => {
+    const host = await at16('day');
+    host.clear();
+    up().focus();
+    await press('Enter');
+    expect(host.views).toEqual(['week']);
+    await focused(up);
+    await press('Enter');
+    expect(host.views).toEqual(['week', 'month']);
+    await focused(() => day('2026-12-16'));
+  });
+
   // ---------------------------------------------------------------- CA-34
 
   it('CA-34 : après un aller-retour par la semaine et le jour, le mois se retrouve à l\'identique (les autres critères de L1 : event-calendar.acceptance.spec.ts)', async () => {

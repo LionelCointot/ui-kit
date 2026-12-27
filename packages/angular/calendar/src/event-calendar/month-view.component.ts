@@ -15,50 +15,17 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import {
-  LC_LABELS,
-  LC_LOCALE,
-  LcIconComponent,
-  LcSkeletonComponent,
-  LcTruncateGroupDirective,
-  lcAddDays,
-  lcAddMonths,
-} from '@lionelcointot/ui-angular';
+import { LC_LABELS, LC_LOCALE, LcIconComponent, LcTruncateGroupDirective, lcAddDays, lcAddMonths } from '@lionelcointot/ui-angular';
 import type { LcCalendarEventContext } from './calendar-event.directive';
-import { LcCalendarEventContentComponent } from './event-content.component';
+import { Bar, LcCalendarBarsComponent, bar } from './event-bars.component';
 import { EventTexts, Look, look } from './event-look';
-import { CalendarItem, DayLayout, Segment, layoutMonth, monthWeeks } from './month-layout';
+import { CalendarItem, DayLayout, layoutMonth, monthWeeks } from './month-layout';
 import type { LcCalendarDaySelect, LcCalendarEvent, LcCalendarEventSelect } from './types';
 
 /** Points et traits d'une case étroite. */
 const NARROW_MARKS = 3;
 /** Un lundi, pour les noms des jours de la semaine. */
 const MONDAY = '2026-01-05';
-
-export interface Bar<T> extends Look {
-  readonly event: LcCalendarEvent<T>;
-  readonly lane: number;
-  readonly head: boolean;
-  readonly span: number;
-  readonly time: string | null;
-  readonly name: string;
-  readonly context: LcCalendarEventContext;
-}
-
-export function bar<T>(segment: Segment<T>, texts: EventTexts): Bar<T> {
-  const { item, lane, head, span, continuesBefore, continuesAfter } = segment;
-  const { event } = item;
-  return {
-    ...look(event),
-    event,
-    lane,
-    head,
-    span,
-    time: item.time && texts.time(item.time),
-    name: texts.barName(item),
-    context: { $implicit: event, place: 'bar', continuesBefore, continuesAfter },
-  };
-}
 
 interface Line extends Look {
   readonly lane: number;
@@ -91,7 +58,7 @@ interface Week<T> {
 /** La vue mois : la grille des jours, ses touches, et les rangées que sa hauteur permet. */
 @Component({
   selector: 'lc-calendar-month',
-  imports: [LcCalendarEventContentComponent, LcIconComponent, LcSkeletonComponent, LcTruncateGroupDirective],
+  imports: [LcCalendarBarsComponent, LcIconComponent, LcTruncateGroupDirective],
   template: `
     <div class="lc-event-calendar__grid" role="grid" [attr.aria-label]="ariaLabel()" [attr.aria-busy]="busy() ? 'true' : null"
       (keydown)="onKeydown($event)">
@@ -139,28 +106,9 @@ interface Week<T> {
                           </span>
                         </span>
                       </button>
-                      <div class="lc-event-calendar__events">
-                        @if (loading()) {
-                          <lc-skeleton shape="rect" />
-                        }
-                        @for (bar of cell.bars; track bar.id) {
-                          <button type="button" [class]="'lc-event-calendar__event lc-event-calendar__tone--' + bar.themeColor" [style.--_lane]="bar.lane"
-                            [style.--_span]="bar.head ? bar.span : 1" [class.lc-event-calendar__event--rest]="!bar.head" [class.lc-event-calendar__event--solid]="bar.solid"
-                            [class.lc-event-calendar__mark--square]="bar.square" [class.lc-event-calendar__event--before]="bar.context.continuesBefore"
-                            [class.lc-event-calendar__event--after]="bar.context.continuesAfter" [class.lc-event-calendar__event--current]="bar.id === currentId()"
-                            [class.lc-event-calendar__event--focused]="bar.head && ringed() === week.key + bar.id"
-                            [attr.data-event-id]="bar.id" [attr.data-continues-before]="bar.context.continuesBefore"
-                            [attr.data-continues-after]="bar.context.continuesAfter" [attr.aria-current]="bar.id === currentId() ? 'true' : null"
-                            [attr.aria-label]="bar.name" [tabindex]="cell.selected ? 0 : -1" (click)="pick(bar, $event)"
-                            (focus)="ringed.set(bar.head ? null : week.key + bar.id)" (blur)="ringed.set(null)">
-                            <lc-calendar-event-content [context]="bar.context" [custom]="custom()" [icon]="bar.icon" [time]="bar.time" />
-                          </button>
-                        }
-                      </div>
-                      @if (cell.hidden) {
-                        <button type="button" class="lc-event-calendar__more" [attr.aria-label]="cell.moreName" [tabindex]="cell.selected ? 0 : -1"
-                          (click)="activate(cell, $event)">+{{ cell.hidden }}</button>
-                      }
+                      <lc-calendar-bars place="month" [bars]="cell.bars" [hidden]="cell.hidden" [moreName]="cell.moreName" [selected]="cell.selected"
+                        [currentId]="currentId()" [custom]="custom()" [loading]="loading()" [ringed]="ringed()" [ringPrefix]="week.key"
+                        (ring)="ringed.set($event)" (eventPick)="eventPick.emit($event)" (more)="activate(cell, $event)" />
                     </div>
                   } @else {
                     <div class="lc-event-calendar__cell" role="gridcell"></div>
@@ -281,10 +229,6 @@ export class LcCalendarMonthComponent<T = unknown> {
 
   protected activate(cell: Cell<T>, click: Event): void {
     this.dayActivate.emit({ date: cell.date, events: cell.events, origin: click.currentTarget as HTMLElement });
-  }
-
-  protected pick(bar: Bar<T>, click: Event): void {
-    this.eventPick.emit({ event: bar.event, origin: click.currentTarget as HTMLElement });
   }
 
   protected onKeydown(event: KeyboardEvent): void {

@@ -8,12 +8,25 @@
   --_column: var(--lc-event-calendar-column-width, 6rem);
   --_block: var(--lc-event-calendar-block-width, 1.5rem);
   --_sticky: var(--lc-event-calendar-sticky-background, var(--lc-surface-background, var(--lc-sys-color-background)));
-  --_rule: var(--lc-event-calendar-rule, color-mix(in srgb, var(--lc-sys-color-border) 70%, transparent));
+  /* Mêlée à la couleur du texte : la bordure du thème seule ne se voit pas sur la tuile (1,05:1 en clair). */
+  --_rule: var(--lc-event-calendar-rule, color-mix(in srgb, var(--lc-sys-color-on-surface) 14%, transparent));
   --_now: var(--lc-event-calendar-now, var(--lc-sys-color-primary));
 
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  position: relative;
+}
+
+/* L'anneau du défileur se dessine par-dessus ce qui y est collé. */
+:host:has(> .lc-event-calendar__hours:focus-visible)::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+  pointer-events: none;
 }
 
 @media (pointer: coarse) {
@@ -41,16 +54,21 @@
 }
 
 .lc-event-calendar__hours:focus-visible {
-  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
-  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+  outline: none;
+}
+
+/* Ce qui est collé est déjà visible : le focus n'y fait pas défiler la grille (la marge de défilement ne vaut que pour elle). */
+.lc-event-calendar__top button {
+  scroll-margin-block-start: calc(-1 * var(--_top, 0px));
 }
 
 .lc-event-calendar__sheet {
   display: grid;
   column-gap: var(--_cell-gap);
   grid-template-rows: auto auto;
-  inline-size: max-content;
-  min-inline-size: 100%;
+  /* Pas `max-content` : il égaliserait les colonnes sur la plus large, et un jour chargé élargirait toute la semaine. */
+  inline-size: 100%;
+  min-inline-size: min-content;
 }
 
 /* La hauteur d'une heure se lit juste après avoir été posée : en mouvement réduit, la base du kit met une transition de 0,01 ms sur tout élément, qui rendrait l'ancienne. */
@@ -86,7 +104,8 @@
   justify-content: center;
   gap: var(--lc-sys-space-1);
   min-inline-size: 0;
-  min-block-size: var(--_number);
+  /* 44 px au doigt. */
+  min-block-size: max(var(--_number), var(--_touch));
   padding: 0;
   border: 0;
   border-radius: var(--_radius);
@@ -102,6 +121,14 @@
   outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
 }
 
+.lc-event-calendar__head-label {
+  position: sticky;
+  inset-inline: var(--_margin) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+}
+
 @media (hover: hover) {
   .lc-event-calendar__head:hover {
     background-image: var(--_veil);
@@ -113,21 +140,6 @@
   position: relative;
   min-inline-size: 0;
   block-size: calc(var(--_rows) * (var(--_row) + var(--_gap)));
-}
-
-.lc-event-calendar__band .lc-event-calendar__events {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.lc-event-calendar__more {
-  position: absolute;
-  z-index: 1;
-  inset-block-end: var(--_gap);
-  inset-inline-start: var(--_pad);
-  min-inline-size: var(--_row);
-  block-size: var(--_row);
 }
 
 .lc-event-calendar__times {

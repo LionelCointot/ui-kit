@@ -31,8 +31,8 @@ const DAY = 'button.lc-event-calendar__day';
 const EVENT = 'button.lc-event-calendar__event';
 const MORE = 'button.lc-event-calendar__more';
 /** Une étape qui échoue (élément absent, délai) devient un KO et la suite continue. */
-const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, ready = CELL }, run) => {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, ...(timezone && { timezoneId: timezone }), ...(forced && { forcedColors: 'active' }) });
+const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, touch, ready = CELL }, run) => {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, ...(timezone && { timezoneId: timezone }), ...(forced && { forcedColors: 'active' }), ...(touch && { hasTouch: true, isMobile: true }) });
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
@@ -750,6 +750,151 @@ for (const width of [1280, 360]) {
     check(Math.abs(saturday - monday) < 2 && (width !== 1280 || sunday < monday * 0.9), `CA-33 à ${width} px : un samedi avec événement à heure reprend la largeur de la semaine`, j({ monday, saturday, sunday }));
   });
 }
+
+// ---------------------------------------------------------------- Défauts relevés à la vérification de la livraison 2
+/** Place du repère dans le défileur : elle ne change que si le défileur défile. */
+const offset = async (page, id) => Math.round((await box(page, blockAt('2026-12-14', id))).t - (await box(page, HOURS)).t);
+const held = [allDay('a1', '2026-12-14'), allDay('a2', '2026-12-14'), allDay('a3', '2026-12-14'), timed('h8', '2026-12-14', '08:00', '09:00'), timed('h12', '2026-12-14', '12:00', '13:00')];
+const clicked = [...[1, 2, 3, 4, 5].map((i) => allDay(`c${i}`, '2026-12-14')), timed('h9', '2026-12-14', '09:00', '11:00'), timed('h12', '2026-12-14', '12:00', '13:00')];
+const BAR = '.lc-event-calendar__band[data-date="2026-12-14"] button.lc-event-calendar__event';
+const PLUS = '.lc-event-calendar__band[data-date="2026-12-14"] button.lc-event-calendar__more';
+for (const view of ['week', 'day']) {
+  for (const width of [360, 1280]) {
+    for (const hour of [8, 12]) {
+      const where_ = `${view === 'week' ? 'semaine' : 'jour'}, ${width} px, depuis ${hour} h`;
+      const start = async (page, early = 'h8') => {
+        if (hour === 12) await page.locator(HOURS).evaluate((e, by) => e.scrollBy({ top: by, behavior: 'instant' }), (await box(page, blockAt('2026-12-14', 'h12'))).t - (await stuck(page)));
+        await calm(page, 200);
+        // À 8 h, le bloc 09:00-11:00 des clics commence une heure (la moitié de sa hauteur) sous ce qui est collé.
+        let top = await atTop(page, '2026-12-14', hour === 8 ? early : 'h12');
+        if (hour === 8 && early === 'h9') top = { ...top, ok: Math.abs(top.ref.t - top.top - top.ref.h / 2) < top.ref.h * 0.2 };
+        return { top, at: await offset(page, early) };
+      };
+      // `locator.click` amène d'abord sa cible « en vue » (scrollIntoViewIfNeeded, qui suit scroll-padding) : un clic brut à la souris ne le ferait pas.
+      await hours(`CA-25 clic ${where_}`, { view, events: clicked }, { width }, async (page) => {
+        const before = await start(page, 'h9');
+        const seen = [];
+        for (const target of [page.locator(BAR).nth(0), page.locator(BAR).nth(2), page.locator(PLUS)]) {
+          await target.click();
+          await calm(page, 200);
+          seen.push(await offset(page, 'h9'));
+        }
+        check(before.top.ok && seen.every((v) => Math.abs(v - before.at) <= 1), `CA-25 ${where_} : cliquer une barre de la bande ou « + n » ne déplace pas l'heure en haut`, j({ before, seen }));
+      });
+      await hours(`CA-25 Tab ${where_}`, { view, events: held, maxPerDay: 1 }, { width }, async (page) => {
+        const before = await start(page);
+        await page.locator(HOURS).evaluate((e) => e.focus({ preventScroll: true }));
+        const stops = view === 'week' ? 3 : 2; // en-tête (semaine), barre, « + n »
+        const seen = [];
+        for (const key of [...Array(stops).fill('Tab'), ...Array(stops).fill('Shift+Tab')]) {
+          await page.keyboard.press(key);
+          await calm(page, 200);
+          seen.push([await page.evaluate(() => document.activeElement.className.split(' ')[0]), await offset(page, 'h8')]);
+        }
+        const inside = seen[stops - 1][0] === 'lc-event-calendar__more' && seen.at(-1)[0] === 'lc-event-calendar__hours';
+        check(before.top.ok && inside && seen.every(([, v]) => Math.abs(v - before.at) <= 1), `CA-25 ${where_} : Tab et Maj + Tab par le défileur, l'en-tête, la bande et « + n » ne déplacent pas l'heure en haut`, j({ before, seen }));
+      });
+    }
+  }
+}
+
+const monday = Array.from({ length: 20 }, (_, i) => timed(`m${i}`, '2026-12-14', '09:00', '10:00'));
+for (const width of [1280, 360]) {
+  await hours(`CA-22 largeur des jours ${width}`, {}, { width }, async (page) => {
+    const before = await page.evaluate(widths);
+    await show(page, { events: monday });
+    const after = await page.evaluate(widths);
+    const [mon, ...others] = after;
+    // Sans place en trop (360 px), les autres jours gardent exactement leur largeur ; sinon le lundi prend sur le reste, sans les élargir.
+    const kept = others.every((w, i) => (width === 360 ? Math.abs(w - before[i + 1]) < 1.5 : w <= before[i + 1] + 1));
+    check(mon >= 20 * 23.5 && others.slice(0, 4).every((w) => mon > w * 2) && kept, `CA-22 à ${width} px : vingt événements le lundi élargissent le lundi seul`, j({ before, after }));
+  });
+}
+
+const midnight = [timed('avant15', '2026-12-15', '23:20', '23:40'), timed('instant', '2026-12-15', '23:59'), timed('avant16', '2026-12-16', '23:20', '23:40'), timed('tard', '2026-12-16', '23:50', '23:55')];
+await hours('CA-21 près de minuit', { events: midnight }, {}, async (page) => {
+  await page.locator(HOURS).evaluate((e) => e.scrollTo({ top: e.scrollHeight, behavior: 'instant' }));
+  await calm(page, 200);
+  for (const [date, id, other, label] of [['2026-12-15', 'instant', 'avant15', 'un instant à 23:59'], ['2026-12-16', 'tard', 'avant16', 'un événement à 23:50']]) {
+    const block = await box(page, blockAt(date, id)), near = await box(page, blockAt(date, other)), column = await box(page, col(date));
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button.lc-event-calendar__event')?.dataset.eventId ?? null, [(block.l + block.r) / 2, (block.t + block.b) / 2]);
+    check(block.h >= 23.5 && block.w >= 23.5 && block.b <= column.b + 1 && hit === id, `CA-21 ${label} a un bloc visible et cliquable, de 24 px au moins`, j({ block, column, hit }));
+    check(block.l >= near.r - 1 || near.l >= block.r - 1, `CA-21 ${label} compte dans les chevauchements avec un bloc de 23:20`, j({ block, near }));
+  }
+});
+
+/** Part de chaque côté de `outer` (bande de 4 px à l'intérieur, coins exclus) qui change entre deux captures. */
+const changedSides = async (page, outer, before, after) => page.evaluate(async ({ outer, shots }) => {
+  const [a, b] = await Promise.all(shots.map(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const context = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d');
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, image.width, image.height);
+  }));
+  const differs = (x, y) => [0, 1, 2].some((c) => a.data[(y * a.width + x) * 4 + c] !== b.data[(y * a.width + x) * 4 + c]);
+  const side = (length, at) => {
+    let seen = 0;
+    for (let i = 12; i < length - 12; i += 1) if ([0, 1, 2, 3].some((depth) => differs(...at(i, depth)))) seen += 1;
+    return seen / (length - 24);
+  };
+  const w = Math.min(a.width, Math.round(outer.w)), h = Math.min(a.height, Math.round(outer.h));
+  return { top: side(w, (i, d) => [i, d]), bottom: side(w, (i, d) => [i, h - 1 - d]), left: side(h, (i, d) => [d, i]), right: side(h, (i, d) => [w - 1 - d, i]) };
+}, { outer, shots: [before, after] });
+for (const view of ['week', 'day']) {
+  await hours(`CA-28 anneau ${view}`, { view, events: held }, { width: 360 }, async (page) => {
+    await page.locator(HOURS).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const outer = await box(page, HOURS);
+    const shot = async () => (await page.screenshot({ clip: { x: outer.l, y: outer.t, width: outer.w, height: outer.h }, animations: 'disabled' })).toString('base64');
+    const before = await shot();
+    await page.keyboard.press('Shift'); // le focus qui suit est un focus clavier
+    await page.locator(HOURS).evaluate((e) => e.focus({ preventScroll: true }));
+    await calm(page, 200);
+    const sides = await changedSides(page, outer, before, await shot());
+    check(Object.values(sides).every((part) => part > 0.9), `CA-28 vue ${view === 'week' ? 'semaine' : 'jour'} : l'anneau de focus du défileur se voit des quatre côtés`, j(sides));
+  });
+}
+
+/** La surface qui porte un contenu et le fond que prendrait ce qui s'y colle (`--lc-surface-background`, sinon le fond de page). */
+for (const [label, id, opener, inside] of [
+  ['une carte', 'layout-card--playground', null, 'lc-card'],
+  ['un dialogue', 'overlays-dialog--playground', 'Ouvrir le dialogue', '#lc-dialog-demo-message'],
+  ['une feuille', 'overlays-sheet--playground', 'Ouvrir la feuille', '.lc-sheet__body'],
+]) {
+  const context = await browser.newContext({ viewport: { width: 800, height: 900 }, reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    await page.goto(`${server.base}/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
+    if (opener) await page.getByRole('button', { name: opener }).click();
+    await page.locator(inside).first().waitFor();
+    await calm(page, 400);
+    const found = await page.locator(inside).first().evaluate((e, self) => {
+      const probe = document.createElement('div');
+      probe.style.background = 'var(--lc-surface-background, var(--lc-sys-color-background))';
+      (self ? e : e.parentElement).append(probe);
+      let surface = probe.parentElement;
+      while (surface && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(surface).backgroundColor)) surface = surface.parentElement;
+      return { surface: surface && getComputedStyle(surface).backgroundColor, stuck: getComputedStyle(probe).backgroundColor };
+    }, inside === 'lc-card' || inside === '.lc-sheet__body');
+    check(found.surface === found.stuck, `CA-28 dans ${label} : le fond de ce qui colle est celui de la surface`, j(found));
+  } catch (e) {
+    check(false, `CA-28 surface ${label}`, String(e.message).split('\n')[0]);
+  }
+  await context.close();
+}
+
+await hours('CA-28 fond collé', { events: held }, {}, async (page) => {
+  await page.locator('lc-event-calendar').evaluate((e) => e.parentElement.style.setProperty('--lc-surface-background', 'rgb(1, 2, 3)'));
+  const found = await page.evaluate(() => ['.lc-event-calendar__top', '.lc-event-calendar__times'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
+  check(found.every((c) => c === 'rgb(1, 2, 3)'), 'CA-28 en-têtes, bande et marge prennent le fond de la surface qui porte le calendrier', j(found));
+});
+
+await hours('CA-28 en-tête au doigt', { events: held }, { width: 360, touch: true }, async (page) => {
+  const found = await page.evaluate((HEAD) => ({ coarse: matchMedia('(pointer: coarse)').matches, heights: [...document.querySelectorAll(HEAD)].map((e) => e.getBoundingClientRect().height) }), HEAD);
+  check(found.coarse && found.heights.length === 7 && found.heights.every((h) => h >= 43.5), 'CA-28 au doigt, l\'en-tête d\'un jour fait 44 px de haut au moins', j(found));
+});
 
 await browser.close();
 server.close();

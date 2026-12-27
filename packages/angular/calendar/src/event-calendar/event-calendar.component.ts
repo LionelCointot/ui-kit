@@ -417,6 +417,8 @@ export class LcEventCalendarComponent<T = unknown> {
     if (active && active !== this.document.body && active !== held.element) return;
     const period = held.element.closest<HTMLElement>('[data-period]')?.dataset['period'];
     const newView = before.view !== view;
+    // Le bouton de niveau garde le focus tant qu'il est affiché : une seconde activation monte encore d'un niveau.
+    if (held.kind === 'up' && active === held.element && !this.gone(held.element)) return;
     const follow = newView || (before.date !== date && (held.kind === 'day' || held.kind === 'head' || (period !== undefined && period !== this.period())));
     if (!follow && active === held.element && !this.gone(held.element)) return;
     let next: HTMLElement | null = null;
