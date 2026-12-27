@@ -1,0 +1,3095 @@
+diff --git a/packages/angular/CATALOGUE.md b/packages/angular/CATALOGUE.md
+index 5f789ec5..7a759117 100644
+--- a/packages/angular/CATALOGUE.md
++++ b/packages/angular/CATALOGUE.md
+@@ -53,7 +53,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
+ | Sélecteur | Classe | Genre | Entrées | Sorties |
+ |---|---|---|---|---|
+ | `a[lcKpiCardLink]` | LcKpiCardLinkDirective | directive | – | – |
+-| `lc-data-table` | LcDataTableComponent | composant | source (requis), columns (requis), trackBy (requis), caption (requis), captionHidden, query (model), chips, emptyMessage | – |
++| `lc-data-table` | LcDataTableComponent | composant | source (requis), columns (requis), trackBy (requis), caption (requis), captionHidden, query (model), emptyMessage | – |
+ | `lc-description-list` | LcDescriptionListComponent | composant | items (requis), loading, stale, emptyMessage, layout | itemAction |
+ | `lc-filter-bar` | LcFilterBarComponent | composant | source (requis), columns (requis), query (model), count | – |
+ | `lc-kpi-card` | LcKpiCardComponent | composant | label (requis), value, format, valueText, delta, hint, loading, stale, themeColor, fillMode, layout, visualFill | – |
+@@ -301,16 +301,12 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
+ | `toggletip` | `shadow` | shadow | sys.shadow.2 | Ombre de la bulle d'aide ouverte, quand ce qui flotte n'a pas la même ombre qu'une carte posée. |
+ | `sheet` | `shadow` | shadow | sys.shadow.3 | Ombre de la fenêtre centrée de `lc-sheet` (dès 768 px), posée sur un fond assombri comme un dialogue. |
+ | `data-table` | `chip-background` | color | sys.color.secondary-container | Fond des pastilles de filtre. |
+-| `data-table` | `funnel-shadow` | shadow | sys.relief.raised, sinon aucune | Ombre d'un entonnoir au repos ; `none` le laisse à plat, appuyé, ouvert et actif restent enfoncés. |
+ | `kpi-card` | `solid-shadow` | shadow | sys.relief.solid-raised, sinon l'ombre de la carte | Ombre d'une carte de chiffres clés pleine (plus ample que celle d'un bouton). |
+ | `data-table` | `card-shadow` | shadow | aucune | Ombre des lignes en cartes (sous 768 px). |
+ | `data-table` | `card-gap` | dimension | 0 | Écart et retrait des lignes en cartes. |
+ | `data-table` | `card-radius` | dimension | 0 | Coins des lignes en cartes. |
+ | `data-table` | `card-line-color` | color | sys.color.border | Filet en haut de chaque ligne en carte. |
+ | `data-table` | `card-background` | color | transparent | Fond des lignes en cartes ; à régler quand le cadre n'a plus le sien. |
+-| `data-table` | `card-frame-shadow` | shadow | table.shadow | Ombre du cadre autour des cartes (sous 768 px) ; `none` pour ne pas mettre un relief dans un relief. |
+-| `data-table` | `card-frame-background` | color | fond du tableau | Fond de ce cadre. |
+-| `data-table` | `card-frame-line-color` | color | table.line-color | Contour de ce cadre. |
+ | `combobox` | `option-active-ring` | color | transparent | Anneau de l'option active. |
+ | `shell` | `gap` | dimension | 0 | Écart du cadre : au-dessus de 0, l'en-tête, le menu, le tiroir, le volet et la barre d'onglets sont des plaques détachées des bords, sans filet. Sur téléphone, en haut et en bas, il ne dépasse pas `tabbar.offset`. |
+ | `shell` | `plate-radius` | dimension | sys.radius.md + sys.space.tight | Coins des plaques (concentriques avec les boutons). |
+diff --git a/packages/angular/data/src/data-table/column-filter.component.ts b/packages/angular/data/src/data-table/column-filter.component.ts
+index 51ca098a..cbd59bef 100644
+--- a/packages/angular/data/src/data-table/column-filter.component.ts
++++ b/packages/angular/data/src/data-table/column-filter.component.ts
+@@ -1,12 +1,12 @@
+ import { LiveAnnouncer } from '@angular/cdk/a11y';
+ import {
+-  ChangeDetectionStrategy, Component, Directive, ElementRef, Injector, afterNextRender, computed, effect, inject, input, linkedSignal, model, output, signal,
++  ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, linkedSignal, model, output, signal,
+   untracked, viewChild,
+ } from '@angular/core';
+ import { rxResource } from '@angular/core/rxjs-interop';
+ import { LC_LABELS, LcButtonComponent, LcIconComponent, LcSkeletonComponent } from '@lionelcointot/ui-angular';
+ import { LcAlertComponent } from '@lionelcointot/ui-angular/feedback';
+-import { LC_DATE_PICKER, LcDateRangeInputComponent, type LcDateInterval } from '@lionelcointot/ui-angular/forms';
++import { LcDateRangeInputComponent, type LcDateInterval } from '@lionelcointot/ui-angular/forms';
+ import {
+   LcDataColumn, LcDataSource, LcDateRange, LcDistinctValue, LcFilterValue, LcTableQuery,
+   fromDateInterval, isDateRange, normalizeText, orderDistinct, toDateInterval,
+@@ -23,7 +23,7 @@ interface ValueOption {
+ }
+ 
+ /**
+- * Corps d'un filtre de colonne (interne à `lc-data-table`), commun au menu de l'ordinateur et au panneau du téléphone.
++ * Corps d'un filtre de colonne (interne à `lc-data-table`), dans une section du panneau.
+  * Filtre `multi` : demande les valeurs distinctes à la source à sa création (requête sans le filtre de sa colonne).
+  */
+ @Component({
+@@ -209,17 +209,6 @@ export class LcColumnFilterComponent<T> {
+     return filter?.type === 'single' ? filter.options : [];
+   });
+ 
+-  /** Valeurs distinctes en cours de chargement (`aria-busy` du menu). */
+-  readonly loading = computed(() => this.values.isLoading());
+-
+-  /** Le brouillon peut être appliqué : valeurs chargées et non vides (`multi`), période dans l'ordre (`dateRange`). */
+-  readonly canApply = computed(() => {
+-    const type = this.column().filter?.type;
+-    if (type === 'multi') return this.values.hasValue() && !this.values.isLoading() && this.options().length > 0;
+-    if (type === 'dateRange') return !this.rangeField()?.orderInvalid();
+-    return true;
+-  });
+-
+   constructor() {
+     effect(() => {
+       const status = this.values.status();
+@@ -240,8 +229,8 @@ export class LcColumnFilterComponent<T> {
+     });
+   }
+ 
+-  /** Première zone du champ de période ; utilisé par le parent pour placer le focus sur une période refusée. */
+-  focusDate(): void {
++  /** Première zone du champ de période. */
++  private focusDate(): void {
+     this.rangeField()?.focus();
+   }
+ 
+@@ -284,8 +273,8 @@ export class LcColumnFilterComponent<T> {
+     afterNextRender(() => this.focusFirst(), { injector: this.injector });
+   }
+ 
+-  /** Focus sur la première commande, sauf si le focus est déjà dans le filtre. */
+-  private focusFirst(): void {
++  /** Focus sur la première commande, sauf si le focus est déjà dans le filtre (le parent l'appelle quand le panneau s'ouvre sur une section). */
++  focusFirst(): void {
+     if (!this.autofocus()) return;
+     if (this.column().filter?.type === 'dateRange') {
+       this.focusDate();
+@@ -298,10 +287,3 @@ export class LcColumnFilterComponent<T> {
+     )?.focus();
+   }
+ }
+-
+-/** Panneau plein écran du téléphone : le champ de période du filtre y prend le sélecteur natif (ADR 0008). */
+-@Directive({
+-  selector: 'lc-column-filter[lcNativeDatePicker]',
+-  providers: [{ provide: LC_DATE_PICKER, useValue: 'native' }],
+-})
+-export class LcNativeDatePickerDirective {}
+diff --git a/packages/angular/data/src/data-table/data-table-calme.acceptance.spec.ts b/packages/angular/data/src/data-table/data-table-calme.acceptance.spec.ts
+new file mode 100644
+index 00000000..c49a1f50
+--- /dev/null
++++ b/packages/angular/data/src/data-table/data-table-calme.acceptance.spec.ts
+@@ -0,0 +1,356 @@
++// Acceptation de docs/specs/2026-12-listes-plus-calmes.md (livraison A, ce que jsdom prouve) : CA-2, CA-3, CA-4, et la marque d'en-tête du §3.1.
++// Les critères (N) sont mesurés dans le navigateur : tools/qa/lists-calm-browser.mjs.
++import { LiveAnnouncer } from '@angular/cdk/a11y';
++import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
++import { Component, signal } from '@angular/core';
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++import { BehaviorSubject, Observable, Subject } from 'rxjs';
++import { LcTableComponent } from '../table/table.component';
++import { LcSort, LcTableColumn } from '../table/table-model';
++import { LcTreeTableComponent } from '../tree-table/tree-table.component';
++import { LcFilterBarComponent } from '../filter-bar/filter-bar.component';
++import { LcDataTableComponent } from './data-table.component';
++import { LcDataColumn, LcDataSource, LcFilterCount, LcPage, LcTableQuery, lcLocalSource } from './data-table-model';
++
++interface Row { id: number; name: string; state: string; date: string }
++
++/** 9 lignes, dont 2 « Close » (les 1re et 2e) et 7 « Nouvelle » ; dates croissantes avec l'identifiant. */
++const ROWS: readonly Row[] = Array.from({ length: 9 }, (_, i) => ({
++  id: i + 1, name: `Demande ${i + 1}`, state: i < 2 ? 'Close' : 'Nouvelle', date: `2026-11-0${i + 1}`,
++}));
++const COLUMNS: readonly LcDataColumn<Row>[] = [
++  { id: 'name', header: 'Objet', value: (row) => row.name },
++  { id: 'state', header: 'État', value: (row) => row.state, filter: { type: 'multi' } },
++  { id: 'date', header: 'Reçue le', sortable: true, value: (row) => row.date, filter: { type: 'dateRange' } },
++];
++const q = (filters: LcTableQuery['filters'] = {}, sort: LcSort | null = null): LcTableQuery => ({ filters, sort });
++
++@Component({
++  imports: [LcDataTableComponent],
++  template: `<lc-data-table caption="Demandes" [source]="source()" [columns]="columns()" [trackBy]="trackBy" [(query)]="query" />`,
++})
++class TableHost {
++  readonly source = signal<LcDataSource<Row> | readonly Row[]>(ROWS);
++  readonly columns = signal(COLUMNS);
++  readonly query = signal(q());
++  readonly trackBy = (row: Row) => row.id;
++}
++
++@Component({
++  imports: [LcFilterBarComponent],
++  template: `<lc-filter-bar [source]="source" [columns]="columns" [(query)]="query" [count]="count()" />`,
++})
++class BarHost {
++  readonly source = { rows: vi.fn((query: LcTableQuery) => lcLocalSource(ROWS, COLUMNS).rows(query)), distinct: lcLocalSource(ROWS, COLUMNS).distinct };
++  readonly columns = COLUMNS;
++  readonly query = signal(q());
++  readonly count = signal<LcFilterCount | null>({ shown: 9, total: 9 });
++}
++
++const SORT_COLUMNS: readonly LcTableColumn<Row>[] = [
++  { id: 'name', header: 'Objet', value: (row) => row.name, sortable: true },
++  { id: 'date', header: 'Reçue le', value: (row) => row.date, sortable: true },
++];
++
++@Component({
++  imports: [LcTableComponent],
++  template: `<lc-table caption="Lignes" [data]="rows" [columns]="columns" [trackBy]="trackBy" [(sort)]="sort" />`,
++})
++class PlainHost {
++  readonly rows = ROWS;
++  readonly columns = SORT_COLUMNS;
++  readonly sort = signal<LcSort | null>(null);
++  readonly trackBy = (row: Row) => row.id;
++}
++
++@Component({
++  imports: [LcTreeTableComponent],
++  template: `<lc-tree-table caption="Arbre" [data]="rows" [columns]="columns" [trackBy]="trackBy" [children]="children" [(sort)]="sort" />`,
++})
++class TreeHost {
++  readonly rows = ROWS;
++  readonly columns = SORT_COLUMNS;
++  readonly sort = signal<LcSort | null>(null);
++  readonly trackBy = (row: Row) => row.id;
++  readonly children = () => [];
++}
++
++describe('Listes plus calmes, livraison A', () => {
++  let fixture: ComponentFixture<unknown>;
++  let el: HTMLElement;
++  let announce: ReturnType<typeof vi.fn>;
++
++  const stable = async () => {
++    await fixture.whenStable();
++    await fixture.whenStable();
++  };
++  /** Quelques rendus, pour une source qui n'a pas répondu (`whenStable` attendrait sans fin). */
++  const ticks = async () => {
++    for (let i = 0; i < 4; i += 1) {
++      fixture.detectChanges();
++      await new Promise((resolve) => setTimeout(resolve));
++    }
++  };
++  async function create<H>(type: new () => H, init: (host: H) => void = () => undefined, narrow = false): Promise<H> {
++    announce = vi.fn().mockResolvedValue(undefined);
++    TestBed.configureTestingModule({
++      providers: [
++        { provide: LiveAnnouncer, useValue: { announce } },
++        { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject<BreakpointState>({ matches: narrow, breakpoints: {} }) } },
++      ],
++    });
++    const created = TestBed.createComponent(type);
++    fixture = created;
++    init(created.componentInstance);
++    el = created.nativeElement as HTMLElement;
++    document.body.append(el);
++    await stable();
++    return created.componentInstance;
++  }
++  afterEach(() => {
++    fixture?.destroy();
++    el?.remove();
++    document.querySelectorAll('.cdk-overlay-container').forEach((node) => node.remove());
++  });
++
++  const text = (node: Element) => node.textContent!.replace(/\s+/g, ' ').trim();
++  const click = async (node: HTMLElement) => {
++    node.click();
++    await stable();
++  };
++  const buttons = (root: ParentNode = el) => [...root.querySelectorAll('button')].filter((b) => root !== el || !b.closest('lc-sheet'));
++  const button = (name: RegExp, root: ParentNode = el) => buttons(root).find((b) => name.test(text(b)));
++  const opener = () => button(/^(Filtres|Trier)( \(\d+\))?$/)!;
++  const clearAll = () => button(/^Tout effacer/);
++  /** Ce que montre le composant hors tableau, légende, textes masqués et feuille : la rangée d'outils. */
++  const outside = () => {
++    const copy = el.cloneNode(true) as HTMLElement;
++    copy.querySelectorAll('lc-sheet, table, caption, .lc-data-table__hidden').forEach((node) => node.remove());
++    return text(copy);
++  };
++  const dialog = () => el.querySelector<HTMLDialogElement>('lc-sheet dialog')!;
++  /** Ouvre la section qui porte `title` dans la feuille. */
++  const section = async (title: string) => {
++    const found = [...dialog().querySelectorAll('section')].find((s) => text(s.querySelector('h3') ?? s).startsWith(title))!;
++    const toggle = found.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
++    if (toggle) await click(toggle);
++    return found;
++  };
++  const firstSection = async () => section(text(dialog().querySelector('section h3')!).split(' ')[0]);
++  const apply = async () => click(button(/^(Afficher|Appliquer)/, dialog())!);
++  /** Choix d'un tri, quelle que soit la forme du contrôle (boutons radio, boutons, liste). */
++  const choose = async (root: Element, label: string) => {
++    const select = root.querySelector('select');
++    if (select) {
++      const option = [...select.options].find((o) => text(o) === label);
++      expect(option, `choix « ${label} »`).toBeTruthy();
++      select.value = option!.value;
++      select.dispatchEvent(new Event('change', { bubbles: true }));
++    } else {
++      const choice = [...root.querySelectorAll<HTMLElement>('label, [role="radio"], [role="option"], button:not([aria-expanded])')].find((n) => text(n) === label);
++      expect(choice, `choix « ${label} »`).toBeTruthy();
++      (choice!.querySelector('input') ?? choice!).click();
++    }
++    await stable();
++  };
++  const chosen = (root: Element): string => {
++    const select = root.querySelector('select');
++    if (select) return text(select.selectedOptions[0]);
++    const input = root.querySelector<HTMLInputElement>('input[type=radio]:checked');
++    const node = input ? (input.closest('label') ?? input.labels![0]) : root.querySelector('[aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]');
++    return node ? text(node) : '';
++  };
++  const ids = () => [...el.querySelectorAll('tbody tr:not(.lc-data-table__state)')].map((tr) => text(tr.querySelector('td')!));
++  const announced = () => announce.mock.calls.map((call) => String(call[0]));
++
++  describe('CA-2 : nom accessible, aria-sort et tri inchangés', () => {
++    it('CA-2 lc-data-table : seul un nom de colonne triable est un bouton ; cycle croissant, décroissant, aucun', async () => {
++      const host = await create(TableHost);
++      const th = () => [...el.querySelectorAll('thead th')][2];
++      const sort = () => th().querySelector<HTMLButtonElement>('button')!;
++      expect(el.querySelectorAll('thead button')).toHaveLength(1);
++      expect(sort().tabIndex).toBe(0);
++      expect(sort().getAttribute('aria-label')).toBe('Reçue le, trier par ordre croissant');
++      expect(el.querySelectorAll('thead th[aria-sort]')).toHaveLength(0);
++      await click(sort());
++      expect(th().getAttribute('aria-sort')).toBe('ascending');
++      expect(sort().getAttribute('aria-label')).toBe('Reçue le, trié par ordre croissant, activer pour l\'ordre décroissant');
++      await click(sort());
++      expect(th().getAttribute('aria-sort')).toBe('descending');
++      expect(ids()[0]).toBe('Demande 9');
++      await click(sort());
++      expect(el.querySelectorAll('thead th[aria-sort]')).toHaveLength(0);
++      expect(host.query().sort).toBeNull();
++    });
++
++    for (const [name, type] of [['lc-table', PlainHost], ['lc-tree-table', TreeHost]] as const) {
++      it(`CA-2 ${name} : le nom de colonne est le nom du bouton, aria-sort sur la seule colonne triée`, async () => {
++        await create(type as new () => object);
++        const sorts = () => [...el.querySelectorAll<HTMLButtonElement>('thead th button')];
++        expect(sorts().map((b) => (b.getAttribute('aria-label') ?? text(b)))).toEqual(['Objet', 'Reçue le']);
++        await click(sorts()[1]);
++        expect([...el.querySelectorAll('thead th')].map((th) => th.getAttribute('aria-sort'))).toEqual([null, 'ascending']);
++        await click(sorts()[0]);
++        expect([...el.querySelectorAll('thead th')].map((th) => th.getAttribute('aria-sort'))).toEqual(['ascending', null]);
++      });
++    }
++  });
++
++  describe('CA-3 : tri dans le panneau', () => {
++    it('CA-3 : plus de liste dans la page ; « Ordre par défaut » et les libellés actuels, en première section', async () => {
++      await create(TableHost, undefined, true);
++      expect(el.querySelector('.lc-data-table__tools select, select')).toBeNull();
++      await click(opener());
++      const first = await firstSection();
++      for (const label of ['Ordre par défaut', 'Reçue le : ordre croissant', 'Reçue le : ordre décroissant']) expect(text(first)).toContain(label);
++    });
++
++    it('CA-3 : sortLabels ; rien avant « Afficher », puis tri appliqué et annoncé ; « Ordre par défaut » l\'annule', async () => {
++      const columns = COLUMNS.map((c) => (c.id === 'date' ? ({ ...c, sortLabels: { asc: 'Plus anciennes', desc: 'Plus récentes' } } as LcDataColumn<Row>) : c));
++      const host = await create(TableHost, (h) => h.columns.set(columns), true);
++      await click(opener());
++      await choose(await firstSection(), 'Plus récentes');
++      expect(host.query().sort).toBeNull();
++      expect(ids()[0]).toBe('Demande 1');
++      announce.mockClear();
++      await apply();
++      expect(host.query().sort).toEqual({ columnId: 'date', direction: 'desc' });
++      expect(ids()[0]).toBe('Demande 9');
++      expect(announced().join(' ')).toMatch(/\S/);
++      await click(opener());
++      await choose(await firstSection(), 'Ordre par défaut');
++      await apply();
++      expect(host.query().sort).toBeNull();
++      expect(ids()[0]).toBe('Demande 1');
++    });
++
++    it('CA-3 : un tri donné par l\'application est coché dans le panneau (§4)', async () => {
++      await create(TableHost, (h) => h.query.set(q({}, { columnId: 'date', direction: 'desc' })), true);
++      await click(opener());
++      expect(chosen(await firstSection())).toBe('Reçue le : ordre décroissant');
++    });
++
++    it('CA-3 : sans colonne filtrable mais triable, le bouton s\'appelle « Trier » et trie', async () => {
++      const host = await create(TableHost, (h) => h.columns.set(COLUMNS.map(({ filter, ...column }) => column)), true);
++      expect(text(opener())).toBe('Trier');
++      expect(button(/^Filtres/)).toBeUndefined();
++      await click(opener());
++      await choose(await firstSection(), 'Reçue le : ordre décroissant');
++      await apply();
++      expect(host.query().sort).toEqual({ columnId: 'date', direction: 'desc' });
++    });
++
++    it('CA-3 : changer le tri ne relance pas le compte ; une seule requête à l\'application', async () => {
++      const local = lcLocalSource(ROWS, COLUMNS);
++      const source = { rows: vi.fn((query: LcTableQuery) => local.rows(query)), distinct: local.distinct };
++      await create(TableHost, (h) => h.source.set(source), true);
++      await click(opener());
++      const opened = source.rows.mock.calls.length;
++      await choose(await firstSection(), 'Reçue le : ordre décroissant');
++      await choose(await firstSection(), 'Reçue le : ordre croissant');
++      expect(source.rows.mock.calls.length).toBe(opened);
++      await apply();
++      expect(source.rows.mock.calls.length).toBe(opened + 1);
++    });
++  });
++
++  describe('CA-4 : compteur, « Tout effacer », annonce, attente', () => {
++    it('CA-4 : ni compteur ni « Tout effacer » sans ligne cachée, même avec un filtre qui garde tout', async () => {
++      await create(TableHost);
++      expect(outside()).not.toMatch(/\d+ (résultats?|sur \d)/);
++      expect(clearAll()).toBeUndefined();
++      const host = fixture.componentInstance as TableHost;
++      host.query.set(q({ state: ['Close', 'Nouvelle'] }));
++      await stable();
++      expect(outside()).not.toMatch(/\d+ (résultats?|sur \d)/);
++    });
++
++    it('CA-4 : « 2 sur 9 » quand des lignes sont cachées, pas de « Tout effacer » pour un seul filtre', async () => {
++      await create(TableHost, (h) => h.query.set(q({ state: ['Close'] })));
++      expect(outside()).toContain('2 sur 9');
++      expect(clearAll()).toBeUndefined();
++    });
++
++    it('CA-4 : « Tout effacer (2) » à partir de deux filtres ; efface, annonce, focus sur « Filtres », compteur retiré', async () => {
++      const host = await create(TableHost, (h) => h.query.set(q({ state: ['Close'], date: { from: '2026-11-02' } })));
++      expect(outside()).toContain('1 sur 9');
++      expect(text(clearAll()!)).toBe('Tout effacer (2)');
++      await click(clearAll()!);
++      expect(host.query().filters).toEqual({});
++      expect(outside()).not.toContain('sur 9');
++      expect(announced().join(' ')).toContain('9 résultats');
++      expect(document.activeElement).toBe(opener());
++    });
++
++    for (const [label, values, count] of [['des lignes cachées', ['Close'], '2 résultats'], ['aucune ligne cachée', ['Close', 'Nouvelle'], '9 résultats']] as const) {
++      it(`CA-4 : le résultat d'un filtre est annoncé, ${label}`, async () => {
++        await create(TableHost);
++        await click(opener());
++        const state = await section('État');
++        for (const value of values) {
++          const option = [...state.querySelectorAll('label')].find((l) => text(l).startsWith(value))!;
++          await click(option.querySelector('input')!);
++        }
++        await apply();
++        expect(announced().join(' ')).toContain(count);
++      });
++    }
++
++    it('CA-4 : compte en attente dit par aria-busy sur « Filtres » (source serveur), puis retiré', async () => {
++      const pending: Subject<LcPage<Row>>[] = [];
++      const source: LcDataSource<Row> = {
++        rows: (): Observable<LcPage<Row>> => {
++          const answer = new Subject<LcPage<Row>>();
++          pending.push(answer);
++          return answer;
++        },
++        distinct: lcLocalSource(ROWS, COLUMNS).distinct,
++      };
++      const answer = (rows: readonly Row[]) => {
++        const last = pending.at(-1)!;
++        last.next({ rows, total: 9 });
++        last.complete();
++      };
++      TestBed.configureTestingModule({ providers: [{ provide: LiveAnnouncer, useValue: { announce: vi.fn().mockResolvedValue(undefined) } }] });
++      const created = TestBed.createComponent(TableHost);
++      fixture = created;
++      created.componentInstance.source.set(source);
++      el = created.nativeElement as HTMLElement;
++      await ticks();
++      answer(ROWS);
++      await stable();
++      expect(opener().getAttribute('aria-busy')).not.toBe('true');
++      created.componentInstance.query.set(q({ state: ['Close'] }));
++      await ticks();
++      expect(opener().getAttribute('aria-busy')).toBe('true');
++      answer(ROWS.slice(0, 2));
++      await stable();
++      expect(opener().getAttribute('aria-busy')).not.toBe('true');
++      expect(outside()).toContain('2 sur 9');
++    });
++
++    it('CA-4 lc-filter-bar : compte fourni, attente sur « Filtres », « 2 sur 9 », aucune requête `rows`', async () => {
++      const host = await create(BarHost);
++      expect(outside()).not.toMatch(/\d+ (résultats?|sur \d)/);
++      host.query.set(q({ state: ['Close'] }));
++      host.count.set(null);
++      await stable();
++      expect(opener().getAttribute('aria-busy')).toBe('true');
++      host.count.set({ shown: 2, total: 9 });
++      await stable();
++      expect(opener().getAttribute('aria-busy')).not.toBe('true');
++      expect(outside()).toContain('2 sur 9');
++      await click(opener());
++      expect(host.source.rows).not.toHaveBeenCalled();
++    });
++  });
++
++  it('CA-1 (§3.1) : l\'en-tête d\'une colonne filtrée le dit au lecteur d\'écran, les autres non', async () => {
++    await create(TableHost, (h) => h.query.set(q({ state: ['Close'] })));
++    const said = [...el.querySelectorAll('thead th')].map((th) => [th, ...th.querySelectorAll('*')]
++      .map((n) => n.getAttribute('aria-label') ?? '').join(' ') + text(th));
++    expect(said[1]).toMatch(/filtr/i);
++    expect(said[0]).not.toMatch(/filtr/i);
++    expect(said[2]).not.toMatch(/filtr/i);
++  });
++});
+diff --git a/packages/angular/data/src/data-table/data-table-model.ts b/packages/angular/data/src/data-table/data-table-model.ts
+index 9eb6f97d..71169e32 100644
+--- a/packages/angular/data/src/data-table/data-table-model.ts
++++ b/packages/angular/data/src/data-table/data-table-model.ts
+@@ -45,6 +45,8 @@ export interface LcDataColumn<T> extends LcColumnBase<T> {
+   readonly show?: 'table' | 'cards';
+   /** Libellé court de la pastille (défaut `header`). */
+   readonly chipLabel?: string;
++  /** Noms des deux sens du tri dans le panneau des cartes (« Plus anciennes », « Plus récentes ») ; absents : « Colonne : ordre croissant ». */
++  readonly sortLabels?: { readonly asc: string; readonly desc: string };
+   readonly filter?: LcColumnFilter<T>;
+ }
+ 
+diff --git a/packages/angular/data/src/data-table/data-table-reglages.acceptance.spec.ts.todo b/packages/angular/data/src/data-table/data-table-reglages.acceptance.spec.ts.todo
+new file mode 100644
+index 00000000..f182253f
+--- /dev/null
++++ b/packages/angular/data/src/data-table/data-table-reglages.acceptance.spec.ts.todo
+@@ -0,0 +1,280 @@
++// Acceptation de docs/specs/2026-12-listes-plus-calmes.md, livraison B : CA-8 (`toolsFrom`) et CA-9 (`emptyIcon`).
++// À renommer en `.spec.ts` avec la livraison B : les entrées n'existent pas avant.
++import { LiveAnnouncer } from '@angular/cdk/a11y';
++import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
++import { Component, signal } from '@angular/core';
++import { ComponentFixture, TestBed } from '@angular/core/testing';
++import { By } from '@angular/platform-browser';
++import { BehaviorSubject, Observable, Subject, throwError } from 'rxjs';
++import { LcEmptyStateComponent } from '@lionelcointot/ui-angular/feedback';
++import { LcCellDirective } from '../table/cell.directive';
++import { LcDataTableComponent } from './data-table.component';
++import { LcDataColumn, LcDataSource, LcPage, LcTableQuery, lcLocalSource } from './data-table-model';
++
++interface Row { id: number; name: string; state: string }
++
++const rows = (n: number): readonly Row[] => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `Demande ${i + 1}`, state: i ? 'Nouvelle' : 'Close' }));
++const COLUMNS: readonly LcDataColumn<Row>[] = [
++  { id: 'name', header: 'Objet', sortable: true, value: (row) => row.name },
++  { id: 'state', header: 'État', value: (row) => row.state, filter: { type: 'multi' } },
++];
++const q = (filters: LcTableQuery['filters'] = {}): LcTableQuery => ({ filters, sort: null });
++
++@Component({
++  imports: [LcDataTableComponent, LcCellDirective],
++  template: `
++    <lc-data-table caption="Demandes" [source]="source()" [columns]="columns()" [trackBy]="trackBy" [(query)]="query"
++      [toolsFrom]="toolsFrom()" [emptyIcon]="emptyIcon()" emptyMessage="Aucune demande pour l'instant">
++      <ng-template lcCell="name" let-row><button type="button" class="row-action">{{ row.name }}</button></ng-template>
++      <button type="button" lcTableEmptyActions class="create">Créer une demande</button>
++    </lc-data-table>
++  `,
++})
++class Host {
++  readonly source = signal<LcDataSource<Row> | readonly Row[]>(rows(3));
++  readonly columns = signal(COLUMNS);
++  readonly query = signal(q());
++  readonly toolsFrom = signal(0);
++  readonly emptyIcon = signal<string | undefined>(undefined);
++  readonly trackBy = (row: Row) => row.id;
++}
++
++describe('Listes plus calmes, livraison B', () => {
++  let fixture: ComponentFixture<Host>;
++  let host: Host;
++  let el: HTMLElement;
++
++  const stable = async () => {
++    await fixture.whenStable();
++    await fixture.whenStable();
++  };
++  const ticks = async () => {
++    for (let i = 0; i < 4; i += 1) {
++      fixture.detectChanges();
++      await new Promise((resolve) => setTimeout(resolve));
++    }
++  };
++  async function setup(init: (h: Host) => void, options: { narrow?: boolean; pending?: boolean } = {}) {
++    TestBed.configureTestingModule({
++      providers: [
++        { provide: LiveAnnouncer, useValue: { announce: vi.fn().mockResolvedValue(undefined) } },
++        { provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject<BreakpointState>({ matches: !!options.narrow, breakpoints: {} }) } },
++      ],
++    });
++    fixture = TestBed.createComponent(Host);
++    host = fixture.componentInstance;
++    init(host);
++    el = fixture.nativeElement as HTMLElement;
++    document.body.append(el);
++    await (options.pending ? ticks() : stable());
++  }
++  afterEach(() => {
++    fixture?.destroy();
++    el?.remove();
++  });
++
++  const set = async (change: () => void) => {
++    change();
++    await stable();
++  };
++  const text = (node: Element) => node.textContent!.replace(/\s+/g, ' ').trim();
++  const tools = () => [...el.querySelectorAll('button')].filter((b) => !b.closest('lc-sheet, table') && /^(Filtres|Trier)( \(\d+\))?$/.test(text(b)));
++  const empty = () => el.querySelector<HTMLElement>('lc-empty-state');
++  /** Source serveur retenue : chaque requête attend `answer` ou `fail`. */
++  function held() {
++    const pending: Subject<LcPage<Row>>[] = [];
++    const source = {
++      rows: vi.fn((): Observable<LcPage<Row>> => {
++        const next = new Subject<LcPage<Row>>();
++        pending.push(next);
++        return next;
++      }),
++      distinct: lcLocalSource(rows(3), COLUMNS).distinct,
++    };
++    const answer = async (list: readonly Row[], total = list.length) => {
++      pending.at(-1)!.next({ rows: list, total });
++      pending.at(-1)!.complete();
++      await stable();
++    };
++    const fail = async () => {
++      pending.at(-1)!.error(new Error('ko'));
++      await stable();
++    };
++    return { source, answer, fail };
++  }
++
++  describe('CA-8 : toolsFrom', () => {
++    for (const narrow of [false, true]) {
++      const where = narrow ? 'cartes' : 'tableau';
++      it(`CA-8 ${where} : sous le seuil aucun outil, « Trier » compris ; au seuil la rangée`, async () => {
++        await setup((h) => h.toolsFrom.set(4), { narrow });
++        expect(tools()).toHaveLength(0);
++        await set(() => host.columns.set(COLUMNS.map(({ filter, ...column }) => column)));
++        expect(tools()).toHaveLength(0);
++        await set(() => host.columns.set(COLUMNS));
++        await set(() => host.source.set(rows(4)));
++        expect(tools()).toHaveLength(1);
++      });
++    }
++
++    it('CA-8 : 0 (défaut) : toujours', async () => {
++      await setup((h) => h.source.set(rows(1)));
++      expect(tools()).toHaveLength(1);
++    });
++
++    it('CA-8 : un filtre de départ montre la rangée sous le seuil, et elle reste une fois retiré', async () => {
++      await setup((h) => {
++        h.toolsFrom.set(10);
++        h.query.set(q({ state: ['Close'] }));
++      });
++      expect(tools()).toHaveLength(1);
++      await set(() => host.query.set(q()));
++      expect(tools()).toHaveLength(1);
++    });
++
++    it('CA-8 : un filtre posé ensuite par l\'application la montre', async () => {
++      await setup((h) => h.toolsFrom.set(10));
++      await set(() => host.query.set(q({ state: ['Close'] })));
++      expect(tools()).toHaveLength(1);
++    });
++
++    it('CA-8 : montrée, elle ne disparaît plus quand le total repasse sous le seuil', async () => {
++      await setup((h) => {
++        h.toolsFrom.set(3);
++        h.source.set(rows(3));
++      });
++      expect(tools()).toHaveLength(1);
++      await set(() => host.source.set(rows(1)));
++      expect(tools()).toHaveLength(1);
++    });
++
++    it('CA-8 serveur : absente avant la réponse, jugée sur `total` et non sur les lignes rendues, une seule requête', async () => {
++      const server = held();
++      await setup((h) => {
++        h.source.set(server.source);
++        h.toolsFrom.set(20);
++      }, { pending: true });
++      expect(tools()).toHaveLength(0);
++      await server.answer(rows(3), 50);
++      expect(tools()).toHaveLength(1);
++      expect(server.source.rows).toHaveBeenCalledTimes(1);
++    });
++
++    it('CA-8 serveur : sous le seuil, rien et une seule requête', async () => {
++      const server = held();
++      await setup((h) => {
++        h.source.set(server.source);
++        h.toolsFrom.set(20);
++      }, { pending: true });
++      await server.answer(rows(3));
++      expect(tools()).toHaveLength(0);
++      expect(server.source.rows).toHaveBeenCalledTimes(1);
++    });
++
++    it('CA-8 : en erreur avant toute réponse, pas de rangée ; en erreur après, elle reste', async () => {
++      await setup((h) => {
++        h.source.set({ rows: () => throwError(() => new Error('ko')), distinct: lcLocalSource(rows(3), COLUMNS).distinct });
++        h.toolsFrom.set(2);
++      });
++      expect(el.querySelector('lc-alert')).not.toBeNull();
++      expect(tools()).toHaveLength(0);
++      await set(() => host.source.set(rows(3)));
++      expect(tools()).toHaveLength(1);
++      await set(() => host.source.set({ rows: () => throwError(() => new Error('ko')), distinct: lcLocalSource(rows(3), COLUMNS).distinct }));
++      expect(el.querySelector('lc-alert')).not.toBeNull();
++      expect(tools()).toHaveLength(1);
++    });
++  });
++
++  describe('CA-9 : emptyIcon', () => {
++    const emptied = (h: Host) => {
++      h.emptyIcon.set('inbox');
++      h.source.set([]);
++    };
++
++    it('CA-9 : sans ligne ni filtre, l\'état vide remplace le tableau, avec icône, message et action ; il garde le nom', async () => {
++      await setup(emptied);
++      expect(fixture.debugElement.query(By.directive(LcEmptyStateComponent)).componentInstance.icon()).toBe('inbox');
++      expect(text(empty()!)).toContain('Aucune demande pour l\'instant');
++      expect(el.querySelector('table, thead')).toBeNull();
++      expect(el.querySelector('.create')).not.toBeNull();
++      const named = [...el.querySelectorAll('[aria-label], [aria-labelledby]')].filter((n) => n === empty() || n.contains(empty()) || empty()!.contains(n));
++      const names = named.map((n) => n.getAttribute('aria-label') ?? n.getAttribute('aria-labelledby')!.split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' '));
++      expect(names.join(' | ')).toContain('Demandes');
++    });
++
++    it('CA-9 : sans `emptyIcon`, le tableau et sa phrase comme avant', async () => {
++      await setup((h) => h.source.set([]));
++      expect(el.querySelector('thead')).not.toBeNull();
++      expect(empty()).toBeNull();
++      expect(text(el.querySelector('tbody')!)).toContain('Aucune demande pour l\'instant');
++    });
++
++    it('CA-9 : avec un filtre, le tableau et « Effacer les filtres », sans l\'action', async () => {
++      await setup((h) => {
++        emptied(h);
++        h.query.set(q({ state: ['Close'] }));
++      });
++      expect(el.querySelector('thead')).not.toBeNull();
++      expect(text(el.querySelector('tbody')!)).toContain('Effacer les filtres');
++      expect(el.querySelector('.create')).toBeNull();
++    });
++
++    it('CA-9 : avec des lignes, ni état vide ni action', async () => {
++      await setup((h) => h.emptyIcon.set('inbox'));
++      expect(empty()).toBeNull();
++      expect(el.querySelector('.create')).toBeNull();
++    });
++
++    it('CA-9 : pendant le chargement le squelette, puis l\'état vide ; une seule requête', async () => {
++      const server = held();
++      await setup((h) => {
++        h.emptyIcon.set('inbox');
++        h.source.set(server.source);
++      }, { pending: true });
++      expect(el.querySelector('lc-skeleton')).not.toBeNull();
++      expect(empty()).toBeNull();
++      await server.answer([]);
++      expect(empty()).not.toBeNull();
++      expect(server.source.rows).toHaveBeenCalledTimes(1);
++    });
++
++    it('CA-9 : en erreur, l\'alerte, pas l\'état vide', async () => {
++      const server = held();
++      await setup((h) => {
++        h.emptyIcon.set('inbox');
++        h.source.set(server.source);
++      }, { pending: true });
++      await server.fail();
++      expect(el.querySelector('lc-alert')).not.toBeNull();
++      expect(empty()).toBeNull();
++    });
++
++    it('CA-9 : focus dans le tableau : il passe à l\'état vide, puis n\'est pas perdu quand une ligne revient (§4)', async () => {
++      await setup((h) => {
++        h.emptyIcon.set('inbox');
++        h.source.set(rows(1));
++      });
++      el.querySelector<HTMLElement>('.row-action')!.focus();
++      await set(() => host.source.set([]));
++      const state = empty()!;
++      expect(document.activeElement).not.toBe(document.body);
++      expect(state.contains(document.activeElement) || document.activeElement!.contains(state)).toBe(true);
++      expect(el.contains(document.activeElement)).toBe(true);
++      await set(() => host.source.set(rows(1)));
++      expect(empty()).toBeNull();
++      expect(document.activeElement).not.toBe(document.body);
++      expect(el.contains(document.activeElement)).toBe(true);
++    });
++
++    it('CA-9 : focus hors du tableau : l\'état vide ne le prend pas', async () => {
++      const outsider = document.createElement('button');
++      document.body.append(outsider);
++      await setup((h) => h.emptyIcon.set('inbox'));
++      outsider.focus();
++      await set(() => host.source.set([]));
++      expect(document.activeElement).toBe(outsider);
++      outsider.remove();
++    });
++  });
++});
+diff --git a/packages/angular/data/src/data-table/data-table.component.css b/packages/angular/data/src/data-table/data-table.component.css
+index 471dd2e4..9a05367d 100644
+--- a/packages/angular/data/src/data-table/data-table.component.css
++++ b/packages/angular/data/src/data-table/data-table.component.css
+@@ -1,6 +1,6 @@
+ /*
+- * lc-data-table : sans encapsulation (le menu vit dans un panneau CDK, le SVG des icônes est inséré par lc-icon),
+- * toutes les classes sont préfixées `lc-data-table__`. Rupture 768 px, celle du kit.
++ * lc-data-table : sans encapsulation (le SVG des icônes est inséré par lc-icon), toutes les classes sont préfixées `lc-data-table__`.
++ * Rupture 768 px, celle du kit.
+  */
+ lc-data-table {
+   display: block;
+@@ -21,72 +21,60 @@ lc-data-table {
+   white-space: nowrap;
+ }
+ 
+-/* ---------- Ordinateur : ligne de résumé ---------- */
+-.lc-data-table__summary {
++/* ---------- Rangée d'outils : « Filtres », pastilles, « Tout effacer », « N sur total » ---------- */
++.lc-data-table__tools {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+-  justify-content: space-between;
+-  gap: var(--lc-sys-space-2) var(--lc-sys-space-4);
+-  padding: var(--lc-sys-space-1) var(--lc-sys-space-2) var(--lc-sys-space-1) var(--lc-sys-space-4);
++  gap: var(--lc-sys-space-tight);
++  padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
+   border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+-  color: var(--lc-sys-color-on-surface-muted);
+-  font-size: var(--lc-sys-font-size-sm);
+-}
+-
+-.lc-data-table__summary p,
+-.lc-data-table__count,
+-.lc-data-table__no-filter {
+-  margin: 0;
+ }
+ 
+-.lc-data-table__summary b,
+-.lc-data-table__count b {
+-  color: var(--lc-sys-color-on-surface);
+-  font-weight: var(--lc-sys-font-weight-semibold);
+-  font-variant-numeric: var(--lc-sys-font-numeric-tabular);
++.lc-data-table__tools > .lc-button {
++  flex: none;
+ }
+ 
+-.lc-data-table--chips-always .lc-data-table__summary {
+-  display: none;
+-}
+-
+-/* ---------- Pastilles et nombre de lignes ---------- */
++/* Sous cette base (en rem : elle grandit avec le texte), les pastilles prennent leur propre rangée. */
+ .lc-data-table__chips {
+-  display: none;
++  display: flex;
++  flex: 1 1 calc(var(--lc-sys-space-16) * 2.5);
+   flex-wrap: wrap;
+   align-items: center;
+-  position: relative;
+   gap: var(--lc-sys-space-tight);
+-  padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
+-  border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+-}
+-
+-.lc-data-table--chips-always .lc-data-table__chips {
+-  display: flex;
++  min-inline-size: 0;
+ }
+ 
+ .lc-data-table__chip-list {
+-  display: contents;
++  /* `relative` : une pastille sortante (hors flux) garde sa place. */
++  position: relative;
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--lc-sys-space-tight);
++  min-inline-size: 0;
++  max-inline-size: 100%;
++  margin: 0;
++  padding: 0;
+   list-style: none;
+ }
+ 
+-.lc-data-table__no-filter {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: var(--lc-sys-space-2);
+-  color: var(--lc-sys-color-on-surface-muted);
+-  font-size: var(--lc-sys-font-size-sm);
+-  --lc-icon-size: var(--lc-sys-icon-size-sm);
+-}
+-
+ .lc-data-table__count {
++  margin: 0;
+   margin-inline-start: auto;
+   color: var(--lc-sys-color-on-surface-muted);
+   font-size: var(--lc-sys-font-size-sm);
+   white-space: nowrap;
+-  /* Squelette : pas de texte, la ligne garde sa hauteur (pas de décalage à l'arrivée des lignes). */
+-  min-block-size: 1lh;
++}
++
++.lc-data-table__count b {
++  color: var(--lc-sys-color-on-surface);
++  font-weight: var(--lc-sys-font-weight-semibold);
++  font-variant-numeric: var(--lc-sys-font-numeric-tabular);
++}
++
++/* Rien sous la rangée : pas de trait en double avec le bord de l'hôte. */
++.lc-data-table--bar .lc-data-table__tools {
++  border-block-end: 0;
+ }
+ 
+ /* En relief, la pastille sort et s'enfonce tout entière, que l'on appuie sur son texte ou sur sa croix : couches d'appui de la feuille globale. */
+@@ -186,68 +174,30 @@ lc-data-table {
+   --lc-icon-size: var(--lc-sys-icon-size-sm);
+ }
+ 
+-/* ---------- Téléphone : outils ---------- */
+-.lc-data-table__tools {
+-  display: none;
+-}
+-
+-/* ---------- Barre de filtres (`lc-filter-bar`) ---------- */
+-.lc-data-table__fields {
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: var(--lc-sys-space-2);
+-  padding: var(--lc-sys-space-default) var(--lc-sys-space-4) var(--lc-sys-space-2);
+-}
+-
+-/* Filtre actif : entonnoir plein et trait primaire (la forme pleine porte l'information, pas la couleur seule). */
+-.lc-data-table__field.lc-data-table__field--on {
+-  /* Creusé en relief, sous son anneau : couches d'appui du bouton. */
+-  --_ring: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-primary);
+-  --_press: var(--lc-sys-relief-chosen-press, 0);
+-
+-  border-color: var(--lc-sys-color-primary);
+-  box-shadow: var(--_ring);
+-}
+-
+-.lc-data-table__field--on lc-icon:first-child svg path {
+-  fill: currentColor;
+-}
+-
+-/* Rien sous la dernière rangée : pas de trait en double avec le bord de l'hôte. */
+-.lc-data-table--bar .lc-data-table__chips {
+-  border-block-end: 0;
+-}
+-
+ .lc-data-table__bar-error {
+   margin: 0 var(--lc-sys-space-4) var(--lc-sys-space-4);
+ }
+ 
+-/* Barre sur téléphone (DESIGN.md n° 28) : les pastilles tiennent sur une rangée qui défile, bord de fin estompé. */
++/* Téléphone (DESIGN.md n° 28) : les pastilles tiennent sur une rangée qui défile, bord de fin estompé seulement s'il reste à voir. */
+ @media (max-width: 767.98px) {
+-  .lc-data-table--bar .lc-data-table__chip-list {
+-    /* `relative` : une pastille sortante (hors flux) garde sa place dans la rangée défilée. */
+-    position: relative;
+-    display: flex;
+-    flex: 0 0 100%;
+-    min-inline-size: 0;
+-    gap: var(--lc-sys-space-tight);
++  .lc-data-table__chip-list {
++    flex: 1 1 100%;
++    flex-wrap: nowrap;
+     overflow-x: auto;
+     overscroll-behavior-x: contain;
+     /* La place autour des pastilles garde entiers l'anneau de focus et la zone de frappe de 44 px ; la marge négative la reprend. */
+     margin: calc(var(--lc-sys-space-2) * -1) calc(var(--lc-sys-space-1) * -1);
+-    padding: var(--lc-sys-space-2) var(--lc-sys-space-8) var(--lc-sys-space-2) var(--lc-sys-space-1);
+-    mask-image: linear-gradient(to right, var(--lc-sys-color-on-surface) calc(100% - var(--lc-sys-space-8)), transparent);
++    padding: var(--lc-sys-space-2) var(--lc-sys-space-1);
+     scroll-padding-inline: var(--lc-sys-space-8);
+   }
+ 
+-  .lc-data-table--bar .lc-data-table__chip {
+-    flex: none;
+-    white-space: nowrap;
++  .lc-data-table__chip-list--more {
++    mask-image: linear-gradient(to right, var(--lc-sys-color-on-surface) calc(100% - var(--lc-sys-space-8)), transparent);
+   }
+ 
+-  .lc-data-table--bar .lc-data-table__count {
+-    flex-basis: auto;
+-    margin-inline-start: auto;
++  .lc-data-table__chip {
++    flex: none;
++    white-space: nowrap;
+   }
+ }
+ 
+@@ -323,9 +273,8 @@ lc-data-table {
+ .lc-data-table__cell--end { text-align: end; }
+ 
+ /*
+- * En-tête en ligne : seul le début du libellé (`__th-head`) peut passer à la ligne ; son dernier mot, l'icône de tri et l'entonnoir
+- * ne se séparent pas et suivent donc la fin de la dernière ligne. Hauteur de ligne = hauteur de l'entonnoir et cellule alignée
+- * en bas : tous les entonnoirs sont sur la même ligne horizontale. Un espacement net (`space-tight`) précède l'entonnoir.
++ * En-tête en ligne : seul le début du libellé (`__th-head`) peut passer à la ligne ; son dernier mot, la flèche de tri et la marque de
++ * filtre ne se séparent pas et suivent donc la fin de la dernière ligne ; cellules alignées en bas.
+  */
+ .lc-data-table__table th {
+   isolation: isolate;
+@@ -347,10 +296,7 @@ lc-data-table {
+   color: var(--lc-sys-color-on-surface);
+ }
+ 
+-/* Devant la zone de clic de l'entonnoir, qui déborde sur la ligne du dessus ; `isolation` de `th` garde cet ordre dans la cellule. */
+ .lc-data-table__th-head--sortable {
+-  position: relative;
+-  z-index: 1;
+   cursor: pointer;
+ }
+ 
+@@ -362,6 +308,10 @@ lc-data-table {
+   }
+ }
+ 
++.lc-data-table__sort:focus-visible {
++  text-decoration: underline;
++}
++
+ .lc-data-table__sort {
+   padding: 0;
+   border: 0;
+@@ -379,81 +329,25 @@ lc-data-table {
+   margin-inline-start: var(--lc-sys-space-1);
+   margin-block-end: calc((var(--lc-sys-space-6) - var(--lc-sys-icon-size-sm)) / 2);
+   vertical-align: bottom;
++  /* Une flèche sur la seule colonne triée (DESIGN.md n° 53) ; sa place reste réservée. */
++  visibility: hidden;
+ }
+ 
+-.lc-data-table__funnel {
+-  position: relative;
+-  display: inline-flex;
+-  margin-inline-start: var(--lc-sys-space-tight);
+-  vertical-align: bottom;
+-  align-items: center;
+-  justify-content: center;
+-  inline-size: var(--lc-sys-space-6);
+-  block-size: var(--lc-sys-space-6);
+-  padding: 0;
+-  border: 0;
+-  border-radius: var(--lc-sys-radius-sm);
+-  background: transparent;
+-  color: var(--lc-sys-color-on-surface-muted);
+-  cursor: pointer;
+-  box-shadow: var(--lc-data-table-funnel-shadow, var(--lc-sys-relief-raised, none));
+-  --lc-icon-size: var(--lc-sys-icon-size-sm);
+-  transition: background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
+-}
+-
+-/* Appui : enfoncé en relief, même quand le thème laisse l'entonnoir à plat au repos. */
+-.lc-data-table__funnel:active {
+-  box-shadow: var(--lc-sys-relief-pressed, none);
+-}
+-
+-/* Zone de clic de 44 px de haut pour une icône de 24 px. Passent devant : la première ligne de données (2 px) et un libellé triable passé à la ligne. */
+-.lc-data-table__funnel::before {
+-  content: '';
+-  position: absolute;
+-  --_hit-size: var(--lc-button-hit-size, 44px); /* zone de frappe : une taille, pas un écart */
+-  inset: calc((var(--_hit-size) - var(--lc-sys-space-6)) / -2) calc(var(--lc-sys-space-1) * -1);
+-}
+-
+-@media (hover: hover) {
+-  .lc-data-table__funnel:hover {
+-    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
+-    color: var(--lc-sys-color-on-surface);
+-  }
+-}
+-
+-.lc-data-table__funnel[aria-expanded='true'] {
+-  background: var(--lc-sys-color-surface-raised);
+-  box-shadow:
+-    inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-border-strong),
+-    var(--lc-sys-relief-pressed, 0 0 transparent);
+-  color: var(--lc-sys-color-on-surface);
+-}
+-
+-/* Actif : enfoncé en relief ; ouvert, la règle précédente (plus spécifique) garde son anneau. */
+-.lc-data-table__funnel--on {
+-  box-shadow: var(--lc-sys-relief-pressed, none);
++.lc-data-table__table th[aria-sort] .lc-data-table__sort lc-icon {
++  visibility: visible;
+ }
+ 
+-/* Filtre actif : entonnoir plein sur fond primaire (la forme pleine porte l'information, pas la couleur seule). */
+-.lc-data-table__funnel--on,
+-.lc-data-table__funnel--on[aria-expanded='true'] {
++/* Colonne filtrée : un point, dit aussi au lecteur d'écran (la pastille porte le détail). */
++.lc-data-table__filtered-mark {
++  display: inline-block;
++  inline-size: var(--lc-sys-space-2);
++  block-size: var(--lc-sys-space-2);
++  margin-inline-start: var(--lc-sys-space-1);
++  border-radius: var(--lc-sys-radius-full);
+   background: var(--lc-sys-color-primary);
+-  color: var(--lc-sys-color-on-primary);
+ }
+ 
+-@media (hover: hover) {
+-  .lc-data-table__funnel--on:hover {
+-    background: color-mix(in srgb, var(--lc-sys-color-on-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-sys-color-primary));
+-    color: var(--lc-sys-color-on-primary);
+-  }
+-}
+-
+-.lc-data-table__funnel--on svg path {
+-  fill: currentColor;
+-}
+-
+-.lc-data-table__sort:focus-visible,
+-.lc-data-table__funnel:focus-visible {
++.lc-data-table__sort:focus-visible {
+   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+   outline-offset: var(--lc-sys-focus-ring-offset);
+ }
+@@ -494,46 +388,21 @@ lc-data-table {
+   }
+ }
+ 
+-/* ---------- Téléphone : cartes, outils, pastilles ---------- */
++/* ---------- Téléphone : cartes ---------- */
+ @media (max-width: 767.98px) {
+-  /*
+-   * Cadre autour des cartes, barre de filtres comprise : un thème peut l'effacer (`data-table.card-frame-*`), les marges intérieures restent.
+-   * Le CSS du thème pose alors `card-frame-overflow` (calculé, pas un jeton) : sans cadre, le rognage couperait l'ombre des cartes.
+-   */
++  /* En cartes, pas de cadre autour : chaque carte en a la surface, au bord du conteneur ; sans rognage, anneaux et ombres restent entiers. */
+   lc-data-table {
+-    overflow: var(--lc-data-table-card-frame-overflow, clip);
+-    border-color: var(--lc-data-table-card-frame-line-color, var(--lc-table-line-color, var(--lc-sys-color-border)));
+-    box-shadow: var(--lc-data-table-card-frame-shadow, var(--lc-table-shadow, none));
+-    background: var(--lc-data-table-card-frame-background, var(--lc-table-background, var(--lc-sys-material-content-fill, var(--lc-sys-color-surface-raised))));
+-  }
+-
+-  .lc-data-table__summary {
+-    display: none;
+-  }
+-
+-  .lc-data-table__chips {
+-    display: flex;
+-  }
+-
+-  .lc-data-table__count {
+-    flex-basis: 100%;
+-    margin-inline-start: 0;
++    overflow: visible;
++    border: 0;
++    border-radius: 0;
++    box-shadow: none;
++    background: transparent;
+   }
+ 
++  /* Outils alignés sur les cartes, détachées ou non. */
+   .lc-data-table__tools {
+-    display: flex;
+-    flex-wrap: wrap;
+-    gap: var(--lc-sys-space-2);
+-    padding: var(--lc-sys-space-default) var(--lc-sys-space-default) 0;
+-  }
+-
+-  .lc-data-table__tools .lc-button {
+-    flex: none;
+-  }
+-
+-  .lc-data-table__sort-select {
+-    flex: 1 1 calc(var(--lc-sys-space-16) * 3);
+-    min-inline-size: 0;
++    padding: var(--lc-sys-space-2) var(--lc-data-table-card-gap, 0) 0;
++    border-block-end: 0;
+   }
+ 
+   .lc-data-table__scroll {
+@@ -562,17 +431,29 @@ lc-data-table {
+ 
+   .lc-data-table__table tbody tr {
+     padding: var(--lc-sys-space-default);
+-    border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+   }
+ 
+-  /* Cartes détachées (jetons `data-table.card-*`, sans effet par défaut). Le retrait vaut l'écart : dans un cadre, le rognage de l'hôte laisse la place de l'ombre. */
++  /* Par défaut, la carte prend la surface du tableau ; un thème la détache (`data-table.card-*`), son écart latéral garde alors la place de ses ombres. */
+   .lc-data-table__table tbody tr:not(.lc-data-table__state) {
+-    margin-block-start: var(--lc-data-table-card-gap, 0);
++    margin-block-start: var(--lc-data-table-card-gap, var(--lc-sys-space-default));
+     margin-inline: var(--lc-data-table-card-gap, 0);
+-    border-block-start-color: var(--lc-data-table-card-line-color, var(--lc-sys-color-border));
+-    border-radius: var(--lc-data-table-card-radius, 0);
+-    background-color: var(--lc-data-table-card-background, transparent);
+-    box-shadow: var(--lc-data-table-card-shadow, none);
++    border: var(--lc-sys-border-width-thin) solid var(--lc-data-table-card-line-color, var(--lc-table-line-color, var(--lc-sys-color-border)));
++    border-radius: var(--lc-data-table-card-radius, var(--lc-table-radius, var(--lc-sys-radius-md)));
++    background-color: var(--lc-data-table-card-background, var(--lc-table-background, var(--lc-sys-material-content-fill-solid, var(--lc-sys-color-surface-raised))));
++    box-shadow: var(--lc-data-table-card-shadow, var(--lc-table-shadow, none));
++  }
++
++  /* Survol et appui teintent la carte entière, coins compris (les cellules restent transparentes). */
++  @media (hover: hover) {
++    .lc-data-table__table tbody tr:not(.lc-data-table__state):hover {
++      --_tint: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
++      background-image: linear-gradient(var(--_tint), var(--_tint));
++    }
++  }
++
++  .lc-data-table__table tbody tr:not(.lc-data-table__state):active {
++    --_tint: color-mix(in srgb, var(--lc-sys-color-primary) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
++    background-image: var(--lc-sys-relief-pressed-tint, linear-gradient(var(--_tint), var(--_tint)));
+   }
+ 
+   .lc-data-table__table tbody tr:not(.lc-data-table__state):last-child {
+@@ -580,8 +461,7 @@ lc-data-table {
+   }
+ 
+   .lc-data-table__table tbody tr:not(.lc-data-table__state):has(a:active, button:active) {
+-    box-shadow: var(--lc-sys-relief-pressed, var(--lc-data-table-card-shadow, none));
+-    background-image: var(--lc-sys-relief-pressed-tint, none);
++    box-shadow: var(--lc-sys-relief-pressed, var(--lc-data-table-card-shadow, var(--lc-table-shadow, none)));
+   }
+ 
+   .lc-data-table__table td,
+@@ -634,52 +514,6 @@ lc-data-table {
+   }
+ }
+ 
+-/* ---------- Menu (ordinateur) ---------- */
+-.lc-data-table__menu {
+-  display: flex;
+-  flex-direction: column;
+-  inline-size: min(calc(var(--lc-sys-space-16) * 5), calc(100vw - var(--lc-sys-space-8)));
+-  margin-block: var(--lc-sys-space-1);
+-  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
+-  border-radius: var(--lc-sys-radius-lg);
+-  background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised));
+-  box-shadow: var(--lc-sys-shadow-3);
+-  color: var(--lc-sys-color-on-surface);
+-  font-family: var(--lc-sys-font-family-base);
+-}
+-
+-.lc-data-table__menu:focus {
+-  outline: none;
+-}
+-
+-.lc-data-table__menu-head {
+-  padding: var(--lc-sys-space-default) var(--lc-sys-space-default) var(--lc-sys-space-tight);
+-}
+-
+-.lc-data-table__menu-title {
+-  margin: 0;
+-  font-size: var(--lc-sys-font-size-md);
+-  font-weight: var(--lc-sys-font-weight-semibold);
+-}
+-
+-.lc-data-table__menu-head p {
+-  margin: var(--lc-sys-space-1) 0 0;
+-  color: var(--lc-sys-color-on-surface-muted);
+-  font-size: var(--lc-sys-font-size-xs);
+-}
+-
+-.lc-data-table__menu-body {
+-  padding: var(--lc-sys-space-1) var(--lc-sys-space-4) var(--lc-sys-space-4);
+-}
+-
+-.lc-data-table__menu-foot {
+-  display: flex;
+-  justify-content: flex-end;
+-  gap: var(--lc-sys-space-2);
+-  padding: var(--lc-sys-space-default);
+-  border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+-}
+-
+ /* Cascade des lignes (`lcReveal`) : courbe `out` (power3.out du site), à l'ouverture comme après un changement de filtre ; après un filtre, départ après `table.refill-delay` (invisibles pendant leur délai). */
+ .lc-data-table__table tr.lc-reveal {
+   --lc-layer: var(--lc-layer-rows);
+@@ -689,7 +523,7 @@ lc-data-table {
+   --lc-reveal-offset: var(--lc-table-refill-delay);
+ }
+ 
+-/* ---------- Panneau des filtres (téléphone) : contenu de `lc-sheet` ---------- */
++/* ---------- Panneau des filtres : contenu de `lc-sheet` ---------- */
+ .lc-data-table__panel-body {
+   padding: 0 var(--lc-sys-space-4);
+   --lc-column-filter-list-max-height: none;
+@@ -709,6 +543,24 @@ lc-data-table {
+   font-size: inherit;
+ }
+ 
++.lc-data-table__sort-choices {
++  display: flex;
++  flex-direction: column;
++  min-inline-size: 0;
++  margin: 0;
++  padding-inline: 0;
++  padding-block-start: 0;
++  border: 0;
++}
++
++.lc-data-table__sort-choice {
++  display: flex;
++  align-items: center;
++  gap: var(--lc-sys-space-tight);
++  min-block-size: var(--lc-sys-control-height-md);
++  cursor: pointer;
++}
++
+ .lc-data-table__section-toggle {
+   display: flex;
+   align-items: center;
+@@ -803,7 +655,6 @@ lc-data-table {
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  .lc-data-table__funnel,
+   .lc-data-table__section-body,
+   .lc-data-table__section-body--open,
+   .lc-data-table__section-content,
+@@ -815,17 +666,13 @@ lc-data-table {
+ 
+ @media (forced-colors: active) {
+   lc-data-table,
+-  .lc-data-table__menu,
+-  .lc-data-table__table td {
++  .lc-data-table__table td,
++  .lc-data-table__table tbody tr {
+     border-color: CanvasText;
+   }
+ 
+-  .lc-data-table__funnel--on {
+-    outline: 1px solid CanvasText;
+-  }
+-
+-  /* L'anneau de l'entonnoir ouvert est une ombre, retirée en couleurs forcées. */
+-  .lc-data-table__funnel[aria-expanded='true']:not(:focus-visible) {
+-    outline: var(--lc-sys-border-width-thick) solid Highlight;
++  /* Le fond est remplacé en couleurs forcées : la marque de filtre reste dessinée. */
++  .lc-data-table__filtered-mark {
++    background: CanvasText;
+   }
+ }
+diff --git a/packages/angular/data/src/data-table/data-table.component.html b/packages/angular/data/src/data-table/data-table.component.html
+index 361a47e5..4ba064fb 100644
+--- a/packages/angular/data/src/data-table/data-table.component.html
++++ b/packages/angular/data/src/data-table/data-table.component.html
+@@ -1,79 +1,45 @@
+-<!-- Téléphone : bouton du panneau et tri -->
+-@if (filterColumns().length || (sortableColumns().length && !bar)) {
++<!-- Une rangée d'outils : « Filtres » (ou « Trier »), pastilles, « Tout effacer », « N sur total » -->
++@if (filterColumns().length || cardSort() || chipViews().length || hiddenRows()) {
+   <div class="lc-data-table__tools">
+     @if (filterColumns().length) {
+       <button lcButton type="button" fillMode="outline" themeColor="neutral" aria-haspopup="dialog" [id]="uid + '-filters'"
++        [class.lc-reloading__value]="recounting()" [attr.aria-busy]="recounting() || null"
+         [attr.aria-label]="text.filtersButtonLabel(activeColumns().length)" (click)="openPanel()">
+         <lc-icon name="funnel" />{{ text.filters(activeColumns().length) }}
+       </button>
++    } @else if (cardSort()) {
++      <button lcButton type="button" fillMode="outline" themeColor="neutral" aria-haspopup="dialog" [id]="uid + '-filters'" (click)="openPanel()">
++        <lc-icon name="arrow-up-down" />{{ text.sort }}
++      </button>
+     }
+-    @if (sortableColumns().length && !bar) {
+-      <label class="lc-data-table__hidden" [for]="uid + '-sort'">{{ text.sort }}</label>
+-      <select class="lc-select lc-data-table__sort-select" [id]="uid + '-sort'" (change)="onSortSelect($any($event.target).value)">
+-        <option value="" [selected]="sortValue() === ''">{{ text.defaultOrder }}</option>
+-        @for (column of sortableColumns(); track column.id) {
+-          <option [value]="column.id + ':asc'" [selected]="sortValue() === column.id + ':asc'">{{ text.sortOption(column.header, 'asc') }}</option>
+-          <option [value]="column.id + ':desc'" [selected]="sortValue() === column.id + ':desc'">{{ text.sortOption(column.header, 'desc') }}</option>
++    @if (chipViews().length) {
++      <div class="lc-data-table__chips" role="region" [attr.aria-label]="text.activeFilters">
++        <ul #chipList class="lc-data-table__chip-list" [class.lc-data-table__chip-list--more]="chipsMore()" (scroll)="checkChips()">
++          @for (chip of chipViews(); track chip.key) {
++            <li class="lc-data-table__chip" (animate.leave)="fadeOutChip($event)">
++              <button type="button" class="lc-data-table__chip-edit" aria-haspopup="dialog" [id]="uid + '-chip-' + chip.key"
++                [attr.aria-label]="text.editFilter(chip.column.header, chip.summary)" (click)="openPanel(chip.key)">
++                <span class="lc-data-table__chip-key">{{ chip.label }} :</span><span class="lc-data-table__chip-value">{{ chip.shortSummary }}</span>
++              </button>
++              <button type="button" class="lc-data-table__chip-remove" [attr.aria-label]="text.removeFilter(chip.column.header)" (click)="removeChip(chip.key)">
++                <lc-icon name="x" />
++              </button>
++            </li>
++          }
++        </ul>
++        @if (chipViews().length > 1) {
++          <button lcButton type="button" fillMode="flat" themeColor="neutral" size="small" (click)="clearAll()">
++            <lc-icon name="funnel-x" />{{ text.clearActive(chipViews().length) }}
++          </button>
+         }
+-      </select>
++      </div>
+     }
+-  </div>
+-}
+-
+-<!-- `lc-filter-bar` sur ordinateur : un bouton par filtre, qui ouvre le menu de l'entonnoir (mêmes identifiants, même focus) -->
+-@if (bar && !narrow() && filterColumns().length) {
+-  <div class="lc-data-table__fields" role="group" [attr.aria-label]="text.filters(0)">
+-    @for (header of headers(); track header.column.id) {
+-      @if (header.column.filter) {
+-        <button lcButton type="button" fillMode="outline" themeColor="neutral" size="small" class="lc-data-table__field"
+-          [class.lc-data-table__field--on]="header.active" [id]="uid + '-funnel-' + header.column.id" aria-haspopup="dialog"
+-          [attr.aria-expanded]="menuColumn()?.id === header.column.id" [attr.aria-controls]="menuColumn()?.id === header.column.id ? uid + '-menu' : null"
+-          [attr.aria-label]="header.fieldLabel" (click)="toggleMenu(header.column, $any($event.currentTarget))">
+-          <lc-icon name="funnel" />{{ header.column.header }}<lc-icon name="chevron-down" />
+-        </button>
+-      }
++    @if (hiddenRows()) {
++      <p class="lc-data-table__count" [class.lc-reloading__value]="recounting()"><b>{{ count() }}</b> {{ text.ofTotal(total()) }}</p>
+     }
+   </div>
+ }
+ 
+-<!-- Ordinateur : ligne de résumé, seulement si un filtre est actif -->
+-@if (activeColumns().length) {
+-  <div class="lc-data-table__summary">
+-    <p><b>{{ count() }}</b> {{ text.rowNoun(count()) }} {{ text.ofTotal(total()) }}</p>
+-    <button lcButton type="button" fillMode="flat" themeColor="neutral" size="small" (click)="clearAll()">
+-      <lc-icon name="funnel-x" />{{ text.clearFilters }}
+-    </button>
+-  </div>
+-}
+-
+-<!-- Pastilles (téléphone avec chips='auto', partout avec 'always') et nombre de lignes -->
+-<!-- La barre sans pastille ne contient que le compte : pas de région « Filtres actifs ». -->
+-<div class="lc-data-table__chips" [attr.role]="bar && !chipViews().length ? null : 'region'" [attr.aria-label]="bar && !chipViews().length ? null : text.activeFilters">
+-  @if (chips() !== 'never') {
+-    @if (chipViews().length) {
+-      <ul class="lc-data-table__chip-list">
+-        @for (chip of chipViews(); track chip.key) {
+-          <li class="lc-data-table__chip" (animate.leave)="fadeOutChip($event)">
+-            <button type="button" class="lc-data-table__chip-edit" [id]="uid + '-chip-' + chip.key"
+-              [attr.aria-label]="text.editFilter(chip.column.header, chip.summary)" (click)="editChip(chip.column)">
+-              <span class="lc-data-table__chip-key">{{ chip.label }} :</span><span class="lc-data-table__chip-value">{{ chip.shortSummary }}</span>
+-            </button>
+-            <button type="button" class="lc-data-table__chip-remove" [attr.aria-label]="text.removeFilter(chip.column.header)" (click)="removeChip(chip.key)">
+-              <lc-icon name="x" />
+-            </button>
+-          </li>
+-        }
+-      </ul>
+-      <button lcButton type="button" fillMode="flat" themeColor="neutral" size="small" (click)="clearAll()">
+-        <lc-icon name="funnel-x" />{{ text.clearAll }}
+-      </button>
+-    } @else if (!bar || (narrow() && filterColumns().length)) {
+-      <p class="lc-data-table__no-filter"><lc-icon name="funnel" /><span>{{ text.noFilter }}</span></p>
+-    }
+-  }
+-  <p class="lc-data-table__count" [class.lc-reloading__value]="recounting()" [attr.aria-busy]="recounting() || null">@if (loaded()) {<b>{{ count() }}</b> {{ text.rowNoun(count()) }}@if (activeColumns().length) { {{ text.ofTotal(total()) }}}}</p>
+-</div>
+-
+ @if (!bar) {
+   <div class="lc-data-table__scroll">
+     <table lcTruncateGroup class="lc-data-table__table" [style.--lc-data-table-min-width]="minWidth()" [attr.aria-busy]="result.isLoading() || null">
+@@ -96,13 +62,8 @@
+               } @else {
+                 <span class="lc-data-table__th-head">{{ header.labelHead }}</span>{{ header.labelTail }}
+               }
+-              @if (header.column.filter && !narrow()) {
+-                  <button type="button" class="lc-data-table__funnel" [class.lc-data-table__funnel--on]="header.active" [id]="uid + '-funnel-' + header.column.id"
+-                    aria-haspopup="dialog" [attr.aria-expanded]="menuColumn()?.id === header.column.id"
+-                    [attr.aria-controls]="menuColumn()?.id === header.column.id ? uid + '-menu' : null"
+-                    [attr.aria-label]="header.funnelLabel" [lcTooltip]="header.funnelTip" (click)="toggleMenu(header.column, $any($event.currentTarget))">
+-                    <lc-icon name="funnel" />
+-                  </button>
++              @if (header.active) {
++                <span class="lc-data-table__filtered-mark" aria-hidden="true"></span><span class="lc-data-table__hidden">, {{ text.columnFiltered }}</span>
+               }
+             </th>
+           }
+@@ -179,34 +140,38 @@
+   }
+ </ng-template>
+ 
+-<!-- Menu de filtre (ordinateur) : boîte de dialogue non modale ancrée sous l'entonnoir -->
+-<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="menuOrigin()" [cdkConnectedOverlayOpen]="!!menuColumn()"
+-  [cdkConnectedOverlayPositions]="menuPositions" [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayDisableClose]="true" cdkConnectedOverlayPanelClass="lc-data-table__overlay"
+-  (overlayOutsideClick)="onMenuOutsideClick($event)" (overlayKeydown)="onMenuKeydown($event)" (detach)="menuColumn.set(null)">
+-  @if (menuColumn(); as column) {
+-    <div class="lc-data-table__menu" data-lc-material="layer" role="dialog" aria-modal="false" tabindex="-1" cdkTrapFocus [id]="uid + '-menu'"
+-      [attr.aria-labelledby]="uid + '-menu-title'" [attr.aria-busy]="menuFilter.loading() || null">
+-      <div class="lc-data-table__menu-head">
+-        <h2 class="lc-data-table__menu-title" [id]="uid + '-menu-title'">{{ text.menuTitle(column.header) }}</h2>
+-        @if (column.filter?.type === 'multi') {
+-          <p>{{ text.multiHint }}</p>
+-        }
+-      </div>
+-      <lc-column-filter #menuFilter class="lc-data-table__menu-body" [column]="column" [source]="dataSource()" [context]="query()"
+-        [applied]="activeColumns().includes(column)" [idPrefix]="uid + '-menu'" [(value)]="menuDraft"
+-        (submitted)="applyMenu()" (valuesLoaded)="rememberLabels(column.id, $event)" />
+-      <div class="lc-data-table__menu-foot">
+-        <button lcButton type="button" fillMode="outline" themeColor="neutral" [disabled]="!menuCanClear()" (click)="clearMenu()">{{ text.clear }}</button>
+-        <button lcButton type="button" [disabled]="!menuFilter.canApply()" (click)="applyMenu()">{{ text.apply }}</button>
+-      </div>
+-    </div>
+-  }
+-</ng-template>
+-
+-<!-- Panneau des filtres (téléphone) : feuille modale du bas, rien n'est appliqué avant « Afficher » ; le contenu reste monté jusqu'à `closed` (fin de la sortie) -->
+-<lc-sheet [(open)]="panelVisible" [title]="text.filters(0)" [closeText]="labels.cancel" (closed)="onPanelClosed()">
++<!-- Panneau des filtres : `lc-sheet` (feuille au téléphone, carte centrée au-delà), rien n'est appliqué avant « Afficher » ; le contenu reste monté jusqu'à `closed` (fin de la sortie) -->
++<lc-sheet [(open)]="panelVisible" [title]="filterColumns().length ? text.filters(0) : text.sort" [closeText]="labels.cancel" (closed)="onPanelClosed()"
++  (focusin)="onPanelFocus($event)">
+   @if (panelOpen()) {
+     <div class="lc-data-table__panel-body">
++      @if (panelSortable()) {
++        <section class="lc-data-table__section">
++          <h3 class="lc-data-table__section-title">
++            <button type="button" class="lc-data-table__section-toggle" [attr.aria-expanded]="panelSection() === sortSection"
++              [attr.aria-controls]="uid + '-section-' + sortSection" (click)="toggleSection(sortSection)">
++              <span>{{ text.sort }}
++                <span class="lc-data-table__section-summary" [class.lc-data-table__section-summary--on]="panelSortKey()">{{ panelSortLabel() }}</span>
++              </span>
++              <lc-icon data-lc-turn name="chevron-down" />
++            </button>
++          </h3>
++          <div class="lc-data-table__section-body" [class.lc-data-table__section-body--open]="panelSection() === sortSection"
++            [id]="uid + '-section-' + sortSection" [attr.inert]="panelSection() === sortSection ? null : ''">
++            <div class="lc-data-table__section-clip">
++              <fieldset class="lc-data-table__section-content lc-data-table__sort-choices">
++                <legend class="lc-data-table__hidden">{{ text.sort }}</legend>
++                @for (option of sortOptions(); track option.key) {
++                  <label class="lc-data-table__sort-choice">
++                    <input type="radio" class="lc-radio" [name]="uid + '-sort'" [checked]="panelSortKey() === option.key" (change)="panelSort.set(option.sort)" />
++                    <span>{{ option.label }}</span>
++                  </label>
++                }
++              </fieldset>
++            </div>
++          </div>
++        </section>
++      }
+       @for (section of panelSections(); track section.column.id) {
+         <section class="lc-data-table__section">
+           <h3 class="lc-data-table__section-title">
+@@ -223,8 +188,8 @@
+             <div class="lc-data-table__section-clip">
+               <div class="lc-data-table__section-content">
+                 @if (section.rendered) {
+-                  <lc-column-filter lcNativeDatePicker [column]="section.column" [source]="dataSource()" [context]="panelQuery()" [autofocus]="false"
+-                    [applied]="activeColumns().includes(section.column)" [idPrefix]="uid + '-panel-' + section.column.id"
++                  <lc-column-filter [column]="section.column" [source]="dataSource()" [context]="panelQuery()" [autofocus]="panelFocus() === section.column.id"
++                    (submitted)="applyPanel()" [applied]="activeColumns().includes(section.column)" [idPrefix]="uid + '-panel-' + section.column.id"
+                     [value]="panelDraft()[section.column.id]" (valueChange)="setDraft(section.column.id, $event)"
+                     (valuesLoaded)="rememberLabels(section.column.id, $event)" />
+                 }
+@@ -239,7 +204,9 @@
+   <!-- `ngProjectAs` : la projection ciblée ne traverse pas un `@if` ; les boutons n'existent que feuille montée. -->
+   <ng-container ngProjectAs="[lcSheetFooter]">
+     @if (panelOpen()) {
+-      <button lcButton type="button" fillMode="outline" themeColor="neutral" [disabled]="!panelHasDraft()" (click)="clearPanel()">{{ text.clearAll }}</button>
++      @if (filterColumns().length) {
++        <button lcButton type="button" fillMode="outline" themeColor="neutral" [disabled]="!panelHasDraft()" (click)="clearPanel()">{{ text.clearAll }}</button>
++      }
+       <button lcButton type="button" class="lc-data-table__panel-apply" [disabled]="panelCount() === 0" (click)="applyPanel()">
+         {{ panelCount() === null ? text.apply : text.showRows(panelCount() ?? 0) }}
+       </button>
+diff --git a/packages/angular/data/src/data-table/data-table.component.ts b/packages/angular/data/src/data-table/data-table.component.ts
+index 5b0db2b1..f856aba1 100644
+--- a/packages/angular/data/src/data-table/data-table.component.ts
++++ b/packages/angular/data/src/data-table/data-table.component.ts
+@@ -1,23 +1,22 @@
+-import { CdkTrapFocus, LiveAnnouncer } from '@angular/cdk/a11y';
++import { LiveAnnouncer } from '@angular/cdk/a11y';
+ import { BreakpointObserver } from '@angular/cdk/layout';
+-import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
+ import { NgTemplateOutlet } from '@angular/common';
+ import {
+-  AnimationCallbackEvent, ChangeDetectionStrategy, Component, ElementRef, Injector, ViewEncapsulation, afterNextRender, booleanAttribute, computed, contentChildren,
+-  effect, inject, input, linkedSignal, model, signal, untracked, viewChild,
++  AnimationCallbackEvent, ChangeDetectionStrategy, Component, ElementRef, Injector, ViewEncapsulation, afterNextRender, afterRenderEffect, booleanAttribute, computed,
++  contentChildren, effect, inject, input, linkedSignal, model, signal, untracked, viewChild, viewChildren,
+ } from '@angular/core';
+ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+ import { map } from 'rxjs';
+ import {
+-  LC_LABELS, LC_LOCALE, LC_OVERLAY_CLOSING_CLASS, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcTruncateGroupDirective, isoToLocalDate,
+-  lcAnimate, lcDetachAnimated, lcFlipPlay, lcFlipRead, lcPrefersReducedMotion, lcUniqueId,
++  LC_LABELS, LC_LOCALE, LcButtonComponent, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, LcSkeletonComponent, LcTruncateGroupDirective, isoToLocalDate,
++  lcAnimate, lcFlipPlay, lcFlipRead, lcPrefersReducedMotion, lcUniqueId,
+ } from '@lionelcointot/ui-angular';
+ import { LcAlertComponent, LcEmptyStateComponent } from '@lionelcointot/ui-angular/feedback';
+-import { LcSheetComponent, LcTooltipDirective } from '@lionelcointot/ui-angular/overlay';
++import { LcSheetComponent } from '@lionelcointot/ui-angular/overlay';
+ import { LcCellDirective } from '../table/cell.directive';
+ import { LC_TABLE_MAX_ROWS, LcSort, columnAlign, nextSort } from '../table/table-model';
+ import { ariaSort, cellText, sortIcon } from '../table/table-shared';
+-import { LcColumnFilterComponent, LcNativeDatePickerDirective } from './column-filter.component';
++import { LcColumnFilterComponent } from './column-filter.component';
+ import {
+   LC_EMPTY_QUERY, LcDataColumn, LcDataSource, LcDateRange, LcDistinctValue, LcFilterCount, LcFilterValue, LcPage, LcTableQuery,
+   cleanFilterValue, isDateRangeInverted, isFilterActive, lcLocalSource, withFilter,
+@@ -30,16 +29,10 @@ const REVEAL_ROWS = 8;
+ /** Sous cette largeur (768 px), le tableau passe en cartes : mêmes ruptures que le CSS. */
+ const NARROW = '(max-width: 767.98px)';
+ 
+-/** Menu : sous l'entonnoir, calé à droite puis à gauche ; au-dessus s'il manque de place. */
+-const MENU_POSITIONS: ConnectedPosition[] = [
+-  { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+-  { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+-  { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', panelClass: 'lc-overlay--above' },
+-  { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', panelClass: 'lc-overlay--above' },
+-];
++/** Section du tri dans le panneau, à côté des identifiants de colonne. */
++const SORT_SECTION = '__sort';
+ 
+-/** Barre de filtres : les boutons sont alignés à gauche, le menu aussi. */
+-const BAR_MENU_POSITIONS: ConnectedPosition[] = [MENU_POSITIONS[1], MENU_POSITIONS[0], MENU_POSITIONS[3], MENU_POSITIONS[2]];
++const sortKey = (sort: LcSort | null): string => (sort ? `${sort.columnId}:${sort.direction}` : '');
+ 
+ interface HeaderView<T> {
+   readonly column: LcDataColumn<T>;
+@@ -50,10 +43,6 @@ interface HeaderView<T> {
+   readonly sortState: 'none' | 'asc' | 'desc';
+   readonly ariaSort: 'ascending' | 'descending' | null;
+   readonly sortIcon: string;
+-  readonly funnelLabel: string;
+-  readonly funnelTip: string;
+-  /** Nom du bouton de `lc-filter-bar` (pas de « colonne »). */
+-  readonly fieldLabel: string;
+ }
+ 
+ interface ChipView<T> {
+@@ -67,8 +56,8 @@ interface ChipView<T> {
+ /**
+  * Tableau de données filtrable par colonne. L'application déclare ses colonnes (`filter` : `multi`, `dateRange`, `text`, `single`),
+  * fournit une source (tableau local, ou `rows` et `distinct` côté serveur) et reçoit la requête par `[(query)]`.
+- * Ordinateur : entonnoir dans l'en-tête et menu ancré ; ligne « N sur total » si un filtre est actif.
+- * Sous 768 px : cartes, bouton « Filtres (N) », panneau plein écran, pastilles (`chips`).
++ * Une rangée d'outils : « Filtres (N) » (qui ouvre le panneau, `lc-sheet`), les pastilles des filtres actifs, « Tout effacer » à partir de deux
++ * filtres, « N sur total » quand des lignes sont cachées. Sous 768 px : cartes, et le tri se choisit dans le même panneau (« Trier » sans filtre).
+  * Cellules personnalisées par `<ng-template lcCell="cle" let-row>` (`let-column` y reçoit la `LcDataColumn`). Limité à 2 000 lignes affichées (ADR-0004).
+  * Une cellule texte tient sur une ligne, coupée par « … » (classe `lc-truncate` ; le `lcTruncateGroup` du tableau la fait défiler au survol ou au focus, une fois à l'apparition sans survol) ; `wrap: true` sur la colonne la laisse passer à la ligne.
+  * Un modèle `lcCell` n'est pas coupé par le tableau : l'application pose la classe `lc-truncate` sur son texte (sans directive : une directive par cellule ralentit un grand tableau). Les en-têtes passent à la ligne. Une colonne sans `width` ni `minWidth` compte pour
+@@ -77,20 +66,17 @@ interface ChipView<T> {
+ @Component({
+   selector: 'lc-data-table',
+   imports: [
+-    NgTemplateOutlet, CdkConnectedOverlay, CdkTrapFocus, LcIconComponent, LcButtonComponent, LcSkeletonComponent, LcAlertComponent,
+-    LcEmptyStateComponent, LcSheetComponent, LcTooltipDirective, LcColumnFilterComponent,
+-    LcNativeDatePickerDirective, LcRevealDirective, LcFlipDirective, LcTruncateGroupDirective,
++    NgTemplateOutlet, LcIconComponent, LcButtonComponent, LcSkeletonComponent, LcAlertComponent,
++    LcEmptyStateComponent, LcSheetComponent, LcColumnFilterComponent, LcRevealDirective, LcFlipDirective, LcTruncateGroupDirective,
+   ],
+   templateUrl: './data-table.component.html',
+   styleUrl: './data-table.component.css',
+-  // Le menu (panneau CDK) et le SVG des icônes sont hors de la vue encapsulée : classes préfixées `lc-data-table__`.
++  // Le SVG des icônes est inséré hors de la vue encapsulée : classes préfixées `lc-data-table__`.
+   encapsulation: ViewEncapsulation.None,
+   changeDetection: ChangeDetectionStrategy.OnPush,
+   host: {
+     class: 'lc-data-table',
+     'data-lc-material': 'content',
+-    '[class.lc-data-table--chips-always]': "chips() === 'always'",
+-    '[class.lc-data-table--chips-never]': "chips() === 'never'",
+     '[class.lc-data-table--bar]': 'bar',
+   },
+ })
+@@ -112,16 +98,13 @@ export class LcDataTableComponent<T> {
+   readonly captionHidden = input(false, { transform: booleanAttribute });
+   /** Filtres et tri ; émis (`queryChange`) à chaque application, effacement, retrait de pastille et tri. */
+   readonly query = model<LcTableQuery>(LC_EMPTY_QUERY);
+-  /** Pastilles des filtres actifs : `auto` sous 768 px seulement, `always`, `never`. */
+-  readonly chips = input<'auto' | 'always' | 'never'>('auto');
+   /** Message du tableau vide sans filtre (défaut : « Aucune donnée »). */
+   readonly emptyMessage = input<string>();
+ 
+   protected readonly uid = lcUniqueId('data-table');
+-  /** Présentation de `lc-filter-bar` : un bouton par filtre à la place du tableau. */
++  /** Présentation de `lc-filter-bar` : la rangée d'outils sans le tableau. */
+   private readonly barHost = inject(LC_FILTER_BAR, { optional: true });
+   protected readonly bar = !!this.barHost;
+-  protected readonly menuPositions = this.bar ? BAR_MENU_POSITIONS : MENU_POSITIONS;
+   protected readonly cellTemplates = computed(() => new Map(this.cells().map((cell) => [cell.lcCell(), cell.template])));
+   private readonly cells = contentChildren(LcCellDirective);
+   protected readonly narrow = toSignal(inject(BreakpointObserver).observe(NARROW).pipe(map((state) => state.matches)), { initialValue: false });
+@@ -139,9 +122,6 @@ export class LcDataTableComponent<T> {
+     source: this.external,
+     computation: (count, previous) => (count === 'auto' ? undefined : count ?? previous?.value),
+   });
+-  /** Signe d'attente du compte de la barre. */
+-  protected readonly recounting = computed(() => this.bar && this.loaded() && (this.counted() ? this.result.isLoading() : !this.external()));
+-
+   protected readonly result = rxResource({
+     params: () => (this.counted() ? { source: this.dataSource(), query: this.query() } : undefined),
+     stream: ({ params }) => params.source.rows(params.query),
+@@ -155,12 +135,18 @@ export class LcDataTableComponent<T> {
+   protected readonly count = computed(() => (this.counted() ? this.page()?.rows.length : this.given()?.shown) ?? 0);
+   protected readonly total = computed(() => (this.counted() ? this.page()?.total : this.given()?.total) ?? 0);
+   protected readonly rows = computed(() => (this.page()?.rows ?? []).slice(0, LC_TABLE_MAX_ROWS));
++  /** « N sur total » : seulement quand des lignes sont cachées. */
++  protected readonly hiddenRows = computed(() => this.loaded() && this.count() < this.total());
++  /** Compte en attente (rechargement, ou compte fourni pas encore connu) : dit sur le bouton « Filtres ». */
++  protected readonly recounting = computed(() => this.loaded() && (this.counted() ? this.result.isLoading() : !this.external()));
+   protected readonly truncated = computed(() => !this.bar && this.count() > LC_TABLE_MAX_ROWS);
+ 
+   protected readonly filterColumns = computed(() => this.columns().filter((column) => column.filter));
+   protected readonly sortableColumns = computed(() => this.columns().filter((column) => column.sortable));
+   protected readonly activeColumns = computed(() => this.filterColumns().filter((column) => isFilterActive(this.query().filters[column.id])));
+-  /** Libellés des valeurs `multi` reçus de `distinct` (résumés des pastilles et des entonnoirs). */
++  /** En cartes, les en-têtes sont masqués : le tri se choisit dans le panneau. */
++  protected readonly cardSort = computed(() => !this.bar && this.narrow() && this.sortableColumns().length > 0);
++  /** Libellés des valeurs `multi` reçus de `distinct` (résumés des pastilles et des sections). */
+   private readonly valueLabels = signal<Readonly<Record<string, ReadonlyMap<string, string>>>>({});
+ 
+   /** Colonnes visibles sur ordinateur : étendue des lignes d'état (chargement, erreur, vide). */
+@@ -173,21 +159,12 @@ export class LcDataTableComponent<T> {
+   });
+ 
+   protected readonly headers = computed<readonly HeaderView<T>[]>(() => this.columns().map((column) => {
+-    const value = this.query().filters[column.id];
+-    const active = !!column.filter && isFilterActive(value);
+     const sort = this.query().sort;
+     const direction = sort?.columnId === column.id ? sort.direction : null;
+-    const sortState = direction ?? 'none';
+-    const summary = active ? this.summary(column, value) : '';
+-    const state = !active ? null : column.filter?.type === 'multi' ? this.text.valuesChosen((value as readonly string[]).length) : summary;
+     const cut = column.header.lastIndexOf(' ') + 1;
+     return {
+-      column, active, sortState, labelHead: column.header.slice(0, cut), labelTail: column.header.slice(cut),
+-      ariaSort: ariaSort(direction),
+-      sortIcon: sortIcon(direction),
+-      funnelLabel: this.text.filterColumn(column.header, state),
+-      funnelTip: active ? this.text.activeFilterTooltip(this.summary(column, value, true)) : this.text.filterTooltip,
+-      fieldLabel: active ? this.text.editFilter(column.header, summary) : this.text.menuTitle(column.header),
++      column, active: !!column.filter && isFilterActive(this.query().filters[column.id]), sortState: direction ?? 'none',
++      labelHead: column.header.slice(0, cut), labelTail: column.header.slice(cut), ariaSort: ariaSort(direction), sortIcon: sortIcon(direction),
+     };
+   }));
+ 
+@@ -205,23 +182,7 @@ export class LcDataTableComponent<T> {
+     return `${this.caption()} : ${this.text.rows(this.count())}, ${this.text.captionFilters(filters || null)}.`;
+   });
+ 
+-  protected readonly sortValue = computed(() => {
+-    const sort = this.query().sort;
+-    return sort ? `${sort.columnId}:${sort.direction}` : '';
+-  });
+-
+-  // ---------- Menu (ordinateur) ----------
+-  protected readonly menuColumn = signal<LcDataColumn<T> | null>(null);
+-  protected readonly menuOrigin = signal<HTMLElement>(this.host);
+-  protected readonly menuDraft = signal<LcFilterValue | undefined>(undefined);
+-  private readonly menuFilter = viewChild<LcColumnFilterComponent<T>>('menuFilter');
+-  private readonly menuOverlay = viewChild(CdkConnectedOverlay);
+-  protected readonly menuCanClear = computed(() => {
+-    const column = this.menuColumn();
+-    return !!column && (isFilterActive(this.query().filters[column.id]) || isFilterActive(this.menuDraft()));
+-  });
+-
+-  // ---------- Panneau (téléphone) ----------
++  // ---------- Panneau ----------
+   /** Contenu monté : de l'ouverture jusqu'à `closed` (fin de la sortie de la feuille). */
+   protected readonly panelOpen = signal(false);
+   /** État ouvert de la feuille : faux dès l'intention de fermer, la sortie joue encore. */
+@@ -230,17 +191,26 @@ export class LcDataTableComponent<T> {
+   /** Sections dépliées au moins une fois depuis l'ouverture : leur filtre reste rendu pendant le repli animé. */
+   private readonly panelOpened = signal<ReadonlySet<string>>(new Set());
+   protected readonly panelDraft = signal<Readonly<Record<string, LcFilterValue>>>({});
++  /** Section du tri montée : en cartes à l'ouverture, gardée si la largeur change pendant le choix. */
++  protected readonly panelSortable = signal(false);
++  protected readonly panelSort = signal<LcSort | null>(null);
++  /** Tri à l'ouverture : changer le brouillon de tri, ou l'appliquer, ne relance pas le compte. */
++  private readonly panelBaseSort = signal<LcSort | null>(null);
++  /** Pastille d'où le panneau a été ouvert : sa section prend le focus, et le lui rend à la fermeture. */
++  private panelChip: string | null = null;
++  protected readonly panelFocus = signal<string | null>(null);
++  private readonly panelFilters = viewChildren(LcColumnFilterComponent);
+   protected readonly panelQuery = computed<LcTableQuery>(() => {
+     const filters: Record<string, LcFilterValue> = {};
+     for (const [key, value] of Object.entries(this.panelDraft())) {
+       const clean = cleanFilterValue(value);
+       if (clean !== undefined && !(typeof clean === 'object' && !Array.isArray(clean) && isDateRangeInverted(clean as LcDateRange))) filters[key] = clean;
+     }
+-    return { filters, sort: this.query().sort };
++    return { filters, sort: this.panelBaseSort() };
+   });
+   private readonly panelResult = rxResource({
+     // Compte fourni : pas de requête, la feuille dit « Appliquer » sans nombre.
+-    params: () => (this.panelOpen() && this.counted() ? { source: this.dataSource(), query: this.panelQuery() } : undefined),
++    params: () => (this.panelOpen() && this.counted() && this.filterColumns().length ? { source: this.dataSource(), query: this.panelQuery() } : undefined),
+     stream: ({ params }) => params.source.rows(params.query),
+   });
+   protected readonly panelCount = computed(() => (this.panelResult.hasValue() ? this.panelResult.value().rows.length : null));
+@@ -251,6 +221,22 @@ export class LcDataTableComponent<T> {
+     const open = this.panelSection() === column.id;
+     return { column, open, rendered: open || this.panelOpened().has(column.id), active, summary: active ? this.summary(column, value) : this.text.all };
+   }));
++  protected readonly sortSection = SORT_SECTION;
++  protected readonly sortOptions = computed(() => [
++    { key: '', label: this.text.defaultOrder, sort: null as LcSort | null },
++    ...this.sortableColumns().flatMap((column) => (['asc', 'desc'] as const).map((direction) => ({
++      key: sortKey({ columnId: column.id, direction }),
++      label: column.sortLabels?.[direction] ?? this.text.sortOption(column.header, direction),
++      sort: { columnId: column.id, direction } as LcSort,
++    }))),
++  ]);
++  protected readonly panelSortKey = computed(() => sortKey(this.panelSort()));
++  protected readonly panelSortLabel = computed(() => this.sortOptions().find((option) => option.key === this.panelSortKey())?.label ?? this.text.defaultOrder);
++
++  // ---------- Pastilles ----------
++  private readonly chipList = viewChild<ElementRef<HTMLElement>>('chipList');
++  /** Il reste des pastilles à faire défiler : le bord de fin s'estompe. */
++  protected readonly chipsMore = signal(false);
+ 
+   /** Début de l'annonce faite quand la page demandée arrive (« Filtre État appliqué. ») ; le nombre de lignes la complète. */
+   private pendingAnnouncement: string | null = null;
+@@ -308,8 +294,16 @@ export class LcDataTableComponent<T> {
+       this.announcer.announce(`${this.pendingAnnouncement} ${rows.charAt(0).toUpperCase()}${rows.slice(1)}.`, 'polite');
+       this.pendingAnnouncement = null;
+     });
+-    effect(() => {
+-      if (this.narrow() && untracked(() => this.menuColumn())) this.closeMenu(false);
++    effect((onCleanup) => {
++      const list = this.chipList()?.nativeElement;
++      if (!list || typeof ResizeObserver === 'undefined') return;
++      const observer = new ResizeObserver(() => this.checkChips());
++      observer.observe(list);
++      onCleanup(() => observer.disconnect());
++    });
++    afterRenderEffect(() => {
++      this.chipViews();
++      this.checkChips();
+     });
+   }
+ 
+@@ -319,6 +313,11 @@ export class LcDataTableComponent<T> {
+     return this.cascading() && (this.refill() || index < REVEAL_ROWS) ? index : null;
+   }
+ 
++  protected checkChips(): void {
++    const list = this.chipList()?.nativeElement;
++    this.chipsMore.set(!!list && list.scrollWidth - list.clientWidth - Math.abs(list.scrollLeft) > 1);
++  }
++
+   /** Fondu de sortie d'une pastille (`animate.leave`) : elle sort du flux à sa place, la rangée se resserre aussitôt et sa hauteur finale est connue. */
+   protected fadeOutChip({ target, animationComplete }: AnimationCallbackEvent): void {
+     if (lcPrefersReducedMotion()) return animationComplete();
+@@ -355,89 +354,10 @@ export class LcDataTableComponent<T> {
+     this.setQuery({ ...this.query(), sort: nextSort(this.query().sort, column.id) });
+   }
+ 
+-  protected onSortSelect(value: string): void {
+-    const [columnId, direction] = value.split(':');
+-    const sort: LcSort | null = columnId ? { columnId, direction: direction === 'desc' ? 'desc' : 'asc' } : null;
+-    this.setQuery({ ...this.query(), sort });
+-  }
+-
+-  // ---------- Menu ----------
+-  protected toggleMenu(column: LcDataColumn<T>, button: HTMLElement): void {
+-    const closing = this.menuElement()?.classList.contains(LC_OVERLAY_CLOSING_CLASS);
+-    this.menuElement()?.classList.remove(LC_OVERLAY_CLOSING_CLASS);
+-    if (this.menuColumn()?.id === column.id) {
+-      if (!closing) this.closeMenu(true);
+-      return;
+-    }
+-    this.menuOrigin.set(button);
+-    this.menuDraft.set(this.query().filters[column.id]);
+-    this.menuColumn.set(column);
+-    // Le corps du filtre place lui-même le focus sur sa première commande ; sinon (chargement), le focus va sur le menu.
+-    afterNextRender(() => {
+-      const menu = document.getElementById(`${this.uid}-menu`);
+-      if (menu && !menu.contains(document.activeElement)) menu.focus();
+-    }, { injector: this.injector });
+-  }
+-
+-  protected closeMenu(returnFocus: boolean): void {
+-    const column = this.menuColumn();
+-    if (!column || this.menuElement()?.classList.contains(LC_OVERLAY_CLOSING_CLASS)) return;
+-    if (returnFocus) this.focusLater(`${this.uid}-funnel-${column.id}`);
+-    // Fondu de sortie : la colonne reste affichée jusqu'à l'événement `detach` du panneau, qui la vide.
+-    const overlay = this.menuOverlay()?.overlayRef;
+-    if (overlay?.hasAttached()) void lcDetachAnimated(overlay);
+-    else this.menuColumn.set(null);
+-  }
+-
+-  private menuElement(): HTMLElement | undefined {
+-    return this.menuOverlay()?.overlayRef?.overlayElement;
+-  }
+-
+-  protected onMenuOutsideClick(event: MouseEvent): void {
+-    if (this.menuOrigin().contains(event.target as Node)) return;
+-    this.closeMenu(false);
+-  }
+-
+-  protected onMenuKeydown(event: KeyboardEvent): void {
+-    if (event.key !== 'Escape') return;
+-    event.preventDefault();
+-    this.closeMenu(true);
+-  }
+-
+-  protected applyMenu(): void {
+-    const column = this.menuColumn();
+-    const filter = this.menuFilter();
+-    if (!column || !filter) return;
+-    if (!filter.canApply()) {
+-      if (column.filter?.type === 'dateRange') filter.focusDate();
+-      return;
+-    }
+-    const cleared = cleanFilterValue(this.menuDraft()) === undefined;
+-    this.setQuery(withFilter(this.query(), column.id, this.menuDraft()), cleared ? this.text.announceCleared(column.header) : this.text.announceApplied(column.header));
+-    this.closeMenu(true);
+-  }
+-
+-  protected clearMenu(): void {
+-    const column = this.menuColumn();
+-    if (!column) return;
+-    this.setQuery(withFilter(this.query(), column.id, undefined), this.text.announceCleared(column.header));
+-    this.closeMenu(true);
+-  }
+-
+-  // ---------- Résumé, pastilles ----------
++  // ---------- Pastilles ----------
+   protected clearAll(): void {
+     this.slideList(() => this.setQuery({ ...this.query(), filters: {} }, this.text.announceAllCleared));
+-    const first = this.filterColumns()[0];
+-    this.focusLater(this.narrow() || !first ? `${this.uid}-filters` : `${this.uid}-funnel-${first.id}`);
+-  }
+-
+-  protected editChip(column: LcDataColumn<T>): void {
+-    if (this.narrow()) {
+-      this.openPanel(column.id);
+-      return;
+-    }
+-    const button = document.getElementById(`${this.uid}-funnel-${column.id}`);
+-    if (button) this.toggleMenu(column, button);
++    this.focusLater(`${this.uid}-filters`);
+   }
+ 
+   protected removeChip(key: string): void {
+@@ -446,27 +366,41 @@ export class LcDataTableComponent<T> {
+     const next = keys[index + 1] ?? keys[index - 1];
+     const column = this.columns().find((candidate) => candidate.id === key);
+     this.slideList(() => this.setQuery(withFilter(this.query(), key, undefined), this.text.announceRemoved(column?.header ?? key)));
+-    // Barre sur ordinateur : le bouton « Filtres » est masqué, le focus va au bouton du champ retiré.
+-    const fallback = this.bar && !this.narrow() ? `${this.uid}-funnel-${key}` : `${this.uid}-filters`;
+-    this.focusLater(next ? `${this.uid}-chip-${next}` : fallback);
++    this.focusLater(next ? `${this.uid}-chip-${next}` : `${this.uid}-filters`);
+   }
+ 
+   // ---------- Panneau ----------
++  /** `section` seule : ouverture depuis sa pastille. Sans filtre, la section du tri est dépliée. */
+   protected openPanel(section: string | null = null): void {
+-    this.closeMenu(false);
+     this.panelDraft.set({ ...this.query().filters });
++    this.panelSort.set(this.query().sort);
++    this.panelBaseSort.set(this.query().sort);
++    this.panelSortable.set(this.cardSort());
++    this.panelChip = section;
++    this.panelFocus.set(section);
+     this.panelOpened.set(new Set());
+-    this.showSection(section);
++    this.showSection(section ?? (this.filterColumns().length ? null : SORT_SECTION));
+     this.panelOpen.set(true);
+     this.panelVisible.set(true); // réouverture pendant la sortie comprise : la feuille repart de sa position
+   }
+ 
++  /** La feuille donne le focus à son dialogue en s'ouvrant : on le porte alors sur le champ de la section demandée. */
++  protected onPanelFocus(event: FocusEvent): void {
++    const key = this.panelFocus();
++    if (!key) return;
++    const target = event.target as HTMLElement;
++    if (target.tagName === 'DIALOG') this.panelFilters().find((filter) => filter.column().id === key)?.focusFirst();
++    else if (target.closest(`[id="${this.uid}-section-${key}"]`)) this.panelFocus.set(null);
++  }
++
+   /** Fin de la sortie de la feuille (croix, Échap, geste, « Afficher » : rien n'est appliqué ici) : le contenu est démonté. */
+   protected onPanelClosed(): void {
+     if (!this.panelOpen()) return;
+     this.panelOpen.set(false);
+     this.panelSection.set(null);
+-    this.focusLater(`${this.uid}-filters`);
++    this.panelFocus.set(null);
++    const chip = this.panelChip;
++    this.focusLater(chip && this.chipViews().some((view) => view.key === chip) ? `${this.uid}-chip-${chip}` : `${this.uid}-filters`);
+   }
+ 
+   protected toggleSection(key: string): void {
+@@ -500,7 +434,13 @@ export class LcDataTableComponent<T> {
+       this.focusLater(`${this.uid}-panel-${inverted.id}-from`);
+       return;
+     }
+-    this.setQuery({ ...this.query(), filters: this.panelQuery().filters }, this.text.announceFiltersApplied);
++    const before = this.query();
++    const filters = this.filterColumns().length ? this.panelQuery().filters : before.filters;
++    const sort = this.panelSortable() ? this.panelSort() : before.sort;
++    const sorted = sortKey(sort) !== sortKey(before.sort);
++    const filtered = this.filterColumns().length > 0 && (!sorted || JSON.stringify(filters) !== JSON.stringify(before.filters));
++    const announcement = [filtered ? this.text.announceFiltersApplied : '', sorted ? this.text.announceSorted(this.panelSortLabel()) : ''].filter(Boolean).join(' ');
++    this.setQuery({ ...before, filters, sort }, announcement || null);
+     this.panelVisible.set(false);
+   }
+ 
+diff --git a/packages/angular/data/src/filter-bar/filter-bar.component.ts b/packages/angular/data/src/filter-bar/filter-bar.component.ts
+index b72f9d02..a5d80734 100644
+--- a/packages/angular/data/src/filter-bar/filter-bar.component.ts
++++ b/packages/angular/data/src/filter-bar/filter-bar.component.ts
+@@ -11,34 +11,33 @@ function barLabels(): LcLabels {
+ }
+ 
+ /**
+- * Filtres sans tableau, au-dessus d'un contenu quelconque (cartes, tuiles, graphique) : un bouton par colonne qui a un `filter`, qui ouvre
+- * le menu de l'entonnoir de `lc-data-table`, puis les pastilles, « Tout effacer » et le nombre de résultats. Sous 768 px : bouton
+- * « Filtres (N) » et même feuille que le tableau. La page reçoit les choix par `[(query)]` (le même signal peut servir un tableau)
++ * Filtres sans tableau, au-dessus d'un contenu quelconque (cartes, tuiles, graphique) : la rangée d'outils de `lc-data-table` (bouton
++ * « Filtres (N) » et même panneau, pastilles, « Tout effacer », « N sur total » quand des résultats sont cachés). La page reçoit les choix par `[(query)]` (le même signal peut servir un tableau)
+  * et filtre son contenu, par exemple avec `filterRows(rows, columns, query.filters)`. Une page qui interroge un serveur paginé fournit `[count]`.
+  */
+ @Component({
+   selector: 'lc-filter-bar',
+   imports: [LcDataTableComponent],
+   providers: [{ provide: LC_FILTER_BAR, useExisting: forwardRef(() => LcFilterBarComponent) }, { provide: LC_LABELS, useFactory: barLabels }],
+-  template: `<lc-data-table caption="" chips="always" [source]="source()" [columns]="columns()" [trackBy]="trackBy" [(query)]="query" />`,
++  template: `<lc-data-table caption="" [source]="source()" [columns]="columns()" [trackBy]="trackBy" [(query)]="query" />`,
+   styles: ':host { display: block; }',
+   changeDetection: ChangeDetectionStrategy.OnPush,
+ })
+ export class LcFilterBarComponent<T> {
+   /**
+-   * Lignes locales ou source serveur : valeurs distinctes des menus et, sans `count`, nombre de résultats (`rows(query).rows.length`).
++   * Lignes locales ou source serveur : valeurs distinctes du panneau et, sans `count`, nombre de résultats (`rows(query).rows.length`).
+    * Limites de ce mode par défaut : la barre fait sa propre requête `rows`, en plus de celle de la page ; elle la relance aussi quand seul
+    * le tri change ; le nombre est faux si `rows` ne rend qu'une page de résultats. Dans ces cas, fournir `count`.
+    */
+   readonly source = input.required<LcDataSource<T> | readonly T[]>();
+-  /** Champs : seules les colonnes avec `filter` ont un bouton. */
++  /** Champs : seules les colonnes avec `filter` ont une section dans le panneau. */
+   readonly columns = input.required<readonly LcDataColumn<T>[]>();
+   /** Choix cochés ; `sort` est conservé tel quel. */
+   readonly query = model<LcTableQuery>(LC_EMPTY_QUERY);
+ 
+   /**
+    * Compte que la page connaît déjà. Lié, la barre n'appelle jamais `source.rows` et l'affiche ; `null` ou `undefined` = pas encore connu
+-   * (le dernier compte reste, avec un signe d'attente). La feuille du téléphone propose alors « Appliquer », sans nombre : la page ne
++   * (le dernier compte reste, avec un signe d'attente). Le panneau propose alors « Appliquer », sans nombre : la page ne
+    * connaît pas celui de choix pas encore appliqués. Les erreurs de chargement sont à la charge de la page.
+    */
+   readonly count = input<LcFilterCount | 'auto' | null | undefined>('auto');
+diff --git a/packages/angular/data/src/filter-bar/filter-bar.token.ts b/packages/angular/data/src/filter-bar/filter-bar.token.ts
+index bcca8de7..41ae4403 100644
+--- a/packages/angular/data/src/filter-bar/filter-bar.token.ts
++++ b/packages/angular/data/src/filter-bar/filter-bar.token.ts
+@@ -1,5 +1,5 @@
+ import { InjectionToken, Signal } from '@angular/core';
+ import type { LcFilterCount } from '../data-table/data-table-model';
+ 
+-/** Interne (non exporté) : `lc-data-table` posé par `lc-filter-bar` affiche ses filtres sans `<table>`. */
++/** Interne (non exporté) : `lc-data-table` posé par `lc-filter-bar` affiche ses outils sans `<table>`. */
+ export const LC_FILTER_BAR = new InjectionToken<{ readonly count: Signal<LcFilterCount | 'auto' | null | undefined> }>('LC_FILTER_BAR');
+diff --git a/packages/angular/data/src/table/table-shared.spec.ts b/packages/angular/data/src/table/table-shared.spec.ts
+index 85759aec..bd3aebdf 100644
+--- a/packages/angular/data/src/table/table-shared.spec.ts
++++ b/packages/angular/data/src/table/table-shared.spec.ts
+@@ -33,9 +33,9 @@ describe('aides communes aux tableaux', () => {
+     expect(ariaSort('desc')).toBe('descending');
+   });
+ 
+-  it('sortIcon : une icône pour « sans tri », une paire pour croissant et décroissant', () => {
++  it('sortIcon : croissant et décroissant ; sans tri, la flèche croissante (masquée par le CSS) réserve la place', () => {
+     expect([sortIcon(null), sortIcon('asc'), sortIcon('desc')]).toEqual([
+-      'arrow-up-down',
++      'arrow-up',
+       'arrow-up',
+       'arrow-down',
+     ]);
+diff --git a/packages/angular/data/src/table/table-shared.ts b/packages/angular/data/src/table/table-shared.ts
+index d96cc7be..fabc41b1 100644
+--- a/packages/angular/data/src/table/table-shared.ts
++++ b/packages/angular/data/src/table/table-shared.ts
+@@ -13,9 +13,9 @@ export function ariaSort(direction: LcSort['direction'] | null): 'ascending' | '
+   return direction === null ? null : direction === 'asc' ? 'ascending' : 'descending';
+ }
+ 
+-/** Icône de tri commune aux trois tableaux : une pour « sans tri », une paire croissant / décroissant. */
+-export function sortIcon(direction: LcSort['direction'] | null): 'arrow-up-down' | 'arrow-up' | 'arrow-down' {
+-  return direction === null ? 'arrow-up-down' : direction === 'asc' ? 'arrow-up' : 'arrow-down';
++/** Flèche de tri commune aux trois tableaux. Sans tri, le CSS la masque : elle ne sert qu'à réserver sa place, aucune colonne ne bouge au tri. */
++export function sortIcon(direction: LcSort['direction'] | null): 'arrow-up' | 'arrow-down' {
++  return direction === 'desc' ? 'arrow-down' : 'arrow-up';
+ }
+ 
+ /** Classes d'une cellule (alignement, colonne collée). */
+diff --git a/packages/angular/data/src/table/table.component.css b/packages/angular/data/src/table/table.component.css
+index 70e9661d..ccddb565 100644
+--- a/packages/angular/data/src/table/table.component.css
++++ b/packages/angular/data/src/table/table.component.css
+@@ -278,12 +278,24 @@ tbody tr:not(.lc-table__group):has(.lc-table__select input:checked) > :first-chi
+   outline-offset: calc(var(--lc-sys-focus-ring-offset) * -1);
+ }
+ 
++/* Une flèche sur la seule colonne triée (DESIGN.md n° 53) ; `visibility` garde sa place, aucune colonne ne bouge au tri. */
+ .lc-table__sort-icon {
+-  opacity: 0.4;
++  visibility: hidden;
+ }
+ 
+ th[aria-sort] .lc-table__sort-icon {
+-  opacity: 1;
++  visibility: visible;
++}
++
++/* Sans flèche, c'est le nom qui dit qu'il se touche. */
++@media (hover: hover) {
++  .lc-table__sort:hover {
++    text-decoration: underline;
++  }
++}
++
++.lc-table__sort:focus-visible {
++  text-decoration: underline;
+ }
+ 
+ .lc-table__notice {
+diff --git a/packages/angular/data/src/table/table.component.spec.ts b/packages/angular/data/src/table/table.component.spec.ts
+index 5f3603a8..164662e6 100644
+--- a/packages/angular/data/src/table/table.component.spec.ts
++++ b/packages/angular/data/src/table/table.component.spec.ts
+@@ -235,31 +235,25 @@ describe('LcTableComponent : tri de colonne (D4)', () => {
+     });
+   });
+ 
+-  it('CA-D4 : un indicateur propre à chacun des trois états (sans tri, croissant, décroissant), partout en mode client comme external', async () => {
++  it('CA-D4 : une flèche propre à croissant et à décroissant, visible sur la seule colonne triée (sa place reste réservée), en mode client comme external', async () => {
+     for (const mode of ['client', 'external'] as const) {
+-      const { fixture, click, iconShapes, renderedIcon } = await setup();
++      const { fixture, element, click, iconShapes, renderedIcon } = await setup();
++      const visible = (i: number) => getComputedStyle(element.querySelectorAll('.lc-table__sort-icon')[i]).visibility !== 'hidden';
+       fixture.componentInstance.mode.set(mode);
+       await fixture.whenStable();
+-      const none = renderedIcon(0);
++      expect([visible(0), visible(1)], mode).toEqual([false, false]);
+       await click(0);
+-      const asc = renderedIcon(0);
++      expect(renderedIcon(0), mode).toBe(iconShapes('arrow-up'));
++      expect([visible(0), visible(1)], mode).toEqual([true, false]);
+       await click(0);
+-      const desc = renderedIcon(0);
+-      expect([none, asc, desc], mode).toEqual([iconShapes('arrow-up-down'), iconShapes('arrow-up'), iconShapes('arrow-down')]);
+-      expect(new Set([none, asc, desc]).size, mode).toBe(3);
++      expect(renderedIcon(0), mode).toBe(iconShapes('arrow-down'));
++      expect([visible(0), visible(1)], mode).toEqual([true, false]);
+       await click(0);
+-      expect(renderedIcon(0), mode).toBe(none);
++      expect([visible(0), visible(1)], mode).toEqual([false, false]);
+       TestBed.resetTestingModule();
+     }
+   });
+ 
+-  it('CA-D4 : l\'indicateur d\'une colonne non triée reste « sans tri » quand une autre est triée', async () => {
+-    const { click, iconShapes, renderedIcon } = await setup();
+-    await click(0);
+-    expect(renderedIcon(1)).toBe(iconShapes('arrow-up-down'));
+-    expect(renderedIcon(0)).toBe(iconShapes('arrow-up'));
+-  });
+-
+   it('CA-D4 : table vide avec colonne triable : en-tête activable, aria-sort cohérent, message d\'absence de données', async () => {
+     const { fixture, element, header, click } = await setup();
+     fixture.componentInstance.data.set([]);
+diff --git a/packages/angular/src/lib/core/labels.ts b/packages/angular/src/lib/core/labels.ts
+index ee36783c..722b3609 100644
+--- a/packages/angular/src/lib/core/labels.ts
++++ b/packages/angular/src/lib/core/labels.ts
+@@ -169,8 +169,8 @@ export interface LcLabels {
+   readonly themeBuilder: LcThemeBuilderLabels;
+   /** Bascule de thème (`lc-theme-toggle`). */
+   readonly themeToggle: LcThemeToggleLabels;
+-  /** Tableau filtrable (`lc-data-table`). Pour nommer les lignes (« demandes »), remplacer `rows`, `rowNoun`, `showRows`, `noResultsTitle`.
+-   * `lc-filter-bar` prend `rowsError`, `multiHint`, `noValuesHint` et `valuesErrorUnchanged` dans `bar` : changer ceux du tableau ne change pas les siens. */
++  /** Tableau filtrable (`lc-data-table`). Pour nommer les lignes (« demandes »), remplacer `rows`, `showRows`, `noResultsTitle`.
++   * `lc-filter-bar` prend `rowsError`, `noValuesHint` et `valuesErrorUnchanged` dans `bar` : changer ceux du tableau ne change pas les siens. */
+   readonly dataTable: LcDataTableLabels;
+   /** Libellés des icônes et de leurs familles (`LC_ICON_CATALOG`) : une entrée par nom du registre, à compléter pour les icônes ajoutées par l'application. */
+   readonly iconCatalog: LcIconCatalogLabels;
+@@ -263,24 +263,17 @@ export interface LcLabels {
+ export interface LcDataTableLabels {
+   /** « 3 résultats », « 1 résultat », « aucun résultat ». */
+   readonly rows: (count: number) => string;
+-  /** Nom des lignes après un nombre en gras : « résultats ». */
+-  readonly rowNoun: (count: number) => string;
+   readonly ofTotal: (total: number) => string;
+   readonly showRows: (count: number) => string;
+   readonly noResultsTitle: string;
+   readonly noResultsHint: string;
+   readonly rowsError: string;
+-  /** Nom de l'entonnoir : `state` vaut null sans filtre actif. */
+-  readonly filterColumn: (column: string, state: string | null) => string;
+   readonly valuesChosen: (count: number) => string;
+-  readonly filterTooltip: string;
+-  readonly activeFilterTooltip: (summary: string) => string;
+-  readonly menuTitle: (column: string) => string;
+-  readonly multiHint: string;
+   readonly apply: string;
+-  readonly clear: string;
+   readonly clearFilters: string;
+   readonly clearAll: string;
++  /** « Tout effacer » au-dessus de la liste, avec le nombre de filtres retirés (à partir de deux). */
++  readonly clearActive: (count: number) => string;
+   readonly loadingValues: string;
+   readonly announceLoadingValues: (column: string) => string;
+   readonly valuesAvailable: (count: number) => string;
+@@ -310,7 +303,8 @@ export interface LcDataTableLabels {
+   readonly filtersButtonLabel: (active: number) => string;
+   readonly all: string;
+   readonly activeFilters: string;
+-  readonly noFilter: string;
++  /** Dit au lecteur d'écran dans l'en-tête d'une colonne filtrée. */
++  readonly columnFiltered: string;
+   readonly editFilter: (column: string, summary: string) => string;
+   readonly removeFilter: (column: string) => string;
+   readonly sort: string;
+@@ -320,34 +314,28 @@ export interface LcDataTableLabels {
+   readonly sortHint: (state: 'none' | 'asc' | 'desc') => string;
+   /** Fin de la légende cachée : « filtré par État (Qualifiée) » ou « sans filtre ». */
+   readonly captionFilters: (filters: string | null) => string;
+-  readonly announceApplied: (column: string) => string;
+-  readonly announceCleared: (column: string) => string;
+   readonly announceRemoved: (column: string) => string;
+   readonly announceAllCleared: string;
+   readonly announceFiltersApplied: string;
++  /** Tri choisi dans le panneau, une fois appliqué : `sort` est le libellé du choix. */
++  readonly announceSorted: (sort: string) => string;
+   readonly announceDraftCleared: string;
+   /** Textes que `lc-filter-bar` met à la place de ceux qui parlent de tableau ou de lignes. */
+-  readonly bar: Pick<LcDataTableLabels, 'rowsError' | 'multiHint' | 'noValuesHint' | 'valuesErrorUnchanged'>;
++  readonly bar: Pick<LcDataTableLabels, 'rowsError' | 'noValuesHint' | 'valuesErrorUnchanged'>;
+ }
+ 
+ const DATA_TABLE_FR: LcDataTableLabels = {
+   rows: (count) => (count === 0 ? 'aucun résultat' : count === 1 ? '1 résultat' : `${count} résultats`),
+-  rowNoun: (count) => (count > 1 ? 'résultats' : 'résultat'),
+   ofTotal: (total) => `sur ${total}`,
+   showRows: (count) => (count === 0 ? 'Aucun résultat' : `Afficher ${count === 1 ? '1 résultat' : `${count} résultats`}`),
+   noResultsTitle: 'Aucun résultat ne correspond à ces filtres',
+-  noResultsHint: 'Modifiez un filtre depuis son entonnoir, ou effacez-les tous pour tout revoir.',
++  noResultsHint: 'Modifiez un filtre avec « Filtres », ou effacez-les tous pour tout revoir.',
+   rowsError: 'Impossible de charger les lignes.',
+-  filterColumn: (column, state) => (state ? `Filtrer la colonne ${column} (${state})` : `Filtrer la colonne ${column}`),
+   valuesChosen: (count) => (count === 1 ? '1 valeur choisie' : `${count} valeurs choisies`),
+-  filterTooltip: 'Filtrer',
+-  activeFilterTooltip: (summary) => `Filtre actif : ${summary}`,
+-  menuTitle: (column) => `Filtrer : ${column}`,
+-  multiHint: 'Valeurs présentes dans le tableau, selon les autres filtres.',
+   apply: 'Appliquer',
+-  clear: 'Effacer',
+   clearFilters: 'Effacer les filtres',
+   clearAll: 'Tout effacer',
++  clearActive: (count) => `Tout effacer (${count})`,
+   loadingValues: 'Chargement des valeurs…',
+   announceLoadingValues: (column) => `Chargement des valeurs de ${column}`,
+   valuesAvailable: (count) => (count === 1 ? '1 valeur disponible' : `${count} valeurs disponibles`),
+@@ -376,7 +364,7 @@ const DATA_TABLE_FR: LcDataTableLabels = {
+   filtersButtonLabel: (active) => (active === 0 ? 'Filtres' : `Filtres, ${active} ${active > 1 ? 'actifs' : 'actif'}`),
+   all: 'Tout',
+   activeFilters: 'Filtres actifs',
+-  noFilter: 'Aucun filtre. Touchez « Filtres » pour filtrer.',
++  columnFiltered: 'filtrée',
+   editFilter: (column, summary) => `Modifier le filtre ${column} : ${summary}`,
+   removeFilter: (column) => `Retirer le filtre ${column}`,
+   sort: 'Trier',
+@@ -386,15 +374,13 @@ const DATA_TABLE_FR: LcDataTableLabels = {
+     : state === 'asc' ? ', trié par ordre croissant, activer pour l\'ordre décroissant'
+       : ', trié par ordre décroissant, activer pour revenir à l\'ordre par défaut'),
+   captionFilters: (filters) => (filters ? `filtré par ${filters}` : 'sans filtre'),
+-  announceApplied: (column) => `Filtre ${column} appliqué.`,
+-  announceCleared: (column) => `Filtre ${column} effacé.`,
+   announceRemoved: (column) => `Filtre ${column} retiré.`,
+   announceAllCleared: 'Filtres effacés.',
+   announceFiltersApplied: 'Filtres appliqués.',
++  announceSorted: (sort) => `Tri : ${sort}.`,
+   announceDraftCleared: 'Tous les choix sont effacés.',
+   bar: {
+     rowsError: 'Impossible de charger les résultats.',
+-    multiHint: 'Valeurs disponibles, selon les autres filtres.',
+     noValuesHint: 'Les autres filtres actifs ne laissent aucun résultat. Retirez-en un pour retrouver des valeurs ici.',
+     valuesErrorUnchanged: 'La liste n\'a pas pu être obtenue. Les filtres ne sont pas modifiés.',
+   },
+@@ -402,22 +388,16 @@ const DATA_TABLE_FR: LcDataTableLabels = {
+ 
+ const DATA_TABLE_EN: LcDataTableLabels = {
+   rows: (count) => (count === 0 ? 'no results' : count === 1 ? '1 result' : `${count} results`),
+-  rowNoun: (count) => (count === 1 ? 'result' : 'results'),
+   ofTotal: (total) => `of ${total}`,
+   showRows: (count) => (count === 0 ? 'No results' : `Show ${count === 1 ? '1 result' : `${count} results`}`),
+   noResultsTitle: 'No results match these filters',
+-  noResultsHint: 'Change a filter from its funnel, or clear them all to see everything again.',
++  noResultsHint: 'Change a filter with “Filters”, or clear them all to see everything again.',
+   rowsError: 'The rows could not be loaded.',
+-  filterColumn: (column, state) => (state ? `Filter the ${column} column (${state})` : `Filter the ${column} column`),
+   valuesChosen: (count) => (count === 1 ? '1 value selected' : `${count} values selected`),
+-  filterTooltip: 'Filter',
+-  activeFilterTooltip: (summary) => `Active filter: ${summary}`,
+-  menuTitle: (column) => `Filter: ${column}`,
+-  multiHint: 'Values present in the table, given the other filters.',
+   apply: 'Apply',
+-  clear: 'Clear',
+   clearFilters: 'Clear filters',
+   clearAll: 'Clear all',
++  clearActive: (count) => `Clear all (${count})`,
+   loadingValues: 'Loading values…',
+   announceLoadingValues: (column) => `Loading the values of ${column}`,
+   valuesAvailable: (count) => (count === 1 ? '1 value available' : `${count} values available`),
+@@ -446,7 +426,7 @@ const DATA_TABLE_EN: LcDataTableLabels = {
+   filtersButtonLabel: (active) => (active === 0 ? 'Filters' : `Filters, ${active} active`),
+   all: 'All',
+   activeFilters: 'Active filters',
+-  noFilter: 'No filter. Tap “Filters” to filter.',
++  columnFiltered: 'filtered',
+   editFilter: (column, summary) => `Edit the ${column} filter: ${summary}`,
+   removeFilter: (column) => `Remove the ${column} filter`,
+   sort: 'Sort',
+@@ -455,15 +435,13 @@ const DATA_TABLE_EN: LcDataTableLabels = {
+   sortHint: (state) => (state === 'none' ? ', sort ascending'
+     : state === 'asc' ? ', sorted ascending, activate for descending' : ', sorted descending, activate to restore the default order'),
+   captionFilters: (filters) => (filters ? `filtered by ${filters}` : 'no filter'),
+-  announceApplied: (column) => `${column} filter applied.`,
+-  announceCleared: (column) => `${column} filter cleared.`,
+   announceRemoved: (column) => `${column} filter removed.`,
+   announceAllCleared: 'Filters cleared.',
+   announceFiltersApplied: 'Filters applied.',
++  announceSorted: (sort) => `Sort: ${sort}.`,
+   announceDraftCleared: 'All choices cleared.',
+   bar: {
+     rowsError: 'The results could not be loaded.',
+-    multiHint: 'Available values, given the other filters.',
+     noValuesHint: 'The other active filters leave no results. Remove one to get values back here.',
+     valuesErrorUnchanged: 'The list could not be retrieved. The filters are unchanged.',
+   },
+diff --git a/packages/angular/styles/ui-angular.css b/packages/angular/styles/ui-angular.css
+index fb2d232f..0c880c59 100644
+--- a/packages/angular/styles/ui-angular.css
++++ b/packages/angular/styles/ui-angular.css
+@@ -955,7 +955,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
+    `panelClass` après un premier calcul de style : `@starting-style` ne jouerait jamais ; et une animation sur le conteneur empêcherait
+    la transition de sortie pendant l'entrée). `lc-overlay--above` (position « au-dessus » du CDK, sur le conteneur) inverse le sens par
+    héritage ; changer le signe ne relance pas l'animation. `lc-overlay--closing` (posée par lcDetachAnimated) fond le conteneur. */
+-:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay) {
++:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-toggletip-overlay) {
+   --lc-pop-duration: var(--lc-menu-enter-duration);
+   --lc-pop-easing: var(--lc-menu-enter-easing);
+   --lc-pop-scale: var(--lc-menu-enter-scale);
+@@ -973,33 +973,33 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
+ }
+ 
+ /* Pop depuis l'ancrage : deux animations (fondu court, mouvement avec dépassement), origine côté ancrage ; keyframes dans motion.css. */
+-:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay) > * {
++:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-toggletip-overlay) > * {
+   transform-origin: top;
+   animation:
+     lc-pop-fade var(--lc-sys-duration-fast) var(--lc-sys-easing-out),
+     lc-pop-move var(--lc-pop-duration) var(--lc-pop-easing);
+ }
+ 
+-:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay).lc-overlay--above {
++:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-toggletip-overlay).lc-overlay--above {
+   --lc-pop-sign: -1;
+ }
+ 
+-:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay).lc-overlay--above > * {
++:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-toggletip-overlay).lc-overlay--above > * {
+   transform-origin: bottom;
+ }
+ 
+-:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay).lc-overlay--closing {
++:is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-toggletip-overlay).lc-overlay--closing {
+   opacity: 0;
+   transition: opacity var(--lc-pop-exit-duration) var(--lc-sys-easing-exit);
+   pointer-events: none;
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay) > * {
++  :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-toggletip-overlay) > * {
+     animation: none;
+   }
+ 
+-  :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay).lc-overlay--closing {
++  :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-toggletip-overlay).lc-overlay--closing {
+     transition: none;
+   }
+ }
+diff --git a/packages/tokens/README.md b/packages/tokens/README.md
+index fe97dbc0..9b246388 100644
+--- a/packages/tokens/README.md
++++ b/packages/tokens/README.md
+@@ -96,7 +96,7 @@ Une seule échelle (spec `docs/specs/2026-12-grille-d-espacement.md`) : `--lc-sy
+ 
+ ## Relief (ADR 0017)
+ 
+-Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove`, régler le bord de ce qui sort et de ce qui est creux par `raised-edge` et `pressed-edge`, et quelques jetons de composant (`badge.shadow`, `data-table.funnel-shadow`, `data-table.card-*` et `card-frame-*`, `table.line-color`, `data-table.chip-background`, `segmented-control.*`, `combobox.option-active-ring`, `input.shadow` et `input.background` (champs plus creusés que le reste ; le fond s'arrête alors au bord intérieur), `message-composer.background`, `select.shadow`, `toggletip.shadow`, `sheet.shadow`). Surfaces pleines de couleur (bouton plein, carte de chiffres clés pleine, segment choisi) : `sys.relief.solid-face` et `solid-pressed-face` (voiles, alpha 0,5 au plus), `solid-raised`, `solid-pressed`, et `kpi-card.solid-shadow` ; `lc-tokens check` en contrôle le contraste sur les sept couleurs. Petits contrôles (case, radio, curseur, interrupteur, progression, étapes) : `sys.relief.control-pressed` (creux), `control-raised` (ce qui bouge), `control-solid-pressed` (appui et piste allumée), `control-edge` (trait fin). En régler un fait dessiner case et radio par le kit ; `control-edge` seul les dessine à plat, et `checkbox.enter-scale` à 1 fait venir la pastille en fondu. Absents, rien ne change ; `none` est refusé pour les `sys.relief.*`, `input.shadow` et `select.shadow`. Sans trait au repos (`pressed-edge` à `rgba(0, 0, 0, 0)`), le bord d'un champ passe sous 3:1 : à choisir en connaissance de cause (spec `2026-12-theme-relief-surfaces`, § 5) ; le trait revient en contraste élevé, couleurs forcées et impression. Exemples : `test-fixtures/relief-*.tokens.json`.
++Un thème peut faire sortir les surfaces et les enfoncer à l'appui par `sys.relief.raised`, `pressed`, `face`, `pressed-tint`, `groove`, régler le bord de ce qui sort et de ce qui est creux par `raised-edge` et `pressed-edge`, et quelques jetons de composant (`badge.shadow`, `data-table.card-*`, `table.line-color`, `data-table.chip-background`, `segmented-control.*`, `combobox.option-active-ring`, `input.shadow` et `input.background` (champs plus creusés que le reste ; le fond s'arrête alors au bord intérieur), `message-composer.background`, `select.shadow`, `toggletip.shadow`, `sheet.shadow`). Surfaces pleines de couleur (bouton plein, carte de chiffres clés pleine, segment choisi) : `sys.relief.solid-face` et `solid-pressed-face` (voiles, alpha 0,5 au plus), `solid-raised`, `solid-pressed`, et `kpi-card.solid-shadow` ; `lc-tokens check` en contrôle le contraste sur les sept couleurs. Petits contrôles (case, radio, curseur, interrupteur, progression, étapes) : `sys.relief.control-pressed` (creux), `control-raised` (ce qui bouge), `control-solid-pressed` (appui et piste allumée), `control-edge` (trait fin). En régler un fait dessiner case et radio par le kit ; `control-edge` seul les dessine à plat, et `checkbox.enter-scale` à 1 fait venir la pastille en fondu. Absents, rien ne change ; `none` est refusé pour les `sys.relief.*`, `input.shadow` et `select.shadow`. Sans trait au repos (`pressed-edge` à `rgba(0, 0, 0, 0)`), le bord d'un champ passe sous 3:1 : à choisir en connaissance de cause (spec `2026-12-theme-relief-surfaces`, § 5) ; le trait revient en contraste élevé, couleurs forcées et impression. Exemples : `test-fixtures/relief-*.tokens.json`.
+ 
+ ## Mouvement par thème
+ 
+diff --git a/packages/tokens/lib/theme-data.mjs b/packages/tokens/lib/theme-data.mjs
+index e4400de3..473a2804 100644
+--- a/packages/tokens/lib/theme-data.mjs
++++ b/packages/tokens/lib/theme-data.mjs
+@@ -92,7 +92,6 @@ export const THEME_COMPONENT_TOKENS = [
+   ['toggletip.shadow', 'shadow', 'sys.shadow.2', 'Ombre de la bulle d\'aide ouverte, quand ce qui flotte n\'a pas la même ombre qu\'une carte posée.'],
+   ['sheet.shadow', 'shadow', 'sys.shadow.3', 'Ombre de la fenêtre centrée de `lc-sheet` (dès 768 px), posée sur un fond assombri comme un dialogue.'],
+   ['data-table.chip-background', 'color', 'sys.color.secondary-container', 'Fond des pastilles de filtre.'],
+-  ['data-table.funnel-shadow', 'shadow', 'sys.relief.raised, sinon aucune', 'Ombre d\'un entonnoir au repos ; `none` le laisse à plat, appuyé, ouvert et actif restent enfoncés.'],
+   ['kpi-card.solid-shadow', 'shadow', 'sys.relief.solid-raised, sinon l\'ombre de la carte', 'Ombre d\'une carte de chiffres clés pleine (plus ample que celle d\'un bouton).'],
+   ['data-table.card-shadow', 'shadow', 'aucune', 'Ombre des lignes en cartes (sous 768 px).'],
+   ['data-table.card-gap', 'dimension', '0', 'Écart et retrait des lignes en cartes.'],
+@@ -100,9 +99,6 @@ export const THEME_COMPONENT_TOKENS = [
+   ['data-table.card-line-color', 'color', 'sys.color.border', 'Filet en haut de chaque ligne en carte.'],
+   ['data-table.card-background', 'color', 'transparent', 'Fond des lignes en cartes ; à régler quand le cadre n\'a plus le sien.'],
+   // Cadre autour de ces cartes, `lc-filter-bar` comprise. En régler un lève aussi le rognage du cadre (theme/material.js), qui couperait l'ombre des cartes.
+-  ['data-table.card-frame-shadow', 'shadow', 'table.shadow', 'Ombre du cadre autour des cartes (sous 768 px) ; `none` pour ne pas mettre un relief dans un relief.'],
+-  ['data-table.card-frame-background', 'color', 'fond du tableau', 'Fond de ce cadre.'],
+-  ['data-table.card-frame-line-color', 'color', 'table.line-color', 'Contour de ce cadre.'],
+   ['combobox.option-active-ring', 'color', 'transparent', 'Anneau de l\'option active.'],
+   // Cadre flottant de `lc-app-shell` (spec 2026-12-theme-relief-surfaces, § 7) : l'écart est le déclencheur, à 0 rien ne change.
+   ['shell.gap', 'dimension', '0', 'Écart du cadre : au-dessus de 0, l\'en-tête, le menu, le tiroir, le volet et la barre d\'onglets sont des plaques détachées des bords, sans filet. Sur téléphone, en haut et en bas, il ne dépasse pas `tabbar.offset`.'],
+diff --git a/packages/tokens/test-fixtures/relief-clair.tokens.json b/packages/tokens/test-fixtures/relief-clair.tokens.json
+index 0fc4b7ca..ca0bde4b 100644
+--- a/packages/tokens/test-fixtures/relief-clair.tokens.json
++++ b/packages/tokens/test-fixtures/relief-clair.tokens.json
+@@ -264,10 +264,6 @@
+       "$value": "#eae8e3",
+       "$type": "color"
+     },
+-    "funnel-shadow": {
+-      "$value": "none",
+-      "$type": "shadow"
+-    },
+     "card-shadow": {
+       "$value": "8px 8px 18px rgba(92, 84, 68, 0.24), -7px -7px 16px rgba(255, 255, 255, 0.4)",
+       "$type": "shadow"
+@@ -287,18 +283,6 @@
+     "card-background": {
+       "$value": "#eae8e3",
+       "$type": "color"
+-    },
+-    "card-frame-shadow": {
+-      "$value": "none",
+-      "$type": "shadow"
+-    },
+-    "card-frame-background": {
+-      "$value": "rgba(0, 0, 0, 0)",
+-      "$type": "color"
+-    },
+-    "card-frame-line-color": {
+-      "$value": "rgba(0, 0, 0, 0)",
+-      "$type": "color"
+     }
+   },
+   "combobox": {
+diff --git a/packages/tokens/test-fixtures/relief-sombre.tokens.json b/packages/tokens/test-fixtures/relief-sombre.tokens.json
+index 2f1a15b0..018d9e99 100644
+--- a/packages/tokens/test-fixtures/relief-sombre.tokens.json
++++ b/packages/tokens/test-fixtures/relief-sombre.tokens.json
+@@ -274,10 +274,6 @@
+       "$value": "#23282e",
+       "$type": "color"
+     },
+-    "funnel-shadow": {
+-      "$value": "none",
+-      "$type": "shadow"
+-    },
+     "card-shadow": {
+       "$value": "-1px -1px 0 rgba(255, 255, 255, 0.14), 8px 8px 18px rgba(0, 0, 0, 0.42), -6px -6px 14px rgba(255, 255, 255, 0.045)",
+       "$type": "shadow"
+@@ -297,18 +293,6 @@
+     "card-background": {
+       "$value": "#23282e",
+       "$type": "color"
+-    },
+-    "card-frame-shadow": {
+-      "$value": "none",
+-      "$type": "shadow"
+-    },
+-    "card-frame-background": {
+-      "$value": "rgba(0, 0, 0, 0)",
+-      "$type": "color"
+-    },
+-    "card-frame-line-color": {
+-      "$value": "rgba(0, 0, 0, 0)",
+-      "$type": "color"
+     }
+   },
+   "combobox": {
+diff --git a/packages/tokens/theme/data.generated.js b/packages/tokens/theme/data.generated.js
+index c4b01d1a..23e09f83 100644
+--- a/packages/tokens/theme/data.generated.js
++++ b/packages/tokens/theme/data.generated.js
+@@ -466,16 +466,12 @@ export const MOTION_SCHEMA = [
+   {"path":"toggletip.shadow","cssVar":"--lc-toggletip-shadow","type":"shadow"},
+   {"path":"sheet.shadow","cssVar":"--lc-sheet-shadow","type":"shadow"},
+   {"path":"data-table.chip-background","cssVar":"--lc-data-table-chip-background","type":"color"},
+-  {"path":"data-table.funnel-shadow","cssVar":"--lc-data-table-funnel-shadow","type":"shadow"},
+   {"path":"kpi-card.solid-shadow","cssVar":"--lc-kpi-card-solid-shadow","type":"shadow"},
+   {"path":"data-table.card-shadow","cssVar":"--lc-data-table-card-shadow","type":"shadow"},
+   {"path":"data-table.card-gap","cssVar":"--lc-data-table-card-gap","type":"dimension","unit":"length"},
+   {"path":"data-table.card-radius","cssVar":"--lc-data-table-card-radius","type":"dimension","unit":"length"},
+   {"path":"data-table.card-line-color","cssVar":"--lc-data-table-card-line-color","type":"color"},
+   {"path":"data-table.card-background","cssVar":"--lc-data-table-card-background","type":"color"},
+-  {"path":"data-table.card-frame-shadow","cssVar":"--lc-data-table-card-frame-shadow","type":"shadow"},
+-  {"path":"data-table.card-frame-background","cssVar":"--lc-data-table-card-frame-background","type":"color"},
+-  {"path":"data-table.card-frame-line-color","cssVar":"--lc-data-table-card-frame-line-color","type":"color"},
+   {"path":"combobox.option-active-ring","cssVar":"--lc-combobox-option-active-ring","type":"color"},
+   {"path":"shell.gap","cssVar":"--lc-shell-gap","type":"dimension","unit":"length"},
+   {"path":"shell.plate-radius","cssVar":"--lc-shell-plate-radius","type":"dimension","unit":"length"},
+diff --git a/packages/tokens/theme/material.js b/packages/tokens/theme/material.js
+index 6450f923..ffdf970c 100644
+--- a/packages/tokens/theme/material.js
++++ b/packages/tokens/theme/material.js
+@@ -45,9 +45,8 @@ const EDGE_REPORT = [
+  */
+ const CONTROL_VARS = ['control-pressed', 'control-raised', 'control-solid-pressed', 'control-edge'];
+ /** Cadre des tableaux en cartes : un thème qui l'efface en lève le rognage, sinon l'ombre des cartes serait coupée à son bord. */
+-const CARD_FRAME = ['data-table.card-frame-shadow', 'data-table.card-frame-background', 'data-table.card-frame-line-color'];
+ /** Jetons de composant qu'un thème en relief pose : retirés avec le relief. */
+-const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.funnel-shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', ...CARD_FRAME, 'message-composer.shadow', 'select.shadow', 'segmented-control.pill-shadow', 'kpi-card.solid-shadow',
++const RELIEF_COMPONENTS = ['badge.shadow', 'table.shadow', 'data-table.card-shadow', 'data-table.card-line-color', 'data-table.card-background', 'message-composer.shadow', 'select.shadow', 'segmented-control.pill-shadow', 'kpi-card.solid-shadow',
+   'shell.header-relief-pressed', 'shell.header-relief-raised', 'shell.header-relief-face', 'shell.header-field-border', 'shell.header-fill-image', 'shell.plate-shadow', 'shell.header-plate-shadow', 'tabbar.indicator-shadow'];
+ /** Icônes en relief (`icon.*`) : retirées à plat, que le thème règle ou non un `relief.*`. */
+ const ICON_TOKENS = ['icon.light', 'icon.shade', 'icon.solid-light', 'icon.solid-shade', 'icon.stroke-width'];
+@@ -140,7 +139,6 @@ export function materialCss(overrides, background, selector) {
+     media.push(pair);
+     supports.push(pair);
+   }
+-  if (CARD_FRAME.some((path) => get(path) !== undefined)) main.push(['--lc-data-table-card-frame-overflow', 'visible']);
+   if (FIELD_TOKENS.some((path) => get(path) !== undefined)) main.push(['--lc-input-background-clip', 'padding-box']);
+   // Étiquette creusée : son fond s'arrête au même bord intérieur que le creux, sinon il dépasse sous la bordure transparente et dessine un liseré.
+   if (/\binset\b/.test(get('badge.shadow') ?? '')) {
+diff --git a/packages/tokens/theme/relief-surfaces.test.mjs b/packages/tokens/theme/relief-surfaces.test.mjs
+index f5fdbd78..e73b5c86 100644
+--- a/packages/tokens/theme/relief-surfaces.test.mjs
++++ b/packages/tokens/theme/relief-surfaces.test.mjs
+@@ -24,11 +24,11 @@ test('CA-3 : les jetons sys.relief.* acceptent une valeur et refusent `none`', (
+ 
+ test('les jetons de composant du relief sont réglables', () => {
+   assert.equal(valid({
+-    'badge.shadow': '2px 2px 5px rgba(0, 0, 0, 0.3)', 'table.shadow': 'none', 'table.line-color': '#eae8e3', 'data-table.funnel-shadow': 'none', 'table.header-background': '#eae8e3',
++    'badge.shadow': '2px 2px 5px rgba(0, 0, 0, 0.3)', 'table.shadow': 'none', 'table.line-color': '#eae8e3', 'table.header-background': '#eae8e3',
+     'nav-item.indicator-shadow': 'inset 3px 0 0 #34506a', 'segmented-control.pill-bg': '#34506a', 'segmented-control.pill-fg': '#ffffff',
+     'segmented-control.selected-outline': '#7b7972', 'data-table.card-shadow': SHADOW, 'data-table.card-gap': '16px',
+     'data-table.card-radius': '16px', 'data-table.card-line-color': 'rgba(0, 0, 0, 0)', 'data-table.card-background': '#eae8e3',
+-    'data-table.card-frame-shadow': 'none', 'data-table.card-frame-background': 'rgba(0, 0, 0, 0)', 'data-table.card-frame-line-color': 'rgba(0, 0, 0, 0)', 'combobox.option-active-ring': '#256abf',
++    'combobox.option-active-ring': '#256abf',
+     'data-table.chip-background': '#eae8e3', 'toggletip.shadow': SHADOW, 'sheet.shadow': SHADOW, 'select.shadow': SHADOW,
+   }), true);
+ });
+@@ -106,9 +106,9 @@ test('pill-shadow est un seul drop-shadow : ni inset, ni étalement, ni liste, n
+ 
+ test('CA-7 : un thème qui règle un sys.relief.* reçoit son bloc à plat', () => {
+   const components = {
+-    'badge.shadow': SHADOW, 'table.shadow': SHADOW, 'data-table.funnel-shadow': SHADOW, 'data-table.card-shadow': SHADOW, 'data-table.card-line-color': '#000000',
+-    'data-table.card-background': '#eae8e3', 'data-table.card-frame-shadow': 'none', 'data-table.card-frame-background': 'rgba(0, 0, 0, 0)',
+-    'data-table.card-frame-line-color': 'rgba(0, 0, 0, 0)', 'message-composer.shadow': SHADOW, 'select.shadow': SHADOW, 'segmented-control.pill-shadow': '2px 3px 4px rgba(0, 0, 0, 0.3)',
++    'badge.shadow': SHADOW, 'table.shadow': SHADOW, 'data-table.card-shadow': SHADOW, 'data-table.card-line-color': '#000000',
++    'data-table.card-background': '#eae8e3', 'data-table.card-frame-background': 'rgba(0, 0, 0, 0)',
++    'message-composer.shadow': SHADOW, 'select.shadow': SHADOW, 'segmented-control.pill-shadow': '2px 3px 4px rgba(0, 0, 0, 0.3)',
+     'shell.header-relief-pressed': SHADOW, 'kpi-card.solid-shadow': SHADOW,
+   };
+   const css = renderThemeCss(theme({ 'relief.raised': SHADOW, 'shadow.1': SHADOW, 'nav-item.indicator-shadow': 'inset 3px 0 0 #34506a', 'table.line-color': '#eae8e3', ...components }));
+@@ -126,19 +126,9 @@ test('CA-7 : un composant non réglé par le thème n’est pas remis à zéro',
+   assert.doesNotMatch(renderThemeCss(theme({ 'relief.raised': SHADOW })), /--lc-table-/);
+ });
+ 
+-test('cartes du tableau : un thème qui efface leur cadre en lève le rognage, les autres non', () => {
+-  for (const [name, value] of [['shadow', 'none'], ['background', 'rgba(0, 0, 0, 0)'], ['line-color', 'rgba(0, 0, 0, 0)']]) {
+-    assert.match(renderThemeCss(theme({ [`data-table.card-frame-${name}`]: value })), /--lc-data-table-card-frame-overflow: visible;/, name);
+-  }
+-  assert.doesNotMatch(renderThemeCss(theme({ 'relief.raised': SHADOW, 'data-table.card-shadow': SHADOW })), /card-frame/);
+-});
+-
+-test('thèmes d\'exemple : pas de relief dans un relief, ombre sans contour, entonnoirs à plat, fond de carte gardé', async () => {
++test('thèmes d\'exemple : pas de relief dans un relief, ombre sans contour, fond de carte gardé', async () => {
+   for (const [file, base] of [['relief-clair', 'default'], ['relief-sombre', 'dark']]) {
+     const { overrides } = await example(file, base);
+-    assert.equal(overrides['data-table.card-frame-shadow'], 'none', file);
+-    for (const name of ['background', 'line-color']) assert.equal(overrides[`data-table.card-frame-${name}`], 'rgba(0, 0, 0, 0)', `${file} : ${name}`);
+-    assert.equal(overrides['data-table.funnel-shadow'], 'none', file);
+     assert.equal(overrides['table.line-color'], undefined, `${file} : le tableau a le bord de ce qui sort`);
+     assert.equal(overrides['data-table.card-background'], overrides['color.surface-raised'], file);
+   }
+diff --git a/tools/qa/criteres.json b/tools/qa/criteres.json
+index 0cada52b..fdcf85d0 100644
+--- a/tools/qa/criteres.json
++++ b/tools/qa/criteres.json
+@@ -755,6 +755,60 @@
+    "CA-7 ${…} : rien n'est retiré"
+   ]
+  },
++ "lists-calm-browser.mjs": {
++  "fixes": [
++   "CA-3 le tri appliqué est annoncé",
++   "CA-3 plus de liste de tri dans la page",
++   "CA-3 rien n'est trié avant « Afficher »",
++   "CA-3 « Afficher » applique le tri : la plus ancienne en tête",
++   "CA-3 « Ordre par défaut » rend l'ordre de la source",
++   "CA-6 cartes au bord du conteneur",
++   "CA-6 outils au bord du conteneur",
++   "CA-7 ordinateur : le calendrier du kit s'ouvre dans le panneau, au premier plan"
++  ],
++  "dynamiques": [
++   "${…} : sans erreur de page",
++   "<expr> label",
++   "CA-1 ${…} ${…} : filtre appliqué",
++   "CA-1 ${…} ${…} : focus rendu à « Filtres »",
++   "CA-1 barre ${…} : focus rendu à « Filtres »",
++   "CA-1 barre ${…} : le filtre appliqué cache des lignes, « 8 sur 24 »",
++   "CA-1 barre ${…} : un seul bouton « Filtres », aucun bouton par champ",
++   "CA-1 largeur ${…} vers ${…} : focus rendu à « Filtres »",
++   "CA-1 largeur ${…} vers ${…} : le choix s'applique après le changement",
++   "CA-1 largeur ${…} vers ${…} : panneau, choix et focus gardés",
++   "CA-1 tableau ${…} : 22 lignes au départ (témoin)",
++   "CA-1 tableau ${…} : après « Afficher », focus rendu à « Filtres »",
++   "CA-1 tableau ${…} : chaque valeur avec son nombre",
++   "CA-1 tableau ${…} : filtre à valeurs appliqué (5 urgentes)",
++   "CA-1 tableau ${…} : le choix annulé n'est pas gardé",
++   "CA-1 tableau ${…} : rien n'est appliqué avant « Afficher »",
++   "CA-1 tableau ${…} : un seul bouton « Filtres », aucun entonnoir",
++   "CA-1 tableau ${…} : « Annuler » n'applique rien et rend le focus à « Filtres »",
++   "CA-2 ${…} : après chaque tri, une flèche sur la colonne triée et nulle part ailleurs",
++   "CA-2 ${…} : aucune colonne ne bouge au tri",
++   "CA-2 ${…} : flèche visible sur la seule colonne triée, au départ",
++   "CA-2 ${…} : nom souligné au focus clavier",
++   "CA-2 ${…} : nom souligné au survol, pas au repos",
++   "CA-2 ${…} : tri au clavier (Entrée)",
++   "CA-5 ${…} : chaque pastille est visible quand elle a le focus",
++   "CA-5 ${…} : dernière pastille retirée, focus sur « Filtres » et non sur la page",
++   "CA-5 ${…} : en fermant, focus rendu à la pastille",
++   "CA-5 ${…} : la pastille ouvre sa section et y met le focus sur le champ",
++   "CA-5 ${…} : les pastilles ont leur propre rangée",
++   "CA-5 ${…} : les pastilles tiennent sur une seule rangée",
++   "CA-5 ${…} : pastille disparue, focus sur « Filtres »",
++   "CA-5 ${…} : pastille retirée par sa croix, focus sur la suivante",
++   "CA-5 ${…} : rien n'est coupé, la page ne déborde pas",
++   "CA-5 ${…} : seules les pastilles défilent",
++   "CA-6 ${…} : anneau de focus entier sur chaque arrêt",
++   "CA-6 ${…} : la teinte couvre toute la carte, jusqu'aux bords",
++   "CA-6 ${…} : les coins arrondis restent arrondis sous la teinte",
++   "CA-6 ${…} : ombres des cartes entières",
++   "CA-7 couleurs forcées ${…} : bouton « Filtres » et pastilles bordés",
++   "CA-7 couleurs forcées ${…} : panneau montré"
++  ]
++ },
+  "long-press-browser.mjs": {
+   "fixes": [
+    "CA-1 doigt : part à la durée",
+diff --git a/tools/qa/lists-calm-browser.mjs b/tools/qa/lists-calm-browser.mjs
+new file mode 100644
+index 00000000..0eea7bbc
+--- /dev/null
++++ b/tools/qa/lists-calm-browser.mjs
+@@ -0,0 +1,449 @@
++// Des listes plus calmes (docs/specs/2026-12-listes-plus-calmes.md) : critères (N) CA-1, CA-2, CA-3, CA-5, CA-6, CA-7 sur le rendu réel.
++// Aucune mesure au pixel : chaque position est comparée à celle d'un autre élément (ou du même avant l'action).
++//   node tools/qa/lists-calm-browser.mjs [--browser chromium|webkit]   Storybook statique (STORYBOOK_DIR ou dist/storybook) ; LISTES_CAPTURES=<dossier> écrit les captures.
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
++import { axeRun } from './axe.mjs';
++import { launch } from './launch.mjs';
++import { staticServer } from './static-server.mjs';
++import { calm } from './wait.mjs';
++
++const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
++const server = await staticServer(process.env.STORYBOOK_DIR ?? path.join(root, 'dist', 'storybook'));
++const browser = await launch();
++let failures = 0;
++const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
++const j = JSON.stringify;
++const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
++const shots = process.env.LISTES_CAPTURES;
++
++const relief = (name, base) => {
++  const source = JSON.parse(readFileSync(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8'));
++  return { name, base, css: renderThemeCss({ ...fromDtcg(source, { name, extends: base }), name, extends: base }) };
++};
++const LIGHT = { name: 'default', base: 'default' };
++const THEMES = [LIGHT, { name: 'dark', base: 'dark' }, relief('relief-clair', 'default'), relief('relief-sombre', 'dark')];
++
++const TABLE = 'data-data-table--playground';
++const PHONE = 'data-data-table--phone';
++const FOUR = 'data-data-table--active-filters';
++const BAR = 'data-filter-bar--playground';
++const OPENER = /^(Filtres|Trier)( \(\d+\))?$/;
++const DIALOG = 'lc-data-table lc-sheet dialog[open]';
++const ROWS = 'lc-data-table tbody tr:not(.lc-data-table__state)';
++const widthName = (width) => `${width} px`;
++
++const step = async (label, { story = TABLE, width = 1280, theme = LIGHT, ...options }, run) => {
++  const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce', ...options });
++  try {
++    const page = await context.newPage();
++    page.setDefaultTimeout(4000);
++    const errors = [];
++    page.on('pageerror', (e) => errors.push(e.message));
++    await page.goto(`${server.base}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme.base}`);
++    await page.waitForSelector('lc-data-table, lc-table, lc-tree-table', { state: 'attached', timeout: 15000 });
++    await page.waitForSelector('tbody tr, lc-filter-bar lc-data-table', { state: 'attached' });
++    if (theme.css) {
++      await page.addStyleTag({ content: theme.css });
++      await page.evaluate((name) => document.documentElement.setAttribute('data-theme', name), theme.name);
++    }
++    await page.evaluate(() => document.fonts.ready);
++    await calm(page, 150);
++    await run(page);
++    check(errors.length === 0, `${label} : sans erreur de page`, errors.join(' ; '));
++  } catch (e) {
++    check(false, label, String(e.message).split('\n')[0]);
++  }
++  await context.close();
++};
++
++const opener = (page) => page.locator('lc-data-table').getByRole('button').filter({ hasText: OPENER }).first();
++const dialog = (page) => page.locator(DIALOG);
++const open = async (page) => { await opener(page).click(); await dialog(page).waitFor(); await calm(page, 150); };
++const closed = async (page) => { await page.locator(DIALOG).waitFor({ state: 'detached' }).catch(() => page.locator('lc-data-table lc-sheet dialog[open]').waitFor({ state: 'hidden' })); await calm(page, 150); };
++const section = async (page, title) => {
++  const found = dialog(page).locator('section').filter({ has: page.locator('h3', { hasText: title }) }).first();
++  const toggle = found.locator('h3 button');
++  if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
++  await calm(page, 150);
++  return found;
++};
++const apply = async (page) => { await dialog(page).getByRole('button', { name: /^(Afficher|Appliquer)/ }).click(); await closed(page); };
++const cancel = async (page) => { await dialog(page).getByRole('button', { name: 'Annuler' }).click(); await closed(page); };
++const count = (page) => page.locator(ROWS).count();
++const focused = (page) => page.evaluate(() => { const e = document.activeElement; return { tag: e.tagName, name: (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 40), inDialog: !!e.closest('dialog'), body: e === document.body }; });
++const funnels = (page) => page.evaluate(() => [...document.querySelectorAll('lc-data-table button, lc-filter-bar button')]
++  .filter((b) => !b.closest('dialog') && /^Filtrer/.test(b.getAttribute('aria-label') ?? b.textContent.trim())).map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()));
++const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true }); };
++
++// ---------- CA-1 : un seul bouton « Filtres », panneau, types de filtres ----------
++for (const width of [1280, 390]) {
++  const at = widthName(width);
++  await step(`CA-1 tableau ${at}`, { width }, async (page) => {
++    const names = await opener(page).evaluate((b) => [...b.closest('lc-data-table').querySelectorAll('button')].filter((n) => !n.closest('dialog') && n.getClientRects().length && /^Filtres/.test(n.textContent.trim())).length);
++    check(names === 1 && (await funnels(page)).length === 0, `CA-1 tableau ${at} : un seul bouton « Filtres », aucun entonnoir`, j({ names, funnels: await funnels(page) }));
++    await shot(page, `tableau-${width}`);
++    const total = await count(page);
++    check(total === 22, `CA-1 tableau ${at} : 22 lignes au départ (témoin)`, `${total}`);
++
++    await open(page);
++    let s = await section(page, 'Urgence');
++    const urgent = s.locator('label').filter({ hasText: 'Urgente' });
++    check(/Urgente\s*5/.test(await urgent.textContent()), `CA-1 tableau ${at} : chaque valeur avec son nombre`, await urgent.textContent());
++    await urgent.locator('input').check();
++    check((await count(page)) === 22, `CA-1 tableau ${at} : rien n'est appliqué avant « Afficher »`, `${await count(page)}`);
++    await cancel(page);
++    check((await count(page)) === 22 && OPENER.test((await focused(page)).name.replace(/^Filtres, .*/, 'Filtres')), `CA-1 tableau ${at} : « Annuler » n'applique rien et rend le focus à « Filtres »`, j(await focused(page)));
++
++    await open(page);
++    s = await section(page, 'Urgence');
++    check(!(await s.locator('label').filter({ hasText: 'Urgente' }).locator('input').isChecked()), `CA-1 tableau ${at} : le choix annulé n'est pas gardé`);
++    await s.locator('label').filter({ hasText: 'Urgente' }).locator('input').check();
++    await apply(page);
++    check((await count(page)) === 5, `CA-1 tableau ${at} : filtre à valeurs appliqué (5 urgentes)`, `${await count(page)}`);
++    check(/^Filtres/.test((await focused(page)).name), `CA-1 tableau ${at} : après « Afficher », focus rendu à « Filtres »`, j(await focused(page)));
++  });
++
++  for (const [kind, title, expected, choose] of [
++    ['choix unique', 'Dernière nouvelle', 8, async (page, s) => { await s.locator('label').filter({ hasText: 'plus de 7 jours' }).locator('input').check(); await apply(page); }],
++    ['texte puis Entrée', 'Demande', 1, async (page, s) => { await s.locator('input[type=search]').fill('ascenseur'); await s.locator('input[type=search]').press('Enter'); await closed(page); }],
++    ['plage de dates', 'Reçue le', 5, async (page, s) => { await s.getByRole('button', { name: /7 derniers jours/ }).click(); await apply(page); }],
++  ]) {
++    await step(`CA-1 ${kind} ${at}`, { width }, async (page) => {
++      await open(page);
++      await choose(page, await section(page, title));
++      check((await count(page)) === expected, `CA-1 ${kind} ${at} : filtre appliqué`, `${await count(page)} ligne(s) au lieu de ${expected}`);
++      check(/^Filtres/.test((await focused(page)).name), `CA-1 ${kind} ${at} : focus rendu à « Filtres »`, j(await focused(page)));
++    });
++  }
++
++  await step(`CA-1 barre ${at}`, { story: BAR, width }, async (page) => {
++    const visible = await page.evaluate(() => [...document.querySelectorAll('lc-filter-bar button')].filter((b) => !b.closest('dialog') && b.getClientRects().length).map((b) => b.textContent.trim()));
++    check(j(visible) === j(['Filtres']), `CA-1 barre ${at} : un seul bouton « Filtres », aucun bouton par champ`, j(visible));
++    await open(page);
++    const s = await section(page, 'État');
++    await s.locator('label').filter({ hasText: 'Livrée' }).locator('input').check();
++    await apply(page);
++    const text = await page.locator('lc-filter-bar').innerText();
++    check(/\b8 sur 24\b/.test(text), `CA-1 barre ${at} : le filtre appliqué cache des lignes, « 8 sur 24 »`, text.replace(/\s+/g, ' '));
++    check(/^Filtres/.test((await focused(page)).name), `CA-1 barre ${at} : focus rendu à « Filtres »`, j(await focused(page)));
++  });
++}
++
++for (const [from, to] of [[1280, 390], [390, 1280]]) {
++  await step(`CA-1 largeur ${from} vers ${to}`, { width: from }, async (page) => {
++    await open(page);
++    const s = await section(page, 'Urgence');
++    const box = s.locator('label').filter({ hasText: 'Urgente' }).locator('input');
++    await box.check();
++    await box.focus();
++    await page.evaluate(() => { window.__focus = document.activeElement; });
++    await page.setViewportSize({ width: to, height: 844 });
++    await calm(page, 300);
++    const kept = await page.evaluate(() => document.activeElement === window.__focus && !!window.__focus.closest('dialog[open]') && window.__focus.checked);
++    check(kept, `CA-1 largeur ${from} vers ${to} : panneau, choix et focus gardés`, j(await focused(page)));
++    await apply(page);
++    check((await count(page)) === 5, `CA-1 largeur ${from} vers ${to} : le choix s'applique après le changement`, `${await count(page)}`);
++    check(/^Filtres/.test((await focused(page)).name), `CA-1 largeur ${from} vers ${to} : focus rendu à « Filtres »`, j(await focused(page)));
++  });
++}
++
++// ---------- CA-2 : une flèche sur la seule colonne triée, colonnes immobiles ----------
++const heads = (page) => page.evaluate(() => [...document.querySelector('table thead').querySelectorAll('th')].filter((th) => th.getClientRects().length).map((th) => {
++  const r = th.getBoundingClientRect();
++  const arrows = [...th.querySelectorAll('lc-icon')].filter((i) => {
++    if (i.closest('button')?.getAttribute('aria-label')?.startsWith('Filtrer')) return false;
++    if (!i.getClientRects().length || !i.getBoundingClientRect().width) return false;
++    for (let n = i; n && n !== th; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden' || Number(s.opacity) === 0) return false; }
++    return true;
++  }).length;
++  return { x: r.x, w: r.width, arrows, sort: th.getAttribute('aria-sort'), sortable: !!th.querySelector('button') };
++}));
++for (const [name, story] of [['lc-data-table', TABLE], ['lc-table', 'data-table--sorting'], ['lc-tree-table', 'data-tree-table--sort-among-siblings']]) {
++  await step(`CA-2 ${name}`, { story }, async (page) => {
++    const sorts = page.locator('table thead th button').filter({ hasNot: page.locator('[name=funnel]') });
++    let before = await heads(page);
++    check(before.some((h) => h.sortable) && before.every((h) => h.arrows === (h.sort ? 1 : 0)), `CA-2 ${name} : flèche visible sur la seule colonne triée, au départ`, j(before));
++    const rounds = [];
++    for (let i = 0; i < (await sorts.count()); i += 1) {
++      for (let turn = 0; turn < 3; turn += 1) {
++        await sorts.nth(i).click();
++        await calm(page, 150);
++        rounds.push(await heads(page));
++      }
++    }
++    check(rounds.some((r) => r.some((h) => h.sort)) && rounds.every((r) => r.every((h) => h.arrows === (h.sort ? 1 : 0))), `CA-2 ${name} : après chaque tri, une flèche sur la colonne triée et nulle part ailleurs`, j(rounds.map((r) => r.map((h) => [h.sort, h.arrows]))));
++    const moved = rounds.filter((r) => r.some((h, k) => Math.abs(h.x - before[k].x) > 0.5 || Math.abs(h.w - before[k].w) > 0.5));
++    check(rounds.length > 0 && moved.length === 0, `CA-2 ${name} : aucune colonne ne bouge au tri`, j({ before: before.map((h) => [h.x, h.w]), moved: moved[0]?.map((h) => [h.x, h.w]) }));
++    await page.reload();
++    await page.waitForSelector('table thead th button');
++    await calm(page, 150);
++    const underlined = () => sorts.first().evaluate((b) => [b, ...b.closest('th').querySelectorAll('*')].some((n) => n.textContent.trim() && getComputedStyle(n).textDecorationLine.includes('underline')));
++    const rest = await underlined();
++    await sorts.first().hover();
++    await calm(page, 150);
++    check(!rest && (await underlined()), `CA-2 ${name} : nom souligné au survol, pas au repos`, j({ rest }));
++    await page.mouse.move(1, 800);
++    await page.evaluate(() => document.body.focus());
++    for (let i = 0; i < 40 && !(await sorts.first().evaluate((b) => b === document.activeElement)); i += 1) await page.keyboard.press('Tab');
++    await calm(page, 150);
++    check(await underlined(), `CA-2 ${name} : nom souligné au focus clavier`);
++    await page.keyboard.press('Enter');
++    await calm(page, 150);
++    check((await heads(page)).some((h) => h.sort === 'ascending'), `CA-2 ${name} : tri au clavier (Entrée)`, j(await heads(page)));
++  });
++}
++
++// ---------- CA-3 : tri en cartes, dans le panneau ----------
++await step('CA-3 cartes', { width: 390 }, async (page) => {
++  const first = () => page.locator(ROWS).first().innerText();
++  const selects = await page.locator('lc-data-table select:visible').count();
++  check(selects === 0, 'CA-3 plus de liste de tri dans la page', `${selects}`);
++  const choose = async (label) => {
++    const s = dialog(page).locator('section').first();
++    const toggle = s.locator('h3 button');
++    if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
++    if (await s.locator('select').count()) await s.locator('select').selectOption({ label });
++    else await s.getByText(label, { exact: true }).click();
++  };
++  const before = await first();
++  await open(page);
++  await choose('Reçue le : ordre croissant');
++  check((await first()) === before, 'CA-3 rien n\'est trié avant « Afficher »');
++  await shot(page, 'tri-panneau-390');
++  await page.evaluate(() => document.querySelectorAll('.cdk-live-announcer-element').forEach((n) => { n.textContent = ''; }));
++  await apply(page);
++  check((await first()).includes('Devis pour des travaux'), 'CA-3 « Afficher » applique le tri : la plus ancienne en tête', await first());
++  await page.waitForFunction(() => [...document.querySelectorAll('.cdk-live-announcer-element')].some((n) => n.textContent.trim()), null, { timeout: 3000 }).catch(() => undefined);
++  const said = await page.evaluate(() => [...document.querySelectorAll('.cdk-live-announcer-element')].map((n) => n.textContent.trim()).join(''));
++  check(said !== '', 'CA-3 le tri appliqué est annoncé', `« ${said} »`);
++  await open(page);
++  await choose('Ordre par défaut');
++  await apply(page);
++  check((await first()) === before, 'CA-3 « Ordre par défaut » rend l\'ordre de la source', await first());
++});
++
++// ---------- CA-5 : pastilles ----------
++const chipEdit = (page, column) => page.locator('lc-data-table').getByRole('button', { name: new RegExp(`^Modifier le filtre ${column} `) });
++for (const width of [1280, 390]) {
++  await step(`CA-5 pastille ${widthName(width)}`, { story: PHONE, width }, async (page) => {
++    await chipEdit(page, 'État').click();
++    await dialog(page).waitFor();
++    await calm(page, 300);
++    const state = await page.evaluate(() => {
++      const active = document.activeElement, s = active.closest('section');
++      return { field: active.matches('input, select, textarea') || active.getAttribute('role') === 'checkbox', section: s?.querySelector('h3')?.textContent.trim() ?? '', expanded: s?.querySelector('h3 button')?.getAttribute('aria-expanded') };
++    });
++    check(state.field && state.section.startsWith('État') && state.expanded === 'true', `CA-5 ${widthName(width)} : la pastille ouvre sa section et y met le focus sur le champ`, j(state));
++    await cancel(page);
++    check(/^Modifier le filtre État/.test((await focused(page)).name), `CA-5 ${widthName(width)} : en fermant, focus rendu à la pastille`, j(await focused(page)));
++    await chipEdit(page, 'Urgence').click();
++    await dialog(page).waitFor();
++    await calm(page, 300);
++    await (await section(page, 'Urgence')).locator('label').filter({ hasText: 'Urgente' }).locator('input').uncheck();
++    await apply(page);
++    check((await chipEdit(page, 'Urgence').count()) === 0 && /^Filtres/.test((await focused(page)).name), `CA-5 ${widthName(width)} : pastille disparue, focus sur « Filtres »`, j(await focused(page)));
++  });
++
++  await step(`CA-5 retrait ${widthName(width)}`, { story: PHONE, width }, async (page) => {
++    const remove = (column) => page.getByRole('button', { name: `Retirer le filtre ${column}` });
++    await remove('État').focus();
++    await page.keyboard.press('Enter');
++    await calm(page, 250);
++    check(/le filtre Urgence/.test((await focused(page)).name) || /^Modifier le filtre Urgence/.test((await focused(page)).name), `CA-5 ${widthName(width)} : pastille retirée par sa croix, focus sur la suivante`, j(await focused(page)));
++    await remove('Urgence').focus();
++    await page.keyboard.press('Enter');
++    await calm(page, 250);
++    check(/^Filtres/.test((await focused(page)).name), `CA-5 ${widthName(width)} : dernière pastille retirée, focus sur « Filtres » et non sur la page`, j(await focused(page)));
++  });
++}
++
++/** Parcourt les pastilles au clavier : chacune, une fois focalisée, est entière dans la zone qui la montre et dans la page. */
++const chipsSeen = async (page) => {
++  const buttons = page.locator('lc-data-table').getByRole('button', { name: /^(Modifier|Retirer) le filtre/ });
++  const seen = [];
++  await opener(page).focus();
++  const total = await buttons.count();
++  for (let i = 0; i < 30 && seen.length < total; i += 1) {
++    await page.keyboard.press('Tab');
++    await calm(page, 80);
++    const one = await page.evaluate(() => {
++      const e = document.activeElement;
++      if (!/^(Modifier|Retirer) le filtre/.test(e.getAttribute('aria-label') ?? '')) return null;
++      const r = e.getBoundingClientRect();
++      let left = 0, right = document.documentElement.clientWidth, top = 0, bottom = innerHeight;
++      for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
++        if (getComputedStyle(n).overflowX === 'visible') continue;
++        const c = n.getBoundingClientRect();
++        left = Math.max(left, c.left); right = Math.min(right, c.right); top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom);
++      }
++      return { name: e.getAttribute('aria-label'), ok: r.left >= left - 0.5 && r.right <= right + 0.5 && r.top >= top - 0.5 && r.bottom <= bottom + 0.5 };
++    });
++    if (one) seen.push(one);
++  }
++  return { total, seen };
++};
++const layout = (page) => page.evaluate(() => {
++  const host = document.querySelector('lc-data-table');
++  const chips = [...host.querySelectorAll('button[aria-label^="Modifier le filtre"]')].map((b) => b.getBoundingClientRect());
++  const filters = [...host.querySelectorAll('button')].find((b) => !b.closest('dialog') && /^Filtres/.test(b.textContent.trim())).getBoundingClientRect();
++  const cut = [...host.querySelectorAll('button, p')].filter((n) => !n.closest('dialog, table') && n.getClientRects().length && !/^(Modifier|Retirer) le filtre/.test(n.getAttribute('aria-label') ?? '')).filter((n) => {
++    const r = n.getBoundingClientRect();
++    return r.width > 1 && (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1 || r.left < -0.5 || r.right > document.documentElement.clientWidth + 0.5);
++  }).map((n) => n.textContent.trim());
++  return { n: chips.length, tops: [...new Set(chips.map((r) => Math.round(r.top)))], chipTop: Math.min(...chips.map((r) => r.top)), filtersTop: filters.top, filtersBottom: filters.bottom, chipHeight: chips[0]?.height, cut, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
++});
++for (const [name, width, css] of [['390 px', 390, ''], ['320 px', 320, ''], ['390 px à 200 %', 390, 'html { font-size: 200% }'], ['1280 px', 1280, '']]) {
++  await step(`CA-5 rangée ${name}`, { story: FOUR, width }, async (page) => {
++    if (css) { await page.addStyleTag({ content: css }); await calm(page, 250); }
++    const l = await layout(page);
++    if (width < 768) check(l.n === 4 && l.tops.length === 1, `CA-5 ${name} : les pastilles tiennent sur une seule rangée`, j(l));
++    if (width === 320 || css) check(l.chipTop >= l.filtersBottom - 0.5, `CA-5 ${name} : les pastilles ont leur propre rangée`, j(l));
++    check(l.cut.length === 0 && l.overflow <= 0, `CA-5 ${name} : rien n'est coupé, la page ne déborde pas`, j(l));
++    await shot(page, `pastilles-${width}${css ? '-200' : ''}`);
++    const { total, seen } = await chipsSeen(page);
++    check(total === 8 && seen.length === total && seen.every((s) => s.ok), `CA-5 ${name} : chaque pastille est visible quand elle a le focus`, j({ total, hidden: seen.filter((s) => !s.ok), seen: seen.length }));
++    if (width < 768) {
++      const after = await layout(page);
++      check(Math.abs(after.filtersTop - l.filtersTop) <= 0.5 && after.overflow <= 0, `CA-5 ${name} : seules les pastilles défilent`, j({ l, after }));
++    }
++  });
++}
++
++// ---------- CA-6 : cartes et outils au bord, teinte, anneau, ombres ----------
++/** Compare deux captures de la même carte : quels points changent. */
++const changed = (page, a, b, points) => page.evaluate(async ({ a, b, points }) => {
++  const read = async (data) => {
++    const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode();
++    const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0);
++    return points.map(([x, y]) => [...c.getImageData(Math.min(i.width - 1, Math.round(x * i.width)), Math.min(i.height - 1, Math.round(y * i.height)), 1, 1).data]);
++  };
++  const [one, two] = [await read(a), await read(b)];
++  return one.map((p, k) => p.some((v, c) => Math.abs(v - two[k][c]) > 2));
++}, { a, b, points });
++await step('CA-6 bords et teinte', { story: PHONE, width: 390 }, async (page) => {
++  const edges = await page.evaluate(() => {
++    const host = document.querySelector('lc-data-table').getBoundingClientRect();
++    const cards = [...document.querySelectorAll('lc-data-table tbody tr:not(.lc-data-table__state)')].map((tr) => tr.getBoundingClientRect());
++    const filters = [...document.querySelectorAll('lc-data-table button')].find((b) => !b.closest('dialog') && /^Filtres/.test(b.textContent.trim())).getBoundingClientRect();
++    return { host: [host.left, host.right], cards: [Math.min(...cards.map((r) => r.left)), Math.max(...cards.map((r) => r.right))], tools: filters.left };
++  });
++  check(Math.abs(edges.cards[0] - edges.host[0]) <= 0.5 && Math.abs(edges.cards[1] - edges.host[1]) <= 0.5, 'CA-6 cartes au bord du conteneur', j(edges));
++  check(Math.abs(edges.tools - edges.host[0]) <= 0.5, 'CA-6 outils au bord du conteneur', j(edges));
++  await shot(page, 'cartes-390');
++
++  const card = page.locator(ROWS).first();
++  await card.scrollIntoViewIfNeeded();
++  const box = await card.boundingBox();
++  const radius = await card.evaluate((tr) => Math.max(parseFloat(getComputedStyle(tr).borderTopLeftRadius), ...[...tr.children].map((td) => parseFloat(getComputedStyle(td).borderTopLeftRadius))));
++  const inset = [3 / box.width, 3 / box.height];
++  const points = [[inset[0], 0.5], [1 - inset[0], 0.5], [0.5, inset[1]], [0.5, 1 - inset[1]], [0, 0], [0.999, 0], [0, 0.999], [0.999, 0.999]];
++  const capture = async () => { await calm(page, 300); return (await page.screenshot({ clip: box })).toString('base64'); };
++  await page.mouse.move(0, 0);
++  const rest = await capture();
++  await page.mouse.move(box.x + 3, box.y + box.height / 2);
++  const hover = await capture();
++  await page.mouse.down();
++  const pressed = await capture();
++  await page.mouse.up();
++  for (const [state, image] of [['survol', hover], ['appui', pressed]]) {
++    const diff = await changed(page, rest, image, points);
++    check(diff.slice(0, 4).every(Boolean), `CA-6 ${state} : la teinte couvre toute la carte, jusqu'aux bords`, j({ diff }));
++    check(radius >= 4 && diff.slice(4).every((d) => !d), `CA-6 ${state} : les coins arrondis restent arrondis sous la teinte`, j({ diff, radius }));
++  }
++});
++
++/** Au clavier, l'anneau de chaque arrêt est entier : ni rogné par un ancêtre ni hors de la page. */
++const rings = async (page) => {
++  await page.evaluate(() => document.body.focus());
++  const bad = [];
++  let seen = 0, inside = false;
++  for (let i = 0; i < 25; i += 1) {
++    await page.keyboard.press('Tab');
++    await calm(page, 60);
++    const one = await page.evaluate(() => {
++      const e = document.activeElement;
++      if (!e.closest('lc-data-table')) return null;
++      const s = getComputedStyle(e), r = e.getBoundingClientRect();
++      const out = s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
++      let left = 0, right = document.documentElement.clientWidth;
++      for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
++        if (getComputedStyle(n).overflowX === 'visible') continue;
++        const c = n.getBoundingClientRect(); left = Math.max(left, c.left); right = Math.min(right, c.right);
++      }
++      return { name: (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30), ok: r.left - out >= left - 0.5 && r.right + out <= right + 0.5 };
++    });
++    if (!one) { if (inside) break; continue; }
++    inside = true; seen += 1;
++    if (!one.ok) bad.push(one.name);
++  }
++  return { seen, bad };
++};
++for (const theme of THEMES) {
++  await step(`CA-6 anneau et ombres ${theme.name}`, { story: PHONE, width: 390, theme }, async (page) => {
++    const r = await rings(page);
++    check(r.seen >= 3 && r.bad.length === 0, `CA-6 ${theme.name} : anneau de focus entier sur chaque arrêt`, j(r));
++    const shadow = await page.evaluate(() => {
++      const tr = document.querySelector('lc-data-table tbody tr:not(.lc-data-table__state)');
++      const box = tr.getBoundingClientRect();
++      // Ombres non rentrées : « couleur x y flou étalement ».
++      const extent = getComputedStyle(tr).boxShadow.split(/,(?![^(]*\))/).filter((s) => s !== 'none' && !s.includes('inset'))
++        .map((s) => s.replace(/[a-z-]+\([^)]*\)/g, '').match(/-?[\d.]+px/g).map(parseFloat)).map(([x, , blur = 0, spread = 0]) => Math.abs(x) + blur / 2 + spread);
++      let left = box.left, right = document.documentElement.clientWidth - box.right;
++      for (let n = tr.parentElement; n && n !== document.body; n = n.parentElement) {
++        if (getComputedStyle(n).overflowX === 'visible') continue;
++        const c = n.getBoundingClientRect(); left = Math.min(left, box.left - c.left); right = Math.min(right, c.right - box.right);
++      }
++      return { need: Math.max(0, ...extent), left, right };
++    });
++    check(shadow.left >= shadow.need - 0.5 && shadow.right >= shadow.need - 0.5, `CA-6 ${theme.name} : ombres des cartes entières`, j(shadow));
++    await shot(page, `cartes-390-${theme.name}`);
++  });
++}
++
++// ---------- CA-7 : axe, quatre thèmes, couleurs forcées, calendrier du kit ----------
++const axe = async (page, label) => {
++  await page.addScriptTag({ content: axeSource });
++  const v = await axeRun(page, { resultTypes: ['violations'] });
++  check(v.length === 0, label, j(v));
++};
++for (const theme of THEMES) {
++  for (const width of [1280, 390]) {
++    await step(`CA-7 axe ${theme.name} ${widthName(width)}`, { story: FOUR, width, theme }, async (page) => {
++      await axe(page, `CA-7 axe ${theme.name} ${widthName(width)} : liste`);
++      await open(page);
++      await section(page, 'État');
++      await axe(page, `CA-7 axe ${theme.name} ${widthName(width)} : panneau`);
++      await shot(page, `panneau-${width}-${theme.name}`);
++    });
++  }
++}
++for (const width of [1280, 390]) {
++  await step(`CA-7 couleurs forcées ${widthName(width)}`, { story: FOUR, width, forcedColors: 'active' }, async (page) => {
++    const borders = await page.evaluate(() => [...document.querySelectorAll('lc-data-table button')].filter((b) => !b.closest('dialog, table') && /^Filtres/.test(b.textContent.trim()))
++      .concat([...document.querySelectorAll('button[aria-label^="Modifier le filtre"]')].map((b) => b.parentElement))
++      .map((n) => { const s = getComputedStyle(n); return s.borderTopStyle !== 'none' && parseFloat(s.borderTopWidth) > 0 && s.borderTopColor !== 'rgba(0, 0, 0, 0)'; }));
++    check(borders.length === 5 && borders.every(Boolean), `CA-7 couleurs forcées ${widthName(width)} : bouton « Filtres » et pastilles bordés`, j(borders));
++    await open(page);
++    check(await dialog(page).isVisible(), `CA-7 couleurs forcées ${widthName(width)} : panneau montré`);
++    await shot(page, `forcees-${width}`);
++  });
++}
++await step('CA-7 calendrier du kit', { width: 1280 }, async (page) => {
++  await open(page);
++  const s = await section(page, 'Reçue le');
++  await s.locator('.lc-date-range-input__button').first().click();
++  await calm(page, 300);
++  const grid = page.getByRole('grid').first();
++  await grid.waitFor();
++  const onTop = await grid.evaluate((g) => { const r = g.getBoundingClientRect(); return g.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
++  check(onTop, 'CA-7 ordinateur : le calendrier du kit s\'ouvre dans le panneau, au premier plan');
++  await shot(page, 'calendrier-1280');
++});
++
++await browser.close();
++server.close();
++process.exit(failures > 0 ? 1 : 0);
+diff --git a/tools/qa/run.mjs b/tools/qa/run.mjs
+index 7225c3d3..77661394 100644
+--- a/tools/qa/run.mjs
++++ b/tools/qa/run.mjs
+@@ -17,7 +17,7 @@ const first = (re) => (line) => line.match(re)?.[1] ?? null;
+ const STORY_ID = '([a-z0-9]+(?:-[a-z0-9]+)*--[a-z0-9-]+)(?=\\s|$)';
+ const BLOCKS = [[/CA-40|couche/, 'layers'], [/grilles/, 'grids'], [/CA-25/, 'toast'], [/tabbar/, 'tabbar'], [/CA-36/, 'ca36'], [/^KO\s+d05/, 'topbar'], [/démo/, 'demo']];
+ const axeId = first(/^KO\s+(?:default|dark)\s+(\S+)/);
+-const AXE_SCRIPTS = /(?:storybook|effets-decor|card-link|list-editor-tile|table-sticky-footer|file-slot|file-upload|message-composer|message-thread|table-cards|motion-final|code-input|popover|event-calendar|long-press|description-list)-?(?:browser)?\.mjs$/; // scripts qui importent tools/qa/axe.mjs
++const AXE_SCRIPTS = /(?:storybook|effets-decor|card-link|list-editor-tile|table-sticky-footer|file-slot|file-upload|message-composer|message-thread|table-cards|motion-final|code-input|popover|event-calendar|long-press|description-list|lists-calm)-?(?:browser)?\.mjs$/; // scripts qui importent tools/qa/axe.mjs
+ const browser = (nom, cmd, surveille, more = {}) => ({ nom, groupe: 'nav', cmd, surveille: cmd.some((a) => AXE_SCRIPTS.test(a)) ? [...surveille, 'tools/qa/axe.mjs'] : surveille, ...more });
+ export const suites = [
+   browser('motion', qa('storybook-browser.mjs', 'motion'), [...KIT, 'tools/qa/storybook-browser.mjs', 'docs/design/**'], { filtrable: true, id: first(new RegExp(`^KO\\s+CA-(?:3|5|16[abc]|31)\\b.*?\\b(?:normal|reduced) \\d+px ${STORY_ID}`)) }),
+@@ -32,6 +32,7 @@ export const suites = [
+   browser('file-upload', qa('file-upload-browser.mjs'), [...KIT, 'tools/qa/file-upload-browser.mjs', 'packages/tokens/test-fixtures/**'], { chromiumSeul: true }),
+   browser('card-link', qa('card-link-browser.mjs'), ['packages/angular/layout/src/card/**', 'packages/angular/layout/src/stories/card*', 'packages/angular/src/lib/icon/**', 'packages/angular/styles/**', 'packages/tokens/**', '.storybook/**', ...CONF, 'tools/qa/card-link-browser.mjs', 'tools/qa/wait.mjs']),
+   browser('description-list', qa('description-list-browser.mjs'), [...KIT, 'tools/qa/description-list-browser.mjs', 'packages/tokens/test-fixtures/**']),
++  browser('lists-calm', qa('lists-calm-browser.mjs'), [...KIT, 'tools/qa/lists-calm-browser.mjs', 'packages/tokens/test-fixtures/**']),
+   browser('textes-longs', qa('textes-longs-browser.mjs'), ['packages/angular/layout/src/card/**', 'packages/angular/layout/src/grid/**', 'packages/angular/layout/src/stories/card*', 'packages/angular/layout/src/stories/grid*', 'packages/angular/data/src/**', 'packages/angular/data/src/stories/**', 'packages/angular/src/lib/truncate/**', 'packages/angular/src/lib/motion/**', 'packages/angular/styles/**', 'packages/tokens/**', '.storybook/**', ...CONF, 'tools/qa/textes-longs-browser.mjs', 'tools/qa/wait.mjs']),
+   browser('form-errors', qa('form-errors-browser.mjs'), ['packages/angular/src/lib/motion/**', 'packages/angular/forms/src/**', 'packages/angular/layout/src/card/**', 'packages/angular/layout/src/disclosure/**', 'packages/angular/data/src/table/**', 'packages/angular/styles/**', 'packages/tokens/**', '.storybook/**', ...CONF, 'tools/qa/form-errors-browser.mjs', 'tools/qa/wait.mjs']),
+   browser('combobox-free-text', qa('combobox-free-text-browser.mjs'), ['packages/angular/forms/src/combobox/**', 'packages/angular/styles/**', 'packages/tokens/**', '.storybook/**', ...CONF, 'tools/qa/combobox-free-text-browser.mjs', 'tools/qa/wait.mjs']),

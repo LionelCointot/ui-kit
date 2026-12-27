@@ -123,6 +123,14 @@ Non vérifié :
 
 Liste des défauts et des points « non vérifié » trouvés en route (règle de `delivery-workflow`). Ils ne se lancent pas sans l'accord de l'utilisateur. Une ligne retirée quand elle est faite ou abandonnée, avec la raison.
 
+### En pause (2026-12-27, arrêt demandé)
+Reste à faire, dans cet ordre :
+- `lc-event-calendar`, semaine et jour : corrections posées mais non validées : suite `event-calendar` KO sur un cas (CA-22 à 1280 px, vingt blocs à la même heure), relecture et verdict à faire ; ne pas reprendre dans une application avant.
+- `lc-thumbnail` et la visionneuse : essais ciblés verts et relecture faite ; verdict `qa-engineer` non rendu. `lc-code-input` `fullWidth` : relecture indépendante non rendue.
+- Listes plus calmes, livraison A : à moitié faite, casse des essais existants (entrée `chips` retirée), donc gardée à part, non appliquée : `docs/specs/en-cours/listes-plus-calmes-A.patch`, à appliquer sur `743537d3`. Ensuite livraison B (`toolsFrom`, `emptyIcon`).
+- « ⋮ » des messages ; vignette refusée qui ne dit pas « Échec de l'envoi ».
+- Calendrier : téléphone, zoom, création et déplacement.
+
 ### Défauts
 - Cartes de `lc-data-table` (spec `2026-12-textes-longs-et-alignement.md`, points ouverts) : valeur d'une colonne `wrap` alignée à droite ; en-tête long qui écrase la valeur ; titre du tableau sur un mot par ligne ; pastille de même teinte qu'une rangée survolée.
 - `lc-data-table` avec `chips="never"` : le kit affiche encore « Aucun filtre » (vu dans la maquette Syndeo).
