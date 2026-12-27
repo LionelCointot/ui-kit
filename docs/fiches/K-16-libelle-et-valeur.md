@@ -2,9 +2,11 @@
 
 **Rôle** : montrer une fiche « nom : valeur ».
 
-**Composant du kit** : `lc-description-list` (`items` requis, `loading`, `stale`, `emptyMessage`, `layout` `stacked` | `inline` ; modèle `lcDescriptionValue` : `data/src/description-list/description-list.component.ts:99-114`). Terme et valeur sont coupés sur une ligne (ADR 0016) ; `wrapTerm` et `wrap` d'un élément les laissent passer à la ligne ; la mention reste sur la première ligne, l'action aussi en ligne (empilé, elle est sous la valeur).
+**Composant du kit** : `lc-description-list` (`items` requis, `loading`, `stale`, `emptyMessage`, `layout` `stacked` | `inline` ; modèle `lcDescriptionValue` : `data/src/description-list/description-list.component.ts`). Terme et valeur sont coupés sur une ligne (ADR 0016) ; `wrapTerm` et `wrap` d'un élément les laissent passer à la ligne ; la mention reste sur la première ligne, l'action aussi en ligne (empilé, elle est sous la valeur).
 
 **Une seule façon** : `lc-description-list` partout (jamais `<dl>` ou `ul` faits main) ; **en ligne** sur grand écran, **empilé** sur téléphone (D735 q22) ; pas de trait après la dernière ligne (n° 6) ; libellé et valeur à 600 px au plus l'un de l'autre (ESP-10).
+
+**Changer une valeur** : toute la ligne se touche (`action.wholeRow`), chevron à droite, `itemAction` émet le rang ; pas de bouton « Modifier » répété à chaque ligne. `busy` sur l'action pendant la réponse. Rien d'interactif dans le modèle de valeur d'une telle ligne ; avec un modèle, écrire `ariaLabel`. Une valeur vide (« — ») reste touchable.
 
 **Selon l'endroit**
 
@@ -18,7 +20,7 @@
 | Formulaire | lecture seule d'un objet : même fiche ; saisie : K-03 (à confirmer) |
 | Récapitulatif de fin de parcours | liste de libellés et valeurs ; bouton « Modifier » par bloc et libellé du bouton d'envoi : **non décidé (à confirmer)**, aucune source (voir C-05) |
 
-**États** : chargement (squelette) · périmé · vide (`emptyMessage`, « — » par valeur).
+**États** : chargement (squelette) · périmé · vide (`emptyMessage`, « — » par valeur) · ligne à toucher : survol, appui, focus, en attente.
 
 **Interdit** : trait après la dernière ligne ; valeur sans libellé.
 
