@@ -1,5 +1,5 @@
 /*
- * API publique du point d'entrée @lionelcointot/ui-angular/overlay : dialogues centrés ou en panneau latéral (CDK Dialog), feuilles du bas (<dialog> natif), info-bulles et info-bulles ouvertes au clic.
+ * API publique du point d'entrée @lionelcointot/ui-angular/overlay : dialogues centrés ou en panneau latéral (CDK Dialog), feuilles du bas (<dialog> natif), info-bulles et info-bulles ouvertes au clic, appui maintenu.
  */
 export { LC_DIALOG_DATA, LcDialogRef } from './dialog/dialog-ref';
 export type { LcDialogPlacement } from './dialog/dialog-ref';
@@ -10,3 +10,4 @@ export * from './tooltip/tooltip.directive';
 export * from './toggletip/toggletip.component';
 export * from './toggletip/toggletip.directive';
 export * from './sheet/sheet.component';
+export * from './long-press/long-press.directive';

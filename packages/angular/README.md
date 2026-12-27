@@ -49,7 +49,7 @@ bootstrapApplication(AppComponent, {
 | `…/forms` | `lc-form-field`, `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `input[type=checkbox][lcCheckbox]`, `lc-radio-group` + `input[type=radio][lcRadio]`, `button[lcSwitch]`, `lc-number-input` (`format` : number, money, percent), `lc-date-input`, `lc-password-input`, `lc-code-input` (code en cases), `lc-segmented-control`, `lc-combobox` (+ `[lcComboboxOption]`, `lcHighlight`, `lcFilterOptions`), `lc-slider`, `lc-file-upload`, `lc-file-slot` (emplacement de fichier en ligne), `lc-list-editor`, `form[formRoot]` (`LcFormErrorsDirective` : première erreur montrée à la validation) |
 | `…/geo` | `provideLcGeo`, `LcGeoDataSource`, `lc-code-select` (région, département), `lc-commune-input`, `lc-address-input` (régions, départements, communes et adresses françaises depuis les API officielles ; importe `forms` ; [README](geo/README.md)) |
 | `…/feedback` | `lc-alert`, `LcToastService` + `lc-toast-outlet`, `lc-badge`, `lc-progress-bar`, `lc-empty-state`, `lc-error-state` |
-| `…/overlay` | `LcDialogService`, `lc-dialog`, `LC_DIALOG_DATA`, `LcDialogRef`, `lc-sheet` (feuille du bas ; `<dialog>` modal dans la *top layer* : un panneau CDK ouvert depuis la feuille peut rester caché), `[lcTooltip]` |
+| `…/overlay` | `LcDialogService`, `lc-dialog`, `LC_DIALOG_DATA`, `LcDialogRef`, `lc-sheet` (feuille du bas ; `<dialog>` modal dans la *top layer* : un panneau CDK ouvert depuis la feuille peut rester caché), `[lcTooltip]`, `button[lcButton][lcLongPress]` (appui maintenu) |
 | `…/layout` | `lc-app-shell`, `lc-page`, `lc-stack`, `lc-grid` + `lc-grid-item`, `lc-card` + `lc-card-header` (+ `a[lcCardLink]`, carte cliquable), `lc-divider` |
 | `…/navigation` | `lc-tabs` + `lc-tab` (`lcTabContent`), `lc-nav-list`, `lc-nav-group`, `a[lcNavItem]`, `lc-menu`, `[lcMenuTriggerFor]`, `button[lcMenuItem]`, `button[lcPopover]` (panneau ancré) |
 | `…/data` | `lc-table` (+ `lcCell`, `ng-template[lcTableFooter]`), `lc-tree-table`, `lc-description-list`, `lc-kpi-card`, `ol[lcActivityFeed]` + `li[lcActivityItem]` |
@@ -102,6 +102,19 @@ Pour un contenu libre (titre, texte, action, liens) sous un bouton, sans voile. 
 ```
 
 La position est calculée à l'ouverture : un contenu qui grandit ensuite ne la fait pas recalculer (la hauteur reste bornée et défile).
+
+## Appui maintenu (`[lcLongPress]`)
+
+L'action part une fois, quand le bouton a été tenu assez longtemps (souris, doigt, Entrée ou Espace) ; un anneau se remplit autour. Un clic sans maintien
+(technologie d'assistance) arme, un second confirme. `(click)` ne sert pas sur ce bouton. **Sans l'import de `LcLongPressDirective`, `(lcLongPress)` ne fait rien, sans erreur.**
+
+```html
+<button lcButton themeColor="neutral" fillMode="outline" (lcLongPress)="remove()"><lc-icon name="trash-2" /> Supprimer</button>
+```
+
+Durée : `--lc-long-press-duration` (1000 ms) ; couleur de l'anneau : `--lc-long-press-color` (texte par défaut). Les deux se posent sur le bouton ou un parent.
+
+L'annonce au lecteur d'écran suppose la feuille `base.css` des jetons (style `cdk-visually-hidden`) : sans elle, le texte annoncé s'affiche dans la page.
 
 ## Développement
 

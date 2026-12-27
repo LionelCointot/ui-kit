@@ -28,7 +28,9 @@ body {
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
 
-.lc-visually-hidden {
+/* `cdk-visually-hidden` : la région du `LiveAnnouncer` du CDK, qui ne charge pas lui-même son style ; sans elle, l'annonce s'affiche en clair dans la page. */
+.lc-visually-hidden,
+.cdk-visually-hidden {
   position: absolute !important;
   width: 1px;
   height: 1px;

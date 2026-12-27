@@ -230,6 +230,9 @@ export interface LcLabels {
   readonly threadToday: string;
   readonly threadYesterday: string;
   readonly threadAttachmentOpen: (name: string) => string;
+  /** `lcLongPress` : appui trop court, puis clic sans maintien qui attend sa confirmation. */
+  readonly longPressHint: string;
+  readonly longPressConfirm: string;
   /** Mot de tendance de `lc-kpi-card`, dérivé de `delta.trend` (aussi pour une variation nulle). */
   readonly kpiTrendUp: string;
   readonly kpiTrendDown: string;
@@ -880,6 +883,8 @@ export const LC_LABELS_FR: LcLabels = {
   threadToday: 'Aujourd\'hui',
   threadYesterday: 'Hier',
   threadAttachmentOpen: (name) => `Ouvrir la pièce jointe : ${name}`,
+  longPressHint: 'Maintenir appuyé',
+  longPressConfirm: 'Activer encore pour confirmer',
   kpiTrendUp: 'hausse',
   kpiTrendDown: 'baisse',
   kpiTrendFlat: 'stable',
@@ -1159,6 +1164,8 @@ export const LC_LABELS_EN: LcLabels = {
   threadToday: 'Today',
   threadYesterday: 'Yesterday',
   threadAttachmentOpen: (name) => `Open attachment: ${name}`,
+  longPressHint: 'Press and hold',
+  longPressConfirm: 'Activate again to confirm',
   kpiTrendUp: 'up',
   kpiTrendDown: 'down',
   kpiTrendFlat: 'flat',

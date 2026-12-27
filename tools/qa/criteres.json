@@ -605,6 +605,47 @@
    "CA-7 ${…} : rien n'est retiré"
   ]
  },
+ "long-press-browser.mjs": {
+  "fixes": [
+   "CA-1 doigt : part à la durée",
+   "CA-1 doigt : une seule émission",
+   "CA-1 durée réglée à 2000 ms sur le bouton",
+   "CA-10 mouvement réduit : progression par quarts, même durée et émission",
+   "CA-10 témoin sans mouvement réduit : progression continue",
+   "CA-11 aucun texte sélectionné",
+   "CA-11 pendant l'appui au doigt : contextmenu annulé",
+   "CA-11 un défilement parti du bouton défile et annule",
+   "CA-5 bouton hors écran : le premier clic n'émet rien et la bulle armée est visible dans la fenêtre",
+   "CA-5 bouton hors écran : le second clic d'assistance confirme",
+   "CA-6 Entrée deux fois dans un champ : rien n'est armé",
+   "CA-6 clic d'assistance confirmé : émet sans envoyer le formulaire",
+   "CA-6 le bouton est de type \"button\"",
+   "CA-6 ni (click) ni envoi du formulaire (appui, clic court, Entrée et Espace, Entrée dans un champ)",
+   "CA-6 souris : (click) de l'application jamais déclenché",
+   "CA-6 témoin : un envoi réel du formulaire est compté"
+  ],
+  "dynamiques": [
+   "<expr> label",
+   "CA-1 souris, appui ${…} : part à la durée (1000 ms), pas avant",
+   "CA-1 souris, appui ${…} : pas deux fois en gardant l'appui",
+   "CA-12 ${…} : axe ${…}",
+   "CA-12 ${…} : lcTooltip sur le même bouton s'affiche",
+   "CA-12 ${…} : nom accessible inchangé",
+   "CA-2 bis ${…} : rien n'est émis",
+   "CA-2 défilement à la molette (${…}) pendant l'appui : rien n'est émis",
+   "CA-3 ${…} : après le relâchement, la touche agit de nouveau",
+   "CA-3 ${…} : une seule émission, aucun click au relâchement",
+   "CA-3 ${…} encore enfoncée après l'ouverture d'une fenêtre : rien n'est activé",
+   "CA-3 ${…} maintenu : part à la durée, répétitions ignorées",
+   "CA-4 ${…} : deux appuis courts, aucune émission",
+   "CA-4 ${…} : la bulle reste 4 s puis s'en va",
+   "CA-4 ${…}, appui court ${…} : aucune bulle pendant l'appui",
+   "CA-4 ${…}, appui court ${…} : « ${…} » visible et annoncé",
+   "CA-9 ${…} : anneau partiel à mi-chemin, plein à la fin",
+   "CA-9 ${…}, couleur ${…} : anneau visible à 3:1 au moins, au-delà de l'anneau de focus (18 variantes)",
+   "CA-9 ${…}, couleur ${…} : le bouton ne change ni de taille ni de place"
+  ]
+ },
  "message-composer-browser.mjs": {
   "fixes": [
    "CA-C1 360 px : ordre DOM vignettes, champ, trombone, actions, envoi",

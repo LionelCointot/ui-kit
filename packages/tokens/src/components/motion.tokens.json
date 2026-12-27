@@ -271,6 +271,9 @@
     "filter-spinner-duration": { "$value": "{spinner.duration}", "$type": "duration", "$description": "Rotation of the loading indicator in a column filter." },
     "refill-delay": { "$value": "200ms", "$type": "duration", "$description": "Pause between the list being emptied by a filter change and the cascade of the new rows." }
   },
+  "long-press": {
+    "duration": { "$value": "1000ms", "$type": "duration", "$description": "How long a `lcLongPress` button must be held before its action fires." }
+  },
   "skeleton": {
     "duration": { "$value": "1500ms", "$type": "duration" }
   },

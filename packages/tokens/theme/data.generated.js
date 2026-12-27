@@ -404,6 +404,7 @@ export const MOTION_SCHEMA = [
   {"path":"message-composer.indeterminate-duration","cssVar":"--lc-message-composer-indeterminate-duration","type":"duration"},
   {"path":"table.filter-spinner-duration","cssVar":"--lc-table-filter-spinner-duration","type":"duration"},
   {"path":"table.refill-delay","cssVar":"--lc-table-refill-delay","type":"duration"},
+  {"path":"long-press.duration","cssVar":"--lc-long-press-duration","type":"duration"},
   {"path":"skeleton.duration","cssVar":"--lc-skeleton-duration","type":"duration"},
   {"path":"shell.nav-duration","cssVar":"--lc-shell-nav-duration","type":"duration"},
   {"path":"page-header.title-scroll-mode","cssVar":"--lc-page-header-title-scroll-mode","type":"textScrollMode"},

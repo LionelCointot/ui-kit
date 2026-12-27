@@ -165,6 +165,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcDialogInitialFocus]` | LcDialogInitialFocusDirective | directive | – | – |
 | `[lcToggletip]` | LcToggletipDirective | directive | lcToggletip (requis), lcToggletipPosition | – |
 | `[lcTooltip]` | LcTooltipDirective | directive | lcTooltip (requis), lcTooltipPosition | – |
+| `button[lcButton][lcLongPress]` | LcLongPressDirective | directive | – | lcLongPress |
 | `lc-dialog` | LcDialogComponent | composant | title (requis), hideClose | – |
 | `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText, fullHeight | closed |
 | `lc-toggletip` | LcToggletipComponent | composant | – | – |
@@ -229,6 +230,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `shake` : `duration` → sys-duration-normal · `distance` → sys-space-1
 - `message-composer` : `indeterminate-duration` → progress-bar-indeterminate-duration
 - `table` : `filter-spinner-duration` → spinner-duration · `refill-delay` 200ms
+- `long-press` : `duration` 1000ms
 - `skeleton` : `duration` 1500ms
 - `shell` : `nav-duration` 350ms
 - `page-header` : `title-scroll-mode` → sys-text-scroll-mode · `title-scroll-speed` → sys-text-scroll-speed · `title-scroll-pause` → sys-text-scroll-pause
