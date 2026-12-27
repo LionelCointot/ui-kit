@@ -54,7 +54,7 @@ bootstrapApplication(AppComponent, {
 | `…/navigation` | `lc-tabs` + `lc-tab` (`lcTabContent`), `lc-nav-list`, `lc-nav-group`, `a[lcNavItem]`, `lc-menu`, `[lcMenuTriggerFor]`, `button[lcMenuItem]`, `button[lcPopover]` (panneau ancré) |
 | `…/data` | `lc-table` (+ `lcCell`, `ng-template[lcTableFooter]`), `lc-tree-table`, `lc-description-list`, `lc-kpi-card`, `ol[lcActivityFeed]` + `li[lcActivityItem]` |
 | `…/charts` | `lc-line-chart`, `lc-area-chart`, `lc-bar-chart`, `lc-segmented-bar`, `lc-sparkline`, `lc-chart`, `provideLcCharts`, `LcChartThemeService` (ECharts 6, dépendance pair optionnelle `echarts`) |
-| `…/calendar` | `lc-event-calendar` (événements datés au mois) + `ng-template[lcCalendarEvent]` ; n'importe que le principal ([usage](#calendrier-dévénements)) |
+| `…/calendar` | `lc-event-calendar` (événements datés au mois, à la semaine, au jour) + `ng-template[lcCalendarEvent]` ; n'importe que le principal ([usage](#calendrier-dévénements)) |
 | `…/theme-builder` | `lc-theme-builder`, `lc-theme-editor`, `lc-theme-contrast-report`, `lc-theme-preview` (éditeur de thème en direct, export `.tokens.json` / `.css` ; à charger à la demande ; requiert `echarts`) |
 
 L'API détaillée est dans `docs/specs/2026-11-catalogue-composants.md` et `docs/specs/2026-11-graphiques.md`.
@@ -70,6 +70,8 @@ L'API détaillée est dans `docs/specs/2026-11-catalogue-composants.md` et `docs
 ```
 
 Dates en « AAAA-MM-JJ » (journée entière) ou « AAAA-MM-JJTHH:mm », sans fuseau. Les cases se partagent la hauteur de l'hôte ; le gabarit ne contient rien d'interactif.
+
+`[(view)]` vaut `month` (défaut), `week` ou `day` ; `dayStart` et `dayEnd` (8 et 19) disent la part de la journée montrée à l'ouverture de la semaine et du jour. Le gabarit reçoit `place` : `bar` (mois et bande du haut) ou `block` (grille d'heures). Un bouton intégré remonte d'un niveau ; le contrôle qui choisit directement une vue est à l'application.
 
 **Ce que l'application doit fournir**
 - La liste du jour choisi (volet ou feuille), à partir de `daySelect` : seul accès aux événements en points (calendrier étroit) et derrière « + n ».

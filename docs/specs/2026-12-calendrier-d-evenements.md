@@ -199,7 +199,7 @@ Direction : la maquette validée.
 - Le défileur est une région focalisable, nommée par `ariaLabel` et la période, qui porte `aria-busy` ; flèches et Page y défilent comme partout dans le navigateur. À la vue jour, gauche et droite y changent de jour. Ces touches n'agissent que si le focus est sur lui.
 - Ordre de Tab : défileur ; en-tête du jour choisi (semaine) ; ses événements dans la bande et son « + n » ; ses blocs dans l'ordre du temps. Les événements des autres jours sont hors tabulation, comme au mois.
 - En-tête d'un jour : un bouton. Gauche et droite : jour voisin, en changeant de semaine au besoin ; Début et Fin : lundi et dimanche ; Page : semaine voisine ; Entrée ou Espace : vue jour. Son nom : texte visible, date complète, nombre d'événements de la journée, bande comprise, et « choisi » ; `aria-current="date"` pour aujourd'hui.
-- Chaque colonne est un groupe nommé par sa date. Nom d'un bloc : titre, description, heures, date.
+- Chaque colonne est un groupe nommé par sa date. Nom d'un bloc : ce qui y est écrit, dans son ordre (titre, heures si le bloc les montre, description), puis ce qui n'y est pas et la date (WCAG 2.5.3).
 - Un événement focalisé a son début visible, hors de ce qui est collé (`scroll-padding` en haut et au début).
 - Quand l'élément focalisé disparaît : vers la vue jour, le défileur ; vers la semaine ou un événement retiré, l'en-tête du jour choisi (au jour, le défileur) ; vers le mois, le bouton du jour.
 - Libellés d'heures, trait et heure actuelle sont cachés au lecteur d'écran.
@@ -315,3 +315,9 @@ Tâches de L2 :
 - Calendrier étroit : seuil à 40 rem de large ; au plus trois traits (les trois premières rangées) et trois points par case, puis « + ».
 - Mouvement : le changement de mois prend la durée `move` et la courbe `stack` du kit, sans jeton propre ; la phrase de la section 5.1 sur les valeurs de `calendar.*` ne vaut plus pour lui.
 - Libellés « Mois précédent », « Mois suivant » et « Aujourd'hui » : ceux du calendrier de saisie, sans clé nouvelle.
+
+**Écarts constatés à l'implémentation (livraison 2)**
+- Nom d'un bloc : il commence par ce que le bloc écrit, dans le même ordre (WCAG 2.5.3, axe `label-content-name-mismatch`). Avec les heures écrites (plus d'une heure) : titre, heures, description, date ; sinon : titre, description, heures, date. La section 5.5 dit « titre, description, heures, date » dans les deux cas, ce qui est faux pour le premier.
+- Au doigt, seules les rangées de la bande et les heures passent à 44 px ; les rangées du mois gardent 24 px.
+- La grille d'heures désactive les transitions sur son contenu : en mouvement réduit, la règle de base du kit (0,01 ms sur tout élément) rendait l'ancienne hauteur d'une heure à la mesure.
+- Non vérifié : écran tactile réel, Safari (sous-grille et éléments collés), lecteurs d'écran.

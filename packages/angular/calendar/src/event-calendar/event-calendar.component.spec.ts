@@ -82,6 +82,15 @@ describe('LcEventCalendarComponent', () => {
     vi.unstubAllGlobals();
   });
 
+  it('avance d’un jour par touche, même avant que le rendu ait suivi', async () => {
+    const { fixture, root } = await mount();
+    const day = root.querySelector<HTMLElement>('[data-date="2026-12-14"] .lc-event-calendar__day')!;
+    const moves: string[] = [];
+    fixture.componentInstance.date.subscribe((date) => moves.push(date));
+    for (let i = 0; i < 3; i++) day.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(moves).toEqual(['2026-12-13', '2026-12-12', '2026-12-11']);
+  });
+
   it('garde à chaque trait sa rangée, sous les points, même quand celles du dessus sont vides', async () => {
     const { fixture, root } = await mount();
     fixture.componentRef.setInput('events', [

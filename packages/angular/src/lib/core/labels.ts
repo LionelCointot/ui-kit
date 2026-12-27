@@ -233,6 +233,12 @@ export interface LcLabels {
   readonly eventCalendarMore: (count: number, date: string) => string;
   readonly eventCalendarAllDay: string;
   readonly eventCalendarEnd: (end: string) => string;
+  /** Semaine et jour : précédent et suivant, et la mention du jour choisi dans le nom de son en-tête. */
+  readonly eventCalendarPreviousWeek: string;
+  readonly eventCalendarNextWeek: string;
+  readonly eventCalendarPreviousDay: string;
+  readonly eventCalendarNextDay: string;
+  readonly eventCalendarSelected: string;
   readonly threadYesterday: string;
   readonly threadAttachmentOpen: (name: string) => string;
   /** `lcLongPress` : appui trop court, puis clic sans maintien qui attend sa confirmation. */
@@ -890,6 +896,11 @@ export const LC_LABELS_FR: LcLabels = {
   eventCalendarMore: (count, date) => `${count} ${count > 1 ? 'événements' : 'événement'} de plus, ${date}`,
   eventCalendarAllDay: 'toute la journée',
   eventCalendarEnd: (end) => `jusqu'à ${end}`,
+  eventCalendarPreviousWeek: 'Semaine précédente',
+  eventCalendarNextWeek: 'Semaine suivante',
+  eventCalendarPreviousDay: 'Jour précédent',
+  eventCalendarNextDay: 'Jour suivant',
+  eventCalendarSelected: 'choisi',
   threadYesterday: 'Hier',
   threadAttachmentOpen: (name) => `Ouvrir la pièce jointe : ${name}`,
   longPressHint: 'Maintenir appuyé',
@@ -1175,6 +1186,11 @@ export const LC_LABELS_EN: LcLabels = {
   eventCalendarMore: (count, date) => `${count} more ${count > 1 ? 'events' : 'event'}, ${date}`,
   eventCalendarAllDay: 'all day',
   eventCalendarEnd: (end) => `until ${end}`,
+  eventCalendarPreviousWeek: 'Previous week',
+  eventCalendarNextWeek: 'Next week',
+  eventCalendarPreviousDay: 'Previous day',
+  eventCalendarNextDay: 'Next day',
+  eventCalendarSelected: 'selected',
   threadYesterday: 'Yesterday',
   threadAttachmentOpen: (name) => `Open attachment: ${name}`,
   longPressHint: 'Press and hold',

@@ -25,6 +25,8 @@ export interface LcCalendarEvent<T = unknown> {
   readonly data?: T;
 }
 
+export type LcCalendarView = 'month' | 'week' | 'day';
+
 /** Premier et dernier jour, compris. */
 export interface LcCalendarRange {
   readonly from: string;

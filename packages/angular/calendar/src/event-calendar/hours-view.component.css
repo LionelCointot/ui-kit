@@ -1,0 +1,320 @@
+/* Grille d'heures : un seul élément défile ; ce qui est collé l'est par le navigateur, sans synchronisation par le code. */
+/* Au doigt, une heure et une rangée de la bande font 44 px au moins ; le mois garde ses rangées. */
+:host {
+  --_touch: 0px;
+  --_hour: max(var(--lc-event-calendar-hour-height, var(--lc-sys-space-12)), var(--_touch), var(--_fit, 0px));
+  --_margin: var(--lc-event-calendar-margin-width, 3.5rem);
+  --_column: var(--lc-event-calendar-column-width, 6rem);
+  --_block: var(--lc-event-calendar-block-width, 1.5rem);
+  --_sticky: var(--lc-event-calendar-sticky-background, var(--lc-card-background, var(--lc-sys-color-background)));
+  --_rule: var(--lc-event-calendar-rule, color-mix(in srgb, var(--lc-sys-color-border) 70%, transparent));
+  --_now: var(--lc-event-calendar-now, var(--lc-sys-color-primary));
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_touch: var(--lc-event-calendar-touch-target, 2.75rem);
+  }
+
+  .lc-event-calendar__sheet {
+    --_row: max(var(--lc-event-calendar-row-height, var(--lc-sys-space-6)), var(--_touch));
+  }
+}
+
+/* Sans hauteur donnée à l'hôte, la hauteur par défaut ; la zone des heures garde toujours son minimum. */
+.lc-event-calendar__hours {
+  position: relative;
+  flex: 1 1 var(--lc-event-calendar-hours-height, 32rem);
+  block-size: 0;
+  min-block-size: calc(var(--_top, 0px) + var(--lc-event-calendar-hours-min-height, 15rem));
+  overflow: auto;
+  /* La position est tenue par le composant : le navigateur ne la corrige pas quand la hauteur d'une heure change. */
+  overflow-anchor: none;
+  overscroll-behavior-x: contain;
+  scroll-padding-block-start: var(--_top, 0px);
+  scroll-padding-inline-start: var(--_margin);
+}
+
+.lc-event-calendar__hours:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+.lc-event-calendar__sheet {
+  display: grid;
+  column-gap: var(--_cell-gap);
+  grid-template-rows: auto auto;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+/* La hauteur d'une heure se lit juste après avoir été posée : en mouvement réduit, la base du kit met une transition de 0,01 ms sur tout élément, qui rendrait l'ancienne. */
+.lc-event-calendar__sheet,
+.lc-event-calendar__sheet * {
+  transition: none !important;
+}
+
+.lc-event-calendar__top {
+  position: sticky;
+  z-index: 4;
+  inset-block-start: 0;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: subgrid;
+  row-gap: var(--_gap);
+  padding-block-end: var(--_pad);
+  background: var(--_sticky);
+}
+
+.lc-event-calendar__corner {
+  position: sticky;
+  z-index: 2;
+  inset-inline-start: 0;
+  grid-column: 1;
+  background: var(--_sticky);
+}
+
+.lc-event-calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lc-sys-space-1);
+  min-inline-size: 0;
+  min-block-size: var(--_number);
+  padding: 0;
+  border: 0;
+  border-radius: var(--_radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--lc-sys-font-size-xs);
+  cursor: pointer;
+}
+
+.lc-event-calendar__head:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+@media (hover: hover) {
+  .lc-event-calendar__head:hover {
+    background-image: var(--_veil);
+  }
+}
+
+/* La bande : des rangées de barres comme au mois ; sa hauteur ne dépend pas de celle d'une heure. */
+.lc-event-calendar__band {
+  position: relative;
+  min-inline-size: 0;
+  block-size: calc(var(--_rows) * (var(--_row) + var(--_gap)));
+}
+
+.lc-event-calendar__band .lc-event-calendar__events {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lc-event-calendar__more {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: var(--_gap);
+  inset-inline-start: var(--_pad);
+  min-inline-size: var(--_row);
+  block-size: var(--_row);
+}
+
+.lc-event-calendar__times {
+  position: sticky;
+  z-index: 3;
+  inset-inline-start: 0;
+  grid-column: 1;
+  grid-row: 2;
+  block-size: calc(24 * var(--_hour));
+  background: var(--_sticky);
+  color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
+  font-size: var(--lc-sys-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-event-calendar__times > span {
+  position: absolute;
+  inset-block-start: calc(var(--_at) * var(--_hour));
+  inset-inline-end: var(--lc-sys-space-1);
+}
+
+.lc-event-calendar__times > .lc-event-calendar__label--covered {
+  visibility: hidden;
+}
+
+.lc-event-calendar__column {
+  position: relative;
+  grid-row: 2;
+  min-inline-size: 0;
+  block-size: calc(24 * var(--_hour));
+  border-radius: var(--_radius);
+  background: var(--lc-event-calendar-cell-background, var(--lc-sys-color-line));
+}
+
+.lc-event-calendar__column--weekend {
+  background: var(--lc-event-calendar-weekend-background, var(--lc-sys-color-surface-sunken));
+}
+
+.lc-event-calendar__rule {
+  position: absolute;
+  inset-block-start: calc(var(--_at) * var(--_hour));
+  inset-inline: 0;
+  border-block-start: var(--lc-sys-border-width-thin) solid var(--_rule);
+  pointer-events: none;
+}
+
+.lc-event-calendar__rule:first-child {
+  border: 0;
+}
+
+.lc-event-calendar__ghost {
+  --lc-skeleton-background: var(--lc-event-calendar-skeleton-background, var(--_quiet));
+
+  position: absolute;
+  inset-block-start: calc(var(--_at) * var(--_hour));
+  inset-inline: var(--_pad);
+}
+
+.lc-event-calendar__block {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--_start) * var(--_hour));
+  inset-inline-start: calc(var(--_column) * 100% / var(--_columns));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  inline-size: calc(100% / var(--_columns));
+  block-size: calc(var(--_length) * var(--_hour));
+  overflow: hidden;
+  padding: var(--lc-sys-space-1);
+  /* La marge fine entre deux blocs voisins : la boîte garde la taille exacte de sa durée et de sa colonne. */
+  border: 0 solid transparent;
+  border-inline-end-width: var(--lc-sys-border-width-thin);
+  border-block-end-width: var(--lc-sys-border-width-thin);
+  background-clip: padding-box;
+  border-radius: var(--lc-event-calendar-block-radius, var(--lc-sys-radius-sm));
+  line-height: var(--lc-sys-font-line-height-tight);
+}
+
+.lc-event-calendar__block.lc-event-calendar__mark--square {
+  border-radius: 0;
+}
+
+/* Un bloc court : son titre seul, centré sur une ligne. */
+.lc-event-calendar__block--brief {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+  padding-block: 0;
+}
+
+.lc-event-calendar__block--before {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.lc-event-calendar__block--after {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lc-event-calendar__block:focus-visible {
+  z-index: 3;
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+/* L'heure actuelle : le trait passe sous les blocs, leur texte reste lisible. */
+.lc-event-calendar__now {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: subgrid;
+  /* Une rangée sans hauteur : le trait et la pastille sont centrés sur l'heure. */
+  grid-template-rows: 0;
+  align-self: start;
+  align-items: center;
+  block-size: 0;
+  margin-block-start: calc(var(--_at) * var(--_hour));
+  pointer-events: none;
+}
+
+.lc-event-calendar__now > * {
+  grid-row: 1;
+}
+
+.lc-event-calendar__now-time {
+  position: sticky;
+  z-index: 3;
+  inset-inline-start: 0;
+  grid-column: 1;
+  justify-self: end;
+  padding-inline: var(--lc-sys-space-1);
+  border-radius: var(--lc-sys-radius-full);
+  background: var(--_now);
+  color: var(--lc-event-calendar-now-text, var(--lc-sys-color-on-primary));
+  font-size: var(--lc-sys-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-event-calendar__now-line {
+  z-index: 1;
+  grid-column: 2 / -1;
+  border-block-start: var(--lc-sys-border-width-thin) solid var(--_now);
+}
+
+.lc-event-calendar__now-today {
+  position: relative;
+  border-block-start: var(--lc-sys-focus-ring-width) solid var(--_now);
+}
+
+/* Le point, au début du trait du jour, reste au-dessus des blocs. */
+.lc-event-calendar__now-today::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(-1 * var(--lc-sys-space-1) - var(--lc-sys-focus-ring-width) / 2);
+  inset-inline-start: 0;
+  inline-size: var(--lc-sys-space-2);
+  block-size: var(--lc-sys-space-2);
+  border-radius: var(--lc-sys-radius-full);
+  background: var(--_now);
+}
+
+@media (forced-colors: active) {
+  .lc-event-calendar__column {
+    outline: var(--lc-sys-border-width-thin) solid CanvasText;
+    outline-offset: calc(-1 * var(--lc-sys-border-width-thin));
+  }
+
+  .lc-event-calendar__block {
+    border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+
+  .lc-event-calendar__rule {
+    border-block-start-color: GrayText;
+  }
+
+  .lc-event-calendar__now-time,
+  .lc-event-calendar__now-today::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .lc-event-calendar__now-line,
+  .lc-event-calendar__now-today {
+    border-block-start-color: Highlight;
+  }
+}

@@ -1,7 +1,7 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
-import { LcCalendarEventDirective, LcEventCalendarComponent, type LcCalendarEvent } from '@lionelcointot/ui-angular/calendar';
+import { LcCalendarEventDirective, LcEventCalendarComponent, type LcCalendarEvent, type LcCalendarView } from '@lionelcointot/ui-angular/calendar';
 
 /** Les deux premiers n'ont ni fin ni réglage : les arguments d'URL `events[0]…` les remplacent sans reste. */
 const EVENTS: LcCalendarEvent[] = [
@@ -16,10 +16,22 @@ const EVENTS: LcCalendarEvent[] = [
   { id: 'e9', title: 'Formation', start: '2026-12-22', end: '2026-12-23', themeColor: 'highlight' },
 ];
 
+/** Semaine du 14 décembre : sans heure, plusieurs jours, trois blocs qui se chevauchent en chaîne et un qui passe minuit. */
+const WEEK_EVENTS: LcCalendarEvent[] = [
+  { id: 'w1', title: 'Livraison', start: '2026-12-14', themeColor: 'error', icon: 'triangle-alert' },
+  { id: 'w2', title: 'Formation', start: '2026-12-15', end: '2026-12-17', themeColor: 'highlight' },
+  { id: 'w3', title: 'Atelier', start: '2026-12-14T09:00', end: '2026-12-14T11:00', description: 'Salle bleue' },
+  { id: 'w4', title: 'Visite', start: '2026-12-14T10:00', end: '2026-12-14T12:00', themeColor: 'secondary', appearance: 'solid' },
+  { id: 'w5', title: 'Bilan', start: '2026-12-14T11:30', end: '2026-12-14T13:00', themeColor: 'success' },
+  { id: 'w6', title: 'Réunion', start: '2026-12-16T14:00', end: '2026-12-16T14:30', themeColor: 'warning', marker: 'square' },
+  { id: 'w7', title: 'Maintenance', start: '2026-12-14T22:00', end: '2026-12-15T02:00', themeColor: 'neutral' },
+  { id: 'w8', title: 'Point d’équipe', start: '2026-12-18T09:00', end: '2026-12-18T10:00' },
+];
+
 const meta: Meta<LcEventCalendarComponent> = {
   title: 'Calendar/Event calendar',
   /**
-   * A month of dated events: the application provides the events and how to draw them, the calendar places them,
+   * A month, a week or a day of dated events: the application provides the events and how to draw them, the calendar places them,
    * navigates and reports what was activated.
    *
    * **The application must provide** a list of the chosen day (side panel or sheet, from `daySelect`): it is the only access
@@ -39,8 +51,13 @@ const meta: Meta<LcEventCalendarComponent> = {
     maxPerDay: 3,
     currentId: null,
     header: true,
+    view: 'month',
+    dayStart: 8,
+    dayEnd: 19,
   },
   argTypes: {
+    view: { control: 'select', options: ['month', 'week', 'day'] },
+    viewChange: { action: 'viewChange' },
     events: { control: 'object' },
     currentId: { control: 'text' },
     dateChange: { action: 'dateChange' },
@@ -59,7 +76,7 @@ export const Playground: Story = {
   render: (args) => ({
     props: { ...args },
     template: calendar(
-      '[loading]="loading" [stale]="stale" [maxPerDay]="maxPerDay" [currentId]="currentId" [header]="header" (daySelect)="daySelect($event)" (eventSelect)="eventSelect($event)" (rangeChange)="rangeChange($event)"',
+      '[view]="view" (viewChange)="view = $event; viewChange($event)" [dayStart]="dayStart" [dayEnd]="dayEnd" [loading]="loading" [stale]="stale" [maxPerDay]="maxPerDay" [currentId]="currentId" [header]="header" (daySelect)="daySelect($event)" (eventSelect)="eventSelect($event)" (rangeChange)="rangeChange($event)"',
     ),
   }),
 };
@@ -104,6 +121,24 @@ export const States: Story = {
       <lc-event-calendar ariaLabel="Calendrier en rafraîchissement" date="2026-12-14" [events]="events" stale />
       <lc-event-calendar ariaLabel="Calendrier vide" date="2026-12-14" [events]="[]" />
     </div>`,
+  }),
+};
+
+/** A week on an hour grid: the all-day band, overlapping blocks side by side and the current time. */
+export const Week: Story = {
+  parameters: fixedExample,
+  render: (args) => ({
+    props: { ...args, events: WEEK_EVENTS, view: 'week' as LcCalendarView },
+    template: calendar('[view]="view" (viewChange)="view = $event"'),
+  }),
+};
+
+/** One day on the hour grid. */
+export const Day: Story = {
+  parameters: fixedExample,
+  render: (args) => ({
+    props: { ...args, events: WEEK_EVENTS, view: 'day' as LcCalendarView },
+    template: calendar('[view]="view" (viewChange)="view = $event"'),
   }),
 };
 

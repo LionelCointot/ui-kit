@@ -31,14 +31,14 @@ const DAY = 'button.lc-event-calendar__day';
 const EVENT = 'button.lc-event-calendar__event';
 const MORE = 'button.lc-event-calendar__more';
 /** Une étape qui échoue (élément absent, délai) devient un KO et la suite continue. */
-const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now }, run) => {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, ...(timezone && { timezoneId: timezone }) });
+const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, ready = CELL }, run) => {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, ...(timezone && { timezoneId: timezone }), ...(forced && { forcedColors: 'active' }) });
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     if (now) await page.clock.setFixedTime(new Date(now));
     await page.goto(`${server.base}/iframe.html?id=calendar-event-calendar--${story}&viewMode=story&globals=theme:${theme.base}`);
-    await page.waitForSelector(CELL);
+    await page.waitForSelector(ready);
     if (theme.css) {
       await page.addStyleTag({ content: theme.css });
       await page.evaluate((name) => document.documentElement.setAttribute('data-theme', name), theme.name);
@@ -414,6 +414,340 @@ await step('CA-15 passage en étroit, focus ailleurs', { story: 'playground' }, 
     };
     const next = await starts('PageDown'), previous = await starts('PageUp');
     check(next.length === 1 && previous.length === 1 && next[0] === -previous[0], 'CA-14 suivant et précédent glissent en sens opposés', j({ next, previous }));
+  });
+}
+
+// ---------------------------------------------------------------- Livraison 2 : semaine et jour (section 5.5)
+const HOURS = '.lc-event-calendar__hours';
+const HEAD = 'button.lc-event-calendar__head';
+const col = (date) => `.lc-event-calendar__column[data-date="${date}"]`;
+const blockAt = (date, id) => `${col(date)} [data-event-id="${id}"]`;
+const timed = (id, date, from, to, more = {}) => ({ id, title: `Atelier ${id}`, start: `${date}T${from}`, ...(to && { end: `${date}T${to}` }), ...more });
+const allDay = (id, date, more = {}) => ({ id, title: `Réunion ${id}`, start: date, ...more });
+const box = (page, selector) => page.locator(selector).first().evaluate((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; });
+/** Bas de ce qui est collé en haut du défileur : en-têtes et bande. */
+const stuck = (page) => page.evaluate((HOURS) => Math.max(document.querySelector(HOURS).getBoundingClientRect().top, ...[...document.querySelectorAll('.lc-event-calendar__head, .lc-event-calendar__band')].map((e) => e.getBoundingClientRect().bottom)), HOURS);
+/** La story `playground` passée à la semaine (ou au jour) avec ses arguments. */
+const hours = (label, args, options, run) =>
+  step(label, { story: 'playground', now: '2026-12-14T06:00:00', ...options }, async (page) => {
+    await show(page, { view: 'week', date: '2026-12-14', events: [], ...args });
+    await page.waitForSelector(HOURS);
+    await run(page);
+  });
+const sized = async (page, height) => {
+  await page.locator('lc-event-calendar').evaluate((e, height) => { e.style.height = height; }, height);
+  await calm(page, 300);
+};
+
+await hours('CA-21 hauteurs', { events: [timed('a', '2026-12-15', '09:00', '10:00'), timed('b', '2026-12-15', '10:00', '12:00'), timed('c', '2026-12-15', '14:00', '15:00'), timed('i', '2026-12-16', '09:00'), timed('s', '2026-12-16', '11:00', '11:15'), { id: 'n', title: 'Atelier n', start: '2026-12-17T22:00', end: '2026-12-18T02:00' }, timed('fin', '2026-12-19', '23:50')] }, {}, async (page) => {
+  const a = await box(page, blockAt('2026-12-15', 'a')), b = await box(page, blockAt('2026-12-15', 'b')), c = await box(page, blockAt('2026-12-15', 'c'));
+  const near = (value, hours) => Math.abs(value / a.h - hours) < 0.2;
+  check(a.h > 10 && near(b.h, 2) && near(b.t - a.t, 1) && near(c.t - a.t, 5), 'CA-21 les blocs sont à la hauteur de leurs heures et de leur durée', j([a, b, c]));
+  const i = await box(page, blockAt('2026-12-16', 'i')), s = await box(page, blockAt('2026-12-16', 's'));
+  check(near(i.t - a.t, 0) && near(i.h, 0.75) && near(s.h, 0.75) && near(s.t - a.t, 2), 'CA-21 un instant et un quart d\'heure ont la hauteur de 45 minutes', j([a, i, s]));
+  const late = await box(page, blockAt('2026-12-17', 'n')), early = await box(page, blockAt('2026-12-18', 'n'));
+  check(near(late.t - a.t, 13) && near(late.h, 2) && near(early.t - a.t, -9) && near(early.h, 2), 'CA-21 de 22:00 à 02:00 : la fin d\'un jour puis le début du suivant', j([a, late, early]));
+  const end = await box(page, blockAt('2026-12-19', 'fin')), column = await box(page, col('2026-12-19'));
+  check(end.b <= column.b + 1, 'CA-21 un bloc ne dépasse pas minuit', j([end, column]));
+  const layout = [];
+  for (let d = 14; d <= 20; d += 1) layout.push({ head: await box(page, `${HEAD}[data-date="2026-12-${d}"]`), column: await box(page, col(`2026-12-${d}`)) });
+  check(layout.every(({ head, column }, i) => Math.abs((head.l + head.r - column.l - column.r) / 2) < 4 && (i === 0 || column.l >= layout[i - 1].column.r - 1)), 'CA-21 sept colonnes, lundi à gauche, chacune sous son en-tête', j(layout));
+  for (const [date, id] of [['2026-12-15', 'a'], ['2026-12-17', 'n'], ['2026-12-18', 'n']]) {
+    const block = await box(page, blockAt(date, id)), column = await box(page, col(date));
+    check(block.l >= column.l - 1 && block.r <= column.r + 1, `CA-21 le bloc ${id} du ${date} est dans la colonne de son jour`, j([block, column]));
+  }
+});
+
+const clash = [
+  timed('q1', '2026-12-14', '09:00', '09:15'), timed('q2', '2026-12-14', '09:15', '09:30'),
+  timed('s1', '2026-12-15', '09:00', '10:00'), timed('s2', '2026-12-15', '10:00', '11:00'),
+  timed('A', '2026-12-16', '09:00', '10:00'), timed('B', '2026-12-16', '09:30', '10:30'), timed('C', '2026-12-16', '10:00', '11:00'),
+  ...Array.from({ length: 20 }, (_, i) => timed(`v${i}`, '2026-12-17', '09:00', '10:00')),
+];
+for (const width of [1280, 360]) {
+  await hours(`CA-22 chevauchements ${width}`, { events: clash }, { width }, async (page) => {
+    const columns = await page.locator('.lc-event-calendar__column').evaluateAll((list) => list.map((c) => {
+      const b = c.getBoundingClientRect();
+      return { date: c.dataset.date, w: b.width, blocks: [...c.querySelectorAll('[data-event-id]')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.eventId, l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; }) };
+    }));
+    const hit = columns.flatMap((c) => c.blocks.flatMap((a, i) => c.blocks.slice(i + 1).filter((b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5).map((b) => [a.id, b.id])));
+    const count = columns.reduce((n, c) => n + c.blocks.length, 0);
+    check(count === clash.length && hit.length === 0, `CA-22 à ${width} px : deux blocs ne se recouvrent jamais`, j({ count, hit: hit.slice(0, 6) }));
+    const of = (date) => columns.find((c) => c.date === date);
+    const share = (date, id) => of(date).blocks.find((b) => b.id === id).w / of(date).w;
+    check(['s1', 's2'].every((id) => share('2026-12-15', id) > 0.8), `CA-22 à ${width} px : deux blocs qui se suivent gardent toute la largeur`, j(of('2026-12-15')));
+    const [A, B, C] = ['A', 'B', 'C'].map((id) => of('2026-12-16').blocks.find((b) => b.id === id));
+    check(Math.abs(A.l - C.l) < 2 && B.l >= A.r - 1 && ['A', 'B', 'C'].every((id) => share('2026-12-16', id) > 0.35 && share('2026-12-16', id) < 0.55), `CA-22 à ${width} px : A avec B, B avec C, deux colonnes`, j([A, B, C]));
+    const narrow = of('2026-12-17').blocks.filter((b) => b.w < 23.5);
+    const page_ = await page.evaluate((HOURS) => { const h = document.querySelector(HOURS); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, inside: h.scrollWidth - h.clientWidth }; }, HOURS);
+    check(of('2026-12-17').blocks.length === 20 && narrow.length === 0 && page_.page <= 0 && page_.inside > 0, `CA-22 à ${width} px : vingt blocs à la même heure gardent 24 px, seule la grille défile`, j({ narrow: narrow.slice(0, 3), page_ }));
+  });
+}
+
+/** Libellés visibles de 13 h, hors heure actuelle. */
+const label13 = (page) => page.locator(HOURS).evaluate((h) => [...h.querySelectorAll('*')].filter((e) => !e.children.length && /^13(\s?h(\s?00)?|:00)$/.test(e.textContent.trim()) && !e.closest('.lc-event-calendar__now') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length);
+/** Traits (boîtes plates) de l'heure actuelle. */
+const nowLines = (page) => page.evaluate(() => [...document.querySelectorAll('.lc-event-calendar__now, .lc-event-calendar__now *')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 20 && b.height > 0 && b.height <= 6).map((b) => ({ l: b.left, r: b.right, y: (b.top + b.bottom) / 2 })));
+const noon = { events: [timed('ref', '2026-12-14', '12:00', '13:00')] };
+await hours('CA-24 heure actuelle', noon, { now: '2026-12-14T12:30:00' }, async (page) => {
+  const ref = await box(page, blockAt('2026-12-14', 'ref')), lines = await nowLines(page);
+  const x = (ref.l + ref.r) / 2;
+  const today = lines.find((l) => l.l <= x && l.r >= x);
+  check(Boolean(today) && today.y > ref.t + ref.h * 0.3 && today.y < ref.t + ref.h * 0.7, 'CA-24 le trait est à sa place, au milieu du bloc de midi à 12:30', j([ref, lines]));
+  const first = await box(page, col('2026-12-14')), last = await box(page, col('2026-12-20'));
+  check(lines.some((l) => l.l <= first.l + 4) && lines.some((l) => l.r >= last.r - 4), 'CA-24 le trait traverse toute la période', j([first, last, lines]));
+  await page.addStyleTag({ content: '.lc-event-calendar__now, .lc-event-calendar__now * { pointer-events: auto !important; }' });
+  const under = today && await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('button.lc-event-calendar__event')), [x, today.y]);
+  check(under === true, 'CA-24 le trait passe sous le bloc', j(today));
+  check((await label13(page)) > 0, 'CA-24 à 12:30 le libellé de 13 h est écrit', 'aucun libellé');
+  await page.clock.setFixedTime(new Date('2026-12-14T13:02:00'));
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
+  await calm(page, 300);
+  check((await label13(page)) === 0 && /13\s?[:h]\s?02/.test(await page.locator(HOURS).textContent()), 'CA-24 à 13:02 l\'heure actuelle remplace le libellé qu\'elle couvre', String(await label13(page)));
+});
+
+/** `dayStart` est en haut : le bloc repère de cette heure touche ce qui est collé. */
+const atTop = async (page, date, id) => {
+  const ref = await box(page, blockAt(date, id)), top = await stuck(page);
+  return { ok: Math.abs(ref.t - top) < ref.h * 0.35, ref, top };
+};
+const weeks = [timed('r', '2026-12-14', '08:00', '09:00'), timed('r2', '2026-12-21', '08:00', '09:00'), timed('d', '2026-12-20', '08:00', '09:00'), timed('tot', '2026-12-15', '06:00', '07:00')];
+await hours('CA-25 ouverture', { events: weeks }, {}, async (page) => {
+  let result = await atTop(page, '2026-12-14', 'r');
+  check(result.ok, 'CA-25 dayStart est en haut à l\'ouverture', j(result));
+  await page.locator(HOURS).evaluate((e) => e.scrollBy({ top: 200, behavior: 'instant' }));
+  await page.getByRole('button', { name: /suivant/i }).click();
+  await calm(page, 300);
+  result = await atTop(page, '2026-12-21', 'r2');
+  check(result.ok, 'CA-25 dayStart revient en haut à chaque période', j(result));
+  await show(page, { view: 'day', date: '2026-12-14' });
+  result = await atTop(page, '2026-12-14', 'r');
+  check(result.ok, 'CA-25 dayStart est en haut au changement de vue', j(result));
+});
+
+await hours('CA-25 jour choisi visible de côté', { date: '2026-12-20', events: weeks }, { width: 360 }, async (page) => {
+  const scroller = await box(page, HOURS), column = await box(page, col('2026-12-20'));
+  check(column.l >= scroller.l - 1 && column.r <= scroller.r + 1, 'CA-25 date est visible de côté à l\'ouverture', j([scroller, column]));
+});
+
+const rulers = [timed('ten', '2026-12-14', '10:00', '11:00')];
+await hours('CA-25 arrivée d\'événements', { events: rulers }, {}, async (page) => {
+  await sized(page, '1500px');
+  await page.locator(HOURS).evaluate((e, delta) => e.scrollBy({ top: delta, behavior: 'instant' }), (await box(page, blockAt('2026-12-14', 'ten'))).t - (await stuck(page)));
+  await calm(page, 200);
+  const before = await atTop(page, '2026-12-14', 'ten');
+  const later = [...rulers, timed('soir', '2026-12-15', '20:00', '23:00')];
+  for (const [label, events] of [['la fin montrée recule', later], ['la bande apparaît', [...later, allDay('j1', '2026-12-16'), allDay('j2', '2026-12-16'), allDay('j3', '2026-12-16')]]]) {
+    await show(page, { events });
+    const after = await atTop(page, '2026-12-14', 'ten');
+    check(before.ok && Math.abs(after.ref.h - before.ref.h) > 1 && after.ok, `CA-25 ${label} : l'heure en haut reste la même`, j({ before, after }));
+  }
+});
+
+const full = [allDay('j1', '2026-12-14'), timed('r', '2026-12-14', '08:00', '09:00'), timed('dim', '2026-12-20', '10:00', '11:00')];
+await hours('CA-25 collés', { events: full }, { width: 360 }, async (page) => {
+  const read = () => page.evaluate(([HOURS, HEAD]) => {
+    const at = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top) }; };
+    const label = [...document.querySelector(HOURS).querySelectorAll('*')].find((e) => !e.children.length && /^10(\s?h(\s?00)?|:00)$/.test(e.textContent.trim()));
+    const b = label?.getBoundingClientRect();
+    return { head: at(`${HEAD}[data-date="2026-12-14"]`), band: at('.lc-event-calendar__band[data-date="2026-12-14"]'), label: b && { l: Math.round(b.left), t: Math.round(b.top) } };
+  }, [HOURS, HEAD]);
+  const before = await read();
+  await page.locator(HOURS).evaluate((e) => e.scrollBy({ top: 150, behavior: 'instant' }));
+  await calm(page, 200);
+  const down = await read();
+  check(down.head.t === before.head.t && down.band.t === before.band.t && down.label && down.label.t < before.label.t, 'CA-25 en-têtes et bande restent en place pendant le défilement', j({ before, down }));
+  await page.locator(HOURS).evaluate((e) => e.scrollBy({ left: 120, behavior: 'instant' }));
+  await calm(page, 200);
+  const side = await read();
+  check(side.head.l < down.head.l && side.band.l < down.band.l && side.label && down.label && Math.abs(side.label.l - down.label.l) <= 1, 'CA-25 la marge des heures reste en place, en-têtes et bande suivent leurs colonnes', j({ down, side }));
+  const scrolling = await page.locator('lc-event-calendar').evaluate((host) => [host, ...host.querySelectorAll('*')].filter((e) => {
+    const s = getComputedStyle(e);
+    return (/auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1) || (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1);
+  }).map((e) => e.className));
+  check(scrolling.length === 1 && String(scrolling[0]).includes('lc-event-calendar__hours'), 'CA-25 un seul élément défile', j(scrolling));
+});
+
+await hours('CA-25 bande vide', { events: [timed('r', '2026-12-14', '08:00', '09:00')] }, {}, async (page) => {
+  const heights = await page.locator('.lc-event-calendar__band').evaluateAll((list) => list.map((e) => e.getBoundingClientRect().height));
+  check(heights.every((h) => h <= 4), 'CA-25 une bande vide ne prend aucune place', j(heights));
+});
+
+const tabbed = [allDay('j1', '2026-12-20'), allDay('j2', '2026-12-20'), timed('nuit', '2026-12-20', '01:00', '02:00'), timed('midi', '2026-12-20', '12:00', '13:00'), timed('soir', '2026-12-20', '23:00', '23:45'), allDay('autre', '2026-12-16')];
+for (const width of [1280, 360]) {
+  await hours(`CA-26 Tab ${width}`, { date: '2026-12-20', events: tabbed, maxPerDay: 1 }, { width }, async (page) => {
+    const focus = () => page.evaluate(([HOURS, HEAD]) => {
+      const a = document.activeElement;
+      if (a.matches(HOURS)) return 'défileur';
+      if (a.matches(HEAD)) return `tête ${a.dataset.date}`;
+      if (a.matches('.lc-event-calendar__more')) return 'plus';
+      return a.closest(HOURS) ? a.dataset.eventId : 'dehors';
+    }, [HOURS, HEAD]);
+    await page.locator(HOURS).focus();
+    const expected = ['défileur', 'tête 2026-12-20', 'j1', 'plus', 'nuit', 'midi', 'soir', 'dehors'];
+    const seen = [await focus()], hidden = [];
+    for (let i = 1; i < expected.length; i += 1) {
+      await page.keyboard.press('Tab');
+      await calm(page, 150);
+      seen.push(await focus());
+      if (['nuit', 'midi', 'soir'].includes(seen.at(-1))) {
+        const block = await box(page, blockAt('2026-12-20', seen.at(-1))), scroller = await box(page, HOURS), top = await stuck(page), column = await box(page, col('2026-12-20'));
+        const margin = await page.locator(HOURS).evaluate((h) => Math.max(0, ...[...h.querySelectorAll('*')].filter((e) => !e.children.length && /^\d{1,2}(\s?h(\s?00)?|:00)$/.test(e.textContent.trim())).map((e) => e.getBoundingClientRect().right)));
+        if (block.t < top - 1 || block.t > scroller.b - 8 || block.l < margin - 1 || block.l > scroller.r - 8) hidden.push({ id: seen.at(-1), block, scroller, top, margin, column });
+      }
+    }
+    check(j(seen) === j(expected), `CA-26 à ${width} px : Tab va du défileur à l'en-tête choisi, sa bande, ses blocs dans le temps`, j({ seen, expected }));
+    check(seen.includes('soir') && hidden.length === 0, `CA-26 à ${width} px : un événement focalisé a son début visible, hors de ce qui est collé`, j(hidden));
+  });
+}
+
+await hours('CA-26 défilement clavier', { events: weeks }, {}, async (page) => {
+  await page.locator(HOURS).focus();
+  const top = () => page.locator(HOURS).evaluate((e) => e.scrollTop);
+  for (const [key, sign] of [['ArrowDown', 1], ['PageDown', 1], ['ArrowUp', -1], ['PageUp', -1]]) {
+    const before = await top();
+    await page.keyboard.press(key);
+    await page.waitForTimeout(600); // défilement natif, sans animation observable
+    const after = await top();
+    check((after - before) * sign > 0, `CA-26 ${key} sur le défileur y défile`, j([before, after]));
+  }
+});
+
+for (const theme of THEMES) {
+  for (const [story, width] of [['week', 1280], ['week', 360], ['day', 1280], ['day', 360]]) {
+    await step(`CA-28 axe ${theme.name} ${story} ${width} px`, { story, width, theme, ready: HOURS, now: '2026-12-14T12:30:00' }, async (page) => {
+      await page.addScriptTag({ content: axeSource });
+      const found = await axeRun(page, {});
+      const real = found.filter((v) => !['region', 'landmark-one-main', 'page-has-heading-one'].includes(v.id));
+      check(real.length === 0, `CA-28 axe ${theme.name} ${story} à ${width} px : aucune violation`, j(real));
+    });
+  }
+}
+
+const dense = [...[1, 2, 3, 4].map((i) => allDay(`j${i}`, '2026-12-16')), timed('r', '2026-12-14', '08:00', '09:00'), timed('s', '2026-12-19', '10:00', '11:00'), timed('d', '2026-12-20', '10:00', '11:00')];
+const widths = () => [...document.querySelectorAll('.lc-event-calendar__column')].map((e) => e.getBoundingClientRect().width);
+let at320 = [];
+await hours('CA-28 320 px', { events: dense }, { width: 320 }, async (page) => { at320 = await page.evaluate(widths); });
+for (const [label, width, css] of [['360 px', 360, ''], ['page à 200 %', 400, ''], ['texte à 200 %', 800, 'html { font-size: 200% !important; }']]) {
+  await hours(`CA-28 ${label}`, { events: dense }, { width }, async (page) => {
+    if (css) { await page.addStyleTag({ content: css }); await calm(page, 300); }
+    const state = await page.evaluate((HOURS) => {
+      const h = document.querySelector(HOURS);
+      const visible = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 4).length;
+      return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, inside: h.scrollWidth - h.clientWidth, bars: visible('.lc-event-calendar__band button.lc-event-calendar__event'), more: visible('.lc-event-calendar__band button.lc-event-calendar__more') };
+    }, HOURS);
+    const columns = await page.evaluate(widths);
+    check(columns.length === 7 && columns.every((w) => w >= 24) && (css || columns.every((w, i) => Math.abs(w - at320[i]) < 1.5)), `CA-28 ${label} : les colonnes gardent leur largeur minimale`, j({ columns, at320 }));
+    check(state.page <= 0 && state.inside > 0, `CA-28 ${label} : seul le défileur défile de côté, jamais la page`, j(state));
+    check(state.bars > 0 && state.more > 0, `CA-28 ${label} : la bande garde ses barres et « + n »`, j(state));
+    await sized(page, '100px');
+    const zone = (await box(page, HOURS)).b - (await stuck(page)), host = await box(page, 'lc-event-calendar'), ruler = await box(page, blockAt('2026-12-14', 'r'));
+    check(zone >= ruler.h && (await box(page, HOURS)).b <= host.b + 1, `CA-28 ${label} : la zone des heures garde sa hauteur minimale, l'hôte grandit`, j({ zone, ruler, host }));
+  });
+}
+
+/** Lignes et colonnes de pixels qui tranchent sur le fond dans `clip`. */
+const stripes = async (page, clip) => page.evaluate(async (data) => {
+  const image = new Image();
+  image.src = `data:image/png;base64,${data}`;
+  await image.decode();
+  const { width, height } = image;
+  const context = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const colour = (x, y) => pixels.slice((y * width + x) * 4, (y * width + x) * 4 + 3).join();
+  const seen = new Map();
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) seen.set(colour(x, y), (seen.get(colour(x, y)) ?? 0) + 1);
+  const ground = [...seen].sort((a, b) => b[1] - a[1])[0][0];
+  const count = (length, other, at) => Array.from({ length }, (_, i) => Array.from({ length: other }, (_, k) => at(i, k)).filter((c) => c !== ground).length > other * 0.6).filter(Boolean).length;
+  return { rows: count(height, width, (y, x) => colour(x, y)), columns: count(width, height, (x, y) => colour(x, y)) };
+}, (await page.screenshot({ clip, animations: 'disabled' })).toString('base64'));
+
+await hours('CA-28 couleurs forcées', { events: [timed('r', '2026-12-14', '12:00', '13:00')] }, { forced: true, now: '2026-12-14T10:30:00' }, async (page) => {
+  const a = await box(page, col('2026-12-17')), b = await box(page, col('2026-12-18')), hour = (await box(page, blockAt('2026-12-14', 'r'))).h;
+  const found = await stripes(page, { x: a.l + a.w / 2, y: (await stuck(page)) + 2, width: b.l + b.w / 2 - a.l - a.w / 2, height: hour * 3 });
+  check(found.rows >= 2, 'CA-28 couleurs forcées : les lignes d\'heures se voient', j(found));
+  check(found.columns >= 1, 'CA-28 couleurs forcées : la séparation des colonnes se voit', j(found));
+  const edge = await page.locator(blockAt('2026-12-14', 'r')).evaluate((e) => { const s = getComputedStyle(e); return { border: parseFloat(s.borderTopWidth), style: s.borderTopStyle, outline: s.outlineStyle }; });
+  check((edge.border > 0 && edge.style !== 'none') || edge.outline !== 'none', 'CA-28 couleurs forcées : le bord des blocs se voit', j(edge));
+  const line = (await nowLines(page)).find((l) => l.l <= a.l + a.w / 2 && l.r >= a.l + a.w / 2);
+  const clip = line && { x: a.l + 4, y: line.y - 4, width: a.w - 8, height: 8 };
+  const shot = async () => (await page.screenshot({ clip, animations: 'disabled' })).toString('base64');
+  const shown = clip && await shot();
+  await page.addStyleTag({ content: '.lc-event-calendar__now { visibility: hidden !important; }' });
+  check(Boolean(clip) && shown !== (await shot()), 'CA-28 couleurs forcées : l\'heure actuelle se voit', j(line));
+});
+
+/** Nombre d'animations du composant observées après `act`. */
+const animated = async (page, act) => {
+  await calm(page, 400);
+  await page.evaluate(() => {
+    window.__qaMotion = 0;
+    const end = performance.now() + 1500;
+    const tick = () => {
+      const host = document.querySelector('lc-event-calendar');
+      window.__qaMotion += document.getAnimations().filter((a) => a.playState === 'running' && host.contains(a.effect?.target) && a.effect.getComputedTiming().duration > 1).length;
+      if (performance.now() < end) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await act();
+  await page.waitForTimeout(1600); // fenêtre d'observation
+  return page.evaluate(() => window.__qaMotion);
+};
+for (const motion of ['reduce', 'no-preference']) {
+  await hours(`CA-28 mouvement ${motion}`, { events: weeks }, { motion }, async (page) => {
+    const period = await animated(page, () => page.getByRole('button', { name: /suivant/i }).click());
+    const view = await animated(page, () => show(page, { view: 'day' }));
+    if (motion === 'reduce') check(period === 0 && view === 0, 'CA-28 mouvement réduit : aucune animation à la semaine ni au jour', j({ period, view }));
+    else {
+      check(period > 0, 'CA-28 sans réduction : changer de semaine glisse', String(period));
+      check(view === 0, 'CA-28 changer de vue est immédiat', String(view));
+    }
+  });
+}
+
+/** Heures montrées : ce que le défileur laisse voir sous l'heure `from`, en hauteurs du repère d'une heure. */
+const shownHours = async (page, id) => {
+  const ref = await box(page, blockAt('2026-12-14', id));
+  const bottom = await page.locator(HOURS).evaluate((e) => e.getBoundingClientRect().top + e.clientTop + e.clientHeight);
+  return (bottom - ref.t) / ref.h;
+};
+const eight = timed('r', '2026-12-14', '08:00', '09:00');
+for (const [label, args, expected] of [
+  ['8 à 19 par défaut', {}, 11],
+  ['dernier événement à 20:00', { events: [eight, timed('z', '2026-12-15', '19:00', '20:00')] }, 12],
+  ['dernier événement à 23:00, compté jusqu\'à 21 h', { events: [eight, timed('z', '2026-12-15', '22:00', '23:00')] }, 13],
+  ['événement d\'une autre semaine', { events: [eight, timed('z', '2026-12-22', '22:00', '23:00')] }, 11],
+  ['dayStart 8.5 et dayEnd 30 refusés', { dayStart: 8.5, dayEnd: 30 }, 11],
+  ['dayStart et dayEnd inversés', { dayStart: 14, dayEnd: 10 }, 11],
+  ['dayStart 10 et dayEnd 14', { dayStart: 10, dayEnd: 14, events: [timed('r', '2026-12-14', '10:00', '11:00')] }, 4],
+]) {
+  await hours(`CA-30 ${label}`, { events: [eight], ...args }, {}, async (page) => {
+    await sized(page, '1600px');
+    const top = await atTop(page, '2026-12-14', 'r'), shown = await shownHours(page, 'r');
+    check(top.ok && Math.abs(shown - expected) < 0.5, `CA-30 ${label} : ${expected} heures montrées depuis l'ouverture`, j({ top, shown }));
+  });
+}
+
+for (const timezone of ['America/Los_Angeles', 'America/Santiago']) {
+  for (const date of ['2026-03-08', '2026-04-05', '2026-09-06', '2026-11-01']) {
+    await hours(`CA-30 ${date} ${timezone}`, { view: 'day', date, events: [timed('a', date, '01:00', '02:00'), timed('z', date, '23:00', '23:59')] }, { timezone }, async (page) => {
+      const a = await box(page, blockAt(date, 'a')), z = await box(page, blockAt(date, 'z')), column = await box(page, col(date));
+      check(Math.abs((z.t - a.t) / a.h - 22) < 0.3 && Math.abs(column.h / a.h - 24) < 0.5, `CA-30 ${date} sous ${timezone} : la journée garde 24 heures`, j({ a, z, column }));
+    });
+  }
+}
+
+const weekdays = [14, 15, 16, 17, 18].map((d) => timed(`w${d}`, `2026-12-${d}`, '09:00', '10:00'));
+for (const width of [1280, 360]) {
+  await hours(`CA-33 week-end ${width}`, { events: [...weekdays, allDay('we', '2026-12-19')] }, { width }, async (page) => {
+    const [mon, , , , , sat, sun] = await page.evaluate(widths);
+    if (width === 1280) check(sat < mon * 0.9 && sun < mon * 0.9, 'CA-33 samedi et dimanche sans événement à heure sont plus étroits (la bande ne compte pas)', j({ mon, sat, sun }));
+    else check(sat >= at320[0] - 1.5 && sun >= at320[0] - 1.5, 'CA-33 à 360 px : le week-end ne descend pas sous la largeur minimale', j({ mon, sat, sun, at320 }));
+    await show(page, { events: [...weekdays, timed('sa', '2026-12-19', '09:00', '10:00')] });
+    const [monday, , , , , saturday, sunday] = await page.evaluate(widths);
+    check(Math.abs(saturday - monday) < 2 && (width !== 1280 || sunday < monday * 0.9), `CA-33 à ${width} px : un samedi avec événement à heure reprend la largeur de la semaine`, j({ monday, saturday, sunday }));
   });
 }
 

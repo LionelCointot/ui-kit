@@ -1,4 +1,4 @@
-# K-22 · Calendrier d'événements (`lc-event-calendar`)        Classe : D    Statut : en vigueur pour le mois ; semaine, jour, zoom, création et déplacement manquent au code
+# K-22 · Calendrier d'événements (`lc-event-calendar`)        Classe : D    Statut : en vigueur pour le mois, la semaine et le jour ; mois qui se suivent, zoom, création et déplacement manquent au code
 
 **Rôle** : montrer des événements datés dans un mois, et dire quel jour ou quel événement on a touché. Ce n'est pas le calendrier de saisie d'une date (`lc-date-input`).
 
@@ -12,6 +12,13 @@
 - Ce qui ne tient pas : « + n », sur la ligne du numéro.
 - Calendrier étroit (40 rem ou moins) : points et traits, la case entière est la cible.
 - Changement de mois : l'ancien sort en entier d'un côté, le nouveau entre de l'autre ; rien en mouvement réduit.
+
+**Semaine et jour** (`view`)
+- Colonnes en tuiles comme les cases du mois ; un seul élément défile, en-têtes, bande du haut et marge des heures y restent collés.
+- La grille s'ouvre à `dayStart` (8 h) et montre au moins jusqu'à `dayEnd` (19 h) ; ce qui n'a pas d'heure, ou dure 24 heures et plus, va dans la bande, qui ne prend aucune place vide.
+- Deux blocs ne se recouvrent jamais ; chacun garde 24 px de large.
+- Heure actuelle : pastille pleine dans la marge, trait fin sous les blocs, épais aujourd'hui.
+- Au-dessus du titre, un bouton à plat remonte au niveau au-dessus ; le choix direct d'une vue reste à l'application.
 
 **Ce que l'application doit fournir**
 - La liste du jour choisi (volet ou feuille), seul accès aux événements en points et derrière « + n ».
@@ -36,7 +43,7 @@
 
 **Image cible** : la maquette validée (hors de ce dépôt).
 
-**Textes** : nom d'un événement = ce que la barre écrit (heure, titre), puis description, dates et heure de fin.
+**Textes** : le nom d'un événement commence par ce qui y est écrit (commande vocale). Barre : heure et titre, puis description, dates et heure de fin. Bloc : titre, heures s'il les écrit, description, date.
 
 
 ## Règles portées

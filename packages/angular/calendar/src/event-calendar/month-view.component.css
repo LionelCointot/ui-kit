@@ -1,0 +1,286 @@
+/* Vue mois : les cases se partagent la hauteur ; leur contenu est placé hors flux et ne la change jamais. */
+:host {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.lc-event-calendar__weekday-narrow {
+  display: none;
+}
+
+.lc-event-calendar__grid {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.lc-event-calendar__weekdays,
+.lc-event-calendar__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: var(--_cell-gap);
+}
+
+.lc-event-calendar__weekdays {
+  padding-block-end: var(--_pad);
+  color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
+  font-size: var(--lc-sys-font-size-xs);
+  text-align: start;
+}
+
+.lc-event-calendar__weekdays > span {
+  padding-inline-start: calc(var(--_pad) + var(--lc-sys-space-1));
+}
+
+.lc-event-calendar__body {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.lc-event-calendar__probe {
+  position: absolute;
+  box-sizing: content-box;
+  block-size: var(--_row);
+  padding-block-start: var(--_gap);
+  visibility: hidden;
+}
+
+.lc-event-calendar__month {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--_cell-gap);
+}
+
+.lc-event-calendar__month[inert] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lc-event-calendar__week {
+  flex: 1 0 var(--lc-event-calendar-cell-min-height, calc(var(--_number) + 2 * var(--_row) + var(--_gap) + 2 * var(--_pad)));
+}
+
+.lc-event-calendar__cell {
+  position: relative;
+  min-inline-size: 0;
+  border-radius: var(--_radius);
+  background: var(--lc-event-calendar-cell-background, var(--lc-sys-color-line));
+}
+
+.lc-event-calendar__cell--weekend {
+  background: var(--lc-event-calendar-weekend-background, var(--lc-sys-color-surface-sunken));
+}
+
+.lc-event-calendar__cell--outside {
+  background: none;
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-event-calendar-border, var(--lc-sys-color-line));
+}
+
+/* Le bouton du jour couvre la case, sous les événements. */
+.lc-event-calendar__day {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--_pad);
+  border: 0;
+  border-radius: var(--_radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lc-event-calendar__day:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+@media (hover: hover) {
+  .lc-event-calendar__day:hover {
+    background-image: var(--_veil);
+  }
+}
+
+.lc-event-calendar__cell--outside .lc-event-calendar__number {
+  color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
+}
+
+.lc-event-calendar__events {
+  position: absolute;
+  inset-block: calc(var(--_number) + var(--_pad)) var(--_pad);
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.lc-event-calendar__more {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--_pad);
+  inset-inline-end: var(--_pad);
+  min-inline-size: var(--_row);
+  /* La hauteur du rond du numéro : même ligne, même milieu. */
+  block-size: calc(var(--_number) - var(--_pad));
+}
+
+.lc-event-calendar__marks {
+  display: none;
+}
+
+/* Points, icônes et traits : à 3:1 au moins sur les trois fonds de case ; l'orange seul n'y arrive pas en clair. */
+.lc-event-calendar__marks [class*='lc-event-calendar__tone--'] {
+  --_mark: var(--_color);
+}
+
+.lc-event-calendar__marks .lc-event-calendar__tone--warning {
+  --_mark: var(--_on-container);
+}
+
+/* Étroit : points et traits, la case entière est la cible. Le seuil est en rem pour que le texte agrandi compte. */
+@container lc-event-calendar (width <= 40rem) {
+  .lc-event-calendar__week {
+    flex-basis: var(--lc-event-calendar-narrow-cell-height, var(--lc-sys-space-16));
+  }
+
+  .lc-event-calendar__day {
+    align-items: center;
+    padding-inline: 0;
+  }
+
+  .lc-event-calendar__weekdays {
+    text-align: center;
+  }
+
+  .lc-event-calendar__weekdays > span {
+    padding-inline-start: 0;
+  }
+
+  /* Le trait d'un événement traverse l'écart jusqu'à la case suivante. */
+  .lc-event-calendar__line:not(.lc-event-calendar__line--ends) {
+    margin-inline-end: calc(-1 * var(--_cell-gap));
+  }
+
+  .lc-event-calendar__cell:last-child .lc-event-calendar__line:not(.lc-event-calendar__line--ends) {
+    margin-inline-end: 0;
+  }
+
+  .lc-event-calendar__events .lc-event-calendar__event,
+  .lc-event-calendar__more {
+    display: none;
+  }
+
+  /* Les points sous le numéro ; les trois rangées de traits, serrées, en bas de case : une rangée vide garde sa hauteur. */
+  .lc-event-calendar__day {
+    padding-block-end: 0;
+  }
+
+  .lc-event-calendar__marks {
+    --_line: var(--lc-event-calendar-line-size, var(--lc-sys-space-1));
+
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr repeat(3, calc(var(--_line) + var(--lc-sys-space-1) / 2));
+    align-self: stretch;
+  }
+
+  .lc-event-calendar__line {
+    display: block;
+    align-self: start;
+    block-size: var(--lc-event-calendar-line-size, var(--lc-sys-space-1));
+    background: var(--_mark);
+  }
+
+  .lc-event-calendar__line--starts {
+    margin-inline-start: var(--_pad);
+    border-start-start-radius: var(--lc-sys-radius-full);
+    border-end-start-radius: var(--lc-sys-radius-full);
+  }
+
+  .lc-event-calendar__line--ends {
+    margin-inline-end: var(--_pad);
+    border-start-end-radius: var(--lc-sys-radius-full);
+    border-end-end-radius: var(--lc-sys-radius-full);
+  }
+
+  .lc-event-calendar__line.lc-event-calendar__mark--square {
+    border-radius: 0;
+  }
+
+  /* Une icône, deux points et « + » tiennent dans la case d'un écran de 360 px, sans rien écraser. */
+  .lc-event-calendar__dots {
+    display: flex;
+    grid-row: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: calc(var(--lc-sys-space-1) / 2);
+    font-size: var(--lc-sys-font-size-xs);
+    /* Pas d'interligne : la case garde sa hauteur, traits compris. */
+    line-height: 1;
+    --lc-icon-size: calc(var(--lc-sys-space-2) + var(--lc-sys-space-1));
+  }
+
+  .lc-event-calendar__dots > * {
+    flex: none;
+  }
+
+  .lc-event-calendar__dot {
+    box-sizing: border-box;
+    inline-size: var(--lc-event-calendar-dot-size, var(--lc-sys-space-2));
+    block-size: var(--lc-event-calendar-dot-size, var(--lc-sys-space-2));
+    border: var(--lc-sys-focus-ring-width) solid var(--_mark);
+    border-radius: var(--lc-sys-radius-full);
+  }
+
+  .lc-event-calendar__dot.lc-event-calendar__mark--square {
+    border-radius: 0;
+  }
+
+  .lc-event-calendar__dot--solid {
+    background: var(--_mark);
+  }
+
+  .lc-event-calendar__dot-icon {
+    color: var(--_mark);
+  }
+}
+
+/* Noms des jours en une lettre quand les colonnes ne les tiennent plus (texte à 200 % sur un téléphone) ; le nom long reste lu. */
+@container lc-event-calendar (width <= 18rem) {
+  .lc-event-calendar__weekday-short {
+    display: none;
+  }
+
+  .lc-event-calendar__weekday-narrow {
+    display: inline;
+  }
+
+  /* Trois points et « + » passeraient à la ligne et pousseraient les traits hors de la case. */
+  .lc-event-calendar__dots:has(> .lc-event-calendar__overflow) > :nth-child(3) {
+    display: none;
+  }
+}
+
+/* Couleurs forcées : les fonds disparaissent ; les traits et les tuiles du mois affiché passent aux couleurs du système. */
+@media (forced-colors: active) {
+  /* Les tuiles perdent leur fond : un filet garde les jours du mois affiché distincts des jours voisins. */
+  .lc-event-calendar__cell:not(.lc-event-calendar__cell--outside) {
+    outline: var(--lc-sys-border-width-thin) solid CanvasText;
+    outline-offset: calc(-1 * var(--lc-sys-border-width-thin));
+  }
+
+  .lc-event-calendar__line,
+  .lc-event-calendar__dot--solid {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+}
