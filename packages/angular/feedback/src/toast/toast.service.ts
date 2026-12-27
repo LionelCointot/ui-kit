@@ -1,12 +1,13 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Injectable, inject, signal, untracked } from '@angular/core';
-import { LcStatusKind } from '@lionelcointot/ui-angular';
+import { DOCUMENT, Injectable, inject, signal, untracked } from '@angular/core';
+import { LC_MODALITY_ATTRIBUTE, LcStatusKind } from '@lionelcointot/ui-angular';
 
 export interface LcToastOptions {
   readonly kind: LcStatusKind;
   readonly message: string;
   readonly action?: { readonly label: string; readonly run: () => void };
-  /** Durée d'affichage (défaut 5 000 ms) ; ignorée pour 'error' (le toast reste jusqu'à sa fermeture). */
+  /** Durée d'affichage (défaut : 4 s plus 0,1 s par mot, 7 s pour 'warning', 5 s au moins avec une action) ; ignorée pour 'error' (le toast reste jusqu'à sa fermeture).
+   * Donnée ou non, un toast à action ne part pas à l'échéance tant que la dernière entrée de la personne est le clavier : son temps repart. */
   readonly durationMs?: number;
 }
 
@@ -16,10 +17,26 @@ export interface LcToast extends LcToastOptions {
 }
 
 const MAX_VISIBLE_TOASTS = 3;
-const DEFAULT_DURATION_MS = 5000;
+const BASE_DURATION_MS = 4000;
+const DURATION_PER_WORD_MS = 100;
+const WARNING_DURATION_MS = 7000;
+/** Le temps d'atteindre « Annuler ». */
+const MIN_ACTION_DURATION_MS = 5000;
+
+/** Ce qui retient un toast : le pointeur ou le focus est dedans. */
+export type LcToastPauseCause = 'pointer' | 'focus';
+
+function defaultDurationMs({ kind, message, action }: LcToastOptions): number {
+  const duration = kind === 'warning' ? WARNING_DURATION_MS : BASE_DURATION_MS + DURATION_PER_WORD_MS * message.split(/\s+/).filter(Boolean).length;
+  return action ? Math.max(MIN_ACTION_DURATION_MS, duration) : duration;
+}
 
 interface ToastTimer {
   handle: ReturnType<typeof setTimeout> | null;
+  readonly durationMs: number;
+  /** Avec une action, le toast ne part pas tant que la personne est au clavier. */
+  readonly hasAction: boolean;
+  readonly pausedBy: Set<LcToastPauseCause>;
   remainingMs: number;
   startedAt: number;
 }
@@ -27,11 +44,13 @@ interface ToastTimer {
 /**
  * Notifications éphémères : au plus 3 visibles (le plus ancien qui n'est pas une erreur est retiré),
  * minuteur en pause au survol et au focus, annonce par LiveAnnouncer (assertive pour les erreurs).
+ * La pile est en fin de page, hors d'atteinte en 5 s : un toast à action ne part pas tant que la dernière entrée est le clavier (`data-lc-modality`, posé par `provideLcUiKit()`).
  * L'affichage est assuré par `<lc-toast-outlet />`, à placer une fois à la racine de l'application.
  */
 @Injectable({ providedIn: 'root' })
 export class LcToastService {
   private readonly announcer = inject(LiveAnnouncer);
+  private readonly root = inject(DOCUMENT).documentElement;
   private readonly timers = new Map<number, ToastTimer>();
   private readonly _toasts = signal<readonly LcToast[]>([]);
   private nextId = 0;
@@ -52,8 +71,9 @@ export class LcToastService {
     }
     this._toasts.set(toasts);
     if (toast.kind !== 'error') {
-      this.timers.set(toast.id, { handle: null, remainingMs: options.durationMs ?? DEFAULT_DURATION_MS, startedAt: 0 });
-      this.resume(toast.id);
+      const durationMs = options.durationMs ?? defaultDurationMs(options);
+      this.timers.set(toast.id, { handle: null, durationMs, hasAction: !!options.action, pausedBy: new Set(), remainingMs: durationMs, startedAt: 0 });
+      this.start(toast.id);
     }
     void this.announcer.announce(options.message, toast.kind === 'error' ? 'assertive' : 'polite');
   }
@@ -69,20 +89,37 @@ export class LcToastService {
   }
 
   /** Met le minuteur en pause (survol, focus). */
-  pause(id: number): void {
+  pause(id: number, cause: LcToastPauseCause = 'pointer'): void {
     const timer = this.timers.get(id);
+    timer?.pausedBy.add(cause);
     if (!timer?.handle) return;
     clearTimeout(timer.handle);
     timer.handle = null;
     timer.remainingMs = Math.max(0, timer.remainingMs - (Date.now() - timer.startedAt));
   }
 
-  /** Relance le minuteur pour le temps restant. */
-  resume(id: number): void {
+  /** Relance le minuteur pour le temps restant, quand plus aucune cause ne le retient. */
+  resume(id: number, cause: LcToastPauseCause = 'pointer'): void {
+    this.timers.get(id)?.pausedBy.delete(cause);
+    this.start(id);
+  }
+
+  private start(id: number): void {
     const timer = this.timers.get(id);
-    if (!timer || timer.handle) return;
+    if (!timer || timer.handle || timer.pausedBy.size > 0) return;
     timer.startedAt = Date.now();
-    timer.handle = setTimeout(() => this.dismiss(id), timer.remainingMs);
+    timer.handle = setTimeout(() => this.expire(id), timer.remainingMs);
+  }
+
+  private expire(id: number): void {
+    const timer = this.timers.get(id);
+    if (timer?.hasAction && this.root.getAttribute(LC_MODALITY_ATTRIBUTE) === 'keyboard') {
+      timer.handle = null;
+      timer.remainingMs = timer.durationMs;
+      this.start(id);
+    } else {
+      this.dismiss(id);
+    }
   }
 
   private clearTimer(id: number): void {

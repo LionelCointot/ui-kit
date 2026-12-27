@@ -385,7 +385,7 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 - **n° 80 Confirmation : le focus clavier démarre sur « Annuler »** (l'option qui ne détruit rien), (ou le bouton qui garde, quand les boutons sont en miroir : « Garder la clé »), comme le disent « Dialogues et menus » et la règle de placement. Aujourd'hui : sur la fenêtre (`dialog.service.ts:107-109` ; pas de `lcDialogInitialFocus` dans `confirm-dialog.component.ts:15-16`).
 
 ### Messages et retours
-- **n° 51 Durée d'un toast selon le texte** : 4 s plus 1 s par 10 mots, 7 s pour un avertissement, l'erreur reste. Aujourd'hui : 5 s pour tous (`toast.service.ts:19`).
+- **n° 51 Durée d'un toast selon le texte** : 4 s plus 1 s par 10 mots, 7 s pour un avertissement, l'erreur reste. Codé (`toast.service.ts`, `defaultDurationMs`), 0,1 s par mot ; [proposé] avec une action : 5 s au moins, et le toast ne part pas tant que la personne est au clavier.
 - **n° 66 Toasts en pile, le plus récent devant**, trois au plus. Aujourd'hui : colonne, le plus récent en bas (`toast-outlet.component.css:8-10`).
 - **n° 60 Fil de messages** : un groupe par expéditeur tant que moins de 2 min séparent ses messages, 4 px entre bulles ; 16 px entre groupes (D738 q39 ; le n° 60 dit 2 min et 4 px). Aujourd'hui : 5 min (`message-thread-grouping.ts:6`), 8 px entre bulles.
 - **n° 61 Présence en ligne : un anneau vert autour de l'avatar**, doublé d'un libellé accessible ; tailles 24, 32 et 40 px. Aujourd'hui : rien ; avatars de 32, 40 et 48 px.

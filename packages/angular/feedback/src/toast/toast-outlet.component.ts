@@ -16,8 +16,8 @@ import { LcToast, LcToastService } from './toast.service';
       <section class="lc-toast-outlet__region" [attr.aria-label]="labels.notifications" [lcFlip]="toasts()">
         @for (toast of toasts(); track toast.id) {
           <div class="lc-toast" [class]="'lc-toast--' + toast.kind" animate.enter="lc-toast-enter" animate.leave="lc-toast-leave"
-            (mouseenter)="service.pause(toast.id)" (mouseleave)="service.resume(toast.id)"
-            (focusin)="service.pause(toast.id)" (focusout)="service.resume(toast.id)">
+            (mouseenter)="service.pause(toast.id, 'pointer')" (mouseleave)="service.resume(toast.id, 'pointer')"
+            (focusin)="service.pause(toast.id, 'focus')" (focusout)="service.resume(toast.id, 'focus')">
             <lc-icon class="lc-toast__icon" [name]="icons[toast.kind]" />
             <p class="lc-toast__message">{{ toast.message }}</p>
             @if (toast.action; as action) {

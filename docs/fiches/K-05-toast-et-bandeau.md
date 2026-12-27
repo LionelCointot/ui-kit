@@ -1,8 +1,8 @@
-# K-05 · Toast et bandeau        Classe : D    Statut : en vigueur ; durées, pile et couleur de réussite pas encore codées
+# K-05 · Toast et bandeau        Classe : D    Statut : en vigueur ; durées codées ; pile et couleur de réussite pas encore codées
 
 **Rôle** : dire ce qui vient de se passer (toast) ou ce qui dure (bandeau), sans bloquer.
 
-**Composants du kit** : `LcToastService.show({ kind, message, action?, durationMs? })` + `lc-toast-outlet` (`feedback/src/toast/toast.service.ts:5-11`) ; `kind` = `info` | `success` | `warning` | `error` ; `action: { label, run }` porte « Annuler » ; trois toasts au plus (MSG-04) ; l'erreur reste. `lc-alert` (`kind`, `title`, `dismissible`, `live` ; `alert.component.ts:38-42`).
+**Composants du kit** : `LcToastService.show({ kind, message, action?, durationMs? })` + `lc-toast-outlet` (`feedback/src/toast/toast.service.ts:5-11`) ; `kind` = `info` | `success` | `warning` | `error` ; `action: { label, run }` porte « Annuler » ; trois toasts au plus (MSG-04) ; l'erreur reste ; durée selon le texte sans `durationMs` (n° 51), [proposé] avec une action : 5 s au moins et pas de départ tant que la personne est au clavier. `lc-alert` (`kind`, `title`, `dismissible`, `live` ; `alert.component.ts:38-42`).
 
 | Pour dire | Représentation | Source |
 |---|---|---|

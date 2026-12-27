@@ -99,7 +99,8 @@ interface ToastArgs {
 /**
  * Ephemeral notifications: `LcToastService.show({ kind, message, action?, durationMs? })` displays a toast, and
  * `<lc-toast-outlet />` (placed once at the application root) renders the stack. At most three toasts are visible,
- * the timer pauses on hover and focus, and errors stay until closed.
+ * the timer pauses on hover and focus, and errors stay until closed. Without `durationMs`: 4 s plus 0.1 s per word, 7 s for a warning,
+ * at least 5 s with an action; a toast with an action stays while the last input is the keyboard (`data-lc-modality`, `provideLcUiKit()`).
  *
  * Import: `import { LcToastService, LcToastOutletComponent } from '@lionelcointot/ui-angular/feedback';`
  */
@@ -107,11 +108,11 @@ const meta: Meta<ToastArgs> = {
   title: 'Feedback/Toast',
   component: LcToastOutletComponent,
   decorators: [moduleMetadata({ imports: [ToastDemoComponent, ToastAnimationDemoComponent, LcToastOutletComponent] })],
-  args: { kind: 'success', message: 'Le document a été enregistré.', durationMs: 5000, withAction: false },
+  args: { kind: 'success', message: 'Le document a été enregistré.', durationMs: undefined, withAction: false },
   argTypes: {
     kind: { control: 'inline-radio', options: [...KINDS] },
     message: { control: 'text' },
-    durationMs: { control: { type: 'number', min: 1000, step: 500 }, description: 'Display duration in ms (ignored for `error`).' },
+    durationMs: { control: { type: 'number', min: 1000, step: 500 }, description: 'Display duration in ms (ignored for `error`); empty: computed from the message.' },
     withAction: { control: 'boolean', description: 'Adds an action button to the toast.' },
   },
 };

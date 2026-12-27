@@ -193,6 +193,24 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await context.close();
 }
 
+// CA-3 (2026-12-duree-des-toasts-et-retour-de-page) : au clavier, un toast à action dépasse sa durée (600 ms), « Annuler » s'atteint par Tab et s'exécute.
+{
+  const context = await browser.newContext({ viewport: { width: 800, height: 800 } });
+  const page = await context.newPage();
+  await page.goto(`${base}/iframe.html?id=${TOAST}&viewMode=story`);
+  await page.locator('#qa-show-action').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.lc-toast__action', { timeout: 5000 });
+  await page.waitForTimeout(1800);
+  const onAction = () => page.evaluate(() => !!document.activeElement?.matches('.lc-toast__action'));
+  for (let i = 0; i < 6 && !(await onAction()); i += 1) await page.keyboard.press('Tab');
+  const reached = await onAction();
+  if (reached) await page.keyboard.press('Enter');
+  const undone = await page.locator('#qa-undone').textContent();
+  check('CA-3 toast au clavier : encore là après sa durée, « Annuler » atteint par Tab et exécuté', reached && undone === 'annulé', JSON.stringify({ reached, undone }));
+  await context.close();
+}
+
 await browser.close();
 server.close();
 console.log(failures ? `${failures} échec(s)` : 'tout est vert');

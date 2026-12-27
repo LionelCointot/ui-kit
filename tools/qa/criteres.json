@@ -1028,6 +1028,7 @@
  },
  "overlays-motion-browser.mjs": {
   "fixes": [
+   "CA-3 toast au clavier : encore là après sa durée, « Annuler » atteint par Tab et exécuté",
    "CA-4 [J1e] dialogue : l'entrée est à mi-course quand on la met en pause (opacité entre 0 et 1)",
    "CA-4 [J1e] dialogue : la sortie démarre à une opacité inférieure ou égale à o",
    "CA-4 [J1e] dialogue : à Échap, l'opacité calculée est inférieure ou égale à o",
