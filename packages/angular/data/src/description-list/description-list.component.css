@@ -47,6 +47,16 @@
   flex: none;
 }
 
+/* `wrapTerm` : la mention reste sur la première ligne du terme. */
+.lc-description-list__term--wrap {
+  align-items: baseline;
+}
+
+.lc-description-list__term--wrap .lc-description-list__term-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .lc-description-list__value {
   min-width: 0;
   margin: 0;

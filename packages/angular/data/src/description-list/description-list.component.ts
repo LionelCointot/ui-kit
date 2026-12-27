@@ -11,6 +11,8 @@ export interface LcDescriptionItem {
   readonly value: unknown;
   /** La valeur passe à la ligne au lieu d'être coupée (adresse, note). */
   readonly wrap?: boolean;
+  /** Le terme passe à la ligne au lieu d'être coupé. */
+  readonly wrapTerm?: boolean;
   readonly format?: LcValueFormat;
   readonly detail?: string;
   /** Ligne de total : en gras, séparée par un trait. */
@@ -30,7 +32,7 @@ export interface LcDescriptionItemAction {
 
 /**
  * Liste de définitions (`<dl>`) : paires terme / valeur formatée, avec ligne de total et mention.
- * Terme, valeur (sauf `wrap`) et détail tiennent sur une ligne, coupés par « … » (`lcTruncate`) ; la mention et l'action gardent leur taille et sont centrées sur la ligne de la valeur.
+ * Terme (sauf `wrapTerm`), valeur (sauf `wrap`) et détail tiennent sur une ligne, coupés par « … » (`lcTruncate`) ; la mention et l'action gardent leur taille ; la mention reste sur la première ligne du terme, l'action aussi en `inline` (en `stacked`, elle est sous la valeur).
  * Une valeur se remplace par un modèle : `<ng-template lcDescriptionValue="id" let-item>` (`LcDescriptionValueDirective`), dont le texte n'est pas coupé par le composant.
  */
 @Component({
@@ -52,8 +54,12 @@ export interface LcDescriptionItemAction {
       }
       @for (item of list(); track $index) {
         <div lcReveal class="lc-description-list__row" [class.lc-description-list__row--emphasis]="item.emphasis">
-          <dt class="lc-description-list__term">
-            <span lcTruncate class="lc-description-list__term-text">{{ item.term }}</span>
+          <dt class="lc-description-list__term" [class.lc-description-list__term--wrap]="item.wrapTerm">
+            @if (item.wrapTerm) {
+              <span class="lc-description-list__term-text">{{ item.term }}</span>
+            } @else {
+              <span lcTruncate class="lc-description-list__term-text">{{ item.term }}</span>
+            }
             @if (item.badge) {
               <lc-badge size="small">{{ item.badge }}</lc-badge>
             }

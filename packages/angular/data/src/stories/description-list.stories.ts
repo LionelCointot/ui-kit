@@ -66,7 +66,7 @@ export const States: Story = {
   }),
 };
 
-/** Long texts: term, value and detail stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a value wrap (address, note). Badge and action keep their size and sit on the value line. A `lcDescriptionValue` template replaces a value: the application cuts its own text with `lcTruncate`. */
+/** Long texts: term, value and detail stay on one line, cut by "…" (they scroll on hover or focus, once on touch screens); `wrap: true` lets a value wrap (address, note), `wrapTerm: true` lets a term wrap. Badge and action keep their size; the badge sits on the first line, and so does the action when `inline`. A `lcDescriptionValue` template replaces a value: the application cuts its own text with `lcTruncate`. */
 export const LongTexts: Story = {
   name: 'Textes longs',
   parameters: fixedExample,
@@ -81,6 +81,7 @@ export const LongTexts: Story = {
           { term: 'Charges', value: long, badge: 'estimation' },
           { term: 'Adresse', value: long, wrap: true },
           { id: 'statut', term: 'Statut', value: long },
+          { term: 'Montant total estimé pour la période choisie', value: '1 250 €', badge: 'estimation', wrapTerm: true, action: { label: 'Modifier' } },
         ],
       },
       template: `

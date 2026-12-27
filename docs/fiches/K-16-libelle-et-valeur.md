@@ -2,7 +2,7 @@
 
 **Rôle** : montrer une fiche « nom : valeur ».
 
-**Composant du kit** : `lc-description-list` (`items` requis, `loading`, `stale`, `emptyMessage`, `layout` `stacked` | `inline` ; modèle `lcDescriptionValue` : `data/src/description-list/description-list.component.ts:99-114`).
+**Composant du kit** : `lc-description-list` (`items` requis, `loading`, `stale`, `emptyMessage`, `layout` `stacked` | `inline` ; modèle `lcDescriptionValue` : `data/src/description-list/description-list.component.ts:99-114`). Terme et valeur sont coupés sur une ligne (ADR 0016) ; `wrapTerm` et `wrap` d'un élément les laissent passer à la ligne ; la mention reste sur la première ligne, l'action aussi en ligne (empilé, elle est sous la valeur).
 
 **Une seule façon** : `lc-description-list` partout (jamais `<dl>` ou `ul` faits main) ; **en ligne** sur grand écran, **empilé** sur téléphone (D735 q22) ; pas de trait après la dernière ligne (n° 6) ; libellé et valeur à 600 px au plus l'un de l'autre (ESP-10).
 

@@ -17,4 +17,18 @@ describe('LcDescriptionListComponent', () => {
     expect(element.querySelectorAll('dt')[1].querySelector('lc-badge')!.textContent).toContain('estimation');
     expect(element.querySelectorAll('.lc-description-list__row--emphasis').length).toBe(1);
   });
+
+  it('wrapTerm : le terme passe à la ligne au lieu d’être coupé ; par défaut il est coupé', async () => {
+    const fixture = TestBed.createComponent(LcDescriptionListComponent);
+    fixture.componentRef.setInput('items', [
+      { term: 'Coupé', value: 'a' },
+      { term: 'À la ligne', value: 'b', wrapTerm: true },
+    ]);
+    await fixture.whenStable();
+    const terms = (fixture.nativeElement as HTMLElement).querySelectorAll('dt');
+    expect(terms[0].querySelector('[lcTruncate]')).not.toBeNull();
+    expect(terms[1].querySelector('[lcTruncate]')).toBeNull();
+    expect(terms[1].classList).toContain('lc-description-list__term--wrap');
+    expect(terms[1].textContent!.trim()).toBe('À la ligne');
+  });
 });
