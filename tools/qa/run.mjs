@@ -17,7 +17,7 @@ const first = (re) => (line) => line.match(re)?.[1] ?? null;
 const STORY_ID = '([a-z0-9]+(?:-[a-z0-9]+)*--[a-z0-9-]+)(?=\\s|$)';
 const BLOCKS = [[/CA-40|couche/, 'layers'], [/grilles/, 'grids'], [/CA-25/, 'toast'], [/tabbar/, 'tabbar'], [/CA-36/, 'ca36'], [/^KO\s+d05/, 'topbar'], [/démo/, 'demo']];
 const axeId = first(/^KO\s+(?:default|dark)\s+(\S+)/);
-const AXE_SCRIPTS = /(?:storybook|effets-decor|card-link|list-editor-tile|table-sticky-footer|file-slot|message-composer|message-thread|table-cards|motion-final|code-input)-?(?:browser)?\.mjs$/; // scripts qui importent tools/qa/axe.mjs
+const AXE_SCRIPTS = /(?:storybook|effets-decor|card-link|list-editor-tile|table-sticky-footer|file-slot|message-composer|message-thread|table-cards|motion-final|code-input|popover)-?(?:browser)?\.mjs$/; // scripts qui importent tools/qa/axe.mjs
 const browser = (nom, cmd, surveille, more = {}) => ({ nom, groupe: 'nav', cmd, surveille: cmd.some((a) => AXE_SCRIPTS.test(a)) ? [...surveille, 'tools/qa/axe.mjs'] : surveille, ...more });
 export const suites = [
   browser('motion', qa('storybook-browser.mjs', 'motion'), [...KIT, 'tools/qa/storybook-browser.mjs', 'docs/design/**'], { filtrable: true, id: first(new RegExp(`^KO\\s+CA-(?:3|5|16[abc]|31)\\b.*?\\b(?:normal|reduced) \\d+px ${STORY_ID}`)) }),
@@ -45,6 +45,7 @@ export const suites = [
   browser('relief-edges', qa('relief-edges-browser.mjs'), [...KIT, 'tools/qa/relief-edges-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('relief-controls', qa('relief-controls-browser.mjs'), [...KIT, 'tools/qa/relief-controls-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('code-input', qa('code-input-browser.mjs'), [...KIT, 'tools/qa/code-input-browser.mjs', 'packages/tokens/test-fixtures/**'], { chromiumSeul: true }), // presse-papiers : permissions Chromium
+  browser('popover', qa('popover-browser.mjs'), [...KIT, 'tools/qa/popover-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('relief-fields', qa('relief-fields-browser.mjs'), [...KIT, 'tools/qa/relief-fields-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('relief-badges', qa('relief-badges-browser.mjs'), [...KIT, 'tools/qa/relief-badges-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('clipped-edges', qa('clipped-edges-browser.mjs'), [...KIT, 'tools/qa/clipped-edges-browser.mjs', 'packages/tokens/test-fixtures/**']),

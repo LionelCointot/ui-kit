@@ -147,6 +147,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcSwipePanel]` | LcSwipePanelDirective | directive | – | – |
 | `a[lcNavItem], button[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment, subItems | – |
 | `button[lcMenuItem]` | LcMenuItemComponent | composant | icon, destructive | – |
+| `button[lcPopover]` | LcPopoverDirective | directive | lcPopover (requis), lcPopoverLabel (requis) | – |
 | `lc-menu` | LcMenuComponent | composant | ariaLabel | opened, closed |
 | `lc-nav-group` | LcNavGroupComponent | composant | label (requis), collapsible, expanded (model) | – |
 | `lc-nav-list` | LcNavListComponent | composant | collapsed, subNav, subItemTemplate | – |

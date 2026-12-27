@@ -75,6 +75,10 @@ test('CA-18 : l\'hôte de lc-data-table porte data-lc-material="content"', () =>
   assert.match(read(join(angular, 'data/src/data-table/data-table.component.ts')), /host:\s*\{[^}]*'data-lc-material':\s*'content'/s);
 });
 
+test('CA-18 : le panneau de lcPopover porte sa matière sur son hôte (hors INNER : son gabarit n\'a pas d\'élément)', () => {
+  assert.match(read(join(angular, 'navigation/src/popover/popover-panel.component.ts')), /host:\s*\{[^}]*class:\s*'lc-menu-panel lc-popover-panel',\s*'data-lc-material':\s*'layer'/s);
+});
+
 test('CA-18 : chaque hôte de l\'inventaire est dans la liste de sa famille', () => {
   const lists = familyLists();
   for (const [family, names] of Object.entries(HOSTS)) for (const name of names) assert.ok(classesOf(lists[family]).includes(name), `${name} absent de la liste ${family}`);

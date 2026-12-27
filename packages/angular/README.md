@@ -51,7 +51,7 @@ bootstrapApplication(AppComponent, {
 | `…/feedback` | `lc-alert`, `LcToastService` + `lc-toast-outlet`, `lc-badge`, `lc-progress-bar`, `lc-empty-state`, `lc-error-state` |
 | `…/overlay` | `LcDialogService`, `lc-dialog`, `LC_DIALOG_DATA`, `LcDialogRef`, `lc-sheet` (feuille du bas ; `<dialog>` modal dans la *top layer* : un panneau CDK ouvert depuis la feuille peut rester caché), `[lcTooltip]` |
 | `…/layout` | `lc-app-shell`, `lc-page`, `lc-stack`, `lc-grid` + `lc-grid-item`, `lc-card` + `lc-card-header` (+ `a[lcCardLink]`, carte cliquable), `lc-divider` |
-| `…/navigation` | `lc-tabs` + `lc-tab` (`lcTabContent`), `lc-nav-list`, `lc-nav-group`, `a[lcNavItem]`, `lc-menu`, `[lcMenuTriggerFor]`, `button[lcMenuItem]` |
+| `…/navigation` | `lc-tabs` + `lc-tab` (`lcTabContent`), `lc-nav-list`, `lc-nav-group`, `a[lcNavItem]`, `lc-menu`, `[lcMenuTriggerFor]`, `button[lcMenuItem]`, `button[lcPopover]` (panneau ancré) |
 | `…/data` | `lc-table` (+ `lcCell`, `ng-template[lcTableFooter]`), `lc-tree-table`, `lc-description-list`, `lc-kpi-card`, `ol[lcActivityFeed]` + `li[lcActivityItem]` |
 | `…/charts` | `lc-line-chart`, `lc-area-chart`, `lc-bar-chart`, `lc-segmented-bar`, `lc-sparkline`, `lc-chart`, `provideLcCharts`, `LcChartThemeService` (ECharts 6, dépendance pair optionnelle `echarts`) |
 | `…/theme-builder` | `lc-theme-builder`, `lc-theme-editor`, `lc-theme-contrast-report`, `lc-theme-preview` (éditeur de thème en direct, export `.tokens.json` / `.css` ; à charger à la demande ; requiert `echarts`) |
@@ -88,6 +88,20 @@ fourni pour l'instant (formulaires réactifs non pris en charge par les contrôl
 ```
 
 Les graphiques chargent ECharts (~563 Kio minifiés) : à placer dans un `@defer (on viewport)`.
+
+## Panneau ancré (`[lcPopover]`)
+
+Pour un contenu libre (titre, texte, action, liens) sous un bouton, sans voile. Le gabarit est créé à l'ouverture et détruit à la fermeture ;
+`lcPopoverLabel` nomme le panneau. Le panneau n'a que la marge du menu (4 px) : **le gabarit porte la sienne**.
+
+```html
+<button lcButton [lcPopover]="alerts" lcPopoverLabel="Alertes">Alertes</button>
+<ng-template #alerts>
+  <div style="padding: var(--lc-sys-space-2)">…</div>
+</ng-template>
+```
+
+La position est calculée à l'ouverture : un contenu qui grandit ensuite ne la fait pas recalculer (la hauteur reste bornée et défile).
 
 ## Développement
 

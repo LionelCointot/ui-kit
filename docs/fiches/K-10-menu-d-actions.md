@@ -12,6 +12,12 @@
 - Items avec icône ; « Retirer » (réversible) et « Supprimer » (destructif) dans le menu ; « Supprimer » en dernier après un `lc-divider`, `destructive`, en rouge (`error`) (n° 97).
 - Ouverture : fondu et saut à rebond (n° 27) ; Échap ferme un seul niveau ; une lettre saute à l'action (CTL-36).
 
+**Menu ou autre panneau** (spec `docs/specs/2026-12-panneau-ancre.md`)
+- Des actions sur un objet : `lc-menu`.
+- Un contenu libre sous un bouton (titre, texte, liste de liens), la page restant utilisable : `button[lcPopover]`.
+- Une phrase d'explication à la demande : `lcToggletip`.
+- Une tâche qui retient l'attention, avec voile : `lc-sheet` ou `lc-dialog` (K-04).
+
 **Selon l'endroit** ([C-02](../../.claude/skills/common-ui-rules/references/fiches/C-02-actions-selon-l-endroit.md))
 
 | Endroit | Représentation |

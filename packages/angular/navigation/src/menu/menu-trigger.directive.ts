@@ -1,7 +1,8 @@
-import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
-import { Directive, ElementRef, OnDestroy, ViewContainerRef, inject, input, signal } from '@angular/core';
-import { lcDetachAnimated, lcUniqueId } from '@lionelcointot/ui-angular';
+import { Directive, input } from '@angular/core';
+import { lcUniqueId } from '@lionelcointot/ui-angular';
+import { LcOverlayTrigger } from '../overlay-trigger';
 import { LcMenuComponent } from './menu.component';
 
 /** Ouvre un `lc-menu` sous l'élément (ou au-dessus s'il manque de place) : `<button [lcMenuTriggerFor]="menu">`. */
@@ -15,15 +16,9 @@ import { LcMenuComponent } from './menu.component';
     '(keydown)': 'onKeydown($event)',
   },
 })
-export class LcMenuTriggerDirective implements OnDestroy {
-  private readonly overlay = inject(Overlay);
-  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly viewContainer = inject(ViewContainerRef);
-  private overlayRef?: OverlayRef;
-
+export class LcMenuTriggerDirective extends LcOverlayTrigger {
   readonly lcMenuTriggerFor = input.required<LcMenuComponent>();
 
-  protected readonly expanded = signal(false);
   protected readonly panelId = lcUniqueId('menu');
 
   protected toggle(): void {
@@ -46,50 +41,23 @@ export class LcMenuTriggerDirective implements OnDestroy {
   open(focus: 'first' | 'last' | 'none' = 'first'): void {
     if (this.expanded()) return;
     const menu = this.lcMenuTriggerFor();
-    const trigger = this.element.nativeElement;
-    this.overlayRef ??= this.createOverlay();
-    this.overlayRef.updateSize({ minWidth: trigger.getBoundingClientRect().width });
+    this.ensureOverlay().updateSize({ minWidth: this.element.nativeElement.getBoundingClientRect().width });
     menu.closeRequest = (restoreFocus) => this.close(restoreFocus);
-    // Réouverture pendant le fondu de fermeture : le rattachement annule le retrait (lcDetachAnimated).
-    if (this.overlayRef.hasAttached()) this.overlayRef.detach();
-    this.overlayRef.attach(new TemplatePortal(menu.panel(), this.viewContainer));
-    this.overlayRef.overlayElement.querySelector('.lc-menu-panel')?.setAttribute('id', this.panelId);
-    this.expanded.set(true);
+    this.attach(new TemplatePortal(menu.panel(), this.viewContainer));
     menu.onOpened(focus);
   }
 
-  private createOverlay(): OverlayRef {
-    const trigger = this.element.nativeElement;
-    const overlayRef = this.overlay.create({
-      positionStrategy: this.overlay.position().flexibleConnectedTo(trigger).withPositions([
-        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
-        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', panelClass: 'lc-overlay--above' },
-        { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
-        { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', panelClass: 'lc-overlay--above' },
-      ]).withPush(true),
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-      hasBackdrop: true,
-      backdropClass: 'cdk-overlay-transparent-backdrop',
-      panelClass: 'lc-menu-overlay',
-    });
+  protected overlayConfig(): OverlayConfig {
+    return { hasBackdrop: true, backdropClass: 'cdk-overlay-transparent-backdrop', panelClass: 'lc-menu-overlay' };
+  }
+
+  protected override createOverlay(): OverlayRef {
+    const overlayRef = super.createOverlay();
     overlayRef.backdropClick().subscribe(() => this.close(false));
-    overlayRef.detachments().subscribe(() => {
-      if (!this.expanded()) return;
-      this.expanded.set(false);
-      this.lcMenuTriggerFor().onClosed();
-    });
     return overlayRef;
   }
 
-  close(restoreFocus: boolean): void {
-    if (!this.overlayRef || !this.expanded()) return;
-    this.expanded.set(false);
+  protected override onClosed(): void {
     this.lcMenuTriggerFor().onClosed();
-    void lcDetachAnimated(this.overlayRef);
-    if (restoreFocus) this.element.nativeElement.focus();
-  }
-
-  ngOnDestroy(): void {
-    this.overlayRef?.dispose();
   }
 }

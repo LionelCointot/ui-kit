@@ -982,6 +982,35 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   }
 }
 
+/* Panneau à contenu libre (`[lcPopover]`) : `.lc-menu-panel` sous `.lc-menu-overlay`, seules les différences sont ici. */
+.lc-popover-panel {
+  inline-size: calc(var(--lc-sys-space-16) * 6);
+  max-inline-size: 100%;
+}
+
+/* Les enfants gardent leur hauteur : c'est le panneau qui défile. */
+.lc-popover-panel > * {
+  flex-shrink: 0;
+}
+
+.lc-popover-panel:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: calc(var(--lc-sys-focus-ring-width) * -1);
+}
+
+/* Téléphone : toute la largeur moins 8 px de chaque côté, portés par le conteneur (la marge du CDK compte deux fois d'un côté). */
+@media (max-width: 767.98px) {
+  .lc-popover-overlay {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding-inline: var(--lc-sys-space-2);
+  }
+
+  .lc-popover-overlay > .lc-popover-panel {
+    inline-size: 100%;
+  }
+}
+
 /*
  * Sous-rubriques du menu latéral (lc-nav-list `subNav="flyout"`) : panneaux en cascade, rendus dans la surcouche du CDK sur la base de `.lc-menu-panel`.
  * Même hauteur de ligne, même survol et même focus que `lc-menu-item`.

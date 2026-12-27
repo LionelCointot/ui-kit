@@ -1211,6 +1211,38 @@
    "marque ${…} : visible sur la rubrique"
   ]
  },
+ "popover-browser.mjs": {
+  "fixes": [
+   "CA-3 Échap dans un menu du contenu : ne ferme que le menu",
+   "CA-4 aucun fond sous le panneau",
+   "CA-4 clic dans le contenu : reste ouvert",
+   "CA-4 clic sur le fond d'un menu du contenu : reste ouvert",
+   "CA-4 clic sur un bouton de la page : ferme, le bouton reçoit le clic et garde le focus",
+   "CA-4 clic sur un fond non focalisable : ferme, focus au bouton",
+   "CA-4 clic sur un élément d'un menu du contenu : reste ouvert",
+   "CA-5 Tab parcourt le contenu puis ferme après le groupe de radios et passe à l'élément suivant de la page",
+   "CA-5 contenu sans élément focalisable : Tab ferme et passe à la suite de la page",
+   "CA-6 Ctrl + clic sur un lien : reste ouvert",
+   "CA-6 clic sur un bouton du contenu : reste ouvert",
+   "CA-6 clic sur un lien : ferme, focus au bouton, navigation faite",
+   "CA-6 lien target=\"_blank\" : reste ouvert",
+   "CA-8 mouvement réduit : aucune animation"
+  ],
+  "dynamiques": [
+   "<expr> label",
+   "CA-2 ${…} : le second clic ferme",
+   "CA-2 ${…} ouvre, le focus est dans le panneau",
+   "CA-3 Échap, focus ${…} : ferme et rend le focus au bouton",
+   "CA-5 Maj + Tab ${…} : ferme, focus au bouton",
+   "CA-7 ${…} px : contenu long, il défile à l'intérieur (flèches et molette), la page ne bouge pas",
+   "CA-7 ${…} px, ${…} : ${…}",
+   "CA-7 ${…} px, ${…} : panneau entier dans la fenêtre",
+   "CA-7 ${…} px, ${…} : sous le bouton, au-dessus s'il est en bas",
+   "CA-8 ${…} : ${…} comme lc-menu",
+   "CA-8 ${…} : le panneau est animé",
+   "CA-9 ${…} : axe, panneau ouvert"
+  ]
+ },
  "press-browser.mjs": {
   "fixes": [],
   "dynamiques": [
