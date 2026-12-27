@@ -253,6 +253,28 @@
    "Pastille de filtre (${…}) : survolée sur son texte, une seule teinte, sans coupure devant la croix"
   ]
  },
+ "description-list-browser.mjs": {
+  "fixes": [
+   "CA-3 320 px : sans débordement, 44 px",
+   "CA-3 couleurs forcées : anneau visible",
+   "CA-3 texte à 200 % : sans débordement, 44 px",
+   "CA-5 busy : même hauteur",
+   "CA-5 busy : rien n’est émis, aria-busy, focus gardé, indicateur",
+   "CA-6 valeurs alignées, ligne sans action comprise"
+  ],
+  "dynamiques": [
+   "<expr> label",
+   "CA-1 ${…} Tab puis ${…} : la ligne suivante est atteinte et activée",
+   "CA-1 ${…} un arrêt au clavier par ligne",
+   "CA-1, CA-5 ${…} clic ${…} : une émission, focus sur le bouton, sans anneau à la souris",
+   "CA-3 ${…} 44 px au moins, bouton sur toute la ligne, chevron en fin de ligne, centré",
+   "CA-3 ${…} anneau de focus au clavier",
+   "CA-3 ${…} fond de survol puis d'appui sur la ligne",
+   "CA-3 axe ${…} ${…} px",
+   "CA-4 ${…} pas de trait après la dernière ligne",
+   "CA-6 ${…} le chevron ne recouvre pas la valeur"
+  ]
+ },
  "effets-decor-browser.mjs": {
   "fixes": [],
   "dynamiques": [

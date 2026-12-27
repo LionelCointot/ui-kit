@@ -16,6 +16,8 @@ export interface LcLabels {
   readonly backTo: (title: string) => string;
   readonly openNavigation: string;
   readonly closeNavigation: string;
+  /** `lc-description-list`, ligne à toucher sans `ariaLabel` : nom du bouton (terme, valeur, libellé de l'action). */
+  readonly descriptionRowAction: (term: string, value: string, action: string) => string;
   /** Menu latéral : nom du bouton qui ouvre les sous-rubriques d'une rubrique, et de la ligne qui revient au niveau précédent (`name` : la rubrique, ou le niveau affiché). */
   readonly navSubItemsOf: (name: string) => string;
   readonly navBackFrom: (name: string) => string;
@@ -721,6 +723,7 @@ export const LC_LABELS_FR: LcLabels = {
   backTo: (title) => `Retour à ${title}`,
   openNavigation: 'Ouvrir la navigation',
   closeNavigation: 'Fermer la navigation',
+  descriptionRowAction: (term, value, action) => `${term} : ${value}, ${action.charAt(0).toLocaleLowerCase('fr')}${action.slice(1)}`,
   navSubItemsOf: (name) => `Sous-rubriques de ${name}`,
   navBackFrom: (name) => `${name}, retour au niveau précédent`,
   primaryNavigation: 'Navigation principale',
@@ -1011,6 +1014,7 @@ export const LC_LABELS_EN: LcLabels = {
   backTo: (title) => `Back to ${title}`,
   openNavigation: 'Open navigation',
   closeNavigation: 'Close navigation',
+  descriptionRowAction: (term, value, action) => `${term}: ${value}, ${action.charAt(0).toLocaleLowerCase('en')}${action.slice(1)}`,
   navSubItemsOf: (name) => `Sub-items of ${name}`,
   navBackFrom: (name) => `${name}, back to the previous level`,
   primaryNavigation: 'Main navigation',
