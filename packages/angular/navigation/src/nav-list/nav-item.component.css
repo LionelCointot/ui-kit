@@ -101,4 +101,8 @@
   :host(.lc-nav-item--active) {
     outline: var(--lc-sys-border-width-thick) solid Highlight;
   }
+
+  .lc-nav-item__badge {
+    background-image: none;
+  }
 }

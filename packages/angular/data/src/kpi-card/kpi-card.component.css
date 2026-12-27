@@ -299,6 +299,10 @@ p {
   :host {
     border: var(--lc-sys-border-width-thin) solid CanvasText;
   }
+
+  .lc-kpi-card__delta {
+    background-image: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

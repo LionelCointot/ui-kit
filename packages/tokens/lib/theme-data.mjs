@@ -133,7 +133,7 @@ export const THEME_COMPONENT_TOKENS = [
     ['nav-item.badge-face', 'gradient', 'Face du compteur d\'une rubrique du menu.'],
     ['list-editor.badge-shadow', 'shadow', 'Ombre de la pastille d\'une ligne de liste à éditer.', 'badge.shadow, sinon sys.relief.control-raised'],
     ['file-slot.status-shadow', 'shadow', 'Ombre de la pastille d\'état d\'un fichier attendu.', 'badge.shadow, sinon sys.relief.control-raised'],
-    ['file-slot.row-shadow', 'shadow', 'Relief de la ligne d\'un fichier attendu.', 'sys.relief.control-raised'],
+    ['file-slot.row-shadow', 'shadow', 'Relief de la ligne d\'un fichier attendu (à plat par défaut).'],
     ['kpi-card.delta-shadow', 'shadow', 'Ombre de la variation d\'une carte de chiffres clés.', 'badge.shadow, sinon sys.relief.control-raised'],
     ['kpi-card.delta-face', 'gradient', 'Face de cette variation.'],
     ['avatar.shadow', 'shadow', 'Relief de l\'avatar.', 'sys.relief.control-raised'],
@@ -151,7 +151,6 @@ export const THEME_COMPONENT_TOKENS = [
     ['message-composer.remove-shadow', 'shadow', 'Relief de la croix de retrait, sous son anneau.', 'sys.relief.control-raised', true],
     ['stepper.bar-shadow', 'shadow', 'Creux de la barre de progression des étapes.', 'sys.relief.control-pressed'],
     ['stepper.track-shadow', 'shadow', 'Creux de la piste qui relie les pastilles.', 'sys.relief.control-pressed'],
-    ['stepper.fill-shadow', 'shadow', 'Relief de la partie parcourue.', 'sys.relief.control-raised'],
     ['stepper.toggle-pressed-shadow', 'shadow', 'Bouton de la liste des étapes appuyé.', 'sys.relief.control-pressed'],
     ['timeline-bar.track-shadow', 'shadow', 'Creux de la piste.', 'sys.relief.control-pressed'],
     ['timeline-bar.segment-shadow', 'shadow', 'Relief d\'un segment.', 'sys.relief.control-raised', true],
@@ -161,7 +160,7 @@ export const THEME_COMPONENT_TOKENS = [
     ['alert.face', 'gradient', 'Face d\'une alerte.'],
     ['alert.close-pressed-shadow', 'shadow', 'Croix d\'une alerte appuyée.', 'sys.relief.control-pressed'],
     ['file-upload.zone-shadow', 'shadow', 'Creux de la zone de dépôt (768 px et plus).', 'sys.relief.pressed', true],
-    ['file-upload.row-shadow', 'shadow', 'Relief de la ligne d\'un fichier envoyé.', 'sys.relief.control-raised'],
+    ['file-upload.row-shadow', 'shadow', 'Relief de la ligne d\'un fichier envoyé (à plat par défaut).'],
     ['activity-item.dot-shadow', 'shadow', 'Relief du point d\'activité.', 'sys.relief.control-raised'],
     ['activity-item.dot-face', 'gradient', 'Face de ce point.'],
     ['event-calendar.event-shadow', 'shadow', 'Relief d\'un événement.', 'sys.relief.control-raised', true],
@@ -180,14 +179,6 @@ export const THEME_COMPONENT_TOKENS = [
     ['card-header.toggle-pressed-shadow', 'shadow', 'Bouton de repli d\'une carte appuyé.', 'sys.relief.control-pressed'],
     ['disclosure.summary-pressed-shadow', 'shadow', 'Résumé d\'un volet appuyé.', 'sys.relief.control-pressed'],
   ].map(([path, type, role, fallback = 'aucune', listed = false]) => [path, type, fallback, role, listed]),
-  // Pastilles, par variante : `badge.<fond>-<couleur>-<partie>` et `badge.status-<rôle>-<partie>`.
-  ...[
-    ...['flat', 'solid', 'outline'].flatMap((fill) => ['neutral', 'primary', 'secondary', 'success', 'warning', 'error', 'highlight'].map((colour) => [`${fill}-${colour}`, 'background', 'color'])),
-    ...['neutral', 'success', 'error', 'warning', 'highlight', 'info'].map((status) => [`status-${status}`, 'bg', 'fg']),
-  ].flatMap(([variant, ground, ink]) => [
-    [ground, 'color', 'couleur du rôle', 'Fond'], [ink, 'color', 'couleur du rôle', 'Texte'], ['border-color', 'color', 'couleur du rôle ou aucun', 'Bord'],
-    ['shadow', 'shadow', 'badge.shadow, sinon sys.relief.control-raised', 'Ombre'], ['face', 'gradient', 'badge.face', 'Face'],
-  ].map(([part, type, fallback, role]) => [`badge.${variant}-${part}`, type, fallback, `${role} de la pastille \`${variant}\`.`])),
 ];
 const NO_NONE = /^(?:shell\.header-relief-\w+|nav-item\.indicator-shadow|(?:input|select)\.shadow)$/;
 const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);

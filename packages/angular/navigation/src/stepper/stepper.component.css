@@ -242,7 +242,6 @@ button.lc-stepper__step:focus-visible {
   inline-size: 100%;
   block-size: 100%;
   background: var(--lc-stepper-current-background, var(--lc-sys-color-primary));
-  box-shadow: var(--lc-stepper-fill-shadow, var(--lc-sys-relief-control-raised, none));
   scale: 0 1;
   transform-origin: left center;
 }
@@ -485,7 +484,8 @@ button.lc-stepper__step:focus-visible {
 
 :host(.lc-stepper--rail) .lc-stepper__item--done::before {
   background: var(--lc-stepper-done-background, var(--lc-sys-color-primary));
-  box-shadow: var(--lc-stepper-fill-shadow, var(--lc-sys-relief-control-raised, none));
+  /* Liaison faite : à plat, comme le remplissage d'un segment. */
+  box-shadow: none;
 }
 
 :host(.lc-stepper--rail) .lc-stepper__item:last-child::before {

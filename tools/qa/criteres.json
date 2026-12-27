@@ -1591,7 +1591,7 @@
    "[${…}] CA-41 : ${…}, avatar plat",
    "[${…}] CA-41 : avatar inchangé",
    "[${…}] CA-41 : bouton inactif, avatar plat",
-   "[${…}] CA-41 : un avatar sur lequel on n'appuie pas reste plat",
+   "[${…}] CA-41 : un avatar sur lequel on n'appuie pas n'a pas de couches d'appui",
    "[${…}] CA-43 : chiffre à ${…}:1 au moins, ligne choisie comprise",
    "[${…}] CA-43 : compteur du menu au fond et au creux de l'étiquette neutre, colonne et tiroir",
    "[${…}] CA-43 et CA-44 : ${…}, compteur et rubrique à plat",

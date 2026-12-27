@@ -489,6 +489,7 @@
 @media (forced-colors: active) {
   .lc-message-thread__bubble {
     border: var(--lc-sys-border-width-thin) var(--lc-message-thread-bubble-border-style) CanvasText;
+    background-image: none;
   }
 
   .lc-message-thread__thumb {

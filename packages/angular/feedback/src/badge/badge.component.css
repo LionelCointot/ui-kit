@@ -1,13 +1,8 @@
-/*
- * Badge : variables privées --_bg, --_fg, --_border, --_shadow, --_face. Un thème règle chacune par variante :
- * `--lc-badge-<fond>-<couleur>-{background,color,border-color,shadow,face}`, et `--lc-badge-status-<rôle>-…` pour le mode état.
- */
+/* Badge : variables privées --_bg, --_fg, --_border. */
 :host {
   --_bg: var(--lc-sys-color-surface-sunken);
   --_fg: var(--lc-sys-color-on-surface);
   --_border: transparent;
-  --_shadow: initial;
-  --_face: initial;
 
   display: inline-flex;
   align-items: center;
@@ -18,10 +13,10 @@
   border: var(--lc-sys-border-width-thin) solid var(--_border);
   border-radius: var(--lc-badge-radius, var(--lc-sys-radius-full));
   background: var(--_bg);
-  background-image: var(--_face, var(--lc-badge-face, none));
+  background-image: var(--lc-badge-face, none);
   /* Étiquette creusée par le thème : le fond s'arrête où le creux commence (`lc-tokens`, avec `badge.shadow`). */
   background-clip: var(--lc-badge-background-clip, border-box);
-  box-shadow: var(--_shadow, var(--lc-badge-shadow, var(--lc-sys-relief-control-raised, none)));
+  box-shadow: var(--lc-badge-shadow, var(--lc-sys-relief-control-raised, none));
   color: var(--_fg);
   font-size: var(--lc-sys-font-size-xs);
   font-weight: var(--lc-sys-font-weight-semibold);
@@ -48,184 +43,119 @@
 }
 
 :host(.lc-badge--solid) {
-  box-shadow: var(--_shadow, var(--lc-badge-solid-shadow, var(--lc-badge-shadow, var(--lc-sys-relief-control-raised, none))));
-}
-
-:host(.lc-badge--flat.lc-badge--neutral) {
-  --_bg: var(--lc-badge-flat-neutral-background, var(--lc-sys-color-surface-sunken));
-  --_fg: var(--lc-badge-flat-neutral-color, var(--lc-sys-color-on-surface));
-  --_border: var(--lc-badge-flat-neutral-border-color, transparent);
-  --_shadow: var(--lc-badge-flat-neutral-shadow);
-  --_face: var(--lc-badge-flat-neutral-face);
+  box-shadow: var(--lc-badge-solid-shadow, var(--lc-badge-shadow, var(--lc-sys-relief-control-raised, none)));
 }
 
 :host(.lc-badge--solid.lc-badge--neutral) {
-  --_bg: var(--lc-badge-solid-neutral-background, var(--lc-sys-color-neutral));
-  --_fg: var(--lc-badge-solid-neutral-color, var(--lc-sys-color-on-neutral));
-  --_border: var(--lc-badge-solid-neutral-border-color, transparent);
-  --_shadow: var(--lc-badge-solid-neutral-shadow);
-  --_face: var(--lc-badge-solid-neutral-face);
+  --_bg: var(--lc-sys-color-neutral);
+  --_fg: var(--lc-sys-color-on-neutral);
 }
 
 :host(.lc-badge--outline.lc-badge--neutral) {
-  --_bg: var(--lc-badge-outline-neutral-background, transparent);
-  --_fg: var(--lc-badge-outline-neutral-color, var(--lc-sys-color-on-surface));
-  --_border: var(--lc-badge-outline-neutral-border-color, var(--lc-sys-color-border-strong));
-  --_shadow: var(--lc-badge-outline-neutral-shadow);
-  --_face: var(--lc-badge-outline-neutral-face);
+  --_bg: transparent;
+  --_border: var(--lc-sys-color-border-strong);
 }
 
 :host(.lc-badge--solid.lc-badge--primary) {
-  --_bg: var(--lc-badge-solid-primary-background, var(--lc-sys-color-primary));
-  --_fg: var(--lc-badge-solid-primary-color, var(--lc-sys-color-on-primary));
-  --_border: var(--lc-badge-solid-primary-border-color, transparent);
-  --_shadow: var(--lc-badge-solid-primary-shadow);
-  --_face: var(--lc-badge-solid-primary-face);
+  --_bg: var(--lc-sys-color-primary);
+  --_fg: var(--lc-sys-color-on-primary);
 }
 
 :host(.lc-badge--flat.lc-badge--primary) {
-  --_bg: var(--lc-badge-flat-primary-background, var(--lc-sys-color-primary-container));
-  --_fg: var(--lc-badge-flat-primary-color, var(--lc-sys-color-on-primary-container));
-  --_border: var(--lc-badge-flat-primary-border-color, transparent);
-  --_shadow: var(--lc-badge-flat-primary-shadow);
-  --_face: var(--lc-badge-flat-primary-face);
+  --_bg: var(--lc-sys-color-primary-container);
+  --_fg: var(--lc-sys-color-on-primary-container);
 }
 
 :host(.lc-badge--outline.lc-badge--primary) {
-  --_bg: var(--lc-badge-outline-primary-background, transparent);
-  --_fg: var(--lc-badge-outline-primary-color, var(--lc-sys-color-on-primary-container));
-  --_border: var(--lc-badge-outline-primary-border-color, var(--lc-sys-color-primary));
-  --_shadow: var(--lc-badge-outline-primary-shadow);
-  --_face: var(--lc-badge-outline-primary-face);
+  --_bg: transparent;
+  --_fg: var(--lc-sys-color-on-primary-container);
+  --_border: var(--lc-sys-color-primary);
 }
 
 :host(.lc-badge--solid.lc-badge--secondary) {
-  --_bg: var(--lc-badge-solid-secondary-background, var(--lc-sys-color-secondary));
-  --_fg: var(--lc-badge-solid-secondary-color, var(--lc-sys-color-on-secondary));
-  --_border: var(--lc-badge-solid-secondary-border-color, transparent);
-  --_shadow: var(--lc-badge-solid-secondary-shadow);
-  --_face: var(--lc-badge-solid-secondary-face);
+  --_bg: var(--lc-sys-color-secondary);
+  --_fg: var(--lc-sys-color-on-secondary);
 }
 
 :host(.lc-badge--flat.lc-badge--secondary) {
-  --_bg: var(--lc-badge-flat-secondary-background, var(--lc-sys-color-secondary-container));
-  --_fg: var(--lc-badge-flat-secondary-color, var(--lc-sys-color-on-secondary-container));
-  --_border: var(--lc-badge-flat-secondary-border-color, transparent);
-  --_shadow: var(--lc-badge-flat-secondary-shadow);
-  --_face: var(--lc-badge-flat-secondary-face);
+  --_bg: var(--lc-sys-color-secondary-container);
+  --_fg: var(--lc-sys-color-on-secondary-container);
 }
 
 :host(.lc-badge--outline.lc-badge--secondary) {
-  --_bg: var(--lc-badge-outline-secondary-background, transparent);
-  --_fg: var(--lc-badge-outline-secondary-color, var(--lc-sys-color-on-secondary-container));
-  --_border: var(--lc-badge-outline-secondary-border-color, var(--lc-sys-color-secondary));
-  --_shadow: var(--lc-badge-outline-secondary-shadow);
-  --_face: var(--lc-badge-outline-secondary-face);
+  --_bg: transparent;
+  --_fg: var(--lc-sys-color-on-secondary-container);
+  --_border: var(--lc-sys-color-secondary);
 }
 
 :host(.lc-badge--solid.lc-badge--success) {
-  --_bg: var(--lc-badge-solid-success-background, var(--lc-sys-color-success));
-  --_fg: var(--lc-badge-solid-success-color, var(--lc-sys-color-on-success));
-  --_border: var(--lc-badge-solid-success-border-color, transparent);
-  --_shadow: var(--lc-badge-solid-success-shadow);
-  --_face: var(--lc-badge-solid-success-face);
+  --_bg: var(--lc-sys-color-success);
+  --_fg: var(--lc-sys-color-on-success);
 }
 
 :host(.lc-badge--flat.lc-badge--success) {
-  --_bg: var(--lc-badge-flat-success-background, var(--lc-sys-color-success-container));
-  --_fg: var(--lc-badge-flat-success-color, var(--lc-sys-color-on-success-container));
-  --_border: var(--lc-badge-flat-success-border-color, transparent);
-  --_shadow: var(--lc-badge-flat-success-shadow);
-  --_face: var(--lc-badge-flat-success-face);
+  --_bg: var(--lc-sys-color-success-container);
+  --_fg: var(--lc-sys-color-on-success-container);
 }
 
 :host(.lc-badge--outline.lc-badge--success) {
-  --_bg: var(--lc-badge-outline-success-background, transparent);
-  --_fg: var(--lc-badge-outline-success-color, var(--lc-sys-color-on-success-container));
-  --_border: var(--lc-badge-outline-success-border-color, var(--lc-sys-color-success));
-  --_shadow: var(--lc-badge-outline-success-shadow);
-  --_face: var(--lc-badge-outline-success-face);
+  --_bg: transparent;
+  --_fg: var(--lc-sys-color-on-success-container);
+  --_border: var(--lc-sys-color-success);
 }
 
 :host(.lc-badge--solid.lc-badge--warning) {
-  --_bg: var(--lc-badge-solid-warning-background, var(--lc-sys-color-warning));
-  --_fg: var(--lc-badge-solid-warning-color, var(--lc-sys-color-on-warning));
-  --_border: var(--lc-badge-solid-warning-border-color, transparent);
-  --_shadow: var(--lc-badge-solid-warning-shadow);
-  --_face: var(--lc-badge-solid-warning-face);
+  --_bg: var(--lc-sys-color-warning);
+  --_fg: var(--lc-sys-color-on-warning);
 }
 
 :host(.lc-badge--flat.lc-badge--warning) {
-  --_bg: var(--lc-badge-flat-warning-background, var(--lc-sys-color-warning-container));
-  --_fg: var(--lc-badge-flat-warning-color, var(--lc-sys-color-on-warning-container));
-  --_border: var(--lc-badge-flat-warning-border-color, transparent);
-  --_shadow: var(--lc-badge-flat-warning-shadow);
-  --_face: var(--lc-badge-flat-warning-face);
+  --_bg: var(--lc-sys-color-warning-container);
+  --_fg: var(--lc-sys-color-on-warning-container);
 }
 
 :host(.lc-badge--outline.lc-badge--warning) {
-  --_bg: var(--lc-badge-outline-warning-background, transparent);
-  --_fg: var(--lc-badge-outline-warning-color, var(--lc-sys-color-on-warning-container));
-  --_border: var(--lc-badge-outline-warning-border-color, var(--lc-sys-color-warning));
-  --_shadow: var(--lc-badge-outline-warning-shadow);
-  --_face: var(--lc-badge-outline-warning-face);
+  --_bg: transparent;
+  --_fg: var(--lc-sys-color-on-warning-container);
+  --_border: var(--lc-sys-color-warning);
 }
 
 :host(.lc-badge--solid.lc-badge--error) {
-  --_bg: var(--lc-badge-solid-error-background, var(--lc-sys-color-error));
-  --_fg: var(--lc-badge-solid-error-color, var(--lc-sys-color-on-error));
-  --_border: var(--lc-badge-solid-error-border-color, transparent);
-  --_shadow: var(--lc-badge-solid-error-shadow);
-  --_face: var(--lc-badge-solid-error-face);
+  --_bg: var(--lc-sys-color-error);
+  --_fg: var(--lc-sys-color-on-error);
 }
 
 :host(.lc-badge--flat.lc-badge--error) {
-  --_bg: var(--lc-badge-flat-error-background, var(--lc-sys-color-error-container));
-  --_fg: var(--lc-badge-flat-error-color, var(--lc-sys-color-on-error-container));
-  --_border: var(--lc-badge-flat-error-border-color, transparent);
-  --_shadow: var(--lc-badge-flat-error-shadow);
-  --_face: var(--lc-badge-flat-error-face);
+  --_bg: var(--lc-sys-color-error-container);
+  --_fg: var(--lc-sys-color-on-error-container);
 }
 
 :host(.lc-badge--outline.lc-badge--error) {
-  --_bg: var(--lc-badge-outline-error-background, transparent);
-  --_fg: var(--lc-badge-outline-error-color, var(--lc-sys-color-on-error-container));
-  --_border: var(--lc-badge-outline-error-border-color, var(--lc-sys-color-error));
-  --_shadow: var(--lc-badge-outline-error-shadow);
-  --_face: var(--lc-badge-outline-error-face);
+  --_bg: transparent;
+  --_fg: var(--lc-sys-color-on-error-container);
+  --_border: var(--lc-sys-color-error);
 }
 
 :host(.lc-badge--solid.lc-badge--highlight) {
-  --_bg: var(--lc-badge-solid-highlight-background, var(--lc-sys-color-highlight));
-  --_fg: var(--lc-badge-solid-highlight-color, var(--lc-sys-color-on-highlight));
-  --_border: var(--lc-badge-solid-highlight-border-color, transparent);
-  --_shadow: var(--lc-badge-solid-highlight-shadow);
-  --_face: var(--lc-badge-solid-highlight-face);
+  --_bg: var(--lc-sys-color-highlight);
+  --_fg: var(--lc-sys-color-on-highlight);
 }
 
 :host(.lc-badge--flat.lc-badge--highlight) {
-  --_bg: var(--lc-badge-flat-highlight-background, var(--lc-sys-color-highlight-container));
-  --_fg: var(--lc-badge-flat-highlight-color, var(--lc-sys-color-on-highlight-container));
-  --_border: var(--lc-badge-flat-highlight-border-color, transparent);
-  --_shadow: var(--lc-badge-flat-highlight-shadow);
-  --_face: var(--lc-badge-flat-highlight-face);
+  --_bg: var(--lc-sys-color-highlight-container);
+  --_fg: var(--lc-sys-color-on-highlight-container);
 }
 
 :host(.lc-badge--outline.lc-badge--highlight) {
-  --_bg: var(--lc-badge-outline-highlight-background, transparent);
-  --_fg: var(--lc-badge-outline-highlight-color, var(--lc-sys-color-on-highlight-container));
-  --_border: var(--lc-badge-outline-highlight-border-color, var(--lc-sys-color-highlight));
-  --_shadow: var(--lc-badge-outline-highlight-shadow);
-  --_face: var(--lc-badge-outline-highlight-face);
+  --_bg: transparent;
+  --_fg: var(--lc-sys-color-on-highlight-container);
+  --_border: var(--lc-sys-color-highlight);
 }
 
 /* Mode `status` : icône et libellé, couleurs de conteneur par rôle ; le libellé reste sur une ligne (points de suspension si la place manque). */
 :host(.lc-badge--status) {
   --_bg: var(--lc-badge-status-neutral-bg, var(--lc-sys-color-surface-sunken));
   --_fg: var(--lc-badge-status-neutral-fg, var(--lc-sys-color-on-surface));
-  --_border: var(--lc-badge-status-neutral-border-color, transparent);
-  --_shadow: var(--lc-badge-status-neutral-shadow);
-  --_face: var(--lc-badge-status-neutral-face);
 
   padding-block: var(--lc-sys-space-1);
   font-size: var(--lc-badge-status-font-size, var(--lc-sys-font-size-sm));
@@ -244,41 +174,26 @@
 :host(.lc-badge--status-success) {
   --_bg: var(--lc-badge-status-success-bg, var(--lc-sys-color-success-container));
   --_fg: var(--lc-badge-status-success-fg, var(--lc-sys-color-on-success-container));
-  --_border: var(--lc-badge-status-success-border-color, transparent);
-  --_shadow: var(--lc-badge-status-success-shadow);
-  --_face: var(--lc-badge-status-success-face);
 }
 
 :host(.lc-badge--status-error) {
   --_bg: var(--lc-badge-status-error-bg, var(--lc-sys-color-error-container));
   --_fg: var(--lc-badge-status-error-fg, var(--lc-sys-color-on-error-container));
-  --_border: var(--lc-badge-status-error-border-color, transparent);
-  --_shadow: var(--lc-badge-status-error-shadow);
-  --_face: var(--lc-badge-status-error-face);
 }
 
 :host(.lc-badge--status-warning) {
   --_bg: var(--lc-badge-status-warning-bg, var(--lc-sys-color-warning-container));
   --_fg: var(--lc-badge-status-warning-fg, var(--lc-sys-color-on-warning-container));
-  --_border: var(--lc-badge-status-warning-border-color, transparent);
-  --_shadow: var(--lc-badge-status-warning-shadow);
-  --_face: var(--lc-badge-status-warning-face);
 }
 
 :host(.lc-badge--status-highlight) {
   --_bg: var(--lc-badge-status-highlight-bg, var(--lc-sys-color-highlight-container));
   --_fg: var(--lc-badge-status-highlight-fg, var(--lc-sys-color-on-highlight-container));
-  --_border: var(--lc-badge-status-highlight-border-color, transparent);
-  --_shadow: var(--lc-badge-status-highlight-shadow);
-  --_face: var(--lc-badge-status-highlight-face);
 }
 
 :host(.lc-badge--status-info) {
   --_bg: var(--lc-badge-status-info-bg, var(--lc-sys-color-info-container));
   --_fg: var(--lc-badge-status-info-fg, var(--lc-sys-color-on-info-container));
-  --_border: var(--lc-badge-status-info-border-color, transparent);
-  --_shadow: var(--lc-badge-status-info-shadow);
-  --_face: var(--lc-badge-status-info-face);
 }
 
 .lc-badge__icon {
@@ -288,5 +203,6 @@
 @media (forced-colors: active) {
   :host {
     border-color: CanvasText;
+    background-image: none;
   }
 }

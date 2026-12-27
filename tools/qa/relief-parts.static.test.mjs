@@ -16,7 +16,7 @@ const PARTS = {
   'src/lib/thumbnail/thumbnail.component.css': ['thumbnail-preview-shadow', 'thumbnail-preview-pressed-shadow'],
   'feedback/src/message-thread/message-thread.component.css': ['message-thread-bubble-shadow-mine', 'message-thread-bubble-shadow-other', 'message-thread-bubble-face-mine', 'message-thread-bubble-face-other', 'message-thread-day-shadow', 'message-thread-thumb-shadow', 'message-thread-thumb-pressed-shadow'],
   'forms/src/message-composer/message-composer.component.css': ['message-composer-thumb-shadow', 'message-composer-remove-shadow'],
-  'navigation/src/stepper/stepper.component.css': ['stepper-bar-shadow', 'stepper-track-shadow', 'stepper-fill-shadow', 'stepper-toggle-pressed-shadow'],
+  'navigation/src/stepper/stepper.component.css': ['stepper-bar-shadow', 'stepper-track-shadow', 'stepper-toggle-pressed-shadow'],
   'data/src/timeline-bar/timeline-bar.component.css': ['timeline-bar-track-shadow', 'timeline-bar-segment-shadow'],
   'navigation/src/tabs/tabs.component.css': ['tabs-tab-selected-shadow', 'tabs-indicator-shadow'],
   'feedback/src/alert/alert.component.css': ['alert-shadow', 'alert-face', 'alert-close-pressed-shadow'],
@@ -40,22 +40,10 @@ test('chaque partie lit sa variable de relief avec un repli', () => {
   }
 });
 
-test('pastilles : fond, texte, bord, ombre et face réglables pour chaque variante', () => {
-  const sheet = css('feedback/src/badge/badge.component.css');
-  const colours = ['neutral', 'primary', 'secondary', 'success', 'warning', 'error', 'highlight'];
-  for (const fill of ['flat', 'solid', 'outline']) {
-    for (const colour of colours) {
-      const name = `--lc-badge-${fill}-${colour}`;
-      for (const part of ['background', 'color', 'border-color']) assert.ok(sheet.includes(`var(${name}-${part}, `), `${name}-${part}`);
-      for (const part of ['shadow', 'face']) assert.ok(sheet.includes(`var(${name}-${part})`), `${name}-${part}`);
-    }
+test('faces neutralisées en couleurs forcées', () => {
+  for (const [file, names] of Object.entries(PARTS)) {
+    const sheet = css(file);
+    if (!names.some((name) => name.includes('face'))) continue;
+    assert.match(sheet.slice(sheet.indexOf('@media (forced-colors: active)')), /background-image: none/, file);
   }
-  for (const status of ['neutral', 'success', 'error', 'warning', 'highlight', 'info']) {
-    const name = `--lc-badge-status-${status}`;
-    for (const part of ['bg', 'fg', 'border-color']) assert.ok(sheet.includes(`var(${name}-${part}, `), `${name}-${part}`);
-    for (const part of ['shadow', 'face']) assert.ok(sheet.includes(`var(${name}-${part})`), `${name}-${part}`);
-  }
-  // Les variables privées lues sans repli (`shadow`, `face` de variante) ont le leur au point d'usage.
-  assert.match(sheet, /box-shadow: var\(--_shadow, var\(--lc-badge-shadow, var\(--lc-sys-relief-control-raised, none\)\)\)/);
-  assert.match(sheet, /background-image: var\(--_face, var\(--lc-badge-face, none\)\)/);
 });

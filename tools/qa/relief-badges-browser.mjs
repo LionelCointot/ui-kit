@@ -180,7 +180,7 @@ for (const theme of RELIEF) for (const [device, viewport] of [['ordinateur', { w
 for (const theme of RELIEF) {
   let page = await open(theme, FRAME, '.lc-shell__header lc-avatar');
   let seen = await avatar(page, '.lc-shell__header lc-avatar');
-  check(!seen.up.drawn && !seen.down.drawn && seen.overflow === 'hidden', `[${theme.name}] CA-41 : un avatar sur lequel on n'appuie pas reste plat`, seen);
+  check(!seen.up.drawn && !seen.down.drawn && seen.overflow === 'hidden', `[${theme.name}] CA-41 : un avatar sur lequel on n'appuie pas n'a pas de couches d'appui`, seen);
   await close();
   page = await open(theme, FRAME, PROFILE, { query: 'profile=disabled' });
   seen = await avatar(page);

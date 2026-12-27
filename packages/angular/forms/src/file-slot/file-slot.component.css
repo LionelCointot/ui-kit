@@ -25,7 +25,7 @@
   padding: var(--lc-sys-space-default);
   border: var(--lc-sys-border-width-thin) solid transparent;
   border-radius: var(--lc-sys-radius-lg);
-  box-shadow: var(--lc-file-slot-row-shadow, var(--lc-sys-relief-control-raised, none));
+  box-shadow: var(--lc-file-slot-row-shadow, none);
 }
 
 .lc-file-slot__status {
