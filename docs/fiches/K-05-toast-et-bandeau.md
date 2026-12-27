@@ -31,6 +31,8 @@
 
 **États** : minuterie arrêtée au survol et au focus ; refermable (MSG-07) ; glissement pour fermer : absent.
 
+**Temps restant** (demande de l'utilisateur, 2026-12-27) : un trait au bas du toast, qui raccourcit jusqu'à son départ ; en pause avec la minuterie ; aucun sur une erreur, qui reste. [proposé] : de la couleur du liseré ; caché sous mouvement réduit.
+
 **Interdit** : bandeau de succès ; vert pour une réussite ; toast pour une erreur de champ ; information indispensable dans un toast seul.
 
 **Source** : MSG-01, MSG-03, MSG-04 ; n° 51, 66, 68 ; D735 q14, q16, q21, q22 ; D736 q12 ; D581. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.

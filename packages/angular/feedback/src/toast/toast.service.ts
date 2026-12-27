@@ -11,7 +11,7 @@ export interface LcToastOptions {
   readonly durationMs?: number;
 }
 
-/** Toast affiché (options + identifiant). */
+/** Toast affiché (options + identifiant) ; `durationMs` : sa durée réelle, absente s'il reste jusqu'à sa fermeture. */
 export interface LcToast extends LcToastOptions {
   readonly id: number;
 }
@@ -60,7 +60,8 @@ export class LcToastService {
 
   show(options: LcToastOptions): void {
     this.nextId += 1;
-    const toast: LcToast = { ...options, id: this.nextId };
+    const durationMs = options.kind === 'error' ? undefined : (options.durationMs ?? defaultDurationMs(options));
+    const toast: LcToast = { ...options, id: this.nextId, durationMs };
     // `untracked` : appelé depuis un `effect`, `show()` ne doit pas le rendre dépendant de la liste qu'il modifie.
     let toasts = [...untracked(this._toasts), toast];
     while (toasts.length > MAX_VISIBLE_TOASTS) {
@@ -70,8 +71,7 @@ export class LcToastService {
       toasts = toasts.filter((_, index) => index !== removed);
     }
     this._toasts.set(toasts);
-    if (toast.kind !== 'error') {
-      const durationMs = options.durationMs ?? defaultDurationMs(options);
+    if (durationMs !== undefined) {
       this.timers.set(toast.id, { handle: null, durationMs, hasAction: !!options.action, pausedBy: new Set(), remainingMs: durationMs, startedAt: 0 });
       this.start(toast.id);
     }

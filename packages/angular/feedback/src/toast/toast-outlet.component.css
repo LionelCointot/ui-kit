@@ -25,6 +25,7 @@
   --_accent: var(--lc-sys-color-info);
   --lc-icon-size: var(--lc-sys-icon-size-md);
 
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--lc-sys-space-tight);
@@ -117,8 +118,60 @@
   outline-offset: var(--lc-sys-focus-ring-offset);
 }
 
+/* Temps restant : un trait au bas du toast, qui raccourcit jusqu'à son départ. Le cadre invisible suit les coins arrondis. */
+.lc-toast__time {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-end-start-radius: calc(var(--lc-sys-radius-md) - var(--lc-sys-border-width-thick) * 2) calc(var(--lc-sys-radius-md) - var(--lc-sys-border-width-thin));
+  border-end-end-radius: calc(var(--lc-sys-radius-md) - var(--lc-sys-border-width-thin));
+  pointer-events: none;
+}
+
+.lc-toast__time::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  block-size: calc(var(--lc-sys-border-width-thick) * 1.5);
+  background: var(--_accent);
+  transform-origin: left;
+  /* « infinite » : au clavier, un toast à action ne part pas à l'échéance ; son temps repart, le trait aussi. */
+  animation: lc-toast-time var(--_duration) linear infinite;
+}
+
+.lc-toast__time:dir(rtl)::after {
+  transform-origin: right;
+}
+
+/* Les mêmes causes que la pause du service. */
+.lc-toast:focus-within > .lc-toast__time::after {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .lc-toast:hover > .lc-toast__time::after {
+    animation-play-state: paused;
+  }
+}
+
+/* À son départ, le trait reste vide au lieu de repartir plein. */
+.lc-toast-leave > .lc-toast__time {
+  visibility: hidden;
+}
+
+/* Un trait immobile mentirait sur le temps qui reste. */
+@media (prefers-reduced-motion: reduce) {
+  .lc-toast__time {
+    display: none;
+  }
+}
+
 @media (forced-colors: active) {
   .lc-toast {
     border-color: CanvasText;
+  }
+
+  .lc-toast__time::after {
+    background: CanvasText;
   }
 }

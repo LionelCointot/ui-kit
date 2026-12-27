@@ -33,3 +33,18 @@ describe('LcToastOutletComponent : pause', () => {
     expect(service.toasts()).toHaveLength(0);
   });
 });
+
+describe('LcToastOutletComponent : temps restant', () => {
+  it('un trait dure autant que le toast ; aucun sur une erreur, qui reste', () => {
+    const fixture = TestBed.createComponent(LcToastOutletComponent);
+    const service = TestBed.inject(LcToastService);
+    service.show({ kind: 'success', message: 'Photo retirée', action: { label: 'Annuler', run: () => undefined } });
+    service.show({ kind: 'info', message: 'A', durationMs: 1000 });
+    service.show({ kind: 'error', message: 'Échec' });
+    fixture.detectChanges();
+    const durations = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.lc-toast')].map((toast) =>
+      toast.querySelector<HTMLElement>('.lc-toast__time')?.style.getPropertyValue('--_duration'),
+    );
+    expect(durations).toEqual(['5000ms', '1000ms', undefined]);
+  });
+});

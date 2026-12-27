@@ -26,6 +26,9 @@ import { LcToast, LcToastService } from './toast.service';
             <button type="button" class="lc-toast__close" [attr.aria-label]="labels.close" (click)="service.dismiss(toast.id)">
               <lc-icon name="x" />
             </button>
+            @if (toast.durationMs; as duration) {
+              <span class="lc-toast__time" aria-hidden="true" [style.--_duration.ms]="duration"></span>
+            }
           </div>
         }
       </section>

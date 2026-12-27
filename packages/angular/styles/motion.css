@@ -327,6 +327,13 @@ main[data-lc-revealing] {
   }
 }
 
+/* Temps restant d'un toast, joué par toast-outlet.component.css le temps de sa durée. */
+@keyframes lc-toast-time {
+  to {
+    scale: 0 1;
+  }
+}
+
 .lc-toast-enter {
   animation: lc-toast-in var(--lc-toast-enter-duration) var(--lc-toast-enter-easing) backwards;
 }
