@@ -263,9 +263,10 @@ export class LcCalendarPanelComponent {
   private readonly pageBase = linkedSignal(() => clampBase(yearOf(this.start())));
   protected readonly activeKey = computed(() => this.active().slice(0, PREFIX[this.level()]));
 
-  private readonly titleFormat = new Intl.DateTimeFormat(this.locale, { month: 'long', year: 'numeric' });
-  private readonly monthFormat = new Intl.DateTimeFormat(this.locale, { month: 'short' });
-  private readonly dayFormat = new Intl.DateTimeFormat(this.locale, { dateStyle: 'full' });
+  // Gardés tant que le panneau est ouvert : en UTC, comme `new Date('AAAA-MM-JJ')`, pour suivre un changement de fuseau.
+  private readonly titleFormat = new Intl.DateTimeFormat(this.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  private readonly monthFormat = new Intl.DateTimeFormat(this.locale, { month: 'short', timeZone: 'UTC' });
+  private readonly dayFormat = new Intl.DateTimeFormat(this.locale, { dateStyle: 'full', timeZone: 'UTC' });
   private readonly formats = inject(LcFormatService);
   private readonly longDate = (iso: string) => this.formats.date(iso, 'long');
   protected readonly weekdays = Array.from({ length: 7 }, (_, index) => {
@@ -309,7 +310,7 @@ export class LcCalendarPanelComponent {
       return Array.from({ length: this.months() }, (_, index) => {
         const first = addMonths(this.shown(), index);
         const rows = monthGrid(first).map((week) => week.map((iso) => (iso ? this.cell(iso, 'day') : null)));
-        const title = this.titleFormat.format(isoToLocalDate(first)!);
+        const title = this.titleFormat.format(new Date(first));
         return { id: id(index), key: `day-${first}`, title, up: true, titleName: this.labels.dateChooseMonthOf(title), head: true, rows };
       });
     }
@@ -586,7 +587,7 @@ export class LcCalendarPanelComponent {
     const span = level === 'day' ? this.span() : null;
     const inSpan = !!span && iso >= span.from && iso <= span.to;
     const selected = level !== 'day' ? [from, to].some((date) => date?.startsWith(prefix)) : span ? inSpan && (!span.anchor || iso === span.anchor) : iso === from;
-    const date = isoToLocalDate(iso)!;
+    const date = new Date(iso);
     return {
       iso,
       label: level === 'day' ? String(Number(iso.slice(8))) : level === 'month' ? this.monthFormat.format(date) : String(yearOf(iso)),

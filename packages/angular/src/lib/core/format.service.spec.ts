@@ -98,3 +98,41 @@ describe('LcFormatService (parties de nombre)', () => {
     expect(format.currencySymbol).toBe('€');
   });
 });
+
+// Node relit TZ à chaque affectation ; les types de Node ne sont pas chargés dans les tests.
+declare const process: { env: Record<string, string | undefined> };
+
+describe('LcFormatService, fuseau changé page ouverte', () => {
+  const initialTz = process.env['TZ'];
+  afterEach(() => {
+    if (initialTz === undefined) delete process.env['TZ'];
+    else process.env['TZ'] = initialTz;
+  });
+
+  // Vers l'ouest, il faut plus de 24 h d'écart pour que minuit local tombe un autre jour.
+  it.each([
+    ['vers l\'est', 'America/Guadeloupe', 'Europe/Paris'],
+    ['vers l\'ouest', 'Pacific/Kiritimati', 'Pacific/Pago_Pago'],
+  ])('garde le jour et le mois %s (%s puis %s)', (_direction, before, after) => {
+    const format = TestBed.inject(LcFormatService);
+    const all = () => [new Date(2027, 0, 1, 0, 0), '2027-01-01'].flatMap((value) => [
+      format.date(value),
+      format.date(value, 'long'),
+      format.date(value, 'month'),
+    ]);
+    const expected = ['01/01/2027', '1 janvier 2027', 'janvier 2027'];
+    process.env['TZ'] = before;
+    // L'objet Date est créé après le changement de fuseau, comme une date saisie à ce moment.
+    expect(all()).toEqual([...expected, ...expected]);
+    process.env['TZ'] = after;
+    expect(all()).toEqual([...expected, ...expected]);
+  });
+
+  it('garde le jour local d\'un objet Date en fin de journée et en année < 100', () => {
+    const format = TestBed.inject(LcFormatService);
+    expect(format.date(new Date(2026, 11, 22, 23, 59))).toBe('22/12/2026');
+    const old = new Date(2000, 0, 1);
+    old.setFullYear(50, 2, 15);
+    expect(format.date(old, 'long')).toBe('15 mars 50');
+  });
+});

@@ -54,7 +54,9 @@ export class LcFormatService {
     if (!value) return EMPTY_VALUE;
     const date = typeof value === 'string' ? isoToLocalDate(value) : value;
     if (!date || Number.isNaN(date.getTime())) return EMPTY_VALUE;
-    return this.dateFormat(style).format(date);
+    // Le formateur en cache est en UTC : on lui passe le jour local, quel que soit le fuseau du moment.
+    // `setUTCFullYear` et non `Date.UTC`, qui lit les années < 100 comme 19xx.
+    return this.dateFormat(style).format(new Date(0).setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate()));
   }
 
   /** Durée en mois lisible : 240 → « 20 ans », 63 → « 5 ans et 3 mois », 7 → « 7 mois ». */
@@ -104,7 +106,7 @@ export class LcFormatService {
         style === 'short' ? { day: '2-digit', month: '2-digit', year: 'numeric' }
           : style === 'long' ? { day: 'numeric', month: 'long', year: 'numeric' }
             : { month: 'long', year: 'numeric' };
-      format = new Intl.DateTimeFormat(this.options.locale, options);
+      format = new Intl.DateTimeFormat(this.options.locale, { ...options, timeZone: 'UTC' });
       this.dateFormats.set(style, format);
     }
     return format;

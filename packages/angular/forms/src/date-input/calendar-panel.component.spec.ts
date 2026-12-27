@@ -560,3 +560,31 @@ describe('calendar-panel, glissement du mois (T9c)', () => {
     expect(ranks).toEqual(['0', '1', '2', '3', '4', '5']);
   });
 });
+
+// Node relit TZ à chaque affectation ; les types de Node ne sont pas chargés dans les tests.
+declare const process: { env: Record<string, string | undefined> };
+
+describe('calendar-panel, fuseau changé page ouverte', () => {
+  const initialTz = process.env['TZ'];
+  afterEach(() => {
+    if (initialTz === undefined) delete process.env['TZ'];
+    else process.env['TZ'] = initialTz;
+    document.body.replaceChildren();
+  });
+
+  it.each([
+    ['America/Guadeloupe', 'Europe/Paris'],
+    ['Pacific/Kiritimati', 'Pacific/Pago_Pago'],
+  ])('titres et noms des cases gardent leur date (%s puis %s)', async (before, after) => {
+    process.env['TZ'] = before;
+    const { el, cell, title, click } = await setup({ selection: { from: '2026-12-22', to: null } });
+    process.env['TZ'] = after;
+    await click('button[aria-label="Mois suivant"]');
+    expect(title()).toBe('janvier 2027');
+    expect(cell('2027-01-01').getAttribute('aria-label')).toBe('vendredi 1 janvier 2027');
+    await click('button.lc-calendar__title');
+    const month = el.querySelector('td[data-date="2027-01-01"]')!;
+    expect(month.getAttribute('aria-label')).toBe('janvier 2027');
+    expect(month.textContent!.trim()).toBe('janv.');
+  });
+});
