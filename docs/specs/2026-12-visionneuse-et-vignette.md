@@ -70,21 +70,28 @@ viewer.open(images: readonly LcViewerImage[], options?: { index?: number }): LcI
 
 ## 5. Critères d'acceptation
 **A**
-- [ ] CA-1 (N) : ouvrir à un rang donné montre cette image entière ; croix, Échap et clic dans la bande à côté de l'image ferment ; un clic sur l'image, sur une commande, ou un glissement qui finit dehors ne ferment pas.
-- [ ] CA-2 (N) : flèches, boutons et balayage changent d'une seule image, dans le bon sens, sans boucle ; `index` suit ; une rotation garde l'image.
-- [ ] CA-3 (N) : focus sur la croix, piégé, rendu à la vignette ; si elle a disparu, aucune erreur ; ouverte depuis un dialogue et depuis une feuille, Échap ne ferme que la visionneuse ; une navigation la ferme ; la page ne défile pas derrière et défile de nouveau après.
-- [ ] CA-4 : nom, rang, « Télécharger » seulement avec `downloadUrl` ; une seule image : ni rang ni flèches ; liste vide, rang hors bornes, second `open` : section 3.1.
-- [ ] CA-5 : adresse refusée ou image en échec : message, navigation et téléchargement possibles ; aucune requête pour une adresse refusée.
-- [ ] CA-6 (N) : axe, quatre thèmes, photo claire et sombre, 320 px, paysage, texte à 200 %, couleurs forcées, mouvement réduit, info-bulle visible.
-- [ ] CA-7 : seules la courante et ses voisines ont un `src`.
+- [x] CA-1 (N) : ouvrir à un rang donné montre cette image entière ; croix, Échap et clic dans la bande à côté de l'image ferment ; un clic sur l'image, sur une commande, ou un glissement qui finit dehors ne ferment pas.
+- [x] CA-2 (N) : flèches, boutons et balayage changent d'une seule image, dans le bon sens, sans boucle ; `index` suit ; une rotation garde l'image.
+- [x] CA-3 (N) : focus sur la croix, piégé, rendu à la vignette ; si elle a disparu, aucune erreur ; ouverte depuis un dialogue et depuis une feuille, Échap ne ferme que la visionneuse ; une navigation la ferme ; la page ne défile pas derrière et défile de nouveau après.
+- [x] CA-4 : nom, rang, « Télécharger » seulement avec `downloadUrl` ; une seule image : ni rang ni flèches ; liste vide, rang hors bornes, second `open` : section 3.1.
+- [x] CA-5 : adresse refusée ou image en échec : message, navigation et téléchargement possibles ; aucune requête pour une adresse refusée.
+- [x] CA-6 (N) : axe, quatre thèmes, photo claire et sombre, 320 px, paysage, texte à 200 %, couleurs forcées, mouvement réduit, info-bulle visible.
+- [x] CA-7 : seules la courante et ses voisines ont un `src`.
 **B**
-- [ ] CA-8 : aperçu, icône sans `src`, refusé ou en échec, nom, contenu dessous ; bouton seulement avec `openable`.
-- [ ] CA-9 (N) : action sur le coin de l'image, zone de 44 px, disque visible sur une photo blanche et une photo noire ; l'activer n'émet pas `open` ; un `lc-menu` s'y accroche.
-- [ ] CA-10 (N) : axe, quatre thèmes, 320 px, couleurs forcées ; ordre du clavier.
+- [x] CA-8 : aperçu, icône sans `src`, refusé ou en échec, nom, contenu dessous ; bouton seulement avec `openable`.
+- [x] CA-9 (N) : action sur le coin de l'image, zone de 44 px, disque visible sur une photo blanche et une photo noire ; l'activer n'émet pas `open` ; un `lc-menu` s'y accroche.
+- [x] CA-10 (N) : axe, quatre thèmes, 320 px, couleurs forcées ; ordre du clavier.
 
 ## 6. Tâches
-- [ ] T1 : vignette, story, fiche.
-- [ ] T2 : visionneuse, story avec des vignettes, fiche.
+- [x] T1 : vignette, story, fiche.
+- [x] T2 : visionneuse, story avec des vignettes, fiche.
 
 ## 7. Relectures et écarts
 - 2026-12-27 : `architect` et `ui-ux-designer`, à revoir, corrigé : `openable`, filtre des adresses, boutons au doigt, zones sûres, fermeture à la navigation, clic dehors plus strict ; zoom propre et reprise dans le composer et le fil retirés.
+- 2026-12-27, écarts à l'implémentation :
+  - Balayage vers l'extérieur à la première ou la dernière image : `overscroll-behavior` ne retient pas le retour d'historique du Chromium de contrôle (vérifié sur une page nue) ; la piste y pose aussi `touch-action` (`pan-right` ou `pan-left`), levé quand la page est zoomée. Safari et Firefox ignorent la valeur : non vérifié.
+  - La piste est un arrêt de tabulation nommé dès deux images (axe `scrollable-region-focusable`).
+  - Surcouches déjà ouvertes (dialogue appelant, menu) : cachées tant que la visionneuse porte leur conteneur, puis rouvertes. Les toasts (`lc-toast-outlet`, à la racine) restent dessous, comme sous `lc-sheet` : noté dans le reste à faire.
+  - Ouverture animée (`lcAnimate`), fermeture immédiate.
+  - Story de la vignette : `data-thumbnail--playground` et `--grid`.
+  - Relecture `code-reviewer` : trois corrections faites (focus de « Télécharger » qui disparaît, fond du thème derrière le disque, page rendue si le composant est détruit sans `close`). Cases cochées sur les essais ciblés verts (unitaires, `image-viewer`, `statique`, `outils`) ; pas de verdict `qa-engineer`, arrêté en cours. Non vérifié : Safari, téléphone réel, lecteur d’écran.

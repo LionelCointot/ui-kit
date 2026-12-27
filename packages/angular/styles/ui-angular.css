@@ -2186,6 +2186,63 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   }
 }
 
+/* ---------- lc-thumbnail : l'action du coin (bouton du kit projeté, hors de portée d'un style encapsulé) : zone de 44 px, disque opaque à bord visible sur une photo blanche comme noire ---------- */
+.lc-thumbnail__action > .lc-button {
+  --_hit: var(--lc-button-hit-size, 2.75rem);
+  --lc-button-solid-primary-image: initial;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  inline-size: var(--_hit);
+  block-size: var(--_hit);
+  min-block-size: var(--_hit);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lc-sys-color-on-surface);
+}
+
+.lc-thumbnail__action > .lc-button::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc((var(--_hit) - var(--lc-thumbnail-action-size)) / 2);
+  inset-inline-start: calc((var(--_hit) - var(--lc-thumbnail-action-size)) / 2);
+  inline-size: var(--lc-thumbnail-action-size);
+  block-size: var(--lc-thumbnail-action-size);
+  z-index: -1;
+  box-sizing: border-box;
+  border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border-strong);
+  border-radius: 50%;
+  background: var(--lc-sys-color-surface-raised);
+}
+
+.lc-thumbnail__action > .lc-button:active:not([aria-disabled='true']) {
+  background: transparent;
+}
+
+/* Un thème en relief peint ses ombres sur la boîte du bouton (44 px), un carré autour du disque : retirées. */
+.lc-thumbnail__action > .lc-button > .lc-press-layers {
+  display: none;
+}
+
+@media (hover: hover) {
+  .lc-thumbnail__action > .lc-button:hover:not([aria-disabled='true']) {
+    background: transparent;
+  }
+
+  .lc-thumbnail__action > .lc-button:hover:not([aria-disabled='true'])::before {
+    background: color-mix(in srgb, var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity) * 100%), var(--lc-sys-color-surface-raised));
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-thumbnail__action > .lc-button::before {
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+}
+
 /* Impression : le décor est retiré, la couleur de fond de la page reste. */
 @media print {
   .lc-app-shell.lc-app-shell::before {

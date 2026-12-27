@@ -1,6 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
+import { lockPage, placeOverlayContainer } from '../modal-surface';
 import { LcSheetSample, SHEET_FLICK_WINDOW_MS, sheetShouldDismiss, sheetTranslation } from './sheet-gesture';
 
 /** Mêmes ruptures que le CSS : au-delà du téléphone, la feuille est une carte centrée. */
@@ -9,31 +10,6 @@ const isCard = (): boolean => typeof matchMedia === 'function' && matchMedia(CAR
 
 /** Hors écran, la carte est à mi-écran (shortcut: distance de la carte propre au composant, à passer en token si un thème doit la régler). */
 const OFFSCREEN_CARD = '50dvh';
-
-/** Feuilles affichées : tant qu'il y en a une, le document ne défile plus au geste (`overflow: hidden` sur la racine, dans `sheet.component.css`) ; `scrollTo` reste possible, la position est conservée. */
-let shownSheets = 0;
-const GUTTER = '--lc-sheet-lock-gutter';
-const lockPage = (on: boolean): void => {
-  const root = document.documentElement;
-  shownSheets += on ? 1 : -1;
-  // Barre mesurée avant `overflow: hidden` : sa largeur est reportée en marge pour que la page ne saute pas.
-  if (on && shownSheets === 1) root.style.setProperty(GUTTER, `${window.innerWidth - root.clientWidth}px`);
-  root.toggleAttribute('data-lc-sheet-lock', shownSheets > 0);
-  if (shownSheets <= 0) root.style.removeProperty(GUTTER);
-};
-
-/**
- * Feuilles modales ouvertes, la dernière en tête. Un `<dialog>` modal rend inerte tout ce qui n'est pas en lui : les panneaux CDK (liste d'un combobox, menu),
- * posés dans le conteneur du `body`, s'afficheraient sans répondre à la souris. Le conteneur d'overlay se range donc dans la feuille ouverte, et revient au `body` à la fermeture.
- */
-const modalSheets: HTMLDialogElement[] = [];
-const placeOverlayContainer = (container: HTMLElement, dialog: HTMLDialogElement, shown: boolean): void => {
-  const at = modalSheets.indexOf(dialog);
-  if (shown && at < 0) modalSheets.push(dialog);
-  else if (!shown && at >= 0) modalSheets.splice(at, 1);
-  const host = modalSheets.at(-1) ?? document.body;
-  if (container.parentElement !== host) host.append(container);
-};
 
 interface Drag {
   readonly pointerId: number;

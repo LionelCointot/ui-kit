@@ -1,0 +1,8 @@
+{
+  "image-viewer": {
+    "background": { "$description": "Backdrop of the full screen image viewer, dark in every theme.", "$value": "#0d0d0f", "$type": "color" },
+    "surface": { "$description": "Opaque disc of the controls and flat area behind the name and position.", "$value": "#2a2a2e", "$type": "color" },
+    "foreground": { "$description": "Icons and text of the image viewer.", "$value": "#ffffff", "$type": "color" },
+    "enter-scale": { "$description": "Scale the viewer starts from when it fades in (unitless number).", "$value": "0.96", "$type": "number" }
+  }
+}

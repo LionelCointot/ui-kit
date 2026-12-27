@@ -45,11 +45,11 @@ bootstrapApplication(AppComponent, {
 
 | Point d'entrée | Contenu |
 |---|---|
-| `@lionelcointot/ui-angular` | types communs, `provideLcUiKit`, `LC_LABELS`, `LcFormatService`, pipes, `LcThemeService`, `button[lcButton]`, `a[lcButton]`, `lc-button-group`, `lc-icon`, `provideLcIcons`, `lc-spinner`, `lc-skeleton` |
+| `@lionelcointot/ui-angular` | types communs, `provideLcUiKit`, `LC_LABELS`, `LcFormatService`, pipes, `LcThemeService`, `button[lcButton]`, `a[lcButton]`, `lc-button-group`, `lc-icon`, `provideLcIcons`, `lc-spinner`, `lc-skeleton`, `lc-thumbnail` (vignette d'un fichier) |
 | `…/forms` | `lc-form-field`, `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `input[type=checkbox][lcCheckbox]`, `lc-radio-group` + `input[type=radio][lcRadio]`, `button[lcSwitch]`, `lc-number-input` (`format` : number, money, percent), `lc-date-input`, `lc-password-input`, `lc-code-input` (code en cases), `lc-segmented-control`, `lc-combobox` (+ `[lcComboboxOption]`, `lcHighlight`, `lcFilterOptions`), `lc-slider`, `lc-file-upload`, `lc-file-slot` (emplacement de fichier en ligne), `lc-list-editor`, `form[formRoot]` (`LcFormErrorsDirective` : première erreur montrée à la validation) |
 | `…/geo` | `provideLcGeo`, `LcGeoDataSource`, `lc-code-select` (région, département), `lc-commune-input`, `lc-address-input` (régions, départements, communes et adresses françaises depuis les API officielles ; importe `forms` ; [README](geo/README.md)) |
 | `…/feedback` | `lc-alert`, `LcToastService` + `lc-toast-outlet`, `lc-badge`, `lc-progress-bar`, `lc-empty-state`, `lc-error-state` |
-| `…/overlay` | `LcDialogService`, `lc-dialog`, `LC_DIALOG_DATA`, `LcDialogRef`, `lc-sheet` (feuille du bas ; `<dialog>` modal dans la *top layer* : un panneau CDK ouvert depuis la feuille peut rester caché), `[lcTooltip]`, `button[lcButton][lcLongPress]` (appui maintenu) |
+| `…/overlay` | `LcDialogService`, `lc-dialog`, `LC_DIALOG_DATA`, `LcDialogRef`, `lc-sheet` (feuille du bas ; `<dialog>` modal dans la *top layer* : un panneau CDK ouvert depuis la feuille peut rester caché), `[lcTooltip]`, `button[lcButton][lcLongPress]` (appui maintenu), `LcImageViewerService` (visionneuse d'images plein écran) |
 | `…/layout` | `lc-app-shell`, `lc-page`, `lc-stack`, `lc-grid` + `lc-grid-item`, `lc-card` + `lc-card-header` (+ `a[lcCardLink]`, carte cliquable), `lc-divider` |
 | `…/navigation` | `lc-tabs` + `lc-tab` (`lcTabContent`), `lc-nav-list`, `lc-nav-group`, `a[lcNavItem]`, `lc-menu`, `[lcMenuTriggerFor]`, `button[lcMenuItem]`, `button[lcPopover]` (panneau ancré) |
 | `…/data` | `lc-table` (+ `lcCell`, `ng-template[lcTableFooter]`), `lc-tree-table`, `lc-description-list`, `lc-kpi-card`, `ol[lcActivityFeed]` + `li[lcActivityItem]` |

@@ -24,6 +24,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-skeleton` | LcSkeletonComponent | composant | shape, lines, width, height | – |
 | `lc-spinner` | LcSpinnerComponent | composant | size, label | – |
 | `lc-theme-toggle` | LcThemeToggleComponent | composant | size, fillMode, labelled | – |
+| `lc-thumbnail` | LcThumbnailComponent | composant | name (requis), src, icon, showName, openable | open |
 | `lcDate` | LcDatePipe | pipe | – | – |
 | `lcMoney` | LcMoneyPipe | pipe | – | – |
 | `lcMonths` | LcMonthsPipe | pipe | – | – |

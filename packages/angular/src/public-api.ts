@@ -1,7 +1,7 @@
 /*
  * API publique du point d'entrée principal @lionelcointot/ui-angular :
  * types communs, configuration, libellés, formats, pipes, thème, bouton, icône,
- * indicateur de chargement, squelette et avatar.
+ * indicateur de chargement, squelette, avatar et vignette.
  */
 export * from './lib/core/types';
 export * from './lib/core/labels';
@@ -24,6 +24,7 @@ export type { LcIconCatalogLabels } from './lib/icon/icon-labels';
 export { LC_ICONS, provideLcIcons, resolveIcon } from './lib/icon/icons';
 export * from './lib/icon/icon.component';
 export * from './lib/avatar/avatar.component';
+export * from './lib/thumbnail/thumbnail.component';
 export * from './lib/button/button.component';
 export * from './lib/button/button-group.component';
 export * from './lib/theme-toggle/theme-toggle.component';

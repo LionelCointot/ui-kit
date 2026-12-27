@@ -1,0 +1,67 @@
+/* La largeur est celle de la colonne ; l'action, projetée, est stylée par la feuille globale (`styles/ui-angular.css`). */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-sys-space-1);
+  inline-size: 100%;
+  min-inline-size: var(--lc-thumbnail-min-size);
+  font-family: var(--lc-sys-font-family-base);
+  font-size: var(--lc-sys-font-size-sm);
+  color: var(--lc-sys-color-on-surface);
+}
+
+.lc-thumbnail__media {
+  position: relative;
+}
+
+.lc-thumbnail__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: var(--lc-thumbnail-ratio);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--lc-thumbnail-radius);
+  background: var(--lc-sys-color-surface);
+  color: var(--lc-sys-color-on-surface-muted);
+}
+
+button.lc-thumbnail__preview {
+  cursor: pointer;
+}
+
+button.lc-thumbnail__preview:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: var(--lc-sys-focus-ring-offset);
+}
+
+.lc-thumbnail__image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.lc-thumbnail__icon {
+  --lc-icon-size: var(--lc-sys-space-8);
+}
+
+/* Sur le coin haut de l'image, au-dessus de l'aperçu ; après lui dans le DOM, donc après lui au clavier. */
+.lc-thumbnail__action {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+.lc-thumbnail__name {
+  min-inline-size: 0;
+}
+
+@media (forced-colors: active) {
+  .lc-thumbnail__preview {
+    border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+}

@@ -26,6 +26,7 @@ Une fiche par élément du kit, une seule façon par rôle, avec le tableau « S
 | [K-20 envoi de fichier](K-20-envoi-de-fichier.md) | `lc-file-upload` ; progression honnête, « Réessayer » sur la ligne, un fichier par ligne |
 | [K-21 info-bulle](K-21-info-bulle.md) | `lcTooltip` ; un indice d'une phrase, absent au toucher, jeton de couleur à ajouter au thème |
 | [K-22 calendrier d'événements](K-22-calendrier.md) | `lc-event-calendar` ; des tuiles au mois, barres sur ordinateur, points et traits en étroit, la liste du jour à l'application |
+| [K-23 vignette et visionneuse](K-23-image-et-vignette.md) | `lc-thumbnail` avec une seule action sur le coin ; toucher ouvre `LcImageViewerService` en plein écran |
 
 Légende : « (à confirmer) » et « (proposé, à confirmer) » = proposition, pas une décision de l'utilisateur ; à soumettre sur rendus A et B avant de coder (D734). « à trancher » = deux règles ou choix se contredisent, question à poser à l'utilisateur. Une couleur nommée dans une règle (rouge, orange, gris, bleu…) désigne le rôle de couleur du thème, c'est-à-dire le jeton (`error`, `warning`, `neutral`, `primary`…), jamais une valeur écrite en dur.
 

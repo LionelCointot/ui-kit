@@ -1,0 +1,214 @@
+lc-image-viewer {
+  display: contents;
+}
+
+/* Même blocage que `lc-sheet` (`modal-surface.ts`) : la feuille de la feuille du bas n'est pas chargée sans elle. */
+html[data-lc-sheet-lock] {
+  overflow: hidden;
+  padding-inline-end: var(--lc-sheet-lock-gutter, 0px);
+}
+
+/* Tirer au-delà de la première image ne revient pas en arrière dans le navigateur (le geste d'historique se règle sur la racine). */
+html:has(.lc-image-viewer__dialog) {
+  overscroll-behavior-x: none;
+}
+
+/* Surcouches déjà ouvertes avant la visionneuse : cachées tant qu'elle les porte. */
+[data-lc-viewer-hidden] {
+  display: none !important;
+}
+
+/* Plein écran bord à bord ; les commandes restent dans les zones sûres. */
+.lc-image-viewer__dialog {
+  --_hit: var(--lc-button-hit-size, 2.75rem);
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow: hidden;
+  border: 0;
+  background: var(--lc-image-viewer-background);
+  color: var(--lc-image-viewer-foreground);
+  font-family: var(--lc-sys-font-family-base);
+}
+
+.lc-image-viewer__dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-image-viewer__dialog::backdrop {
+  background: var(--lc-image-viewer-background);
+}
+
+.lc-image-viewer__bar,
+.lc-image-viewer__nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lc-sys-space-2);
+  padding: var(--lc-sys-space-2);
+}
+
+.lc-image-viewer__nav {
+  justify-content: center;
+}
+
+.lc-image-viewer__name {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.lc-image-viewer__text,
+.lc-image-viewer__position {
+  box-sizing: border-box;
+  padding: var(--lc-sys-space-1) var(--lc-sys-space-2);
+  border-radius: var(--lc-sys-radius-md);
+  background: var(--lc-image-viewer-surface);
+}
+
+.lc-image-viewer__text {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.lc-image-viewer__control {
+  --lc-icon-size: var(--lc-sys-space-6);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--_hit);
+  block-size: var(--_hit);
+  margin: 0;
+  padding: 0;
+  border: var(--lc-sys-border-width-thin) solid transparent;
+  border-radius: 50%;
+  background: var(--lc-image-viewer-surface);
+  color: var(--lc-image-viewer-foreground);
+  cursor: pointer;
+}
+
+.lc-image-viewer__control:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-image-viewer-foreground);
+  outline-offset: var(--lc-sys-focus-ring-offset);
+}
+
+.lc-image-viewer__control[aria-disabled='true'] {
+  opacity: var(--lc-sys-state-disabled-opacity);
+  cursor: default;
+}
+
+[dir='rtl'] .lc-image-viewer__nav lc-icon {
+  transform: scaleX(-1);
+}
+
+/* Bande à accrochage natif, une image par geste ; le pincement reste celui de la page (`touch-action` par défaut). */
+.lc-image-viewer__track {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.lc-image-viewer__track:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-image-viewer-foreground);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+.lc-image-viewer__slide {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 0 0 100%;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--lc-sys-space-2);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Jamais agrandie : des bornes, pas de taille. */
+.lc-image-viewer__image,
+.lc-image-viewer__status {
+  grid-area: 1 / 1;
+}
+
+.lc-image-viewer__image {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.lc-image-viewer__status {
+  margin: 0;
+  padding: var(--lc-sys-space-2) var(--lc-sys-space-4);
+  border-radius: var(--lc-sys-radius-md);
+  background: var(--lc-image-viewer-surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.lc-image-viewer__live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* À la souris : précédente et suivante sur les côtés, l'image laisse leur place ; au doigt, elles restent en bas avec le rang. */
+@media (hover: hover) and (pointer: fine) {
+  .lc-image-viewer__previous,
+  .lc-image-viewer__next {
+    position: absolute;
+    inset-block-start: calc(50% - var(--_hit) / 2);
+  }
+
+  .lc-image-viewer__previous {
+    inset-inline-start: var(--lc-sys-space-2);
+  }
+
+  .lc-image-viewer__next {
+    inset-inline-end: var(--lc-sys-space-2);
+  }
+
+  .lc-image-viewer__slide {
+    padding-inline: calc(var(--_hit) + var(--lc-sys-space-4));
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-image-viewer__dialog {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .lc-image-viewer__control {
+    border-color: ButtonText;
+  }
+
+  .lc-image-viewer__control[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+}

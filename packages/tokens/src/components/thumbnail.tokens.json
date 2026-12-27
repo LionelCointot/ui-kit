@@ -1,0 +1,8 @@
+{
+  "thumbnail": {
+    "min-size": { "$description": "Smallest width of a thumbnail (it otherwise takes its column).", "$value": "5.5rem", "$type": "dimension" },
+    "ratio": { "$description": "Width over height of the preview (unitless number).", "$value": "1.3333", "$type": "number" },
+    "radius": { "$value": "{sys.radius.md}", "$type": "dimension" },
+    "action-size": { "$description": "Visible diameter of the corner action of a thumbnail (the touch area stays 44px).", "$value": "1.75rem", "$type": "dimension" }
+  }
+}

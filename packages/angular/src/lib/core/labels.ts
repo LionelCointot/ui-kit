@@ -99,6 +99,14 @@ export interface LcLabels {
   readonly fileSlotDropMany: string;
   readonly fileSlotDropReplace: string;
   readonly fileSlotDropAdd: (free: number) => string;
+  /** Vignette (`lc-thumbnail`) : nom du bouton qui ouvre l'aperçu. */
+  readonly thumbnailOpen: (name: string) => string;
+  /** Visionneuse d'images (`LcImageViewerService`). */
+  readonly imageViewerPrevious: string;
+  readonly imageViewerNext: string;
+  readonly imageViewerDownload: string;
+  readonly imageViewerFailed: string;
+  readonly imageViewerPosition: (position: number, total: number) => string;
   readonly composerSend: string;
   readonly composerAttach: string;
   readonly composerDrop: string;
@@ -788,6 +796,12 @@ export const LC_LABELS_FR: LcLabels = {
   fileSlotDropMany: 'Déposez les fichiers ici',
   fileSlotDropReplace: 'Déposez pour remplacer',
   fileSlotDropAdd: (free) => `Déposez pour ajouter (${free} place${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''})`,
+  thumbnailOpen: (name) => `Ouvrir ${name}`,
+  imageViewerPrevious: 'Image précédente',
+  imageViewerNext: 'Image suivante',
+  imageViewerDownload: 'Télécharger',
+  imageViewerFailed: "L'image ne peut pas être affichée.",
+  imageViewerPosition: (position, total) => `${position} sur ${total}`,
   composerSend: 'Envoyer',
   composerAttach: 'Joindre un fichier',
   composerDrop: 'Déposez vos fichiers ici',
@@ -1078,6 +1092,12 @@ export const LC_LABELS_EN: LcLabels = {
   fileSlotDropMany: 'Drop the files here',
   fileSlotDropReplace: 'Drop to replace',
   fileSlotDropAdd: (free) => `Drop to add (${free} free ${free > 1 ? 'places' : 'place'})`,
+  thumbnailOpen: (name) => `Open ${name}`,
+  imageViewerPrevious: 'Previous image',
+  imageViewerNext: 'Next image',
+  imageViewerDownload: 'Download',
+  imageViewerFailed: 'This image cannot be displayed.',
+  imageViewerPosition: (position, total) => `${position} of ${total}`,
   composerSend: 'Send',
   composerAttach: 'Attach a file',
   composerDrop: 'Drop your files here',
