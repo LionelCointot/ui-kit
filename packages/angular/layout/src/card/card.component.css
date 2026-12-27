@@ -6,6 +6,8 @@
   border-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
   background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
   color: var(--lc-sys-color-on-surface);
+  /* La surface qui porte le contenu : ce qui s'y colle au défilement (lc-event-calendar) prend ce fond. */
+  --lc-surface-background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
 }
 
 :host(.lc-card--elevation-0) {

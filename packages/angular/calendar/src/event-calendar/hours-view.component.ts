@@ -28,7 +28,7 @@ import type { LcCalendarDaySelect, LcCalendarEvent, LcCalendarEventSelect } from
 /** Poids d'un jour de week-end sans événement à heure ; les autres valent 1. */
 const WEEKEND_WEIGHT = 0.6;
 /** Autour d'un libellé d'heure, les minutes où l'heure actuelle le couvre : la pastille est centrée sur son trait, le libellé sous le sien. */
-const LABEL_COVERED = { before: 10, after: 25 };
+const LABEL_COVERED = { before: 15, after: 40 };
 
 interface Placed<T> extends Look {
   readonly block: Block<T>;

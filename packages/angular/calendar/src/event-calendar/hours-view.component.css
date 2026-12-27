@@ -2,11 +2,12 @@
 /* Au doigt, une heure et une rangée de la bande font 44 px au moins ; le mois garde ses rangées. */
 :host {
   --_touch: 0px;
-  --_hour: max(var(--lc-event-calendar-hour-height, var(--lc-sys-space-12)), var(--_touch), var(--_fit, 0px));
+  /* 2rem à la souris : les heures montrées par défaut tiennent dans la hauteur par défaut. */
+  --_hour: max(var(--lc-event-calendar-hour-height, 2rem), var(--_touch), var(--_fit, 0px));
   --_margin: var(--lc-event-calendar-margin-width, 3.5rem);
   --_column: var(--lc-event-calendar-column-width, 6rem);
   --_block: var(--lc-event-calendar-block-width, 1.5rem);
-  --_sticky: var(--lc-event-calendar-sticky-background, var(--lc-card-background, var(--lc-sys-color-background)));
+  --_sticky: var(--lc-event-calendar-sticky-background, var(--lc-surface-background, var(--lc-sys-color-background)));
   --_rule: var(--lc-event-calendar-rule, color-mix(in srgb, var(--lc-sys-color-border) 70%, transparent));
   --_now: var(--lc-event-calendar-now, var(--lc-sys-color-primary));
 
