@@ -161,7 +161,6 @@ const EDGES = [
   ['raised-edge', 'forms/src/choice-card/choice-card.component.css', '.lc-choice-card__label:where(:not(:has(:disabled))) {'],
   ['raised-edge', 'src/lib/button/button.component.css', '.lc-button--outline.lc-button--neutral) {', '--_raised-edge'],
   ['pressed-edge', 'forms/src/switch/switch.component.css', '.lc-switch__track {'],
-  ['pressed-edge', 'forms/src/file-upload/file-upload.component.css', '.lc-file-upload__zone { padding'],
 ];
 
 test('bords : chaque composant lit le bord de son rôle, avec son trait actuel pour repli', () => {

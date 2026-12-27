@@ -1,7 +1,8 @@
 /*
  * Dépôt de fichiers : uniquement des variables CSS (--lc-file-upload-* avec repli sur --lc-sys-*).
  * Sous 768 px (valeur littérale : une variable CSS est inutilisable dans une media query) la zone de dépôt
- * n'a ni cadre ni phrase d'invite : le bouton prend toute la largeur ; le dépôt reste possible, seul le rendu s'allège.
+ * n'a pas de cadre : le bouton prend toute la largeur ; le dépôt reste possible, seul le rendu s'allège.
+ * Dès 768 px, le bouton lui-même est la zone : pointillés, sans fond ni relief.
  */
 /* Pleine largeur disponible (sans `inline-size`, un parent flex donnerait la largeur du contenu) ; le composant est aussi le
    conteneur des requêtes de largeur « étroit » (< 480 px, valeur littérale) ci-dessous. */
@@ -22,13 +23,24 @@
   border-radius: var(--lc-file-upload-zone-radius, var(--lc-sys-radius-lg));
 }
 
-.lc-file-upload__hint {
-  display: none;
-  color: var(--lc-sys-color-on-surface-muted);
-}
-
 .lc-file-upload__choose {
   inline-size: 100%;
+}
+
+/* Les deux textes occupent la même case : au survol, la plus grande des deux hauteurs est la hauteur du texte. */
+.lc-file-upload__text {
+  display: grid;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.lc-file-upload__text > * {
+  grid-area: 1 / 1;
+}
+
+.lc-file-upload__text--covered {
+  visibility: hidden;
 }
 
 .lc-file-upload__zone--active {
@@ -45,29 +57,48 @@
 }
 
 @media (min-width: 768px) {
-  .lc-file-upload__zone {
-    padding: var(--lc-sys-space-4);
+  /* Le cadre est celui du bouton ; désactivé, l'opacité du bouton suffit. */
+  .lc-file-upload__zone,
+  :host(.lc-file-upload--disabled) .lc-file-upload__zone {
+    border: 0;
+    background: none;
+    opacity: 1;
+  }
+
+  /* Classe doublée : passe devant les variantes, le survol et le relief du bouton, dont le survol et l'appui restent. */
+  .lc-file-upload__zone > .lc-file-upload__choose.lc-file-upload__choose {
+    --_bg: var(--lc-file-upload-zone-background, transparent);
+    --_fg: var(--lc-sys-color-primary);
+    --_border: var(--lc-file-upload-zone-border-color, var(--lc-sys-color-border-strong));
+    --_radius: var(--lc-file-upload-zone-radius, var(--lc-sys-radius-lg));
+    /* Ni bosse au repos ni creux à l'appui sous un thème en relief. */
+    --_raised: 0 0 transparent;
+    --_raised-face: none;
+    --_sunk: 0 0 transparent;
+    --_sunk-face: none;
+    --lc-icon-size: var(--lc-sys-icon-size-lg);
+
+    flex-direction: column;
+    min-block-size: var(--lc-file-upload-zone-min-height, calc(var(--lc-sys-space-12) * 2 + var(--lc-sys-space-2)));
     border-style: dashed;
-    border-color: var(--lc-file-upload-zone-border-color, var(--lc-sys-relief-pressed-edge, var(--lc-sys-color-border-strong)));
-    background: var(--lc-file-upload-zone-background, var(--lc-sys-color-surface-sunken));
-    box-shadow: var(--lc-sys-relief-pressed, none);
   }
 
-  .lc-file-upload__zone--active {
-    border-color: var(--lc-file-upload-zone-active-border-color, var(--lc-sys-color-primary));
-    background: var(--lc-file-upload-zone-active-background, var(--lc-sys-color-primary-container));
+  .lc-file-upload__zone--active > .lc-file-upload__choose.lc-file-upload__choose {
+    --_bg: var(--lc-file-upload-zone-active-background, var(--lc-sys-color-primary-container));
+    --_fg: var(--lc-sys-color-on-primary-container);
+    --_border: var(--lc-file-upload-zone-active-border-color, var(--lc-sys-color-primary));
   }
 
-  :host(.lc-file-upload--invalid) .lc-file-upload__zone {
-    border-color: var(--lc-file-upload-error-color, var(--lc-sys-color-error));
+  :host(.lc-file-upload--invalid) .lc-file-upload__zone > .lc-file-upload__choose.lc-file-upload__choose {
+    --_border: var(--lc-file-upload-error-color, var(--lc-sys-color-error));
   }
 
-  .lc-file-upload__hint {
-    display: inline;
+  .lc-file-upload__list + .lc-file-upload__zone {
+    margin-block-start: var(--lc-sys-space-default);
   }
 
-  .lc-file-upload__choose {
-    inline-size: auto;
+  .lc-file-upload__list:first-child {
+    margin-block-start: 0;
   }
 }
 

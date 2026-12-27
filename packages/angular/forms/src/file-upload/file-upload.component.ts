@@ -16,12 +16,18 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { map, tap } from 'rxjs';
 import { LC_LABELS, LcButtonComponent, LcFillDirective, LcFlipDirective, LcFormatService, LcIconComponent, LcRevealDirective, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
 import { neighbourAfterRemoval } from '../shared/focus-after-removal';
 import { fileSizeText } from '../shared/file-display';
 import { dragHasFiles, dragLeftZone, filterFiles, type LcFileRefusal, type LcFileRejectionReason } from '../shared/file-filter';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
+
+/** Seuil de la grande zone de dépôt, le même que dans la feuille de styles. */
+const WIDE = '(min-width: 768px)';
 
 /** État d'un fichier, fourni par l'application : en attente, en cours d'envoi, terminé, en erreur. */
 export type LcFileUploadStatus = 'pending' | 'uploading' | 'done' | 'error';
@@ -65,8 +71,8 @@ interface RowView {
 }
 
 /**
- * Choix de fichiers : un bouton qui ouvre le sélecteur natif et une zone de dépôt (complément à la souris),
- * puis la liste des fichiers avec leur état. Le composant **n'envoie rien** : il émet les fichiers choisis
+ * Choix de fichiers : un bouton qui ouvre le sélecteur natif et reçoit le dépôt, et la liste des fichiers avec leur état.
+ * Dès 768 px de fenêtre, le bouton est une grande zone en pointillés sous la liste ; en dessous, il précède la liste. Le composant **n'envoie rien** : il émet les fichiers choisis
  * (`filesAdded`), l'application les traite et met `items` à jour (progression, erreur, aperçu).
  * Hors de `lc-form-field`, `ariaLabel` donne son nom accessible au groupe.
  *
@@ -78,21 +84,31 @@ interface RowView {
  */
 @Component({
   selector: 'lc-file-upload',
-  imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective],
+  imports: [LcButtonComponent, LcFillDirective, LcFlipDirective, LcIconComponent, LcRevealDirective, NgTemplateOutlet],
   template: `
-    <div class="lc-file-upload__zone" [class.lc-file-upload__zone--active]="dragging()"
-      (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
-      <span class="lc-file-upload__hint">{{ labels.fileUploadDropHint }}</span>
-      <input #native type="file" hidden tabindex="-1" aria-hidden="true"
-        [attr.accept]="accept() || null" [multiple]="multiple()" (change)="onNativeChange($event)" />
-      <button #choose lcButton type="button" fillMode="outline" themeColor="primary" class="lc-file-upload__choose"
-        [disabled]="disabled()" [attr.aria-disabled]="full() ? 'true' : null" [attr.aria-describedby]="full() ? limitId : null"
-        (click)="open()">
-        <lc-icon [name]="chooseIcon()" />{{ chooseLabel() }}
-      </button>
-    </div>
-    @if (full()) {
-      <p lcReveal="fade" class="lc-file-upload__limit" [id]="limitId">{{ limitText() }}</p>
+    <!-- Posé avant la liste sous 768 px, après dès 768 px : l'ordre du document suit l'écran. -->
+    <ng-template #picker>
+      <div class="lc-file-upload__zone" [class.lc-file-upload__zone--active]="dragging()"
+        (dragenter)="onDrag($event)" (dragover)="onDrag($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+        <button #choose lcButton type="button" fillMode="outline" themeColor="primary" class="lc-file-upload__choose"
+          [disabled]="disabled()" [attr.aria-disabled]="full() ? 'true' : null" [attr.aria-describedby]="full() ? limitId : null"
+          [attr.aria-label]="dropText() ? chooseLabel() : null" (click)="open()">
+          <lc-icon [name]="chooseIcon()" />
+          <!-- Le texte couvert garde sa place : la hauteur ne saute pas au survol. -->
+          <span class="lc-file-upload__text">
+            <span [class.lc-file-upload__text--covered]="dropText()">{{ chooseLabel() }}</span>
+            @if (dropText()) {
+              <span aria-hidden="true">{{ labels.fileUploadDropNow }}</span>
+            }
+          </span>
+        </button>
+      </div>
+      @if (full()) {
+        <p lcReveal="fade" class="lc-file-upload__limit" [id]="limitId">{{ limitText() }}</p>
+      }
+    </ng-template>
+    @if (!wide()) {
+      <ng-container [ngTemplateOutlet]="picker" />
     }
     @if (rows().length > 0) {
       <ul class="lc-file-upload__list" [lcFlip]="rows()" [attr.aria-label]="labels.fileUploadList">
@@ -149,7 +165,13 @@ interface RowView {
         }
       </ul>
     }
+    @if (wide()) {
+      <ng-container [ngTemplateOutlet]="picker" />
+    }
     <div class="lc-visually-hidden" role="status" aria-live="polite">{{ announcement() }}</div>
+    <!-- Hors du gabarit déplacé : un changement de largeur pendant que le sélecteur est ouvert ne perd pas le choix. -->
+    <input #native type="file" hidden tabindex="-1" aria-hidden="true"
+      [attr.accept]="accept() || null" [multiple]="multiple()" (change)="onNativeChange($event)" />
   `,
   styleUrl: './file-upload.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -186,7 +208,9 @@ export class LcFileUploadComponent implements LcFormFieldControl {
   /** Faux : le poids du fichier n'est ni affiché ni annoncé ; la ligne garde seulement son état. */
   readonly showSize = input(true, { transform: booleanAttribute });
   /** Icône du bouton de choix. */
-  readonly chooseIcon = input('upload');
+  readonly chooseIcon = input('paperclip');
+  /** Texte du bouton de choix (« Joindre des photos ») ; sans lui, le libellé du kit selon `multiple`. */
+  readonly chooseText = input<string>();
   /** Icône d'une ligne en erreur sans vignette. */
   readonly errorPlaceholderIcon = input('file-text');
   /** Vrai : sous 480 px de largeur disponible, le bouton de choix prend toute la largeur. */
@@ -221,7 +245,20 @@ export class LcFileUploadComponent implements LcFormFieldControl {
 
   protected readonly full = computed(() => this.isFull(this.items().length));
   protected readonly describedBy = computed(() => joinIds(this.field?.describedBy()));
-  protected readonly chooseLabel = computed(() => (this.multiple() ? this.labels.fileUploadChooseMany : this.labels.fileUploadChoose));
+  protected readonly chooseLabel = computed(() => this.chooseText() || (this.multiple() ? this.labels.fileUploadChooseMany : this.labels.fileUploadChoose));
+  /** Vrai quand la largeur change pendant que le bouton de choix a le focus : il est recréé, on le lui rend. */
+  private refocusChoose = false;
+  protected readonly wide = toSignal(
+    inject(BreakpointObserver).observe(WIDE).pipe(
+      tap(() => {
+        this.dragging.set(false); // la zone recréée ne recevrait pas la sortie du fichier
+        this.refocusChoose = this.document.activeElement !== null && this.document.activeElement === this.host.querySelector('.lc-file-upload__choose');
+      }),
+      map((state) => state.matches),
+    ),
+    { requireSync: true },
+  );
+  protected readonly dropText = computed(() => this.wide() && this.dragging());
   protected readonly limitText = computed(() => this.labels.fileUploadLimitReached(this.maxFiles() ?? 0));
 
   protected readonly rows = computed<readonly RowView[]>(() => {
@@ -277,6 +314,13 @@ export class LcFileUploadComponent implements LcFormFieldControl {
   });
 
   constructor() {
+    afterRenderEffect(() => {
+      this.wide();
+      if (!this.refocusChoose) return;
+      this.refocusChoose = false;
+      this.chooseButton().nativeElement.focus({ preventScroll: true });
+    });
+
     // Après un retrait, le focus passe à la ligne suivante, sinon à la précédente, sinon au bouton de choix
     // (le navigateur le laisserait sur <body>). La ligne retirée sort encore : elle n'est pas un voisin possible.
     afterRenderEffect(() => {
