@@ -1172,7 +1172,11 @@
    "CA-4 [J1e] tiroir : la sortie démarre à un décalage supérieur ou égal à d",
    "CA-4 [J1e] tiroir : à Échap, le décalage calculé reste supérieur ou égal à d",
    "CA-5 [J1e] toast : au centre du toast sortant, elementFromPoint ne rend ni lui ni l'un de ses descendants",
-   "CA-5 [J1e] toast : la sortie est animée (le toast reste à l'écran pendant sa sortie)"
+   "CA-5 [J1e] toast : la sortie est animée (le toast reste à l'écran pendant sa sortie)",
+   "K-05 précondition : pointeur fin à la souris, grossier au doigt",
+   "K-05 toast au doigt : action et croix de 44 × 44 px au moins",
+   "K-05 toast au doigt : pas plus haut qu'à la souris",
+   "K-05 toast à la souris : action de 36 px de haut, croix de 36 × 36 px"
   ],
   "dynamiques": [
    "CA-17 [J1e] ${…} en mouvement réduit : aucune animation de déplacement à l'ouverture ni à la fermeture (CA-4)",

@@ -94,6 +94,16 @@
   color: var(--lc-sys-color-on-surface-muted);
 }
 
+/* Au doigt : cibles de 44 px ; la marge négative grandit d'autant, le toast garde sa hauteur. */
+@media (pointer: coarse) {
+  .lc-toast__action,
+  .lc-toast__close {
+    min-height: var(--lc-sys-control-height-md);
+    min-width: var(--lc-sys-control-height-md);
+    margin-block: calc(var(--lc-sys-space-2) * -1);
+  }
+}
+
 @media (hover: hover) {
   .lc-toast__action:hover,
   .lc-toast__close:hover {

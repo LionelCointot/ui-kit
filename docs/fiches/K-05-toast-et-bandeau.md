@@ -27,6 +27,8 @@
 | Formulaire | erreur sous le champ ; échec global : bandeau `error` en tête (à confirmer) |
 | Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 768 px (seuil du téléphone de K-18), en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (D738 q26 ; écart de code connu : le code coupe encore à 480 px, `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**, liste unique dans `regles-hors-fiche.md`) |
 
+**Cibles** : bouton d'action et croix de 36 px à la souris, 44 px au doigt (`pointer: coarse`), sans toast plus haut.
+
 **États** : minuterie arrêtée au survol et au focus ; refermable (MSG-07) ; glissement pour fermer : absent.
 
 **Interdit** : bandeau de succès ; vert pour une réussite ; toast pour une erreur de champ ; information indispensable dans un toast seul.
