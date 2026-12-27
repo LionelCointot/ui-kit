@@ -96,6 +96,22 @@ describe('LcTabsComponent', () => {
     expect(fixture.componentInstance.selected()).toBe('echeances');
   });
 
+  it('l\'onglet affiché, au départ comme par `selected`, garde son contenu une fois quitté ; un onglet jamais affiché n\'est pas créé', async () => {
+    const fixture = TestBed.createComponent(TabsHostComponent);
+    fixture.componentInstance.selected.set('echeances');
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const panels = () => Array.from(element.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    expect(panels()[3].textContent!.trim()).toBe('');
+    fixture.componentInstance.selected.set('graphiques');
+    await fixture.whenStable();
+    expect(element.querySelector('#echeances-content')).not.toBeNull();
+    expect(element.querySelector('#synthese-content')).toBeNull();
+    fixture.componentInstance.selected.set('echeances');
+    await fixture.whenStable();
+    expect(panels()[3].textContent!.trim()).toBe('Courbes');
+  });
+
   describe('cascade du panneau à la première ouverture (D-21)', () => {
     const revealed = (panel: HTMLElement) => Array.from(panel.children).filter((child) => child.classList.contains('lc-reveal')).map((child) => (child as HTMLElement).style.getPropertyValue('--lc-reveal-rank'));
     const rows = (host: HTMLElement) => Array.from(host.querySelectorAll<HTMLElement>('[role="tabpanel"]:not([hidden]) > *'));

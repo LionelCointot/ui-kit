@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, afterRenderEffect, computed, contentChildren, inject, input, model, output, signal, viewChild, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, afterRenderEffect, computed, contentChildren, inject, input, linkedSignal, model, output, signal, viewChild, viewChildren } from '@angular/core';
 import { LcIconComponent, lcIndicatorRect, lcPlaceIndicator, lcPrefersReducedMotion, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LcSwipePanelDirective, LcSwipePanelsComponent } from '../swipe-panels/swipe-panels.component';
 import { LcTabComponent } from './tab.component';
@@ -53,7 +53,7 @@ export interface LcTabsSwipeSettings {
       @for (tab of tabs(); track tab.id()) {
         <div #panel role="tabpanel" class="lc-tabs__panel" tabindex="0" (animationend)="endReveal($event)"
           [id]="panelId(tab.id())" [attr.aria-labelledby]="tabId(tab.id())" [hidden]="tab.id() !== current()">
-          @if (visited().has(tab.id()) || tab.id() === current()) {
+          @if (visited().has(tab.id())) {
             <ng-container [ngTemplateOutlet]="tab.contentTemplate()" />
           }
         </div>
@@ -89,14 +89,20 @@ export class LcTabsComponent {
   private placedId: string | null = null;
   /** Onglets déjà affichés au moins une fois : seule leur première ouverture déclenche la cascade, sauf l'onglet de départ. */
   private readonly opened = new Set<string>();
-  protected readonly visited = signal<ReadonlySet<string>>(new Set());
-
   /** Onglet affiché : `selected` s'il existe et n'est pas désactivé, sinon le premier onglet actif. */
   protected readonly current = computed(() => {
     const tabs = this.tabs();
     const wanted = this.selected();
     const found = tabs.find((tab) => tab.id() === wanted && !tab.disabled());
     return (found ?? tabs.find((tab) => !tab.disabled()))?.id() ?? null;
+  });
+  /** Onglets affichés, quelle que soit la voie (départ, clic, écriture de `selected`) : leur contenu est conservé. */
+  protected readonly visited = linkedSignal<string | null, ReadonlySet<string>>({
+    source: () => this.current(),
+    computation: (id, previous) => {
+      const seen = previous?.value ?? new Set<string>();
+      return id === null || seen.has(id) ? seen : new Set(seen).add(id);
+    },
   });
   protected readonly swipeOn = computed(() => !!this.swipe());
   protected readonly chain = computed(() => { const swipe = this.swipe(); return typeof swipe === 'object' && !!swipe.chain; });
@@ -239,7 +245,6 @@ export class LcTabsComponent {
     if (id !== this.current()) this.selectionChange.emit({ id, source });
     this.selected.set(id);
     this.focusedTab.set(null);
-    this.visited.update((set) => new Set(set).add(id));
   }
 
   protected onKeydown(event: KeyboardEvent, index: number): void {
