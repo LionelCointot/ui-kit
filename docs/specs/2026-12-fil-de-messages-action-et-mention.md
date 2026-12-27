@@ -46,4 +46,5 @@ Commentaires de `message-thread.model.ts` et de `systemAction`, README du fil, s
 - `cadreur` (2026-12-26) : mots du besoin cités, effet réel de `sentAt: ''` corrigé.
 - Vérification (2026-12-26) : `qa-engineer` GO ; `code-reviewer` approuvé avec deux réserves mineures, traitées (instantané du DOM d'avant versionné, préfixe d'`id`). Constat discuté puis ramené à une limite : si un `caption` apparaît dans la même mise à jour qu'un nouveau message, sa bulle peut chevaucher celle du dessus le temps du glissement.
 - Précision de réalisation : un libellé fait d'espaces compte comme vide, aussi sur un repère. Chez les autres auteurs, un `caption` plus large que les bulles élargit le groupe, comme un long en-tête.
+- Écart corrigé (2026-12-27) : l'avatar s'alignait sur le bas de la ligne sous la dernière bulle (`caption`, action) ; il est remonté de sa hauteur (calculée par le composant), sans changement du DOM.
 - **Non vérifié** : Safari et Firefox (absents du poste), vrai téléphone, lecteur d'écran, suite complète (réservée au passage sur main).

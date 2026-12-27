@@ -234,8 +234,10 @@ export class LcMessageThreadComponent {
     afterRenderEffect(() => {
       const ids = this.list().map((message) => message.id);
       this.view();
+      this.showAvatars();
       if (this.state() === 'loading') return; // l'ouverture du fil (défilement en bas) attend les vrais messages
       untracked(() => {
+        this.alignAvatars(); // avant `settle`, qui mesure les positions finales
         this.settle(ids);
         this.fillUp();
       });
@@ -243,7 +245,10 @@ export class LcMessageThreadComponent {
     afterNextRender(() => {
       const log = this.log().nativeElement;
       if (typeof ResizeObserver !== 'undefined') {
-        const observer = new ResizeObserver(() => this.scrolls.set(log.scrollHeight > log.clientHeight));
+        const observer = new ResizeObserver(() => {
+          this.alignAvatars(); // largeur ou taille du texte : la ligne sous la bulle change de hauteur
+          this.scrolls.set(log.scrollHeight > log.clientHeight);
+        });
         observer.observe(log);
         observer.observe(this.inner().nativeElement);
         // Hauteur du pied flottant : le journal la réserve en bas (`--_foot-size`, lue par la feuille).
@@ -262,6 +267,16 @@ export class LcMessageThreadComponent {
         this.destroyRef.onDestroy(() => observer.disconnect());
       }
     });
+  }
+
+  /** Avatar au bas de la dernière bulle : remonté de la hauteur de ce qui est dessous (mention, action), que le CSS seul ne sait pas retrancher. */
+  private alignAvatars(): void {
+    // Tout est lu avant d'écrire : une seule mise en page, quel que soit le nombre de groupes.
+    const heights = Array.from(this.inner().nativeElement.querySelectorAll<HTMLElement>('.lc-message-thread__avatar'), (avatar) => {
+      const below = avatar.parentElement!.querySelector('.lc-message-thread__message:last-child > .lc-message-thread__below');
+      return [avatar, below ? getComputedStyle(below).height : ''] as const; // hauteur de mise en page, insensible au `scale` de l'entrée
+    });
+    for (const [avatar, height] of heights) if (avatar.style.marginBlockEnd !== height) avatar.style.marginBlockEnd = height;
   }
 
   /** Conteneur qui défile et que les messages rendus ne remplissent pas : la sentinelle reste visible, on enchaîne un palier (fini quand tout est rendu). */

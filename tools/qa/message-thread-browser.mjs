@@ -547,6 +547,28 @@ async function below() {
     await page.close();
   });
 
+  await withCtx('phone', async (c) => { // l'avatar reste au bas de la dernière bulle, quoi qu'il y ait dessous
+    const page = await open(c);
+    await patch(page, { height: null });
+    const LONG = 'Vu par toutes les personnes de la conversation, il y a un instant, puis relu une seconde fois';
+    // Un groupe par cas : mention d'une ligne, de deux lignes, action, plusieurs bulles (mention au milieu et à la fin), sans rien, moi.
+    const cases = [mk(1, { caption: 'Vu' }), alt(2, { caption: LONG }), alt(3, { actionLabel: 'Corriger' }),
+      alt(4, { s: 400 }), alt(6, { s: 401, caption: 'Vu' }), alt(8, { s: 402, caption: LONG, actionLabel: 'Corriger' }),
+      mk(9, { s: 800 }), me(10, { s: 900, caption: 'Vu', actionLabel: 'Corriger' })];
+    const gaps = () => page.evaluate(async () => { await Q.settle(); const R = Q.R; return [...Q.log().querySelectorAll('.lc-message-thread__group')].flatMap((g) => { const a = g.querySelector('lc-avatar'); return a ? [R(a).bottom - R([...g.querySelectorAll('.lc-message-thread__bubble')].at(-1)).bottom] : []; }); });
+    const aligned = async (label) => { const d = await gaps(); check(`avatar au bas de la dernière bulle du groupe (${label})`, d.length === 5 && d.every((x) => same(x, 0)), JSON.stringify(d)); };
+    await put(page, cases);
+    await aligned('mention, action, plusieurs bulles, sans rien');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await aligned('texte à 200 %');
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await put(page, cases.map(({ caption, actionLabel, ...m }) => m));
+    await aligned('mention et action retirées');
+    await put(page, cases);
+    await aligned('mention et action remises');
+    await page.close();
+  });
+
   // CA-8 : 360 px, quatre thèmes.
   const relief = (name, theme) => {
     const source = JSON.parse(readFileSync(path.join(root, 'packages', 'tokens', 'test-fixtures', `${name}.tokens.json`), 'utf8'));

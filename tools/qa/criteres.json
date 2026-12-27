@@ -1006,7 +1006,8 @@
    "CA-T9 ${…} parent limité : le fil remplit son conteneur et défile à l'intérieur, la page ne défile pas, tabindex=\"0\"",
    "CA-T9 ${…} parent sans hauteur : pas de défilement propre, la page s'allonge, tabindex absent",
    "CA-T9 ${…} sans projection : aucune erreur, le fil remplit toujours son conteneur",
-   "CA-T9 ${…} un changement de hauteur du parent est pris en compte (limité de nouveau : défile, tabindex=\"0\")"
+   "CA-T9 ${…} un changement de hauteur du parent est pris en compte (limité de nouveau : défile, tabindex=\"0\")",
+   "avatar au bas de la dernière bulle du groupe (${…})"
   ]
  },
  "motion-fidelity.mjs": {
