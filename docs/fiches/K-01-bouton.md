@@ -48,7 +48,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ECR-57** : Le bouton « Copier » change son icône en coche à l'instant de la copie, pendant 2 s, puis la rend ; l'annonce vocale dit « Copié ».
 - **ECR-58** : « Copier » écrit la valeur brute dans le presse-papiers, pas le texte mis en forme (retours à la ligne, caractères invisibles).
 - **ECR-59** : Si l'API du presse-papiers échoue (origine non sécurisée), prévois un repli (sélectionner le texte) et un message : un bouton silencieux ment.
-- **n° 69** (règles d'origine : ACT-05) : Supprimer en maintenant le bouton appuyé : Maintenir 300 ms pour retirer. Composant : `[lcLongPress]`. L'appui maintenu remplace la fenêtre de confirmation d'une suppression (D1186), pour un bouton visible, quand il n'y a rien à lire ni à saisir avant [proposé] ; [proposé] 1000 ms par défaut dans ce cas.
+- **n° 69** (règles d'origine : ACT-05) : Supprimer en maintenant le bouton appuyé : Maintenir 300 ms pour retirer. Composant : `[lcLongPress]`. L'appui maintenu remplace la fenêtre de confirmation d'une suppression (D1186), pour un bouton visible, quand il n'y a rien à lire ni à saisir avant [proposé] ; [proposé] 1000 ms par défaut dans ce cas. Aspect d'une suppression (choix de l'utilisateur du 2026-12-27, sur rendus A et B) : bouton neutre au repos, icône `trash-2` devant le mot, anneau rouge (`--lc-long-press-color` à `error`) pendant l'appui ; le rouge plein est réservé à une opération dangereuse.
 - **n° 99** : Cibles tactiles de la croix des messages et des jours du calendrier : 44 px partout
 
 **Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

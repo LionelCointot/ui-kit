@@ -162,7 +162,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 
 ### Named Rules
 **La règle du seul accent.** Le bleu d'action couvre moins de 10 % de l'écran ; une couleur de statut ne sert jamais de couleur de série de graphique.
-**La règle du rouge.** Le rouge (`error`) signale un échec ou le bouton de confirmation d'une action destructive à fort impact (D738 q16 ; le n° 97 vise l'élément d'un menu), jamais une simple option ni un bouton déclencheur. Autre exception : « Réessayer » d'une bulle de message en échec (ECR-62, D738 q21). Seule exception, l'élément `destructive` d'un menu (« Supprimer ») s'écrit en rouge, pour qu'on le repère avant de cliquer (choix de l'utilisateur du 2026-12-20, le code le fait déjà : `menu-item.component.css:34-36`).
+**La règle du rouge.** Le rouge (`error`) signale un échec ou le bouton de confirmation d'une action destructive à fort impact (D738 q16 ; le n° 97 vise l'élément d'un menu), jamais une simple option ni un bouton déclencheur. Autre exception : « Réessayer » d'une bulle de message en échec (ECR-62, D738 q21). Seule exception, l'élément `destructive` d'un menu (« Supprimer ») s'écrit en rouge, pour qu'on le repère avant de cliquer (choix de l'utilisateur du 2026-12-20, le code le fait déjà : `menu-item.component.css:34-36`). Un déclencheur à appui maintenu (n° 69) reste neutre : seul son anneau est rouge, pendant l'appui.
 
 ## Typography
 
@@ -370,7 +370,7 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 - **n° 73 Zone de dépôt pendant le survol** : bordure, halo, « Relâcher pour envoyer », nom et taille du fichier. Aujourd'hui : bordure et fond seulement (`file-upload.component.css:47-58`).
 - **n° 99 Cibles de 44 px partout**, croix des alertes et des toasts et jours du calendrier compris. Aujourd'hui : croix à 36 px (`alert.component.css:66-67`, `toast-outlet.component.css:73,92`), jour à 40 px (`--lc-calendar-cell-size`).
 - **n° 96 Ctrl K (⌘ K) ouvre la recherche et la palette de commandes.** Aujourd'hui : ni palette ni raccourci dans le kit.
-- **n° 69 Appui maintenu** : composant générique (durée, icône, libellé réglables), anneau qui se remplit, relâcher avant annule ; 300 ms pour retirer un élément qu'on retire souvent. Composant : `[lcLongPress]`. L'appui maintenu remplace la fenêtre de confirmation d'une suppression (D1186), pour un bouton visible, quand il n'y a rien à lire ni à saisir avant [proposé] ; [proposé] 1000 ms par défaut dans ce cas.
+- **n° 69 Appui maintenu** : composant générique (durée, icône, libellé réglables), anneau qui se remplit, relâcher avant annule ; 300 ms pour retirer un élément qu'on retire souvent. Composant : `[lcLongPress]`. L'appui maintenu remplace la fenêtre de confirmation d'une suppression (D1186), pour un bouton visible, quand il n'y a rien à lire ni à saisir avant [proposé] ; [proposé] 1000 ms par défaut dans ce cas. Aspect d'une suppression (choix de l'utilisateur du 2026-12-27, sur rendus A et B) : bouton neutre au repos, icône `trash-2` devant le mot, anneau rouge (`--lc-long-press-color` à `error`) pendant l'appui ; le rouge plein est réservé à une opération dangereuse.
 - **n° 78 Glisser une ligne sur téléphone révèle ses boutons** (glissement long : seuil d'action). Aujourd'hui : absent.
 
 ### Navigation, listes et tableaux

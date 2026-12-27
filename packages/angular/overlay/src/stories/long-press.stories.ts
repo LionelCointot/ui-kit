@@ -67,17 +67,13 @@ export const Durations: Story = {
 };
 
 /**
- * Deletion, two renderings. A (default): neutral outline button, the ring turns red through `--lc-long-press-color` while held.
- * B: red from rest, same ring.
+ * Deletion: neutral outline button with a `trash-2` icon before the word; the ring turns red through `--lc-long-press-color` while held.
  */
 export const Destructive: Story = {
   parameters: fixedExample,
   render: () => ({
     template: `<div style="${ROW};--lc-long-press-color: var(--lc-sys-color-error)">
-      <span>A</span>
       <button lcButton fillMode="outline" themeColor="neutral" (lcLongPress)="(0)"><lc-icon name="trash-2" /> Supprimer</button>
-      <span>B</span>
-      <button lcButton fillMode="solid" themeColor="error" (lcLongPress)="(0)"><lc-icon name="trash-2" /> Supprimer</button>
     </div>`,
   }),
 };

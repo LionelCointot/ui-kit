@@ -1,6 +1,6 @@
 # Spec : appui maintenu (`[lcLongPress]`)
 
-- **Statut** : Implémentée (couleur A ou B à choisir par l'utilisateur)
+- **Statut** : Implémentée
 - **Auteur** : session principale
 - **Date** : 2026-12-27
 - **ADR liés** : 0002 (sélecteurs), 0009 (Baseline 2024), 0011 (mouvement)
@@ -97,9 +97,10 @@ Touché par la proposition, à trancher par l'utilisateur et laissé tel quel : 
 - `code-reviewer`, 1er tour : changements requis, tous retenus : défilement à la molette, écoute en capture, fenêtre quittée, `type` imposé, fin de la marque limitée au même geste, désarmement au défilement et à l'inactivité, bouton retiré de la page, textes de `DESIGN.md` et K-01.
 - `qa-engineer` : NO-GO au 1er tour (la molette n'annulait pas), puis au 2e pour un seul défaut sans émission à tort, trouvé aussi par `code-reviewer` : le focus donné à l'armement faisait défiler un bouton hors écran, ce qui désarmait. Corrigé (`preventScroll`), contrôle navigateur vert.
 - Limites vues et acceptées : l'anneau est coupé en haut dans le contenu de `lc-dialog` et de la feuille au téléphone (conteneurs qui rognent) ; au bord gauche de l'écran, la bulle peut recouvrir celle de `lcTooltip` ; en `forced-colors`, pas de piste ; un appui lancé pendant un défilement en cours est annulé sans bulle.
-- **Questions à l'utilisateur** : couleur A ou B ; ouvrir le second clic à tous ; portée des textes [proposé] ; K-01 modifiée sans rendus A et B (D734).
+- **Questions à l'utilisateur** : ouvrir le second clic à tous ; portée des textes [proposé] ; K-01 modifiée sans rendus A et B (D734).
 - **Non vérifié** : Safari (WebKit absent du poste), vrai iPhone (loupe, menu système, clic tardif), VoiceOver, TalkBack, NVDA, JAWS, commande vocale, contrôle de sélection, vraie bascule de fenêtre (simulée), WCAG 2.5.2, suite complète (réservée au passage sur main).
 - 3e tour : `qa-engineer` GO, `code-reviewer` APPROUVÉ.
 - Après livraison (2026-12-27), deux défauts trouvés à l'intégration dans une application : le clic du relâchement tombait sur l'élément découvert par la fermeture ; Échap fermait aussi le volet. CA-2 ter et CA-3 bis.
 - Relecture des correctifs : changements requis, retenus : laisser passer les clics au clavier et par programme, retirer l'écoute si le `pointerup` s'est perdu, Échap maintenu, prouver le cas du doigt.
 - Correctifs relus : `code-reviewer` APPROUVÉ.
+- **Choix de l'utilisateur** (2026-12-27, mots transmis) : « Oui, pour moi, le rouge est vraiment lorsqu'on fait une opération dangereuse. Donc oui, on va prendre la 1. […] Et aussi les icônes, peut-être de poubelle ». Rendu A retenu, icône `trash-2` devant le mot ; la story ne montre plus que lui.
