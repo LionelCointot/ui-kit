@@ -159,6 +159,11 @@
    "CA-8 360 px, u2 : les groupes passent à la ligne"
   ],
   "dynamiques": [
+   "${…}, ${…} : cases de même largeur, hauteur inchangée",
+   "${…}, ${…} : clic sur la case ${…}, son signe est sélectionné",
+   "${…}, ${…} : rien ne dépasse, aucun groupe coupé",
+   "${…}, ${…} : toute la largeur, couverte par l'input",
+   "${…}, ${…} : une seule ligne",
    "CA-2 U2 collage avec ${…}",
    "CA-2 code plein, case ${…} cliquée, coller « ${…} »",
    "CA-2 coller « ${…} » : ${…}",

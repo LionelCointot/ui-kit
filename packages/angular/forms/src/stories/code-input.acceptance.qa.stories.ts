@@ -52,6 +52,37 @@ class QaCodeInputComponent {
   }
 }
 
+/** `fullWidth` : `#f1` (6 par 3), `#f2` (8 par 4), `#f3` (8 par 3, groupes inégaux : cases égales sur une ligne seulement), `#f4` (16 par 4) et `#f5` (6, sans groupe), à la largeur de la page. */
+@Component({
+  selector: 'lc-qa-code-input-full',
+  imports: [LcCodeInputComponent, LcFormFieldComponent],
+  template: `
+    <button id="after" type="button">Ailleurs</button>
+    @for (field of fields; track field.id) {
+      <lc-form-field [id]="field.id" [label]="'Code ' + field.id">
+        <lc-code-input fullWidth [length]="field.length" [groupSize]="field.groupSize" [value]="model()[field.id]" (valueChange)="set(field.id, $event)" />
+      </lc-form-field>
+    }`,
+})
+class QaCodeInputFullComponent {
+  protected readonly fields = [
+    { id: 'f1', length: 6, groupSize: 3 },
+    { id: 'f2', length: 8, groupSize: 4 },
+    { id: 'f3', length: 8, groupSize: 3 },
+    { id: 'f4', length: 16, groupSize: 4 },
+    { id: 'f5', length: 6, groupSize: undefined },
+  ];
+  protected readonly model = signal<Record<string, string>>({ f1: '', f2: '', f3: '', f4: '', f5: '' });
+
+  constructor() {
+    (window as unknown as { __qa: unknown }).__qa = { value: () => this.model(), set: (key: string, code: string) => this.set(key, code) };
+  }
+
+  protected set(key: string, code: string): void {
+    this.model.update((m) => ({ ...m, [key]: code }));
+  }
+}
+
 const meta: Meta = {
   title: 'QA/Forms/Code input',
   tags: ['!autodocs'],
@@ -60,3 +91,7 @@ const meta: Meta = {
 };
 export default meta;
 export const Acceptance: StoryObj = {};
+export const FullWidth: StoryObj = {
+  decorators: [moduleMetadata({ imports: [QaCodeInputFullComponent] })],
+  render: () => ({ template: `<lc-qa-code-input-full />` }),
+};

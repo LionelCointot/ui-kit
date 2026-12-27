@@ -4,6 +4,8 @@
 
 **Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-code-input` (code en cases, une par signe), `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
 
+**Code en cases** : largeur naturelle par défaut ; `fullWidth` partage la largeur du champ à parts égales (formulaire étroit où le code est le seul champ).
+
 **Une seule façon**
 - Libellé **au-dessus** du champ, à 8 px (n° 16) ; 24 px entre deux champs ; une colonne.
 - Champ de 44 px de haut, texte de 16 px au moins (SAI-02), bordure `border-strong`, coins : jeton de rayon du thème (champ et bouton), valeur choisie par le projet (exemple d'application : choix n° 1, décision de l'utilisateur consignée dans le projet Syndeo).
