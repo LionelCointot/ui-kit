@@ -1,10 +1,10 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
-import { LcButtonComponent } from '@lionelcointot/ui-angular';
+import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 import { LcCardComponent, LcCardHeaderComponent, LcGridComponent, LcGridItemComponent, LcPageComponent } from '@lionelcointot/ui-angular/layout';
 
 /**
- * Page layout: `<h1>` title, description, actions (`[lcPageActions]`), toolbar (`[lcPageToolbar]`) and content.
+ * Page layout: `<h1>` title, way back (`[lcPageBack]`), description, actions (`[lcPageActions]`), toolbar (`[lcPageToolbar]`) and content.
  *
  * Import: `import { LcPageComponent } from '@lionelcointot/ui-angular/layout';`
  */
@@ -51,6 +51,20 @@ export const WithActionsAndToolbar: Story = {
             <lc-grid-item><lc-card><lc-card-header [title]="'Projet ' + p" /><p>Dernière activité aujourd'hui.</p></lc-card></lc-grid-item>
           }
         </lc-grid>
+      </lc-page>`,
+  }),
+};
+
+/** A way back next to the title (`[lcPageBack]`): the application gives the link and its accessible name. On phones, inside `lc-app-shell`, it replaces the back button of the header. */
+export const WithBack: Story = {
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcIconComponent] })],
+  render: () => ({
+    template: `
+      <lc-page title="Tableau de bord" description="Vue d'ensemble du projet.">
+        <a lcPageBack lcButton iconOnly fillMode="flat" themeColor="neutral" href="#projets" aria-label="Retour à Projets"><lc-icon name="chevron-left" /></a>
+        <button lcPageActions lcButton type="button">Nouveau projet</button>
+        <p>Contenu de la page.</p>
       </lc-page>`,
   }),
 };

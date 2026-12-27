@@ -41,6 +41,7 @@ export const suites = [
   browser('cadre-menu', qa('cadre-menu-browser.mjs'), ['packages/angular/layout/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/cadre-menu/**', 'tools/qa/cadre-menu-browser.mjs']),
   browser('cadre-couleurs', qa('cadre-couleurs-browser.mjs'), ['packages/angular/layout/**', 'packages/angular/styles/**', 'packages/tokens/**', ...CONF, 'tools/qa/cadre-couleurs/**', 'tools/qa/cadre-couleurs-browser.mjs']),
   ...['indicators', 'reveal', 'fill-draw', 'count-flash', 'split-text', 'flip', 'theme-toggle', 'overlays-motion', 'sheet-lock', 'table-snap', 'table-cards', 'data-table-narrow', 'motion-runtime', 'relief', 'solid-relief', 'reloading', 'card-stack-sortable', 'card-stack-first-render', 'table-sticky-footer', 'list-editor-tile', 'stepper-unavailable', 'stepper-narrow', 'segmented-width', 'focus-modality', 'text-scroll', 'shell-search', 'shell-gap'].map((n) => browser(n, qa(`${n}-browser.mjs`), [...KIT, `tools/qa/${n}-browser.mjs`])),
+  browser('page-back', qa('page-back-browser.mjs'), [...KIT, 'tools/qa/page-back-browser.mjs']),
   browser('effets-decor', qa('effets-decor-browser.mjs'), [...KIT, 'tools/qa/effets-decor-browser.mjs', 'tools/qa/effets-decor/**', 'packages/tokens/test-fixtures/**']),
   browser('relief-edges', qa('relief-edges-browser.mjs'), [...KIT, 'tools/qa/relief-edges-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('relief-controls', qa('relief-controls-browser.mjs'), [...KIT, 'tools/qa/relief-controls-browser.mjs', 'packages/tokens/test-fixtures/**']),

@@ -1,8 +1,8 @@
-# K-12 · Tête de page        Classe : D    Statut : en vigueur ; pied d'action du téléphone et icône avec mot manquent
+# K-12 · Tête de page        Classe : D    Statut : en vigueur ; retour de `lc-page` codé ; pied d'action du téléphone et icône avec mot manquent
 
 **Rôle** : dire où on est, permettre de revenir, porter l'action principale.
 
-**Composants du kit** : `lc-page` (`title` requis, `description`, `[lcPageActions]`, `[lcPageToolbar]` : `layout/src/page/page.component.ts:31-32`) ; ou barre de page `ng-template[lcPageHeader]` avec `lcPageHeaderTitle`, `lcPageHeaderSubtitle`, `lcPageHeaderActions` ; volet `lcPageAside`.
+**Composants du kit** : `lc-page` (`title` requis, `description`, `[lcPageBack]` (retour, à gauche du titre), `[lcPageActions]`, `[lcPageToolbar]` : `layout/src/page/page.component.ts:31-32`) ; ou barre de page `ng-template[lcPageHeader]` avec `lcPageHeaderTitle`, `lcPageHeaderSubtitle`, `lcPageHeaderActions` ; volet `lcPageAside`.
 
 **Une seule façon**
 - Titre de page 24 px (n° 18), un seul `h1`. L'état sous le titre (`lcPageHeaderSubtitle`).

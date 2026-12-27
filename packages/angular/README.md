@@ -89,6 +89,18 @@ fourni pour l'instant (formulaires réactifs non pris en charge par les contrôl
 
 Les graphiques chargent ECharts (~563 Kio minifiés) : à placer dans un `@defer (on viewport)`.
 
+## Toasts et retour de page
+
+`LcToastService.show({ kind, message, action?, durationMs? })` : sans `durationMs`, 4 s plus 0,1 s par mot, 7 s pour `warning`, 5 s au moins avec une `action` ; `error` reste. Le survol et le focus mettent en pause. Un toast à action ne part pas tant que la dernière entrée de la personne est le clavier (`data-lc-modality`, posé par `provideLcUiKit()`), même quand `durationMs` est donné [proposé].
+
+`lc-page` accueille un retour à gauche du titre, fourni par l'application avec son nom accessible ; sur téléphone, `lc-app-shell` cache alors le retour de son en-tête :
+
+```html
+<lc-page title="Tableau de bord">
+  <a lcPageBack lcButton iconOnly fillMode="flat" themeColor="neutral" routerLink="/demandes" aria-label="Retour à Demandes"><lc-icon name="chevron-left" /></a>
+</lc-page>
+```
+
 ## Panneau ancré (`[lcPopover]`)
 
 Pour un contenu libre (titre, texte, action, liens) sous un bouton, sans voile. Le gabarit est créé à l'ouverture et détruit à la fermeture ;

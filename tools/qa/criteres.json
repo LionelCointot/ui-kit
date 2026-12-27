@@ -1052,6 +1052,19 @@
    "CA-4 [J1e] ${…} : sortie depuis l'état affiché"
   ]
  },
+ "page-back-browser.mjs": {
+  "fixes": [
+   "CA-4 360 px long : le titre passe à la ligne",
+   "CA-5 page défilée, titre dans l'en-tête : le retour de l'en-tête revient"
+  ],
+  "dynamiques": [
+   "<expr> label",
+   "CA-4 ${…} px ${…} : cible de 44 px",
+   "CA-4 ${…} px ${…} : retour centré sur la première ligne du titre",
+   "CA-4 ${…} px ${…} : titre, trait et description à droite du retour, sans débordement",
+   "CA-4 ${…} px sans retour : le titre garde le bord de l'en-tête"
+  ]
+ },
  "page-header-browser.mjs": {
   "fixes": [
    "CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque mutation du DOM et à chaque image, au retour",

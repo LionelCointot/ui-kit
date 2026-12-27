@@ -674,7 +674,14 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   }
 
   /* lc-app-shell en sous-page (bouton retour affiché) : la marque de l'application, repérée par `lcShellBrand`, cède la place au titre du retour. */
-  .lc-app-shell--sub [lcShellBrand] {
+  /* Sauf si la page porte son propre retour (`[lcPageBack]`) : l'en-tête n'a alors plus de retour, la marque reste. */
+  .lc-app-shell--sub:not(:has(.lc-page__back:not(:empty):not([data-lc-page-copy] *))) [lcShellBrand] {
+    display: none;
+  }
+
+  /* La page porte elle-même son retour (`[lcPageBack]` de `lc-page`) : celui de l'en-tête ferait doublon, la marque reste. La copie figée d'une page qui sort ne compte pas.
+     Page défilée, titre affiché dans l'en-tête : le chevron de la page est hors de l'écran, le retour de l'en-tête revient. */
+  lc-app-shell:has(.lc-page__back:not(:empty):not([data-lc-page-copy] *)):not(:has(.lc-shell__title--shown)) .lc-shell__back {
     display: none;
   }
 

@@ -82,6 +82,6 @@ describe('LcAppShellComponent : bouton retour (texte et nom accessible)', () => 
 
   it('la feuille globale masque `lcShellBrand` sur téléphone sous cette classe, et seulement là', () => {
     const css = readFileSync(resolve(__dirname, '../../../styles/ui-angular.css'), 'utf8');
-    expect(css).toMatch(/@media \(max-width: 767\.98px\) \{[\s\S]*\.lc-app-shell--sub \[lcShellBrand\] \{\s*display: none;/);
+    expect(css).toMatch(/@media \(max-width: 767\.98px\) \{[\s\S]*\.lc-app-shell--sub:not\(:has\(\.lc-page__back[^\[]*\[data-lc-page-copy\] \*\)\)\) \[lcShellBrand\] \{\s*display: none;/);
   });
 });

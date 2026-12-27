@@ -3,6 +3,7 @@ import { LcSplitTextDirective } from '@lionelcointot/ui-angular';
 
 /**
  * Page : titre `<h1>`, description, actions (`[lcPageActions]`), barre d'outils (`[lcPageToolbar]`) et contenu.
+ * Retour (`[lcPageBack]`) : lien ou bouton de l'application, avec son nom accessible, à gauche du titre ; la page ne connaît ni route ni libellé. Sur téléphone, `lc-app-shell` cache alors le retour de son en-tête.
  * Son apparition (première ouverture, ou changement de page : le routeur crée alors une nouvelle page) est « l'entrée de page » : le temps de
  * `--lc-page-layer-window`, elle porte `lc-page--entering` et les composants qui entrent partent à leur couche (KPI, cartes, lignes, jauges, points ; `motion.css`).
  */
@@ -10,6 +11,7 @@ import { LcSplitTextDirective } from '@lionelcointot/ui-angular';
   selector: 'lc-page',
   template: `
     <header class="lc-page__header">
+      <div class="lc-page__back"><ng-content select="[lcPageBack]" /></div>
       <div class="lc-page__heading">
         <h1 class="lc-page__title" tabindex="-1" [lcSplitText]="title()"></h1>
         <span class="lc-page__line" aria-hidden="true"></span>

@@ -60,9 +60,28 @@
   gap: var(--lc-sys-space-2);
 }
 
+.lc-page__back:empty,
 .lc-page__actions:empty,
 .lc-page__toolbar:empty {
   display: none;
+}
+
+/* Retour : la boîte a la hauteur d'une ligne du titre (mêmes jetons), son contenu déborde à parts égales au-dessus et au-dessous : centré sur la première ligne. */
+.lc-page__back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--lc-sys-control-height-md);
+  block-size: 1lh;
+  font-size: var(--lc-sys-font-size-2xl);
+  line-height: var(--lc-sys-font-line-height-tight);
+}
+
+/* Avec un retour : le titre reste sur sa ligne (largeur plafonnée à ce que le retour laisse, les actions passent dessous) et les actions restent à la fin. */
+.lc-page__back:not(:empty) + .lc-page__heading {
+  max-inline-size: calc(100% - var(--lc-sys-control-height-md) - var(--lc-sys-space-default));
+  margin-inline-end: auto;
 }
 
 .lc-page__toolbar {

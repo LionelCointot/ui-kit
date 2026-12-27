@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { LcPageComponent } from './page.component';
@@ -36,5 +37,22 @@ describe('lc-page : entrée de page (couches de délai)', () => {
     host.dispatchEvent(Object.assign(new Event('animationcancel'), { animationName: 'lc-page-entering' }));
     fixture.detectChanges();
     expect(host.classList).not.toContain('lc-page--entering');
+  });
+});
+
+@Component({
+  imports: [LcPageComponent],
+  template: `<lc-page title="Détail"><a lcPageBack href="#liste" aria-label="Retour à Liste">‹</a></lc-page><lc-page title="Liste" />`,
+})
+class BackHostComponent {}
+
+describe('lc-page : retour à côté du titre', () => {
+  it('projette [lcPageBack] dans l\'en-tête, avant le titre ; sans lui, l\'emplacement reste vide', () => {
+    const fixture = TestBed.createComponent(BackHostComponent);
+    fixture.detectChanges();
+    const [detail, list] = (fixture.nativeElement as HTMLElement).querySelectorAll('lc-page');
+    expect(detail.querySelector('.lc-page__header > .lc-page__back:first-child > a[lcPageBack]')).not.toBeNull();
+    expect(list.querySelector('.lc-page__back')?.matches(':empty')).toBe(true);
+    expect(detail.querySelector('h1')?.textContent).toContain('Détail');
   });
 });
