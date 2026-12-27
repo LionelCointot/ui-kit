@@ -178,6 +178,17 @@ p {
   grid-area: visual;
 }
 
+/* Sans variation ni précision, le libellé se centre sur la ligne du chiffre ; avec l'une d'elles, il reste en haut, au-dessus du pied. */
+:host(.lc-kpi-card--horizontal) .lc-kpi-card__label {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+:host(.lc-kpi-card--horizontal) .lc-kpi-card__label:has(~ .lc-kpi-card__footer :is(.lc-kpi-card__delta, .lc-kpi-card__hint)) {
+  grid-row: 1;
+  align-self: start;
+}
+
 /* Horizontale en lien : le chevron quitte le pied et suit le chiffre, centré à droite (même place d'une carte à l'autre) ; le pied reste sous le libellé. */
 :host(.lc-kpi-card--horizontal.lc-kpi-card--linked) {
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -193,17 +204,6 @@ p {
 :host(.lc-kpi-card--horizontal.lc-kpi-card--linked) lc-skeleton,
 :host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__chevron {
   margin-inline-start: var(--lc-sys-space-4);
-}
-
-/* Sans variation ni précision, le libellé se centre sur la ligne du chiffre ; avec l'une d'elles, il reste en haut, au-dessus du pied. */
-:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__label {
-  grid-row: 1 / span 2;
-  align-self: center;
-}
-
-:host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__label:has(~ .lc-kpi-card__footer :is(.lc-kpi-card__delta, .lc-kpi-card__hint)) {
-  grid-row: 1;
-  align-self: start;
 }
 
 :host(.lc-kpi-card--horizontal.lc-kpi-card--linked) .lc-kpi-card__footer {

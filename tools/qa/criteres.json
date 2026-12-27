@@ -562,6 +562,14 @@
    "CA-V1 toucher puis retrait du focus : « ${…} » garde sa couleur"
   ]
  },
+ "kpi-horizontal-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "CA-6 ${…} px ${…} : libellé au-dessus du chiffre",
+   "CA-6 ${…} px ${…} : libellé centré sur le chiffre",
+   "CA-6 ${…} px ${…} : libellé en haut, au-dessus du pied"
+  ]
+ },
  "list-editor-tile-browser.mjs": {
   "fixes": [
    "CA-11 aucun glisser depuis une ligne en renommage (pas d'aperçu)",
