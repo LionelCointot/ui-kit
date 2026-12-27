@@ -113,23 +113,6 @@
   color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
 }
 
-.lc-event-calendar__events {
-  position: absolute;
-  inset-block: calc(var(--_number) + var(--_pad)) var(--_pad);
-  inset-inline: 0;
-  pointer-events: none;
-}
-
-.lc-event-calendar__more {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: var(--_pad);
-  inset-inline-end: var(--_pad);
-  min-inline-size: var(--_row);
-  /* La hauteur du rond du numéro : même ligne, même milieu. */
-  block-size: calc(var(--_number) - var(--_pad));
-}
-
 .lc-event-calendar__marks {
   display: none;
 }
@@ -169,11 +152,6 @@
 
   .lc-event-calendar__cell:last-child .lc-event-calendar__line:not(.lc-event-calendar__line--ends) {
     margin-inline-end: 0;
-  }
-
-  .lc-event-calendar__events .lc-event-calendar__event,
-  .lc-event-calendar__more {
-    display: none;
   }
 
   /* Les points sous le numéro ; les trois rangées de traits, serrées, en bas de case : une rangée vide garde sa hauteur. */

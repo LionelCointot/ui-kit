@@ -22,7 +22,7 @@ import { LcCalendarEventContentComponent } from './event-content.component';
 import { EventTexts, Look, look } from './event-look';
 import { Block, isBandItem, layoutHours, shownEnd, shownHours } from './hours-layout';
 import { CalendarItem, layoutMonth } from './month-layout';
-import { Bar, bar } from './month-view.component';
+import { Bar, LcCalendarBarsComponent, bar } from './event-bars.component';
 import type { LcCalendarDaySelect, LcCalendarEvent, LcCalendarEventSelect } from './types';
 
 /** Poids d'un jour de week-end sans événement à heure ; les autres valent 1. */
@@ -61,7 +61,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
 /** La semaine et le jour : un seul défileur, les en-têtes, la bande et la marge des heures y sont collés. */
 @Component({
   selector: 'lc-calendar-hours',
-  imports: [LcCalendarEventContentComponent, LcSkeletonComponent, LcTruncateGroupDirective],
+  imports: [LcCalendarBarsComponent, LcCalendarEventContentComponent, LcSkeletonComponent, LcTruncateGroupDirective],
   template: `
     <div #scroller class="lc-event-calendar__hours" tabindex="0" role="region" [attr.aria-label]="label()" [attr.aria-busy]="busy() ? 'true' : null"
       (keydown)="onKeydown($event)" (scroll)="onScroll()" (focusin)="reveal($event.target)">
@@ -74,7 +74,10 @@ const pad = (value: number): string => String(value).padStart(2, '0');
                 <button type="button" class="lc-event-calendar__head" [attr.data-date]="day.date" [class.lc-event-calendar__head--today]="day.today"
                   [class.lc-event-calendar__head--selected]="day.selected" [tabindex]="day.selected ? 0 : -1" [attr.aria-label]="day.name"
                   [attr.aria-current]="day.today ? 'date' : null" (click)="headActivate.emit(day.date)">
-                  <span>{{ day.weekday }}</span>&ngsp;<span class="lc-event-calendar__number">{{ day.number }}</span>
+                  <!-- Une seule boîte, collée de côté : elle reste visible quand le jour est plus large que l'écran. -->
+                  <span class="lc-event-calendar__head-label">
+                    <span>{{ day.weekday }}&ngsp;</span><span class="lc-event-calendar__number">{{ day.number }}</span>
+                  </span>
                 </button>
               } @else {
                 <span></span>
@@ -86,24 +89,9 @@ const pad = (value: number): string => String(value).padStart(2, '0');
             @for (day of days(); track $index) {
               @if (day) {
                 <div class="lc-event-calendar__band" [attr.data-date]="day.date" [style.--_rows]="bandRows()">
-                  <div class="lc-event-calendar__events">
-                    @for (bar of day.bars; track bar.id) {
-                      <button type="button" [class]="'lc-event-calendar__event lc-event-calendar__tone--' + bar.themeColor" [style.--_lane]="bar.lane"
-                        [style.--_span]="bar.head ? bar.span : 1" [class.lc-event-calendar__event--rest]="!bar.head" [class.lc-event-calendar__event--solid]="bar.solid"
-                        [class.lc-event-calendar__mark--square]="bar.square" [class.lc-event-calendar__event--before]="bar.context.continuesBefore"
-                        [class.lc-event-calendar__event--after]="bar.context.continuesAfter" [class.lc-event-calendar__event--current]="bar.id === currentId()"
-                        [class.lc-event-calendar__event--focused]="bar.head && ringed() === bar.id" [attr.data-event-id]="bar.id"
-                        [attr.data-continues-before]="bar.context.continuesBefore" [attr.data-continues-after]="bar.context.continuesAfter"
-                        [attr.aria-current]="bar.id === currentId() ? 'true' : null" [attr.aria-label]="bar.name" [tabindex]="day.selected ? 0 : -1"
-                        (click)="pick(bar.event, $event)" (focus)="ringed.set(bar.head ? null : bar.id)" (blur)="ringed.set(null)">
-                        <lc-calendar-event-content [context]="bar.context" [custom]="custom()" [icon]="bar.icon" [time]="bar.time" />
-                      </button>
-                    }
-                  </div>
-                  @if (day.hidden) {
-                    <button type="button" class="lc-event-calendar__more" [attr.aria-label]="day.moreName" [tabindex]="day.selected ? 0 : -1"
-                      (click)="more(day, $event)">+{{ day.hidden }}</button>
-                  }
+                  <lc-calendar-bars place="band" [bars]="day.bars" [hidden]="day.hidden" [moreName]="day.moreName" [selected]="day.selected"
+                    [currentId]="currentId()" [custom]="custom()" [ringed]="ringed()" (ring)="ringed.set($event)" (eventPick)="eventPick.emit($event)"
+                    (more)="more(day, $event)" />
                 </div>
               } @else {
                 <span></span>
@@ -275,6 +263,11 @@ export class LcCalendarHoursComponent<T = unknown> {
         }
       });
     }
+  }
+
+  /** Première pose dans le rendu même qui crée la grille : attendre les rappels d'après rendu la laisserait à minuit une tâche de plus. */
+  ngAfterViewInit(): void {
+    this.measure();
   }
 
   private day(date: string, index: number): Day<T> {

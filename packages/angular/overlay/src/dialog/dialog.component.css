@@ -6,6 +6,7 @@
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-material-layer-edge-border, var(--lc-sys-color-border));
   border-radius: var(--lc-dialog-radius, var(--lc-sys-radius-lg));
   background: var(--lc-dialog-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
+  --lc-surface-background: var(--lc-sys-material-layer-fill-solid, var(--lc-dialog-background, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-sys-shadow-4);
   color: var(--lc-sys-color-on-surface);
 }
@@ -16,6 +17,8 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+  /* La surface est celle de la feuille. */
+  --lc-surface-background: inherit;
   box-shadow: none;
 }
 
@@ -71,6 +74,7 @@
   border-start-start-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));
   border-end-start-radius: var(--lc-drawer-radius, var(--lc-sys-radius-lg));
   background: var(--lc-drawer-background, var(--lc-sys-material-layer-fill, var(--lc-sys-color-surface-raised)));
+  --lc-surface-background: var(--lc-sys-material-layer-fill-solid, var(--lc-drawer-background, var(--lc-sys-color-surface-raised)));
   box-shadow: var(--lc-sys-shadow-3);
 }
 

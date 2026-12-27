@@ -21,7 +21,14 @@ describe('hours-layout', () => {
     ]);
     expect(second.map((b) => [b.item.event.id, b.start, b.end, b.continuesBefore])).toEqual([
       ['nuit', 0, 120, true],
-      ['point', 1430, 1440, false],
+      ['point', 1395, 1440, false],
+    ]);
+  });
+
+  it('remonte le bloc proche de minuit à 23:15, et le compte ainsi dans les chevauchements', () => {
+    expect(day('2026-12-14', ['point', '2026-12-14T23:59'], ['avant', '2026-12-14T22:30', '2026-12-14T23:30'])).toEqual([
+      ['avant', 22.5, 23.5, 0, 2],
+      ['point', 23.25, 24, 1, 2],
     ]);
   });
 

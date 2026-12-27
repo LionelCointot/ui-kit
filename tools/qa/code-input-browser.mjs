@@ -24,11 +24,11 @@ const input = (id) => `#${id} input.lc-code-input__field`;
 const cellsOf = (id) => `#${id} .lc-code-input__cell`;
 const FULL = 'ABCDEFGHJKMNPQRS';
 
-async function open(width = 1280, base = 'default') {
+async function open(width = 1280, base = 'default', story = 'acceptance', first = 'u1') {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await context.newPage();
-  await page.goto(`${server.base}/iframe.html?id=qa-forms-code-input--acceptance&viewMode=story&globals=theme:${base}`);
-  await page.waitForSelector(input('u1'), { timeout: 20000 });
+  await page.goto(`${server.base}/iframe.html?id=qa-forms-code-input--${story}&viewMode=story&globals=theme:${base}`);
+  await page.waitForSelector(input(first), { timeout: 20000 });
   await calm(page);
   return { context, page };
 }
@@ -233,6 +233,44 @@ for (const width of [360, 1280]) {
     await calm(page, 50);
     const s = await state(page, 'u2');
     check(same(s, `${FULL.slice(0, 9)}Z${FULL.slice(10)}`), 'CA-4 360 px, u2 : clic sur la 10e case (autre ligne) puis un signe la remplace', j(s));
+  }
+  await context.close();
+}
+
+// fullWidth : parts égales sur toute la largeur, même hauteur, clic au bon signe (320, 390, 1280 px, texte à 200 %).
+const FULL_USES = { f1: [3, 3], f2: [4, 4], f3: [3, 3, 2], f4: [4, 4, 4, 4], f5: [6] };
+for (const [width, zoom] of [[320, false], [390, false], [1280, false], [390, true], [1280, true]]) {
+  const label = `fullWidth ${width} px${zoom ? ', texte à 200 %' : ''}`;
+  const { context, page } = await open(width, 'default', 'full-width', 'f1');
+  if (zoom) {
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await calm(page, 100);
+  }
+  for (const [id, sizes] of Object.entries(FULL_USES)) {
+    const n = sizes.reduce((a, b) => a + b);
+    const code = '1234567890123456'.slice(0, n);
+    await fill(page, code, id);
+    const m = await page.locator(`#${id}`).evaluate((field) => {
+      const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, w: b.width, h: b.height }; };
+      const cells = field.querySelector('.lc-code-input__cells');
+      return { host: rect(field.querySelector('lc-code-input')), input: rect(field.querySelector('input')), box: rect(cells), groups: [...cells.children].map((g) => [...g.children].map(rect)),
+        side: parseFloat(getComputedStyle(field.querySelector('.lc-code-input__cell')).height), overflow: document.documentElement.scrollWidth - innerWidth };
+    });
+    const cells = m.groups.flat(), lines = [...new Set(cells.map((c) => Math.round(c.t)))];
+    const lineEnds = lines.map((t) => Math.max(...cells.filter((c) => Math.round(c.t) === t).map((c) => c.r)));
+    const whole = m.groups.every((g) => g.every((c) => Math.abs(c.t - g[0].t) < 1));
+    check(j(m.groups.map((g) => g.length)) === j(sizes) && whole && m.overflow <= 0 && cells.every((c) => c.w > 0 && c.r <= m.host.r + 0.5), `${label}, ${id} : rien ne dépasse, aucun groupe coupé`, j(m));
+    // Groupes inégaux (f3) : parts égales exigées seulement sur une ligne.
+    const uneven = sizes.some((size) => size !== sizes[0]) && lines.length > 1;
+    check((uneven || Math.max(...cells.map((c) => c.w)) - Math.min(...cells.map((c) => c.w)) <= 1) && cells.every((c) => Math.abs(c.h - m.side) < 0.5), `${label}, ${id} : cases de même largeur, hauteur inchangée`, j(cells.map((c) => [c.w, c.h])));
+    // Le premier rang remplit toute la largeur ; l'input couvre tout le bloc.
+    check(Math.abs(lineEnds[0] - m.host.r) <= 1 && Math.abs(m.input.w - m.host.w) <= 1 && m.input.h >= m.box.h - 0.5, `${label}, ${id} : toute la largeur, couverte par l'input`, j([lineEnds, m.host, m.input]));
+    if (width === 1280) check(lines.length === 1, `${label}, ${id} : une seule ligne`, j(lines));
+    for (const at of [1, n - 1]) {
+      await clickCell(page, at, id);
+      const s = await state(page, id);
+      check(s.start === at && s.end === at + 1 && j(s.selected) === j([at]), `${label}, ${id} : clic sur la case ${at + 1}, son signe est sélectionné`, j(s));
+    }
   }
   await context.close();
 }

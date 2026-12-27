@@ -40,7 +40,8 @@ export function layoutHours<T>(items: readonly CalendarItem<T>[], days: readonly
     const blocks: Placed<T>[] = timed
       .filter((item) => day >= item.from && day <= item.to)
       .map((item) => {
-        const start = day === item.from ? minutes(item.time!) : 0;
+        // Près de minuit, le bloc remonte pour garder sa hauteur ; l'heure écrite reste celle de l'événement.
+        const start = Math.min(day === item.from ? minutes(item.time!) : 0, DAY_MINUTES - MIN_MINUTES);
         const end = day === item.endDay ? minutes(item.endTime ?? item.time!) : DAY_MINUTES;
         return {
           item,

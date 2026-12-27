@@ -52,6 +52,26 @@
   transition: border-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
 }
 
+/* Pleine largeur : les cases remplissent leur groupe à parts égales, hauteur inchangée. */
+:host(.lc-code-input--full-width) .lc-code-input__box {
+  width: 100%;
+}
+
+:host(.lc-code-input--full-width) .lc-code-input__cell {
+  flex-grow: 1;
+}
+
+/* Groupes égaux : des colonnes égales, donc la même case d'une ligne à l'autre ; en étroit, autant de groupes par ligne qu'il en tient. */
+:host(.lc-code-input--full-width) .lc-code-input__cells--even {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_size) * var(--_side) + (var(--_size) - 1) * var(--lc-sys-space-2)), 1fr));
+}
+
+/* Groupes inégaux : part selon le nombre de cases ; d'une ligne à l'autre, les cases peuvent différer. */
+:host(.lc-code-input--full-width) .lc-code-input__cells:not(.lc-code-input__cells--even) > .lc-code-input__group {
+  flex: var(--_n) 1 auto;
+}
+
 @media (hover: hover) {
   :host(:not(.lc-code-input--disabled, .lc-code-input--readonly)) .lc-code-input__box:hover {
     --_border: var(--lc-sys-color-on-surface-muted);

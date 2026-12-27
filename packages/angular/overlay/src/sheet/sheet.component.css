@@ -23,6 +23,8 @@ html[data-lc-sheet-lock] {
   border-start-start-radius: var(--lc-sheet-top-radius);
   border-start-end-radius: var(--lc-sheet-top-radius);
   background: var(--lc-sys-material-layer-fill, var(--lc-sys-color-background));
+  /* La surface qui porte le contenu, opaque même sous une matière : ce qui s'y colle au défilement prend ce fond. */
+  --lc-surface-background: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-color-background));
   color: var(--lc-sys-color-on-surface);
   font-family: var(--lc-sys-font-family-base);
 }

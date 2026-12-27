@@ -40,9 +40,10 @@ const DIGITS: LcCodeCharMap = (char) => (char >= '0' && char <= '9' ? char : nul
   selector: 'lc-code-input',
   template: `
     <span class="lc-code-input__box">
-      <span class="lc-code-input__cells" aria-hidden="true">
+      <span class="lc-code-input__cells" aria-hidden="true" [class.lc-code-input__cells--even]="even()"
+        [style.--_size]="groups()[0]?.length">
         @for (group of groups(); track $index) {
-          <span class="lc-code-input__group">
+          <span class="lc-code-input__group" [style.--_n]="group.length">
             @for (index of group; track index) {
               <span class="lc-code-input__cell" [class.lc-code-input__cell--active]="index === active()"
                 [class.lc-code-input__cell--selected]="isSelected(index)">{{ shown()[index] }}</span>
@@ -66,6 +67,7 @@ const DIGITS: LcCodeCharMap = (char) => (char >= '0' && char <= '9' ? char : nul
     '[class.lc-code-input--invalid]': 'showInvalid()',
     '[class.lc-code-input--disabled]': 'disabled()',
     '[class.lc-code-input--readonly]': 'readonly()',
+    '[class.lc-code-input--full-width]': 'fullWidth()',
     '(document:selectionchange)': 'syncSelection()',
   },
 })
@@ -80,6 +82,8 @@ export class LcCodeInputComponent implements FormValueControl<string>, LcFormFie
   readonly mapChar = input<LcCodeCharMap | undefined>(undefined);
   /** Taille des groupes de cases ; sans elle, un seul groupe. Les lignes se coupent entre deux groupes. */
   readonly groupSize = input<number | undefined>(undefined);
+  /** Les cases se partagent la largeur du champ, à parts égales. Avec des groupes inégaux passés à la ligne, leur largeur peut différer d'une ligne à l'autre. */
+  readonly fullWidth = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
   /** Force l'état invalide (sinon déduit de `lc-form-field` et de `[formField]`). */
@@ -122,6 +126,7 @@ export class LcCodeInputComponent implements FormValueControl<string>, LcFormFie
     const indexes = Array.from({ length: this.length() }, (_, index) => index);
     return Array.from({ length: Math.ceil(indexes.length / size) }, (_, group) => indexes.slice(group * size, (group + 1) * size));
   });
+  protected readonly even = computed(() => this.groups().every((group) => group.length === this.groups()[0].length));
   protected readonly active = computed(() => {
     const selection = this.selection();
     return selection ? Math.min(selection.start, this.length() - 1) : -1;

@@ -21,7 +21,7 @@ const meta: Meta<LcCodeInputComponent> = {
     groupSize: { control: { type: 'number', min: 0, max: 10 } },
     mapChar: { control: false },
   },
-  args: { length: 6, groupSize: 0, disabled: false, readonly: false, required: false, invalid: false, touched: false },
+  args: { length: 6, groupSize: 0, fullWidth: false, disabled: false, readonly: false, required: false, invalid: false, touched: false },
 };
 export default meta;
 type Story = StoryObj<LcCodeInputComponent>;
@@ -34,7 +34,7 @@ export const Playground: Story = {
     props: { ...args, code: signal('123') },
     template: `
       <lc-form-field label="Code à usage unique" [errors]="invalid ? ['Code incorrect'] : []">
-        <lc-code-input [(value)]="code" [length]="length" [groupSize]="groupSize" [disabled]="disabled" [readonly]="readonly"
+        <lc-code-input [(value)]="code" [length]="length" [groupSize]="groupSize" [fullWidth]="fullWidth" [disabled]="disabled" [readonly]="readonly"
           [required]="required" [invalid]="invalid" [touched]="touched" />
       </lc-form-field>`,
   }),
@@ -77,5 +77,18 @@ export const BackupCode: Story = {
       <lc-form-field label="Code de secours">
         <lc-code-input [(value)]="code" [length]="15" [groupSize]="5" [mapChar]="keepCodeChar" />
       </lc-form-field>`,
+  }),
+};
+
+/** `fullWidth`: the boxes share the width of the field in equal parts, with or without groups. */
+export const FullWidth: Story = {
+  parameters: fixedExample,
+  render: () => ({
+    props: { short: signal('123'), long: signal('12345678') },
+    template: `
+      <div style="display:grid;gap:var(--lc-sys-space-4);max-width:28rem">
+        <lc-form-field label="Code à six chiffres"><lc-code-input [(value)]="short" fullWidth /></lc-form-field>
+        <lc-form-field label="Code à huit chiffres"><lc-code-input [(value)]="long" [length]="8" [groupSize]="4" fullWidth /></lc-form-field>
+      </div>`,
   }),
 };

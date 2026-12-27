@@ -159,4 +159,16 @@ describe('LcEventCalendarComponent', () => {
     await second.fixture.whenStable();
     expect(document.activeElement).toBe(document.body);
   });
+
+  it('garde le focus sur le bouton de niveau tant qu’il est affiché', async () => {
+    const { fixture, root } = await mount();
+    fixture.componentRef.setInput('view', 'day');
+    await fixture.whenStable();
+    const up = root.querySelector<HTMLButtonElement>('.lc-event-calendar__up')!;
+    up.focus();
+    up.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.view()).toBe('week');
+    expect(document.activeElement).toBe(root.querySelector('.lc-event-calendar__up'));
+  });
 });

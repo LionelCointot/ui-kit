@@ -55,3 +55,13 @@ test('month-layout.ts : placement pur, sans import d\'Angular', () => {
   const code = readFileSync(join(angular, 'calendar/src/event-calendar/month-layout.ts'), 'utf8');
   assert.deepEqual(code.match(/from\s*['"]@angular\/[^'"]*['"]/g) ?? [], []);
 });
+
+test('hours-layout.ts : placement pur, sans import d\'Angular', () => {
+  const code = readFileSync(join(angular, 'calendar/src/event-calendar/hours-layout.ts'), 'utf8');
+  assert.deepEqual(code.match(/from\s*['"]@angular\/[^'"]*['"]/g) ?? [], []);
+});
+
+test('calendar : les vues et leurs briques restent internes', () => {
+  const api = readFileSync(join(angular, 'calendar/src/public-api.ts'), 'utf8');
+  assert.deepEqual(api.match(/month-view|hours-view|event-bars|event-content|event-look|-layout/g) ?? [], []);
+});

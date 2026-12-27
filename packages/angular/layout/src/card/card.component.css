@@ -7,7 +7,8 @@
   background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
   color: var(--lc-sys-color-on-surface);
   /* La surface qui porte le contenu : ce qui s'y colle au défilement (lc-event-calendar) prend ce fond. */
-  --lc-surface-background: var(--lc-card-background, var(--lc-sys-color-surface-raised));
+  /* `-solid` : sous un thème à matière translucide, ce qui colle doit rester opaque. */
+  --lc-surface-background: var(--lc-sys-material-content-fill-solid, var(--lc-card-background, var(--lc-sys-color-surface-raised)));
 }
 
 :host(.lc-card--elevation-0) {
@@ -30,6 +31,7 @@
 @media (hover: hover) and (pointer: fine) {
   :host(.lc-lift:hover) {
     background: color-mix(in oklab, var(--lc-card-background, var(--lc-sys-color-surface-raised)), var(--lc-sys-color-on-surface) var(--lc-lift-surface-mix));
+    --lc-surface-background: color-mix(in oklab, var(--lc-card-background, var(--lc-sys-color-surface-raised)), var(--lc-sys-color-on-surface) var(--lc-lift-surface-mix));
   }
 }
 
