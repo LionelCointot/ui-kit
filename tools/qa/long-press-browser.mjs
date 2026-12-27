@@ -363,6 +363,26 @@ for (const theme of [LIGHT, DARK]) {
   });
 }
 
+// Appui court juste après l'arrivée de la souris (info-bulle en attente) puis info-bulle déjà ouverte.
+for (const [label, before] of [['en attente', 100], ['ouverte', 800]]) {
+  await step(`info-bulle ${label}`, {}, async (page) => {
+    const p = await center(page, 'tip');
+    await page.mouse.move(p.x, p.y);
+    await page.waitForTimeout(before); // durée à observer : l'info-bulle s'ouvre après 500 ms
+    await page.mouse.down();
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+    await bubble(page).waitFor();
+    await page.waitForTimeout(800); // au-delà du délai d'ouverture de l'info-bulle
+    check(await bubble(page, 'Retirer la ligne').count() === 0 && await bubble(page).count() === 1, `info-bulle ${label} : seul « ${HINT} » reste à l'écran`, await page.locator('.lc-tooltip__box').allTextContents().then(j));
+    await bubble(page).waitFor({ state: 'detached', timeout: 6000 });
+    await page.mouse.move(0, 0);
+    await page.mouse.move(p.x, p.y);
+    await bubble(page, 'Retirer la ligne').waitFor();
+    check(true, `info-bulle ${label} : une nouvelle arrivée de la souris la rouvre`);
+  });
+}
+
 const sheetOpen = (page) => page.evaluate(() => document.querySelector('.lc-sheet__dialog').open);
 const openSheet = async (page) => {
   await page.locator('#sheet-open').click();

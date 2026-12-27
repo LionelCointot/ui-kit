@@ -59,6 +59,8 @@ export class LcTooltipDirective {
   private panel?: ComponentRef<LcTooltipPanelComponent>;
   private timer?: ReturnType<typeof setTimeout>;
   protected readonly describedBy = signal<string | null>(null);
+  /** @internal Vrai tant qu'un autre message du même élément prend la place de la bulle (appui maintenu). */
+  blocked?: () => boolean;
 
   readonly lcTooltip = input.required<string>();
   readonly lcTooltipPosition = input<'above' | 'below' | 'start' | 'end'>('above');
@@ -79,6 +81,7 @@ export class LcTooltipDirective {
   }
 
   protected scheduleShow(): void {
+    if (this.blocked?.()) return;
     // Au toucher, l'appui fait naître un `mouseenter` de compatibilité et la bulle resterait sur le texte tapé ensuite (aucun `mouseleave` ne la ferme) : pas de bulle, et celle qui est ouverte se ferme.
     if (document.documentElement.getAttribute(LC_MODALITY_ATTRIBUTE) === 'touch') return this.hide();
     if (this.overlayRef) return this.cancelTimer(); // retour sur le déclencheur pendant le délai de grâce
@@ -121,7 +124,8 @@ export class LcTooltipDirective {
     this.timer = setTimeout(() => this.hide(), HIDE_GRACE_MS);
   }
 
-  protected hide(): void {
+  /** @internal Ferme la bulle et annule une ouverture en attente. */
+  hide(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
     this.dispose();

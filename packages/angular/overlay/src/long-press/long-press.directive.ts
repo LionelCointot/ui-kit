@@ -3,7 +3,7 @@ import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { DestroyRef, Directive, ElementRef, inject, output } from '@angular/core';
 import { LC_LABELS, LC_MODALITY_ATTRIBUTE, lcCssMs } from '@lionelcointot/ui-angular';
-import { LcTooltipPanelComponent } from '../tooltip/tooltip.directive';
+import { LcTooltipDirective, LcTooltipPanelComponent } from '../tooltip/tooltip.directive';
 import { positionsFor } from '../tooltip/tooltip-positions';
 
 const DEFAULT_DURATION_MS = 1000;
@@ -62,6 +62,7 @@ export class LcLongPressDirective {
   private readonly overlay = inject(Overlay);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly labels = inject(LC_LABELS);
+  private readonly tooltip = inject(LcTooltipDirective, { self: true, optional: true });
   private press: Press | null = null;
   private armedAt: number | null = null;
   private armedListeners?: AbortController;
@@ -73,6 +74,8 @@ export class LcLongPressDirective {
   private gestureTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    // L'info-bulle du même bouton s'ouvrirait au même endroit et cacherait le message de l'appui.
+    if (this.tooltip) this.tooltip.blocked = () => !!(this.press || this.bubble?.hasAttached());
     this.element.addEventListener('click', this.onClick, true);
     inject(DestroyRef).onDestroy(() => {
       this.element.removeEventListener('click', this.onClick, true);
@@ -118,6 +121,7 @@ export class LcLongPressDirective {
   private start(pointerId: number | null, key: string | null, direction: 'above' | 'below'): void {
     if (this.inactive()) return;
     this.disarm();
+    this.tooltip?.hide();
     const style = getComputedStyle(this.element);
     const token = lcCssMs(style, '--lc-long-press-duration');
     const duration = token > 0 ? token : DEFAULT_DURATION_MS;
@@ -318,6 +322,7 @@ export class LcLongPressDirective {
 
   private showBubble(text: string, direction: 'above' | 'below'): void {
     this.hideBubble();
+    this.tooltip?.hide(); // l'armement donne le focus, qui peut l'avoir programmée
     this.bubble = this.overlay.create({
       positionStrategy: this.overlay.position().flexibleConnectedTo(this.element).withPositions(positionsFor(direction)).withPush(true),
       scrollStrategy: this.overlay.scrollStrategies.close(),

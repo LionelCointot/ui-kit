@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
+import { LcTooltipDirective } from '../tooltip/tooltip.directive';
 import { LcLongPressDirective } from './long-press.directive';
 
 @Component({
@@ -14,6 +15,12 @@ class HostComponent {
     this.count += 1;
   }
 }
+
+@Component({
+  imports: [LcButtonComponent, LcLongPressDirective, LcTooltipDirective],
+  template: '<button lcButton lcTooltip="Retirer la ligne" (lcLongPress)="(0)">Retirer</button>',
+})
+class TooltipHostComponent {}
 
 describe('LcLongPressDirective', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] }));
@@ -254,5 +261,47 @@ describe('LcLongPressDirective', () => {
     TestBed.tick(); // rend le texte de la bulle
     expect(host.count).toBe(0);
     expect(document.querySelector('[role="tooltip"]')?.textContent).toContain('Maintenir');
+  });
+
+  function hovered() {
+    const fixture = TestBed.createComponent(TooltipHostComponent);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    const enter = (): boolean => button.dispatchEvent(new MouseEvent('mouseenter'));
+    const wait = (ms: number): void => {
+      vi.advanceTimersByTime(ms);
+      TestBed.tick();
+    };
+    const bubbles = (): string[] => Array.from(document.querySelectorAll('[role="tooltip"]'), (tip) => tip.textContent!.trim());
+    enter();
+    return { button, enter, wait, bubbles };
+  }
+
+  for (const [label, before] of [['en attente', 100], ['déjà ouverte', 600]] as const) {
+    it(`info-bulle ${label} sur le même bouton : le message de l'appui l'emporte, une nouvelle arrivée la rouvre`, () => {
+      const { button, enter, wait, bubbles } = hovered();
+      wait(before);
+      key(button, 'keydown');
+      enter(); // le pointeur ressort et revient pendant l'appui
+      wait(600);
+      expect(bubbles()).toEqual([]);
+      key(button, 'keyup');
+      enter();
+      wait(600);
+      expect(bubbles()).toEqual(['Maintenir appuyé']);
+      wait(4000);
+      expect(bubbles()).toEqual([]);
+      enter();
+      wait(500);
+      expect(bubbles()).toEqual(['Retirer la ligne']);
+    });
+  }
+
+  it('info-bulle : l\'armement d\'assistance la remplace', () => {
+    const { button, wait, bubbles } = hovered();
+    wait(600);
+    button.click();
+    wait(600);
+    expect(bubbles()).toEqual(['Activer encore pour confirmer']);
   });
 });
