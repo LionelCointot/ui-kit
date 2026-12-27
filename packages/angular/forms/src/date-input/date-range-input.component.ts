@@ -22,7 +22,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { transformedValue } from '@angular/forms/signals';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import {
-  LC_LABELS, LC_LOCALE, LcFillMode, LcFormatService, LcIconComponent, LcRounded, LcSize, joinIds, lcUniqueId, localDateToIso,
+  LC_LABELS, LC_LOCALE, LcFillMode, LcFormatService, LcIconComponent, LcRounded, LcSize, joinIds, lcIsValidIsoDate, lcUniqueId, localDateToIso,
 } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import { LcCalendarPanelComponent } from './calendar-panel.component';
@@ -30,7 +30,6 @@ import { createCalendarPanel } from './calendar-overlay';
 import { describeInterval } from './date-describe';
 import { LcDateInputComponent } from './date-input.component';
 import type { LcDateInterval, LcDateIntervalPreset } from './date-interval';
-import { isValidIsoDate } from './date-math';
 import { LC_DATE_PICKER, resolveDatePickerMode } from './date-picker-mode';
 import { describePresets, kitDatePresets } from './date-presets';
 import { LC_DATE_PART, LcDatePartHost } from './date-range-part';
@@ -199,7 +198,7 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
   /** Bornes ISO valides, sinon `null` : une valeur illisible laisse le champ vide. */
   private readonly valid = computed<LcDateInterval>(() => {
     const { from, to } = this.current();
-    return { from: from && isValidIsoDate(from) ? from : null, to: to && isValidIsoDate(to) ? to : null };
+    return { from: from && lcIsValidIsoDate(from) ? from : null, to: to && lcIsValidIsoDate(to) ? to : null };
   });
 
   // En mode natif, chaque champ est borné par l'autre ; en mode calendrier, seul le panneau borne.

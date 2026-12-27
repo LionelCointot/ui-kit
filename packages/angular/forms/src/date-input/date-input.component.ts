@@ -22,7 +22,7 @@ import {
 import { transformedValue } from '@angular/forms/signals';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import {
-  LC_DEFAULTS, LC_LABELS, LC_LOCALE, LcFillMode, LcFormatService, LcIconComponent, LcRounded, LcSize, joinIds, lcUniqueId, localDateToIso,
+  LC_DEFAULTS, LC_LABELS, LC_LOCALE, LcFillMode, LcFormatService, LcIconComponent, LcRounded, LcSize, joinIds, lcIsValidIsoDate, lcUniqueId, localDateToIso,
 } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
 import {
@@ -32,7 +32,7 @@ import {
 import { LcCalendarPanelComponent } from './calendar-panel.component';
 import { createCalendarPanel } from './calendar-overlay';
 import { LC_DATE_PART } from './date-range-part';
-import { compareIso, isValidIsoDate, toIsoDate } from './date-math';
+import { compareIso, toIsoDate } from './date-math';
 import { LC_DATE_PICKER, resolveDatePickerMode } from './date-picker-mode';
 
 /** Types de saisie qui insèrent du texte : lus par `beforeinput`, jamais laissés au navigateur. */
@@ -162,7 +162,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   /** Valeur ISO valide, sinon `null` : une valeur illisible laisse le champ et le panneau vides. */
   private readonly validValue = computed(() => {
     const value = this.value();
-    return value && isValidIsoDate(value) ? value : null;
+    return value && lcIsValidIsoDate(value) ? value : null;
   });
   protected readonly buttonName = computed(() => {
     const value = this.validValue();
@@ -181,13 +181,13 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     if (isDevMode()) {
       effect(() => {
         const [min, max] = [this.min(), this.max()];
-        if (min && max && isValidIsoDate(min) && isValidIsoDate(max) && compareIso(min, max) > 0) {
+        if (min && max && lcIsValidIsoDate(min) && lcIsValidIsoDate(max) && compareIso(min, max) > 0) {
           console.warn(`[lc-date-input] \`min\` (${min}) est postérieur à \`max\` (${max}) : aucune date ne peut être choisie.`);
         }
       });
       effect(() => {
         const value = this.value();
-        if (value && !isValidIsoDate(value)) console.warn(`[lc-date-input] \`value\` doit être une date ISO AAAA-MM-JJ valide, reçu : ${value}`);
+        if (value && !lcIsValidIsoDate(value)) console.warn(`[lc-date-input] \`value\` doit être une date ISO AAAA-MM-JJ valide, reçu : ${value}`);
       });
     }
   }

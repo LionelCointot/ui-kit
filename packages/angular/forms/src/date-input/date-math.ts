@@ -1,5 +1,5 @@
 // Années traitées : 1000 à 9999 (`new Date` ramène les années 0 à 99 à 19xx).
-import { isoToLocalDate, localDateToIso } from '@lionelcointot/ui-angular';
+import { isoToLocalDate, lcAddDays, lcAddMonths, localDateToIso } from '@lionelcointot/ui-angular';
 import type { LcDateInterval } from './date-interval';
 
 export const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -23,13 +23,6 @@ export function toIsoDate(text: string): string | null | undefined {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-/** `AAAA-MM-JJ` qui existe au calendrier (le 30 février est refusé). */
-export function isValidIsoDate(iso: string): boolean {
-  if (!ISO_DATE.test(iso) || iso < '1000') return false;
-  const date = isoToLocalDate(iso);
-  return date !== null && localDateToIso(date) === iso;
-}
-
 function parts(iso: string): { year: number; month: number; day: number } {
   const date = isoToLocalDate(iso)!;
   return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
@@ -50,19 +43,7 @@ export const firstOfMonth = (iso: string): string => build(parts(iso).year, part
 export const lastOfMonth = (iso: string): string =>
   build(parts(iso).year, parts(iso).month, lastDayOfMonth(iso));
 
-export function addDays(iso: string, days: number): string {
-  const { year, month, day } = parts(iso);
-  return build(year, month, day + days);
-}
-
-/** Le jour est gardé, ou ramené au dernier jour du mois d'arrivée (31 janvier + 1 mois = 28 ou 29 février). */
-export function addMonths(iso: string, months: number): string {
-  const { year, month, day } = parts(iso);
-  const first = build(year, month + months, 1);
-  return build(parts(first).year, parts(first).month, Math.min(day, lastDayOfMonth(first)));
-}
-
-export const addYears = (iso: string, years: number): string => addMonths(iso, years * 12);
+export const addYears = (iso: string, years: number): string => lcAddMonths(iso, years * 12);
 
 /** Négatif si `a` précède `b`, nul si égales (les ISO se comparent comme du texte). */
 export function compareIso(a: string, b: string): number {
@@ -82,7 +63,7 @@ export function monthGrid(iso: string): (string | null)[][] {
   const offset = (isoToLocalDate(first)!.getDay() + 6) % 7;
   const cells: (string | null)[] = Array.from({ length: offset }, () => null);
   const last = lastDayOfMonth(iso);
-  for (let day = 0; day < last; day++) cells.push(addDays(first, day));
+  for (let day = 0; day < last; day++) cells.push(lcAddDays(first, day));
   while (cells.length % 7 !== 0) cells.push(null);
   return Array.from({ length: cells.length / 7 }, (_, week) => cells.slice(week * 7, week * 7 + 7));
 }
@@ -94,14 +75,14 @@ export function yearPage(year: number): number[] {
 
 /** « N derniers jours », aujourd'hui compris. */
 export const lastDaysInterval = (today: string, days: number): LcDateInterval => ({
-  from: addDays(today, 1 - days),
+  from: lcAddDays(today, 1 - days),
   to: today,
 });
 
 /** Lundi au dimanche de la semaine précédant `today` (semaine ISO, comme le calendrier). */
 export function lastWeekInterval(today: string): LcDateInterval {
-  const monday = addDays(today, -((isoToLocalDate(today)!.getDay() + 6) % 7) - 7);
-  return { from: monday, to: addDays(monday, 6) };
+  const monday = lcAddDays(today, -((isoToLocalDate(today)!.getDay() + 6) % 7) - 7);
+  return { from: monday, to: lcAddDays(monday, 6) };
 }
 
 export const thisMonthInterval = (today: string): LcDateInterval => ({
@@ -110,7 +91,7 @@ export const thisMonthInterval = (today: string): LcDateInterval => ({
 });
 
 export function lastMonthInterval(today: string): LcDateInterval {
-  const previous = addMonths(today, -1);
+  const previous = lcAddMonths(today, -1);
   return { from: firstOfMonth(previous), to: lastOfMonth(previous) };
 }
 

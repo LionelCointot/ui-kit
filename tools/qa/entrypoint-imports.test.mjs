@@ -50,3 +50,8 @@ test('CA-P7 : imports entre points d\'entrée secondaires = exceptions de CLAUDE
   assert.ok(allowed.has('data→forms'), 'CLAUDE.md doit inscrire l\'exception `data` → `forms`');
   assert.ok(used.has('data→forms'), 'data importe forms (le filtre de période utilise lc-date-range-input)');
 });
+
+test('month-layout.ts : placement pur, sans import d\'Angular', () => {
+  const code = readFileSync(join(angular, 'calendar/src/event-calendar/month-layout.ts'), 'utf8');
+  assert.deepEqual(code.match(/from\s*['"]@angular\/[^'"]*['"]/g) ?? [], []);
+});

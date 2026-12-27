@@ -60,6 +60,7 @@ const preview: Preview = {
           'Buttons',
           'Forms',
           'Data',
+          'Calendar',
           'Charts',
           'Feedback',
           'Navigation',

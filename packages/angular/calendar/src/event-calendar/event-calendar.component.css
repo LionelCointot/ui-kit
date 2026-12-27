@@ -1,0 +1,522 @@
+/* lc-event-calendar : les cases se partagent la hauteur de l'hôte ; leur contenu est placé hors flux et ne la change jamais. */
+:host {
+  --_row: var(--lc-event-calendar-row-height, var(--lc-sys-space-6));
+  --_gap: var(--lc-event-calendar-row-gap, var(--lc-sys-space-1));
+  --_number: var(--lc-event-calendar-number-size, var(--lc-sys-space-8));
+  --_pad: var(--lc-event-calendar-padding, var(--lc-sys-space-1));
+  --_focus: var(--lc-event-calendar-focus-ring, var(--lc-sys-color-focus-ring));
+  --_cell-gap: var(--lc-event-calendar-cell-gap, var(--lc-sys-space-1));
+  --_radius: var(--lc-event-calendar-cell-radius, var(--lc-sys-radius-md));
+  /* Voile de survol, posé par-dessus le fond propre de l'élément. */
+  --_veil: linear-gradient(var(--lc-event-calendar-hover, var(--lc-sys-color-line)) 0 0);
+  /* Aplat neutre qui se voit sur les deux fonds de case (semaine et week-end), dans chaque thème. */
+  --_quiet: color-mix(in srgb, var(--lc-sys-color-on-surface) 16%, var(--lc-sys-color-surface));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-sys-space-tight);
+  min-inline-size: 0;
+  container: lc-event-calendar / inline-size;
+  color: var(--lc-event-calendar-text, var(--lc-sys-color-on-surface));
+}
+
+.lc-event-calendar__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lc-sys-space-tight);
+}
+
+.lc-event-calendar__title {
+  font-size: var(--lc-sys-font-size-lg);
+  font-weight: var(--lc-sys-font-weight-semibold);
+}
+
+.lc-event-calendar__title::first-letter {
+  text-transform: uppercase;
+}
+
+.lc-event-calendar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-sys-space-tight);
+}
+
+/* Précédent, « Aujourd'hui » et suivant ne se séparent jamais. */
+.lc-event-calendar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-tight);
+}
+
+.lc-event-calendar__weekday-narrow {
+  display: none;
+}
+
+.lc-event-calendar__grid {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.lc-event-calendar__weekdays,
+.lc-event-calendar__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: var(--_cell-gap);
+}
+
+.lc-event-calendar__weekdays {
+  padding-block-end: var(--_pad);
+  color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
+  font-size: var(--lc-sys-font-size-xs);
+  text-align: start;
+}
+
+.lc-event-calendar__weekdays > span {
+  padding-inline-start: calc(var(--_pad) + var(--lc-sys-space-1));
+}
+
+.lc-event-calendar__body {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.lc-event-calendar__probe {
+  position: absolute;
+  box-sizing: content-box;
+  block-size: var(--_row);
+  padding-block-start: var(--_gap);
+  visibility: hidden;
+}
+
+.lc-event-calendar__month {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--_cell-gap);
+}
+
+.lc-event-calendar__month[inert] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lc-event-calendar__week {
+  flex: 1 0 var(--lc-event-calendar-cell-min-height, calc(var(--_number) + 2 * var(--_row) + var(--_gap) + 2 * var(--_pad)));
+}
+
+.lc-event-calendar__cell {
+  position: relative;
+  min-inline-size: 0;
+  border-radius: var(--_radius);
+  background: var(--lc-event-calendar-cell-background, var(--lc-sys-color-line));
+}
+
+.lc-event-calendar__cell--weekend {
+  background: var(--lc-event-calendar-weekend-background, var(--lc-sys-color-surface-sunken));
+}
+
+.lc-event-calendar__cell--outside {
+  background: none;
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-event-calendar-border, var(--lc-sys-color-line));
+}
+
+/* Le bouton du jour couvre la case, sous les événements. */
+.lc-event-calendar__day {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--_pad);
+  border: 0;
+  border-radius: var(--_radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lc-event-calendar__day:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+.lc-event-calendar__number {
+  display: grid;
+  place-content: center;
+  /* Borné à sa case : le texte agrandi ne fait pas déborder le rond. */
+  inline-size: min(calc(var(--_number) - var(--_pad)), 100%);
+  aspect-ratio: 1;
+  border-radius: var(--lc-sys-radius-full);
+  font-size: var(--lc-sys-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-event-calendar__cell--outside .lc-event-calendar__number {
+  color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
+}
+
+.lc-event-calendar__day--selected .lc-event-calendar__number {
+  background: var(--lc-event-calendar-selected-background, var(--lc-sys-color-primary-container));
+  color: var(--lc-event-calendar-selected-text, var(--lc-sys-color-on-primary-container));
+}
+
+.lc-event-calendar__day--today .lc-event-calendar__number {
+  background: var(--lc-event-calendar-today-background, var(--lc-sys-color-primary));
+  color: var(--lc-event-calendar-today-text, var(--lc-sys-color-on-primary));
+  font-weight: var(--lc-sys-font-weight-semibold);
+}
+
+.lc-event-calendar__events {
+  --lc-skeleton-background: var(--lc-event-calendar-skeleton-background, var(--_quiet));
+
+  position: absolute;
+  inset-block: calc(var(--_number) + var(--_pad)) var(--_pad);
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.lc-event-calendar__events lc-skeleton {
+  display: block;
+  inline-size: auto;
+  block-size: var(--_row);
+  margin-inline: var(--_pad);
+}
+
+.lc-event-calendar__event {
+  --_inset-start: var(--_pad);
+  --_inset-end: var(--_pad);
+
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--_lane) * (var(--_row) + var(--_gap)));
+  inset-inline-start: var(--_inset-start);
+  display: flex;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+  box-sizing: border-box;
+  /* La barre passe par-dessus les écarts entre les cases qu'elle couvre. */
+  inline-size: calc(var(--_span) * 100% + (var(--_span) - 1) * var(--_cell-gap) - var(--_inset-start) - var(--_inset-end));
+  block-size: var(--_row);
+  padding-block: 0;
+  padding-inline: var(--lc-sys-space-tight);
+  border: 0;
+  border-radius: var(--lc-event-calendar-radius, var(--lc-sys-radius-full));
+  background: var(--_container);
+  color: var(--_on-container);
+  font: inherit;
+  font-size: var(--lc-sys-font-size-xs);
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+  --lc-icon-size: var(--lc-sys-icon-size-sm);
+}
+
+.lc-event-calendar__event--solid {
+  background: var(--_color);
+  color: var(--_on-color);
+}
+
+@media (hover: hover) {
+  .lc-event-calendar__day:hover,
+  .lc-event-calendar__event:hover,
+  .lc-event-calendar__more:hover {
+    background-image: var(--_veil);
+  }
+}
+
+.lc-event-calendar__mark--square {
+  border-radius: 0;
+}
+
+.lc-event-calendar__event--before {
+  --_inset-start: 0px;
+
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.lc-event-calendar__event--after {
+  --_inset-end: 0px;
+
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lc-event-calendar__event--current {
+  box-shadow: inset 0 0 0 var(--lc-sys-focus-ring-width) var(--lc-event-calendar-current-ring, var(--lc-sys-color-on-surface));
+}
+
+/* Les cases suivantes d'une barre : masquées à l'œil, toujours focalisables ; le pointeur va à la barre. */
+.lc-event-calendar__event--rest {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lc-event-calendar__event:focus-visible,
+.lc-event-calendar__event--focused,
+.lc-event-calendar__more:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: var(--lc-sys-border-width-thin);
+}
+
+.lc-event-calendar__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-event-calendar__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-event-calendar__more {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--_pad);
+  inset-inline-end: var(--_pad);
+  min-inline-size: var(--_row);
+  /* La hauteur du rond du numéro : même ligne, même milieu. */
+  block-size: calc(var(--_number) - var(--_pad));
+  padding-block: 0;
+  padding-inline: var(--lc-sys-space-1);
+  border: 0;
+  border-radius: var(--lc-sys-radius-full);
+  background: transparent;
+  color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
+  font: inherit;
+  font-size: var(--lc-sys-font-size-xs);
+  font-weight: var(--lc-sys-font-weight-semibold);
+  cursor: pointer;
+}
+
+.lc-event-calendar__marks {
+  display: none;
+}
+
+.lc-event-calendar__tone--primary,
+.lc-event-calendar__tone--secondary,
+.lc-event-calendar__tone--success,
+.lc-event-calendar__tone--warning,
+.lc-event-calendar__tone--error,
+.lc-event-calendar__tone--highlight {
+  --_color: var(--lc-sys-color-primary);
+  --_on-color: var(--lc-sys-color-on-primary);
+  --_container: var(--lc-sys-color-primary-container);
+  --_on-container: var(--lc-sys-color-on-primary-container);
+}
+
+.lc-event-calendar__tone--secondary {
+  --_color: var(--lc-sys-color-secondary);
+  --_on-color: var(--lc-sys-color-on-secondary);
+  --_container: var(--lc-sys-color-secondary-container);
+  --_on-container: var(--lc-sys-color-on-secondary-container);
+}
+
+.lc-event-calendar__tone--success {
+  --_color: var(--lc-sys-color-success);
+  --_on-color: var(--lc-sys-color-on-success);
+  --_container: var(--lc-sys-color-success-container);
+  --_on-container: var(--lc-sys-color-on-success-container);
+}
+
+.lc-event-calendar__tone--warning {
+  --_color: var(--lc-sys-color-warning);
+  --_on-color: var(--lc-sys-color-on-warning);
+  --_container: var(--lc-sys-color-warning-container);
+  --_on-container: var(--lc-sys-color-on-warning-container);
+}
+
+.lc-event-calendar__tone--error {
+  --_color: var(--lc-sys-color-error);
+  --_on-color: var(--lc-sys-color-on-error);
+  --_container: var(--lc-sys-color-error-container);
+  --_on-container: var(--lc-sys-color-on-error-container);
+}
+
+.lc-event-calendar__tone--highlight {
+  --_color: var(--lc-sys-color-highlight);
+  --_on-color: var(--lc-sys-color-on-highlight);
+  --_container: var(--lc-sys-color-highlight-container);
+  --_on-container: var(--lc-sys-color-on-highlight-container);
+}
+
+.lc-event-calendar__tone--neutral {
+  --_color: var(--lc-sys-color-neutral);
+  --_on-color: var(--lc-sys-color-on-neutral);
+  --_container: var(--_quiet);
+  --_on-container: var(--lc-sys-color-on-surface);
+}
+
+/* Points, icônes et traits : à 3:1 au moins sur les trois fonds de case ; l'orange seul n'y arrive pas en clair. */
+.lc-event-calendar__marks [class*='lc-event-calendar__tone--'] {
+  --_mark: var(--_color);
+}
+
+.lc-event-calendar__marks .lc-event-calendar__tone--warning {
+  --_mark: var(--_on-container);
+}
+
+/* Étroit : points et traits, la case entière est la cible. Le seuil est en rem pour que le texte agrandi compte. */
+@container lc-event-calendar (width <= 40rem) {
+  .lc-event-calendar__week {
+    flex-basis: var(--lc-event-calendar-narrow-cell-height, var(--lc-sys-space-16));
+  }
+
+  .lc-event-calendar__day {
+    align-items: center;
+    padding-inline: 0;
+  }
+
+  .lc-event-calendar__weekdays {
+    text-align: center;
+  }
+
+  .lc-event-calendar__weekdays > span {
+    padding-inline-start: 0;
+  }
+
+  /* Le trait d'un événement traverse l'écart jusqu'à la case suivante. */
+  .lc-event-calendar__line:not(.lc-event-calendar__line--ends) {
+    margin-inline-end: calc(-1 * var(--_cell-gap));
+  }
+
+  .lc-event-calendar__cell:last-child .lc-event-calendar__line:not(.lc-event-calendar__line--ends) {
+    margin-inline-end: 0;
+  }
+
+  .lc-event-calendar__event,
+  .lc-event-calendar__more {
+    display: none;
+  }
+
+  /* Une rangée de grille par trait : une rangée vide garde sa hauteur. */
+  .lc-event-calendar__marks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(var(--lc-event-calendar-line-size, var(--lc-sys-space-1)), auto);
+    align-self: stretch;
+    row-gap: var(--lc-sys-space-1);
+  }
+
+  .lc-event-calendar__line {
+    display: block;
+    block-size: var(--lc-event-calendar-line-size, var(--lc-sys-space-1));
+    background: var(--_mark);
+  }
+
+  .lc-event-calendar__line--starts {
+    margin-inline-start: var(--_pad);
+    border-start-start-radius: var(--lc-sys-radius-full);
+    border-end-start-radius: var(--lc-sys-radius-full);
+  }
+
+  .lc-event-calendar__line--ends {
+    margin-inline-end: var(--_pad);
+    border-start-end-radius: var(--lc-sys-radius-full);
+    border-end-end-radius: var(--lc-sys-radius-full);
+  }
+
+  .lc-event-calendar__line.lc-event-calendar__mark--square {
+    border-radius: 0;
+  }
+
+  /* Une icône, deux points et « + » tiennent dans la case d'un écran de 360 px, sans rien écraser. */
+  .lc-event-calendar__dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: calc(var(--lc-sys-space-1) / 2);
+    font-size: var(--lc-sys-font-size-xs);
+    --lc-icon-size: calc(var(--lc-sys-space-2) + var(--lc-sys-space-1));
+  }
+
+  .lc-event-calendar__dots > * {
+    flex: none;
+  }
+
+  .lc-event-calendar__dot {
+    box-sizing: border-box;
+    inline-size: var(--lc-event-calendar-dot-size, var(--lc-sys-space-2));
+    block-size: var(--lc-event-calendar-dot-size, var(--lc-sys-space-2));
+    border: var(--lc-sys-focus-ring-width) solid var(--_mark);
+    border-radius: var(--lc-sys-radius-full);
+  }
+
+  .lc-event-calendar__dot.lc-event-calendar__mark--square {
+    border-radius: 0;
+  }
+
+  .lc-event-calendar__dot--solid {
+    background: var(--_mark);
+  }
+
+  .lc-event-calendar__dot-icon {
+    color: var(--_mark);
+  }
+
+  .lc-event-calendar__nav {
+    --lc-button-padding-inline-md: var(--lc-sys-space-tight);
+
+    gap: var(--lc-sys-space-1);
+  }
+}
+
+/* Noms des jours en une lettre quand les colonnes ne les tiennent plus (texte à 200 % sur un téléphone) ; le nom long reste lu. */
+@container lc-event-calendar (width <= 18rem) {
+  .lc-event-calendar__weekday-short {
+    display: none;
+  }
+
+  .lc-event-calendar__weekday-narrow {
+    display: inline;
+  }
+}
+
+/* Couleurs forcées : les fonds disparaissent. Les traits, l'étendue des barres et les repères passent aux couleurs du système. */
+@media (forced-colors: active) {
+  .lc-event-calendar__line,
+  .lc-event-calendar__dot--solid {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+
+  .lc-event-calendar__event {
+    border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+
+  .lc-event-calendar__event--before {
+    border-inline-start-width: 0;
+  }
+
+  .lc-event-calendar__event--after {
+    border-inline-end-width: 0;
+  }
+
+  .lc-event-calendar__event--current {
+    outline: var(--lc-sys-focus-ring-width) solid Highlight;
+    outline-offset: calc(-2 * var(--lc-sys-focus-ring-width));
+  }
+
+  .lc-event-calendar__day--selected .lc-event-calendar__number {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .lc-event-calendar__day--today .lc-event-calendar__number {
+    forced-color-adjust: none;
+    background: CanvasText;
+    color: Canvas;
+  }
+}

@@ -92,5 +92,29 @@
       "$value": "{sys.color.on-primary}",
       "$type": "color"
     }
+  },
+  "event-calendar": {
+    "row-height": { "$value": "1.5rem", "$type": "dimension" },
+    "row-gap": { "$value": "{sys.space.1}", "$type": "dimension" },
+    "number-size": { "$value": "2rem", "$type": "dimension" },
+    "padding": { "$value": "{sys.space.1}", "$type": "dimension" },
+    "narrow-cell-height": { "$value": "4rem", "$type": "dimension" },
+    "dot-size": { "$value": "{sys.space.2}", "$type": "dimension" },
+    "line-size": { "$value": "{sys.space.1}", "$type": "dimension" },
+    "radius": { "$value": "{sys.radius.full}", "$type": "dimension" },
+    "text": { "$value": "{sys.color.on-surface}", "$type": "color" },
+    "muted-text": { "$value": "{sys.color.on-surface-muted}", "$type": "color" },
+    "border": { "$value": "{sys.color.line}", "$type": "color" },
+    "cell-background": { "$value": "{sys.color.line}", "$type": "color" },
+    "cell-radius": { "$value": "{sys.radius.md}", "$type": "dimension" },
+    "cell-gap": { "$value": "{sys.space.1}", "$type": "dimension" },
+    "hover": { "$value": "{sys.color.line}", "$type": "color" },
+    "weekend-background": { "$value": "{sys.color.surface-sunken}", "$type": "color" },
+    "today-background": { "$value": "{sys.color.primary}", "$type": "color" },
+    "today-text": { "$value": "{sys.color.on-primary}", "$type": "color" },
+    "selected-background": { "$value": "{sys.color.primary-container}", "$type": "color" },
+    "selected-text": { "$value": "{sys.color.on-primary-container}", "$type": "color" },
+    "current-ring": { "$value": "{sys.color.on-surface}", "$type": "color" },
+    "focus-ring": { "$value": "{sys.color.focus-ring}", "$type": "color" }
   }
 }

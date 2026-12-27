@@ -228,6 +228,11 @@ export interface LcLabels {
   // Fil de messages
   readonly threadLabel: string;
   readonly threadToday: string;
+  /** `lc-event-calendar` : nombre d'événements dit après la date d'un jour, nom du « + n », journée entière, heure de fin d'un événement. */
+  readonly eventCalendarCount: (count: number) => string;
+  readonly eventCalendarMore: (count: number, date: string) => string;
+  readonly eventCalendarAllDay: string;
+  readonly eventCalendarEnd: (end: string) => string;
   readonly threadYesterday: string;
   readonly threadAttachmentOpen: (name: string) => string;
   /** `lcLongPress` : appui trop court, puis clic sans maintien qui attend sa confirmation. */
@@ -881,6 +886,10 @@ export const LC_LABELS_FR: LcLabels = {
   // Fil de messages
   threadLabel: 'Échanges',
   threadToday: 'Aujourd\'hui',
+  eventCalendarCount: (count) => (count === 0 ? 'aucun événement' : `${count} ${count > 1 ? 'événements' : 'événement'}`),
+  eventCalendarMore: (count, date) => `${count} ${count > 1 ? 'événements' : 'événement'} de plus, ${date}`,
+  eventCalendarAllDay: 'toute la journée',
+  eventCalendarEnd: (end) => `jusqu'à ${end}`,
   threadYesterday: 'Hier',
   threadAttachmentOpen: (name) => `Ouvrir la pièce jointe : ${name}`,
   longPressHint: 'Maintenir appuyé',
@@ -1162,6 +1171,10 @@ export const LC_LABELS_EN: LcLabels = {
   // Message thread
   threadLabel: 'Messages',
   threadToday: 'Today',
+  eventCalendarCount: (count) => (count === 0 ? 'no events' : `${count} ${count > 1 ? 'events' : 'event'}`),
+  eventCalendarMore: (count, date) => `${count} more ${count > 1 ? 'events' : 'event'}, ${date}`,
+  eventCalendarAllDay: 'all day',
+  eventCalendarEnd: (end) => `until ${end}`,
   threadYesterday: 'Yesterday',
   threadAttachmentOpen: (name) => `Open attachment: ${name}`,
   longPressHint: 'Press and hold',

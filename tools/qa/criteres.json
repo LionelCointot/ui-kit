@@ -267,6 +267,47 @@
    "Verre ${…} : rejeu de CA-4, CA-5, CA-7, CA-24, CA-25 impossible"
   ]
  },
+ "event-calendar-browser.mjs": {
+  "fixes": [
+   "CA-12 case chargée : trois points présents",
+   "CA-14 mouvement réduit : changer de mois ne lance aucune animation",
+   "CA-14 sans réduction : changer de mois lance une animation",
+   "CA-14 suivant et précédent glissent en sens opposés",
+   "CA-15 passage en étroit : le focus d'un événement revient à son jour",
+   "CA-15 passage en étroit : un focus hors de la grille n'est pas repris",
+   "CA-18 l'événement ouvert se voit sur sa barre",
+   "CA-19 case chargée : points contenus dans la case",
+   "CA-19 case chargée : points non déformés (largeur = hauteur)",
+   "CA-3 deux événements qui partagent un jour n'ont jamais la même rangée",
+   "CA-4 le compte suit un redimensionnement dans les deux sens",
+   "CA-4 moins de rangées quand la hauteur manque",
+   "CA-6 Entrée sur un événement : le mois ne change pas",
+   "CA-6 clic au milieu d'une barre de plusieurs jours : l'événement, pas le jour",
+   "CA-9 le focus d'une barre pris depuis un jour de suite se voit sur la barre"
+  ],
+  "dynamiques": [
+   "<expr> label",
+   "CA-10 axe ${…} ${…} à ${…} px : aucune violation",
+   "CA-12 ${…} : aucun défilement horizontal",
+   "CA-12 ${…} : chaque jour est activable",
+   "CA-12 ${…} : des points, plus de bouton d'événement ni de « + n »",
+   "CA-12 ${…} : la case, cible entière, fait 44 px de haut au moins",
+   "CA-12 ${…} : le nom du jour donne le total",
+   "CA-12 trait du ${…} au ${…} : continu d'une case à l'autre",
+   "CA-12 trait du ${…} au ${…} : présent dans chaque case",
+   "CA-12 trait du ${…} au ${…} : à la même hauteur dans toutes les cases",
+   "CA-16 ${…} : mêmes jours, mêmes barres, mêmes noms sous les quatre fuseaux",
+   "CA-19 ${…} se lit sur ${…}",
+   "CA-19 sur ${…}, les défauts sont primary, soft, circle",
+   "CA-2 barre du ${…} au ${…} : elle couvre exactement ses cases",
+   "CA-2 d'un mois sur l'autre, du ${…} au ${…}",
+   "CA-4 cadre ${…} : au plus maxPerDay rangées dans la case, « + n » exact",
+   "CA-4 hauteur ${…}, de ${…} à ${…} semaines : mêmes rangées qu'en ouverture directe",
+   "CA-6 ${…} sur un jour voisin : son mois s'affiche",
+   "CA-9 Maj + Tab depuis le ${…} : même ordre à rebours",
+   "CA-9 Tab depuis le ${…} : jour, ses événements, « + n », sortie"
+  ]
+ },
  "file-slot-browser.mjs": {
   "fixes": [
    "CA-20 contrastes forcés : pastille bordée (largeur, style, couleur) avec une icône visible, message avec icône",
@@ -656,7 +697,9 @@
    "CA-4 ${…}, appui court ${…} : « ${…} » visible et annoncé",
    "CA-9 ${…} : anneau partiel à mi-chemin, plein à la fin",
    "CA-9 ${…}, couleur ${…} : anneau visible à 3:1 au moins, au-delà de l'anneau de focus (18 variantes)",
-   "CA-9 ${…}, couleur ${…} : le bouton ne change ni de taille ni de place"
+   "CA-9 ${…}, couleur ${…} : le bouton ne change ni de taille ni de place",
+   "info-bulle ${…} : seul « ${…} » reste à l'écran",
+   "info-bulle ${…} : une nouvelle arrivée de la souris la rouvre"
   ]
  },
  "message-composer-browser.mjs": {

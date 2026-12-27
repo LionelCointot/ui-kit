@@ -1,4 +1,5 @@
-import { ISO_DATE, LOCAL_DATE, isValidIsoDate, lastDayOfMonth } from './date-math';
+import { lcIsValidIsoDate } from '@lionelcointot/ui-angular';
+import { ISO_DATE, LOCAL_DATE, lastDayOfMonth } from './date-math';
 
 /** Saisie par zones (jour, mois, année) : fonctions pures, sans Angular. Années traitées : 1000 à 9999. */
 export type Zone = 'day' | 'month' | 'year';
@@ -49,7 +50,7 @@ export function toIso(zones: Zones): string | null {
 }
 
 export function fromIso(iso: string | null): Zones {
-  const match = iso && isValidIsoDate(iso) ? ISO_DATE.exec(iso) : null;
+  const match = iso && lcIsValidIsoDate(iso) ? ISO_DATE.exec(iso) : null;
   return match ? { day: match[3], month: match[2], year: match[1] } : EMPTY_ZONES;
 }
 

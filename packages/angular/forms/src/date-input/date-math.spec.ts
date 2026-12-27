@@ -1,12 +1,10 @@
+import { lcAddDays, lcAddMonths, lcIsValidIsoDate } from '@lionelcointot/ui-angular';
 import {
-  addDays,
-  addMonths,
   addYears,
   clampIso,
   clipInterval,
   compareIso,
   firstOfMonth,
-  isValidIsoDate,
   lastDayOfMonth,
   lastDaysInterval,
   lastMonthInterval,
@@ -20,7 +18,7 @@ import {
 describe('date-math', () => {
   it('valide les dates ISO', () => {
     for (const ok of ['2026-11-19', '2024-02-29', '2000-02-29'])
-      expect(isValidIsoDate(ok)).toBe(true);
+      expect(lcIsValidIsoDate(ok)).toBe(true);
     for (const ko of [
       '2026-02-29',
       '2100-02-29',
@@ -33,7 +31,7 @@ describe('date-math', () => {
       '0999-12-31',
       '',
     ])
-      expect(isValidIsoDate(ko)).toBe(false);
+      expect(lcIsValidIsoDate(ko)).toBe(false);
   });
 
   it('dernier jour du mois : 28, 29, 30, 31, bissextiles dont 2000 et 2100', () => {
@@ -48,22 +46,22 @@ describe('date-math', () => {
   });
 
   it('ajoute des jours, au-delà des mois et des années', () => {
-    expect(addDays('2026-11-19', 1)).toBe('2026-11-20');
-    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
-    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
-    expect(addDays('2024-03-01', -1)).toBe('2024-02-29');
-    expect(addDays('2026-11-19', 0)).toBe('2026-11-19');
+    expect(lcAddDays('2026-11-19', 1)).toBe('2026-11-20');
+    expect(lcAddDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(lcAddDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(lcAddDays('2024-03-01', -1)).toBe('2024-02-29');
+    expect(lcAddDays('2026-11-19', 0)).toBe('2026-11-19');
   });
 
   it('ajoute des mois : jour gardé ou ramené au dernier jour, passage d’année', () => {
-    expect(addMonths('2026-01-31', 1)).toBe('2026-02-28');
-    expect(addMonths('2024-01-31', 1)).toBe('2024-02-29');
-    expect(addMonths('2026-03-31', -1)).toBe('2026-02-28');
-    expect(addMonths('2026-05-31', 1)).toBe('2026-06-30');
-    expect(addMonths('2026-07-31', -1)).toBe('2026-06-30');
-    expect(addMonths('2026-11-15', 2)).toBe('2027-01-15');
-    expect(addMonths('2026-01-15', -1)).toBe('2025-12-15');
-    expect(addMonths('2026-01-15', 14)).toBe('2027-03-15');
+    expect(lcAddMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(lcAddMonths('2024-01-31', 1)).toBe('2024-02-29');
+    expect(lcAddMonths('2026-03-31', -1)).toBe('2026-02-28');
+    expect(lcAddMonths('2026-05-31', 1)).toBe('2026-06-30');
+    expect(lcAddMonths('2026-07-31', -1)).toBe('2026-06-30');
+    expect(lcAddMonths('2026-11-15', 2)).toBe('2027-01-15');
+    expect(lcAddMonths('2026-01-15', -1)).toBe('2025-12-15');
+    expect(lcAddMonths('2026-01-15', 14)).toBe('2027-03-15');
   });
 
   it('ajoute des années, le 29 février devient le 28', () => {

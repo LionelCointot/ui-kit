@@ -1,0 +1,114 @@
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { fixedExample } from '@lc/storybook';
+import { LcButtonComponent } from '@lionelcointot/ui-angular';
+import { LcCalendarEventDirective, LcEventCalendarComponent, type LcCalendarEvent } from '@lionelcointot/ui-angular/calendar';
+
+/** Les deux premiers n'ont ni fin ni réglage : les arguments d'URL `events[0]…` les remplacent sans reste. */
+const EVENTS: LcCalendarEvent[] = [
+  { id: 'e1', title: 'Réunion', start: '2026-12-02' },
+  { id: 'e2', title: 'Atelier', start: '2026-12-03' },
+  { id: 'e3', title: 'Atelier', start: '2026-12-11', end: '2026-12-15', themeColor: 'success' },
+  { id: 'e4', title: 'Réunion', start: '2026-12-08T09:00', end: '2026-12-08T10:00' },
+  { id: 'e5', title: 'Visite', start: '2026-12-08T11:30', themeColor: 'secondary', appearance: 'solid' },
+  { id: 'e6', title: 'Point d’équipe', start: '2026-12-08T14:00', themeColor: 'warning', marker: 'square' },
+  { id: 'e7', title: 'Livraison', start: '2026-12-08', themeColor: 'error', icon: 'triangle-alert' },
+  { id: 'e8', title: 'Bilan', start: '2026-12-08T17:00', themeColor: 'neutral', description: 'Salle bleue' },
+  { id: 'e9', title: 'Formation', start: '2026-12-22', end: '2026-12-23', themeColor: 'highlight' },
+];
+
+const meta: Meta<LcEventCalendarComponent> = {
+  title: 'Calendar/Event calendar',
+  /**
+   * A month of dated events: the application provides the events and how to draw them, the calendar places them,
+   * navigates and reports what was activated.
+   *
+   * **The application must provide** a list of the chosen day (side panel or sheet, from `daySelect`): it is the only access
+   * to events shown as dots and behind "+ n"; and the category in words, in that list or a legend, and in `description`,
+   * because colour and shape say nothing on their own.
+   *
+   * Import: `import { LcEventCalendarComponent, LcCalendarEventDirective } from '@lionelcointot/ui-angular/calendar';`
+   */
+  component: LcEventCalendarComponent,
+  decorators: [moduleMetadata({ imports: [LcEventCalendarComponent, LcCalendarEventDirective, LcButtonComponent] })],
+  args: {
+    events: EVENTS,
+    date: '2026-12-14',
+    ariaLabel: 'Calendrier',
+    loading: false,
+    stale: false,
+    maxPerDay: 3,
+    currentId: null,
+    header: true,
+  },
+  argTypes: {
+    events: { control: 'object' },
+    currentId: { control: 'text' },
+    dateChange: { action: 'dateChange' },
+    daySelect: { action: 'daySelect' },
+    eventSelect: { action: 'eventSelect' },
+    rangeChange: { action: 'rangeChange' },
+  },
+};
+export default meta;
+type Story = StoryObj<LcEventCalendarComponent>;
+
+const calendar = (extra: string) =>
+  `<lc-event-calendar [ariaLabel]="ariaLabel" [events]="events" [date]="date" (dateChange)="date = $event; dateChange($event)" ${extra}></lc-event-calendar>`;
+
+export const Playground: Story = {
+  render: (args) => ({
+    props: { ...args },
+    template: calendar(
+      '[loading]="loading" [stale]="stale" [maxPerDay]="maxPerDay" [currentId]="currentId" [header]="header" (daySelect)="daySelect($event)" (eventSelect)="eventSelect($event)" (rangeChange)="rangeChange($event)"',
+    ),
+  }),
+};
+
+/** A month with a multi-day event and a busy day, a header action and a custom event template. */
+export const Month: Story = {
+  parameters: fixedExample,
+  render: (args) => ({
+    props: { ...args },
+    template: `<lc-event-calendar [ariaLabel]="ariaLabel" [events]="events" [date]="date" (dateChange)="date = $event">
+      <button lcButton type="button" lcCalendarActions>Ajouter</button>
+      <ng-template lcCalendarEvent let-event>{{ event.title }}</ng-template>
+    </lc-event-calendar>`,
+  }),
+};
+
+/** The cells share the height given to the host; the number of rows follows. */
+export const FillsHeight: Story = {
+  parameters: fixedExample,
+  render: (args) => ({
+    props: { ...args },
+    template: `<div data-qa-frame style="height: 48rem">${calendar('style="height: 100%"')}</div>`,
+  }),
+};
+
+/** In a narrow container, events become dots and lines and the whole day is the target. */
+export const Narrow: Story = {
+  parameters: fixedExample,
+  render: (args) => ({
+    props: { ...args },
+    template: `<div style="inline-size: 25rem; max-inline-size: 100%">${calendar('')}</div>`,
+  }),
+};
+
+/** Loading, refreshing (stale) and empty. */
+export const States: Story = {
+  parameters: fixedExample,
+  render: (args) => ({
+    props: { ...args },
+    template: `<div style="display: flex; flex-direction: column; gap: var(--lc-sys-space-section)">
+      <lc-event-calendar ariaLabel="Calendrier en chargement" date="2026-12-14" loading />
+      <lc-event-calendar ariaLabel="Calendrier en rafraîchissement" date="2026-12-14" [events]="events" stale />
+      <lc-event-calendar ariaLabel="Calendrier vide" date="2026-12-14" [events]="[]" />
+    </div>`,
+  }),
+};
+
+/** The grid alone, when the title and the buttons belong to the page. */
+export const WithoutHeader: Story = {
+  parameters: fixedExample,
+  render: (args) => ({ props: { ...args }, template: calendar('[header]="false"') }),
+};

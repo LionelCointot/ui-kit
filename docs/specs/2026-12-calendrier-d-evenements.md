@@ -136,22 +136,23 @@ Une entrée ou une sortie n'existe dans le code qu'à sa livraison.
 
 ### 5.4 Interface
 Direction : la maquette validée.
-- **Mois** : semaines du lundi au dimanche ; jours voisins sans fond et atténués, avec leurs événements, et activables ; samedi et dimanche sur un fond un peu plus soutenu.
+- **Mois** : semaines du lundi au dimanche ; jours voisins atténués, avec leurs événements, et activables.
+- **Cases** : des tuiles arrondies, séparées par un petit écart, sur un fond discret ; samedi et dimanche sur un autre fond discret (jetons `line` et `surface-sunken`, ceux de la maquette) ; jours voisins sans fond, avec un filet. Numéro et nom du jour alignés au début de la case. Une barre passe par-dessus les écarts.
 - **« + n »** : en haut à droite de la case, sur la ligne du numéro.
 - **Repères du jour** : aujourd'hui, rond plein derrière le numéro ; jour choisi, rond pâle ; aujourd'hui choisi garde le rond plein. Jamais de contour de case, sauf l'anneau de focus.
 - **Barres** : une par semaine traversée, coupée net du côté où elle continue. Une seule rangée par semaine. Ordre : plusieurs jours d'abord (début, puis le plus long), puis sans heure, puis par heure, titre, ordre d'entrée. Une barre sans rangée libre est cachée sur toute la semaine et compte dans le « + n » de chacun de ses jours.
 - **Textes longs** : coupés (`lcTruncateGroup`, ADR 0016) ; le titre entier est dans le nom accessible et dans le détail de l'application.
 - **Formes** : bouts et teinte d'une barre suivent `marker` et `appearance`, l'icône s'ajoute devant le titre ; points à 3:1 de contraste.
-- **Calendrier étroit** : décidé par la largeur du composant, en `rem`, pour que le texte agrandi compte aussi. Chaque événement d'un jour est un point (trois, puis « + »), chaque événement de plusieurs jours un trait continu sous les jours qu'il couvre ; la case entière est la cible, 44 px de haut au moins ; les boutons d'événement et « + n » y sont retirés du focus et du lecteur d'écran ; un focus qui s'y trouvait revient au jour.
+- **Calendrier étroit** : décidé par la largeur du composant (40 rem ou moins), pour que le texte agrandi compte aussi. Chaque événement d'un jour est un point (trois, puis « + »), chaque événement de plusieurs jours un trait continu sous les jours qu'il couvre ; la case entière est la cible, 44 px de haut au moins ; les boutons d'événement et « + n » y sont retirés du focus et du lecteur d'écran ; un focus qui s'y trouvait revient au jour.
 - **Cibles sur calendrier large** : barres et « + n » de 24 px au moins. Écart écrit aux 44 px du `DESIGN.md` : à 44 px, une case de trois événements dépasserait 130 px.
-- **Mouvement** : au changement de mois, l'ancien sort d'un côté et le nouveau entre de l'autre, selon le sens, sans bloquer le geste suivant ; choisir un jour du même mois n'anime rien ; rien en mouvement réduit.
+- **Mouvement** : au changement de mois, l'ancien mois sort en entier d'un côté pendant que le nouveau entre de l'autre, selon le sens, sans bloquer le geste suivant ; choisir un jour du même mois n'anime rien ; rien en mouvement réduit.
 - **Chargement** : l'en-tête et la grille restent, un squelette remplace les seuls événements (`lcDataState`) ; le focus n'est jamais perdu. Sans événement, la grille reste, sans message : écart voulu à la règle 1 de l'ADR 0012, le calendrier vide se lit et sert à créer.
 
 **Clavier et lecteur d'écran**
 - `role="grid"` ; chaque case contient un vrai bouton de jour, qui couvre la case sous les événements. Un seul jour, `date`, est dans l'ordre de tabulation. Flèches, Début, Fin, Page préc., Page suiv. (Maj : une année), comme `lc-date-input`, choisissent le jour où elles mènent ; le focus suit, même dans un autre mois. Entrée ou Espace active. Sur un jour, Alt, Ctrl et Cmd restent au navigateur.
 - **Un événement sur plusieurs jours est un bouton dans chaque case qu'il couvre** : le premier de la semaine porte la barre visible, les suivants sont masqués à l'œil, de même nom, restent focalisables, et leur focus se dessine sur la barre. L'ordre de lecture et de tabulation est donc celui du document.
 - Tab passe du jour choisi à ses événements, puis à « + n », puis sort. Les événements des autres jours sont hors tabulation.
-- Nom d'un jour : date complète, nombre total d'événements (aucun nombre pendant le chargement) ; `aria-selected` sur la case, `aria-current="date"` sur le bouton d'aujourd'hui. Nom d'un événement : titre, description, dates ou heures. Nom de « + n » : nombre et date.
+- Nom d'un jour : date complète, nombre total d'événements (aucun nombre pendant le chargement) ; `aria-selected` sur la case, `aria-current="date"` sur le bouton d'aujourd'hui. Nom d'un événement : ce qui est écrit sur la barre sans gabarit (heure de début s'il y en a une, titre), puis description, puis dates et heure de fin ; un nom qui ne commence pas par le texte visible gêne la commande vocale (WCAG 2.5.3). Nom de « + n » : nombre et date.
 - Titre de la période annoncé à chaque changement.
 
 **Règles déjà connues pour la suite** (lues dans la maquette, à détailler avant chaque livraison)
@@ -236,3 +237,8 @@ Tâches de L1, une à la fois :
 | 2026-12-27 | `qa-engineer` | plan de test | critères réécrits | repères du DOM, cas limites, plancher mesuré ; `now` écarté : les tests règlent l'horloge |
 | 2026-12-27 | `cadreur`, `architect`, `ui-ux-designer` | second tour | aligné, solide, conforme pour L1 | précisions ajoutées : jour voisin, jour actif, semaine, hauteur, points hors lecteur d'écran, double appui. Aucun désaccord restant |
 | 2026-12-27 | pilote, maquette validée | avant code | API acceptée | un seul jour au lieu de « regarder n'est pas choisir », rangées selon la hauteur, `header`, `currentId` ; `colorSlot` remplacé par `themeColor`, `appearance` et `icon`, qui disent ce que la maquette montre : aucun type à déplacer depuis `charts` ou `data` ; zoom avant création |
+
+**Écarts constatés à l'implémentation (livraison 1)**
+- Calendrier étroit : seuil à 40 rem de large ; au plus trois traits (les trois premières rangées) et trois points par case, puis « + ».
+- Mouvement : le changement de mois prend la durée `move` et la courbe `stack` du kit, sans jeton propre ; la phrase de la section 5.1 sur les valeurs de `calendar.*` ne vaut plus pour lui.
+- Libellés « Mois précédent », « Mois suivant » et « Aujourd'hui » : ceux du calendrier de saisie, sans clé nouvelle.

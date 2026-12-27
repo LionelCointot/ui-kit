@@ -1,0 +1,45 @@
+import type { LcThemeColor } from '@lionelcointot/ui-angular';
+
+/** Heure murale, sans fuseau : « AAAA-MM-JJ » (journée entière) ou « AAAA-MM-JJTHH:mm ». Toute autre forme est refusée. */
+export type LcCalendarMoment = string;
+
+export interface LcCalendarEvent<T = unknown> {
+  readonly id: string;
+  /** Texte par défaut et début du nom lu par le lecteur d'écran. */
+  readonly title: string;
+  /** Sans heure : journée entière. */
+  readonly start: LcCalendarMoment;
+  /** Même forme que `start`. Journée entière : dernier jour compris. Avec heure : fin non comprise ; égale au début : un instant. */
+  readonly end?: LcCalendarMoment;
+  /** Lu après le titre : tout ce que le gabarit ou la couleur montre en plus. */
+  readonly description?: string;
+  /** Couleur de rôle ; `primary` par défaut. */
+  readonly themeColor?: LcThemeColor;
+  /** `soft` (défaut) : teinte pâle, point creux ; `solid` : teinte pleine, point plein. */
+  readonly appearance?: 'soft' | 'solid';
+  /** `circle` (défaut) : bouts ronds et point rond ; `square` : coins droits et point carré. */
+  readonly marker?: 'circle' | 'square';
+  /** Icône du kit devant le titre, et à la place du point. */
+  readonly icon?: string;
+  /** Objet de l'application, rendu tel quel. */
+  readonly data?: T;
+}
+
+/** Premier et dernier jour, compris. */
+export interface LcCalendarRange {
+  readonly from: string;
+  readonly to: string;
+}
+
+export interface LcCalendarDaySelect<T = unknown> {
+  readonly date: string;
+  /** Tous les événements du jour, dans l'ordre affiché. */
+  readonly events: readonly LcCalendarEvent<T>[];
+  /** Élément à l'écran, pour y ancrer un panneau. */
+  readonly origin: HTMLElement;
+}
+
+export interface LcCalendarEventSelect<T = unknown> {
+  readonly event: LcCalendarEvent<T>;
+  readonly origin: HTMLElement;
+}

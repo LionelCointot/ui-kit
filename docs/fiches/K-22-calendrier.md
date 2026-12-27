@@ -1,0 +1,46 @@
+# K-22 · Calendrier d'événements (`lc-event-calendar`)        Classe : D    Statut : en vigueur pour le mois ; semaine, jour, zoom, création et déplacement manquent au code
+
+**Rôle** : montrer des événements datés dans un mois, et dire quel jour ou quel événement on a touché. Ce n'est pas le calendrier de saisie d'une date (`lc-date-input`).
+
+**Composant du kit** : `lc-event-calendar` et `ng-template[lcCalendarEvent]` (`packages/angular/calendar/src/event-calendar/`), point d'entrée `calendar`.
+
+**Une seule façon**
+- Cases en tuiles arrondies, séparées par un petit écart : fond discret, samedi et dimanche sur un autre fond discret (jetons `line` et `surface-sunken`), jours voisins sans fond avec un filet.
+- Points, icônes et traits : points à 3:1 de contraste au moins sur les trois fonds de case.
+- Aujourd'hui : rond plein derrière le numéro ; jour choisi : rond pâle. Aucun contour de case, sauf l'anneau de focus.
+- Un événement sur plusieurs jours : une barre par semaine, qui passe par-dessus les écarts, coupée net du côté où elle continue.
+- Ce qui ne tient pas : « + n », sur la ligne du numéro.
+- Calendrier étroit (40 rem ou moins) : points et traits, la case entière est la cible.
+- Changement de mois : l'ancien sort en entier d'un côté, le nouveau entre de l'autre ; rien en mouvement réduit.
+
+**Ce que l'application doit fournir**
+- La liste du jour choisi (volet ou feuille), seul accès aux événements en points et derrière « + n ».
+- La catégorie en mots, dans cette liste ou une légende, et dans `description` : la couleur et la forme ne disent rien seules.
+
+**Selon l'endroit**
+
+| Endroit | Représentation |
+|---|---|
+| Tête de page, grand écran | titre du mois, précédent, « Aujourd'hui », suivant, puis les actions (`[lcCalendarActions]`) ; `[header]="false"` quand la page porte déjà son titre |
+| Tête de page, téléphone | la même, sur deux lignes |
+| Ligne de tableau | sans objet |
+| Carte de liste, téléphone | sans objet |
+| Dialogue, feuille | la feuille montre la liste du jour ; un calendrier dans un dialogue : (proposé, à confirmer) |
+| Formulaire | jamais : une date se saisit avec `lc-date-input` |
+
+**États** : chargement, un squelette remplace les seuls événements ; vide, la grille reste, sans message ; `stale`, les événements restent.
+
+**Interdit** : un gabarit d'événement qui contient un élément interactif ; une information portée par la seule couleur.
+
+**Source** : spec `docs/specs/2026-12-calendrier-d-evenements.md`, maquette validée par l'utilisateur le 2026-12-27.
+
+**Image cible** : la maquette validée (hors de ce dépôt).
+
+**Textes** : nom d'un événement = ce que la barre écrit (heure, titre), puis description, dates et heure de fin.
+
+
+## Règles portées
+
+Aucune règle du `DESIGN.md` ni choix numéroté n'est portée par cette fiche seule.
+
+**Changer cette fiche : seulement par un choix de l'utilisateur sur rendus A et B (D734).**

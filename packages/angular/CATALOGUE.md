@@ -30,6 +30,13 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lcNumber` | LcNumberPipe | pipe | – | – |
 | `lcPercent` | LcPercentPipe | pipe | – | – |
 
+## `@lionelcointot/ui-angular/calendar`
+
+| Sélecteur | Classe | Genre | Entrées | Sorties |
+|---|---|---|---|---|
+| `lc-event-calendar` | LcEventCalendarComponent | composant | events, date (model), ariaLabel (requis), loading, stale, maxPerDay, currentId, header | daySelect, eventSelect, rangeChange |
+| `ng-template[lcCalendarEvent]` | LcCalendarEventDirective | directive | – | – |
+
 ## `@lionelcointot/ui-angular/charts`
 
 | Sélecteur | Classe | Genre | Entrées | Sorties |

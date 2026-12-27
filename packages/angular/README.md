@@ -54,9 +54,26 @@ bootstrapApplication(AppComponent, {
 | `…/navigation` | `lc-tabs` + `lc-tab` (`lcTabContent`), `lc-nav-list`, `lc-nav-group`, `a[lcNavItem]`, `lc-menu`, `[lcMenuTriggerFor]`, `button[lcMenuItem]`, `button[lcPopover]` (panneau ancré) |
 | `…/data` | `lc-table` (+ `lcCell`, `ng-template[lcTableFooter]`), `lc-tree-table`, `lc-description-list`, `lc-kpi-card`, `ol[lcActivityFeed]` + `li[lcActivityItem]` |
 | `…/charts` | `lc-line-chart`, `lc-area-chart`, `lc-bar-chart`, `lc-segmented-bar`, `lc-sparkline`, `lc-chart`, `provideLcCharts`, `LcChartThemeService` (ECharts 6, dépendance pair optionnelle `echarts`) |
+| `…/calendar` | `lc-event-calendar` (événements datés au mois) + `ng-template[lcCalendarEvent]` ; n'importe que le principal ([usage](#calendrier-dévénements)) |
 | `…/theme-builder` | `lc-theme-builder`, `lc-theme-editor`, `lc-theme-contrast-report`, `lc-theme-preview` (éditeur de thème en direct, export `.tokens.json` / `.css` ; à charger à la demande ; requiert `echarts`) |
 
 L'API détaillée est dans `docs/specs/2026-11-catalogue-composants.md` et `docs/specs/2026-11-graphiques.md`.
+
+## Calendrier d'événements
+
+```html
+<lc-event-calendar ariaLabel="Calendrier" [events]="events()" [(date)]="day"
+  (rangeChange)="load($event)" (daySelect)="showDay($event)" (eventSelect)="open($event)">
+  <button lcButton type="button" lcCalendarActions>Ajouter</button>
+  <ng-template lcCalendarEvent let-event>{{ event.title }}</ng-template>
+</lc-event-calendar>
+```
+
+Dates en « AAAA-MM-JJ » (journée entière) ou « AAAA-MM-JJTHH:mm », sans fuseau. Les cases se partagent la hauteur de l'hôte ; le gabarit ne contient rien d'interactif.
+
+**Ce que l'application doit fournir**
+- La liste du jour choisi (volet ou feuille), à partir de `daySelect` : seul accès aux événements en points (calendrier étroit) et derrière « + n ».
+- La catégorie en mots, dans cette liste ou une légende, et dans `description` : la couleur et la forme ne disent rien seules.
 
 ## Formulaires (Signal Forms)
 

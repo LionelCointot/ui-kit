@@ -15,8 +15,8 @@ import {
   untracked,
 } from '@angular/core';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { LC_LABELS, LC_LOCALE, LcButtonComponent, LcFormatService, LcIconComponent, isoToLocalDate, lcUniqueId, localDateToIso } from '@lionelcointot/ui-angular';
-import { addDays, addMonths, addYears, clampIso, firstOfMonth, lastOfMonth, monthGrid, yearPage } from './date-math';
+import { LC_LABELS, LC_LOCALE, LcButtonComponent, LcFormatService, LcIconComponent, isoToLocalDate, lcAddDays, lcAddMonths, lcUniqueId, localDateToIso } from '@lionelcointot/ui-angular';
+import { addYears, clampIso, firstOfMonth, lastOfMonth, monthGrid, yearPage } from './date-math';
 import type { LcDateInterval, LcDateIntervalPreset } from './date-interval';
 import { describeInterval } from './date-describe';
 import { describePresets } from './date-presets';
@@ -241,7 +241,7 @@ export class LcCalendarPanelComponent {
     computation: (start, previous) => {
       const first = firstOfMonth(start);
       const held = previous?.value;
-      const visible = untracked(() => this.mode() === 'range' && held && first >= held && first <= addMonths(held, this.months() - 1));
+      const visible = untracked(() => this.mode() === 'range' && held && first >= held && first <= lcAddMonths(held, this.months() - 1));
       return visible ? held! : first;
     },
   });
@@ -270,7 +270,7 @@ export class LcCalendarPanelComponent {
   private readonly formats = inject(LcFormatService);
   private readonly longDate = (iso: string) => this.formats.date(iso, 'long');
   protected readonly weekdays = Array.from({ length: 7 }, (_, index) => {
-    const date = isoToLocalDate(addDays(MONDAY, index))!;
+    const date = isoToLocalDate(lcAddDays(MONDAY, index))!;
     return {
       narrow: new Intl.DateTimeFormat(this.locale, { weekday: 'narrow' }).format(date),
       long: new Intl.DateTimeFormat(this.locale, { weekday: 'long' }).format(date),
@@ -308,7 +308,7 @@ export class LcCalendarPanelComponent {
     const id = (index: number) => `${this.uid}-${index}`;
     if (level === 'day') {
       return Array.from({ length: this.months() }, (_, index) => {
-        const first = addMonths(this.shown(), index);
+        const first = lcAddMonths(this.shown(), index);
         const rows = monthGrid(first).map((week) => week.map((iso) => (iso ? this.cell(iso, 'day') : null)));
         const title = this.titleFormat.format(new Date(first));
         return { id: id(index), key: `day-${first}`, title, up: true, titleName: this.labels.dateChooseMonthOf(title), head: true, rows };
@@ -341,7 +341,7 @@ export class LcCalendarPanelComponent {
     const min = this.min();
     const level = this.level();
     if (level === 'day') {
-      return this.shown() <= `${FIRST_YEAR}-01-01` || (!!min && lastOfMonth(addMonths(this.shown(), -1)) < min);
+      return this.shown() <= `${FIRST_YEAR}-01-01` || (!!min && lastOfMonth(lcAddMonths(this.shown(), -1)) < min);
     }
     const year = level === 'month' ? yearOf(this.active()) : this.pageBase() - 7;
     return year <= FIRST_YEAR || (!!min && `${pad(level === 'month' ? year - 1 : this.pageBase() - 8)}-12-31` < min);
@@ -350,7 +350,7 @@ export class LcCalendarPanelComponent {
     const max = this.max();
     const level = this.level();
     if (level === 'day') {
-      return addMonths(this.shown(), this.months() - 1) >= `${LAST_YEAR}-12-01` || (!!max && firstOfMonth(addMonths(this.shown(), this.months())) > max);
+      return lcAddMonths(this.shown(), this.months() - 1) >= `${LAST_YEAR}-12-01` || (!!max && firstOfMonth(lcAddMonths(this.shown(), this.months())) > max);
     }
     const year = level === 'month' ? yearOf(this.active()) : this.pageBase() + 4;
     return year >= LAST_YEAR || (!!max && `${pad(level === 'month' ? year + 1 : this.pageBase() + 5)}-01-01` > max);
@@ -367,7 +367,7 @@ export class LcCalendarPanelComponent {
         const index = (yearOf(active) - yearOf(shown)) * 12 + monthOf(active) - monthOf(shown);
         const inside = Math.min(months - 1, Math.max(0, index));
         if (inside === index) return;
-        this.active.set(addMonths(active, inside - index));
+        this.active.set(lcAddMonths(active, inside - index));
         this.refocusIfLost();
       });
     });
@@ -398,7 +398,7 @@ export class LcCalendarPanelComponent {
 
   private inShownMonths(iso: string): boolean {
     const first = firstOfMonth(iso);
-    return first >= this.shown() && first <= addMonths(this.shown(), this.months() - 1);
+    return first >= this.shown() && first <= lcAddMonths(this.shown(), this.months() - 1);
   }
 
   protected choose(iso: string): void {
@@ -470,7 +470,7 @@ export class LcCalendarPanelComponent {
     const active = this.active();
     this.active.set(
       level === 'month'
-        ? addMonths(active, (yearOf(iso) - yearOf(active)) * 12 + monthOf(iso) - monthOf(active))
+        ? lcAddMonths(active, (yearOf(iso) - yearOf(active)) * 12 + monthOf(iso) - monthOf(active))
         : addYears(active, yearOf(iso) - yearOf(active)),
     );
     if (level === 'month') this.shown.set(firstOfMonth(this.active()));
@@ -481,7 +481,7 @@ export class LcCalendarPanelComponent {
   /** Titre-bouton : jours vers mois, mois vers années ; `index` est le mois dont on a cliqué le titre (deux mois). */
   protected levelUp(index: number): void {
     if (this.level() === 'day') {
-      const month = addMonths(this.shown(), index);
+      const month = lcAddMonths(this.shown(), index);
       if (yearOf(this.active()) !== yearOf(month)) this.active.set(month);
       this.level.set('month');
     } else {
@@ -495,8 +495,8 @@ export class LcCalendarPanelComponent {
   protected shift(direction: 1 | -1): void {
     const level = this.level();
     if (level === 'day') {
-      this.active.set(addMonths(this.active(), direction));
-      this.shown.set(addMonths(this.shown(), direction));
+      this.active.set(lcAddMonths(this.active(), direction));
+      this.shown.set(lcAddMonths(this.shown(), direction));
       return this.refocusIfLost();
     }
     const years = level === 'month' ? direction : 12 * direction;
@@ -530,7 +530,7 @@ export class LcCalendarPanelComponent {
   private target(event: KeyboardEvent): string | null {
     const day = this.active();
     const level = this.level();
-    const add = level === 'day' ? addDays : level === 'month' ? addMonths : addYears;
+    const add = level === 'day' ? lcAddDays : level === 'month' ? lcAddMonths : addYears;
     const row = level === 'day' ? 7 : 4;
     const weekIndex = (isoToLocalDate(day)!.getDay() + 6) % 7;
     const sign = event.key === 'PageUp' ? -1 : 1;
@@ -539,12 +539,12 @@ export class LcCalendarPanelComponent {
       case 'ArrowRight': return add(day, 1);
       case 'ArrowUp': return add(day, -row);
       case 'ArrowDown': return add(day, row);
-      case 'Home': return level === 'day' ? addDays(day, -weekIndex) : null;
-      case 'End': return level === 'day' ? addDays(day, 6 - weekIndex) : null;
+      case 'Home': return level === 'day' ? lcAddDays(day, -weekIndex) : null;
+      case 'End': return level === 'day' ? lcAddDays(day, 6 - weekIndex) : null;
       // Un pas du niveau : un mois (jours), une année (mois), douze ans (années) ; Maj + Page : une année, niveau des jours seulement.
       case 'PageUp':
       case 'PageDown':
-        return level === 'year' ? addYears(day, 12 * sign) : addMonths(day, sign * (level === 'month' || event.shiftKey ? 12 : 1));
+        return level === 'year' ? addYears(day, 12 * sign) : lcAddMonths(day, sign * (level === 'month' || event.shiftKey ? 12 : 1));
       default: return null;
     }
   }
@@ -561,7 +561,7 @@ export class LcCalendarPanelComponent {
     } else if (level === 'day') {
       const first = firstOfMonth(iso);
       if (first < this.shown()) this.shown.set(first);
-      else if (first > addMonths(this.shown(), this.months() - 1)) this.shown.set(addMonths(first, 1 - this.months()));
+      else if (first > lcAddMonths(this.shown(), this.months() - 1)) this.shown.set(lcAddMonths(first, 1 - this.months()));
     }
   }
 
