@@ -227,6 +227,7 @@
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
   border-radius: var(--lc-sys-radius-md);
   background: var(--lc-sys-color-surface-raised);
+  box-shadow: var(--lc-message-composer-thumb-shadow, var(--lc-sys-relief-control-raised, none));
   font-size: var(--lc-sys-font-size-sm);
   opacity: 1;
   transform: none;
@@ -329,7 +330,7 @@
   z-index: -1;
   border-radius: 50%;
   background: var(--lc-sys-color-surface-raised);
-  box-shadow: 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-border);
+  box-shadow: 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-border), var(--lc-message-composer-remove-shadow, var(--lc-sys-relief-control-raised, 0 0 transparent));
 }
 
 .lc-message-composer__failed {

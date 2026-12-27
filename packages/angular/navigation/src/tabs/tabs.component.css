@@ -98,6 +98,15 @@
   transition: none;
 }
 
+/* Relief d'un thème : onglet choisi en creux, trait sorti. */
+.lc-tabs__tab[aria-selected='true'] {
+  box-shadow: var(--lc-tabs-tab-selected-shadow, var(--lc-sys-relief-control-pressed, none));
+}
+
+.lc-tabs__indicator {
+  box-shadow: var(--lc-tabs-indicator-shadow, var(--lc-sys-relief-control-raised, none));
+}
+
 .lc-tabs__tab:disabled {
   opacity: var(--lc-sys-state-disabled-opacity);
   cursor: not-allowed;

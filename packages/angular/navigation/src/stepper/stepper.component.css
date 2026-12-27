@@ -229,6 +229,7 @@ button.lc-stepper__step:focus-visible {
   min-inline-size: 0;
   block-size: var(--lc-sys-border-width-thick);
   background: inherit;
+  box-shadow: var(--lc-stepper-track-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 .lc-stepper__segment--turn {
@@ -241,6 +242,7 @@ button.lc-stepper__step:focus-visible {
   inline-size: 100%;
   block-size: 100%;
   background: var(--lc-stepper-current-background, var(--lc-sys-color-primary));
+  box-shadow: var(--lc-stepper-fill-shadow, var(--lc-sys-relief-control-raised, none));
   scale: 0 1;
   transform-origin: left center;
 }
@@ -413,6 +415,7 @@ button.lc-stepper__step:focus-visible {
   block-size: var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-stepper-track, var(--lc-sys-color-border));
+  box-shadow: var(--lc-stepper-bar-shadow, var(--lc-sys-relief-control-pressed, none));
   overflow: hidden;
 }
 
@@ -430,6 +433,10 @@ button.lc-stepper__step:focus-visible {
   font: inherit;
   font-weight: var(--lc-sys-font-weight-semibold);
   cursor: pointer;
+}
+
+.lc-stepper__toggle:active {
+  box-shadow: var(--lc-stepper-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 .lc-stepper__toggle:focus-visible {
@@ -473,10 +480,12 @@ button.lc-stepper__step:focus-visible {
   inset-inline-start: calc(var(--_marker-size) / 2 - var(--lc-sys-border-width-thick) / 2);
   inline-size: var(--lc-sys-border-width-thick);
   background: var(--lc-stepper-track, var(--lc-sys-color-border));
+  box-shadow: var(--lc-stepper-track-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 :host(.lc-stepper--rail) .lc-stepper__item--done::before {
   background: var(--lc-stepper-done-background, var(--lc-sys-color-primary));
+  box-shadow: var(--lc-stepper-fill-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
 :host(.lc-stepper--rail) .lc-stepper__item:last-child::before {

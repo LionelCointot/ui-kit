@@ -38,6 +38,10 @@
   }
 }
 
+.lc-nav-group__toggle:active {
+  box-shadow: var(--lc-nav-group-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+}
+
 .lc-nav-group__toggle:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: var(--lc-sys-focus-ring-offset);

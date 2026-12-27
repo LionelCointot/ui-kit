@@ -80,6 +80,11 @@
   }
 }
 
+.lc-nav-list__back:active,
+.lc-nav-sub-item__enter:active {
+  box-shadow: var(--lc-nav-list-back-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+}
+
 .lc-nav-list__back:focus-visible,
 .lc-nav-sub-item__enter:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);

@@ -332,6 +332,192 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `shell` | `header-field-border` | color | mélange de shell.header-background et de shell.header-color | Contour des champs de l'en-tête ; transparent, le creux suffit. Il revient sous contraste élevé, couleurs forcées et impression. |
 | `shell` | `page-bar-background` | color | shell.header-background | Fond de la barre de page sur ordinateur (transparence admise). |
 | `shell` | `page-bar-color` | color | shell.header-color | Texte opaque de la barre de page sur ordinateur. |
+| `badge` | `face` | gradient | aucune | Face bombée de toutes les pastilles. |
+| `nav-item` | `badge-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre du compteur d'une rubrique du menu. |
+| `nav-item` | `badge-face` | gradient | aucune | Face du compteur d'une rubrique du menu. |
+| `list-editor` | `badge-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille d'une ligne de liste à éditer. |
+| `file-slot` | `status-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille d'état d'un fichier attendu. |
+| `file-slot` | `row-shadow` | shadow | sys.relief.control-raised | Relief de la ligne d'un fichier attendu. |
+| `kpi-card` | `delta-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la variation d'une carte de chiffres clés. |
+| `kpi-card` | `delta-face` | gradient | aucune | Face de cette variation. |
+| `avatar` | `shadow` | shadow | sys.relief.control-raised | Relief de l'avatar. |
+| `avatar` | `face` | gradient | aucune | Face bombée de l'avatar (sans photo). |
+| `thumbnail` | `preview-shadow` | shadow | sys.relief.control-raised | Relief de la vignette. |
+| `thumbnail` | `preview-pressed-shadow` | shadow | sys.relief.control-pressed | Vignette cliquable appuyée. |
+| `message-thread` | `bubble-shadow-mine` | shadow | sys.relief.control-raised | Relief de ses propres bulles. |
+| `message-thread` | `bubble-shadow-other` | shadow | sys.relief.control-raised | Relief des bulles des autres. |
+| `message-thread` | `bubble-face-mine` | gradient | aucune | Face de ses propres bulles. |
+| `message-thread` | `bubble-face-other` | gradient | aucune | Face des bulles des autres. |
+| `message-thread` | `day-shadow` | shadow | sys.relief.control-raised | Relief du séparateur de jour. |
+| `message-thread` | `thumb-shadow` | shadow | sys.relief.control-raised | Relief d'une pièce jointe du fil. |
+| `message-thread` | `thumb-pressed-shadow` | shadow | sys.relief.control-pressed | Pièce jointe appuyée. |
+| `message-composer` | `thumb-shadow` | shadow | sys.relief.control-raised | Relief d'une pièce jointe en préparation. |
+| `message-composer` | `remove-shadow` | shadow | sys.relief.control-raised | Relief de la croix de retrait, sous son anneau. |
+| `stepper` | `bar-shadow` | shadow | sys.relief.control-pressed | Creux de la barre de progression des étapes. |
+| `stepper` | `track-shadow` | shadow | sys.relief.control-pressed | Creux de la piste qui relie les pastilles. |
+| `stepper` | `fill-shadow` | shadow | sys.relief.control-raised | Relief de la partie parcourue. |
+| `stepper` | `toggle-pressed-shadow` | shadow | sys.relief.control-pressed | Bouton de la liste des étapes appuyé. |
+| `timeline-bar` | `track-shadow` | shadow | sys.relief.control-pressed | Creux de la piste. |
+| `timeline-bar` | `segment-shadow` | shadow | sys.relief.control-raised | Relief d'un segment. |
+| `tabs` | `tab-selected-shadow` | shadow | sys.relief.control-pressed | Creux de l'onglet choisi. |
+| `tabs` | `indicator-shadow` | shadow | sys.relief.control-raised | Relief du trait de l'onglet choisi. |
+| `alert` | `shadow` | shadow | sys.relief.control-raised | Relief d'une alerte. |
+| `alert` | `face` | gradient | aucune | Face d'une alerte. |
+| `alert` | `close-pressed-shadow` | shadow | sys.relief.control-pressed | Croix d'une alerte appuyée. |
+| `file-upload` | `zone-shadow` | shadow | sys.relief.pressed | Creux de la zone de dépôt (768 px et plus). |
+| `file-upload` | `row-shadow` | shadow | sys.relief.control-raised | Relief de la ligne d'un fichier envoyé. |
+| `activity-item` | `dot-shadow` | shadow | sys.relief.control-raised | Relief du point d'activité. |
+| `activity-item` | `dot-face` | gradient | aucune | Face de ce point. |
+| `event-calendar` | `event-shadow` | shadow | sys.relief.control-raised | Relief d'un événement. |
+| `event-calendar` | `more-shadow` | shadow | sys.relief.control-raised | Relief de « +n ». |
+| `event-calendar` | `selected-shadow` | shadow | sys.relief.control-pressed | Creux du numéro du jour choisi. |
+| `event-calendar` | `today-shadow` | shadow | sys.relief.control-raised | Relief du numéro du jour même. |
+| `event-calendar` | `today-column-shadow` | shadow | sys.relief.control-pressed | Creux de la colonne d'aujourd'hui (grille d'heures). |
+| `chart` | `swatch-shadow` | shadow | sys.relief.control-raised | Relief des pastilles de légende. |
+| `chart` | `legend-pressed-shadow` | shadow | sys.relief.control-pressed | Entrée de légende appuyée. |
+| `chart` | `data-toggle-pressed-shadow` | shadow | sys.relief.control-pressed | Bouton des données appuyé. |
+| `theme-toggle` | `item-shadow` | shadow | aucune | Ombre de la bascule de thème au repos. |
+| `theme-toggle` | `item-pressed-shadow` | shadow | sys.relief.control-pressed | Bascule de thème appuyée. |
+| `nav-list` | `back-pressed-shadow` | shadow | sys.relief.control-pressed | Retour et entrée de sous-menu appuyés. |
+| `nav-arrow` | `pressed-shadow` | shadow | sys.relief.control-pressed | Chevron d'une rubrique appuyé. |
+| `nav-group` | `toggle-pressed-shadow` | shadow | sys.relief.control-pressed | Titre d'un groupe du menu appuyé. |
+| `card-header` | `toggle-pressed-shadow` | shadow | sys.relief.control-pressed | Bouton de repli d'une carte appuyé. |
+| `disclosure` | `summary-pressed-shadow` | shadow | sys.relief.control-pressed | Résumé d'un volet appuyé. |
+| `badge` | `flat-neutral-background` | color | couleur du rôle | Fond de la pastille `flat-neutral`. |
+| `badge` | `flat-neutral-color` | color | couleur du rôle | Texte de la pastille `flat-neutral`. |
+| `badge` | `flat-neutral-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `flat-neutral`. |
+| `badge` | `flat-neutral-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `flat-neutral`. |
+| `badge` | `flat-neutral-face` | gradient | badge.face | Face de la pastille `flat-neutral`. |
+| `badge` | `flat-primary-background` | color | couleur du rôle | Fond de la pastille `flat-primary`. |
+| `badge` | `flat-primary-color` | color | couleur du rôle | Texte de la pastille `flat-primary`. |
+| `badge` | `flat-primary-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `flat-primary`. |
+| `badge` | `flat-primary-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `flat-primary`. |
+| `badge` | `flat-primary-face` | gradient | badge.face | Face de la pastille `flat-primary`. |
+| `badge` | `flat-secondary-background` | color | couleur du rôle | Fond de la pastille `flat-secondary`. |
+| `badge` | `flat-secondary-color` | color | couleur du rôle | Texte de la pastille `flat-secondary`. |
+| `badge` | `flat-secondary-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `flat-secondary`. |
+| `badge` | `flat-secondary-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `flat-secondary`. |
+| `badge` | `flat-secondary-face` | gradient | badge.face | Face de la pastille `flat-secondary`. |
+| `badge` | `flat-success-background` | color | couleur du rôle | Fond de la pastille `flat-success`. |
+| `badge` | `flat-success-color` | color | couleur du rôle | Texte de la pastille `flat-success`. |
+| `badge` | `flat-success-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `flat-success`. |
+| `badge` | `flat-success-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `flat-success`. |
+| `badge` | `flat-success-face` | gradient | badge.face | Face de la pastille `flat-success`. |
+| `badge` | `flat-warning-background` | color | couleur du rôle | Fond de la pastille `flat-warning`. |
+| `badge` | `flat-warning-color` | color | couleur du rôle | Texte de la pastille `flat-warning`. |
+| `badge` | `flat-warning-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `flat-warning`. |
+| `badge` | `flat-warning-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `flat-warning`. |
+| `badge` | `flat-warning-face` | gradient | badge.face | Face de la pastille `flat-warning`. |
+| `badge` | `flat-error-background` | color | couleur du rôle | Fond de la pastille `flat-error`. |
+| `badge` | `flat-error-color` | color | couleur du rôle | Texte de la pastille `flat-error`. |
+| `badge` | `flat-error-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `flat-error`. |
+| `badge` | `flat-error-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `flat-error`. |
+| `badge` | `flat-error-face` | gradient | badge.face | Face de la pastille `flat-error`. |
+| `badge` | `flat-highlight-background` | color | couleur du rôle | Fond de la pastille `flat-highlight`. |
+| `badge` | `flat-highlight-color` | color | couleur du rôle | Texte de la pastille `flat-highlight`. |
+| `badge` | `flat-highlight-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `flat-highlight`. |
+| `badge` | `flat-highlight-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `flat-highlight`. |
+| `badge` | `flat-highlight-face` | gradient | badge.face | Face de la pastille `flat-highlight`. |
+| `badge` | `solid-neutral-background` | color | couleur du rôle | Fond de la pastille `solid-neutral`. |
+| `badge` | `solid-neutral-color` | color | couleur du rôle | Texte de la pastille `solid-neutral`. |
+| `badge` | `solid-neutral-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `solid-neutral`. |
+| `badge` | `solid-neutral-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `solid-neutral`. |
+| `badge` | `solid-neutral-face` | gradient | badge.face | Face de la pastille `solid-neutral`. |
+| `badge` | `solid-primary-background` | color | couleur du rôle | Fond de la pastille `solid-primary`. |
+| `badge` | `solid-primary-color` | color | couleur du rôle | Texte de la pastille `solid-primary`. |
+| `badge` | `solid-primary-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `solid-primary`. |
+| `badge` | `solid-primary-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `solid-primary`. |
+| `badge` | `solid-primary-face` | gradient | badge.face | Face de la pastille `solid-primary`. |
+| `badge` | `solid-secondary-background` | color | couleur du rôle | Fond de la pastille `solid-secondary`. |
+| `badge` | `solid-secondary-color` | color | couleur du rôle | Texte de la pastille `solid-secondary`. |
+| `badge` | `solid-secondary-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `solid-secondary`. |
+| `badge` | `solid-secondary-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `solid-secondary`. |
+| `badge` | `solid-secondary-face` | gradient | badge.face | Face de la pastille `solid-secondary`. |
+| `badge` | `solid-success-background` | color | couleur du rôle | Fond de la pastille `solid-success`. |
+| `badge` | `solid-success-color` | color | couleur du rôle | Texte de la pastille `solid-success`. |
+| `badge` | `solid-success-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `solid-success`. |
+| `badge` | `solid-success-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `solid-success`. |
+| `badge` | `solid-success-face` | gradient | badge.face | Face de la pastille `solid-success`. |
+| `badge` | `solid-warning-background` | color | couleur du rôle | Fond de la pastille `solid-warning`. |
+| `badge` | `solid-warning-color` | color | couleur du rôle | Texte de la pastille `solid-warning`. |
+| `badge` | `solid-warning-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `solid-warning`. |
+| `badge` | `solid-warning-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `solid-warning`. |
+| `badge` | `solid-warning-face` | gradient | badge.face | Face de la pastille `solid-warning`. |
+| `badge` | `solid-error-background` | color | couleur du rôle | Fond de la pastille `solid-error`. |
+| `badge` | `solid-error-color` | color | couleur du rôle | Texte de la pastille `solid-error`. |
+| `badge` | `solid-error-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `solid-error`. |
+| `badge` | `solid-error-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `solid-error`. |
+| `badge` | `solid-error-face` | gradient | badge.face | Face de la pastille `solid-error`. |
+| `badge` | `solid-highlight-background` | color | couleur du rôle | Fond de la pastille `solid-highlight`. |
+| `badge` | `solid-highlight-color` | color | couleur du rôle | Texte de la pastille `solid-highlight`. |
+| `badge` | `solid-highlight-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `solid-highlight`. |
+| `badge` | `solid-highlight-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `solid-highlight`. |
+| `badge` | `solid-highlight-face` | gradient | badge.face | Face de la pastille `solid-highlight`. |
+| `badge` | `outline-neutral-background` | color | couleur du rôle | Fond de la pastille `outline-neutral`. |
+| `badge` | `outline-neutral-color` | color | couleur du rôle | Texte de la pastille `outline-neutral`. |
+| `badge` | `outline-neutral-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `outline-neutral`. |
+| `badge` | `outline-neutral-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `outline-neutral`. |
+| `badge` | `outline-neutral-face` | gradient | badge.face | Face de la pastille `outline-neutral`. |
+| `badge` | `outline-primary-background` | color | couleur du rôle | Fond de la pastille `outline-primary`. |
+| `badge` | `outline-primary-color` | color | couleur du rôle | Texte de la pastille `outline-primary`. |
+| `badge` | `outline-primary-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `outline-primary`. |
+| `badge` | `outline-primary-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `outline-primary`. |
+| `badge` | `outline-primary-face` | gradient | badge.face | Face de la pastille `outline-primary`. |
+| `badge` | `outline-secondary-background` | color | couleur du rôle | Fond de la pastille `outline-secondary`. |
+| `badge` | `outline-secondary-color` | color | couleur du rôle | Texte de la pastille `outline-secondary`. |
+| `badge` | `outline-secondary-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `outline-secondary`. |
+| `badge` | `outline-secondary-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `outline-secondary`. |
+| `badge` | `outline-secondary-face` | gradient | badge.face | Face de la pastille `outline-secondary`. |
+| `badge` | `outline-success-background` | color | couleur du rôle | Fond de la pastille `outline-success`. |
+| `badge` | `outline-success-color` | color | couleur du rôle | Texte de la pastille `outline-success`. |
+| `badge` | `outline-success-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `outline-success`. |
+| `badge` | `outline-success-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `outline-success`. |
+| `badge` | `outline-success-face` | gradient | badge.face | Face de la pastille `outline-success`. |
+| `badge` | `outline-warning-background` | color | couleur du rôle | Fond de la pastille `outline-warning`. |
+| `badge` | `outline-warning-color` | color | couleur du rôle | Texte de la pastille `outline-warning`. |
+| `badge` | `outline-warning-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `outline-warning`. |
+| `badge` | `outline-warning-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `outline-warning`. |
+| `badge` | `outline-warning-face` | gradient | badge.face | Face de la pastille `outline-warning`. |
+| `badge` | `outline-error-background` | color | couleur du rôle | Fond de la pastille `outline-error`. |
+| `badge` | `outline-error-color` | color | couleur du rôle | Texte de la pastille `outline-error`. |
+| `badge` | `outline-error-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `outline-error`. |
+| `badge` | `outline-error-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `outline-error`. |
+| `badge` | `outline-error-face` | gradient | badge.face | Face de la pastille `outline-error`. |
+| `badge` | `outline-highlight-background` | color | couleur du rôle | Fond de la pastille `outline-highlight`. |
+| `badge` | `outline-highlight-color` | color | couleur du rôle | Texte de la pastille `outline-highlight`. |
+| `badge` | `outline-highlight-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `outline-highlight`. |
+| `badge` | `outline-highlight-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `outline-highlight`. |
+| `badge` | `outline-highlight-face` | gradient | badge.face | Face de la pastille `outline-highlight`. |
+| `badge` | `status-neutral-bg` | color | couleur du rôle | Fond de la pastille `status-neutral`. |
+| `badge` | `status-neutral-fg` | color | couleur du rôle | Texte de la pastille `status-neutral`. |
+| `badge` | `status-neutral-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `status-neutral`. |
+| `badge` | `status-neutral-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `status-neutral`. |
+| `badge` | `status-neutral-face` | gradient | badge.face | Face de la pastille `status-neutral`. |
+| `badge` | `status-success-bg` | color | couleur du rôle | Fond de la pastille `status-success`. |
+| `badge` | `status-success-fg` | color | couleur du rôle | Texte de la pastille `status-success`. |
+| `badge` | `status-success-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `status-success`. |
+| `badge` | `status-success-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `status-success`. |
+| `badge` | `status-success-face` | gradient | badge.face | Face de la pastille `status-success`. |
+| `badge` | `status-error-bg` | color | couleur du rôle | Fond de la pastille `status-error`. |
+| `badge` | `status-error-fg` | color | couleur du rôle | Texte de la pastille `status-error`. |
+| `badge` | `status-error-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `status-error`. |
+| `badge` | `status-error-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `status-error`. |
+| `badge` | `status-error-face` | gradient | badge.face | Face de la pastille `status-error`. |
+| `badge` | `status-warning-bg` | color | couleur du rôle | Fond de la pastille `status-warning`. |
+| `badge` | `status-warning-fg` | color | couleur du rôle | Texte de la pastille `status-warning`. |
+| `badge` | `status-warning-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `status-warning`. |
+| `badge` | `status-warning-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `status-warning`. |
+| `badge` | `status-warning-face` | gradient | badge.face | Face de la pastille `status-warning`. |
+| `badge` | `status-highlight-bg` | color | couleur du rôle | Fond de la pastille `status-highlight`. |
+| `badge` | `status-highlight-fg` | color | couleur du rôle | Texte de la pastille `status-highlight`. |
+| `badge` | `status-highlight-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `status-highlight`. |
+| `badge` | `status-highlight-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `status-highlight`. |
+| `badge` | `status-highlight-face` | gradient | badge.face | Face de la pastille `status-highlight`. |
+| `badge` | `status-info-bg` | color | couleur du rôle | Fond de la pastille `status-info`. |
+| `badge` | `status-info-fg` | color | couleur du rôle | Texte de la pastille `status-info`. |
+| `badge` | `status-info-border-color` | color | couleur du rôle ou aucun | Bord de la pastille `status-info`. |
+| `badge` | `status-info-shadow` | shadow | badge.shadow, sinon sys.relief.control-raised | Ombre de la pastille `status-info`. |
+| `badge` | `status-info-face` | gradient | badge.face | Face de la pastille `status-info`. |
 
 Jeton système voisin : `sys.safe-area.overlap` (part de la zone sûre du bas que la barre d'onglets et le pied flottant du fil peuvent recouvrir, défaut 0px ; `--lc-sys-safe-bottom` en est dérivé une fois pour tous).
 

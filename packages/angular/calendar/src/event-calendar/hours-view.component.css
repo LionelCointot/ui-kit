@@ -178,6 +178,10 @@
   background: var(--lc-event-calendar-weekend-background, var(--lc-sys-color-surface-sunken));
 }
 
+.lc-event-calendar__column--today {
+  box-shadow: var(--lc-event-calendar-today-column-shadow, var(--lc-sys-relief-control-pressed, none));
+}
+
 .lc-event-calendar__rule {
   position: absolute;
   inset-block-start: calc(var(--_at) * var(--_hour));

@@ -46,6 +46,10 @@
   }
 }
 
+.lc-disclosure__summary:active:not(:disabled) {
+  box-shadow: var(--lc-disclosure-summary-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+}
+
 .lc-disclosure__summary:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: calc(var(--lc-sys-focus-ring-width) * -1);

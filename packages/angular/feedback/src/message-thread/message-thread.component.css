@@ -165,6 +165,7 @@
   padding: var(--lc-sys-space-1) var(--lc-sys-space-default);
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-message-thread-day-background, var(--lc-sys-color-surface-sunken));
+  box-shadow: var(--lc-message-thread-day-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
 .lc-message-thread__system {
@@ -270,6 +271,8 @@
 .lc-message-thread__group {
   --_bg: var(--lc-message-thread-bubble-background-other, var(--lc-sys-color-secondary-container));
   --_fg: var(--lc-message-thread-bubble-color-other, var(--lc-sys-color-on-secondary-container));
+  --_shadow: var(--lc-message-thread-bubble-shadow-other, var(--lc-sys-relief-control-raised, none));
+  --_face: var(--lc-message-thread-bubble-face-other, none);
 
   display: flex;
   gap: var(--lc-sys-space-2);
@@ -281,6 +284,8 @@
 .lc-message-thread__group--mine {
   --_bg: var(--lc-message-thread-bubble-background-mine, var(--lc-sys-color-primary-container));
   --_fg: var(--lc-message-thread-bubble-color-mine, var(--lc-sys-color-on-primary-container));
+  --_shadow: var(--lc-message-thread-bubble-shadow-mine, var(--lc-sys-relief-control-raised, none));
+  --_face: var(--lc-message-thread-bubble-face-mine, none);
   --lc-reloading-color: var(--lc-sys-motion-shimmer-color-primary-container);
 
   justify-content: flex-end;
@@ -367,6 +372,8 @@
   border: var(--lc-message-thread-bubble-border-width) var(--lc-message-thread-bubble-border-style) var(--lc-message-thread-bubble-border-color);
   border-radius: var(--_radius);
   background: var(--lc-message-thread-bubble-background, var(--_bg));
+  background-image: var(--_face);
+  box-shadow: var(--_shadow);
   color: var(--lc-message-thread-bubble-color, var(--_fg));
   font-size: var(--lc-sys-font-size-md);
   overflow-wrap: anywhere;
@@ -442,6 +449,11 @@
   font: inherit;
   font-size: var(--lc-sys-font-size-sm);
   cursor: pointer;
+  box-shadow: var(--lc-message-thread-thumb-shadow, var(--lc-sys-relief-control-raised, none));
+}
+
+.lc-message-thread__thumb:active {
+  box-shadow: var(--lc-message-thread-thumb-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 @media (hover: hover) {

@@ -17,6 +17,11 @@
   text-align: start;
   cursor: pointer;
   position: relative;
+  box-shadow: var(--lc-theme-toggle-item-shadow, none);
+}
+
+.lc-theme-toggle__item:active {
+  box-shadow: var(--lc-theme-toggle-item-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 @media (hover: hover) {

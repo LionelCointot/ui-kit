@@ -10,6 +10,7 @@
   gap: var(--lc-sys-border-width-thick);
   block-size: var(--lc-timeline-bar-height, var(--lc-sys-space-8));
   background: var(--lc-sys-chart-surface);
+  box-shadow: var(--lc-timeline-bar-track-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 .lc-timeline-bar__segment {
@@ -18,6 +19,7 @@
   min-inline-size: var(--lc-sys-border-width-thick);
   border-radius: var(--lc-sys-radius-sm);
   transition: flex-grow var(--lc-sys-duration-normal) var(--lc-sys-easing-standard);
+  box-shadow: var(--lc-timeline-bar-segment-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
 /* Couleur de rôle : emplacements de couleur des graphiques ; `neutral` = bord fort. */
@@ -57,6 +59,18 @@
     radial-gradient(circle, var(--_color) 0 var(--lc-sys-border-width-thick), transparent var(--lc-sys-border-width-thick)) 0 0 / var(--lc-sys-space-2) var(--lc-sys-space-2),
     var(--lc-sys-chart-surface);
   box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_color);
+}
+
+/* Segment et portion à motif : le relief s'ajoute au liseré. */
+:is(.lc-timeline-bar__segment, .lc-timeline-bar__span).lc-timeline-bar__swatch--striped {
+  box-shadow: inset 0 0 0
+    var(--lc-timeline-bar-striped-edge-width, var(--lc-sys-border-width-thick))
+    var(--lc-timeline-bar-striped-edge, color-mix(in srgb, var(--_color) 70%, var(--lc-sys-color-on-surface))),
+    var(--lc-timeline-bar-segment-shadow, var(--lc-sys-relief-control-raised, 0 0 transparent));
+}
+
+:is(.lc-timeline-bar__segment, .lc-timeline-bar__span).lc-timeline-bar__swatch--dotted {
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--_color), var(--lc-timeline-bar-segment-shadow, var(--lc-sys-relief-control-raised, 0 0 transparent));
 }
 
 /* Graduations : décoratives. Chaque ancre est de largeur nulle, posée à la position de la graduation ; le libellé est centré dessus
@@ -196,6 +210,7 @@
   block-size: var(--lc-timeline-bar-lane-height, var(--lc-sys-control-height-md));
   border-radius: var(--lc-sys-radius-sm);
   background: var(--lc-sys-color-surface-sunken);
+  box-shadow: var(--lc-timeline-bar-track-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 .lc-timeline-bar__span {
@@ -203,6 +218,7 @@
   inset-block: 0;
   min-inline-size: var(--lc-sys-border-width-thick);
   border-radius: var(--lc-sys-radius-sm);
+  box-shadow: var(--lc-timeline-bar-segment-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
 /* Repère transversal : 2 px en encre, dépasse de la piste pour se lire d'une voie à l'autre. */

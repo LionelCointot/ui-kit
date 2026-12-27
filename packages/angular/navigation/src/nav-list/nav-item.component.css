@@ -91,7 +91,8 @@
   padding: 0 var(--lc-sys-space-2);
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-nav-item-badge-background, var(--lc-sys-color-secondary-container));
-  box-shadow: var(--lc-badge-shadow, none);
+  background-image: var(--lc-nav-item-badge-face, none);
+  box-shadow: var(--lc-nav-item-badge-shadow, var(--lc-badge-shadow, var(--lc-sys-relief-control-raised, none)));
   color: var(--lc-sys-color-on-secondary-container);
   font-size: var(--lc-sys-font-size-xs);
 }

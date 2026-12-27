@@ -195,6 +195,7 @@ Hybride, **tonal d'abord** : `background` < `surface` < `surface-raised` + filet
 
 ### Named Rules
 **La règle du plat au repos.** Une ombre signale une couche, jamais une décoration ; aucune ombre colorée. Le kit est plat par défaut : aucun flou d'arrière-plan, aucun dégradé. Un thème peut déclarer une matière (verre) pour le cadre, les contenus ou les couches, à condition de passer le contrôle de contraste ; champs, pastilles, filets, anneau de focus et en-têtes collants restent pleins, et tout redevient plein sur demande de la personne.
+**Sous un thème en relief** : sort ce qui se clique ou contient ; en creux ce qui se remplit, ce qui est choisi, et les pistes ; à plat le texte, les lignes d'une liste, les en-têtes et boutons de filtre d'un tableau (D1032). Jamais un relief dans un relief du même niveau : les petites pièces prennent `control-*`. Chaque partie passe par une variable de thème (`--lc-<composant>-<partie>-shadow` ou `-face`, avec repli) ; aucune valeur en dur, et rien ne change sans thème en relief.
 
 ## Shapes
 

@@ -1995,6 +1995,8 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   --_sunk-face: var(--lc-sys-relief-solid-pressed-face);
   position: relative;
   overflow: var(--lc-sys-relief-layer-overflow, hidden);
+  /* Les couches portent le relief : celui de l'avatar (`avatar.shadow`) ferait double. */
+  box-shadow: none;
 }
 
 :is(.lc-shell__header, .lc-shell__page-bar--top) :is(button:enabled, a[href]):not(.lc-button, [aria-disabled='true']):is(:active, [data-lc-brief-press]) .lc-avatar {

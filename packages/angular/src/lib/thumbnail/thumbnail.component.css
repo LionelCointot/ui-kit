@@ -27,11 +27,16 @@
   border: 0;
   border-radius: var(--lc-thumbnail-radius);
   background: var(--lc-sys-color-surface);
+  box-shadow: var(--lc-thumbnail-preview-shadow, var(--lc-sys-relief-control-raised, none));
   color: var(--lc-sys-color-on-surface-muted);
 }
 
 button.lc-thumbnail__preview {
   cursor: pointer;
+}
+
+button.lc-thumbnail__preview:active {
+  box-shadow: var(--lc-thumbnail-preview-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 button.lc-thumbnail__preview:focus-visible {

@@ -103,7 +103,12 @@ button.lc-chart-frame__legend-item:focus-visible,
   block-size: var(--_swatch-size);
   border-radius: var(--lc-sys-radius-sm);
   background: var(--lc-swatch-color);
+  box-shadow: var(--lc-chart-swatch-shadow, var(--lc-sys-relief-control-raised, none));
   print-color-adjust: exact;
+}
+
+button.lc-chart-frame__legend-item:active {
+  box-shadow: var(--lc-chart-legend-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 /* Motifs de série (`LcChartSeries.pattern`) : même hachure, même sens et même ton sur ton que le tracé ; liseré de la couleur de la série. */
@@ -114,7 +119,7 @@ button.lc-chart-frame__legend-item:focus-visible,
     var(--lc-swatch-color) 0 var(--lc-sys-border-width-thick),
     var(--lc-sys-chart-surface) var(--lc-sys-border-width-thick) calc(var(--lc-sys-border-width-thick) * 2)
   );
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-swatch-color);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-swatch-color), var(--lc-chart-swatch-shadow, var(--lc-sys-relief-control-raised, 0 0 transparent));
 }
 
 .lc-chart-frame__swatch[data-pattern='hatch-reverse'] {
@@ -129,7 +134,7 @@ button.lc-chart-frame__legend-item:focus-visible,
   background:
     radial-gradient(circle, var(--lc-swatch-color) 0 var(--lc-sys-border-width-thick), transparent var(--lc-sys-border-width-thick)) 0 0 / var(--lc-sys-space-2) var(--lc-sys-space-2),
     var(--lc-sys-chart-surface);
-  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-swatch-color);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-swatch-color), var(--lc-chart-swatch-shadow, var(--lc-sys-relief-control-raised, 0 0 transparent));
 }
 
 .lc-chart-frame__role-icon {
@@ -207,6 +212,10 @@ button.lc-chart-frame__legend-item:focus-visible,
   font-size: var(--lc-sys-font-size-sm);
   text-decoration: underline;
   cursor: pointer;
+}
+
+.lc-chart-frame__data-toggle:active {
+  box-shadow: var(--lc-chart-data-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 /*

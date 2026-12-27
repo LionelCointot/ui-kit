@@ -37,6 +37,8 @@
   border: var(--lc-sys-border-width-thin) solid var(--lc-activity-item-dot-border-color, var(--lc-sys-color-border-strong));
   border-radius: var(--lc-sys-radius-full);
   background: var(--lc-activity-item-dot-background, var(--lc-sys-color-surface-raised));
+  background-image: var(--lc-activity-item-dot-face, none);
+  box-shadow: var(--lc-activity-item-dot-shadow, var(--lc-sys-relief-control-raised, none));
   color: var(--lc-activity-item-dot-color, var(--lc-sys-color-on-surface-muted));
 }
 

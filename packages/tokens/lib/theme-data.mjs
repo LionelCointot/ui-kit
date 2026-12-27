@@ -126,6 +126,68 @@ export const THEME_COMPONENT_TOKENS = [
   ['shell.header-field-border', 'color', 'mélange de shell.header-background et de shell.header-color', 'Contour des champs de l\'en-tête ; transparent, le creux suffit. Il revient sous contraste élevé, couleurs forcées et impression.'],
   ['shell.page-bar-background', 'color', 'shell.header-background', 'Fond de la barre de page sur ordinateur (transparence admise).'],
   ['shell.page-bar-color', 'color', 'shell.header-color', 'Texte opaque de la barre de page sur ordinateur.'],
+  // Passe complète du relief : chaque objet visible a sa variable (le repli est lu par la feuille du composant).
+  ...[
+    ['badge.face', 'gradient', 'Face bombée de toutes les pastilles.'],
+    ['nav-item.badge-shadow', 'shadow', 'Ombre du compteur d\'une rubrique du menu.', 'badge.shadow, sinon sys.relief.control-raised'],
+    ['nav-item.badge-face', 'gradient', 'Face du compteur d\'une rubrique du menu.'],
+    ['list-editor.badge-shadow', 'shadow', 'Ombre de la pastille d\'une ligne de liste à éditer.', 'badge.shadow, sinon sys.relief.control-raised'],
+    ['file-slot.status-shadow', 'shadow', 'Ombre de la pastille d\'état d\'un fichier attendu.', 'badge.shadow, sinon sys.relief.control-raised'],
+    ['file-slot.row-shadow', 'shadow', 'Relief de la ligne d\'un fichier attendu.', 'sys.relief.control-raised'],
+    ['kpi-card.delta-shadow', 'shadow', 'Ombre de la variation d\'une carte de chiffres clés.', 'badge.shadow, sinon sys.relief.control-raised'],
+    ['kpi-card.delta-face', 'gradient', 'Face de cette variation.'],
+    ['avatar.shadow', 'shadow', 'Relief de l\'avatar.', 'sys.relief.control-raised'],
+    ['avatar.face', 'gradient', 'Face bombée de l\'avatar (sans photo).'],
+    ['thumbnail.preview-shadow', 'shadow', 'Relief de la vignette.', 'sys.relief.control-raised'],
+    ['thumbnail.preview-pressed-shadow', 'shadow', 'Vignette cliquable appuyée.', 'sys.relief.control-pressed'],
+    ['message-thread.bubble-shadow-mine', 'shadow', 'Relief de ses propres bulles.', 'sys.relief.control-raised'],
+    ['message-thread.bubble-shadow-other', 'shadow', 'Relief des bulles des autres.', 'sys.relief.control-raised'],
+    ['message-thread.bubble-face-mine', 'gradient', 'Face de ses propres bulles.'],
+    ['message-thread.bubble-face-other', 'gradient', 'Face des bulles des autres.'],
+    ['message-thread.day-shadow', 'shadow', 'Relief du séparateur de jour.', 'sys.relief.control-raised'],
+    ['message-thread.thumb-shadow', 'shadow', 'Relief d\'une pièce jointe du fil.', 'sys.relief.control-raised'],
+    ['message-thread.thumb-pressed-shadow', 'shadow', 'Pièce jointe appuyée.', 'sys.relief.control-pressed'],
+    ['message-composer.thumb-shadow', 'shadow', 'Relief d\'une pièce jointe en préparation.', 'sys.relief.control-raised'],
+    ['message-composer.remove-shadow', 'shadow', 'Relief de la croix de retrait, sous son anneau.', 'sys.relief.control-raised', true],
+    ['stepper.bar-shadow', 'shadow', 'Creux de la barre de progression des étapes.', 'sys.relief.control-pressed'],
+    ['stepper.track-shadow', 'shadow', 'Creux de la piste qui relie les pastilles.', 'sys.relief.control-pressed'],
+    ['stepper.fill-shadow', 'shadow', 'Relief de la partie parcourue.', 'sys.relief.control-raised'],
+    ['stepper.toggle-pressed-shadow', 'shadow', 'Bouton de la liste des étapes appuyé.', 'sys.relief.control-pressed'],
+    ['timeline-bar.track-shadow', 'shadow', 'Creux de la piste.', 'sys.relief.control-pressed'],
+    ['timeline-bar.segment-shadow', 'shadow', 'Relief d\'un segment.', 'sys.relief.control-raised', true],
+    ['tabs.tab-selected-shadow', 'shadow', 'Creux de l\'onglet choisi.', 'sys.relief.control-pressed'],
+    ['tabs.indicator-shadow', 'shadow', 'Relief du trait de l\'onglet choisi.', 'sys.relief.control-raised'],
+    ['alert.shadow', 'shadow', 'Relief d\'une alerte.', 'sys.relief.control-raised'],
+    ['alert.face', 'gradient', 'Face d\'une alerte.'],
+    ['alert.close-pressed-shadow', 'shadow', 'Croix d\'une alerte appuyée.', 'sys.relief.control-pressed'],
+    ['file-upload.zone-shadow', 'shadow', 'Creux de la zone de dépôt (768 px et plus).', 'sys.relief.pressed', true],
+    ['file-upload.row-shadow', 'shadow', 'Relief de la ligne d\'un fichier envoyé.', 'sys.relief.control-raised'],
+    ['activity-item.dot-shadow', 'shadow', 'Relief du point d\'activité.', 'sys.relief.control-raised'],
+    ['activity-item.dot-face', 'gradient', 'Face de ce point.'],
+    ['event-calendar.event-shadow', 'shadow', 'Relief d\'un événement.', 'sys.relief.control-raised', true],
+    ['event-calendar.more-shadow', 'shadow', 'Relief de « +n ».', 'sys.relief.control-raised'],
+    ['event-calendar.selected-shadow', 'shadow', 'Creux du numéro du jour choisi.', 'sys.relief.control-pressed'],
+    ['event-calendar.today-shadow', 'shadow', 'Relief du numéro du jour même.', 'sys.relief.control-raised'],
+    ['event-calendar.today-column-shadow', 'shadow', 'Creux de la colonne d\'aujourd\'hui (grille d\'heures).', 'sys.relief.control-pressed'],
+    ['chart.swatch-shadow', 'shadow', 'Relief des pastilles de légende.', 'sys.relief.control-raised', true],
+    ['chart.legend-pressed-shadow', 'shadow', 'Entrée de légende appuyée.', 'sys.relief.control-pressed'],
+    ['chart.data-toggle-pressed-shadow', 'shadow', 'Bouton des données appuyé.', 'sys.relief.control-pressed'],
+    ['theme-toggle.item-shadow', 'shadow', 'Ombre de la bascule de thème au repos.'],
+    ['theme-toggle.item-pressed-shadow', 'shadow', 'Bascule de thème appuyée.', 'sys.relief.control-pressed'],
+    ['nav-list.back-pressed-shadow', 'shadow', 'Retour et entrée de sous-menu appuyés.', 'sys.relief.control-pressed'],
+    ['nav-arrow.pressed-shadow', 'shadow', 'Chevron d\'une rubrique appuyé.', 'sys.relief.control-pressed'],
+    ['nav-group.toggle-pressed-shadow', 'shadow', 'Titre d\'un groupe du menu appuyé.', 'sys.relief.control-pressed'],
+    ['card-header.toggle-pressed-shadow', 'shadow', 'Bouton de repli d\'une carte appuyé.', 'sys.relief.control-pressed'],
+    ['disclosure.summary-pressed-shadow', 'shadow', 'Résumé d\'un volet appuyé.', 'sys.relief.control-pressed'],
+  ].map(([path, type, role, fallback = 'aucune', listed = false]) => [path, type, fallback, role, listed]),
+  // Pastilles, par variante : `badge.<fond>-<couleur>-<partie>` et `badge.status-<rôle>-<partie>`.
+  ...[
+    ...['flat', 'solid', 'outline'].flatMap((fill) => ['neutral', 'primary', 'secondary', 'success', 'warning', 'error', 'highlight'].map((colour) => [`${fill}-${colour}`, 'background', 'color'])),
+    ...['neutral', 'success', 'error', 'warning', 'highlight', 'info'].map((status) => [`status-${status}`, 'bg', 'fg']),
+  ].flatMap(([variant, ground, ink]) => [
+    [ground, 'color', 'couleur du rôle', 'Fond'], [ink, 'color', 'couleur du rôle', 'Texte'], ['border-color', 'color', 'couleur du rôle ou aucun', 'Bord'],
+    ['shadow', 'shadow', 'badge.shadow, sinon sys.relief.control-raised', 'Ombre'], ['face', 'gradient', 'badge.face', 'Face'],
+  ].map(([part, type, fallback, role]) => [`badge.${variant}-${part}`, type, fallback, `${role} de la pastille \`${variant}\`.`])),
 ];
 const NO_NONE = /^(?:shell\.header-relief-\w+|nav-item\.indicator-shadow|(?:input|select)\.shadow)$/;
 const EDITABLE_TYPES = new Set(['color', 'dimension', 'fontFamily', 'number', 'shadow', 'backdrop', 'gradient']);
@@ -206,7 +268,7 @@ export async function buildThemeData() {
     if (!NOT_THEMEABLE.has(tokenPath)) addMotion(tokenPath, `--lc-${tokenPath.replaceAll('.', '-')}`, token, tokenPath);
   }
   // `none` refusé pour le relief de l'en-tête, comme pour les `sys.relief.*` qu'il remplace, et pour l'ombre de la rubrique choisie et celles des champs et de la liste déroulante : ils entrent dans des listes d'ombres.
-  for (const [tokenPath, type] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }), ...(NO_NONE.test(tokenPath) && { noNone: true }) });
+  for (const [tokenPath, type, , , listed] of THEME_COMPONENT_TOKENS) motion.push({ path: tokenPath, cssVar: `--lc-${tokenPath.replaceAll('.', '-')}`, type, ...(type === 'dimension' && { unit: 'length' }), ...((listed || NO_NONE.test(tokenPath)) && { noNone: true }) });
   const base = {};
   for (const theme of BASE_THEMES) {
     base[theme] = {};

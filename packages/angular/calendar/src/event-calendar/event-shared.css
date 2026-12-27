@@ -14,6 +14,7 @@
 .lc-event-calendar__head--selected .lc-event-calendar__number {
   background: var(--lc-event-calendar-selected-background, var(--lc-sys-color-primary-container));
   color: var(--lc-event-calendar-selected-text, var(--lc-sys-color-on-primary-container));
+  box-shadow: var(--lc-event-calendar-selected-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 .lc-event-calendar__day--today .lc-event-calendar__number,
@@ -21,6 +22,7 @@
   background: var(--lc-event-calendar-today-background, var(--lc-sys-color-primary));
   color: var(--lc-event-calendar-today-text, var(--lc-sys-color-on-primary));
   font-weight: var(--lc-sys-font-weight-semibold);
+  box-shadow: var(--lc-event-calendar-today-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
 .lc-event-calendar__events {
@@ -44,6 +46,7 @@
   text-align: start;
   cursor: pointer;
   pointer-events: auto;
+  box-shadow: var(--lc-event-calendar-event-shadow, var(--lc-sys-relief-control-raised, none));
   --lc-icon-size: var(--lc-sys-icon-size-sm);
 }
 
@@ -99,7 +102,7 @@
 }
 
 .lc-event-calendar__event--current {
-  box-shadow: inset 0 0 0 var(--lc-sys-focus-ring-width) var(--lc-event-calendar-current-ring, var(--lc-sys-color-on-surface));
+  box-shadow: inset 0 0 0 var(--lc-sys-focus-ring-width) var(--lc-event-calendar-current-ring, var(--lc-sys-color-on-surface)), var(--lc-event-calendar-event-shadow, var(--lc-sys-relief-control-raised, 0 0 transparent));
 }
 
 /* Les cases suivantes d'une barre : masquées à l'œil, toujours focalisables ; le pointeur va à la barre. */
@@ -127,6 +130,7 @@
   font-weight: var(--lc-sys-font-weight-semibold);
   cursor: pointer;
   pointer-events: auto;
+  box-shadow: var(--lc-event-calendar-more-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
 .lc-event-calendar__tone--primary,

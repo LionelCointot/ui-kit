@@ -58,6 +58,10 @@
   --_turn: 180deg;
 }
 
+.lc-card-header__toggle:active {
+  box-shadow: var(--lc-card-header-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+}
+
 .lc-card-header__toggle:focus-visible {
   outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
   outline-offset: var(--lc-sys-focus-ring-offset);

@@ -71,10 +71,10 @@
     --_fg: var(--lc-sys-color-primary);
     --_border: var(--lc-file-upload-zone-border-color, var(--lc-sys-color-border-strong));
     --_radius: var(--lc-file-upload-zone-radius, var(--lc-sys-radius-lg));
-    /* Ni bosse au repos ni creux à l'appui sous un thème en relief. */
-    --_raised: 0 0 transparent;
+    /* La zone se remplit : en creux sous un thème en relief, au repos comme à l'appui. */
+    --_raised: var(--lc-file-upload-zone-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
     --_raised-face: none;
-    --_sunk: 0 0 transparent;
+    --_sunk: var(--lc-file-upload-zone-shadow, var(--lc-sys-relief-pressed, 0 0 transparent));
     --_sunk-face: none;
     --lc-icon-size: var(--lc-sys-icon-size-lg);
 
@@ -126,6 +126,7 @@
   border: var(--lc-sys-border-width-thin) solid var(--lc-file-upload-row-border-color, var(--lc-sys-color-border));
   border-radius: var(--lc-file-upload-row-radius, var(--lc-sys-radius-md));
   background: var(--lc-file-upload-row-background, var(--lc-sys-color-surface-raised));
+  box-shadow: var(--lc-file-upload-row-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
 .lc-file-upload__row--error {

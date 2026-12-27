@@ -25,6 +25,8 @@
     --lc-avatar-background,
     color-mix(in srgb, var(--_accent) var(--lc-avatar-tint, 28%), var(--lc-sys-color-surface-raised))
   );
+  background-image: var(--lc-avatar-face, none);
+  box-shadow: var(--lc-avatar-shadow, var(--lc-sys-relief-control-raised, none));
   color: var(--lc-avatar-color, var(--lc-sys-color-on-surface));
   font-size: var(--_font-size);
   font-weight: var(--lc-sys-font-weight-semibold);
