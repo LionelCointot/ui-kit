@@ -34,14 +34,28 @@ import {
   lcIsValidIsoDate,
   localDateToIso,
 } from '@lionelcointot/ui-angular';
+import { CalendarEditing, Spot } from './calendar-editing';
 import { LcCalendarEventDirective } from './calendar-event.directive';
 import { LcCalendarHoursComponent } from './hours-view.component';
 import { monthWeeks, readEvents } from './month-layout';
 import { LcCalendarMonthComponent } from './month-view.component';
-import { LcCalendarDaySelect, LcCalendarEvent, LcCalendarEventSelect, LcCalendarRange, LcCalendarView } from './types';
+import { PINCH_SPREAD, Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
+import {
+  LcCalendarCreateRequest,
+  LcCalendarDaySelect,
+  LcCalendarEvent,
+  LcCalendarEventMove,
+  LcCalendarEventSelect,
+  LcCalendarRange,
+  LcCalendarView,
+} from './types';
 
 const DEFAULT_MAX_PER_DAY = 3;
 const MINUTE = 60_000;
+/** Du plus large au plus précis. */
+const LEVELS: readonly LcCalendarView[] = ['month', 'week', 'day'];
+/** En deçà (px), le pointeur n'a pas bougé depuis le dernier zoom : il vise toujours le même jour. */
+const STILL = 4;
 
 /** Ce qui a le focus dans une vue : le défileur, le bouton de niveau, un jour, son en-tête, un « + n » ou un événement. */
 interface Held {
@@ -74,6 +88,8 @@ function weekOf(date: string): (string | null)[] {
 /**
  * Calendrier d'événements : mois, semaine ou jour. L'application donne les événements et leur dessin ; le composant place,
  * fait naviguer et dit ce que l'on a touché. `date` est à la fois le jour choisi et celui du clavier.
+ * Aucun geste n'est le seul chemin : avec `creatable`, l'application fournit un bouton « Ajouter » et son formulaire ;
+ * avec `movable`, le changement de date dans le détail (WCAG 2.5.7).
  */
 @Component({
   selector: 'lc-event-calendar',
@@ -83,7 +99,7 @@ function weekOf(date: string): (string | null)[] {
     @if (header()) {
       <div class="lc-event-calendar__header">
         <div class="lc-event-calendar__heading">
-          @if (view() !== 'month') {
+          @if (above()) {
             <button lcButton fillMode="flat" themeColor="neutral" size="small" type="button" class="lc-event-calendar__up" (click)="goUp()">
               <lc-icon name="chevron-left" />
               <span class="lc-event-calendar__level">{{ levelName() }}</span>
@@ -108,14 +124,14 @@ function weekOf(date: string): (string | null)[] {
       </div>
     }
     @if (view() === 'month') {
-      <lc-calendar-month [ariaLabel]="ariaLabel()" [items]="items()" [loading]="state() === 'loading'" [busy]="loading() || stale()"
+      <lc-calendar-month [ariaLabel]="ariaLabel()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="loading() || stale()"
         [today]="today()" [date]="current()" [maxRows]="maxRows()" [currentId]="currentId()" [custom]="custom()?.template" [motion]="motion"
         (dayActivate)="activate($event)" (eventPick)="eventSelect.emit($event)" (dateRequest)="reach($event)" (resized)="restoreFocus()" />
     } @else {
       <div class="lc-event-calendar__periods">
         @for (shown of [period()]; track shown) {
           <lc-calendar-hours [attr.data-period]="shown" (animate.enter)="enter($event)" (animate.leave)="leave($event)" [view]="hoursView()"
-            [dates]="dates()" [week]="week()" [items]="items()" [loading]="state() === 'loading'" [busy]="state() === 'loading' || loading() || stale()"
+            [dates]="dates()" [week]="week()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="state() === 'loading' || loading() || stale()"
             [today]="today()" [date]="current()" [now]="now()" [dayStart]="dayStart()" [dayEnd]="dayEnd()" [maxRows]="maxRows()"
             [currentId]="currentId()" [custom]="custom()?.template" [label]="ariaLabel() + ', ' + title()" (dayActivate)="activate($event)"
             (eventPick)="eventSelect.emit($event)" (headActivate)="openDay($event)" (dateRequest)="reach($event)" (resized)="restoreFocus()" />
@@ -125,13 +141,30 @@ function weekOf(date: string): (string | null)[] {
   `,
   styleUrl: './event-calendar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-event-calendar' },
+  host: {
+    class: 'lc-event-calendar',
+    '[class.lc-event-calendar--zoomable]': 'zoomable()',
+    '[class.lc-event-calendar--editable]': 'creatable() || movable()',
+    '[class.lc-event-calendar--dragging]': 'editing.draft()',
+    '(keydown.enter)': 'onEnter($event)',
+    '(pointerdown)': 'editing.pointerDown($event)',
+    '(click)': 'onClick($event)',
+    '(dblclick)': 'editing.doubleClick($event, clicked)',
+  },
 })
 export class LcEventCalendarComponent<T = unknown> {
   readonly events = input<readonly LcCalendarEvent<T>[] | null | undefined>([]);
   /** Jour choisi et jour du clavier, `AAAA-MM-JJ` ; la période affichée le contient toujours. */
   readonly date = model<string>(localDateToIso(new Date()));
   readonly view = model<LcCalendarView>('month');
+  /** Niveaux que le composant atteint lui-même : bouton de niveau, gestes, en-tête d'un jour. `view` écrite n'est pas limitée. */
+  readonly views = input<readonly LcCalendarView[]>(LEVELS);
+  /** Molette, pavé tactile et pincement : un niveau par geste, la période voisine de côté. */
+  readonly zoomable = input(false, { transform: booleanAttribute });
+  /** Tirer dans le vide, double clic ou appui long au doigt : `createRequest`. */
+  readonly creatable = input(false, { transform: booleanAttribute });
+  /** Tirer un événement à la souris : `eventMove`. Un événement `movable: false` reste fixe. */
+  readonly movable = input(false, { transform: booleanAttribute });
   /** Part de la journée montrée à l'ouverture de la semaine et du jour, en heures entières. */
   readonly dayStart = input(8);
   readonly dayEnd = input(19);
@@ -148,6 +181,10 @@ export class LcEventCalendarComponent<T = unknown> {
   /** À chaque activation d'un jour au mois, ou d'un « + n ». */
   readonly daySelect = output<LcCalendarDaySelect<T>>();
   readonly eventSelect = output<LcCalendarEventSelect<T>>();
+  /** Plage proposée par un geste ; rien n'est créé par le calendrier. */
+  readonly createRequest = output<LcCalendarCreateRequest>();
+  /** Événement déplacé au geste : il revient à sa place si l'application ne change pas `events`. */
+  readonly eventMove = output<LcCalendarEventMove<T>>();
   /** Jours à charger : à l'affichage, puis à chaque changement. */
   readonly rangeChange = output<LcCalendarRange>();
 
@@ -184,8 +221,10 @@ export class LcEventCalendarComponent<T = unknown> {
     const day = this.fullDate.format(new Date(this.current()));
     return day.charAt(0).toLocaleUpperCase(this.locale) + day.slice(1);
   });
-  /** Niveau au-dessus : le mois depuis la semaine, la semaine depuis le jour. */
-  protected readonly levelName = computed(() => (this.view() === 'day' ? this.weekName() : this.monthName()));
+  /** Niveaux permis de part et d'autre de la vue affichée. */
+  protected readonly above = computed(() => LEVELS.slice(0, LEVELS.indexOf(this.view())).filter((view) => this.views().includes(view)).pop());
+  private readonly below = computed(() => LEVELS.slice(LEVELS.indexOf(this.view()) + 1).find((view) => this.views().includes(view)));
+  protected readonly levelName = computed(() => (this.above() === 'week' ? this.weekName() : this.monthName()));
   private readonly monthName = computed(() => this.monthTitle.format(new Date(`${this.current().slice(0, 7)}-01`)));
   private readonly weekName = computed(() => this.weekTitle.formatRange(new Date(this.firstDay()), new Date(this.lastDay())));
 
@@ -209,6 +248,30 @@ export class LcEventCalendarComponent<T = unknown> {
   private readonly parsed = computed(() => readEvents(this.events() ?? []));
   protected readonly state = computed(() => lcDataState(this.events(), this.loading()));
   protected readonly items = computed(() => (this.state() === 'loading' ? [] : this.parsed().items));
+  protected readonly editing = new CalendarEditing<T>({
+    host: this.host,
+    creatable: () => this.creatable(),
+    movable: () => this.movable(),
+    spot: (x, y) => this.spot(x, y),
+    item: (id) => this.items().find((item) => item.event.id === id),
+    create: (request) => this.createRequest.emit(request),
+    move: (move) => this.eventMove.emit(move),
+  });
+  /** Les événements montrés : celui qu'on déplace est à sa place provisoire. */
+  protected readonly drafted = computed(() => {
+    const draft = this.editing.draft();
+    const items = this.items();
+    if (!draft?.id) return items;
+    const { id, start, end } = draft;
+    return items.map((item) => (item.event.id === id ? (readEvents([{ ...item.event, start, end }]).items[0] ?? item) : item));
+  });
+  /** La plage qu'on crée. */
+  protected readonly creation = computed(() => {
+    const draft = this.editing.draft();
+    return draft && !draft.id ? draft : null;
+  });
+  /** Jour du dernier premier clic. */
+  protected clicked: string | undefined;
   protected readonly maxRows = computed(() => {
     const asked = this.maxPerDay();
     return Number.isInteger(asked) && asked >= 1 ? asked : DEFAULT_MAX_PER_DAY;
@@ -235,6 +298,8 @@ export class LcEventCalendarComponent<T = unknown> {
   constructor() {
     const destroyRef = inject(DestroyRef);
 
+    destroyRef.onDestroy(() => this.editing.stop());
+
     // La direction se lit à chaque période, même sans animation, pour comparer à la précédente.
     effect(() => this.direction());
     effect(() => {
@@ -242,6 +307,19 @@ export class LcEventCalendarComponent<T = unknown> {
       untracked(() => {
         this.readClock();
         this.rangeChange.emit({ from, to });
+      });
+    });
+
+    // Écoutés sur la fenêtre : un geste parti hors du calendrier doit se voir dès son début.
+    effect((onCleanup) => {
+      const view = this.document.defaultView;
+      if (!this.zoomable() || !view) return;
+      const wheel = (event: WheelEvent) => this.onWheel(event);
+      view.addEventListener('wheel', wheel, { passive: false });
+      const unwatch = watchPinch(this.host, (pinch) => this.onPinch(pinch));
+      onCleanup(() => {
+        view.removeEventListener('wheel', wheel);
+        unwatch();
       });
     });
 
@@ -332,12 +410,97 @@ export class LcEventCalendarComponent<T = unknown> {
   }
 
   protected goUp(): void {
-    this.view.set(this.view() === 'day' ? 'week' : 'month');
+    const level = this.above();
+    if (level) this.zoomTo(level);
   }
 
   protected openDay(date: string): void {
-    this.choose(date);
-    this.view.set('day');
+    if (this.views().includes('day')) this.zoomTo('day', date);
+    else this.choose(date);
+  }
+
+  /** Entrée sur un jour du mois descend d'un niveau ; Espace l'active (`daySelect`). La semaine a son en-tête. */
+  protected onEnter(event: Event): void {
+    const day = event.target as Element;
+    const level = this.below();
+    if (!this.zoomable() || !level || !day.matches('.lc-event-calendar__day')) return;
+    event.preventDefault();
+    this.zoomTo(level, day.closest<HTMLElement>('[data-date]')!.dataset['date']);
+  }
+
+  protected onClick(event: MouseEvent): void {
+    if (event.detail === 1) this.clicked = (event.target as Element).closest<HTMLElement>('[data-date]')?.dataset['date'];
+  }
+
+  /** La case ou la colonne sous ce point, ou la plus proche ; dans la grille d'heures, les minutes à cette hauteur. */
+  private spot(x: number, y: number): Spot | undefined {
+    const element = nearest(this.dayElements(), x, y);
+    if (!element) return undefined;
+    const date = element.dataset['date']!;
+    if (!element.matches('.lc-event-calendar__column')) return { date, minutes: null, element };
+    const box = element.getBoundingClientRect();
+    return { date, element, minutes: box.height ? Math.min(1, Math.max(0, (y - box.top) / box.height)) * 24 * 60 : 0 };
+  }
+
+  /** La nouvelle vue s'ouvre depuis le jour visé ; en ressortant, elle se pose. Rien en mouvement réduit. */
+  private zoomTo(view: LcCalendarView, date?: string): void {
+    const into = LEVELS.indexOf(view) > LEVELS.indexOf(this.view());
+    const from = into ? this.dayElements().find((element) => element.dataset['date'] === (date ?? this.current()))?.getBoundingClientRect() : undefined;
+    if (date) this.choose(date);
+    this.view.set(view);
+    afterNextRender(
+      () => {
+        const shown = this.host.querySelector<HTMLElement>('lc-calendar-month, .lc-event-calendar__periods');
+        if (!shown) return;
+        const box = shown.getBoundingClientRect();
+        const edge = (value: number) => `${Math.max(0, value)}px`;
+        const start: Keyframe = from
+          ? { opacity: 0, clipPath: `inset(${edge(from.top - box.top)} ${edge(box.right - from.right)} ${edge(box.bottom - from.bottom)} ${edge(from.left - box.left)})` }
+          : { opacity: 0 };
+        lcAnimate(shown, [start, { opacity: 1, ...(from && { clipPath: 'inset(0px)' }) }], { duration: 'move', easing: 'stack' });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Les cases du mois ou les colonnes de la période affichée. */
+  private dayElements(): HTMLElement[] {
+    const period = `[data-period="${this.period()}"]`;
+    return Array.from(this.host.querySelectorAll<HTMLElement>(`${period} [role=gridcell][data-date], ${period} .lc-event-calendar__column[data-date]`));
+  }
+
+  private readonly gesture = new WheelGesture();
+  /** Position du pointeur au dernier zoom. */
+  private aimed: { readonly x: number; readonly y: number } | null = null;
+
+  private onWheel(event: WheelEvent): void {
+    const target = event.target as Element;
+    const still = this.aimed !== null && Math.hypot(event.clientX - this.aimed.x, event.clientY - this.aimed.y) < STILL;
+    // `still` : la vue a changé sous un pointeur immobile, le geste suivant vise toujours le calendrier.
+    const inside = !event.defaultPrevented && !this.editing.busy && (still || this.host.contains(target));
+    const can = (move: WheelMove): boolean => {
+      if (!event.ctrlKey && canScroll(target, move)) return false;
+      if (move === 'in') return this.below() !== undefined;
+      if (move === 'out') return this.above() !== undefined;
+      return this.canStep(move === 'after' ? 1 : -1);
+    };
+    const move = this.gesture.read(event, inside, can);
+    if (!move) return;
+    if (move === 'before' || move === 'after') return this.choose(this.stepTarget(move === 'after' ? 1 : -1));
+    this.aimed = { x: event.clientX, y: event.clientY };
+    this.zoomTo(move === 'in' ? this.below()! : this.above()!, move === 'in' && !still ? this.dayAt(event.clientX, event.clientY) : undefined);
+  }
+
+  private onPinch({ spread, x, y }: Pinch): void {
+    this.editing.stop();
+    const into = spread > PINCH_SPREAD;
+    if (!into && spread > 1 / PINCH_SPREAD) return;
+    const level = into ? this.below() : this.above();
+    if (level) this.zoomTo(level, into ? this.dayAt(x, y) : undefined);
+  }
+
+  private dayAt(x: number, y: number): string | undefined {
+    return nearest(this.dayElements(), x, y)?.dataset['date'];
   }
 
   private choose(date: string): void {

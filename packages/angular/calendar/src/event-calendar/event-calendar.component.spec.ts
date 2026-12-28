@@ -171,4 +171,35 @@ describe('LcEventCalendarComponent', () => {
     expect(fixture.componentInstance.view()).toBe('week');
     expect(document.activeElement).toBe(root.querySelector('.lc-event-calendar__up'));
   });
+
+  it('CA-53 Entrée descend d’un niveau permis, Espace ne change rien, le bouton remonte et manque au sommet', async () => {
+    const { fixture, root } = await mount();
+    fixture.componentRef.setInput('zoomable', true);
+    fixture.componentRef.setInput('views', ['month', 'day']);
+    await fixture.whenStable();
+    const calendar = fixture.componentInstance;
+    const day = root.querySelector<HTMLElement>('[data-date="2026-12-16"] button.lc-event-calendar__day')!;
+    const press = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      day.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(root.querySelector('.lc-event-calendar__up')).toBeNull();
+    expect(press(' ')).toBe(false);
+    expect(calendar.view()).toBe('month');
+    expect(press('Enter')).toBe(true);
+    await fixture.whenStable();
+    expect([calendar.view(), calendar.date()]).toEqual(['day', '2026-12-16']);
+    root.querySelector<HTMLElement>('.lc-event-calendar__up')!.click();
+    await fixture.whenStable();
+    expect(calendar.view()).toBe('month');
+  });
+
+  it('CA-53 sans `zoomable`, Entrée reste au bouton du jour', async () => {
+    const { fixture, root } = await mount();
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    root.querySelector('[data-date="2026-12-16"] button.lc-event-calendar__day')!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.view()).toBe('month');
+  });
 });

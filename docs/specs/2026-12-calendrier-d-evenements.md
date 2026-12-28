@@ -258,6 +258,35 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 
 **Repères pour les tests** : défileur des mois `.lc-event-calendar__months` ; mois `[role=grid][data-month]` ; bande `.lc-event-calendar__strip`, ses boutons `[data-date]` ; page `.lc-event-calendar__page[data-date]`.
 
+### 5.7 Livraison 4 : le zoom
+**API ajoutée**
+
+| | Type, défaut |
+|---|---|
+| entrée `zoomable` | `boolean`, `false` : molette, pavé tactile et pincement changent de niveau ; de côté, de période |
+| entrée `views` | `readonly LcCalendarView[]`, les trois : niveaux que le composant atteint lui-même (bouton de niveau, gestes, en-tête d'un jour). `view` écrite par l'application n'est pas limitée |
+
+- Lecture du geste : un cran de souris, un changement ; un geste entier du pavé, inertie comprise, un seul (silence de 150 ms). Décidé à son début : parti hors du calendrier, là où la page ou la grille d'heures peut encore défiler, ou sans rien à faire, il reste au navigateur jusqu'au bout. Ctrl + molette et pincement n'agrandissent jamais la page depuis le calendrier.
+- Zoom avant : vers le jour sous le pointeur (ou le plus proche), émis par `dateChange` puis `viewChange` ; pointeur immobile depuis le dernier zoom : `date` gardée. Zoom arrière : `date` gardée.
+- Mouvement : la nouvelle vue s'ouvre depuis le jour visé, durée et courbe du kit ; rien en mouvement réduit.
+- Clavier (aucune touche dédiée) : le bouton de niveau remonte ; Entrée sur un jour du mois ou l'en-tête d'un jour de la semaine descend d'un niveau ; Espace garde `daySelect` au mois. **Règle de clavier : aucune combinaison inventée ni lettre seule (WCAG 2.1.4) ; les touches sont celles de la grille de dates de l'ARIA APG** (w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog). À la semaine, « Page » change de semaine (la page affichée), comme en 5.5.
+
+### 5.8 Livraison 5 : créer et déplacer
+**API ajoutée**
+
+| | Type, défaut |
+|---|---|
+| entrées `creatable`, `movable` | `boolean`, `false` |
+| `LcCalendarEvent.movable` | `boolean`, `true` : `false` fixe cet événement quand le calendrier est `movable` |
+| sortie `createRequest` | `LcCalendarCreateRequest` `{ start, end?, origin }` |
+| sortie `eventMove` | `LcCalendarEventMove` `{ event, start, end? }` |
+
+- Au mois, des jours (`AAAA-MM-JJ`, `end` compris, absent pour un seul jour) ; à la semaine et au jour, des heures par pas de 15 min, 30 min au moins (double clic : une heure depuis la demi-heure).
+- Souris et stylet : tirer (au-delà de 4 px) ou double clic. Doigt : double appui, ou appui long de 500 ms sur un vide, émis au relâchement ; glisser fait défiler, jamais déplacer.
+- Déplacer garde la durée. Le composant ne change rien : l'événement revient à sa place si l'application ne change pas `events`.
+- Échap, `pointercancel`, fenêtre quittée et destruction annulent ; pendant le geste, pas de zoom.
+- Sans pointeur (WCAG 2.5.7), aucune touche inventée : l'application fournit un bouton « Ajouter » et son formulaire, et le changement de date dans le détail.
+
 ## 6. Cas limites
 - Ignorés avec avertissement en développement, les autres s'affichent : `end` avant `start`, date impossible, « T24:00 », secondes, « Z » ou décalage, formes mêlées, `id` en double (le second).
 - Fin à 00:00 : le jour suivant n'est pas occupé.
@@ -307,21 +336,21 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-19 : `themeColor`, `appearance`, `marker` et `icon` se lisent sur la barre et sur le point ; les défauts sont `primary`, `soft`, `circle`, sans icône.
 
 **Livraison 2**
-- [ ] CA-20 : `view` change la vue dans tous les sens, garde `date` ; `rangeChange` donne lundi à dimanche ou le seul jour, une fois par changement ; `viewChange` n'est émis que par un geste dans le composant.
-- [ ] CA-21 : un événement à heure est dans la colonne de son jour, à la hauteur de ses heures (N) ; de 22:00 à 02:00, deux blocs marqués ; fin à 00:00, un seul ; un instant a un bloc ; sans heure ou de 24 heures et plus, dans la bande.
+- [x] CA-20 : `view` change la vue dans tous les sens, garde `date` ; `rangeChange` donne lundi à dimanche ou le seul jour, une fois par changement ; `viewChange` n'est émis que par un geste dans le composant.
+- [x] CA-21 : un événement à heure est dans la colonne de son jour, à la hauteur de ses heures (N) ; de 22:00 à 02:00, deux blocs marqués ; fin à 00:00, un seul ; un instant a un bloc ; sans heure ou de 24 heures et plus, dans la bande.
 - [ ] CA-22 : deux blocs ne se recouvrent jamais (N), y compris 09:00–09:15 et 09:15–09:30 ; deux qui se suivent sans autre chevauchement gardent toute la largeur ; A avec B, B avec C : deux colonnes ; vingt à la même heure gardent chacun 24 px (N).
-- [ ] CA-23 : la bande suit `maxPerDay`, son « + n » est exact par jour et émet `daySelect` une fois, avec tous les événements du jour dans l'ordre du mois.
-- [ ] CA-24 : l'heure actuelle est à sa place, avance sans action, remplace le libellé qu'elle couvre, manque si aujourd'hui n'est pas affiché ; à minuit, aujourd'hui change ; aucun minuteur au mois, hors d'aujourd'hui ou après destruction.
-- [ ] CA-25 (N) : `dayStart` en haut à l'ouverture et à chaque période, `date` visible de côté ; quand des événements arrivent et reculent la fin montrée, l'heure en haut reste la même ; en-têtes, bande et marge restent visibles pendant le défilement.
-- [ ] CA-26 (ordre de Tab et défilement : N) : clavier de la section 5.5 ; un événement focalisé a son début visible, hors de ce qui est collé.
-- [ ] CA-27 : titres (même mois, deux mois, deux années), noms de précédent et suivant, « Aujourd'hui », bouton de niveau à la semaine et au jour ; l'en-tête d'un jour ouvre ce jour sans émettre `daySelect`.
-- [ ] CA-28 (N) : axe dans les quatre thèmes ; à 360 px et à 200 %, les colonnes gardent leur largeur minimale, seul le défileur défile de côté, la bande garde ses barres, la zone des heures sa hauteur minimale ; en couleurs forcées, blocs, lignes et heure actuelle visibles ; en mouvement réduit, aucune animation.
-- [ ] CA-29 : gabarit avec `place: 'block'`, `currentId`, apparence, contenu par défaut d'un bloc court et long, squelette, `stale` et `aria-busy`.
-- [ ] CA-30 : `dayStart` et `dayEnd` non entiers, hors bornes, égaux ou inversés : 8 et 19, avec avertissement ; la fin montrée suit le dernier événement jusqu'à 21 h ; un jour de changement d'heure garde 24 heures ; semaines aux bornes 1000 et 9999.
-- [ ] CA-31 : avec 5 000 événements dans l'année, seuls ceux de la période sont rendus.
-- [ ] CA-32 : le focus va où la section 5.5 le dit à chaque changement de vue et quand un événement disparaît ; il n'est jamais volé.
-- [ ] CA-33 : week-end sans événement à heure plus étroit que la semaine (N), sans descendre sous la largeur minimale d'une colonne.
-- [ ] CA-34 : tous les critères de L1 restent verts.
+- [x] CA-23 : la bande suit `maxPerDay`, son « + n » est exact par jour et émet `daySelect` une fois, avec tous les événements du jour dans l'ordre du mois.
+- [x] CA-24 : l'heure actuelle est à sa place, avance sans action, remplace le libellé qu'elle couvre, manque si aujourd'hui n'est pas affiché ; à minuit, aujourd'hui change ; aucun minuteur au mois, hors d'aujourd'hui ou après destruction.
+- [x] CA-25 (N) : `dayStart` en haut à l'ouverture et à chaque période, `date` visible de côté ; quand des événements arrivent et reculent la fin montrée, l'heure en haut reste la même ; en-têtes, bande et marge restent visibles pendant le défilement.
+- [x] CA-26 (ordre de Tab et défilement : N) : clavier de la section 5.5 ; un événement focalisé a son début visible, hors de ce qui est collé.
+- [x] CA-27 : titres (même mois, deux mois, deux années), noms de précédent et suivant, « Aujourd'hui », bouton de niveau à la semaine et au jour ; l'en-tête d'un jour ouvre ce jour sans émettre `daySelect`.
+- [x] CA-28 (N) : axe dans les quatre thèmes ; à 360 px et à 200 %, les colonnes gardent leur largeur minimale, seul le défileur défile de côté, la bande garde ses barres, la zone des heures sa hauteur minimale ; en couleurs forcées, blocs, lignes et heure actuelle visibles ; en mouvement réduit, aucune animation.
+- [x] CA-29 : gabarit avec `place: 'block'`, `currentId`, apparence, contenu par défaut d'un bloc court et long, squelette, `stale` et `aria-busy`.
+- [x] CA-30 : `dayStart` et `dayEnd` non entiers, hors bornes, égaux ou inversés : 8 et 19, avec avertissement ; la fin montrée suit le dernier événement jusqu'à 21 h ; un jour de changement d'heure garde 24 heures ; semaines aux bornes 1000 et 9999.
+- [x] CA-31 : avec 5 000 événements dans l'année, seuls ceux de la période sont rendus.
+- [x] CA-32 : le focus va où la section 5.5 le dit à chaque changement de vue et quand un événement disparaît ; il n'est jamais volé.
+- [x] CA-33 : week-end sans événement à heure plus étroit que la semaine (N), sans descendre sous la largeur minimale d'une colonne.
+- [x] CA-34 : tous les critères de L1 restent verts.
 
 **Livraison 3**
 - [ ] CA-35 : sans `continuous`, ou sur un calendrier large, la vue mois ne change pas ; passer 40 rem dans les deux sens garde `date`.
@@ -339,15 +368,27 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [ ] CA-47 : squelette et `stale` quand les mois se suivent ; le défilement et le focus restent en place.
 - [ ] CA-48 : tous les critères de L1 et L2 restent verts, sauf ceux de la vue jour étroite, adaptés à la bande.
 
-Les critères des livraisons 4 et 5 s'écrivent avant chacune d'elles, maquette lue.
+**Livraison 4**
+- [x] CA-49 (N) : avec `zoomable`, un cran de molette change d'un niveau et un seul ; une suite d'événements sans pause de 150 ms (inertie, pincement du pavé) aussi ; sans `zoomable`, rien ne change.
+- [x] CA-50 (N) : zoom avant vers le jour sous le pointeur ; de côté, période voisine ; `views` sans `'week'` mène du mois au jour et retour.
+- [x] CA-51 (N) : un geste parti hors du calendrier, ou là où la page ou la grille d'heures peut défiler, fait défiler et ne change rien ; Ctrl + molette sur le calendrier est retenu.
+- [x] CA-52 (N, toucher émulé) : un pincement à deux doigts change d'un niveau au-delà de 1,25, au relâchement, sans agrandir la page.
+- [x] CA-53 : Entrée sur un jour descend d'un niveau, Espace émet `daySelect` ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
+- [x] CA-54 (N) : en mouvement réduit, le zoom ne lance aucune animation.
+
+**Livraison 5**
+- [x] CA-55 (N) : avec `creatable`, tirer à la souris sur un vide émet `createRequest` une fois (jours au mois, heures au quart, 30 min au moins à la semaine), sans `daySelect` ; sans `creatable`, rien.
+- [x] CA-56 : appui long de 500 ms au doigt : `createRequest` au relâchement ; relâché avant, déplacé ou interrompu : rien.
+- [x] CA-57 (N) : avec `movable`, tirer un événement émet `eventMove` avec le nouveau début et la nouvelle fin, sans `eventSelect` ; il revient à sa place sans changement de `events` ; `movable: false` et un doigt ne déplacent rien.
+- [x] CA-58 : Échap et `pointercancel` annulent sans rien émettre ; la destruction ne laisse ni écouteur ni minuteur.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.
 - [x] **L1, le mois** : plusieurs jours, « + n », gabarit, choix d'un jour, navigation, points sur calendrier étroit.
 - [ ] **L2, semaine et jour** : heures, bande toute la journée, ligne de l'heure, chevauchements.
 - [ ] **L3, téléphone** : mois qui se suivent (points, barres, titres), bande des sept jours, glissement de côté.
-- [ ] **L4, zoom** : molette et pincement.
-- [ ] **L5, créer et déplacer**.
+- [x] **L4, zoom** : molette et pincement.
+- [x] **L5, créer et déplacer**.
 
 Tâches de L1, une à la fois :
 - [x] T1 : dates partagées, `forms` corrigé (CA-16 pour partie)
@@ -386,8 +427,21 @@ Tâches de L3 :
 - Mouvement : le changement de mois prend la durée `move` et la courbe `stack` du kit, sans jeton propre ; la phrase de la section 5.1 sur les valeurs de `calendar.*` ne vaut plus pour lui.
 - Libellés « Mois précédent », « Mois suivant » et « Aujourd'hui » : ceux du calendrier de saisie, sans clé nouvelle.
 
+**Écarts constatés à l'implémentation (livraison 5)**
+- Après un appui long, on ne tire pas pour étendre la plage (au doigt, glisser fait défiler) : une heure, ou le jour.
+- Pas de création dans la bande « toute la journée » à la semaine ; pas de défilement automatique au bord de la grille pendant qu'on tire (la molette y défile).
+- Un double clic émet aussi `daySelect` à chaque clic au mois.
+- `lcLongPress` n'est pas repris : il ne vaut que pour un bouton du kit.
+- Non vérifié : écran tactile réel (le toucher est émulé), Safari.
+
+**Écarts constatés à l'implémentation (livraison 4)**
+- Mouvement : la nouvelle vue se découvre depuis le jour visé (en ressortant : fondu) ; l'ancienne n'est pas recopiée ni écartée comme dans la maquette.
+- La grille d'heures défile à la molette (dans la maquette, non) : à la semaine et au jour, la molette ne change de niveau qu'en haut ou en bas de la grille, ou hors d'elle ; Ctrl + molette et pincement, partout.
+- Non vérifié : pavé tactile et écran tactile réels, Safari (pincement du pavé retenu, pas lu).
+
 **Écarts constatés à l'implémentation (livraison 2)**
 - Nom d'un bloc : il commence par ce que le bloc écrit, dans le même ordre (WCAG 2.5.3, axe `label-content-name-mismatch`). Avec les heures écrites (plus d'une heure) : titre, heures, description, date ; sinon : titre, description, heures, date. La section 5.5 dit « titre, description, heures, date » dans les deux cas, ce qui est faux pour le premier.
 - Au doigt, seules les rangées de la bande et les heures passent à 44 px ; les rangées du mois gardent 24 px.
 - La grille d'heures désactive les transitions sur son contenu : en mouvement réduit, la règle de base du kit (0,01 ms sur tout élément) rendait l'ancienne hauteur d'une heure à la mesure.
 - Non vérifié : écran tactile réel, Safari (sous-grille et éléments collés), lecteurs d'écran.
+- CA-22 non coché (2026-12-28) : à 1280 px, les vingt blocs font 24 px sans se recouvrir et le lundi chargé 480 px, mais le contrôle navigateur exige aussi que la grille défile de côté ; or tout tient (défileur de 1248 px sans débordement). L'attente du contrôle est à corriger par `qa-engineer` (défilement exigé à 360 px seulement).

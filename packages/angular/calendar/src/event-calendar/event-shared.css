@@ -187,6 +187,11 @@
   --_on-container: var(--lc-sys-color-on-surface);
 }
 
+/* Pendant qu'on tire, le pointeur le dit partout. */
+:host-context(.lc-event-calendar--dragging) * {
+  cursor: grabbing;
+}
+
 @media (forced-colors: active) {
   .lc-event-calendar__event {
     border: var(--lc-sys-border-width-thin) solid CanvasText;
