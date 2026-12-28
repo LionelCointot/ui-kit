@@ -5,7 +5,8 @@
   /* 2rem à la souris : les heures montrées par défaut tiennent dans la hauteur par défaut. */
   --_hour: max(var(--lc-event-calendar-hour-height, 2rem), var(--_touch), var(--_fit, 0px));
   --_margin: var(--lc-event-calendar-margin-width, 3.5rem);
-  --_column: var(--lc-event-calendar-column-width, 6rem);
+  /* 3,5rem : sept jours tiennent à partir d'environ 480 px ; en dessous, la grille défile de côté. */
+  --_column: var(--lc-event-calendar-column-width, 3.5rem);
   --_block: var(--lc-event-calendar-block-width, 1.5rem);
   --_sticky: var(--lc-event-calendar-sticky-background, var(--lc-surface-background, var(--lc-sys-color-background)));
   /* Mêlée à la couleur du texte : la bordure du thème seule ne se voit pas sur la tuile (1,05:1 en clair). */
@@ -125,8 +126,21 @@
   position: sticky;
   inset-inline: var(--_margin) 0;
   display: flex;
+  /* Sans place à côté, le numéro passe sous le nom : le rond ne le recouvre jamais. */
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: var(--lc-sys-space-1);
+  gap: 0 var(--lc-sys-space-2);
+}
+
+/* Une taille fixe : en pourcentage, le rond ne comptait pas dans la largeur du libellé, qui passait à la ligne partout. */
+.lc-event-calendar__head .lc-event-calendar__number {
+  flex: none;
+  inline-size: calc(var(--_number) - var(--_pad));
+}
+
+.lc-event-calendar__head-label > span:first-child::first-letter {
+  text-transform: uppercase;
 }
 
 @media (hover: hover) {
@@ -214,18 +228,15 @@
   inline-size: calc(100% / var(--_columns));
   block-size: calc(var(--_length) * var(--_hour));
   overflow: hidden;
-  padding: var(--lc-sys-space-1);
+  /* La marge de côté se resserre avec la colonne. */
+  padding: var(--lc-sys-space-1) clamp(var(--lc-sys-space-1), 8%, var(--lc-event-calendar-block-padding, var(--lc-sys-space-2)));
   /* La marge fine entre deux blocs voisins : la boîte garde la taille exacte de sa durée et de sa colonne. */
   border: 0 solid transparent;
   border-inline-end-width: var(--lc-sys-border-width-thin);
   border-block-end-width: var(--lc-sys-border-width-thin);
   background-clip: padding-box;
-  border-radius: var(--lc-event-calendar-block-radius, var(--lc-sys-radius-sm));
+  border-radius: var(--lc-event-calendar-block-radius, var(--lc-sys-radius-md));
   line-height: var(--lc-sys-font-line-height-tight);
-}
-
-.lc-event-calendar__block.lc-event-calendar__mark--square {
-  border-radius: 0;
 }
 
 /* Un bloc court : son titre seul, centré sur une ligne. */
@@ -236,12 +247,12 @@
   padding-block: 0;
 }
 
-.lc-event-calendar__block--before {
+.lc-event-calendar__block.lc-event-calendar__block--before {
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
 
-.lc-event-calendar__block--after {
+.lc-event-calendar__block.lc-event-calendar__block--after {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }

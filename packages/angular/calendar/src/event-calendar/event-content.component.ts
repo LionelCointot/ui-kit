@@ -27,8 +27,8 @@ import type { LcCalendarEventContext } from './calendar-event.directive';
         @if (hours(); as hours) {
           <span class="hours lc-truncate">{{ hours }}&ngsp;</span>
         }
-        @if (context().$implicit.description; as description) {
-          <span class="description lc-truncate">{{ description }}</span>
+        @if (context().$implicit.detail ?? context().$implicit.description; as detail) {
+          <span class="description lc-truncate">{{ detail }}</span>
         }
       }
     }

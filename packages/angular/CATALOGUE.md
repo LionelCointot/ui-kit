@@ -35,7 +35,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 
 | Sélecteur | Classe | Genre | Entrées | Sorties |
 |---|---|---|---|---|
-| `lc-event-calendar` | LcEventCalendarComponent | composant | events, date (model), view (model), views, zoomable, creatable, movable, dayStart, dayEnd, ariaLabel (requis), loading, stale, maxPerDay, currentId, header | daySelect, eventSelect, createRequest, eventMove, rangeChange |
+| `lc-event-calendar` | LcEventCalendarComponent | composant | events, date (model), view (model), views, zoomable, creatable, movable, timeZone, dayStart, dayEnd, ariaLabel (requis), loading, stale, maxPerDay, currentId, header | daySelect, eventSelect, createRequest, eventMove, rangeChange |
 | `ng-template[lcCalendarEvent]` | LcCalendarEventDirective | directive | – | – |
 
 ## `@lionelcointot/ui-angular/charts`

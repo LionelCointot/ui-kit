@@ -496,8 +496,8 @@ describe('LcEventCalendar semaine et jour (acceptation)', () => {
     expect(column('2026-12-16').getAttribute('role')).toBe('group');
     expect(name(column('2026-12-16'))).toMatch(/16 décembre/i);
     // Le nom commence par ce qui est écrit sur le bloc, dans son ordre, puis le reste et la date.
-    expect(name(block('2026-12-16', 'd'))).toMatch(/^Atelier\W*0?9\s?[:h]\s?00\W*10\s?[:h]\s?30\W*Salle bleue.*16 décembre/is);
-    expect(name(block('2026-12-17', 'c'))).toMatch(/^Atelier\W*Salle bleue\W*0?9\s?[:h]\s?00.*0?9\s?[:h]\s?15.*17 décembre/is);
+    expect(name(block('2026-12-16', 'd'))).toMatch(/^Atelier\W*0?9\s?[:h](?:\s?00)?\W*10\s?[:h]\s?30\W*Salle bleue.*16 décembre/is);
+    expect(name(block('2026-12-17', 'c'))).toMatch(/^Atelier\W*Salle bleue\W*0?9\s?[:h](?:\s?00)?.*0?9\s?[:h]\s?15.*17 décembre/is);
     const labels = document.createTreeWalker(scroller(), NodeFilter.SHOW_TEXT);
     let hidden = 0;
     for (let node = labels.nextNode(); node; node = labels.nextNode()) {
@@ -620,7 +620,7 @@ describe('LcEventCalendar semaine et jour (acceptation)', () => {
     );
     expect(text(block('2026-12-14', 'court'))).toBe('Atelier');
     expect(text(block('2026-12-15', 'heure'))).toMatch(/^Atelier\s*Salle bleue$/);
-    expect(text(block('2026-12-16', 'long'))).toMatch(/^Atelier.*0?9\s?[:h]\s?00.*10\s?[:h]\s?30.*Salle bleue$/);
+    expect(text(block('2026-12-16', 'long'))).toMatch(/^Atelier.*0?9\s?[:h](?:\s?00)?.*10\s?[:h]\s?30.*Salle bleue$/);
   });
 
   /** Ce qu'un bouton dit et montre, hors identité de l'événement. */

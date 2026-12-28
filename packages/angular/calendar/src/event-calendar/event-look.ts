@@ -40,7 +40,8 @@ export class EventTexts {
 
   /** « HH:mm » écrit selon la langue. */
   time(value: string): string {
-    return this.clock.format(new Date(`1970-01-01T${value}Z`));
+    const [hour, minute] = value.split(':').map(Number);
+    return this.labels.eventCalendarTime(hour, minute, this.clock.format(new Date(`1970-01-01T${value}Z`)));
   }
 
   /** Heure de début et de fin d'un bloc ; le début seul pour un instant. */
@@ -52,16 +53,18 @@ export class EventTexts {
 
   /** Nom d'une barre : ce qu'elle écrit sans gabarit (WCAG 2.5.3, commande vocale), puis description, dates et heure de fin. */
   barName(item: CalendarItem): string {
-    const { title, description } = item.event;
-    return [item.time ? `${this.time(item.time)} ${title}` : title, description, this.when(item)].filter(Boolean).join(', ');
+    const { title, detail, description } = item.event;
+    return [item.time ? `${this.time(item.time)} ${title}` : title, detail, description, this.when(item)].filter(Boolean).join(', ');
   }
 
   /** Nom d'un bloc : d'abord ce qu'il écrit, dans son ordre (WCAG 2.5.3), puis le reste et la date. */
   blockName(item: CalendarItem, hoursShown: boolean): string {
-    const { title, description } = item.event;
+    const { title, detail, description } = item.event;
     const dates = item.from === item.endDay ? this.date(item.from) : this.period(item.from, item.endDay);
-    const middle = hoursShown ? [this.range(item), description] : [description, this.range(item)];
-    return [title, ...middle, dates].filter(Boolean).join(', ');
+    // Ce que le bloc écrit sous les heures : `detail`, sinon `description`.
+    const written = detail ?? description;
+    const middle = hoursShown ? [this.range(item), written] : [written, this.range(item)];
+    return [title, ...middle, detail === undefined ? '' : description, dates].filter(Boolean).join(', ');
   }
 
   private period(from: string, to: string): string {

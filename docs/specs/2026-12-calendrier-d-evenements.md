@@ -287,6 +287,14 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - Échap, `pointercancel`, fenêtre quittée et destruction annulent ; pendant le geste, pas de zoom.
 - Sans pointeur (WCAG 2.5.7), aucune touche inventée : l'application fournit un bouton « Ajouter » et son formulaire, et le changement de date dans le détail.
 
+### 5.9 Retours de l'écran réel (2026-12-28)
+- Blocs : rayon `--lc-event-calendar-block-radius` (`md`) et marge de côté `--lc-event-calendar-block-padding` (au plus `space-2`). `square` : petit arrondi `--lc-event-calendar-square-radius` (`sm`), bars et blocs ; `circle` garde les bouts ronds.
+- En-tête de semaine : « Lun. 28 » ; le numéro passe sous le nom quand la colonne est étroite.
+- Heures écrites et dites par le libellé `eventCalendarTime` : « 11 h », « 11 h 30 » en français ; celles de la langue en anglais. Cela remplace « 09:00 » dans les noms (5.4, 5.5).
+- `detail?: string` : court texte écrit sous les heures d'un bloc ; quand il est donné, `description` n'est que lue ; absent, le bloc écrit `description` comme avant.
+- Largeur minimale d'une colonne (`--lc-event-calendar-column-width`) : 3,5rem au lieu de 6rem ; sept jours tiennent à partir d'environ 480 px.
+- `timeZone?: string` (IANA) : « aujourd'hui » et l'heure actuelle ; absent ou inconnu (avertissement), l'appareil. La `date` de départ non écrite par l'application reste celle de l'appareil.
+
 ## 6. Cas limites
 - Ignorés avec avertissement en développement, les autres s'affichent : `end` avant `start`, date impossible, « T24:00 », secondes, « Z » ou décalage, formes mêlées, `id` en double (le second).
 - Fin à 00:00 : le jour suivant n'est pas occupé.

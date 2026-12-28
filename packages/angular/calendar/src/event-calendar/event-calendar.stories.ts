@@ -61,6 +61,7 @@ const meta: Meta<LcEventCalendarComponent> = {
     views: ['month', 'week', 'day'],
     creatable: false,
     movable: false,
+    timeZone: undefined,
   },
   argTypes: {
     view: { control: 'select', options: ['month', 'week', 'day'] },
@@ -85,7 +86,7 @@ export const Playground: Story = {
   render: (args) => ({
     props: { ...args },
     template: calendar(
-      '[view]="view" (viewChange)="view = $event; viewChange($event)" [dayStart]="dayStart" [dayEnd]="dayEnd" [zoomable]="zoomable" [views]="views" [creatable]="creatable" [movable]="movable" (createRequest)="createRequest($event)" (eventMove)="eventMove($event)" [loading]="loading" [stale]="stale" [maxPerDay]="maxPerDay" [currentId]="currentId" [header]="header" (daySelect)="daySelect($event)" (eventSelect)="eventSelect($event)" (rangeChange)="rangeChange($event)"',
+      '[view]="view" (viewChange)="view = $event; viewChange($event)" [dayStart]="dayStart" [dayEnd]="dayEnd" [zoomable]="zoomable" [views]="views" [timeZone]="timeZone" [creatable]="creatable" [movable]="movable" (createRequest)="createRequest($event)" (eventMove)="eventMove($event)" [loading]="loading" [stale]="stale" [maxPerDay]="maxPerDay" [currentId]="currentId" [header]="header" (daySelect)="daySelect($event)" (eventSelect)="eventSelect($event)" (rangeChange)="rangeChange($event)"',
     ),
   }),
 };

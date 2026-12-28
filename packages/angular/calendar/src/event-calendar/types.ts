@@ -11,6 +11,8 @@ export interface LcCalendarEvent<T = unknown> {
   readonly start: LcCalendarMoment;
   /** Même forme que `start`. Journée entière : dernier jour compris. Avec heure : fin non comprise ; égale au début : un instant. */
   readonly end?: LcCalendarMoment;
+  /** Court texte écrit sous les heures d'un bloc (lieu…). Absent : le bloc écrit `description` ; vide : rien. */
+  readonly detail?: string;
   /** Lu après le titre : tout ce que le gabarit ou la couleur montre en plus. */
   readonly description?: string;
   /** Couleur de rôle ; `primary` par défaut. */

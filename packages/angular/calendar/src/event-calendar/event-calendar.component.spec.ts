@@ -202,4 +202,21 @@ describe('LcEventCalendarComponent', () => {
     expect(event.defaultPrevented).toBe(false);
     expect(fixture.componentInstance.view()).toBe('month');
   });
+
+  it('« aujourd’hui » suit `timeZone` ; un fuseau inconnu laisse celui de l’appareil', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-14T23:30:00Z'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { fixture, root } = await mount();
+    const today = () => root.querySelector('[aria-current="date"]')!.closest('[data-date]')!.getAttribute('data-date');
+    for (const [zone, date] of [['Europe/Paris', '2026-12-15'], ['America/Los_Angeles', '2026-12-14']]) {
+      fixture.componentRef.setInput('timeZone', zone);
+      await fixture.whenStable();
+      expect(today()).toBe(date);
+    }
+    fixture.componentRef.setInput('timeZone', 'Nulle/Part');
+    await fixture.whenStable();
+    expect(warn).toHaveBeenCalled();
+    vi.useRealTimers();
+  });
 });

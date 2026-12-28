@@ -82,9 +82,14 @@
   }
 }
 
-.lc-event-calendar__events .lc-event-calendar__mark--square,
 .lc-event-calendar__mark--square {
   border-radius: 0;
+}
+
+/* Barres et blocs carrés : un petit arrondi, loin des bouts ronds. */
+.lc-event-calendar__events .lc-event-calendar__mark--square,
+.lc-event-calendar__event.lc-event-calendar__mark--square {
+  border-radius: var(--lc-event-calendar-square-radius, var(--lc-sys-radius-sm));
 }
 
 .lc-event-calendar__events .lc-event-calendar__event--before {

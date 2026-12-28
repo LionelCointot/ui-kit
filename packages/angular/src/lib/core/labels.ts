@@ -243,6 +243,8 @@ export interface LcLabels {
   readonly eventCalendarCount: (count: number) => string;
   readonly eventCalendarMore: (count: number, date: string) => string;
   readonly eventCalendarAllDay: string;
+  /** Heure écrite et dite ; `formatted` : celle que la langue formate d'elle-même. */
+  readonly eventCalendarTime: (hour: number, minute: number, formatted: string) => string;
   readonly eventCalendarEnd: (end: string) => string;
   /** Semaine et jour : précédent et suivant, et la mention du jour choisi dans le nom de son en-tête. */
   readonly eventCalendarPreviousWeek: string;
@@ -913,6 +915,7 @@ export const LC_LABELS_FR: LcLabels = {
   eventCalendarCount: (count) => (count === 0 ? 'aucun événement' : `${count} ${count > 1 ? 'événements' : 'événement'}`),
   eventCalendarMore: (count, date) => `${count} ${count > 1 ? 'événements' : 'événement'} de plus, ${date}`,
   eventCalendarAllDay: 'toute la journée',
+  eventCalendarTime: (hour, minute) => `${hour}\u00a0h${minute ? `\u00a0${String(minute).padStart(2, '0')}` : ''}`,
   eventCalendarEnd: (end) => `jusqu'à ${end}`,
   eventCalendarPreviousWeek: 'Semaine précédente',
   eventCalendarNextWeek: 'Semaine suivante',
@@ -1210,6 +1213,7 @@ export const LC_LABELS_EN: LcLabels = {
   eventCalendarCount: (count) => (count === 0 ? 'no events' : `${count} ${count > 1 ? 'events' : 'event'}`),
   eventCalendarMore: (count, date) => `${count} more ${count > 1 ? 'events' : 'event'}, ${date}`,
   eventCalendarAllDay: 'all day',
+  eventCalendarTime: (_hour, _minute, formatted) => formatted,
   eventCalendarEnd: (end) => `until ${end}`,
   eventCalendarPreviousWeek: 'Previous week',
   eventCalendarNextWeek: 'Next week',

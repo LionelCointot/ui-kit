@@ -427,7 +427,7 @@ describe('LcEventCalendar (acceptation)', () => {
     expect(counts('2026-12-16')).toContain(5);
     expect(counts('2026-12-22')).toContain(1);
     // Le texte visible (heure de début, titre), puis la description, puis la date et l'heure de fin.
-    expect(name(bar('2026-12-22', 'd'))).toMatch(/^0?9\s?[:h]\s?00\W*Atelier.*Salle bleue.*22 décembre.*11\s?[:h]\s?30/s);
+    expect(name(bar('2026-12-22', 'd'))).toMatch(/^0?9\s?[:h](?:\s?00)?\W*Atelier.*Salle bleue.*22 décembre.*11\s?[:h]\s?30/s);
     for (const d of ['2026-12-24', '2026-12-25', '2026-12-26']) {
       expect(name(bar(d, 'm'))).toBe(name(bar('2026-12-24', 'm')));
       expect(name(bar(d, 'm'))).toMatch(/^Réunion.*24.*26/s);

@@ -74,7 +74,18 @@ const KINDS: readonly (readonly [string, Held['kind']])[] = [
   ['.lc-event-calendar__event', 'event'],
 ];
 
-const minutesOf = (date: Date): number => date.getHours() * 60 + date.getMinutes();
+/** Jour et minutes depuis minuit, à l'heure du fuseau donné ; sans lui, ou refusé, à celle de l'appareil. */
+function clockOf(now: Date, timeZone: string | undefined): { date: string; minutes: number; valid: boolean } {
+  const device = { date: localDateToIso(now), minutes: now.getHours() * 60 + now.getMinutes() };
+  if (!timeZone) return { ...device, valid: true };
+  try {
+    const format = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const part = Object.fromEntries(format.formatToParts(now).map(({ type, value }) => [type, value]));
+    return { date: `${part['year']}-${part['month']}-${part['day']}`, minutes: Number(part['hour']) * 60 + Number(part['minute']), valid: true };
+  } catch {
+    return { ...device, valid: false };
+  }
+}
 
 /** Lundi à dimanche de la semaine de `date`, `null` hors des années traitées. */
 function weekOf(date: string): (string | null)[] {
@@ -165,6 +176,8 @@ export class LcEventCalendarComponent<T = unknown> {
   readonly creatable = input(false, { transform: booleanAttribute });
   /** Tirer un événement à la souris : `eventMove`. Un événement `movable: false` reste fixe. */
   readonly movable = input(false, { transform: booleanAttribute });
+  /** Fuseau IANA (« Europe/Paris ») des événements, pour « aujourd'hui » et l'heure actuelle ; sinon celui de l'appareil. */
+  readonly timeZone = input<string>();
   /** Part de la journée montrée à l'ouverture de la semaine et du jour, en heures entières. */
   readonly dayStart = input(8);
   readonly dayEnd = input(19);
@@ -202,7 +215,7 @@ export class LcEventCalendarComponent<T = unknown> {
   private readonly weekTitle = new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   protected readonly today = signal(localDateToIso(new Date()));
-  protected readonly now = signal(minutesOf(new Date()));
+  protected readonly now = signal(clockOf(new Date(), undefined).minutes);
   protected readonly current = computed(() => (lcIsValidIsoDate(this.date()) ? this.date() : this.today()));
   protected readonly week = computed(() => weekOf(this.current()));
   protected readonly hoursView = computed(() => (this.view() === 'day' ? 'day' : 'week'));
@@ -323,6 +336,11 @@ export class LcEventCalendarComponent<T = unknown> {
       });
     });
 
+    effect(() => {
+      this.timeZone();
+      untracked(() => this.readClock());
+    });
+
     // L'heure avance à chaque minute pleine, seulement quand elle est montrée.
     effect((onCleanup) => {
       if (this.view() === 'month' || !this.dates().includes(this.today())) return;
@@ -376,9 +394,10 @@ export class LcEventCalendarComponent<T = unknown> {
   }
 
   private readClock(): void {
-    const now = new Date();
-    this.today.set(localDateToIso(now));
-    this.now.set(minutesOf(now));
+    const { date, minutes, valid } = clockOf(new Date(), this.timeZone());
+    this.today.set(date);
+    this.now.set(minutes);
+    if (!valid && isDevMode()) console.warn(`[lc-event-calendar] \`timeZone\` inconnu, heure de l'appareil : ${this.timeZone()}`);
   }
 
   /** Le jour de la période voisine, `direction` valant -1 ou 1. */
