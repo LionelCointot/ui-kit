@@ -9,6 +9,7 @@
 - Liste avec recherche et cases, qui reste ouverte pendant qu'on coche ; les choix passent en tête à l'ouverture seulement.
 - Échap et toucher à côté ferment en gardant les choix (rien à valider). Clavier : motif ARIA APG « listbox » à choix multiple (Espace, Entrée, Début, Fin, Ctrl+A).
 - Au toucher, la liste prend le focus, pas la recherche : le clavier ne s'ouvre que si on la touche. Zones de 44 px.
+- Exiger un choix : `minLength(path, 1)` ; `required()` de Signal Forms accepte une liste vide.
 - « Tout sélectionner » : première ligne facultative (`selectAllLabel`), à trois états, sur les résultats de la recherche en cours ; atteinte par Tab.
 
 
