@@ -377,10 +377,10 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-54 (N) : en mouvement réduit, le zoom ne lance aucune animation.
 
 **Livraison 5**
-- [ ] CA-55 (N) : avec `creatable`, tirer à la souris sur un vide émet `createRequest` une fois (jours au mois, heures au quart, 30 min au moins à la semaine), sans `daySelect` ; sans `creatable`, rien.
-- [ ] CA-56 : appui long de 500 ms au doigt : `createRequest` au relâchement ; relâché avant, déplacé ou interrompu : rien.
-- [ ] CA-57 (N) : avec `movable`, tirer un événement émet `eventMove` avec le nouveau début et la nouvelle fin, sans `eventSelect` ; il revient à sa place sans changement de `events` ; `movable: false` et un doigt ne déplacent rien.
-- [ ] CA-58 : Échap et `pointercancel` annulent sans rien émettre ; la destruction ne laisse ni écouteur ni minuteur.
+- [x] CA-55 (N) : avec `creatable`, tirer à la souris sur un vide émet `createRequest` une fois (jours au mois, heures au quart, 30 min au moins à la semaine), sans `daySelect` ; sans `creatable`, rien.
+- [x] CA-56 : appui long de 500 ms au doigt : `createRequest` au relâchement ; relâché avant, déplacé ou interrompu : rien.
+- [x] CA-57 (N) : avec `movable`, tirer un événement émet `eventMove` avec le nouveau début et la nouvelle fin, sans `eventSelect` ; il revient à sa place sans changement de `events` ; `movable: false` et un doigt ne déplacent rien.
+- [x] CA-58 : Échap et `pointercancel` annulent sans rien émettre ; la destruction ne laisse ni écouteur ni minuteur.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.
@@ -388,7 +388,7 @@ Chacune sert seule, sans casser la précédente.
 - [ ] **L2, semaine et jour** : heures, bande toute la journée, ligne de l'heure, chevauchements.
 - [ ] **L3, téléphone** : mois qui se suivent (points, barres, titres), bande des sept jours, glissement de côté.
 - [x] **L4, zoom** : molette et pincement.
-- [ ] **L5, créer et déplacer**.
+- [x] **L5, créer et déplacer**.
 
 Tâches de L1, une à la fois :
 - [x] T1 : dates partagées, `forms` corrigé (CA-16 pour partie)
@@ -426,6 +426,13 @@ Tâches de L3 :
 - Calendrier étroit : seuil à 40 rem de large ; au plus trois traits (les trois premières rangées) et trois points par case, puis « + ».
 - Mouvement : le changement de mois prend la durée `move` et la courbe `stack` du kit, sans jeton propre ; la phrase de la section 5.1 sur les valeurs de `calendar.*` ne vaut plus pour lui.
 - Libellés « Mois précédent », « Mois suivant » et « Aujourd'hui » : ceux du calendrier de saisie, sans clé nouvelle.
+
+**Écarts constatés à l'implémentation (livraison 5)**
+- Après un appui long, on ne tire pas pour étendre la plage (au doigt, glisser fait défiler) : une heure, ou le jour.
+- Pas de création dans la bande « toute la journée » à la semaine ; pas de défilement automatique au bord de la grille pendant qu'on tire (la molette y défile).
+- Un double clic émet aussi `daySelect` à chaque clic au mois.
+- `lcLongPress` n'est pas repris : il ne vaut que pour un bouton du kit.
+- Non vérifié : écran tactile réel (le toucher est émulé), Safari.
 
 **Écarts constatés à l'implémentation (livraison 4)**
 - Mouvement : la nouvelle vue se découvre depuis le jour visé (en ressortant : fondu) ; l'ancienne n'est pas recopiée ni écartée comme dans la maquette.

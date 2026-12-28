@@ -82,6 +82,17 @@
   box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-event-calendar-border, var(--lc-sys-color-line));
 }
 
+/* La plage qu'on tire : un aplat, sans contour de case. */
+.lc-event-calendar__cell--draft {
+  background: var(--lc-event-calendar-draft-background, color-mix(in srgb, var(--lc-sys-color-primary) 16%, var(--lc-sys-color-surface)));
+}
+
+@media (forced-colors: active) {
+  .lc-event-calendar__cell--draft .lc-event-calendar__number {
+    outline: var(--lc-sys-border-width-thick) solid Highlight;
+  }
+}
+
 /* Le bouton du jour couvre la case, sous les événements. */
 .lc-event-calendar__day {
   position: absolute;

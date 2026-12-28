@@ -252,6 +252,23 @@
   outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
 }
 
+/* La plage qu'on tire : au-dessus des blocs, ses heures écrites. */
+.lc-event-calendar__draft {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(var(--_start) * var(--_hour));
+  inset-inline: 0;
+  block-size: calc(var(--_length) * var(--_hour));
+  overflow: hidden;
+  padding-inline: var(--lc-sys-space-1);
+  border: var(--lc-sys-border-width-thin) dashed var(--_focus);
+  border-radius: var(--lc-event-calendar-block-radius, var(--lc-sys-radius-sm));
+  background: var(--lc-event-calendar-draft-background, color-mix(in srgb, var(--lc-sys-color-primary) 16%, transparent));
+  font-size: var(--lc-sys-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 /* L'heure actuelle : le trait passe sous les blocs, leur texte reste lisible. */
 .lc-event-calendar__now {
   display: grid;
@@ -315,7 +332,8 @@
     outline-offset: calc(-1 * var(--lc-sys-border-width-thin));
   }
 
-  .lc-event-calendar__block {
+  .lc-event-calendar__block,
+  .lc-event-calendar__draft {
     border: var(--lc-sys-border-width-thin) solid CanvasText;
   }
 

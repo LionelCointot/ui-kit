@@ -18,6 +18,7 @@ import {
 import { LC_LABELS, LC_LOCALE, LcIconComponent, LcTruncateGroupDirective, lcAddDays, lcAddMonths } from '@lionelcointot/ui-angular';
 import type { LcCalendarEventContext } from './calendar-event.directive';
 import { Bar, LcCalendarBarsComponent, bar } from './event-bars.component';
+import type { Draft } from './calendar-editing';
 import { EventTexts, Look, look } from './event-look';
 import { CalendarItem, DayLayout, layoutMonth, monthWeeks } from './month-layout';
 import type { LcCalendarDaySelect, LcCalendarEvent, LcCalendarEventSelect } from './types';
@@ -41,6 +42,8 @@ interface Cell<T> {
   readonly weekend: boolean;
   readonly today: boolean;
   readonly selected: boolean;
+  /** Dans la plage qu'on tire. */
+  readonly drafted: boolean;
   readonly events: readonly LcCalendarEvent<T>[];
   readonly bars: readonly Bar<T>[];
   readonly hidden: number;
@@ -80,7 +83,7 @@ interface Week<T> {
                 @for (cell of week.cells; track $index) {
                   @if (cell) {
                     <div class="lc-event-calendar__cell" role="gridcell" [attr.data-date]="cell.date" [attr.aria-selected]="cell.selected"
-                      [class.lc-event-calendar__cell--outside]="cell.outside" [class.lc-event-calendar__cell--weekend]="cell.weekend">
+                      [class.lc-event-calendar__cell--outside]="cell.outside" [class.lc-event-calendar__cell--draft]="cell.drafted" [class.lc-event-calendar__cell--weekend]="cell.weekend">
                       <button type="button" class="lc-event-calendar__day" [class.lc-event-calendar__day--today]="cell.today"
                         [class.lc-event-calendar__day--selected]="cell.selected" [tabindex]="cell.selected ? 0 : -1" [attr.aria-label]="cell.name"
                         [attr.aria-current]="cell.today ? 'date' : null" (click)="activate(cell, $event)">
@@ -134,6 +137,8 @@ export class LcCalendarMonthComponent<T = unknown> {
   readonly date = input.required<string>();
   readonly maxRows = input.required<number>();
   readonly currentId = input.required<string | null>();
+  /** Plage qu'on crée en tirant. */
+  readonly draft = input<Draft | null>(null);
   readonly custom = input<TemplateRef<LcCalendarEventContext>>();
   readonly ariaLabel = input.required<string>();
   /** Glissement d'un mois à l'autre, tenu par le composant public. */
@@ -215,6 +220,7 @@ export class LcCalendarMonthComponent<T = unknown> {
       weekend: utc.getUTCDay() === 0 || utc.getUTCDay() === 6,
       today: date === this.today(),
       selected: date === this.date(),
+      drafted: this.drafted(date),
       events: segments.map((segment) => segment.item.event),
       bars: segments.filter((segment) => segment.lane < rows).map((segment) => bar(segment, this.texts)),
       hidden,
@@ -225,6 +231,11 @@ export class LcCalendarMonthComponent<T = unknown> {
       dots: single.slice(0, NARROW_MARKS).map((segment) => look(segment.item.event)),
       overflow: single.length > NARROW_MARKS || multi.some((segment) => segment.lane >= NARROW_MARKS),
     };
+  }
+
+  private drafted(date: string): boolean {
+    const draft = this.draft();
+    return !!draft && date >= draft.start.slice(0, 10) && date <= (draft.end ?? draft.start).slice(0, 10);
   }
 
   protected activate(cell: Cell<T>, click: Event): void {

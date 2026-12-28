@@ -1023,6 +1023,128 @@ await zoomed('CA-52 pincement', {}, { width: 390, touch: true }, async (page) =>
   check((await page.evaluate(() => visualViewport.scale)) === 1, 'CA-52 la page ne s\'est pas agrandie', 'agrandie');
 });
 
+// ---------------------------------------------------------------- Livraison 5 : créer et déplacer (section 5.8)
+/** Ce que la story reçoit du composant, relevé sur le canal des actions de Storybook. */
+const listen = (page) => page.evaluate(() => {
+  window.__qaOut = [];
+  window.__STORYBOOK_PREVIEW__.channel.on('storybook/actions/action-event', ({ data }) => {
+    // Après un changement d'arguments, Storybook relève aussi chaque sortie sous forme de liste : seule la valeur simple compte.
+    if (Array.isArray(data.args)) return;
+    const value = data.args;
+    window.__qaOut.push({ name: data.name, start: value?.start, end: value?.end, id: value?.event?.id });
+  });
+});
+const sent = async (page) => {
+  await calm(page, 250);
+  return page.evaluate(() => window.__qaOut.splice(0).filter((o) => ['createRequest', 'eventMove', 'daySelect', 'eventSelect'].includes(o.name)));
+};
+const drag = async (page, from, to, { release = true } = {}) => {
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(...to, { steps: 6 });
+  if (release) await page.mouse.up();
+};
+/** Bas d'une case du mois, sous les barres. */
+const low = async (page, date) => {
+  const b = await box(page, at(date));
+  return [b.l + b.w / 2, b.b - 6];
+};
+/** Point d'une colonne à `hour` heures. */
+const hourAt = async (page, date, hour) => {
+  const b = await box(page, col(date));
+  return [b.l + b.w / 2, b.t + (b.h * hour) / 24];
+};
+const editable = (label, args, options, run) =>
+  step(label, { story: 'playground', now: '2026-12-14T06:00:00', ...options }, async (page) => {
+    await listen(page);
+    await show(page, { view: 'month', date: '2026-12-14', events: [], creatable: true, movable: true, ...args });
+    await page.waitForSelector(args.view ? HOURS : CELL);
+    await calm(page, 300);
+    await sent(page);
+    await run(page);
+  });
+const mine = [{ id: 'm', title: 'Atelier', start: '2026-12-15T09:00', end: '2026-12-15T10:00' }, { id: 'fix', title: 'Bilan', start: '2026-12-17T09:00', end: '2026-12-17T10:00', movable: false }];
+
+await editable('CA-55 mois', {}, {}, async (page) => {
+  await drag(page, await low(page, '2026-12-14'), await low(page, '2026-12-16'), { release: false });
+  const marked = await page.locator('.lc-event-calendar__cell--draft').count();
+  await page.mouse.up();
+  let out = await sent(page);
+  check(marked === 3 && j(out) === j([{ name: 'createRequest', start: '2026-12-14', end: '2026-12-16' }]), 'CA-55 au mois, tirer crée une plage de jours, montrée pendant le geste, sans daySelect', j({ marked, out }));
+  await page.mouse.dblclick(...(await low(page, '2026-12-22')));
+  out = await sent(page);
+  check(out.filter((o) => o.name === 'createRequest').map((o) => o.start).join() === '2026-12-22', 'CA-55 un double clic propose le jour', j(out));
+});
+
+await editable('CA-55 semaine', { view: 'week' }, {}, async (page) => {
+  await drag(page, await hourAt(page, '2026-12-16', 9.1), await hourAt(page, '2026-12-16', 10.6), { release: false });
+  const written = (await page.locator('.lc-event-calendar__draft').textContent()).trim();
+  await page.mouse.up();
+  const out = await sent(page);
+  check(j(out) === j([{ name: 'createRequest', start: '2026-12-16T09:00', end: '2026-12-16T10:45' }]) && written.length > 0, 'CA-55 à la semaine, tirer crée une plage au quart d\'heure, ses heures écrites', j({ out, written }));
+  await drag(page, await hourAt(page, '2026-12-18', 9.05), await hourAt(page, '2026-12-18', 9.2));
+  const short = await sent(page);
+  check(short[0]?.end === '2026-12-18T09:30', 'CA-55 30 min au moins', j(short));
+});
+
+await editable('CA-55 éteint', { creatable: false, movable: false, events: mine }, {}, async (page) => {
+  await drag(page, await low(page, '2026-12-21'), await low(page, '2026-12-23'));
+  const bar = await box(page, `${at('2026-12-15')} ${EVENT}`);
+  await drag(page, [bar.l + bar.w / 2, (bar.t + bar.b) / 2], await low(page, '2026-12-18'));
+  const out = (await sent(page)).filter((o) => o.name === 'createRequest' || o.name === 'eventMove');
+  check(out.length === 0, 'CA-55 sans `creatable` ni `movable`, tirer ne propose rien', j(out));
+});
+
+await editable('CA-57 mois', { events: mine }, {}, async (page) => {
+  const bar = () => box(page, `${at('2026-12-15')} [data-event-id="m"]`);
+  const middle = (b) => [b.l + b.w / 2, (b.t + b.b) / 2];
+  await drag(page, middle(await bar()), await low(page, '2026-12-18'), { release: false });
+  const preview = await page.locator(`${at('2026-12-18')} [data-event-id="m"]`).count();
+  await page.mouse.up();
+  const out = await sent(page);
+  check(preview === 1 && j(out) === j([{ name: 'eventMove', start: '2026-12-18T09:00', end: '2026-12-18T10:00', id: 'm' }]), 'CA-57 au mois, tirer un événement émet eventMove, sans eventSelect', j({ preview, out }));
+  check((await page.locator(`${at('2026-12-15')} [data-event-id="m"]`).count()) === 1, 'CA-57 sans changement de `events`, il revient à sa place', 'absent');
+  const fixed = await box(page, `${at('2026-12-17')} [data-event-id="fix"]`);
+  await drag(page, middle(fixed), await low(page, '2026-12-18'));
+  const still = (await sent(page)).filter((o) => o.name === 'eventMove');
+  check(still.length === 0, 'CA-57 `movable: false` ne se déplace pas', j(still));
+});
+
+await editable('CA-57 semaine', { view: 'week', events: mine }, {}, async (page) => {
+  const from = await hourAt(page, '2026-12-15', 9.5), to = await hourAt(page, '2026-12-18', 11);
+  await drag(page, from, to);
+  const out = await sent(page);
+  check(j(out) === j([{ name: 'eventMove', start: '2026-12-18T10:30', end: '2026-12-18T11:30', id: 'm' }]), 'CA-57 à la semaine, jour et heure changent, la durée est gardée', j(out));
+  await drag(page, from, to, { release: false });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  const cancelled = await sent(page);
+  check(cancelled.length === 0 && (await page.locator(`${col('2026-12-15')} [data-event-id="m"]`).count()) === 1, 'CA-58 Échap annule : rien n\'est émis, ni création ni ouverture', j(cancelled));
+});
+
+await editable('CA-56 doigt', { events: mine }, { width: 390, touch: true }, async (page) => {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = async (from, wait, to) => {
+    const point = ([x, y]) => [{ x, y, id: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) });
+    await page.waitForTimeout(wait);
+    if (to) for (let i = 1; i <= 5; i += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point([from[0] + ((to[0] - from[0]) * i) / 5, from[1] + ((to[1] - from[1]) * i) / 5]) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const b = await box(page, at('2026-12-23')), cell = [b.l + b.w / 2, b.t + b.h / 2];
+  await touch(cell, 700);
+  let out = await sent(page);
+  check(j(out.map((o) => [o.name, o.start])) === j([['createRequest', '2026-12-23']]), 'CA-56 appui long au doigt : createRequest au relâchement, sans daySelect', j(out));
+  // Une autre case : deux appuis de suite sur la même font un double appui.
+  const other = await box(page, at('2026-12-09'));
+  await touch([other.l + other.w / 2, other.t + other.h / 2], 100);
+  out = await sent(page);
+  check(out.every((o) => o.name !== 'createRequest'), 'CA-56 relâché avant 500 ms : un simple appui', j(out));
+  await touch(cell, 50, [cell[0], cell[1] - 120]);
+  out = await sent(page);
+  check(out.every((o) => o.name !== 'createRequest' && o.name !== 'eventMove'), 'CA-57 glisser au doigt ne crée ni ne déplace', j(out));
+});
+
 await browser.close();
 server.close();
 console.log(failures ? `${failures} KO` : 'tout est OK');

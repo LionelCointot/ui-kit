@@ -38,6 +38,9 @@ const meta: Meta<LcEventCalendarComponent> = {
    * to events shown as dots and behind "+ n"; and the category in words, in that list or a legend, and in `description`,
    * because colour and shape say nothing on their own.
    *
+   * **Gestures** (`zoomable`, `creatable`, `movable`) are never the only way: the application provides a view control, an “Add”
+   * button with its form, and the date change in the event detail (WCAG 2.5.1, 2.5.7). The calendar invents no keyboard shortcut.
+   *
    * Import: `import { LcEventCalendarComponent, LcCalendarEventDirective } from '@lionelcointot/ui-angular/calendar';`
    */
   component: LcEventCalendarComponent,
@@ -56,6 +59,8 @@ const meta: Meta<LcEventCalendarComponent> = {
     dayEnd: 19,
     zoomable: false,
     views: ['month', 'week', 'day'],
+    creatable: false,
+    movable: false,
   },
   argTypes: {
     view: { control: 'select', options: ['month', 'week', 'day'] },
@@ -66,6 +71,8 @@ const meta: Meta<LcEventCalendarComponent> = {
     daySelect: { action: 'daySelect' },
     eventSelect: { action: 'eventSelect' },
     rangeChange: { action: 'rangeChange' },
+    createRequest: { action: 'createRequest' },
+    eventMove: { action: 'eventMove' },
   },
 };
 export default meta;
@@ -78,7 +85,7 @@ export const Playground: Story = {
   render: (args) => ({
     props: { ...args },
     template: calendar(
-      '[view]="view" (viewChange)="view = $event; viewChange($event)" [dayStart]="dayStart" [dayEnd]="dayEnd" [zoomable]="zoomable" [views]="views" [loading]="loading" [stale]="stale" [maxPerDay]="maxPerDay" [currentId]="currentId" [header]="header" (daySelect)="daySelect($event)" (eventSelect)="eventSelect($event)" (rangeChange)="rangeChange($event)"',
+      '[view]="view" (viewChange)="view = $event; viewChange($event)" [dayStart]="dayStart" [dayEnd]="dayEnd" [zoomable]="zoomable" [views]="views" [creatable]="creatable" [movable]="movable" (createRequest)="createRequest($event)" (eventMove)="eventMove($event)" [loading]="loading" [stale]="stale" [maxPerDay]="maxPerDay" [currentId]="currentId" [header]="header" (daySelect)="daySelect($event)" (eventSelect)="eventSelect($event)" (rangeChange)="rangeChange($event)"',
     ),
   }),
 };

@@ -17,6 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { LC_LABELS, LC_LOCALE, LcSkeletonComponent, LcTruncateGroupDirective, lcAddDays } from '@lionelcointot/ui-angular';
+import type { Draft } from './calendar-editing';
 import type { LcCalendarEventContext } from './calendar-event.directive';
 import { LcCalendarEventContentComponent } from './event-content.component';
 import { EventTexts, Look, look } from './event-look';
@@ -54,6 +55,8 @@ interface Day<T> {
   readonly hidden: number;
   readonly moreName: string;
   readonly blocks: readonly Placed<T>[];
+  /** Plage qu'on tire dans ce jour, en heures. */
+  readonly drafted: { readonly start: number; readonly length: number; readonly text: string } | null;
 }
 
 const pad = (value: number): string => String(value).padStart(2, '0');
@@ -110,6 +113,9 @@ const pad = (value: number): string => String(value).padStart(2, '0');
             @for (hour of rules; track hour) {
               <span class="lc-event-calendar__rule" [style.--_at]="hour" aria-hidden="true"></span>
             }
+            @if (day?.drafted; as range) {
+              <div class="lc-event-calendar__draft" aria-hidden="true" [style.--_start]="range.start" [style.--_length]="range.length">{{ range.text }}</div>
+            }
             @if (day && loading()) {
               <div class="lc-event-calendar__ghost" [style.--_at]="ghostHour()"><lc-skeleton shape="rect" /></div>
             }
@@ -159,6 +165,8 @@ export class LcCalendarHoursComponent<T = unknown> {
   readonly dayEnd = input.required<number>();
   readonly maxRows = input.required<number>();
   readonly currentId = input.required<string | null>();
+  /** Plage qu'on crée en tirant. */
+  readonly draft = input<Draft | null>(null);
   readonly custom = input<TemplateRef<LcCalendarEventContext>>();
   /** Nom du défileur : celui du calendrier et la période. */
   readonly label = input.required<string>();
@@ -299,7 +307,17 @@ export class LcCalendarHoursComponent<T = unknown> {
       hidden,
       moreName: this.labels.eventCalendarMore(hidden, long),
       blocks: blocks.map((block) => this.block(block)),
+      drafted: this.drafted(date),
     };
+  }
+
+  private drafted(date: string): Day<T>['drafted'] {
+    const draft = this.draft();
+    if (!draft?.end || draft.start.slice(0, 10) !== date) return null;
+    const minutes = (moment: string) => Date.parse(`${moment}Z`) / 60_000;
+    const start = (minutes(draft.start) - minutes(`${date}T00:00`)) / 60;
+    const text = `${this.texts.time(draft.start.slice(11))} – ${this.texts.time(draft.end.slice(11))}`;
+    return { start, length: (minutes(draft.end) - minutes(draft.start)) / 60, text };
   }
 
   private block(block: Block<T>): Placed<T> {

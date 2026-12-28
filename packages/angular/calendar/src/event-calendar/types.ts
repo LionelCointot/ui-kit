@@ -21,6 +21,8 @@ export interface LcCalendarEvent<T = unknown> {
   readonly marker?: 'circle' | 'square';
   /** Icône du kit devant le titre, et à la place du point. */
   readonly icon?: string;
+  /** `false` : cet événement ne se déplace pas dans un calendrier `movable`. */
+  readonly movable?: boolean;
   /** Objet de l'application, rendu tel quel. */
   readonly data?: T;
 }
@@ -39,6 +41,21 @@ export interface LcCalendarDaySelect<T = unknown> {
   readonly events: readonly LcCalendarEvent<T>[];
   /** Élément à l'écran, pour y ancrer un panneau. */
   readonly origin: HTMLElement;
+}
+
+/** Plage proposée par un geste : des jours (`end` compris) ou des heures (`end` non comprise). Rien n'est créé par le calendrier. */
+export interface LcCalendarCreateRequest {
+  readonly start: LcCalendarMoment;
+  readonly end?: LcCalendarMoment;
+  /** Case ou colonne du jour de début, pour y ancrer un panneau. */
+  readonly origin: HTMLElement;
+}
+
+/** Nouveau début et nouvelle fin d'un événement déplacé, dans la forme des siens. */
+export interface LcCalendarEventMove<T = unknown> {
+  readonly event: LcCalendarEvent<T>;
+  readonly start: LcCalendarMoment;
+  readonly end?: LcCalendarMoment;
 }
 
 export interface LcCalendarEventSelect<T = unknown> {
