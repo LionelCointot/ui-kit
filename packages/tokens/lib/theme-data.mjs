@@ -108,6 +108,8 @@ export const THEME_COMPONENT_TOKENS = [
   ['shell.gap', 'dimension', '0', 'Écart du cadre : au-dessus de 0, l\'en-tête, le menu, le tiroir, le volet et la barre d\'onglets sont des plaques détachées des bords, sans filet. Sur téléphone, en haut et en bas, il ne dépasse pas `tabbar.offset`.'],
   ['shell.plate-radius', 'dimension', 'sys.radius.md + sys.space.tight', 'Coins des plaques (concentriques avec les boutons).'],
   ['shell.plate-shadow', 'shadow', 'aucune (barre d\'onglets : sys.shadow.3)', 'Ombre des plaques, arête claire comprise ; le tiroir, une couche au-dessus de la page, garde sys.shadow.4 et prend le trait sys.material.layer.edge-border.'],
+  ['shell.aside-overlay-shadow', 'shadow', 'sys.shadow.3', 'Ombre du volet de page ouvert par-dessus (`lcPageAside`, `mode="overlay"`) : sans voile, elle seule dit la profondeur, surtout du côté du contenu.'],
+  ['shell.aside-overlay-width', 'dimension', 'largeur du volet de page', 'Largeur du volet de page ouvert par-dessus : plus étroit, il cache moins le contenu.'],
   ['shell.header-plate-shadow', 'shadow', 'shell.plate-shadow', 'Ombre de la plaque de l\'en-tête, quand son arête suit une autre couleur.'],
   ['shell.header-fill-image', 'gradient', 'sys.material.chrome.layers, sinon aucun', 'Dégradé de la plaque de l\'en-tête.'],
   // En-tête sans plaque (même spec, § 18) : le voile est l'interrupteur, à 0 rien ne change.

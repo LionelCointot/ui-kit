@@ -480,6 +480,8 @@ export const MOTION_SCHEMA = [
   {"path":"shell.gap","cssVar":"--lc-shell-gap","type":"dimension","unit":"length"},
   {"path":"shell.plate-radius","cssVar":"--lc-shell-plate-radius","type":"dimension","unit":"length"},
   {"path":"shell.plate-shadow","cssVar":"--lc-shell-plate-shadow","type":"shadow"},
+  {"path":"shell.aside-overlay-shadow","cssVar":"--lc-shell-aside-overlay-shadow","type":"shadow"},
+  {"path":"shell.aside-overlay-width","cssVar":"--lc-shell-aside-overlay-width","type":"dimension","unit":"length"},
   {"path":"shell.header-plate-shadow","cssVar":"--lc-shell-header-plate-shadow","type":"shadow"},
   {"path":"shell.header-fill-image","cssVar":"--lc-shell-header-fill-image","type":"gradient"},
   {"path":"shell.header-fade","cssVar":"--lc-shell-header-fade","type":"dimension","unit":"length"},

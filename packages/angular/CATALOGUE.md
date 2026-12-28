@@ -316,6 +316,8 @@ Un fichier de thème (`*.tokens.json`) les pose par composant, `{ "<composant>":
 | `shell` | `gap` | dimension | 0 | Écart du cadre : au-dessus de 0, l'en-tête, le menu, le tiroir, le volet et la barre d'onglets sont des plaques détachées des bords, sans filet. Sur téléphone, en haut et en bas, il ne dépasse pas `tabbar.offset`. |
 | `shell` | `plate-radius` | dimension | sys.radius.md + sys.space.tight | Coins des plaques (concentriques avec les boutons). |
 | `shell` | `plate-shadow` | shadow | aucune (barre d'onglets : sys.shadow.3) | Ombre des plaques, arête claire comprise ; le tiroir, une couche au-dessus de la page, garde sys.shadow.4 et prend le trait sys.material.layer.edge-border. |
+| `shell` | `aside-overlay-shadow` | shadow | sys.shadow.3 | Ombre du volet de page ouvert par-dessus (`lcPageAside`, `mode="overlay"`) : sans voile, elle seule dit la profondeur, surtout du côté du contenu. |
+| `shell` | `aside-overlay-width` | dimension | largeur du volet de page | Largeur du volet de page ouvert par-dessus : plus étroit, il cache moins le contenu. |
 | `shell` | `header-plate-shadow` | shadow | shell.plate-shadow | Ombre de la plaque de l'en-tête, quand son arête suit une autre couleur. |
 | `shell` | `header-fill-image` | gradient | sys.material.chrome.layers, sinon aucun | Dégradé de la plaque de l'en-tête. |
 | `shell` | `header-fade` | dimension | 0 | Voile sous l'en-tête, au-delà de son bord : au-dessus de 0, l'en-tête et la barre qui le remplace au téléphone n'ont plus de plaque, leurs boutons flottent en pastilles sur le fond de la page, où le contenu s'efface. Un thème qui hérite d'un en-tête coloré doit redéclarer ces couleurs (`shell.header-color`, `-background`, `-field-*`) aux valeurs de la page. |

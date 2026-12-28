@@ -325,6 +325,7 @@
  * Couche des barres : sous les menus, les fenêtres et les notifications.
  */
 .lc-shell__aside.lc-shell__aside--overlay {
+  --_aside-width: var(--lc-shell-aside-overlay-width, var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5)));
   position: sticky;
   inset-block-start: var(--lc-shell-header-height, 0px);
   z-index: var(--lc-sys-z-sticky);
