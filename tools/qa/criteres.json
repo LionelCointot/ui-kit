@@ -2720,10 +2720,9 @@
   "fixes": [],
   "dynamiques": [
    "${…} px : la saisie partie, la toast redescend",
-   "${…} px : la toast à action reste, la suivante attend",
+   "${…} px : la toast à action reste, la suivante s'affiche avec elle",
    "${…} px : le texte garde la place, l'action à côté ou dessous",
-   "${…} px : puis la suivante",
-   "${…} px : une seule toast",
+   "${…} px : une seule toast sans action",
    "<expr> label",
    "barre d'onglets à ${…} px, texte à ${…} % : libellés entiers"
   ]

@@ -66,10 +66,16 @@ export function lcOrnaments(row: HTMLElement, destroyRef: DestroyRef): void {
     control.querySelector<HTMLElement>(TYPED)?.focus();
   };
   row.addEventListener('click', type);
+  // Sans quoi l'appui retire le focus au champ, qui le reprendrait au relâchement (erreur affichée, clavier du téléphone fermé puis rouvert).
+  const keep = (event: Event) => {
+    if ((event.target as Element).closest('.lc-form-field-ornament')) event.preventDefault();
+  };
+  row.addEventListener('mousedown', keep);
   layout();
   destroyRef.onDestroy(() => {
     changes.disconnect();
     sizes?.disconnect();
     row.removeEventListener('click', type);
+    row.removeEventListener('mousedown', keep);
   });
 }

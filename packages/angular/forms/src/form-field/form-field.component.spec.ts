@@ -282,6 +282,10 @@ describe('lc-form-field : limites des ornements', () => {
     root.querySelector<HTMLElement>('#icon')!.click();
     expect(fixture.componentInstance.clicks).toBe(1);
     expect(document.activeElement!.id).toBe('target');
+    // L'appui ne prend pas le focus au champ.
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    root.querySelector('#icon')!.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
     root.remove();
   });
 });

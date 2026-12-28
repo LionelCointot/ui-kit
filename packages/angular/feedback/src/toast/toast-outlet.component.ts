@@ -5,6 +5,7 @@ import { LcToast, LcToastService } from './toast.service';
 
 /** Ce qui, collé en bas, s'utilise encore : la pile passe au-dessus. Une application marque le sien (action de page fixe) par `data-lc-toast-anchor`. */
 const ANCHORED = '.lc-sheet__footer, .lc-drawer__actions, .lc-dialog__actions, lc-message-composer, .lc-tabbar, [data-lc-toast-anchor]';
+const FRAMES_PER_MEASURE = 6;
 /** Écart toléré entre deux éléments ancrés, l'un sur l'autre (la barre d'onglets, puis l'action de page au-dessus). */
 const ANCHOR_REACH_PX = 48;
 
@@ -53,16 +54,19 @@ export class LcToastOutletComponent {
   protected readonly toasts = this.service.toasts;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private raisedFor = 0;
+  /** La surcouche devant laquelle la pile est montée : une autre, ouverte après elle, la fait remonter. */
+  private raisedOver: Element | undefined;
 
   constructor() {
-    // shortcut: relevé à chaque image tant qu'un toast est affiché (apparition, départ, glissement, clavier virtuel) ; des observateurs par élément
-    // le jour où cela se mesure dans un profil.
+    // shortcut: relevé toutes les quelques images tant qu'un toast est affiché (apparition, départ, glissement, clavier virtuel) ; des observateurs
+    // par élément le jour où cela se mesure dans un profil.
     effect((onCleanup) => {
       if (this.toasts().length === 0) return;
       let frame = 0;
+      let count = 0;
       const follow = () => {
         frame = requestAnimationFrame(follow);
-        this.place();
+        if (count++ % FRAMES_PER_MEASURE === 0) this.place();
       };
       frame = requestAnimationFrame(follow);
       onCleanup(() => cancelAnimationFrame(frame));
@@ -74,7 +78,8 @@ export class LcToastOutletComponent {
     const region = this.host.querySelector<HTMLElement>('.lc-toast-outlet__region');
     if (!region) return;
     const viewport = window.visualViewport;
-    let floor = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+    const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+    let floor = bottom;
     const { left, right } = region.getBoundingClientRect();
     // Dans une feuille, seul ce qu'elle porte compte : le reste est derrière elle.
     const scope: ParentNode = this.host.closest('dialog') ?? document;
@@ -84,7 +89,8 @@ export class LcToastOutletComponent {
     for (const rect of anchored) {
       if (rect.bottom >= floor - ANCHOR_REACH_PX && rect.top < floor) floor = rect.top;
     }
-    const lift = Math.round(window.innerHeight - floor);
+    // Rien d'ancré : un zoom ou une barre de défilement, qui raccourcissent la fenêtre visible, ne déplacent pas la pile.
+    const lift = floor < bottom ? Math.round(window.innerHeight - floor) : 0;
     if (lift > 0) region.style.setProperty('--_lc-anchored', `${lift}px`);
     else region.style.removeProperty('--_lc-anchored');
     this.raise(region);
@@ -92,15 +98,16 @@ export class LcToastOutletComponent {
 
   /**
    * Un dialogue ou un tiroir du CDK est dans la couche supérieure du navigateur, au-dessus de tout `z-index` : la pile qu'il couvre y monte à son tour,
-   * une fois par arrivée de toast. Pas devant un `<dialog>` modal : elle y serait inerte.
+   * à chaque arrivée de toast et pour chaque surcouche ouverte après. Pas devant un `<dialog>` modal : elle y serait inerte.
    */
   private raise(region: HTMLElement): void {
-    const newest = this.toasts().at(-1)!.id;
-    if (newest === this.raisedFor || !region.showPopover) return;
+    const newest = this.toasts().at(-1)?.id;
+    if (newest === undefined || !region.showPopover) return;
     const rect = region.getBoundingClientRect();
     const over = document.elementFromPoint?.(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('.cdk-overlay-popover');
-    if (!over || over.contains(region) || document.querySelector('dialog:modal')) return;
+    if (!over || over.contains(region) || (over === this.raisedOver && newest === this.raisedFor) || document.querySelector('dialog:modal')) return;
     this.raisedFor = newest;
+    this.raisedOver = over;
     if (region.popover) region.hidePopover();
     region.popover = 'manual';
     region.showPopover();

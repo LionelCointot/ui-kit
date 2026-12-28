@@ -84,13 +84,22 @@
   cursor: pointer;
 }
 
-/* Petite taille (`--lc-tabbar-label-size`), une ligne d'ordinaire ; texte agrandi : le libellé passe à la ligne, aucun mot n'est perdu. */
+/* Une ligne, comme la barre d'onglets d'iOS : petite taille (`--lc-tabbar-label-size`), jamais de mot coupé, ellipse en dernier recours (le nom complet reste celui du lien). */
 .lc-tabbar__label {
   max-inline-size: 100%;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   line-height: 1.15;
   text-align: center;
+}
+
+/* Texte agrandi qui débordait (classe posée par le composant) : aucun mot n'est perdu, quitte à le couper. */
+:host-context(.lc-tabbar-wraps) .lc-tabbar__label {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /*

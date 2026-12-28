@@ -79,5 +79,49 @@ describe('LcToastOutletComponent : temps restant', () => {
     fixture.destroy();
     vi.useRealTimers();
   });
+
+  it('rien d’ancré : un zoom ou une fenêtre visible plus courte ne déplacent pas la pile ; rien ne se mesure à chaque image', () => {
+    vi.useFakeTimers();
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: { offsetTop: 0, height: window.innerHeight - 200 } });
+    const fixture = TestBed.createComponent(LcToastOutletComponent);
+    TestBed.inject(LcToastService).show({ kind: 'info', message: 'A', durationMs: 60_000 });
+    fixture.detectChanges();
+    const query = vi.spyOn(document, 'querySelectorAll');
+    vi.advanceTimersByTime(1000);
+    const region = fixture.nativeElement.querySelector('.lc-toast-outlet__region') as HTMLElement;
+    expect(region.style.getPropertyValue('--_lc-anchored')).toBe('');
+    expect(query.mock.calls.length).toBeLessThan(15);
+    TestBed.inject(LcToastService).dismissAll();
+    expect(() => vi.advanceTimersByTime(200)).not.toThrow();
+    query.mockRestore();
+    fixture.destroy();
+    Reflect.deleteProperty(window, 'visualViewport');
+    vi.useRealTimers();
+  });
+
+  it('une surcouche ouverte par-dessus après coup : la pile remonte à nouveau', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(LcToastOutletComponent);
+    TestBed.inject(LcToastService).show({ kind: 'info', message: 'A', durationMs: 60_000 });
+    fixture.detectChanges();
+    const region = fixture.nativeElement.querySelector('.lc-toast-outlet__region') as HTMLElement;
+    let raised = 0;
+    region.showPopover = () => void raised++;
+    region.hidePopover = () => undefined;
+    const overlay = () => document.body.appendChild(Object.assign(document.createElement('div'), { className: 'cdk-overlay-popover' }));
+    const first = overlay();
+    let top: Element = first;
+    document.elementFromPoint = () => top;
+    vi.advanceTimersByTime(300);
+    expect(raised).toBe(1);
+    top = overlay();
+    vi.advanceTimersByTime(300);
+    expect(raised).toBe(2);
+    first.remove();
+    top.remove();
+    Reflect.deleteProperty(document, 'elementFromPoint');
+    fixture.destroy();
+    vi.useRealTimers();
+  });
 });
 

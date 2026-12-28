@@ -760,10 +760,13 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   }
 
   /* Barre d'onglets du bas de lc-app-shell (classe posée par le shell sur `:root`) : espace qu'elle prend, et pile de toasts à 16 px au-dessus. */
-  :root.lc-has-tabbar {
-    /* La barre grandit avec le texte (200 % : libellés sur plusieurs lignes) ; au réglage d'origine, la hauteur du thème. */
+  /* Libellés à la ligne (texte agrandi) : la barre grandit avec eux ; sinon, la hauteur du thème. */
+  :root.lc-has-tabbar.lc-tabbar-wraps {
     --_lc-tabbar-block: max(var(--lc-tabbar-height), calc(5 * var(--lc-tabbar-label-size, var(--lc-sys-font-size-xs))));
-    --lc-shell-tabbar-space: calc(var(--_lc-tabbar-block) + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + var(--lc-sys-safe-bottom));
+  }
+
+  :root.lc-has-tabbar {
+    --lc-shell-tabbar-space: calc(var(--_lc-tabbar-block, var(--lc-tabbar-height)) + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + var(--lc-sys-safe-bottom));
     --lc-toast-above-tabbar: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-4));
   }
 

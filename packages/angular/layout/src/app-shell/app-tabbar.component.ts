@@ -5,6 +5,10 @@ import { filter, map } from 'rxjs';
 import { LC_LABELS, LcIconComponent, lcPlaceIndicator, type LcNavEntry } from '@lionelcointot/ui-angular';
 import { lcActiveTab } from './tabbar-tabs';
 
+const WRAPS = 'lc-tabbar-wraps';
+/** Taille de texte d'origine du navigateur : au-delà, le texte est agrandi. */
+const BASE_FONT_PX = 16;
+
 /**
  * Barre d'onglets du bas de `lc-app-shell` (interne : seule la coquille la pose, sous 768 px par media query CSS).
  * Les onglets sont les rubriques `primary` ; « Plus » (dernier onglet) ouvre le tiroir de navigation et est actif quand la page n'est dans aucun onglet.
@@ -66,7 +70,24 @@ export class LcAppTabbarComponent {
   private gliding = 0;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.frame));
+    const root = this.host.nativeElement.ownerDocument.documentElement;
+    inject(DestroyRef).onDestroy(() => {
+      cancelAnimationFrame(this.frame);
+      root.classList.remove(WRAPS);
+    });
+    // Texte agrandi qui déborde : les libellés passent à la ligne et la barre grandit (`lc-tabbar-wraps`, lue aussi par la réserve de la page). La classe
+    // reste tant que le texte est grand : une fois à la ligne, plus rien ne déborde.
+    afterRenderEffect((onCleanup) => {
+      this.tabs();
+      const labels = () => Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.lc-tabbar__label'));
+      const fit = () => {
+        if (parseFloat(getComputedStyle(root).fontSize) <= BASE_FONT_PX) root.classList.remove(WRAPS);
+        else if (labels().some((label) => label.scrollWidth > label.clientWidth)) root.classList.add(WRAPS);
+      };
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+      for (const label of labels()) observer?.observe(label);
+      onCleanup(() => observer?.disconnect());
+    });
     afterRenderEffect(() => this.place(false));
     afterRenderEffect((onCleanup) => {
       // Rotation ou changement de largeur : la pastille se remesure sans glisser.

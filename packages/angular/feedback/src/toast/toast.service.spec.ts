@@ -152,44 +152,85 @@ describe('LcToastService : durée, pause à deux causes et clavier', () => {
   });
 });
 
-describe('LcToastService : au téléphone, une notification à la fois', () => {
+describe('LcToastService : au téléphone', () => {
   let service: LcToastService;
+  let announce: ReturnType<typeof vi.fn>;
+  let phone: boolean;
   const shown = () => service.toasts().map((toast) => toast.message);
   const action = { label: 'Annuler', run: () => undefined };
+  const root = document.documentElement;
 
   beforeEach(() => {
     vi.useFakeTimers();
-    window.matchMedia = ((query: string) => ({ matches: query === '(max-width: 767.98px)' })) as typeof window.matchMedia;
-    TestBed.configureTestingModule({ providers: [{ provide: LiveAnnouncer, useValue: { announce: vi.fn().mockResolvedValue(undefined) } }] });
+    phone = true;
+    window.matchMedia = ((query: string) => ({ matches: phone && query === '(max-width: 767.98px)' })) as typeof window.matchMedia;
+    announce = vi.fn().mockResolvedValue(undefined);
+    TestBed.configureTestingModule({ providers: [{ provide: LiveAnnouncer, useValue: { announce } }] });
     service = TestBed.inject(LcToastService);
   });
   afterEach(() => {
     vi.useRealTimers();
     Reflect.deleteProperty(window, 'matchMedia');
+    root.removeAttribute(LC_MODALITY_ATTRIBUTE);
   });
 
-  it('la nouvelle remplace l’ancienne', () => {
+  it('sans action, le nouveau remplace l’ancien', () => {
     service.show({ kind: 'success', message: 'A' });
     service.show({ kind: 'info', message: 'B' });
     expect(shown()).toEqual(['B']);
   });
 
-  it('une action pas encore expirée n’est pas remplacée : les suivantes attendent leur tour, la dernière sans action l’emporte', () => {
-    service.show({ kind: 'success', message: 'Retiré', action, durationMs: 5000 });
+  it('erreur, succès et information n’attendent jamais : à côté du toast à action, deux visibles au plus', () => {
+    service.show({ kind: 'success', message: 'Retiré', action });
     service.show({ kind: 'info', message: 'B' });
-    service.show({ kind: 'info', message: 'C', durationMs: 1000 });
-    expect(shown()).toEqual(['Retiré']);
+    expect(shown()).toEqual(['Retiré', 'B']);
+    service.show({ kind: 'success', message: 'C' });
+    expect(shown()).toEqual(['Retiré', 'C']);
+    service.show({ kind: 'error', message: 'Échec' });
+    expect(shown()).toEqual(['Retiré', 'Échec']);
+    // Les deux places tenues : un succès est annoncé sans chasser ni l'erreur ni « Annuler ».
+    service.show({ kind: 'success', message: 'D' });
+    expect(shown()).toEqual(['Retiré', 'Échec']);
+    expect(announce).toHaveBeenLastCalledWith('D', 'polite');
+    service.show({ kind: 'error', message: 'Autre échec' });
+    expect(shown()).toEqual(['Retiré', 'Autre échec']);
+  });
+
+  it('une erreur reste : un succès s’affiche avec elle', () => {
+    service.show({ kind: 'error', message: 'Échec' });
+    service.show({ kind: 'success', message: 'B', durationMs: 1000 });
+    expect(shown()).toEqual(['Échec', 'B']);
+    vi.advanceTimersByTime(60_000);
+    expect(shown()).toEqual(['Échec']);
+  });
+
+  it('seul un second toast à action attend ; il est annoncé quand il paraît, et n’est pas bloqué par le clavier', () => {
+    root.setAttribute(LC_MODALITY_ATTRIBUTE, 'keyboard');
+    service.show({ kind: 'success', message: 'Premier', action, durationMs: 5000 });
+    vi.advanceTimersByTime(20_000);
+    expect(shown()).toEqual(['Premier']);
+    service.show({ kind: 'success', message: 'Second', action, durationMs: 5000 });
+    expect(shown()).toEqual(['Premier']);
+    expect(announce).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(5000);
-    expect(shown()).toEqual(['C']);
-    vi.advanceTimersByTime(1000);
-    expect(shown()).toEqual([]);
-    service.show({ kind: 'info', message: 'D', action });
-    service.show({ kind: 'info', message: 'E', action });
-    service.dismiss(service.toasts()[0].id);
-    expect(shown()).toEqual(['E']);
-    service.show({ kind: 'info', message: 'F' });
+    expect(shown()).toEqual(['Second']);
+    expect(announce).toHaveBeenLastCalledWith('Second', 'polite');
     service.dismissAll();
     expect(shown()).toEqual([]);
   });
-});
 
+  it('de large à étroit : un toast à action mis en attente garde tout son temps', () => {
+    phone = false;
+    service.show({ kind: 'success', message: 'Un', action, durationMs: 5000 });
+    service.show({ kind: 'success', message: 'Deux', action, durationMs: 5000 });
+    phone = true;
+    service.show({ kind: 'info', message: 'B', durationMs: 1000 });
+    expect(shown()).toEqual(['Un', 'B']);
+    vi.advanceTimersByTime(4999);
+    expect(shown()).toEqual(['Un']);
+    vi.advanceTimersByTime(1);
+    expect(shown()).toEqual(['Deux']);
+    vi.advanceTimersByTime(4999);
+    expect(shown()).toEqual(['Deux']);
+  });
+});
