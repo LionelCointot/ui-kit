@@ -269,7 +269,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - Lecture du geste : un cran de souris, un changement ; un geste entier du pavé, inertie comprise, un seul (silence de 150 ms). Décidé à son début : parti hors du calendrier, là où la page ou la grille d'heures peut encore défiler, ou sans rien à faire, il reste au navigateur jusqu'au bout. Ctrl + molette et pincement n'agrandissent jamais la page depuis le calendrier.
 - Zoom avant : vers le jour sous le pointeur (ou le plus proche), émis par `dateChange` puis `viewChange` ; pointeur immobile depuis le dernier zoom : `date` gardée. Zoom arrière : `date` gardée.
 - Mouvement : la nouvelle vue s'ouvre depuis le jour visé, durée et courbe du kit ; rien en mouvement réduit.
-- Clavier (aucune touche dédiée) : le bouton de niveau remonte ; Entrée sur un jour du mois ou l'en-tête d'un jour de la semaine descend d'un niveau ; Espace garde `daySelect` au mois. **Règle de clavier : aucune combinaison inventée ni lettre seule (WCAG 2.1.4) ; les touches sont celles de la grille de dates de l'ARIA APG** (w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog). À la semaine, « Page » change de semaine (la page affichée), comme en 5.5.
+- Clavier (aucune touche dédiée) : le bouton de niveau remonte ; l'en-tête d'un jour de la semaine descend au jour. Au mois, Entrée et Espace sur un jour font la même chose que le clic (`daySelect`) : pas de rôle différent par touche (demande du 2026-12-28). **Règle de clavier : aucune combinaison inventée ni lettre seule (WCAG 2.1.4) ; les touches sont celles de la grille de dates de l'ARIA APG** (w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog). À la semaine, « Page » change de semaine (la page affichée), comme en 5.5.
 
 ### 5.8 Livraison 5 : créer et déplacer
 **API ajoutée**
@@ -381,7 +381,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-50 (N) : zoom avant vers le jour sous le pointeur ; de côté, période voisine ; `views` sans `'week'` mène du mois au jour et retour.
 - [x] CA-51 (N) : un geste parti hors du calendrier, ou là où la page ou la grille d'heures peut défiler, fait défiler et ne change rien ; Ctrl + molette sur le calendrier est retenu.
 - [x] CA-52 (N, toucher émulé) : un pincement à deux doigts change d'un niveau au-delà de 1,25, au relâchement, sans agrandir la page.
-- [x] CA-53 : Entrée sur un jour descend d'un niveau, Espace émet `daySelect` ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
+- [x] CA-53 : au mois, Entrée et Espace sur un jour émettent `daySelect`, comme un clic ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
 - [x] CA-54 (N) : en mouvement réduit, le zoom ne lance aucune animation.
 
 **Livraison 5**

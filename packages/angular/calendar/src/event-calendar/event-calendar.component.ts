@@ -157,7 +157,6 @@ function weekOf(date: string): (string | null)[] {
     '[class.lc-event-calendar--zoomable]': 'zoomable()',
     '[class.lc-event-calendar--editable]': 'creatable() || movable()',
     '[class.lc-event-calendar--dragging]': 'editing.draft()',
-    '(keydown.enter)': 'onEnter($event)',
     '(pointerdown)': 'editing.pointerDown($event)',
     '(click)': 'onClick($event)',
     '(dblclick)': 'editing.doubleClick($event, clicked)',
@@ -436,15 +435,6 @@ export class LcEventCalendarComponent<T = unknown> {
   protected openDay(date: string): void {
     if (this.views().includes('day')) this.zoomTo('day', date);
     else this.choose(date);
-  }
-
-  /** Entrée sur un jour du mois descend d'un niveau ; Espace l'active (`daySelect`). La semaine a son en-tête. */
-  protected onEnter(event: Event): void {
-    const day = event.target as Element;
-    const level = this.below();
-    if (!this.zoomable() || !level || !day.matches('.lc-event-calendar__day')) return;
-    event.preventDefault();
-    this.zoomTo(level, day.closest<HTMLElement>('[data-date]')!.dataset['date']);
   }
 
   protected onClick(event: MouseEvent): void {
