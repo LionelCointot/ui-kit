@@ -1,5 +1,5 @@
 import { provideLocationMocks } from '@angular/common/testing';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcAvatarComponent, LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
@@ -276,7 +276,7 @@ export const Animation: Story = {
 @Component({
   imports: [LcPageAsideDirective, LcPageHeaderDirective, LcPageHeaderTitleDirective, LcPageHeaderSubtitleDirective, LcPageHeaderActionsDirective, LcButtonComponent, LcIconComponent, RouterLink],
   template: `
-    <ng-template lcPageAside="Informations sur la demande">
+    <ng-template lcPageAside="Informations sur la demande" [mode]="mode()">
       <h2 style="margin:0 0 8px;font-size:1rem">Informations</h2>
       <p style="margin:0">Visible à droite, du haut de la barre jusqu'en bas, au-dessus de 1024 px ; en dessous, la page n'affiche que le « i ».</p>
     </ng-template>
@@ -288,10 +288,12 @@ export const Animation: Story = {
     <div style="padding:16px">
       <p>Le titre est celui de la page (<code>h1</code>), dans la barre en haut du contenu (centré sur téléphone, à gauche sur ordinateur) ; trop long, il défile une fois puis s'arrête avec « … » (touchez-le pour le relancer).</p>
       <p><a routerLink="/requests/short">Titre court</a> · <a routerLink="/requests/long">Titre long</a></p>
+      <p><button lcButton type="button" [attr.aria-pressed]="mode() === 'overlay'" (click)="mode.set(mode() === 'push' ? 'overlay' : 'push')">Volet par-dessus</button></p>
     </div>`,
 })
 class PageHeaderPageComponent {
   protected readonly subject = inject(ActivatedRoute).snapshot.data['subject'] as string;
+  protected readonly mode = signal<'push' | 'overlay'>('push');
 }
 
 @Component({
@@ -350,6 +352,7 @@ export class TicketPageComponent {
  * Page bar: a page puts `lcPageHeader` on an `ng-template` and `lc-app-shell` renders it at the top of its content, before the page, while the page is shown: back, title (`h1`), subtitle, actions on the right.
  * On desktop the back button reads "< parent" and the shell header keeps only the brand. Below 768 px the shell header hides (inert), the bar takes its place with a centered title and the back becomes a chevron alone (it keeps its accessible name); the bar fades when the page changes instead of sliding with it.
  * `lcPageAside` (on an `ng-template` too) adds a side panel: above 1024 px the shell puts it on the right of its content, full height from the top of the bar, which only covers the content column; below, nothing is rendered. Its width is `--lc-shell-aside-width`.
+ * With `mode="overlay"` (default `push`), the panel floats above the page at its end edge (the content keeps its width) and slides in and out; it is not modal.
  * Open the long title: it scrolls once from right to left, then stops at the start with an ellipsis.
  */
 export const PageHeader: Story = {

@@ -1346,7 +1346,10 @@
    "CT-CA-6 titre trop long : une seule animation, d'une itération",
    "CT-CA-6 un clic relance le passage",
    "CT-CA-6 un toucher relance le passage",
-   "en-tête du cadre, téléphone : même hauteur avec la marque (haut de page) et avec le titre (défilé)"
+   "en-tête du cadre, téléphone : même hauteur avec la marque (haut de page) et avec le titre (défilé)",
+   "volet overlay 1280 px : au bord droit, la largeur de <main> ne change pas, rien ne déborde",
+   "volet overlay : fermé, le volet est retiré et <main> n'a pas bougé",
+   "volet overlay : à la fermeture, le volet glisse dehors avec son contenu"
   ],
   "dynamiques": [
    "${…} : l'en-tête du cadre garde la marque, sans zone de la page",

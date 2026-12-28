@@ -31,4 +31,6 @@ export class LcPageHeaderRegistry extends PageSlot {
   readonly aside = new PageSlot();
   /** Nom accessible du volet latéral (`lcPageAside="…"`). */
   readonly asideLabel = signal('');
+  /** Volet en `mode="overlay"` : reste vrai après la fermeture, le temps de la sortie. */
+  readonly asideOverlay = signal(false);
 }

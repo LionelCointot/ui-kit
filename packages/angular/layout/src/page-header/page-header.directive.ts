@@ -33,9 +33,12 @@ export class LcPageHeaderDirective implements OnInit, OnDestroy {
  * Volet latéral de la page : à poser sur un `ng-template` de la page, que `lc-app-shell` rend à droite de son contenu, sur toute la hauteur depuis le haut de la barre de page, tant que la page est affichée.
  * Au-dessus de 1024 px seulement ; en dessous, rien n'est rendu (la page garde son propre accès à ces informations). Largeur : `--lc-shell-aside-width`.
  * La valeur de l'attribut est le nom accessible du volet (`aria-label` de l'`<aside>`) : à fournir, un repère `complementary` sans nom ne se distingue pas des autres.
+ * Avec `mode="overlay"`, le volet se pose par-dessus la page au bord de fin (le contenu garde sa largeur), glisse à l'ouverture et à la fermeture, et n'est pas modal : focus, Échap et fermeture restent à la page.
  *
  * @example
  * <ng-template lcPageAside="Informations sur la demande"><h2>Informations</h2>…</ng-template>
+ * @example
+ * @if (selected()) { <ng-template lcPageAside="Détail" mode="overlay">…</ng-template> }
  */
 @Directive({ selector: 'ng-template[lcPageAside]' })
 export class LcPageAsideDirective implements OnInit, OnDestroy {
@@ -45,8 +48,12 @@ export class LcPageAsideDirective implements OnInit, OnDestroy {
   /** Nom accessible du volet. */
   readonly label = input('', { alias: 'lcPageAside' });
 
+  /** `push` : le volet prend sa colonne ; `overlay` : il se pose par-dessus la page. */
+  readonly mode = input<'push' | 'overlay'>('push');
+
   constructor() {
     effect(() => this.registry.asideLabel.set(this.label()));
+    effect(() => this.registry.asideOverlay.set(this.mode() === 'overlay'));
   }
 
   ngOnInit(): void {
