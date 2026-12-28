@@ -1,6 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
-import { LC_LABELS, LcButtonComponent, type LcFillMode, LcIconComponent, type LcMotionToken, type LcThemeColor, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LcFootQuestion, LcFootQuestionComponent, type LcSheetQuestion } from '../question/foot-question.component';
 import { lcFilledSearch } from '../dialog/dialog-ref';
 import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop, lcInDialog } from '../dialog/drawer';
 import { lockPage, placeOverlayContainer } from '../modal-surface';
@@ -12,22 +13,6 @@ const isCard = (): boolean => typeof matchMedia === 'function' && matchMedia(CAR
 
 /** Hors écran, la carte est à mi-écran (shortcut: distance de la carte propre au composant, à passer en token si un thème doit la régler). */
 const OFFSCREEN_CARD = '50dvh';
-
-/** Une réponse proposée par `LcSheetComponent.ask()` ; `value` est ce que la promesse rend. */
-export interface LcSheetAction<V extends string = string> {
-  readonly value: V;
-  readonly label: string;
-  /** Défaut 'primary' ; 'error' pour ce qui perd quelque chose. */
-  readonly themeColor?: LcThemeColor;
-  /** Défaut 'solid'. */
-  readonly fillMode?: LcFillMode;
-}
-
-/** Question posée au pied de la feuille : un titre et une ou deux actions. Rester se fait par la croix ou Échap. */
-export interface LcSheetQuestion<V extends string = string> {
-  readonly title: string;
-  readonly actions: readonly LcSheetAction<V>[];
-}
 
 interface Drag {
   readonly pointerId: number;
@@ -55,7 +40,7 @@ interface Drag {
  */
 @Component({
   selector: 'lc-sheet',
-  imports: [LcButtonComponent, LcIconComponent],
+  imports: [LcButtonComponent, LcIconComponent, LcFootQuestionComponent],
   template: `
     <dialog #dialog class="lc-sheet__dialog" data-lc-material="layer" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (keydown.escape)="onEscape($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
       <div class="lc-sheet__drag" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
@@ -73,15 +58,9 @@ interface Drag {
         </header>
       </div>
       <div #body class="lc-sheet__body" [attr.tabindex]="scrolls() ? 0 : null" [attr.role]="scrolls() ? 'region' : null" [attr.aria-labelledby]="scrolls() ? titleId : null"><div class="lc-sheet__content"><ng-content /></div></div>
-      <footer class="lc-sheet__footer" [hidden]="!!question()"><ng-content select="[lcSheetFooter]" /></footer>
-      @if (question(); as asked) {
-        <div #ask class="lc-sheet__footer lc-sheet__question" role="alertdialog" tabindex="-1" [attr.aria-labelledby]="questionId">
-          <p class="lc-sheet__question-title" [id]="questionId">{{ asked.title }}</p>
-          @for (action of asked.actions; track action.value) {
-            <button lcButton type="button" [themeColor]="action.themeColor ?? 'primary'" [fillMode]="action.fillMode ?? 'solid'"
-              (click)="answer(action.value)">{{ action.label }}</button>
-          }
-        </div>
+      <footer class="lc-sheet__footer" [hidden]="!!question.current()"><ng-content select="[lcSheetFooter]" /></footer>
+      @if (question.current(); as asked) {
+        <lc-foot-question class="lc-sheet__footer" [question]="asked" (answer)="question.answer($event)" />
       }
     </dialog>
   `,
@@ -103,11 +82,7 @@ export class LcSheetComponent {
   private asking: Promise<boolean> | undefined;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly surface = () => this.dismiss();
-  private readonly askRef = viewChild<ElementRef<HTMLElement>>('ask');
-  protected readonly question = signal<LcSheetQuestion | null>(null);
-  protected readonly questionId = lcUniqueId('sheet-question');
-  private pending: Promise<string | undefined> | undefined;
-  private reply: ((value: string | undefined) => void) | undefined;
+  protected readonly question = new LcFootQuestion(() => this.dialog().nativeElement, inject(Injector));
   private destroyed = false;
   private shownDialog?: HTMLDialogElement;
   /** Cible du dernier `pointerdown` dans le dialogue : un clic ne ferme que s'il a commencé sur le fond aussi. */
@@ -145,7 +120,7 @@ export class LcSheetComponent {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => {
       this.destroyed = true;
-      this.answer(undefined);
+      this.question.answer(undefined, false);
       if (this.drawer) this.slot.release(this.dialog().nativeElement);
       this.setShown(false);
     });
@@ -235,34 +210,12 @@ export class LcSheetComponent {
    * `canClose`; asking again while a question is shown returns the same answer. Focus goes to the question, then back.
    */
   ask<V extends string>(question: LcSheetQuestion<V>): Promise<V | undefined> {
-    if (this.pending) return this.pending as Promise<V | undefined>;
-    if (!this.shown) return Promise.resolve(undefined);
-    const back = document.activeElement as HTMLElement | null;
-    this.question.set(question);
-    afterNextRender(() => this.askRef()?.nativeElement.focus(), { injector: this.injector });
-    const pending = new Promise<string | undefined>((resolve) => {
-      this.reply = (value) => {
-        this.reply = this.pending = undefined;
-        const inside = this.dialog().nativeElement.contains(document.activeElement);
-        this.question.set(null);
-        // Après le rendu : le pied caché ne peut pas reprendre le focus.
-        if (inside && !this.destroyed) afterNextRender(() => back?.focus(), { injector: this.injector });
-        resolve(value);
-      };
-    });
-    this.pending = pending;
-    return pending as Promise<V | undefined>;
-  }
-
-  protected answer(value: string | undefined): void {
-    this.reply?.(value);
+    return this.shown ? this.question.ask(question) : Promise.resolve(undefined);
   }
 
   /** Croix, Échap, voile, geste : pendant une question, c'est « rester ». */
   protected userClose(): boolean | Promise<boolean> {
-    if (!this.reply) return this.dismiss();
-    this.answer(undefined);
-    return false;
+    return this.question.stay() ? false : this.dismiss();
   }
 
   /**
@@ -277,7 +230,7 @@ export class LcSheetComponent {
   }
 
   private async hide(): Promise<void> {
-    this.answer(undefined);
+    this.question.answer(undefined);
     if (!this.shown) return;
     const token = ++this.token;
     const dialog = this.dialog().nativeElement;
@@ -324,7 +277,7 @@ export class LcSheetComponent {
   /** Fermeture que la feuille n'a pas voulue (`dialog.close()` d'ailleurs) : on s'aligne. */
   protected onNativeClose(): void {
     if (!this.shown) return;
-    this.answer(undefined);
+    this.question.answer(undefined);
     this.setShown(false);
     if (this.drawer) this.slot.release(this.dialog().nativeElement);
     this.drawer = undefined;

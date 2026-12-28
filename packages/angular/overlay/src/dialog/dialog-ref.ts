@@ -1,6 +1,7 @@
 import type { DialogRef } from '@angular/cdk/dialog';
 import { InjectionToken, type WritableSignal } from '@angular/core';
 import type { Observable } from 'rxjs';
+import type { LcSheetQuestion } from '../question/foot-question.component';
 
 /** Données passées au composant ouvert par `LcDialogService.open()` (`inject(LC_DIALOG_DATA)`). */
 export const LC_DIALOG_DATA = new InjectionToken<unknown>('LC_DIALOG_DATA');
@@ -57,9 +58,26 @@ export class LcDialogRef<R = unknown> {
   close(result?: R): void {
     if (this.closing) return;
     this.closing = true;
+    this.asker?.drop?.();
     void this.leave().then(() => {
       if (!this.done) this.handle.close(result);
     });
+  }
+
+  /** Ce qui affiche le dialogue et sait poser une question à son pied. @internal */
+  asker: { ask(question: LcSheetQuestion): Promise<string | undefined>; stay?(): boolean; drop?(): void } | undefined;
+
+  /**
+   * Question au pied du dialogue, à la place des actions, la saisie restant visible (`lc-dialog`, et la feuille sous 768 px). Rend la `value`
+   * de l'action choisie, ou `undefined` si l'on reste (croix, Échap) ou si le dialogue se ferme. Faite pour `canClose`.
+   */
+  ask<V extends string>(question: LcSheetQuestion<V>): Promise<V | undefined> {
+    return (this.asker?.ask(question) ?? Promise.resolve(undefined)) as Promise<V | undefined>;
+  }
+
+  /** Croix, Échap, fond : pendant une question, c'est « rester » ; sinon `dismiss()`. @internal */
+  userClose(): boolean | Promise<boolean> {
+    return this.asker?.stay?.() ? false : this.dismiss();
   }
 
   /** Fermeture demandée par l'utilisateur : passe par `canClose`. `true` tout de suite sans garde. */
@@ -82,15 +100,15 @@ export class LcDialogRef<R = unknown> {
 export const lcFilledSearch = (target: EventTarget | null): boolean => target instanceof HTMLInputElement && target.type === 'search' && !!target.value;
 
 /** Échap et clic sur le fond passent par la sortie animée (le CDK ferait une fermeture sèche) ; `disableClose: true` côté CDK. @internal */
-export function lcCloseOnDismiss<R>(cdkRef: Pick<DialogRef<R>, 'backdropClick' | 'keydownEvents'>, ref: Pick<LcDialogRef<R>, 'dismiss'>, on: { escape: boolean; backdrop: boolean; keepSearch?: boolean }): void {
-  if (on.backdrop) cdkRef.backdropClick.subscribe(() => void ref.dismiss());
+export function lcCloseOnDismiss<R>(cdkRef: Pick<DialogRef<R>, 'backdropClick' | 'keydownEvents'>, ref: Pick<LcDialogRef<R>, 'userClose'>, on: { escape: boolean; backdrop: boolean; keepSearch?: boolean }): void {
+  if (on.backdrop) cdkRef.backdropClick.subscribe(() => void ref.userClose());
   if (on.escape) {
     cdkRef.keydownEvents.subscribe((event) => {
       // Déjà traitée par un champ (liste d'un combobox refermée) : le dialogue reste.
       if (on.keepSearch && lcFilledSearch(event.target)) return;
       if (event.key === 'Escape' && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
-        void ref.dismiss();
+        void ref.userClose();
       }
     });
   }

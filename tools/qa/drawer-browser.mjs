@@ -250,6 +250,33 @@ for (const width of [1280, 390]) {
   await context.close();
 }
 
+// La même question dans un `lc-dialog` ouvert par le service : au pied du tiroir, et au pied de la feuille sous 768 px.
+for (const width of [1280, 390]) {
+  const { context, page } = await openShell(width);
+  const where = width === 390 ? 'dialogue en feuille' : 'dialogue en tiroir';
+  const surface = width === 390 ? 'lc-sheet-presenter dialog[open]' : PANE;
+  const question = `${surface} [role="alertdialog"]`;
+  const cross = width === 390 ? `${surface} .lc-sheet__close` : `${surface} .lc-drawer__close`;
+  await page.click('#dialog-draft');
+  await page.waitForSelector(surface);
+  await calm(page);
+  await page.fill('#ask-text', 'relu');
+  await page.click(cross);
+  await page.waitForSelector(question);
+  await calm(page);
+  const [q, field] = [await page.locator(question).boundingBox(), await page.locator('#ask-text').boundingBox()];
+  check(field.y + field.height <= q.y && q.y + q.height <= 801 && await count(page, '#publish:visible') === 0 && await page.evaluate(() => document.activeElement.getAttribute('role')) === 'alertdialog', `${where} : la question remplace les actions, saisie visible, focus sur la question`, JSON.stringify([q, field]));
+  await page.keyboard.press('Escape');
+  await gone(page, question);
+  await calm(page);
+  check(await count(page, surface) === 1 && await page.inputValue('#ask-text') === 'relu' && await count(page, '#publish:visible') === 1, `${where} : Échap = rester`);
+  await page.click(cross);
+  await page.click(`${question} >> button:text-is("Quitter")`);
+  await gone(page, surface);
+  check(true, `${where} : l'action répond et ferme`);
+  await context.close();
+}
+
 // Garde de saisie sous 768 px : chaque geste de fermeture la demande, un refus laisse la feuille en place.
 for (const [opener, dialog] of [['#medium', 'lc-sheet-presenter > lc-sheet > dialog[open]'], ['#sheet', SHEET]]) {
   const { context, page } = await openShell(390);

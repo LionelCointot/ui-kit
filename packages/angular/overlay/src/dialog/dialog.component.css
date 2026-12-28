@@ -60,7 +60,9 @@
 }
 
 .lc-dialog__actions:empty,
-.lc-drawer__actions:empty {
+.lc-drawer__actions:empty,
+.lc-dialog__actions[hidden],
+.lc-drawer__actions[hidden] {
   display: none;
 }
 

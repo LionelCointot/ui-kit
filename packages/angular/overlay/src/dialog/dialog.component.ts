@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, booleanAttribute, computed, effect, inject, input, signal } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, LcStaggerBatch, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LcFootQuestion, LcFootQuestionComponent } from '../question/foot-question.component';
 import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
 
 /**
@@ -12,7 +13,7 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
  */
 @Component({
   selector: 'lc-dialog',
-  imports: [LcButtonComponent, LcIconComponent, NgTemplateOutlet],
+  imports: [LcButtonComponent, LcIconComponent, NgTemplateOutlet, LcFootQuestionComponent],
   template: `
     <ng-template #body><ng-content /></ng-template>
     <ng-template #actions><ng-content select="[lcDialogActions]" /></ng-template>
@@ -25,7 +26,10 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
         }
       </header>
       <div class="lc-drawer__content" (scroll)="onScroll($event)"><ng-container [ngTemplateOutlet]="body" /></div>
-      <footer class="lc-drawer__actions"><ng-container [ngTemplateOutlet]="actions" /></footer>
+      <footer class="lc-drawer__actions" [hidden]="!!question.current()"><ng-container [ngTemplateOutlet]="actions" /></footer>
+      @if (question.current(); as asked) {
+        <lc-foot-question class="lc-drawer__actions" [question]="asked" (answer)="question.answer($event)" />
+      }
     } @else {
       <header class="lc-dialog__header">
         <h2 class="lc-dialog__title" [id]="titleId">{{ title() }}</h2>
@@ -35,7 +39,10 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
         }
       </header>
       <div class="lc-dialog__content"><ng-container [ngTemplateOutlet]="body" /></div>
-      <footer class="lc-dialog__actions"><ng-container [ngTemplateOutlet]="actions" /></footer>
+      <footer class="lc-dialog__actions" [hidden]="!!question.current()"><ng-container [ngTemplateOutlet]="actions" /></footer>
+      @if (question.current(); as asked) {
+        <lc-foot-question class="lc-dialog__actions" [question]="asked" (answer)="question.answer($event)" />
+      }
     }
   `,
   styleUrl: './dialog.component.css',
@@ -79,12 +86,21 @@ export class LcDialogComponent {
   protected readonly closable = computed(() => !this.hideClose() && !!this.dialogRef && (this.context?.dismissible ?? true));
   protected readonly scrolled = signal(false);
 
+  /** Question de `LcDialogRef.ask()`, posée à la place des actions. En feuille (sous 768 px), c'est celle de la feuille. */
+  protected readonly question: LcFootQuestion;
+
   constructor() {
     effect(() => this.sheetTitle?.set(this.title()));
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const question = (this.question = new LcFootQuestion(() => host, inject(Injector)));
+    if (this.dialogRef && !this.sheetTitle) {
+      this.dialogRef.asker = { ask: (asked) => question.ask(asked), stay: () => question.stay(), drop: () => question.answer(undefined) };
+    }
+    inject(DestroyRef).onDestroy(() => question.answer(undefined, false));
   }
 
   protected close(): void {
-    void this.dialogRef?.dismiss();
+    void this.dialogRef?.userClose();
   }
 
   protected onScroll(event: Event): void {

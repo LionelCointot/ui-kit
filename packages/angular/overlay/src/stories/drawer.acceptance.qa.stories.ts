@@ -18,7 +18,7 @@ const CITIES = [{ value: 'lyon', label: 'Lyon' }, { value: 'lille', label: 'Lill
     <div style="display:grid;gap:var(--lc-sys-space-4);padding:var(--lc-sys-space-tight) 0">
       <lc-combobox id="city" ariaLabel="Ville" [options]="cities" [displayWith]="label" [trackBy]="key" />
       <lc-date-input id="day" ariaLabel="Date" />
-      <lc-multiselect id="many" ariaLabel="Villes" placeholder="Choisir" [options]="cities" [displayWith]="label" [trackBy]="key" [countLabel]="count" />
+      <lc-multiselect id="many" ariaLabel="Villes" placeholder="Choisir" [options]="cities" [displayWith]="label" [trackBy]="key" [countLabel]="count" selectAllLabel="Tout sélectionner" />
     </div>`,
 })
 class QaDrawerFieldsComponent {
@@ -54,6 +54,24 @@ class QaDrawerContentComponent {
   }
 }
 
+/** Saisie ouverte par `LcDialogService.open()` : la question vient du `LcDialogRef`. */
+@Component({
+  selector: 'lc-qa-ask-content',
+  imports: [LcDialogComponent, LcButtonComponent],
+  template: `
+    <lc-dialog title="Nouvelle annonce">
+      <label for="ask-text">Texte</label> <input id="ask-text" />
+      <button lcButton lcDialogActions type="button" id="publish">Publier</button>
+    </lc-dialog>`,
+})
+class QaAskContentComponent {
+  constructor() {
+    const ref = inject<LcDialogRef<unknown>>(LcDialogRef);
+    ref.canClose = async () =>
+      (await ref.ask({ title: 'Quitter sans enregistrer ?', actions: [{ value: 'leave', label: 'Quitter', themeColor: 'error' }] })) === 'leave';
+  }
+}
+
 @Component({
   selector: 'lc-qa-drawer',
   imports: [LcAppShellComponent, LcButtonComponent, LcSheetComponent, QaDrawerFieldsComponent],
@@ -73,6 +91,7 @@ class QaDrawerContentComponent {
       </lc-sheet>
       <button lcButton type="button" id="draft" (click)="draft.set(true)">Nouvelle annonce</button>
       <button lcButton type="button" id="all" fillMode="outline" (click)="closeAll()">Changer de page</button>
+      <button lcButton type="button" id="dialog-draft" (click)="openAsk()">Annonce en dialogue</button>
       <output id="answer">{{ answer() }}</output>
       <lc-sheet #entry [(open)]="draft" title="Nouvelle annonce" [canClose]="leave">
         <p style="padding-inline:var(--lc-sys-space-4)"><label for="text">Texte</label> <input id="text" /></p>
@@ -93,6 +112,10 @@ class QaDrawerComponent {
     this.answer.set(answer ?? 'reste');
     return answer !== undefined;
   };
+
+  protected openAsk(): void {
+    this.dialogs.open(QaAskContentComponent);
+  }
 
   protected closeAll(): void {
     void this.dialogs.dismissAll().then((done) => this.answer.update((text) => `${text} ${done ? 'parti' : 'retenu'}`));

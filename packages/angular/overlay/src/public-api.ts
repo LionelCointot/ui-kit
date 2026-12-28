@@ -12,5 +12,6 @@ export * from './tooltip/tooltip.directive';
 export * from './toggletip/toggletip.component';
 export * from './toggletip/toggletip.directive';
 export * from './sheet/sheet.component';
+export type { LcSheetAction, LcSheetQuestion } from './question/foot-question.component';
 export * from './long-press/long-press.directive';
 export * from './image-viewer/image-viewer.service';

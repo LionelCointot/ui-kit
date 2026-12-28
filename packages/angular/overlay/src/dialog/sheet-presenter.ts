@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ApplicationRef, ChangeDetectionStrategy, Component, ElementRef, EnvironmentInjector, Injector, Provider, Signal, Type, afterNextRender, createComponent, inject, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, ElementRef, EnvironmentInjector, Injector, Provider, Signal, Type, afterNextRender, createComponent, inject, signal, viewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { LcSheetComponent } from '../sheet/sheet.component';
 import type { LcDialogHandle, LcDialogRef } from './dialog-ref';
@@ -23,6 +23,9 @@ export const lcSheetPresentation = (): boolean => typeof matchMedia === 'functio
 class LcSheetPresenterComponent {
   protected readonly open = signal(true);
   protected title: Signal<string> = signal('');
+  private readonly sheet = viewChild(LcSheetComponent);
+  /** Sous 768 px, la question de `LcDialogRef.ask()` est celle de la feuille, qui gère elle-même « rester ». */
+  readonly asker = { ask: (question: Parameters<LcSheetComponent['ask']>[0]) => this.sheet()?.ask(question) ?? Promise.resolve(undefined) };
   private canClose: () => boolean | Promise<boolean> = () => true;
   /** Lue à chaque demande : le composant ouvert pose `LcDialogRef.canClose` après sa création. */
   protected readonly guard = () => this.canClose();
@@ -88,6 +91,7 @@ export function lcOpenInSheet<R, Ref extends LcDialogRef<R>>(environment: Enviro
     { closed, close: (result) => { closed.next(result); closed.complete(); host.destroy(); } },
     () => host.instance.leave(),
   );
+  ref.asker = host.instance.asker;
   host.instance.setup({
     content: options.component,
     injector: Injector.create({ providers: options.providers(ref), parent: host.injector }),
