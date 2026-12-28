@@ -68,20 +68,26 @@ export class LcDialogRef<R = unknown> {
       this.close();
       return true;
     }
-    return (this.asking ??= Promise.resolve(this.canClose()).then((ok) => {
-      this.asking = undefined;
-      if (ok) this.close();
-      return ok;
-    }));
+    // Une garde qui échoue vaut refus : la saisie reste, et la demande suivante repose la question.
+    return (this.asking ??= Promise.resolve(this.canClose())
+      .then((ok) => {
+        if (ok) this.close();
+        return ok;
+      }, () => false)
+      .finally(() => (this.asking = undefined)));
   }
 }
 
+/** Champ de recherche rempli : Échap le vide, c'est son geste. @internal */
+export const lcFilledSearch = (target: EventTarget | null): boolean => target instanceof HTMLInputElement && target.type === 'search' && !!target.value;
+
 /** Échap et clic sur le fond passent par la sortie animée (le CDK ferait une fermeture sèche) ; `disableClose: true` côté CDK. @internal */
-export function lcCloseOnDismiss<R>(cdkRef: Pick<DialogRef<R>, 'backdropClick' | 'keydownEvents'>, ref: Pick<LcDialogRef<R>, 'dismiss'>, on: { escape: boolean; backdrop: boolean }): void {
+export function lcCloseOnDismiss<R>(cdkRef: Pick<DialogRef<R>, 'backdropClick' | 'keydownEvents'>, ref: Pick<LcDialogRef<R>, 'dismiss'>, on: { escape: boolean; backdrop: boolean; keepSearch?: boolean }): void {
   if (on.backdrop) cdkRef.backdropClick.subscribe(() => void ref.dismiss());
   if (on.escape) {
     cdkRef.keydownEvents.subscribe((event) => {
       // Déjà traitée par un champ (liste d'un combobox refermée) : le dialogue reste.
+      if (on.keepSearch && lcFilledSearch(event.target)) return;
       if (event.key === 'Escape' && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
         void ref.dismiss();

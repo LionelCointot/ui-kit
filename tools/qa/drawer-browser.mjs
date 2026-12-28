@@ -146,8 +146,63 @@ for (const [opener, surface] of [['#medium', PANE], ['#sheet', SHEET]]) {
   await context.close();
 }
 
+// Feuille ouverte depuis un tiroir : carte par-dessus, le parent et sa saisie restent ; sa liste répond ; Échap ne ferme qu'elle.
+for (const [opener, surface] of [['#medium', PANE]]) {
+  const { context, page } = await openShell(1280);
+  await page.click(opener);
+  await page.waitForSelector(surface);
+  await calm(page);
+  await page.fill(`${surface} #kept`, 'à garder');
+  await page.click('#nested');
+  const nested = `${surface} lc-sheet dialog[open]`;
+  await page.waitForSelector(nested);
+  await calm(page);
+  check(await page.evaluate((s) => document.querySelector(s).matches(':modal'), nested) && await page.inputValue(`${surface} #kept`) === 'à garder', 'feuille ouverte depuis le tiroir : carte modale, parent et saisie gardés');
+  // La feuille est bien au-dessus et se saisit. shortcut: une liste ouverte depuis CETTE feuille reste inerte (dialogue modal hors du conteneur CDK), voir K-04.
+  await page.click(`${nested} #city input`, { timeout: 3000 });
+  await page.keyboard.type('Lil');
+  check(await page.inputValue(`${nested} #city input`) === 'Lil', 'feuille dans le tiroir : ses champs se saisissent');
+  await page.click(`${nested} .lc-sheet__title`);
+  await page.keyboard.press('Escape');
+  await gone(page, nested);
+  await calm(page);
+  check(await count(page, surface) === 1 && await page.textContent('#asked') === '0', 'Échap ferme la feuille seule, le tiroir reste');
+  await context.close();
+}
+
+// Fenêtre passée sous 768 px, tiroir ouvert : la saisie reste, la surface reste entière à l'écran et utilisable.
+for (const [opener, surface, field] of [['#medium', PANE, '#kept'], ['#sheet', SHEET, '#city input']]) {
+  const { context, page } = await openShell(1280);
+  await page.click(opener);
+  await page.waitForSelector(surface);
+  await calm(page);
+  await page.fill(`${surface} ${field}`, 'Lil');
+  await page.setViewportSize({ width: 600, height: 800 });
+  await calm(page);
+  const box = await page.locator(surface).boundingBox();
+  const name = surface === PANE ? 'dialogue' : 'lc-sheet';
+  check(box.x >= 0 && box.x + box.width <= 600 && box.y >= 0 && Math.abs(box.y + box.height - 800) < 2, `${name} : passé à 600 px, reste entier à l'écran`, JSON.stringify(box));
+  await page.click(`${surface} ${field}`, { timeout: 3000 }).catch(() => undefined);
+  check(await page.inputValue(`${surface} ${field}`) === 'Lil' && await page.evaluate(() => document.activeElement.tagName) === 'INPUT', `${name} : passé à 600 px, la saisie reste et se reprend`);
+  await context.close();
+}
+
+// « Précédent » : la garde est demandée, un refus garde le tiroir.
+{
+  const { context, page } = await openShell(1280);
+  await page.click('#guard');
+  await page.evaluate(() => history.pushState({}, '', location.href));
+  await page.click('#medium');
+  await page.waitForSelector(PANE);
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => document.querySelector('#asked').textContent === '1', null, { timeout: 5000 });
+  await calm(page);
+  check(await count(page, PANE) === 1, '« Précédent » demande canClose, un refus garde le tiroir');
+  await context.close();
+}
+
 // Garde de saisie sous 768 px : chaque geste de fermeture la demande, un refus laisse la feuille en place.
-for (const [opener, dialog] of [['#medium', 'lc-sheet-presenter dialog[open]'], ['#sheet', SHEET]]) {
+for (const [opener, dialog] of [['#medium', 'lc-sheet-presenter > lc-sheet > dialog[open]'], ['#sheet', SHEET]]) {
   const { context, page } = await openShell(390);
   const name = opener === '#sheet' ? 'lc-sheet' : 'dialogue';
   await page.click('#guard');
@@ -156,9 +211,9 @@ for (const [opener, dialog] of [['#medium', 'lc-sheet-presenter dialog[open]'], 
   await calm(page);
   const top = async () => (await page.locator(dialog).boundingBox()).y;
   const rest = await top();
-  const grip = await page.locator(`${dialog} .lc-sheet__grip`).boundingBox();
+  const grip = await page.locator(`${dialog} > .lc-sheet__drag .lc-sheet__grip`).boundingBox();
   const gestures = {
-    croix: () => page.click(`${dialog} .lc-sheet__close`),
+    croix: () => page.click(`${dialog} > .lc-sheet__drag .lc-sheet__close`),
     Échap: () => page.keyboard.press('Escape'),
     'second Échap': () => page.keyboard.press('Escape'),
     voile: () => page.mouse.click(8, 8),

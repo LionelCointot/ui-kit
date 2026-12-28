@@ -1,7 +1,8 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
-import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop } from '../dialog/drawer';
+import { lcFilledSearch } from '../dialog/dialog-ref';
+import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop, lcInDialog } from '../dialog/drawer';
 import { lockPage, placeOverlayContainer } from '../modal-surface';
 import { LcSheetSample, SHEET_FLICK_WINDOW_MS, sheetShouldDismiss, sheetTranslation } from './sheet-gesture';
 
@@ -75,6 +76,8 @@ export class LcSheetComponent {
   /** Ouverte en tiroir non modal (ordinateur, réglage `provideLcDialogDefaults`), et à qui rendre le focus. */
   private drawer: { trigger: HTMLElement | null } | undefined;
   private asking: Promise<boolean> | undefined;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly surface = () => this.dismiss();
   private destroyed = false;
   private shownDialog?: HTMLDialogElement;
   /** Cible du dernier `pointerdown` dans le dialogue : un clic ne ferme que s'il a commencé sur le fond aussi. */
@@ -137,14 +140,16 @@ export class LcSheetComponent {
       if (!this.open()) return;
       const dialog = this.dialog().nativeElement;
       const reopening = dialog.open; // réouverture pendant la sortie : repart de la position courante, le voile revient par sa transition
+      // Ouverte depuis un dialogue ou un tiroir : carte modale par-dessus, le parent et sa saisie restent.
+      const nested = lcInDialog(this.host.nativeElement) || lcInDialog(document.activeElement);
       const drawer = reopening
         ? !!this.drawer
-        : isCard() && this.defaults?.modal === false && (this.defaults.placement === 'end' || this.defaults.placement === 'start');
+        : !nested && isCard() && this.defaults?.modal === false && (this.defaults.placement === 'end' || this.defaults.placement === 'start');
       if (!drawer || reopening) return this.present(dialog, reopening);
-      const trigger = this.slot.trigger();
+      const trigger = document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null);
       this.slot.request(
         () => {
-          if (token !== this.token || this.destroyed) return;
+          if (token !== this.token || this.destroyed || !this.open()) return;
           this.drawer = { trigger };
           dialog.setAttribute('data-lc-drawer', this.defaults!.placement!);
           dialog.style.setProperty('--lc-drawer-top', lcDrawerTop());
@@ -184,11 +189,13 @@ export class LcSheetComponent {
       if (ok) this.open.set(false);
       return ok;
     }
-    return (this.asking = ok.then((value) => {
-      this.asking = undefined;
-      if (value) this.open.set(false);
-      return value;
-    }));
+    // Une garde qui échoue vaut refus : la saisie reste, et la demande suivante repose la question.
+    return (this.asking = ok
+      .then((value) => {
+        if (value) this.open.set(false);
+        return value;
+      }, () => false)
+      .finally(() => (this.asking = undefined)));
   }
 
   /**
@@ -196,7 +203,8 @@ export class LcSheetComponent {
    * Une surcouche ouverte depuis la feuille (calendrier, menu) garde la sienne.
    */
   protected onEscape(event: Event): void {
-    if (event.defaultPrevented || (event.target as Element).closest('.cdk-overlay-container')) return;
+    const overlay = (event.target as Element).closest('.cdk-overlay-container');
+    if (event.defaultPrevented || (overlay && this.dialog().nativeElement.contains(overlay)) || lcFilledSearch(event.target)) return;
     event.preventDefault();
     void this.dismiss();
   }
@@ -216,6 +224,8 @@ export class LcSheetComponent {
   private setShown(shown: boolean): void {
     if (this.shown === shown) return;
     this.shown = shown;
+    if (shown) this.slot.surfaces.add(this.surface);
+    else this.slot.surfaces.delete(this.surface);
     if (this.drawer) return; // ni page bloquée ni conteneur des surcouches déplacé : la page reste utilisable
     lockPage(shown);
     if (shown) this.shownDialog = this.dialog().nativeElement;

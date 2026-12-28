@@ -22,5 +22,6 @@ export const placeOverlayContainer = (container: HTMLElement, dialog: HTMLDialog
   if (shown && at < 0) modalDialogs.push(dialog);
   else if (!shown && at >= 0) modalDialogs.splice(at, 1);
   const host = modalDialogs.at(-1) ?? document.body;
-  if (container.parentElement !== host) host.append(container);
+  // Feuille ouverte depuis un dialogue CDK : elle est déjà dans le conteneur, qui ne peut pas entrer en elle.
+  if (container.parentElement !== host && !container.contains(host)) host.append(container);
 };

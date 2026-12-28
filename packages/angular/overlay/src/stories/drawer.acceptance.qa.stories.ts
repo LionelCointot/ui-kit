@@ -32,10 +32,21 @@ const canClose = () => (asked.update((n) => n + 1), !guard());
 
 @Component({
   selector: 'lc-qa-drawer-content',
-  imports: [LcDialogComponent, QaDrawerFieldsComponent],
-  template: `<lc-dialog title="Fiche"><lc-qa-drawer-fields /></lc-dialog>`,
+  imports: [LcDialogComponent, LcSheetComponent, LcButtonComponent, QaDrawerFieldsComponent],
+  template: `
+    <lc-dialog title="Fiche">
+      <lc-qa-drawer-fields />
+      <label for="kept">Note</label>
+      <input id="kept" />
+      <button lcButton type="button" id="nested" (click)="nested.set(true)">Choisir</button>
+      <lc-sheet [(open)]="nested" title="Choix">
+        <lc-qa-drawer-fields style="display:block;padding-inline:var(--lc-sys-space-4)" />
+      </lc-sheet>
+    </lc-dialog>`,
 })
 class QaDrawerContentComponent {
+  protected readonly nested = signal(false);
+
   constructor() {
     inject(LcDialogRef).canClose = canClose;
   }

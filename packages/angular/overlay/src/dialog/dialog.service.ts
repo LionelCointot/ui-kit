@@ -1,11 +1,13 @@
-import { Dialog } from '@angular/cdk/dialog';
+import { FocusTrapFactory } from '@angular/cdk/a11y';
+import { CdkDialogContainer, Dialog } from '@angular/cdk/dialog';
+import { Location } from '@angular/common';
 import { Overlay, OverlayContainer } from '@angular/cdk/overlay';
 import { EnvironmentInjector, Injectable, Injector, Type, afterNextRender, inject, isDevMode, signal } from '@angular/core';
 import { lcUniqueId } from '@lionelcointot/ui-angular';
 import { LcConfirmDialogComponent } from './confirm-dialog.component';
-import { type Observable, Subject, take } from 'rxjs';
+import { Subject, take } from 'rxjs';
 import { LC_DIALOG_CONTEXT, LC_DIALOG_DATA, LcDialogContext, LcDialogPlacement, LcDialogRef, lcCloseOnDismiss } from './dialog-ref';
-import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop } from './drawer';
+import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop, lcInDialog } from './drawer';
 import { lcDialogEnter, lcDrawerEnter, lcOverlayLeave } from './overlay-motion';
 import { lcOpenInSheet, lcSheetPresentation } from './sheet-presenter';
 
@@ -64,15 +66,27 @@ export class LcDialogService {
   private readonly defaults = inject(LC_DIALOG_DEFAULTS, { optional: true });
   private readonly drawer = inject(LcDrawerSlot);
   private readonly overlayContainer = inject(OverlayContainer);
+  private readonly focusTraps = inject(FocusTrapFactory);
+  private readonly location = inject(Location);
 
   open<C, D = unknown, R = unknown>(component: Type<C>, config: LcDialogConfig<D> = {}): LcDialogRef<R> {
     const role = config.role ?? 'dialog';
     // Une alerte reste au centre avec son voile : c'est la friction voulue.
     const placement = role === 'alertdialog' ? 'center' : (config.placement ?? this.defaults?.placement ?? 'center');
-    const modal = placement === 'center' || (config.modal ?? this.defaults?.modal ?? true);
+    // Ouvert depuis un dialogue ou un tiroir : par-dessus, en modal ; le parent et sa saisie restent.
+    const modal = placement === 'center' || lcInDialog(document.activeElement) || (config.modal ?? this.defaults?.modal ?? true);
     const resolved = { ...config, placement, modal };
     if (modal || lcSheetPresentation()) return this.openDialog<C, D, R>(component, resolved, role);
     return this.openDrawer<C, D, R>(component, resolved, role);
+  }
+
+  /**
+   * Demande à tout ce qui est ouvert (tiroirs, dialogues, feuilles) de se fermer, le dernier d'abord, par `canClose` ; `false` au premier refus.
+   * Pour un garde de route : `canDeactivate: [() => inject(LcDialogService).dismissAll()]`.
+   */
+  async dismissAll(): Promise<boolean> {
+    for (const dismiss of [...this.drawer.surfaces].reverse()) if (!(await dismiss())) return false;
+    return true;
   }
 
   /** Demande de confirmation : résout `true` si l'utilisateur confirme, `false` sinon. */
@@ -90,7 +104,7 @@ export class LcDialogService {
 
   /** Tiroir non modal : attend que celui qui est affiché se ferme ; refusé, la référence rendue se résout à `undefined` sans rien ouvrir. */
   private openDrawer<C, D, R>(component: Type<C>, config: LcDialogConfig<D>, role: 'dialog' | 'alertdialog'): LcDialogRef<R> {
-    const trigger = this.drawer.trigger();
+    const trigger = document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null);
     const closed = new Subject<R | undefined>();
     let opened: LcDialogRef<R> | undefined;
     let pending: LcDialogRef<R> | undefined;
@@ -154,6 +168,8 @@ export class LcDialogService {
       ariaLabel: config.ariaLabel ?? null,
       ariaLabelledBy: config.ariaLabel ? null : context.titleId,
       ariaDescribedBy: config.ariaDescribedBy ?? null,
+      // « Précédent » est traité plus bas : le CDK détruirait sans demander à `canClose`.
+      closeOnNavigation: false,
       // Échap et fond gérés ici (sortie animée) : le CDK ne sait pas séparer Échap et clic sur le fond, ni jouer la sortie.
       disableClose: true,
       // Le focus va au conteneur, jamais au premier bouton (pas d'anneau au toucher) ; `[lcDialogInitialFocus]` le reprend ci-dessous.
@@ -164,32 +180,50 @@ export class LcDialogService {
           panelClass: ['lc-drawer-panel', `lc-drawer-panel--${side}`, `lc-drawer-panel--${size}`, ...(floating ? ['lc-drawer-panel--floating'] : [])],
           backdropClass: 'lc-drawer-backdrop',
           ...(floating
-            ? { hasBackdrop: false, scrollStrategy: this.overlay.scrollStrategies.noop(), height: `calc(100dvh - ${top} - ${gap})`, restoreFocus: trigger as HTMLElement ?? true }
+            ? {
+              hasBackdrop: false,
+              scrollStrategy: this.overlay.scrollStrategies.noop(),
+              height: `calc(100dvh - ${top} - ${gap})`,
+              restoreFocus: (trigger as HTMLElement | null) ?? true,
+              // Le focus entre sans être piégé : le conteneur reçoit un piège désarmé.
+              container: {
+                type: CdkDialogContainer,
+                providers: () => [{
+                  provide: FocusTrapFactory,
+                  useValue: { create: (element: HTMLElement) => Object.assign(this.focusTraps.create(element), { enabled: false }) },
+                }],
+              },
+            }
             : {}),
         }
         : { panelClass: ['lc-dialog-panel', `lc-dialog-panel--${size}`], backdropClass: 'lc-dialog-backdrop' }),
       providers: (ref) => {
         lcRef = new LcDialogRef<R>(ref, () => lcOverlayLeave(ref.overlayRef, side ? 'drawer' : 'dialog', side ?? 'end'));
-        lcCloseOnDismiss(ref, lcRef, { escape: dismissible, backdrop: dismissible && !floating });
+        lcCloseOnDismiss(ref, lcRef, { escape: dismissible, backdrop: dismissible && !floating, keepSearch: floating });
         return providers(lcRef);
       },
     });
     if (!lcRef) {
       throw new Error('[LcDialogService] Le dialogue n\'a pas pu être créé.');
     }
+    const ref = lcRef;
+    const dismiss = () => ref.dismiss();
+    this.drawer.surfaces.add(dismiss);
+    // « Précédent » : sans garde, fermé comme le faisait le CDK ; avec une garde, on demande.
+    const back = this.location.subscribe(() => (ref.canClose ? void ref.dismiss() : cdkRef.close()));
+    cdkRef.closed.subscribe(() => {
+      this.drawer.surfaces.delete(dismiss);
+      back.unsubscribe();
+    });
     if (floating) {
-      const ref = lcRef;
       const element = cdkRef.overlayRef.overlayElement;
-      this.drawer.take({ dismiss: () => ref.dismiss(), element, trigger: trigger as HTMLElement | null });
+      this.drawer.take({ dismiss, element, trigger: trigger as HTMLElement | null });
       cdkRef.closed.subscribe(() => this.drawer.release(element));
-      // shortcut: le CDK n'a pas d'option pour ne pas piéger le focus ; le piège du conteneur est désarmé, à remplacer le jour où l'option existe.
-      const container = cdkRef.containerInstance as unknown as { _focusTrap?: { enabled: boolean } | null; _focusTrapped: Observable<void> };
-      if (container._focusTrap) container._focusTrap.enabled = false;
       // Le CDK cache le document à ce signal ; abonné après lui, on rend les valeurs d'avant.
-      container._focusTrapped.pipe(take(1)).subscribe(() => {
-        for (const [element, value] of hidden) {
-          if (value === null) element.removeAttribute('aria-hidden');
-          else element.setAttribute('aria-hidden', value);
+      (cdkRef.containerInstance as CdkDialogContainer)._focusTrapped.pipe(take(1)).subscribe(() => {
+        for (const [hiddenElement, value] of hidden) {
+          if (value === null) hiddenElement.removeAttribute('aria-hidden');
+          else hiddenElement.setAttribute('aria-hidden', value);
         }
       });
     }

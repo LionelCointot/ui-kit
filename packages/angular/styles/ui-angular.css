@@ -624,8 +624,8 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   outline: none;
 }
 
-/* Surfaces qui flottent par-dessus la page sans voile (volet `overlay` de lcPageAside, tiroir non modal, `lc-sheet` en tiroir) : mêmes largeur, fond, relief et ombre. */
-:where(.lc-shell__aside--overlay, .lc-drawer-panel--floating, .lc-sheet__dialog[data-lc-drawer]) {
+/* Tiroir non modal et `lc-sheet` en tiroir : mêmes largeur, fond, relief et ombre que le volet `overlay` de lcPageAside (mêmes variables publiques). */
+:where(.lc-drawer-panel--floating, .lc-sheet__dialog[data-lc-drawer]) {
   --_float-width: var(--lc-shell-aside-overlay-width, var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5)));
   --_float-background: var(--lc-shell-aside-overlay-background, var(--lc-sys-material-layer-fill-solid, var(--lc-sys-color-surface-raised)));
   --_float-shadow: var(--lc-shell-aside-overlay-shadow, var(--lc-sys-shadow-3));

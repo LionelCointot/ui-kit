@@ -7,7 +7,7 @@ export interface LcDialogDefaults {
 }
 export const LC_DIALOG_DEFAULTS = new InjectionToken<LcDialogDefaults>('LC_DIALOG_DEFAULTS');
 
-/** Ex. `provideLcDialogDefaults({ placement: 'end', modal: false })` : toutes les fenêtres en tiroir, sauf les confirmations. */
+/** Ex. `provideLcDialogDefaults({ placement: 'end', modal: false })` : toutes les fenêtres en tiroir, sauf les confirmations. Demande `styles/ui-angular.css`. */
 export const provideLcDialogDefaults = (defaults: LcDialogDefaults): Provider => ({ provide: LC_DIALOG_DEFAULTS, useValue: defaults });
 
 /** Le tiroir non modal affiché. @internal */
@@ -24,12 +24,8 @@ export class LcDrawerSlot {
   private holder: LcDrawerHolder | undefined;
   private turn = 0;
 
-  /** Déclencheur à qui rendre le focus : un élément du tiroir affiché disparaît avec lui, son propre déclencheur le remplace. */
-  trigger(): HTMLElement | null {
-    const active = document.activeElement as HTMLElement | null;
-    if (this.holder?.element.contains(active)) return this.holder.trigger;
-    return active === document.body ? null : active;
-  }
+  /** Fermetures « demandées par l'utilisateur » de tout ce qui est ouvert (dialogues, feuilles), dans l'ordre d'ouverture. */
+  readonly surfaces = new Set<() => boolean | Promise<boolean>>();
 
   /** Demande au tiroir affiché de se fermer, puis appelle `open` ; `refused` s'il garde sa saisie ou si une demande plus récente est passée. Synchrone quand rien ne garde. */
   request(open: () => void, refused: () => void): void {
@@ -49,6 +45,9 @@ export class LcDrawerSlot {
     if (this.holder?.element === element) this.holder = undefined;
   }
 }
+
+/** `element` est dans un dialogue ou une feuille : ce qui s'ouvre de là passe par-dessus, sans remplacer son parent. @internal */
+export const lcInDialog = (element: Element | null): boolean => !!element?.closest('.cdk-dialog-container, dialog');
 
 /** Le tiroir commence sous l'en-tête de `lc-app-shell`, comme le volet `overlay`. @internal */
 export const lcDrawerTop = (): string => {

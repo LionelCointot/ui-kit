@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LcSheetComponent } from '../sheet/sheet.component';
@@ -22,6 +23,25 @@ class SheetHostComponent {
   readonly guard = () => !this.keep;
 }
 
+@Component({
+  imports: [LcDialogComponent, LcSheetComponent],
+  template: '<lc-dialog title="Parent"><input id="kept" /><lc-sheet [(open)]="child" title="Enfant"><input type="search" id="find" /></lc-sheet></lc-dialog>',
+})
+class ParentComponent {
+  readonly child = signal(false);
+  static last: ParentComponent;
+  constructor() {
+    ParentComponent.last = this;
+    refs.push(inject(LcDialogRef));
+  }
+}
+
+/** Les méthodes de `<dialog>` que jsdom n'a pas. */
+const stubDialog = (dialog: HTMLDialogElement) => {
+  dialog.show = dialog.showModal = () => dialog.setAttribute('open', '');
+  dialog.close = () => dialog.removeAttribute('open');
+};
+
 const overlay = () => document.querySelector('.cdk-overlay-container') as HTMLElement;
 const panes = () => overlay().querySelectorAll('.lc-drawer-panel--floating');
 const escape = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
@@ -44,7 +64,12 @@ describe('tiroir non modal', () => {
     page = document.body.appendChild(document.createElement('button'));
     page.focus();
   });
-  afterEach(() => {
+  afterEach(async () => {
+    // Fermés avant la destruction du module : une feuille encore affichée garderait la page bloquée pour les essais suivants.
+    ParentComponent.last?.child.set(false);
+    await settle();
+    TestBed.inject(Dialog).closeAll();
+    await settle();
     overlay()?.replaceChildren();
     page.remove();
     Reflect.deleteProperty(window, 'matchMedia');
@@ -70,6 +95,7 @@ describe('tiroir non modal', () => {
     await settle();
     let keep = true;
     refs[0].canClose = () => Promise.resolve(!keep);
+    page.focus();
     const refused = service.open(EntryComponent);
     await expect(refused.closed).resolves.toBeUndefined();
     expect(panes()).toHaveLength(1);
@@ -77,6 +103,7 @@ describe('tiroir non modal', () => {
     await settle();
     expect(panes()).toHaveLength(1);
     keep = false;
+    page.focus();
     const second = service.open(EntryComponent);
     await first.closed;
     await settle();
@@ -139,13 +166,96 @@ describe('tiroir non modal', () => {
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await settle();
     expect(host.open()).toBe(true);
+    page.focus();
     await expect(service.open(EntryComponent).closed).resolves.toBeUndefined();
     host.keep = false;
+    page.focus();
     service.open(EntryComponent);
     await settle();
     expect(host.open()).toBe(false);
     expect(dialog.hasAttribute('open')).toBe(false);
     expect(panes()).toHaveLength(1);
     fixture.destroy();
+  });
+
+  it('depuis le tiroir : lc-sheet garde la carte et dialogs.open() passe par-dessus en modal, le parent reste', async () => {
+    service.open(ParentComponent);
+    await settle();
+    const dialog = overlay().querySelector('dialog') as HTMLDialogElement;
+    stubDialog(dialog);
+    overlay().querySelector<HTMLInputElement>('#kept')!.focus();
+    ParentComponent.last.child.set(true);
+    await settle();
+    expect(dialog.hasAttribute('data-lc-drawer')).toBe(false);
+    expect(panes()).toHaveLength(1);
+    ParentComponent.last.child.set(false);
+    overlay().querySelector<HTMLInputElement>('#kept')!.focus();
+    service.open(EntryComponent);
+    await settle();
+    expect(panes()).toHaveLength(1);
+    expect(overlay().querySelectorAll('.lc-drawer-backdrop')).toHaveLength(1);
+  });
+
+  it('Échap dans un champ de recherche rempli reste au champ', async () => {
+    service.open(ParentComponent);
+    await settle();
+    const dialog = overlay().querySelector('dialog') as HTMLDialogElement;
+    stubDialog(dialog);
+    const find = overlay().querySelector<HTMLInputElement>('#find')!;
+    ParentComponent.last.child.set(true);
+    await settle();
+    find.value = 'abc';
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    find.dispatchEvent(event);
+    await settle();
+    expect(event.defaultPrevented).toBe(false);
+    expect(ParentComponent.last.child()).toBe(true);
+    expect(panes()).toHaveLength(1);
+  });
+
+  it('une garde qui rejette vaut refus et ne bloque pas la demande suivante', async () => {
+    const ref = service.open(EntryComponent);
+    await settle();
+    refs[0].canClose = () => Promise.reject(new Error('panne'));
+    await expect(Promise.resolve(ref.dismiss())).resolves.toBe(false);
+    refs[0].canClose = () => Promise.resolve(true);
+    await expect(Promise.resolve(ref.dismiss())).resolves.toBe(true);
+  });
+
+  it('lc-sheet refermée par le code pendant que la garde répond : elle ne s’affiche pas', async () => {
+    service.open(EntryComponent);
+    await settle();
+    let answer!: (ok: boolean) => void;
+    refs[0].canClose = () => new Promise<boolean>((resolve) => (answer = resolve));
+    const fixture = TestBed.createComponent(SheetHostComponent);
+    document.body.appendChild(fixture.nativeElement);
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    stubDialog(dialog);
+    page.focus();
+    fixture.componentInstance.open.set(true);
+    await settle();
+    fixture.componentInstance.open.set(false);
+    await settle();
+    answer(true);
+    await settle();
+    expect(dialog.hasAttribute('open')).toBe(false);
+    fixture.destroy();
+  });
+
+  it('dismissAll() (garde de route) et « Précédent » demandent canClose', async () => {
+    const ref = service.open(EntryComponent);
+    await settle();
+    let keep = true;
+    let asked = 0;
+    refs[0].canClose = () => (asked++, Promise.resolve(!keep));
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await settle();
+    expect(asked).toBe(1);
+    expect(panes()).toHaveLength(1);
+    await expect(service.dismissAll()).resolves.toBe(false);
+    keep = false;
+    await expect(service.dismissAll()).resolves.toBe(true);
+    await ref.closed;
+    expect(panes()).toHaveLength(0);
   });
 });
