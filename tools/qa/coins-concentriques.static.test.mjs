@@ -28,8 +28,8 @@ test('barre d\'onglets : un seul écart réglable (offset) et la zone sûre comm
   assert.match(tabbar, /--_offset: var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\);/);
   assert.match(tabbar, /--_safe: var\(--lc-sys-safe-bottom, 0px\);/);
   assert.match(tabbar, /inset-block-end: calc\(var\(--_offset\) \+ var\(--_safe\)\);/);
-  assert.match(tabbar, /translate: 0 calc\(var\(--lc-tabbar-height\) \+ var\(--_offset\) \+ var\(--_safe\)\);/);
-  assert.match(global, /--lc-shell-tabbar-space: calc\(var\(--lc-tabbar-height\) \+ var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\) \+ var\(--lc-sys-safe-bottom\)\);/);
+  assert.match(tabbar, /translate: 0 calc\(var\(--_lc-tabbar-block, var\(--lc-tabbar-height\)\) \+ var\(--_offset\) \+ var\(--_safe\)\);/);
+  assert.match(global, /--lc-shell-tabbar-space: calc\(var\(--_lc-tabbar-block\) \+ var\(--lc-tabbar-offset, var\(--lc-sys-space-default\)\) \+ var\(--lc-sys-safe-bottom\)\);/);
   assert.equal((tabbar.match(/safe-area-inset-bottom/g) ?? []).length, 0, 'la zone sûre n\'est lue qu\'une fois, dans ui-angular.css');
 });
 

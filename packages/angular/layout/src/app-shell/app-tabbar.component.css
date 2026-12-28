@@ -26,7 +26,7 @@
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   box-sizing: border-box;
-  block-size: var(--lc-tabbar-height);
+  block-size: var(--_lc-tabbar-block, var(--lc-tabbar-height));
   padding: var(--lc-sys-space-1);
   border: max(0px, calc(var(--lc-sys-border-width-thin) - var(--_gap))) solid var(--lc-sys-color-border);
   border-radius: var(--_radius);
@@ -48,7 +48,7 @@
     inset-inline: 0;
     inset-block-end: 0;
     z-index: var(--lc-sys-z-sticky);
-    block-size: min(calc(var(--lc-tabbar-height) / 2 + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + var(--lc-sys-safe-bottom, 0px)), var(--_far));
+    block-size: min(calc(var(--_lc-tabbar-block, var(--lc-tabbar-height)) / 2 + var(--lc-tabbar-offset, var(--lc-sys-space-default)) + var(--lc-sys-safe-bottom, 0px)), var(--_far));
     background: linear-gradient(var(--_ground), var(--_ground)) var(--lc-sys-color-background);
     pointer-events: none;
   }
@@ -60,7 +60,7 @@
 
 /* Route `lcTabbar: 'hidden'` : sortie vers le bas (hauteur, marge et zone sûre, comme `--lc-shell-tabbar-space`), puis invisible pour le lecteur d'écran. */
 :host(.lc-app-tabbar--away) .lc-tabbar {
-  translate: 0 calc(var(--lc-tabbar-height) + var(--_offset) + var(--_safe));
+  translate: 0 calc(var(--_lc-tabbar-block, var(--lc-tabbar-height)) + var(--_offset) + var(--_safe));
   visibility: hidden;
 }
 
@@ -84,12 +84,11 @@
   cursor: pointer;
 }
 
-/* Une ligne, comme la barre d'onglets d'iOS : petite taille (`--lc-tabbar-label-size`), jamais de mot coupé, ellipse en dernier recours (le nom complet reste celui du lien). */
+/* Petite taille (`--lc-tabbar-label-size`), une ligne d'ordinaire ; texte agrandi : le libellé passe à la ligne, aucun mot n'est perdu. */
 .lc-tabbar__label {
   max-inline-size: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   line-height: 1.15;
   text-align: center;
 }
