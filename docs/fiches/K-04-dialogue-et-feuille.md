@@ -1,6 +1,13 @@
 # K-04 · Dialogue et feuille        Classe : D    Statut : en vigueur ; verbes en miroir et focus pas encore codés
 
-**Rôle** : demander une réponse ou une saisie en gardant la page dessous : confirmer, modifier, arrêter.
+**Rôle** : demander une réponse ou une saisie en gardant la page : modifier (tiroir), confirmer une suppression lourde, arrêter (fenêtre).
+
+**Tiroir par défaut** (demande de l'utilisateur, 2026-12-28) : « il faut autoriser uniquement la pop-up pour faire de la friction lorsque généralement c'est pour la suppression de quelque chose qui a d'énormes impacts, et utiliser […] le drawer par la droite qui apparaît par-dessus, car ça coupe moins le travail de l'utilisateur. »
+- Modifier, consulter, saisir : tiroir à droite, non modal. La fenêtre au centre avec voile : seulement pour une suppression lourde de conséquences (`confirm()`, `role: 'alertdialog'`).
+- Un seul réglage d'application : `provideLcDialogDefaults({ placement: 'end', modal: false })` (`overlay/src/dialog/drawer.ts`), pris par `open()` quand l'appel ne dit rien et par `lc-sheet` à partir de 768 px. Un appel qui précise `placement` ou `modal` l'emporte.
+- Tiroir non modal : pas de voile ; la page reste lisible, défilable et utilisable ; le focus y entre sans être piégé et revient au déclencheur ; Échap ferme (si `dismissible`) ; toucher à côté ne ferme pas ; `dialog` sans `aria-modal` ; largeur, relief et ombre du volet `overlay` de `lcPageAside` (`size` sans effet) ; sous l'en-tête de `lc-app-shell`.
+- Un seul à la fois : un second demande au premier de se fermer. Saisie à garder : `inject(LcDialogRef).canClose = …` (ou `[canClose]` sur `lc-sheet`) ; refus = le second ne s'ouvre pas. La croix et Échap la demandent aussi ; `ref.close()` appelé par le code, non.
+- Sous 768 px : la feuille du bas, inchangée.
 
 **Composants du kit**
 - `LcDialogService.open(composant, { size, placement, role })` et `<lc-dialog title hideClose>` : titre, contenu, pied `[lcDialogActions]` (`overlay/src/dialog/dialog.service.ts:18,57`). Tailles `small` | `medium` | `large` | `fullscreen` ; **une fenêtre est petite par défaut** (D735 q24) ; écart de code connu : le composant prend `medium` sans réglage, donc l'application règle `small` (ligne dans `regles-hors-fiche.md`).
@@ -23,9 +30,9 @@
 | Ligne de tableau | l'item « Supprimer » du menu ⋮ (K-10) ouvre la confirmation ; « Retirer » (réversible) n'en ouvre pas (D735 q14) |
 | Carte de liste, téléphone | idem, feuille du bas (à confirmer ; comportement du code : feuille sous le seuil de mise en page de K-18) |
 | Dialogue, feuille | jamais deux empilés (MSG-04) : une feuille ouverte depuis une feuille **remplace** son contenu, avec une flèche de retour (n° 65) ; Échap ferme un seul niveau |
-| Formulaire | feuille pour modifier en gardant la page, dialogue pour un arrêt, page pour un parcours (D735 q24) |
+| Formulaire | tiroir (feuille sur téléphone) pour modifier en gardant la page, dialogue pour un arrêt, page pour un parcours (D735 q24, précisé le 2026-12-28) |
 
-**États** : ouverture avec rebond (n° 39) ; focus enfermé, rendu au déclencheur à la fermeture ; bouton de confirmation en `loading` ; échec : `lc-alert` `error` dans le dialogue.
+**États** : ouverture avec rebond (n° 39), le tiroir glisse depuis la droite ; focus enfermé (fenêtre modale seulement), rendu au déclencheur à la fermeture ; bouton de confirmation en `loading` ; échec : `lc-alert` `error` dans le dialogue.
 
 **Interdit** : deux dialogues empilés (MSG-04) ; confirmation d'un geste réversible ; croix dans une confirmation ; focus initial sur le bouton destructeur.
 
@@ -43,7 +50,7 @@ Chaque règle est portée par cette fiche seule ; les autres fiches y renvoient.
 - **ESP-11** : Le bouton d'un formulaire est à 16 ou 24 px sous le dernier champ, jamais rejeté dans un coin lointain.
 - **FRM-12** : Un élément collé à un bord n'a pas de rayon de ce côté : feuille du bas, coins hauts arrondis, bas à zéro.
 - **MVT-09** : Un dialogue grandit depuis le bouton qui l'ouvre ; sur téléphone, il devient une feuille qui monte du bas.
-- **ACC-04** : Dans un dialogue ouvert, le focus reste enfermé et boucle ; Échap le ferme et rend le focus au bouton qui l'a ouvert.
+- **ACC-04** : Dans un dialogue modal ouvert, le focus reste enfermé et boucle ; Échap le ferme et rend le focus au bouton qui l'a ouvert.
 - **ACT-06** : Le bouton destructeur n'est jamais à la place du bouton de confirmation habituel : la mémoire du geste clique à l'aveugle. Non retenue (D738 q17) : la garde est à gauche (contour neutre, focus), le verbe de l'action à droite (plein, `error` si destructeur) ; les deux verbes sont différents (n° 70) et le focus part sur le bouton qui garde, donc un clic à l'aveugle ne détruit pas.
 - **MOB-17** : Une feuille a trois positions (aperçu, moitié, plein) et revient à la plus proche quand on la lâche.
 - **MOB-18** : Fermer en glissant se juge à la vitesse : un geste vif ferme de partout, un glissement lent doit passer la moitié de la hauteur.
