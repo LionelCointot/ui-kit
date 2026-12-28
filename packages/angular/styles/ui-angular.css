@@ -521,6 +521,13 @@ lc-form-field .lc-form-field__row:has(> .lc-form-field__control :is(input, selec
   }
 }
 
+/* Tiroir qui s'ouvre, mouvement réduit : `base.css` laisse à chaque élément une transition de 0,01 ms, même sur `visibility` héritée ; au premier instant les liens seraient encore cachés et le focus se perdrait. */
+@media (prefers-reduced-motion: reduce) {
+  .lc-shell__nav--drawer.lc-shell__nav--open * {
+    transition-property: none !important;
+  }
+}
+
 /* Carte liée : elle s'enfonce et se teinte pendant l'appui, son filet gardé. Son ombre passe sur la couche (`--lc-sys-relief-host-shadow`) ; sans thème en relief, l'hôte garde la sienne. */
 .lc-card.lc-card--linked,
 lc-kpi-card.lc-kpi-card--linked {

@@ -210,7 +210,8 @@
   box-sizing: border-box;
   /* Son ombre passe sur le fond de `<main>`, qui la rognerait. */
   z-index: 1;
-  inline-size: var(--lc-shell-nav-width, calc(var(--lc-sys-space-16) * 4));
+  /* Texte agrandi : une largeur en px (thème, ou le défaut) ne le suit pas ; elle ne descend pas sous 15 corps de texte (240 px à taille normale), sans prendre plus de 40 % de la fenêtre. */
+  inline-size: max(var(--lc-shell-nav-width, calc(var(--lc-sys-space-16) * 4)), min(calc(var(--lc-sys-font-size-md) * 15), 40vw));
   margin-inline-start: var(--_gap);
   margin-block-end: var(--lc-shell-gap-block);
   padding: var(--lc-sys-space-tight);
@@ -255,7 +256,7 @@
   inset-block: var(--lc-shell-gap-block);
   inset-inline-start: var(--_gap);
   z-index: var(--lc-sys-z-dialog);
-  inline-size: calc(var(--lc-shell-nav-width, calc(var(--lc-sys-space-16) * 4)) + 2 * var(--_gap));
+  inline-size: calc(max(var(--lc-shell-nav-width, calc(var(--lc-sys-space-16) * 4)), min(calc(var(--lc-sys-font-size-md) * 15), 85vw)) + 2 * var(--_gap));
   margin: 0;
   max-inline-size: 85vw;
   overscroll-behavior: contain;
@@ -273,7 +274,8 @@
 .lc-shell__nav--drawer.lc-shell__nav--open {
   visibility: visible;
   transform: none;
-  transition: transform var(--lc-slide-enter-duration, var(--lc-sys-duration-move)) var(--lc-sys-easing-standard), visibility var(--lc-slide-enter-duration, var(--lc-sys-duration-move)) linear;
+  /* `visibility` sans transition à l'ouverture : au premier instant le tiroir serait encore caché, et le piège à focus ne trouverait rien à prendre. */
+  transition: transform var(--lc-slide-enter-duration, var(--lc-sys-duration-move)) var(--lc-sys-easing-standard);
 }
 
 .lc-shell__backdrop {

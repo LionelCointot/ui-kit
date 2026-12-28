@@ -2011,6 +2011,16 @@
    "sans réglage, ${…} px : en-tête de 61 px, filets, ni bande, ni plaque, ni marge de défilement, ni relief"
   ]
  },
+ "shell-menu-browser.mjs": {
+  "fixes": [
+   "taille normale : la largeur du thème",
+   "texte à 200 % : le menu double avec le texte",
+   "texte à 200 %, 1024 px : au plus 40 % de la fenêtre"
+  ],
+  "dynamiques": [
+   "« Plus » met le focus dans le menu (${…})"
+  ]
+ },
  "shell-search-browser.mjs": {
   "fixes": [
    "bouton plat de l'en-tête : une classe de l'application règle ses coins, sinon `rounded`",
