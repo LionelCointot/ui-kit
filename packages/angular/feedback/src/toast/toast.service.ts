@@ -65,7 +65,8 @@ export class LcToastService {
   /** Toasts visibles, du plus ancien au plus récent. */
   readonly toasts = this._toasts.asReadonly();
 
-  show(options: LcToastOptions): void {
+  /** Rend l'identifiant du toast : `dismiss(id)` le retire (objet disparu), affiché ou en attente. */
+  show(options: LcToastOptions): number {
     this.nextId += 1;
     const durationMs = options.kind === 'error' ? undefined : (options.durationMs ?? defaultDurationMs(options));
     const toast: LcToast = { ...options, id: this.nextId, durationMs };
@@ -73,7 +74,7 @@ export class LcToastService {
     const shown = untracked(this._toasts);
     if (isPhone()) {
       this.showOnPhone(toast, shown);
-      return;
+      return toast.id;
     }
     let toasts = [...shown, toast];
     while (toasts.length > MAX_VISIBLE_TOASTS) {
@@ -84,6 +85,7 @@ export class LcToastService {
     }
     this._toasts.set(toasts);
     this.appear(toast);
+    return toast.id;
   }
 
   dismiss(id: number): void {

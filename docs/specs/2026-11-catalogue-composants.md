@@ -324,7 +324,7 @@ export interface LcToastOptions {
   readonly action?: { readonly label: string; readonly run: () => void };
   readonly durationMs?: number;    // défaut 5000 ; ignoré pour 'error' (reste jusqu'à fermeture)
 }
-export class LcToastService { show(options: LcToastOptions): void; dismissAll(): void; }
+export class LcToastService { show(options: LcToastOptions): number; dismiss(id: number): void; dismissAll(): void; }
 ```
 
 Au plus 3 toasts visibles. Le minuteur se met en pause au survol et au focus. Annonce par `LiveAnnouncer` (polie, ou assertive pour les erreurs). Sous 480 px, la pile est pleine largeur avec marges de sécurité (`env(safe-area-inset-*)`) ; `--lc-toast-offset-block-end` la décale au-dessus d'une barre d'actions fixe.

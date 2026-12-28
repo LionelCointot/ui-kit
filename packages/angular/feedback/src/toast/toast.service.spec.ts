@@ -71,6 +71,13 @@ describe('LcToastService', () => {
     expect(service.toasts()).toHaveLength(0);
   });
 
+  it('rend l’identifiant, avec lequel l’application retire le toast (objet disparu)', () => {
+    const id = service.show({ kind: 'error', message: 'Demande introuvable' });
+    expect(service.toasts().map((toast) => toast.id)).toEqual([id]);
+    service.dismiss(id);
+    expect(service.toasts()).toEqual([]);
+  });
+
   it('garde au plus 3 toasts en retirant le plus ancien qui n\'est pas une erreur', () => {
     service.show({ kind: 'error', message: 'E1' });
     service.show({ kind: 'info', message: 'I1' });
