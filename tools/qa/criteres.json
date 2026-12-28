@@ -359,6 +359,7 @@
    "CA-42 la page atteinte n'est pas recréée",
    "CA-42 un geste trop court revient",
    "CA-42 une rotation ne change pas `date`",
+   "CA-43 au doigt, pas de flèches : on glisse ou on touche la bande",
    "CA-43 cibles de 44 px de haut, aucun débordement",
    "CA-43 toucher un jour de la bande",
    "CA-43 « Jour suivant » y mène",
