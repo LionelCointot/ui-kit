@@ -218,9 +218,10 @@ for (const width of [1280, 390]) {
   await calm(page);
   const [q, field] = [await page.locator(question).boundingBox(), await page.locator('#text').boundingBox()];
   check(field.y + field.height <= q.y && q.y + q.height <= 801 && await count(page, '#publish:visible') === 0 && await count(page, '.cdk-overlay-backdrop') === 0, `${where} : la question remplace le pied, la saisie reste visible`, JSON.stringify([q, field]));
+  check(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle) === 'none', `${where} : pas d'anneau de focus autour du pied`);
   check(await page.evaluate(() => document.activeElement.getAttribute('role')) === 'alertdialog' && await page.getByRole('alertdialog', { name: 'Quitter sans enregistrer ?' }).count() === 1, `${where} : la question a le focus et son nom`);
   await page.keyboard.press('Tab');
-  check(await page.evaluate(() => document.activeElement.textContent.trim()) === 'Enregistrer en brouillon', `${where} : Tab va à la première action`);
+  check(await page.evaluate(() => document.activeElement.textContent.trim() === 'Enregistrer en brouillon' && getComputedStyle(document.activeElement).outlineStyle !== 'none'), `${where} : Tab va à la première action, qui garde son anneau`);
   if (process.env.CAPTURES_QUESTION) await page.screenshot({ path: path.join(process.env.CAPTURES_QUESTION, `question-${width}.png`) });
   for (const [how, stay] of [['Échap', () => page.keyboard.press('Escape')], ['la croix', close]]) {
     if (await count(page, question) === 0) await close();
@@ -275,6 +276,56 @@ for (const width of [1280, 390]) {
   await gone(page, surface);
   check(true, `${where} : l'action répond et ferme`);
   await context.close();
+}
+
+// Un seul aspect : `lc-dialog` en tiroir et `lc-sheet` en tiroir ont le même en-tête et le même pied.
+{
+  const look = async (opener, header, title, foot) => {
+    const { context, page } = await openShell(1280);
+    await page.click(opener);
+    await page.waitForSelector(header);
+    await calm(page);
+    const measures = await page.evaluate(([h, t, f]) => {
+      const read = (selector, names) => names.map((name) => getComputedStyle(document.querySelector(selector))[name]);
+      return [
+        Math.round(document.querySelector(h).getBoundingClientRect().height),
+        ...read(h, ['borderBottomWidth', 'borderBottomStyle', 'borderBottomColor', 'paddingLeft', 'paddingRight']),
+        ...read(t, ['fontSize', 'fontWeight']),
+        ...read(f, ['paddingTop', 'paddingLeft', 'borderTopWidth']),
+      ].join(' ');
+    }, [header, title, foot]);
+    if (process.env.CAPTURES_ASPECT) await page.screenshot({ path: path.join(process.env.CAPTURES_ASPECT, `aspect-${opener.slice(1)}-1280.png`) });
+    await context.close();
+    return measures;
+  };
+  const dialog = await look('#dialog-draft', '.lc-drawer__header', '.lc-drawer__title', '.lc-drawer__actions');
+  const sheet = await look('#draft', 'lc-sheet dialog[open] .lc-sheet__header', 'lc-sheet dialog[open] .lc-sheet__title', 'lc-sheet dialog[open] .lc-sheet__footer');
+  check(dialog === sheet, 'même en-tête et même pied pour le dialogue et la feuille en tiroir', `dialogue ${dialog} / feuille ${sheet}`);
+}
+
+// Retour facultatif devant le titre (deux niveaux) : 44 px, absent au premier niveau, le focus reste dans le tiroir.
+for (const width of [1280, 390]) {
+  for (const opener of ['#levels', '#dialog-levels']) {
+    const { context, page } = await openShell(width);
+    const where = `${opener === '#levels' ? 'lc-sheet' : 'lc-dialog'} à ${width} px`;
+    const surface = opener === '#levels' ? 'lc-sheet dialog[open]' : width === 390 ? 'lc-sheet-presenter dialog[open]' : PANE;
+    const back = `${surface} [aria-label="Retour à la liste"]:visible`;
+    await page.click(opener);
+    await page.waitForSelector(surface);
+    await calm(page);
+    check(await count(page, back) === 0, `${where} : pas de retour au premier niveau`);
+    await page.click(`${surface} #item`);
+    await page.waitForSelector(back);
+    await calm(page);
+    const [b, t] = [await page.locator(back).boundingBox(), await page.locator(`${surface} h2:visible`).boundingBox()];
+    check(b.width >= 44 && b.height >= 44 && b.x + b.width <= t.x && Math.abs((b.y + b.height / 2) - (t.y + t.height / 2)) < 3, `${where} : retour de 44 px devant le titre`, JSON.stringify([b, t]));
+    if (process.env.CAPTURES_ASPECT) await page.screenshot({ path: path.join(process.env.CAPTURES_ASPECT, `retour-${opener.slice(1)}-${width}.png`) });
+    await page.click(back);
+    await page.waitForSelector(`${surface} #item`);
+    await calm(page);
+    check(await count(page, back) === 0 && await page.evaluate(() => !!document.activeElement.closest('dialog, .cdk-dialog-container')), `${where} : retour au premier niveau, focus resté dans la surface`);
+    await context.close();
+  }
 }
 
 // Garde de saisie sous 768 px : chaque geste de fermeture la demande, un refus laisse la feuille en place.

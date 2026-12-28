@@ -99,6 +99,16 @@ html[data-lc-sheet-lock] {
   font-weight: var(--lc-sys-font-weight-semibold);
 }
 
+/* Retour facultatif devant le titre : la même apparence que la croix, 44 px, et la même marge au bord. */
+.lc-sheet__header:has(> .lc-sheet__back) {
+  padding-inline-start: var(--lc-sys-space-2);
+}
+
+.lc-sheet__back {
+  min-inline-size: calc(var(--lc-sys-space-1) * 11);
+  min-block-size: calc(var(--lc-sys-space-1) * 11);
+}
+
 /* Bouton texte (`closeText`) : comme les feuilles d'iOS, bouton à gauche et titre centré sur la feuille. */
 .lc-sheet__header--text {
   display: grid;

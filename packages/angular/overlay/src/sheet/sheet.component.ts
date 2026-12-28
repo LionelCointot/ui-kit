@@ -50,6 +50,10 @@ interface Drag {
           @if (closeText(); as text) {
             <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-sheet__close" (click)="userClose()">{{ text }}</button>
           }
+          @if (backLabel() && !closeText()) {
+            <button lcButton type="button" fillMode="flat" themeColor="neutral" [iconOnly]="true" class="lc-sheet__back"
+              [attr.aria-label]="backLabel()" (click)="goBack()"><lc-icon name="chevron-left" /></button>
+          }
           <h2 class="lc-sheet__title" [id]="titleId">{{ title() }}</h2>
           @if (!closeText()) {
             <button lcButton type="button" fillMode="flat" themeColor="neutral" [iconOnly]="true" class="lc-sheet__close"
@@ -104,6 +108,13 @@ export class LcSheetComponent {
    * by another drawer. `false` keeps the sheet (it springs back). Writing `open` from code does not ask it.
    */
   readonly canClose = input<() => boolean | Promise<boolean>>();
+  /**
+   * Accessible name of an optional back button before the title (two-level sheet: a list, then one item). Absent by default; not shown
+   * together with `closeText`.
+   */
+  readonly backLabel = input<string>();
+  /** The back button was used; the caller changes the content and the title. */
+  readonly back = output<void>();
   /** Emitted once, at the end of the exit, after the `<dialog>` is closed. */
   readonly closed = output<void>();
 
@@ -213,6 +224,15 @@ export class LcSheetComponent {
   ask<V extends string>(question: LcSheetQuestion<V>): Promise<V | undefined> {
     // `open` faux : la sortie animée est en cours, la question n'aurait plus personne pour répondre.
     return this.shown && this.open() ? this.question.ask(question) : Promise.resolve(undefined);
+  }
+
+  /** Retour : pendant une question, c'est « rester ». Le bouton parti avec le niveau, le focus reste dans la feuille. */
+  protected goBack(): void {
+    if (this.question.stay()) return;
+    this.back.emit();
+    afterNextRender(() => {
+      if (document.activeElement === document.body) this.dialog().nativeElement.focus();
+    }, { injector: this.injector });
   }
 
   /** Croix, Échap, voile, geste : pendant une question, c'est « rester ». */

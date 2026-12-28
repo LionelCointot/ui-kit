@@ -14,6 +14,8 @@ export interface LcSheetAction<V extends string = string> {
 /** Question posée au pied d'une feuille ou d'un tiroir : un titre et une ou deux actions. Rester se fait par la croix ou Échap. */
 export interface LcSheetQuestion<V extends string = string> {
   readonly title: string;
+  /** Une ligne sous le titre, quand la question le demande (ex. « 12 personnes reçoivent une alerte. »). */
+  readonly message?: string;
   readonly actions: readonly LcSheetAction<V>[];
 }
 
@@ -61,6 +63,9 @@ export class LcFootQuestion {
   imports: [LcButtonComponent],
   template: `
     <p class="lc-foot-question__title" [id]="titleId">{{ question().title }}</p>
+    @if (question().message; as message) {
+      <p class="lc-foot-question__message" [id]="messageId">{{ message }}</p>
+    }
     @for (action of question().actions; track action.value) {
       <button lcButton type="button" [themeColor]="action.themeColor ?? 'primary'" [fillMode]="action.fillMode ?? 'solid'"
         (click)="answer.emit(action.value)">{{ action.label }}</button>
@@ -68,19 +73,22 @@ export class LcFootQuestion {
   `,
   styles: `
     :host { flex-wrap: wrap; }
-    :host:focus-visible {
-      outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
-      outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
-    }
-    .lc-foot-question__title { flex-basis: 100%; margin: 0; font-weight: var(--lc-sys-font-weight-semibold); }
+    /* Le pied ne reçoit le focus que par programme, pour être annoncé : pas d'anneau de champ ; les boutons gardent le leur. */
+    :host:focus,
+    :host:focus-visible { outline: none; }
+    .lc-foot-question__title,
+    .lc-foot-question__message { flex-basis: 100%; margin: 0; }
+    .lc-foot-question__title { font-weight: var(--lc-sys-font-weight-semibold); }
+    .lc-foot-question__message { color: var(--lc-sys-color-on-surface-muted); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'alertdialog', tabindex: '-1', '[attr.aria-labelledby]': 'titleId' },
+  host: { role: 'alertdialog', tabindex: '-1', '[attr.aria-labelledby]': 'titleId', '[attr.aria-describedby]': 'question().message ? messageId : null' },
 })
 export class LcFootQuestionComponent {
   readonly question = input.required<LcSheetQuestion>();
   readonly answer = output<string>();
   protected readonly titleId = lcUniqueId('foot-question');
+  protected readonly messageId = lcUniqueId('foot-question-message');
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

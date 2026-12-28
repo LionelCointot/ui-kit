@@ -151,7 +151,8 @@ export class LcDialogService {
       ? Array.from(this.overlayContainer.getContainerElement().parentElement?.children ?? [], (element) => [element, element.getAttribute('aria-hidden')] as const)
       : [];
     const sheetTitle = lcSheetPresentation() && dismissible ? signal(config.ariaLabel ?? '') : undefined;
-    const context: LcDialogContext = { titleId: lcUniqueId('dialog-title'), placement, dismissible, floating, sheetTitle };
+    const sheetBack = sheetTitle ? signal<{ label: string; go(): void } | null>(null) : undefined;
+    const context: LcDialogContext = { titleId: lcUniqueId('dialog-title'), placement, dismissible, floating, sheetTitle, sheetBack };
     const providers = (ref: LcDialogRef<R>) => [
       { provide: LcDialogRef, useValue: ref },
       { provide: LC_DIALOG_DATA, useValue: config.data },
@@ -159,7 +160,7 @@ export class LcDialogService {
     ];
     if (sheetTitle) {
       return lcOpenInSheet<R, LcDialogRef<R>>(this.environment, {
-        component, title: sheetTitle, role, ariaDescribedBy: config.ariaDescribedBy,
+        component, title: sheetTitle, back: sheetBack!, role, ariaDescribedBy: config.ariaDescribedBy,
         makeRef: (handle, leave) => new LcDialogRef<R>(handle, leave), providers,
       });
     }

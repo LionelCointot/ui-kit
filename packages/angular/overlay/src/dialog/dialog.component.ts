@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, booleanAttribute, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, booleanAttribute, computed, effect, inject, input, output, signal } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, LcStaggerBatch, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LcFootQuestion, LcFootQuestionComponent } from '../question/foot-question.component';
 import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
@@ -19,6 +19,10 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
     <ng-template #actions><ng-content select="[lcDialogActions]" /></ng-template>
     @if (side()) {
       <header class="lc-drawer__header" [class.lc-drawer__header--scrolled]="scrolled()">
+        @if (backLabel()) {
+          <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" class="lc-drawer__back"
+            [attr.aria-label]="backLabel()" (click)="goBack()"><lc-icon name="chevron-left" /></button>
+        }
         <h2 class="lc-drawer__title" [id]="titleId">{{ title() }}</h2>
         @if (closable()) {
           <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" class="lc-drawer__close"
@@ -80,6 +84,11 @@ export class LcDialogComponent {
   /** Masque le bouton de fermeture de l'en-tête (ex. confirmation : le bouton Annuler suffit). */
   readonly hideClose = input(false, { transform: booleanAttribute });
 
+  /** Nom accessible d'un bouton retour facultatif devant le titre, en tiroir (deux niveaux : une liste, puis un élément). Absent par défaut. */
+  readonly backLabel = input<string>();
+  /** Le bouton retour a servi ; l'appelant change le contenu et le titre. */
+  readonly back = output<void>();
+
   protected readonly titleId = this.context?.titleId ?? lcUniqueId('dialog-title');
   /** Bord du panneau latéral, `null` pour la carte centrée. */
   protected readonly side = computed(() => (this.context?.placement === 'start' || this.context?.placement === 'end' ? this.context.placement : null));
@@ -88,11 +97,18 @@ export class LcDialogComponent {
 
   /** Question de `LcDialogRef.ask()`, posée à la place des actions. En feuille (sous 768 px), c'est celle de la feuille. */
   protected readonly question: LcFootQuestion;
+  private readonly injector = inject(Injector);
+  private readonly host: HTMLElement;
 
   constructor() {
     effect(() => this.sheetTitle?.set(this.title()));
+    effect(() => {
+      const label = this.side() ? this.backLabel() : undefined;
+      this.context?.sheetBack?.set(label ? { label, go: () => this.back.emit() } : null);
+    });
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const question = (this.question = new LcFootQuestion(() => host, inject(Injector)));
+    this.host = host;
+    const question = (this.question = new LcFootQuestion(() => host, this.injector));
     const ref = this.dialogRef;
     const asker: LcDialogRef['asker'] = ref && !this.sheetTitle
       ? { ask: (asked) => question.ask(asked), stay: () => question.stay(), drop: () => question.answer(undefined) }
@@ -102,6 +118,15 @@ export class LcDialogComponent {
       question.answer(undefined, false);
       if (ref && asker && ref.asker === asker) ref.asker = undefined;
     });
+  }
+
+  /** Retour : pendant une question, c'est « rester ». Le bouton parti avec le niveau, le focus reste dans le tiroir. */
+  protected goBack(): void {
+    if (this.question.stay()) return;
+    this.back.emit();
+    afterNextRender(() => {
+      if (document.activeElement === document.body) this.host.closest<HTMLElement>('.cdk-dialog-container')?.focus();
+    }, { injector: this.injector });
   }
 
   protected close(): void {

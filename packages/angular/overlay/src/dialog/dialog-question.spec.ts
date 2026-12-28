@@ -110,4 +110,24 @@ describe('lc-dialog en tiroir : question au pied', () => {
     await settle();
     expect(answered).toBe(true);
   });
+
+  it('message facultatif : une ligne sous le titre, qui décrit la question', async () => {
+    void ref.ask({ title: 'Publier ?', message: '12 personnes reçoivent une alerte.', actions: [{ value: 'ok', label: 'Publier' }] });
+    await settle();
+    const described = document.getElementById(question()!.getAttribute('aria-describedby')!);
+    expect(described?.textContent?.trim()).toBe('12 personnes reçoivent une alerte.');
+  });
+
+  it('« Précédent » retire une fenêtre sans garde : un close() qui arrive après ne lève rien', async () => {
+    TestBed.inject(Dialog).closeAll();
+    await settle();
+    service.open(EntryComponent, { placement: 'center' });
+    await settle();
+    ref.canClose = undefined;
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await ref.closed;
+    await settle();
+    ref.close();
+    await settle();
+  });
 });

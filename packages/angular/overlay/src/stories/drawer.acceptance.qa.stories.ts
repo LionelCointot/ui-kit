@@ -72,6 +72,23 @@ class QaAskContentComponent {
   }
 }
 
+/** Deux niveaux dans un `lc-dialog` : la liste, puis un élément, avec le retour dans l'en-tête. */
+@Component({
+  selector: 'lc-qa-levels-content',
+  imports: [LcDialogComponent, LcButtonComponent],
+  template: `
+    <lc-dialog [title]="item() ? 'Coupure d’eau' : 'Les Tilleuls'" [backLabel]="item() ? 'Retour à la liste' : undefined" (back)="item.set(false)">
+      @if (item()) {
+        <p>Mardi de 9 h à 12 h.</p>
+      } @else {
+        <button lcButton type="button" id="item" (click)="item.set(true)">Coupure d’eau</button>
+      }
+    </lc-dialog>`,
+})
+class QaLevelsContentComponent {
+  protected readonly item = signal(false);
+}
+
 @Component({
   selector: 'lc-qa-drawer',
   imports: [LcAppShellComponent, LcButtonComponent, LcSheetComponent, QaDrawerFieldsComponent],
@@ -92,6 +109,17 @@ class QaAskContentComponent {
       <button lcButton type="button" id="draft" (click)="draft.set(true)">Nouvelle annonce</button>
       <button lcButton type="button" id="all" fillMode="outline" (click)="closeAll()">Changer de page</button>
       <button lcButton type="button" id="dialog-draft" (click)="openAsk()">Annonce en dialogue</button>
+      <button lcButton type="button" id="levels" (click)="levels.set(true)">Copropriété</button>
+      <button lcButton type="button" id="dialog-levels" (click)="openLevels()">Copropriété en dialogue</button>
+      <lc-sheet [(open)]="levels" [title]="item() ? 'Coupure d’eau' : 'Les Tilleuls'" [backLabel]="item() ? 'Retour à la liste' : undefined" (back)="item.set(false)">
+        <p style="padding-inline:var(--lc-sys-space-4)">
+          @if (item()) {
+            Mardi de 9 h à 12 h.
+          } @else {
+            <button lcButton type="button" id="item" (click)="item.set(true)">Coupure d’eau</button>
+          }
+        </p>
+      </lc-sheet>
       <output id="answer">{{ answer() }}</output>
       <lc-sheet #entry [(open)]="draft" title="Nouvelle annonce" [canClose]="leave">
         <p style="padding-inline:var(--lc-sys-space-4)"><label for="text">Texte</label> <input id="text" /></p>
@@ -112,6 +140,13 @@ class QaDrawerComponent {
     this.answer.set(answer ?? 'reste');
     return answer !== undefined;
   };
+
+  protected readonly levels = signal(false);
+  protected readonly item = signal(false);
+
+  protected openLevels(): void {
+    this.dialogs.open(QaLevelsContentComponent);
+  }
 
   protected openAsk(): void {
     this.dialogs.open(QaAskContentComponent);

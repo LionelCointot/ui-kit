@@ -16,13 +16,14 @@ export const lcSheetPresentation = (): boolean => typeof matchMedia === 'functio
   imports: [LcSheetComponent, NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-sheet [(open)]="open" [title]="title()" [canClose]="guard" (closed)="onClosed()">
+    <lc-sheet [(open)]="open" [title]="title()" [canClose]="guard" [backLabel]="backButton()?.label" (back)="backButton()?.go()" (closed)="onClosed()">
       <ng-container *ngComponentOutlet="content; injector: contentInjector" />
     </lc-sheet>`,
 })
 class LcSheetPresenterComponent {
   protected readonly open = signal(true);
   protected title: Signal<string> = signal('');
+  protected backButton: Signal<{ readonly label: string; go(): void } | null> = signal(null);
   private readonly sheet = viewChild(LcSheetComponent);
   /** Sous 768 px, la question de `LcDialogRef.ask()` est celle de la feuille, qui gère elle-même « rester ». */
   readonly asker = { ask: (question: Parameters<LcSheetComponent['ask']>[0]) => this.sheet()?.ask(question) ?? Promise.resolve(undefined) };
@@ -48,11 +49,12 @@ class LcSheetPresenterComponent {
     });
   }
 
-  setup(options: { content: Type<unknown>; injector: Injector; title: Signal<string>; role: string; describedBy?: string | null; canClose: () => boolean | Promise<boolean>; onClosed: () => void }): void {
+  setup(options: { content: Type<unknown>; injector: Injector; title: Signal<string>; back: LcSheetPresentationOptions<unknown, LcDialogRef<unknown>>['back']; role: string; describedBy?: string | null; canClose: () => boolean | Promise<boolean>; onClosed: () => void }): void {
     this.canClose = options.canClose;
     this.content = options.content;
     this.contentInjector = options.injector;
     this.title = options.title;
+    this.backButton = options.back;
     this.role = options.role;
     this.describedBy = options.describedBy;
     this.requestClose = options.onClosed;
@@ -76,6 +78,7 @@ export interface LcSheetPresentationOptions<R, Ref extends LcDialogRef<R>> {
   readonly component: Type<unknown>;
   /** Titre de la feuille : `lc-dialog` (centré ou latéral) y écrit le sien (`LcDialogContext.sheetTitle`). */
   readonly title: Signal<string>;
+  readonly back: Signal<{ readonly label: string; go(): void } | null>;
   readonly role: 'dialog' | 'alertdialog';
   readonly ariaDescribedBy?: string | null;
   readonly makeRef: (handle: LcDialogHandle<R>, leave: () => Promise<void>) => Ref;
@@ -96,6 +99,7 @@ export function lcOpenInSheet<R, Ref extends LcDialogRef<R>>(environment: Enviro
     content: options.component,
     injector: Injector.create({ providers: options.providers(ref), parent: host.injector }),
     title: options.title,
+    back: options.back,
     role: options.role,
     describedBy: options.ariaDescribedBy,
     canClose: () => ref.canClose?.() ?? true,

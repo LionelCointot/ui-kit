@@ -18,6 +18,8 @@ export interface LcDialogContext {
   readonly floating?: boolean;
   /** Présent quand le dialogue est présenté en `lc-sheet` (sous 768 px) : la feuille porte le titre, `lc-dialog` y écrit le sien et masque son en-tête. */
   readonly sheetTitle?: WritableSignal<string>;
+  /** Avec `sheetTitle` : le bouton retour que `lc-dialog` demande à la feuille. */
+  readonly sheetBack?: WritableSignal<{ readonly label: string; go(): void } | null>;
 }
 export const LC_DIALOG_CONTEXT = new InjectionToken<LcDialogContext>('LC_DIALOG_CONTEXT');
 
@@ -56,7 +58,8 @@ export class LcDialogRef<R = unknown> {
    * le premier résultat est conservé.
    */
   close(result?: R): void {
-    if (this.closing) return;
+    // `done` : retirée sans passer par ici (« Précédent », `closeAll`) ; plus rien à animer.
+    if (this.closing || this.done) return;
     this.closing = true;
     this.asker?.drop?.();
     void this.leave().then(() => {
@@ -82,7 +85,7 @@ export class LcDialogRef<R = unknown> {
 
   /** Fermeture demandée par l'utilisateur : passe par `canClose`. `true` tout de suite sans garde. */
   dismiss(): boolean | Promise<boolean> {
-    if (this.closing || !this.canClose) {
+    if (this.closing || this.done || !this.canClose) {
       this.close();
       return true;
     }
