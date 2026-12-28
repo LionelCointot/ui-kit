@@ -38,10 +38,15 @@ import { LcCalendarEventDirective } from './calendar-event.directive';
 import { LcCalendarHoursComponent } from './hours-view.component';
 import { monthWeeks, readEvents } from './month-layout';
 import { LcCalendarMonthComponent } from './month-view.component';
+import { PINCH_SPREAD, Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
 import { LcCalendarDaySelect, LcCalendarEvent, LcCalendarEventSelect, LcCalendarRange, LcCalendarView } from './types';
 
 const DEFAULT_MAX_PER_DAY = 3;
 const MINUTE = 60_000;
+/** Du plus large au plus précis. */
+const LEVELS: readonly LcCalendarView[] = ['month', 'week', 'day'];
+/** En deçà (px), le pointeur n'a pas bougé depuis le dernier zoom : il vise toujours le même jour. */
+const STILL = 4;
 
 /** Ce qui a le focus dans une vue : le défileur, le bouton de niveau, un jour, son en-tête, un « + n » ou un événement. */
 interface Held {
@@ -83,7 +88,7 @@ function weekOf(date: string): (string | null)[] {
     @if (header()) {
       <div class="lc-event-calendar__header">
         <div class="lc-event-calendar__heading">
-          @if (view() !== 'month') {
+          @if (above()) {
             <button lcButton fillMode="flat" themeColor="neutral" size="small" type="button" class="lc-event-calendar__up" (click)="goUp()">
               <lc-icon name="chevron-left" />
               <span class="lc-event-calendar__level">{{ levelName() }}</span>
@@ -125,13 +130,17 @@ function weekOf(date: string): (string | null)[] {
   `,
   styleUrl: './event-calendar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-event-calendar' },
+  host: { class: 'lc-event-calendar', '[class.lc-event-calendar--zoomable]': 'zoomable()', '(keydown.enter)': 'onEnter($event)' },
 })
 export class LcEventCalendarComponent<T = unknown> {
   readonly events = input<readonly LcCalendarEvent<T>[] | null | undefined>([]);
   /** Jour choisi et jour du clavier, `AAAA-MM-JJ` ; la période affichée le contient toujours. */
   readonly date = model<string>(localDateToIso(new Date()));
   readonly view = model<LcCalendarView>('month');
+  /** Niveaux que le composant atteint lui-même : bouton de niveau, gestes, en-tête d'un jour. `view` écrite n'est pas limitée. */
+  readonly views = input<readonly LcCalendarView[]>(LEVELS);
+  /** Molette, pavé tactile et pincement : un niveau par geste, la période voisine de côté. */
+  readonly zoomable = input(false, { transform: booleanAttribute });
   /** Part de la journée montrée à l'ouverture de la semaine et du jour, en heures entières. */
   readonly dayStart = input(8);
   readonly dayEnd = input(19);
@@ -184,8 +193,10 @@ export class LcEventCalendarComponent<T = unknown> {
     const day = this.fullDate.format(new Date(this.current()));
     return day.charAt(0).toLocaleUpperCase(this.locale) + day.slice(1);
   });
-  /** Niveau au-dessus : le mois depuis la semaine, la semaine depuis le jour. */
-  protected readonly levelName = computed(() => (this.view() === 'day' ? this.weekName() : this.monthName()));
+  /** Niveaux permis de part et d'autre de la vue affichée. */
+  protected readonly above = computed(() => LEVELS.slice(0, LEVELS.indexOf(this.view())).filter((view) => this.views().includes(view)).pop());
+  private readonly below = computed(() => LEVELS.slice(LEVELS.indexOf(this.view()) + 1).find((view) => this.views().includes(view)));
+  protected readonly levelName = computed(() => (this.above() === 'week' ? this.weekName() : this.monthName()));
   private readonly monthName = computed(() => this.monthTitle.format(new Date(`${this.current().slice(0, 7)}-01`)));
   private readonly weekName = computed(() => this.weekTitle.formatRange(new Date(this.firstDay()), new Date(this.lastDay())));
 
@@ -242,6 +253,19 @@ export class LcEventCalendarComponent<T = unknown> {
       untracked(() => {
         this.readClock();
         this.rangeChange.emit({ from, to });
+      });
+    });
+
+    // Écoutés sur la fenêtre : un geste parti hors du calendrier doit se voir dès son début.
+    effect((onCleanup) => {
+      const view = this.document.defaultView;
+      if (!this.zoomable() || !view) return;
+      const wheel = (event: WheelEvent) => this.onWheel(event);
+      view.addEventListener('wheel', wheel, { passive: false });
+      const unwatch = watchPinch(this.host, (pinch) => this.onPinch(pinch));
+      onCleanup(() => {
+        view.removeEventListener('wheel', wheel);
+        unwatch();
       });
     });
 
@@ -332,12 +356,82 @@ export class LcEventCalendarComponent<T = unknown> {
   }
 
   protected goUp(): void {
-    this.view.set(this.view() === 'day' ? 'week' : 'month');
+    const level = this.above();
+    if (level) this.zoomTo(level);
   }
 
   protected openDay(date: string): void {
-    this.choose(date);
-    this.view.set('day');
+    if (this.views().includes('day')) this.zoomTo('day', date);
+    else this.choose(date);
+  }
+
+  /** Entrée sur un jour du mois descend d'un niveau ; Espace l'active (`daySelect`). La semaine a son en-tête. */
+  protected onEnter(event: Event): void {
+    const day = event.target as Element;
+    const level = this.below();
+    if (!this.zoomable() || !level || !day.matches('.lc-event-calendar__day')) return;
+    event.preventDefault();
+    this.zoomTo(level, day.closest<HTMLElement>('[data-date]')!.dataset['date']);
+  }
+
+  /** La nouvelle vue s'ouvre depuis le jour visé ; en ressortant, elle se pose. Rien en mouvement réduit. */
+  private zoomTo(view: LcCalendarView, date?: string): void {
+    const into = LEVELS.indexOf(view) > LEVELS.indexOf(this.view());
+    const from = into ? this.dayElements().find((element) => element.dataset['date'] === (date ?? this.current()))?.getBoundingClientRect() : undefined;
+    if (date) this.choose(date);
+    this.view.set(view);
+    afterNextRender(
+      () => {
+        const shown = this.host.querySelector<HTMLElement>('lc-calendar-month, .lc-event-calendar__periods');
+        if (!shown) return;
+        const box = shown.getBoundingClientRect();
+        const edge = (value: number) => `${Math.max(0, value)}px`;
+        const start: Keyframe = from
+          ? { opacity: 0, clipPath: `inset(${edge(from.top - box.top)} ${edge(box.right - from.right)} ${edge(box.bottom - from.bottom)} ${edge(from.left - box.left)})` }
+          : { opacity: 0 };
+        lcAnimate(shown, [start, { opacity: 1, ...(from && { clipPath: 'inset(0px)' }) }], { duration: 'move', easing: 'stack' });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Les cases du mois ou les colonnes de la période affichée. */
+  private dayElements(): HTMLElement[] {
+    const period = `[data-period="${this.period()}"]`;
+    return Array.from(this.host.querySelectorAll<HTMLElement>(`${period} [role=gridcell][data-date], ${period} .lc-event-calendar__column[data-date]`));
+  }
+
+  private readonly gesture = new WheelGesture();
+  /** Position du pointeur au dernier zoom. */
+  private aimed: { readonly x: number; readonly y: number } | null = null;
+
+  private onWheel(event: WheelEvent): void {
+    const target = event.target as Element;
+    const still = this.aimed !== null && Math.hypot(event.clientX - this.aimed.x, event.clientY - this.aimed.y) < STILL;
+    // `still` : la vue a changé sous un pointeur immobile, le geste suivant vise toujours le calendrier.
+    const inside = !event.defaultPrevented && (still || this.host.contains(target));
+    const can = (move: WheelMove): boolean => {
+      if (!event.ctrlKey && canScroll(target, move)) return false;
+      if (move === 'in') return this.below() !== undefined;
+      if (move === 'out') return this.above() !== undefined;
+      return this.canStep(move === 'after' ? 1 : -1);
+    };
+    const move = this.gesture.read(event, inside, can);
+    if (!move) return;
+    if (move === 'before' || move === 'after') return this.choose(this.stepTarget(move === 'after' ? 1 : -1));
+    this.aimed = { x: event.clientX, y: event.clientY };
+    this.zoomTo(move === 'in' ? this.below()! : this.above()!, move === 'in' && !still ? this.dayAt(event.clientX, event.clientY) : undefined);
+  }
+
+  private onPinch({ spread, x, y }: Pinch): void {
+    const into = spread > PINCH_SPREAD;
+    if (!into && spread > 1 / PINCH_SPREAD) return;
+    const level = into ? this.below() : this.above();
+    if (level) this.zoomTo(level, into ? this.dayAt(x, y) : undefined);
+  }
+
+  private dayAt(x: number, y: number): string | undefined {
+    return nearest(this.dayElements(), x, y)?.dataset['date'];
   }
 
   private choose(date: string): void {

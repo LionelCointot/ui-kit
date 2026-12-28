@@ -258,6 +258,35 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 
 **Repères pour les tests** : défileur des mois `.lc-event-calendar__months` ; mois `[role=grid][data-month]` ; bande `.lc-event-calendar__strip`, ses boutons `[data-date]` ; page `.lc-event-calendar__page[data-date]`.
 
+### 5.7 Livraison 4 : le zoom
+**API ajoutée**
+
+| | Type, défaut |
+|---|---|
+| entrée `zoomable` | `boolean`, `false` : molette, pavé tactile et pincement changent de niveau ; de côté, de période |
+| entrée `views` | `readonly LcCalendarView[]`, les trois : niveaux que le composant atteint lui-même (bouton de niveau, gestes, en-tête d'un jour). `view` écrite par l'application n'est pas limitée |
+
+- Lecture du geste : un cran de souris, un changement ; un geste entier du pavé, inertie comprise, un seul (silence de 150 ms). Décidé à son début : parti hors du calendrier, là où la page ou la grille d'heures peut encore défiler, ou sans rien à faire, il reste au navigateur jusqu'au bout. Ctrl + molette et pincement n'agrandissent jamais la page depuis le calendrier.
+- Zoom avant : vers le jour sous le pointeur (ou le plus proche), émis par `dateChange` puis `viewChange` ; pointeur immobile depuis le dernier zoom : `date` gardée. Zoom arrière : `date` gardée.
+- Mouvement : la nouvelle vue s'ouvre depuis le jour visé, durée et courbe du kit ; rien en mouvement réduit.
+- Clavier (aucune touche dédiée) : le bouton de niveau remonte ; Entrée sur un jour du mois ou l'en-tête d'un jour de la semaine descend d'un niveau ; Espace garde `daySelect` au mois. **Règle de clavier : aucune combinaison inventée ni lettre seule (WCAG 2.1.4) ; les touches sont celles de la grille de dates de l'ARIA APG** (w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog). À la semaine, « Page » change de semaine (la page affichée), comme en 5.5.
+
+### 5.8 Livraison 5 : créer et déplacer
+**API ajoutée**
+
+| | Type, défaut |
+|---|---|
+| entrées `creatable`, `movable` | `boolean`, `false` |
+| `LcCalendarEvent.movable` | `boolean`, `true` : `false` fixe cet événement quand le calendrier est `movable` |
+| sortie `createRequest` | `LcCalendarCreateRequest` `{ start, end?, origin }` |
+| sortie `eventMove` | `LcCalendarEventMove` `{ event, start, end? }` |
+
+- Au mois, des jours (`AAAA-MM-JJ`, `end` compris, absent pour un seul jour) ; à la semaine et au jour, des heures par pas de 15 min, 30 min au moins (double clic : une heure depuis la demi-heure).
+- Souris et stylet : tirer (au-delà de 4 px) ou double clic. Doigt : double appui, ou appui long de 500 ms sur un vide, émis au relâchement ; glisser fait défiler, jamais déplacer.
+- Déplacer garde la durée. Le composant ne change rien : l'événement revient à sa place si l'application ne change pas `events`.
+- Échap, `pointercancel`, fenêtre quittée et destruction annulent ; pendant le geste, pas de zoom.
+- Sans pointeur (WCAG 2.5.7), aucune touche inventée : l'application fournit un bouton « Ajouter » et son formulaire, et le changement de date dans le détail.
+
 ## 6. Cas limites
 - Ignorés avec avertissement en développement, les autres s'affichent : `end` avant `start`, date impossible, « T24:00 », secondes, « Z » ou décalage, formes mêlées, `id` en double (le second).
 - Fin à 00:00 : le jour suivant n'est pas occupé.
@@ -339,14 +368,26 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [ ] CA-47 : squelette et `stale` quand les mois se suivent ; le défilement et le focus restent en place.
 - [ ] CA-48 : tous les critères de L1 et L2 restent verts, sauf ceux de la vue jour étroite, adaptés à la bande.
 
-Les critères des livraisons 4 et 5 s'écrivent avant chacune d'elles, maquette lue.
+**Livraison 4**
+- [x] CA-49 (N) : avec `zoomable`, un cran de molette change d'un niveau et un seul ; une suite d'événements sans pause de 150 ms (inertie, pincement du pavé) aussi ; sans `zoomable`, rien ne change.
+- [x] CA-50 (N) : zoom avant vers le jour sous le pointeur ; de côté, période voisine ; `views` sans `'week'` mène du mois au jour et retour.
+- [x] CA-51 (N) : un geste parti hors du calendrier, ou là où la page ou la grille d'heures peut défiler, fait défiler et ne change rien ; Ctrl + molette sur le calendrier est retenu.
+- [x] CA-52 (N, toucher émulé) : un pincement à deux doigts change d'un niveau au-delà de 1,25, au relâchement, sans agrandir la page.
+- [x] CA-53 : Entrée sur un jour descend d'un niveau, Espace émet `daySelect` ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
+- [x] CA-54 (N) : en mouvement réduit, le zoom ne lance aucune animation.
+
+**Livraison 5**
+- [ ] CA-55 (N) : avec `creatable`, tirer à la souris sur un vide émet `createRequest` une fois (jours au mois, heures au quart, 30 min au moins à la semaine), sans `daySelect` ; sans `creatable`, rien.
+- [ ] CA-56 : appui long de 500 ms au doigt : `createRequest` au relâchement ; relâché avant, déplacé ou interrompu : rien.
+- [ ] CA-57 (N) : avec `movable`, tirer un événement émet `eventMove` avec le nouveau début et la nouvelle fin, sans `eventSelect` ; il revient à sa place sans changement de `events` ; `movable: false` et un doigt ne déplacent rien.
+- [ ] CA-58 : Échap et `pointercancel` annulent sans rien émettre ; la destruction ne laisse ni écouteur ni minuteur.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.
 - [x] **L1, le mois** : plusieurs jours, « + n », gabarit, choix d'un jour, navigation, points sur calendrier étroit.
 - [ ] **L2, semaine et jour** : heures, bande toute la journée, ligne de l'heure, chevauchements.
 - [ ] **L3, téléphone** : mois qui se suivent (points, barres, titres), bande des sept jours, glissement de côté.
-- [ ] **L4, zoom** : molette et pincement.
+- [x] **L4, zoom** : molette et pincement.
 - [ ] **L5, créer et déplacer**.
 
 Tâches de L1, une à la fois :
@@ -385,6 +426,11 @@ Tâches de L3 :
 - Calendrier étroit : seuil à 40 rem de large ; au plus trois traits (les trois premières rangées) et trois points par case, puis « + ».
 - Mouvement : le changement de mois prend la durée `move` et la courbe `stack` du kit, sans jeton propre ; la phrase de la section 5.1 sur les valeurs de `calendar.*` ne vaut plus pour lui.
 - Libellés « Mois précédent », « Mois suivant » et « Aujourd'hui » : ceux du calendrier de saisie, sans clé nouvelle.
+
+**Écarts constatés à l'implémentation (livraison 4)**
+- Mouvement : la nouvelle vue se découvre depuis le jour visé (en ressortant : fondu) ; l'ancienne n'est pas recopiée ni écartée comme dans la maquette.
+- La grille d'heures défile à la molette (dans la maquette, non) : à la semaine et au jour, la molette ne change de niveau qu'en haut ou en bas de la grille, ou hors d'elle ; Ctrl + molette et pincement, partout.
+- Non vérifié : pavé tactile et écran tactile réels, Safari (pincement du pavé retenu, pas lu).
 
 **Écarts constatés à l'implémentation (livraison 2)**
 - Nom d'un bloc : il commence par ce que le bloc écrit, dans le même ordre (WCAG 2.5.3, axe `label-content-name-mismatch`). Avec les heures écrites (plus d'une heure) : titre, heures, description, date ; sinon : titre, description, heures, date. La section 5.5 dit « titre, description, heures, date » dans les deux cas, ce qui est faux pour le premier.

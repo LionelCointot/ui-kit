@@ -899,6 +899,130 @@ await hours('CA-28 en-tête au doigt', { events: held }, { width: 360, touch: tr
   check(found.coarse && found.heights.length === 7 && found.heights.every((h) => h >= 43.5), 'CA-28 au doigt, l\'en-tête d\'un jour fait 44 px de haut au moins', j(found));
 });
 
+// ---------------------------------------------------------------- Livraison 4 : le zoom (section 5.7)
+/** La vue, lue sur le rendu : le nombre de colonnes d'heures, et le titre. */
+const shown = async (page) => {
+  await calm(page, 300);
+  return page.evaluate(() => ({
+    view: ['day', 'month', 'week'][{ 0: 1, 1: 0, 7: 2 }[document.querySelectorAll('.lc-event-calendar__column[data-date]').length]],
+    title: document.querySelector('.lc-event-calendar__title')?.textContent.trim(),
+  }));
+};
+const zoomed = (label, args, options, run) =>
+  step(label, { story: 'playground', now: '2026-12-14T06:00:00', ...options }, async (page) => {
+    await show(page, { view: 'month', date: '2026-12-14', events: [], zoomable: true, ...args });
+    await page.waitForSelector(CELL);
+    await run(page);
+  });
+const over = async (page, selector) => {
+  const b = await box(page, selector);
+  await page.mouse.move(b.l + b.w / 2, b.t + Math.min(b.h / 2, 60));
+};
+/** Un cran, puis le silence qui sépare deux gestes. */
+const notch = async (page, dx, dy) => {
+  await page.mouse.wheel(dx, dy);
+  await page.waitForTimeout(350);
+};
+
+await zoomed('CA-49 molette', {}, {}, async (page) => {
+  await over(page, at('2026-12-23'));
+  await notch(page, 0, -100);
+  let now = await shown(page);
+  check(now.view === 'week' && /21/.test(now.title), 'CA-49 un cran : un seul niveau, vers la semaine visée (CA-50)', j(now));
+  await notch(page, 0, -100);
+  check((await shown(page)).view === 'week', 'CA-51 la grille d\'heures défile d\'abord', j(await shown(page)));
+  await page.locator(HOURS).evaluate((e) => e.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(350);
+  await notch(page, 0, -100);
+  now = await shown(page);
+  check(now.view === 'day', 'CA-49 grille en haut : le cran suivant entre dans le jour', j(now));
+  await page.getByRole('button', { name: /décembre/i }).first().click();
+  check((await shown(page)).view === 'week', 'CA-53 le bouton de niveau remonte', j(await shown(page)));
+});
+
+await zoomed('CA-49 rafale', {}, {}, async (page) => {
+  await over(page, at('2026-12-16'));
+  for (let i = 0; i < 25; i += 1) { await page.mouse.wheel(0, -8); await page.waitForTimeout(16); }
+  const now = await shown(page);
+  check(now.view === 'week', 'CA-49 une suite sans pause ne change que d\'un niveau', j(now));
+});
+
+await zoomed('CA-50 de côté', {}, {}, async (page) => {
+  await over(page, at('2026-12-16'));
+  await notch(page, 100, 0);
+  let now = await shown(page);
+  check(now.view === 'month' && /janvier 2027/i.test(now.title), 'CA-50 de côté : le mois suivant', j(now));
+  await notch(page, -100, 0);
+  check(/décembre 2026/i.test((await shown(page)).title), 'CA-50 de côté : le mois précédent', j(await shown(page)));
+});
+
+await zoomed('CA-50 sans semaine', { views: ['month', 'day'] }, {}, async (page) => {
+  await over(page, at('2026-12-16'));
+  await notch(page, 0, -100);
+  let now = await shown(page);
+  check(now.view === 'day' && /16/.test(now.title), 'CA-50 `views` sans semaine : du mois au jour visé', j(now));
+  await page.locator(HOURS).evaluate((e) => e.scrollTo({ top: e.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(350);
+  await notch(page, 0, 100);
+  check((await shown(page)).view === 'month', 'CA-50 et retour au mois', j(await shown(page)));
+});
+
+await zoomed('CA-51 dehors et page', {}, {}, async (page) => {
+  await page.addStyleTag({ content: 'body { min-height: 3000px; }' });
+  await page.mouse.move(640, 880);
+  const host = await box(page, 'lc-event-calendar');
+  await notch(page, 0, 100);
+  check(host.b < 880 && (await page.evaluate(() => scrollY)) > 0 && (await shown(page)).view === 'month', 'CA-51 parti hors du calendrier : la page défile, rien ne change', j([host, await shown(page)]));
+  await over(page, at('2026-12-23'));
+  await notch(page, 0, -100);
+  check((await shown(page)).view === 'month', 'CA-51 sur le calendrier, la page remonte d\'abord', j(await shown(page)));
+  const kept = await page.evaluate((CELL) => {
+    const event = new WheelEvent('wheel', { deltaY: 4, ctrlKey: true, bubbles: true, cancelable: true });
+    document.querySelector(CELL).dispatchEvent(event);
+    return event.defaultPrevented;
+  }, CELL);
+  check(kept, 'CA-51 Ctrl + molette sur le calendrier est retenu : la page ne s\'agrandit pas', String(kept));
+});
+
+await zoomed('CA-49 éteint', { zoomable: false }, {}, async (page) => {
+  await over(page, at('2026-12-23'));
+  await notch(page, 0, -100);
+  await notch(page, 100, 0);
+  const now = await shown(page);
+  check(now.view === 'month' && /décembre/i.test(now.title), 'CA-49 sans `zoomable`, rien ne change', j(now));
+});
+
+for (const motion of ['reduce', 'no-preference']) {
+  await zoomed(`CA-54 ${motion}`, {}, { motion }, async (page) => {
+    await over(page, at('2026-12-23'));
+    const count = await animated(page, () => page.mouse.wheel(0, -100));
+    if (motion === 'reduce') check(count === 0, 'CA-54 mouvement réduit : le zoom ne lance aucune animation', String(count));
+    else check(count > 0, 'CA-54 sans réduction : le zoom s\'anime', String(count));
+  });
+}
+
+await zoomed('CA-52 pincement', {}, { width: 390, touch: true }, async (page) => {
+  const cdp = await page.context().newCDPSession(page);
+  const cell = await box(page, at('2026-12-23'));
+  const x = cell.l + cell.w / 2, y = cell.t + cell.h / 2;
+  const pinch = async (from, to) => {
+    const points = (d) => [{ x: x - d / 2, y, id: 1 }, { x: x + d / 2, y, id: 2 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(from) });
+    for (let i = 1; i <= 5; i += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(from + ((to - from) * i) / 5) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(350);
+  };
+  await pinch(60, 66);
+  check((await shown(page)).view === 'month', 'CA-52 un écart de moins de 1,25 ne change rien', j(await shown(page)));
+  await pinch(40, 140);
+  let now = await shown(page);
+  check(now.view === 'week' && /21/.test(now.title), 'CA-52 écarter deux doigts entre dans la semaine visée', j(now));
+  await pinch(140, 40);
+  now = await shown(page);
+  check(now.view === 'month', 'CA-52 rapprocher les doigts ressort au mois', j(now));
+  check((await page.evaluate(() => visualViewport.scale)) === 1, 'CA-52 la page ne s\'est pas agrandie', 'agrandie');
+});
+
 await browser.close();
 server.close();
 console.log(failures ? `${failures} KO` : 'tout est OK');

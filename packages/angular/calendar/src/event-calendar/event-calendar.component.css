@@ -71,6 +71,11 @@
   overflow: clip;
 }
 
+/* Deux doigts changent de niveau : le navigateur ne les prend pas pour agrandir la page. */
+:host(.lc-event-calendar--zoomable) {
+  touch-action: pan-x pan-y;
+}
+
 /* La zone des heures garde son minimum : dans un hôte trop bas, c'est lui qui grandit. */
 :host:has(lc-calendar-hours) {
   min-block-size: min-content;
