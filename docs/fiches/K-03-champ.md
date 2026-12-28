@@ -5,9 +5,10 @@
 **Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-code-input` (code en cases, une par signe), `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
 
 **Préfixe et suffixe** (`[lcPrefix]`, `[lcSuffix]`) — demande de l'utilisateur : « l'icône de la loupe doit être dans l'intérieur comme ornement ».
-- Ornement (icône `lc-icon`, texte court comme « € » ou « mois », rien à actionner) : **dans** la boîte, atténué ; le texte commence après lui ; un appui dessus place le curseur ; la boîte garde la hauteur, la largeur, le bord et l'anneau d'un champ sans ornement.
-- Bouton ou lien (ou un élément qui en contient un) : **à côté** du champ.
-- Rien à régler : la règle se lit sur l'élément posé.
+- Ornement (icône `lc-icon`, texte court comme « € » ou « mois », rien à actionner) devant un champ à boîte simple (`lcInput`, `lcSelect`, nombre, date, mot de passe, combobox, multiselect) : **dans** la boîte, atténué ; le texte commence après lui ; la boîte garde la hauteur, la largeur, le bord et l'anneau d'un champ sans ornement ; plusieurs ornements d'un côté se suivent.
+- Bouton, lien, `summary`, `label`, élément avec `tabindex`, rôle `button` ou `link`, `contenteditable`, ou qui en contient un : **à côté** du champ. De même devant tout autre contrôle (curseur, code, cases, interrupteur, `<input>` nu, plage de dates).
+- Un appui sur un ornement place le curseur dans le champ ; son `(click)` ou son infobulle marchent toujours. S'il doit s'actionner au clavier, en faire un bouton (il passe à côté).
+- Rien à régler : la règle se lit sur l'élément posé, et suit ce qui arrive après coup.
 
 
 **Choisir plusieurs éléments** : `lc-multiselect` (`forms/src/multiselect/`), pas des pastilles ni une liste de cases dans la page dès que la liste est longue.
