@@ -81,7 +81,8 @@ export function lcCloseOnDismiss<R>(cdkRef: Pick<DialogRef<R>, 'backdropClick' |
   if (on.backdrop) cdkRef.backdropClick.subscribe(() => void ref.dismiss());
   if (on.escape) {
     cdkRef.keydownEvents.subscribe((event) => {
-      if (event.key === 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      // Déjà traitée par un champ (liste d'un combobox refermée) : le dialogue reste.
+      if (event.key === 'Escape' && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
         void ref.dismiss();
       }

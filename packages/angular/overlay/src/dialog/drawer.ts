@@ -36,9 +36,9 @@ export class LcDrawerSlot {
     const turn = ++this.turn;
     const free = this.holder?.dismiss() ?? true;
     const go = (ok: boolean) => (ok && turn === this.turn ? open() : refused());
+    // Un refus répond toujours plus tard : l'appelant n'a pas encore sa référence pour l'entendre.
     if (free === true) go(true);
-    else if (free === false) go(false);
-    else void free.then(go);
+    else void Promise.resolve(free).then(go);
   }
 
   take(holder: LcDrawerHolder): void {

@@ -282,9 +282,16 @@
  },
  "drawer-browser.mjs": {
   "fixes": [
+   "size large à 768 px : la page reste visible à côté",
    "sous 768 px : feuille du bas modale, inchangée"
   ],
   "dynamiques": [
+   "${…} : la liste passe au-dessus du tiroir",
+   "${…} : le calendrier passe au-dessus du tiroir",
+   "${…} : un choix dans la liste ne ferme pas le tiroir",
+   "${…} : Échap ferme la liste, pas le tiroir",
+   "${…} : Échap ferme le calendrier, pas le tiroir",
+   "${…} à 390 px, ${…} : garde demandée, feuille en place",
    "aucun voile${…}",
    "dialog sans aria-modal, page lisible, focus dans le tiroir${…}",
    "la confirmation est au centre, avec son voile${…}",
@@ -294,7 +301,9 @@
    "lc-sheet en tiroir à droite${…}",
    "le dialogue remplace la feuille en tiroir${…}",
    "sans erreur de page${…}",
-   "tiroir à droite, de la largeur du volet overlay${…}",
+   "size ${…} : ${…} px",
+   "size ${…} : commence sous l'en-tête du cadre, jusqu'en bas",
+   "tiroir à droite, 30 rem par défaut${…}",
    "un seul tiroir à la fois${…}",
    "Échap ferme et rend le focus au déclencheur${…}"
   ]

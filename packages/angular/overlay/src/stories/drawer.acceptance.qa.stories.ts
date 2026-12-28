@@ -1,0 +1,82 @@
+import { Component, inject, signal } from '@angular/core';
+import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { LcButtonComponent } from '@lionelcointot/ui-angular';
+import { LcComboboxComponent, LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
+import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
+import { LcDialogComponent, LcDialogRef, LcDialogService, LcSheetComponent, provideLcDialogDefaults, type LcDialogConfig } from '@lionelcointot/ui-angular/overlay';
+
+/**
+ * Tiroir non modal dans un vrai `lc-app-shell` (piloté par `node tools/qa/drawer-browser.mjs`) : sous l'en-tête, largeurs par `size`, liste et
+ * calendrier ouverts depuis le tiroir, garde de saisie. `#guard` refuse toute fermeture par l'utilisateur ; `#asked` compte les demandes.
+ */
+const CITIES = [{ value: 'lyon', label: 'Lyon' }, { value: 'lille', label: 'Lille' }, { value: 'nantes', label: 'Nantes' }];
+
+@Component({
+  selector: 'lc-qa-drawer-fields',
+  imports: [LcComboboxComponent, LcDateInputComponent],
+  template: `
+    <div style="display:grid;gap:var(--lc-sys-space-4);padding:var(--lc-sys-space-tight) 0">
+      <lc-combobox id="city" ariaLabel="Ville" [options]="cities" [displayWith]="label" [trackBy]="key" />
+      <lc-date-input id="day" ariaLabel="Date" />
+    </div>`,
+})
+class QaDrawerFieldsComponent {
+  protected readonly cities = CITIES;
+  protected readonly label = (city: (typeof CITIES)[number]) => city.label;
+  protected readonly key = (city: (typeof CITIES)[number]) => city.value;
+}
+
+const guard = signal(false);
+const asked = signal(0);
+const canClose = () => (asked.update((n) => n + 1), !guard());
+
+@Component({
+  selector: 'lc-qa-drawer-content',
+  imports: [LcDialogComponent, QaDrawerFieldsComponent],
+  template: `<lc-dialog title="Fiche"><lc-qa-drawer-fields /></lc-dialog>`,
+})
+class QaDrawerContentComponent {
+  constructor() {
+    inject(LcDialogRef).canClose = canClose;
+  }
+}
+
+@Component({
+  selector: 'lc-qa-drawer',
+  imports: [LcAppShellComponent, LcButtonComponent, LcSheetComponent, QaDrawerFieldsComponent],
+  template: `
+    <lc-app-shell>
+      <strong lcShellHeader>En-tête de l'application</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-tight);padding:var(--lc-sys-space-4)">
+        <button lcButton type="button" id="small" (click)="open('small')">Petit</button>
+        <button lcButton type="button" id="medium" (click)="open('medium')">Moyen</button>
+        <button lcButton type="button" id="large" (click)="open('large')">Grand</button>
+        <button lcButton type="button" id="sheet" (click)="sheet.set(true)">Feuille</button>
+        <button lcButton type="button" id="guard" fillMode="outline" (click)="guard.set(!guard())">Garder la saisie</button>
+        <output id="asked">{{ asked() }}</output>
+      </div>
+      <lc-sheet [(open)]="sheet" title="Filtres" [canClose]="canClose">
+        <lc-qa-drawer-fields style="display:block;padding-inline:var(--lc-sys-space-4)" />
+      </lc-sheet>
+    </lc-app-shell>`,
+})
+class QaDrawerComponent {
+  private readonly dialogs = inject(LcDialogService);
+  protected readonly sheet = signal(false);
+  protected readonly guard = guard;
+  protected readonly asked = asked;
+  protected readonly canClose = canClose;
+
+  protected open(size: LcDialogConfig<unknown>['size']): void {
+    this.dialogs.open(QaDrawerContentComponent, { size });
+  }
+}
+
+const meta: Meta = {
+  title: 'QA/Overlays/Drawer',
+  tags: ['!autodocs'],
+  decorators: [applicationConfig({ providers: [provideLcDialogDefaults({ placement: 'end', modal: false })] }), moduleMetadata({ imports: [QaDrawerComponent] })],
+};
+export default meta;
+
+export const Acceptance: StoryObj = { render: () => ({ template: '<lc-qa-drawer />' }) };

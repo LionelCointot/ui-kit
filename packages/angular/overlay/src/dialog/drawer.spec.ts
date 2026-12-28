@@ -97,6 +97,32 @@ describe('tiroir non modal', () => {
     expect(overlay().querySelectorAll('.lc-dialog-backdrop')).toHaveLength(3);
   });
 
+  it('la taille choisit la largeur du tiroir', async () => {
+    const ref = service.open(EntryComponent, { size: 'large' });
+    await settle();
+    expect(panes()[0].classList).toContain('lc-drawer-panel--large');
+    ref.close();
+  });
+
+  it('sous 768 px, la croix, Échap et le fond demandent la garde ; un refus garde la feuille', async () => {
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+    const ref = service.open(EntryComponent);
+    await settle();
+    const dialog = document.querySelector('lc-sheet-presenter dialog') as HTMLDialogElement;
+    let asked = 0;
+    refs[0].canClose = () => (asked++, false);
+    dialog.querySelector<HTMLButtonElement>('.lc-sheet__close')!.click();
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    dialog.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    dialog.click();
+    await settle();
+    expect(asked).toBe(3);
+    expect(document.querySelector('lc-sheet-presenter')).not.toBeNull();
+    ref.close();
+    await ref.closed;
+    expect(document.querySelector('lc-sheet-presenter')).toBeNull();
+  });
+
   it('lc-sheet sur ordinateur : tiroir non modal, Échap, garde, remplacé par un dialogue', async () => {
     const fixture = TestBed.createComponent(SheetHostComponent);
     document.body.appendChild(fixture.nativeElement);

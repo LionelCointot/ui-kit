@@ -633,8 +633,23 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   --_float-radius: min(var(--lc-shell-plate-radius, calc(var(--lc-sys-radius-md) + var(--lc-sys-space-tight))), calc(var(--lc-shell-gap, 0px) * 9999));
 }
 
-.lc-drawer-panel.lc-drawer-panel--floating {
-  inline-size: var(--_float-width);
+:where(.lc-drawer-panel--floating, .lc-sheet__dialog[data-lc-drawer]) {
+  --_float-width-medium: var(--lc-drawer-floating-medium, calc(var(--lc-sys-space-16) * 7.5));
+  --_float-width-large: var(--lc-drawer-floating-large, calc(var(--lc-sys-space-16) * 10));
+  /* La page reste visible à côté, au moins de cette marge. */
+  --_float-width-max: calc(100vw - var(--lc-sys-space-16));
+}
+
+.lc-drawer-panel--floating.lc-drawer-panel--small {
+  inline-size: min(var(--_float-width), var(--_float-width-max));
+}
+
+.lc-drawer-panel--floating.lc-drawer-panel--medium {
+  inline-size: min(var(--_float-width-medium), var(--_float-width-max));
+}
+
+.lc-drawer-panel--floating.lc-drawer-panel--large {
+  inline-size: min(var(--_float-width-large), var(--_float-width-max));
 }
 
 /*

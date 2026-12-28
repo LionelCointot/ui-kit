@@ -172,7 +172,7 @@ html[data-lc-sheet-lock] {
     z-index: calc(var(--lc-sys-z-overlay) - 1);
     inset-block: var(--lc-drawer-top, 0px) var(--lc-shell-gap, 0px);
     inset-inline: auto var(--lc-shell-gap, 0px);
-    inline-size: min(var(--_float-width), 100%);
+    inline-size: min(var(--_float-width-medium), var(--_float-width-max));
     block-size: auto;
     max-block-size: none;
     margin: 0;

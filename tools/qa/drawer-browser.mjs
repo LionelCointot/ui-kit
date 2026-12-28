@@ -34,7 +34,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await page.waitForSelector(`${PANE} [role="dialog"]`);
   await calm(page);
   const box = await page.locator(PANE).boundingBox();
-  check(Math.round(box.x + box.width) === 1280 && Math.round(box.width) === 320, `tiroir à droite, de la largeur du volet overlay${mode}`, JSON.stringify(box));
+  check(Math.round(box.x + box.width) === 1280 && Math.round(box.width) === 480, `tiroir à droite, 30 rem par défaut${mode}`, JSON.stringify(box));
   check(await count(page, '.cdk-overlay-backdrop') === 0, `aucun voile${mode}`);
   check(await page.evaluate(() => !document.querySelector('[role="dialog"]').hasAttribute('aria-modal') && !document.querySelector('#storybook-root').closest('[aria-hidden="true"]') && document.querySelector('[role="dialog"]').contains(document.activeElement)), `dialog sans aria-modal, page lisible, focus dans le tiroir${mode}`);
   await page.click('#page-note');
@@ -56,7 +56,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await page.waitForSelector(`${SHEET}[data-lc-drawer="end"]`);
   await calm(page);
   const sheet = await page.locator(SHEET).boundingBox();
-  check(Math.round(sheet.x + sheet.width) === 1280 && Math.round(sheet.width) === 320 && Math.round(sheet.height) === 800, `lc-sheet en tiroir à droite${mode}`, JSON.stringify(sheet));
+  check(Math.round(sheet.x + sheet.width) === 1280 && Math.round(sheet.width) === 480 && Math.round(sheet.height) === 800, `lc-sheet en tiroir à droite${mode}`, JSON.stringify(sheet));
   await page.click('#page-note');
   check(await page.evaluate(() => document.activeElement.id) === 'page-note' && await count(page, SHEET) === 1, `lc-sheet : page utilisable, sans voile${mode}`);
   await page.click('#drawer-open');
@@ -77,6 +77,106 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await page.click('#drawer-open');
   await page.waitForSelector('lc-sheet-presenter dialog[open]');
   check(await count(page, PANE) === 0 && await page.evaluate(() => document.querySelector('lc-sheet-presenter dialog').matches(':modal')), 'sous 768 px : feuille du bas modale, inchangée');
+  await context.close();
+}
+
+// Vrai lc-app-shell, liste et calendrier du tiroir, garde de saisie (story QA/Overlays/Drawer).
+const QA = 'qa-overlays-drawer--acceptance';
+async function openShell(width) {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto(`${server.base}/iframe.html?id=${QA}&viewMode=story`);
+  await page.waitForSelector('#medium', { timeout: 20000 });
+  return { context, page };
+}
+/** Le point en haut au centre de `selector` lui appartient : rien n'est peint par-dessus. */
+const onTop = (page, selector) => page.evaluate((s) => {
+  const element = document.querySelector(s);
+  const r = element.getBoundingClientRect();
+  return element.contains(document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height / 2, 20)));
+}, selector);
+
+for (const [size, width] of [['small', 320], ['medium', 480], ['large', 640]]) {
+  const { context, page } = await openShell(1280);
+  await page.click(`#${size}`);
+  await page.waitForSelector(PANE);
+  await calm(page);
+  const box = await page.locator(PANE).boundingBox();
+  const header = await page.locator('.lc-shell__header').boundingBox();
+  check(Math.round(box.width) === width, `size ${size} : ${width} px`, `${box.width}`);
+  check(Math.abs(box.y - (header.y + header.height)) < 1 && Math.abs(box.y + box.height - 800) < 1, `size ${size} : commence sous l'en-tête du cadre, jusqu'en bas`, `${JSON.stringify(box)} / en-tête ${JSON.stringify(header)}`);
+  await context.close();
+}
+{
+  const { context, page } = await openShell(768);
+  await page.click('#large');
+  await page.waitForSelector(PANE);
+  await calm(page);
+  const box = await page.locator(PANE).boundingBox();
+  check(Math.round(box.width) === 640 && Math.round(box.x) === 128, 'size large à 768 px : la page reste visible à côté', JSON.stringify(box));
+  await context.close();
+}
+
+for (const [opener, surface] of [['#medium', PANE], ['#sheet', SHEET]]) {
+  const { context, page } = await openShell(1280);
+  await page.click(opener);
+  await page.waitForSelector(surface);
+  await calm(page);
+  const name = surface === PANE ? 'dialogue' : 'lc-sheet';
+  const option = '.lc-combobox-overlay [role="option"]';
+  await page.click(`${surface} #city input`);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForSelector(option);
+  await calm(page);
+  check(await onTop(page, option), `${name} : la liste passe au-dessus du tiroir`);
+  await page.keyboard.press('Escape');
+  await gone(page, option);
+  check(await count(page, surface) === 1, `${name} : Échap ferme la liste, pas le tiroir`);
+  await page.keyboard.press('ArrowDown');
+  await page.locator(option).first().click();
+  await calm(page);
+  check(await count(page, surface) === 1 && await page.inputValue(`${surface} #city input`) === 'Lyon', `${name} : un choix dans la liste ne ferme pas le tiroir`, `${await count(page, surface)} ${await page.inputValue(`${surface} #city input`)}`);
+  await page.click(`${surface} #day button`);
+  await page.waitForSelector('.lc-calendar-overlay');
+  await calm(page);
+  check(await onTop(page, '.lc-calendar-overlay'), `${name} : le calendrier passe au-dessus du tiroir`);
+  await page.keyboard.press('Escape');
+  await gone(page, '.lc-calendar-overlay');
+  check(await count(page, surface) === 1, `${name} : Échap ferme le calendrier, pas le tiroir`);
+  await context.close();
+}
+
+// Garde de saisie sous 768 px : chaque geste de fermeture la demande, un refus laisse la feuille en place.
+for (const [opener, dialog] of [['#medium', 'lc-sheet-presenter dialog[open]'], ['#sheet', SHEET]]) {
+  const { context, page } = await openShell(390);
+  const name = opener === '#sheet' ? 'lc-sheet' : 'dialogue';
+  await page.click('#guard');
+  await page.click(opener);
+  await page.waitForSelector(dialog);
+  await calm(page);
+  const top = async () => (await page.locator(dialog).boundingBox()).y;
+  const rest = await top();
+  const grip = await page.locator(`${dialog} .lc-sheet__grip`).boundingBox();
+  const gestures = {
+    croix: () => page.click(`${dialog} .lc-sheet__close`),
+    Échap: () => page.keyboard.press('Escape'),
+    'second Échap': () => page.keyboard.press('Escape'),
+    voile: () => page.mouse.click(8, 8),
+    geste: async () => {
+      await page.mouse.move(grip.x + grip.width / 2, grip.y + 4);
+      await page.mouse.down();
+      await page.mouse.move(grip.x + grip.width / 2, 790, { steps: 8 });
+      await page.mouse.up();
+    },
+  };
+  let expected = 0;
+  for (const [gesture, run] of Object.entries(gestures)) {
+    await run();
+    expected += 1;
+    await calm(page);
+    const asks = Number(await page.textContent('#asked'));
+    check(asks === expected && await count(page, dialog) === 1 && Math.abs((await top()) - rest) < 1, `${name} à 390 px, ${gesture} : garde demandée, feuille en place`, `demandes ${asks}/${expected}`);
+  }
   await context.close();
 }
 

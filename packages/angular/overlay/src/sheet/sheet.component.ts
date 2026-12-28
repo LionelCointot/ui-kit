@@ -40,7 +40,7 @@ interface Drag {
   selector: 'lc-sheet',
   imports: [LcButtonComponent, LcIconComponent],
   template: `
-    <dialog #dialog class="lc-sheet__dialog" data-lc-material="layer" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (keydown.escape)="onDrawerEscape($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
+    <dialog #dialog class="lc-sheet__dialog" data-lc-material="layer" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (keydown.escape)="onEscape($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
       <div class="lc-sheet__drag" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerCancel()" (lostpointercapture)="onPointerCancel()">
         <div class="lc-sheet__grip"><span class="lc-sheet__handle" aria-hidden="true"></span></div>
@@ -74,6 +74,7 @@ export class LcSheetComponent {
   private readonly slot = inject(LcDrawerSlot);
   /** Ouverte en tiroir non modal (ordinateur, réglage `provideLcDialogDefaults`), et à qui rendre le focus. */
   private drawer: { trigger: HTMLElement | null } | undefined;
+  private asking: Promise<boolean> | undefined;
   private destroyed = false;
   private shownDialog?: HTMLDialogElement;
   /** Cible du dernier `pointerdown` dans le dialogue : un clic ne ferme que s'il a commencé sur le fond aussi. */
@@ -91,8 +92,8 @@ export class LcSheetComponent {
   /** Phone sheet always as tall as `--lc-sheet-max-height`; the centred card of wide screens keeps its content height. */
   readonly fullHeight = input(false, { transform: booleanAttribute });
   /**
-   * Guard of an unsent entry, asked by the side drawer (desktop with `provideLcDialogDefaults`) before the close button, Escape and the
-   * replacement by another drawer. Ignored by the phone sheet and the centred card.
+   * Guard of an unsent entry, asked before every closing by the user (close button, Escape, backdrop, gesture) and before the replacement
+   * by another drawer. `false` keeps the sheet (it springs back). Writing `open` from code does not ask it.
    */
   readonly canClose = input<() => boolean | Promise<boolean>>();
   /** Emitted once, at the end of the exit, after the `<dialog>` is closed. */
@@ -175,22 +176,27 @@ export class LcSheetComponent {
     if (!reopening && !this.drawer) this.fadeInBackdrop(dialog);
   }
 
-  /** Fermeture demandée par l'utilisateur ; en tiroir, passe par `canClose`. */
+  /** Fermeture demandée par l'utilisateur : passe par `canClose`. Synchrone quand rien ne garde. */
   protected dismiss(): boolean | Promise<boolean> {
-    const guard = this.drawer ? this.canClose() : undefined;
-    if (!guard) {
-      this.open.set(false);
-      return true;
-    }
-    return Promise.resolve(guard()).then((ok) => {
+    if (this.asking) return this.asking;
+    const ok = this.canClose()?.() ?? true;
+    if (typeof ok === 'boolean') {
       if (ok) this.open.set(false);
       return ok;
-    });
+    }
+    return (this.asking = ok.then((value) => {
+      this.asking = undefined;
+      if (value) this.open.set(false);
+      return value;
+    }));
   }
 
-  /** Un `<dialog>` non modal n'a pas d'événement `cancel`. */
-  protected onDrawerEscape(event: Event): void {
-    if (!this.drawer || event.defaultPrevented) return;
+  /**
+   * Échap traitée à la touche : un `<dialog>` non modal n'a pas d'événement `cancel`, et Chromium ferme un dialogue modal au second Échap sans le demander.
+   * Une surcouche ouverte depuis la feuille (calendrier, menu) garde la sienne.
+   */
+  protected onEscape(event: Event): void {
+    if (event.defaultPrevented || (event.target as Element).closest('.cdk-overlay-container')) return;
     event.preventDefault();
     void this.dismiss();
   }
@@ -234,7 +240,7 @@ export class LcSheetComponent {
   /** Échap : la fermeture native est remplacée par la sortie animée. */
   protected onCancel(event: Event): void {
     event.preventDefault();
-    this.open.set(false);
+    void this.dismiss();
   }
 
   /** Fermeture que la feuille n'a pas voulue (`dialog.close()` d'ailleurs) : on s'aligne. */
@@ -253,7 +259,7 @@ export class LcSheetComponent {
     const dialog = this.dialog().nativeElement;
     const pressed = this.downTarget;
     this.downTarget = null;
-    if (event.target === dialog && pressed === dialog) this.open.set(false);
+    if (event.target === dialog && pressed === dialog) void this.dismiss();
   }
 
   // ---------- Geste ----------
@@ -290,7 +296,8 @@ export class LcSheetComponent {
     this.drag = undefined;
     dialog.removeAttribute('data-dragging');
     if (sheetShouldDismiss(drag.offset, drag.height, drag.samples, event.timeStamp)) {
-      this.open.set(false); // `hide` part de la position affichée, puis retire l'écriture en ligne
+      // Sans garde, `hide` part de la position affichée, puis retire l'écriture en ligne ; une réponse attendue ou un refus remet la feuille en place.
+      if (this.dismiss() !== true) this.release(dialog, sheetTranslation(drag.offset));
     } else {
       this.release(dialog, sheetTranslation(drag.offset));
     }

@@ -15,7 +15,7 @@ export interface LcDialogConfig<D> {
   readonly placement?: LcDialogPlacement;
   /**
    * Défaut `true` (ou `provideLcDialogDefaults`). `false`, avec un panneau latéral et à partir de 768 px : tiroir sans voile, la page reste utilisable,
-   * le focus n'est pas piégé, toucher à côté ne ferme pas ; largeur et relief du volet `overlay` (`size` est alors sans effet) ; un seul à la fois.
+   * le focus n'est pas piégé, toucher à côté ne ferme pas ; relief du volet `overlay`, un seul à la fois ; `size` : `small` = largeur du volet, `medium` = 30 rem, `large` = 40 rem.
    * Sans effet centré, sur `alertdialog` et sous 768 px (feuille du bas).
    */
   readonly modal?: boolean;
@@ -161,7 +161,7 @@ export class LcDialogService {
       ...(side
         ? {
           positionStrategy: this.sidePosition(side, top, gap),
-          panelClass: ['lc-drawer-panel', `lc-drawer-panel--${side}`, floating ? 'lc-drawer-panel--floating' : `lc-drawer-panel--${size}`],
+          panelClass: ['lc-drawer-panel', `lc-drawer-panel--${side}`, `lc-drawer-panel--${size}`, ...(floating ? ['lc-drawer-panel--floating'] : [])],
           backdropClass: 'lc-drawer-backdrop',
           ...(floating
             ? { hasBackdrop: false, scrollStrategy: this.overlay.scrollStrategies.noop(), height: `calc(100dvh - ${top} - ${gap})`, restoreFocus: trigger as HTMLElement ?? true }

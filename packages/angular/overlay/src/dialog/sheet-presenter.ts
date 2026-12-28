@@ -16,13 +16,16 @@ export const lcSheetPresentation = (): boolean => typeof matchMedia === 'functio
   imports: [LcSheetComponent, NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-sheet [(open)]="open" [title]="title()" (closed)="onClosed()">
+    <lc-sheet [(open)]="open" [title]="title()" [canClose]="guard" (closed)="onClosed()">
       <ng-container *ngComponentOutlet="content; injector: contentInjector" />
     </lc-sheet>`,
 })
 class LcSheetPresenterComponent {
   protected readonly open = signal(true);
   protected title: Signal<string> = signal('');
+  private canClose: () => boolean | Promise<boolean> = () => true;
+  /** Lue à chaque demande : le composant ouvert pose `LcDialogRef.canClose` après sa création. */
+  protected readonly guard = () => this.canClose();
   protected content: Type<unknown> | null = null;
   protected contentInjector: Injector | undefined;
   private requestClose = (): void => undefined;
@@ -42,7 +45,8 @@ class LcSheetPresenterComponent {
     });
   }
 
-  setup(options: { content: Type<unknown>; injector: Injector; title: Signal<string>; role: string; describedBy?: string | null; onClosed: () => void }): void {
+  setup(options: { content: Type<unknown>; injector: Injector; title: Signal<string>; role: string; describedBy?: string | null; canClose: () => boolean | Promise<boolean>; onClosed: () => void }): void {
+    this.canClose = options.canClose;
     this.content = options.content;
     this.contentInjector = options.injector;
     this.title = options.title;
@@ -90,6 +94,7 @@ export function lcOpenInSheet<R, Ref extends LcDialogRef<R>>(environment: Enviro
     title: options.title,
     role: options.role,
     describedBy: options.ariaDescribedBy,
+    canClose: () => ref.canClose?.() ?? true,
     onClosed: () => ref.close(),
   });
   environment.get(ApplicationRef).attachView(host.hostView);
