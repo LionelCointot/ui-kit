@@ -1,5 +1,6 @@
 // `lc-event-calendar` (docs/specs/2026-12-calendrier-d-evenements.md, critères marqués N) sur le rendu réel. Aucune mesure au pixel ni durée : on compare à des cases.
 //   node tools/qa/event-calendar-browser.mjs [--browser chromium|webkit]   Storybook statique (STORYBOOK_DIR ou dist/storybook)
+//   QA_STEP=<expression> : les seules étapes dont le libellé correspond.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -32,6 +33,8 @@ const EVENT = 'button.lc-event-calendar__event';
 const MORE = 'button.lc-event-calendar__more';
 /** Une étape qui échoue (élément absent, délai) devient un KO et la suite continue. */
 const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, touch, ready = CELL }, run) => {
+  // `QA_STEP=CA-22` : les seules étapes dont le libellé contient le fragment (mise au point ; la suite entière fait foi).
+  if (process.env.QA_STEP && !new RegExp(process.env.QA_STEP).test(label)) return;
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, ...(timezone && { timezoneId: timezone }), ...(forced && { forcedColors: 'active' }), ...(touch && { hasTouch: true, isMobile: true }) });
   try {
     const page = await context.newPage();

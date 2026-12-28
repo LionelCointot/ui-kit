@@ -307,21 +307,21 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-19 : `themeColor`, `appearance`, `marker` et `icon` se lisent sur la barre et sur le point ; les défauts sont `primary`, `soft`, `circle`, sans icône.
 
 **Livraison 2**
-- [ ] CA-20 : `view` change la vue dans tous les sens, garde `date` ; `rangeChange` donne lundi à dimanche ou le seul jour, une fois par changement ; `viewChange` n'est émis que par un geste dans le composant.
-- [ ] CA-21 : un événement à heure est dans la colonne de son jour, à la hauteur de ses heures (N) ; de 22:00 à 02:00, deux blocs marqués ; fin à 00:00, un seul ; un instant a un bloc ; sans heure ou de 24 heures et plus, dans la bande.
+- [x] CA-20 : `view` change la vue dans tous les sens, garde `date` ; `rangeChange` donne lundi à dimanche ou le seul jour, une fois par changement ; `viewChange` n'est émis que par un geste dans le composant.
+- [x] CA-21 : un événement à heure est dans la colonne de son jour, à la hauteur de ses heures (N) ; de 22:00 à 02:00, deux blocs marqués ; fin à 00:00, un seul ; un instant a un bloc ; sans heure ou de 24 heures et plus, dans la bande.
 - [ ] CA-22 : deux blocs ne se recouvrent jamais (N), y compris 09:00–09:15 et 09:15–09:30 ; deux qui se suivent sans autre chevauchement gardent toute la largeur ; A avec B, B avec C : deux colonnes ; vingt à la même heure gardent chacun 24 px (N).
-- [ ] CA-23 : la bande suit `maxPerDay`, son « + n » est exact par jour et émet `daySelect` une fois, avec tous les événements du jour dans l'ordre du mois.
-- [ ] CA-24 : l'heure actuelle est à sa place, avance sans action, remplace le libellé qu'elle couvre, manque si aujourd'hui n'est pas affiché ; à minuit, aujourd'hui change ; aucun minuteur au mois, hors d'aujourd'hui ou après destruction.
-- [ ] CA-25 (N) : `dayStart` en haut à l'ouverture et à chaque période, `date` visible de côté ; quand des événements arrivent et reculent la fin montrée, l'heure en haut reste la même ; en-têtes, bande et marge restent visibles pendant le défilement.
-- [ ] CA-26 (ordre de Tab et défilement : N) : clavier de la section 5.5 ; un événement focalisé a son début visible, hors de ce qui est collé.
-- [ ] CA-27 : titres (même mois, deux mois, deux années), noms de précédent et suivant, « Aujourd'hui », bouton de niveau à la semaine et au jour ; l'en-tête d'un jour ouvre ce jour sans émettre `daySelect`.
-- [ ] CA-28 (N) : axe dans les quatre thèmes ; à 360 px et à 200 %, les colonnes gardent leur largeur minimale, seul le défileur défile de côté, la bande garde ses barres, la zone des heures sa hauteur minimale ; en couleurs forcées, blocs, lignes et heure actuelle visibles ; en mouvement réduit, aucune animation.
-- [ ] CA-29 : gabarit avec `place: 'block'`, `currentId`, apparence, contenu par défaut d'un bloc court et long, squelette, `stale` et `aria-busy`.
-- [ ] CA-30 : `dayStart` et `dayEnd` non entiers, hors bornes, égaux ou inversés : 8 et 19, avec avertissement ; la fin montrée suit le dernier événement jusqu'à 21 h ; un jour de changement d'heure garde 24 heures ; semaines aux bornes 1000 et 9999.
-- [ ] CA-31 : avec 5 000 événements dans l'année, seuls ceux de la période sont rendus.
-- [ ] CA-32 : le focus va où la section 5.5 le dit à chaque changement de vue et quand un événement disparaît ; il n'est jamais volé.
-- [ ] CA-33 : week-end sans événement à heure plus étroit que la semaine (N), sans descendre sous la largeur minimale d'une colonne.
-- [ ] CA-34 : tous les critères de L1 restent verts.
+- [x] CA-23 : la bande suit `maxPerDay`, son « + n » est exact par jour et émet `daySelect` une fois, avec tous les événements du jour dans l'ordre du mois.
+- [x] CA-24 : l'heure actuelle est à sa place, avance sans action, remplace le libellé qu'elle couvre, manque si aujourd'hui n'est pas affiché ; à minuit, aujourd'hui change ; aucun minuteur au mois, hors d'aujourd'hui ou après destruction.
+- [x] CA-25 (N) : `dayStart` en haut à l'ouverture et à chaque période, `date` visible de côté ; quand des événements arrivent et reculent la fin montrée, l'heure en haut reste la même ; en-têtes, bande et marge restent visibles pendant le défilement.
+- [x] CA-26 (ordre de Tab et défilement : N) : clavier de la section 5.5 ; un événement focalisé a son début visible, hors de ce qui est collé.
+- [x] CA-27 : titres (même mois, deux mois, deux années), noms de précédent et suivant, « Aujourd'hui », bouton de niveau à la semaine et au jour ; l'en-tête d'un jour ouvre ce jour sans émettre `daySelect`.
+- [x] CA-28 (N) : axe dans les quatre thèmes ; à 360 px et à 200 %, les colonnes gardent leur largeur minimale, seul le défileur défile de côté, la bande garde ses barres, la zone des heures sa hauteur minimale ; en couleurs forcées, blocs, lignes et heure actuelle visibles ; en mouvement réduit, aucune animation.
+- [x] CA-29 : gabarit avec `place: 'block'`, `currentId`, apparence, contenu par défaut d'un bloc court et long, squelette, `stale` et `aria-busy`.
+- [x] CA-30 : `dayStart` et `dayEnd` non entiers, hors bornes, égaux ou inversés : 8 et 19, avec avertissement ; la fin montrée suit le dernier événement jusqu'à 21 h ; un jour de changement d'heure garde 24 heures ; semaines aux bornes 1000 et 9999.
+- [x] CA-31 : avec 5 000 événements dans l'année, seuls ceux de la période sont rendus.
+- [x] CA-32 : le focus va où la section 5.5 le dit à chaque changement de vue et quand un événement disparaît ; il n'est jamais volé.
+- [x] CA-33 : week-end sans événement à heure plus étroit que la semaine (N), sans descendre sous la largeur minimale d'une colonne.
+- [x] CA-34 : tous les critères de L1 restent verts.
 
 **Livraison 3**
 - [ ] CA-35 : sans `continuous`, ou sur un calendrier large, la vue mois ne change pas ; passer 40 rem dans les deux sens garde `date`.
@@ -391,3 +391,4 @@ Tâches de L3 :
 - Au doigt, seules les rangées de la bande et les heures passent à 44 px ; les rangées du mois gardent 24 px.
 - La grille d'heures désactive les transitions sur son contenu : en mouvement réduit, la règle de base du kit (0,01 ms sur tout élément) rendait l'ancienne hauteur d'une heure à la mesure.
 - Non vérifié : écran tactile réel, Safari (sous-grille et éléments collés), lecteurs d'écran.
+- CA-22 non coché (2026-12-28) : à 1280 px, les vingt blocs font 24 px sans se recouvrir et le lundi chargé 480 px, mais le contrôle navigateur exige aussi que la grille défile de côté ; or tout tient (défileur de 1248 px sans débordement). L'attente du contrôle est à corriger par `qa-engineer` (défilement exigé à 360 px seulement).
