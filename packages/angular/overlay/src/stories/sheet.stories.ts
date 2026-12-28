@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
@@ -89,6 +89,39 @@ export const Playground: Story = {
         <button lcSheetFooter lcButton type="button" (click)="shown.set(false)">Enregistrer</button>
       </lc-sheet>`,
   }),
+};
+
+/** Saisie gardée : `canClose` pose sa question au pied de la feuille par `ask()`. */
+@Component({
+  selector: 'lc-sheet-ask-demo',
+  imports: [LcButtonComponent, LcSheetComponent],
+  template: `
+    <button lcButton type="button" (click)="shown.set(true)">Écrire un message</button>
+    <lc-sheet #sheet [(open)]="shown" title="Nouveau message" [canClose]="leave" (closed)="text.set('')">
+      <p style="padding-inline:var(--lc-sys-space-4)">
+        <label for="lc-sheet-ask-text">Texte</label>
+        <input id="lc-sheet-ask-text" [value]="text()" (input)="text.set($any($event.target).value)" />
+      </p>
+      <button lcSheetFooter lcButton type="button" (click)="shown.set(false)">Envoyer</button>
+    </lc-sheet>`,
+})
+class SheetAskDemoComponent {
+  private readonly sheet = viewChild.required(LcSheetComponent);
+  protected readonly shown = signal(false);
+  protected readonly text = signal('');
+
+  protected readonly leave = async () =>
+    !this.text() ||
+    (await this.sheet().ask({ title: 'Quitter sans envoyer ?', actions: [{ value: 'leave', label: 'Quitter', themeColor: 'error' }] })) === 'leave';
+}
+
+/**
+ * `ask()` inside `canClose`: the question replaces the footer, the entry stays visible above. The close button or Escape means "stay".
+ */
+export const AskBeforeClosing: Story = {
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [SheetAskDemoComponent] })],
+  render: () => ({ template: `<lc-sheet-ask-demo />` }),
 };
 
 const ANIMATION_CODE = `import { Component, signal } from '@angular/core';

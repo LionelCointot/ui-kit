@@ -283,14 +283,21 @@
  "drawer-browser.mjs": {
   "fixes": [
    "feuille dans le tiroir : ses champs se saisissent",
+   "feuille du téléphone : une action répond et ferme",
    "feuille ouverte depuis le tiroir : carte modale, parent et saisie gardés",
    "size large à 768 px : la page reste visible à côté",
    "sous 768 px : feuille du bas modale, inchangée",
+   "tiroir : dismissAll() pendant la question ne la repose pas et ne la retire pas",
+   "tiroir : la réponse sert aussi au changement de page",
    "« Précédent » demande canClose, un refus garde le tiroir",
    "Échap ferme la feuille seule, le tiroir reste"
   ],
   "dynamiques": [
+   "${…} : ${…} = rester",
+   "${…} : Tab va à la première action",
    "${…} : la liste passe au-dessus du tiroir",
+   "${…} : la question a le focus et son nom",
+   "${…} : la question remplace le pied, la saisie reste visible",
    "${…} : le calendrier passe au-dessus du tiroir",
    "${…} : passé à 600 px, la saisie reste et se reprend",
    "${…} : passé à 600 px, reste entier à l'écran",

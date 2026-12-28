@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
 import { LcComboboxComponent, LcDateInputComponent, LcMultiselectComponent } from '@lionelcointot/ui-angular/forms';
@@ -71,10 +71,32 @@ class QaDrawerContentComponent {
       <lc-sheet [(open)]="sheet" title="Filtres" [canClose]="canClose">
         <lc-qa-drawer-fields style="display:block;padding-inline:var(--lc-sys-space-4)" />
       </lc-sheet>
+      <button lcButton type="button" id="draft" (click)="draft.set(true)">Nouvelle annonce</button>
+      <button lcButton type="button" id="all" fillMode="outline" (click)="closeAll()">Changer de page</button>
+      <output id="answer">{{ answer() }}</output>
+      <lc-sheet #entry [(open)]="draft" title="Nouvelle annonce" [canClose]="leave">
+        <p style="padding-inline:var(--lc-sys-space-4)"><label for="text">Texte</label> <input id="text" /></p>
+        <button lcSheetFooter lcButton type="button" id="publish">Publier</button>
+      </lc-sheet>
     </lc-app-shell>`,
 })
 class QaDrawerComponent {
   private readonly dialogs = inject(LcDialogService);
+  private readonly entry = viewChild.required<LcSheetComponent>('entry');
+  protected readonly draft = signal(false);
+  protected readonly answer = signal('');
+  protected readonly leave = async () => {
+    const answer = await this.entry().ask({
+      title: 'Quitter sans enregistrer ?',
+      actions: [{ value: 'keep', label: 'Enregistrer en brouillon' }, { value: 'leave', label: 'Quitter', themeColor: 'error' }],
+    });
+    this.answer.set(answer ?? 'reste');
+    return answer !== undefined;
+  };
+
+  protected closeAll(): void {
+    void this.dialogs.dismissAll().then((done) => this.answer.update((text) => `${text} ${done ? 'parti' : 'retenu'}`));
+  }
   protected readonly sheet = signal(false);
   protected readonly guard = guard;
   protected readonly asked = asked;

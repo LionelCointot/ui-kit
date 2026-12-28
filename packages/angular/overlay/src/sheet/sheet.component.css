@@ -136,8 +136,25 @@ html[data-lc-sheet-lock] {
   background: var(--_none, var(--lc-sys-color-surface-raised));
 }
 
-.lc-sheet__footer:empty {
+.lc-sheet__footer:empty,
+.lc-sheet__footer[hidden] {
   display: none;
+}
+
+/* Question posée au pied (`ask()`) : le titre sur sa ligne, les actions dessous ; la saisie reste visible au-dessus. */
+.lc-sheet__question {
+  flex-wrap: wrap;
+}
+
+.lc-sheet__question-title {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: var(--lc-sys-font-weight-semibold);
+}
+
+.lc-sheet__question:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
 }
 
 /* Grand écran : carte centrée (fiche d'iPad), sans poignée ni geste ; entrée et sortie en translation et fondu (jouées par le composant). */

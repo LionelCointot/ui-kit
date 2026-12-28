@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
-import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, type LcFillMode, LcIconComponent, type LcMotionToken, type LcThemeColor, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
 import { lcFilledSearch } from '../dialog/dialog-ref';
 import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop, lcInDialog } from '../dialog/drawer';
 import { lockPage, placeOverlayContainer } from '../modal-surface';
@@ -12,6 +12,22 @@ const isCard = (): boolean => typeof matchMedia === 'function' && matchMedia(CAR
 
 /** Hors écran, la carte est à mi-écran (shortcut: distance de la carte propre au composant, à passer en token si un thème doit la régler). */
 const OFFSCREEN_CARD = '50dvh';
+
+/** Une réponse proposée par `LcSheetComponent.ask()` ; `value` est ce que la promesse rend. */
+export interface LcSheetAction<V extends string = string> {
+  readonly value: V;
+  readonly label: string;
+  /** Défaut 'primary' ; 'error' pour ce qui perd quelque chose. */
+  readonly themeColor?: LcThemeColor;
+  /** Défaut 'solid'. */
+  readonly fillMode?: LcFillMode;
+}
+
+/** Question posée au pied de la feuille : un titre et une ou deux actions. Rester se fait par la croix ou Échap. */
+export interface LcSheetQuestion<V extends string = string> {
+  readonly title: string;
+  readonly actions: readonly LcSheetAction<V>[];
+}
 
 interface Drag {
   readonly pointerId: number;
@@ -47,17 +63,26 @@ interface Drag {
         <div class="lc-sheet__grip"><span class="lc-sheet__handle" aria-hidden="true"></span></div>
         <header class="lc-sheet__header" [class.lc-sheet__header--text]="!!closeText()">
           @if (closeText(); as text) {
-            <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-sheet__close" (click)="dismiss()">{{ text }}</button>
+            <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-sheet__close" (click)="userClose()">{{ text }}</button>
           }
           <h2 class="lc-sheet__title" [id]="titleId">{{ title() }}</h2>
           @if (!closeText()) {
             <button lcButton type="button" fillMode="flat" themeColor="neutral" [iconOnly]="true" class="lc-sheet__close"
-              [attr.aria-label]="closeLabel() ?? labels.close" (click)="dismiss()"><lc-icon name="x" /></button>
+              [attr.aria-label]="closeLabel() ?? labels.close" (click)="userClose()"><lc-icon name="x" /></button>
           }
         </header>
       </div>
       <div #body class="lc-sheet__body" [attr.tabindex]="scrolls() ? 0 : null" [attr.role]="scrolls() ? 'region' : null" [attr.aria-labelledby]="scrolls() ? titleId : null"><div class="lc-sheet__content"><ng-content /></div></div>
-      <footer class="lc-sheet__footer"><ng-content select="[lcSheetFooter]" /></footer>
+      <footer class="lc-sheet__footer" [hidden]="!!question()"><ng-content select="[lcSheetFooter]" /></footer>
+      @if (question(); as asked) {
+        <div #ask class="lc-sheet__footer lc-sheet__question" role="alertdialog" tabindex="-1" [attr.aria-labelledby]="questionId">
+          <p class="lc-sheet__question-title" [id]="questionId">{{ asked.title }}</p>
+          @for (action of asked.actions; track action.value) {
+            <button lcButton type="button" [themeColor]="action.themeColor ?? 'primary'" [fillMode]="action.fillMode ?? 'solid'"
+              (click)="answer(action.value)">{{ action.label }}</button>
+          }
+        </div>
+      }
     </dialog>
   `,
   styleUrl: './sheet.component.css',
@@ -78,6 +103,11 @@ export class LcSheetComponent {
   private asking: Promise<boolean> | undefined;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly surface = () => this.dismiss();
+  private readonly askRef = viewChild<ElementRef<HTMLElement>>('ask');
+  protected readonly question = signal<LcSheetQuestion | null>(null);
+  protected readonly questionId = lcUniqueId('sheet-question');
+  private pending: Promise<string | undefined> | undefined;
+  private reply: ((value: string | undefined) => void) | undefined;
   private destroyed = false;
   private shownDialog?: HTMLDialogElement;
   /** Cible du dernier `pointerdown` dans le dialogue : un clic ne ferme que s'il a commencé sur le fond aussi. */
@@ -115,6 +145,7 @@ export class LcSheetComponent {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => {
       this.destroyed = true;
+      this.answer(undefined);
       if (this.drawer) this.slot.release(this.dialog().nativeElement);
       this.setShown(false);
     });
@@ -199,6 +230,42 @@ export class LcSheetComponent {
   }
 
   /**
+   * Asks a question in the foot of the sheet, in place of the projected footer, the content staying visible above. Resolves to the `value`
+   * of the chosen action, or `undefined` when the user stays (close button, Escape, backdrop, gesture) or the sheet closes. Meant for
+   * `canClose`; asking again while a question is shown returns the same answer. Focus goes to the question, then back.
+   */
+  ask<V extends string>(question: LcSheetQuestion<V>): Promise<V | undefined> {
+    if (this.pending) return this.pending as Promise<V | undefined>;
+    if (!this.shown) return Promise.resolve(undefined);
+    const back = document.activeElement as HTMLElement | null;
+    this.question.set(question);
+    afterNextRender(() => this.askRef()?.nativeElement.focus(), { injector: this.injector });
+    const pending = new Promise<string | undefined>((resolve) => {
+      this.reply = (value) => {
+        this.reply = this.pending = undefined;
+        const inside = this.dialog().nativeElement.contains(document.activeElement);
+        this.question.set(null);
+        // Après le rendu : le pied caché ne peut pas reprendre le focus.
+        if (inside && !this.destroyed) afterNextRender(() => back?.focus(), { injector: this.injector });
+        resolve(value);
+      };
+    });
+    this.pending = pending;
+    return pending as Promise<V | undefined>;
+  }
+
+  protected answer(value: string | undefined): void {
+    this.reply?.(value);
+  }
+
+  /** Croix, Échap, voile, geste : pendant une question, c'est « rester ». */
+  protected userClose(): boolean | Promise<boolean> {
+    if (!this.reply) return this.dismiss();
+    this.answer(undefined);
+    return false;
+  }
+
+  /**
    * Échap traitée à la touche : un `<dialog>` non modal n'a pas d'événement `cancel`, et Chromium ferme un dialogue modal au second Échap sans le demander.
    * Une surcouche ouverte depuis la feuille (calendrier, menu) garde la sienne.
    */
@@ -206,10 +273,11 @@ export class LcSheetComponent {
     const overlay = (event.target as Element).closest('.cdk-overlay-container');
     if (event.defaultPrevented || (overlay && this.dialog().nativeElement.contains(overlay)) || lcFilledSearch(event.target)) return;
     event.preventDefault();
-    void this.dismiss();
+    void this.userClose();
   }
 
   private async hide(): Promise<void> {
+    this.answer(undefined);
     if (!this.shown) return;
     const token = ++this.token;
     const dialog = this.dialog().nativeElement;
@@ -250,12 +318,13 @@ export class LcSheetComponent {
   /** Échap : la fermeture native est remplacée par la sortie animée. */
   protected onCancel(event: Event): void {
     event.preventDefault();
-    void this.dismiss();
+    void this.userClose();
   }
 
   /** Fermeture que la feuille n'a pas voulue (`dialog.close()` d'ailleurs) : on s'aligne. */
   protected onNativeClose(): void {
     if (!this.shown) return;
+    this.answer(undefined);
     this.setShown(false);
     if (this.drawer) this.slot.release(this.dialog().nativeElement);
     this.drawer = undefined;
@@ -269,7 +338,7 @@ export class LcSheetComponent {
     const dialog = this.dialog().nativeElement;
     const pressed = this.downTarget;
     this.downTarget = null;
-    if (event.target === dialog && pressed === dialog) void this.dismiss();
+    if (event.target === dialog && pressed === dialog) void this.userClose();
   }
 
   // ---------- Geste ----------
@@ -307,7 +376,7 @@ export class LcSheetComponent {
     dialog.removeAttribute('data-dragging');
     if (sheetShouldDismiss(drag.offset, drag.height, drag.samples, event.timeStamp)) {
       // Sans garde, `hide` part de la position affichée, puis retire l'écriture en ligne ; une réponse attendue ou un refus remet la feuille en place.
-      if (this.dismiss() !== true) this.release(dialog, sheetTranslation(drag.offset));
+      if (this.userClose() !== true) this.release(dialog, sheetTranslation(drag.offset));
     } else {
       this.release(dialog, sheetTranslation(drag.offset));
     }

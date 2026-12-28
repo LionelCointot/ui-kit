@@ -201,6 +201,55 @@ for (const [opener, surface, field] of [['#medium', PANE, '#kept'], ['#sheet', S
   await context.close();
 }
 
+// Question au pied (`sheet.ask()`), en tiroir et sur la feuille du téléphone : à la place des boutons, saisie visible ; rester ou répondre.
+for (const width of [1280, 390]) {
+  const { context, page } = await openShell(width);
+  const sheet = 'lc-sheet dialog[open]';
+  const question = `${sheet} [role="alertdialog"]`;
+  const where = width === 390 ? 'feuille du téléphone' : 'tiroir';
+  const close = () => page.click(`${sheet} .lc-sheet__close`);
+  const state = () => page.evaluate(() => document.querySelector('#answer').textContent.trim());
+  await page.click('#draft');
+  await page.waitForSelector(sheet);
+  await calm(page);
+  await page.fill('#text', 'relu');
+  await close();
+  await page.waitForSelector(question);
+  await calm(page);
+  const [q, field] = [await page.locator(question).boundingBox(), await page.locator('#text').boundingBox()];
+  check(field.y + field.height <= q.y && q.y + q.height <= 801 && await count(page, '#publish:visible') === 0 && await count(page, '.cdk-overlay-backdrop') === 0, `${where} : la question remplace le pied, la saisie reste visible`, JSON.stringify([q, field]));
+  check(await page.evaluate(() => document.activeElement.getAttribute('role')) === 'alertdialog' && await page.getByRole('alertdialog', { name: 'Quitter sans enregistrer ?' }).count() === 1, `${where} : la question a le focus et son nom`);
+  await page.keyboard.press('Tab');
+  check(await page.evaluate(() => document.activeElement.textContent.trim()) === 'Enregistrer en brouillon', `${where} : Tab va à la première action`);
+  if (process.env.CAPTURES_QUESTION) await page.screenshot({ path: path.join(process.env.CAPTURES_QUESTION, `question-${width}.png`) });
+  for (const [how, stay] of [['Échap', () => page.keyboard.press('Escape')], ['la croix', close]]) {
+    if (await count(page, question) === 0) await close();
+    await page.waitForSelector(question);
+    await stay();
+    await gone(page, question);
+    await calm(page);
+    check(await count(page, sheet) === 1 && await state() === 'reste' && await page.inputValue('#text') === 'relu' && await count(page, '#publish:visible') === 1, `${where} : ${how} = rester`, await state());
+  }
+  if (width === 1280) {
+    // Le tiroir demande déjà, puis la page change : une seule question, et la même réponse.
+    await close();
+    await page.waitForSelector(question);
+    await page.click('#all');
+    await calm(page);
+    check(await count(page, question) === 1, 'tiroir : dismissAll() pendant la question ne la repose pas et ne la retire pas');
+    await page.click(`${question} >> button:text-is("Quitter")`);
+    await gone(page, sheet);
+    await calm(page);
+    check(await state() === 'leave parti', 'tiroir : la réponse sert aussi au changement de page', await state());
+  } else {
+    await close();
+    await page.click(`${question} >> button:text-is("Enregistrer en brouillon")`);
+    await gone(page, sheet);
+    check(await state() === 'keep', 'feuille du téléphone : une action répond et ferme', await state());
+  }
+  await context.close();
+}
+
 // Garde de saisie sous 768 px : chaque geste de fermeture la demande, un refus laisse la feuille en place.
 for (const [opener, dialog] of [['#medium', 'lc-sheet-presenter > lc-sheet > dialog[open]'], ['#sheet', SHEET]]) {
   const { context, page } = await openShell(390);
