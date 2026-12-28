@@ -11,8 +11,8 @@
   color: var(--lc-sys-color-on-surface);
 }
 
-/* Présenté en feuille : la feuille fournit le cadre, le titre et la croix. */
-:host(.lc-dialog--in-sheet) {
+/* Présenté en feuille : la feuille fournit le cadre, le titre et la croix. Deux classes : un panneau latéral ne repeint pas la feuille. */
+:host(.lc-dialog.lc-dialog--in-sheet) {
   height: auto;
   border: 0;
   border-radius: 0;
@@ -86,6 +86,17 @@
   display: none;
 }
 
+/* En feuille, le corps a la même marge que celui d'un tiroir (l'en-tête du dialogue, qui la donnait, est masqué). */
+:host(.lc-dialog--in-sheet) .lc-dialog__content {
+  padding: var(--lc-sys-space-4);
+}
+
+/* En feuille, le pied a le fond de la feuille : la saisie qui défile ne se voit pas au travers. */
+:host(.lc-dialog--in-sheet) .lc-dialog__actions,
+:host(.lc-dialog--in-sheet) .lc-drawer__actions {
+  background: var(--lc-surface-background);
+}
+
 /* ---------- Panneau latéral (`placement: 'start' | 'end'`) : ancré au bord de fin, filet et arrondi du côté du centre ---------- */
 :host(.lc-dialog--side) {
   box-sizing: border-box;
@@ -132,7 +143,9 @@
   padding: var(--lc-sys-space-4);
 }
 
-.lc-drawer__actions {
+/* Pied collé : celui du tiroir, et en feuille celui d'un dialogue au centre. */
+.lc-drawer__actions,
+:host(.lc-dialog--in-sheet) .lc-dialog__actions {
   padding: var(--lc-sys-space-default);
   position: sticky;
   inset-block-end: 0;

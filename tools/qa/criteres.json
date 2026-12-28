@@ -282,9 +282,11 @@
  },
  "drawer-browser.mjs": {
   "fixes": [
+   "confirm() en feuille : même marge que les autres corps",
    "feuille dans le tiroir : ses champs se saisissent",
    "feuille du téléphone : une action répond et ferme",
    "feuille ouverte depuis le tiroir : carte modale, parent et saisie gardés",
+   "feuille à 360 px : le pied reste à l’écran, au fond de la feuille",
    "même en-tête et même pied pour le dialogue et la feuille en tiroir",
    "size large à 768 px : la page reste visible à côté",
    "sous 768 px : feuille du bas modale, inchangée",

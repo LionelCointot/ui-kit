@@ -328,6 +328,40 @@ for (const width of [1280, 390]) {
   }
 }
 
+// Feuille du téléphone à 360 px : le pied a le fond de la feuille (thème qui le change compris), et le texte d'une confirmation ne touche pas le filet.
+{
+  const { context, page } = await openShell(360);
+  await page.setViewportSize({ width: 360, height: 420 });
+  await page.addStyleTag({ content: ':root { --lc-sys-color-background: rgb(12, 34, 56); }' });
+  const sheet = 'lc-sheet-presenter dialog[open]';
+  await page.click('#dialog-draft');
+  await page.waitForSelector(sheet);
+  await calm(page);
+  await page.evaluate((s) => {
+    const content = document.querySelector(`${s} .lc-drawer__content`);
+    for (let i = 0; i < 20; i++) content.append(Object.assign(document.createElement('p'), { textContent: `Ligne ${i + 1} de la saisie.` }));
+  }, sheet);
+  await calm(page);
+  const foot = await page.evaluate((s) => {
+    const actions = document.querySelector(`${s} .lc-drawer__actions`);
+    const r = actions.getBoundingClientRect();
+    return { background: getComputedStyle(actions).backgroundColor, sheet: getComputedStyle(document.querySelector(s)).backgroundColor, bottom: r.bottom, painted: actions.contains(document.elementFromPoint(r.x + 8, r.y + r.height / 2)) };
+  }, sheet);
+  check(foot.background === foot.sheet && foot.background === 'rgb(12, 34, 56)' && foot.painted && foot.bottom <= 421, 'feuille à 360 px : le pied reste à l’écran, au fond de la feuille', JSON.stringify(foot));
+  await context.close();
+}
+{
+  const { context, page } = await openShell(360);
+  await page.click('#confirm');
+  const sheet = 'lc-sheet-presenter dialog[open]';
+  await page.waitForSelector(sheet);
+  await calm(page);
+  const [header, message] = [await page.locator(`${sheet} .lc-sheet__header`).boundingBox(), await page.locator(`${sheet} .lc-confirm-dialog__message`).boundingBox()];
+  check(Math.round(message.y - (header.y + header.height)) === 16 && Math.round(message.x) === 17, 'confirm() en feuille : même marge que les autres corps', JSON.stringify([header, message]));
+  if (process.env.CAPTURES_ASPECT) await page.screenshot({ path: path.join(process.env.CAPTURES_ASPECT, 'confirm-360.png') });
+  await context.close();
+}
+
 // Garde de saisie sous 768 px : chaque geste de fermeture la demande, un refus laisse la feuille en place.
 for (const [opener, dialog] of [['#medium', 'lc-sheet-presenter > lc-sheet > dialog[open]'], ['#sheet', SHEET]]) {
   const { context, page } = await openShell(390);

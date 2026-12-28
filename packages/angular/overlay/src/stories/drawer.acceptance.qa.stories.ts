@@ -109,6 +109,7 @@ class QaLevelsContentComponent {
       <button lcButton type="button" id="draft" (click)="draft.set(true)">Nouvelle annonce</button>
       <button lcButton type="button" id="all" fillMode="outline" (click)="closeAll()">Changer de page</button>
       <button lcButton type="button" id="dialog-draft" (click)="openAsk()">Annonce en dialogue</button>
+      <button lcButton type="button" id="confirm" (click)="confirm()">Retirer</button>
       <button lcButton type="button" id="levels" (click)="levels.set(true)">Copropriété</button>
       <button lcButton type="button" id="dialog-levels" (click)="openLevels()">Copropriété en dialogue</button>
       <lc-sheet [(open)]="levels" [title]="item() ? 'Coupure d’eau' : 'Les Tilleuls'" [backLabel]="item() ? 'Retour à la liste' : undefined" (back)="item.set(false)">
@@ -143,6 +144,10 @@ class QaDrawerComponent {
 
   protected readonly levels = signal(false);
   protected readonly item = signal(false);
+
+  protected confirm(): void {
+    void this.dialogs.confirm({ title: 'Retirer le lot 1 ?', message: 'Ses tantièmes et ses propriétaires seront retirés avec lui.' });
+  }
 
   protected openLevels(): void {
     this.dialogs.open(QaLevelsContentComponent);
