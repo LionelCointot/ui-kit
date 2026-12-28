@@ -343,6 +343,8 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-18 : `currentId` marque l'événement ouvert dans toutes ses barres, à l'œil et pour le lecteur d'écran.
 - [x] CA-19 : `themeColor`, `appearance`, `marker` et `icon` se lisent sur la barre et sur le point ; les défauts sont `primary`, `soft`, `circle`, sans icône.
 
+**Titre écrit une seule fois** (demande de l'utilisateur, 2026-12-28 : « il y a un problème de répétabilité de l'information ») : l'en-tête n'écrit que ce que la vue ne montre pas déjà. Mois : le mois et l'année ; mois qui se suivent : l'année, le nom du mois est collé en haut de sa grille ; semaine : le ou les mois ; jour : la date, ou le mois quand la bande des sept jours est là. Le bouton de niveau est une flèche, son nom accessible dit où elle mène ; l'annonce au lecteur d'écran garde la période entière.
+
 **Livraison 2**
 - [x] CA-20 : `view` change la vue dans tous les sens, garde `date` ; `rangeChange` donne lundi à dimanche ou le seul jour, une fois par changement ; `viewChange` n'est émis que par un geste dans le composant.
 - [x] CA-21 : un événement à heure est dans la colonne de son jour, à la hauteur de ses heures (N) ; de 22:00 à 02:00, deux blocs marqués ; fin à 00:00, un seul ; un instant a un bloc ; sans heure ou de 24 heures et plus, dans la bande.

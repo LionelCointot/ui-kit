@@ -96,7 +96,6 @@ export class LcCalendarMonthsComponent<T = unknown> {
   private readonly rowProbe = viewChild.required<ElementRef<HTMLElement>>('rowProbe');
   private readonly nameProbe = viewChild.required<ElementRef<HTMLElement>>('nameProbe');
   private readonly monthName = new Intl.DateTimeFormat(this.locale, { month: 'long', timeZone: 'UTC' });
-  private readonly monthYear = new Intl.DateTimeFormat(this.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   protected readonly weekdays = weekdayNames(this.locale);
   /** Les mois de la suite ne glissent pas : ils défilent. */
@@ -157,8 +156,8 @@ export class LcCalendarMonthsComponent<T = unknown> {
   }
 
   protected title(month: string): string {
-    const format = month.slice(0, 4) === this.today().slice(0, 4) ? this.monthName : this.monthYear;
-    const name = format.format(new Date(`${month}-01`));
+    // L'année est dans l'en-tête.
+    const name = this.monthName.format(new Date(`${month}-01`));
     return name.charAt(0).toLocaleUpperCase(this.locale) + name.slice(1);
   }
 

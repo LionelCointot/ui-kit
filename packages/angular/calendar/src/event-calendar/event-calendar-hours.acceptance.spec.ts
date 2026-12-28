@@ -570,10 +570,10 @@ describe('LcEventCalendar semaine et jour (acceptation)', () => {
       h.date.set('2026-12-16');
     });
     host.clear();
-    expect(text(up())).not.toBe('');
+    expect(name(up())).not.toBe('');
     await click(up());
     expect(host.views).toEqual(['week']);
-    expect(text(up())).toMatch(/décembre 2026/i);
+    expect(name(up())).toMatch(/décembre 2026/i);
     expect(up().compareDocumentPosition(scroller()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await click(up());
     expect(host.views).toEqual(['week', 'month']);

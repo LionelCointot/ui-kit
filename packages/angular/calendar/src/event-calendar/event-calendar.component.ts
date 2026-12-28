@@ -127,12 +127,11 @@ function weekOf(date: string): (string | null)[] {
       <div class="lc-event-calendar__header">
         <div class="lc-event-calendar__heading">
           @if (above()) {
-            <button lcButton fillMode="flat" themeColor="neutral" size="small" type="button" class="lc-event-calendar__up" (click)="goUp()">
+            <button lcButton fillMode="flat" themeColor="neutral" iconOnly type="button" class="lc-event-calendar__up" [attr.aria-label]="levelName()" (click)="goUp()">
               <lc-icon name="chevron-left" />
-              <span class="lc-event-calendar__level">{{ levelName() }}</span>
             </button>
           }
-          <div class="lc-event-calendar__title" aria-hidden="true">{{ title() }}</div>
+          <div class="lc-event-calendar__title" aria-hidden="true">{{ heading() }}</div>
         </div>
         <div class="lc-event-calendar__actions">
           <div class="lc-event-calendar__nav">
@@ -296,6 +295,13 @@ export class LcEventCalendarComponent<T = unknown> {
     if (this.view() === 'month') return this.monthName();
     if (this.view() === 'week') return this.weekName();
     return this.dayName(this.current());
+  });
+
+  /** Le titre écrit : seulement ce que la vue ne montre pas déjà (nom des mois qui se suivent, jours de la semaine ou de la bande). L'annonce, elle, dit tout. */
+  protected readonly heading = computed(() => {
+    if (this.flowing()) return (this.readMonth() ?? this.current()).slice(0, 4);
+    if (this.view() === 'week') return this.monthTitle.formatRange(new Date(this.firstDay()), new Date(this.lastDay()));
+    return this.paged() ? this.monthName() : this.title();
   });
 
   protected dayName(date: string): string {

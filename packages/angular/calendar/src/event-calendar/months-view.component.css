@@ -58,7 +58,13 @@
   scroll-snap-align: start;
 }
 
+/* Collé en haut tant que son mois défile : c'est le seul endroit qui dit le mois. */
 .lc-event-calendar__month-name {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--lc-event-calendar-month-name-background, var(--lc-sys-color-background));
+  font-size: var(--lc-sys-font-size-lg);
   box-sizing: border-box;
   display: flex;
   align-items: center;

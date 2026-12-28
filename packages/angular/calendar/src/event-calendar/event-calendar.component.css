@@ -30,8 +30,8 @@
 
 .lc-event-calendar__heading {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
 }
 
 .lc-event-calendar__title {
@@ -39,13 +39,8 @@
   font-weight: var(--lc-sys-font-weight-semibold);
 }
 
-.lc-event-calendar__title::first-letter,
-.lc-event-calendar__level::first-letter {
+.lc-event-calendar__title::first-letter {
   text-transform: uppercase;
-}
-
-.lc-event-calendar__level {
-  display: inline-block;
 }
 
 .lc-event-calendar__actions {
@@ -128,10 +123,6 @@ lc-calendar-hours[inert] {
 
   :host(:is(.lc-event-calendar--flowing, .lc-event-calendar--paged)) .lc-event-calendar__actions {
     display: contents;
-  }
-
-  :host(.lc-event-calendar--paged) .lc-event-calendar__title {
-    font-size: var(--lc-sys-font-size-md);
   }
 }
 
