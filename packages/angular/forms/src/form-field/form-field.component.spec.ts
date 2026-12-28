@@ -220,3 +220,27 @@ describe('LcFormFieldComponent', () => {
     expect(group.getAttribute('aria-labelledby')).toBe(label.id);
   });
 });
+
+@Component({
+  imports: [LcFormFieldComponent, LcInputDirective],
+  template: `
+    <lc-form-field label="Recherche"><i lcPrefix></i><input lcInput /><button lcSuffix type="button">Retirer</button></lc-form-field>
+    <lc-form-field label="Loyer"><input lcInput />@if (unit()) {<span lcSuffix>€</span>}</lc-form-field>`,
+})
+class AffixHostComponent {
+  readonly unit = signal(false);
+}
+
+describe('lc-form-field : ornements', () => {
+  it('un préfixe ou suffixe sans rien à actionner est un ornement, même apparu plus tard ; un bouton reste à côté', async () => {
+    const fixture = TestBed.createComponent(AffixHostComponent);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('i')!.classList).toContain('lc-form-field-ornament');
+    expect(root.querySelector('button')!.classList).not.toContain('lc-form-field-ornament');
+    fixture.componentInstance.unit.set(true);
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(root.querySelector('span[lcSuffix]')!.classList).toContain('lc-form-field-ornament');
+  });
+});

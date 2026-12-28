@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, contentChild, forwardRef, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, computed, contentChild, forwardRef, inject, input, viewChild } from '@angular/core';
 import { LcIconComponent, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { lcOrnaments } from './affixes';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFieldStateLike, LcFormFieldContext } from './form-field-control';
 
 /**
@@ -22,7 +23,7 @@ import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFieldStateLike, LcFormFieldCont
       @if (hint() && hintPlacement() === 'above') {
         <p class="lc-form-field__hint" [id]="hintId">{{ hint() }}</p>
       }
-      <div class="lc-form-field__row">
+      <div #row class="lc-form-field__row">
         <ng-content select="[lcPrefix]" />
         <div class="lc-form-field__control"><ng-content /></div>
         <ng-content select="[lcSuffix]" />
@@ -69,6 +70,12 @@ export class LcFormFieldComponent implements LcFormFieldContext {
   protected readonly errorsId = lcUniqueId('field-errors');
 
   private readonly control = contentChild(LC_FORM_FIELD_CONTROL, { descendants: true });
+  private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => lcOrnaments(this.row().nativeElement, destroyRef));
+  }
 
   /** État client : l'entrée `state`, sinon l'état transmis au contrôle par `[formField]`. */
   private readonly clientState = computed<LcFieldStateLike | null>(() => {

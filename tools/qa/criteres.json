@@ -1,4 +1,16 @@
 {
+ "affixes-browser.mjs": {
+  "fixes": [
+   "contraste forcé : l’ornement reste lisible"
+  ],
+  "dynamiques": [
+   "${…} : la croix de la recherche efface",
+   "${…} : toucher la loupe place le curseur dans le champ",
+   "${…}, ${…} : hauteur, bord et largeur d'un champ sans ornement",
+   "${…}, ${…} : le bouton reste à côté",
+   "${…}, ${…} : ornement dans la boîte, texte après lui"
+  ]
+ },
  "breakpoints-browser.mjs": {
   "fixes": [],
   "dynamiques": [

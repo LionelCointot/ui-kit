@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
+import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
 import { LcFormFieldComponent, LcInputDirective, LcNumberInputComponent, LcSegmentedControlComponent, LcSwitchComponent, LcSelectDirective, LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
 
 @Component({
@@ -95,6 +96,33 @@ export const LabelHidden: Story = {
       <div style="max-width:28rem">
         <lc-form-field label="Rechercher" hint="Le libellé est lu par les lecteurs d'écran" labelHidden>
           <input lcInput type="search" placeholder="Rechercher" />
+        </lc-form-field>
+      </div>`,
+  }),
+};
+
+/**
+ * `[lcPrefix]` and `[lcSuffix]`: an ornament (icon, short text) sits inside the field box, which keeps its height, width and states;
+ * a button stays beside the field.
+ */
+export const Affixes: Story = {
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcFormFieldComponent, LcInputDirective, LcSelectDirective, LcNumberInputComponent, LcDateInputComponent, LcIconComponent, LcButtonComponent] })],
+  render: () => ({
+    template: `
+      <div style="display:grid;gap:var(--lc-sys-space-4);max-width:20rem">
+        <lc-form-field label="Sans ornement"><input lcInput id="plain" placeholder="Rechercher" /></lc-form-field>
+        <lc-form-field label="Recherche"><lc-icon lcPrefix name="search" /><input lcInput id="search" type="search" placeholder="Rechercher" /></lc-form-field>
+        <lc-form-field label="Loyer"><input lcInput id="money" value="850" /><span lcSuffix>€</span></lc-form-field>
+        <lc-form-field label="Durée"><lc-icon lcPrefix name="clock" /><lc-number-input id="months" [value]="12" /><span lcSuffix>mois</span></lc-form-field>
+        <lc-form-field label="Échéance"><lc-icon lcPrefix name="info" /><lc-date-input id="due" /></lc-form-field>
+        <lc-form-field label="Unité"><select lcSelect id="unit"><option>Mètres carrés</option></select><span lcSuffix>par lot</span></lc-form-field>
+        <lc-form-field label="En erreur" [errors]="['Saisie attendue']"><lc-icon lcPrefix name="search" /><input lcInput id="invalid" /></lc-form-field>
+        <lc-form-field label="Désactivé"><lc-icon lcPrefix name="search" /><input lcInput id="off" value="Figé" disabled /></lc-form-field>
+        <lc-form-field label="Lecture seule"><lc-icon lcPrefix name="search" /><input lcInput id="read" value="Lu" readonly /></lc-form-field>
+        <lc-form-field label="Avec un bouton">
+          <input lcInput id="with-button" value="14 juillet" />
+          <button lcSuffix lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Retirer ce jour"><lc-icon name="trash-2" /></button>
         </lc-form-field>
       </div>`,
   }),

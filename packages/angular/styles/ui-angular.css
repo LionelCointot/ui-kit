@@ -329,6 +329,100 @@ lc-form-field [lcSuffix] {
   color: var(--lc-sys-color-on-surface-muted);
 }
 
+/*
+ * Ornement (préfixe ou suffixe sans rien à actionner, marqué par lc-form-field) : dans la boîte du champ. Il partage la case de la grille du contrôle, qui
+ * garde sa bordure, son creux, son anneau et ses états ; la boîte lui fait la place par son remplissage, et un appui sur lui atteint le champ. Un bouton
+ * reste à côté, dans sa colonne. La recherche de l'en-tête (`lc-shell-search`) garde sa propre composition sous 768 px et repliée.
+ */
+lc-form-field:not(.lc-shell-search *) .lc-form-field__row:has(> .lc-form-field-ornament) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 0;
+}
+
+lc-form-field:not(.lc-shell-search *) .lc-form-field__row:has(> .lc-form-field-ornament) > :is(.lc-form-field__control, .lc-form-field-ornament) {
+  grid-area: 1 / 2;
+  min-inline-size: 0;
+}
+
+lc-form-field:not(.lc-shell-search *) .lc-form-field__row > .lc-form-field-ornament {
+  z-index: 1;
+  pointer-events: none;
+}
+
+lc-form-field:not(.lc-shell-search *) .lc-form-field__row > [lcPrefix].lc-form-field-ornament {
+  justify-self: start;
+  margin-inline-start: var(--lc-sys-space-default);
+}
+
+lc-form-field:not(.lc-shell-search *) .lc-form-field__row > [lcSuffix].lc-form-field-ornament {
+  justify-self: end;
+  margin-inline-end: var(--lc-sys-space-default);
+}
+
+lc-form-field .lc-form-field__row:has(> .lc-form-field-ornament) > [lcPrefix]:not(.lc-form-field-ornament) {
+  grid-area: 1 / 1;
+  margin-inline-end: var(--lc-sys-space-2);
+}
+
+lc-form-field .lc-form-field__row:has(> .lc-form-field-ornament) > [lcSuffix]:not(.lc-form-field-ornament) {
+  grid-area: 1 / 3;
+  margin-inline-start: var(--lc-sys-space-2);
+}
+
+lc-form-field:not(.lc-shell-search *) .lc-form-field__row:has(> [lcPrefix].lc-form-field-ornament) > .lc-form-field__control :is(.lc-input, .lc-select) {
+  padding-inline-start: calc(var(--lc-sys-space-default) + var(--_lc-prefix, var(--lc-sys-icon-size-md)) + var(--lc-sys-space-2));
+}
+
+lc-form-field:not(.lc-shell-search *) .lc-form-field__row:has(> [lcSuffix].lc-form-field-ornament) > .lc-form-field__control .lc-input {
+  padding-inline-end: calc(var(--lc-sys-space-default) + var(--_lc-suffix, var(--lc-sys-icon-size-md)) + var(--lc-sys-space-2));
+}
+
+/* La liste déroulante garde sa flèche au bord : l'ornement de fin se place avant elle. */
+lc-form-field .lc-form-field__row:has(.lc-select) > [lcSuffix].lc-form-field-ornament {
+  margin-inline-end: calc(var(--lc-sys-space-default) + var(--lc-sys-space-6));
+}
+
+lc-form-field .lc-form-field__row:has(> [lcSuffix].lc-form-field-ornament) > .lc-form-field__control .lc-select {
+  padding-inline-end: calc(var(--lc-sys-space-default) + var(--lc-sys-space-6) + var(--_lc-suffix, var(--lc-sys-icon-size-md)) + var(--lc-sys-space-2));
+}
+
+/* Champs à cadre (nombre, date, mot de passe, combobox) : le cadre fait la place, ses boutons restent entiers ; le champ intérieur donne l'écart. */
+lc-form-field .lc-form-field__row:has(> [lcPrefix].lc-form-field-ornament) > .lc-form-field__control :is(.lc-field, .lc-combobox__frame) {
+  padding-inline-start: calc(var(--_lc-prefix, var(--lc-sys-icon-size-md)) + var(--lc-sys-space-2));
+}
+
+lc-form-field .lc-form-field__row:has(> [lcSuffix].lc-form-field-ornament) > .lc-form-field__control :is(.lc-field, .lc-combobox__frame) {
+  padding-inline-end: calc(var(--_lc-suffix, var(--lc-sys-icon-size-md)) + var(--lc-sys-space-2));
+}
+
+lc-form-field .lc-form-field__row:has(:disabled) > .lc-form-field-ornament {
+  opacity: var(--lc-sys-state-disabled-opacity);
+}
+
+/* Recherche de l'en-tête dépliée en permanence sur grand écran : la loupe est dans le champ, comme ailleurs. */
+@media (min-width: 768px) {
+  .lc-shell-search:not(.lc-shell-search--always) .lc-form-field__row:has(> .lc-form-field-ornament) {
+    display: grid;
+  }
+
+  .lc-shell-search:not(.lc-shell-search--always) .lc-form-field__row > :is(.lc-form-field__control, .lc-form-field-ornament) {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+
+  .lc-shell-search:not(.lc-shell-search--always) .lc-form-field__row > [lcPrefix].lc-form-field-ornament {
+    z-index: 1;
+    justify-self: start;
+    margin-inline-start: var(--lc-sys-space-default);
+    pointer-events: none;
+  }
+
+  .lc-shell-search:not(.lc-shell-search--always) .lc-form-field__row:has(> .lc-form-field-ornament) .lc-input {
+    padding-inline-start: calc(var(--lc-sys-space-default) + var(--_lc-prefix, var(--lc-sys-icon-size-md)) + var(--lc-sys-space-2));
+  }
+}
+
 @media (forced-colors: active) {
   .lc-input,
   .lc-select {
