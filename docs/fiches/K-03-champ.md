@@ -4,6 +4,14 @@
 
 **Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-code-input` (code en cases, une par signe), `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
 
+**Choisir plusieurs éléments** : `lc-multiselect` (`forms/src/multiselect/`), pas des pastilles ni une liste de cases dans la page dès que la liste est longue.
+- Champ fermé : rien (`placeholder`), la valeur seule, ou le nombre par `countLabel` (« 4 copropriétés »).
+- Liste avec recherche et cases, qui reste ouverte pendant qu'on coche ; les choix passent en tête à l'ouverture seulement.
+- Échap et toucher à côté ferment en gardant les choix (rien à valider). Clavier : motif ARIA APG « listbox » à choix multiple (Espace, Entrée, Début, Fin, Ctrl+A).
+- Au toucher, la liste prend le focus, pas la recherche : le clavier ne s'ouvre que si on la touche. Zones de 44 px.
+- Pas de « Tout cocher » à l'écran (Ctrl+A seulement).
+
+
 **Code en cases** : largeur naturelle par défaut ; `fullWidth` partage la largeur du champ à parts égales (formulaire étroit où le code est le seul champ).
 
 **Une seule façon**
