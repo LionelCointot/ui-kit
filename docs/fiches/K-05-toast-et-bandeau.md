@@ -15,7 +15,9 @@
 | Erreur de saisie | sous le champ (K-03) | n° 33 |
 | Pas encore disponible | toast au clic, « Écran à venir » | D735 q16 |
 
-**Durée et pile** (n° 51, 66 ; MSG-04) : une seule lecture, les durées sont celles du tableau ci-dessus et du n° 51 (réussite, action défaisable, avertissement ; l'erreur reste). Trois toasts au plus, le plus récent devant.
+**Durée et pile** (n° 51, 66 ; MSG-04) : une seule lecture, les durées sont celles du tableau ci-dessus et du n° 51 (réussite, action défaisable, avertissement ; l'erreur reste). Trois toasts au plus, le plus récent devant ; **sous 768 px, un seul** : le nouveau remplace l'ancien, sauf un ancien à action, qui garde sa place jusqu'à son départ, le suivant attendant son tour (demande de l'utilisateur, 2026-12-28 ; une erreur sans action est remplacée comme les autres).
+
+**Jamais sur ce qu'on doit toucher** : la pile passe d'elle-même au-dessus de ce qui est ancré en bas (pied de `lc-sheet`, pied de `lc-dialog` en tiroir, `lc-message-composer`, barre d'onglets), clavier virtuel compris. Une action de page fixée par l'application se marque `data-lc-toast-anchor`. `--lc-toast-offset-block-end` et `--lc-toast-above-tabbar` restent respectés. Un tiroir du CDK couvrirait la pile : elle monte alors dans la couche supérieure du navigateur. Sous une feuille modale, seule une sortie de toasts placée dans la feuille se voit.
 
 **Selon l'endroit** ([C-04](../../.claude/skills/common-ui-rules/references/fiches/C-04-quel-message-pour-quoi.md))
 
@@ -25,7 +27,9 @@
 | Ligne de tableau, carte de liste | l'effet d'une action de ligne s'annonce par un toast (à confirmer) |
 | Dialogue, feuille | échec : `lc-alert` `error` dans le dialogue ; réussite : il se ferme, toast (à confirmer) |
 | Formulaire | erreur sous le champ ; échec global : bandeau `error` en tête (à confirmer) |
-| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 768 px (seuil du téléphone de K-18), en bas, sur toute la largeur, 16 px au-dessus de la barre du bas ; jamais sur l'action principale (D738 q26 ; écart de code connu : le code coupe encore à 480 px, `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**, liste unique dans `regles-hors-fiche.md`) |
+| Place du toast (MSG-03) | une seule position pour tous les toasts : en bas à droite sur ordinateur ; sous 768 px (seuil du téléphone de K-18), en bas, sur toute la largeur, au-dessus de la barre du bas et de ce qui y est ancré ; jamais sur l'action principale (D738 q26 ; écart de code connu : le code coupe encore à 480 px, `toast-outlet.component.css:6-7,16-19`, `ui-angular.css:334`) ; un pied d'action collant se compense par `--lc-toast-offset-block-end` (variable lue par `toast-outlet.component.css:6`, absente des fichiers de jetons : **jeton à ajouter au thème**, liste unique dans `regles-hors-fiche.md`) |
+
+**Texte et action** : le texte garde la place ; l'action passe dessous quand la ligne est trop étroite.
 
 **Cibles** : bouton d'action et croix de 36 px à la souris, 44 px au doigt (`pointer: coarse`), sans toast plus haut.
 
