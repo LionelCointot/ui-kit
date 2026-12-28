@@ -116,7 +116,14 @@ export const Affixes: Story = {
         <lc-form-field label="Loyer"><input lcInput id="money" value="850" /><span lcSuffix>€</span></lc-form-field>
         <lc-form-field label="Durée"><lc-icon lcPrefix name="clock" /><lc-number-input id="months" [value]="12" /><span lcSuffix>mois</span></lc-form-field>
         <lc-form-field label="Échéance"><lc-icon lcPrefix name="info" /><lc-date-input id="due" /></lc-form-field>
-        <lc-form-field label="Unité"><select lcSelect id="unit"><option>Mètres carrés</option></select><span lcSuffix>par lot</span></lc-form-field>
+        <lc-form-field label="Unité"><select lcSelect id="unit"><option>Mètres carrés</option><option disabled>Hectares</option></select><span lcSuffix>par lot</span></lc-form-field>
+        <lc-form-field label="Site"><lc-icon lcPrefix name="search" /><span lcPrefix>https://</span><input lcInput id="url" value="exemple.fr" /></lc-form-field>
+        <lc-form-field label="Montant et actions">
+          <input lcInput id="amount" value="120" /><span lcSuffix>€</span>
+          <button lcSuffix lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Recalculer"><lc-icon name="rotate-ccw" /></button>
+          <button lcSuffix lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" aria-label="Retirer"><lc-icon name="trash-2" /></button>
+        </lc-form-field>
+        <lc-form-field label="Champ nu"><lc-icon lcPrefix name="search" /><input id="bare" /></lc-form-field>
         <lc-form-field label="En erreur" [errors]="['Saisie attendue']"><lc-icon lcPrefix name="search" /><input lcInput id="invalid" /></lc-form-field>
         <lc-form-field label="Désactivé"><lc-icon lcPrefix name="search" /><input lcInput id="off" value="Figé" disabled /></lc-form-field>
         <lc-form-field label="Lecture seule"><lc-icon lcPrefix name="search" /><input lcInput id="read" value="Lu" readonly /></lc-form-field>

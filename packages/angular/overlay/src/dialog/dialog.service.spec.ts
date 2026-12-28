@@ -252,17 +252,6 @@ describe('LcDialogService en panneau latéral', () => {
       await settle();
       expect(closeButton()).toBeNull();
     });
-
-    it('ombre sous l\'en-tête quand le corps a défilé', async () => {
-      await open();
-      const content = panel().querySelector<HTMLElement>('.lc-drawer__content')!;
-      const header = panel().querySelector('.lc-drawer__header')!;
-      expect(header.classList).not.toContain('lc-drawer__header--scrolled');
-      content.scrollTop = 20;
-      content.dispatchEvent(new Event('scroll'));
-      await settle();
-      expect(header.classList).toContain('lc-drawer__header--scrolled');
-    });
   });
 
   describe('CA-2 : rôle, nom, focus', () => {

@@ -130,4 +130,14 @@ describe('lc-dialog en tiroir : question au pied', () => {
     ref.close();
     await settle();
   });
+
+  it('fenêtre retirée sans passer par sa référence pendant la garde : elle ne retient plus rien', async () => {
+    let answer!: (ok: boolean) => void;
+    ref.canClose = () => new Promise<boolean>((resolve) => (answer = resolve));
+    const leaving = ref.dismiss();
+    TestBed.inject(Dialog).closeAll();
+    await ref.closed;
+    answer(false);
+    await expect(Promise.resolve(leaving)).resolves.toBe(true);
+  });
 });

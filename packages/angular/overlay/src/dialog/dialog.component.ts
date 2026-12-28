@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, booleanAttribute, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, booleanAttribute, computed, effect, inject, input, output } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, LcStaggerBatch, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LcFootQuestion, LcFootQuestionComponent } from '../question/foot-question.component';
 import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
@@ -18,7 +18,7 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
     <ng-template #body><ng-content /></ng-template>
     <ng-template #actions><ng-content select="[lcDialogActions]" /></ng-template>
     @if (side()) {
-      <header class="lc-drawer__header" [class.lc-drawer__header--scrolled]="scrolled()">
+      <header class="lc-drawer__header">
         @if (backLabel()) {
           <button lcButton type="button" iconOnly fillMode="flat" themeColor="neutral" class="lc-drawer__back"
             [attr.aria-label]="backLabel()" (click)="goBack()"><lc-icon name="chevron-left" /></button>
@@ -29,7 +29,7 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
             [attr.aria-label]="labels.close" (click)="close()"><lc-icon name="x" /></button>
         }
       </header>
-      <div class="lc-drawer__content" (scroll)="onScroll($event)"><ng-container [ngTemplateOutlet]="body" /></div>
+      <div class="lc-drawer__content"><ng-container [ngTemplateOutlet]="body" /></div>
       <footer class="lc-drawer__actions" [hidden]="!!question.current()"><ng-container [ngTemplateOutlet]="actions" /></footer>
       @if (question.current(); as asked) {
         <lc-foot-question class="lc-drawer__actions" [question]="asked" (answer)="question.answer($event)" />
@@ -93,7 +93,6 @@ export class LcDialogComponent {
   /** Bord du panneau latéral, `null` pour la carte centrée. */
   protected readonly side = computed(() => (this.context?.placement === 'start' || this.context?.placement === 'end' ? this.context.placement : null));
   protected readonly closable = computed(() => !this.hideClose() && !!this.dialogRef && (this.context?.dismissible ?? true));
-  protected readonly scrolled = signal(false);
 
   /** Question de `LcDialogRef.ask()`, posée à la place des actions. En feuille (sous 768 px), c'est celle de la feuille. */
   protected readonly question: LcFootQuestion;
@@ -131,9 +130,5 @@ export class LcDialogComponent {
 
   protected close(): void {
     void this.dialogRef?.userClose();
-  }
-
-  protected onScroll(event: Event): void {
-    this.scrolled.set((event.target as HTMLElement).scrollTop > 0);
   }
 }

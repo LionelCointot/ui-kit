@@ -4,11 +4,14 @@
    "contraste forcé : l’ornement reste lisible"
   ],
   "dynamiques": [
+   "${…} : atténué par le contrôle désactivé, pas par une option",
+   "${…} : devant un champ sans boîte, le préfixe reste à côté",
    "${…} : la croix de la recherche efface",
    "${…} : toucher la loupe place le curseur dans le champ",
+   "${…}, ${…} : boutons à côté, ornement dans la boîte",
    "${…}, ${…} : hauteur, bord et largeur d'un champ sans ornement",
-   "${…}, ${…} : le bouton reste à côté",
-   "${…}, ${…} : ornement dans la boîte, texte après lui"
+   "${…}, ${…} : ornement dans la boîte, texte après lui",
+   "${…}, ${…} : rien ne se superpose"
   ]
  },
  "breakpoints-browser.mjs": {

@@ -25,7 +25,7 @@ for (const width of [1280, 360]) {
     const measures = await page.evaluate(() => {
       const rect = (element) => element.getBoundingClientRect();
       const plain = rect(document.querySelector('#plain'));
-      return [...document.querySelectorAll('lc-form-field')].slice(1).map((field) => {
+      return [...document.querySelectorAll('lc-form-field')].slice(1).filter((field) => !field.querySelector('#bare')).map((field) => {
         const box = rect(field.querySelector('.lc-input, .lc-select, .lc-field'));
         const inner = field.querySelector('input, select');
         const style = getComputedStyle(inner);
@@ -38,23 +38,34 @@ for (const width of [1280, 360]) {
           return {
             inside: r.x >= box.x && r.right <= box.right && r.y >= box.y && r.bottom <= box.bottom,
             clear: prefix ? textStart >= r.right + 4 : textEnd <= r.x - 4,
-            reaches: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === (framed ?? inner),
+            
             focusTarget: [r.x + r.width / 2, r.y + r.height / 2],
           };
         });
         const button = field.querySelector('button[lcSuffix]');
+        const parts = [...field.querySelectorAll('[lcPrefix], [lcSuffix]')].map(rect);
+        const apart = parts.every((a, i) => parts.slice(i + 1).every((b) => a.right <= b.x + 0.5 || b.right <= a.x + 0.5));
         return {
           label: field.querySelector('label').textContent.trim(), sameHeight: Math.abs(box.height - plain.height) < 1,
           sameWidth: Math.abs(box.x - plain.x) < 1 && (button ? true : Math.abs(box.width - plain.width) < 1), ornaments,
-          beside: button ? rect(button).x >= box.right && rect(button).right <= plain.right + 1 : null,
+          beside: button ? [...field.querySelectorAll('button[lcSuffix]')].every((b) => rect(b).x >= box.right - 0.5 && rect(b).right <= plain.right + 1) : null, apart,
         };
       });
     });
     for (const m of measures) {
       check(m.sameHeight && m.sameWidth, `${where}, ${m.label} : hauteur, bord et largeur d'un champ sans ornement`, JSON.stringify(m));
-      if (m.beside !== null) check(m.beside && m.ornaments.length === 0, `${where}, ${m.label} : le bouton reste à côté`);
+      check(m.apart, `${where}, ${m.label} : rien ne se superpose`);
+      if (m.beside !== null) check(m.beside && m.ornaments.every((o) => o.inside && o.clear), `${where}, ${m.label} : boutons à côté, ornement dans la boîte`, JSON.stringify(m));
       else check(m.ornaments.length > 0 && m.ornaments.every((o) => o.inside && o.clear), `${where}, ${m.label} : ornement dans la boîte, texte après lui`, JSON.stringify(m.ornaments));
     }
+    const states = await page.evaluate(() => ({
+      option: getComputedStyle(document.querySelector('lc-form-field:has(#unit) [lcSuffix]')).opacity,
+      off: getComputedStyle(document.querySelector('lc-form-field:has(#off) [lcPrefix]')).opacity,
+      bare: document.querySelector('lc-form-field:has(#bare) .lc-form-field-ornament') === null
+        && document.querySelector('lc-form-field:has(#bare) [lcPrefix]').getBoundingClientRect().right <= document.querySelector('#bare').getBoundingClientRect().x,
+    }));
+    check(states.option === '1' && Number(states.off) < 1, `${where} : atténué par le contrôle désactivé, pas par une option`, JSON.stringify(states));
+    check(states.bare, `${where} : devant un champ sans boîte, le préfixe reste à côté`);
     // Un appui sur la loupe place le curseur dans le champ ; la croix native d'une recherche reste atteignable.
     const icon = await page.locator('lc-form-field:has(#search) [lcPrefix]').boundingBox();
     await page.mouse.click(icon.x + icon.width / 2, icon.y + icon.height / 2);

@@ -244,3 +244,44 @@ describe('lc-form-field : ornements', () => {
     expect(root.querySelector('span[lcSuffix]')!.classList).toContain('lc-form-field-ornament');
   });
 });
+
+@Component({
+  imports: [LcFormFieldComponent, LcInputDirective],
+  template: `
+    <lc-form-field label="Nu"><i lcPrefix></i><input /></lc-form-field>
+    <lc-form-field label="Autre contrôle"><i lcSuffix></i><div role="slider" tabindex="0"></div></lc-form-field>
+    <lc-form-field label="Tardif"><span lcSuffix>@if (late()) {<a href="#">aide</a>} @else {€}</span><input lcInput /></lc-form-field>
+    <lc-form-field label="Actionnables"><i lcPrefix tabindex="0"></i><i lcPrefix role="button"></i><label lcSuffix>x</label><span lcSuffix contenteditable="true">y</span><input lcInput /></lc-form-field>
+    <lc-form-field label="Cliquable"><i lcPrefix id="icon" (click)="clicks = clicks + 1"></i><input lcInput id="target" /></lc-form-field>`,
+})
+class AffixLimitsHostComponent {
+  readonly late = signal(false);
+  clicks = 0;
+}
+
+describe('lc-form-field : limites des ornements', () => {
+  const ornaments = (root: HTMLElement, index: number) => root.querySelectorAll('lc-form-field')[index].querySelectorAll('.lc-form-field-ornament').length;
+
+  it('seulement devant une boîte simple, sans rien à actionner, et la marque suit le contenu ; le clic place le curseur', async () => {
+    const fixture = TestBed.createComponent(AffixLimitsHostComponent);
+    const root: HTMLElement = fixture.nativeElement;
+    document.body.appendChild(root);
+    const settle = async () => {
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+    };
+    await settle();
+    expect([0, 1, 3].map((index) => ornaments(root, index))).toEqual([0, 0, 0]);
+    expect(ornaments(root, 2)).toBe(1);
+    fixture.componentInstance.late.set(true);
+    await settle();
+    expect(ornaments(root, 2)).toBe(0);
+    fixture.componentInstance.late.set(false);
+    await settle();
+    expect(ornaments(root, 2)).toBe(1);
+    root.querySelector<HTMLElement>('#icon')!.click();
+    expect(fixture.componentInstance.clicks).toBe(1);
+    expect(document.activeElement!.id).toBe('target');
+    root.remove();
+  });
+});
