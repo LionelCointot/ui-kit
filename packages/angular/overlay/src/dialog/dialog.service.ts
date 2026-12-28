@@ -102,7 +102,10 @@ export class LcDialogService {
     return side === 'end' ? position.end(gap) : position.start(gap);
   }
 
-  /** Tiroir non modal : attend que celui qui est affiché se ferme ; refusé, la référence rendue se résout à `undefined` sans rien ouvrir. */
+  /**
+   * Tiroir non modal : attend que celui qui est affiché se ferme ; refusé, la référence rendue se résout à `undefined` sans rien ouvrir.
+   * Quand il attend, la référence rendue ne porte que `close()` et `closed` : `canClose` et `ask()` se posent depuis le composant ouvert.
+   */
   private openDrawer<C, D, R>(component: Type<C>, config: LcDialogConfig<D>, role: 'dialog' | 'alertdialog'): LcDialogRef<R> {
     const trigger = document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null);
     const closed = new Subject<R | undefined>();

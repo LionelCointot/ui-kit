@@ -111,4 +111,21 @@ describe('lc-sheet : question au pied', () => {
     await expect(answer).resolves.toBeUndefined();
     expect(question()).toBeNull();
   });
+
+  it('ask() pendant la sortie animée rend undefined tout de suite ; fermée par le code, la garde ne retient pas', async () => {
+    const dialog = root.querySelector('dialog') as HTMLDialogElement;
+    dialog.animate = (() => ({ finished: new Promise(() => undefined), cancel: () => undefined })) as unknown as typeof dialog.animate;
+    close();
+    await settle();
+    const all = TestBed.inject(LcDialogService).dismissAll();
+    host.open.set(false);
+    await settle();
+    let answered = false;
+    void host.sheet().ask({ title: 'Question', actions: [] }).then(() => (answered = true));
+    await settle();
+    expect(answered).toBe(true);
+    expect(question()).toBeNull();
+    await expect(all).resolves.toBe(true);
+    delete (dialog as Partial<HTMLDialogElement>).animate;
+  });
 });

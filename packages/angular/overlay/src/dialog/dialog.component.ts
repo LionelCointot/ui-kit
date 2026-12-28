@@ -93,10 +93,15 @@ export class LcDialogComponent {
     effect(() => this.sheetTitle?.set(this.title()));
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const question = (this.question = new LcFootQuestion(() => host, inject(Injector)));
-    if (this.dialogRef && !this.sheetTitle) {
-      this.dialogRef.asker = { ask: (asked) => question.ask(asked), stay: () => question.stay(), drop: () => question.answer(undefined) };
-    }
-    inject(DestroyRef).onDestroy(() => question.answer(undefined, false));
+    const ref = this.dialogRef;
+    const asker: LcDialogRef['asker'] = ref && !this.sheetTitle
+      ? { ask: (asked) => question.ask(asked), stay: () => question.stay(), drop: () => question.answer(undefined) }
+      : undefined;
+    if (ref && asker) ref.asker = asker;
+    inject(DestroyRef).onDestroy(() => {
+      question.answer(undefined, false);
+      if (ref && asker && ref.asker === asker) ref.asker = undefined;
+    });
   }
 
   protected close(): void {

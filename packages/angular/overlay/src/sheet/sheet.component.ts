@@ -199,7 +199,8 @@ export class LcSheetComponent {
     return (this.asking = ok
       .then((value) => {
         if (value) this.open.set(false);
-        return value;
+        // Fermée par le code pendant la question : la feuille est partie, rien ne retient plus.
+        return value || !this.open();
       }, () => false)
       .finally(() => (this.asking = undefined)));
   }
@@ -210,7 +211,8 @@ export class LcSheetComponent {
    * `canClose`; asking again while a question is shown returns the same answer. Focus goes to the question, then back.
    */
   ask<V extends string>(question: LcSheetQuestion<V>): Promise<V | undefined> {
-    return this.shown ? this.question.ask(question) : Promise.resolve(undefined);
+    // `open` faux : la sortie animée est en cours, la question n'aurait plus personne pour répondre.
+    return this.shown && this.open() ? this.question.ask(question) : Promise.resolve(undefined);
   }
 
   /** Croix, Échap, voile, geste : pendant une question, c'est « rester ». */

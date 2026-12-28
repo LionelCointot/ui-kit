@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormField, form, required } from '@angular/forms/signals';
+import { FormField, disabled, form, minLength, required } from '@angular/forms/signals';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import { LcMultiselectComponent } from './multiselect.component';
 
@@ -14,13 +14,17 @@ const CITIES: readonly City[] = [{ id: 'a', name: 'Angers' }, { id: 'b', name: '
   imports: [LcMultiselectComponent, LcFormFieldComponent, FormField],
   template: `
     <lc-form-field label="Villes">
-      <lc-multiselect [formField]="data.cities" [options]="options" [displayWith]="name" [trackBy]="id" [countLabel]="count" [selectAllLabel]="all()" />
+      <lc-multiselect [formField]="data.cities" [options]="options()" [displayWith]="name" [trackBy]="id" [countLabel]="count" [selectAllLabel]="all()" />
     </lc-form-field>`,
 })
 class HostComponent {
-  readonly options = CITIES;
+  readonly options = signal(CITIES);
+  readonly locked = signal(false);
   readonly model = signal<{ cities: readonly City[] }>({ cities: [] });
-  readonly data = form(this.model, (path) => required(path.cities));
+  readonly data = form(this.model, (path) => {
+    required(path.cities);
+    disabled(path.cities, () => this.locked());
+  });
   readonly name = (city: City) => city.name;
   readonly id = (city: City) => city.id;
   readonly count = (n: number) => `${n} villes`;
@@ -168,5 +172,59 @@ describe('LcMultiselectComponent', () => {
       expect((await key(row()!, value, init)).defaultPrevented).toBe(false);
     }
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('dans lc-form-field, le panneau et la liste portent le nom du champ', async () => {
+    await open();
+    const label = document.querySelector('label')!;
+    for (const element of [panel()!, list()]) {
+      expect(element.getAttribute('aria-labelledby')).toBe(label.id);
+      expect(element.hasAttribute('aria-label')).toBe(false);
+    }
+  });
+
+  it('désactivé liste ouverte : elle se ferme et la valeur ne change plus', async () => {
+    await open();
+    const option = options()[0];
+    host.locked.set(true);
+    await settle();
+    option.click();
+    await settle();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(panel()).toBeNull();
+    expect(host.model().cities).toHaveLength(0);
+  });
+
+  it('options raccourcies liste ouverte : l’option active reste une option affichée', async () => {
+    await open();
+    list().focus();
+    await key(list(), 'End');
+    host.options.set(CITIES.slice(0, 2));
+    await settle();
+    expect(list().getAttribute('aria-activedescendant')).toBe(options()[1].id);
+    await key(list(), 'ArrowUp');
+    expect(list().getAttribute('aria-activedescendant')).toBe(options()[0].id);
+  });
+
+  it('un appui hors de la recherche ne prend pas le focus, même sur « Aucun résultat »', async () => {
+    await open();
+    search().value = 'zzz';
+    search().dispatchEvent(new Event('input'));
+    await settle();
+    const press = (target: Element) => {
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(press(panel()!.querySelector('.lc-combobox-panel__message')!)).toBe(true);
+    expect(press(panel()!)).toBe(true);
+    expect(press(search())).toBe(false);
+  });
+
+  it('required accepte une liste vide : minLength(path, 1) exige un choix', () => {
+    expect(host.data.cities().valid()).toBe(true);
+    const chosen = signal<{ cities: City[] }>({ cities: [] });
+    const strict = TestBed.runInInjectionContext(() => form(chosen, (path) => minLength(path.cities, 1)));
+    expect(strict.cities().valid()).toBe(false);
   });
 });

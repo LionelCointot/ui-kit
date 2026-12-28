@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Dialog } from '@angular/cdk/dialog';
 import { LcDialogComponent } from './dialog.component';
@@ -7,6 +7,19 @@ import { LcDialogService } from './dialog.service';
 
 let ref: LcDialogRef;
 let asked = 0;
+
+@Component({
+  imports: [LcDialogComponent],
+  template: '@if (shown()) { <lc-dialog title="Passagère"><p>x</p></lc-dialog> }',
+})
+class VanishingComponent {
+  static last: VanishingComponent;
+  readonly shown = signal(true);
+  readonly ref = inject(LcDialogRef);
+  constructor() {
+    VanishingComponent.last = this;
+  }
+}
 
 @Component({
   imports: [LcDialogComponent],
@@ -83,6 +96,18 @@ describe('lc-dialog en tiroir : question au pied', () => {
     expect(asked).toBe(1);
     ref.close();
     await ref.closed;
-    await expect(all).resolves.toBe(false);
+    // La fenêtre est partie : rien ne retient plus la navigation.
+    await expect(all).resolves.toBe(true);
+  });
+
+  it('lc-dialog détruit : ask() rend undefined au lieu d’attendre', async () => {
+    service.open(VanishingComponent, { placement: 'end' });
+    await settle();
+    VanishingComponent.last.shown.set(false);
+    await settle();
+    let answered = false;
+    void VanishingComponent.last.ref.ask({ title: 'Question', actions: [] }).then(() => (answered = true));
+    await settle();
+    expect(answered).toBe(true);
   });
 });

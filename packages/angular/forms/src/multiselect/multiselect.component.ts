@@ -11,12 +11,14 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
+  effect,
   forwardRef,
   inject,
   input,
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
@@ -56,7 +58,7 @@ import { lcFilterOptions } from '../combobox/search-text';
     </div>
     <ng-template #panel>
       <div class="lc-combobox-panel lc-multiselect-panel" data-lc-material="layer" role="dialog" [id]="panelId"
-        [attr.aria-label]="dialogLabel()" (keydown)="onPanelKeydown($event)">
+        [attr.aria-label]="panelLabel()" [attr.aria-labelledby]="panelLabelledBy()" (keydown)="onPanelKeydown($event)" (mousedown)="onPanelMousedown($event)">
         <input #search class="lc-multiselect-panel__search" type="text" role="combobox" autocomplete="off" autocapitalize="off"
           spellcheck="false" aria-autocomplete="list" aria-expanded="true" [attr.aria-controls]="listId"
           [attr.aria-activedescendant]="activeId()" [attr.aria-label]="labels.multiselectSearch"
@@ -66,7 +68,7 @@ import { lcFilterOptions } from '../combobox/search-text';
         }
         @if (selectAllLabel() && items().length > 0) {
           <button type="button" role="checkbox" class="lc-combobox-panel__option lc-multiselect-panel__option lc-multiselect-panel__all"
-            [attr.aria-checked]="allState()" (mousedown)="$event.preventDefault()" (click)="toggleAll()">
+            [attr.aria-checked]="allState()" (click)="toggleAll()">
             <span class="lc-multiselect-panel__box" aria-hidden="true">
               @if (allState() !== 'false') {
                 <lc-icon [name]="allState() === 'true' ? 'check' : 'minus'" />
@@ -76,10 +78,10 @@ import { lcFilterOptions } from '../combobox/search-text';
           </button>
         }
         <ul #list class="lc-combobox-panel__list lc-multiselect-panel__list" role="listbox" aria-multiselectable="true" tabindex="0"
-          [id]="listId" [attr.aria-label]="dialogLabel()" [attr.aria-activedescendant]="activeId()" (mousedown)="$event.preventDefault()">
+          [id]="listId" [attr.aria-label]="panelLabel()" [attr.aria-labelledby]="panelLabelledBy()" [attr.aria-activedescendant]="activeId()">
           @for (item of items(); track trackBy()(item); let index = $index) {
             <li role="option" class="lc-combobox-panel__option lc-multiselect-panel__option" [id]="listId + '-' + index"
-              [class.lc-combobox-panel__option--active]="index === active()" [attr.aria-selected]="selected().has(trackBy()(item))"
+              [class.lc-combobox-panel__option--active]="index === activeIndex()" [attr.aria-selected]="selected().has(trackBy()(item))"
               (click)="pick(index)">
               <span class="lc-multiselect-panel__box" aria-hidden="true">
                 @if (selected().has(trackBy()(item))) {
@@ -115,7 +117,7 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
   private readonly field = inject(LC_FORM_FIELD, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  /** Éléments choisis, dans l'ordre de `options`. */
+  /** Éléments choisis, dans l'ordre de `options`. `required()` de Signal Forms accepte `[]` : pour exiger un choix, `minLength(path, 1)`. */
   readonly value = model<readonly T[]>([]);
   /** Éléments proposés, filtrés en mémoire par la recherche. */
   readonly options = input.required<readonly T[]>();
@@ -172,13 +174,18 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
     const count = items.filter((item) => this.selected().has(this.trackBy()(item))).length;
     return count === 0 ? 'false' : count === items.length ? 'true' : 'mixed';
   });
-  protected readonly activeId = computed(() => (this.items().length > 0 ? `${this.listId}-${this.active()}` : null));
+  /** `active` borné : `options` peut raccourcir liste ouverte. */
+  protected readonly activeIndex = computed(() => Math.max(0, Math.min(this.active(), this.items().length - 1)));
+  protected readonly activeId = computed(() => (this.items().length > 0 ? `${this.listId}-${this.activeIndex()}` : null));
   protected readonly summary = computed(() => {
     const value = this.value();
     if (value.length === 0) return '';
     return value.length === 1 ? this.displayWith()(value[0]) : this.countLabel()(value.length);
   });
-  protected readonly dialogLabel = computed(() => this.ariaLabel() || this.placeholder() || this.labels.multiselectSearch);
+  /** Nom du panneau et de la liste : `ariaLabel`, sinon le libellé de `lc-form-field` (comme `lc-combobox`), sinon le texte d'attente. */
+  protected readonly panelLabelledBy = computed(() => (this.ariaLabel() ? null : (this.field?.labelId ?? null)));
+  protected readonly panelLabel = computed(() =>
+    this.panelLabelledBy() ? null : this.ariaLabel() || this.placeholder() || this.labels.multiselectSearch);
   protected readonly showInvalid = computed(() =>
     this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()));
   protected readonly isRequired = computed(() => this.required() || (this.field?.isRequired() ?? false));
@@ -194,6 +201,14 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.overlayRef?.dispose());
+    effect(() => {
+      if (this.disabled()) untracked(() => this.close());
+    });
+  }
+
+  /** Seul un appui dans la recherche prend le focus : ailleurs il le perdrait, et Échap fermerait le tiroir qui porte le champ. */
+  protected onPanelMousedown(event: Event): void {
+    if ((event.target as Element).tagName !== 'INPUT') event.preventDefault();
   }
 
   focus(options?: FocusOptions): void {
@@ -239,11 +254,11 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
       this.closeToTrigger();
       if (!event.shiftKey) return;
     } else if (event.key === 'ArrowDown') {
-      this.activate(Math.min(last, this.active() + 1));
+      this.activate(Math.min(last, this.activeIndex() + 1));
     } else if (event.key === 'ArrowUp') {
-      this.activate(Math.max(0, this.active() - 1));
+      this.activate(Math.max(0, this.activeIndex() - 1));
     } else if (event.key === 'Enter' || (inList && event.key === ' ')) {
-      this.pick(this.active());
+      this.pick(this.activeIndex());
     } else if (inList && event.key === 'Home') {
       this.activate(0);
     } else if (inList && event.key === 'End') {
@@ -258,7 +273,7 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
 
   protected pick(index: number): void {
     const item = this.items()[index];
-    if (item === undefined || this.readonly()) return;
+    if (item === undefined || this.disabled() || this.readonly()) return;
     this.active.set(index);
     const keys = new Set(this.selected());
     const key = this.trackBy()(item);
@@ -268,7 +283,7 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
 
   /** Tout ce que la recherche montre : coché d'un coup, ou décoché s'il l'était déjà. */
   protected toggleAll(): void {
-    if (this.readonly()) return;
+    if (this.disabled() || this.readonly()) return;
     const shown = this.items().map((item) => this.trackBy()(item));
     const all = this.allState() === 'true';
     const keys = new Set(this.selected());

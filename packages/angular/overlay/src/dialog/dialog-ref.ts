@@ -90,7 +90,8 @@ export class LcDialogRef<R = unknown> {
     return (this.asking ??= Promise.resolve(this.canClose())
       .then((ok) => {
         if (ok) this.close();
-        return ok;
+        // Fermé par le code pendant la question : la fenêtre est partie, rien ne retient plus la navigation.
+        return ok || this.closing;
       }, () => false)
       .finally(() => (this.asking = undefined)));
   }
