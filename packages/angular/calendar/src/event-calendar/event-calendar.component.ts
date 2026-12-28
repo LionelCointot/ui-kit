@@ -189,6 +189,7 @@ function weekOf(date: string): (string | null)[] {
   host: {
     class: 'lc-event-calendar',
     '[class.lc-event-calendar--flowing]': 'flowing()',
+    '[class.lc-event-calendar--paged]': 'paged()',
     '[class.lc-event-calendar--zoomable]': 'zoomable()',
     '[class.lc-event-calendar--editable]': 'creatable() || movable()',
     '[class.lc-event-calendar--dragging]': 'editing.draft()',

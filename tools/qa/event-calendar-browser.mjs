@@ -1209,7 +1209,7 @@ await flow('CA-37 doigt', {}, async (page) => {
   check((await flowState(page)).top === after.top, 'CA-37 la date choisie par le défilement ne fait pas défiler', j([after.top, (await flowState(page)).top]));
 });
 
-await flow('CA-39 aller au jour', {}, async (page) => {
+await flow('CA-39 aller au jour', { touch: false }, async (page) => {
   await page.locator(MONTHS).evaluate((s) => { s.scrollTop += 2000; });
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Aujourd\'hui' }).click();
@@ -1370,13 +1370,17 @@ await narrowDay('CA-42 glisser la grille et la bande', {}, async (page) => {
   check((await dayState(page)).chosen === '2026-12-21', 'CA-42 une rotation ne change pas `date`', j(await dayState(page)));
 });
 
+await narrowDay('CA-43 flèches à la souris', { touch: false }, async (page) => {
+  await page.getByRole('button', { name: 'Jour suivant' }).click();
+  await page.waitForTimeout(300);
+  const s = await dayState(page);
+  check(s.chosen === '2026-12-15' && s.column === '2026-12-15', 'CA-43 « Jour suivant » y mène', j(s));
+});
+
 await narrowDay('CA-43 bande, boutons, focus', {}, async (page) => {
   let s = await dayState(page);
   check(s.height >= 44 && s.overflow <= 0, 'CA-43 cibles de 44 px de haut, aucun débordement', j(s));
-  await page.getByRole('button', { name: 'Jour suivant' }).click();
-  await page.waitForTimeout(300);
-  s = await dayState(page);
-  check(s.chosen === '2026-12-15' && s.column === '2026-12-15', 'CA-43 « Jour suivant » y mène', j(s));
+  check(await page.getByRole('button', { name: /Jour (suivant|précédent)/ }).count() === 0, 'CA-43 au doigt, pas de flèches : on glisse ou on touche la bande');
   await page.locator(`${STRIP} [data-date="2026-12-18"]`).tap();
   await page.waitForTimeout(300);
   check((await dayState(page)).column === '2026-12-18', 'CA-43 toucher un jour de la bande', j(await dayState(page)));

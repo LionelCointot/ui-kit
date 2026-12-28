@@ -115,6 +115,26 @@ lc-calendar-hours[inert] {
   }
 }
 
+/* Au doigt, on fait défiler les mois et on glisse d'un jour à l'autre (la bande des jours se touche aussi) : sans flèches, le titre et « Aujourd'hui » tiennent sur une ligne. */
+@media (pointer: coarse) {
+  :host(:is(.lc-event-calendar--flowing, .lc-event-calendar--paged)) :is(.lc-event-calendar__nav > :not(:nth-child(2))) {
+    display: none;
+  }
+
+  :host(:is(.lc-event-calendar--flowing, .lc-event-calendar--paged)) .lc-event-calendar__heading {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  :host(:is(.lc-event-calendar--flowing, .lc-event-calendar--paged)) .lc-event-calendar__actions {
+    display: contents;
+  }
+
+  :host(.lc-event-calendar--paged) .lc-event-calendar__title {
+    font-size: var(--lc-sys-font-size-md);
+  }
+}
+
 /* Texte à 200 % à 320 px : les trois boutons ne tiennent plus sur une ligne. */
 @container lc-event-calendar (width <= 10rem) {
   .lc-event-calendar__nav {
