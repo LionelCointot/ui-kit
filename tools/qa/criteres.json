@@ -280,6 +280,25 @@
    "CA-6 ${…} le chevron ne recouvre pas la valeur"
   ]
  },
+ "drawer-browser.mjs": {
+  "fixes": [
+   "sous 768 px : feuille du bas modale, inchangée"
+  ],
+  "dynamiques": [
+   "aucun voile${…}",
+   "dialog sans aria-modal, page lisible, focus dans le tiroir${…}",
+   "la confirmation est au centre, avec son voile${…}",
+   "la page défile derrière le tiroir${…}",
+   "la page se saisit, toucher à côté ne ferme pas${…}",
+   "lc-sheet : page utilisable, sans voile${…}",
+   "lc-sheet en tiroir à droite${…}",
+   "le dialogue remplace la feuille en tiroir${…}",
+   "sans erreur de page${…}",
+   "tiroir à droite, de la largeur du volet overlay${…}",
+   "un seul tiroir à la fois${…}",
+   "Échap ferme et rend le focus au déclencheur${…}"
+  ]
+ },
  "effets-decor-browser.mjs": {
   "fixes": [],
   "dynamiques": [

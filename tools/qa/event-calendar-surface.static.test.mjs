@@ -21,7 +21,7 @@ test('une heure descend à 2rem à la souris, pour que 8 h à 19 h tiennent dans
 
 test('dialogue, panneau latéral et feuille disent aussi leur surface, et la carte la suit au survol', () => {
   const dialog = css('overlay/src/dialog/dialog.component.css');
-  assert.equal(dialog.match(/--lc-surface-background:/g)?.length, 3); // dialogue, en feuille (héritée), panneau latéral
+  assert.equal(dialog.match(/--lc-surface-background:/g)?.length, 4); // dialogue, en feuille (héritée), panneau latéral, tiroir non modal
   assert.match(css('overlay/src/sheet/sheet.component.css'), /--lc-surface-background:/);
   assert.equal(css('layout/src/card/card.component.css').match(/--lc-surface-background:/g)?.length, 2);
 });

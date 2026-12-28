@@ -325,18 +325,19 @@
  * Couche des barres : sous les menus, les fenêtres et les notifications.
  */
 .lc-shell__aside.lc-shell__aside--overlay {
-  --_aside-width: var(--lc-shell-aside-overlay-width, var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5)));
+  --_aside-width: var(--_float-width);
   position: sticky;
   inset-block-start: var(--lc-shell-header-height, 0px);
   z-index: var(--lc-sys-z-sticky);
   align-self: flex-start;
   block-size: calc(100dvh - var(--lc-shell-header-height, 0px) - var(--lc-shell-gap-block));
   margin-inline-start: calc(-1 * (var(--_aside-width) + var(--_gap)));
-  border-inline-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
-  --lc-surface-background: var(--lc-sys-material-layer-fill-solid, var(--lc-shell-aside-overlay-background, var(--lc-sys-color-surface-raised)));
+  /* Largeur, relief et ombre partagés avec le tiroir non modal (`--_float-*`, `styles/ui-angular.css`). */
+  border-inline-start: var(--_float-edge);
+  --lc-surface-background: var(--_float-background);
   /* Fond plein : la page est dessous, rien ne doit se lire à travers. */
-  background-color: var(--lc-shell-aside-overlay-background, var(--lc-sys-material-layer-fill-solid, var(--lc-sys-color-surface-raised)));
-  box-shadow: var(--lc-shell-aside-overlay-shadow, var(--lc-sys-shadow-3));
+  background-color: var(--_float-background);
+  box-shadow: var(--_float-shadow);
 }
 
 /* La translation hors du bord ne doit pas faire défiler la page en largeur. */

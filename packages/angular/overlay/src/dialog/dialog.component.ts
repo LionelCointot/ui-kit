@@ -57,6 +57,7 @@ import { LC_DIALOG_CONTEXT, LcDialogRef } from './dialog-ref';
     '[class.lc-dialog--side]': '!!side()',
     '[class.lc-dialog--start]': 'side() === "start"',
     '[class.lc-dialog--in-sheet]': '!!sheetTitle',
+    '[class.lc-dialog--floating]': 'floating',
   },
 })
 export class LcDialogComponent {
@@ -65,6 +66,8 @@ export class LcDialogComponent {
   private readonly dialogRef = inject(LcDialogRef, { optional: true });
   /** Présenté en `lc-sheet` (sous 768 px) : la feuille porte le titre et la croix, l'en-tête est masqué. */
   protected readonly sheetTitle = this.context?.sheetTitle;
+
+  protected readonly floating = !!this.context?.floating;
 
   readonly title = input.required<string>();
   /** Masque le bouton de fermeture de l'en-tête (ex. confirmation : le bouton Annuler suffit). */
@@ -81,7 +84,7 @@ export class LcDialogComponent {
   }
 
   protected close(): void {
-    this.dialogRef?.close();
+    void this.dialogRef?.dismiss();
   }
 
   protected onScroll(event: Event): void {

@@ -175,7 +175,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcTooltip]` | LcTooltipDirective | directive | lcTooltip (requis), lcTooltipPosition | – |
 | `button[lcButton][lcLongPress]` | LcLongPressDirective | directive | – | lcLongPress |
 | `lc-dialog` | LcDialogComponent | composant | title (requis), hideClose | – |
-| `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText, fullHeight | closed |
+| `lc-sheet` | LcSheetComponent | composant | open (model), title (requis), closeLabel, closeText, fullHeight, canClose | closed |
 | `lc-toggletip` | LcToggletipComponent | composant | – | – |
 | `lc-tooltip-panel` | LcTooltipPanelComponent | composant | – | – |
 

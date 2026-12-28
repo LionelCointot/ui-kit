@@ -1,6 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop } from '../dialog/drawer';
 import { lockPage, placeOverlayContainer } from '../modal-surface';
 import { LcSheetSample, SHEET_FLICK_WINDOW_MS, sheetShouldDismiss, sheetTranslation } from './sheet-gesture';
 
@@ -30,24 +31,27 @@ interface Drag {
  * `<dialog>`, then emits `closed` (never if it is reopened during the exit). The parent unmounts the projected content on `closed` only. Closing never
  * applies anything: the parent applies, then writes `open = false`. A click on the backdrop closes it (card and phone alike), unless the press started inside the sheet (text selection, drag). Opening puts the focus on the panel itself, not on a button (no focus ring after a touch); Tab then reaches the first control.
  *
+ * With `provideLcDialogDefaults({ placement: 'end', modal: false })`, from 768 px it is a non-modal side drawer instead of the card: no backdrop,
+ * the page stays usable, no click-outside closing, one drawer at a time.
+ *
  * Limit: a modal `<dialog>` lives in the top layer, so a CDK overlay opened from inside the sheet (calendar, list) can stay hidden below it.
  */
 @Component({
   selector: 'lc-sheet',
   imports: [LcButtonComponent, LcIconComponent],
   template: `
-    <dialog #dialog class="lc-sheet__dialog" data-lc-material="layer" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
+    <dialog #dialog class="lc-sheet__dialog" data-lc-material="layer" [class.lc-sheet__dialog--full-height]="fullHeight()" [attr.aria-labelledby]="titleId" tabindex="-1" (cancel)="onCancel($event)" (keydown.escape)="onDrawerEscape($event)" (close)="onNativeClose()" (pointerdown)="downTarget = $event.target" (click)="onDialogClick($event)">
       <div class="lc-sheet__drag" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerCancel()" (lostpointercapture)="onPointerCancel()">
         <div class="lc-sheet__grip"><span class="lc-sheet__handle" aria-hidden="true"></span></div>
         <header class="lc-sheet__header" [class.lc-sheet__header--text]="!!closeText()">
           @if (closeText(); as text) {
-            <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-sheet__close" (click)="open.set(false)">{{ text }}</button>
+            <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-sheet__close" (click)="dismiss()">{{ text }}</button>
           }
           <h2 class="lc-sheet__title" [id]="titleId">{{ title() }}</h2>
           @if (!closeText()) {
             <button lcButton type="button" fillMode="flat" themeColor="neutral" [iconOnly]="true" class="lc-sheet__close"
-              [attr.aria-label]="closeLabel() ?? labels.close" (click)="open.set(false)"><lc-icon name="x" /></button>
+              [attr.aria-label]="closeLabel() ?? labels.close" (click)="dismiss()"><lc-icon name="x" /></button>
           }
         </header>
       </div>
@@ -66,6 +70,10 @@ export class LcSheetComponent {
   private readonly overlayContainer = inject(OverlayContainer);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+  private readonly defaults = inject(LC_DIALOG_DEFAULTS, { optional: true });
+  private readonly slot = inject(LcDrawerSlot);
+  /** Ouverte en tiroir non modal (ordinateur, réglage `provideLcDialogDefaults`), et à qui rendre le focus. */
+  private drawer: { trigger: HTMLElement | null } | undefined;
   private destroyed = false;
   private shownDialog?: HTMLDialogElement;
   /** Cible du dernier `pointerdown` dans le dialogue : un clic ne ferme que s'il a commencé sur le fond aussi. */
@@ -82,6 +90,11 @@ export class LcSheetComponent {
   readonly closeText = input<string>();
   /** Phone sheet always as tall as `--lc-sheet-max-height`; the centred card of wide screens keeps its content height. */
   readonly fullHeight = input(false, { transform: booleanAttribute });
+  /**
+   * Guard of an unsent entry, asked by the side drawer (desktop with `provideLcDialogDefaults`) before the close button, Escape and the
+   * replacement by another drawer. Ignored by the phone sheet and the centred card.
+   */
+  readonly canClose = input<() => boolean | Promise<boolean>>();
   /** Emitted once, at the end of the exit, after the `<dialog>` is closed. */
   readonly closed = output<void>();
 
@@ -98,6 +111,7 @@ export class LcSheetComponent {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => {
       this.destroyed = true;
+      if (this.drawer) this.slot.release(this.dialog().nativeElement);
       this.setShown(false);
     });
     afterNextRender(() => {
@@ -116,23 +130,69 @@ export class LcSheetComponent {
   }
 
   private show(): void {
-    this.token++;
+    const token = ++this.token;
     // Une fois le contenu projeté rendu : le focus va au panneau (`tabindex="-1"`), jamais à un bouton, que WebKit entoure d'un anneau même au toucher.
     afterNextRender(() => {
       if (!this.open()) return;
       const dialog = this.dialog().nativeElement;
       const reopening = dialog.open; // réouverture pendant la sortie : repart de la position courante, le voile revient par sa transition
-      const from = reopening ? this.current(dialog) : undefined;
-      this.endDrag(dialog);
-      dialog.removeAttribute('data-closing');
-      if (!reopening) {
-        dialog.showModal?.();
-        dialog.focus(); // `showModal()` choisirait le premier bouton
-      }
-      this.setShown(true);
-      this.play(dialog, [from ?? this.hidden(dialog), this.rest()], 'enter');
-      if (!reopening) this.fadeInBackdrop(dialog);
+      const drawer = reopening
+        ? !!this.drawer
+        : isCard() && this.defaults?.modal === false && (this.defaults.placement === 'end' || this.defaults.placement === 'start');
+      if (!drawer || reopening) return this.present(dialog, reopening);
+      const trigger = this.slot.trigger();
+      this.slot.request(
+        () => {
+          if (token !== this.token || this.destroyed) return;
+          this.drawer = { trigger };
+          dialog.setAttribute('data-lc-drawer', this.defaults!.placement!);
+          dialog.style.setProperty('--lc-drawer-top', lcDrawerTop());
+          this.present(dialog, false);
+        },
+        () => {
+          this.open.set(false);
+          this.closed.emit();
+        },
+      );
     }, { injector: this.injector });
+  }
+
+  private present(dialog: HTMLDialogElement, reopening: boolean): void {
+    const from = reopening ? this.current(dialog) : undefined;
+    this.endDrag(dialog);
+    dialog.removeAttribute('data-closing');
+    if (!reopening) {
+      if (this.drawer) dialog.show();
+      else {
+        dialog.removeAttribute('data-lc-drawer');
+        dialog.showModal?.();
+      }
+      dialog.focus(); // `showModal()` choisirait le premier bouton
+    }
+    if (this.drawer) this.slot.take({ dismiss: () => this.dismiss(), element: dialog, trigger: this.drawer.trigger });
+    this.setShown(true);
+    this.play(dialog, [from ?? this.hidden(dialog), this.rest()], 'enter');
+    if (!reopening && !this.drawer) this.fadeInBackdrop(dialog);
+  }
+
+  /** Fermeture demandée par l'utilisateur ; en tiroir, passe par `canClose`. */
+  protected dismiss(): boolean | Promise<boolean> {
+    const guard = this.drawer ? this.canClose() : undefined;
+    if (!guard) {
+      this.open.set(false);
+      return true;
+    }
+    return Promise.resolve(guard()).then((ok) => {
+      if (ok) this.open.set(false);
+      return ok;
+    });
+  }
+
+  /** Un `<dialog>` non modal n'a pas d'événement `cancel`. */
+  protected onDrawerEscape(event: Event): void {
+    if (!this.drawer || event.defaultPrevented) return;
+    event.preventDefault();
+    void this.dismiss();
   }
 
   private async hide(): Promise<void> {
@@ -150,6 +210,7 @@ export class LcSheetComponent {
   private setShown(shown: boolean): void {
     if (this.shown === shown) return;
     this.shown = shown;
+    if (this.drawer) return; // ni page bloquée ni conteneur des surcouches déplacé : la page reste utilisable
     lockPage(shown);
     if (shown) this.shownDialog = this.dialog().nativeElement;
     if (this.shownDialog) placeOverlayContainer(this.overlayContainer.getContainerElement(), this.shownDialog, shown);
@@ -158,7 +219,14 @@ export class LcSheetComponent {
   private finish(dialog: HTMLDialogElement): void {
     this.setShown(false);
     dialog.removeAttribute('data-closing');
+    const drawer = this.drawer;
+    const focused = !!drawer && (document.activeElement === document.body || dialog.contains(document.activeElement));
     dialog.close?.();
+    if (drawer) {
+      this.slot.release(dialog);
+      this.drawer = undefined;
+      if (focused) drawer.trigger?.focus();
+    }
     this.slide?.cancel();
     this.closed.emit();
   }
@@ -173,6 +241,8 @@ export class LcSheetComponent {
   protected onNativeClose(): void {
     if (!this.shown) return;
     this.setShown(false);
+    if (this.drawer) this.slot.release(this.dialog().nativeElement);
+    this.drawer = undefined;
     this.token++;
     this.open.set(false);
     this.closed.emit();
@@ -262,6 +332,10 @@ export class LcSheetComponent {
   private play(dialog: HTMLDialogElement, keyframes: Keyframe[], kind: 'enter' | 'exit' | 'spring', fill?: FillMode): Animation {
     this.slide?.cancel();
     const card = isCard();
+    if (this.drawer) {
+      const side = kind === 'enter' ? 'enter' : 'exit';
+      return (this.slide = lcAnimate(dialog, keyframes, { duration: `--lc-drawer-${side}-duration`, easing: `--lc-drawer-${side}-easing`, fill }));
+    }
     const duration: LcMotionToken = card ? `--lc-slide-${kind === 'spring' ? 'exit' : kind}-duration` : `--lc-sheet-${kind}-duration`;
     const easing: LcMotionToken = card ? '--lc-overlay-easing' : `--lc-sheet-${kind}-easing`;
     return (this.slide = lcAnimate(dialog, keyframes, { duration, easing, fill }));
@@ -279,17 +353,18 @@ export class LcSheetComponent {
 
   /** Hors écran : la feuille de toute sa hauteur sous le bas (en px : la position se lit en px), la carte translatée et transparente. */
   private hidden(dialog: HTMLDialogElement): Keyframe {
+    if (this.drawer) return { translate: (dialog.getAttribute('data-lc-drawer') === 'end') === (getComputedStyle(dialog).direction !== 'rtl') ? '100% 0' : '-100% 0' };
     return isCard() ? { translate: `0 ${OFFSCREEN_CARD}`, opacity: 0 } : { translate: `0 ${dialog.offsetHeight}px` };
   }
 
   private rest(): Keyframe {
-    return isCard() ? { translate: '0 0', opacity: 1 } : { translate: '0 0' };
+    return isCard() && !this.drawer ? { translate: '0 0', opacity: 1 } : { translate: '0 0' };
   }
 
   /** Position affichée à cet instant (animation en cours ou écriture en ligne comprises). */
   private current(dialog: HTMLDialogElement): Keyframe {
     const style = getComputedStyle(dialog);
-    return isCard() ? { translate: style.translate, opacity: style.opacity } : { translate: style.translate };
+    return isCard() && !this.drawer ? { translate: style.translate, opacity: style.opacity } : { translate: style.translate };
   }
 
   private currentY(dialog: HTMLDialogElement): number {

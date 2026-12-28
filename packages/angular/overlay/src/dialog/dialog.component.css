@@ -123,6 +123,20 @@
   border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
 }
 
+/* Tiroir non modal : le relief du volet `overlay` (`--_float-*`, `styles/ui-angular.css`), posé sur le panneau. */
+:host(.lc-dialog--side.lc-dialog--floating) {
+  border: 0;
+  border-inline-start: var(--_float-edge);
+  border-radius: var(--_float-radius);
+  background: var(--_float-background);
+  --lc-surface-background: var(--_float-background);
+  box-shadow: var(--_float-shadow);
+}
+
+:host(.lc-dialog--side.lc-dialog--floating.lc-dialog--start) {
+  border-inline: 0 var(--_float-edge);
+}
+
 @media (max-width: 767.98px) {
   :host(.lc-dialog--side),
   :host(.lc-dialog--side.lc-dialog--start) {

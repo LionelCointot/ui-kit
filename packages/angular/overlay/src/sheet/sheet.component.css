@@ -165,6 +165,31 @@ html[data-lc-sheet-lock] {
   }
 }
 
+/* Tiroir non modal (`provideLcDialogDefaults`) : hors de la couche supérieure, sous les surcouches CDK ; relief du volet `overlay` (`--_float-*`). */
+@media (min-width: 768px) {
+  .lc-sheet__dialog[data-lc-drawer] {
+    position: fixed;
+    z-index: calc(var(--lc-sys-z-overlay) - 1);
+    inset-block: var(--lc-drawer-top, 0px) var(--lc-shell-gap, 0px);
+    inset-inline: auto var(--lc-shell-gap, 0px);
+    inline-size: min(var(--_float-width), 100%);
+    block-size: auto;
+    max-block-size: none;
+    margin: 0;
+    border: 0;
+    border-inline-start: var(--_float-edge);
+    border-radius: var(--_float-radius);
+    background: var(--_float-background);
+    --lc-surface-background: var(--_float-background);
+    box-shadow: var(--_float-shadow);
+  }
+
+  .lc-sheet__dialog[data-lc-drawer='start'] {
+    inset-inline: var(--lc-shell-gap, 0px) auto;
+    border-inline: 0 var(--_float-edge);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lc-sheet__dialog::backdrop,
   .lc-sheet__dialog[data-closing]::backdrop {

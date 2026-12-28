@@ -13,6 +13,8 @@ export interface LcDialogContext {
   readonly titleId: string;
   readonly placement: LcDialogPlacement;
   readonly dismissible: boolean;
+  /** Tiroir non modal : même relief que le volet `overlay` de `lcPageAside`. */
+  readonly floating?: boolean;
   /** Présent quand le dialogue est présenté en `lc-sheet` (sous 768 px) : la feuille porte le titre, `lc-dialog` y écrit le sien et masque son en-tête. */
   readonly sheetTitle?: WritableSignal<string>;
 }
@@ -30,6 +32,13 @@ export class LcDialogRef<R = unknown> {
   readonly closed: Promise<R | undefined>;
   private closing = false;
   private done = false;
+  private asking: Promise<boolean> | undefined;
+
+  /**
+   * Garde d'une saisie, posée par le composant ouvert (`inject(LcDialogRef).canClose = …`) : demandée avant la croix, Échap, le fond et le remplacement
+   * par un autre tiroir ; `close()` appelé par le code ne la demande pas.
+   */
+  canClose?: () => boolean | Promise<boolean>;
 
   /** `leave` joue la sortie animée et se résout quand elle est finie (voir `overlay-motion.ts`, `sheet-presenter.ts`). */
   constructor(private readonly handle: LcDialogHandle<R>, private readonly leave: () => Promise<void>) {
@@ -52,16 +61,29 @@ export class LcDialogRef<R = unknown> {
       if (!this.done) this.handle.close(result);
     });
   }
+
+  /** Fermeture demandée par l'utilisateur : passe par `canClose`. `true` tout de suite sans garde. */
+  dismiss(): boolean | Promise<boolean> {
+    if (this.closing || !this.canClose) {
+      this.close();
+      return true;
+    }
+    return (this.asking ??= Promise.resolve(this.canClose()).then((ok) => {
+      this.asking = undefined;
+      if (ok) this.close();
+      return ok;
+    }));
+  }
 }
 
 /** Échap et clic sur le fond passent par la sortie animée (le CDK ferait une fermeture sèche) ; `disableClose: true` côté CDK. @internal */
-export function lcCloseOnDismiss<R>(cdkRef: Pick<DialogRef<R>, 'backdropClick' | 'keydownEvents'>, ref: Pick<LcDialogRef<R>, 'close'>, on: { escape: boolean; backdrop: boolean }): void {
-  if (on.backdrop) cdkRef.backdropClick.subscribe(() => ref.close());
+export function lcCloseOnDismiss<R>(cdkRef: Pick<DialogRef<R>, 'backdropClick' | 'keydownEvents'>, ref: Pick<LcDialogRef<R>, 'dismiss'>, on: { escape: boolean; backdrop: boolean }): void {
+  if (on.backdrop) cdkRef.backdropClick.subscribe(() => void ref.dismiss());
   if (on.escape) {
     cdkRef.keydownEvents.subscribe((event) => {
       if (event.key === 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
-        ref.close();
+        void ref.dismiss();
       }
     });
   }

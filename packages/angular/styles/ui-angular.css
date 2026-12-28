@@ -624,6 +624,19 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   outline: none;
 }
 
+/* Surfaces qui flottent par-dessus la page sans voile (volet `overlay` de lcPageAside, tiroir non modal, `lc-sheet` en tiroir) : mêmes largeur, fond, relief et ombre. */
+:where(.lc-shell__aside--overlay, .lc-drawer-panel--floating, .lc-sheet__dialog[data-lc-drawer]) {
+  --_float-width: var(--lc-shell-aside-overlay-width, var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5)));
+  --_float-background: var(--lc-shell-aside-overlay-background, var(--lc-sys-material-layer-fill-solid, var(--lc-sys-color-surface-raised)));
+  --_float-shadow: var(--lc-shell-aside-overlay-shadow, var(--lc-sys-shadow-3));
+  --_float-edge: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  --_float-radius: min(var(--lc-shell-plate-radius, calc(var(--lc-sys-radius-md) + var(--lc-sys-space-tight))), calc(var(--lc-shell-gap, 0px) * 9999));
+}
+
+.lc-drawer-panel.lc-drawer-panel--floating {
+  inline-size: var(--_float-width);
+}
+
 /*
  * Cadre flottant de lc-app-shell (`shell.gap`) : une ancre, un lien d'évitement ou un élément qui prend le focus ne s'arrête jamais sous une plaque. Hauteur minimale de l'en-tête,
  * comme dans `app-shell.component.css` (un en-tête sur plusieurs lignes est plus haut). Sans écart, la marge est nulle : le défilement ne change pas.

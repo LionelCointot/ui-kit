@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewEncapsulation, inject, input } from '@angular/core';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
 import { LcButtonComponent, LcIconComponent, LcRevealDirective } from '@lionelcointot/ui-angular';
-import { LcDialogComponent, LcDialogInitialFocusDirective, LC_DIALOG_DATA, LcDialogRef, LcDialogService, type LcDialogConfig } from '@lionelcointot/ui-angular/overlay';
+import { LcDialogComponent, LcDialogInitialFocusDirective, LC_DIALOG_DATA, LcDialogRef, LcDialogService, LcSheetComponent, provideLcDialogDefaults, type LcDialogConfig } from '@lionelcointot/ui-angular/overlay';
 // Contexte interne : la prévisualisation statique le fournit à la main, sans ouvrir de superposition.
 import { LC_DIALOG_CONTEXT } from '../dialog/dialog-ref';
 
@@ -53,6 +53,39 @@ class PanelDemoComponent {
   protected open(): void {
     void this.dialogs.open<PanelDemoContentComponent, PanelData, string>(PanelDemoContentComponent, this.config())
       .closed.then((value) => (this.result = value));
+  }
+}
+
+/** Application réglée en tiroirs (`provideLcDialogDefaults`) : aucun appel ne précise de placement ; la suppression reste une fenêtre au centre. */
+@Component({
+  selector: 'lc-dialog-drawer-demo',
+  imports: [LcButtonComponent, LcSheetComponent],
+  template: `
+    <div style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-tight)">
+      <button lcButton type="button" id="drawer-open" (click)="open('Fiche du projet')">Ouvrir la fiche</button>
+      <button lcButton type="button" id="drawer-next" fillMode="outline" (click)="open('Fiche de la tâche')">Ouvrir la tâche</button>
+      <button lcButton type="button" id="drawer-sheet" fillMode="outline" (click)="filters = true">Filtres</button>
+      <button lcButton type="button" id="drawer-delete" themeColor="error" (click)="remove()">Supprimer le projet</button>
+    </div>
+    <label for="page-note" style="display:block;margin-block-start:var(--lc-sys-space-4)">Note sur la page</label>
+    <input id="page-note" />
+    @for (line of paragraphs; track line) {
+      <p>{{ line }}</p>
+    }
+    <lc-sheet [(open)]="filters" title="Filtres"><p style="padding-inline:var(--lc-sys-space-4)">Filtrer la liste des tâches.</p></lc-sheet>
+  `,
+})
+class DrawerDemoComponent {
+  private readonly dialogs = inject(LcDialogService);
+  protected readonly paragraphs = PARAGRAPHS;
+  protected filters = false;
+
+  protected open(title: string): void {
+    this.dialogs.open(PanelDemoContentComponent, { data: { title } });
+  }
+
+  protected remove(): void {
+    void this.dialogs.confirm({ title: 'Supprimer le projet', message: 'Le projet et ses tâches sont perdus.', cancelLabel: 'Garder', confirmLabel: 'Supprimer', destructive: true });
   }
 }
 
@@ -130,6 +163,16 @@ export const NotDismissible: Story = {
     props: { config: { placement: 'end', size: 'large', dismissible: false, data: { title: 'Action obligatoire' } } satisfies LcDialogConfig<PanelData> },
     template: `<lc-dialog-panel-demo [config]="config" />`,
   }),
+};
+
+/**
+ * With `provideLcDialogDefaults({ placement: 'end', modal: false })`: every dialog and `lc-sheet` is a non-modal side drawer (from 768 px):
+ * no backdrop, the page stays usable, one drawer at a time. `confirm()` keeps the centred dialog and its backdrop.
+ */
+export const NonModalDrawer: Story = {
+  parameters: fixedExample,
+  decorators: [applicationConfig({ providers: [provideLcDialogDefaults({ placement: 'end', modal: false })] }), moduleMetadata({ imports: [DrawerDemoComponent] })],
+  render: () => ({ template: `<lc-dialog-drawer-demo />` }),
 };
 
 const ANIMATION_CODE = `import { Component, inject } from '@angular/core';
