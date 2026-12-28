@@ -9,7 +9,7 @@
 - Liste avec recherche et cases, qui reste ouverte pendant qu'on coche ; les choix passent en tête à l'ouverture seulement.
 - Échap et toucher à côté ferment en gardant les choix (rien à valider). Clavier : motif ARIA APG « listbox » à choix multiple (Espace, Entrée, Début, Fin, Ctrl+A).
 - Au toucher, la liste prend le focus, pas la recherche : le clavier ne s'ouvre que si on la touche. Zones de 44 px.
-- Pas de « Tout cocher » à l'écran (Ctrl+A seulement).
+- « Tout sélectionner » : première ligne facultative (`selectAllLabel`), à trois états, sur les résultats de la recherche en cours ; atteinte par Tab.
 
 
 **Code en cases** : largeur naturelle par défaut ; `fullWidth` partage la largeur du champ à parts égales (formulaire étroit où le code est le seul champ).
