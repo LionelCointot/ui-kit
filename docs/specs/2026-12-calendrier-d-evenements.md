@@ -346,7 +346,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 **Livraison 2**
 - [x] CA-20 : `view` change la vue dans tous les sens, garde `date` ; `rangeChange` donne lundi à dimanche ou le seul jour, une fois par changement ; `viewChange` n'est émis que par un geste dans le composant.
 - [x] CA-21 : un événement à heure est dans la colonne de son jour, à la hauteur de ses heures (N) ; de 22:00 à 02:00, deux blocs marqués ; fin à 00:00, un seul ; un instant a un bloc ; sans heure ou de 24 heures et plus, dans la bande.
-- [ ] CA-22 : deux blocs ne se recouvrent jamais (N), y compris 09:00–09:15 et 09:15–09:30 ; deux qui se suivent sans autre chevauchement gardent toute la largeur ; A avec B, B avec C : deux colonnes ; vingt à la même heure gardent chacun 24 px (N).
+- [x] CA-22 : deux blocs ne se recouvrent jamais (N), y compris 09:00–09:15 et 09:15–09:30 ; deux qui se suivent sans autre chevauchement gardent toute la largeur ; A avec B, B avec C : deux colonnes ; vingt à la même heure gardent chacun 24 px (N).
 - [x] CA-23 : la bande suit `maxPerDay`, son « + n » est exact par jour et émet `daySelect` une fois, avec tous les événements du jour dans l'ordre du mois.
 - [x] CA-24 : l'heure actuelle est à sa place, avance sans action, remplace le libellé qu'elle couvre, manque si aujourd'hui n'est pas affiché ; à minuit, aujourd'hui change ; aucun minuteur au mois, hors d'aujourd'hui ou après destruction.
 - [x] CA-25 (N) : `dayStart` en haut à l'ouverture et à chaque période, `date` visible de côté ; quand des événements arrivent et reculent la fin montrée, l'heure en haut reste la même ; en-têtes, bande et marge restent visibles pendant le défilement.

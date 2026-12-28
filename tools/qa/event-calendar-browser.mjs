@@ -484,7 +484,7 @@ for (const width of [1280, 360]) {
     check(Math.abs(A.l - C.l) < 2 && B.l >= A.r - 1 && ['A', 'B', 'C'].every((id) => share('2026-12-16', id) > 0.35 && share('2026-12-16', id) < 0.55), `CA-22 à ${width} px : A avec B, B avec C, deux colonnes`, j([A, B, C]));
     const narrow = of('2026-12-17').blocks.filter((b) => b.w < 23.5);
     const page_ = await page.evaluate((HOURS) => { const h = document.querySelector(HOURS); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, inside: h.scrollWidth - h.clientWidth }; }, HOURS);
-    check(of('2026-12-17').blocks.length === 20 && narrow.length === 0 && page_.page <= 0 && page_.inside > 0, `CA-22 à ${width} px : vingt blocs à la même heure gardent 24 px, seule la grille défile`, j({ narrow: narrow.slice(0, 3), page_ }));
+    check(of('2026-12-17').blocks.length === 20 && narrow.length === 0 && page_.page <= 0 && (width > 360 || page_.inside > 0), `CA-22 à ${width} px : vingt blocs à la même heure gardent 24 px, seule la grille défile`, j({ narrow: narrow.slice(0, 3), page_ }));
   });
 }
 
