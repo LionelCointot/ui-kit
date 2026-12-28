@@ -421,7 +421,8 @@ await step('CA-15 passage en étroit, focus ailleurs', { story: 'playground' }, 
 }
 
 // ---------------------------------------------------------------- Livraison 2 : semaine et jour (section 5.5)
-const HOURS = '.lc-event-calendar__hours';
+// La page à l'écran : sur un calendrier étroit, la vue jour en a deux autres, inertes.
+const HOURS = '.lc-event-calendar__hours:not([data-period="aside"] *)';
 const HEAD = 'button.lc-event-calendar__head';
 const col = (date) => `.lc-event-calendar__column[data-date="${date}"]`;
 const blockAt = (date, id) => `${col(date)} [data-event-id="${id}"]`;
@@ -1163,12 +1164,12 @@ const flowState = (page) => page.locator(MONTHS).evaluate((s) => {
   };
 });
 /** Un doigt glisse de (dx, dy) au milieu de l'élément, puis le défilement s'arrête. */
-const swipe = async (page, dx, dy, selector = MONTHS) => {
+const swipe = async (page, dx, dy, selector = MONTHS, pace = 16) => {
   const cdp = await page.context().newCDPSession(page);
   const b = await box(page, selector);
   const at = (i) => [{ x: b.l + b.w / 2 - dx / 2 + (dx * i) / 8, y: b.t + b.h / 2 - dy / 2 + (dy * i) / 8, id: 1 }];
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
-  for (let i = 1; i <= 8; i += 1) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) }); await page.waitForTimeout(16); }
+  for (let i = 1; i <= 8; i += 1) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) }); await page.waitForTimeout(pace); }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(900);
 };
@@ -1331,6 +1332,72 @@ await flow('CA-45 couleurs forcées et fenêtre basse', { width: 320, forced: tr
   const animations = await page.evaluate(() => document.getAnimations().length);
   check(animations === 0, 'CA-45 mouvement réduit : aucune animation', String(animations));
 });
+
+// L3 : le jour d'un calendrier étroit, au toucher émulé.
+const SHOWN = '[data-period="day:flow"]';
+const STRIP = `${SHOWN} .lc-event-calendar__strip`;
+const GRID = `${SHOWN} .lc-event-calendar__hours`;
+const narrowDay = (label, options, run) => step(label, { story: 'day', width: 360, touch: true, now: '2026-12-14T06:00:00', ready: STRIP, ...options }, run);
+const dayState = (page) => page.evaluate(([STRIP, GRID]) => ({
+  chosen: document.querySelector(`${STRIP} [tabindex="0"]`)?.dataset.date,
+  column: document.querySelector(`${GRID} .lc-event-calendar__column`)?.dataset.date,
+  top: Math.round(document.querySelector(GRID).scrollTop),
+  overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  height: Math.min(...[...document.querySelectorAll(`${STRIP} button`)].map((b) => b.getBoundingClientRect().height)),
+}), [STRIP, GRID]);
+
+await narrowDay('CA-42 glisser la grille et la bande', {}, async (page) => {
+  await page.locator(GRID).evaluate((e) => { e.scrollTop += 100; });
+  await page.waitForTimeout(200);
+  const start = await dayState(page);
+  await page.evaluate((selector) => { document.querySelector(selector).kept = true; }, '.lc-event-calendar__page[data-date="2026-12-15"]');
+  await swipe(page, -260, 0, GRID);
+  let s = await dayState(page);
+  check(start.chosen === '2026-12-14' && s.chosen === '2026-12-15' && s.column === '2026-12-15', 'CA-42 glisser la grille passe au jour suivant, une fois', j([start, s]));
+  check(Math.abs(s.top - start.top) <= 1, 'CA-42 l\'heure en haut est gardée', j([start.top, s.top]));
+  check(await page.evaluate((selector) => document.querySelector(selector)?.kept === true, '.lc-event-calendar__page[data-date="2026-12-15"]'), 'CA-42 la page atteinte n\'est pas recréée');
+  await swipe(page, 260, 0, GRID);
+  s = await dayState(page);
+  check(s.chosen === '2026-12-14' && Math.abs(s.top - start.top) <= 1, 'CA-42 dans l\'autre sens, le jour précédent', j(s));
+  await swipe(page, -250, 0, STRIP);
+  s = await dayState(page);
+  check(s.chosen === '2026-12-21' && s.column === '2026-12-21', 'CA-42 glisser la bande passe à la semaine suivante, même jour', j(s));
+  // Lent, donc sans élan : un coup sec, lui, tourne la page.
+  await swipe(page, -60, 0, GRID, 120);
+  check((await dayState(page)).chosen === '2026-12-21', 'CA-42 un geste trop court revient', j(await dayState(page)));
+  await page.setViewportSize({ width: 600, height: 360 });
+  await page.waitForTimeout(500);
+  check((await dayState(page)).chosen === '2026-12-21', 'CA-42 une rotation ne change pas `date`', j(await dayState(page)));
+});
+
+await narrowDay('CA-43 bande, boutons, focus', {}, async (page) => {
+  let s = await dayState(page);
+  check(s.height >= 44 && s.overflow <= 0, 'CA-43 cibles de 44 px de haut, aucun débordement', j(s));
+  await page.getByRole('button', { name: 'Jour suivant' }).click();
+  await page.waitForTimeout(300);
+  s = await dayState(page);
+  check(s.chosen === '2026-12-15' && s.column === '2026-12-15', 'CA-43 « Jour suivant » y mène', j(s));
+  await page.locator(`${STRIP} [data-date="2026-12-18"]`).tap();
+  await page.waitForTimeout(300);
+  check((await dayState(page)).column === '2026-12-18', 'CA-43 toucher un jour de la bande', j(await dayState(page)));
+  await page.locator(GRID).focus();
+  await swipe(page, -260, 0, GRID);
+  const focus = await page.evaluate((grid) => document.activeElement === document.querySelector(grid), GRID);
+  check(focus, 'CA-44 le focus qui était dans la page passe au défileur de la nouvelle', String(focus));
+});
+
+await narrowDay('CA-45 jour à 320 px', { width: 320 }, async (page) => {
+  const s = await dayState(page);
+  check(s.overflow <= 0 && s.height >= 44, 'CA-45 jour à 320 px : aucun débordement', j(s));
+});
+
+for (const theme of THEMES) {
+  await narrowDay(`CA-45 axe ${theme.name} jour étroit`, { theme }, async (page) => {
+    await page.addScriptTag({ content: axeSource });
+    const found = (await axeRun(page, {})).filter((v) => !['region', 'landmark-one-main', 'page-has-heading-one'].includes(v.id));
+    check(found.length === 0, `CA-45 axe ${theme.name} jour étroit : aucune violation`, j(found));
+  });
+}
 
 await browser.close();
 server.close();

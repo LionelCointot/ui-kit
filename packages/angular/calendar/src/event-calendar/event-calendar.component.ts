@@ -40,6 +40,8 @@ import { LcCalendarHoursComponent } from './hours-view.component';
 import { monthWeeks, readEvents } from './month-layout';
 import { LcCalendarMonthComponent } from './month-view.component';
 import { LcCalendarMonthsComponent } from './months-view.component';
+import { LcCalendarPagerComponent } from './pager.component';
+import { LcCalendarWeekStripComponent } from './week-strip.component';
 import { PINCH_SPREAD, Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
 import {
   LcCalendarCreateRequest,
@@ -65,7 +67,7 @@ const STILL = 4;
 interface Held {
   readonly element: HTMLElement;
   readonly date: string;
-  readonly kind: 'scroller' | 'up' | 'day' | 'head' | 'more' | 'event';
+  readonly kind: 'scroller' | 'up' | 'day' | 'head' | 'strip' | 'more' | 'event';
   readonly id: string | undefined;
 }
 
@@ -74,6 +76,7 @@ const KINDS: readonly (readonly [string, Held['kind']])[] = [
   ['.lc-event-calendar__up', 'up'],
   ['.lc-event-calendar__day', 'day'],
   ['.lc-event-calendar__head', 'head'],
+  ['.lc-event-calendar__strip-day', 'strip'],
   ['.lc-event-calendar__more', 'more'],
   ['.lc-event-calendar__event', 'event'],
 ];
@@ -108,7 +111,15 @@ function weekOf(date: string): (string | null)[] {
  */
 @Component({
   selector: 'lc-event-calendar',
-  imports: [LcCalendarHoursComponent, LcCalendarMonthComponent, LcCalendarMonthsComponent, LcButtonComponent, LcIconComponent],
+  imports: [
+    LcCalendarHoursComponent,
+    LcCalendarMonthComponent,
+    LcCalendarMonthsComponent,
+    LcCalendarPagerComponent,
+    LcCalendarWeekStripComponent,
+    LcButtonComponent,
+    LcIconComponent,
+  ],
   template: `
     <span class="lc-visually-hidden" aria-live="polite">{{ announced() }}</span>
     <span #rem class="lc-event-calendar__rem" aria-hidden="true"></span>
@@ -148,6 +159,19 @@ function weekOf(date: string): (string | null)[] {
       <lc-calendar-month [ariaLabel]="ariaLabel()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="loading() || stale()"
         [today]="today()" [date]="current()" [maxRows]="maxRows()" [currentId]="currentId()" [custom]="custom()?.template" [motion]="motion"
         (dayActivate)="activate($event)" (eventPick)="eventSelect.emit($event)" (dateRequest)="reach($event)" (resized)="restoreFocus()" />
+    } @else if (paged()) {
+      <div class="lc-event-calendar__periods">
+        <lc-calendar-week-strip [date]="current()" [today]="today()" (pick)="choose($event)" (dateRequest)="reach($event)" />
+        <lc-calendar-pager [pages]="nearDays()" [current]="current()" period="day:flow" (turned)="turnDay($event)" (touchstart)="align()">
+          <ng-template let-day>
+            <lc-calendar-hours view="day" [dates]="[day]" [around]="nearDays()" [held]="heldHour()"[week]="week()" [items]="drafted()" [draft]="creation()"
+              [loading]="state() === 'loading'" [busy]="state() === 'loading' || loading() || stale()" [today]="today()" [date]="current()" [now]="now()"
+              [dayStart]="dayStart()" [dayEnd]="dayEnd()" [maxRows]="maxRows()" [currentId]="currentId()" [custom]="custom()?.template"
+              [label]="ariaLabel() + ', ' + dayName(day)" (dayActivate)="activate($event)" (eventPick)="eventSelect.emit($event)"
+              (dateRequest)="reach($event)" (resized)="restoreFocus()" />
+          </ng-template>
+        </lc-calendar-pager>
+      </div>
     } @else {
       <div class="lc-event-calendar__periods">
         @for (shown of [period()]; track shown) {
@@ -230,6 +254,12 @@ export class LcEventCalendarComponent<T = unknown> {
 
   protected readonly narrow = signal(false);
   protected readonly flowing = computed(() => this.view() === 'month' && this.continuous() && this.narrow());
+  /** Le jour d'un calendrier étroit : la bande des sept jours, et des pages qu'on glisse. */
+  protected readonly paged = computed(() => this.view() === 'day' && this.narrow());
+  /** La veille, le jour et le lendemain. */
+  protected readonly nearDays = computed(() => [-1, 0, 1].map((days) => lcAddDays(this.current(), days)).filter((day) => lcIsValidIsoDate(day)));
+  /** Heure en haut, commune aux pages ; reprise à `dayStart` quand on revient à la vue jour. */
+  protected readonly heldHour = computed(() => (this.paged(), { hour: null as number | null }));
   /** Mois lu, et celui de l'arrêt, quand les mois se suivent. */
   protected readonly readMonth = linkedSignal(() => (this.flowing(), null as string | null));
   protected readonly stoppedMonth = linkedSignal(() => this.current().slice(0, 7));
@@ -252,6 +282,7 @@ export class LcEventCalendarComponent<T = unknown> {
   protected readonly period = computed(() => {
     const view = this.view();
     if (this.flowing()) return 'month:flow';
+    if (this.paged()) return 'day:flow';
     return `${view}:${view === 'month' ? this.current().slice(0, 7) : view === 'week' ? this.firstDay() : this.current()}`;
   });
 
@@ -263,9 +294,13 @@ export class LcEventCalendarComponent<T = unknown> {
     if (this.flowing()) return this.monthOfTitle(this.readMonth() ?? this.current().slice(0, 7));
     if (this.view() === 'month') return this.monthName();
     if (this.view() === 'week') return this.weekName();
-    const day = this.fullDate.format(new Date(this.current()));
-    return day.charAt(0).toLocaleUpperCase(this.locale) + day.slice(1);
+    return this.dayName(this.current());
   });
+
+  protected dayName(date: string): string {
+    const day = this.fullDate.format(new Date(date));
+    return day.charAt(0).toLocaleUpperCase(this.locale) + day.slice(1);
+  }
   /** Une seule annonce ; quand les mois se suivent, à l'arrêt seulement. */
   protected readonly announced = computed(() => (this.flowing() ? this.monthOfTitle(this.stoppedMonth()) : this.title()));
   /** Niveaux permis de part et d'autre de la vue affichée. */
@@ -284,6 +319,8 @@ export class LcEventCalendarComponent<T = unknown> {
 
   /** Une chaîne : `rangeChange` ne part que quand les jours changent. */
   private readonly range = computed(() => {
+    // En pages, la veille et le lendemain arrivent sous le doigt : leurs événements sont à charger aussi.
+    if (this.paged()) return `${this.nearDays()[0]}/${this.nearDays().at(-1)}`;
     if (this.view() === 'day') return `${this.current()}/${this.current()}`;
     if (this.view() === 'week') return `${this.firstDay()}/${this.lastDay()}`;
     const flow = this.flowing() ? this.flowRange() : null;
@@ -582,7 +619,18 @@ export class LcEventCalendarComponent<T = unknown> {
     return nearest(this.dayElements(), x, y)?.dataset['date'];
   }
 
-  private choose(date: string): void {
+  protected turnDay(direction: number): void {
+    this.choose(lcAddDays(this.current(), direction));
+  }
+
+  /** Avant de glisser : les pages voisines montrent la même heure en haut. */
+  protected align(): void {
+    const [...scrollers] = this.host.querySelectorAll<HTMLElement>('.lc-event-calendar__hours');
+    const shown = scrollers.find((scroller) => scroller.closest('[data-period="day:flow"]'));
+    if (shown) for (const scroller of scrollers) if (scroller !== shown) scroller.scrollTop = shown.scrollTop;
+  }
+
+  protected choose(date: string): void {
     if (date !== this.date()) this.date.set(date);
   }
 
@@ -620,7 +668,10 @@ export class LcEventCalendarComponent<T = unknown> {
 
   /** Où va le focus quand sa place n'est plus : le bouton du jour, son en-tête, ou le défileur. */
   private fallback(date: string): HTMLElement | null {
-    if (this.view() === 'day') return this.inPeriod('.lc-event-calendar__hours');
+    if (this.view() === 'day') {
+      const strip = this.held?.kind === 'strip' ? this.inPeriod(`.lc-event-calendar__strip-day[data-date="${date}"]`) : null;
+      return strip ?? this.inPeriod('.lc-event-calendar__hours');
+    }
     return this.inPeriod(this.view() === 'week' ? `.lc-event-calendar__head[data-date="${date}"]` : `[data-date="${date}"] .lc-event-calendar__day`);
   }
 
@@ -662,7 +713,7 @@ export class LcEventCalendarComponent<T = unknown> {
     const newView = before.view !== view;
     // Le bouton de niveau garde le focus tant qu'il est affiché : une seconde activation monte encore d'un niveau.
     if (held.kind === 'up' && active === held.element && !this.gone(held.element)) return;
-    const follow = newView || (before.date !== date && (held.kind === 'day' || held.kind === 'head' || (period !== undefined && period !== this.period())));
+    const follow = newView || (before.date !== date && (held.kind === 'day' || held.kind === 'head' || held.kind === 'strip' ||(period !== undefined && period !== this.period())));
     if (!follow && active === held.element && !this.gone(held.element)) return;
     let next: HTMLElement | null = null;
     if (!newView && held.kind === 'scroller') next = this.inPeriod('.lc-event-calendar__hours');

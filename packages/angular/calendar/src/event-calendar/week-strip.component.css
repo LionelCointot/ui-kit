@@ -1,0 +1,40 @@
+/* Sept jours sans écart, pour des cibles aussi larges que la place le permet (44 px de haut). */
+.lc-event-calendar__strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.lc-event-calendar__strip-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lc-sys-space-1);
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: var(--lc-sys-space-1) 0;
+  border: 0;
+  border-radius: var(--_radius);
+  background: transparent;
+  color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
+  font: inherit;
+  font-size: var(--lc-sys-font-size-xs);
+  cursor: pointer;
+}
+
+.lc-event-calendar__strip-day .lc-event-calendar__number {
+  color: var(--lc-event-calendar-text, var(--lc-sys-color-on-surface));
+}
+
+/* Aujourd'hui et le jour choisi gardent la couleur de leur rond (règles communes, plus précises). */
+.lc-event-calendar__strip-day:is(.lc-event-calendar__head--today, .lc-event-calendar__head--selected) .lc-event-calendar__number {
+  color: var(--lc-event-calendar-selected-text, var(--lc-sys-color-on-primary-container));
+}
+
+.lc-event-calendar__strip-day.lc-event-calendar__head--today .lc-event-calendar__number {
+  color: var(--lc-event-calendar-today-text, var(--lc-sys-color-on-primary));
+}
+
+.lc-event-calendar__strip-day:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
