@@ -368,6 +368,29 @@ const geometry = (page) => page.evaluate(() => {
 }
 
 {
+  // Volet `mode="overlay"` : `<main>` de même largeur ouvert ou fermé, le contenu dessous reste cliquable, il glisse à la fermeture avec son contenu.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  await page.goto(`${base}/aside-overlay`);
+  await page.waitForSelector('#overlay-toggle');
+  await quiet(page);
+  const width = () => page.evaluate(() => document.querySelector('main.lc-shell__main').getBoundingClientRect().width);
+  const closed = await width();
+  await page.click('#overlay-toggle');
+  await page.waitForSelector('aside.lc-shell__aside--overlay');
+  await quiet(page);
+  const m = await page.evaluate(() => { const b = document.querySelector('aside.lc-shell__aside--overlay').getBoundingClientRect(); return { left: b.left, right: b.right, bottom: b.bottom, width: b.width, scroll: document.documentElement.scrollWidth > innerWidth }; });
+  check(await width() === closed && m.width > 200 && Math.abs(m.right - 1280) <= 1 && m.bottom <= 801 && !m.scroll, 'volet overlay 1280 px : au bord droit, la largeur de <main> ne change pas, rien ne déborde', JSON.stringify({ closed, open: await width(), m }));
+  if (process.env.QA_SHOT_OVER) await page.screenshot({ path: process.env.QA_SHOT_OVER });
+  await page.click('#overlay-toggle'); // bouton dessous, hors du volet : il répond
+  const leaving = await page.waitForFunction(() => { const a = document.querySelector('aside.lc-shell__aside--leaving'); return a && { text: a.textContent.trim(), shown: a.getClientRects().length > 0, animations: a.getAnimations().map((x) => x.animationName) }; }, null, { timeout: 2000 }).then((h) => h.jsonValue(), () => null);
+  check(leaving?.text === 'Informations C' && leaving.shown && leaving.animations.includes('lc-aside-slide-out'), 'volet overlay : à la fermeture, le volet glisse dehors avec son contenu', JSON.stringify(leaving));
+  await page.waitForSelector('aside.lc-shell__aside', { state: 'detached', timeout: 4000 });
+  check(await width() === closed, 'volet overlay : fermé, le volet est retiré et <main> n\'a pas bougé');
+  await context.close();
+}
+
+{
   // CT-CA-10 : téléphone, page longue défilée, la barre reste collée en haut (sticky à travers le conteneur `display: contents`).
   const { context, page } = await open('/requests/short/header');
   await page.evaluate(() => { const tall = document.createElement('div'); tall.style.height = '3000px'; document.querySelector('.qa-page').append(tall); window.scrollTo(0, 800); });

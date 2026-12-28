@@ -298,14 +298,16 @@
   display: contents;
 }
 
-.lc-shell__aside-host[inert] {
+/* Le volet `overlay` reste affiché (mais inerte) le temps de glisser dehors. */
+.lc-shell__aside-host[inert]:not(:has(> .lc-shell__aside--overlay)) {
   display: none;
 }
 
 .lc-shell__aside {
+  --_aside-width: var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5));
   flex: none;
   box-sizing: border-box;
-  inline-size: var(--lc-shell-aside-width, calc(var(--lc-sys-space-16) * 5));
+  inline-size: var(--_aside-width);
   margin-inline-end: var(--_gap);
   margin-block-end: var(--lc-shell-gap-block);
   padding: var(--lc-sys-space-4);
@@ -316,6 +318,35 @@
   outline-offset: calc(-1 * var(--_plate-outline));
   background-color: var(--lc-shell-aside-background, var(--lc-sys-material-chrome-bar-fill, var(--lc-sys-color-surface)));
   box-shadow: var(--lc-shell-plate-shadow, none);
+}
+
+/*
+ * `overlay` : la marge de début négative annule sa place dans la ligne (`<main>` garde toute la largeur) ; collé sous l'en-tête, il reste à l'écran quand la page défile.
+ * Couche des barres : sous les menus, les fenêtres et les notifications.
+ */
+.lc-shell__aside.lc-shell__aside--overlay {
+  position: sticky;
+  inset-block-start: var(--lc-shell-header-height, 0px);
+  z-index: var(--lc-sys-z-sticky);
+  align-self: flex-start;
+  block-size: calc(100dvh - var(--lc-shell-header-height, 0px) - var(--lc-shell-gap-block));
+  margin-inline-start: calc(-1 * (var(--_aside-width) + var(--_gap)));
+  border-inline-start: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  --lc-surface-background: var(--lc-sys-material-layer-fill-solid, var(--lc-shell-aside-overlay-background, var(--lc-sys-color-surface-raised)));
+  /* Fond plein : la page est dessous, rien ne doit se lire à travers. */
+  background-color: var(--lc-shell-aside-overlay-background, var(--lc-sys-material-layer-fill-solid, var(--lc-sys-color-surface-raised)));
+  box-shadow: var(--lc-shell-aside-overlay-shadow, var(--lc-sys-shadow-3));
+}
+
+/* La translation hors du bord ne doit pas faire défiler la page en largeur. */
+.lc-shell__body:has(> .lc-shell__aside-host > .lc-shell__aside--overlay) {
+  overflow-x: clip;
+}
+
+@media (prefers-contrast: more) {
+  .lc-shell__aside.lc-shell__aside--overlay {
+    border-inline-start-color: var(--lc-sys-color-border-strong);
+  }
 }
 
 /* La bande sous l'en-tête compte dans la marge haute de `lc-page`, sauf quand la barre de page les sépare. */

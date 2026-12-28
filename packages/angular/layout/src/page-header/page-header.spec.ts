@@ -264,3 +264,33 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     expect(narrow.shown).toBeNull();
   });
 });
+
+@Component({
+  imports: [LcAppShellComponent, LcPageAsideDirective],
+  template: `<lc-app-shell navMode="none">@if (open()) { @if (overlay) { <ng-template lcPageAside="Détail" mode="overlay"><p>Contenu</p></ng-template> } @else { <ng-template lcPageAside="Détail"><p>Contenu</p></ng-template> } }</lc-app-shell>`,
+})
+class AsideHost {
+  readonly open = signal(true);
+  overlay = false;
+}
+
+describe('lcPageAside : `mode`', () => {
+  beforeEach(() => TestBed.configureTestingModule({
+    providers: [{ provide: BreakpointObserver, useValue: { observe: () => new BehaviorSubject({ matches: true, breakpoints: {} }) } }],
+  }));
+
+  for (const overlay of [false, true]) {
+    it(overlay ? 'avec `mode="overlay"`, la classe est posée, et le volet se ferme avec la page' : 'par défaut (`push`), rien ne change', async () => {
+      const fixture = TestBed.createComponent(AsideHost);
+      fixture.componentInstance.overlay = overlay;
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const aside = root.querySelector('aside.lc-shell__aside')!;
+      expect(aside.getAttribute('aria-label')).toBe('Détail');
+      expect(aside.classList.contains('lc-shell__aside--overlay')).toBe(overlay);
+      fixture.componentInstance.open.set(false);
+      await fixture.whenStable();
+      expect(root.querySelector('.lc-shell__aside-host')!.hasAttribute('inert')).toBe(true);
+    });
+  }
+});

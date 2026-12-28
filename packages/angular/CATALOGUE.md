@@ -144,7 +144,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `lc-shell-search` | LcShellSearchComponent | composant | collapse, open (model) | – |
 | `lc-stack` | LcStackComponent | composant | direction, gap, align, justify, wrap | – |
 | `ng-template[lcDisclosureContent]` | LcDisclosureContentDirective | directive | – | – |
-| `ng-template[lcPageAside]` | LcPageAsideDirective | directive | lcPageAside (alias de label) | – |
+| `ng-template[lcPageAside]` | LcPageAsideDirective | directive | lcPageAside (alias de label), mode | – |
 | `ng-template[lcPageHeader]` | LcPageHeaderDirective | directive | – | – |
 
 ## `@lionelcointot/ui-angular/navigation`

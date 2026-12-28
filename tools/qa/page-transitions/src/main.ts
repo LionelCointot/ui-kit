@@ -177,12 +177,19 @@ export class QaHeaderPage {
       <h1 lcPageHeaderTitle>Volet {{ name }}</h1>
       <div lcPageHeaderActions><button type="button" aria-label="Informations">i</button></div>
     </ng-template>
-    <ng-template [lcPageAside]="'Informations ' + name"><h2 class="qa-aside">Informations {{ name }}</h2><p>Copropriété, lot, déclarant.</p></ng-template>
+    @if (overlay) {
+      @if (open()) { <ng-template [lcPageAside]="'Informations ' + name" mode="overlay"><h2 class="qa-aside">Informations {{ name }}</h2></ng-template> }
+      <p><button type="button" id="overlay-toggle" (click)="open.set(!open())">Volet</button></p>
+    } @else {
+      <ng-template [lcPageAside]="'Informations ' + name"><h2 class="qa-aside">Informations {{ name }}</h2><p>Copropriété, lot, déclarant.</p></ng-template>
+    }
     <p><a id="l-list" routerLink="/requests">Liste</a> · <a id="l-aside2" routerLink="/aside-b">Autre page à volet</a></p>
   `,
 })
 export class QaAsidePage {
   protected readonly name = inject(ActivatedRoute).snapshot.data['name'] as string;
+  protected readonly overlay = !!inject(ActivatedRoute).snapshot.data['overlay'];
+  protected readonly open = signal(false);
 }
 
 /** /ephemeral (« Éphémère », niveau 1) : liste dont le lien `#l-eph` (vers /requests/42) n'existe qu'à la première visite, et bouton `#l-prog` qui navigue par programme (CA-14 de 2026-12-corrections-audit-j1e). */
@@ -263,6 +270,7 @@ const routes: Routes = [
   { path: 'header-long', title: 'En-tête long', data: { long: true }, component: QaHeaderPage },
   { path: 'notifications/bar', title: 'Une notification', component: QaHeaderPage }, // sœur de /notifications : aucune route parente, le retour prend le libellé de la rubrique
   { path: 'aside', title: 'Volet', data: { name: 'A' }, component: QaAsidePage },
+  { path: 'aside-overlay', title: 'Volet par-dessus', data: { name: 'C', overlay: true }, component: QaAsidePage },
   { path: 'aside-b', title: 'Volet B', data: { name: 'B' }, component: QaAsidePage },
   { path: 'header-menu', title: 'En-tête sans onglets', data: { lcTabbar: 'hidden' }, component: QaHeaderPage },
   { path: 'own-focus', title: 'Focus propre', data: { lcOwnFocus: true }, component: QaPage },

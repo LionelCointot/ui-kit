@@ -72,6 +72,21 @@
     animation: lc-page-header-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
   }
 
+  /* Volet `mode="overlay"` : il glisse depuis le bord de fin et repart de même (`animate.leave`). */
+  .lc-shell__aside.lc-shell__aside--overlay {
+    --_away: 100%;
+    animation: lc-aside-slide var(--lc-drawer-enter-duration) var(--lc-drawer-enter-easing) backwards;
+  }
+
+  .lc-shell__aside.lc-shell__aside--overlay:dir(rtl) {
+    --_away: -100%;
+  }
+
+  .lc-shell__aside.lc-shell__aside--leaving {
+    pointer-events: none;
+    animation: lc-aside-slide-out var(--lc-drawer-exit-duration) var(--lc-drawer-exit-easing) forwards;
+  }
+
   /* Titre trop large (`lcMarquee`, interne) : le défilement est joué en JavaScript (Web Animations, `translate`, ADR 0011) ; la classe retire l'ellipse et met le texte en `inline-block` pour qu'il porte le décalage. */
   .lc-marquee--running {
     text-overflow: clip;
@@ -79,6 +94,18 @@
 
   .lc-marquee--running > .lc-marquee__text {
     display: inline-block;
+  }
+}
+
+@keyframes lc-aside-slide {
+  from {
+    translate: var(--_away);
+  }
+}
+
+@keyframes lc-aside-slide-out {
+  to {
+    translate: var(--_away);
   }
 }
 
