@@ -421,7 +421,8 @@ await step('CA-15 passage en étroit, focus ailleurs', { story: 'playground' }, 
 }
 
 // ---------------------------------------------------------------- Livraison 2 : semaine et jour (section 5.5)
-const HOURS = '.lc-event-calendar__hours';
+// La page à l'écran : sur un calendrier étroit, la vue jour en a deux autres, inertes.
+const HOURS = '.lc-event-calendar__hours:not([data-period="aside"] *)';
 const HEAD = 'button.lc-event-calendar__head';
 const col = (date) => `.lc-event-calendar__column[data-date="${date}"]`;
 const blockAt = (date, id) => `${col(date)} [data-event-id="${id}"]`;
@@ -1144,6 +1145,259 @@ await editable('CA-56 doigt', { events: mine }, { width: 390, touch: true }, asy
   out = await sent(page);
   check(out.every((o) => o.name !== 'createRequest' && o.name !== 'eventMove'), 'CA-57 glisser au doigt ne crée ni ne déplace', j(out));
 });
+
+// L3 : les mois qui se suivent, au toucher émulé.
+const MONTHS = '.lc-event-calendar__months';
+const flow = (label, options, run) => step(label, { story: 'continuous', width: 360, touch: true, now: '2026-12-14T06:00:00', ...options }, run);
+const flowState = (page) => page.locator(MONTHS).evaluate((s) => {
+  const view = s.getBoundingClientRect();
+  return {
+    top: Math.round(s.scrollTop),
+    selected: [...s.querySelectorAll('[role=gridcell][aria-selected=true]')].map((c) => c.dataset.date),
+    months: [...s.querySelectorAll('[role=grid][data-month]')].map((g) => g.dataset.month),
+    days: [...s.querySelectorAll('[role=gridcell][data-date]')].map((c) => c.dataset.date),
+    fit: [...s.querySelectorAll('[role=gridcell][data-date]')].filter((c) => { const b = c.getBoundingClientRect(); return b.top >= view.top - 1 && b.bottom <= view.bottom + 1; }).map((c) => c.dataset.date),
+    low: [...s.querySelectorAll('[role=gridcell][data-date]')].filter((c) => c.getBoundingClientRect().height < 44).length,
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    tabbable: s.querySelectorAll('button[tabindex="0"]').length,
+    buttons: s.querySelectorAll('.lc-event-calendar__event, .lc-event-calendar__more').length,
+  };
+});
+/** Un doigt glisse de (dx, dy) au milieu de l'élément, puis le défilement s'arrête. */
+const swipe = async (page, dx, dy, selector = MONTHS, pace = 16) => {
+  const cdp = await page.context().newCDPSession(page);
+  const b = await box(page, selector);
+  const at = (i) => [{ x: b.l + b.w / 2 - dx / 2 + (dx * i) / 8, y: b.t + b.h / 2 - dy / 2 + (dy * i) / 8, id: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+  for (let i = 1; i <= 8; i += 1) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) }); await page.waitForTimeout(pace); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(900);
+};
+
+await flow('CA-40 CA-44 mois qui se suivent', {}, async (page) => {
+  const s = await flowState(page);
+  check(s.tabbable === 1 && s.buttons === 0 && s.overflow <= 0 && s.low === 0, 'CA-44 un seul jour tabulable ; CA-40 aucune marque focalisable ; 44 px ; aucun débordement', j({ ...s, days: s.days.length }));
+  check(s.fit.includes('2026-12-14') && new Set(s.days).size === s.days.length, 'CA-36 le jour choisi à l\'écran, chaque jour une fois', j(s.fit));
+});
+
+await flow('CA-36 24 mois', {}, async (page) => {
+  const seen = new Set();
+  let worst = 0, doubled = 0;
+  // 24 mois en avant, puis 48 en arrière, par pas plus courts que l'écran pour ne sauter aucune rangée.
+  for (const [direction, turns] of [[1, 45], [-1, 90]]) {
+    for (let i = 0; i < turns; i += 1) {
+      await page.locator(MONTHS).evaluate((s, d) => { s.scrollTop += d * s.clientHeight * 0.6; }, direction);
+      await page.waitForTimeout(40);
+      const s = await flowState(page);
+      worst = Math.max(worst, s.months.length);
+      doubled += s.days.length - new Set(s.days).size;
+      s.fit.forEach((d) => seen.add(d));
+    }
+  }
+  const days = [...seen].sort();
+  const gaps = days.filter((d, i) => i && (Date.parse(d) - Date.parse(days[i - 1])) / 864e5 > 1);
+  check(doubled === 0 && worst <= 12 && gaps.length === 0 && days.length > 700, 'CA-36 défiler de 24 mois : sans manque ni doublon, douze mois au plus', j({ doubled, worst, gaps: gaps.slice(0, 5), days: days.length, from: days[0], to: days.at(-1) }));
+  check((await flowState(page)).selected.join() === '2026-12-14' || (await flowState(page)).selected.length === 0, 'CA-37 un défilement par script ne choisit rien', j((await flowState(page)).selected));
+});
+
+await flow('CA-37 doigt', {}, async (page) => {
+  await swipe(page, 0, -320);
+  const after = await flowState(page);
+  const [chosen] = after.selected;
+  check(!!chosen && chosen !== '2026-12-14' && chosen.endsWith('-01'), 'CA-37 à l\'arrêt d\'un glissement, `date` est le 1er du mois lu', j(after.selected));
+  await page.waitForTimeout(500);
+  check((await flowState(page)).top === after.top, 'CA-37 la date choisie par le défilement ne fait pas défiler', j([after.top, (await flowState(page)).top]));
+});
+
+await flow('CA-39 aller au jour', {}, async (page) => {
+  await page.locator(MONTHS).evaluate((s) => { s.scrollTop += 2000; });
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Aujourd\'hui' }).click();
+  await page.waitForTimeout(400);
+  check((await flowState(page)).fit.includes('2026-12-14'), 'CA-39 « Aujourd\'hui » ramène le jour, même déjà choisi', j((await flowState(page)).fit));
+  await page.getByRole('button', { name: 'Mois suivant' }).click();
+  await page.waitForTimeout(400);
+  check((await flowState(page)).fit.includes('2027-01-14'), 'CA-39 « Mois suivant » amène le jour', j((await flowState(page)).fit));
+  await page.locator(`${at('2027-01-14')} ${DAY}`).focus();
+  await page.keyboard.press('Shift+PageDown');
+  await page.waitForTimeout(300);
+  const s = await flowState(page);
+  const focused = await page.evaluate(() => document.activeElement.closest('[data-date]')?.dataset.date);
+  check(s.fit.includes('2028-01-14') && focused === '2028-01-14', 'CA-39 CA-44 au clavier, le jour et le focus suivent', j([s.selected, focused]));
+});
+
+await flow('CA-39 au-delà de cinq ans', { args: { date: '2035-03-20' } }, async (page) => {
+  await page.waitForTimeout(300);
+  const s = await flowState(page);
+  check(s.fit.includes('2035-03-20'), 'CA-39 une `date` écrite au-delà de cinq ans est amenée à l\'écran', j(s.fit));
+});
+
+for (const density of ['dots', 'bars', 'titles']) {
+  await flow(`CA-41 densité ${density}`, { args: { density, date: '2027-08-10' } }, async (page) => {
+    await page.waitForTimeout(300);
+    const s = await flowState(page);
+    check(s.fit.includes('2027-08-10') && s.low === 0 && s.overflow <= 0, `CA-41 ${density} : le jour choisi à l'écran, aucun débordement`, j([s.fit, s.low, s.overflow]));
+    if (density === 'dots') check(s.fit.filter((d) => d.startsWith('2027-08')).length === 31, 'CA-41 six rangées de points tiennent dans la hauteur', j(s.fit));
+    await page.locator(`${at('2027-08-11')} ${DAY}`).tap();
+    await page.waitForTimeout(200);
+    check((await flowState(page)).selected.join() === '2027-08-11', `CA-40 ${density} : toucher une case choisit le jour`, j((await flowState(page)).selected));
+  });
+}
+
+for (const theme of THEMES) {
+  for (const density of ['dots', 'titles']) {
+    await flow(`CA-45 axe ${theme.name} ${density}`, { theme, args: { density } }, async (page) => {
+      await page.addScriptTag({ content: axeSource });
+      const found = (await axeRun(page, {})).filter((v) => !['region', 'landmark-one-main', 'page-has-heading-one'].includes(v.id));
+      check(found.length === 0, `CA-45 axe ${theme.name} ${density} : aucune violation`, j(found));
+    });
+  }
+}
+
+await flow('CA-45 320 px texte à 200 %', { width: 320 }, async (page) => {
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  await page.waitForTimeout(500);
+  const s = await flowState(page);
+  check(s.overflow <= 0 && s.fit.length > 0, 'CA-45 à 320 px et texte à 200 % : aucun défilement horizontal, un jour entier atteignable', j([s.overflow, s.fit.length]));
+});
+
+await flow('CA-36 case repère', {}, async (page) => {
+  const place = () => page.locator(MONTHS).evaluate((s) => Math.round(s.querySelector('[data-date="2027-01-13"]').getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop));
+  const before = await place();
+  await page.locator(MONTHS).evaluate((s) => { s.scrollTop += 500; });
+  await page.waitForTimeout(300);
+  check((await place()) === before, 'CA-36 une case ne bouge pas quand des mois se dessinent', j([before, await place()]));
+});
+
+await flow('CA-37 molette, doigt posé, clavier', {}, async (page) => {
+  const b = await box(page, MONTHS);
+  const cdp = await page.context().newCDPSession(page);
+  const finger = [{ x: b.l + b.w / 2, y: b.t + b.h / 2, id: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger });
+  await page.locator(MONTHS).evaluate((s) => { s.scrollTop += 900; });
+  await page.waitForTimeout(500);
+  check((await flowState(page)).selected.join() !== '2027-02-01' && (await flowState(page)).selected.every((d) => d === '2026-12-14'), 'CA-37 rien tant que le doigt est posé', j((await flowState(page)).selected));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await page.mouse.move(b.l + b.w / 2, b.t + b.h / 2);
+  await page.mouse.wheel(0, 300);
+  await page.waitForTimeout(700);
+  const [chosen] = (await flowState(page)).selected;
+  check(!!chosen && chosen.endsWith('-01'), 'CA-37 à l\'arrêt de la molette, le 1er du mois lu', j(chosen));
+  await page.locator(MONTHS).focus();
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press('PageDown');
+  await page.waitForTimeout(700);
+  check((await flowState(page)).selected.every((d) => d === chosen), 'CA-37 un défilement au clavier ne choisit rien', j((await flowState(page)).selected));
+});
+
+await flow('CA-37 retour à aujourd\'hui', {}, async (page) => {
+  await swipe(page, 0, -320);
+  await swipe(page, 0, 320);
+  await swipe(page, 0, 120);
+  await swipe(page, 0, -120);
+  const s = await flowState(page);
+  check(s.selected.every((d) => d === '2026-12-14' || d.endsWith('-01')), 'CA-37 sur le mois en cours, aujourd\'hui', j(s.selected));
+});
+
+for (const date of ['1000-01-01', '9999-12-31']) {
+  await flow(`CA-39 aux bornes ${date}`, { args: { date } }, async (page) => {
+    await page.waitForTimeout(300);
+    const s = await flowState(page);
+    check(s.fit.includes(date) && s.overflow <= 0, `CA-39 ${date} amené à l'écran`, j([s.months, s.fit]));
+  });
+}
+
+await flow('CA-41 densité et taille changées', {}, async (page) => {
+  for (const [label, change] of [
+    ['barres', () => page.evaluate(() => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--continuous', updatedArgs: { density: 'bars' } }))],
+    ['titres', () => page.evaluate(() => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--continuous', updatedArgs: { density: 'titles' } }))],
+    ['points', () => page.evaluate(() => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--continuous', updatedArgs: { density: 'dots' } }))],
+    ['fenêtre plus étroite', () => page.setViewportSize({ width: 320, height: 500 })],
+    ['texte plus grand', () => page.addStyleTag({ content: 'html { font-size: 130% !important; }' })],
+  ]) {
+    await change();
+    await page.waitForTimeout(500);
+    const s = await flowState(page);
+    check(s.fit.includes('2026-12-14') && s.selected.join() === '2026-12-14' && s.overflow <= 0, `CA-41 ${label} : le jour choisi reste à l'écran`, j([s.fit, s.selected, s.overflow]));
+  }
+  await page.setViewportSize({ width: 1000, height: 900 });
+});
+
+await flow('CA-45 couleurs forcées et fenêtre basse', { width: 320, forced: true, args: { density: 'bars' } }, async (page) => {
+  await page.setViewportSize({ width: 320, height: 500 });
+  await page.waitForTimeout(500);
+  const s = await flowState(page);
+  const bordered = await page.locator('.lc-event-calendar__tag').first().evaluate((e) => getComputedStyle(e).borderTopWidth);
+  check(s.overflow <= 0 && s.fit.length > 0 && bordered !== '0px', 'CA-45 500 px de haut : un jour entier ; couleurs forcées : barres bordées', j([s.overflow, s.fit.length, bordered]));
+  const animations = await page.evaluate(() => document.getAnimations().length);
+  check(animations === 0, 'CA-45 mouvement réduit : aucune animation', String(animations));
+});
+
+// L3 : le jour d'un calendrier étroit, au toucher émulé.
+const SHOWN = '[data-period="day:flow"]';
+const STRIP = `${SHOWN} .lc-event-calendar__strip`;
+const GRID = `${SHOWN} .lc-event-calendar__hours`;
+const narrowDay = (label, options, run) => step(label, { story: 'day', width: 360, touch: true, now: '2026-12-14T06:00:00', ready: STRIP, ...options }, run);
+const dayState = (page) => page.evaluate(([STRIP, GRID]) => ({
+  chosen: document.querySelector(`${STRIP} [tabindex="0"]`)?.dataset.date,
+  column: document.querySelector(`${GRID} .lc-event-calendar__column`)?.dataset.date,
+  top: Math.round(document.querySelector(GRID).scrollTop),
+  overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  height: Math.min(...[...document.querySelectorAll(`${STRIP} button`)].map((b) => b.getBoundingClientRect().height)),
+}), [STRIP, GRID]);
+
+await narrowDay('CA-42 glisser la grille et la bande', {}, async (page) => {
+  await page.locator(GRID).evaluate((e) => { e.scrollTop += 100; });
+  await page.waitForTimeout(200);
+  const start = await dayState(page);
+  await page.evaluate((selector) => { document.querySelector(selector).kept = true; }, '.lc-event-calendar__page[data-date="2026-12-15"]');
+  await swipe(page, -260, 0, GRID);
+  let s = await dayState(page);
+  check(start.chosen === '2026-12-14' && s.chosen === '2026-12-15' && s.column === '2026-12-15', 'CA-42 glisser la grille passe au jour suivant, une fois', j([start, s]));
+  check(Math.abs(s.top - start.top) <= 1, 'CA-42 l\'heure en haut est gardée', j([start.top, s.top]));
+  check(await page.evaluate((selector) => document.querySelector(selector)?.kept === true, '.lc-event-calendar__page[data-date="2026-12-15"]'), 'CA-42 la page atteinte n\'est pas recréée');
+  await swipe(page, 260, 0, GRID);
+  s = await dayState(page);
+  check(s.chosen === '2026-12-14' && Math.abs(s.top - start.top) <= 1, 'CA-42 dans l\'autre sens, le jour précédent', j(s));
+  await swipe(page, -250, 0, STRIP);
+  s = await dayState(page);
+  check(s.chosen === '2026-12-21' && s.column === '2026-12-21', 'CA-42 glisser la bande passe à la semaine suivante, même jour', j(s));
+  // Lent, donc sans élan : un coup sec, lui, tourne la page.
+  await swipe(page, -60, 0, GRID, 120);
+  check((await dayState(page)).chosen === '2026-12-21', 'CA-42 un geste trop court revient', j(await dayState(page)));
+  await page.setViewportSize({ width: 600, height: 360 });
+  await page.waitForTimeout(500);
+  check((await dayState(page)).chosen === '2026-12-21', 'CA-42 une rotation ne change pas `date`', j(await dayState(page)));
+});
+
+await narrowDay('CA-43 bande, boutons, focus', {}, async (page) => {
+  let s = await dayState(page);
+  check(s.height >= 44 && s.overflow <= 0, 'CA-43 cibles de 44 px de haut, aucun débordement', j(s));
+  await page.getByRole('button', { name: 'Jour suivant' }).click();
+  await page.waitForTimeout(300);
+  s = await dayState(page);
+  check(s.chosen === '2026-12-15' && s.column === '2026-12-15', 'CA-43 « Jour suivant » y mène', j(s));
+  await page.locator(`${STRIP} [data-date="2026-12-18"]`).tap();
+  await page.waitForTimeout(300);
+  check((await dayState(page)).column === '2026-12-18', 'CA-43 toucher un jour de la bande', j(await dayState(page)));
+  await page.locator(GRID).focus();
+  await swipe(page, -260, 0, GRID);
+  const focus = await page.evaluate((grid) => document.activeElement === document.querySelector(grid), GRID);
+  check(focus, 'CA-44 le focus qui était dans la page passe au défileur de la nouvelle', String(focus));
+});
+
+await narrowDay('CA-45 jour à 320 px', { width: 320 }, async (page) => {
+  const s = await dayState(page);
+  check(s.overflow <= 0 && s.height >= 44, 'CA-45 jour à 320 px : aucun débordement', j(s));
+});
+
+for (const theme of THEMES) {
+  await narrowDay(`CA-45 axe ${theme.name} jour étroit`, { theme }, async (page) => {
+    await page.addScriptTag({ content: axeSource });
+    const found = (await axeRun(page, {})).filter((v) => !['region', 'landmark-one-main', 'page-has-heading-one'].includes(v.id));
+    check(found.length === 0, `CA-45 axe ${theme.name} jour étroit : aucune violation`, j(found));
+  });
+}
 
 await browser.close();
 server.close();

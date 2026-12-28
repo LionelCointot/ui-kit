@@ -168,6 +168,10 @@ export class LcCalendarHoursComponent<T = unknown> {
   /** Plage qu'on crée en tirant. */
   readonly draft = input<Draft | null>(null);
   readonly custom = input<TemplateRef<LcCalendarEventContext>>();
+  /** En pages : les jours voisins aussi, pour que toutes montrent les mêmes heures. */
+  readonly around = input<readonly string[] | null>(null);
+  /** Heure tenue en haut, partagée entre les pages. */
+  readonly held = input<{ hour: number | null }>({ hour: null });
   /** Nom du défileur : celui du calendrier et la période. */
   readonly label = input.required<string>();
 
@@ -194,7 +198,10 @@ export class LcCalendarHoursComponent<T = unknown> {
   private readonly hours = computed(() => shownHours(this.dayStart(), this.dayEnd()));
   private readonly columns = computed(() => layoutHours(this.items(), this.dates(), this.locale));
   /** Fin montrée à l'ouverture, en heures. */
-  private readonly end = computed(() => shownEnd(this.columns(), this.hours().end) / 60);
+  private readonly end = computed(() => {
+    const around = this.around();
+    return shownEnd(around ? layoutHours(this.items(), around, this.locale) : this.columns(), this.hours().end) / 60;
+  });
   private readonly band = computed(() => layoutMonth(this.items().filter(isBandItem), [this.dates()], this.locale)[0]);
   /** Tous les événements de la semaine, dans l'ordre du mois. */
   private readonly all = computed(() => layoutMonth(this.items(), [this.week()], this.locale)[0]);
@@ -237,8 +244,6 @@ export class LcCalendarHoursComponent<T = unknown> {
 
   protected readonly ghostHour = computed(() => this.hours().start + 1);
 
-  /** Heure tenue en haut du défileur : `dayStart` à l'ouverture, puis celle où la personne a défilé. */
-  private topHour: number | null = null;
   /** Position posée par le code : un défilement qui s'y tient n'est pas un geste. */
   private placed = 0;
   private measuredHeight = 0;
@@ -369,7 +374,7 @@ export class LcCalendarHoursComponent<T = unknown> {
     if (scroller.clientHeight !== this.measuredHeight) return;
     if (hour > 0 && Math.abs(scroller.scrollTop - this.placed) > 1) {
       this.placed = scroller.scrollTop;
-      this.topHour = scroller.scrollTop / hour;
+      this.held().hour = scroller.scrollTop / hour;
     }
   }
 
@@ -383,8 +388,8 @@ export class LcCalendarHoursComponent<T = unknown> {
     this.measuredHeight = scroller.clientHeight;
     const hour = this.times().nativeElement.offsetHeight / 24;
     if (hour <= 0) return;
-    this.topHour ??= this.hours().start;
-    scroller.scrollTop = this.topHour * hour;
+    // Heure tenue : `dayStart` à l'ouverture, puis celle où la personne a défilé.
+    scroller.scrollTop = (this.held().hour ??= this.hours().start) * hour;
     this.placed = scroller.scrollTop;
   }
 

@@ -54,6 +54,11 @@
   scroll-padding-inline-start: var(--_margin);
 }
 
+/* En pages qu'on glisse, le geste de côté passe à la suite des jours. */
+:host-context(.lc-event-calendar__page) .lc-event-calendar__hours {
+  overscroll-behavior-x: auto;
+}
+
 .lc-event-calendar__hours:focus-visible {
   outline: none;
 }

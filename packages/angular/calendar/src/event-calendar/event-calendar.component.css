@@ -62,6 +62,11 @@
   gap: var(--lc-sys-space-tight);
 }
 
+/* Mois qui se suivent : le titre change en défilant, sa ligne ne doit pas changer la hauteur des mois. */
+:host(.lc-event-calendar--flowing) .lc-event-calendar__heading {
+  flex: 1 0 100%;
+}
+
 /* La semaine et le jour glissent entiers d'une période à l'autre. */
 .lc-event-calendar__periods {
   position: relative;
@@ -71,13 +76,21 @@
   overflow: clip;
 }
 
+/* Sonde de la taille du texte. */
+.lc-event-calendar__rem {
+  position: absolute;
+  inline-size: 1rem;
+  block-size: 0;
+  visibility: hidden;
+}
+
 /* Deux doigts changent de niveau : le navigateur ne les prend pas pour agrandir la page. */
 :host(.lc-event-calendar--zoomable) {
   touch-action: pan-x pan-y;
 }
 
 /* Créer ou déplacer au geste : tirer ne sélectionne pas le texte, un appui long n'ouvre rien du système, un double appui n'agrandit pas. */
-:host(.lc-event-calendar--editable) :is(lc-calendar-month, .lc-event-calendar__periods) {
+:host(.lc-event-calendar--editable) :is(lc-calendar-month, lc-calendar-months, .lc-event-calendar__periods) {
   user-select: none;
   -webkit-touch-callout: none;
   touch-action: manipulation;
@@ -99,5 +112,12 @@ lc-calendar-hours[inert] {
     --lc-button-padding-inline-md: var(--lc-sys-space-tight);
 
     gap: var(--lc-sys-space-1);
+  }
+}
+
+/* Texte à 200 % à 320 px : les trois boutons ne tiennent plus sur une ligne. */
+@container lc-event-calendar (width <= 10rem) {
+  .lc-event-calendar__nav {
+    flex-wrap: wrap;
   }
 }

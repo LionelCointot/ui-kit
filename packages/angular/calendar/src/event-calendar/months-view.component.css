@@ -1,0 +1,70 @@
+/* Les mois qui se suivent. Hauteur d'une rangée et d'un nom de mois : lues sur deux sondes, les places en CSS. */
+:host {
+  display: flex;
+  flex: 1 1 var(--lc-event-calendar-months-height, calc(var(--lc-sys-space-16) * 8));
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.lc-event-calendar__months {
+  --_month-gap: var(--_cell-gap);
+  --_month-name: var(--lc-event-calendar-month-name-height, var(--lc-sys-space-8));
+  /* En points, les six rangées du plus long mois se partagent la hauteur, 44 px au moins chacune. */
+  --_month-row: max(2.75rem + var(--_month-gap), (100cqb - var(--_month-name)) / 6);
+
+  position: relative;
+  flex: 1 1 0;
+  min-block-size: 0;
+  container-type: size;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+/* En points, un mois qui tient se cale en haut ; plus grand que l'écran, le navigateur le laisse défiler. */
+.lc-event-calendar__months[data-density='dots'] {
+  scroll-snap-type: y proximity;
+}
+
+.lc-event-calendar__months[data-density='bars'] {
+  --_month-row: var(--lc-event-calendar-months-row-bars, 4.75rem);
+}
+
+.lc-event-calendar__months[data-density='titles'] {
+  --_month-row: var(--lc-event-calendar-months-row-titles, 7.25rem);
+}
+
+.lc-event-calendar__row-probe,
+.lc-event-calendar__name-probe {
+  position: absolute;
+  block-size: var(--_month-row);
+  visibility: hidden;
+}
+
+.lc-event-calendar__name-probe {
+  block-size: var(--_month-name);
+}
+
+.lc-event-calendar__track {
+  position: relative;
+  block-size: calc(var(--_months) * var(--_month-name) + var(--_rows) * var(--_month-row));
+}
+
+.lc-event-calendar__flow-month {
+  position: absolute;
+  inset-block-start: calc(var(--_index) * var(--_month-name) + var(--_before) * var(--_month-row));
+  inset-inline: 0;
+  scroll-snap-align: start;
+}
+
+.lc-event-calendar__month-name {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  block-size: var(--_month-name);
+  padding-inline: calc(var(--_pad) + var(--lc-sys-space-1));
+  overflow: hidden;
+  font-weight: var(--lc-sys-font-weight-semibold);
+  white-space: nowrap;
+}

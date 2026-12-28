@@ -269,7 +269,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - Lecture du geste : un cran de souris, un changement ; un geste entier du pavé, inertie comprise, un seul (silence de 150 ms). Décidé à son début : parti hors du calendrier, là où la page ou la grille d'heures peut encore défiler, ou sans rien à faire, il reste au navigateur jusqu'au bout. Ctrl + molette et pincement n'agrandissent jamais la page depuis le calendrier.
 - Zoom avant : vers le jour sous le pointeur (ou le plus proche), émis par `dateChange` puis `viewChange` ; pointeur immobile depuis le dernier zoom : `date` gardée. Zoom arrière : `date` gardée.
 - Mouvement : la nouvelle vue s'ouvre depuis le jour visé, durée et courbe du kit ; rien en mouvement réduit.
-- Clavier (aucune touche dédiée) : le bouton de niveau remonte ; Entrée sur un jour du mois ou l'en-tête d'un jour de la semaine descend d'un niveau ; Espace garde `daySelect` au mois. **Règle de clavier : aucune combinaison inventée ni lettre seule (WCAG 2.1.4) ; les touches sont celles de la grille de dates de l'ARIA APG** (w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog). À la semaine, « Page » change de semaine (la page affichée), comme en 5.5.
+- Clavier (aucune touche dédiée) : le bouton de niveau remonte ; l'en-tête d'un jour de la semaine descend au jour. Au mois, Entrée et Espace sur un jour font la même chose que le clic (`daySelect`) : pas de rôle différent par touche (demande du 2026-12-28). **Règle de clavier : aucune combinaison inventée ni lettre seule (WCAG 2.1.4) ; les touches sont celles de la grille de dates de l'ARIA APG** (w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog). À la semaine, « Page » change de semaine (la page affichée), comme en 5.5.
 
 ### 5.8 Livraison 5 : créer et déplacer
 **API ajoutée**
@@ -362,17 +362,17 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 
 **Livraison 3**
 - [ ] CA-35 : sans `continuous`, ou sur un calendrier large, la vue mois ne change pas ; passer 40 rem dans les deux sens garde `date`.
-- [ ] CA-36 (N) : défiler de 24 mois dans chaque sens : chaque jour une fois et une seule, aucun manquant ; une case repère ne bouge pas quand des mois se dessinent ; douze mois au plus dans le document.
-- [ ] CA-37 (N) : à l'arrêt d'un défilement au doigt ou à la molette, `date` est le 1er du mois lu, ou aujourd'hui, émis une fois et sans nouveau défilement ; rien tant que le doigt est posé, si le jour choisi est visible, ou si le défilement vient du clavier ou d'un script. Même résultat sans `scrollend`.
+- [x] CA-36 (N) : défiler de 24 mois dans chaque sens : chaque jour une fois et une seule, aucun manquant ; une case repère ne bouge pas quand des mois se dessinent ; douze mois au plus dans le document.
+- [x] CA-37 (N) : à l'arrêt d'un défilement au doigt ou à la molette, `date` est le 1er du mois lu, ou aujourd'hui, émis une fois et sans nouveau défilement ; rien tant que le doigt est posé, si le jour choisi est visible, ou si le défilement vient du clavier ou d'un script. Même résultat sans `scrollend`.
 - [ ] CA-38 : `shownMonthChange` à l'ouverture puis à chaque mois lu, avec ou sans en-tête ; `rangeChange` couvre toujours les jours visibles et compte moins d'émissions que de mois traversés.
-- [ ] CA-39 (N) : `date` écrite, « Aujourd'hui », boutons et flèches amènent le jour à l'écran, y compris au-delà de cinq ans et aux années 1000 et 9999.
-- [ ] CA-40 : points, barres sans texte, titres, « + n » exact ; une barre d'un mois sur l'autre est coupée au bord et reprend ; aucune marque n'est focalisable ni lue ; toucher une case émet `daySelect`.
-- [ ] CA-41 (N) : changer de densité ou de taille garde le jour choisi à l'écran ; six rangées de points tiennent dans la hauteur, 44 px au moins chacune.
-- [ ] CA-42 (N, toucher émulé) : glisser la grille d'heures passe au jour voisin, la bande à la semaine voisine, une fois par geste, dans le bon sens ; un geste trop court revient ; l'heure en haut est gardée ; la page atteinte n'est pas recréée ; une rotation ne change pas `date`.
-- [ ] CA-43 : bande des sept jours : repères, noms, clavier ; seulement sur un calendrier étroit, en vue jour.
+- [x] CA-39 (N) : `date` écrite, « Aujourd'hui », boutons et flèches amènent le jour à l'écran, y compris au-delà de cinq ans et aux années 1000 et 9999.
+- [x] CA-40 : points, barres sans texte, titres, « + n » exact ; une barre d'un mois sur l'autre est coupée au bord et reprend ; aucune marque n'est focalisable ni lue ; toucher une case émet `daySelect`.
+- [x] CA-41 (N) : changer de densité ou de taille garde le jour choisi à l'écran ; six rangées de points tiennent dans la hauteur, 44 px au moins chacune.
+- [x] CA-42 (N, toucher émulé) : glisser la grille d'heures passe au jour voisin, la bande à la semaine voisine, une fois par geste, dans le bon sens ; un geste trop court revient ; l'heure en haut est gardée ; la page atteinte n'est pas recréée ; une rotation ne change pas `date`.
+- [x] CA-43 : bande des sept jours : repères, noms, clavier ; seulement sur un calendrier étroit, en vue jour.
 - [ ] CA-44 (N) : un seul jour atteignable au clavier dans toute la suite ; focus gardé quand le mois se dessine, se recentre ou que la page change ; une seule annonce, à l'arrêt.
 - [ ] CA-45 (N) : axe dans les quatre thèmes ; à 320 px, texte à 200 % et fenêtre de 500 px de haut : aucun défilement horizontal de la page, un jour entier toujours atteignable, pas d'accrochage qui empêche de voir le bas d'un mois ; couleurs forcées ; mouvement réduit sans animation.
-- [ ] CA-46 : avec 5 000 événements dans l'année, le nombre de marques ne dépasse pas cases dessinées × 6.
+- [x] CA-46 : avec 5 000 événements dans l'année, le nombre de marques ne dépasse pas cases dessinées × 6.
 - [ ] CA-47 : squelette et `stale` quand les mois se suivent ; le défilement et le focus restent en place.
 - [ ] CA-48 : tous les critères de L1 et L2 restent verts, sauf ceux de la vue jour étroite, adaptés à la bande.
 
@@ -381,7 +381,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-50 (N) : zoom avant vers le jour sous le pointeur ; de côté, période voisine ; `views` sans `'week'` mène du mois au jour et retour.
 - [x] CA-51 (N) : un geste parti hors du calendrier, ou là où la page ou la grille d'heures peut défiler, fait défiler et ne change rien ; Ctrl + molette sur le calendrier est retenu.
 - [x] CA-52 (N, toucher émulé) : un pincement à deux doigts change d'un niveau au-delà de 1,25, au relâchement, sans agrandir la page.
-- [x] CA-53 : Entrée sur un jour descend d'un niveau, Espace émet `daySelect` ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
+- [x] CA-53 : au mois, Entrée et Espace sur un jour émettent `daySelect`, comme un clic ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
 - [x] CA-54 (N) : en mouvement réduit, le zoom ne lance aucune animation.
 
 **Livraison 5**
@@ -446,6 +446,17 @@ Tâches de L3 :
 - Mouvement : la nouvelle vue se découvre depuis le jour visé (en ressortant : fondu) ; l'ancienne n'est pas recopiée ni écartée comme dans la maquette.
 - La grille d'heures défile à la molette (dans la maquette, non) : à la semaine et au jour, la molette ne change de niveau qu'en haut ou en bas de la grille, ou hors d'elle ; Ctrl + molette et pincement, partout.
 - Non vérifié : pavé tactile et écran tactile réels, Safari (pincement du pavé retenu, pas lu).
+
+**Écarts constatés à l'implémentation (livraison 3)**
+- Densités : points, barres et titres sont faits ; la hauteur des rangées change d'un coup, sans glisser (à faire).
+- Squelette quand les mois se suivent : à faire (CA-47) ; `aria-busy` seulement.
+- Mois qui se suivent : la couleur et la forme d'une barre ou d'un titre suivent l'événement, pas son icône ; le gabarit n'y est pas appelé.
+- Le défilement du code coupe l'accrochage jusqu'au geste suivant : sinon Chromium se recale sur le mois d'avant.
+- Sur un calendrier étroit en continu, le titre de l'en-tête prend sa ligne : sa longueur changeait la hauteur des mois pendant le défilement.
+- `rangeChange` au démarrage : la grille du mois, puis la plage de la suite quand la largeur est mesurée.
+- Jour étroit : `rangeChange` couvre la veille et le lendemain, sinon les pages voisines arriveraient vides sous le doigt (CA-8 et CA-20 : « le seul jour » vaut sur un calendrier large).
+- Jour étroit : précédent, suivant, « Aujourd'hui » et le clavier font entrer la nouvelle page, sans faire sortir l'ancienne. Un coup de doigt court mais vif tourne la page (élan du navigateur).
+- Non vérifié : écran tactile réel (toucher émulé), élan et accrochage sur Safari, lecteurs d'écran ; CA-35, CA-38, CA-44, CA-45 et CA-48 non cochés (CA-48 : CA-22 de L2 reste non coché).
 
 **Écarts constatés à l'implémentation (livraison 2)**
 - Nom d'un bloc : il commence par ce que le bloc écrit, dans le même ordre (WCAG 2.5.3, axe `label-content-name-mismatch`). Avec les heures écrites (plus d'une heure) : titre, heures, description, date ; sinon : titre, description, heures, date. La section 5.5 dit « titre, description, heures, date » dans les deux cas, ce qui est faux pour le premier.
