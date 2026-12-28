@@ -14,7 +14,7 @@ const CITIES: readonly City[] = [{ id: 'a', name: 'Angers' }, { id: 'b', name: '
   imports: [LcMultiselectComponent, LcFormFieldComponent, FormField],
   template: `
     <lc-form-field label="Villes">
-      <lc-multiselect [formField]="data.cities" [options]="options" [displayWith]="name" [trackBy]="id" [countLabel]="count" />
+      <lc-multiselect [formField]="data.cities" [options]="options" [displayWith]="name" [trackBy]="id" [countLabel]="count" [selectAllLabel]="all()" />
     </lc-form-field>`,
 })
 class HostComponent {
@@ -24,6 +24,7 @@ class HostComponent {
   readonly name = (city: City) => city.name;
   readonly id = (city: City) => city.id;
   readonly count = (n: number) => `${n} villes`;
+  readonly all = signal<string | undefined>(undefined);
 }
 
 describe('LcMultiselectComponent', () => {
@@ -138,5 +139,34 @@ describe('LcMultiselectComponent', () => {
     } finally {
       Reflect.deleteProperty(window, 'matchMedia');
     }
+  });
+
+  it('« Tout sélectionner » : absent sans libellé ; trois états, porte sur les résultats de la recherche, au clavier', async () => {
+    await open();
+    const row = () => panel()!.querySelector<HTMLButtonElement>('[role="checkbox"]');
+    expect(row()).toBeNull();
+    host.all.set('Tout sélectionner');
+    await settle();
+    expect(row()!.textContent!.trim()).toBe('Tout sélectionner');
+    expect(row()!.getAttribute('aria-checked')).toBe('false');
+    options()[0].click();
+    await settle();
+    expect(row()!.getAttribute('aria-checked')).toBe('mixed');
+    row()!.click();
+    await settle();
+    expect(row()!.getAttribute('aria-checked')).toBe('true');
+    expect(host.model().cities).toHaveLength(4);
+    search().value = 'br';
+    search().dispatchEvent(new Event('input'));
+    await settle();
+    row()!.click();
+    await settle();
+    expect(host.model().cities.map((city) => city.id)).toEqual(['a', 'c', 'd']);
+    // Entrée et Espace sur la ligne sont ceux d'un bouton : le clavier du panneau ne les prend pas, et Maj+Tab revient à la recherche.
+    row()!.focus();
+    for (const [value, init] of [['Enter', {}], [' ', {}], ['Tab', { shiftKey: true }], ['Tab', {}]] as const) {
+      expect((await key(row()!, value, init)).defaultPrevented).toBe(false);
+    }
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
   });
 });

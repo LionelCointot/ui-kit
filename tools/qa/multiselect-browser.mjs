@@ -38,7 +38,7 @@ for (const [opener, surface, width] of [
   const focused = () => page.evaluate(() => document.activeElement.getAttribute('role') + ' ' + document.activeElement.tagName);
   check(await focused() === (phone ? 'listbox UL' : 'combobox INPUT'), `${name} : ${phone ? 'la liste a le focus, pas la recherche (pas de clavier)' : 'la recherche a le focus'}`, await focused());
   const options = page.locator(`${PANEL} [role="option"]`);
-  const sizes = await page.evaluate((s) => [...document.querySelectorAll(`${s} [role="option"], ${s} input`)].map((e) => e.getBoundingClientRect().height), PANEL);
+  const sizes = await page.evaluate((s) => [...document.querySelectorAll(`${s} [role="option"], ${s} [role="checkbox"], ${s} input`)].map((e) => e.getBoundingClientRect().height), PANEL);
   check(sizes.every((h) => h >= 44) && (!phone || (await trigger.boundingBox()).height >= 44), `${name} : zones de 44 px`, `${sizes} / champ ${(await trigger.boundingBox()).height}`);
   await act(options.nth(0));
   await act(options.nth(2));
@@ -54,12 +54,31 @@ for (const [opener, surface, width] of [
   await calm(page);
   check((await options.allTextContents()).map((t) => t.trim()).join() === 'Lyon,Nantes,Lille', `${name} : à la réouverture, les choix en tête`, (await options.allTextContents()).join());
   // À côté : dans la marge de la surface, à hauteur du panneau.
-  const beside = [(await page.locator(surface).first().boundingBox()).x + 6, (await page.locator(PANEL).boundingBox()).y + 10];
+  const box = await page.locator(surface).first().boundingBox();
+  const beside = [box.x + 6, Math.max(box.y, (await page.locator(PANEL).boundingBox()).y) + 40];
   if (phone) await page.touchscreen.tap(...beside);
   else await page.mouse.click(...beside);
   await page.waitForFunction((s) => !document.querySelector(s), PANEL, { timeout: 5000 }).catch(() => undefined);
   await calm(page);
   check(await count(page, PANEL) === 0 && await count(page, surface) === 1 && (await trigger.textContent()).trim() === '2 villes', `${name} : toucher à côté ferme la liste seule, les choix restent`);
+  // « Tout sélectionner » : trois états, au clavier, sur les résultats de la recherche.
+  await act(trigger);
+  await page.waitForSelector(PANEL);
+  await calm(page);
+  const all = page.locator(`${PANEL} [role="checkbox"]`);
+  check(await all.getAttribute('aria-checked') === 'mixed', `${name} : « Tout sélectionner » à demi coché`);
+  await page.locator(`${PANEL} input`).focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await calm(page);
+  check(await all.getAttribute('aria-checked') === 'true' && (await trigger.textContent()).trim() === '3 villes', `${name} : Tab puis Espace cochent tout`, await trigger.textContent());
+  await page.keyboard.press('Enter');
+  await calm(page);
+  await page.locator(`${PANEL} input`).fill('Li');
+  await calm(page);
+  await act(all);
+  await calm(page);
+  check((await trigger.textContent()).trim() === 'Lille', `${name} : avec une recherche, seuls les résultats sont cochés`, await trigger.textContent());
   await context.close();
 }
 

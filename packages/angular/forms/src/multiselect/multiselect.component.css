@@ -50,10 +50,29 @@
   --lc-icon-size: var(--lc-sys-icon-size-sm);
 }
 
-.lc-multiselect-panel__option[aria-selected='true'] .lc-multiselect-panel__box {
+.lc-multiselect-panel__option[aria-selected='true'] .lc-multiselect-panel__box,
+.lc-multiselect-panel__all:not([aria-checked='false']) .lc-multiselect-panel__box {
   border-color: var(--lc-sys-color-primary);
   background: var(--lc-sys-color-primary);
   color: var(--lc-sys-color-on-primary);
+}
+
+/* « Tout sélectionner » : la même ligne que les options, au-dessus d'elles. */
+.lc-multiselect-panel__all {
+  inline-size: 100%;
+  border: 0;
+  border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  border-radius: 0;
+  padding-inline: calc(var(--lc-sys-space-default) + var(--lc-sys-space-1));
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.lc-multiselect-panel__all:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
 }
 
 .lc-multiselect-panel__label {
@@ -75,7 +94,8 @@
 }
 
 @media (forced-colors: active) {
-  .lc-multiselect-panel__option[aria-selected='true'] .lc-multiselect-panel__box {
+  .lc-multiselect-panel__option[aria-selected='true'] .lc-multiselect-panel__box,
+  .lc-multiselect-panel__all:not([aria-checked='false']) .lc-multiselect-panel__box {
     forced-color-adjust: none;
     border-color: Highlight;
     background: Highlight;

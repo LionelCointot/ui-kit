@@ -12,6 +12,7 @@ const count = (n: number) => `${n} équipes`;
 
 interface PlaygroundArgs {
   placeholder: string;
+  selectAllLabel: string;
   disabled: boolean;
   readonly: boolean;
   required: boolean;
@@ -32,7 +33,7 @@ const meta: Meta<PlaygroundArgs> = {
   title: 'Forms/Multiselect',
   component: LcMultiselectComponent,
   decorators: [moduleMetadata({ imports: [LcMultiselectComponent, LcFormFieldComponent] })],
-  args: { placeholder: 'Choisir des équipes', disabled: false, readonly: false, required: false, invalid: false, touched: false, size: 'medium', fillMode: 'solid', rounded: 'medium' },
+  args: { placeholder: 'Choisir des équipes', selectAllLabel: 'Tout sélectionner', disabled: false, readonly: false, required: false, invalid: false, touched: false, size: 'medium', fillMode: 'solid', rounded: 'medium' },
   argTypes: { size: commonArgTypes.size, fillMode: commonArgTypes.fillMode, rounded: commonArgTypes.rounded },
 };
 export default meta;
@@ -41,14 +42,14 @@ type Story = StoryObj<PlaygroundArgs>;
 /** Every input is bound: change them in the Controls panel. */
 export const Playground: Story = {
   // `invalid` et `touched` ne se voient qu'après interaction dans un champ de formulaire : vérifiés à la main.
-  parameters: { controlsCheck: { stateDependent: ['invalid', 'touched'] } },
+  parameters: { controlsCheck: { stateDependent: ['selectAllLabel', 'invalid', 'touched'] } },
   render: (args) => ({
     props: { ...args, teams: TEAMS, display, trackBy, count, chosen: signal<readonly string[]>([]) },
     template: `
       <div style="max-width:24rem;min-height:26rem">
         <lc-form-field label="Équipes">
           <lc-multiselect [options]="teams" [displayWith]="display" [trackBy]="trackBy" [countLabel]="count" [(value)]="chosen"
-            [placeholder]="placeholder" [size]="size" [fillMode]="fillMode" [rounded]="rounded"
+            [placeholder]="placeholder" [selectAllLabel]="selectAllLabel" [size]="size" [fillMode]="fillMode" [rounded]="rounded"
             [disabled]="disabled" [readonly]="readonly" [required]="required" [invalid]="invalid" [touched]="touched" />
         </lc-form-field>
         <p style="margin-top:1rem">Valeur : {{ chosen().join(', ') || 'aucune' }}</p>

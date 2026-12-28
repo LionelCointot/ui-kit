@@ -295,13 +295,16 @@
   "dynamiques": [
    "${…} : ${…} = rester",
    "${…} : Tab va à la première action",
+   "${…} : l'action répond et ferme",
    "${…} : la liste passe au-dessus du tiroir",
    "${…} : la question a le focus et son nom",
    "${…} : la question remplace le pied, la saisie reste visible",
+   "${…} : la question remplace les actions, saisie visible, focus sur la question",
    "${…} : le calendrier passe au-dessus du tiroir",
    "${…} : passé à 600 px, la saisie reste et se reprend",
    "${…} : passé à 600 px, reste entier à l'écran",
    "${…} : un choix dans la liste ne ferme pas le tiroir",
+   "${…} : Échap = rester",
    "${…} : Échap ferme la liste, pas le tiroir",
    "${…} : Échap ferme le calendrier, pas le tiroir",
    "${…} à 390 px, ${…} : garde demandée, feuille en place",
@@ -1297,9 +1300,12 @@
   "fixes": [],
   "dynamiques": [
    "${…} : ${…}",
+   "${…} : Tab puis Espace cochent tout",
+   "${…} : avec une recherche, seuls les résultats sont cochés",
    "${…} : la liste reste ouverte, le champ dit le nombre",
    "${…} : toucher à côté ferme la liste seule, les choix restent",
    "${…} : zones de 44 px",
+   "${…} : « Tout sélectionner » à demi coché",
    "${…} : Échap ferme la liste seule, les choix restent",
    "${…} : à la réouverture, les choix en tête"
   ]

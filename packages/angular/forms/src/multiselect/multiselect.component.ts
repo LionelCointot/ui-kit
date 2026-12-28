@@ -31,6 +31,7 @@ import { lcFilterOptions } from '../combobox/search-text';
  * fermé est un bouton (la recherche est dans le panneau, pour que le clavier du téléphone ne s'ouvre pas), la valeur est une liste.
  *
  * Clavier (motif ARIA APG « listbox » à choix multiple) : flèches, Entrée ; dans la liste, Espace, Début, Fin, Ctrl+A ; Échap ferme.
+ * `selectAllLabel` ajoute au-dessus une case à trois états, atteinte par Tab.
  *
  * @example
  * <lc-multiselect [options]="cities" [displayWith]="cityName" [trackBy]="cityId" [countLabel]="cityCount" [(value)]="chosen" ariaLabel="Villes" />
@@ -62,6 +63,17 @@ import { lcFilterOptions } from '../combobox/search-text';
           [attr.placeholder]="labels.multiselectSearch" [value]="query()" (input)="onSearch($event)" />
         @if (items().length === 0) {
           <p class="lc-combobox-panel__message">{{ labels.comboboxNoResults }}</p>
+        }
+        @if (selectAllLabel() && items().length > 0) {
+          <button type="button" role="checkbox" class="lc-combobox-panel__option lc-multiselect-panel__option lc-multiselect-panel__all"
+            [attr.aria-checked]="allState()" (mousedown)="$event.preventDefault()" (click)="toggleAll()">
+            <span class="lc-multiselect-panel__box" aria-hidden="true">
+              @if (allState() !== 'false') {
+                <lc-icon [name]="allState() === 'true' ? 'check' : 'minus'" />
+              }
+            </span>
+            <span class="lc-multiselect-panel__label">{{ selectAllLabel() }}</span>
+          </button>
         }
         <ul #list class="lc-combobox-panel__list lc-multiselect-panel__list" role="listbox" aria-multiselectable="true" tabindex="0"
           [id]="listId" [attr.aria-label]="dialogLabel()" [attr.aria-activedescendant]="activeId()" (mousedown)="$event.preventDefault()">
@@ -113,6 +125,8 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
   readonly trackBy = input.required<(item: T) => string>();
   /** Texte du champ à partir de deux choix, ex. « 4 copropriétés » (obligatoire). */
   readonly countLabel = input.required<(count: number) => string>();
+  /** Libellé d'une première ligne à trois états (« Tout sélectionner ») qui porte sur les résultats de la recherche ; absente sans libellé. */
+  readonly selectAllLabel = input<string>();
   readonly placeholder = input('');
   readonly inputId = input<string>(lcUniqueId('multiselect'));
   /** Nom accessible quand le contrôle est utilisé hors de `lc-form-field`. */
@@ -152,6 +166,12 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
     return [...this.options().filter(onTop), ...this.options().filter((item) => !onTop(item))];
   });
   protected readonly items = computed(() => lcFilterOptions(this.ordered(), this.query(), (item) => [this.displayWith()(item)]));
+  /** `aria-checked` de la ligne « Tout sélectionner », sur les résultats affichés. */
+  protected readonly allState = computed(() => {
+    const items = this.items();
+    const count = items.filter((item) => this.selected().has(this.trackBy()(item))).length;
+    return count === 0 ? 'false' : count === items.length ? 'true' : 'mixed';
+  });
   protected readonly activeId = computed(() => (this.items().length > 0 ? `${this.listId}-${this.active()}` : null));
   protected readonly summary = computed(() => {
     const value = this.value();
@@ -204,7 +224,10 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
   }
 
   protected onPanelKeydown(event: KeyboardEvent): void {
-    const inList = (event.target as Element).getAttribute('role') === 'listbox';
+    const role = (event.target as Element).getAttribute('role');
+    const inList = role === 'listbox';
+    // La ligne « Tout sélectionner » est un bouton : Entrée, Espace et Tab y sont natifs.
+    if (role === 'checkbox' && event.key !== 'Escape') return;
     const last = this.items().length - 1;
     if (event.key === 'Escape') {
       // Traitée ici : le tiroir ou la feuille qui porte le champ reste ouvert.
@@ -244,9 +267,10 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
   }
 
   /** Tout ce que la recherche montre : coché d'un coup, ou décoché s'il l'était déjà. */
-  private toggleAll(): void {
+  protected toggleAll(): void {
+    if (this.readonly()) return;
     const shown = this.items().map((item) => this.trackBy()(item));
-    const all = shown.every((key) => this.selected().has(key));
+    const all = this.allState() === 'true';
     const keys = new Set(this.selected());
     for (const key of shown) {
       if (all) keys.delete(key);
