@@ -39,10 +39,12 @@ import { LcCalendarEventDirective } from './calendar-event.directive';
 import { LcCalendarHoursComponent } from './hours-view.component';
 import { monthWeeks, readEvents } from './month-layout';
 import { LcCalendarMonthComponent } from './month-view.component';
+import { LcCalendarMonthsComponent } from './months-view.component';
 import { PINCH_SPREAD, Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
 import {
   LcCalendarCreateRequest,
   LcCalendarDaySelect,
+  LcCalendarDensity,
   LcCalendarEvent,
   LcCalendarEventMove,
   LcCalendarEventSelect,
@@ -54,6 +56,8 @@ const DEFAULT_MAX_PER_DAY = 3;
 const MINUTE = 60_000;
 /** Du plus large au plus précis. */
 const LEVELS: readonly LcCalendarView[] = ['month', 'week', 'day'];
+/** Calendrier étroit : 40 rem de large ou moins, comme dans les requêtes de conteneur des vues. */
+const NARROW_REM = 40;
 /** En deçà (px), le pointeur n'a pas bougé depuis le dernier zoom : il vise toujours le même jour. */
 const STILL = 4;
 
@@ -104,9 +108,10 @@ function weekOf(date: string): (string | null)[] {
  */
 @Component({
   selector: 'lc-event-calendar',
-  imports: [LcCalendarHoursComponent, LcCalendarMonthComponent, LcButtonComponent, LcIconComponent],
+  imports: [LcCalendarHoursComponent, LcCalendarMonthComponent, LcCalendarMonthsComponent, LcButtonComponent, LcIconComponent],
   template: `
-    <span class="lc-visually-hidden" aria-live="polite">{{ title() }}</span>
+    <span class="lc-visually-hidden" aria-live="polite">{{ announced() }}</span>
+    <span #rem class="lc-event-calendar__rem" aria-hidden="true"></span>
     @if (header()) {
       <div class="lc-event-calendar__header">
         <div class="lc-event-calendar__heading">
@@ -134,7 +139,12 @@ function weekOf(date: string): (string | null)[] {
         </div>
       </div>
     }
-    @if (view() === 'month') {
+    @if (flowing()) {
+      <lc-calendar-months data-period="month:flow" [attr.aria-busy]="loading() || stale() ? 'true' : null" [items]="drafted()"
+        [loading]="state() === 'loading'" [busy]="loading() || stale()" [today]="today()" [date]="current()" [density]="density()"
+        (dayActivate)="activate($event)" (dateRequest)="reach($event)" (read)="readMonth.set($event)" (stopped)="stoppedMonth.set($event)"
+        (settled)="settle($event)" (range)="flowRange.set($event.from + '/' + $event.to)" (resized)="restoreFocus()" />
+    } @else if (view() === 'month') {
       <lc-calendar-month [ariaLabel]="ariaLabel()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="loading() || stale()"
         [today]="today()" [date]="current()" [maxRows]="maxRows()" [currentId]="currentId()" [custom]="custom()?.template" [motion]="motion"
         (dayActivate)="activate($event)" (eventPick)="eventSelect.emit($event)" (dateRequest)="reach($event)" (resized)="restoreFocus()" />
@@ -154,6 +164,7 @@ function weekOf(date: string): (string | null)[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-event-calendar',
+    '[class.lc-event-calendar--flowing]': 'flowing()',
     '[class.lc-event-calendar--zoomable]': 'zoomable()',
     '[class.lc-event-calendar--editable]': 'creatable() || movable()',
     '[class.lc-event-calendar--dragging]': 'editing.draft()',
@@ -190,6 +201,13 @@ export class LcEventCalendarComponent<T = unknown> {
   /** `false` : la grille seule. */
   readonly header = input(true, { transform: booleanAttribute });
 
+  /** Sur un calendrier étroit (40 rem ou moins), les mois se suivent de haut en bas. */
+  readonly continuous = input(false, { transform: booleanAttribute });
+  /** Ce que montre une case quand les mois se suivent. */
+  readonly density = input<LcCalendarDensity>('dots');
+
+  /** Premier jour du mois lu, à l'ouverture puis à chaque changement : pour un titre tenu par la page. */
+  readonly shownMonthChange = output<string>();
   /** À chaque activation d'un jour au mois, ou d'un « + n ». */
   readonly daySelect = output<LcCalendarDaySelect<T>>();
   readonly eventSelect = output<LcCalendarEventSelect<T>>();
@@ -207,6 +225,15 @@ export class LcEventCalendarComponent<T = unknown> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly monthView = viewChild(LcCalendarMonthComponent);
+  private readonly monthsView = viewChild(LcCalendarMonthsComponent);
+  private readonly rem = viewChild.required<ElementRef<HTMLElement>>('rem');
+
+  protected readonly narrow = signal(false);
+  protected readonly flowing = computed(() => this.view() === 'month' && this.continuous() && this.narrow());
+  /** Mois lu, et celui de l'arrêt, quand les mois se suivent. */
+  protected readonly readMonth = linkedSignal(() => (this.flowing(), null as string | null));
+  protected readonly stoppedMonth = linkedSignal(() => this.current().slice(0, 7));
+  protected readonly flowRange = linkedSignal(() => (this.flowing(), null as string | null));
 
   // En UTC, comme les dates calculées : les mêmes jours et les mêmes noms sous tous les fuseaux.
   private readonly fullDate = new Intl.DateTimeFormat(this.locale, { dateStyle: 'full', timeZone: 'UTC' });
@@ -224,20 +251,28 @@ export class LcEventCalendarComponent<T = unknown> {
   /** Vue et période affichées : ce qui glisse, et ce qui dit qu'un élément est parti. */
   protected readonly period = computed(() => {
     const view = this.view();
+    if (this.flowing()) return 'month:flow';
     return `${view}:${view === 'month' ? this.current().slice(0, 7) : view === 'week' ? this.firstDay() : this.current()}`;
   });
 
+  private monthOfTitle(month: string): string {
+    return this.monthTitle.format(new Date(`${month}-01`));
+  }
+
   protected readonly title = computed(() => {
+    if (this.flowing()) return this.monthOfTitle(this.readMonth() ?? this.current().slice(0, 7));
     if (this.view() === 'month') return this.monthName();
     if (this.view() === 'week') return this.weekName();
     const day = this.fullDate.format(new Date(this.current()));
     return day.charAt(0).toLocaleUpperCase(this.locale) + day.slice(1);
   });
+  /** Une seule annonce ; quand les mois se suivent, à l'arrêt seulement. */
+  protected readonly announced = computed(() => (this.flowing() ? this.monthOfTitle(this.stoppedMonth()) : this.title()));
   /** Niveaux permis de part et d'autre de la vue affichée. */
   protected readonly above = computed(() => LEVELS.slice(0, LEVELS.indexOf(this.view())).filter((view) => this.views().includes(view)).pop());
   private readonly below = computed(() => LEVELS.slice(LEVELS.indexOf(this.view()) + 1).find((view) => this.views().includes(view)));
   protected readonly levelName = computed(() => (this.above() === 'week' ? this.weekName() : this.monthName()));
-  private readonly monthName = computed(() => this.monthTitle.format(new Date(`${this.current().slice(0, 7)}-01`)));
+  private readonly monthName = computed(() => this.monthOfTitle(this.current().slice(0, 7)));
   private readonly weekName = computed(() => this.weekTitle.formatRange(new Date(this.firstDay()), new Date(this.lastDay())));
 
   protected readonly stepNames = computed(() => {
@@ -251,6 +286,8 @@ export class LcEventCalendarComponent<T = unknown> {
   private readonly range = computed(() => {
     if (this.view() === 'day') return `${this.current()}/${this.current()}`;
     if (this.view() === 'week') return `${this.firstDay()}/${this.lastDay()}`;
+    const flow = this.flowing() ? this.flowRange() : null;
+    if (flow) return flow;
     const days = monthWeeks(this.current())
       .flat()
       .filter((day): day is string => day !== null);
@@ -309,6 +346,31 @@ export class LcEventCalendarComponent<T = unknown> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+
+    const shownMonth = computed(() => {
+      if (this.view() !== 'month') return null;
+      return (this.flowing() && this.readMonth()) || this.current().slice(0, 7);
+    });
+    effect(() => {
+      const month = shownMonth();
+      if (month) untracked(() => this.shownMonthChange.emit(`${month}-01`));
+    });
+
+    afterNextRender(() => {
+      // Sans mise en page (rendu serveur, jsdom), la largeur est nulle : le calendrier reste large.
+      const read = () => {
+        const width = this.host.clientWidth;
+        const rem = parseFloat(getComputedStyle(this.document.documentElement).fontSize) || 16;
+        this.narrow.set(width > 0 && width <= NARROW_REM * rem);
+      };
+      read();
+      if (typeof ResizeObserver === 'undefined') return;
+      // La sonde suit la taille du texte, qui déplace le seuil sans changer la largeur.
+      const observer = new ResizeObserver(read);
+      observer.observe(this.host);
+      observer.observe(this.rem().nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
 
     destroyRef.onDestroy(() => this.editing.stop());
 
@@ -424,7 +486,15 @@ export class LcEventCalendarComponent<T = unknown> {
 
   protected goToday(): void {
     this.readClock();
+    // Déjà choisi, mais peut-être défilé hors de l'écran.
+    if (this.today() === this.current()) this.monthsView()?.bring();
     this.choose(this.today());
+  }
+
+  /** Le défilement s'est arrêté ailleurs : la date suit, sans défiler ni déplacer le focus. */
+  protected settle(date: string): void {
+    this.rendered = { date, view: this.view() };
+    this.choose(date);
   }
 
   protected goUp(): void {
@@ -459,7 +529,7 @@ export class LcEventCalendarComponent<T = unknown> {
     this.view.set(view);
     afterNextRender(
       () => {
-        const shown = this.host.querySelector<HTMLElement>('lc-calendar-month, .lc-event-calendar__periods');
+        const shown = this.host.querySelector<HTMLElement>('lc-calendar-months, lc-calendar-month, .lc-event-calendar__periods');
         if (!shown) return;
         const box = shown.getBoundingClientRect();
         const edge = (value: number) => `${Math.max(0, value)}px`;
@@ -521,11 +591,12 @@ export class LcEventCalendarComponent<T = unknown> {
     const date = move(this.current());
     if (!lcIsValidIsoDate(date)) return;
     this.choose(date);
-    afterNextRender(() => this.fallback(date)?.focus(), { injector: this.injector });
+    // Quand les mois se suivent, c'est la suite qui amène le jour à l'écran.
+    afterNextRender(() => this.fallback(date)?.focus({ preventScroll: this.flowing() }), { injector: this.injector });
   }
 
   protected activate({ date, events, origin }: LcCalendarDaySelect<T>): void {
-    const changesMonth = this.view() === 'month' && date.slice(0, 7) !== this.current().slice(0, 7);
+    const changesMonth = this.view() === 'month' && !this.flowing() && date.slice(0, 7) !== this.current().slice(0, 7);
     this.choose(date);
     if (!changesMonth) {
       this.daySelect.emit({ date, events, origin });

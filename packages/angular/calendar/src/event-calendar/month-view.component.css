@@ -242,6 +242,99 @@
   }
 }
 
+/* Mois qui se suivent, en barres ou en titres : trois rangées décoratives puis « + n », la case restant la seule cible. */
+.lc-event-calendar__tags {
+  --_tag: var(--lc-event-calendar-tag-size, var(--lc-sys-space-2));
+
+  position: absolute;
+  inset-block-start: calc(var(--_number) + var(--_pad));
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, var(--_tag)) auto;
+  row-gap: calc(var(--lc-sys-space-1) / 2);
+  pointer-events: none;
+}
+
+.lc-event-calendar__grid[data-density='titles'] .lc-event-calendar__tags {
+  --_tag: var(--lc-event-calendar-title-size, var(--lc-sys-space-4));
+}
+
+.lc-event-calendar__tag {
+  box-sizing: border-box;
+  z-index: 1;
+  grid-column: 1;
+  inline-size: calc(var(--_span) * 100% + (var(--_span) - 1) * var(--_cell-gap) - 2 * var(--_pad));
+  min-inline-size: 0;
+  margin-inline-start: var(--_pad);
+  padding-inline: var(--lc-sys-space-1);
+  overflow: hidden;
+  border-radius: var(--lc-sys-radius-sm);
+  background: var(--_container);
+  color: var(--_on-container);
+  font-size: var(--lc-sys-font-size-xs);
+  line-height: var(--_tag);
+  text-align: start;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.lc-event-calendar__grid[data-density='bars'] .lc-event-calendar__tag {
+  background: var(--_mark);
+}
+
+.lc-event-calendar__tag--solid {
+  background: var(--_color);
+  color: var(--_on-color);
+}
+
+.lc-event-calendar__tag.lc-event-calendar__mark--square {
+  border-radius: 0;
+}
+
+/* Coupée au bord du mois ou de la semaine : elle va jusqu'au bord, sans arrondi. */
+.lc-event-calendar__tag--before {
+  inline-size: calc(var(--_span) * 100% + (var(--_span) - 1) * var(--_cell-gap) - var(--_pad));
+  margin-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.lc-event-calendar__tag--after {
+  inline-size: calc(var(--_span) * 100% + (var(--_span) - 1) * var(--_cell-gap) - var(--_pad));
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lc-event-calendar__tag--before.lc-event-calendar__tag--after {
+  inline-size: calc(var(--_span) * 100% + (var(--_span) - 1) * var(--_cell-gap));
+}
+
+.lc-event-calendar__tags-more {
+  grid-row: 4;
+  font-size: var(--lc-sys-font-size-xs);
+  line-height: 1;
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .lc-event-calendar__tag {
+    border: var(--lc-sys-border-width-thin) solid CanvasText;
+  }
+}
+
+/* Mois qui se suivent : la hauteur d'une rangée vient de la suite, pas de ce que la case contient. */
+.lc-event-calendar__grid[data-density] .lc-event-calendar__week {
+  flex: none;
+  block-size: calc(var(--_month-row) - var(--_cell-gap));
+}
+
+/* Les places des jours voisins restent vides : ils sont dans leur mois. */
+.lc-event-calendar__grid[data-density] .lc-event-calendar__cell:not([data-date]) {
+  background: none;
+  outline: 0;
+}
+
 /* Noms des jours en une lettre quand les colonnes ne les tiennent plus (texte à 200 % sur un téléphone) ; le nom long reste lu. */
 @container lc-event-calendar (width <= 18rem) {
   .lc-event-calendar__weekday-short {

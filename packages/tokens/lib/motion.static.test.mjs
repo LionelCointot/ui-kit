@@ -168,6 +168,7 @@ const WHITELIST = [
   { file: 'calendar/src/event-calendar/calendar-editing.ts', motif: 'setTimeout', contient: 'timer = setTimeout', raison: 'échéance de l\'appui long (comportement, pas un mouvement)', tache: 'permanent' },
   { file: 'calendar/src/event-calendar/calendar-editing.ts', motif: 'durée en TypeScript', contient: 'CLICK_GRACE_MS', raison: 'délai pendant lequel le click tardif d\'un appui long est avalé (comportement)', tache: 'permanent' },
   { file: 'calendar/src/event-calendar/calendar-editing.ts', motif: 'setTimeout', contient: 'listeners.abort(), touch', raison: 'fin de cette fenêtre (comportement)', tache: 'permanent' },
+  { file: 'calendar/src/event-calendar/months-view.component.ts', motif: 'setTimeout', contient: 'this.quiet = setTimeout', raison: 'arrêt du défilement des mois, sans `scrollend` (comportement, pas un mouvement)', tache: 'permanent' },
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'durée en TypeScript', contient: 'SHOW_DELAY_MS', raison: 'délai d\'affichage de l\'info-bulle (comportement)', tache: 'permanent' },
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'durée en TypeScript', contient: 'HIDE_GRACE_MS', raison: 'délai de grâce avant masquage de l\'info-bulle (comportement)', tache: 'permanent' },
   { file: 'overlay/src/tooltip/tooltip.directive.ts', motif: 'setTimeout', contient: 'this.timer', raison: 'délais d\'affichage et de masquage de l\'info-bulle (comportement)', tache: 'permanent' },

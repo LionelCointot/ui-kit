@@ -125,3 +125,33 @@ export function layoutMonth<T>(
     return week.map((date, index) => ({ date, segments: cells[index].sort((a, b) => a.lane - b.lane) }));
   });
 }
+
+/** Un mois de la suite : `before` compte les rangées de tous les mois d'avant, ce qui donne sa place. */
+export interface FlowMonth {
+  /** `AAAA-MM`. */
+  readonly month: string;
+  readonly index: number;
+  readonly before: number;
+  readonly weeks: number;
+}
+
+/** Mois comptés depuis janvier de l'an 0 : pour comparer et avancer sans date. */
+export function monthNumber(date: string): number {
+  return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1;
+}
+
+/** Les mois de `span` avant à `span` après celui d'`origin`, dans les années traitées (1000 à 9999). */
+export function monthFlow(origin: string, span: number): FlowMonth[] {
+  const middle = monthNumber(origin);
+  const first = Math.max(1000 * 12, middle - span);
+  const last = Math.min(10_000 * 12 - 1, middle + span);
+  let before = 0;
+  return Array.from({ length: last - first + 1 }, (_, index) => {
+    const number = first + index;
+    const month = `${Math.floor(number / 12)}-${String((number % 12) + 1).padStart(2, '0')}`;
+    const weeks = monthWeeks(`${month}-01`).length;
+    const flow = { month, index, before, weeks };
+    before += weeks;
+    return flow;
+  });
+}

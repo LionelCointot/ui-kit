@@ -31,6 +31,9 @@ export interface LcCalendarEvent<T = unknown> {
 
 export type LcCalendarView = 'month' | 'week' | 'day';
 
+/** Ce que montre une case quand les mois se suivent sur un calendrier étroit. */
+export type LcCalendarDensity = 'dots' | 'bars' | 'titles';
+
 /** Premier et dernier jour, compris. */
 export interface LcCalendarRange {
   readonly from: string;

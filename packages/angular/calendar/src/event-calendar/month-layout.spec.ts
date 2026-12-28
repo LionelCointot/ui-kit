@@ -1,4 +1,4 @@
-import { layoutMonth, monthWeeks, readEvents } from './month-layout';
+import { layoutMonth, monthWeeks, readEvents, monthFlow, monthNumber } from './month-layout';
 import type { LcCalendarEvent } from './types';
 
 const ev = (id: string, start: string, end?: string): LcCalendarEvent => ({ id, title: id, start, ...(end !== undefined && { end }) });
@@ -57,5 +57,19 @@ describe('month-layout, charge et langue', () => {
     const ids = (locale: string) => layoutMonth(items, monthWeeks('2026-12-01'), locale).flat().find((d) => d.date === '2026-12-16')!.segments.map((s) => s.item.event.id);
     expect(ids('de-DE')).toEqual(['ö', 'z']);
     expect(ids('sv-SE')).toEqual(['z', 'ö']);
+  });
+});
+
+describe('monthFlow', () => {
+  it('donne à chaque mois sa place, en mois et en rangées, sans sortir des années traitées', () => {
+    const flow = monthFlow('2027-02-14', 1);
+    expect(flow.map(({ month, index, before, weeks }) => [month, index, before, weeks])).toEqual([
+      ['2027-01', 0, 0, 5],
+      ['2027-02', 1, 5, 4],
+      ['2027-03', 2, 9, 5],
+    ]);
+    expect(monthFlow('1000-01-01', 2).map((month) => month.month)).toEqual(['1000-01', '1000-02', '1000-03']);
+    expect(monthFlow('9999-12-01', 2).map((month) => month.month)).toEqual(['9999-10', '9999-11', '9999-12']);
+    expect(monthNumber('2027-01-01') - monthNumber('2026-12-31')).toBe(1);
   });
 });

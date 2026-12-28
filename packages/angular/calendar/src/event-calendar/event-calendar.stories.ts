@@ -74,6 +74,7 @@ const meta: Meta<LcEventCalendarComponent> = {
     rangeChange: { action: 'rangeChange' },
     createRequest: { action: 'createRequest' },
     eventMove: { action: 'eventMove' },
+    shownMonthChange: { action: 'shownMonthChange' },
   },
 };
 export default meta;
@@ -118,6 +119,21 @@ export const Narrow: Story = {
   render: (args) => ({
     props: { ...args },
     template: `<div style="inline-size: 25rem; max-inline-size: 100%">${calendar('')}</div>`,
+  }),
+};
+
+/**
+ * `continuous`: on a narrow calendar the months follow each other. Scrolling by hand picks a day of the month being read;
+ * the application lists the chosen day. `density`: `dots` (default), `bars` or `titles`.
+ */
+export const Continuous: Story = {
+  argTypes: { density: { control: 'inline-radio', options: ['dots', 'bars', 'titles'] } },
+  args: { density: 'dots' },
+  render: (args) => ({
+    props: { ...args },
+    template: `<div data-qa-frame style="inline-size: 25rem; max-inline-size: 100%; block-size: 34rem">${calendar(
+      '[view]="view" (viewChange)="view = $event" continuous [density]="density" style="block-size: 100%" (daySelect)="daySelect($event)" (rangeChange)="rangeChange($event)" (shownMonthChange)="shownMonthChange($event)"',
+    )}</div>`,
   }),
 };
 

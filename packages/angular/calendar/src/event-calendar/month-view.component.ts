@@ -21,12 +21,31 @@ import { Bar, LcCalendarBarsComponent, bar } from './event-bars.component';
 import type { Draft } from './calendar-editing';
 import { EventTexts, Look, look } from './event-look';
 import { CalendarItem, DayLayout, layoutMonth, monthWeeks } from './month-layout';
-import type { LcCalendarDaySelect, LcCalendarEvent, LcCalendarEventSelect } from './types';
+import type { LcCalendarDaySelect, LcCalendarDensity, LcCalendarEvent, LcCalendarEventSelect } from './types';
 
 /** Points et traits d'une case étroite. */
 const NARROW_MARKS = 3;
+/** Barres ou titres d'une case, quand les mois se suivent. */
+const TAG_LANES = 3;
 /** Un lundi, pour les noms des jours de la semaine. */
 const MONDAY = '2026-01-05';
+
+export function weekdayNames(locale: string): { narrow: string; short: string; long: string }[] {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(lcAddDays(MONDAY, index));
+    const format = (weekday: 'narrow' | 'short' | 'long') => new Intl.DateTimeFormat(locale, { weekday, timeZone: 'UTC' }).format(date);
+    return { narrow: format('narrow'), short: format('short'), long: format('long') };
+  });
+}
+
+/** Une barre ou un titre décoratif : dans la première case de la semaine, sur `span` cases. */
+interface Tag extends Look {
+  readonly lane: number;
+  readonly span: number;
+  readonly title: string;
+  readonly before: boolean;
+  readonly after: boolean;
+}
 
 interface Line extends Look {
   readonly lane: number;
@@ -51,6 +70,8 @@ interface Cell<T> {
   readonly lines: readonly Line[];
   readonly dots: readonly Look[];
   readonly overflow: boolean;
+  readonly tags: readonly Tag[];
+  readonly tagsHidden: number;
 }
 
 interface Week<T> {
@@ -64,8 +85,9 @@ interface Week<T> {
   imports: [LcCalendarBarsComponent, LcIconComponent, LcTruncateGroupDirective],
   template: `
     <div class="lc-event-calendar__grid" role="grid" [attr.aria-label]="ariaLabel()" [attr.aria-busy]="busy() ? 'true' : null"
-      (keydown)="onKeydown($event)">
-      <div class="lc-event-calendar__weekdays" role="row">
+      [attr.data-month]="density() ? month() : null" [attr.data-density]="density()" (keydown)="onKeydown($event)">
+      <!-- Quand les mois se suivent, la rangée visible est celle de la suite : celle-ci n'est que lue. -->
+      <div class="lc-event-calendar__weekdays" role="row" [class.lc-visually-hidden]="density()">
         @for (weekday of weekdays; track weekday.long) {
           <span role="columnheader" [attr.aria-label]="weekday.long">
             <span class="lc-event-calendar__weekday-short">{{ weekday.short }}</span>
@@ -76,7 +98,7 @@ interface Week<T> {
       <div #body class="lc-event-calendar__body" role="presentation" lcTruncateGroup>
         <span #probe class="lc-event-calendar__probe" aria-hidden="true"></span>
         @for (shown of [month()]; track shown) {
-          <div class="lc-event-calendar__month" role="rowgroup" [attr.data-month]="shown" [attr.data-period]="'month:' + shown"
+          <div class="lc-event-calendar__month" role="rowgroup" [attr.data-month]="shown" [attr.data-period]="density() ? null : 'month:' + shown"
             (animate.enter)="motion().enter($event)" (animate.leave)="motion().leave($event)">
             @for (week of weeks(); track week.key) {
               <div class="lc-event-calendar__week" role="row">
@@ -109,9 +131,24 @@ interface Week<T> {
                           </span>
                         </span>
                       </button>
-                      <lc-calendar-bars place="month" [bars]="cell.bars" [hidden]="cell.hidden" [moreName]="cell.moreName" [selected]="cell.selected"
-                        [currentId]="currentId()" [custom]="custom()" [loading]="loading()" [ringed]="ringed()" [ringPrefix]="week.key"
-                        (ring)="ringed.set($event)" (eventPick)="eventPick.emit($event)" (more)="activate(cell, $event)" />
+                      <!-- Décor hors du bouton : un titre écrit n'entre pas dans son nom (le jour choisi est listé par l'application). -->
+                      @if (cell.tags.length) {
+                        <span class="lc-event-calendar__tags" aria-hidden="true">
+                          @for (tag of cell.tags; track tag.id) {
+                            <span [class]="'lc-event-calendar__tag lc-event-calendar__tone--' + tag.themeColor" [style.grid-row]="tag.lane + 1"
+                              [style.--_span]="tag.span" [class.lc-event-calendar__tag--solid]="tag.solid" [class.lc-event-calendar__mark--square]="tag.square"
+                              [class.lc-event-calendar__tag--before]="tag.before" [class.lc-event-calendar__tag--after]="tag.after">{{ tag.title }}</span>
+                          }
+                          @if (cell.tagsHidden) {
+                            <span class="lc-event-calendar__tags-more">+{{ cell.tagsHidden }}</span>
+                          }
+                        </span>
+                      }
+                      @if (!density()) {
+                        <lc-calendar-bars place="month" [bars]="cell.bars" [hidden]="cell.hidden" [moreName]="cell.moreName" [selected]="cell.selected"
+                          [currentId]="currentId()" [custom]="custom()" [loading]="loading()" [ringed]="ringed()" [ringPrefix]="week.key"
+                          (ring)="ringed.set($event)" (eventPick)="eventPick.emit($event)" (more)="activate(cell, $event)" />
+                      }
                     </div>
                   } @else {
                     <div class="lc-event-calendar__cell" role="gridcell"></div>
@@ -144,6 +181,10 @@ export class LcCalendarMonthComponent<T = unknown> {
   /** Glissement d'un mois à l'autre, tenu par le composant public. */
   readonly motion = input.required<{ enter(event: AnimationCallbackEvent): void; leave(event: AnimationCallbackEvent): void }>();
 
+  /** Les mois se suivent : ce mois-ci (`AAAA-MM`), sans jours voisins ni mesure, ses marques décoratives à cette densité. */
+  readonly shown = input<string | null>(null);
+  readonly density = input<LcCalendarDensity | null>(null);
+
   readonly dayActivate = output<LcCalendarDaySelect<T>>();
   readonly eventPick = output<LcCalendarEventSelect<T>>();
   /** Déplacement au clavier : appliqué par le composant public à son jour, en avance sur `date` tant que le rendu n'a pas suivi. */
@@ -158,14 +199,14 @@ export class LcCalendarMonthComponent<T = unknown> {
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly probe = viewChild.required<ElementRef<HTMLElement>>('probe');
 
-  protected readonly weekdays = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(lcAddDays(MONDAY, index));
-    const format = (weekday: 'narrow' | 'short' | 'long') => new Intl.DateTimeFormat(this.locale, { weekday, timeZone: 'UTC' }).format(date);
-    return { narrow: format('narrow'), short: format('short'), long: format('long') };
-  });
+  protected readonly weekdays = weekdayNames(this.locale);
 
-  protected readonly month = computed(() => this.date().slice(0, 7));
-  private readonly grid = computed(() => monthWeeks(`${this.month()}-01`));
+  protected readonly month = computed(() => this.shown() ?? this.date().slice(0, 7));
+  private readonly grid = computed(() => {
+    const weeks = monthWeeks(`${this.month()}-01`);
+    // Quand les mois se suivent, les jours voisins sont dans leur mois : une barre s'arrête au bord du sien.
+    return this.density() ? weeks.map((week) => week.map((day) => (day?.startsWith(this.month()) ? day : null))) : weeks;
+  });
   private readonly layout = computed(() => layoutMonth(this.items(), this.grid(), this.locale));
 
   /** Rangées que la hauteur permet ; `null` sans mesure (rendu serveur, jsdom). */
@@ -185,7 +226,7 @@ export class LcCalendarMonthComponent<T = unknown> {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      if (typeof ResizeObserver === 'undefined') return;
+      if (typeof ResizeObserver === 'undefined' || this.density()) return;
       const observer = new ResizeObserver(() => {
         this.measure();
         this.resized.emit();
@@ -205,6 +246,7 @@ export class LcCalendarMonthComponent<T = unknown> {
 
   private cell(day: DayLayout<T>): Cell<T> | null {
     const { date, segments } = day;
+    const density = this.density();
     if (date === null) return null;
     const utc = new Date(date);
     const long = this.texts.date(date);
@@ -212,6 +254,8 @@ export class LcCalendarMonthComponent<T = unknown> {
     const hidden = segments.filter((segment) => segment.lane >= rows).length;
     const multi = segments.filter((segment) => segment.item.from !== segment.item.to);
     const single = segments.filter((segment) => segment.item.from === segment.item.to);
+    // En points, les points et les traits disent tout ; sinon, chaque événement a sa rangée.
+    const tagged = density && density !== 'dots' ? segments : [];
     return {
       date,
       number: utc.getUTCDate(),
@@ -225,11 +269,22 @@ export class LcCalendarMonthComponent<T = unknown> {
       bars: segments.filter((segment) => segment.lane < rows).map((segment) => bar(segment, this.texts)),
       hidden,
       moreName: this.labels.eventCalendarMore(hidden, long),
-      lines: multi
+      lines: (tagged.length ? [] : multi)
         .filter((segment) => segment.lane < NARROW_MARKS)
         .map((segment) => ({ ...look(segment.item.event), lane: segment.lane, starts: segment.item.from === date, ends: segment.item.to === date })),
-      dots: single.slice(0, NARROW_MARKS).map((segment) => look(segment.item.event)),
-      overflow: single.length > NARROW_MARKS || multi.some((segment) => segment.lane >= NARROW_MARKS),
+      dots: (tagged.length ? [] : single).slice(0, NARROW_MARKS).map((segment) => look(segment.item.event)),
+      overflow: !tagged.length && (single.length > NARROW_MARKS || multi.some((segment) => segment.lane >= NARROW_MARKS)),
+      tags: tagged
+        .filter((segment) => segment.head && segment.lane < TAG_LANES)
+        .map((segment) => ({
+          ...look(segment.item.event),
+          lane: segment.lane,
+          span: segment.span,
+          title: density === 'titles' ? segment.item.event.title : '',
+          before: segment.continuesBefore,
+          after: segment.continuesAfter,
+        })),
+      tagsHidden: tagged.filter((segment) => segment.lane >= TAG_LANES).length,
     };
   }
 
@@ -264,6 +319,7 @@ export class LcCalendarMonthComponent<T = unknown> {
 
   /** Rangées qui tiennent sous le numéro : la sonde a la hauteur d'une rangée et de son écart. */
   measure(): void {
+    if (this.density()) return;
     const box = this.host.querySelector<HTMLElement>(`[data-month="${this.month()}"] .lc-event-calendar__events`);
     const probe = this.probe().nativeElement;
     const step = probe.offsetHeight;
