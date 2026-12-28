@@ -1,0 +1,84 @@
+/* Cadre : celui de `lc-combobox` (feuille partagée). Ici, le bouton du champ fermé et le panneau à cases. */
+.lc-multiselect__trigger {
+  align-self: stretch;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.lc-multiselect__placeholder {
+  color: var(--lc-sys-color-on-surface-subtle);
+}
+
+.lc-multiselect-panel__search {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: calc(var(--lc-sys-space-1) * 11);
+  padding-inline: var(--lc-sys-space-default);
+  border: 0;
+  border-block-end: var(--lc-sys-border-width-thin) solid var(--lc-sys-color-border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.lc-multiselect-panel__search:focus-visible,
+.lc-multiselect-panel__list:focus-visible {
+  outline: var(--lc-sys-focus-ring-width) solid var(--lc-sys-color-focus-ring);
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+.lc-multiselect-panel__list {
+  max-block-size: var(--lc-combobox-panel-max-height, min(40dvh, calc(var(--lc-sys-space-16) * 5)));
+}
+
+.lc-multiselect-panel__option {
+  justify-content: flex-start;
+  min-block-size: calc(var(--lc-sys-space-1) * 11);
+}
+
+.lc-multiselect-panel__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--lc-sys-space-6);
+  block-size: var(--lc-sys-space-6);
+  border: var(--lc-sys-border-width-thick) solid var(--lc-sys-color-border-strong);
+  border-radius: var(--lc-sys-radius-sm);
+  --lc-icon-size: var(--lc-sys-icon-size-sm);
+}
+
+.lc-multiselect-panel__option[aria-selected='true'] .lc-multiselect-panel__box {
+  border-color: var(--lc-sys-color-primary);
+  background: var(--lc-sys-color-primary);
+  color: var(--lc-sys-color-on-primary);
+}
+
+.lc-multiselect-panel__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Au doigt : le champ fermé fait au moins 44 px. */
+@media (pointer: coarse) {
+  :host .lc-combobox__frame {
+    min-block-size: calc(var(--lc-sys-space-1) * 11);
+  }
+
+  .lc-multiselect__trigger {
+    min-block-size: calc(var(--lc-sys-space-1) * 11);
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-multiselect-panel__option[aria-selected='true'] .lc-multiselect-panel__box {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

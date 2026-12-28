@@ -162,6 +162,7 @@ export interface LcLabels {
   readonly comboboxChooseProposal: string;
   readonly comboboxClear: string;
   readonly comboboxMinLength: (count: number) => string;
+  readonly multiselectSearch: string;
   readonly geoUnknownCode: (code: string) => string;
   /** En-tête de la première colonne de la vue tableau d'un graphique (catégories). */
   readonly category: string;
@@ -852,6 +853,7 @@ export const LC_LABELS_FR: LcLabels = {
   comboboxChooseProposal: 'Choisissez une proposition dans la liste',
   comboboxClear: 'Effacer',
   comboboxMinLength: (count) => `Saisissez au moins ${count} caractères`,
+  multiselectSearch: 'Rechercher',
   geoUnknownCode: (code) => `Code inconnu : ${code}`,
   category: 'Catégorie',
   part: 'Élément',
@@ -1150,6 +1152,7 @@ export const LC_LABELS_EN: LcLabels = {
   comboboxChooseProposal: 'Choose a suggestion from the list',
   comboboxClear: 'Clear',
   comboboxMinLength: (count) => `Enter at least ${count} characters`,
+  multiselectSearch: 'Search',
   geoUnknownCode: (code) => `Unknown code: ${code}`,
   category: 'Category',
   part: 'Item',

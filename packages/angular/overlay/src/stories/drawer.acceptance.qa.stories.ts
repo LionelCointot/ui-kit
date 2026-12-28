@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { LcButtonComponent } from '@lionelcointot/ui-angular';
-import { LcComboboxComponent, LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
+import { LcComboboxComponent, LcDateInputComponent, LcMultiselectComponent } from '@lionelcointot/ui-angular/forms';
 import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
 import { LcDialogComponent, LcDialogRef, LcDialogService, LcSheetComponent, provideLcDialogDefaults, type LcDialogConfig } from '@lionelcointot/ui-angular/overlay';
 
@@ -13,14 +13,16 @@ const CITIES = [{ value: 'lyon', label: 'Lyon' }, { value: 'lille', label: 'Lill
 
 @Component({
   selector: 'lc-qa-drawer-fields',
-  imports: [LcComboboxComponent, LcDateInputComponent],
+  imports: [LcComboboxComponent, LcDateInputComponent, LcMultiselectComponent],
   template: `
     <div style="display:grid;gap:var(--lc-sys-space-4);padding:var(--lc-sys-space-tight) 0">
       <lc-combobox id="city" ariaLabel="Ville" [options]="cities" [displayWith]="label" [trackBy]="key" />
       <lc-date-input id="day" ariaLabel="Date" />
+      <lc-multiselect id="many" ariaLabel="Villes" placeholder="Choisir" [options]="cities" [displayWith]="label" [trackBy]="key" [countLabel]="count" />
     </div>`,
 })
 class QaDrawerFieldsComponent {
+  protected readonly count = (n: number) => `${n} villes`;
   protected readonly cities = CITIES;
   protected readonly label = (city: (typeof CITIES)[number]) => city.label;
   protected readonly key = (city: (typeof CITIES)[number]) => city.value;

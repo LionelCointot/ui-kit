@@ -1286,6 +1286,17 @@
    "CA-4 étape ${…}/${…} : ${…} → ${…} au déclenchement suivant"
   ]
  },
+ "multiselect-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "${…} : ${…}",
+   "${…} : la liste reste ouverte, le champ dit le nombre",
+   "${…} : toucher à côté ferme la liste seule, les choix restent",
+   "${…} : zones de 44 px",
+   "${…} : Échap ferme la liste seule, les choix restent",
+   "${…} : à la réouverture, les choix en tête"
+  ]
+ },
  "nav-flyout-browser.mjs": {
   "fixes": [
    "1 024 px : pointeur sur le troisième panneau, le chemin reste ouvert (pas de trou entre les panneaux)",
