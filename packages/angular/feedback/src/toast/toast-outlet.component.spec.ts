@@ -47,4 +47,37 @@ describe('LcToastOutletComponent : temps restant', () => {
     );
     expect(durations).toEqual(['5000ms', '1000ms', undefined]);
   });
+
+  it('se place au-dessus de ce qui est ancré en bas, empilements compris, et le suit', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(LcToastOutletComponent);
+    const rect = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 400, width: 400, height: bottom - top, x: 0, y: top }) as DOMRect;
+    const anchor = (className: string, top: number, bottom: number) => {
+      const element = document.body.appendChild(document.createElement('div'));
+      element.className = className;
+      element.getBoundingClientRect = () => rect(top, bottom);
+      return element;
+    };
+    const height = window.innerHeight;
+    TestBed.inject(LcToastService).show({ kind: 'info', message: 'A', durationMs: 60_000 });
+    fixture.detectChanges();
+    const region = fixture.nativeElement.querySelector('.lc-toast-outlet__region') as HTMLElement;
+    region.getBoundingClientRect = () => rect(0, 100);
+    const tabbar = anchor('lc-tabbar', height - 74, height - 8);
+    const footer = anchor('lc-sheet__footer', height - 160, height - 90);
+    const middle = anchor('lc-dialog__actions', 100, 150);
+    const lifted = () => region.style.getPropertyValue('--_lc-anchored');
+    vi.advanceTimersByTime(200);
+    expect(lifted()).toBe('160px');
+    footer.remove();
+    vi.advanceTimersByTime(200);
+    expect(lifted()).toBe('74px');
+    tabbar.remove();
+    vi.advanceTimersByTime(200);
+    expect(lifted()).toBe('');
+    middle.remove();
+    fixture.destroy();
+    vi.useRealTimers();
+  });
 });
+

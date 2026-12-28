@@ -151,3 +151,45 @@ describe('LcToastService : durée, pause à deux causes et clavier', () => {
     expect(leavesAt(4300)).toBe(true);
   });
 });
+
+describe('LcToastService : au téléphone, une notification à la fois', () => {
+  let service: LcToastService;
+  const shown = () => service.toasts().map((toast) => toast.message);
+  const action = { label: 'Annuler', run: () => undefined };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    window.matchMedia = ((query: string) => ({ matches: query === '(max-width: 767.98px)' })) as typeof window.matchMedia;
+    TestBed.configureTestingModule({ providers: [{ provide: LiveAnnouncer, useValue: { announce: vi.fn().mockResolvedValue(undefined) } }] });
+    service = TestBed.inject(LcToastService);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Reflect.deleteProperty(window, 'matchMedia');
+  });
+
+  it('la nouvelle remplace l’ancienne', () => {
+    service.show({ kind: 'success', message: 'A' });
+    service.show({ kind: 'info', message: 'B' });
+    expect(shown()).toEqual(['B']);
+  });
+
+  it('une action pas encore expirée n’est pas remplacée : les suivantes attendent leur tour, la dernière sans action l’emporte', () => {
+    service.show({ kind: 'success', message: 'Retiré', action, durationMs: 5000 });
+    service.show({ kind: 'info', message: 'B' });
+    service.show({ kind: 'info', message: 'C', durationMs: 1000 });
+    expect(shown()).toEqual(['Retiré']);
+    vi.advanceTimersByTime(5000);
+    expect(shown()).toEqual(['C']);
+    vi.advanceTimersByTime(1000);
+    expect(shown()).toEqual([]);
+    service.show({ kind: 'info', message: 'D', action });
+    service.show({ kind: 'info', message: 'E', action });
+    service.dismiss(service.toasts()[0].id);
+    expect(shown()).toEqual(['E']);
+    service.show({ kind: 'info', message: 'F' });
+    service.dismissAll();
+    expect(shown()).toEqual([]);
+  });
+});
+

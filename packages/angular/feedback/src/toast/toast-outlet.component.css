@@ -1,9 +1,19 @@
 .lc-toast-outlet__region {
   position: fixed;
   z-index: var(--lc-sys-z-toast);
+  /* Montée dans la couche supérieure (devant un tiroir du CDK) : rien de ce que le navigateur pose sur un `popover` ne doit rester. */
+  inset-block-start: auto;
+  inset-inline-start: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
   /* `--lc-toast-above-tabbar` (posée par lc-app-shell sur téléphone, avec sa barre d'onglets) : la pile passe à 16 px au-dessus de la barre et prime sur le décalage suivant. */
   /* `--lc-toast-offset-block-end` : à renseigner (ex. hauteur d'une barre d'actions fixe) pour que la pile ne la recouvre pas. */
-  inset-block-end: var(--lc-toast-above-tabbar, calc(var(--lc-toast-offset-block-end, 0px) + max(var(--lc-sys-space-4), env(safe-area-inset-bottom))));
+  /* `--_lc-anchored` : hauteur de ce qui est ancré en bas (relevée par le composant) ; absente, le repli négatif laisse les réglages seuls. */
+  inset-block-end: max(var(--lc-toast-above-tabbar, calc(var(--lc-toast-offset-block-end, 0px) + max(var(--lc-sys-space-4), env(safe-area-inset-bottom)))), calc(var(--_lc-anchored, -100vh) + var(--lc-sys-space-2)));
   inset-inline-end: max(var(--lc-sys-space-4), env(safe-area-inset-right));
   display: flex;
   flex-direction: column;
@@ -16,7 +26,7 @@
 @media (max-width: 479.98px) {
   .lc-toast-outlet__region {
     inset-inline: max(var(--lc-sys-space-2), env(safe-area-inset-left)) max(var(--lc-sys-space-2), env(safe-area-inset-right));
-    inset-block-end: var(--lc-toast-above-tabbar, calc(var(--lc-toast-offset-block-end, 0px) + max(var(--lc-sys-space-2), env(safe-area-inset-bottom))));
+    inset-block-end: max(var(--lc-toast-above-tabbar, calc(var(--lc-toast-offset-block-end, 0px) + max(var(--lc-sys-space-2), env(safe-area-inset-bottom)))), calc(var(--_lc-anchored, -100vh) + var(--lc-sys-space-2)));
     width: auto;
   }
 }
@@ -61,11 +71,25 @@
   color: var(--lc-sys-color-on-surface-muted);
 }
 
-.lc-toast__message {
+/* Le texte garde la place ; l'action passe dessous quand la ligne est trop étroite pour les deux. */
+.lc-toast__body {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--lc-sys-space-tight);
+  min-width: 0;
+}
+
+.lc-toast__message {
+  flex: 1 1 calc(var(--lc-sys-space-16) * 3);
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.lc-toast__body > .lc-toast__action {
+  margin-inline-start: auto;
 }
 
 .lc-toast__action,

@@ -2715,5 +2715,17 @@
    "CA-20 la story ${…} existe dans l'index",
    "bloc ${…} interrompu"
   ]
+ },
+ "toast-anchors-browser.mjs": {
+  "fixes": [],
+  "dynamiques": [
+   "${…} px : la saisie partie, la toast redescend",
+   "${…} px : la toast à action reste, la suivante attend",
+   "${…} px : le texte garde la place, l'action à côté ou dessous",
+   "${…} px : puis la suivante",
+   "${…} px : une seule toast",
+   "<expr> label",
+   "barre d'onglets à ${…} px, texte à ${…} % : libellés entiers"
+  ]
  }
 }

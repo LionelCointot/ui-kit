@@ -17,6 +17,9 @@ export interface LcToast extends LcToastOptions {
 }
 
 const MAX_VISIBLE_TOASTS = 3;
+/** Mêmes ruptures que le CSS. */
+const PHONE = '(max-width: 767.98px)';
+const isPhone = (): boolean => typeof matchMedia === 'function' && matchMedia(PHONE).matches;
 const BASE_DURATION_MS = 4000;
 const DURATION_PER_WORD_MS = 100;
 const WARNING_DURATION_MS = 7000;
@@ -42,8 +45,8 @@ interface ToastTimer {
 }
 
 /**
- * Notifications éphémères : au plus 3 visibles (le plus ancien qui n'est pas une erreur est retiré),
- * minuteur en pause au survol et au focus, annonce par LiveAnnouncer (assertive pour les erreurs).
+ * Notifications éphémères : au plus 3 visibles (le plus ancien qui n'est pas une erreur est retiré) ; au téléphone, une seule, la nouvelle remplaçant
+ * l'ancienne, sauf une ancienne à action, qui garde sa place jusqu'à son départ. Minuteur en pause au survol et au focus, annonce par LiveAnnouncer (assertive pour les erreurs).
  * La pile est en fin de page, hors d'atteinte en 5 s : un toast à action ne part pas tant que la dernière entrée est le clavier (`data-lc-modality`, posé par `provideLcUiKit()`).
  * L'affichage est assuré par `<lc-toast-outlet />`, à placer une fois à la racine de l'application.
  */
@@ -54,6 +57,8 @@ export class LcToastService {
   private readonly timers = new Map<number, ToastTimer>();
   private readonly _toasts = signal<readonly LcToast[]>([]);
   private nextId = 0;
+  /** Au téléphone, ceux qui attendent le départ d'un toast à action, dans l'ordre. */
+  private waiting: readonly LcToast[] = [];
 
   /** Toasts visibles, du plus ancien au plus récent. */
   readonly toasts = this._toasts.asReadonly();
@@ -63,27 +68,37 @@ export class LcToastService {
     const durationMs = options.kind === 'error' ? undefined : (options.durationMs ?? defaultDurationMs(options));
     const toast: LcToast = { ...options, id: this.nextId, durationMs };
     // `untracked` : appelé depuis un `effect`, `show()` ne doit pas le rendre dépendant de la liste qu'il modifie.
-    let toasts = [...untracked(this._toasts), toast];
-    while (toasts.length > MAX_VISIBLE_TOASTS) {
-      const oldestNonError = toasts.findIndex((candidate) => candidate.kind !== 'error');
-      const removed = oldestNonError >= 0 && oldestNonError < toasts.length - 1 ? oldestNonError : 0;
-      this.clearTimer(toasts[removed].id);
-      toasts = toasts.filter((_, index) => index !== removed);
-    }
-    this._toasts.set(toasts);
-    if (durationMs !== undefined) {
-      this.timers.set(toast.id, { handle: null, durationMs, hasAction: !!options.action, pausedBy: new Set(), remainingMs: durationMs, startedAt: 0 });
-      this.start(toast.id);
+    const shown = untracked(this._toasts);
+    if (isPhone()) {
+      this.showOnPhone(toast, shown);
+    } else {
+      let toasts = [...shown, toast];
+      while (toasts.length > MAX_VISIBLE_TOASTS) {
+        const oldestNonError = toasts.findIndex((candidate) => candidate.kind !== 'error');
+        const removed = oldestNonError >= 0 && oldestNonError < toasts.length - 1 ? oldestNonError : 0;
+        this.clearTimer(toasts[removed].id);
+        toasts = toasts.filter((_, index) => index !== removed);
+      }
+      this._toasts.set(toasts);
+      this.arm(toast);
     }
     void this.announcer.announce(options.message, toast.kind === 'error' ? 'assertive' : 'polite');
   }
 
   dismiss(id: number): void {
     this.clearTimer(id);
+    this.waiting = this.waiting.filter((toast) => toast.id !== id);
     this._toasts.update((toasts) => toasts.filter((toast) => toast.id !== id));
+    const next = this.waiting[0];
+    if (next && untracked(this._toasts).length === 0) {
+      this.waiting = this.waiting.slice(1);
+      this._toasts.set([next]);
+      this.arm(next);
+    }
   }
 
   dismissAll(): void {
+    this.waiting = [];
     for (const id of this.timers.keys()) this.clearTimer(id);
     this._toasts.set([]);
   }
@@ -101,6 +116,28 @@ export class LcToastService {
   /** Relance le minuteur pour le temps restant, quand plus aucune cause ne le retient. */
   resume(id: number, cause: LcToastPauseCause = 'pointer'): void {
     this.timers.get(id)?.pausedBy.delete(cause);
+    this.start(id);
+  }
+
+  /** Le dernier toast, affiché ou en attente, cède sa place au nouveau, sauf s'il porte une action : le nouveau attend alors derrière lui. */
+  private showOnPhone(toast: LcToast, shown: readonly LcToast[]): void {
+    const queue = [...shown, ...this.waiting];
+    const last = queue.at(-1);
+    if (last && !last.action) {
+      this.clearTimer(last.id);
+      queue.pop();
+    }
+    queue.push(toast);
+    const [current, ...waiting] = queue;
+    this.waiting = waiting;
+    this._toasts.set([current]);
+    if (current === toast) this.arm(toast);
+  }
+
+  /** Pose le minuteur d'un toast qui s'affiche. */
+  private arm({ id, durationMs, action }: LcToast): void {
+    if (durationMs === undefined) return;
+    this.timers.set(id, { handle: null, durationMs, hasAction: !!action, pausedBy: new Set(), remainingMs: durationMs, startedAt: 0 });
     this.start(id);
   }
 
