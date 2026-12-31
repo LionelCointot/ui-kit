@@ -140,7 +140,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   private readonly hasParseError = computed(() => this.parseErrors().length > 0);
 
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('input');
-  protected readonly blurred = signal(false);
+  private readonly blurred = signal(false);
 
   // Overlay et LcFormatService ne sont demandés qu'à l'usage : le mode natif n'en construit aucun.
   protected readonly injector = inject(Injector);
@@ -186,6 +186,15 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     return lcIsValidIsoDate(value);
   }
 
+  /** Bornes à la forme de la valeur. */
+  protected lowest(): string | undefined {
+    return this.min();
+  }
+
+  protected highest(): string | undefined {
+    return this.max();
+  }
+
   protected parseText(text: string): MaskChange | null {
     return parsePaste(text, this.order());
   }
@@ -229,7 +238,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     });
     if (isDevMode()) {
       effect(() => {
-        const [min, max] = [this.min(), this.max()];
+        const [min, max] = [this.lowest(), this.highest()];
         if (min && max && this.isValid(min) && this.isValid(max) && compareIso(min, max) > 0) {
           console.warn(`[${this.host.localName}] \`min\` (${min}) est postérieur à \`max\` (${max}) : aucune date ne peut être choisie.`);
         }

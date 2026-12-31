@@ -16,7 +16,7 @@ export const DATE_INPUT_TEMPLATE = `
       }
     } @else {
       <input #input class="lc-field__input" [type]="nativeType()" [id]="inputId()" [value]="nativeText(value()) ?? ''"
-        [attr.min]="nativeText(min())" [attr.max]="nativeText(max())" [disabled]="disabled()" [readOnly]="readonly()"
+        [attr.min]="nativeText(lowest())" [attr.max]="nativeText(highest())" [disabled]="disabled()" [readOnly]="readonly()"
         [attr.aria-label]="ariaLabel() || null" [attr.aria-invalid]="showInvalid() ? 'true' : null"
         [attr.aria-required]="isRequired() ? 'true' : null" [attr.aria-describedby]="describedBy()"
         (change)="onInput($event)" (input)="onInput($event)" (blur)="onBlur()" />

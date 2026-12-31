@@ -80,6 +80,9 @@ export function timeOf(zones: Zones): string | null {
   return hour && minute ? `${hour}:${minute}` : null;
 }
 
+/** Heure et minutes manquantes mises à 00 ; ce qui est connu reste. */
+export const withMidnight = (zones: Zones): Zones => ({ ...zones, hour: effective(zones, 'hour') ?? '00', minute: effective(zones, 'minute') ?? '00' });
+
 /** `AAAA-MM-JJTHH:mm` quand les cinq zones montrent une valeur possible, sinon `null`. */
 export function toIsoDateTime(zones: Zones): string | null {
   const [date, time] = [toIso(zones), timeOf(zones)];
@@ -183,19 +186,21 @@ export function parsePaste(text: string, order: readonly Zone[]): MaskChange | n
   return withClamp(zones, order[2]);
 }
 
-const PASTED_TIME = /^(.*?)(?:T|\s*,?\s+(?:à\s+)?|^)(\d{1,2})\s?[:hH]\s?(\d{2})(?::\d{2}(?:\.\d+)?)?$/;
+const PASTED_TIME = /^(.*?)(?:T|\s*,?\s+(?:à\s+)?|^)(\d{1,2})(?:\s?[:hH]\s?(\d{2})(?::\d{2}(?:\.\d+)?)?|\s?[hH])$/;
 
 /**
- * Collage dans un champ de date et heure : « 12/11/2026 14:30 », « 12/11/2026 à 14 h 30 », ISO avec ou sans secondes, une date seule
- * (l'heure reste) ou une heure seule (la date reste). Un fuseau (`Z`, `+01:00`) rend le texte illisible : l'heure locale ne s'en déduit pas.
+ * Collage dans un champ de date et heure : « 12/11/2026 14:30 », « 12/11/2026 à 14 h 30 », « 14h », ISO avec ou sans secondes, une date seule
+ * (l'heure reste) ou une heure seule (la date reste ; ignorée en journée entière, où `order` n'a pas l'heure). Un fuseau (`Z`, `+01:00`) rend le texte illisible : l'heure locale ne s'en déduit pas.
  */
 export function parsePasteDateTime(text: string, order: readonly Zone[], zones: Zones): MaskChange | null {
   const match = PASTED_TIME.exec(text.trim());
   const date = match ? match[1] : text;
+  if (!date && order.length === 3) return null;
   const parsed = date ? parsePaste(date, order) : { zones, zone: order[2] };
   if (!parsed || !match) return parsed && { ...parsed, zones: { ...zones, ...parsed.zones } };
-  if (Number(match[2]) > 23 || Number(match[3]) > 59) return null;
-  return { ...parsed, zones: { ...parsed.zones, hour: match[2].padStart(2, '0'), minute: match[3] }, zone: 'minute' };
+  const [hour, minute] = [match[2].padStart(2, '0'), match[3] ?? '00'];
+  if (Number(hour) > 23 || Number(minute) > 59) return null;
+  return { ...parsed, zones: { ...parsed.zones, hour, minute }, zone: order[order.length - 1] };
 }
 
 /** Texte affiché et position de chaque zone dans ce texte (`end` exclu). */

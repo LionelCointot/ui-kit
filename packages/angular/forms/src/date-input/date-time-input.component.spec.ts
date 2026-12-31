@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormField, MIN, createMetadataKey, form, metadata } from '@angular/forms/signals';
+import { FormField, MIN, createMetadataKey, form, metadata, required } from '@angular/forms/signals';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import { LC_DATE_PICKER } from './date-picker-mode';
 import { LcDateTimeInputComponent } from './date-time-input.component';
@@ -34,6 +34,7 @@ class FormHostComponent {
   readonly f = form(this.model, (path) => {
     metadata(path.start, EARLIEST, () => this.earliest());
     metadata(path.start, MIN, () => EARLIEST);
+    required(path.start, { message: 'Obligatoire.' });
   });
 }
 
@@ -101,6 +102,25 @@ describe('lc-date-time-input, mode calendrier', () => {
     expect(host.value()).toBe('2026-11-12T14:37');
   });
 
+  it.each([
+    ['12/11/2026 14:30', '2026-11-12T14:30'],
+    ['5/3/2026 9:05', '2026-03-05T09:05'],
+    ['12112026 14h30', '2026-11-12T14:30'],
+  ])('« %s » tapé touche par touche, séparateurs compris (avec Maj, comme sur un clavier français), donne %s', async (text, expected) => {
+    const { host, input, key, keys } = await setup(HostComponent);
+    input.focus();
+    for (const char of text) {
+      if (char === '/') await key('Shift');
+      await key(char);
+    }
+    expect(host.value()).toBe(expected);
+    // Le jour repris alors que l'heure manque : le séparateur mène au mois, pas à la première zone vide.
+    await key('Backspace');
+    for (let index = 0; index < 4; index++) await key('ArrowLeft');
+    await keys('13/12/2027 08:15');
+    expect(host.value()).toBe('2027-12-13T08:15');
+  });
+
   it('une heure d\'un chiffre se complète avec « : », « h » ou une espace ; minuit se tape', async () => {
     const { host, keys, key } = await setup(HostComponent);
     await keys('121120261h05');
@@ -125,6 +145,9 @@ describe('lc-date-time-input, mode calendrier', () => {
   it.each([
     ['12/11/2026 14:30', '2026-11-12T14:30'],
     ['12/11/2026 à 9 h 05', '2026-11-12T09:05'],
+    ['14h', '2026-01-05T14:00'],
+    ['12/11/2026 14h', '2026-11-12T14:00'],
+    ['12/11/2026 à 14 h', '2026-11-12T14:00'],
     ['2026-11-12T14:30:00', '2026-11-12T14:30'],
     ['13/11/2026', '2026-11-13T08:00'],
     ['17:45', '2026-01-05T17:45'],
@@ -171,6 +194,43 @@ describe('lc-date-time-input, mode calendrier', () => {
     await open();
     expect(panel()!.querySelector('td[data-date="2026-11-11"]')!.getAttribute('aria-disabled')).toBe('true');
     expect([...select().options].find((option) => !option.disabled)!.value).toBe('10:00');
+  });
+
+  it('après `reset()`, un champ obligatoire déjà visité ne montre plus son erreur', async () => {
+    const { host, input, blur, error, settle } = await setup(FormHostComponent, (item) => item.model.set({ start: null }));
+    input.focus();
+    await blur();
+    expect(error()).toBe('Obligatoire.');
+    host.f().reset();
+    await settle();
+    expect(error()).toBeNull();
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('passer du champ à son bouton n\'est pas le quitter ; quitter le bouton, si', async () => {
+    const { host, keys, button, error, settle } = await setup(FormHostComponent, (item) => item.model.set({ start: null }));
+    await keys('12112026');
+    button()!.focus();
+    await settle();
+    expect(error()).toBeNull();
+    expect(host.f.start().touched()).toBe(false);
+    button()!.blur();
+    await settle();
+    expect(error()).toBe("Indiquez l'heure et les minutes.");
+    expect(host.f.start().touched()).toBe(true);
+  });
+
+  it('un clic hors du panneau quitte le champ, même complet', async () => {
+    const { host, open, settle, button } = await setup(FormHostComponent);
+    await open();
+    expect(host.f.start().touched()).toBe(false);
+    document.body.click();
+    await settle();
+    expect(panel()).toBeNull();
+    // Un clic dans le vide rend le focus au bouton : c'est lui que l'on quitte ensuite.
+    if (document.activeElement === button()) button()!.blur();
+    await settle();
+    expect(host.f.start().touched()).toBe(true);
   });
 
   it('panneau : jour puis heure, il reste ouvert ; « Terminé » ferme et rend le focus au bouton', async () => {
@@ -224,9 +284,26 @@ describe('lc-date-time-input, mode calendrier', () => {
     host.minuteStep.set(60);
     await settle();
     expect(times()).toHaveLength(25);
-    host.minuteStep.set(0);
+    for (const invalid of [0, -5, NaN, 1440]) {
+      host.minuteStep.set(invalid);
+      await settle();
+      expect(times()).toHaveLength(97);
+    }
+  });
+
+  it('un jour sans aucune heure permise ne se choisit pas ; une borne sans heure vaut toute la journée', async () => {
+    const { host, open, select, settle } = await setup(HostComponent, (item) => {
+      item.value.set('2026-11-20T10:00');
+      item.min.set('2026-11-12T23:50');
+      item.max.set('2026-11-20');
+    });
+    await open();
+    const disabled = (iso: string) => panel()!.querySelector(`td[data-date="${iso}"]`)!.getAttribute('aria-disabled') === 'true';
+    expect([disabled('2026-11-12'), disabled('2026-11-13'), disabled('2026-11-20'), disabled('2026-11-21')]).toEqual([true, false, false, true]);
+    expect([...select().options].every((option) => !option.disabled)).toBe(true);
+    host.allDay.set(true);
     await settle();
-    expect(times()).toHaveLength(97);
+    expect(disabled('2026-11-12')).toBe(false);
   });
 
   it('journée entière : l\'heure disparaît sans perdre la date, et revient', async () => {
@@ -261,6 +338,17 @@ describe('lc-date-time-input, mode calendrier', () => {
     await blur();
     expect(host.value()).toBeNull();
     expect(error()).toBeNull();
+  });
+
+  it('journée entière : « 14:mm » garde 14 h ; une heure seule collée est ignorée', async () => {
+    const { host, input, settle, keys, paste } = await setup(HostComponent);
+    await keys('1211202614');
+    host.allDay.set(true);
+    await settle();
+    await paste('17:45');
+    host.allDay.set(false);
+    await settle();
+    expect(input.value).toBe('12/11/2026 14:00');
   });
 
   it('désactivé ou en lecture seule : ni bouton ni saisie', async () => {

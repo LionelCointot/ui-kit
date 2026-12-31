@@ -120,6 +120,9 @@ export const TypedInOneGo: Story = {
     await userEvent.keyboard('1437');
     expect(input.value).toBe('12/11/2026 14:37');
     await waitFor(() => expect(canvasElement).not.toHaveTextContent('Indiquez'));
+    input.setSelectionRange(0, 0);
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}5/3/2026 9:05');
+    expect(input.value).toBe('05/03/2026 09:05');
   },
 };
 
