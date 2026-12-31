@@ -79,6 +79,7 @@ export class LcNavArrowComponent {
     trigger.opened.subscribe(() => this.listen(true));
     trigger.closed.subscribe(() => this.listen(false));
     inject(DestroyRef).onDestroy(() => {
+      this.leave();
       this.listen(false);
       this.list.drop(this.host);
     });

@@ -4,6 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import type { LcNavSubItem } from '../public-api';
 import { LcNavItemComponent } from './nav-item.component';
 import { LcNavListComponent } from './nav-list.component';
+import { LC_NAV_SUB_OPEN_DELAY_MS, LcNavTrigger } from './nav-sub';
 
 @Component({ template: '' })
 class BlankComponent {}
@@ -39,6 +40,17 @@ describe('sous-rubriques du menu : correctifs de revue', () => {
   }
 
   afterEach(() => { vi.unstubAllGlobals(); action.mockClear(); document.body.replaceChildren(); });
+
+  it('menu détruit pendant l\'attente du survol : rien ne s\'ouvre ensuite', async () => {
+    const { fixture, rubric, settle } = await mount(true);
+    const open = vi.spyOn(LcNavTrigger.prototype, 'open').mockImplementation(() => undefined);
+    rubric('Alpha').dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }));
+    fixture.destroy();
+    await new Promise((resolve) => setTimeout(resolve, LC_NAV_SUB_OPEN_DELAY_MS + 50));
+    await settle().catch(() => undefined);
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
 
   it('un seul chemin ouvert dans la liste : ouvrir le panneau d\'une rubrique ferme celui d\'une autre', async () => {
     const { settle, rubric, labels } = await mount(true);
