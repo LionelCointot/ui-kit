@@ -59,7 +59,7 @@ const DEMOS = {
   d24: ['charts-bar-chart--animation', 'lc-chart : re-calcul 480 ms, décalage 20 ms', [catalogueOnly(rejouer('d24'), 'ECharts : entrée initiale des barres en rAF, aucune animation CSS ni WAAPI ; la story ne rejoue que le re-calcul'), sampled('d24', 'Changer la période (échantillonné)', '#d24svg rect', 'attr:height', '#d24btn', 'echarts:bar-height')]],
   d26: ['overlays-dialog--animation', 'lc-dialog : ouverture depuis le déclencheur', [rejouer('d26', { keep: '^(cdk-dialog-container|div\\.cdk-overlay-backdrop)' })]],
   d28: ['navigation-menu--animation', 'lc-menu, liste de lc-combobox, calendriers : pop depuis l\'ancrage', [acting('d28', 'Ouvrir le menu', '#d28btn')]], // Rejouer du catalogue ouvre puis referme aussitôt (le clic hors du menu le ferme)
-  d29: ['feedback-toast--animation', 'lc-toast', [rejouer('d29', { skip: 'trow', early: true })]], // les lignes `.trow` (FLIP du catalogue) ne sont pas le toast
+  d29: ['feedback-toast--animation', 'lc-toast', [rejouer('d29', { skip: 'trow|lc-toast__time', early: true })]], // les lignes `.trow` (FLIP du catalogue) ne sont pas le toast ; `lc-toast__time` : le trait du temps restant, ajouté au kit après le catalogue
   // d31 : le « Rejouer » du catalogue montre un aller-retour de 4 px (700 ms, `out`), sans équivalent dans le site ni dans CA-30 ; la story rejoue la variante `card` de lcReveal (talmo-source.md, cascade de cartes : y 26, échelle 0,985, 800 ms expo.out ; prouvée par CA-40, motion-final-browser.mjs). Le soulèvement réel est comparé au survol.
   d31: ['layout-card--animation', 'lc-card : .lc-lift au survol', [catalogueOnly(rejouer('d31'), 'aller-retour de 700 ms propre au catalogue ; variante card de lcReveal prouvée par CA-40'), acting('d31', 'Survol de la carte', '#d31s .lift-card', 'hover')]],
   d33: ['data-data-table--animation', 'lc-data-table : suppression, voisines qui glissent', [acting('d33', 'Glisser la barre A (les suivantes suivent)', '#d33a', { drag: 120 })]],
@@ -82,7 +82,7 @@ const DEMOS = {
   d57: ['layout-app-shell--animation', 'téléphone : barre d\'onglets du bas', [rejouer('d57', { keep: 'lc-tabbar' })]],
   d59: ['layout-app-shell--animation', 'téléphone : titre de l\'en-tête au défilement'],
   // Le « Rejouer » du catalogue ouvre et ferme le menu (m-pop, ~1,8 s) puis affiche le toast (entrée à ~2,2 s, sortie 3,27 s plus tard) : `quiet` (catalogue seulement) attend la sortie du toast, `skip` écarte le menu, que la story ne joue pas ; `live` : les animations ne restent pas en pause (la fermeture du menu attend la fin de la sienne avant le toast), leurs valeurs sont relevées à l'apparition.
-  d60: ['feedback-toast--animation', 'téléphone : lc-toast au-dessus de la barre d\'onglets', [rejouer('d60', { skip: 'm-pop', quiet: 3600, live: true })]],
+  d60: ['feedback-toast--animation', 'téléphone : lc-toast au-dessus de la barre d\'onglets', [rejouer('d60', { skip: 'm-pop|lc-toast__time', quiet: 3600, live: true })]],
   d61: ['forms-date-input--animation', 'calendrier : glissement du changement de mois'],
   // d62 : `color` ignoré (edges) : le catalogue anime la couleur du texte (300 ms), le kit ne transitionne que l'indicateur (left, width, clip-path), voir segmented-control.component.css
   // d62 : depuis 777cc33 (une seule apparence) la story montre un contrôle, le catalogue deux jeux : `distinct` compare un exemplaire par (délai, durée, courbe, valeurs) des deux côtés, sans décalage d'indice ; les deux bords (--lc-m-pill-l, --lc-m-pill-r) restent comparés
@@ -417,7 +417,7 @@ function compareAnimations(expected, got, rows = false) {
   const sig = (a) => `${bezier(a.easing)?.map((x) => x.toFixed(2)) ?? a.easing}`;
   const order = (list) => list.map((a, i) => [a, i]).sort((x, y) => x[0].delay - y[0].delay || x[0].duration - y[0].duration || sig(x[0]).localeCompare(sig(y[0])) || x[1] - y[1]).map(([a]) => a);
   if (rows) return compareRows(expected, got);
-  if (expected.length !== got.length) problems.push(`${got.length} animation(s) au lieu de ${expected.length}`);
+  if (expected.length !== got.length) problems.push(`${got.length} animation(s) au lieu de ${expected.length} : ${got.map((a) => `${a.target} ${a.name ?? a.props}`).join(", ")}`);
   const [e, g] = [order(expected), order(got)];
   for (let i = 0; i < Math.min(e.length, g.length); i += 1) {
     const tag = `#${i + 1} ${e[i].target}`;

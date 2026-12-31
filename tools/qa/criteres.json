@@ -1320,13 +1320,14 @@
    "CA-19 lcAnimate est exporté par @lionelcointot/ui-angular",
    "CA-19 les tokens sont relus à chaque appel (321 ms après changement)",
    "CA-19 mouvement normal : l'animation n'est pas déjà finie",
-   "CA-19 mouvement réduit : animation déjà finie, aucune animation en cours sur l'élément",
+   "CA-19 mouvement réduit : un déplacement seul est déjà fini, aucune animation sur l'élément",
+   "CA-19 mouvement réduit : une opacité joue seule, en 200 ms et sans délai, puis plus rien (n° 43)",
    "CA-19 sans Element.animate : aucune exception, animation déjà finie",
    "CA-19 tokens hérités d'un ancêtre : 77 ms et cubic-bezier(0.4, 0.5, 0.6, 0.7)",
    "CA-19 tokens posés sur l'élément : 123 ms et cubic-bezier(0.1, 0.2, 0.3, 0.4)"
   ],
   "dynamiques": [
-   "CA-4 étape ${…}/${…} : ${…} → ${…} au déclenchement suivant"
+   "CA-4 étape ${…}/${…} : ${…} → animation de ${…} ms au déclenchement suivant"
   ]
  },
  "multiselect-browser.mjs": {

@@ -5,6 +5,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { hasFade, isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -91,12 +92,19 @@ try {
       const lcAnimate = window.__qaLcAnimate;
       if (typeof lcAnimate !== 'function') return { missing: true };
       const el = document.querySelector('#qa-default');
-      const anim = lcAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 'enter', easing: 'entrance' });
-      const state = anim.playState;
+      const running = () => el.getAnimations().filter((a) => a.playState === 'running' || a.playState === 'pending').length;
+      // Sans opacité qui change : rien ne joue.
+      const moved = lcAnimate(el, [{ transform: 'translateY(10px)' }, { transform: 'none' }], { duration: 'enter', easing: 'entrance' });
+      const still = { state: moved.playState, running: running() };
+      // Avec une opacité : elle seule joue, en 200 ms, sans le déplacement ni le délai (n° 43).
+      const anim = lcAnimate(el, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 'enter', easing: 'entrance', delay: 300 });
+      const { duration, delay } = anim.effect.getComputedTiming();
+      const props = anim.effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k));
       await anim.finished;
-      return { state, running: el.getAnimations().filter((a) => a.playState === 'running' || a.playState === 'pending').length };
+      return { still, fade: { duration, delay, props: [...new Set(props)] }, after: running() };
     });
-    check('CA-19 mouvement réduit : animation déjà finie, aucune animation en cours sur l\'élément', !result.missing && result.state === 'finished' && result.running === 0, JSON.stringify(result));
+    check('CA-19 mouvement réduit : un déplacement seul est déjà fini, aucune animation sur l\'élément', !result.missing && result.still.state === 'finished' && result.still.running === 0, JSON.stringify(result));
+    check('CA-19 mouvement réduit : une opacité joue seule, en 200 ms et sans délai, puis plus rien (n° 43)', !result.missing && isCalm(result.fade) && hasFade([result.fade]) && result.after === 0, JSON.stringify(result));
     await page.close();
     await reduced.close();
   }
@@ -109,10 +117,9 @@ try {
     for (const [index, reducedMotion] of steps.entries()) {
       await page.emulateMedia({ reducedMotion });
       const out = await run(page, { selector: '#qa-default', duration: 'enter', easing: 'entrance' });
-      const finished = out.playState === 'finished';
-      const expectFinished = reducedMotion === 'reduce';
-      const ok = !out.missing && finished === expectFinished && (expectFinished || out.duration === 450);
-      check(`CA-4 étape ${index + 1}/${steps.length} : ${reducedMotion} → ${expectFinished ? 'animation finie' : 'animation jouée (450 ms)'} au déclenchement suivant`, ok, out.missing ? 'lcAnimate absent' : JSON.stringify(out));
+      const expected = reducedMotion === 'reduce' ? 200 : 450; // n° 43 : un fondu court à la place du mouvement
+      const ok = !out.missing && out.duration === expected;
+      check(`CA-4 étape ${index + 1}/${steps.length} : ${reducedMotion} → animation de ${expected} ms au déclenchement suivant`, ok, out.missing ? 'lcAnimate absent' : JSON.stringify(out));
     }
     await page.close();
     await ctx.close();

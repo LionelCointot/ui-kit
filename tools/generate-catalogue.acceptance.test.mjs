@@ -157,18 +157,27 @@ test('CA-3 : entrées et sorties de lc-data-table et button[lcButton] relues dan
   assert.equal(catalogue.get(cases[1][0]).get('LcButtonComponent').outputs, '–');
 });
 
-test('CA-4 : catalogue:check réussit à jour, échoue après modification d\'un sélecteur, dépôt restauré', () => {
-  const file = path.join(PKG, 'src', 'lib', 'spinner', 'spinner.component.ts');
-  const original = readFileSync(file, 'utf8');
-  assert.doesNotThrow(() => run('--check'));
+test('CA-4 : catalogue:check réussit à jour, échoue après modification d\'un sélecteur, réussit une fois rétabli', async () => {
+  const { cpSync, mkdtempSync, rmSync, symlinkSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  // Sur une copie : modifier la vraie source casserait la compilation des essais unitaires, lancés en même temps par `npm run qa`.
+  const tmp = mkdtempSync(path.join(tmpdir(), 'cat-check-'));
   try {
+    for (const dir of ['packages', 'tools']) cpSync(path.join(ROOT, dir), path.join(tmp, dir), { recursive: true, filter: (from) => path.basename(from) !== 'node_modules' });
+    cpSync(path.join(ROOT, 'package.json'), path.join(tmp, 'package.json'));
+    symlinkSync(path.join(ROOT, 'node_modules'), path.join(tmp, 'node_modules'));
+    const check = () => execFileSync(process.execPath, [path.join(tmp, 'tools', 'generate-catalogue.mjs'), '--check'], { cwd: tmp, encoding: 'utf8', stdio: 'pipe' });
+    const file = path.join(tmp, 'packages', 'angular', 'src', 'lib', 'spinner', 'spinner.component.ts');
+    const original = readFileSync(file, 'utf8');
+    assert.doesNotThrow(check);
     assert.ok(original.includes("selector: 'lc-spinner'"));
     writeFileSync(file, original.replace("selector: 'lc-spinner'", "selector: 'lc-spinner-x'"));
-    assert.throws(() => run('--check'), (e) => e.status === 1 && /catalogue:build/.test(e.stderr));
-  } finally {
+    assert.throws(check, (e) => e.status === 1 && /catalogue:build/.test(e.stderr));
     writeFileSync(file, original);
+    assert.doesNotThrow(check);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
   }
-  assert.equal(readFileSync(file, 'utf8'), original);
   assert.doesNotThrow(() => run('--check'));
 });
 
