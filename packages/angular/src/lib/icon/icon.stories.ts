@@ -1,6 +1,6 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { fixedExample, sizeOptions } from '@lc/storybook';
-import { LcIconComponent, LC_DEFAULT_ICONS, LC_ICON_CATALOG, LC_LABELS_FR } from '@lionelcointot/ui-angular';
+import { StoryMotionNoticeComponent, fixedExample, sizeOptions } from '@lc/storybook';
+import { LcButtonComponent, LcIconComponent, LC_DEFAULT_ICONS, LC_ICON_CATALOG, LC_LABELS_FR } from '@lionelcointot/ui-angular';
 
 const ALL_NAMES = Object.keys(LC_DEFAULT_ICONS).sort();
 
@@ -81,6 +81,23 @@ export const AccessibleName: Story = {
   render: () => ({
     template: `<div style="display:flex;gap:var(--lc-sys-space-4);align-items:center">
       <lc-icon name="circle-alert" size="large" label="Attention" /><lc-icon name="circle-alert" size="large" /></div>`,
+  }),
+};
+
+/** When `name` changes, the icons cross-fade; nothing moves on first display. `data-lc-still` keeps the change instant. */
+export const Animation: Story = {
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcButtonComponent, StoryMotionNoticeComponent] })],
+  render: () => ({
+    props: { visible: false },
+    template: `
+      <lc-story-motion-notice />
+      <button lcButton type="button" fillMode="flat" iconOnly [attr.aria-label]="visible ? 'Masquer' : 'Afficher'" (click)="visible = !visible">
+        <lc-icon [name]="visible ? 'eye-off' : 'eye'" />
+      </button>
+      <button lcButton type="button" fillMode="flat" iconOnly [attr.aria-label]="visible ? 'Masquer, sans animation' : 'Afficher, sans animation'" (click)="visible = !visible">
+        <lc-icon data-lc-still [name]="visible ? 'eye-off' : 'eye'" />
+      </button>`,
   }),
 };
 

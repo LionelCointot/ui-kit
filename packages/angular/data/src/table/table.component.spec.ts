@@ -237,7 +237,7 @@ describe('LcTableComponent : tri de colonne (D4)', () => {
 
   it('CA-D4 : un indicateur propre à chacun des trois états (sans tri, croissant, décroissant), partout en mode client comme external', async () => {
     for (const mode of ['client', 'external'] as const) {
-      const { fixture, click, iconShapes, renderedIcon } = await setup();
+      const { fixture, header, button, click, iconShapes, renderedIcon } = await setup();
       fixture.componentInstance.mode.set(mode);
       await fixture.whenStable();
       const none = renderedIcon(0);
@@ -245,8 +245,10 @@ describe('LcTableComponent : tri de colonne (D4)', () => {
       const asc = renderedIcon(0);
       await click(0);
       const desc = renderedIcon(0);
-      expect([none, asc, desc], mode).toEqual([iconShapes('arrow-up-down'), iconShapes('arrow-up'), iconShapes('arrow-down')]);
-      expect(new Set([none, asc, desc]).size, mode).toBe(3);
+      // Décroissant : la même flèche, tournée par le CSS d'après `aria-sort` (n° 42 : une flèche tourne, elle n'est pas remplacée).
+      expect([none, asc, desc], mode).toEqual([iconShapes('arrow-up-down'), iconShapes('arrow-up'), iconShapes('arrow-up')]);
+      expect(header(0).getAttribute('aria-sort'), mode).toBe('descending');
+      expect(button(0).querySelector('lc-icon')!.hasAttribute('data-lc-turn'), mode).toBe(true);
       await click(0);
       expect(renderedIcon(0), mode).toBe(none);
       TestBed.resetTestingModule();

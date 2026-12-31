@@ -63,7 +63,7 @@ let nextId = 0;
                 @if (column.sortable) {
                   <button type="button" class="lc-table__sort" (click)="toggleSort(column)">
                     <span>{{ column.header }}</span>
-                    <lc-icon class="lc-table__sort-icon" [name]="sortIcon(sortDirection(column))" />
+                    <lc-icon class="lc-table__sort-icon" data-lc-turn [name]="sortIcon(sortDirection(column))" />
                   </button>
                 } @else if (cards() && column.id === actionCell()?.column.id) {
                   <!-- Le titre de la colonne d'action reste lu, masqué à l'œil (la corbeille se passe de titre). -->
@@ -95,7 +95,7 @@ let nextId = 0;
                       <button type="button" class="lc-table__toggle" [attr.aria-expanded]="item.expanded"
                         [attr.aria-label]="(item.expanded ? labels.collapseGroup : labels.expandGroup) + ' ' + item.label"
                         (click)="toggleGroup(item.key, item.expanded)">
-                        <lc-icon [name]="item.expanded ? 'chevron-down' : 'chevron-right'" />
+                        <lc-icon data-lc-turn name="chevron-right" />
                         <span [class.lc-reloading__value]="reloading()">{{ item.label }}</span>
                       </button>
                     } @else {

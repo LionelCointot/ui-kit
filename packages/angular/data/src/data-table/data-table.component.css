@@ -381,6 +381,11 @@ lc-data-table {
   vertical-align: bottom;
 }
 
+/* Décroissant : la même flèche, un demi-tour plus loin. */
+[aria-sort='descending'] .lc-data-table__sort lc-icon {
+  --_turn: 180deg;
+}
+
 .lc-data-table__funnel {
   position: relative;
   display: inline-flex;

@@ -13,9 +13,9 @@ export function ariaSort(direction: LcSort['direction'] | null): 'ascending' | '
   return direction === null ? null : direction === 'asc' ? 'ascending' : 'descending';
 }
 
-/** Icône de tri commune aux trois tableaux : une pour « sans tri », une paire croissant / décroissant. */
-export function sortIcon(direction: LcSort['direction'] | null): 'arrow-up-down' | 'arrow-up' | 'arrow-down' {
-  return direction === null ? 'arrow-up-down' : direction === 'asc' ? 'arrow-up' : 'arrow-down';
+/** Icône de tri commune aux trois tableaux : une pour « sans tri », une flèche pour trié ; décroissant, elle fait un demi-tour (`data-lc-turn`, `table.component.css`). */
+export function sortIcon(direction: LcSort['direction'] | null): 'arrow-up-down' | 'arrow-up' {
+  return direction === null ? 'arrow-up-down' : 'arrow-up';
 }
 
 /** Classes d'une cellule (alignement, colonne collée). */

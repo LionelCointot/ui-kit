@@ -199,6 +199,68 @@ describe('LcIconComponent', () => {
     });
   });
 
+  describe('nom qui change', () => {
+    const animate = vi.fn((..._args: unknown[]) => ({ finished: new Promise(() => undefined) }) as unknown as Animation);
+    beforeEach(() => ((Element.prototype as { animate?: unknown }).animate = animate));
+    afterEach(() => {
+      delete (Element.prototype as { animate?: unknown }).animate;
+      animate.mockClear();
+    });
+
+    async function render(still = false) {
+      const fixture = TestBed.createComponent(IconHostComponent);
+      const icon = (fixture.nativeElement as HTMLElement).querySelector('lc-icon')!;
+      icon.toggleAttribute('data-lc-still', still);
+      await fixture.whenStable();
+      const rename = async (name: string) => {
+        fixture.componentInstance.name.set(name);
+        await fixture.whenStable();
+      };
+      return { fixture, icon, rename };
+    }
+
+    it('rien ne bouge au premier affichage, ni quand une autre entrée change', async () => {
+      const { fixture } = await render();
+      fixture.componentInstance.label.set('Validé');
+      await fixture.whenStable();
+      expect(animate).not.toHaveBeenCalled();
+    });
+
+    it('l\'ancien dessin sort par-dessus le nouveau, puis s\'en va', async () => {
+      const { icon, rename } = await render();
+      const before = icon.querySelector('svg')!;
+      let done!: () => void;
+      animate.mockReturnValueOnce({ finished: new Promise<void>((resolve) => (done = resolve)) } as unknown as Animation);
+      await rename('x');
+      expect([...icon.children].indexOf(before)).toBe(1);
+      expect(animate).toHaveBeenCalledTimes(2);
+      done();
+      await new Promise((next) => setTimeout(next));
+      expect(icon.children).toHaveLength(1);
+      expect(icon.contains(before)).toBe(false);
+    });
+
+    it('trois noms de suite : jamais plus de deux dessins', async () => {
+      const { icon, rename } = await render();
+      for (const name of ['x', 'plus', 'check']) await rename(name);
+      expect(icon.children).toHaveLength(2);
+    });
+
+    it('`data-lc-still` : le dessin change d\'un coup', async () => {
+      const { icon, rename } = await render(true);
+      await rename('x');
+      expect(animate).not.toHaveBeenCalled();
+      expect(icon.children).toHaveLength(1);
+    });
+
+    it('icône d\'un badge d\'état : le dessin change d\'un coup', async () => {
+      const { icon, rename } = await render();
+      icon.classList.add('lc-badge__icon');
+      await rename('x');
+      expect(animate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('icônes du jeu par défaut', () => {
     it('fournit l\'icône « scale » (balance, menu du module Acheter ou louer)', async () => {
       const fixture = TestBed.createComponent(IconHostComponent);

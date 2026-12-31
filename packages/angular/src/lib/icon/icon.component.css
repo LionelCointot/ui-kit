@@ -39,6 +39,14 @@ lc-icon > svg {
   filter: var(--_icon-relief, none);
 }
 
+/* Le dessin qui s'en va, par-dessus le nouveau : hors du flux, il garde le centre que lui donne l'élément. */
+lc-icon > svg.lc-icon__last {
+  position: absolute;
+  width: var(--_icon-size);
+  height: var(--_icon-size);
+  pointer-events: none;
+}
+
 /* Les tracés suivent la couleur de l'icône sans transition, toujours : la couleur change à l'image près ; sans cette règle, `base.css` (0,01 ms sur `all` sous mouvement réduit) leur ferait une transition `color` à chaque changement. */
 lc-icon > svg * {
   transition: none;
@@ -82,6 +90,30 @@ lc-icon[data-lc-turn] > svg {
   lc-icon[data-lc-turn] > svg {
     transition: none;
   }
+}
+
+/* Tiroir de `lc-app-shell` ouvert : son icône `menu` devient une croix ; les barres du haut et du bas se croisent au milieu, celle du milieu s'efface. */
+.lc-shell__menu > lc-icon > svg > path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    translate var(--lc-sys-duration-normal) var(--lc-sys-easing-standard),
+    rotate var(--lc-sys-duration-normal) var(--lc-sys-easing-standard),
+    opacity var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
+}
+
+.lc-shell__menu[aria-expanded='true'] > lc-icon > svg > path:first-child {
+  translate: 0 7px;
+  rotate: 45deg;
+}
+
+.lc-shell__menu[aria-expanded='true'] > lc-icon > svg > path:nth-child(2) {
+  opacity: 0;
+}
+
+.lc-shell__menu[aria-expanded='true'] > lc-icon > svg > path:last-child {
+  translate: 0 -7px;
+  rotate: -45deg;
 }
 
 /* Désactivé : à plat. Une icône qui tourne sans fin aussi, son ombre tournerait avec elle. */

@@ -27,13 +27,13 @@ const CYCLE: readonly { choice: LcThemeChoice; icon: string; label: 'light' | 'd
   template: `
     @if (labelled()) {
       <button type="button" class="lc-theme-toggle__item" [attr.aria-label]="name()" [attr.title]="name()" (click)="switchTheme($event)">
-        <lc-icon [name]="current().icon" />
+        <lc-icon data-lc-still [name]="current().icon" />
         <span class="lc-theme-toggle__label">{{ labels.current(labels[current().label]) }}</span>
       </button>
     } @else {
       <button lcButton type="button" iconOnly themeColor="neutral" [fillMode]="fillMode()" [size]="size()"
         [attr.aria-label]="name()" [attr.title]="name()" (click)="switchTheme($event)">
-        <lc-icon [name]="current().icon" />
+        <lc-icon data-lc-still [name]="current().icon" />
       </button>
     }
   `,

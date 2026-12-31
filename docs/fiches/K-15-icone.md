@@ -22,6 +22,11 @@
 
 **États** : `currentColor` ; la coche de copie revient à l'icône après la durée de K-01 (ECR-57).
 
+**Mouvement**
+- `name` qui change : l'ancien dessin se réduit en fondu, le nouveau arrive (jeton `icon.swap-scale`) ; rien au premier affichage. Mouvement réduit : le fondu seul.
+- Même icône orientée autrement (flèche de tri, chevron) : elle tourne, `data-lc-turn` et `--_turn`, jamais remplacée (n° 42).
+- État dit par une icône : elle change d'un coup, d'office dans `lc-badge[status]`, ailleurs avec `data-lc-still`.
+
 **Interdit** : SVG hors registre ; même icône pour deux actions sans texte ; icône seule sans nom accessible.
 
 **Source** : choix n° 9 de l'utilisateur (2026-12-20) ; D735 q25 ; FRM-21. Les D-numéros sont des décisions de l'utilisateur, consignées dans le projet Syndeo.
