@@ -15,6 +15,8 @@
 //   /header (« En-tête », titre « Électricité ») et /header-long (titre long) : `QaHeaderPage` avec `lcPageHeader` (h1 `lcPageHeaderTitle`, sous-titre, actions), boutons `#set-short` / `#set-long` ; scénarios de tools/qa/page-header-browser.mjs (CT-CA-6).
 //   /summary (« Résumé », niveau 1, `QaSummary` : 24 lignes, plus haute que l'écran, bien plus courte que la page quittée) ; lien #l-summary sur `QaPage` (CT-CA-1b).
 //   /requests/new (« Nouvelle demande », niveau 2) et /requests/locked (« Verrouillée », niveau 2, `canDeactivate` refuse tant que `window.qaLock`) : `QaForm`, bouton `#send` = `LcPageNav.navigateFrom('/requests', ['/requests', 42])` ; liens #l-new et #l-locked sur `QaPage` (2026-12-retour-page-precedente).
+//   /toto (« Toto », niveau 1, `QaTiles` : tuiles `data-lc-page-tile`, dont « Toto » vers /tata et « Carnet » vers /toto/carnet, la dernière tout en bas) ; /tata (« Tata », niveau 1) et /toto/carnet (« Carnet », niveau 2) : `QaRoom`,
+//            sans « ‹ » du kit sur ordinateur, boutons #own-back (`LcPageNav.back()`), liens #r-toto et #r-notif.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject, signal } from '@angular/core';
@@ -69,6 +71,44 @@ export class QaPage {
   protected readonly sound = URL.createObjectURL(silence());
   protected play(): void { void (document.querySelector('main #aud') as HTMLAudioElement | null)?.play(); }
   protected skip(): void { void this.router.navigateByUrl('/notifications', { skipLocationChange: true }); }
+}
+
+/** Page de tuiles : la tuile « Toto » mène à une page qui ne porte pas son nom. */
+@Component({
+  selector: 'qa-tiles',
+  imports: [RouterLink],
+  host: { class: 'qa-page qa-tiles' },
+  template: `
+    <h1 tabindex="-1">Toto</h1>
+    <div class="qa-tiles__grid">
+      <a data-lc-page-tile id="t-toto" class="qa-tile" routerLink="/tata"><span data-lc-page-name>Toto</span><small>mène à Tata</small></a>
+      <div data-lc-page-tile id="t-carnet" class="qa-tile"><a routerLink="/toto/carnet"><span data-lc-page-name>Carnet</span></a><small>vingt-huit lots</small></div>
+      <a id="t-plain" class="qa-tile" routerLink="/toto/simple"><span>Simple</span><small>non marquée</small></a>
+    </div>
+    @for (n of lines; track n) { <p class="line">Toto - ligne {{ n }}</p> }
+    <a data-lc-page-tile id="t-bas" class="qa-tile" routerLink="/toto/bas"><span data-lc-page-name>Bas</span></a>
+  `,
+  styles: '.qa-tiles__grid { display: flex; flex-wrap: wrap; gap: 16px; } .qa-tile { display: grid; gap: 8px; align-content: end; inline-size: 200px; block-size: 120px; padding: 16px; box-sizing: border-box; border: 1px solid; border-radius: 12px; font-size: 18px; } small { font-size: 13px; }',
+})
+export class QaTiles {
+  protected readonly lines = Array.from({ length: 40 }, (_, i) => i + 1);
+}
+
+/** Page ouverte par une tuile : son propre bouton de retour, un lien vers la page des tuiles, un lien ailleurs. */
+@Component({
+  selector: 'qa-room',
+  imports: [LcSplitTextDirective, RouterLink],
+  host: { class: 'qa-page' },
+  template: `
+    <h1 tabindex="-1" [lcSplitText]="title"></h1>
+    <p><button type="button" id="own-back" (click)="nav.back()">Revenir</button> · <a id="r-toto" routerLink="/toto">Les tuiles</a> · <a id="r-notif" routerLink="/notifications">Ailleurs</a></p>
+    @for (n of lines; track n) { <p class="line">{{ title }} - ligne {{ n }}</p> }
+  `,
+})
+export class QaRoom {
+  protected readonly nav = inject(LcPageNav);
+  protected readonly title = inject(ActivatedRoute).snapshot.title ?? '?';
+  protected readonly lines = Array.from({ length: 30 }, (_, i) => i + 1);
 }
 
 /** Formulaire de création : `#send` ouvre la demande 42 en posant la liste comme page précédente (`navigateFrom`). */
@@ -259,6 +299,11 @@ const routes: Routes = [
     ],
   },
   { path: 'notifications', title: 'Notifications', component: QaPage },
+  { path: 'toto', title: 'Toto', component: QaTiles },
+  { path: 'toto/carnet', title: 'Carnet', component: QaRoom },
+  { path: 'toto/simple', title: 'Simple', component: QaRoom },
+  { path: 'toto/bas', title: 'Bas', component: QaRoom },
+  { path: 'tata', title: 'Tata', component: QaRoom },
   { path: 'summary', title: 'Résumé', component: QaSummary },
   { path: 'late', title: 'Liste tardive', component: QaLate },
   { path: 'ephemeral', title: 'Éphémère', component: QaEphemeral },

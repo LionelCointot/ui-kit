@@ -731,6 +731,88 @@ const scenarios = {
     }
   },
 
+  // MVT-07 : une tuile marquée devient sa page, et la page redevient sa tuile (docs/mouvement-2026-12-31/SUITE.md, 5 bis).
+  async tuile() {
+    for (const [name, viewport] of [['1100 px', { width: 1100, height: 700 }], ['390 px', { width: 390, height: 780 }]]) {
+      const start = (options) => open('/toto', { viewport, ...options });
+      /** Joue `action`, fige la transition et relève ce qui voyage ; puis la laisse finir. */
+      const go = async (page, action) => {
+        await page.evaluate(() => { window.__shot = null; const watch = () => { const running = document.getAnimations().filter((a) => a.effect?.target?.closest?.('main') && a.effect.getComputedTiming().duration > 100); if (running.length) window.__shot = (() => {
+          for (const a of running) { a.pause(); a.currentTime = 0; }
+          const shell = [...document.querySelectorAll('[data-lc-page-veil]')], round = (r) => [r.left, r.top, r.width, r.height].map(Math.round), box = (e) => round(e.getBoundingClientRect());
+          const flying = shell.find((e) => e.textContent), veil = document.querySelector('[data-lc-page-veil] > *');
+          const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return round(r.getBoundingClientRect()); };
+          const first = veil && box(veil); const name = flying && { text: flying.textContent, ink: ink(flying) };
+          for (const a of running) a.currentTime = 1e6;
+          const last = veil && box(veil); const nameEnd = flying && ink(flying);
+          const moved = running.filter((a) => a.effect.getKeyframes().some((k) => k.translate !== undefined && k.translate !== 'none')).length;
+          for (const a of running) { a.currentTime = 0; a.play(); }
+          return { first, last, name, nameEnd, moved };
+        })(); else requestAnimationFrame(watch); }; requestAnimationFrame(watch); });
+        await action();
+        const shot = await page.waitForFunction(() => window.__shot, null, { timeout: 4000 }).then((h) => h.jsonValue());
+        await settled(page);
+        const end = await page.evaluate(() => ({ path: location.pathname, decor: document.querySelectorAll('[data-lc-page-veil], [data-lc-page-copy]').length, faded: [...document.querySelectorAll('main *')].filter((e) => e.style?.opacity).length, h1: getComputedStyle(document.querySelector('main h1')).opacity, letters: document.querySelector('main h1').getAnimations({ subtree: true }).length, focus: document.activeElement?.id || document.activeElement?.tagName, scroll: Math.round(scrollY) }));
+        check(end.decor === 0 && end.faded === 0 && end.h1 === '1', `MVT-07 ${name} ${end.path} : rien de la transition ne reste`, JSON.stringify(end));
+        return { ...shot, end };
+      };
+      const rect = (page, selector) => page.locator(selector).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
+      const ink = (page, selector) => page.locator(selector).evaluate((e) => { const r = document.createRange(), words = e.querySelectorAll('.lc-split-char'); if (words.length) { r.setStartBefore(words[0]); r.setEndAfter(words[words.length - 1]); } else r.selectNodeContents(e); const b = r.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); });
+      // Le nom volant et le titre découpé n'ont pas la même hauteur de boîte : bord de départ et milieu de la ligne.
+      const over = (a, b) => !!a && !!b && Math.abs(a[0] - b[0]) <= 2 && Math.abs(a[1] + a[3] / 2 - b[1] - b[3] / 2) <= 2;
+      const close = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 2);
+
+      // Le nom de la tuile est le titre de la page : il voyage ; le retour fait le chemin inverse.
+      let { context, page, errors } = await start();
+      let tile = await rect(page, '#t-carnet');
+      const label = await ink(page, '#t-carnet [data-lc-page-name]');
+      let r = await go(page, () => page.click('#t-carnet a'));
+      const heading = await ink(page, '.qa-page h1');
+      check(over(r.name?.ink, label) && over(r.nameEnd, heading), `MVT-07 ${name} : le nom part de sa place sur la tuile et arrive sur les lettres du titre`, JSON.stringify([label, heading, r]));
+      check(r.end.path === '/toto/carnet' && close(r.first, tile) && r.last[2] > tile[2] * 1.5, `MVT-07 ${name} : la page part du rectangle de la tuile touchée`, JSON.stringify([tile, r]));
+      check(r.name?.text === 'Carnet' && r.moved === 0, `MVT-07 ${name} : le nom rejoint le titre, sans empilement`, JSON.stringify(r));
+      check(r.end.letters === 0 && r.end.focus === 'H1', `MVT-07 ${name} : le titre arrivé ne se rejoue pas lettre par lettre, et a le focus`, JSON.stringify(r.end));
+      r = await go(page, () => page.click('#own-back'));
+      check(r.end.path === '/toto' && close(r.last, tile) && r.name?.text === 'Carnet', `MVT-07 ${name} : le bouton de retour de la page la ramène dans sa tuile`, JSON.stringify([tile, r]));
+      check(over(r.name?.ink, heading) && over(r.nameEnd, label), `MVT-07 ${name} : le nom fait le chemin inverse`, JSON.stringify([label, heading, r]));
+      check(r.end.focus === 'A', `MVT-07 ${name} : le lien de la tuile retrouve le focus`, r.end.focus);
+
+      // Essai « Toto / Tata » : le lien est la tuile touchée, jamais le nom.
+      tile = await rect(page, '#t-toto');
+      r = await go(page, () => page.click('#t-toto'));
+      check(r.end.path === '/tata' && close(r.first, tile) && r.name === undefined, `MVT-07 ${name} Toto / Tata : la carte s'agrandit, aucun nom ne voyage`, JSON.stringify([tile, r]));
+      // Essai « bouton de retour à soi » : retour, puis simple lien, entre deux pages de même niveau.
+      r = await go(page, () => page.click('#own-back'));
+      check(r.end.path === '/toto' && close(r.last, tile), `MVT-07 ${name} retour à soi : LcPageNav.back() joue l'inverse, au même niveau`, JSON.stringify([tile, r]));
+      await go(page, () => page.click('#t-toto'));
+      r = await go(page, () => page.click('#r-toto'));
+      check(r.end.path === '/toto' && close(r.last, tile), `MVT-07 ${name} retour à soi : un routerLink vers la page des tuiles joue l'inverse`, JSON.stringify([tile, r]));
+      await go(page, () => page.click('#t-toto'));
+      r = await go(page, () => page.click('#r-notif'));
+      check(r.end.path === '/notifications' && !r.first, `MVT-07 ${name} : un lien qui mène ailleurs garde la transition habituelle`, JSON.stringify(r));
+      check(errors.length === 0, `MVT-07 ${name} : sans erreur de page`, errors.join(' ; '));
+      await context.close();
+
+      // Une tuile en bas de page : le navigateur revient à son défilement, la page rejoint la tuile là où elle est. Par un lien, la page repart en haut : tuile hors de l'écran, transition habituelle.
+      ({ context, page } = await start());
+      await page.locator('#t-bas').scrollIntoViewIfNeeded();
+      tile = await rect(page, '#t-bas');
+      await go(page, () => page.click('#t-bas'));
+      r = await go(page, () => page.goBack());
+      check(close(r.last, tile) && r.end.scroll > 200, `MVT-07 ${name} : retour du navigateur vers une tuile en bas de page`, JSON.stringify([tile, r]));
+      await go(page, () => page.click('#t-bas'));
+      r = await go(page, () => page.click('#r-toto'));
+      check(r.end.path === '/toto' && !r.first, `MVT-07 ${name} : tuile hors de l'écran, transition habituelle`, JSON.stringify(r));
+      r = await go(page, () => page.click('#t-plain'));
+      check(r.end.path === '/toto/simple' && !r.first, `MVT-07 ${name} : une carte non marquée garde la transition habituelle`, JSON.stringify(r));
+      await context.close();
+
+      ({ context, page } = await start({ reducedMotion: 'reduce' }));
+      r = await go(page, () => page.click('#t-carnet a'));
+      check(!r.first && r.name === undefined && r.moved === 0, `MVT-07 ${name} mouvement réduit : un fondu, rien ne grandit (n° 43)`, JSON.stringify(r));
+      await context.close();
+    }
+  },
   // CA-3 : mouvement réduit.
   async reduit() {
     for (const width of [1100, 360]) await reduit(width);

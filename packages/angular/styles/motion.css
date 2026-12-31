@@ -276,6 +276,11 @@ main[data-lc-revealing] {
   animation-delay: calc(var(--lc-page-fade-delay, 0ms) + var(--lc-split-rank, 0) * var(--lc-title-letter-stagger));
 }
 
+/* Titre déjà arrivé par le nom de sa tuile (`lcPageTransitions`) : ni lettre par lettre, ni fondu d'en-tête. */
+:is(.lc-split-char, .lc-page-header__title):is([data-lc-still], [data-lc-still] *) {
+  animation: none;
+}
+
 /* Trait sous le titre de lc-page (.lc-page__line) : se trace depuis la gauche. */
 @keyframes lc-title-line-in {
   from {
