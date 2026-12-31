@@ -6,17 +6,20 @@ import { LcFlipDirective } from './flip.directive';
 @Component({
   imports: [LcFlipDirective],
   template: `
-    <ul [lcFlip]="items()">
+    <p data-k="avant"></p>
+    <ul [lcFlip]="items()" [lcFlipFollow]="follow()">
       @for (item of items(); track item) {
         <li [attr.data-k]="item" [class.lc-leave]="!!leaving() && leaving().includes(item)" [class.lc-toast-leave]="toastLeaving() === item">{{ item }}</li>
       }
     </ul>
+    <p data-k="pied"></p>
   `,
 })
 class HostComponent {
   readonly items = signal<readonly string[]>(['a', 'b', 'c']);
   readonly leaving = signal('');
   readonly toastLeaving = signal('');
+  readonly follow = signal(false);
 }
 
 /** Mise en page simulée : chaque enfant a 10 px de haut, empilés dans l'ordre du DOM (la position se lit dans l'état courant du DOM). */
@@ -55,6 +58,24 @@ describe('LcFlipDirective', () => {
   };
   const moved = () => animate.mock.contexts.map((el) => (el as HTMLElement).dataset['k']);
   const offsets = () => animate.mock.calls.map(([keyframes]) => keyframes[0]['transform']);
+
+  it('lcFlipFollow : ce qui suit la liste glisse avec elle, pas ce qui la précède', () => {
+    // La liste compte dans la hauteur : ce qui la suit descend de 10 px par élément.
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      const list = this.parentElement?.querySelector(':scope > ul');
+      const after = list && list.compareDocumentPosition(this) & Node.DOCUMENT_POSITION_FOLLOWING;
+      return { left: 0, top: after ? 10 * list.children.length : 0 } as DOMRect;
+    });
+    const fixture = setup();
+    fixture.componentInstance.items.set(['a']);
+    fixture.detectChanges();
+    expect(moved()).toEqual([]);
+    fixture.componentInstance.follow.set(true);
+    fixture.componentInstance.items.set(['a', 'b', 'c']);
+    fixture.detectChanges();
+    expect(moved()).toEqual(['pied']);
+    expect(offsets()).toEqual(['translate(0px, -20px)']);
+  });
 
   it('le premier rendu n\'anime rien', () => {
     setup();

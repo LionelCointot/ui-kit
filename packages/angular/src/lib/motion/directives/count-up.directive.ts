@@ -37,7 +37,8 @@ export class LcCountUpDirective implements OnChanges {
     const target = this.lcCountUp();
     const format = this.lcCountUpFormat();
     this.stop();
-    const from = this.shown ?? (this.browser && !this.prerendered ? 0 : target);
+    // `lc-app-shell pageEntry="once"` : après la première page de l'onglet, la valeur est là d'emblée.
+    const from = this.shown ?? (this.browser && !this.prerendered && !this.element.closest('[data-lc-page-entry]') ? 0 : target);
     const write = (value: number) => {
       this.shown = value;
       this.element.textContent = this.formatter.format(value, format);

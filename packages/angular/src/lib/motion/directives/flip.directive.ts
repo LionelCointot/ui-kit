@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, OnChanges, afterNextRender, afterRenderEffect, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, OnChanges, afterNextRender, afterRenderEffect, booleanAttribute, inject, input } from '@angular/core';
 import { type LcFlipPoint, lcFlipPlay, lcFlipRead } from '../runtime/flip';
 
 /**
@@ -12,6 +12,8 @@ import { type LcFlipPoint, lcFlipPlay, lcFlipRead } from '../runtime/flip';
 @Directive({ selector: '[lcFlip]' })
 export class LcFlipDirective implements OnChanges {
   readonly lcFlip = input<readonly unknown[]>();
+  /** Ce qui suit le conteneur (ses frères suivants : un pied, une autre liste) glisse aussi quand il grandit ou raccourcit. Un élément ne suit qu'une liste : ne pas le poser sur deux listes voisines. */
+  readonly lcFlipFollow = input(false, { transform: booleanAttribute });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Positions d'avant le rendu (lues dans `ngOnChanges`, quand le DOM montre encore l'ancienne liste). */
@@ -55,7 +57,9 @@ export class LcFlipDirective implements OnChanges {
   }
 
   private children(): Element[] {
-    return Array.from(this.host.children).filter((child) => !child.matches('[data-leaving], .lc-leave, .lc-toast-leave'));
+    const elements = Array.from(this.host.children);
+    if (this.lcFlipFollow()) for (let next = this.host.nextElementSibling; next; next = next.nextElementSibling) elements.push(next);
+    return elements.filter((child) => !child.matches('[data-leaving], .lc-leave, .lc-toast-leave'));
   }
 
   /** Annule les glissements en cours, lit toutes les positions, puis écrit toutes les animations. */

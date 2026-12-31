@@ -1587,7 +1587,11 @@
    "fuite : plus aucune feuille de style dans <main>",
    "fuite : une seule feuille du composant dans le document",
    "geste de retour : la page parente sous le doigt garde le style de son composant",
-   "marque téléphone : le titre du retour tient en entier"
+   "marque téléphone : le titre du retour tient en entier",
+   "n° 1 always : chaque page garde son entrée complète",
+   "n° 1 once : la page suivante arrive en fondu de 200 ms, sans cascade ni jauge",
+   "n° 1 once : un autre onglet a son entrée complète",
+   "n° 1 once : un rechargement dans le même onglet ne rejoue pas le titre"
   ],
   "dynamiques": [
    "${…} : courbe = page.stack-easing",
@@ -1679,7 +1683,8 @@
    "copie figée ${…} : l'élément masqué par la feuille du composant l'est encore dans la copie",
    "empilement en avant ${…} : la page entrante couvre la hauteur visible de la copie",
    "marque ${…} : ${…} en sous-page",
-   "marque ${…} : visible sur la rubrique"
+   "marque ${…} : visible sur la rubrique",
+   "n° 1 ${…} : la première page a son entrée complète"
   ]
  },
  "popover-browser.mjs": {

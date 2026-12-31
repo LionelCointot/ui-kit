@@ -830,6 +830,45 @@ const scenarios = {
       await context.close();
     }
   },
+  // `pageEntry="once"` : l'entrée complète une fois par onglet, puis un fondu de 200 ms.
+  async entree() {
+    /** Ce qui joue dans `main` dans les 1,5 s qui suivent `action` : nom ou « waapi », durée, départ. */
+    const seen = async (page, action) => {
+      await action();
+      return page.evaluate(() => new Promise((resolve) => {
+        const all = new Set(), end = performance.now() + 600;
+        const tick = () => {
+          for (const a of document.getAnimations()) {
+            const target = a.effect?.target; if (!target?.closest?.('main') || target.closest('[inert]')) continue;
+            const { duration, delay } = a.effect.getComputedTiming(), k = a.effect.getKeyframes()[0] ?? {}, moves = [k.translate, k.scale, k.rotate, k.transform].some((v) => v && !['none', '1', '0px', '0px 0px', '0deg'].includes(v));
+            all.add(`${a.animationName ?? a.transitionProperty ?? 'waapi'} ${duration} ${delay} ${moves ? 'bouge' : 'fondu'}`);
+          }
+          if (performance.now() < end) requestAnimationFrame(tick); else resolve([...all]);
+        };
+        tick();
+      }));
+    };
+    for (const once of [true, false]) {
+      const context = await browser.newContext({ viewport: { width: 1100, height: 700 }, reducedMotion: 'no-preference' });
+      await context.addInitScript((once) => { window.qaOnce = once; }, once);
+      const page = await context.newPage();
+      const first = await seen(page, () => page.goto(`${base}/tata`));
+      const title = (all) => all.some((a) => a.startsWith('lc-split-char-in'));
+      check(title(first), `n° 1 ${once ? 'once' : 'always'} : la première page a son entrée complète`, JSON.stringify(first));
+      const next = await seen(page, () => page.click('#r-cascade'));
+      const late = next.filter((a) => a.includes('bouge') || Number(a.split(' ').at(-3)) > 200 || a.startsWith('scale'));
+      if (once) check(next.some((a) => a.startsWith('lc-reveal-in 200 0 fondu')) && next.some((a) => a.startsWith('waapi 200 0 fondu')) && late.length === 0, 'n° 1 once : la page suivante arrive en fondu de 200 ms, sans cascade ni jauge', JSON.stringify(next));
+      else check(late.some((a) => a.startsWith('lc-reveal-in')) && late.some((a) => a.startsWith('scale')), 'n° 1 always : chaque page garde son entrée complète', JSON.stringify(next));
+      if (once) {
+        await page.goto(`${base}/tata`);
+        const again = await seen(page, () => page.reload());
+        check(!title(again), 'n° 1 once : un rechargement dans le même onglet ne rejoue pas le titre', JSON.stringify(again));
+        const other = await context.newPage();
+        check(title(await seen(other, () => other.goto(`${base}/tata`))), "n° 1 once : un autre onglet a son entrée complète", 'sans titre');
+      }
+      await context.close();
+    }
+  },
   // CA-3 : mouvement réduit.
   async reduit() {
     for (const width of [1100, 360]) await reduit(width);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, inject, input, signal } from '@angular/core';
 import { LcSplitTextDirective } from '@lionelcointot/ui-angular';
 
 /**
@@ -29,11 +29,17 @@ import { LcSplitTextDirective } from '@lionelcointot/ui-angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'lc-page', '[class.lc-page--entering]': 'entering()', '(animationend)': 'ended($event)', '(animationcancel)': 'ended($event)' },
 })
-export class LcPageComponent {
+export class LcPageComponent implements OnInit {
   readonly title = input.required<string>();
   readonly description = input<string>();
 
   protected readonly entering = signal(true);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** `lc-app-shell pageEntry="once"`, après la première page de l'onglet : plus de couches, donc plus de délais. */
+  ngOnInit(): void {
+    if (this.host.closest('[data-lc-page-entry]')) this.entering.set(false);
+  }
 
   /**
    * La fenêtre de l'entrée (`--lc-page-layer-window`) est écoulée ; les `animationend` des enfants remontent jusqu'ici, on ne garde que le nôtre.

@@ -343,6 +343,41 @@ main[data-lc-revealing] {
   }
 }
 
+/*
+ * `lc-app-shell pageEntry="once"`, après la première page de l'onglet (attribut posé sur `main` par `lcPageTransitions`) : ce qui entre le fait en fondu de 200 ms,
+ * sur place et sans cascade ; titre, trait et jauges sont là d'emblée. Une jauge qui change de valeur bouge toujours.
+ */
+main[data-lc-page-entry] .lc-reveal:not(.lc-leave) {
+  --lc-reveal-x: 0px;
+  --lc-reveal-y: 0px;
+  --lc-reveal-scale: 1;
+  --lc-reveal-rotate: 0deg;
+
+  animation: lc-reveal-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
+}
+
+main[data-lc-page-entry] :is(.lc-split-char, .lc-page__line, .lc-fill-front) {
+  animation: none;
+}
+
+main[data-lc-page-entry='arriving'] :is(.lc-fill, .lc-draw) {
+  transition: none;
+}
+
+@starting-style {
+  main[data-lc-page-entry] .lc-fill {
+    scale: var(--lc-progress) 1;
+  }
+
+  main[data-lc-page-entry] .lc-fill--y {
+    scale: 1 var(--lc-progress);
+  }
+
+  main[data-lc-page-entry] .lc-draw {
+    stroke-dashoffset: calc((1 - var(--lc-progress)) * 1px);
+  }
+}
+
 /* Toast : entrée et sortie depuis `toast.*` (Talmo : monte de 30 px en grossissant, repart de 16 px en 250 ms). Posées par `animate.enter` / `animate.leave` de lc-toast-outlet. */
 @keyframes lc-toast-in {
   from {

@@ -42,6 +42,20 @@ describe('lc-page : entrée de page (couches de délai)', () => {
 
 @Component({
   imports: [LcPageComponent],
+  template: `<main data-lc-page-entry="fade"><lc-page title="Détail" /></main>`,
+})
+class CalmHostComponent {}
+
+describe('lc-page sous `pageEntry="once"`', () => {
+  it('après la première page de l\'onglet, aucune couche : rien n\'attend', () => {
+    const fixture = TestBed.createComponent(CalmHostComponent);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.lc-page--entering')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [LcPageComponent],
   template: `<lc-page title="Détail"><a lcPageBack href="#liste" aria-label="Retour à Liste">‹</a></lc-page><lc-page title="Liste" />`,
 })
 class BackHostComponent {}

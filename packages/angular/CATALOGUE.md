@@ -11,7 +11,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcDraw]` | LcDrawDirective | directive | lcDraw (requis) | – |
 | `[lcFill]` | LcFillDirective | directive | lcFill (requis), lcFillAxis, lcFillIndex | – |
 | `[lcFlash]` | LcFlashDirective | directive | lcFlash | – |
-| `[lcFlip]` | LcFlipDirective | directive | lcFlip | – |
+| `[lcFlip]` | LcFlipDirective | directive | lcFlip, lcFlipFollow | – |
 | `[lcReveal]` | LcRevealDirective | directive | lcReveal, lcRevealIndex | – |
 | `[lcSplitText]` | LcSplitTextDirective | directive | lcSplitText (requis) | – |
 | `[lcStagger]` | LcStaggerDirective | directive | lcStagger | – |
@@ -134,7 +134,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
 | `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | lcPageHeaderTitle | – |
 | `a[lcCardLink]` | LcCardLinkDirective | directive | – | – |
-| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky | – |
+| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky, pageEntry | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
 | `lc-card-stack` | LcCardStackComponent | composant | rows, ariaLabel, position (model) | – |

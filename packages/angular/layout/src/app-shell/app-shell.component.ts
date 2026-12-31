@@ -76,7 +76,7 @@ function isTextField(target: EventTarget | null): boolean {
           <div class="lc-shell__backdrop" animate.leave="lc-leave" (click)="closeDrawer()"></div>
         }
       }
-      <main lcPageTransitions class="lc-shell__main" id="lc-main" tabindex="-1" [attr.inert]="modalNav() ? '' : null">
+      <main lcPageTransitions [pageEntry]="pageEntry()" class="lc-shell__main" id="lc-main" tabindex="-1" [attr.inert]="modalNav() ? '' : null">
         <div #pageBarHost class="lc-shell__page-bar-host">
           @if (pageHeader(); as template) {
             <div class="lc-shell__page-bar" [class.lc-shell__page-bar--top]="headerAway()">
@@ -139,6 +139,11 @@ export class LcAppShellComponent {
    * Limite : un `overflow` posé par l'application sur un ancêtre du cadre (autre que la fenêtre) empêche le collage.
    */
   readonly navSticky = input(false, { transform: booleanAttribute });
+  /**
+   * Entrée des pages (titre lettre par lettre, cascade des cartes, jauges). `always` : à chaque page. `once` : complète pour la première page de l'onglet seulement,
+   * puis un fondu de 200 ms, rechargements compris ; entre deux rubriques, la page change en fondu au lieu de glisser. Empilement, carte qui devient sa page et animations propres des graphiques ne changent pas.
+   */
+  readonly pageEntry = input<'always' | 'once'>('always');
 
   /** En-tête mobile : titre du parent déclaré, sinon de la page précédente de l'historique (repli `labels.back`), et nom accessible qui le contient. */
   private readonly backTitle = computed(() => this.nav.backTarget().label);

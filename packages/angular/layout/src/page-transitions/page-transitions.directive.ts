@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, Injector, OnInit, afterNextRender, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, ResolveEnd, Router } from '@angular/router';
 import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationCount, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
@@ -12,6 +12,10 @@ const COPY = 'data-lc-page-copy';
 const VEIL = 'data-lc-page-veil';
 /** Bande du bord gauche posée par `lc-app-shell` (< 768 px, niveau ≥ 2) : seul endroit où le geste de retour démarre. */
 const EDGE = 'data-lc-page-edge';
+/** Posé sur `<main>` par `pageEntry="once"` après la première page de l'onglet : les entrées se font en fondu (`motion.css`). */
+const ENTRY = 'data-lc-page-entry';
+/** Clé de `sessionStorage` : une première page a été montrée dans cet onglet. */
+const ENTERED = 'lc-page-entered';
 /** Posée sur `<main>` pendant un fondu entre rubriques (téléphone) : durée du fondu, ajoutée au délai des cascades (`motion.css`). */
 const FADE_DELAY = '--lc-page-fade-delay';
 /** Animations des cascades d'entrée (`lcReveal`, `lcSplitText`) et propriétés des transitions de jauges (`lcFill`, `lcDraw`) : celles qui lisent `FADE_DELAY`. */
@@ -153,7 +157,10 @@ interface Drag {
     '(lostpointercapture)': 'release(false)',
   },
 })
-export class LcPageTransitionsDirective {
+export class LcPageTransitionsDirective implements OnInit {
+  /** Voir `lc-app-shell`. */
+  readonly pageEntry = input<'always' | 'once'>('always');
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly nav = inject(LcPageNav);
   private readonly router = inject(Router);
@@ -193,6 +200,7 @@ export class LcPageTransitionsDirective {
       if (event instanceof NavigationStart && this.clickedHref !== null && this.router.serializeUrl(this.router.parseUrl(this.clickedHref)) !== event.url) this.clickedHref = null;
       if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
       else if (event instanceof NavigationEnd) {
+        if (this.host.getAttribute(ENTRY) === 'arriving') afterNextRender(() => requestAnimationFrame(() => this.host.setAttribute(ENTRY, 'fade')), { injector: this.injector });
         if (this.snapshot) this.resetScroll();
         // shortcut: toute navigation sans transition (aussi un simple changement de `?query`) coupe la sortie en cours ; à affiner si cela se voit.
         else if (!this.silent && !this.nav.willTransition()) this.clearOverlays();
@@ -258,7 +266,19 @@ export class LcPageTransitionsDirective {
     return top === undefined ? host : new DOMRect(host.left, top, host.width, host.bottom - top);
   }
 
+  ngOnInit(): void {
+    if (this.pageEntry() !== 'once') return;
+    // Stockage refusé par le navigateur : l'entrée complète rejoue à chaque chargement.
+    try {
+      const storage = this.host.ownerDocument.defaultView?.sessionStorage;
+      if (storage?.getItem(ENTERED)) this.host.setAttribute(ENTRY, 'fade');
+      storage?.setItem(ENTERED, '1');
+    } catch {}
+  }
+
   private capture(url: string): void {
+    // Une première page est déjà là : les suivantes n'ont plus l'entrée complète. Posé avant leur création ; `arriving` coupe aussi les jauges, le temps que leur valeur soit écrite.
+    if (this.pageEntry() === 'once' && this.pages().length && pathOf(url) !== pathOf(this.router.url)) this.host.setAttribute(ENTRY, 'arriving');
     this.stopOriginWait();
     this.snapshot = null;
     this.dropFadeDelay();
@@ -472,7 +492,10 @@ export class LcPageTransitionsDirective {
     const phone = this.phone();
     const phoneFade = this.phoneFade(change.from, change.to);
     // Téléphone : fondu entre rubriques de même niveau, empilement sinon. Ordinateur : empilement en profondeur dès que le niveau d'URL change, glissement décalé au même niveau. Mouvement réduit : toujours un fondu.
-    const mode = change.direction === 'same' || phoneFade || lcPrefersReducedMotion() ? 'fade' : phone || this.nav.levelOf(change.from) !== this.nav.levelOf(change.to) ? 'stack' : 'slide';
+    // `pageEntry="once"`, après la première page : un fondu de 200 ms au lieu du glissement.
+    const calm = this.host.hasAttribute(ENTRY);
+    const deep = phone || this.nav.levelOf(change.from) !== this.nav.levelOf(change.to);
+    const mode = change.direction === 'same' || phoneFade || lcPrefersReducedMotion() || (calm && !deep) ? 'fade' : deep ? 'stack' : 'slide';
     const width = `${this.host.getBoundingClientRect().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
     const pages = this.pages();
     const recede = signed(token('--lc-page-stack-recede'), -1);
@@ -497,7 +520,7 @@ export class LcPageTransitionsDirective {
     const rise = (duration: LcMotionToken, easing: LcMotionToken | 'exit') => ({ duration, easing });
     const exitTiming = mode === 'stack' ? rise('--lc-page-stack-duration', '--lc-page-stack-easing') : rise('--lc-page-exit-duration', 'exit');
     // Fondu entre rubriques sur téléphone : court (durée de sortie), la cascade suit (`FADE_DELAY`).
-    const enterTiming = mode === 'stack' ? exitTiming : rise(phoneFade ? '--lc-page-exit-duration' : '--lc-page-enter-duration', '--lc-page-enter-easing');
+    const enterTiming = mode === 'stack' ? exitTiming : calm ? ({ duration: 'exit', easing: 'standard' } as const) : rise(phoneFade ? '--lc-page-exit-duration' : '--lc-page-enter-duration', '--lc-page-enter-easing');
     const from = { stack: forward ? `${width} 0` : `${recede} 0`, slide: `${slide.enter} 0` }[mode as 'stack' | 'slide'];
     const entering = pages.map((page) => lcAnimate(page, mode === 'fade' ? [{ opacity: 0 }, { opacity: 1 }] : mode === 'slide' ? [{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }] : [{ translate: from }, { translate: '0 0' }], enterTiming));
 
