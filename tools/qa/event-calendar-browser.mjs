@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { axeRun } from './axe.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
@@ -36,6 +37,7 @@ const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT,
   // `QA_STEP=CA-22` : les seules étapes dont le libellé contient le fragment (mise au point ; la suite entière fait foi).
   if (process.env.QA_STEP && !new RegExp(process.env.QA_STEP).test(label)) return;
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, ...(timezone && { timezoneId: timezone }), ...(forced && { forcedColors: 'active' }), ...(touch && { hasTouch: true, isMobile: true }) });
+  await context.addInitScript(`window.__qaCalm = ${isCalm}`);
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
@@ -213,7 +215,7 @@ for (const motion of ['reduce', 'no-preference']) {
       const end = performance.now() + 1500;
       const tick = () => {
         const host = document.querySelector('lc-event-calendar');
-        window.__qaMotion += document.getAnimations().filter((a) => host.contains(a.effect?.target) && a.effect.getComputedTiming().duration > 1).length;
+        window.__qaMotion += document.getAnimations().filter((a) => host.contains(a.effect?.target) && a.effect.getComputedTiming().duration > 1 && (!matchMedia('(prefers-reduced-motion: reduce)').matches || !window.__qaCalm({ duration: a.effect.getComputedTiming().duration, delay: a.effect.getComputedTiming().delay, props: a.effect.getKeyframes().flatMap((k) => Object.keys(k)) }))).length;
         if (performance.now() < end) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -226,7 +228,7 @@ for (const motion of ['reduce', 'no-preference']) {
       return page.evaluate(() => window.__qaMotion);
     };
     const month = await moved('PageDown');
-    if (motion === 'reduce') check(month === 0, 'CA-14 mouvement réduit : changer de mois ne lance aucune animation', String(month));
+    if (motion === 'reduce') check(month === 0, 'CA-14 mouvement réduit : changer de mois ne déplace rien, au plus un fondu de 200 ms (n° 43)', String(month));
     else check(month > 0, 'CA-14 sans réduction : changer de mois lance une animation', String(month));
   });
 }
@@ -690,7 +692,7 @@ const animated = async (page, act) => {
     const end = performance.now() + 1500;
     const tick = () => {
       const host = document.querySelector('lc-event-calendar');
-      window.__qaMotion += document.getAnimations().filter((a) => a.playState === 'running' && host.contains(a.effect?.target) && a.effect.getComputedTiming().duration > 1).length;
+      window.__qaMotion += document.getAnimations().filter((a) => a.playState === 'running' && host.contains(a.effect?.target) && a.effect.getComputedTiming().duration > 1 && (!matchMedia('(prefers-reduced-motion: reduce)').matches || !window.__qaCalm({ duration: a.effect.getComputedTiming().duration, delay: a.effect.getComputedTiming().delay, props: a.effect.getKeyframes().flatMap((k) => Object.keys(k)) }))).length;
       if (performance.now() < end) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -703,10 +705,10 @@ for (const motion of ['reduce', 'no-preference']) {
   await hours(`CA-28 mouvement ${motion}`, { events: weeks }, { motion }, async (page) => {
     const period = await animated(page, () => page.getByRole('button', { name: /suivant/i }).click());
     const view = await animated(page, () => show(page, { view: 'day' }));
-    if (motion === 'reduce') check(period === 0 && view === 0, 'CA-28 mouvement réduit : aucune animation à la semaine ni au jour', j({ period, view }));
+    if (motion === 'reduce') check(period === 0 && view === 0, 'CA-28 mouvement réduit : rien ne se déplace à la semaine ni au jour, au plus un fondu de 200 ms (n° 43)', j({ period, view }));
     else {
       check(period > 0, 'CA-28 sans réduction : changer de semaine glisse', String(period));
-      check(view === 0, 'CA-28 changer de vue est immédiat', String(view));
+      check(view > 0, 'CA-28 changer de vue par l\'application joue la même ouverture que le zoom', String(view));
     }
   });
 }
@@ -906,7 +908,7 @@ const shown = async (page) => {
   await calm(page, 300);
   return page.evaluate(() => ({
     view: ['day', 'month', 'week'][{ 0: 1, 1: 0, 7: 2 }[document.querySelectorAll('.lc-event-calendar__column[data-date]').length]],
-    title: document.querySelector('.lc-event-calendar__title')?.textContent.trim(),
+    title: document.querySelector('lc-event-calendar > [aria-live]')?.textContent.trim(), // l'annonce dit tout, jours de la semaine compris
   }));
 };
 const zoomed = (label, args, options, run) =>
@@ -997,7 +999,7 @@ for (const motion of ['reduce', 'no-preference']) {
   await zoomed(`CA-54 ${motion}`, {}, { motion }, async (page) => {
     await over(page, at('2026-12-23'));
     const count = await animated(page, () => page.mouse.wheel(0, -100));
-    if (motion === 'reduce') check(count === 0, 'CA-54 mouvement réduit : le zoom ne lance aucune animation', String(count));
+    if (motion === 'reduce') check(count === 0, 'CA-54 mouvement réduit : le zoom ne déplace rien, au plus un fondu de 200 ms (n° 43)', String(count));
     else check(count > 0, 'CA-54 sans réduction : le zoom s\'anime', String(count));
   });
 }

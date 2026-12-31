@@ -1,4 +1,4 @@
-# K-22 · Calendrier d'événements (`lc-event-calendar`)        Classe : D    Statut : en vigueur pour le mois, la semaine et le jour ; mois qui se suivent, zoom, création et déplacement manquent au code
+# K-22 · Calendrier d'événements (`lc-event-calendar`)        Classe : D    Statut : en vigueur pour le mois, la semaine et le jour 
 
 **Rôle** : montrer des événements datés dans un mois, et dire quel jour ou quel événement on a touché. Ce n'est pas le calendrier de saisie d'une date (`lc-date-input`).
 
@@ -11,7 +11,8 @@
 - Un événement sur plusieurs jours : une barre par semaine, qui passe par-dessus les écarts, coupée net du côté où elle continue.
 - Ce qui ne tient pas : « + n », sur la ligne du numéro.
 - Calendrier étroit (40 rem ou moins) : points et traits, la case entière est la cible.
-- Changement de mois : l'ancien sort en entier d'un côté, le nouveau entre de l'autre ; rien en mouvement réduit.
+- Changement de mois : l'ancien sort en entier d'un côté, le nouveau entre de l'autre ; le titre glisse dans le même sens. Mouvement réduit : un fondu de 200 ms (n° 43).
+- Changement de vue : la nouvelle s'ouvre depuis le jour visé, d'où que vienne le changement (jour touché, geste, bouton, adresse).
 
 **Semaine et jour** (`view`)
 - Colonnes en tuiles comme les cases du mois ; un seul élément défile, en-têtes, bande du haut et marge des heures y restent collés.

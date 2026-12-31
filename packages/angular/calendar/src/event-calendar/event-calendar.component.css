@@ -35,12 +35,26 @@
 }
 
 .lc-event-calendar__title {
+  position: relative;
   font-size: var(--lc-sys-font-size-lg);
   font-weight: var(--lc-sys-font-weight-semibold);
 }
 
-.lc-event-calendar__title::first-letter {
+.lc-event-calendar__title > span {
+  display: block;
+}
+
+.lc-event-calendar__title > span::first-letter {
   text-transform: uppercase;
+}
+
+/* L'ancien titre, le temps de partir : hors du flux, l'en-tête a déjà la place du nouveau. */
+.lc-event-calendar__title > [data-leaving] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: max-content;
+  max-inline-size: 100cqi;
 }
 
 .lc-event-calendar__actions {

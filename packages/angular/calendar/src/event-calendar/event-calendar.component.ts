@@ -32,6 +32,7 @@ import {
   lcAnimate,
   lcDataState,
   lcIsValidIsoDate,
+  lcPrefersReducedMotion,
   localDateToIso,
 } from '@lionelcointot/ui-angular';
 import { CalendarEditing, Spot } from './calendar-editing';
@@ -80,6 +81,9 @@ const KINDS: readonly (readonly [string, Held['kind']])[] = [
   ['.lc-event-calendar__more', 'more'],
   ['.lc-event-calendar__event', 'event'],
 ];
+
+/** Écart du titre qui glisse, du côté de `direction`. */
+const titleOffset = (direction: number): string => `calc(${direction} * var(--lc-sys-motion-offset-lg)) 0`;
 
 /** Jour et minutes depuis minuit, à l'heure du fuseau donné ; sans lui, ou refusé, à celle de l'appareil. */
 function clockOf(now: Date, timeZone: string | undefined): { date: string; minutes: number; valid: boolean } {
@@ -131,7 +135,11 @@ function weekOf(date: string): (string | null)[] {
               <lc-icon name="chevron-left" />
             </button>
           }
-          <div class="lc-event-calendar__title" aria-hidden="true">{{ heading() }}</div>
+          <div #titleBox class="lc-event-calendar__title" aria-hidden="true">
+            @for (text of [heading()]; track text) {
+              <span (animate.enter)="enterTitle($event)" (animate.leave)="leaveTitle($event)">{{ text }}</span>
+            }
+          </div>
         </div>
         <div class="lc-event-calendar__actions">
           <div class="lc-event-calendar__nav">
@@ -251,6 +259,7 @@ export class LcEventCalendarComponent<T = unknown> {
   private readonly monthView = viewChild(LcCalendarMonthComponent);
   private readonly monthsView = viewChild(LcCalendarMonthsComponent);
   private readonly rem = viewChild.required<ElementRef<HTMLElement>>('rem');
+  private readonly titleBox = viewChild<ElementRef<HTMLElement>>('titleBox');
 
   protected readonly narrow = signal(false);
   protected readonly flowing = computed(() => this.view() === 'month' && this.continuous() && this.narrow());
@@ -378,6 +387,15 @@ export class LcEventCalendarComponent<T = unknown> {
       return period > previous.source ? 1 : -1;
     },
   });
+  /** Sens du titre : celui de la période ; 0 quand la vue change (fondu seul), `null` à l'affichage et au passage à l'étroit, où rien ne joue. */
+  private readonly titleDirection = linkedSignal<{ readonly view: LcCalendarView; readonly narrow: boolean; readonly at: string }, number | null>({
+    source: () => ({ view: this.view(), narrow: this.narrow(), at: (this.flowing() && this.readMonth()) || this.current() }),
+    computation: (now, previous) => {
+      if (!previous || previous.source.narrow !== now.narrow) return null;
+      if (previous.source.view !== now.view) return 0;
+      return now.at > previous.source.at ? 1 : -1;
+    },
+  });
   protected readonly motion = {
     enter: (event: AnimationCallbackEvent) => this.enter(event),
     leave: (event: AnimationCallbackEvent) => this.leave(event),
@@ -419,7 +437,15 @@ export class LcEventCalendarComponent<T = unknown> {
     destroyRef.onDestroy(() => this.editing.stop());
 
     // La direction se lit à chaque période, même sans animation, pour comparer à la précédente.
-    effect(() => this.direction());
+    effect(() => (this.direction(), this.titleDirection()));
+    // Un effet passe avant le rendu : l'ancienne vue est encore à l'écran, d'où que vienne le changement (geste, bouton, jour touché, adresse).
+    let shown: { readonly view: LcCalendarView; readonly period: string } | undefined;
+    effect(() => {
+      const [view, period] = [this.view(), this.period()];
+      const before = shown;
+      shown = { view, period };
+      if (before && before.view !== view) untracked(() => this.openView(before));
+    });
     effect(() => {
       const [from, to] = this.range().split('/');
       untracked(() => {
@@ -565,14 +591,22 @@ export class LcEventCalendarComponent<T = unknown> {
     return { date, element, minutes: box.height ? Math.min(1, Math.max(0, (y - box.top) / box.height)) * 24 * 60 : 0 };
   }
 
-  /** La nouvelle vue s'ouvre depuis le jour visé ; en ressortant, elle se pose. Rien en mouvement réduit. */
   private zoomTo(view: LcCalendarView, date?: string): void {
-    const into = LEVELS.indexOf(view) > LEVELS.indexOf(this.view());
-    const from = into ? this.dayElements().find((element) => element.dataset['date'] === (date ?? this.current()))?.getBoundingClientRect() : undefined;
     if (date) this.choose(date);
     this.view.set(view);
+  }
+
+  /** La nouvelle vue s'ouvre depuis le jour visé ; en ressortant, elle se pose. Mouvement réduit : un fondu. Appelé avant le rendu. */
+  private openView(before: { readonly view: LcCalendarView; readonly period: string }): void {
+    const into = LEVELS.indexOf(this.view()) > LEVELS.indexOf(before.view);
+    const from = into ? this.dayElements(before.period).find((element) => element.dataset['date'] === this.current())?.getBoundingClientRect() : undefined;
+    const title = this.titleBox()?.nativeElement;
+    const left = title?.getBoundingClientRect().left;
     afterNextRender(
       () => {
+        // Le bouton de niveau arrive ou s'en va : le titre glisse à sa place.
+        const shift = title && left !== undefined ? left - title.getBoundingClientRect().left : 0;
+        if (shift) lcAnimate(title!, [{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 'enter', easing: 'stack' });
         const shown = this.host.querySelector<HTMLElement>('lc-calendar-months, lc-calendar-month, .lc-event-calendar__periods');
         if (!shown) return;
         const box = shown.getBoundingClientRect();
@@ -586,9 +620,9 @@ export class LcEventCalendarComponent<T = unknown> {
     );
   }
 
-  /** Les cases du mois ou les colonnes de la période affichée. */
-  private dayElements(): HTMLElement[] {
-    const period = `[data-period="${this.period()}"]`;
+  /** Les cases du mois ou les colonnes d'une période, celle affichée par défaut. */
+  private dayElements(of = this.period()): HTMLElement[] {
+    const period = `[data-period="${of}"]`;
     return Array.from(this.host.querySelectorAll<HTMLElement>(`${period} [role=gridcell][data-date], ${period} .lc-event-calendar__column[data-date]`));
   }
 
@@ -734,8 +768,27 @@ export class LcEventCalendarComponent<T = unknown> {
   /** Entrées en cours, pour les arrêter quand leur période repart avant d'être arrivée. */
   private readonly entering = new WeakMap<Element, Animation>();
 
-  private slide(element: Element, from: string, to: string): Animation {
-    return lcAnimate(element, [{ transform: from }, { transform: to }], { duration: 'move', easing: 'stack', fill: 'both' });
+  /** Mouvement réduit : le glissement donne son opacité, `lcAnimate` joue le fondu à sa place. */
+  private slide(element: Element, from: string, to: string, leaving = false): Animation {
+    const [start, end] = lcPrefersReducedMotion() ? [Number(leaving), Number(!leaving)] : [1, 1];
+    return lcAnimate(element, [{ transform: from, opacity: start }, { transform: to, opacity: end }], { duration: 'move', easing: 'stack', fill: 'both' });
+  }
+
+  /** Le titre glisse dans le sens de la période : le nouveau arrive du côté où l'on va, l'ancien part de l'autre. */
+  protected enterTitle({ target, animationComplete }: AnimationCallbackEvent): void {
+    const direction = this.titleDirection();
+    if (direction !== null) lcAnimate(target, [{ opacity: 0, translate: titleOffset(direction) }, { opacity: 1, translate: '0 0' }], { duration: 'normal', easing: 'out' });
+    animationComplete();
+  }
+
+  protected leaveTitle({ target, animationComplete }: AnimationCallbackEvent): void {
+    const direction = this.titleDirection();
+    if (direction === null) return animationComplete();
+    target.setAttribute('data-leaving', '');
+    const animation = lcAnimate(target, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: titleOffset(-direction) }], { duration: 'exit', easing: 'standard', fill: 'forwards' });
+    // Sans animation (rendu serveur, jsdom), l'ancien titre part tout de suite.
+    if (animation.playState === 'finished') animationComplete();
+    else animation.finished.then(animationComplete, animationComplete);
   }
 
   protected enter(event: AnimationCallbackEvent): void {
@@ -761,7 +814,7 @@ export class LcEventCalendarComponent<T = unknown> {
     const here = getComputedStyle(element).transform;
     this.entering.get(element)?.cancel();
     if (this.direction() === 0) return event.animationComplete();
-    const animation = this.slide(element, here && here !== 'none' ? here : 'translateX(0)', `translateX(${this.direction() * -100}%)`);
+    const animation = this.slide(element, here && here !== 'none' ? here : 'translateX(0)', `translateX(${this.direction() * -100}%)`, true);
     if (animation.playState === 'finished') event.animationComplete();
     else animation.finished.then(
       () => event.animationComplete(),

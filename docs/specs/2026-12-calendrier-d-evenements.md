@@ -192,7 +192,7 @@ Direction : la maquette validée.
 **Règles**
 - `rangeChange` : lundi à dimanche, ou le seul jour.
 - Changer de vue garde `date`. À la semaine, activer l'en-tête d'un jour choisit ce jour et passe à la vue jour ; `daySelect` reste émis par « + n », pas par cet en-tête. Ses `events` sont dans l'ordre du mois.
-- Changer de période glisse comme au mois ; changer de vue est immédiat, le mouvement de zoom vient en L4.
+- Changer de période glisse comme au mois, et le titre dans le même sens ; changer de vue, d'où que vienne le changement (geste, bouton, jour touché, `view` écrite), joue le mouvement de zoom de L4 (2026-12-31).
 - L'heure est relue à chaque minute pleine et au retour sur la page, seulement à la semaine ou au jour quand aujourd'hui est affiché ; elle met aussi à jour « aujourd'hui » à minuit.
 
 **Clavier et lecteur d'écran**
@@ -336,7 +336,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-11 : `undefined` ou `loading` : squelette des événements, grille et focus gardés ; `null` ou `[]` : grille navigable ; `stale` : événements gardés, `aria-busy`.
 - [x] CA-12 (N) : dans un conteneur étroit d'une page large, dans une page à 200 %, et avec le texte seul à 200 % : points, aucun défilement horizontal, chaque jour activable et son nom donne le total.
 - [x] CA-13 : avec 500 puis 5 000 événements dans l'année, puis 500 le même jour, la borne de la section 7 tient.
-- [x] CA-14 (N) : en mouvement réduit, changer de mois ne lance aucune animation ; sans la réduction, il y en a une.
+- [x] CA-14 (N) : en mouvement réduit, changer de mois ne déplace rien (un fondu de 200 ms, n° 43, 2026-12-31) ; sans la réduction, il y a un glissement.
 - [x] CA-15 : chaque cas de la section 6.
 - [x] CA-16 (N) : mêmes données sous UTC, Pacific/Kiritimati, America/Los_Angeles et America/Santiago (mois du changement d'heure) : mêmes jours, mêmes barres, mêmes noms.
 - [x] CA-17 : le contenu `[lcCalendarActions]` est dans l'en-tête, atteignable au clavier ; `[header]="false"` ne garde que la grille, et écrire `date` y change de mois.
@@ -384,7 +384,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-51 (N) : un geste parti hors du calendrier, ou là où la page ou la grille d'heures peut défiler, fait défiler et ne change rien ; Ctrl + molette sur le calendrier est retenu.
 - [x] CA-52 (N, toucher émulé) : un pincement à deux doigts change d'un niveau au-delà de 1,25, au relâchement, sans agrandir la page.
 - [x] CA-53 : au mois, Entrée et Espace sur un jour émettent `daySelect`, comme un clic ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
-- [x] CA-54 (N) : en mouvement réduit, le zoom ne lance aucune animation.
+- [x] CA-54 (N) : en mouvement réduit, le zoom ne déplace rien (un fondu de 200 ms, n° 43, 2026-12-31).
 
 **Livraison 5**
 - [x] CA-55 (N) : avec `creatable`, tirer à la souris sur un vide émet `createRequest` une fois (jours au mois, heures au quart, 30 min au moins à la semaine), sans `daySelect` ; sans `creatable`, rien.

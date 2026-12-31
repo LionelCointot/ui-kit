@@ -15,7 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { lcAnimate } from '@lionelcointot/ui-angular';
+import { lcAnimate, lcPrefersReducedMotion } from '@lionelcointot/ui-angular';
 
 /**
  * Pages côte à côte, celle du jour à l'écran : on glisse vers la voisine, qui suit le doigt avec l'élan du navigateur.
@@ -91,7 +91,8 @@ export class LcCalendarPagerComponent {
         const by = shown !== undefined && shown !== current && !this.asked ? (current > shown ? 1 : -1) : 0;
         shown = current;
         this.center();
-        if (by) lcAnimate(this.scroller().nativeElement, [{ transform: `translateX(${by * 100}%)` }, { transform: 'translateX(0)' }], { duration: 'move', easing: 'stack' });
+        // Mouvement réduit : le glissement donne son opacité, `lcAnimate` joue le fondu à sa place.
+        if (by) lcAnimate(this.scroller().nativeElement, [{ transform: `translateX(${by * 100}%)`, opacity: lcPrefersReducedMotion() ? 0 : 1 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 'move', easing: 'stack' });
       });
     });
     const destroyRef = inject(DestroyRef);

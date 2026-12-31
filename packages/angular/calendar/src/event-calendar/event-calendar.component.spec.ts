@@ -53,6 +53,86 @@ describe('LcEventCalendarComponent', () => {
     expect(animationComplete).toHaveBeenCalledOnce();
   });
 
+  describe('mouvement', () => {
+    const played: { target: Element; keyframes: Keyframe[]; end: () => void }[] = [];
+    const settle = async () => {
+      played.splice(0).forEach(({ end }) => end());
+      await new Promise((resolve) => setTimeout(resolve));
+    };
+    const of = (selector: string) => played.filter(({ target }) => target.matches(selector));
+
+    beforeEach(() => {
+      played.length = 0;
+      Object.defineProperty(Element.prototype, 'animate', {
+        configurable: true,
+        value(this: Element, keyframes: Keyframe[]) {
+          let end = () => {};
+          const finished = new Promise<void>((resolve) => (end = resolve));
+          played.push({ target: this, keyframes, end });
+          return { playState: 'running', finished, cancel: end };
+        },
+      });
+    });
+    afterEach(() => {
+      delete (Element.prototype as { animate?: unknown }).animate;
+      vi.unstubAllGlobals();
+    });
+
+    it('la vue s’ouvre aussi quand l’application la change (jour touché, adresse) ; rien à l’affichage', async () => {
+      const { fixture } = await mount();
+      expect(played).toHaveLength(0);
+      fixture.componentRef.setInput('date', '2026-12-16');
+      fixture.componentRef.setInput('view', 'day');
+      await fixture.whenStable();
+      const [opened] = of('.lc-event-calendar__periods');
+      expect(opened.keyframes[0]).toMatchObject({ opacity: 0, clipPath: expect.stringContaining('inset(') });
+      await settle();
+      fixture.componentRef.setInput('view', 'month');
+      await fixture.whenStable();
+      expect(of('lc-calendar-month')[0].keyframes[0]).toEqual({ opacity: 0 });
+    });
+
+    /** jsdom ne joue pas `animate.enter` ni `animate.leave` : on les appelle comme Angular le ferait. */
+    type Hooks = Record<'enter' | 'leave' | 'enterTitle' | 'leaveTitle', (event: AnimationCallbackEvent) => void>;
+    const play = (fixture: { componentInstance: unknown }, hook: keyof Hooks) => {
+      const animationComplete = vi.fn();
+      const target = document.createElement('div');
+      (fixture.componentInstance as Hooks)[hook]({ target, animationComplete });
+      const call = played.find((item) => item.target === target);
+      return { target, animationComplete, call, sides: call?.keyframes.map(({ translate }) => /calc\((-?\d)/.exec(String(translate))?.[1] ?? '0') };
+    };
+
+    it('le titre glisse dans le sens de la période, et s’échange sur place quand la vue change ; rien à l’affichage', async () => {
+      const { fixture } = await mount();
+      expect(play(fixture, 'enterTitle').call).toBeUndefined();
+      expect(play(fixture, 'leaveTitle').animationComplete).toHaveBeenCalledOnce();
+      fixture.componentRef.setInput('date', '2027-01-14');
+      await fixture.whenStable();
+      expect(play(fixture, 'enterTitle').sides).toEqual(['1', '0']);
+      const leaving = play(fixture, 'leaveTitle');
+      expect(leaving.sides).toEqual(['0', '-1']);
+      expect(leaving.target.hasAttribute('data-leaving')).toBe(true);
+      expect(leaving.animationComplete).not.toHaveBeenCalled();
+      await settle();
+      expect(leaving.animationComplete).toHaveBeenCalledOnce();
+      fixture.componentRef.setInput('date', '2026-12-14');
+      await fixture.whenStable();
+      expect(play(fixture, 'enterTitle').sides).toEqual(['-1', '0']);
+      fixture.componentRef.setInput('view', 'day');
+      await fixture.whenStable();
+      expect(play(fixture, 'enterTitle').sides).toEqual(['0', '0']);
+    });
+
+    it('mouvement réduit : changer de mois est un fondu, sans déplacement (n° 43)', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+      const { fixture } = await mount();
+      fixture.componentRef.setInput('date', '2027-01-14');
+      await fixture.whenStable();
+      expect(play(fixture, 'enter').call!.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+      expect(play(fixture, 'leave').call!.keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }]);
+    });
+  });
+
   it('remesure les rangées quand l’ancien mois quitte le flux', async () => {
     let resize = () => {};
     vi.stubGlobal(
