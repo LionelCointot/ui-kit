@@ -3,12 +3,12 @@
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
 ## Prêt
-Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/mouvement-2026-12-31/mesures/archives.sh <dossier>` (les deux `.tgz` et `KIT-COMMIT`). La branche `claude/archives-syndeo` n'est **pas** poussée : la session n'a le droit d'écrire que sur `claude/mouvement`, il faut l'accord de l'utilisateur.
+Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/mouvement-2026-12-31/mesures/archives.sh <dossier>` (les deux `.tgz` et `KIT-COMMIT`). La conversation principale les fabrique et les porte dans Syndeo ; il n'y a pas de branche d'archives.
 
 | Commit | Apporte | Emploi dans Syndeo |
 |---|---|---|
 | `0d7543d` | Points 0 à 4 : champ date et heure (un seul message), icônes, mouvement réduit en fondu de 200 ms, agenda (toucher un jour ou changer de vue par l'adresse joue l'ouverture, le titre glisse), menu, volet et panneau latéral en 280 et 200 ms | Rien à écrire : mettre les archives à jour. Une icône qui doit changer d'un coup : `<lc-icon data-lc-still …>` |
-| `a405a0df` | Points 5 à 7 : vrai zoom de l'agenda (mois, semaine, jour, aller et retour), visite qu'on déplace, retire et remet, carte qui devient sa page, entrée de page une fois par onglet, `lcFlipFollow` | Voir « Emploi exact » ci-dessous. Le zoom et le déplacement n'ont rien à écrire |
+| `4956fddb` | Points 5 à 7 : vrai zoom de l'agenda (mois, semaine, jour, aller et retour), visite qu'on déplace, retire et remet, carte qui devient sa page, entrée de page une fois par onglet, `lcFlipFollow` | Voir « Emploi exact » ci-dessous. Le zoom et le déplacement n'ont rien à écrire |
 
 ### Emploi exact
 **Une carte devient sa page.** Marquer la carte et son nom ; le lien reste un `routerLink` ordinaire, dans la carte ou la carte elle-même :
@@ -28,6 +28,25 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 **Agenda, déplacer** : dans `(eventMove)`, changer `events` tout de suite, puis appeler le serveur ; s'il refuse, remettre l'ancienne valeur : la visite revient en glissant. Changer `events` seulement à la réponse la ferait revenir, puis repartir.
 
 **Liste et ce qui la suit** : `<ul [lcFlip]="lignes()" lcFlipFollow>` ; à poser sur une seule liste parmi des listes voisines.
+
+## Prêt pour main
+**Commit contrôlé : `4956fddbf2d35651ed677a8e2cda14c0071eb225`** (`claude/mouvement`). Il contient tout `origin/main` (0 commit de retard au 2026-12-31, 21 h 25 UTC) ; seuls des documents sont ajoutés après lui. Rien n'a été poussé sur `main`.
+
+| Commande | Résultat |
+|---|---|
+| `npm run build` puis `npm run qa` (tout, une passe, machine au calme) | 79 suites sur 79 vertes, en 2 140 s : unitaires (4 013), statiques, outils, navigateur, accessibilité, fidélité, vitesse |
+| `npx vitest run --project storybook` (hors de `npm run qa` ; ici avec le Chromium du poste, par `launchOptions.executablePath`) | 693 stories sur 693, aucune erreur |
+| `bash scripts/check-tests-not-weakened.sh origin/main` | aucun essai désactivé ni isolé |
+
+**Rouges trouvés et corrigés**
+- 29 stories de date, de période et du panneau, et `file-slot` : les mêmes 29 échouent sur `origin/main` (`316271b1`, lancé dans une copie). Aucun ne vient de l'environnement. Causes : panneau mesuré pendant son ouverture animée ; largeurs d'avant la marge de 16 px ; raccourci « La semaine dernière » non compté (décision 33) ; bornes fixes de novembre 2026 ; composant de démonstration exporté.
+- `motion-runtime`, `fidelite` : attentes d'avant le fondu de 200 ms (n° 43) et le trait du temps restant des toasts. `snippets` : le générateur lisait `valueOf` dans le prototype. `controls` : un nombre est aussi essayé plus bas ; `dayStart` et `dayEnd` déclarés dépendants de la vue.
+- `unit`, par moments (`lc-spinner` inconnu) : l'essai CA-4 du catalogue modifiait la vraie source pendant la compilation ; il travaille sur une copie.
+- Défaut du produit : `lc-nav-list`, survol puis destruction du menu, le panneau tentait de s'ouvrir ; corrigé, avec son essai.
+
+**Relecteurs (agents neufs)** : cinq relectures (point 2 ; point 5 ; point 5 bis ; points 6 et 7 ; essais corrigés), chacune a rendu CHANGEMENTS REQUIS. Tous les bloquants sont corrigés. Mineurs non suivis, assumés : l'arrondi de la carte qui grandit (il suit la page d'essai acceptée) ; une boîte orpheline possible du zoom (note `shortcut:` dans `view-zoom.ts`) ; pas d'essai unitaire de `eventsChanged` ni de `EventMotion.land`, couverts dans le navigateur (CA-60, CA-61) ; pas d'essai navigateur du trait des toasts (reste à faire du kit). Les corrections n'ont pas été relues une seconde fois ; la suite complète est passée après elles.
+
+**Version et journal** : rien à faire, les paquets ne sont pas publiés et le dépôt n'a ni journal des changements ni intégration continue.
 
 ## État par point
 | Point | État |
@@ -60,10 +79,6 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 - Carte vers page (`page-tile.ts`) : le lien est la carte touchée, jamais le nom. Le clic se note à la descente : `routerLink` navigue avant qu'il remonte jusqu'à `main`. Un titre coupé ou sur plusieurs lignes ne voyage pas. Pas de View Transitions (hors Baseline 2024, elles figent toute la page).
 - Déplacer (`event-motion.ts`) : un double suit la main, la vraie visite devient le tracé de sa place. Un doigt ne déplace toujours pas. Mouvement réduit : pas de double, la visite saute de place en place comme avant.
 - `pageEntry="once"` : après la première page, ce qui arrive plus tard dans une page le fait aussi en fondu (une carte lue tard ne se distingue pas d'une entrée). Les graphiques et `lc-stepper` gardent leur propre animation.
-
-## Suites navigateur (Chromium, à la fin)
-Vertes : event-calendar (324 contrôles), page-transitions, page-header, page-back, nav-flyout, cadre-telephone, cadre-menu, cadre-couleurs, shell-gap, tabbar-typing, motion, motion-final, ios-motion, indicators, reveal, overlays-motion, drawer, popover, image-viewer, table-cards, press, card-link, description-list, thread, breakpoints, textes-longs, effets-decor.
-En échec, sans lien avec ce travail : `controls` (`maxPerDay`, `dayStart`, `dayEnd` du calendrier sans effet dans le Playground, déjà vrai avant) ; `snippets` (extraits de `date-time-input` et de l'animation des icônes, stories non modifiées ici).
 
 ## Non vérifié
 - Safari et WebKit (absents de ce poste), téléphone réel, écriture de droite à gauche à l'écran, lecteur d'écran.
