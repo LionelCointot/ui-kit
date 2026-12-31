@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, isDevMode } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnChanges, SimpleChanges, ViewEncapsulation, afterNextRender, computed, effect, inject, input, isDevMode } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { LcSize } from '../core/types';
+import { lcAnimate } from '../motion/runtime/animate';
 import { LC_ICONS, resolveIcon } from './icons';
 
 /**
  * Icône SVG en ligne (`currentColor`). Décorative par défaut (`aria-hidden`), étiquetée si `label` est fourni.
  * Taille : `inherit` suit `--lc-icon-size` (posée par le bouton, par exemple) ou la taille du texte.
+ * Un `name` qui change s'échange en fondu ; rien au premier affichage. Attributs posés sur l'élément : `data-lc-still` (jamais d'échange animé,
+ * un état qui doit changer d'un coup), `data-lc-turn` (même icône qui pivote de `--_turn`).
  */
 @Component({
   selector: 'lc-icon',
@@ -25,7 +28,7 @@ import { LC_ICONS, resolveIcon } from './icons';
     '[innerHTML]': 'svg()',
   },
 })
-export class LcIconComponent {
+export class LcIconComponent implements OnChanges {
   /** Nom de l'icône (jeu par défaut ou `provideLcIcons`). */
   readonly name = input.required<string>();
   readonly size = input<LcSize | 'inherit'>('inherit');
@@ -33,6 +36,8 @@ export class LcIconComponent {
   readonly label = input<string>();
 
   private readonly sets = inject(LC_ICONS, { optional: true }) ?? [];
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly markup = computed(() => resolveIcon(this.name(), this.sets));
 
@@ -50,5 +55,30 @@ export class LcIconComponent {
         }
       });
     }
+  }
+
+  // Appelé avant que le nouveau dessin soit écrit : le seul moment où l'ancien est encore là. Une icône qui ne change pas ne paie que cette comparaison.
+  ngOnChanges({ name }: SimpleChanges<LcIconComponent>): void {
+    if (name && !name.firstChange) this.swap();
+  }
+
+  /** L'ancien dessin, remis par-dessus le temps de sortir, puis retiré ; il repart de ce qui est à l'écran si l'échange précédent n'est pas fini. */
+  private swap(): void {
+    const last = this.element.querySelector<SVGElement>(':scope > svg');
+    if (!last || typeof last.animate !== 'function' || this.element.hasAttribute('data-lc-still')) return;
+    const { opacity, scale, rotate } = getComputedStyle(last);
+    const from = { opacity, scale, rotate };
+    afterNextRender(
+      () => {
+        const next = this.element.querySelector(':scope > svg');
+        if (!next || next === last) return;
+        const small = 'var(--lc-icon-swap-scale)';
+        last.classList.add('lc-icon__last');
+        this.element.append(last);
+        lcAnimate(last, [from, { opacity: 0, scale: small, rotate }], { duration: 'fast', easing: 'standard', fill: 'both' }).finished.then(() => last.remove(), () => last.remove());
+        lcAnimate(next, [{ opacity: 0, scale: small }, { opacity: 1, scale: 1 }], { duration: 'normal', easing: 'out' });
+      },
+      { injector: this.injector },
+    );
   }
 }

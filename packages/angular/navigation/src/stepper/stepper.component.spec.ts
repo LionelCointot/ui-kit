@@ -1360,7 +1360,8 @@ describe('LcStepperComponent : variante rail', () => {
       toggle(root).click();
       await fixture.whenStable();
       expect(toggle(root).getAttribute('aria-expanded')).toBe('true');
-      expect(iconIn(toggle(root))).toBe('chevron-down');
+      expect(iconIn(toggle(root))).toBe('chevron-right'); // une seule flèche, qui tourne en CSS d'après `aria-expanded` (n° 42)
+      expect(toggle(root).querySelector('lc-icon')!.hasAttribute('data-lc-turn')).toBe(true);
       expect(answersList(root).classList).not.toContain('lc-stepper__answers--collapsed');
 
       toggle(root).click();

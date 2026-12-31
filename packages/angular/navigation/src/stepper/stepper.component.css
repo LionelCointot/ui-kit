@@ -434,6 +434,10 @@ button.lc-stepper__step:focus-visible {
   cursor: pointer;
 }
 
+.lc-stepper__toggle[aria-expanded='true'] > lc-icon {
+  --_turn: 90deg;
+}
+
 .lc-stepper__toggle:active {
   box-shadow: var(--lc-stepper-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }

@@ -286,6 +286,17 @@ th[aria-sort] .lc-table__sort-icon {
   opacity: 1;
 }
 
+/* Décroissant : la même flèche, un demi-tour plus loin. */
+th[aria-sort='descending'] .lc-table__sort-icon {
+  --_turn: 180deg;
+}
+
+/* Groupe d'un tableau, ligne d'un arbre : la flèche tourne d'un quart de tour vers le bas (n° 42). */
+.lc-table__toggle[aria-expanded='true'] > lc-icon,
+[role='row'][aria-expanded='true'] .lc-table__toggle > lc-icon {
+  --_turn: 90deg;
+}
+
 .lc-table__notice {
   margin: var(--lc-sys-space-2) 0 0;
   color: var(--lc-sys-color-on-surface-muted);

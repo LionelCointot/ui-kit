@@ -34,7 +34,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
                 @if (column.sortable) {
                   <button type="button" class="lc-table__sort" (click)="toggleSort(column)">
                     <span>{{ column.header }}</span>
-                    <lc-icon class="lc-table__sort-icon" [name]="sortIcon(sortDirection(column))" />
+                    <lc-icon class="lc-table__sort-icon" data-lc-turn [name]="sortIcon(sortDirection(column))" />
                   </button>
                 } @else {
                   {{ column.header }}
@@ -61,7 +61,7 @@ import { LC_TREE_TABLE_MAX_ROWS, LcTreeTableRow, buildTreeTableModel } from './t
                     <span class="lc-tree-table__first">
                       @if (row.hasChildren) {
                         <button type="button" class="lc-table__toggle lc-tree-table__toggle" tabindex="-1" aria-hidden="true">
-                          <lc-icon [name]="row.expanded ? 'chevron-down' : 'chevron-right'" />
+                          <lc-icon data-lc-turn name="chevron-right" />
                         </button>
                       } @else {
                         <span class="lc-tree-table__spacer"></span>

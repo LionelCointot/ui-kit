@@ -33,11 +33,11 @@ describe('aides communes aux tableaux', () => {
     expect(ariaSort('desc')).toBe('descending');
   });
 
-  it('sortIcon : une icône pour « sans tri », une paire pour croissant et décroissant', () => {
+  it('sortIcon : une icône pour « sans tri », une flèche pour trié (le CSS la tourne en décroissant)', () => {
     expect([sortIcon(null), sortIcon('asc'), sortIcon('desc')]).toEqual([
       'arrow-up-down',
       'arrow-up',
-      'arrow-down',
+      'arrow-up',
     ]);
   });
 

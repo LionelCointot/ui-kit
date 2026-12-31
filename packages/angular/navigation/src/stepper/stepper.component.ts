@@ -76,7 +76,7 @@ interface StepMove {
             }
           </div>
           <button type="button" class="lc-stepper__toggle" [attr.aria-expanded]="expanded()" [attr.aria-controls]="answersId" (click)="expanded.set(!expanded())">
-            <lc-icon [name]="expanded() ? 'chevron-down' : 'chevron-right'" size="small" />
+            <lc-icon data-lc-turn name="chevron-right" size="small" />
             {{ labels.stepAnswers }}
           </button>
         </div>

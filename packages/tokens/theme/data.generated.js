@@ -238,6 +238,7 @@ export const MOTION_SCHEMA = [
   {"path":"press.in-duration","cssVar":"--lc-press-in-duration","type":"duration"},
   {"path":"press.out-duration","cssVar":"--lc-press-out-duration","type":"duration"},
   {"path":"press.easing","cssVar":"--lc-press-easing","type":"cubicBezier"},
+  {"path":"icon.swap-scale","cssVar":"--lc-icon-swap-scale","type":"number"},
   {"path":"message-thread.enter-duration","cssVar":"--lc-message-thread-enter-duration","type":"duration"},
   {"path":"message-thread.enter-fade-duration","cssVar":"--lc-message-thread-enter-fade-duration","type":"duration"},
   {"path":"message-thread.enter-stagger","cssVar":"--lc-message-thread-enter-stagger","type":"duration"},

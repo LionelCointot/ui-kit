@@ -9,6 +9,9 @@
     "out-duration": { "$value": "250ms", "$type": "duration", "$description": "How long that surface takes to come back after release." },
     "easing": { "$value": "{sys.easing.out}", "$type": "cubicBezier", "$description": "Fast start: a very short press already shows." }
   },
+  "icon": {
+    "swap-scale": { "$value": "0.6", "$type": "number", "$description": "Scale an icon leaves to and arrives from when its name changes." }
+  },
   "message-thread": {
     "enter-duration": { "$value": "550ms", "$type": "duration", "$description": "Tuned to the spring of enter-easing." },
     "enter-fade-duration": { "$value": "{sys.duration.normal}", "$type": "duration" },

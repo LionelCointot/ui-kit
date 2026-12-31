@@ -92,7 +92,7 @@
                    (un bouton ne se coupe pas : le début du libellé est hors du bouton de tri, cliquable aussi à la souris). -->
               @if (header.column.sortable) {
                 <span class="lc-data-table__th-head lc-data-table__th-head--sortable" (click)="toggleSort(header.column)">{{ header.labelHead }}</span><button type="button" class="lc-data-table__sort"
-                  [attr.tabindex]="narrow() ? -1 : null" [attr.aria-label]="header.column.header + text.sortHint(header.sortState)" (click)="toggleSort(header.column)">{{ header.labelTail }}<lc-icon [name]="header.sortIcon" /></button>
+                  [attr.tabindex]="narrow() ? -1 : null" [attr.aria-label]="header.column.header + text.sortHint(header.sortState)" (click)="toggleSort(header.column)">{{ header.labelTail }}<lc-icon data-lc-turn [name]="header.sortIcon" /></button>
               } @else {
                 <span class="lc-data-table__th-head">{{ header.labelHead }}</span>{{ header.labelTail }}
               }
