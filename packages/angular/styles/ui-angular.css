@@ -1536,6 +1536,27 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   cursor: not-allowed;
 }
 
+/* Ligne « Heure » d'un champ de date et heure : le mot à gauche, la liste à droite, fixe sous le calendrier qui peut défiler. */
+.lc-calendar__time {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lc-sys-space-4);
+  margin-block-start: var(--lc-sys-space-2);
+  padding-block-start: var(--lc-sys-space-2);
+  border-block-start: var(--lc-sys-border-width-thin) solid var(--lc-calendar-border, var(--lc-sys-color-border));
+}
+
+.lc-calendar__time-label {
+  font-weight: var(--lc-sys-font-weight-medium);
+}
+
+.lc-calendar__time-select.lc-select {
+  inline-size: auto;
+  font-variant-numeric: tabular-nums;
+}
+
 .lc-calendar__footer {
   display: flex;
   flex-wrap: wrap;
@@ -2413,7 +2434,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
     .lc-switch:focus-visible .lc-switch__track,
     .lc-choice-card__label:has(:focus-visible),
     .lc-icon-picker__item:has(:focus-visible),
-    :is(lc-password-input, lc-date-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within:not(
+    :is(lc-password-input, lc-date-input, lc-date-time-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within:not(
         :has(
           :is(
               textarea,
@@ -2453,7 +2474,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
         [type='image'],
         [type='color']
       ):focus-visible,
-    :is(lc-password-input, lc-date-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within
+    :is(lc-password-input, lc-date-input, lc-date-time-input, lc-number-input, .lc-combobox__frame, .lc-message-composer__box):focus-within
   ) {
   outline: none !important;
 }

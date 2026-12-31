@@ -33,7 +33,7 @@
 | Ligne de tableau | sans objet |
 | Carte de liste, téléphone | sans objet |
 | Dialogue, feuille | la feuille montre la liste du jour ; un calendrier dans un dialogue : (proposé, à confirmer) |
-| Formulaire | jamais : une date se saisit avec `lc-date-input` |
+| Formulaire | jamais : une date se saisit avec `lc-date-input`, le début et la fin d'un événement avec `lc-date-time-input` |
 
 **États** : chargement, un squelette remplace les seuls événements ; vide, la grille reste, sans message ; `stale`, les événements restent.
 

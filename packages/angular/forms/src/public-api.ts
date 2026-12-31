@@ -12,6 +12,7 @@ export * from './checkbox/checkbox.directive';
 export * from './switch/switch.component';
 export * from './numeric/number-input.component';
 export * from './date-input/date-input.component';
+export * from './date-input/date-time-input.component';
 export * from './date-input/date-range-input.component';
 export { toIsoDate } from './date-input/date-math';
 export type { LcDateInterval, LcDateIntervalPreset } from './date-input/date-interval';

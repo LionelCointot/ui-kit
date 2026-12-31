@@ -25,8 +25,9 @@ import {
   LC_DEFAULTS, LC_LABELS, LC_LOCALE, LcFillMode, LcFormatService, LcIconComponent, LcRounded, LcSize, joinIds, lcIsValidIsoDate, lcUniqueId, localDateToIso,
 } from '@lionelcointot/ui-angular';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFormFieldControl } from '../form-field/form-field-control';
+import { DATE_INPUT_TEMPLATE } from './date-input.template';
 import {
-  EMPTY_ZONES, MaskChange, Zone, Zones, clear, fromIso, isEmpty, neighbor, parsePaste, render, settle, step, toIso,
+  EMPTY_ZONES, MaskChange, TIME_ZONES, Zone, Zones, clear, fromIso, isEmpty, neighbor, parsePaste, render, settle, step, toIso,
   typeDigit, zoneAt, zoneOrder,
 } from './date-mask';
 import { LcCalendarPanelComponent } from './calendar-panel.component';
@@ -41,8 +42,10 @@ const INSERTIONS: ReadonlySet<string> = new Set(['insertText', 'insertFromPaste'
 /** Saisie du champ à zones vers le modèle : `iso` `undefined` laisse la valeur telle quelle ; `error` remonte par `transformedValue`. */
 interface DateEntry {
   readonly iso: string | null | undefined;
-  /** Date incomplète : saisie invalide (erreur `parse` sans texte ; le champ n'affiche aucun message). */
+  /** Date incomplète : saisie invalide (erreur `parse` ; le champ n'affiche lui-même aucun message). */
   readonly error: boolean;
+  /** Texte de l'erreur ; absent pour une date seule. */
+  readonly message?: string;
   /** Vrai quand la saisie vient du champ ; faux quand le modèle ou `reset()` a posé la valeur (les zones repartent d'elle). */
   readonly typed: boolean;
 }
@@ -56,29 +59,7 @@ interface DateEntry {
 @Component({
   selector: 'lc-date-input',
   imports: [LcIconComponent],
-  template: `
-    @if (isCalendar) {
-      <input #input class="lc-field__input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-        [id]="inputId()" [value]="mask().text" [disabled]="disabled()" [readOnly]="readonly()"
-        [attr.aria-label]="ariaLabel() || null" [attr.aria-invalid]="showInvalid() ? 'true' : null"
-        [attr.aria-required]="isRequired() ? 'true' : null" [attr.aria-describedby]="describedBy()"
-        (keydown)="onKeydown($event)" (beforeinput)="onBeforeInput($event)" (paste)="onPaste($event)" (input)="onText($event)" (click)="onClick()" (focus)="onFocus()" (blur)="onBlur()" />
-      <span class="lc-visually-hidden" [id]="hintId">{{ labels.dateInputHint }}</span>
-      <span class="lc-visually-hidden" aria-live="polite">{{ announcement() }}</span>
-      @if (!disabled() && !readonly() && !part) {
-        <button #calendarButton type="button" class="lc-field__step lc-date-input__button" aria-haspopup="dialog"
-          [attr.aria-expanded]="calendar.isOpen()" [attr.aria-label]="buttonName()" (click)="calendar.toggle()">
-          <lc-icon name="calendar" />
-        </button>
-      }
-    } @else {
-      <input #input class="lc-field__input" type="date" [id]="inputId()" [value]="value() ?? ''"
-        [attr.min]="min() ?? null" [attr.max]="max() ?? null" [disabled]="disabled()" [readOnly]="readonly()"
-        [attr.aria-label]="ariaLabel() || null" [attr.aria-invalid]="showInvalid() ? 'true' : null"
-        [attr.aria-required]="isRequired() ? 'true' : null" [attr.aria-describedby]="describedBy()"
-        (change)="onInput($event)" (input)="onInput($event)" (blur)="onBlur()" />
-    }
-  `,
+  template: DATE_INPUT_TEMPLATE,
   styleUrls: ['../shared/field-frame.css', './date-input.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: LC_FORM_FIELD_CONTROL, useExisting: forwardRef(() => LcDateInputComponent) }],
@@ -125,49 +106,115 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   protected readonly labels = inject(LC_LABELS);
   // Tout ce qui sert au champ à zones n'est construit qu'en mode calendrier.
   private readonly locale = this.isCalendar ? inject(LC_LOCALE).locale : '';
-  private readonly order = this.isCalendar ? zoneOrder(this.locale) : [];
+  private readonly dateOrder: readonly Zone[] = this.isCalendar ? zoneOrder(this.locale) : [];
+  protected readonly order = computed(() => (this.withTime() ? [...this.dateOrder, ...TIME_ZONES] : this.dateOrder));
   protected readonly hintId = lcUniqueId('date-hint');
   private readonly entry = this.isCalendar
     ? transformedValue<string | null, DateEntry>(this.value, {
-        parse: (entry) => ({ value: entry.iso, error: entry.error ? { kind: 'parse' } : undefined }),
+        parse: ({ iso, error, message }) => ({ value: iso, error: error ? { kind: 'parse', ...(message && { message }) } : undefined }),
         format: (iso) => ({ iso, error: false, typed: false }),
       })
     : undefined;
 
   /** Zones affichées : celles de la saisie tant qu'elle vient du champ (une date incomplète garde ses zones) ; sinon la valeur du modèle. */
-  private readonly zones = linkedSignal<DateEntry | undefined, Zones>({
+  protected readonly zones = linkedSignal<DateEntry | undefined, Zones>({
     source: () => this.entry?.(),
     computation: (entry, previous) =>
-      !entry || (entry.typed && previous) ? (previous?.value ?? EMPTY_ZONES) : fromIso(entry.iso ?? null),
+      !entry || (entry.typed && previous) ? (previous?.value ?? EMPTY_ZONES) : this.write(entry.iso ?? null),
   });
-  private readonly active = signal<Zone>(this.order[0]);
+  /** Zone active ; elle revient à la première si l'heure, où elle était, n'est plus montrée. */
+  private readonly active = linkedSignal<readonly Zone[], Zone>({
+    source: this.order,
+    computation: (order, previous) => (previous && order.includes(previous.value) ? previous.value : order[0]),
+  });
   protected readonly announcement = signal('');
   protected readonly mask = computed(() =>
-    render(this.zones(), this.order, { day: this.labels.dateZoneDay, month: this.labels.dateZoneMonth, year: this.labels.dateZoneYear }));
-  /** Date incomplète : le cadre est invalide, aucun message. */
-  private readonly hasParseError = computed(() => (this.entry?.parseErrors().length ?? 0) > 0);
+    render(this.zones(), this.order(), {
+      day: this.labels.dateZoneDay, month: this.labels.dateZoneMonth, year: this.labels.dateZoneYear,
+      hour: this.labels.dateZoneHour, minute: this.labels.dateZoneMinute,
+    }));
+  protected readonly parseErrors = computed(() => this.entry?.parseErrors() ?? []);
+  /** Date incomplète : le cadre est invalide. */
+  private readonly hasParseError = computed(() => this.parseErrors().length > 0);
 
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('input');
-  private readonly blurred = signal(false);
+  protected readonly blurred = signal(false);
 
   // Overlay et LcFormatService ne sont demandés qu'à l'usage : le mode natif n'en construit aucun.
-  private readonly injector = inject(Injector);
+  protected readonly injector = inject(Injector);
   private readonly buttonRef = viewChild<ElementRef<HTMLButtonElement>>('calendarButton');
   protected readonly calendar = createCalendarPanel({
     origin: () => this.host,
     button: () => this.buttonRef()?.nativeElement,
     configure: (panel, first) => this.configurePanel(panel, first),
     inert: () => this.disabled() || this.readonly(),
+    closed: () => this.onPanelClosed(),
   });
   /** Valeur ISO valide, sinon `null` : une valeur illisible laisse le champ et le panneau vides. */
-  private readonly validValue = computed(() => {
+  protected readonly validValue = computed(() => {
     const value = this.value();
-    return value && lcIsValidIsoDate(value) ? value : null;
+    return value && this.isValid(value) ? value : null;
   });
   protected readonly buttonName = computed(() => {
     const value = this.validValue();
-    return value ? this.labels.dateChange(this.injector.get(LcFormatService).date(value, 'long')) : this.labels.dateChoose;
+    return value ? this.changeLabel(value) : this.withTime() ? this.labels.dateTimeChoose : this.labels.dateChoose;
   });
+  protected readonly hint = computed(() => (this.withTime() ? this.labels.dateTimeInputHint : this.labels.dateInputHint));
+
+  // --- Ce que `lc-date-time-input` remplace : la forme de la valeur. Des méthodes, car les champs d'une classe dérivée n'existent pas encore ici.
+
+  protected readonly valueFormat: string = 'AAAA-MM-JJ';
+
+  /** Vrai quand l'heure se saisit après la date. */
+  protected withTime(): boolean {
+    return false;
+  }
+
+  /** Zones vers la valeur ; `null` tant que la saisie est incomplète. */
+  protected read(zones: Zones): string | null {
+    return toIso(zones);
+  }
+
+  /** Valeur vers les zones. */
+  protected write(value: string | null): Zones {
+    return fromIso(value);
+  }
+
+  protected isValid(value: string): boolean {
+    return lcIsValidIsoDate(value);
+  }
+
+  protected parseText(text: string): MaskChange | null {
+    return parsePaste(text, this.order());
+  }
+
+  protected incompleteMessage(_zones: Zones): string | undefined {
+    return undefined;
+  }
+
+  protected changeLabel(value: string): string {
+    return this.labels.dateChange(this.longDate(value));
+  }
+
+  /** Type et texte du champ natif, et retour vers la valeur (`undefined` : illisible, valeur inchangée). */
+  protected nativeType(): string {
+    return 'date';
+  }
+
+  protected nativeText(value: string | null | undefined): string | null {
+    return value ?? null;
+  }
+
+  protected fromNative(text: string): string | null | undefined {
+    return toIsoDate(text);
+  }
+
+  /** Jour choisi dans le panneau. */
+  protected pickDay(iso: string): void {
+    this.choose(fromIso(iso));
+  }
+
+  protected onPanelClosed(): void {}
 
   constructor() {
     // La zone active reste sélectionnée tant que le champ a le focus, aussi après un rendu ou une valeur posée par le code.
@@ -181,32 +228,36 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     if (isDevMode()) {
       effect(() => {
         const [min, max] = [this.min(), this.max()];
-        if (min && max && lcIsValidIsoDate(min) && lcIsValidIsoDate(max) && compareIso(min, max) > 0) {
-          console.warn(`[lc-date-input] \`min\` (${min}) est postérieur à \`max\` (${max}) : aucune date ne peut être choisie.`);
+        if (min && max && this.isValid(min) && this.isValid(max) && compareIso(min, max) > 0) {
+          console.warn(`[${this.host.localName}] \`min\` (${min}) est postérieur à \`max\` (${max}) : aucune date ne peut être choisie.`);
         }
       });
       effect(() => {
         const value = this.value();
-        if (value && !lcIsValidIsoDate(value)) console.warn(`[lc-date-input] \`value\` doit être une date ISO AAAA-MM-JJ valide, reçu : ${value}`);
+        if (value && !this.isValid(value)) console.warn(`[${this.host.localName}] \`value\` doit être une date ISO ${this.valueFormat} valide, reçu : ${value}`);
       });
     }
   }
 
-  private configurePanel(panel: ComponentRef<LcCalendarPanelComponent>, first: boolean): void {
+  protected configurePanel(panel: ComponentRef<LcCalendarPanelComponent>, first: boolean): void {
     panel.setInput('selection', { from: this.validValue(), to: null });
     panel.setInput('min', this.min() ?? null);
     panel.setInput('max', this.max() ?? null);
     panel.setInput('required', this.isRequired());
     if (!first) return;
-    panel.instance.picked.subscribe((iso) => this.choose(fromIso(iso)));
+    panel.instance.picked.subscribe((iso) => this.pickDay(iso));
     panel.instance.cleared.subscribe(() => this.choose(EMPTY_ZONES));
   }
 
   /** Jour choisi ou date effacée : le texte du champ est remis en forme (aussi une date incomplète), le panneau se ferme. */
-  private choose(zones: Zones): void {
+  protected choose(zones: Zones): void {
     this.commit(zones);
     this.refresh(false);
     this.calendar.close(true);
+  }
+
+  protected longDate(iso: string): string {
+    return this.injector.get(LcFormatService).date(iso, 'long');
   }
 
   protected readonly showInvalid = computed(() =>
@@ -227,7 +278,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   protected onInput(event: Event): void {
     const text = (event.target as HTMLInputElement).value.trim();
-    const iso = toIsoDate(text);
+    const iso = this.fromNative(text);
     if (iso !== undefined && iso !== this.value()) {
       this.value.set(iso);
     }
@@ -242,7 +293,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   /** Sortie du champ : la zone en cours est mise en forme ; une date incomplète vaut `null`, invalide, sans message. */
   private leave(): void {
     const zones = settle(this.zones(), this.active());
-    const incomplete = !isEmpty(zones) && toIso(zones) === null;
+    const incomplete = !isEmpty(zones) && this.read(zones) === null;
     if (zones !== this.zones() || incomplete) this.commit(zones, incomplete);
     this.refresh(false);
   }
@@ -254,7 +305,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   protected onClick(): void {
     const el = this.inputRef().nativeElement;
     if (this.readonly() || el.selectionStart !== el.selectionEnd) return;
-    this.goTo(zoneAt(this.mask().ranges, this.order, el.selectionStart ?? 0));
+    this.goTo(zoneAt(this.mask().ranges, this.order(), el.selectionStart ?? 0));
   }
 
   /**
@@ -276,9 +327,10 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     }
     const zones = this.zones();
     const zone = this.active();
-    if (/^\d$/.test(key)) this.apply(typeDigit(zones, zone, key, this.order));
-    else if (key === '/' || key === '.' || key === '-' || key === 'ArrowRight') this.goTo(neighbor(this.order, zone, 1));
-    else if (key === 'ArrowLeft') this.goTo(neighbor(this.order, zone, -1));
+    const order = this.order();
+    if (/^\d$/.test(key)) this.apply(typeDigit(zones, zone, key, order));
+    else if (key === '/' || key === '.' || key === '-' || key === 'ArrowRight' || (this.withTime() && /^[ :h]$/i.test(key))) this.goTo(neighbor(order, zone, 1));
+    else if (key === 'ArrowLeft') this.goTo(neighbor(order, zone, -1));
     else if (key === 'ArrowUp' || key === 'ArrowDown') {
       this.apply(step(settle(zones, zone), zone, key === 'ArrowUp' ? 1 : -1, this.today()));
     } else if (key === 'Backspace' || key === 'Delete') this.apply({ zones: clear(zones, zone), zone });
@@ -305,8 +357,8 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   private insert(text: string): void {
     const trimmed = text.trim();
-    if (/^\d$/.test(trimmed)) return this.apply(typeDigit(this.zones(), this.active(), trimmed, this.order));
-    const change = trimmed.length > 1 ? parsePaste(trimmed, this.order) : null;
+    if (/^\d$/.test(trimmed)) return this.apply(typeDigit(this.zones(), this.active(), trimmed, this.order()));
+    const change = trimmed.length > 1 ? this.parseText(trimmed) : null;
     if (change) this.apply(change); // texte illisible : ignoré en silence
   }
 
@@ -316,7 +368,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     const type = (event as InputEvent).inputType;
     const wholeText = !type || type === 'insertFromPaste' || type === 'insertFromDrop' || type === 'insertReplacementText';
     if (wholeText && text !== this.mask().text) {
-      const change = text === '' ? { zones: EMPTY_ZONES, zone: this.order[0] } : parsePaste(text, this.order);
+      const change = text === '' ? { zones: EMPTY_ZONES, zone: this.order()[0] } : this.parseText(text);
       if (change) this.apply(change); // texte illisible : ignoré en silence, `refresh` remet le texte du champ
     }
     this.refresh(false);
@@ -336,16 +388,16 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   }
 
   /** Les zones font foi : la valeur du modèle suit (`null` tant que la date est incomplète). */
-  private commit(zones: Zones, error = false): void {
-    const iso = toIso(zones);
+  protected commit(zones: Zones, error = false): void {
+    const iso = this.read(zones);
     const rejected = !!iso && !!this.part?.rejects(this, iso);
     this.zones.set(zones);
-    this.entry!.set({ iso: rejected ? null : iso, error: error || rejected, typed: true });
+    this.entry!.set({ iso: rejected ? null : iso, error: error || rejected, message: error ? this.incompleteMessage(zones) : undefined, typed: true });
     this.part?.entered(this, rejected ? 'order' : error || (!isEmpty(zones) && iso === null) ? 'incomplete' : null, iso);
   }
 
   /** Réécrit le texte (un collage illisible est annulé), sélectionne la zone active et l'annonce. */
-  private refresh(announce = true, clamped?: MaskChange['clamped']): void {
+  protected refresh(announce = true, clamped?: MaskChange['clamped']): void {
     const el = this.inputRef().nativeElement;
     el.value = this.mask().text;
     this.selectActive();
@@ -371,7 +423,10 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   private zoneAnnouncement(zones: Zones, zone: Zone): string {
     const digits = zones[zone];
-    const names = { day: this.labels.dateDayName, month: this.labels.dateMonthName, year: this.labels.dateYearName };
+    const names = {
+      day: this.labels.dateDayName, month: this.labels.dateMonthName, year: this.labels.dateYearName,
+      hour: this.labels.dateHourName, minute: this.labels.dateMinuteName,
+    };
     const shown = !digits
       ? null
       : zone === 'month' && digits.length === 2
@@ -382,7 +437,9 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     return this.labels.dateZoneAnnounce(names[zone], shown);
   }
 
+  /** Départ d'une flèche dans une zone vide : aujourd'hui, à l'heure en cours, minutes à 00. */
   private today(): Zones {
-    return fromIso(localDateToIso(new Date()));
+    const now = new Date();
+    return { ...fromIso(localDateToIso(now)), hour: String(now.getHours()), minute: '0' };
   }
 }

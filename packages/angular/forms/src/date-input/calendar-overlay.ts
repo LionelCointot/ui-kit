@@ -49,6 +49,8 @@ export interface CalendarPanelOptions {
   configure: (panel: ComponentRef<LcCalendarPanelComponent>, first: boolean) => void;
   /** Champ désactivé ou en lecture seule : pas d'ouverture, et le panneau ouvert se ferme. */
   inert: () => boolean;
+  /** Après chaque fermeture demandée (bouton, Échap, clic extérieur, choix). */
+  closed?: () => void;
 }
 
 /** Cycle de vie du panneau de calendrier d'un champ de date ; à créer dans un contexte d'injection. `Overlay` n'est demandé qu'à la première ouverture. */
@@ -64,6 +66,7 @@ export function createCalendarPanel(options: CalendarPanelOptions) {
     panel.set(null);
     if (overlayRef) void lcDetachAnimated(overlayRef);
     if (restoreFocus) options.button()?.focus();
+    options.closed?.();
   };
   const open = (): void => {
     if (panel() || options.inert()) return;

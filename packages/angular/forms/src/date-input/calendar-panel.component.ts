@@ -16,12 +16,21 @@ import {
 } from '@angular/core';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { LC_LABELS, LC_LOCALE, LcButtonComponent, LcFormatService, LcIconComponent, isoToLocalDate, lcAddDays, lcAddMonths, lcUniqueId, localDateToIso } from '@lionelcointot/ui-angular';
+import { LC_FORM_FIELD } from '../form-field/form-field-control';
+import { LcSelectDirective } from '../select/select.directive';
 import { addYears, clampIso, firstOfMonth, lastOfMonth, monthGrid, yearPage } from './date-math';
 import type { LcDateInterval, LcDateIntervalPreset } from './date-interval';
 import { describeInterval } from './date-describe';
 import { describePresets } from './date-presets';
 
 export type LcCalendarLevel = 'day' | 'month' | 'year';
+
+/** Heure proposée sous le calendrier (`HH:mm`) ; désactivée hors des bornes du jour choisi. */
+export interface LcCalendarTime {
+  readonly value: string;
+  readonly selected: boolean;
+  readonly disabled: boolean;
+}
 
 /** Cellule des trois niveaux : `iso` est le jour, le 1er du mois ou le 1er janvier de la cellule. */
 interface Cell {
@@ -76,8 +85,10 @@ const MONDAY = '2026-11-02';
  */
 @Component({
   selector: 'lc-calendar-panel',
-  imports: [LcIconComponent, LcButtonComponent],
+  imports: [LcIconComponent, LcButtonComponent, LcSelectDirective],
   hostDirectives: [CdkTrapFocus],
+  // La liste des heures n'est pas le contrôle du `lc-form-field` autour du champ : elle n'en prend ni l'erreur ni l'aide.
+  viewProviders: [{ provide: LC_FORM_FIELD, useValue: null }],
   template: `
     <div class="lc-calendar__layout" [class.lc-calendar__layout--column]="presetsLayout() === 'column'">
       @if (presetItems().length) {
@@ -163,6 +174,19 @@ const MONDAY = '2026-11-02';
         </div>
       </div>
     </div>
+    @if (times(); as list) {
+      <div class="lc-calendar__time">
+        <label class="lc-calendar__time-label" [for]="timeId">{{ labels.dateHourName }}</label>
+        <select lcSelect class="lc-calendar__time-select" [id]="timeId" (change)="timePicked.emit($any($event.target).value)">
+          @if (!timeChosen()) {
+            <option value="" disabled hidden selected>{{ labels.dateZoneHour }}:{{ labels.dateZoneMinute }}</option>
+          }
+          @for (time of list; track time.value) {
+            <option [value]="time.value" [disabled]="time.disabled" [selected]="time.selected">{{ time.value }}</option>
+          }
+        </select>
+      </div>
+    }
     <div class="lc-calendar__footer">
       <button lcButton fillMode="flat" size="small" type="button" [disabled]="mode() === 'single' && isOut(today())" (click)="onToday()">
         <span class="lc-calendar__today-dot" aria-hidden="true"></span>{{ labels.dateToday }}
@@ -171,7 +195,10 @@ const MONDAY = '2026-11-02';
         <button lcButton fillMode="flat" size="small" type="button" class="lc-calendar__no-end" (click)="noEnd()">{{ labels.dateNoEnd }}</button>
       }
       @if (!required()) {
-        <button lcButton fillMode="flat" size="small" type="button" (click)="cleared.emit()">{{ mode() === 'range' ? labels.dateClearPeriod : labels.dateClear }}</button>
+        <button lcButton fillMode="flat" size="small" type="button" (click)="cleared.emit()">{{ mode() === 'range' ? labels.dateClearPeriod : times() ? labels.dateTimeClear : labels.dateClear }}</button>
+      }
+      @if (times()) {
+        <button lcButton size="small" type="button" (click)="closed.emit()">{{ labels.dateTimeDone }}</button>
       }
     </div>
   `,
@@ -211,7 +238,13 @@ export class LcCalendarPanelComponent {
   /** `column` : colonne à gauche des mois ; `grid` : deux colonnes au-dessus des mois. */
   readonly presetsLayout = input<'column' | 'grid'>('grid');
 
+  /** Heures de la ligne « Heure » ; `null` : pas de ligne, et le panneau n'a pas de bouton « Terminé ». */
+  readonly times = input<readonly LcCalendarTime[] | null>(null);
+  protected readonly timeChosen = computed(() => this.times()?.some((time) => time.selected) ?? false);
+  protected readonly timeId = `${this.uid}-time`;
+
   readonly picked = output<string>();
+  readonly timePicked = output<string>();
   readonly rangePicked = output<LcDateInterval>();
   readonly cleared = output<void>();
   readonly closed = output<void>();
@@ -277,7 +310,7 @@ export class LcCalendarPanelComponent {
     };
   });
 
-  protected readonly dialogName = computed(() => (this.mode() === 'range' ? this.labels.dateChoosePeriod : this.labels.dateChoose));
+  protected readonly dialogName = computed(() => (this.mode() === 'range' ? this.labels.dateChoosePeriod : this.times() ? this.labels.dateTimeChoose : this.labels.dateChoose));
 
   /** Période montrée au niveau des jours : celle en cours de choix (aperçu) ou la sélection ; `anchor` n'existe que pour l'aperçu. */
   private readonly span = computed(() => {

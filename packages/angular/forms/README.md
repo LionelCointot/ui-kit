@@ -1,7 +1,36 @@
 # @lionelcointot/ui-angular/forms
 
 Champs de formulaire (`lc-form-field`, saisies, sélecteurs, `lc-file-upload`, `lc-file-slot`, `lc-message-composer`…). Cette page ne détaille que
-`lc-message-composer`, l'apparence et `indicatorProgress` de `lc-segmented-control` ; les autres composants sont décrits dans `CATALOGUE.md` et dans la vitrine Storybook.
+`lc-date-time-input`, `lc-message-composer`, l'apparence et `indicatorProgress` de `lc-segmented-control` ; les autres composants sont décrits dans `CATALOGUE.md` et dans la vitrine Storybook.
+
+## `lc-date-time-input` : date et heure dans un seul champ
+
+Le champ de `lc-date-input` avec deux zones de plus (« 12/11/2026 14:30 », toujours sur 24 heures) et une ligne « Heure » sous le même calendrier.
+
+```html
+<button lcSwitch type="button" aria-label="Journée entière" [(checked)]="allDay"></button>
+<lc-form-field label="Début"><lc-date-time-input [formField]="f.start" [allDay]="allDay()" /></lc-form-field>
+<lc-form-field label="Fin"><lc-date-time-input [formField]="f.end" [allDay]="allDay()" /></lc-form-field>
+```
+
+- **Valeur** : texte ISO local `AAAA-MM-JJTHH:mm`, sans fuseau ni secondes, ou `null` tant que la date ou l'heure manque. L'application pose son fuseau (une heure sautée au passage à l'heure d'été n'est pas refusée ici).
+- **`allDay`** : cache l'heure, garde la date. La valeur garde la même forme et la dernière heure connue (`00:00` si aucune) : l'application ignore l'heure quand elle enregistre une journée entière, et compare alors les jours seuls (début à 14:30 et fin à 10:00 le même jour restent une journée valable).
+- **`minuteStep`** (15) : pas de la liste du panneau, rien d'autre. Toute minute se tape ; une heure hors du pas s'ajoute à la liste.
+- **`min`, `max`** : même forme que la valeur. Ils désactivent les jours et les heures du panneau ; une saisie hors bornes est transmise telle quelle, comme pour `lc-date-input`, et l'application la valide (fin avant début, par exemple). Avec `[(value)]`, ce sont des entrées (`[min]="start() ?? undefined"`). Avec `[formField]`, Angular interdit de les lier dans le gabarit (NG8022) : la borne s'écrit dans le schéma.
+
+```ts
+const EARLIEST = createMetadataKey<string | undefined>();
+
+form(this.model, (path) => {
+  metadata(path.end, EARLIEST, ({ valueOf }) => valueOf(path.start) ?? undefined); // ce que le panneau désactive
+  metadata(path.end, MIN, () => EARLIEST);
+  validate(path.end, …); // ce que le formulaire refuse
+});
+```
+
+- **Saisie incomplète**, à la sortie du champ ou à la fermeture du panneau : erreur `parse` avec un texte (« Indiquez l'heure et les minutes. »), affichée par `lc-form-field`, avec ou sans formulaire. Hors de `lc-form-field`, seul le cadre passe en erreur.
+- **Panneau** : il reste ouvert après le choix du jour ; « Terminé », Échap ou un clic à côté le ferme. En journée entière, il se ferme au choix du jour.
+- **Téléphone et tablette** : sélecteur du système (`datetime-local`, `date` en journée entière), comme `lc-date-input` (`LC_DATE_PICKER`, ADR 0008) ; `minuteStep` n'y a pas d'effet.
 
 ## `lc-segmented-control` : apparence et `indicatorProgress`
 

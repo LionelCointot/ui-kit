@@ -2,7 +2,7 @@
 
 **Rôle** : demander une valeur à la personne, lui dire ce qui ne va pas, sans qu'elle perde sa saisie.
 
-**Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-range-input`, `lc-password-input`, `lc-code-input` (code en cases, une par signe), `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
+**Composants du kit** : `lc-form-field` (libellé requis, `hint`, `errors`, `required`, `state`, `layout` `stacked` | `inline`, `labelHidden` : `forms/src/form-field/form-field.component.ts:54-65`) autour d'un contrôle : `input[lcInput]`, `textarea[lcInput]`, `select[lcSelect]`, `lc-combobox`, `lc-number-input`, `lc-date-input`, `lc-date-time-input` (date et heure), `lc-date-range-input`, `lc-password-input`, `lc-code-input` (code en cases, une par signe), `lc-radio-group`, `input[lcCheckbox]`, `button[lcSwitch]`, `lc-slider`, `lc-file-upload` (fiche K-20), `lc-message-composer`.
 
 **Préfixe et suffixe** (`[lcPrefix]`, `[lcSuffix]`) — demande de l'utilisateur : « l'icône de la loupe doit être dans l'intérieur comme ornement ».
 - Ornement (icône `lc-icon`, texte court comme « € » ou « mois », rien à actionner) devant un champ à boîte simple (`lcInput`, `lcSelect`, nombre, date, mot de passe, combobox, multiselect) : **dans** la boîte, atténué ; le texte commence après lui ; la boîte garde la hauteur, la largeur, le bord et l'anneau d'un champ sans ornement ; plusieurs ornements d'un côté se suivent.

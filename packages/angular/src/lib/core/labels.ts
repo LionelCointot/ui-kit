@@ -236,6 +236,19 @@ export interface LcLabels {
   readonly dateCurrentFrom: (date: string) => string;
   readonly dateCurrentUntil: (date: string) => string;
   readonly dateShortcuts: string;
+  /** Champ de date et heure (`lc-date-time-input`) : lettres et noms des zones de l'heure, aide, bouton, panneau, saisie incomplète (`dateTimeMissing` : la date est là, pas l'heure). */
+  readonly dateZoneHour: string;
+  readonly dateZoneMinute: string;
+  readonly dateHourName: string;
+  readonly dateMinuteName: string;
+  readonly dateTimeInputHint: string;
+  readonly dateTimeChoose: string;
+  readonly dateTimeChange: (date: string, time: string) => string;
+  readonly dateTimeClear: string;
+  readonly dateTimeDone: string;
+  readonly dateTimeMissing: string;
+  readonly dateTimeIncomplete: string;
+  readonly dateIncomplete: string;
 
   // Fil de messages
   readonly threadLabel: string;
@@ -910,6 +923,18 @@ export const LC_LABELS_FR: LcLabels = {
   dateCurrentFrom: (date) => `Depuis le ${date}, sans date de fin. Cliquez un jour pour changer.`,
   dateCurrentUntil: (date) => `Jusqu'au ${date} inclus, sans date de début. Cliquez un jour pour changer.`,
   dateShortcuts: 'Raccourcis',
+  dateZoneHour: 'hh',
+  dateZoneMinute: 'mm',
+  dateHourName: 'Heure',
+  dateMinuteName: 'Minutes',
+  dateTimeInputHint: "Tapez la date et l'heure, ou changez chaque zone avec les flèches haut et bas.",
+  dateTimeChoose: 'Choisir une date et une heure',
+  dateTimeChange: (date, time) => `Changer la date et l'heure, ${date}, ${time}`,
+  dateTimeClear: 'Effacer',
+  dateTimeDone: 'Terminé',
+  dateTimeMissing: "Indiquez l'heure et les minutes.",
+  dateTimeIncomplete: "Complétez la date et l'heure.",
+  dateIncomplete: 'Complétez la date.',
 
   // Fil de messages
   threadLabel: 'Échanges',
@@ -1209,6 +1234,18 @@ export const LC_LABELS_EN: LcLabels = {
   dateCurrentFrom: (date) => `Since ${date}, no end date. Click a day to change.`,
   dateCurrentUntil: (date) => `Until ${date} inclusive, no start date. Click a day to change.`,
   dateShortcuts: 'Shortcuts',
+  dateZoneHour: 'hh',
+  dateZoneMinute: 'mm',
+  dateHourName: 'Hour',
+  dateMinuteName: 'Minutes',
+  dateTimeInputHint: 'Type the date and time, or change each part with the up and down arrow keys.',
+  dateTimeChoose: 'Choose a date and time',
+  dateTimeChange: (date, time) => `Change date and time, ${date}, ${time}`,
+  dateTimeClear: 'Clear',
+  dateTimeDone: 'Done',
+  dateTimeMissing: 'Enter the hour and minutes.',
+  dateTimeIncomplete: 'Complete the date and time.',
+  dateIncomplete: 'Complete the date.',
 
   // Message thread
   threadLabel: 'Messages',

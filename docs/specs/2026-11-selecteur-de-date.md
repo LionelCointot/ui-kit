@@ -176,6 +176,12 @@ Sortie `touch`, méthode `focus()` (champ de début). Règles :
 
 **Libellés ajoutés à `LC_LABELS`** (français et anglais) : liste et textes exacts au brief, §2. Noms des mois et des jours par `Intl.DateTimeFormat` et `LC_LOCALE`, jamais écrits en dur.
 
+**`lc-date-time-input`** (ajouté le 2026-12-31, demande de l'utilisateur : « je pense qu'il faudrait plutôt un date time picker. Parce que des trucs peuvent être sur plusieurs jours. ») :
+- Il hérite de `LcDateInputComponent` : même gabarit (`date-input.template.ts`), même masque (zones `hour` et `minute` ajoutées à `date-mask.ts`), même surcouche. `lc-date-input` ne change ni d'entrée, ni de sortie, ni de comportement ; ses essais sont restés tels quels.
+- Entrées en plus : `allDay` et `minuteStep`. Contrat complet : `packages/angular/forms/README.md`.
+- Mise en page : un seul champ, puis la ligne « Heure » sous le calendrier, comme le sélecteur de date et heure d'Apple. La liste des heures est un `select[lcSelect]` : clavier et lecteur d'écran sont ceux du navigateur.
+- Écart voulu avec la date seule : une saisie incomplète a un message (« Indiquez l'heure et les minutes. »), et le panneau reste ouvert jusqu'à « Terminé ».
+
 ### 5.4 Interface utilisateur
 
 Directions choisies par l'utilisateur : **B** (date simple) et **C** (période). Maquettes : `docs/design/explorations/2026-11-date-picker/` (supprimé le 2026-12-03, voir l'historique git) (`B-1280.png`, `C-1280.png`, variantes à 360 px). Le brief fait foi pour l'anatomie, les tokens, les textes, les états et les dimensions ; l'essentiel :
