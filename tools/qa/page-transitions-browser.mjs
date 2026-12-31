@@ -790,6 +790,23 @@ const scenarios = {
       await go(page, () => page.click('#t-toto'));
       r = await go(page, () => page.click('#r-notif'));
       check(r.end.path === '/notifications' && !r.first, `MVT-07 ${name} : un lien qui mène ailleurs garde la transition habituelle`, JSON.stringify(r));
+      // Une sous-page entre-temps : revenir à la page ne lui fait pas oublier sa tuile.
+      await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await settled(page);
+      await go(page, () => page.click('#t-carnet a'));
+      await go(page, () => page.click('#r-lot'));
+      await go(page, () => page.click('#own-back'));
+      r = await go(page, () => page.click('#own-back'));
+      check(r.end.path === '/toto' && !!r.first && r.name?.text === 'Carnet', `MVT-07 ${name} : après une sous-page, la page redevient encore sa tuile`, JSON.stringify(r));
+      // Deux tuiles vers la même page : elle rentre dans celle qui a été touchée. 
+      tile = await rect(page, '#t-carnet-2');
+      await go(page, () => page.click('#t-carnet-2'));
+      r = await go(page, () => page.click('#own-back'));
+      check(close(r.last, tile), `MVT-07 ${name} : deux tuiles vers la même page, retour dans celle qui a été touchée`, JSON.stringify([tile, r]));
+      // Deux navigations coup sur coup : ni le nom ni le titre ne restent cachés.
+      await page.evaluate(async () => { const wait = (ms) => new Promise((f) => setTimeout(f, ms)); document.querySelector('#t-carnet a').click(); await wait(80); document.querySelector('#own-back').click(); await wait(80); document.querySelector('#t-carnet a').click(); await wait(80); document.querySelector('#own-back').click(); await wait(900); });
+      await settled(page);
+      const left = await page.evaluate(() => ({ decor: document.querySelectorAll('[data-lc-page-veil], [data-lc-page-copy]').length, faded: [...document.querySelectorAll('main *')].filter((e) => e.style?.opacity).length }));
+      check(left.decor === 0 && left.faded === 0, `MVT-07 ${name} : en rafale, rien ne reste caché ni posé`, JSON.stringify(left));
       check(errors.length === 0, `MVT-07 ${name} : sans erreur de page`, errors.join(' ; '));
       await context.close();
 

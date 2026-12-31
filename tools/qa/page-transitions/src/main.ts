@@ -16,7 +16,7 @@
 //   /summary (« Résumé », niveau 1, `QaSummary` : 24 lignes, plus haute que l'écran, bien plus courte que la page quittée) ; lien #l-summary sur `QaPage` (CT-CA-1b).
 //   /requests/new (« Nouvelle demande », niveau 2) et /requests/locked (« Verrouillée », niveau 2, `canDeactivate` refuse tant que `window.qaLock`) : `QaForm`, bouton `#send` = `LcPageNav.navigateFrom('/requests', ['/requests', 42])` ; liens #l-new et #l-locked sur `QaPage` (2026-12-retour-page-precedente).
 //   /toto (« Toto », niveau 1, `QaTiles` : tuiles `data-lc-page-tile`, dont « Toto » vers /tata et « Carnet » vers /toto/carnet, la dernière tout en bas) ; /tata (« Tata », niveau 1) et /toto/carnet (« Carnet », niveau 2) : `QaRoom`,
-//            sans « ‹ » du kit sur ordinateur, boutons #own-back (`LcPageNav.back()`), liens #r-toto et #r-notif.
+//            sans « ‹ » du kit sur ordinateur, boutons #own-back (`LcPageNav.back()`), liens #r-lot (/toto/carnet/lot, « Lot », niveau 3), #r-toto et #r-notif.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject, signal } from '@angular/core';
@@ -83,6 +83,7 @@ export class QaPage {
     <div class="qa-tiles__grid">
       <a data-lc-page-tile id="t-toto" class="qa-tile" routerLink="/tata"><span data-lc-page-name>Toto</span><small>mène à Tata</small></a>
       <div data-lc-page-tile id="t-carnet" class="qa-tile"><a routerLink="/toto/carnet"><span data-lc-page-name>Carnet</span></a><small>vingt-huit lots</small></div>
+      <a data-lc-page-tile id="t-carnet-2" class="qa-tile" routerLink="/toto/carnet"><span data-lc-page-name>Carnet</span><small>encore</small></a>
       <a id="t-plain" class="qa-tile" routerLink="/toto/simple"><span>Simple</span><small>non marquée</small></a>
     </div>
     @for (n of lines; track n) { <p class="line">Toto - ligne {{ n }}</p> }
@@ -101,7 +102,7 @@ export class QaTiles {
   host: { class: 'qa-page' },
   template: `
     <h1 tabindex="-1" [lcSplitText]="title"></h1>
-    <p><button type="button" id="own-back" (click)="nav.back()">Revenir</button> · <a id="r-toto" routerLink="/toto">Les tuiles</a> · <a id="r-notif" routerLink="/notifications">Ailleurs</a></p>
+    <p><button type="button" id="own-back" (click)="nav.back()">Revenir</button> · <a id="r-lot" routerLink="/toto/carnet/lot">Un lot</a> · <a id="r-toto" routerLink="/toto">Les tuiles</a> · <a id="r-notif" routerLink="/notifications">Ailleurs</a></p>
     @for (n of lines; track n) { <p class="line">{{ title }} - ligne {{ n }}</p> }
   `,
 })
@@ -301,6 +302,7 @@ const routes: Routes = [
   { path: 'notifications', title: 'Notifications', component: QaPage },
   { path: 'toto', title: 'Toto', component: QaTiles },
   { path: 'toto/carnet', title: 'Carnet', component: QaRoom },
+  { path: 'toto/carnet/lot', title: 'Lot', component: QaRoom },
   { path: 'toto/simple', title: 'Simple', component: QaRoom },
   { path: 'toto/bas', title: 'Bas', component: QaRoom },
   { path: 'tata', title: 'Tata', component: QaRoom },

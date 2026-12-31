@@ -29,11 +29,18 @@ export function shootText(element: HTMLElement | null | undefined): TextShot | n
   if (!element || !text) return null;
   const style = getComputedStyle(element);
   const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  let ink = range.getBoundingClientRect();
   if (words.length) {
-    range.setStartBefore(words[0]);
-    range.setEndAfter(words[words.length - 1]);
-  } else range.selectNodeContents(element);
-  return { text, rect: element.getBoundingClientRect(), ink: range.getBoundingClientRect(), size: parseFloat(style.fontSize) || 1, styles: Object.fromEntries(LOOK.map((name) => [name, style.getPropertyValue(name)])) };
+    // Les mots seuls : leurs lettres attendent plus bas, décalées.
+    const rects = Array.from(words, (word) => word.getBoundingClientRect());
+    const [left, top] = [Math.min(...rects.map((rect) => rect.left)), Math.min(...rects.map((rect) => rect.top))];
+    ink = new DOMRect(left, top, Math.max(...rects.map((rect) => rect.right)) - left, Math.max(...rects.map((rect) => rect.bottom)) - top);
+  }
+  const size = parseFloat(style.fontSize) || 1;
+  // Sur plusieurs lignes, ou coupé : sa copie, d'une seule ligne, sauterait à l'arrivée. Il ne voyage pas.
+  if (ink.height >= 2 * size || element.scrollWidth > element.clientWidth + 1 && element.clientWidth) return null;
+  return { text, rect: element.getBoundingClientRect(), ink, size, styles: Object.fromEntries(LOOK.map((name) => [name, style.getPropertyValue(name)])) };
 }
 
 export function shootTile(tile: HTMLElement): TileShot {
@@ -64,14 +71,13 @@ export function playTile(host: HTMLElement, move: { readonly into: boolean; read
   const style = getComputedStyle(host);
   const play = lcAnimateBatch(host);
   const [fast, exit] = [lcCssMs(style, '--lc-sys-duration-fast') || 0, lcCssMs(style, '--lc-sys-duration-exit') || 0];
-  const clear = style.backgroundColor === 'transparent' || /[,/]\s*0\)$/.test(style.backgroundColor);
   const way = (small: Keyframe, large: Keyframe) => (into ? [small, large] : [large, small]);
   const travel = { duration: 'enter', easing: 'stack', fill: 'both' } as const;
 
   // L'ombre dessine le bord de l'aplat, de la couleur du fond ; coupée à la page, elle n'en dépasse pas à l'arrivée.
   const frame = decor(host, area, 2, { overflow: 'clip' });
   const shell = host.ownerDocument.createElement('div');
-  for (const [name, value] of Object.entries({ 'block-size': '100%', background: clear ? 'var(--lc-sys-color-background)' : style.backgroundColor, 'border-radius': tile.radius, 'box-shadow': 'var(--lc-sys-shadow-2)', 'transform-origin': '0 0' })) shell.style.setProperty(name, value);
+  for (const [name, value] of Object.entries({ 'block-size': '100%', background: `linear-gradient(${style.backgroundColor} 0 0) var(--lc-sys-color-background)`,'border-radius': tile.radius, 'box-shadow': 'var(--lc-sys-shadow-2)', 'transform-origin': '0 0' })) shell.style.setProperty(name, value);
   frame.append(shell);
   const animations = [
     play(shell, way({ transform: `translate(${tile.rect.left - area.left}px, ${tile.rect.top - area.top}px) scale(${tile.rect.width / area.width}, ${tile.rect.height / area.height})` }, { transform: 'none' }), travel),

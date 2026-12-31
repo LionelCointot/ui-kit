@@ -94,7 +94,7 @@ interface Snapshot {
   /** Feuilles du `<head>` à la capture : Angular retire celles d'un composant détruit, la copie en a encore besoin pour sa sortie. */
   readonly sheets: readonly Element[];
   /** Tuile touchée, et le rang de son nom dans la page (pour le retrouver dans la copie). */
-  readonly tile: { readonly shot: TileShot; readonly nameIndex: number } | null;
+  readonly tile: { readonly shot: TileShot; readonly nameIndex: number; readonly rank: number } | null;
   /** Titre de la page quittée : il rejoint sa tuile au retour. */
   readonly title: TextShot | null;
   readonly scroll: number;
@@ -104,6 +104,8 @@ interface Snapshot {
 interface Opening {
   readonly from: string;
   readonly href: string;
+  /** Rang de la tuile touchée parmi celles qui mènent à la même page. */
+  readonly rank: number;
   readonly scroll: number;
 }
 
@@ -168,6 +170,10 @@ export class LcPageTransitionsDirective {
   private clickedTile: HTMLElement | null = null;
   /** Par URL d'une page ouverte par une tuile : d'où, par quel lien, et où en était le défilement. */
   private readonly tiles = new Map<string, Opening>();
+  /** Vrai tant qu'une tuile et sa page passent de l'une à l'autre. */
+  private traveling = false;
+  /** Titre arrivé par le nom de sa tuile (`data-lc-still`). */
+  private arrivedTitle: HTMLElement | null = null;
   /** Lien qui a ouvert la page quittée, par URL de cette page : le focus y revient au retour (le lien se retrouve par son `href`, la page revenue étant recréée). */
   private readonly openedBy = new Map<string, string>();
   /** Vrai entre l'engagement du geste et le rendu de la page précédente : la navigation finale ne rejoue pas la transition. */
@@ -264,16 +270,22 @@ export class LcPageTransitionsDirective {
     // Seule lecture de position de la transition : avant toute écriture.
     const entering = lcAnimationCount(pages[0]);
     const shown = getComputedStyle(pages[0]);
-    const tile = this.clickedHref !== null && this.clickedTile?.isConnected ? this.clickedTile : null;
+    const start = entering ? { translate: shown.translate, opacity: shown.opacity } : null;
+    if (this.traveling) this.settle(); // une tuile voyage encore : son nom et le titre, cachés, ne doivent pas l'être dans la copie
+    const href = this.clickedHref;
+    const tile = href !== null && this.clickedTile?.isConnected ? this.clickedTile : null;
     this.snapshot = {
       rect: this.area(pages),
-      start: entering ? { translate: shown.translate, opacity: shown.opacity } : null,
-      tile: tile && { shot: shootTile(tile), nameIndex: pages.flatMap((page) => [...page.querySelectorAll(TILE_NAME)]).indexOf(tile.querySelector(TILE_NAME)!) },
+      start,
+      tile: tile && { shot: shootTile(tile), nameIndex: pages.flatMap((page) => [...page.querySelectorAll(TILE_NAME)]).indexOf(tile.querySelector(TILE_NAME)!), rank: this.tilesTo(href!).indexOf(tile) },
       title: this.tiles.has(pathOf(this.router.url)) ? shootText(this.heading()) : null,
       scroll: this.host.ownerDocument.defaultView?.scrollY ?? 0,
       pages: pages.map(frozenCopy),
       sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')],
     };
+    // Une page réemployée pour l'adresse suivante rejoue son titre.
+    this.arrivedTitle?.removeAttribute('data-lc-still');
+    this.arrivedTitle = null;
   }
 
   /**
@@ -318,9 +330,17 @@ export class LcPageTransitionsDirective {
   }
 
   private noteLink(event: Event): void {
-    const link = (event.target as Element).closest('a[href]');
+    const { ctrlKey, metaKey, shiftKey } = event as MouseEvent;
+    // Clic modifié : le lien s'ouvre ailleurs, rien ne navigue ici.
+    const link = ctrlKey || metaKey || shiftKey ? null : (event.target as Element).closest('a[href]');
     this.clickedHref = link?.getAttribute('href') ?? null;
     this.clickedTile = link?.closest<HTMLElement>(TILE) ?? null;
+  }
+
+  /** Les tuiles de la page affichée dont le lien a cet `href`. */
+  private tilesTo(href: string): HTMLElement[] {
+    const link = `[href="${CSS.escape(href)}"]`;
+    return this.pages().flatMap((page) => [...page.querySelectorAll<HTMLElement>(`${TILE} a${link}, a${TILE}${link}`)].map((found) => found.closest<HTMLElement>(TILE)!));
   }
 
   /** Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page. */
@@ -351,13 +371,11 @@ export class LcPageTransitionsDirective {
   private tileBack(change: LcPageChange): HTMLElement | null {
     const opening = change.from === null ? undefined : this.tiles.get(change.from);
     if (opening?.from !== change.to) return null;
-    const href = CSS.escape(opening.href);
-    const link = this.pages().map((page) => page.querySelector<HTMLElement>(`${TILE} a[href="${href}"], a${TILE}[href="${href}"]`)).find(Boolean);
+    const tile = this.tilesTo(opening.href)[opening.rank];
     const view = this.host.ownerDocument.defaultView;
-    if (!link || !view) return null;
+    if (!tile || !view) return null;
     // Retour du navigateur : le routeur ne remet le défilement qu'après l'image ; la tuile se lit à la place qu'elle aura.
     if (this.router.lastSuccessfulNavigation()?.trigger === 'popstate') view.scrollTo({ left: 0, top: opening.scroll, behavior: 'instant' });
-    const tile = link.closest<HTMLElement>(TILE)!;
     const { top, bottom } = tile.getBoundingClientRect();
     return bottom > Math.max(0, this.host.getBoundingClientRect().top) && top < view.innerHeight ? tile : null;
   }
@@ -390,10 +408,14 @@ export class LcPageTransitionsDirective {
       if (heading) {
         heading.setAttribute('data-lc-still', ''); // ni lettre par lettre ni fondu d'en-tête : le titre est déjà arrivé
         set(heading, 'opacity', '0');
+        this.arrivedTitle = heading;
       }
     }
+    this.traveling = true;
     const animations = playTile(this.host, { into, tile, area, title, arriving: pages, leaving: inner });
     const settle = () => {
+      this.settle = () => {};
+      this.traveling = false;
       for (const animation of animations) animation.cancel();
       copy.remove();
       restore();
@@ -416,14 +438,15 @@ export class LcPageTransitionsDirective {
     if (change.from === null) return this.dropFadeDelay(); // premier affichage
     const href = this.clickedHref;
     this.clickedHref = null;
+    this.clickedTile = null;
     if (change.posed !== undefined) this.openedBy.delete(change.posed); // posée par `navigateFrom` : le lien qui l'avait ouverte ne dit rien du retour
     if (change.direction === 'forward') href ? rememberOpener(this.openedBy, change.from, href) : this.openedBy.delete(change.from);
     // Revenue de sa page à la tuile qui l'a ouverte, la personne retrouve son lien, même entre deux pages de même niveau.
     const opening = this.tiles.get(change.from);
     const origin = change.direction === 'back' ? this.openedBy.get(change.to) : opening?.from === change.to && !snapshot?.tile ? opening.href : undefined;
-    if (href !== null && snapshot?.tile) rememberOpener(this.tiles, change.to, { from: change.from, href, scroll: snapshot.scroll });
-    // Ouverte autrement depuis : la tuile d'avant ne dit plus d'où l'on vient. L'historique du navigateur, lui, n'ouvre rien.
-    else if (opening?.from !== change.to && this.router.lastSuccessfulNavigation()?.trigger !== 'popstate') this.tiles.delete(change.to);
+    if (href !== null && snapshot?.tile) rememberOpener(this.tiles, change.to, { from: change.from, href, rank: snapshot.tile.rank, scroll: snapshot.scroll });
+    // Ouverte autrement depuis : la tuile d'avant ne dit plus d'où l'on vient. Y revenir, d'une sous-page ou par l'historique du navigateur, n'ouvre rien.
+    else if (change.direction !== 'back' && opening?.from !== change.to && this.router.lastSuccessfulNavigation()?.trigger !== 'popstate') this.tiles.delete(change.to);
     const link = origin === undefined ? null : this.originLink(origin);
     // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).
     let focused: HTMLElement | null = null;
