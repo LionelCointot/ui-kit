@@ -24,4 +24,5 @@
 - Vitesse normale : aucune image perdue de plus ; le mouvement part une image plus tard au pire (5 à 21 ms).
 - Processeur ×4 : 0 à 2 images perdues (0 à 2 avant) ; départ 15 à 110 ms plus tard, le pire du mois au jour sur un téléphone (232 ms au lieu de 120).
 - Gardé tel quel : pas plus saccadé que l'existant. Ce qui a compté : lire les durées une seule fois, sortir l'ancienne vue du flux et ne pas la mettre en page pendant que la nouvelle se mesure.
+- Version finale (relecture et déplacement compris), 1280 px, 3 passes : ×1, aucune image perdue de plus en médiane (au pire une), départ 8 à 24 ms plus tard ; ×4, 0 à 2 images perdues (0 à 2 avant), départ 18 à 99 ms plus tard.
 - Non mesuré : Safari, un vrai téléphone.
