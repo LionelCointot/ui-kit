@@ -233,7 +233,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - **Une `date` choisie par le défilement ne fait jamais défiler** et ne déplace pas le focus. Écrite par l'application, ou atteinte par « Aujourd'hui », précédent, suivant et flèches, elle amène le jour à l'écran : en douceur si son mois est déjà dessiné, d'un coup sinon, au clavier et en mouvement réduit.
 - `scrollTop` n'est jamais écrit pendant l'élan ; le recentrage attend l'arrêt.
 - `rangeChange` : du premier au dernier mois dessiné, avec deux mois de marge de chaque côté. Émis à l'arrêt s'il a changé, et pendant le défilement seulement quand un jour visible sort de la plage donnée. La documentation conseille `stale`, pas `loading`, pour ces chargements.
-- Changer de densité, de taille ou de texte garde l'ancre : le jour choisi s'il est visible, sinon l'endroit lu. La hauteur des rangées glisse, sauf en mouvement réduit. Passer 40 rem dans un sens ou dans l'autre garde `date`.
+- Changer de densité, de taille ou de texte garde l'ancre : le mois du jour choisi s'il est à sa place de départ, sinon le jour choisi s'il est visible, sinon l'endroit lu. La hauteur des rangées glisse, sauf en mouvement réduit. Passer 40 rem dans un sens ou dans l'autre garde `date`.
 
 **Le jour, sur un calendrier étroit**
 - Au-dessus de la grille d'heures, la bande des sept jours : jour court, numéro, rond plein pour aujourd'hui, rond pâle pour le jour choisi. Cibles de 44 px de haut, sans écart entre elles ; à 320 px elles font environ 41 px de large, écart écrit.
@@ -393,7 +393,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-58 : Échap et `pointercancel` annulent sans rien émettre ; la destruction ne laisse ni écouteur ni minuteur.
 - [x] CA-60 (N, 2026-12-31) : à la souris, l'événement tiré se soulève et suit la main, un tracé en tirets montre la place proposée ; lâché, il s'y pose, ou revient en glissant si `events` ne change pas. Mouvement réduit : rien ne suit la main, l'événement se montre à la place proposée.
 - [x] CA-61 (N, 2026-12-31) : dans la période affichée, un événement déplacé par l'application (« Annuler ») glisse vers sa place, un événement retiré s'efface sur place, un événement remis y revient, les voisins glissent ; plusieurs arrivées à la fois : un fondu. Il ne reste aucune copie.
-- [x] CA-62 (N, 2026-12-31) : au téléphone (360, 390, 412 et 430 px), avec une légende dans l'en-tête, les numéros de la première semaine se voient dès l'ouverture ; l'ancien titre part sans agrandir l'en-tête.
+- [x] CA-62 (N, 2026-12-31) : au téléphone (360, 375, 390, 393, 412 et 430 px), en animations normales et en mouvement réduit, avec une légende dans l'en-tête et une page qui donne sa hauteur après coup, les numéros de la première semaine se voient dès l'ouverture ; l'ancien titre part sans agrandir l'en-tête.
 - [x] CA-63 (N, 2026-12-31) : aux mêmes largeurs, l'année, « Aujourd'hui » et la légende ne se recouvrent pas ; ce qui ne tient pas passe à la ligne.
 - [x] CA-64 (N, 2026-12-31) : le numéro d'aujourd'hui se lit (4,5 au moins) quand il tombe hors du mois affiché, dans les quatre thèmes d'essai.
 

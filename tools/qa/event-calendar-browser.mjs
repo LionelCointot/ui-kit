@@ -1265,16 +1265,18 @@ await editable('CA-56 doigt', { events: mine }, { width: 390, touch: true }, asy
 
 // Au téléphone, avec une légende à côté d'« Aujourd'hui » : les largeurs où l'en-tête tient à peine, pas seulement 360 px.
 const PHONES = [360, 390, 412, 430];
-for (const width of PHONES) {
-  const phone = { title: 'qa-calendar-phone', story: 'legend', width, touch: true, motion: 'no-preference', now: '2026-12-31T06:00:00', ready: '.lc-event-calendar__months [data-date]' };
-  await step(`CA-62 ouverture ${width}`, phone, async (page) => {
-    const first = await page.evaluate(() => {
-      const box = (e) => { const { top, bottom } = e.getBoundingClientRect(); return { top, bottom }; };
-      const month = document.querySelector('[data-month="2026-12"]').closest('.lc-event-calendar__flow-month');
-      return { name: box(month.querySelector('.lc-event-calendar__month-name')), number: box(month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number')) };
+for (const width of [360, 375, 390, 393, 412, 430]) {
+  for (const motion of ['no-preference', 'reduce']) {
+    const mode = motion === 'reduce' ? ', mouvement réduit' : '';
+    await step(`CA-62 ouverture ${width}${mode}`, { title: 'qa-calendar-phone', story: 'legend', width, touch: true, motion, now: '2026-12-31T06:00:00', ready: '.lc-event-calendar__months [data-date]' }, async (page) => {
+      const first = await page.evaluate(() => {
+        const box = (e) => { const { top, bottom } = e.getBoundingClientRect(); return { top, bottom }; };
+        const month = document.querySelector('[data-month="2026-12"]').closest('.lc-event-calendar__flow-month');
+        return { name: box(month.querySelector('.lc-event-calendar__month-name')), number: box(month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number')) };
+      });
+      check(first.number.top >= first.name.bottom - 1, `CA-62 à ${width} px${mode}, à l'ouverture, les numéros de la première semaine se voient`, j(first));
     });
-    check(first.number.top >= first.name.bottom - 1, `CA-62 à ${width} px, à l'ouverture, les numéros de la première semaine se voient`, j(first));
-  });
+  }
 }
 const heads = [...PHONES.flatMap((width) => [[width, 'month'], [width, 'day']]), [320, 'month', 'texte à 200 %'], [320, 'day', 'texte à 200 %']];
 for (const [width, view, big = ''] of heads) {

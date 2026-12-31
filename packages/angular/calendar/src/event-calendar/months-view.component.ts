@@ -127,6 +127,7 @@ export class LcCalendarMonthsComponent<T = unknown> {
   /** Jour choisi par le défilement : il ne fait pas défiler. */
   private chosen = '';
   private given = { from: '', to: '' };
+  /** Ce qui reste à l'écran quand la taille change ; `null` : le mois du jour choisi, à sa place de départ. */
   private anchor: Anchor | null = null;
 
   constructor() {
@@ -277,9 +278,10 @@ export class LcCalendarMonthsComponent<T = unknown> {
     const read = this.monthAt(scrollTop + height / 3);
     this.announce(read.month);
     const date = this.date();
-    this.anchor = this.inView(date)
-      ? { day: date, offset: this.rowTop(date) - scrollTop }
-      : { month: read.month, rows: (scrollTop - this.top(read) - name) / row };
+    // À l'ouverture, la hauteur change souvent après la première mesure (page, légende, transition de 0,01 ms du mouvement réduit) : un mois à sa place y reste.
+    if (Math.abs(scrollTop - this.goal(date)) <= 1) this.anchor = null;
+    else if (this.inView(date)) this.anchor = { day: date, offset: this.rowTop(date) - scrollTop };
+    else this.anchor = { month: read.month, rows: (scrollTop - this.top(read) - name) / row };
     const from = `${this.monthAt(scrollTop).month}-01`;
     const to = lastDay(this.monthAt(scrollTop + height - 1).month);
     if (from < this.given.from || to > this.given.to || !this.given.from) this.give();
