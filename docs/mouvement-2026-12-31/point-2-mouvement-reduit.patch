@@ -1,0 +1,275 @@
+diff --git a/packages/angular/data/src/data-table/data-table.component.ts b/packages/angular/data/src/data-table/data-table.component.ts
+index 5b0db2b..c9ce41b 100644
+--- a/packages/angular/data/src/data-table/data-table.component.ts
++++ b/packages/angular/data/src/data-table/data-table.component.ts
+@@ -321,7 +321,6 @@ export class LcDataTableComponent<T> {
+ 
+   /** Fondu de sortie d'une pastille (`animate.leave`) : elle sort du flux à sa place, la rangée se resserre aussitôt et sa hauteur finale est connue. */
+   protected fadeOutChip({ target, animationComplete }: AnimationCallbackEvent): void {
+-    if (lcPrefersReducedMotion()) return animationComplete();
+     const chip = target as HTMLElement;
+     const { offsetLeft, offsetTop, offsetWidth } = chip;
+     chip.setAttribute('data-leaving', '');
+diff --git a/packages/angular/overlay/src/dialog/overlay-motion.ts b/packages/angular/overlay/src/dialog/overlay-motion.ts
+index e2a64e3..18dfc35 100644
+--- a/packages/angular/overlay/src/dialog/overlay-motion.ts
++++ b/packages/angular/overlay/src/dialog/overlay-motion.ts
+@@ -1,7 +1,7 @@
+ import type { OverlayRef } from '@angular/cdk/overlay';
+-import { LC_OVERLAY_CLOSING_CLASS, lcAnimate, lcCancelAnimations } from '@lionelcointot/ui-angular';
++import { LC_OVERLAY_CLOSING_CLASS, lcAnimate, lcCancelAnimations, lcPrefersReducedMotion } from '@lionelcointot/ui-angular';
+ 
+-/** Valeurs aux tokens `--lc-dialog-*`, `--lc-drawer-*` et `--lc-overlay-*` (lus à chaque appel) ; `lcAnimate` ne joue rien sous mouvement réduit. */
++/** Valeurs aux tokens `--lc-dialog-*`, `--lc-drawer-*` et `--lc-overlay-*` (lus à chaque appel) ; sous mouvement réduit, `lcAnimate` ne garde que le fondu. */
+ type Kind = 'dialog' | 'drawer';
+ 
+ const BACKDROP = {
+@@ -23,6 +23,9 @@ const numberToken = (element: Element, name: string): number => parseFloat(getCo
+ /** Écart de glissement du panneau latéral : 100 % de sa largeur vers son bord (inversé en écriture de droite à gauche). */
+ const slide = (panel: Element, side: 'start' | 'end'): string => `${(side === 'end') === (getComputedStyle(panel).direction !== 'rtl') ? 100 : -100}% 0`;
+ 
++/** Mouvement réduit : un glissement donne son opacité, pour que `lcAnimate` joue le fondu à sa place ; sinon rien, le panneau glisse plein. */
++const calm = (opacity: 0 | 1): Keyframe => (lcPrefersReducedMotion() ? { opacity } : {});
++
+ /** État affiché de `element` (calculé, entrée en cours comprise) pour les propriétés de `fallback` : nombre si le repli en est un, repli quand le calculé est vide ou `none` (propriété non posée). */
+ const shown = (element: Element, fallback: Keyframe): Keyframe => {
+   const style = getComputedStyle(element);
+@@ -66,11 +69,11 @@ export function lcDialogEnter(overlayRef: OverlayRef, trigger: Element | null):
+ export function lcDrawerEnter(overlayRef: OverlayRef, side: 'start' | 'end'): void {
+   const panel = panelToEnter(overlayRef);
+   if (!panel) return;
+-  lcAnimate(panel, [{ translate: slide(panel, side) }, { translate: '0 0' }], { duration: '--lc-drawer-enter-duration', easing: '--lc-drawer-enter-easing' });
++  lcAnimate(panel, [{ translate: slide(panel, side), ...calm(0) }, { translate: '0 0', ...calm(1) }], { duration: '--lc-drawer-enter-duration', easing: '--lc-drawer-enter-easing' });
+   fadeBackdrop(overlayRef, 'drawer', true);
+ }
+ 
+-/** Sortie d'un dialogue, centré ou en panneau latéral ; se résout à la fin des animations (tout de suite sous mouvement réduit). Le panneau et le voile gardent leur état final jusqu'au retrait. */
++/** Sortie d'un dialogue, centré ou en panneau latéral ; se résout à la fin des animations (le fondu seul sous mouvement réduit). Le panneau et le voile gardent leur état final jusqu'au retrait. */
+ export async function lcOverlayLeave(overlayRef: OverlayRef, kind: Kind, side: 'start' | 'end' = 'end'): Promise<void> {
+   const panel = panelOf(overlayRef);
+   // Relevé avant de marquer la fermeture et d'annuler l'entrée : la sortie part de ce qui est affiché, sans saut.
+@@ -83,7 +86,7 @@ export async function lcOverlayLeave(overlayRef: OverlayRef, kind: Kind, side: '
+       duration: '--lc-dialog-exit-duration', easing: '--lc-dialog-exit-easing', fill: 'forwards',
+     }));
+   } else if (panel) {
+-    animations.push(lcAnimate(panel, [panelFrom!, { translate: slide(panel, side) }], {
++    animations.push(lcAnimate(panel, [{ ...panelFrom!, ...calm(1) }, { translate: slide(panel, side), ...calm(0) }], {
+       duration: '--lc-drawer-exit-duration', easing: '--lc-drawer-exit-easing', fill: 'forwards',
+     }));
+   }
+diff --git a/packages/angular/overlay/src/sheet/sheet.component.css b/packages/angular/overlay/src/sheet/sheet.component.css
+index 9f5ce46..0b30d2a 100644
+--- a/packages/angular/overlay/src/sheet/sheet.component.css
++++ b/packages/angular/overlay/src/sheet/sheet.component.css
+@@ -216,10 +216,11 @@ html[data-lc-sheet-lock] {
+   }
+ }
+ 
++/* Mouvement réduit (n° 43) : le voile garde son fondu, en 200 ms. */
+ @media (prefers-reduced-motion: reduce) {
+   .lc-sheet__dialog::backdrop,
+   .lc-sheet__dialog[data-closing]::backdrop {
+-    transition: none;
++    transition-duration: var(--lc-sys-duration-exit) !important;
+   }
+ }
+ 
+diff --git a/packages/angular/overlay/src/sheet/sheet.component.ts b/packages/angular/overlay/src/sheet/sheet.component.ts
+index e0ae536..bcd743a 100644
+--- a/packages/angular/overlay/src/sheet/sheet.component.ts
++++ b/packages/angular/overlay/src/sheet/sheet.component.ts
+@@ -1,6 +1,6 @@
+ import { OverlayContainer } from '@angular/cdk/overlay';
+ import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
+-import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
++import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcPrefersReducedMotion, lcUniqueId } from '@lionelcointot/ui-angular';
+ import { LcFootQuestion, LcFootQuestionComponent, type LcSheetQuestion } from '../question/foot-question.component';
+ import { lcFilledSearch } from '../dialog/dialog-ref';
+ import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop, lcInDialog } from '../dialog/drawer';
+@@ -414,18 +414,24 @@ export class LcSheetComponent {
+ 
+   /** Hors écran : la feuille de toute sa hauteur sous le bas (en px : la position se lit en px), la carte translatée et transparente. */
+   private hidden(dialog: HTMLDialogElement): Keyframe {
+-    if (this.drawer) return { translate: (dialog.getAttribute('data-lc-drawer') === 'end') === (getComputedStyle(dialog).direction !== 'rtl') ? '100% 0' : '-100% 0' };
+-    return isCard() ? { translate: `0 ${OFFSCREEN_CARD}`, opacity: 0 } : { translate: `0 ${dialog.offsetHeight}px` };
++    const fade = this.fades() ? { opacity: 0 } : {};
++    if (this.drawer) return { translate: (dialog.getAttribute('data-lc-drawer') === 'end') === (getComputedStyle(dialog).direction !== 'rtl') ? '100% 0' : '-100% 0', ...fade };
++    return { translate: isCard() ? `0 ${OFFSCREEN_CARD}` : `0 ${dialog.offsetHeight}px`, ...fade };
+   }
+ 
+   private rest(): Keyframe {
+-    return isCard() && !this.drawer ? { translate: '0 0', opacity: 1 } : { translate: '0 0' };
++    return this.fades() ? { translate: '0 0', opacity: 1 } : { translate: '0 0' };
++  }
++
++  /** La carte s'estompe en glissant ; sous mouvement réduit, tout s'estompe et rien ne glisse. */
++  private fades(): boolean {
++    return (isCard() && !this.drawer) || lcPrefersReducedMotion();
+   }
+ 
+   /** Position affichée à cet instant (animation en cours ou écriture en ligne comprises). */
+   private current(dialog: HTMLDialogElement): Keyframe {
+     const style = getComputedStyle(dialog);
+-    return isCard() && !this.drawer ? { translate: style.translate, opacity: style.opacity } : { translate: style.translate };
++    return this.fades() ? { translate: style.translate, opacity: style.opacity } : { translate: style.translate };
+   }
+ 
+   private currentY(dialog: HTMLDialogElement): number {
+diff --git a/packages/angular/src/lib/motion/runtime/animate.spec.ts b/packages/angular/src/lib/motion/runtime/animate.spec.ts
+index f49f2c0..ff51107 100644
+--- a/packages/angular/src/lib/motion/runtime/animate.spec.ts
++++ b/packages/angular/src/lib/motion/runtime/animate.spec.ts
+@@ -38,14 +38,25 @@ describe('lcAnimate', () => {
+     expect(animate).toHaveBeenCalledWith(KEYFRAMES, expect.objectContaining({ duration: 450, pseudoElement: '::backdrop' }));
+   });
+ 
+-  it('mouvement réduit : rien ne joue, l\'animation rendue est finie et attendable', async () => {
++  it('mouvement réduit : l\'opacité seule joue, en 200 ms et sans délai (n° 43)', () => {
+     const animate = vi.fn();
+     (Element.prototype as { animate?: unknown }).animate = animate;
+     vi.stubGlobal('matchMedia', () => ({ matches: true }));
+-    const animation = lcAnimate(document.createElement('div'), KEYFRAMES, OPTIONS);
+-    expect(animate).not.toHaveBeenCalled();
+-    expect(animation.playState).toBe('finished');
+-    await expect(animation.finished).resolves.toBe(animation);
+-    expect(() => animation.cancel()).not.toThrow();
++    vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string) => ({ '--lc-sys-duration-exit': '200ms', '--lc-sys-easing-standard': 'ease' })[name] ?? '' }));
++    lcAnimate(document.createElement('div'), [{ opacity: 0, translate: '100% 0' }, { translate: '0 0' }], OPTIONS);
++    expect(animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], expect.objectContaining({ duration: 200, delay: 0 }));
++  });
++
++  it('mouvement réduit, sans opacité qui change : rien ne joue, l\'animation rendue est finie et attendable', async () => {
++    const animate = vi.fn();
++    (Element.prototype as { animate?: unknown }).animate = animate;
++    vi.stubGlobal('matchMedia', () => ({ matches: true }));
++    for (const keyframes of [[{ translate: '100% 0' }, { translate: '0 0' }], [{ opacity: '1', scale: 2 }, { opacity: 1, scale: 1 }]]) {
++      const animation = lcAnimate(document.createElement('div'), keyframes, OPTIONS);
++      expect(animate).not.toHaveBeenCalled();
++      expect(animation.playState).toBe('finished');
++      await expect(animation.finished).resolves.toBe(animation);
++      expect(() => animation.cancel()).not.toThrow();
++    }
+   });
+ });
+diff --git a/packages/angular/src/lib/motion/runtime/animate.ts b/packages/angular/src/lib/motion/runtime/animate.ts
+index 20867de..dc3bc11 100644
+--- a/packages/angular/src/lib/motion/runtime/animate.ts
++++ b/packages/angular/src/lib/motion/runtime/animate.ts
+@@ -15,14 +15,19 @@ function finishedAnimation(): Animation {
+  * `pseudoElement` (`'::backdrop'`, `'::view-transition-new(root)'` sur `<html>`) anime le pseudo-élément, avec les tokens de l'élément.
+  * `fill` vaut `'backwards'` par défaut : l'état de départ s'applique pendant le `delay`, l'état final revient au style de l'élément.
+  *
+- * Sous « mouvement réduit », ou sans `Element.animate` (rendu serveur, jsdom), rien ne joue et l'objet rendu est une animation déjà terminée,
+- * qui ne fournit que `playState` (`'finished'`), `finished` (résolue), `cancel()` et `finish()` : n'utiliser que ces membres.
++ * Sous « mouvement réduit » (n° 43), seule l'opacité des `keyframes` joue, en 200 ms (rôle `exit`) et sans délai : un mouvement qui doit laisser un fondu à sa place
++ * donne donc aussi son opacité. Sans opacité qui change, ou sans `Element.animate` (rendu serveur, jsdom), rien ne joue et l'objet rendu est une animation déjà
++ * terminée, qui ne fournit que `playState` (`'finished'`), `finished` (résolue), `cancel()` et `finish()` : n'utiliser que ces membres.
+  */
+ export function lcAnimate(
+   element: Element,
+   keyframes: Keyframe[],
+   options: { readonly duration: LcMotionDuration | LcMotionToken; readonly easing: LcMotionEasing | LcMotionToken; readonly delay?: number; readonly fill?: FillMode; readonly pseudoElement?: string },
+ ): Animation {
+-  if (lcPrefersReducedMotion() || typeof element.animate !== 'function') return finishedAnimation();
+-  return element.animate(keyframes, { ...lcReadMotion(element, options.duration, options.easing), delay: options.delay ?? 0, fill: options.fill ?? 'backwards', pseudoElement: options.pseudoElement });
++  if (typeof element.animate !== 'function') return finishedAnimation();
++  const { delay = 0, fill = 'backwards', pseudoElement } = options;
++  if (!lcPrefersReducedMotion()) return element.animate(keyframes, { ...lcReadMotion(element, options.duration, options.easing), delay, fill, pseudoElement });
++  const fade = keyframes.map(({ opacity = 1 }) => ({ opacity }));
++  if (fade.every(({ opacity }) => Number(opacity) === Number(fade[0].opacity))) return finishedAnimation();
++  return element.animate(fade, { ...lcReadMotion(element, 'exit', 'standard'), delay: 0, fill, pseudoElement });
+ }
+diff --git a/packages/angular/styles/motion.css b/packages/angular/styles/motion.css
+index e233872..fccadd6 100644
+--- a/packages/angular/styles/motion.css
++++ b/packages/angular/styles/motion.css
+@@ -401,12 +401,50 @@ main[data-lc-revealing] {
+   }
+ }
+ 
+-/* Sans animation, Angular retire l'élément aussitôt et l'entrée n'est jamais jouée. */
++/*
++ * Mouvement réduit (n° 43) : ce qui entre ou sort le fait en fondu de 200 ms, sur place et sans cascade ; tout le reste est coupé.
++ * Les images-clés perdent leur déplacement ; `!important` : `base.css` coupe toute animation de la même façon.
++ */
+ @media (prefers-reduced-motion: reduce) {
++  @keyframes lc-reveal-in {
++    from {
++      opacity: 0;
++    }
++  }
++
++  @keyframes lc-toast-in {
++    from {
++      opacity: 0;
++    }
++  }
++
++  @keyframes lc-toast-out {
++    to {
++      opacity: 0;
++    }
++  }
++
+   .lc-reveal,
+   .lc-leave,
+   .lc-toast-enter,
+-  .lc-toast-leave,
++  .lc-toast-leave {
++    animation-duration: var(--lc-sys-duration-exit) !important;
++  }
++
++  .lc-page-header__title,
++  .lc-page-header__subtitle,
++  .lc-page-header__actions,
++  .lc-shell__aside {
++    animation: lc-page-header-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
++    animation-duration: var(--lc-sys-duration-exit) !important;
++  }
++
++  .lc-shell__aside.lc-shell__aside--leaving {
++    pointer-events: none;
++    animation-name: lc-leave;
++    animation-fill-mode: forwards;
++  }
++
+   .lc-split-char,
+   .lc-fill-front,
+   .lc-pulse {
+diff --git a/packages/angular/styles/ui-angular.css b/packages/angular/styles/ui-angular.css
+index 8929b21..5c1fb38 100644
+--- a/packages/angular/styles/ui-angular.css
++++ b/packages/angular/styles/ui-angular.css
+@@ -1122,13 +1122,15 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
+   pointer-events: none;
+ }
+ 
++/* Mouvement réduit (n° 43) : le fondu seul, 200 ms ; `!important` contre la coupure générale de `base.css`. */
+ @media (prefers-reduced-motion: reduce) {
+   :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay) > * {
+-    animation: none;
++    animation: lc-pop-fade var(--lc-sys-duration-exit) var(--lc-sys-easing-out);
++    animation-duration: var(--lc-sys-duration-exit) !important;
+   }
+ 
+   :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay).lc-overlay--closing {
+-    transition: none;
++    transition-duration: var(--lc-sys-duration-exit) !important;
+   }
+ }
+ 
+diff --git a/packages/tokens/src/base.css b/packages/tokens/src/base.css
+index e9096db..6adcdd7 100644
+--- a/packages/tokens/src/base.css
++++ b/packages/tokens/src/base.css
+@@ -46,6 +46,10 @@ body {
+   font-variant-numeric: tabular-nums;
+ }
+ 
++/*
++ * Mouvement réduit : tout mouvement est coupé (0,01 ms et non 0 : les événements de fin partent toujours).
++ * Les entrées et sorties du kit gardent un fondu de 200 ms (n° 43) : elles remettent leur durée, en `!important`, à côté de leur animation.
++ */
+ @media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
