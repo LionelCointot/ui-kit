@@ -127,7 +127,8 @@ lc-calendar-hours[inert] {
   }
 }
 
-/* Au doigt, on fait défiler les mois et on glisse d'un jour à l'autre (la bande des jours se touche aussi) : sans flèches, le titre et « Aujourd'hui » tiennent sur une ligne. */
+/* Au doigt, on fait défiler les mois et on glisse d'un jour à l'autre (la bande des jours se touche aussi) : sans flèches, le titre et « Aujourd'hui » tiennent sur une ligne.
+   Le titre garde sa largeur : ce qui ne tient plus à côté (la légende de l'application) passe à la ligne. */
 @media (pointer: coarse) {
   :host(:is(.lc-event-calendar--flowing, .lc-event-calendar--paged)) :is(.lc-event-calendar__nav > :not(:nth-child(2))) {
     display: none;
@@ -135,7 +136,7 @@ lc-calendar-hours[inert] {
 
   :host(:is(.lc-event-calendar--flowing, .lc-event-calendar--paged)) .lc-event-calendar__heading {
     flex: 1 1 0;
-    min-inline-size: 0;
+    min-inline-size: fit-content;
   }
 
   :host(:is(.lc-event-calendar--flowing, .lc-event-calendar--paged)) .lc-event-calendar__actions {

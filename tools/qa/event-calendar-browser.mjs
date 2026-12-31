@@ -1276,6 +1276,24 @@ for (const width of PHONES) {
     check(first.number.top >= first.name.bottom - 1, `CA-62 à ${width} px, à l'ouverture, les numéros de la première semaine se voient`, j(first));
   });
 }
+const heads = [...PHONES.flatMap((width) => [[width, 'month'], [width, 'day']]), [320, 'month', 'texte à 200 %'], [320, 'day', 'texte à 200 %']];
+for (const [width, view, big = ''] of heads) {
+  await step(`CA-63 en-tête ${width} ${view} ${big}`, { title: 'qa-calendar-phone', story: 'legend', width, touch: true, now: '2026-12-31T06:00:00', args: { view }, ready: '.lc-event-calendar__months [data-date]' }, async (page) => {
+    if (big) await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    if (view === 'day') await page.waitForSelector(HOURS);
+    await calm(page, 300);
+    const head = await page.evaluate(() => {
+      const text = document.createRange();
+      text.selectNodeContents(document.querySelector('.lc-event-calendar__title'));
+      const box = (r) => { const { left, top, right, bottom } = r.getBoundingClientRect(); return { left, top, right, bottom }; };
+      const up = document.querySelector('.lc-event-calendar__up');
+      return { title: box(text), items: [...(up ? [up] : []), ...['.lc-event-calendar__nav', '[data-qa-legend]'].map((selector) => document.querySelector(selector))].map(box), wide: document.documentElement.scrollWidth };
+    });
+    const apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+    const all = [head.title, ...head.items];
+    check(all.every((a, i) => all.slice(i + 1).every((b) => apart(a, b))) && head.wide <= width, `CA-63 à ${width} px${big && `, ${big}`} (${view}), le titre, « Aujourd'hui » et la légende ne se recouvrent pas`, j(head));
+  });
+}
 
 await step('CA-62 titre qui change', { story: 'playground', motion: 'no-preference' }, async (page) => {
   const seen = await page.evaluate(async () => {

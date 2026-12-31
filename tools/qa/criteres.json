@@ -535,6 +535,7 @@
    "CA-61 ${…} : déplacé par l'application, il glisse vers sa nouvelle place",
    "CA-61 ${…} : retiré, il s'efface à sa place ; remis, il revient",
    "CA-62 à ${…} px, à l'ouverture, les numéros de la première semaine se voient",
+   "CA-63 à ${…} px${…} (${…}), le titre, « Aujourd'hui » et la légende ne se recouvrent pas",
    "CA-9 Maj + Tab depuis le ${…} : même ordre à rebours",
    "CA-9 Tab depuis le ${…} : jour, ses événements, « + n », sortie"
   ]
