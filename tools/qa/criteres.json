@@ -474,6 +474,7 @@
    "CA-60 la période change pendant le geste : ni double ni tracé vide",
    "CA-60 mouvement réduit : rien ne suit la main, l'événement se montre à sa place proposée",
    "CA-60 sur deux semaines, la partie saisie revient à sa propre semaine",
+   "CA-62 pendant que le titre change, l'ancien part sans agrandir l'en-tête",
    "CA-9 le focus d'une barre pris depuis un jour de suite se voit sur la barre"
   ],
   "dynamiques": [
@@ -533,6 +534,7 @@
    "CA-60 ${…} : sans changement de `events`, il revient en glissant",
    "CA-61 ${…} : déplacé par l'application, il glisse vers sa nouvelle place",
    "CA-61 ${…} : retiré, il s'efface à sa place ; remis, il revient",
+   "CA-62 à ${…} px, à l'ouverture, les numéros de la première semaine se voient",
    "CA-9 Maj + Tab depuis le ${…} : même ordre à rebours",
    "CA-9 Tab depuis le ${…} : jour, ses événements, « + n », sortie"
   ]

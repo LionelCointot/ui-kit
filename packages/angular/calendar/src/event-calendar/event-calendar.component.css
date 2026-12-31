@@ -51,8 +51,8 @@
   text-transform: uppercase;
 }
 
-/* L'ancien titre, le temps de partir : hors du flux, l'en-tête a déjà la place du nouveau. */
-.lc-event-calendar__title > [data-leaving] {
+/* L'ancien titre, le temps de partir : après le nouveau, et hors du flux dès son arrivée. L'en-tête a déjà sa hauteur finale quand les mois se mesurent. */
+.lc-event-calendar__title > :not(:first-child) {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;

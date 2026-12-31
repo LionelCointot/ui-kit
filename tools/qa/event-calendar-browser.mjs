@@ -33,7 +33,7 @@ const DAY = 'button.lc-event-calendar__day';
 const EVENT = 'button.lc-event-calendar__event';
 const MORE = 'button.lc-event-calendar__more';
 /** Une étape qui échoue (élément absent, délai) devient un KO et la suite continue. */
-const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, touch, ready = CELL }, run) => {
+const step = async (label, { story = 'month', title = 'calendar-event-calendar', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, touch, ready = CELL }, run) => {
   // `QA_STEP=CA-22` : les seules étapes dont le libellé contient le fragment (mise au point ; la suite entière fait foi).
   if (process.env.QA_STEP && !new RegExp(process.env.QA_STEP).test(label)) return;
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: motion, ...(timezone && { timezoneId: timezone }), ...(forced && { forcedColors: 'active' }), ...(touch && { hasTouch: true, isMobile: true }) });
@@ -42,14 +42,14 @@ const step = async (label, { story = 'month', args, width = 1280, theme = LIGHT,
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     if (now) await page.clock.setFixedTime(new Date(now));
-    await page.goto(`${server.base}/iframe.html?id=calendar-event-calendar--${story}&viewMode=story&globals=theme:${theme.base}`);
+    await page.goto(`${server.base}/iframe.html?id=${title}--${story}&viewMode=story&globals=theme:${theme.base}`);
     await page.waitForSelector(ready);
     if (theme.css) {
       await page.addStyleTag({ content: theme.css });
       await page.evaluate((name) => document.documentElement.setAttribute('data-theme', name), theme.name);
     }
     // Les arguments remplacent ceux de la story d'un bloc (par l'URL, Storybook les fondrait index par index avec les données d'exemple).
-    if (args) await page.evaluate(([id, updatedArgs]) => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: id, updatedArgs }), [`calendar-event-calendar--${story}`, args]);
+    if (args) await page.evaluate(([id, updatedArgs]) => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: id, updatedArgs }), [`${title}--${story}`, args]);
     await calm(page, 300);
     await run(page);
   } catch (e) {
@@ -1261,6 +1261,35 @@ await editable('CA-56 doigt', { events: mine }, { width: 390, touch: true }, asy
   await touch(cell, 50, [cell[0], cell[1] - 120]);
   out = await sent(page);
   check(out.every((o) => o.name !== 'createRequest' && o.name !== 'eventMove'), 'CA-57 glisser au doigt ne crée ni ne déplace', j(out));
+});
+
+// Au téléphone, avec une légende à côté d'« Aujourd'hui » : les largeurs où l'en-tête tient à peine, pas seulement 360 px.
+const PHONES = [360, 390, 412, 430];
+for (const width of PHONES) {
+  const phone = { title: 'qa-calendar-phone', story: 'legend', width, touch: true, motion: 'no-preference', now: '2026-12-31T06:00:00', ready: '.lc-event-calendar__months [data-date]' };
+  await step(`CA-62 ouverture ${width}`, phone, async (page) => {
+    const first = await page.evaluate(() => {
+      const box = (e) => { const { top, bottom } = e.getBoundingClientRect(); return { top, bottom }; };
+      const month = document.querySelector('[data-month="2026-12"]').closest('.lc-event-calendar__flow-month');
+      return { name: box(month.querySelector('.lc-event-calendar__month-name')), number: box(month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number')) };
+    });
+    check(first.number.top >= first.name.bottom - 1, `CA-62 à ${width} px, à l'ouverture, les numéros de la première semaine se voient`, j(first));
+  });
+}
+
+await step('CA-62 titre qui change', { story: 'playground', motion: 'no-preference' }, async (page) => {
+  const seen = await page.evaluate(async () => {
+    const head = document.querySelector('.lc-event-calendar__header'), heights = new Set(), titles = [];
+    const end = performance.now() + 400;
+    [...head.querySelectorAll('.lc-event-calendar__nav button')].at(-1).click();
+    while (performance.now() < end) {
+      heights.add(head.offsetHeight);
+      titles.push(head.querySelectorAll('.lc-event-calendar__title > span').length);
+      await new Promise(requestAnimationFrame);
+    }
+    return { heights: [...heights], together: Math.max(...titles) };
+  });
+  check(seen.heights.length === 1 && seen.together === 2, "CA-62 pendant que le titre change, l'ancien part sans agrandir l'en-tête", j(seen));
 });
 
 // L3 : les mois qui se suivent, au toucher émulé.

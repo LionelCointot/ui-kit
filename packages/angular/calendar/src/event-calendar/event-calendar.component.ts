@@ -950,7 +950,6 @@ export class LcEventCalendarComponent<T = unknown> {
   protected leaveTitle({ target, animationComplete }: AnimationCallbackEvent): void {
     const direction = this.titleDirection();
     if (direction === null) return animationComplete();
-    target.setAttribute('data-leaving', '');
     const animation = lcAnimate(target, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: titleOffset(-direction) }], { duration: 'exit', easing: 'standard', fill: 'forwards' });
     // Sans animation (rendu serveur, jsdom), l'ancien titre part tout de suite.
     if (animation.playState === 'finished') animationComplete();

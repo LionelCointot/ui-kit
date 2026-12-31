@@ -112,7 +112,6 @@ describe('LcEventCalendarComponent', () => {
       expect(play(fixture, 'enterTitle').sides).toEqual(['1', '0']);
       const leaving = play(fixture, 'leaveTitle');
       expect(leaving.sides).toEqual(['0', '-1']);
-      expect(leaving.target.hasAttribute('data-leaving')).toBe(true);
       expect(leaving.animationComplete).not.toHaveBeenCalled();
       await settle();
       expect(leaving.animationComplete).toHaveBeenCalledOnce();

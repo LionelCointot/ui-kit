@@ -393,6 +393,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-58 : Échap et `pointercancel` annulent sans rien émettre ; la destruction ne laisse ni écouteur ni minuteur.
 - [x] CA-60 (N, 2026-12-31) : à la souris, l'événement tiré se soulève et suit la main, un tracé en tirets montre la place proposée ; lâché, il s'y pose, ou revient en glissant si `events` ne change pas. Mouvement réduit : rien ne suit la main, l'événement se montre à la place proposée.
 - [x] CA-61 (N, 2026-12-31) : dans la période affichée, un événement déplacé par l'application (« Annuler ») glisse vers sa place, un événement retiré s'efface sur place, un événement remis y revient, les voisins glissent ; plusieurs arrivées à la fois : un fondu. Il ne reste aucune copie.
+- [x] CA-62 (N, 2026-12-31) : au téléphone (360, 390, 412 et 430 px), avec une légende dans l'en-tête, les numéros de la première semaine se voient dès l'ouverture ; l'ancien titre part sans agrandir l'en-tête.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.
