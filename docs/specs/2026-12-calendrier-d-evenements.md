@@ -395,6 +395,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-61 (N, 2026-12-31) : dans la période affichée, un événement déplacé par l'application (« Annuler ») glisse vers sa place, un événement retiré s'efface sur place, un événement remis y revient, les voisins glissent ; plusieurs arrivées à la fois : un fondu. Il ne reste aucune copie.
 - [x] CA-62 (N, 2026-12-31) : au téléphone (360, 390, 412 et 430 px), avec une légende dans l'en-tête, les numéros de la première semaine se voient dès l'ouverture ; l'ancien titre part sans agrandir l'en-tête.
 - [x] CA-63 (N, 2026-12-31) : aux mêmes largeurs, l'année, « Aujourd'hui » et la légende ne se recouvrent pas ; ce qui ne tient pas passe à la ligne.
+- [x] CA-64 (N, 2026-12-31) : le numéro d'aujourd'hui se lit (4,5 au moins) quand il tombe hors du mois affiché, dans les quatre thèmes d'essai.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.

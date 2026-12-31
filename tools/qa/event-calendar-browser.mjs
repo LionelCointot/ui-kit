@@ -1295,6 +1295,25 @@ for (const [width, view, big = ''] of heads) {
   });
 }
 
+// Aujourd'hui (3 décembre) dans la grille de novembre : son rond garde un texte lisible.
+for (const [theme, width] of [...THEMES.map((theme) => [theme, 390]), ...[360, 412, 430, 1280].map((width) => [LIGHT, width])]) {
+  await step(`CA-64 ${theme.name} ${width}`, { story: 'playground', theme, width, now: '2026-12-03T06:00:00', args: { date: '2026-11-14' } }, async (page) => {
+    const seen = await page.locator(`${at('2026-12-03')} .lc-event-calendar__number`).evaluate((number) => {
+      const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+      const light = (color) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const { color, backgroundColor } = getComputedStyle(number), [a, b] = [light(color), light(backgroundColor)].sort((x, y) => y - x);
+      return { outside: number.closest('.lc-event-calendar__cell--outside') !== null, color, backgroundColor, ratio: Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100 };
+    });
+    check(seen.outside && seen.ratio >= 4.5, `CA-64 thème ${theme.name} à ${width} px, le numéro d'aujourd'hui se lit hors du mois affiché (4,5 au moins)`, j(seen));
+  });
+}
+
 await step('CA-62 titre qui change', { story: 'playground', motion: 'no-preference' }, async (page) => {
   const seen = await page.evaluate(async () => {
     const head = document.querySelector('.lc-event-calendar__header'), heights = new Set(), titles = [];

@@ -120,7 +120,8 @@
   }
 }
 
-.lc-event-calendar__cell--outside .lc-event-calendar__number {
+/* Aujourd'hui et le jour choisi gardent la couleur de leur rond, même hors du mois. */
+.lc-event-calendar__cell--outside .lc-event-calendar__day:not(.lc-event-calendar__day--today, .lc-event-calendar__day--selected) .lc-event-calendar__number {
   color: var(--lc-event-calendar-muted-text, var(--lc-sys-color-on-surface-muted));
 }
 
