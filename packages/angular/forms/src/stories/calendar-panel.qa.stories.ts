@@ -39,7 +39,7 @@ export default meta;
 export const Jours: StoryObj = {
   play: async ({ canvasElement }) => {
     const panel = canvasElement.querySelector('lc-calendar-panel') as HTMLElement;
-    expect(panel.getBoundingClientRect().width).toBe(304);
+    expect(panel.getBoundingClientRect().width).toBe(312);
     expect(within(panel).getByRole('gridcell', { name: 'jeudi 12 novembre 2026' })).toHaveAttribute('aria-selected', 'true');
   },
 };
@@ -57,7 +57,7 @@ export const Mois: StoryObj = {
     await climb(canvasElement, 1);
     const panel = canvasElement.querySelector('lc-calendar-panel') as HTMLElement;
     expect(within(panel).getByRole('gridcell', { name: 'novembre 2026' })).toHaveAttribute('aria-selected', 'true');
-    expect(panel.getBoundingClientRect().width).toBe(304);
+    expect(panel.getBoundingClientRect().width).toBe(312);
   },
 };
 
@@ -117,7 +117,7 @@ export const PeriodeDebutSeul: StoryObj = {
     await settle();
     expect(panel.querySelector('[role=status]')!.textContent).toContain('Début : 12 novembre 2026.');
     expect(within(panel).getByRole('button', { name: 'Sans date de fin' })).toBeTruthy();
-    expect(panel.getBoundingClientRect().width).toBe(608);
+    expect(panel.getBoundingClientRect().width).toBe(616);
   },
 };
 
@@ -148,7 +148,7 @@ export const PeriodeRaccourcisEnColonne: StoryObj = {
   decorators: [moduleMetadata({ imports: [CalendarPanelRangeDemoComponent] })],
   play: async ({ canvasElement }) => {
     const panel = rangePanel(canvasElement);
-    expect(panel.querySelectorAll('.lc-calendar__preset')).toHaveLength(4);
+    expect(panel.querySelectorAll('.lc-calendar__preset')).toHaveLength(5);
   },
 };
 
@@ -156,7 +156,7 @@ export const PeriodeRaccourcisEnGrille: StoryObj = {
   ...rangeMeta({ months: 2, selection: { from: '2026-11-13', to: '2026-11-19' }, presets: kitPresets, layout: 'grid', min: null, max: null }),
   decorators: [moduleMetadata({ imports: [CalendarPanelRangeDemoComponent] })],
   play: async ({ canvasElement }) => {
-    expect(rangePanel(canvasElement).getBoundingClientRect().width).toBe(608);
+    expect(rangePanel(canvasElement).getBoundingClientRect().width).toBe(616);
   },
 };
 
@@ -186,6 +186,6 @@ export const PeriodeNiveauMois: StoryObj = {
     (rangePanel(canvasElement).querySelector('button.lc-calendar__title') as HTMLElement).click();
     await settle();
     expect(rangePanel(canvasElement).querySelectorAll('.lc-calendar__month')).toHaveLength(1);
-    expect(rangePanel(canvasElement).getBoundingClientRect().width).toBe(608);
+    expect(rangePanel(canvasElement).getBoundingClientRect().width).toBe(616);
   },
 };

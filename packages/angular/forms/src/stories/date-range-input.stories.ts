@@ -9,7 +9,8 @@ import '../../../../tokens/dist/css/theme-default.css';
 import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
-import { commonArgTypes, fixedExample, withDatePicker } from '@lc/storybook';
+import { atRest, commonArgTypes, fixedExample, withDatePicker } from '@lc/storybook';
+import { localDateToIso } from '@lionelcointot/ui-angular';
 import { LcFormFieldComponent, LcDateRangeInputComponent } from '@lionelcointot/ui-angular/forms';
 import type { LcDateInterval } from '@lionelcointot/ui-angular/forms';
 
@@ -121,6 +122,7 @@ export const PickRange: Story = {
     const panel = await openedPanel();
     await waitFor(() => expect(panel.querySelectorAll('.lc-calendar__month')).toHaveLength(2));
     expect(panel.querySelector('.lc-calendar__layout--column')).not.toBeNull();
+    await atRest();
     expect(panel.getBoundingClientRect().width).toBeGreaterThan(780);
     await userEvent.click(panel.querySelector('td[data-date$="-10"]')!);
     expect(within(panel).getByRole('status')).toHaveTextContent(/^Début : 10 /);
@@ -231,18 +233,21 @@ export const EndBeforeStart: Story = {
   },
 };
 
-/** Bounds (15 to 30 November 2026): out-of-range days and presets are disabled. */
+/** Presets follow today's date: the bounds are in the current month, so last month is always out of range. */
+const thisMonth = localDateToIso(new Date()).slice(0, 7);
+
+/** Bounds (15th to 28th of the current month): out-of-range days and presets are disabled. */
 export const WithBounds: Story = {
   parameters: fixedExample,
   decorators: [CALENDAR],
-  render: () => demo('min="2026-11-15" max="2026-11-30" [initial]="{ from: \'2026-11-17\', to: \'2026-11-19\' }"'),
+  render: () => demo(`min="${thisMonth}-15" max="${thisMonth}-28" [initial]="{ from: '${thisMonth}-17', to: '${thisMonth}-19' }"`),
   play: async ({ canvasElement }) => {
     await page.viewport(1280, 900);
     await waitFor(() => expect(window.innerWidth).toBe(1280));
     await userEvent.click(within(canvasElement).getByRole('button', { name: /^Changer la période/ }));
     const panel = await openedPanel();
     expect(within(panel).getByRole('button', { name: /^Le mois dernier/ })).toBeDisabled();
-    expect(panel.querySelector('td[data-date="2026-11-10"]')).toHaveAttribute('aria-disabled', 'true');
+    expect(panel.querySelector(`td[data-date="${thisMonth}-10"]`)).toHaveAttribute('aria-disabled', 'true');
   },
 };
 

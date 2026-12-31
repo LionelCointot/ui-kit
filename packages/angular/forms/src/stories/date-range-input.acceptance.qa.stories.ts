@@ -11,7 +11,7 @@ import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import type { LcDateInterval } from '../date-input/date-interval';
-import { withDatePicker } from '@lc/storybook';
+import { atRest, withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
 // Preuves en navigateur réel de la spec 2026-11-selecteur-de-date, partie période : CA-29 à CA-35, CA-11, CA-18 (période).
@@ -82,6 +82,7 @@ const open = async (canvas: HTMLElement) => {
   await real.click(button(canvas));
   await waitFor(() => expect(panel()).not.toBeNull());
   await waitFor(() => expect(panel()!.contains(document.activeElement)).toBe(true));
+  await atRest();
   return panel()!;
 };
 const cell = (iso: string) => panel()!.querySelector<HTMLElement>(`td[data-date="${iso}"]`)!;
@@ -284,14 +285,14 @@ export const TabulationPiegee: Story = {
     const dialog = await open(canvasElement);
     expect(stopName(document.activeElement!)).toBe('grille');
     const forward: string[] = [];
-    for (let press = 0; press < 11; press++) {
+    for (let press = 0; press < 12; press++) {
       await real.tab();
       expect(dialog.contains(document.activeElement)).toBe(true);
       forward.push(stopName(document.activeElement!));
     }
     // Ordre réel observé (voir le constat) : grille, titre du second mois, suivant, pied, raccourcis, précédent, titre du premier mois.
     expect(forward.filter((name) => name === 'grille')).toHaveLength(1);
-    expect(forward).toEqual(expect.arrayContaining(["Aujourd'hui", 'Effacer la période', '7 derniers jours', '30 derniers jours', 'Ce mois-ci', 'Le mois dernier', 'Mois précédent', 'Mois suivant']));
+    expect(forward).toEqual(expect.arrayContaining(["Aujourd'hui", 'Effacer la période', '7 derniers jours', 'La semaine dernière', '30 derniers jours', 'Ce mois-ci', 'Le mois dernier', 'Mois précédent', 'Mois suivant']));
     for (let press = 0; press < 14; press++) {
       await real.tab({ shift: true });
       expect(dialog.contains(document.activeElement)).toBe(true);
@@ -315,8 +316,8 @@ export const OrdreDeTabulationApresLePremierClic: Story = {
     const first = names.indexOf('7 derniers jours');
     const cycle = [...names.slice(first), ...names.slice(0, first)];
     // Brief : raccourcis, « Changer le début », précédent, titre, suivant, grille, pied (« Aujourd'hui », « Sans date de fin », « Effacer la période »).
-    expect(cycle.slice(0, 5), JSON.stringify(cycle)).toEqual(['7 derniers jours', '30 derniers jours', 'Ce mois-ci', 'Le mois dernier', 'Changer le début']);
-    expect(cycle.slice(5, 6), JSON.stringify(cycle)).toEqual(['Mois précédent']);
+    expect(cycle.slice(0, 6), JSON.stringify(cycle)).toEqual(['7 derniers jours', 'La semaine dernière', '30 derniers jours', 'Ce mois-ci', 'Le mois dernier', 'Changer le début']);
+    expect(cycle.slice(6, 7), JSON.stringify(cycle)).toEqual(['Mois précédent']);
     expect(cycle.slice(-3), JSON.stringify(cycle)).toEqual(["Aujourd'hui", 'Sans date de fin', 'Effacer la période']);
   },
 };
@@ -344,7 +345,7 @@ const widthStory = (width: number, months: 1 | 2, shortcuts: 'column' | 'grid'):
       const dialog = await layout(canvasElement, width);
       expect(grids(), `mois à ${width} px`).toHaveLength(months);
       const list = presets();
-      expect(list).toHaveLength(4);
+      expect(list).toHaveLength(5);
       const first = rect(grids()[0]);
       if (shortcuts === 'column') {
         expect(new Set(list.map((p) => Math.round(rect(p).left))).size, 'une seule colonne').toBe(1);
@@ -356,7 +357,7 @@ const widthStory = (width: number, months: 1 | 2, shortcuts: 'column' | 'grid'):
         expect(Math.round(rect(list[0]).top), 'deux boutons par ligne').toBe(Math.round(rect(list[1]).top));
         expect(rect(list[2]).top).toBeGreaterThan(rect(list[0]).top);
         expect(Math.round(rect(list[2]).left)).toBe(Math.round(rect(list[0]).left));
-        expect(rect(list[3]).bottom, 'raccourcis au-dessus des mois').toBeLessThanOrEqual(first.top);
+        expect(rect(list[4]).bottom, 'raccourcis au-dessus des mois').toBeLessThanOrEqual(first.top);
       }
       noHorizontalScroll(dialog, width);
     } finally {

@@ -30,6 +30,13 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** True when the system asks to reduce motion. */
 export const prefersReducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia(REDUCED_MOTION).matches;
 
+/** Waits until the finite animations on screen are over: a panel is measured where it rests, not while it opens. */
+export const atRest = async (): Promise<void> => {
+  await new Promise((frame) => requestAnimationFrame(frame));
+  const finite = document.getAnimations().filter((animation) => Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)));
+  await Promise.allSettled(finite.map((animation) => animation.finished));
+};
+
 /** Value of a time token (`--lc-sys-duration-move`…) in milliseconds, resolved on `element`. */
 export const tokenMs = (element: Element, name: string): number => {
   const value = getComputedStyle(element).getPropertyValue(name).trim();

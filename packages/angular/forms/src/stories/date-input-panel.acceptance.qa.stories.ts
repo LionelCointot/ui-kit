@@ -9,7 +9,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcDateInputComponent } from '../date-input/date-input.component';
-import { withDatePicker } from '@lc/storybook';
+import { atRest, withDatePicker } from '@lc/storybook';
 
 // Preuves en navigateur réel de la spec 2026-11-selecteur-de-date : CA-18, CA-20, CA-25, CA-26, position, fenêtre étroite et basse.
 
@@ -51,6 +51,7 @@ const open = async (canvasElement: HTMLElement) => {
   await real.click(button(canvasElement));
   await waitFor(() => expect(panel()).not.toBeNull());
   await waitFor(() => expect(panel()!.contains(document.activeElement)).toBe(true));
+  await atRest();
   return panel()!;
 };
 const stop = (element: Element) =>

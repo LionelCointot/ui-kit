@@ -8,7 +8,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import { LcDateInputComponent } from '../date-input/date-input.component';
-import { withDatePicker } from '@lc/storybook';
+import { atRest, withDatePicker } from '@lc/storybook';
 
 // Second passage : double et triple clic, zones mortes, bornes 1000 à 9999, fenêtre basse, retouches du designer (navigateur réel).
 
@@ -47,6 +47,7 @@ const open = async (c: HTMLElement) => {
   await real.click(button(c));
   await waitFor(() => expect(panel()).not.toBeNull());
   await waitFor(() => expect(panel()!.contains(document.activeElement)).toBe(true));
+  await atRest();
   return panel()!;
 };
 const title = (d: HTMLElement) => document.getElementById(d.querySelector('[role="grid"]')!.getAttribute('aria-labelledby')!)!.textContent!.trim();

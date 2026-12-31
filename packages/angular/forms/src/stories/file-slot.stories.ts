@@ -56,7 +56,7 @@ const SEVERAL: readonly DemoSlot[] = [
     </lc-sheet>
   `,
 })
-export class FileSlotDemoComponent {
+class FileSlotDemoComponent {
   readonly several = input(false);
   protected readonly state = signal<readonly DemoSlot[] | null>(null);
   protected readonly slots = computed(() => this.state() ?? (this.several() ? SEVERAL : SINGLE));

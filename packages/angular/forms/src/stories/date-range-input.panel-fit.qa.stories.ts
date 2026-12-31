@@ -8,7 +8,7 @@ import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
 import type { LcDateInterval } from '../date-input/date-interval';
-import { withDatePicker } from '@lc/storybook';
+import { atRest, withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
 // Ajustement du panneau de période : titre du mois sur une ligne (police large), panneau poussé dans la fenêtre plutôt que réduit.
@@ -39,8 +39,7 @@ const open = async (canvas: HTMLElement) => {
   await real.click(within(canvas).getByRole('button', { name: /^(Changer la période|Choisir une période)/ }));
   await waitFor(() => expect(panel()).not.toBeNull());
   await waitFor(() => expect(panel()!.contains(document.activeElement)).toBe(true));
-  // Laisse la surcouche se positionner.
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await atRest();
   return panel()!;
 };
 const layout = (d: HTMLElement) => d.querySelector<HTMLElement>('.lc-calendar__layout')!;
@@ -73,17 +72,19 @@ export const TitreDuMoisSurUneLigne: Story = {
   },
 };
 
-/** Défaut B, préférence 1 (390 x 700 : ni 300 px au-dessus ni 360 en dessous ne suffisent, 684 oui) : le panneau tient dans la fenêtre : il s'affiche entier (poussé, quitte à recouvrir le champ), sans défilement. */
+/** Défaut B, préférence 1 (390 x 800 : ni 300 px au-dessus ni 460 en dessous ne suffisent, 784 oui) : le panneau tient dans la fenêtre : il s'affiche entier (poussé, quitte à recouvrir le champ), sans défilement. */
 export const PanneauPousseSiIlTient: Story = {
   play: async ({ canvasElement }) => {
-    await page.viewport(390, 700);
+    await page.viewport(390, 800);
     try {
-      await waitFor(() => expect(window.innerHeight).toBe(700));
+      await waitFor(() => expect(window.innerHeight).toBe(800));
       const d = await open(canvasElement);
       const box = d.getBoundingClientRect();
       const body = layout(d);
+      const field = canvasElement.querySelector('lc-date-range-input')!.getBoundingClientRect();
+      expect(box.height, 'ne tient ni au-dessus ni en dessous').toBeGreaterThan(Math.max(field.top, 800 - field.bottom));
       expect(box.top).toBeGreaterThanOrEqual(0);
-      expect(box.bottom).toBeLessThanOrEqual(700);
+      expect(box.bottom).toBeLessThanOrEqual(800);
       expect(body.scrollHeight, 'aucun défilement').toBeLessThanOrEqual(body.clientHeight);
       const title = d.querySelector('button.lc-calendar__title')!.getBoundingClientRect();
       expect(title.top).toBeGreaterThanOrEqual(box.top);

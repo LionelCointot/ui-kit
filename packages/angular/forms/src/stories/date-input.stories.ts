@@ -8,7 +8,7 @@ import '../../../../tokens/dist/css/theme-default.css';
 import '../../../../tokens/dist/css/theme-dark.css';
 import '../../../../tokens/dist/css/base.css';
 import '../../../styles/ui-angular.css';
-import { StoryMotionNoticeComponent, commonArgTypes, fixedExample, replayable, withDatePicker } from '@lc/storybook';
+import { StoryMotionNoticeComponent, atRest, commonArgTypes, fixedExample, replayable, withDatePicker } from '@lc/storybook';
 import { LcButtonComponent, LcRevealDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
 import { LcFormFieldComponent, LcDateInputComponent } from '@lionelcointot/ui-angular/forms';
 import { LcCalendarPanelComponent } from '../date-input/calendar-panel.component';
@@ -143,7 +143,8 @@ export const CalendarEmpty: Story = {
     await userEvent.click(button);
     const panel = await openedPanel();
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(panel.getBoundingClientRect().width).toBe(304); // largeur propre au panneau, pas celle du champ
+    await atRest();
+    expect(panel.getBoundingClientRect().width).toBe(312); // largeur propre au panneau (7 × 40 et deux marges de 16), pas celle du champ
     await userEvent.click(panel.querySelector('td[data-date$="-15"]')!);
     await closed();
     const input = canvas.getByRole('textbox') as HTMLInputElement;
@@ -259,7 +260,8 @@ export const CalendarShortWindow: Story = {
       await waitFor(() => expect(window.innerHeight).toBe(400));
       await userEvent.click(within(canvasElement).getByRole('button', { name: /^Changer la date/ }));
       const panel = await openedPanel();
-      await waitFor(() => expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(400));
+      await atRest();
+      expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(400);
       expect(panel.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
       const today = within(panel).getByRole('button', { name: "Aujourd'hui" });
       expect(today.getBoundingClientRect().bottom).toBeLessThanOrEqual(400);

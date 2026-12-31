@@ -11,7 +11,7 @@ import '../../../styles/ui-angular.css';
 import { LcFormFieldComponent } from '../form-field/form-field.component';
 import { LcDateInputComponent } from '../date-input/date-input.component';
 import type { LcDateInterval } from '../date-input/date-interval';
-import { withDatePicker } from '@lc/storybook';
+import { atRest, withDatePicker } from '@lc/storybook';
 import { LcDateRangeInputComponent } from '../date-input/date-range-input.component';
 
 // Second passage de vérification de la période (spec 2026-11-selecteur-de-date) : largeurs, collage et remplissage,
@@ -405,19 +405,19 @@ export const TabulationEtAlignementDeuxMois: Story = {
     }
     const stopName = (element: Element) => (element.tagName === 'TD' ? 'grille' : (element.querySelector('.lc-calendar__preset-label')?.textContent?.trim() ?? element.getAttribute('aria-label') ?? element.textContent!.replace(/\s+/g, ' ').trim()));
     const order: string[] = [stopName(document.activeElement!)];
-    for (let press = 0; press < 13; press++) {
+    for (let press = 0; press < 14; press++) {
       await real.tab();
       expect(dialog.contains(document.activeElement)).toBe(true);
       order.push(stopName(document.activeElement!));
     }
     log('tabulation (focus dans le premier mois)', order);
-    const cycle = order.slice(1, 12); // de « Aujourd'hui » à la grille suivante
+    const cycle = order.slice(1, 13); // de « Aujourd'hui » à la grille suivante
     expect(cycle.indexOf('Mois précédent')).toBeLessThan(cycle.indexOf('novembre 2026 : choisir un mois'));
     expect(cycle.indexOf('novembre 2026 : choisir un mois')).toBeLessThan(cycle.indexOf('décembre 2026 : choisir un mois'));
     expect(cycle.indexOf('décembre 2026 : choisir un mois')).toBeLessThan(cycle.indexOf('Mois suivant'));
     expect(cycle.indexOf('Mois suivant')).toBeLessThan(cycle.indexOf('grille'));
     expect(cycle.indexOf('grille'), 'la grille vient après « suivant »').toBe(cycle.length - 1);
-    expect(order[12]).toBe("Aujourd'hui");
+    expect(order[13]).toBe("Aujourd'hui");
     // Focus dans le second mois : même ordre.
     await real.keyboard('{Escape}');
     await waitFor(() => expect(panel()).toBeNull());
@@ -443,9 +443,10 @@ export const HauteurDuPanneauDeLaDateSimple: Story = {
     await waitFor(() => expect(textboxes(canvasElement)).toHaveLength(3));
     await real.click(within(canvasElement).getByRole('button', { name: /^Changer la date/ }));
     await waitFor(() => expect(panel()).not.toBeNull());
+    await atRest();
     const box = rect(panel()!);
     log('date simple : panneau', { largeur: Math.round(box.width), hauteur: Math.round(box.height) });
-    expect(Math.round(box.width)).toBe(304);
+    expect(Math.round(box.width)).toBe(312);
   },
 };
 
@@ -511,7 +512,7 @@ export const RaccourcisNatifsA390px: Story = {
       await waitFor(() => expect(window.innerWidth).toBe(390));
       await waitFor(() => expect(canvasElement.querySelectorAll('input[type="date"]')).toHaveLength(2));
       const buttons = [...canvasElement.querySelectorAll<HTMLElement>('[role="group"][aria-label="Raccourcis"] button')];
-      expect(buttons).toHaveLength(4);
+      expect(buttons).toHaveLength(5);
       const boxes = buttons.map((b) => rect(b));
       log('natif 390', boxes.map((b) => ({ l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) })));
       expect(new Set(boxes.map((b) => Math.round(b.width))).size, 'même largeur').toBe(1);
