@@ -83,8 +83,9 @@ async function setup<T extends object>(type: new () => T, before?: (host: T) => 
     [...panel()!.querySelectorAll('button')].find((item) => item.textContent!.trim() === text)!.click();
     await settle();
   };
-  const error = () => el.querySelector('.lc-form-field__error')?.textContent?.trim() ?? null;
-  return { host: fixture.componentInstance, el, input, settle, key, keys, paste, blur, button, open, select, pickTime, pickDay, press, error };
+  const errors = () => [...el.querySelectorAll('.lc-form-field__error')].map((item) => item.textContent!.trim());
+  const error = () => errors()[0] ?? null;
+  return { host: fixture.componentInstance, el, input, settle, key, keys, paste, blur, button, open, select, pickTime, pickDay, press, error, errors };
 }
 
 describe('lc-date-time-input, mode calendrier', () => {
@@ -174,7 +175,7 @@ describe('lc-date-time-input, mode calendrier', () => {
   });
 
   it('dans un formulaire à signaux : la valeur entre et sort, l\'erreur rend le champ invalide', async () => {
-    const { host, input, key, error, blur, settle } = await setup(FormHostComponent);
+    const { host, input, key, error, errors, blur, settle } = await setup(FormHostComponent);
     expect(input.value).toBe('12/11/2026 14:30');
     input.focus();
     for (let index = 0; index < 4; index++) await key('ArrowRight');
@@ -182,7 +183,8 @@ describe('lc-date-time-input, mode calendrier', () => {
     await blur();
     expect(host.model().start).toBeNull();
     expect(host.f.start().invalid()).toBe(true);
-    expect(error()).toBe("Indiquez l'heure et les minutes.");
+    // Champ obligatoire : « Obligatoire. » ne s'ajoute pas, la date est déjà là.
+    expect(errors()).toEqual(["Indiquez l'heure et les minutes."]);
     host.model.set({ start: '2026-12-01T08:15' });
     await settle();
     expect(input.value).toBe('01/12/2026 08:15');
