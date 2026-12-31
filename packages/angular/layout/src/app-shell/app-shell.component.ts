@@ -141,7 +141,7 @@ export class LcAppShellComponent {
   readonly navSticky = input(false, { transform: booleanAttribute });
   /**
    * Entrée des pages (titre lettre par lettre, cascade des cartes, jauges). `always` : à chaque page. `once` : complète pour la première page de l'onglet seulement,
-   * puis un fondu de 200 ms, rechargements compris ; entre deux rubriques, la page change en fondu au lieu de glisser. Empilement, carte qui devient sa page et animations propres des graphiques ne changent pas.
+   * puis un fondu de 200 ms, rechargements compris (ce qui arrive plus tard dans une page, donnée lue ou ligne ajoutée, le fait aussi en fondu) ; entre deux rubriques, la page change en fondu au lieu de glisser. Empilement, carte qui devient sa page et animations propres des graphiques ne changent pas.
    */
   readonly pageEntry = input<'always' | 'once'>('always');
 

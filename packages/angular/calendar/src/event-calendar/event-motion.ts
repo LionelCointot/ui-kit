@@ -16,6 +16,8 @@ interface Double {
   readonly shade: HTMLElement;
   readonly copy: HTMLElement;
   readonly rect: DOMRect;
+  /** Place du calendrier à ce moment : la page a pu défiler depuis. */
+  readonly frame: DOMRect;
   /** Ce qui joue pour le poser. */
   landing: Animation[];
 }
@@ -57,7 +59,7 @@ export class EventMotion {
     inner.append(shade, copy);
     box.append(inner);
     this.host.append(box);
-    this.doubles.set(id, { box, inner, shade, copy, rect, landing: [] });
+    this.doubles.set(id, { box, inner, shade, copy, rect, frame, landing: [] });
   }
 
   /** L'événement est pris en main, sous le pointeur en `x`, `y`. */
@@ -73,7 +75,13 @@ export class EventMotion {
 
   follow(id: string, dx: number, dy: number): void {
     const double = this.doubles.get(id);
-    if (double) double.box.style.transform = `translate(${dx}px, ${dy}px)`;
+    if (double) double.box.style.transform = this.shift(double, dx, dy);
+  }
+
+  /** Décalage du double, compté dans la fenêtre depuis sa prise ; ce que la page a défilé depuis est rattrapé. */
+  private shift({ frame }: Double, dx: number, dy: number): string {
+    const { left, top } = this.host.getBoundingClientRect();
+    return `translate(${dx + frame.left - left}px, ${dy + frame.top - top}px)`;
   }
 
   /** Les heures écrites suivent la place proposée. */
@@ -82,22 +90,32 @@ export class EventMotion {
     if (double && element) double.copy.replaceChildren(...decor(element).childNodes);
   }
 
-  /** Le double rejoint `element`, puis lui laisse la place ; il s'efface si l'événement n'est plus à l'écran. */
-  land(id: string, element: HTMLElement | undefined, duration: 'normal' | 'enter'): void {
+  /**
+   * Le double rejoint l'événement, puis lui laisse la place ; il s'efface si l'événement n'est plus à l'écran. `elements` : ses boutons, un par semaine :
+   * il va au plus proche de la main (`normal`, déposé) ou de son départ (`enter`, refusé ou déplacé par l'application).
+   */
+  land(id: string, elements: readonly HTMLElement[] = [], duration: 'normal' | 'enter'): void {
     const double = this.doubles.get(id);
     if (!double) return;
     const { box, inner, shade, rect } = double;
+    const near = duration === 'normal' ? box.getBoundingClientRect() : rect;
+    const away = (element: HTMLElement) => {
+      const { left, top } = element.getBoundingClientRect();
+      return Math.hypot(left - near.left, top - near.top);
+    };
+    const [element] = [...elements].sort((a, b) => away(a) - away(b));
     this.write(id, element);
-    const here = getComputedStyle(box).transform;
+    // Lus avant d'arrêter ce qui joue : un double déjà en route repart d'où il est.
+    const [here, scale, shadow] = [getComputedStyle(box).transform, getComputedStyle(inner).transform, getComputedStyle(shade).opacity];
     double.landing.forEach((animation) => animation.cancel());
     box.style.transform = here;
     const to = element?.getBoundingClientRect();
     if (element && to?.width) {
       const landing = { duration, easing: 'stack', fill: 'forwards' } as const;
       double.landing = [
-        lcAnimate(box, [{ transform: here }, { transform: `translate(${to.left - rect.left}px, ${to.top - rect.top}px)` }], landing),
-        lcAnimate(inner, [{ transform: getComputedStyle(inner).transform }, { transform: 'none' }], landing),
-        lcAnimate(shade, [{ opacity: getComputedStyle(shade).opacity }, { opacity: 0 }], landing),
+        lcAnimate(box, [{ transform: here }, { transform: this.shift(double, to.left - rect.left, to.top - rect.top) }], landing),
+        lcAnimate(inner, [{ transform: scale }, { transform: 'none' }], landing),
+        lcAnimate(shade, [{ opacity: shadow }, { opacity: 0 }], landing),
         // La vraie place reste vide jusqu'à l'arrivée du double.
         lcAnimate(element, [{ opacity: 0 }, { opacity: 0 }], { duration, easing: 'stack' }),
       ];

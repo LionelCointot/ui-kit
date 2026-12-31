@@ -1206,6 +1206,35 @@ for (const [name, args, selector] of [['mois', {}, at], ['semaine', { view: 'wee
     check(gone.includes('copie 1>0') && again.includes('vrai 0>1') && (await leftovers(page)) === 0, `CA-61 ${name} : retiré, il s'efface à sa place ; remis, il revient`, j({ gone, again }));
   });
 }
+await editable('CA-60 défilement', { events: mine }, { motion: 'no-preference' }, async (page) => {
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement('div'), { style: 'block-size: 200vh' })));
+  const event = (date) => `${at(date)} [data-event-id="m"]`;
+  const home = await box(page, event('2026-12-15')), from = [home.l + home.w / 2, home.t + 8];
+  await drag(page, from, [from[0] + 100, from[1] + 60], { release: false });
+  await page.evaluate(() => scrollBy({ top: 50, behavior: 'instant' }));
+  await page.mouse.move(from[0] + 102, from[1] + 60);
+  await page.waitForTimeout(200);
+  const held = await box(page, DOUBLE);
+  const path = await flight(page, () => page.mouse.up());
+  const back = await box(page, event('2026-12-15'));
+  check(Math.abs(held.l - home.l - 102) <= 1 && Math.abs(held.t - home.t - 60) <= 1 && Math.abs(path.at(-1)[1] - back.t) <= 4 && back.t < home.t - 40, 'CA-60 la page défile pendant le geste : le double reste sous la main et se pose au bon endroit', j({ home, held, back, last: path.at(-1) }));
+  // La période change pendant qu'on tire : plus de tracé vide.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await drag(page, from, [from[0] + 100, from[1] + 60], { release: false });
+  await show(page, { date: '2026-11-10' });
+  const left = await page.locator(`.lc-event-calendar__event--held, ${DOUBLE}`).count();
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  check(left === 0, 'CA-60 la période change pendant le geste : ni double ni tracé vide', String(left));
+});
+await editable('CA-60 semaines', { events: [{ id: 'm', title: 'Travaux', start: '2026-12-10', end: '2026-12-16' }] }, { motion: 'no-preference' }, async (page) => {
+  const second = await box(page, `${at('2026-12-14')} [data-event-id="m"]`);
+  await drag(page, [second.l + 30, second.t + 8], [second.l + 90, second.t + 60], { release: false });
+  const path = await flight(page, () => page.keyboard.press('Escape'));
+  await page.mouse.up();
+  const last = path.at(-1);
+  check(path.length > 3 && Math.abs(last[0] - second.l) <= 4 && Math.abs(last[1] - second.t) <= 4, 'CA-60 sur deux semaines, la partie saisie revient à sa propre semaine', j({ second, last }));
+});
 await editable('CA-60 mouvement réduit', { view: 'week', events: mine }, { motion: 'reduce' }, async (page) => {
   await drag(page, await hourAt(page, '2026-12-15', 9.5), await hourAt(page, '2026-12-18', 11), { release: false });
   check((await page.locator(DOUBLE).count()) === 0 && (await page.locator(`${col('2026-12-18')} [data-event-id="m"]:not(.lc-event-calendar__event--held)`).count()) === 1, 'CA-60 mouvement réduit : rien ne suit la main, l\'événement se montre à sa place proposée', 'double présent');

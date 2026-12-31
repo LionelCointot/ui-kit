@@ -249,7 +249,7 @@ export class LcEventCalendarComponent<T = unknown> {
   readonly eventSelect = output<LcCalendarEventSelect<T>>();
   /** Plage proposée par un geste ; rien n'est créé par le calendrier. */
   readonly createRequest = output<LcCalendarCreateRequest>();
-  /** Événement déplacé au geste : il revient à sa place si l'application ne change pas `events`. */
+  /** Événement déplacé au geste : il revient à sa place si l'application ne change pas `events` tout de suite. Changer `events` ici même, avant la réponse du serveur, sinon il revient puis repart. */
   readonly eventMove = output<LcCalendarEventMove<T>>();
   /** Jours à charger : à l'affichage, puis à chaque changement. */
   readonly rangeChange = output<LcCalendarRange>();
@@ -447,8 +447,7 @@ export class LcEventCalendarComponent<T = unknown> {
     });
 
     destroyRef.onDestroy(() => {
-      this.carried.set(null);
-      this.eventMotion.drop();
+      this.dropDoubles();
       this.editing.stop();
       this.zoom?.stop();
     });
@@ -466,7 +465,7 @@ export class LcEventCalendarComponent<T = unknown> {
         if (before && before.view !== view) return this.openView(before.period);
         // Le jour ou la période change pendant un zoom : la vue est à sa place avant de glisser.
         this.zoom?.stop();
-        if (before && before.period !== period) this.eventMotion.drop();
+        if (before && before.period !== period) this.dropDoubles();
         // Passage à l'étroit ou au large : l'ancienne disposition ne compte plus, même le temps qu'Angular la retire.
         if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) {
           const root = this.viewRoot(before.period);
@@ -662,6 +661,12 @@ export class LcEventCalendarComponent<T = unknown> {
     this.eventMotion.lift(id, element, x, y);
   }
 
+  /** La vue ou la période change : plus de double. Un geste en cours continue sans lui, l'événement se montre à la place proposée. */
+  private dropDoubles(): void {
+    this.carried.set(null);
+    this.eventMotion.drop();
+  }
+
   /** Lâché : l'application a reçu le déplacement, ou va le recevoir ; après le rendu, l'événement est à sa nouvelle place, ou toujours à l'ancienne. */
   private releaseEvent(id: string): void {
     if (this.carried() !== id) return;
@@ -672,7 +677,7 @@ export class LcEventCalendarComponent<T = unknown> {
     afterNextRender(
       () => {
         this.released = null;
-        this.eventMotion.land(id, this.shownEvents().get(id)?.[0], startOf() === before ? 'enter' : 'normal');
+        this.eventMotion.land(id, this.shownEvents().get(id), startOf() === before ? 'enter' : 'normal');
       },
       { injector: this.injector },
     );
@@ -690,7 +695,7 @@ export class LcEventCalendarComponent<T = unknown> {
     const moved: string[] = [];
     for (const [id, { start, end }] of now) {
       const old = was.get(id);
-      if (!old || id === this.released || (old.start === start && old.end === end)) continue;
+      if (!old || id === this.released || id === this.carried() || (old.start === start && old.end === end)) continue;
       const [element] = shown.get(id) ?? [];
       if (!element || !eventsTravel(this.host)) arriving.push(id);
       else {
@@ -706,7 +711,7 @@ export class LcEventCalendarComponent<T = unknown> {
         // Les voisins qui montent, descendent ou se resserrent glissent aussi.
         lcFlipPlay(places, lcFlipRead([...placed].filter(([id]) => !moved.includes(id)).flatMap(([, elements]) => elements)));
         for (const play of removed) play();
-        for (const id of moved) this.eventMotion.land(id, placed.get(id)?.[0], 'enter');
+        for (const id of moved) this.eventMotion.land(id, placed.get(id), 'enter');
         for (const id of arriving) placed.get(id)?.forEach((element) => playAdded(element, alone));
       },
       { injector: this.injector },
@@ -724,8 +729,8 @@ export class LcEventCalendarComponent<T = unknown> {
     const root = this.viewRoot(period);
     const from = root && typeof root.animate === 'function' ? readDeparture(root, period) : null;
     this.zoom?.stop();
-    this.eventMotion.drop();
-    const title =this.titleBox()?.nativeElement;
+    this.dropDoubles();
+    const title = this.titleBox()?.nativeElement;
     // Le bord du début de ligne : l'autre dépend de la longueur du titre.
     const startOf = (element: HTMLElement) => element.getBoundingClientRect()[getComputedStyle(element).direction === 'rtl' ? 'right' : 'left'];
     const start = title && startOf(title);
