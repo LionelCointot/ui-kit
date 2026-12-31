@@ -169,7 +169,7 @@ await step('CA-9 ordre de Tab', {}, async (page) => {
 });
 
 for (const theme of THEMES) {
-  for (const [story, width] of [['month', 1280], ['month', 360], ['states', 1280]]) {
+  for (const [story, width] of [['month', 1280], ['month', 360], ['month', 390], ['states', 1280]]) {
     await step(`CA-10 axe ${theme.name} ${story} ${width} px`, { story, width, theme }, async (page) => {
       await page.addScriptTag({ content: axeSource });
       const found = await axeRun(page, {});
@@ -263,7 +263,7 @@ const picture = async (label, width, event, extra = {}) => {
   });
   return image;
 };
-for (const [width, shape] of [[1280, 'la barre'], [360, 'le point']]) {
+for (const [width, shape] of [[1280, 'la barre'], [360, 'le point'], [390, 'le point']]) {
   const plain = await picture(`CA-19 défaut ${width}`, width, {});
   const explicit = await picture(`CA-19 explicite ${width}`, width, { themeColor: 'primary', appearance: 'soft', marker: 'circle' });
   check(plain !== null && plain === explicit, `CA-19 sur ${shape}, les défauts sont primary, soft, circle`, 'les cases diffèrent');
@@ -328,7 +328,7 @@ await step('CA-19 points en étroit', { story: 'playground', width: 360 }, async
 });
 
 const crowded = { date: '2026-12-14', events: [...[1, 2, 3].map((i) => ({ id: `qa-span-${i}`, title: `Réunion ${i}`, start: '2026-12-16', end: '2026-12-18' })), ...[1, 2, 3, 4].map((i) => ({ id: `qa-one-${i}`, title: `Atelier ${i}`, start: '2026-12-16' }))] };
-for (const [label, width, css] of [['320 px', 320, ''], ['360 px', 360, ''], ['600 px', 600, ''], ['texte à 200 %', 800, 'html { font-size: 200% !important; }']]) {
+for (const [label, width, css] of [['320 px', 320, ''], ['360 px', 360, ''], ['390 px', 390, ''], ['600 px', 600, ''], ['texte à 200 %', 800, 'html { font-size: 200% !important; }']]) {
   await step(`CA-12 repères contenus ${label}`, { story: 'playground', width }, async (page) => {
     if (css) await page.addStyleTag({ content: css });
     await show(page, crowded);
@@ -470,7 +470,7 @@ const clash = [
   timed('A', '2026-12-16', '09:00', '10:00'), timed('B', '2026-12-16', '09:30', '10:30'), timed('C', '2026-12-16', '10:00', '11:00'),
   ...Array.from({ length: 20 }, (_, i) => timed(`v${i}`, '2026-12-17', '09:00', '10:00')),
 ];
-for (const width of [1280, 360]) {
+for (const width of [1280, 360, 390]) {
   await hours(`CA-22 chevauchements ${width}`, { events: clash }, { width }, async (page) => {
     const columns = await page.locator('.lc-event-calendar__column').evaluateAll((list) => list.map((c) => {
       const b = c.getBoundingClientRect();
@@ -580,7 +580,7 @@ await hours('CA-25 bande vide', { events: [timed('r', '2026-12-14', '08:00', '09
 });
 
 const tabbed = [allDay('j1', '2026-12-20'), allDay('j2', '2026-12-20'), timed('nuit', '2026-12-20', '01:00', '02:00'), timed('midi', '2026-12-20', '12:00', '13:00'), timed('soir', '2026-12-20', '23:00', '23:45'), allDay('autre', '2026-12-16')];
-for (const width of [1280, 360]) {
+for (const width of [1280, 360, 390]) {
   await hours(`CA-26 Tab ${width}`, { date: '2026-12-20', events: tabbed, maxPerDay: 1 }, { width }, async (page) => {
     const focus = () => page.evaluate(([HOURS, HEAD]) => {
       const a = document.activeElement;
@@ -620,7 +620,7 @@ await hours('CA-26 défilement clavier', { events: weeks }, {}, async (page) => 
 });
 
 for (const theme of THEMES) {
-  for (const [story, width] of [['week', 1280], ['week', 360], ['day', 1280], ['day', 360]]) {
+  for (const [story, width] of [['week', 1280], ['week', 360], ['week', 390], ['day', 1280], ['day', 360], ['day', 390]]) {
     await step(`CA-28 axe ${theme.name} ${story} ${width} px`, { story, width, theme, ready: HOURS, now: '2026-12-14T12:30:00' }, async (page) => {
       await page.addScriptTag({ content: axeSource });
       const found = await axeRun(page, {});
@@ -634,7 +634,7 @@ const dense = [...[1, 2, 3, 4].map((i) => allDay(`j${i}`, '2026-12-16')), timed(
 const widths = () => [...document.querySelectorAll('.lc-event-calendar__column')].map((e) => e.getBoundingClientRect().width);
 let at320 = [];
 await hours('CA-28 320 px', { events: dense }, { width: 320 }, async (page) => { at320 = await page.evaluate(widths); });
-for (const [label, width, css] of [['360 px', 360, ''], ['page à 200 %', 400, ''], ['texte à 200 %', 800, 'html { font-size: 200% !important; }']]) {
+for (const [label, width, css] of [['360 px', 360, ''], ['390 px', 390, ''], ['page à 200 %', 400, ''], ['texte à 200 %', 800, 'html { font-size: 200% !important; }']]) {
   await hours(`CA-28 ${label}`, { events: dense }, { width }, async (page) => {
     if (css) { await page.addStyleTag({ content: css }); await calm(page, 300); }
     const state = await page.evaluate((HOURS) => {
@@ -746,7 +746,7 @@ for (const timezone of ['America/Los_Angeles', 'America/Santiago']) {
 }
 
 const weekdays = [14, 15, 16, 17, 18].map((d) => timed(`w${d}`, `2026-12-${d}`, '09:00', '10:00'));
-for (const width of [1280, 360]) {
+for (const width of [1280, 360, 390]) {
   await hours(`CA-33 week-end ${width}`, { events: [...weekdays, allDay('we', '2026-12-19')] }, { width }, async (page) => {
     const [mon, , , , , sat, sun] = await page.evaluate(widths);
     if (width === 1280) check(sat < mon * 0.9 && sun < mon * 0.9, 'CA-33 samedi et dimanche sans événement à heure sont plus étroits (la bande ne compte pas)', j({ mon, sat, sun }));
@@ -765,7 +765,7 @@ const clicked = [...[1, 2, 3, 4, 5].map((i) => allDay(`c${i}`, '2026-12-14')), t
 const BAR = '.lc-event-calendar__band[data-date="2026-12-14"] button.lc-event-calendar__event';
 const PLUS = '.lc-event-calendar__band[data-date="2026-12-14"] button.lc-event-calendar__more';
 for (const view of ['week', 'day']) {
-  for (const width of [360, 1280]) {
+  for (const width of [360, 390, 1280]) {
     for (const hour of [8, 12]) {
       const where_ = `${view === 'week' ? 'semaine' : 'jour'}, ${width} px, depuis ${hour} h`;
       const start = async (page, early = 'h8') => {
@@ -805,14 +805,14 @@ for (const view of ['week', 'day']) {
 }
 
 const monday = Array.from({ length: 20 }, (_, i) => timed(`m${i}`, '2026-12-14', '09:00', '10:00'));
-for (const width of [1280, 360]) {
+for (const width of [1280, 360, 390]) {
   await hours(`CA-22 largeur des jours ${width}`, {}, { width }, async (page) => {
     const before = await page.evaluate(widths);
     await show(page, { events: monday });
     const after = await page.evaluate(widths);
     const [mon, ...others] = after;
     // Sans place en trop (360 px), les autres jours gardent exactement leur largeur ; sinon le lundi prend sur le reste, sans les élargir.
-    const kept = others.every((w, i) => (width === 360 ? Math.abs(w - before[i + 1]) < 1.5 : w <= before[i + 1] + 1));
+    const kept = others.every((w, i) => (width < 640 ? Math.abs(w - before[i + 1]) < 1.5 : w <= before[i + 1] + 1));
     check(mon >= 20 * 23.5 && others.slice(0, 4).every((w) => mon > w * 2) && kept, `CA-22 à ${width} px : vingt événements le lundi élargissent le lundi seul`, j({ before, after }));
   });
 }
@@ -1004,7 +1004,7 @@ for (const motion of ['reduce', 'no-preference']) {
   });
 }
 
-for (const width of [1280, 360]) {
+for (const width of [1280, 360, 390]) {
   await zoomed(`CA-54 vues ${width}`, {}, { motion: 'no-preference', width }, async (page) => {
     const views = width > 640 ? ['week', 'day', 'week', 'month', 'day', 'month'] : ['day', 'month'];
     for (const view of views) {
