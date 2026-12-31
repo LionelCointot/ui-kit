@@ -30,13 +30,15 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 **Liste et ce qui la suit** : `<ul [lcFlip]="lignes()" lcFlipFollow>` ; à poser sur une seule liste parmi des listes voisines.
 
 ## Agenda au téléphone, mouvement réduit (2026-12-31, après `bc46e0e0`)
-**prêt : `a2413c9b37dd146113f0a1277f6150fd87e47452`** (contient `bc46e0e0` et tout `main`). Rien à écrire dans Syndeo.
+**prêt : `6d65c20898f3af6fb4d01812f5a60dd22b1cb972`** (contient `bc46e0e0` et tout `main` ; le correctif est `a2413c9b`, la suite n'ajoute que des essais). Rien à écrire dans Syndeo.
 
 - **Défaut** : avec « réduire les animations », la première semaine du mois restait cachée à l'ouverture.
 - **Cause, démontrée** : la règle de base du kit donne une transition de 0,01 ms à tout changement de style ; si la page donne sa hauteur au calendrier après coup, il se mesure une première fois trop petit. `restore()` gardait ensuite le jour choisi à son écart d'avant, et le début du mois sortait par le haut. Reproduit avec les deux mêmes placements que sur Syndeo (dont 16 944 px, le même chiffre).
 - **Correctif** (`months-view.component.ts`, `follow()`) : un mois à sa place de départ y reste quand la taille change. Dès qu'on a défilé, l'endroit lu est gardé, comme avant.
 - **Essai** : CA-62 joue les deux modes à 360, 375, 390, 393, 412 et 430 px ; en mouvement réduit, il échouait aux six largeurs avant le correctif.
-- **Contrôles** : `event-calendar` 392 sur 392, unitaires 4 013, statiques et outils verts. Relecture par un agent neuf : APPROUVÉ. Non vérifié : Syndeo même, Safari, vrai téléphone. Suite longue non relancée.
+- **Ordre d'arrivée** : à 360, 390 et 430 px, dans les deux modes, événements et légende arrivent après 0, 60 ou 400 ms, avec deux largeurs de légende, trois fois chacun : 108 ouvertures sur 108 montrent la première semaine. Sur `bc46e0e0`, le mouvement réduit échoue aux trois largeurs, 360 px compris.
+- **Retour au mois** (CA-65) : à 360, 390, 393 et 430 px, à la semaine et au jour, le bouton fait 44 px au moins, rien ne le recouvre et il répond. C'était déjà vrai sur `bc46e0e0` : l'essai sert de garde.
+- **Contrôles** : `event-calendar` 414 sur 414, unitaires 4 013, statiques et outils verts. Relecture du correctif par un agent neuf : APPROUVÉ (les essais ajoutés ensuite ne sont pas relus). Non vérifié : Syndeo même, Safari, vrai téléphone. Suite longue non relancée.
 
 ## Agenda au téléphone (2026-12-31, après `2e04fc26`)
 **prêt : `bc46e0e030f40d6bf566e88bb093aa1fa15ad04d`** (à partir de `2e04fc26`, qui est `main` ; aucun retard). Trois défauts vus sur Syndeo, un commit chacun ; chaque essai a échoué avant son correctif.
