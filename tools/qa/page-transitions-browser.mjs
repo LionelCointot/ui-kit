@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,7 @@ const state = (page) => page.evaluate(() => ({
   pages: document.querySelectorAll('.qa-page').length,
   copies: document.querySelectorAll('[inert]').length,
   animations: document.getAnimations().length,
+  anims: document.getAnimations().map((a) => ({ delay: a.effect.getComputedTiming().delay, duration: a.effect.getComputedTiming().duration, props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] })),
   focus: `${document.activeElement?.tagName}:${(document.activeElement?.textContent ?? '').slice(0, 20)}`,
 }));
 const settled = (page) => page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 });
@@ -793,7 +795,7 @@ async function interrupted(reduced) {
     await settled(page).catch(() => {});
     const max = await page.evaluate(() => window.__max);
     check(max.copy <= 1 && max.veil <= 1, `CA-1 [J1e]${mode} : A -> B -> C -> D en rafale, jamais plus d'une copie de page ni d'un voile à la fois`, JSON.stringify(max));
-    check(reduced ? max.copy === 0 && max.veil === 0 : max.copy >= 1, `CA-1 [J1e]${mode} : ${reduced ? 'aucune copie ni voile' : 'une copie a bien été vue (le relevé n\'est pas vide)'}`, JSON.stringify(max));
+    check(max.copy >= 1 && (!reduced || max.veil === 0), `CA-1 [J1e]${mode} : une copie a bien été vue (le relevé n'est pas vide)${reduced ? ', sans voile (n° 43)' : ''}`, JSON.stringify(max));
     check(errors.length === 0, `CA-1 [J1e]${mode} : sans erreur de page`, errors.join(' ; '));
     await context.close();
   }
@@ -814,7 +816,7 @@ async function interrupted(reduced) {
       await click(page, 'l-hist');
       await arrived(page, 'Historique', false);
       const left = await page.evaluate(() => ({ copies: document.querySelectorAll('[data-lc-page-copy]').length, animations: document.getAnimations().filter((a) => a.effect?.target?.closest?.('main') && a.effect.getKeyframes().some((k) => ['translate', 'transform', 'scale', 'rotate'].some((p) => k[p] !== undefined))).map((a) => `${a.effect.target.tagName}.${a.effect.target.className}`) }));
-      check(left.copies === 0 && left.animations.length === 0, `CA-17 [J1e] ${label}${mode} : aucune copie ni animation de déplacement (CA-2)`, JSON.stringify(left));
+      check(left.copies <= 1 && left.animations.length === 0, `CA-17 [J1e] ${label}${mode} : une copie au plus, aucune animation de déplacement (CA-2)`, JSON.stringify(left));
     } else {
       const moved = Math.abs(shown.before.left - shown.rest.left) > 1 || Math.abs(shown.before.opacity - shown.rest.opacity) > 0.01;
       check(shown.animations > 0 && moved, `CA-2 [J1e] B ${label} : B n'est pas à sa place finale quand on la met en pause (témoin)`, JSON.stringify(shown));
@@ -1031,7 +1033,7 @@ async function reduit(width) {
     await page.waitForTimeout(30);
     await frames(page);
     const first = await state(page);
-    check(first.pages === 1 && first.copies === 0 && first.animations === 0, `CA-3 ${width} px mouvement réduit : une page, aucune copie, aucune animation`, JSON.stringify(first));
+    check(first.pages - first.copies === 1 && first.copies <= 1 && first.anims.every(isCalm), `CA-3 ${width} px mouvement réduit : une page, sa copie inerte en fondu de 200 ms, rien qui se déplace (n° 43)`, JSON.stringify(first));
     check(first.focus.startsWith('H1:Demande'), `CA-3 ${width} px mouvement réduit : focus sur le h1`, first.focus);
     await page.evaluate(() => document.getElementById('l-hist').click());
     await page.waitForTimeout(30);
@@ -1039,7 +1041,7 @@ async function reduit(width) {
     await page.waitForTimeout(30);
     await frames(page);
     const last = await state(page);
-    check(last.pages === 1 && last.copies === 0 && last.animations === 0, `CA-3 ${width} px mouvement réduit : retour navigateur, une page, aucune animation`, JSON.stringify(last));
+    check(last.pages - last.copies === 1 && last.copies <= 1 && last.anims.every(isCalm), `CA-3 ${width} px mouvement réduit : retour navigateur, une page, rien qui se déplace (n° 43)`, JSON.stringify(last));
     await context.close();
   }
 }

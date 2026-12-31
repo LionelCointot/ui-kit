@@ -774,7 +774,7 @@ describe('LcStepperComponent', () => {
       expect(offenders).toEqual([]);
     });
 
-    it('CA-13 : sous mouvement réduit, aucune animation n\'est lancée (lcAnimate rend une animation finie) mais la classe de sens est retirée', async () => {
+    it('CA-13 : sous mouvement réduit, seul le fondu de la pastille joue (n° 43), et la classe de sens est retirée', async () => {
       const original = window.matchMedia;
       window.matchMedia = ((query: string) => ({ matches: query === REDUCED, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
       try {
@@ -782,7 +782,11 @@ describe('LcStepperComponent', () => {
         await update(fixture, stepsAt(2));
         await new Promise((resolve) => setTimeout(resolve));
         await fixture.whenStable();
-        expect(animated).toEqual([]);
+        expect(animated.length).toBeGreaterThan(0);
+        for (const call of animated) expect([call.target.className, call.keyframes]).toEqual([expect.stringContaining('lc-stepper__badge'), [{ opacity: 0 }, { opacity: 1 }]]);
+        pending.splice(0).forEach((end) => end());
+        await new Promise((resolve) => setTimeout(resolve));
+        await fixture.whenStable();
         expect(directions).toEqual(['forward']);
         expect(element.classList).not.toContain('lc-stepper--forward');
       } finally {

@@ -38,14 +38,25 @@ describe('lcAnimate', () => {
     expect(animate).toHaveBeenCalledWith(KEYFRAMES, expect.objectContaining({ duration: 450, pseudoElement: '::backdrop' }));
   });
 
-  it('mouvement réduit : rien ne joue, l\'animation rendue est finie et attendable', async () => {
+  it('mouvement réduit : l\'opacité seule joue, en 200 ms et sans délai (n° 43)', () => {
     const animate = vi.fn();
     (Element.prototype as { animate?: unknown }).animate = animate;
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    const animation = lcAnimate(document.createElement('div'), KEYFRAMES, OPTIONS);
-    expect(animate).not.toHaveBeenCalled();
-    expect(animation.playState).toBe('finished');
-    await expect(animation.finished).resolves.toBe(animation);
-    expect(() => animation.cancel()).not.toThrow();
+    vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string) => ({ '--lc-sys-duration-exit': '200ms', '--lc-sys-easing-standard': 'ease' })[name] ?? '' }));
+    lcAnimate(document.createElement('div'), [{ opacity: 0, translate: '100% 0' }, { translate: '0 0' }], OPTIONS);
+    expect(animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], expect.objectContaining({ duration: 200, delay: 0 }));
+  });
+
+  it('mouvement réduit, sans opacité qui change : rien ne joue, l\'animation rendue est finie et attendable', async () => {
+    const animate = vi.fn();
+    (Element.prototype as { animate?: unknown }).animate = animate;
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    for (const keyframes of [[{ translate: '100% 0' }, { translate: '0 0' }], [{ opacity: '1', scale: 2 }, { opacity: 1, scale: 1 }]]) {
+      const animation = lcAnimate(document.createElement('div'), keyframes, OPTIONS);
+      expect(animate).not.toHaveBeenCalled();
+      expect(animation.playState).toBe('finished');
+      await expect(animation.finished).resolves.toBe(animation);
+      expect(() => animation.cancel()).not.toThrow();
+    }
   });
 });

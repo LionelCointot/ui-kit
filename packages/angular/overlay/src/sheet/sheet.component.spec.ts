@@ -361,6 +361,21 @@ describe('LcSheetComponent', () => {
       expect(host.open()).toBe(true);
     });
 
+    it('fermeture au geste sous mouvement réduit : elle s\'efface là où le doigt l\'a laissée, puis rend sa place (n° 43)', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+      zone().dispatchEvent(pointer('pointerdown', 100, 0));
+      zone().dispatchEvent(pointer('pointermove', 400, 600));
+      animate();
+      zone().dispatchEvent(pointer('pointerup', 400, 1200));
+      await stable();
+      expect(dialog.style.translate).toBe('0 300px');
+      expect(slides.at(-1)!.keyframes).toEqual([{ opacity: '1' }, { opacity: 0 }]);
+      finish();
+      await stable();
+      expect(dialog.style.translate).toBe('');
+      expect(host.closed).toHaveBeenCalledOnce();
+    });
+
     it('un toucher sans déplacement ne ferme rien', async () => {
       zone().dispatchEvent(pointer('pointerdown', 100, 0));
       zone().dispatchEvent(pointer('pointerup', 100, 50));

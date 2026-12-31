@@ -46,6 +46,10 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Mouvement réduit : tout mouvement est coupé (0,01 ms et non 0 : les événements de fin partent toujours).
+ * Les entrées et sorties du kit gardent un fondu de 200 ms (n° 43) : elles remettent leur durée, en `!important`, à côté de leur animation.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

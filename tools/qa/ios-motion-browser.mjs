@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 import { installProbe } from './motion-probe.mjs';
 
@@ -22,9 +23,10 @@ const VALUES = JSON.parse(readFileSync(path.join(root, 'packages', 'tokens', 'li
 const tableValue = (token) => parseFloat(VALUES.find((v) => v.token === token).valeur);
 
 // Utilitaires côté page (window.Q).
-const INIT = () => {
+const INIT = `(${qInit})(${isCalm})`;
+function qInit(isCalm) {
   const root = getComputedStyle(document.documentElement);
-  const Q = (window.Q = {});
+  const Q = (window.Q = { isCalm });
   Q.ms = (n) => { const v = root.getPropertyValue(n).trim(); if (!/^-?[\d.]+m?s$/.test(v)) throw new Error(`durée illisible ${n}="${v}"`); return v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000; };
   Q.probe = (css, prop) => { const p = document.createElement('div'); p.style.cssText = `position:absolute;${css}`; document.body.append(p); const v = getComputedStyle(p)[prop]; p.remove(); return v; };
   Q.px = (n) => parseFloat(Q.probe(`width:var(${n})`, 'width'));
@@ -40,8 +42,8 @@ const INIT = () => {
   // Animations de glissement du <dialog> lui-même (CSS ou WAAPI) : durée, courbe (de l'effet, sinon de la première image clé), propriétés ; `a` est non énumérable (sérialisable).
   Q.slide = (el) => el.getAnimations().filter((a) => !a.effect.pseudoElement && a.effect.target === el && a.effect.getKeyframes().some((k) => 'transform' in k || 'translate' in k)).map((a) => { const e = a.effect.getTiming().easing; const r = { duration: a.effect.getComputedTiming().duration, ease: e !== 'linear' ? e : (a.effect.getKeyframes()[0].easing ?? e), props: a.effect.getKeyframes().flatMap((k) => Object.keys(k)) }; Object.defineProperty(r, 'a', { value: a }); return r; });
   Q.at = (el, t) => { el.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = t; }); };
-  Q.reduced = (el) => Q.anims(el).every((x) => x.t.duration <= 0.01 && x.t.delay <= 0.01);
-};
+  Q.reduced = (el) => Q.anims(el).every((x) => Q.isCalm({ ...x.t, duration: x.t.duration, delay: x.t.delay, props: x.props })); // n° 43 : coupé, ou fondu de 200 ms sur place
+}
 const hand = (cs) => cs;
 async function open(ctx, id, args = '') {
   const page = await ctx.newPage(); const errors = [];
@@ -253,11 +255,11 @@ async function sheet() {
   await withCtx('phoneReduced', async (c) => {
     const page = await open(c, SHEET_STORY); await openSheet(page);
     const r = await page.evaluate(() => { const d = document.querySelector('lc-sheet dialog'); return { anim: Q.reduced(d), td: getComputedStyle(d).transitionDuration, y: Q.ty(d) }; });
-    check('CA-S5/R1/CA-3 ouverture : aucune animation > 0,01 ms, état final atteint', r.anim && r.y === 0 && r.td.split(',').every((v) => parseFloat(v) * (v.trim().endsWith('ms') ? 1 : 1000) <= 0.01), JSON.stringify(r));
+    check('CA-S5/R1/CA-3 ouverture : en place aussitôt, au plus un fondu de 200 ms (n° 43)', r.anim && r.y === 0 && r.td.split(',').every((v) => parseFloat(v) * (v.trim().endsWith('ms') ? 1 : 1000) <= 0.01), JSON.stringify(r));
     const h = await centre(page, '[data-qa-handle]'); await drag(page, h, 260, 1200, 12);
     check('CA-S5 le geste suit le doigt malgré la réduction', near(await m42(page), 260, 1.5), String(await m42(page)));
     await page.mouse.up(); await page.waitForFunction((s) => !document.querySelector(s).open, SD, { timeout: 1500 }).catch(() => {});
-    check('CA-S5/CA-3 fermeture par geste sans animation de fin (fermée en < 1,5 s, aucune animation)', !(await isOpen(page)) && (await page.evaluate(() => document.getAnimations().every((a) => a.effect.getComputedTiming().duration <= 0.01))), JSON.stringify(await page.evaluate(() => ({ open: document.querySelector('lc-sheet dialog').open, anims: document.getAnimations().map((a) => [a.transitionProperty ?? a.animationName, a.effect.getComputedTiming().duration]) }))));
+    check('CA-S5/CA-3 fermeture par geste : fermée en < 1,5 s, rien qui se déplace', !(await isOpen(page)) && (await page.evaluate(() => Q.reduced(document.documentElement))), JSON.stringify(await page.evaluate(() => ({ open: document.querySelector('lc-sheet dialog').open, anims: document.getAnimations().map((a) => [a.transitionProperty ?? a.animationName, a.effect.getComputedTiming().duration]) }))));
     // Retour au repos (31 %) sous mouvement réduit : immédiat, sans ressort.
     await openSheet(page); const hh = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().height, SD);
     await drag(page, await centre(page, '[data-qa-handle]'), Math.round(0.31 * hh), 1200, 12); await page.mouse.up(); await page.evaluate(() => Q.raf()); await page.evaluate(() => Q.raf());
@@ -333,7 +335,7 @@ async function collapse() {
     await withCtx(k.ctx + 'Reduced', async (c) => {
       const page = await open(c, k.story); await k.pre?.(page);
       const r = await page.evaluate(async ([ts, bs]) => { const t = document.querySelector(ts); const box = t.closest(bs); const open = t.getAttribute('aria-expanded') === 'true'; t.click(); await Q.until(() => (t.getAttribute('aria-expanded') === 'true') !== open); await Q.raf(); const region = document.getElementById(t.getAttribute('aria-controls')); return { reduced: Q.reduced(box), vis: getComputedStyle(region).visibility, h: region.getBoundingClientRect().height, open: !open }; }, [k.toggle, k.box]);
-      check(`CA-R1 ${name} (région, chevron) : aucune animation > 0,01 ms, état final immédiat`, r.reduced && (r.open ? r.vis === 'visible' && r.h > 1 : r.vis === 'hidden' || r.h <= 1), JSON.stringify(r));
+      check(`CA-R1 ${name} (région, chevron) : place finale aussitôt, au plus un fondu de 200 ms (n° 43)`, r.reduced && (r.open ? r.vis === 'visible' && r.h > 1 : r.vis === 'hidden' || r.h <= 1), JSON.stringify(r));
       await page.close();
     });
   }
@@ -387,7 +389,7 @@ async function collapseMore() {
     await withCtx('deskReduced', async (c) => {
       const page = await open(c, k.story);
       const r = await page.evaluate(async (k) => { const t = document.querySelector(k.toggle); const box = t.closest(k.box); t.click(); await Q.until(() => t.getAttribute('aria-expanded') === 'true'); await Q.raf(); const region = document.getElementById(t.getAttribute('aria-controls')); return { reduced: Q.reduced(box), vis: region ? getComputedStyle(region).visibility : 'absente', h: region?.getBoundingClientRect().height ?? 0 }; }, k);
-      check(`${k.id} ${name} mouvement réduit : aucune animation > 0,01 ms, ouvert immédiatement`, r.reduced && r.vis === 'visible' && r.h > 1, JSON.stringify(r));
+      check(`${k.id} ${name} mouvement réduit : ouvert à sa taille aussitôt, au plus un fondu de 200 ms (n° 43)`, r.reduced && r.vis === 'visible' && r.h > 1, JSON.stringify(r));
       await page.close();
     });
   }
@@ -411,7 +413,7 @@ async function chips() {
       Q.at(sc, 0); out.dy0 = Q.y(sc); // 1er pas de l'animation du bloc
       document.getAnimations().forEach((a) => a.finish()); await Q.raf(); await Q.settle(); out.shift = top0 - sc.getBoundingClientRect().top; return out;
     });
-    if (reduced) check(`CA-R1 ${ctx} pastille : aucune animation > 0,01 ms, retrait immédiat`, r.reduced && r.own === 0 && r.stray === 0, JSON.stringify(r));
+    if (reduced) check(`CA-R1 ${ctx} pastille : au plus un fondu de 200 ms, le bloc ne glisse pas (n° 43)`, r.reduced && r.own === 0 && r.stray === 0, JSON.stringify(r));
     else {
       check(`CA-H4 ${ctx} fondu de la pastille en duration-fast, non cliquable pendant le fondu`, r.pe === 'none' && r.chipAnims.some((d) => near(d, r.fast, 0.5)), JSON.stringify({ pe: r.pe, anims: r.chipAnims, fast: r.fast }));
       if (moves) check(`CA-H4 ${ctx} la liste porte une seule animation de glissement, 1er pas = position d’avant (± 1 px)`, r.own === 1 && r.stray === 0 && r.shift > 1 && near(r.dy0, r.shift, 1), JSON.stringify({ own: r.own, stray: r.stray, dy0: r.dy0, shift: r.shift, who: r.strayWho }));
@@ -446,6 +448,8 @@ const WATCH = () => {
   loop();
   w.stop = () => { cancelAnimationFrame(w.raf); document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* boucle infinie */ } }); };
 };
+/** Mouvement réduit (n° 43), sur un relevé de `WATCH` : coupé, ou 200 ms sans déplacement ni échelle. */
+const calmRec = (r) => isCalm({ duration: r.d, delay: r.delay, props: r.dx < 0.5 && r.ratio > 0.999 ? ['opacity'] : ['transform'] });
 async function overlays() {
   for (const reduced of [false, true]) await withCtx(reduced ? 'deskReduced' : 'desk', async (c) => {
     const page = await open(c, SHEET_STORY);
@@ -459,7 +463,7 @@ async function overlays() {
       await page.evaluate(() => window.__w.stop()); await page.waitForTimeout(100);
       const panel = en.recs.filter((r) => !r.backdrop && r.width > 10 && (kind === 'drawer' ? r.dx > 1 : r.ratio < 0.999));
       const bd = en.recs.filter((r) => r.backdrop);
-      if (reduced) check(`CA-3 ${kind} et son voile à l'entrée : aucune animation > 0,01 ms ni en cours`, en.recs.every((r) => r.d <= 0.01 && r.delay <= 0.01) && en.running === 0, JSON.stringify(en));
+      if (reduced) check(`CA-3 ${kind} et son voile à l'entrée : fondu de 200 ms sur place (n° 43)`, en.recs.every(calmRec) && en.running === 0, JSON.stringify(en));
       else {
         if (kind === 'drawer') check(`CA-20 tiroir : entrée par glissement de toute sa largeur en ${V.enter} ms`, panel.length > 0 && panel.every((r) => near(r.d, V.enter) && near(r.dx, r.width, 1.5)), JSON.stringify(en.recs));
         else check(`CA-20 dialogue : entrée en fondu et échelle 0,86 → 1 en ${V.enter} ms`, panel.length > 0 && panel.every((r) => near(r.d, V.enter) && near(r.ratio, 0.86, 0.005) && r.o0 === '0'), JSON.stringify(en.recs));
@@ -474,7 +478,7 @@ async function overlays() {
       await page.waitForFunction((k) => (window.__qa?.results ?? []).some((r) => r[0] === k), kind, { timeout: 4000 }).catch(() => {});
       const res = (await results()).find((r) => r[0] === kind); await page.waitForTimeout(300);
       const gone = !(await page.locator(pane).count());
-      if (reduced) check(`CA-3 ${kind} sortie immédiate, valeur rendue`, res?.[1] === `valeur-${kind === 'drawer' ? 'tiroir' : 'dialogue'}` && Date.now() - t0 < 1000 + 350 && ex.recs.every((r) => r.d <= 0.01) && ex.running === 0, JSON.stringify({ res, ex }));
+      if (reduced) check(`CA-3 ${kind} sortie en fondu de 200 ms sur place, valeur rendue`, res?.[1] === `valeur-${kind === 'drawer' ? 'tiroir' : 'dialogue'}` && Date.now() - t0 < 1000 + 350 && ex.recs.every(calmRec) && ex.running === 0, JSON.stringify({ res, ex }));
       else {
         const o = kind === 'dialog' ? exitPanel.every((r) => near(r.ratio, 0.94, 0.005) && r.o1 === '0') : exitPanel.every((r) => near(r.dx, r.width, 1.5));
         check(`CA-20 ${kind} : sortie animée ${V.exit} ms (panneau encore dans le DOM), puis quitte le DOM`, ex.there && exitPanel.length > 0 && exitPanel.every((r) => near(r.d, V.exit)) && o && gone, JSON.stringify({ ex: ex.recs, gone }));
@@ -550,7 +554,7 @@ async function misc() {
   ]) await withCtx(ctx, async (c) => {
     const page = await open(c, story);
     const ok = await page.evaluate(async (f) => { eval(`(${f})()`); await Q.raf(); return Q.reduced(document.body); }, act.toString());
-    check(`CA-R1 ${what} : aucune animation > 0,01 ms`, ok);
+    check(`CA-R1 ${what} : au plus un fondu de 200 ms sur place (n° 43)`, ok);
     await page.close();
   });
 }

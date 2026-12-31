@@ -1122,13 +1122,15 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   pointer-events: none;
 }
 
+/* Mouvement réduit (n° 43) : le fondu seul, 200 ms ; `!important` contre la coupure générale de `base.css`. */
 @media (prefers-reduced-motion: reduce) {
   :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay) > * {
-    animation: none;
+    animation: lc-pop-fade var(--lc-sys-duration-exit) var(--lc-sys-easing-out);
+    animation-duration: var(--lc-sys-duration-exit) !important;
   }
 
   :is(.lc-menu-overlay, .lc-combobox-overlay, .lc-calendar-overlay, .lc-data-table__overlay, .lc-toggletip-overlay).lc-overlay--closing {
-    transition: none;
+    transition-duration: var(--lc-sys-duration-exit) !important;
   }
 }
 

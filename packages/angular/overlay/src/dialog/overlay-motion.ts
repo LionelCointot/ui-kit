@@ -1,7 +1,7 @@
 import type { OverlayRef } from '@angular/cdk/overlay';
-import { LC_OVERLAY_CLOSING_CLASS, lcAnimate, lcCancelAnimations } from '@lionelcointot/ui-angular';
+import { LC_OVERLAY_CLOSING_CLASS, lcAnimate, lcCancelAnimations, lcPrefersReducedMotion } from '@lionelcointot/ui-angular';
 
-/** Valeurs aux tokens `--lc-dialog-*`, `--lc-drawer-*` et `--lc-overlay-*` (lus à chaque appel) ; `lcAnimate` ne joue rien sous mouvement réduit. */
+/** Valeurs aux tokens `--lc-dialog-*`, `--lc-drawer-*` et `--lc-overlay-*` (lus à chaque appel) ; sous mouvement réduit, `lcAnimate` ne garde que le fondu. */
 type Kind = 'dialog' | 'drawer';
 
 const BACKDROP = {
@@ -22,6 +22,9 @@ const numberToken = (element: Element, name: string): number => parseFloat(getCo
 
 /** Écart de glissement du panneau latéral : 100 % de sa largeur vers son bord (inversé en écriture de droite à gauche). */
 const slide = (panel: Element, side: 'start' | 'end'): string => `${(side === 'end') === (getComputedStyle(panel).direction !== 'rtl') ? 100 : -100}% 0`;
+
+/** Mouvement réduit : un glissement donne son opacité, pour que `lcAnimate` joue le fondu à sa place ; sinon rien, le panneau glisse plein. */
+const calm = (opacity: 0 | 1): Keyframe => (lcPrefersReducedMotion() ? { opacity } : {});
 
 /** État affiché de `element` (calculé, entrée en cours comprise) pour les propriétés de `fallback` : nombre si le repli en est un, repli quand le calculé est vide ou `none` (propriété non posée). */
 const shown = (element: Element, fallback: Keyframe): Keyframe => {
@@ -66,11 +69,11 @@ export function lcDialogEnter(overlayRef: OverlayRef, trigger: Element | null): 
 export function lcDrawerEnter(overlayRef: OverlayRef, side: 'start' | 'end'): void {
   const panel = panelToEnter(overlayRef);
   if (!panel) return;
-  lcAnimate(panel, [{ translate: slide(panel, side) }, { translate: '0 0' }], { duration: '--lc-drawer-enter-duration', easing: '--lc-drawer-enter-easing' });
+  lcAnimate(panel, [{ translate: slide(panel, side), ...calm(0) }, { translate: '0 0', ...calm(1) }], { duration: '--lc-drawer-enter-duration', easing: '--lc-drawer-enter-easing' });
   fadeBackdrop(overlayRef, 'drawer', true);
 }
 
-/** Sortie d'un dialogue, centré ou en panneau latéral ; se résout à la fin des animations (tout de suite sous mouvement réduit). Le panneau et le voile gardent leur état final jusqu'au retrait. */
+/** Sortie d'un dialogue, centré ou en panneau latéral ; se résout à la fin des animations (le fondu seul sous mouvement réduit). Le panneau et le voile gardent leur état final jusqu'au retrait. */
 export async function lcOverlayLeave(overlayRef: OverlayRef, kind: Kind, side: 'start' | 'end' = 'end'): Promise<void> {
   const panel = panelOf(overlayRef);
   // Relevé avant de marquer la fermeture et d'annuler l'entrée : la sortie part de ce qui est affiché, sans saut.
@@ -83,7 +86,7 @@ export async function lcOverlayLeave(overlayRef: OverlayRef, kind: Kind, side: '
       duration: '--lc-dialog-exit-duration', easing: '--lc-dialog-exit-easing', fill: 'forwards',
     }));
   } else if (panel) {
-    animations.push(lcAnimate(panel, [panelFrom!, { translate: slide(panel, side) }], {
+    animations.push(lcAnimate(panel, [{ ...panelFrom!, ...calm(1) }, { translate: slide(panel, side), ...calm(0) }], {
       duration: '--lc-drawer-exit-duration', easing: '--lc-drawer-exit-easing', fill: 'forwards',
     }));
   }

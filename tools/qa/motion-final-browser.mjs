@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
 import { calm, removal, removalChecks, stable } from './wait.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 import { axeRun } from './axe.mjs';
 
@@ -43,7 +44,7 @@ const SNAP = () => document.getAnimations().map((a) => {
   const first = a.effect.getKeyframes()[0] ?? {};
   return {
     name: a.animationName ?? a.transitionProperty, tag: target.tagName.toLowerCase(), cls: target.className?.toString() ?? '', zone: target.closest('[id]')?.id ?? '',
-    delay: timing.delay, duration: timing.duration, y: first.translate ?? '', scale: first.scale ?? '', rotate: first.rotate ?? '', state: a.playState,
+    delay: timing.delay, duration: timing.duration, y: first.translate ?? '', scale: first.scale ?? '', rotate: first.rotate ?? '', state: a.playState, props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))],
   };
 }).filter((a) => Number.isFinite(a.duration));
 const sorted = (list) => list.map((a) => a.delay).sort((x, y) => x - y);
@@ -94,12 +95,12 @@ if (!wanted.length || wanted.includes('layers')) {
   await reduced.page.evaluate(() => document.querySelector('#new-page').click());
   await reduced.page.waitForTimeout(60);
   const quiet = await reduced.page.evaluate(SNAP);
-  const bad = quiet.filter((a) => a.delay > 0.01 || a.duration > 0.01);
-  check(bad.length === 0, 'CA-40 mouvement réduit : aucun délai ni durée > 0,01 ms', JSON.stringify(bad.slice(0, 3)));
+  const bad = quiet.filter((a) => !isCalm(a));
+  check(bad.length === 0, 'CA-40 mouvement réduit : aucun délai de couche, au plus un fondu de 200 ms sur place (n° 43)', JSON.stringify(bad.slice(0, 3)));
   await reduced.page.evaluate(() => document.querySelector('#add-card').click());
   await reduced.page.waitForTimeout(60);
-  const running = await reduced.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().endTime) && a.effect.getComputedTiming().endTime > 0.01).length);
-  check(running === 0, 'CA-40 mouvement réduit : rien ne bouge à l\'ajout d\'une carte', `${running} animation(s)`);
+  const moving = (await reduced.page.evaluate(SNAP)).filter((a) => !isCalm(a));
+  check(moving.length === 0, 'CA-40 mouvement réduit : rien ne se déplace à l\'ajout d\'une carte', JSON.stringify(moving.slice(0, 3)));
   await reduced.context.close();
 }
 

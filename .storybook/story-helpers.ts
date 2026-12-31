@@ -41,7 +41,7 @@ export const tokenMs = (element: Element, name: string): number => {
   selector: 'lc-story-motion-notice',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@if (reduced()) {
-    <p role="status">Les animations sont réduites par votre système : rien ne bouge dans cette démo.</p>
+    <p role="status">Les animations sont réduites par votre système : seuls des fondus courts sont joués dans cette démo.</p>
   }`,
   styles: `
     :host { display: block; }

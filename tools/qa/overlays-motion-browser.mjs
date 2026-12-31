@@ -175,7 +175,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     let anims = 0, el = null;
     for (let i = 0; i < 60; i += 1) {
       el = leaving();
-      anims = Math.max(anims, document.getAnimations().filter((a) => a.effect?.target?.closest?.('.lc-toast')).length);
+      anims = Math.max(anims, document.getAnimations().filter((a) => a.effect?.target?.closest?.('.lc-toast') && a.effect.getKeyframes().some((k) => ['translate', 'transform', 'scale', 'rotate'].some((p) => k[p] !== undefined))).length);
       if (!el || el.getAnimations().length) break;
       await frame();
     }
@@ -185,7 +185,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
     return { gone: false, anims, hitsLeaving: !!hit && (hit === el || el.contains(hit)) };
   });
-  if (reducedMotion === 'reduce') check(`CA-17 [J1e] toast${mode} : aucune animation, le toast retiré n'est pas touchable (CA-5)`, r.anims === 0 && (r.gone || !r.hitsLeaving), JSON.stringify(r));
+  if (reducedMotion === 'reduce') check(`CA-17 [J1e] toast${mode} : aucune animation de déplacement, le toast retiré n'est pas touchable (CA-5)`, r.anims === 0 && (r.gone || !r.hitsLeaving), JSON.stringify(r));
   else {
     check('CA-5 [J1e] toast : la sortie est animée (le toast reste à l\'écran pendant sa sortie)', !r.gone, JSON.stringify(r));
     check('CA-5 [J1e] toast : au centre du toast sortant, elementFromPoint ne rend ni lui ni l\'un de ses descendants', !r.gone && !r.hitsLeaving, JSON.stringify(r));

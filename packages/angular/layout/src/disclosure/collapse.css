@@ -44,12 +44,17 @@
   transition-duration: var(--lc-disclosure-enter-duration);
 }
 
+/* Mouvement réduit (n° 43) : la place se prend et se rend d'un coup, le contenu qui s'ouvre apparaît en fondu ; `!important` contre la coupure générale de `base.css`. */
 @media (prefers-reduced-motion: reduce) {
   .lc-collapse,
   .lc-collapse--open,
   .lc-collapse--open > .lc-collapse__clip,
-  .lc-collapse__body,
-  .lc-collapse--open > .lc-collapse__clip > .lc-collapse__body {
+  .lc-collapse__body {
     transition: none;
+  }
+
+  .lc-collapse--open > .lc-collapse__clip > .lc-collapse__body {
+    transition: opacity var(--lc-sys-duration-exit) var(--lc-sys-easing-standard);
+    transition-duration: var(--lc-sys-duration-exit) !important;
   }
 }

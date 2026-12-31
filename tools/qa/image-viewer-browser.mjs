@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { axeRun } from './axe.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
@@ -310,12 +311,13 @@ await step('CA-6 info-bulle', {}, async (page) => {
 });
 
 const running = (page) => page.evaluate((s) => document.getAnimations().filter((a) => a.effect?.target?.closest('dialog') && Number(a.effect.getComputedTiming().duration) > 1).length, VIEWER);
-for (const [motion, label] of [['reduce', 'mouvement réduit : ouverture immédiate'], ['no-preference', 'mouvement normal : l\'ouverture est animée (témoin)']]) {
+for (const [motion, label] of [['reduce', 'mouvement réduit : au plus un fondu de 200 ms sur place (n° 43)'], ['no-preference', 'mouvement normal : l\'ouverture est animée (témoin)']]) {
   await step(`CA-6 ${label}`, { motion }, async (page) => {
     await page.locator(OPENER).first().click();
     await page.waitForSelector(VIEWER);
     const n = await running(page);
-    check(motion === 'reduce' ? n === 0 : n > 0, `CA-6 ${label}`, `${n} animation(s)`);
+    const calm = motion !== 'reduce' || (await page.evaluate(() => document.getAnimations().map((a) => ({ delay: a.effect.getComputedTiming().delay, duration: a.effect.getComputedTiming().duration, props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] })))).every(isCalm);
+    check(motion === 'reduce' ? calm : n > 0, `CA-6 ${label}`, `${n} animation(s)`);
   });
 }
 

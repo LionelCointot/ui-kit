@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 import { freezeClock, installProbe, probe } from './motion-probe.mjs';
 import { axeRun as axeIn } from './axe.mjs';
@@ -660,7 +661,7 @@ async function treeMotion(browser, base, chk) {
     const r = await rowFrames(page, HOST, () => page.keyboard.press('ArrowLeft'), total - 6);
     chk(r.anims.length === 0 && r.frames.every((f) => f.leaving === 0) && oneStep(r, total, total - 6), 'CA-2 treegrid mouvement réduit, repli : aucune animation, lignes retirées immédiatement', JSON.stringify({ animations: r.anims.length, comptes: r.frames.slice(0, 8).map((f) => f.count), total }));
     const o = await rowFrames(page, HOST, () => page.keyboard.press('ArrowRight'), total);
-    chk(o.anims.length === 0 && oneStep(o, total - 6, total), 'CA-2 treegrid mouvement réduit, dépli : aucune animation, lignes affichées immédiatement', JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count), total }));
+    chk(o.anims.every(isCalm) && oneStep(o, total - 6, total), 'CA-2 treegrid mouvement réduit, dépli : lignes en place immédiatement, au plus un fondu de 200 ms (n° 43)', JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count), total }));
     await context.close();
   }
 }
@@ -1050,7 +1051,7 @@ async function motionTables(context, base, reduced, tag, check) {
     // Ouverture d'Alpha : 8 lignes en cascade.
     const o = await toggle(page, 0, reduced ? 3 + 8 : undefined);
     if (reduced) {
-      check(o.anims.length === 0 && oneStep(o, 3, 3 + 8), `CA-2 ${tag} mouvement réduit, ouverture : aucune animation, lignes affichées immédiatement`, JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count) }));
+      check(o.anims.every(isCalm) && oneStep(o, 3, 3 + 8), `CA-2 ${tag} mouvement réduit, ouverture : lignes en place immédiatement, au plus un fondu de 200 ms (n° 43)`, JSON.stringify({ animations: o.anims.length, comptes: o.frames.slice(0, 8).map((f) => f.count) }));
     } else {
       const e = reveals(o, 'Alpha ');
       check(e.length === 8 && e.every((a) => multipleOf(a.delay, stagger)) && new Set(e.map((a) => a.delay)).size >= 2, `CA-2 ${tag} ouverture d'un groupe : les 8 lignes entrent en cascade, délais multiples de ${stagger} ms`, JSON.stringify(e.map((a) => [a.key, a.delay])));
@@ -1103,7 +1104,7 @@ async function motionTables(context, base, reduced, tag, check) {
     const byKey = new Map(r.anims.filter((a) => !a.leaving && a.props.includes('opacity')).map((a) => [a.key, a]));
     const entered = (n) => byKey.get(`Ligne ${n}`);
     if (reduced) {
-      check(r.anims.length === 0 && r.frames.at(-1).count === 50, `CA-5 ${tag} mouvement réduit : aucune animation, 50 lignes affichées`, JSON.stringify({ animations: r.anims.length, count: r.frames.at(-1).count }));
+      check(r.anims.every(isCalm) && r.frames.at(-1).count === 50, `CA-5 ${tag} mouvement réduit : au plus un fondu de 200 ms (n° 43), 50 lignes affichées`, JSON.stringify({ animations: r.anims.length, count: r.frames.at(-1).count }));
     } else {
       const firstThirty = Array.from({ length: 30 }, (_, i) => entered(i + 1));
       const rest = Array.from({ length: 20 }, (_, i) => entered(i + 31));
@@ -1538,7 +1539,7 @@ async function motionList(context, base, reduced, tag, phone, check) {
   /** Filtre : liste vidée d'un coup (rien ne sort), puis cascade des lignes affichées après `refill` (200 ms, d08), 40 ms par rang, 550 ms, rang plafonné à 8. */
   const refill = (r, label, expectCount) => {
     if (reduced) {
-      check(r.anims.length === 0, `CA-23 ${tag} ${label} aucune animation de ligne en réduction`, `animations=${JSON.stringify(r.anims.map((a) => [a.key, a.kind, a.props.join('+')]))}`);
+      check(r.anims.every(isCalm), `CA-23 ${tag} ${label} en réduction, les lignes apparaissent au plus en fondu de 200 ms (n° 43)`, `animations=${JSON.stringify(r.anims.map((a) => [a.key, a.kind, a.props.join('+')]))}`);
       check(r.order.length === expectCount && r.removed.every((x) => x.gone), `CA-23 ${tag} ${label} retraits immédiats, lignes affichées`, `affichées=${r.order.length}, retirées non disparues=${r.removed.filter((x) => !x.gone).length}`);
       return;
     }
@@ -1599,7 +1600,7 @@ async function motionList(context, base, reduced, tag, phone, check) {
   const del = await report();
   check(del.order.join() === orderBefore.filter((k) => k !== 'Demande 5').join() && del.removed.length === 1 && del.removed[0].key === 'Demande 5' && del.removed[0].gone, `CA-26 ${tag} suppression : ligne retirée du DOM à la fin de la sortie`, `ordre=${del.order}, retirées=${JSON.stringify(del.removed)}`);
   if (reduced) {
-    check(del.anims.length === 0, `CA-23 ${tag} suppression : aucune animation en réduction`, `animations=${JSON.stringify(del.anims.map((a) => [a.key, a.kind, a.name, a.props.join('+')]))}`);
+    check(del.anims.every(isCalm), `CA-23 ${tag} suppression : en réduction, au plus un fondu de 200 ms (n° 43)`, `animations=${JSON.stringify(del.anims.map((a) => [a.key, a.kind, a.name, a.props.join('+')]))}`);
   } else {
     const out = del.anims.filter((a) => a.key === 'Demande 5');
     const leave = out.find((a) => a.name === 'lc-leave');
@@ -1722,8 +1723,8 @@ async function motion(browser, base, fragments = []) {
         });
         if (reduced) {
           await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-          const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' || a.pending).length);
-          check(running === 0 && got.rows.every((r) => msList(r.cssDelay).every((ms) => ms <= 0.01) && msList(r.cssDuration).every((ms) => ms <= 0.01)), `CA-3 ${tag} lcReveal : aucune animation en cours, délais et durées ≤ 0,01 ms`, `en cours=${running} délais=${got.rows.map((r) => r.cssDelay)} durées=${got.rows.map((r) => r.cssDuration)}`);
+          const running = await page.evaluate(() => document.getAnimations().map((a) => ({ delay: a.effect.getComputedTiming().delay, duration: a.effect.getComputedTiming().duration, props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] })));
+          check(running.every(isCalm) && got.rows.every((r) => msList(r.cssDelay).every((ms) => ms <= 0.01)), `CA-3 ${tag} lcReveal : ni délai ni déplacement, au plus un fondu de 200 ms (n° 43)`, `en cours=${JSON.stringify(running.slice(0, 3))} délais=${got.rows.map((r) => r.cssDelay)} durées=${got.rows.map((r) => r.cssDuration)}`);
         } else {
           check(got.rows.length === 12 && got.rows.every((r) => r.delay !== null && near(r.delay, Math.min(r.i, got.cap) * got.stagger) && near(r.duration, got.enter)), `CA-11 ${tag} lcStagger : délai = min(rang, ${got.cap}) × ${got.stagger} ms, durée = ${got.enter} ms`, `délais=${got.rows.map((r) => r.delay)} durées=${got.rows.map((r) => r.duration)}`);
         }
@@ -1749,7 +1750,7 @@ async function motion(browser, base, fragments = []) {
           }, [spec.host, spec.tokens]);
           const e = got.enter;
           if (reduced) {
-            check(e.list.every((x) => x.duration <= 0.01 && x.delay <= 0.01) && e.end.opacity === '1', `CA-7/13 ${label} entrée`, `animations=${JSON.stringify(e.list.map((x) => [x.props.join('+'), x.duration, x.delay]))} opacité finale=${e.end.opacity}`);
+            check(e.list.every(isCalm) && e.end.opacity === '1', `CA-7/13 ${label} entrée`, `animations=${JSON.stringify(e.list.map((x) => [x.props.join('+'), x.duration, x.delay]))} opacité finale=${e.end.opacity}`);
           } else {
             const sign = above ? 1 : -1;
             const placed = above ? got.rect.bottom <= got.hostRect.top + 1 : got.rect.top >= got.hostRect.bottom - 1;
@@ -1775,7 +1776,7 @@ async function motion(browser, base, fragments = []) {
           await page.waitForFunction(() => !window.__qa.pane.isConnected, undefined, { timeout: 5000 });
           const closed = await page.evaluate((s) => ({ closing: window.__qa.closing, exitMs: window.__qa.tokenMsSafe(`--lc-${s.tokens}-exit-duration`), focused: document.activeElement?.matches(s.open) ?? false, active: document.activeElement?.outerHTML.slice(0, 80) }), spec);
           const c = closed.closing;
-          if (reduced) check(c.connected && msList(c.transitionDuration).every((ms) => ms <= 0.01) && closed.focused, `CA-8/13 ${label} fermeture`, `durée=${c.transitionDuration} focus déclencheur=${closed.focused}`);
+          if (reduced) check(c.connected && c.props.every(([prop, ms]) => isCalm({ duration: ms, props: [prop] })) && closed.focused, `CA-8/13 ${label} fermeture en fondu (n° 43)`, `durée=${c.transitionDuration} focus déclencheur=${closed.focused}`);
           else check(c.connected && c.children > 0 && c.props.some(([prop, ms]) => prop === 'opacity' && near(ms, closed.exitMs)) && near(closed.exitMs, spec.exitMs) && closed.focused, `CA-8a/8c ${label} fermeture`, `classe posée, présent=${c.connected}, contenu présent pendant le fondu=${c.children > 0}, transitions=${JSON.stringify(c.props)} attendu opacity ${closed.exitMs} (spec ${spec.exitMs}), retiré du DOM=oui, focus déclencheur=${closed.focused} (${closed.active})`);
           check(errors.length === 0, `erreurs page ${label}`, errors.join(' ; '));
           await page.close();
@@ -1908,7 +1909,7 @@ async function animationStoryIds(fragments = []) {
 }
 
 /** Toute animation (CSSTransition, CSSAnimation, WAAPI) d'une story d'animation, relevée une image après chaque « Rejouer » (spec 2026-12-mouvement-v2) :
- *  CA-3 (mouvement réduit : durées et délais ≤ 0,01 ms, rien en cours), CA-5 (propriétés animées), CA-31 (aucun défilement horizontal à 360 px à 0, 50 et 100 %). */
+ *  CA-3 (mouvement réduit : coupé, ou fondu de 200 ms sur place), CA-5 (propriétés animées), CA-31 (aucun défilement horizontal à 360 px à 0, 50 et 100 %). */
 const CA5_PROPS = new Set(['opacity', 'transform', 'translate', 'scale', 'rotate', 'strokeDashoffset']);
 const CA5_INDICATORS = '.lc-tabs__indicator, .lc-nav-list__indicator, .lc-segmented-control__indicator, .lc-switch__thumb';
 const CA5_CONTROLS = 'button[lcbutton], button.lc-button, [lcinput], input, textarea, select, .lc-switch__track'; // lc-switch : la piste change de couleur à la bascule (d46, retour d'état) ; le bouton ne fait que se déplacer (`translate`)
@@ -1934,7 +1935,7 @@ const NO_FINITE_ANIMATION = () => !document.getAnimations().some((a) => Number.i
 /** Attend la fin des animations finies ; une expiration est un échec écrit, pas un silence. */
 const finiteIdle = (page, label, check, timeout = 15000) => page.waitForFunction(NO_FINITE_ANIMATION, null, { timeout }).then(() => true, () => { check(false, `${label} animations finies encore en cours après ${timeout} ms`); return false; });
 /** CA-16c : le bandeau accompagne la page Motion et les stories `Animation` (spec 5.4) ; ni Elevation ni le Playground de Reveal n'en ont. */
-const NOTICE = 'Les animations sont réduites par votre système : rien ne bouge dans cette démo.';
+const NOTICE = 'Les animations sont réduites par votre système : seuls des fondus courts sont joués dans cette démo.';
 /** Termine d'un coup les animations finies en cours (`finish()`, sans attente de leur durée) : sorties Angular, chaînes ; une expiration est un échec écrit. */
 async function finishFinite(page, label, check) {
   await page.evaluate(async () => {
@@ -2023,9 +2024,9 @@ async function motionAnimations(browser, base, ids, reduced, width, check) {
       const r = await probe(page, async () => { changed = await replayInSimulatedTime(page, buttons.nth(n)); await page.clock.resume(); }, { match: CA5_ALLOW.map(([, selector]) => selector), points: [0, 0.5], overflow: width === 360 && !reduced && !CA31_PROVEN_BY.has(id), quiet: 200 });
       const rows = [...r.animations, ...r.chainedInfo].map((a) => ({ ...a, listed: a.props.filter((p) => CA5_ALLOW.some(([names, , pseudoPrefix, only], i) => names.includes(p) && a.matches[i] && (pseudoPrefix === undefined ? !a.pseudo : a.pseudo.startsWith(pseudoPrefix)) && (only === undefined || only === a.kind))) }));
       if (reduced) {
-        const bad = rows.filter((a) => a.duration > 0.01 || a.delay > 0.01 || a.iterations === Infinity); // durée et délai ≤ 0,01 ms, aucune boucle infinie ; toutes les étapes d'une chaîne comprises (durée 0 admise : elle ne bouge pas)
+        const bad = rows.filter((a) => !isCalm(a) || a.iterations === Infinity); // coupé ou fondu de 200 ms (n° 43), aucune boucle infinie ; toutes les étapes d'une chaîne comprises (durée 0 admise : elle ne bouge pas)
         const witness = animatedInNormal.get(`${width} ${id} ${n}`) ?? true; // contexte normal absent de la relance : pas de témoin à opposer
-        check(bad.length === 0 && witness, `CA-3 ${label} aucune animation en cours après une image, durées et délais ≤ 0,01 ms`, JSON.stringify({ bad: bad.slice(0, 3), témoinNormalAnime: witness }));
+        check(bad.length === 0 && witness, `CA-3 ${label} mouvement réduit : coupé, ou fondu de 200 ms sur place (n° 43)`, JSON.stringify({ bad: bad.slice(0, 3), témoinNormalAnime: witness }));
       } else {
         animatedInNormal.set(`${width} ${id} ${n}`, rows.length > 0 || changed || REPLAY_NO_EFFECT.has(id));
         if (r.chained.length > 0) console.log(`INFO ${label} chaîne d'animations (${r.chained.join(', ')}) : seconde étape décrite, non mesurée`);

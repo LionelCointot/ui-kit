@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { axeRun } from './axe.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
@@ -223,11 +224,11 @@ for (const theme of THEMES) {
 await step('CA-8 mouvement réduit', {}, async (page) => {
   await page.click('#content');
   await page.waitForSelector(PANEL);
-  const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest('.lc-popover-overlay') && Number(a.effect.getComputedTiming().duration) > 1).length);
+  const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest('.lc-popover-overlay') && Number(a.effect.getComputedTiming().duration) > 1).map((a) => ({ delay: a.effect.getComputedTiming().delay, duration: a.effect.getComputedTiming().duration, props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] })));
   const entering = await running();
   await page.keyboard.press('Escape');
   const leaving = await running();
-  check(entering === 0 && leaving === 0, 'CA-8 mouvement réduit : aucune animation', j([entering, leaving]));
+  check([...entering, ...leaving].every(isCalm), 'CA-8 mouvement réduit : au plus un fondu de 200 ms sur place (n° 43)', j([entering, leaving]));
 });
 
 for (const theme of [LIGHT, DARK]) {

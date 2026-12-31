@@ -935,7 +935,7 @@ describe('LcDataTableComponent', () => {
         });
         vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
         vi.stubGlobal('getComputedStyle', () => ({
-          getPropertyValue: (name: string) => ({ '--lc-list-move-duration': '200ms', '--lc-list-move-easing': 'ease-in-out', '--lc-sys-duration-fast': '150ms', '--lc-overlay-easing': 'ease-out' })[name] ?? '',
+          getPropertyValue: (name: string) => ({ '--lc-list-move-duration': '200ms', '--lc-list-move-easing': 'ease-in-out', '--lc-sys-duration-fast': '150ms', '--lc-sys-duration-exit': '200ms', '--lc-overlay-easing': 'ease-out' })[name] ?? '',
         }));
       };
 
@@ -995,13 +995,15 @@ describe('LcDataTableComponent', () => {
         expect(animationComplete).toHaveBeenCalledOnce();
       });
 
-      it('CA-R1 : pastille sortante en réduction de mouvement : retrait immédiat, sans animation', async () => {
+      it('CA-R1 : pastille sortante en réduction de mouvement : le même fondu, en 200 ms (n° 43)', async () => {
         await setup({ query: q({ state: ['Close'] }), chips: 'always' });
         stubLayout(true);
         const animationComplete = vi.fn();
         chipComponent().fadeOutChip({ target: el.querySelector<HTMLElement>('.lc-data-table__chip')!, animationComplete });
+        expect(calls.map((call) => call.keyframes)).toEqual([[{ opacity: 1 }, { opacity: 0 }]]);
+        expect(calls[0].options).toMatchObject({ duration: 200, delay: 0 });
+        await new Promise((resolve) => setTimeout(resolve));
         expect(animationComplete).toHaveBeenCalledOnce();
-        expect(calls).toHaveLength(0);
       });
 
       it('CA-H4 : retrait d\'une pastille : le bloc de la liste glisse d\'un seul trait de sa place d\'avant (translateY) vers sa place d\'après', async () => {

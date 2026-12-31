@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, booleanAttribute, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, effect, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
-import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcUniqueId } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcButtonComponent, LcIconComponent, type LcMotionToken, lcAnimate, lcPrefersReducedMotion, lcUniqueId } from '@lionelcointot/ui-angular';
 import { LcFootQuestion, LcFootQuestionComponent, type LcSheetQuestion } from '../question/foot-question.component';
 import { lcFilledSearch } from '../dialog/dialog-ref';
 import { LC_DIALOG_DEFAULTS, LcDrawerSlot, lcDrawerTop, lcInDialog } from '../dialog/drawer';
@@ -257,7 +257,10 @@ export class LcSheetComponent {
     const token = ++this.token;
     const dialog = this.dialog().nativeElement;
     const from = this.current(dialog); // avant que l'écriture en ligne du tirage soit retirée : la sortie part de la position courante
+    const dropped = dialog.style.getPropertyValue('translate');
     this.endDrag(dialog);
+    // Mouvement réduit : tirée puis lâchée, elle s'efface là où le doigt l'a laissée.
+    if (lcPrefersReducedMotion()) dialog.style.setProperty('translate', dropped);
     dialog.setAttribute('data-closing', '');
     await this.play(dialog, [from, this.hidden(dialog)], 'exit', 'forwards').finished.catch(() => undefined); // annulée par une réouverture : rejetée
     if (token !== this.token || this.destroyed) return; // rouverte pendant la sortie, ou détruite
@@ -281,6 +284,7 @@ export class LcSheetComponent {
     const drawer = this.drawer;
     const focused = !!drawer && (document.activeElement === document.body || dialog.contains(document.activeElement));
     dialog.close?.();
+    dialog.style.removeProperty('translate');
     if (drawer) {
       this.slot.release(dialog);
       this.drawer = undefined;
@@ -414,18 +418,24 @@ export class LcSheetComponent {
 
   /** Hors écran : la feuille de toute sa hauteur sous le bas (en px : la position se lit en px), la carte translatée et transparente. */
   private hidden(dialog: HTMLDialogElement): Keyframe {
-    if (this.drawer) return { translate: (dialog.getAttribute('data-lc-drawer') === 'end') === (getComputedStyle(dialog).direction !== 'rtl') ? '100% 0' : '-100% 0' };
-    return isCard() ? { translate: `0 ${OFFSCREEN_CARD}`, opacity: 0 } : { translate: `0 ${dialog.offsetHeight}px` };
+    const fade = this.fades() ? { opacity: 0 } : {};
+    if (this.drawer) return { translate: (dialog.getAttribute('data-lc-drawer') === 'end') === (getComputedStyle(dialog).direction !== 'rtl') ? '100% 0' : '-100% 0', ...fade };
+    return { translate: isCard() ? `0 ${OFFSCREEN_CARD}` : `0 ${dialog.offsetHeight}px`, ...fade };
   }
 
   private rest(): Keyframe {
-    return isCard() && !this.drawer ? { translate: '0 0', opacity: 1 } : { translate: '0 0' };
+    return this.fades() ? { translate: '0 0', opacity: 1 } : { translate: '0 0' };
+  }
+
+  /** La carte s'estompe en glissant ; sous mouvement réduit, tout s'estompe et rien ne glisse. */
+  private fades(): boolean {
+    return (isCard() && !this.drawer) || lcPrefersReducedMotion();
   }
 
   /** Position affichée à cet instant (animation en cours ou écriture en ligne comprises). */
   private current(dialog: HTMLDialogElement): Keyframe {
     const style = getComputedStyle(dialog);
-    return isCard() && !this.drawer ? { translate: style.translate, opacity: style.opacity } : { translate: style.translate };
+    return this.fades() ? { translate: style.translate, opacity: style.opacity } : { translate: style.translate };
   }
 
   private currentY(dialog: HTMLDialogElement): number {

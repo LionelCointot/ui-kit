@@ -321,7 +321,6 @@ export class LcDataTableComponent<T> {
 
   /** Fondu de sortie d'une pastille (`animate.leave`) : elle sort du flux à sa place, la rangée se resserre aussitôt et sa hauteur finale est connue. */
   protected fadeOutChip({ target, animationComplete }: AnimationCallbackEvent): void {
-    if (lcPrefersReducedMotion()) return animationComplete();
     const chip = target as HTMLElement;
     const { offsetLeft, offsetTop, offsetWidth } = chip;
     chip.setAttribute('data-leaving', '');

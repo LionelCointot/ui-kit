@@ -15,14 +15,19 @@ function finishedAnimation(): Animation {
  * `pseudoElement` (`'::backdrop'`, `'::view-transition-new(root)'` sur `<html>`) anime le pseudo-élément, avec les tokens de l'élément.
  * `fill` vaut `'backwards'` par défaut : l'état de départ s'applique pendant le `delay`, l'état final revient au style de l'élément.
  *
- * Sous « mouvement réduit », ou sans `Element.animate` (rendu serveur, jsdom), rien ne joue et l'objet rendu est une animation déjà terminée,
- * qui ne fournit que `playState` (`'finished'`), `finished` (résolue), `cancel()` et `finish()` : n'utiliser que ces membres.
+ * Sous « mouvement réduit » (n° 43), seule l'opacité des `keyframes` joue, en 200 ms (rôle `exit`) et sans délai : un mouvement qui doit laisser un fondu à sa place
+ * donne donc aussi son opacité. L'élément est à la place que lui donne son style : celui qui doit s'effacer là où un geste l'a laissé garde son écriture en ligne. Sans opacité qui change, ou sans `Element.animate` (rendu serveur, jsdom), rien ne joue et l'objet rendu est une animation déjà
+ * terminée, qui ne fournit que `playState` (`'finished'`), `finished` (résolue), `cancel()` et `finish()` : n'utiliser que ces membres.
  */
 export function lcAnimate(
   element: Element,
   keyframes: Keyframe[],
   options: { readonly duration: LcMotionDuration | LcMotionToken; readonly easing: LcMotionEasing | LcMotionToken; readonly delay?: number; readonly fill?: FillMode; readonly pseudoElement?: string },
 ): Animation {
-  if (lcPrefersReducedMotion() || typeof element.animate !== 'function') return finishedAnimation();
-  return element.animate(keyframes, { ...lcReadMotion(element, options.duration, options.easing), delay: options.delay ?? 0, fill: options.fill ?? 'backwards', pseudoElement: options.pseudoElement });
+  if (typeof element.animate !== 'function') return finishedAnimation();
+  const { delay = 0, fill = 'backwards', pseudoElement } = options;
+  if (!lcPrefersReducedMotion()) return element.animate(keyframes, { ...lcReadMotion(element, options.duration, options.easing), delay, fill, pseudoElement });
+  const fade = keyframes.map(({ opacity = 1 }) => ({ opacity }));
+  if (fade.every(({ opacity }) => Number(opacity) === Number(fade[0].opacity))) return finishedAnimation();
+  return element.animate(fade, { ...lcReadMotion(element, 'exit', 'standard'), delay: 0, fill, pseudoElement });
 }

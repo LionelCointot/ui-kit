@@ -9,6 +9,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -265,7 +266,7 @@ await run('bloc 4', async () => {
     await page.click('[role=tab]:has-text("Deux")');
     await page.evaluate(() => window.__t8.frames(4));
     const list = await since(page, m, '[role=tabpanel]:not([hidden])');
-    check(list.every((a) => a.duration <= 0.01 && a.delay <= 0.01), 'CA-3 D-21 mouvement réduit : aucune cascade', JSON.stringify(list.slice(0, 3)));
+    check(list.every(isCalm), 'CA-3 D-21 mouvement réduit : aucune cascade, un fondu de 200 ms sur place (n° 43)', JSON.stringify(list.slice(0, 3)));
     await context.close();
 });
 
@@ -377,7 +378,7 @@ await run('bloc 10', async () => {
     await page.click('#next');
     await page.evaluate(() => window.__t8.frames(4));
     const list = await since(page, m, 'lc-stepper');
-    check(list.every((a) => a.duration <= 0.01 && a.delay <= 0.01), 'CA-3 lc-stepper mouvement réduit : durées et délais ≤ 0,01 ms', JSON.stringify(list.slice(0, 3)));
+    check(list.every(isCalm), 'CA-3 lc-stepper mouvement réduit : coupé, ou fondu de 200 ms sur place (n° 43)', JSON.stringify(list.slice(0, 3)));
     await context.close();
   }
 });

@@ -216,10 +216,11 @@ html[data-lc-sheet-lock] {
   }
 }
 
+/* Mouvement réduit (n° 43) : le voile garde son fondu, en 200 ms. */
 @media (prefers-reduced-motion: reduce) {
   .lc-sheet__dialog::backdrop,
   .lc-sheet__dialog[data-closing]::backdrop {
-    transition: none;
+    transition-duration: var(--lc-sys-duration-exit) !important;
   }
 }
 

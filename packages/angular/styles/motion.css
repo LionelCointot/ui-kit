@@ -401,12 +401,50 @@ main[data-lc-revealing] {
   }
 }
 
-/* Sans animation, Angular retire l'élément aussitôt et l'entrée n'est jamais jouée. */
+/*
+ * Mouvement réduit (n° 43) : ce qui entre ou sort le fait en fondu de 200 ms, sur place et sans cascade ; tout le reste est coupé.
+ * Les images-clés perdent leur déplacement ; `!important` : `base.css` coupe toute animation de la même façon.
+ */
 @media (prefers-reduced-motion: reduce) {
+  @keyframes lc-reveal-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes lc-toast-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes lc-toast-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   .lc-reveal,
   .lc-leave,
   .lc-toast-enter,
-  .lc-toast-leave,
+  .lc-toast-leave {
+    animation-duration: var(--lc-sys-duration-exit) !important;
+  }
+
+  .lc-page-header__title,
+  .lc-page-header__subtitle,
+  .lc-page-header__actions,
+  .lc-shell__aside {
+    animation: lc-page-header-in var(--lc-sys-duration-exit) var(--lc-sys-easing-standard) backwards;
+    animation-duration: var(--lc-sys-duration-exit) !important;
+  }
+
+  .lc-shell__aside.lc-shell__aside--leaving {
+    pointer-events: none;
+    animation-name: lc-leave;
+    animation-fill-mode: forwards;
+  }
+
   .lc-split-char,
   .lc-fill-front,
   .lc-pulse {

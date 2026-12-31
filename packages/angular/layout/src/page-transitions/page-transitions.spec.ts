@@ -187,6 +187,17 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(root.querySelector('main')!.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
   });
 
+  it('mouvement réduit : tout changement de page est un fondu, opacité seule, sans voile (n° 43)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/a/b'); // niveau différent : empilement sans la préférence
+    expect(root.querySelector('[data-lc-page-copy]')).not.toBeNull();
+    expect(root.querySelector('[data-lc-page-veil]')).toBeNull();
+    expect(played.length).toBeGreaterThan(0);
+    expect(played.every((animation) => animation.keyframes.every((keyframe) => Object.keys(keyframe).join() === 'opacity'))).toBe(true);
+  });
+
   it('sans copie à jouer (même chemin, ?query) : rien ne s\'anime', async () => {
     const { go } = await setup();
     await go('/a');

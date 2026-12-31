@@ -193,7 +193,7 @@ export class LcPageTransitionsDirective {
   }
 
   private animates(): boolean {
-    return typeof this.host.animate === 'function' && !lcPrefersReducedMotion();
+    return typeof this.host.animate === 'function';
   }
 
   /** Pages affichées : frères de `<main>` qui suivent son `router-outlet` enfant direct (les composants routés s'insèrent après lui), hors copies, voiles et bords ; sans outlet, aucune. */
@@ -210,7 +210,7 @@ export class LcPageTransitionsDirective {
 
   /** Téléphone et deux rubriques de même niveau : fondu court, la cascade de la page entrante attend sa fin. */
   private phoneFade(from: string | null, to: string): boolean {
-    return from !== null && this.phone() && this.nav.levelOf(from) === this.nav.levelOf(to);
+    return from !== null && this.phone() && !lcPrefersReducedMotion() && this.nav.levelOf(from) === this.nav.levelOf(to);
   }
 
   /** Retire `FADE_DELAY` (et rend la génération courante caduque : la fin d'une navigation précédente ne retire plus celui de la suivante). */
@@ -334,8 +334,8 @@ export class LcPageTransitionsDirective {
     const sign = forward ? 1 : -1;
     const phone = this.phone();
     const phoneFade = this.phoneFade(change.from, change.to);
-    // Téléphone : fondu entre rubriques de même niveau, empilement sinon. Ordinateur : empilement en profondeur dès que le niveau d'URL change, glissement décalé au même niveau.
-    const mode = change.direction === 'same' || phoneFade ? 'fade' : phone || this.nav.levelOf(change.from) !== this.nav.levelOf(change.to) ? 'stack' : 'slide';
+    // Téléphone : fondu entre rubriques de même niveau, empilement sinon. Ordinateur : empilement en profondeur dès que le niveau d'URL change, glissement décalé au même niveau. Mouvement réduit : toujours un fondu.
+    const mode = change.direction === 'same' || phoneFade || lcPrefersReducedMotion() ? 'fade' : phone || this.nav.levelOf(change.from) !== this.nav.levelOf(change.to) ? 'stack' : 'slide';
     const width = `${this.host.getBoundingClientRect().width}px`; // largeur de `<main>` : `100 %` serait faux pour une page à `max-width` centrée
     const pages = this.pages();
     const recede = signed(token('--lc-page-stack-recede'), -1);
@@ -431,7 +431,7 @@ export class LcPageTransitionsDirective {
     const edge = (event.target as Element).closest?.(`[${EDGE}]`);
     const target = this.backTarget();
     const pages = this.pages() as HTMLElement[];
-    if (!edge || this.drag || target === null || !pages.length || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked()) return;
+    if (!edge || this.drag || target === null || !pages.length || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || lcPrefersReducedMotion() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked()) return;
     this.settle();
     const rect = this.area(pages);
     const style = getComputedStyle(this.host);

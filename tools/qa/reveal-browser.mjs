@@ -11,6 +11,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
+import { isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -75,7 +76,7 @@ const leave = (page, button, gone) => page.evaluate(async ([button, gone]) => {
       const el = document.querySelector(gone);
       if (el && seen.anims.length === 0) {
         seen.className = el.className;
-        seen.anims = el.getAnimations().map((a) => ({ name: a.animationName ?? a.transitionProperty, duration: a.effect.getComputedTiming().endTime, easings: window.__rv.easings(a) }));
+        seen.anims = el.getAnimations().map((a) => ({ name: a.animationName ?? a.transitionProperty, duration: a.effect.getComputedTiming().endTime, easings: window.__rv.easings(a), props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] }));
       }
       if (t >= 60 && seen.presentAt60 === null) seen.presentAt60 = !!el;
       if (t > 1200) resolve(); else requestAnimationFrame(tick);
@@ -158,12 +159,11 @@ await section(2, async () => {
   await page.click('#show');
   await frames(page);
   const got = await page.evaluate(() => ({
-    running: document.getAnimations().filter((a) => a.playState === 'running' || a.pending).map((a) => a.animationName ?? a.transitionProperty),
-    longest: Math.max(0, ...document.getAnimations().map((a) => a.effect.getComputedTiming().duration)),
+    anims: document.getAnimations().map((a) => ({ name: a.animationName ?? a.transitionProperty, ...['duration', 'delay'].reduce((t, k) => ({ ...t, [k]: a.effect.getComputedTiming()[k] }), {}), props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] })),
     poses: [...document.querySelectorAll('.qa-box')].map((el) => window.__rv.pose(el)),
   }));
-  check(got.running.length === 0 && got.longest <= 0.01, 'CA-3 mouvement réduit : aucune animation en cours une image après l\'insertion, durées ≤ 0,01 ms', JSON.stringify(got.running));
-  check(got.poses.length === 10 && got.poses.every((p) => p.opacity === 1 && near(p.dx, 0) && near(p.dy, 0) && near(p.scale, 1, 0.001) && near(p.rot, 0, 0.01)), 'CA-3 mouvement réduit : les 10 éléments sont dans leur état final', JSON.stringify(got.poses));
+  check(got.anims.every(isCalm), 'CA-3 mouvement réduit : un fondu de 200 ms sur place, sans cascade (n° 43)', JSON.stringify(got.anims));
+  check(got.poses.length === 10 && got.poses.every((p) => near(p.dx, 0) && near(p.dy, 0) && near(p.scale, 1, 0.001) && near(p.rot, 0, 0.01)), 'CA-3 mouvement réduit : les 10 éléments sont à leur place finale', JSON.stringify(got.poses));
   await context.close();
 });
 
@@ -209,8 +209,8 @@ await section(4, async () => {
   await settle(page);
   for (const [name, button, selector] of [['@if', 'toggle', '#if-block'], ['@for', 'remove', '#list > li[data-id="2"]']]) {
     const r = await leave(page, button, selector);
-    check(r.goneAt !== null && r.goneAt <= 70, `CA-9 mouvement réduit ${name} : retiré en 70 ms au plus`, `retiré à ${r.goneAt} ms`);
-    check(r.anims.every((a) => !(a.duration > 0.01)), `CA-3 mouvement réduit ${name} : aucune animation de sortie (durée ≤ 0,01 ms)`, JSON.stringify(r.anims));
+    check(r.goneAt !== null && r.goneAt <= 284, `CA-9 mouvement réduit ${name} : retiré à la fin du fondu (200 ms, + 50 ms et deux images de marge)`, `retiré à ${r.goneAt} ms`);
+    check(r.anims.every(isCalm), `CA-3 mouvement réduit ${name} : sortie coupée ou en fondu de 200 ms (n° 43)`, JSON.stringify(r.anims));
   }
   check(errors.length === 0, 'erreurs de page (mouvement réduit)', errors.join(' ; '));
   await context.close();
