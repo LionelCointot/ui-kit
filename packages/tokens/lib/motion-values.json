@@ -107,9 +107,9 @@
   { "demo": "d26", "valeur": "cubic-bezier(0.42, 0, 1, 1)", "token": "--lc-dialog-exit-easing" },
   { "demo": "d26", "valeur": "0.94", "token": "--lc-dialog-exit-scale" },
 
-  { "demo": "d25", "valeur": "600ms", "token": "--lc-drawer-enter-duration" },
+  { "demo": "—", "valeur": "280ms", "token": "--lc-drawer-enter-duration" },
   { "demo": "d25", "valeur": "cubic-bezier(0.16, 1, 0.3, 1)", "token": "--lc-drawer-enter-easing" },
-  { "demo": "d25", "valeur": "320ms", "token": "--lc-drawer-exit-duration" },
+  { "demo": "—", "valeur": "200ms", "token": "--lc-drawer-exit-duration" },
   { "demo": "d25", "valeur": "cubic-bezier(0.42, 0, 1, 1)", "token": "--lc-drawer-exit-easing" },
   { "demo": "d25", "valeur": "300ms", "token": "--lc-drawer-backdrop-enter-duration" },
   { "demo": "d25", "valeur": "200ms", "token": "--lc-drawer-backdrop-exit-duration" },

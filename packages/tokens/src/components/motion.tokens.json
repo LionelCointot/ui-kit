@@ -135,9 +135,9 @@
     "exit-easing": { "$value": "{sys.easing.exit}", "$type": "cubicBezier" }
   },
   "drawer": {
-    "enter-duration": { "$value": "{sys.duration.long}", "$type": "duration" },
+    "enter-duration": { "$value": "280ms", "$type": "duration", "$description": "Side panel, page aside and navigation drawer (decision no. 40; Talmo: 600 ms, exit 320 ms)." },
     "enter-easing": { "$value": "{sys.easing.entrance}", "$type": "cubicBezier" },
-    "exit-duration": { "$value": "320ms", "$type": "duration" },
+    "exit-duration": { "$value": "{sys.duration.exit}", "$type": "duration" },
     "exit-easing": { "$value": "{sys.easing.exit}", "$type": "cubicBezier" },
     "backdrop-enter-duration": { "$value": "300ms", "$type": "duration" },
     "backdrop-exit-duration": { "$value": "{sys.duration.exit}", "$type": "duration" },

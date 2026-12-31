@@ -263,7 +263,7 @@
   box-shadow: var(--lc-sys-shadow-4);
   visibility: hidden;
   transform: translateX(calc(-100% - 2 * var(--_gap)));
-  transition: transform var(--lc-slide-exit-duration, var(--lc-sys-duration-normal)) var(--lc-sys-easing-standard), visibility var(--lc-slide-exit-duration, var(--lc-sys-duration-normal)) linear;
+  transition: transform var(--lc-drawer-exit-duration, var(--lc-sys-duration-exit)) var(--lc-sys-easing-standard), visibility var(--lc-drawer-exit-duration, var(--lc-sys-duration-exit)) linear;
 }
 
 /* De droite à gauche, il est rangé hors du bord droit (`:dir()` sur l'hôte : la compilation le réécrit en `:lang()` sur un élément intérieur). */
@@ -275,7 +275,7 @@
   visibility: visible;
   transform: none;
   /* `visibility` sans transition à l'ouverture : au premier instant le tiroir serait encore caché, et le piège à focus ne trouverait rien à prendre. */
-  transition: transform var(--lc-slide-enter-duration, var(--lc-sys-duration-move)) var(--lc-sys-easing-standard);
+  transition: transform var(--lc-drawer-enter-duration, var(--lc-sys-duration-normal)) var(--lc-sys-easing-standard);
 }
 
 .lc-shell__backdrop {
@@ -283,6 +283,13 @@
   inset: 0;
   z-index: calc(var(--lc-sys-z-dialog) - 1);
   background: var(--lc-sys-color-backdrop);
+  /* Il part en fondu par la classe commune `lc-leave` (`motion.css`). */
+  animation: lc-pop-fade var(--lc-drawer-enter-duration, var(--lc-sys-duration-normal)) var(--lc-sys-easing-standard);
+}
+
+.lc-shell__backdrop.lc-leave {
+  animation-name: lc-leave;
+  animation-duration: var(--lc-drawer-exit-duration, var(--lc-sys-duration-exit));
 }
 
 .lc-shell__main {
@@ -496,10 +503,25 @@
     display: none;
   }
 
-  .lc-shell__nav,
-  .lc-shell__nav--drawer,
-  .lc-shell__nav--drawer.lc-shell__nav--open {
+  .lc-shell__nav {
     transition: none;
+  }
+
+  /* Tiroir (n° 43) : il reste à sa place et s'estompe, avec son voile ; `!important` contre la coupure générale de `base.css`. */
+  .lc-shell__nav.lc-shell__nav--drawer.lc-shell__nav--drawer {
+    opacity: 0;
+    transform: none;
+    transition: opacity, visibility;
+    transition-duration: var(--lc-sys-duration-exit) !important;
+  }
+
+  .lc-shell__nav.lc-shell__nav--drawer.lc-shell__nav--open {
+    opacity: 1;
+    transition-property: opacity;
+  }
+
+  .lc-shell__backdrop {
+    animation-duration: var(--lc-sys-duration-exit) !important;
   }
 }
 

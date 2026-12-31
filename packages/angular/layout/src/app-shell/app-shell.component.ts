@@ -73,7 +73,7 @@ function isTextField(target: EventTarget | null): boolean {
           <ng-content select="[lcShellNav]" />
         </nav>
         @if (isDrawer() && navOpen()) {
-          <div class="lc-shell__backdrop" (click)="closeDrawer()"></div>
+          <div class="lc-shell__backdrop" animate.leave="lc-leave" (click)="closeDrawer()"></div>
         }
       }
       <main lcPageTransitions class="lc-shell__main" id="lc-main" tabindex="-1" [attr.inert]="modalNav() ? '' : null">

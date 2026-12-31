@@ -8,7 +8,7 @@
 // Tolérances de CA-20 : durée et délai ±0,5 ms, courbe à 1e-3 près (CA-1), valeurs à 0/25/50/75/100 % à ±1 % de l'amplitude ou ±0,5 px, ordre et décalage des cascades ±0,5 ms
 // (démos en rAF : temps à progression égale ±16,7 ms, sur l'horloge simulée de Playwright qui avance de 16 ms par pas, donc indépendant de la charge ; origine des temps : le clic, posé dans le même `evaluate` que lui ; pour survol, glissement et touche, le premier changement de valeur).
 // Le relevé WAAPI part de l'enregistreur de tools/qa/motion-probe.mjs (toute animation créée après le déclencheur est connue, même déjà finie), met chaque animation en pause à sa première apparition (currentTime fixé), puis lit l'état calculé.
-// Choix assumés : d12 est exclu volontairement (le kit garde un indicateur qui glisse alors que Talmo ne fait pas glisser le trait, §5.4.1) ;
+// Choix assumés : d12 est exclu volontairement (le kit garde un indicateur qui glisse alors que Talmo ne fait pas glisser le trait, §5.4.1), d25 aussi (panneau latéral en 280 et 200 ms au lieu de 600 et 320, choix de l'utilisateur du 2026-12-31, n° 40 ; prouvé par CA-20, ios-motion-browser.mjs) ;
 // d61 est comparé par ligne (nombre de lignes variable : nov. 2026 en a 6, déc. 5). Les cascades sont comparées par délai trié, sans l'identité des cibles (l'ordre du DOM et le nom des éléments diffèrent entre le catalogue et les stories).
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -57,7 +57,6 @@ const DEMOS = {
   // d21 : le catalogue enchaîne cinq barres en une cascade ; la story en a trois (lc-timeline-bar) + une (lc-file-upload) + une (lc-message-composer, dont la miniature n'est pas un remplissage) qui repartent chacune de 0. Seule la forme du remplissage se compare ; la barre segmentée (lc-timeline-bar) n'a plus de remplissages mais un seul front sur la piste (clip-path, durée et courbe de lcFill : option front).
   d21: ['feedback-progress-bar--animation', 'lc-timeline-bar, barres de lc-file-upload et lc-message-composer : lcFill', [rejouer('d21', { keep: '\\.lc-fill\\b', shapes: true, front: true })]],
   d24: ['charts-bar-chart--animation', 'lc-chart : re-calcul 480 ms, décalage 20 ms', [catalogueOnly(rejouer('d24'), 'ECharts : entrée initiale des barres en rAF, aucune animation CSS ni WAAPI ; la story ne rejoue que le re-calcul'), sampled('d24', 'Changer la période (échantillonné)', '#d24svg rect', 'attr:height', '#d24btn', 'echarts:bar-height')]],
-  d25: ['overlays-dialog-side-panel--animation', 'lc-dialog : panneau latéral'],
   d26: ['overlays-dialog--animation', 'lc-dialog : ouverture depuis le déclencheur', [rejouer('d26', { keep: '^(cdk-dialog-container|div\\.cdk-overlay-backdrop)' })]],
   d28: ['navigation-menu--animation', 'lc-menu, liste de lc-combobox, calendriers : pop depuis l\'ancrage', [acting('d28', 'Ouvrir le menu', '#d28btn')]], // Rejouer du catalogue ouvre puis referme aussitôt (le clic hors du menu le ferme)
   d29: ['feedback-toast--animation', 'lc-toast', [rejouer('d29', { skip: 'trow', early: true })]], // les lignes `.trow` (FLIP du catalogue) ne sont pas le toast

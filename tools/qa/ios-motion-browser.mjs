@@ -425,7 +425,7 @@ async function chips() {
 
 // ---------- tiroir, dialogue, fonds (spec 2026-12-mouvement-v2, §5.4.1, T9a) ----------
 // Valeurs de la spec, en ms : tiroir 600 entrée / 320 sortie, voile 300 / 200 ; dialogue 500 / 200, voile 250 / 150 ; échelle 0,86 à l'entrée, 0,94 à la sortie.
-const OV = { drawer: { enter: 600, exit: 320, bdEnter: 300, bdExit: 200 }, dialog: { enter: 500, exit: 200, bdEnter: 250, bdExit: 150 } };
+const OV = { drawer: { enter: 280, exit: 200, bdEnter: 300, bdExit: 200 }, dialog: { enter: 500, exit: 200, bdEnter: 250, bdExit: 150 } };
 /** Côté page : relève chaque animation de la surcouche à sa première image, la mesure à 0 et à sa fin (rectangle, opacité), puis la laisse en pause ; `window.__w.stop()` les termine. */
 const WATCH = () => {
   const w = (window.__w = { recs: [], seen: new Set() });
@@ -463,7 +463,7 @@ async function overlays() {
       await page.evaluate(() => window.__w.stop()); await page.waitForTimeout(100);
       const panel = en.recs.filter((r) => !r.backdrop && r.width > 10 && (kind === 'drawer' ? r.dx > 1 : r.ratio < 0.999));
       const bd = en.recs.filter((r) => r.backdrop);
-      if (reduced) check(`CA-3 ${kind} et son voile à l'entrée : fondu de 200 ms sur place (n° 43)`, en.recs.every(calmRec) && en.running === 0, JSON.stringify(en));
+      if (reduced) check(`CA-3 ${kind} et son voile à l'entrée : fondu de 200 ms sur place (n° 43)`, en.recs.every(calmRec) && en.recs.filter((r) => r.d > 1).length >= 2 && en.running === 0, JSON.stringify(en));
       else {
         if (kind === 'drawer') check(`CA-20 tiroir : entrée par glissement de toute sa largeur en ${V.enter} ms`, panel.length > 0 && panel.every((r) => near(r.d, V.enter) && near(r.dx, r.width, 1.5)), JSON.stringify(en.recs));
         else check(`CA-20 dialogue : entrée en fondu et échelle 0,86 → 1 en ${V.enter} ms`, panel.length > 0 && panel.every((r) => near(r.d, V.enter) && near(r.ratio, 0.86, 0.005) && r.o0 === '0'), JSON.stringify(en.recs));
@@ -478,7 +478,7 @@ async function overlays() {
       await page.waitForFunction((k) => (window.__qa?.results ?? []).some((r) => r[0] === k), kind, { timeout: 4000 }).catch(() => {});
       const res = (await results()).find((r) => r[0] === kind); await page.waitForTimeout(300);
       const gone = !(await page.locator(pane).count());
-      if (reduced) check(`CA-3 ${kind} sortie en fondu de 200 ms sur place, valeur rendue`, res?.[1] === `valeur-${kind === 'drawer' ? 'tiroir' : 'dialogue'}` && Date.now() - t0 < 1000 + 350 && ex.recs.every(calmRec) && ex.running === 0, JSON.stringify({ res, ex }));
+      if (reduced) check(`CA-3 ${kind} sortie en fondu de 200 ms sur place, valeur rendue`, res?.[1] === `valeur-${kind === 'drawer' ? 'tiroir' : 'dialogue'}` && Date.now() - t0 < 1000 + 350 && ex.recs.every(calmRec) && ex.recs.filter((r) => r.d > 1).length >= 2 && ex.running === 0, JSON.stringify({ res, ex }));
       else {
         const o = kind === 'dialog' ? exitPanel.every((r) => near(r.ratio, 0.94, 0.005) && r.o1 === '0') : exitPanel.every((r) => near(r.dx, r.width, 1.5));
         check(`CA-20 ${kind} : sortie animée ${V.exit} ms (panneau encore dans le DOM), puis quitte le DOM`, ex.there && exitPanel.length > 0 && exitPanel.every((r) => near(r.d, V.exit)) && o && gone, JSON.stringify({ ex: ex.recs, gone }));
@@ -543,8 +543,8 @@ async function misc() {
   });
   await withCtx('phone', async (c) => {
     const page = await open(c, 'layout-app-shell--playground');
-    const a = await page.evaluate(async () => { const b = document.querySelector('lc-app-shell button[aria-controls]'); const shell = document.querySelector('lc-app-shell'); b.click(); await Q.raf(); return { d: Q.anims(shell).map((x) => x.t.duration), move: Q.ms('--lc-sys-duration-move') }; });
-    check('CA-A1 app-shell 360 px : tiroir mobile en 500 ms', a.d.some((d) => near(d, a.move, 0.5)) && a.move === 500, JSON.stringify(a));
+    const a = await page.evaluate(async () => { const b = document.querySelector('lc-app-shell button[aria-controls]'); const shell = document.querySelector('lc-app-shell'); b.click(); await Q.raf(); return { d: Q.anims(shell).map((x) => x.t.duration), enter: Q.ms('--lc-drawer-enter-duration') }; });
+    check('CA-A1 app-shell 360 px : tiroir mobile en 280 ms (n° 40), le voile aussi', a.d.filter((d) => near(d, a.enter, 0.5)).length >= 2 && a.enter === 280, JSON.stringify(a));
     await page.close();
   });
   for (const [ctx, story, act, what] of [

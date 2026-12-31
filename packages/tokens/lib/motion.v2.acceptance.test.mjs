@@ -75,7 +75,7 @@ const GROUPS = {
   'segmented-control': ['300ms', E('out'), '410ms', E('inout'), '75ms'],
   page: ['190ms', '16px', '700ms', '26px', '500ms', '30%', '0.12'],
   dialog: ['0.86', '500ms', '200ms', '0.94'],
-  drawer: ['600ms', '320ms', '200ms'],
+  drawer: ['280ms', '200ms', '300ms'], // 600 et 320 ms jusqu'au 2026-12-31 (n° 40)
   sheet: ['550ms', '300ms', '500ms', '24px', '92dvh'],
   popover: ['450ms', '0.95', '-3.7px', '150ms'],
   menu: ['400ms', '0.92', '150ms', '-6px'],
