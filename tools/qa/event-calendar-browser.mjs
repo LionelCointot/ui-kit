@@ -1212,12 +1212,11 @@ await editable('CA-60 défilement', { events: mine }, { motion: 'no-preference' 
   const home = await box(page, event('2026-12-15')), from = [home.l + home.w / 2, home.t + 8];
   await drag(page, from, [from[0] + 100, from[1] + 60], { release: false });
   await page.evaluate(() => scrollBy({ top: 50, behavior: 'instant' }));
-  await page.mouse.move(from[0] + 102, from[1] + 60);
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(200); // sans bouger la souris
   const held = await box(page, DOUBLE);
   const path = await flight(page, () => page.mouse.up());
   const back = await box(page, event('2026-12-15'));
-  check(Math.abs(held.l - home.l - 102) <= 1 && Math.abs(held.t - home.t - 60) <= 1 && Math.abs(path.at(-1)[1] - back.t) <= 4 && back.t < home.t - 40, 'CA-60 la page défile pendant le geste : le double reste sous la main et se pose au bon endroit', j({ home, held, back, last: path.at(-1) }));
+  check(Math.abs(held.l - home.l - 100) <= 1 && Math.abs(held.t - home.t - 60) <= 1 && Math.abs(path.at(-1)[1] - back.t) <= 4 && back.t < home.t - 40, 'CA-60 la page défile pendant le geste : le double reste sous la main et se pose au bon endroit', j({ home, held, back, last: path.at(-1) }));
   // La période change pendant qu'on tire : plus de tracé vide.
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await drag(page, from, [from[0] + 100, from[1] + 60], { release: false });

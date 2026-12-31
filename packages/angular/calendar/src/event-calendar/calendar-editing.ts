@@ -165,7 +165,9 @@ export class CalendarEditing<T = unknown> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let active = false;
     let held: string | undefined;
+    let last = { x: down.clientX, y: down.clientY };
     const update = (x: number, y: number) => {
+      last = { x, y };
       const to = this.context.spot(x, y);
       if (!to) return;
       const id = bar?.dataset['eventId'];
@@ -197,6 +199,8 @@ export class CalendarEditing<T = unknown> {
       } else if (!event.buttons) end(false);
       else if (active || far > DRAG_FROM) update(event.clientX, event.clientY);
     }, options);
+    // La page ou la grille défile sous un pointeur immobile : ce qu'il vise a changé.
+    document.addEventListener('scroll', () => { if (active) update(last.x, last.y); }, options);
     document.addEventListener('pointerup', (event) => {
       if (!mine(event)) return;
       // Un geste fait n'est pas aussi un clic.

@@ -197,4 +197,5 @@ Chaque ligne : le manque, la preuve (fichier et ligne de la maquette Syndeo, dat
 - `[lcPopover]` (2026-12-27) : Safari, vrai téléphone, annonce du panneau par un lecteur d'écran.
 - `lc-code-input` (2026-12-26) : Safari, vrai iPhone et Android (code proposé par le clavier, menu Coller, composition), gestionnaire de mots de passe, lecteur d'écran. À lever sur un vrai téléphone avec un code reçu par SMS.
 - `lc-message-thread`, `caption` et `actionLabel` (2026-12-26) : Safari, Firefox, vrai téléphone, annonce de « Vu » par un lecteur d'écran (zone `role="log"`).
+- Mouvement de fin décembre (2026-12-31 : zoom de l'agenda, déplacement d'un événement, carte qui devient sa page, `pageEntry`) : Safari, Firefox, vrai téléphone, droite à gauche à l'écran, lecteur d'écran. Contrôlé sous Chromium seulement.
 - `lc-event-calendar` (2026-12-27) : Safari, vrai iPhone (voile au doigt, glissement, texte agrandi), VoiceOver, TalkBack, NVDA et JAWS (grille, barres sur plusieurs jours, boutons masqués), commande vocale. Contrôlé sous Chromium seulement.

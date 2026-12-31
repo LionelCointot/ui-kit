@@ -84,8 +84,8 @@ const calendar = (extra: string) =>
   `<lc-event-calendar [ariaLabel]="ariaLabel" [events]="events" [date]="date" (dateChange)="date = $event; dateChange($event)" ${extra}></lc-event-calendar>`;
 
 export const Playground: Story = {
-  // `dayStart` et `dayEnd` n'agissent qu'à la semaine et au jour ; `maxPerDay`, que si la case a la place de rangées en plus.
-  parameters: { controlsCheck: { stateDependent: ['dayStart', 'dayEnd', 'maxPerDay'] } },
+  // `dayStart` et `dayEnd` n'agissent qu'à la semaine et au jour.
+  parameters: { controlsCheck: { stateDependent: ['dayStart', 'dayEnd'] } },
   render: (args) => ({
     props: { ...args },
     template: calendar(

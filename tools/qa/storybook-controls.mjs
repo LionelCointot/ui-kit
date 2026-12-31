@@ -52,7 +52,12 @@ function candidates(argType, current) {
     // Champ vide (valeur calculée par défaut) : peut attendre un texte ou une longueur CSS.
     return current ? [`${current} modifié`] : ['Texte de test', '48px'];
   }
-  if (type === 'number' || type === 'range') return [typeof current === 'number' ? current + (argType.control?.step ?? 1) * 3 : 3];
+  if (type === 'number' || type === 'range') {
+    if (typeof current !== 'number') return [3];
+    // Plus haut, puis plus bas : un plafond déjà au-dessus de ce qui est montré ne se voit qu'en baissant.
+    const step = argType.control?.step ?? 1;
+    return [current + step * 3, Math.max(step, current - step * 2)].filter((value) => value !== current);
+  }
   if (type === 'color') return ['#ff00aa'];
   return [];
 }

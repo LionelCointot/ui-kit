@@ -97,8 +97,9 @@ export class EventMotion {
   land(id: string, elements: readonly HTMLElement[] = [], duration: 'normal' | 'enter'): void {
     const double = this.doubles.get(id);
     if (!double) return;
-    const { box, inner, shade, rect } = double;
-    const near = duration === 'normal' ? box.getBoundingClientRect() : rect;
+    const { box, inner, shade, rect, frame } = double;
+    const host = this.host.getBoundingClientRect();
+    const near = duration === 'normal' ? box.getBoundingClientRect() : { left: rect.left + host.left - frame.left, top: rect.top + host.top - frame.top };
     const away = (element: HTMLElement) => {
       const { left, top } = element.getBoundingClientRect();
       return Math.hypot(left - near.left, top - near.top);
