@@ -137,7 +137,7 @@ function fileLocals(sourceFile, imports) {
   }
   // `uses` : seulement les noms que l'extrait doit résoudre (imports du fichier ou autres déclarations locales).
   const localNames = new Set(locals.flatMap((local) => local.names));
-  for (const local of locals) local.uses = local.uses.filter((id) => id in imports || localNames.has(id));
+  for (const local of locals) local.uses = local.uses.filter((id) => Object.hasOwn(imports, id) || localNames.has(id));
   return locals;
 }
 
@@ -260,7 +260,7 @@ function helperEntries(call, sourceFile, known, depth, bound) {
  * fonctions, dont le code exécuté perd les types (et, une fois minifié, les noms) : on recopie alors le source écrit.
  */
 function fileStories(sourceFile, imports, localNames) {
-  const known = (id) => id in imports || localNames.has(id);
+  const known = (id) => Object.hasOwn(imports, id) || localNames.has(id);
   const stories = {};
   for (const statement of sourceFile.statements) {
     if (!ts.isVariableStatement(statement) || !ts.getModifiers(statement)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;

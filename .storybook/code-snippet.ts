@@ -349,9 +349,11 @@ function member(name: string, analysis: TemplateAnalysis, input: SnippetInput): 
 }
 
 function resolveModule(name: string, input: SnippetInput): string | undefined {
-  const fromKit = input.data.kit[name]?.module;
+  // `Object.hasOwn` : un nom comme `valueOf` se lirait sinon dans le prototype.
+  const own = <T,>(names: Record<string, T> | undefined) => (names && Object.hasOwn(names, name) ? names[name] : undefined);
+  const fromKit = own(input.data.kit)?.module;
   if (fromKit) return fromKit;
-  const fileModule = input.fileName ? input.data.files[normalizeFileName(input.fileName)]?.imports[name] : undefined;
+  const fileModule = own(input.fileName ? input.data.files[normalizeFileName(input.fileName)]?.imports : undefined);
   if (fileModule && !fileModule.startsWith('.')) return fileModule;
   const builtin = [...Object.values(BUILTINS.attributes), ...Object.values(BUILTINS.elements), ...Object.values(BUILTINS.pipes)].find((entry) => entry.name === name);
   return builtin?.module ?? (CORE_NAMES.includes(name) ? '@angular/core' : undefined);

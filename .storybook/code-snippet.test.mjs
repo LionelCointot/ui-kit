@@ -120,3 +120,10 @@ test('router-outlet importe RouterOutlet, routerLink importe RouterLink', () => 
   assert.match(code, /import \{ RouterLink, RouterOutlet \} from '@angular\/router';|import \{ RouterOutlet, RouterLink \} from '@angular\/router';/);
   assert.match(code, /imports: \[.*RouterOutlet.*\]/);
 });
+
+test('un nom hérité de Object (valueOf, toString) dans un composant local n\'est pas pris pour un import', () => {
+  const local = { names: ['DemoComponent'], text: "@Component({ selector: 'demo-v', template: '' })\nclass DemoComponent {}", selectors: ['demo-v'], uses: ['Component', 'valueOf', 'toString'] };
+  const code = buildSnippet({ props: {}, isSignal: noSignal, template: '<demo-v />', fileName: 'v.stories.ts', data: { ...data, files: { 'v.stories.ts': { imports: {}, locals: [local], stories: {} } } } });
+  assert.match(code, /class DemoComponent/);
+  assert.doesNotMatch(code, /import \{[^}]*valueOf/);
+});

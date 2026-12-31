@@ -84,9 +84,26 @@ export const AccessibleName: Story = {
   }),
 };
 
+const ANIMATION_CODE = `import { Component, signal } from '@angular/core';
+import { LcButtonComponent, LcIconComponent } from '@lionelcointot/ui-angular';
+
+@Component({
+  selector: 'app-example',
+  imports: [LcButtonComponent, LcIconComponent],
+  template: \`
+    <button lcButton type="button" fillMode="flat" iconOnly [attr.aria-label]="visible() ? 'Masquer' : 'Afficher'" (click)="visible.set(!visible())">
+      <lc-icon [name]="visible() ? 'eye-off' : 'eye'" />
+    </button>
+    <!-- data-lc-still : le changement est immédiat -->
+    <lc-icon data-lc-still [name]="visible() ? 'eye-off' : 'eye'" />\`,
+})
+export class ExampleComponent {
+  readonly visible = signal(false);
+}`;
+
 /** When `name` changes, the icons cross-fade; nothing moves on first display. `data-lc-still` keeps the change instant. */
 export const Animation: Story = {
-  parameters: fixedExample,
+  parameters: { ...fixedExample, docs: { source: { code: ANIMATION_CODE } } },
   decorators: [moduleMetadata({ imports: [LcButtonComponent, StoryMotionNoticeComponent] })],
   render: () => ({
     props: { visible: false },
