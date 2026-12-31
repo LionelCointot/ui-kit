@@ -29,6 +29,15 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 
 **Liste et ce qui la suit** : `<ul [lcFlip]="lignes()" lcFlipFollow>` ; à poser sur une seule liste parmi des listes voisines.
 
+## Agenda au téléphone, mouvement réduit (2026-12-31, après `bc46e0e0`)
+**prêt : `a2413c9b37dd146113f0a1277f6150fd87e47452`** (contient `bc46e0e0` et tout `main`). Rien à écrire dans Syndeo.
+
+- **Défaut** : avec « réduire les animations », la première semaine du mois restait cachée à l'ouverture.
+- **Cause, démontrée** : la règle de base du kit donne une transition de 0,01 ms à tout changement de style ; si la page donne sa hauteur au calendrier après coup, il se mesure une première fois trop petit. `restore()` gardait ensuite le jour choisi à son écart d'avant, et le début du mois sortait par le haut. Reproduit avec les deux mêmes placements que sur Syndeo (dont 16 944 px, le même chiffre).
+- **Correctif** (`months-view.component.ts`, `follow()`) : un mois à sa place de départ y reste quand la taille change. Dès qu'on a défilé, l'endroit lu est gardé, comme avant.
+- **Essai** : CA-62 joue les deux modes à 360, 375, 390, 393, 412 et 430 px ; en mouvement réduit, il échouait aux six largeurs avant le correctif.
+- **Contrôles** : `event-calendar` 392 sur 392, unitaires 4 013, statiques et outils verts. Relecture par un agent neuf : APPROUVÉ. Non vérifié : Syndeo même, Safari, vrai téléphone. Suite longue non relancée.
+
 ## Agenda au téléphone (2026-12-31, après `2e04fc26`)
 **prêt : `bc46e0e030f40d6bf566e88bb093aa1fa15ad04d`** (à partir de `2e04fc26`, qui est `main` ; aucun retard). Trois défauts vus sur Syndeo, un commit chacun ; chaque essai a échoué avant son correctif.
 
