@@ -521,6 +521,8 @@
    "CA-41 ${…} : le jour choisi à l'écran, aucun débordement",
    "CA-45 axe ${…} ${…} : aucune violation",
    "CA-45 axe ${…} jour étroit : aucune violation",
+   "CA-54 zoom vers ${…} à ${…} px : rien de l'ancienne vue ne reste",
+   "CA-54 zoom vers ${…} à ${…} px : transform, translate et opacity seulement",
    "CA-6 ${…} sur un jour voisin : son mois s'affiche",
    "CA-9 Maj + Tab depuis le ${…} : même ordre à rebours",
    "CA-9 Tab depuis le ${…} : jour, ses événements, « + n », sortie"

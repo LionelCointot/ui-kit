@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lcAnimate } from './animate';
+import { lcAnimate, lcAnimateBatch } from './animate';
 
 const KEYFRAMES: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 const OPTIONS = { duration: 'enter', easing: 'entrance', delay: 40 } as const;
@@ -18,6 +18,20 @@ describe('lcAnimate', () => {
     vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string) => ({ '--lc-sys-duration-enter': '450ms', '--lc-sys-easing-entrance': 'ease-out' })[name] ?? '' }));
     expect(lcAnimate(document.createElement('div'), KEYFRAMES, OPTIONS)).toBe(animation);
     expect(animate).toHaveBeenCalledWith(KEYFRAMES, { duration: 450, easing: 'ease-out', delay: 40, fill: 'backwards' });
+  });
+
+  it('par lot : les tokens se lisent une fois par couple, sur la source', () => {
+    const animate = vi.fn();
+    (Element.prototype as { animate?: unknown }).animate = animate;
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const read = vi.fn(() => ({ getPropertyValue: (name: string) => ({ '--lc-sys-duration-enter': '450ms', '--lc-sys-easing-entrance': 'ease-out' })[name] ?? '' }));
+    vi.stubGlobal('getComputedStyle', read);
+    const source = document.createElement('div');
+    const play = lcAnimateBatch(source);
+    for (let i = 0; i < 3; i++) play(document.createElement('span'), KEYFRAMES, OPTIONS);
+    expect(read).toHaveBeenCalledExactlyOnceWith(source);
+    expect(animate).toHaveBeenCalledTimes(3);
+    expect(animate).toHaveBeenLastCalledWith(KEYFRAMES, expect.objectContaining({ duration: 450, easing: 'ease-out', delay: 40 }));
   });
 
   it('accepte un token composant et une valeur de fill', () => {

@@ -1004,6 +1004,31 @@ for (const motion of ['reduce', 'no-preference']) {
   });
 }
 
+for (const width of [1280, 360]) {
+  await zoomed(`CA-54 vues ${width}`, {}, { motion: 'no-preference', width }, async (page) => {
+    const views = width > 640 ? ['week', 'day', 'week', 'month', 'day', 'month'] : ['day', 'month'];
+    for (const view of views) {
+      await page.evaluate(() => {
+        window.__qaProps = new Set();
+        const tick = () => {
+          for (const a of document.getAnimations()) if (a.effect?.target?.closest('lc-event-calendar') && a.effect.getComputedTiming().duration > 1 && !a.transitionProperty) for (const k of a.effect.getKeyframes()) for (const p of Object.keys(k)) window.__qaProps.add(p);
+          window.__qaTick = requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      await show(page, { view });
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(() => {
+        cancelAnimationFrame(window.__qaTick);
+        const host = document.querySelector('lc-event-calendar');
+        return { props: [...window.__qaProps].filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)), left: host.querySelectorAll('[data-lc-zoom-box], [data-period="left"], :scope > [inert]').length, views: host.querySelectorAll(':scope > :is(lc-calendar-month, lc-calendar-months, .lc-event-calendar__periods)').length };
+      });
+      check(r.props.length > 0 && r.props.every((p) => ['transform', 'translate', 'opacity'].includes(p)), `CA-54 zoom vers ${view} à ${width} px : transform, translate et opacity seulement`, j(r.props));
+      check(r.left === 0 && r.views === 1, `CA-54 zoom vers ${view} à ${width} px : rien de l'ancienne vue ne reste`, j(r));
+    }
+  });
+}
+
 await zoomed('CA-52 pincement', {}, { width: 390, touch: true }, async (page) => {
   const cdp = await page.context().newCDPSession(page);
   const cell = await box(page, at('2026-12-23'));

@@ -42,6 +42,7 @@ import { monthWeeks, readEvents } from './month-layout';
 import { LcCalendarMonthComponent } from './month-view.component';
 import { LcCalendarMonthsComponent } from './months-view.component';
 import { LcCalendarPagerComponent } from './pager.component';
+import { Departure, ViewZoom, playZoom, readDeparture } from './view-zoom';
 import { LcCalendarWeekStripComponent } from './week-strip.component';
 import { PINCH_SPREAD, Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
 import {
@@ -158,16 +159,16 @@ function weekOf(date: string): (string | null)[] {
       </div>
     }
     @if (flowing()) {
-      <lc-calendar-months data-period="month:flow" [attr.aria-busy]="loading() || stale() ? 'true' : null" [items]="drafted()"
+      <lc-calendar-months data-period="month:flow" (animate.leave)="leaveView($event)" [attr.aria-busy]="loading() || stale() ? 'true' : null" [items]="drafted()"
         [loading]="state() === 'loading'" [busy]="loading() || stale()" [today]="today()" [date]="current()" [density]="density()"
         (dayActivate)="activate($event)" (dateRequest)="reach($event)" (read)="readMonth.set($event)" (stopped)="stoppedMonth.set($event)"
         (settled)="settle($event)" (range)="flowRange.set($event.from + '/' + $event.to)" (resized)="restoreFocus()" />
     } @else if (view() === 'month') {
-      <lc-calendar-month [ariaLabel]="ariaLabel()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="loading() || stale()"
+      <lc-calendar-month (animate.leave)="leaveView($event)" [ariaLabel]="ariaLabel()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="loading() || stale()"
         [today]="today()" [date]="current()" [maxRows]="maxRows()" [currentId]="currentId()" [custom]="custom()?.template" [motion]="motion"
         (dayActivate)="activate($event)" (eventPick)="eventSelect.emit($event)" (dateRequest)="reach($event)" (resized)="restoreFocus()" />
     } @else if (paged()) {
-      <div class="lc-event-calendar__periods">
+      <div class="lc-event-calendar__periods" (animate.leave)="leaveView($event)">
         <lc-calendar-week-strip [date]="current()" [today]="today()" (pick)="choose($event)" (dateRequest)="reach($event)" />
         <lc-calendar-pager [pages]="nearDays()" [current]="current()" period="day:flow" (turned)="turnDay($event)" (touchstart)="align()">
           <ng-template let-day>
@@ -180,7 +181,7 @@ function weekOf(date: string): (string | null)[] {
         </lc-calendar-pager>
       </div>
     } @else {
-      <div class="lc-event-calendar__periods">
+      <div class="lc-event-calendar__periods" (animate.leave)="leaveView($event)">
         @for (shown of [period()]; track shown) {
           <lc-calendar-hours [attr.data-period]="shown" (animate.enter)="enter($event)" (animate.leave)="leave($event)" [view]="hoursView()"
             [dates]="dates()" [week]="week()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="state() === 'loading' || loading() || stale()"
@@ -434,7 +435,10 @@ export class LcEventCalendarComponent<T = unknown> {
       destroyRef.onDestroy(() => observer.disconnect());
     });
 
-    destroyRef.onDestroy(() => this.editing.stop());
+    destroyRef.onDestroy(() => {
+      this.editing.stop();
+      this.zoom?.stop();
+    });
 
     // La direction se lit à chaque période, même sans animation, pour comparer à la précédente.
     effect(() => (this.direction(), this.titleDirection()));
@@ -444,7 +448,16 @@ export class LcEventCalendarComponent<T = unknown> {
       const [view, period] = [this.view(), this.period()];
       const before = shown;
       shown = { view, period };
-      if (before && before.view !== view) untracked(() => this.openView(before));
+      untracked(() => {
+        if (before && before.view !== view) return this.openView(before.period);
+        // La période change pendant un zoom : la vue est à sa place avant de glisser.
+        this.zoom?.stop();
+        // Passage à l'étroit ou au large : l'ancienne disposition ne compte plus, même le temps qu'Angular la retire.
+        if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) {
+          const root = this.viewRoot(before.period);
+          if (root) (root.closest<HTMLElement>('.lc-event-calendar__periods') ?? root).style.display = 'none';
+        }
+      });
     });
     effect(() => {
       const [from, to] = this.range().split('/');
@@ -596,33 +609,76 @@ export class LcEventCalendarComponent<T = unknown> {
     this.view.set(view);
   }
 
-  /** La nouvelle vue s'ouvre depuis le jour visé ; en ressortant, elle se pose. Mouvement réduit : un fondu. Appelé avant le rendu. */
-  private openView(before: { readonly view: LcCalendarView; readonly period: string }): void {
-    const into = LEVELS.indexOf(this.view()) > LEVELS.indexOf(before.view);
-    const from = into ? this.dayElements(before.period).find((element) => element.dataset['date'] === this.current())?.getBoundingClientRect() : undefined;
+  /** La vue qui part, relevée avant le rendu ; `done` : ce qui attend la fin de son départ. */
+  private departure: (Departure & { readonly done: (() => void)[] }) | null = null;
+  private zoom: ViewZoom | null = null;
+
+  /** L'élément qui porte la vue d'une période. */
+  private viewRoot(period: string): HTMLElement | null {
+    const part = this.host.querySelector<HTMLElement>(`[data-period="${period}"]`);
+    return part?.closest<HTMLElement>('lc-calendar-month, lc-calendar-months, lc-calendar-hours[data-period], .lc-event-calendar__periods') ?? null;
+  }
+
+  /** Le zoom d'une vue à l'autre (`view-zoom.ts`). Appelé avant le rendu : la vue de `period` est encore à l'écran. */
+  private openView(period: string): void {
+    const root = this.viewRoot(period);
+    const from = root && typeof root.animate === 'function' ? readDeparture(root, period) : null;
+    this.zoom?.stop();
     const title = this.titleBox()?.nativeElement;
     const left = title?.getBoundingClientRect().left;
+    const departure = from && { ...from, done: [] };
+    this.departure = departure;
+    if (from) this.setAside(from, period);
     afterNextRender(
       () => {
         // Le bouton de niveau arrive ou s'en va : le titre glisse à sa place.
         const shift = title && left !== undefined ? left - title.getBoundingClientRect().left : 0;
         if (shift) lcAnimate(title!, [{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 'enter', easing: 'stack' });
-        const shown = this.host.querySelector<HTMLElement>('lc-calendar-months, lc-calendar-month, .lc-event-calendar__periods');
-        if (!shown) return;
-        const box = shown.getBoundingClientRect();
-        const edge = (value: number) => `${Math.max(0, value)}px`;
-        const start: Keyframe = from
-          ? { opacity: 0, clipPath: `inset(${edge(from.top - box.top)} ${edge(box.right - from.right)} ${edge(box.bottom - from.bottom)} ${edge(from.left - box.left)})` }
-          : { opacity: 0 };
-        lcAnimate(shown, [start, { opacity: 1, ...(from && { clipPath: 'inset(0px)' }) }], { duration: 'move', easing: 'stack' });
+        // Une fois tous les rendus de ce tour faits (rangées mesurées, ancienne vue mise de côté), avant l'image.
+        if (departure) queueMicrotask(() => this.playView(departure));
       },
       { injector: this.injector },
     );
   }
 
-  /** Les cases du mois ou les colonnes d'une période, celle affichée par défaut. */
-  private dayElements(of = this.period()): HTMLElement[] {
-    const period = `[data-period="${of}"]`;
+  /** La vue qui part quitte le flux avant le rendu : la nouvelle se mesure seule, sans mettre l'ancienne en page avec elle (jusqu'à 200 ms sur un téléphone lent). */
+  private setAside({ root, rect }: Departure, period: string): void {
+    const periods = root.closest<HTMLElement>('.lc-event-calendar__periods');
+    // De la semaine au jour, sur un calendrier large, la boîte des périodes reste : seules les heures partent.
+    const inside = periods && period !== 'day:flow' && this.view() !== 'month' && !this.paged();
+    const element = inside ? root : (periods ?? root);
+    const frame = inside ? periods : this.host;
+    const { top, left } = frame.getBoundingClientRect();
+    Object.assign(element.style, {
+      position: 'absolute', inset: 'auto', contain: 'strict', top: `${rect.top - top - frame.clientTop}px`, left: `${rect.left - left - frame.clientLeft}px`,
+      width: `${rect.width}px`, height: `${rect.height}px`,
+      // Rien de son contenu n'est mis en page tant que la nouvelle se mesure ; ses défilements restent.
+      contentVisibility: 'hidden',
+    });
+  }
+
+  private playView(departure: NonNullable<typeof this.departure>): void {
+    if (this.departure === departure) this.departure = null;
+    const root = this.viewRoot(this.period());
+    if (!root || this.departure) return departure.done.forEach((complete) => complete());
+    this.zoom = playZoom(departure, root, this.period(), this.current());
+    (departure.root.closest<HTMLElement>('[style*="content-visibility"]') ?? departure.root).style.contentVisibility = '';
+    void this.zoom.left.then(() => departure.done.forEach((complete) => complete()));
+  }
+
+  /** L'ancienne vue reste le temps que le zoom la vide. */
+  protected leaveView(event: AnimationCallbackEvent): void {
+    const { departure } = this;
+    if (!departure) return event.animationComplete();
+    const element = event.target as HTMLElement;
+    this.retire(element);
+    for (const node of [element, ...element.querySelectorAll<HTMLElement>('[data-period]')]) node.dataset['period'] = 'left';
+    departure.done.push(event.animationComplete);
+  }
+
+  /** Les cases du mois ou les colonnes de la période affichée. */
+  private dayElements(): HTMLElement[] {
+    const period = `[data-period="${this.period()}"]`;
     return Array.from(this.host.querySelectorAll<HTMLElement>(`${period} [role=gridcell][data-date], ${period} .lc-event-calendar__column[data-date]`));
   }
 
@@ -799,15 +855,21 @@ export class LcEventCalendarComponent<T = unknown> {
     event.animationComplete();
   }
 
-  /** L'ancienne période sort pendant que la nouvelle entre : décor, hors du focus, de la lecture et des repères. */
-  protected leave(event: AnimationCallbackEvent): void {
-    const element = event.target as HTMLElement;
+  /** Ce qui sort est un décor, hors du focus, de la lecture et des repères. */
+  private retire(element: HTMLElement): void {
     element.setAttribute('inert', '');
     element.setAttribute('aria-hidden', 'true');
     element.querySelectorAll('[data-date], [data-event-id]').forEach((node) => {
       node.removeAttribute('data-date');
       node.removeAttribute('data-event-id');
     });
+  }
+
+  /** L'ancienne période sort pendant que la nouvelle entre. */
+  protected leave(event: AnimationCallbackEvent): void {
+    const element = event.target as HTMLElement;
+    if (element === this.departure?.root) return this.leaveView(event);
+    this.retire(element);
     // L'ancien mois quitte le flux : la place du nouveau change sans que la grille change de taille.
     this.monthView()?.measure();
     // Geste pendant le mouvement : il repart d'où il est, sans saut.

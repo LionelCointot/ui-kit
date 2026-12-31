@@ -84,12 +84,13 @@ describe('LcEventCalendarComponent', () => {
       fixture.componentRef.setInput('date', '2026-12-16');
       fixture.componentRef.setInput('view', 'day');
       await fixture.whenStable();
-      const [opened] = of('.lc-event-calendar__periods');
-      expect(opened.keyframes[0]).toMatchObject({ opacity: 0, clipPath: expect.stringContaining('inset(') });
+      // Sans mise en page (jsdom), rien ne voyage : les heures, sans vis-à-vis au mois, arrivent en fondu.
+      expect(of('.lc-event-calendar__times')[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
       await settle();
+      expect(fixture.nativeElement.querySelector('[data-lc-zoom-box], [style*="z-index"]')).toBeNull();
       fixture.componentRef.setInput('view', 'month');
       await fixture.whenStable();
-      expect(of('lc-calendar-month')[0].keyframes[0]).toEqual({ opacity: 0 });
+      expect(played.length).toBeGreaterThan(0);
     });
 
     /** jsdom ne joue pas `animate.enter` ni `animate.leave` : on les appelle comme Angular le ferait. */

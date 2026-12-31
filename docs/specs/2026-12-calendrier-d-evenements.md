@@ -384,7 +384,7 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-51 (N) : un geste parti hors du calendrier, ou là où la page ou la grille d'heures peut défiler, fait défiler et ne change rien ; Ctrl + molette sur le calendrier est retenu.
 - [x] CA-52 (N, toucher émulé) : un pincement à deux doigts change d'un niveau au-delà de 1,25, au relâchement, sans agrandir la page.
 - [x] CA-53 : au mois, Entrée et Espace sur un jour émettent `daySelect`, comme un clic ; le bouton de niveau remonte au premier niveau permis et manque quand il n'y en a pas.
-- [x] CA-54 (N) : en mouvement réduit, le zoom ne déplace rien (un fondu de 200 ms, n° 43, 2026-12-31).
+- [x] CA-54 (N) : en mouvement réduit, le zoom ne déplace rien (un fondu de 200 ms, n° 43, 2026-12-31) ; sinon, il n'anime que `transform`, `translate` et `opacity`, et rien de l'ancienne vue ne reste.
 
 **Livraison 5**
 - [x] CA-55 (N) : avec `creatable`, tirer à la souris sur un vide émet `createRequest` une fois (jours au mois, heures au quart, 30 min au moins à la semaine), sans `daySelect` ; sans `creatable`, rien.
@@ -466,3 +466,5 @@ Tâches de L3 :
 - La grille d'heures désactive les transitions sur son contenu : en mouvement réduit, la règle de base du kit (0,01 ms sur tout élément) rendait l'ancienne hauteur d'une heure à la mesure.
 - Non vérifié : écran tactile réel, Safari (sous-grille et éléments collés), lecteurs d'écran.
 - CA-22 non coché (2026-12-28) : à 1280 px, les vingt blocs font 24 px sans se recouvrir et le lundi chargé 480 px, mais le contrôle navigateur exige aussi que la grille défile de côté ; or tout tient (défileur de 1248 px sans débordement). L'attente du contrôle est à corriger par `qa-engineer` (défilement exigé à 360 px seulement).
+
+**2026-12-31, zoom refait** (page d'essai acceptée, `docs/mouvement-2026-12-31/`) : l'ouverture en `clip-path` est remplacée par un vrai trajet (`view-zoom.ts`). Écarts avec l'essai : au téléphone, un point du mois ne devient pas le bloc de l'événement, qui apparaît en fondu ; les coins d'un aplat très agrandi sont un peu étirés pendant le premier dixième de seconde.

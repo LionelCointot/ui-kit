@@ -110,9 +110,11 @@ const pad = (value: number): string => String(value).padStart(2, '0');
         @for (day of days(); track $index) {
           <div class="lc-event-calendar__column" role="group" [style.grid-column]="$index + 2" [attr.data-date]="day?.date" [attr.aria-label]="day?.long"
             [class.lc-event-calendar__column--weekend]="day?.weekend" [class.lc-event-calendar__column--today]="day?.today">
-            @for (hour of rules; track hour) {
-              <span class="lc-event-calendar__rule" [style.--_at]="hour" aria-hidden="true"></span>
-            }
+            <span class="lc-event-calendar__rules" aria-hidden="true">
+              @for (hour of rules; track hour) {
+                <span class="lc-event-calendar__rule" [style.--_at]="hour"></span>
+              }
+            </span>
             @if (day?.drafted; as range) {
               <div class="lc-event-calendar__draft" aria-hidden="true" [style.--_start]="range.start" [style.--_length]="range.length">{{ range.text }}</div>
             }

@@ -201,12 +201,18 @@
   box-shadow: var(--lc-event-calendar-today-column-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
+/* Les traits d'un jour, ensemble : pendant un zoom, ils apparaissent d'une seule pièce. */
+.lc-event-calendar__rules {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .lc-event-calendar__rule {
   position: absolute;
   inset-block-start: calc(var(--_at) * var(--_hour));
   inset-inline: 0;
   border-block-start: var(--lc-sys-border-width-thin) solid var(--_rule);
-  pointer-events: none;
 }
 
 .lc-event-calendar__rule:first-child {

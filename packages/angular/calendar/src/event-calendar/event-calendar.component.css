@@ -12,6 +12,9 @@
   /* Aplat neutre qui se voit sur les deux fonds de case (semaine et week-end), dans chaque thème. */
   --_quiet: color-mix(in srgb, var(--lc-sys-color-on-surface) 16%, var(--lc-sys-color-surface));
 
+  /* Pendant un zoom, la vue qui part se place ici, sous celle qui arrive ; les couches des vues ne sortent pas du calendrier. */
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--lc-sys-space-tight);

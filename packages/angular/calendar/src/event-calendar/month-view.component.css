@@ -330,7 +330,7 @@
 }
 
 /* Les places des jours voisins restent vides : ils sont dans leur mois. */
-.lc-event-calendar__grid[data-density] .lc-event-calendar__cell:not([data-date]) {
+.lc-event-calendar__grid[data-density] .lc-event-calendar__cell:empty {
   background: none;
   outline: 0;
 }
