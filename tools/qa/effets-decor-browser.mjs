@@ -24,6 +24,8 @@ const DECIDED = {
   '--lc-ref-space-10': undefined, '--lc-ref-space-3': undefined, '--lc-ref-space-5': undefined, '--lc-sys-space-10': undefined, '--lc-sys-space-3': undefined, '--lc-sys-space-5': undefined, '--lc-tabbar-indicator-radius': undefined,
   // Spec 2026-12-defilement-du-texte : vitesse du texte coupé alignée sur sys.text-scroll.speed (40 px/s).
   '--lc-truncate-speed': '40',
+  // Essai accepté, docs/mouvement-2026-12-31/ : volet à 280 et 200 ms.
+  '--lc-drawer-enter-duration': '280ms', '--lc-drawer-exit-duration': '200ms',
 };
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 
