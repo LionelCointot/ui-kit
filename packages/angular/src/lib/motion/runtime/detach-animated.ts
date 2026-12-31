@@ -18,7 +18,7 @@ export async function lcAnimationsEnd(element: Element): Promise<void> {
 
 /**
  * Ferme un panneau CDK en fondu : pose `lc-overlay--closing`, attend la fin des animations du panneau (les animations infinies sont ignorées ; immédiat sans
- * animation, en réduction de mouvement ou sans `getAnimations`), puis `detach()`. Une réouverture pendant le fondu
+ * animation ou sans `getAnimations`), puis `detach()`. Une réouverture pendant le fondu
  * (rattachement, ou classe retirée par l'appelant) annule le retrait ; un panneau détruit ou déjà détaché est laissé tel quel.
  *
  * @internal Réservé aux points d'entrée du kit.

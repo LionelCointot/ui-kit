@@ -11,7 +11,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticServer } from './static-server.mjs';
-import { isCalm } from './reduced.mjs';
+import { hasFade, isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -162,7 +162,7 @@ await section(2, async () => {
     anims: document.getAnimations().map((a) => ({ name: a.animationName ?? a.transitionProperty, ...['duration', 'delay'].reduce((t, k) => ({ ...t, [k]: a.effect.getComputedTiming()[k] }), {}), props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] })),
     poses: [...document.querySelectorAll('.qa-box')].map((el) => window.__rv.pose(el)),
   }));
-  check(got.anims.every(isCalm), 'CA-3 mouvement réduit : un fondu de 200 ms sur place, sans cascade (n° 43)', JSON.stringify(got.anims));
+  check(got.anims.every(isCalm) && hasFade(got.anims), 'CA-3 mouvement réduit : un fondu de 200 ms sur place, sans cascade (n° 43)', JSON.stringify(got.anims));
   check(got.poses.length === 10 && got.poses.every((p) => near(p.dx, 0) && near(p.dy, 0) && near(p.scale, 1, 0.001) && near(p.rot, 0, 0.01)), 'CA-3 mouvement réduit : les 10 éléments sont à leur place finale', JSON.stringify(got.poses));
   await context.close();
 });
@@ -210,7 +210,7 @@ await section(4, async () => {
   for (const [name, button, selector] of [['@if', 'toggle', '#if-block'], ['@for', 'remove', '#list > li[data-id="2"]']]) {
     const r = await leave(page, button, selector);
     check(r.goneAt !== null && r.goneAt <= 284, `CA-9 mouvement réduit ${name} : retiré à la fin du fondu (200 ms, + 50 ms et deux images de marge)`, `retiré à ${r.goneAt} ms`);
-    check(r.anims.every(isCalm), `CA-3 mouvement réduit ${name} : sortie coupée ou en fondu de 200 ms (n° 43)`, JSON.stringify(r.anims));
+    check(r.anims.every(isCalm) && hasFade(r.anims), `CA-3 mouvement réduit ${name} : sortie en fondu de 200 ms (n° 43)`, JSON.stringify(r.anims));
   }
   check(errors.length === 0, 'erreurs de page (mouvement réduit)', errors.join(' ; '));
   await context.close();

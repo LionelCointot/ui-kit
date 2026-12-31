@@ -394,9 +394,9 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 - **n° 61 Présence en ligne : un anneau vert autour de l'avatar**, doublé d'un libellé accessible ; tailles 24, 32 et 40 px. Aujourd'hui : rien ; avatars de 32, 40 et 48 px.
 
 ### Mouvement
-- **n° 40 Menu latéral (tiroir) : 280 ms à l'ouverture, 200 ms à la fermeture.** Aujourd'hui : 500 et 250 ms (`app-shell.component.css:143-160`).
+- **n° 40 Menu latéral (tiroir) : 280 ms à l'ouverture, 200 ms à la fermeture**, et le même réglage (`drawer.enter-duration`, `drawer.exit-duration`) pour le volet de page et le panneau latéral (choix de l'utilisateur du 2026-12-31, page d'essai). **Codé le 2026-12-31** ; le voile du menu apparaît et part en fondu. La feuille du téléphone (`sheet.*`) et la carte (`slide.*`) gardent leurs durées.
 - **n° 41 Secousse d'un champ en erreur : 650 ms qui s'amortit.** Aujourd'hui : 250 ms sèche, ±4 px (`motion.css:480-495`).
-- **n° 43 Mouvement réduit : fondu de 200 ms, sans glissement**, au lieu de tout couper. **Codé le 2026-12-31** : `lcAnimate` ne garde que l'opacité ; `base.css` coupe le reste (0,01 ms), les entrées et sorties du kit remettent leur fondu. Le point « live » s'arrête toujours.
+- **n° 43 Mouvement réduit : fondu de 200 ms, sans glissement**, au lieu de tout couper. **Codé le 2026-12-31** : `lcAnimate` ne garde que l'opacité ; `base.css` coupe le reste (0,01 ms), les entrées et sorties du kit remettent leur fondu. Restent d'un coup, pour ne pas retarder ce qui suit : une ligne de tableau retirée ou repliée, une section qui se ferme, les messages d'un fil, le contenu d'un onglet (n° 38), un repère ou une ligne qui glisse. Le point « live » s'arrête toujours.
 - **n° 44 Squelette : un reflet le traverse**, au lieu de pulser. Aujourd'hui : pulsation de 1,5 s (`skeleton.component.css:10-14`).
 - **n° 45 Rien avant 300 ms, puis le squelette.** Aujourd'hui : squelette tout de suite (`packages/angular/src/lib/core/data-state.ts`:8-12).
 

@@ -433,11 +433,11 @@ async function forme() {
     const r = await page.evaluate((s) => {
       const el = document.querySelector(s); if (!el) return null;
       const st = getComputedStyle(el);
-      const ms = (v) => v.split(',').map((x) => (x.trim().endsWith('ms') ? parseFloat(x) : parseFloat(x) * 1000));
-      return { names: st.animationName, running: el.getAnimations({ subtree: true }).length, durations: [...ms(st.transitionDuration), ...ms(st.animationDuration)] };
+      const ms = (v) => parseFloat(v) * (v.trim().endsWith('ms') ? 1 : 1000);
+      return { names: st.animationName, running: el.getAnimations({ subtree: true }).length, transition: Math.max(...st.transitionDuration.split(',').map(ms)), duration: ms(st.animationDuration) };
     }, MENU);
-    const ok = r !== null && r.names.split(',').every((n) => n.trim() === 'none') && r.running === 0 && r.durations.every((d) => d <= 0.0101);
-    check(ok, 'CA-17b avec « réduire les animations », un panneau ouvert n\'a aucune animation en cours (animation-name none, getAnimations vide) et ses durées ne dépassent pas 0,01 ms', JSON.stringify(r));
+    const ok = r !== null && r.names === 'lc-pop-fade' && r.running === 0 && r.transition <= 0.0101 && Math.abs(r.duration - 200) < 0.5;
+    check(ok, 'CA-17b avec « réduire les animations », un panneau apparaît en fondu de 200 ms sans déplacement (n° 43), puis plus rien ne joue', JSON.stringify(r));
     await ctx.close();
   }
   // CA-22 : contrastes forcés

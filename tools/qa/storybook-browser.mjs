@@ -1126,6 +1126,7 @@ async function motionPhone(context, base, reduced, tag, check) {
   const FILTERS = 'button[id$="-filters"]';
   const DIALOG = 'lc-sheet dialog';
   const quick = (list) => msList(list).every((ms) => ms <= 0.01);
+  const quickOrFade = (list) => msList(list).every((ms) => ms <= 0.01 || near(ms, 200)); // n° 43 : coupé, ou fondu de 200 ms
   const start = async () => {
     const { page, errors } = await motionPage(context, base, ID);
     await page.evaluate(() => window.__qa.watchDialog());
@@ -1145,7 +1146,7 @@ async function motionPhone(context, base, reduced, tag, check) {
   // CA-12 : cartes (rang 1 à 8 : délai croissant ; 9e et suivantes : rien).
   const cards = async (page, snap, label, rows) => {
     const t = await tokens(page);
-    if (reduced) { check(snap.slice(0, 8).every((c) => quick(c.cssDelay) && quick(c.cssDuration)), `CA-12/13 ${tag} ${label}`, `délai=${snap[0].cssDelay} durée=${snap[0].cssDuration}`); return; }
+    if (reduced) { check(snap.slice(0, 8).every((c) => quick(c.cssDelay) && quickOrFade(c.cssDuration)), `CA-12/13 ${tag} ${label}`, `délai=${snap[0].cssDelay} durée=${snap[0].cssDuration}`); return; }
     const first = snap.slice(0, 8);
     const ok1 = first.length === Math.min(8, rows) && first.every((c, i) => c.reveal && c.props.join() === 'lc-reveal-in' && c.delays.every((d) => near(d, i * t.stagger)) && c.durations.every((d) => near(d, t.reveal)) && c.startOpacity === '0');
     check(ok1, `CA-12 ${tag} ${label} cartes 1 à ${first.length}`, `délais=${first.map((c) => c.delays[0])} attendu ${first.map((c, i) => i * t.stagger)}, durées=${first[0].durations} attendu ${t.reveal}, opacité de départ=${first.map((c) => c.startOpacity)}`);
@@ -1176,7 +1177,7 @@ async function motionPhone(context, base, reduced, tag, check) {
   const entry = async (page, label) => {
     const t = await tokens(page);
     const e = await page.evaluate(() => window.__qa.dlg.enter);
-        if (reduced) check(quick(e.cssDuration) && quick(e.backdropCssDuration) && e.endOpacity === '1', `CA-10/13 ${tag} ${label} entrée`, `durée dialogue=${e.cssDuration} fond=${e.backdropCssDuration} opacité finale=${e.endOpacity}`);
+        if (reduced) check(quick(e.cssDuration) && quickOrFade(e.backdropCssDuration) && e.endOpacity === '1', `CA-10/13 ${tag} ${label} entrée`, `durée dialogue=${e.cssDuration} fond=${e.backdropCssDuration} opacité finale=${e.endOpacity}`);
     else check(['dialog:translate', '::backdrop:opacity'].every((p) => e.props.includes(p)) && e.props.every((p, i) => near(e.durations[i], p.endsWith('translate') ? SHEET.enter : SHEET.backdrop)) && e.delays.every((d) => d === 0) && near(e.startTranslateY, e.height, 1) && e.backdropStartOpacity === '0' && e.endOpacity === '1' && e.backdropEndOpacity === '1', `CA-10 ${tag} ${label} entrée (feuille : translateY(100%) → 0, fond en fondu)`, `transitions=${e.props} durées=${e.durations} attendu ${SHEET.enter} (feuille) et ${SHEET.backdrop} (fond), décalageY=${e.startTranslateY} attendu ${e.height}, fond départ=${e.backdropStartOpacity}, fin=${e.endOpacity}/${e.backdropEndOpacity}`);
   };
 
@@ -1189,8 +1190,8 @@ async function motionPhone(context, base, reduced, tag, check) {
     const after = await page.evaluate(() => ({ closingAttr: document.querySelector('lc-sheet dialog').hasAttribute('data-closing'), query: (window.__emitted ?? []).length }));
     const c = got.closing;
     if (reduced) {
-      check(c.open && quick(c.cssDuration) && c.durations.every((d) => d <= 0.01), `CA-10/13 ${tag} ${label} sortie sans attente (dialogue)`, `durée dialogue=${c.cssDuration} transitions=${c.props} durées=${c.durations}`);
-      check(quick(c.backdropCssDuration), `CA-13 ${tag} ${label} durée calculée du fond (::backdrop) ≤ 0,01 ms`, `durée du fond=${c.backdropCssDuration} (aucune transition ne joue : ${c.props.includes('::backdrop:opacity') ? 'si, une joue' : 'transition-property: none'})`);
+      check(c.open && quick(c.cssDuration) && c.props.every((p, i) => isCalm({ duration: c.durations[i], props: [p.split(':').at(-1)] })), `CA-10/13 ${tag} ${label} sortie en fondu, sans déplacement (dialogue)`, `durée dialogue=${c.cssDuration} transitions=${c.props} durées=${c.durations}`);
+      check(quickOrFade(c.backdropCssDuration), `CA-13 ${tag} ${label} fond (::backdrop) : au plus un fondu de 200 ms`, `durée du fond=${c.backdropCssDuration}`);
     }
     else check(c.open && c.props.includes('dialog:translate') && c.props.includes('::backdrop:opacity') && c.durations.every((d) => near(d, SHEET.exit)) && got.held.open && got.held.closing, `CA-10 ${tag} ${label} sortie`, `data-closing posé, ouvert à ce moment=${c.open}, transitions=${c.props} durées=${c.durations} attendu ${SHEET.exit}, descente en cours : ouvert=${got.held.open} data-closing=${got.held.closing}`);
     check(!after.closingAttr, `CA-10 ${tag} ${label} fermé après le fondu`, `open=false, data-closing retiré=${!after.closingAttr}`);

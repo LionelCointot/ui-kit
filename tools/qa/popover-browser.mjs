@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromDtcg, renderThemeCss } from '../../packages/tokens/theme/index.js';
 import { axeRun } from './axe.mjs';
-import { isCalm } from './reduced.mjs';
+import { hasFade, isCalm } from './reduced.mjs';
 import { launch } from './launch.mjs';
 import { staticServer } from './static-server.mjs';
 import { calm } from './wait.mjs';
@@ -228,7 +228,7 @@ await step('CA-8 mouvement réduit', {}, async (page) => {
   const entering = await running();
   await page.keyboard.press('Escape');
   const leaving = await running();
-  check([...entering, ...leaving].every(isCalm), 'CA-8 mouvement réduit : au plus un fondu de 200 ms sur place (n° 43)', j([entering, leaving]));
+  check([...entering, ...leaving].every(isCalm) && hasFade(entering), 'CA-8 mouvement réduit : un fondu de 200 ms sur place (n° 43)', j([entering, leaving]));
 });
 
 for (const theme of [LIGHT, DARK]) {

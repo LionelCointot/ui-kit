@@ -293,7 +293,7 @@ export class LcStepperComponent {
   /**
    * Anime ce qui vient d'être atteint : au premier affichage toutes les barres pleines (tracées l'une après l'autre) et les pastilles faites ou en cours
    * (en pop, l'une après l'autre) ; à un changement d'étape vers l'avant, la seule barre atteinte et la pastille de l'étape atteinte. Un recul ne joue rien.
-   * La classe de sens de l'hôte reste posée jusqu'à la fin de ces animations (aussitôt sous mouvement réduit).
+   * La classe de sens de l'hôte reste posée jusqu'à la fin de ces animations (le fondu des pastilles sous mouvement réduit).
    */
   private reveal(previous: number, index: number): void {
     if (index <= previous) return this.settle([]);

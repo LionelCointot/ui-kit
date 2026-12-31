@@ -50,6 +50,11 @@ html[data-lc-sheet-lock] {
   transition: opacity var(--lc-overlay-enter-duration) var(--lc-overlay-easing);
 }
 
+/* Qui s'en va ne se touche plus : un second appui sur « Valider » ne valide pas deux fois. */
+.lc-sheet__dialog[data-closing] {
+  pointer-events: none;
+}
+
 .lc-sheet__dialog[data-closing]::backdrop {
   opacity: 0;
   transition-duration: var(--lc-sheet-exit-duration);

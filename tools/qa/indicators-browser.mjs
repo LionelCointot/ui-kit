@@ -266,7 +266,7 @@ await run('bloc 4', async () => {
     await page.click('[role=tab]:has-text("Deux")');
     await page.evaluate(() => window.__t8.frames(4));
     const list = await since(page, m, '[role=tabpanel]:not([hidden])');
-    check(list.every(isCalm), 'CA-3 D-21 mouvement réduit : aucune cascade, un fondu de 200 ms sur place (n° 43)', JSON.stringify(list.slice(0, 3)));
+    check(list.every(isCalm), 'CA-3 D-21 mouvement réduit : aucune cascade, le contenu change d\'un coup (n° 38)', JSON.stringify(list.slice(0, 3)));
     await context.close();
 });
 

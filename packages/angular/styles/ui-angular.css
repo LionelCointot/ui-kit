@@ -1203,7 +1203,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
 
 @media (prefers-reduced-motion: reduce) {
   .lc-nav-panel {
-    animation: none;
+    animation-duration: var(--lc-sys-duration-exit) !important;
   }
 }
 
