@@ -16,6 +16,7 @@ interface Scene {
   readonly weeks: readonly Place[];
   /** Ce qui reste sur place : marge des heures, heure actuelle, noms des mois. */
   readonly still: readonly HTMLElement[];
+  readonly scroller: HTMLElement | undefined;
 }
 
 interface Place {
@@ -83,7 +84,7 @@ function readScene(root: HTMLElement, period: string): Scene {
     add(`event:${element.closest<HTMLElement>('[data-date]')!.dataset['date']}:${element.dataset['eventId']}`, element, rect);
   }
   const weeks = all('.lc-event-calendar__week').map((element) => ({ element, rect: element.getBoundingClientRect() })).filter(({ rect }) => seen(overlap(rect, clip)));
-  return { days, marks, weeks, still: all(STILL) };
+  return { days, marks, weeks, still: all(STILL), scroller };
 }
 
 export function readDeparture(root: HTMLElement, period: string): Departure {
@@ -165,9 +166,10 @@ export function playZoom(from: Departure, root: HTMLElement, period: string, dat
     // La vue qui arrive passe au-dessus de celle qui part.
     set(root, { position: 'relative', 'z-index': '1' });
     // Rien n'arrive de côté dans un défileur sans y ouvrir une barre, le temps du mouvement.
-    const scroller = root.querySelector<HTMLElement>('.lc-event-calendar__hours');
-    if (scroller && scroller.scrollWidth <= scroller.clientWidth) set(scroller, { 'overflow-x': 'hidden' });
+    const { scroller } = to;
+    if (scroller?.matches('.lc-event-calendar__hours') && scroller.scrollWidth <= scroller.clientWidth) set(scroller, { 'overflow-x': 'hidden' });
 
+    // shortcut: un événement que l'application retire pendant le zoom laisse son aplat jusqu'à la fin (450 ms au plus) ; à lever si cela se voit.
     for (const { element, start, rect, from: holder, event, styles } of boxes) {
       const box = document.createElement('span');
       box.setAttribute(BOX, '');
@@ -202,7 +204,8 @@ export function playZoom(from: Departure, root: HTMLElement, period: string, dat
     }
 
     // Ce qui voyage n'est plus dans la vue qui part ; le reste s'écarte.
-    for (const [key, { element }] of scene.marks) if (to.marks.has(key)) element.style.visibility = 'hidden';
+    const gone = new Set([...scene.marks].filter(([key]) => to.marks.has(key)).map(([, { element }]) => element));
+    for (const element of gone) element.style.visibility = 'hidden';
     const apart = (one: Scene, other: Scene, move: (element: Element, translate?: string) => void, matched: (element: HTMLElement) => void) => {
       const rows = one.weeks.map((week) => ({ ...week, days: [...one.days].filter(([, day]) => week.element.contains(day.element)) }));
       const loose = [...one.days].filter(([, day]) => !rows.some((row) => row.days.some(([, inside]) => inside === day)));
@@ -213,7 +216,14 @@ export function playZoom(from: Departure, root: HTMLElement, period: string, dat
       }
       for (const element of one.still) move(element);
     };
-    apart(scene, to, leave, (element) => (element.style.visibility = 'hidden'));
+    apart(scene, to, leave, (element) => {
+      // Le fond est déjà dans l'aplat qui voyage ; ce qui n'a pas de vis-à-vis (points, « + n », événement d'un jour quitté) s'efface sur place.
+      Object.assign(element.style, { background: 'none', boxShadow: 'none' });
+      for (const child of element.children) {
+        if (child.matches('.lc-event-calendar__rules')) (child as HTMLElement).style.visibility = 'hidden';
+        else if (!gone.has(child as HTMLElement)) leave(child);
+      }
+    });
     apart(to, scene, arrive, (element) => {
       const rules = element.querySelector('.lc-event-calendar__rules');
       if (rules) arrive(rules);

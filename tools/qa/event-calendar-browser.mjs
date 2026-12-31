@@ -1029,6 +1029,26 @@ for (const width of [1280, 360]) {
   });
 }
 
+await zoomed('CA-54 zoom pendant un glissement', { views: ['month', 'week', 'day'] }, { motion: 'no-preference' }, async (page) => {
+  await show(page, { view: 'week' });
+  await page.waitForTimeout(700);
+  // La semaine suivante est à mi-chemin quand le jour s'ouvre : l'ancienne vue reste où elle était, au pixel près.
+  const jump = await page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    [...document.querySelectorAll('lc-event-calendar .lc-event-calendar__nav button')].at(-1).click();
+    const hours = () => [...document.querySelectorAll('lc-calendar-hours')].find((e) => !e.hasAttribute('inert') && e.getAnimations().length);
+    while (!hours()) await frame();
+    const view = hours();
+    for (const a of view.getAnimations()) { a.pause(); a.currentTime = 90; }
+    await frame();
+    const before = view.getBoundingClientRect().left;
+    view.querySelector('.lc-event-calendar__head').click();
+    await frame(); await frame();
+    return { before, after: view.isConnected ? view.getBoundingClientRect().left : null };
+  });
+  check(jump.after !== null && Math.abs(jump.before) > 20 && Math.abs(jump.after - jump.before) <= 1, "CA-54 zoom pendant un glissement : l'ancienne vue part d'où elle est, sans saut", j(jump));
+});
+
 await zoomed('CA-52 pincement', {}, { width: 390, touch: true }, async (page) => {
   const cdp = await page.context().newCDPSession(page);
   const cell = await box(page, at('2026-12-23'));

@@ -446,11 +446,12 @@ export class LcEventCalendarComponent<T = unknown> {
     let shown: { readonly view: LcCalendarView; readonly period: string } | undefined;
     effect(() => {
       const [view, period] = [this.view(), this.period()];
+      this.current(); // quand les jours ou les mois se suivent, la période reste la même
       const before = shown;
       shown = { view, period };
       untracked(() => {
         if (before && before.view !== view) return this.openView(before.period);
-        // La période change pendant un zoom : la vue est à sa place avant de glisser.
+        // Le jour ou la période change pendant un zoom : la vue est à sa place avant de glisser.
         this.zoom?.stop();
         // Passage à l'étroit ou au large : l'ancienne disposition ne compte plus, même le temps qu'Angular la retire.
         if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) {
@@ -609,8 +610,8 @@ export class LcEventCalendarComponent<T = unknown> {
     this.view.set(view);
   }
 
-  /** La vue qui part, relevée avant le rendu ; `done` : ce qui attend la fin de son départ. */
-  private departure: (Departure & { readonly done: (() => void)[] }) | null = null;
+  /** La vue qui part, relevée avant le rendu ; `aside` : l'élément sorti du flux ; `done` : ce qui attend la fin de son départ. */
+  private departure: (Departure & { readonly aside: HTMLElement; readonly done: (() => void)[] }) | null = null;
   private zoom: ViewZoom | null = null;
 
   /** L'élément qui porte la vue d'une période. */
@@ -625,14 +626,15 @@ export class LcEventCalendarComponent<T = unknown> {
     const from = root && typeof root.animate === 'function' ? readDeparture(root, period) : null;
     this.zoom?.stop();
     const title = this.titleBox()?.nativeElement;
-    const left = title?.getBoundingClientRect().left;
-    const departure = from && { ...from, done: [] };
+    // Le bord du début de ligne : l'autre dépend de la longueur du titre.
+    const startOf = (element: HTMLElement) => element.getBoundingClientRect()[getComputedStyle(element).direction === 'rtl' ? 'right' : 'left'];
+    const start = title && startOf(title);
+    const departure = from && { ...from, done: [], aside: this.setAside(from, period) };
     this.departure = departure;
-    if (from) this.setAside(from, period);
     afterNextRender(
       () => {
         // Le bouton de niveau arrive ou s'en va : le titre glisse à sa place.
-        const shift = title && left !== undefined ? left - title.getBoundingClientRect().left : 0;
+        const shift = title && start !== undefined ? start - startOf(title) : 0;
         if (shift) lcAnimate(title!, [{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 'enter', easing: 'stack' });
         // Une fois tous les rendus de ce tour faits (rangées mesurées, ancienne vue mise de côté), avant l'image.
         if (departure) queueMicrotask(() => this.playView(departure));
@@ -642,7 +644,9 @@ export class LcEventCalendarComponent<T = unknown> {
   }
 
   /** La vue qui part quitte le flux avant le rendu : la nouvelle se mesure seule, sans mettre l'ancienne en page avec elle (jusqu'à 200 ms sur un téléphone lent). */
-  private setAside({ root, rect }: Departure, period: string): void {
+  private setAside({ root, rect }: Departure, period: string): HTMLElement {
+    // Elle glissait encore vers sa place : `rect` compte déjà le chemin qui restait.
+    this.entering.get(root)?.cancel();
     const periods = root.closest<HTMLElement>('.lc-event-calendar__periods');
     // De la semaine au jour, sur un calendrier large, la boîte des périodes reste : seules les heures partent.
     const inside = periods && period !== 'day:flow' && this.view() !== 'month' && !this.paged();
@@ -655,6 +659,7 @@ export class LcEventCalendarComponent<T = unknown> {
       // Rien de son contenu n'est mis en page tant que la nouvelle se mesure ; ses défilements restent.
       contentVisibility: 'hidden',
     });
+    return element;
   }
 
   private playView(departure: NonNullable<typeof this.departure>): void {
@@ -662,7 +667,7 @@ export class LcEventCalendarComponent<T = unknown> {
     const root = this.viewRoot(this.period());
     if (!root || this.departure) return departure.done.forEach((complete) => complete());
     this.zoom = playZoom(departure, root, this.period(), this.current());
-    (departure.root.closest<HTMLElement>('[style*="content-visibility"]') ?? departure.root).style.contentVisibility = '';
+    departure.aside.style.contentVisibility = '';
     void this.zoom.left.then(() => departure.done.forEach((complete) => complete()));
   }
 

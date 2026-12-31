@@ -70,7 +70,8 @@ describe('zoom d’une vue à l’autre', () => {
     // La semaine d'avant monte, le jour voisin s'écarte de côté ; la case qui voyage n'est plus dans la vue qui part.
     expect(of('.lc-event-calendar__week').map(({ keyframes }) => keyframes[1])).toEqual([{ opacity: 0, translate: '0 calc(-1 * var(--lc-sys-space-16))' }]);
     expect(of('.lc-event-calendar__cell').map(({ target, keyframes }) => [target.dataset['date'], keyframes[1]['translate']])).toEqual([['2026-12-14', 'calc(-1 * var(--lc-sys-space-16)) 0']]);
-    expect(from.querySelector<HTMLElement>('[data-date="2026-12-15"]')!.style.visibility).toBe('hidden');
+    const travelled = from.querySelector<HTMLElement>('[data-date="2026-12-15"]')!;
+    expect([travelled.style.background, travelled.querySelector<HTMLElement>('[data-event-id]')!.style.visibility]).toEqual(['none', 'hidden']);
   });
 
   it('du jour au mois : la colonne redevient sa case, les semaines voisines reviennent', () => {
@@ -79,6 +80,13 @@ describe('zoom d’une vue à l’autre', () => {
     expect(of('[data-lc-zoom-box]')[0].keyframes[0]).toEqual({ transform: 'translate(-50px, -100px) scale(6.5, 5)' });
     expect(of('.lc-event-calendar__week')[0].keyframes[0]).toMatchObject({ opacity: 0 });
     expect(of('.lc-event-calendar__times')[0].keyframes[1]).toMatchObject({ opacity: 0 });
+  });
+
+  it('un événement sans vis-à-vis s’efface sur place au lieu de disparaître', () => {
+    const [from, to] = [day(), month()];
+    to.querySelector('[data-event-id]')!.remove();
+    playZoom(readDeparture(from, 'day:2026-12-15'), to, 'month:2026-12', '2026-12-15');
+    expect(of('.lc-event-calendar__block')[0].keyframes[1]).toEqual({ opacity: 0, translate: '0 0' });
   });
 
   it('à la fin, la vue reprend ses styles et rien d’ajouté ne reste ; arrêté en route, pareil et tout de suite', async () => {

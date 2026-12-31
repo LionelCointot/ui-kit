@@ -454,6 +454,7 @@
    "CA-53 le bouton de niveau remonte",
    "CA-54 mouvement réduit : le zoom ne déplace rien, au plus un fondu de 200 ms (n° 43)",
    "CA-54 sans réduction : le zoom s'anime",
+   "CA-54 zoom pendant un glissement : l'ancienne vue part d'où elle est, sans saut",
    "CA-55 30 min au moins",
    "CA-55 au mois, tirer crée une plage de jours, montrée pendant le geste, sans daySelect",
    "CA-55 sans `creatable` ni `movable`, tirer ne propose rien",
