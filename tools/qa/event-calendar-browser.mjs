@@ -1278,6 +1278,52 @@ for (const width of [360, 375, 390, 393, 412, 430]) {
     });
   }
 }
+// Les événements et la légende arrivent plus ou moins vite : l'ordre des mesures change d'une ouverture à l'autre. Trois ouvertures par cas.
+if (!process.env.QA_STEP || new RegExp(process.env.QA_STEP).test('CA-62 réponses')) {
+  for (const width of [360, 390, 430]) {
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const opened = await Promise.all([0, 60, 400].flatMap((delay) => [150, 230].flatMap((legend) => [1, 2, 3].map(async () => {
+        const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion, hasTouch: true, isMobile: true });
+        try {
+          const page = await context.newPage();
+          await page.goto(`${server.base}/iframe.html?id=qa-calendar-phone--legend&viewMode=story&args=delay:${delay};legend:${legend};date:2026-12-29`);
+          await page.waitForSelector('[data-qa-legend]', { timeout: 20000 });
+          await calm(page, 300);
+          return await page.evaluate(([delay, legend]) => {
+            const month = document.querySelector('[data-month="2026-12"]').closest('.lc-event-calendar__flow-month');
+            const name = month.querySelector('.lc-event-calendar__month-name').getBoundingClientRect().bottom, number = month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number').getBoundingClientRect().top;
+            return { delay, legend, name, number, ok: number >= name - 1 };
+          }, [delay, legend]);
+        } catch (e) {
+          return { delay, legend, ok: false, error: String(e.message).split('\n')[0] };
+        } finally {
+          await context.close();
+        }
+      }))));
+      check(opened.length === 18 && opened.every((o) => o.ok), `CA-62 à ${width} px${reducedMotion === 'reduce' ? ', mouvement réduit' : ''}, réponses après 0, 60 et 400 ms : la première semaine se voit à chaque ouverture`, j(opened.filter((o) => !o.ok)));
+    }
+  }
+}
+// Le retour au mois se touche en entier, à la semaine comme au jour.
+for (const width of [360, 390, 393, 430]) {
+  for (const view of ['week', 'day']) {
+    for (const legend of [150, 230]) {
+      await step(`CA-65 ${width} ${view} ${legend}`, { title: 'qa-calendar-phone', story: 'legend', width, touch: true, now: '2026-12-31T06:00:00', args: { view, legend }, ready: '.lc-event-calendar__months [data-date]' }, async (page) => {
+        await page.waitForSelector(HOURS);
+        await calm(page, 300);
+        const seen = await page.locator('.lc-event-calendar__up').evaluate((button) => {
+          const { left, top, right, bottom, width, height } = button.getBoundingClientRect();
+          const points = [[left + 4, top + 4], [right - 4, top + 4], [left + 4, bottom - 4], [right - 4, bottom - 4], [(left + right) / 2, (top + bottom) / 2]];
+          return { width, height, hit: points.map(([x, y]) => button.contains(document.elementFromPoint(x, y))) };
+        });
+        // Un niveau au-dessus : la semaine montre sept jours, le mois n'a plus de bouton de retour.
+        await page.locator('.lc-event-calendar__up').tap();
+        const up = await page.waitForFunction((view) => (view === 'day' ? document.querySelectorAll('.lc-event-calendar__column[data-date]').length === 7 : !document.querySelector('.lc-event-calendar__up')), view, { timeout: 3000 }).then(() => true, () => false);
+        check(seen.width >= 44 && seen.height >= 44 && seen.hit.every(Boolean) && up, `CA-65 à ${width} px (${view}, légende de ${legend} px), le bouton de retour se touche en entier`, j({ ...seen, up }));
+      });
+    }
+  }
+}
 const heads = [...PHONES.flatMap((width) => [[width, 'month'], [width, 'day']]), [320, 'month', 'texte à 200 %'], [320, 'day', 'texte à 200 %']];
 for (const [width, view, big = ''] of heads) {
   await step(`CA-63 en-tête ${width} ${view} ${big}`, { title: 'qa-calendar-phone', story: 'legend', width, touch: true, now: '2026-12-31T06:00:00', args: { view }, ready: '.lc-event-calendar__months [data-date]' }, async (page) => {

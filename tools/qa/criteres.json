@@ -534,9 +534,11 @@
    "CA-60 ${…} : sans changement de `events`, il revient en glissant",
    "CA-61 ${…} : déplacé par l'application, il glisse vers sa nouvelle place",
    "CA-61 ${…} : retiré, il s'efface à sa place ; remis, il revient",
+   "CA-62 à ${…} px${…}, réponses après 0, 60 et 400 ms : la première semaine se voit à chaque ouverture",
    "CA-62 à ${…} px${…}, à l'ouverture, les numéros de la première semaine se voient",
    "CA-63 à ${…} px${…} (${…}), le titre, « Aujourd'hui » et la légende ne se recouvrent pas",
    "CA-64 thème ${…} à ${…} px, le numéro d'aujourd'hui se lit hors du mois affiché (4,5 au moins)",
+   "CA-65 à ${…} px (${…}, légende de ${…} px), le bouton de retour se touche en entier",
    "CA-9 Maj + Tab depuis le ${…} : même ordre à rebours",
    "CA-9 Tab depuis le ${…} : jour, ses événements, « + n », sortie"
   ]
