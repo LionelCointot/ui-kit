@@ -29,6 +29,19 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 
 **Liste et ce qui la suit** : `<ul [lcFlip]="lignes()" lcFlipFollow>` ; à poser sur une seule liste parmi des listes voisines.
 
+## Agenda au téléphone (2026-12-31, après `2e04fc26`)
+**prêt : `bc46e0e030f40d6bf566e88bb093aa1fa15ad04d`** (à partir de `2e04fc26`, qui est `main` ; aucun retard). Trois défauts vus sur Syndeo, un commit chacun ; chaque essai a échoué avant son correctif.
+
+| Défaut | Cause | Correctif | Essai |
+|---|---|---|---|
+| L'ouverture cache les numéros de la première semaine (vu aussi sur `main`, à 390, 412 et 430 px) | L'ancien titre restait sous le nouveau pendant que les mois se mesuraient | Il sort du flux par le style, dès l'arrivée du nouveau | CA-62 |
+| « Aujourd'hui » recouvre l'année (390 et 412 px), et le titre du jour | L'intitulé pouvait se réduire sous la largeur de son texte | `min-inline-size: fit-content` : la légende passe à la ligne. Pas `max-content` : à 320 px, texte à 200 %, le titre du jour débordait | CA-63 |
+| Rond d'aujourd'hui illisible hors du mois affiché (contraste mesuré ici : 1,2 en clair, 1,4 en sombre) | Le gris des jours voisins l'emportait | Il ne vise plus aujourd'hui ni le jour choisi | CA-64 |
+
+Rien à écrire dans Syndeo. Avec une légende de 230 px (celle de l'essai), elle passe à la ligne jusqu'à 430 px : les mois ont une cinquantaine de pixels de moins.
+
+Contrôles : `event-calendar` 384 sur 384 (390 px ajouté aux largeurs habituelles), unitaires 4 013, statiques et outils verts. Relecture par un agent neuf : APPROUVÉ. Aucune suite ne s'appelle `calendar-browser` dans ce dépôt. Suite longue non relancée. Non vérifié : Safari, vrai téléphone.
+
 ## Prêt pour main
 **Commit contrôlé : `4956fddbf2d35651ed677a8e2cda14c0071eb225`** (`claude/mouvement`). Il contient tout `origin/main` (0 commit de retard au 2026-12-31, 21 h 25 UTC) ; seuls des documents sont ajoutés après lui. Rien n'a été poussé sur `main`.
 
