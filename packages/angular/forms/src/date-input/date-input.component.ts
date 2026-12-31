@@ -100,8 +100,10 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   readonly labelable = true;
 
   private repeated = false;
+  /** Zone que le dernier chiffre a remplie en passant seul à la suivante ; `null` après tout autre geste (Maj, qui tape « / » sur un clavier français, n'en est pas un). */
+  private advancedFrom: Zone | null = null;
   private readonly doc = inject(DOCUMENT);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly isCalendar = resolveDatePickerMode(inject(LC_DATE_PICKER), this.doc) === 'calendar';
   protected readonly labels = inject(LC_LABELS);
   // Tout ce qui sert au champ à zones n'est construit qu'en mode calendrier.
@@ -292,6 +294,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   /** Sortie du champ : la zone en cours est mise en forme ; une date incomplète vaut `null`, invalide, sans message. */
   private leave(): void {
+    this.advancedFrom = null;
     const zones = settle(this.zones(), this.active());
     const incomplete = !isEmpty(zones) && this.read(zones) === null;
     if (zones !== this.zones() || incomplete) this.commit(zones, incomplete);
@@ -328,8 +331,13 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     const zones = this.zones();
     const zone = this.active();
     const order = this.order();
-    if (/^\d$/.test(key)) this.apply(typeDigit(zones, zone, key, order));
-    else if (key === '/' || key === '.' || key === '-' || key === 'ArrowRight' || (this.withTime() && /^[ :h]$/i.test(key))) this.goTo(neighbor(order, zone, 1));
+    if (/^\d$/.test(key)) this.typeDigit(key);
+    else if (key === '/' || key === '.' || key === '-' || (this.withTime() && /^[ :h]$/i.test(key))) {
+      // Une zone pleine a déjà avancé seule : le séparateur tapé ensuite désigne la zone qui la suit, pas une de plus.
+      const next = neighbor(order, this.advancedFrom ?? zone, 1);
+      if (this.advancedFrom && next === zone) this.advancedFrom = null;
+      else this.goTo(next);
+    } else if (key === 'ArrowRight') this.goTo(neighbor(order, zone, 1));
     else if (key === 'ArrowLeft') this.goTo(neighbor(order, zone, -1));
     else if (key === 'ArrowUp' || key === 'ArrowDown') {
       this.apply(step(settle(zones, zone), zone, key === 'ArrowUp' ? 1 : -1, this.today()));
@@ -357,7 +365,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
 
   private insert(text: string): void {
     const trimmed = text.trim();
-    if (/^\d$/.test(trimmed)) return this.apply(typeDigit(this.zones(), this.active(), trimmed, this.order()));
+    if (/^\d$/.test(trimmed)) return this.typeDigit(trimmed);
     const change = trimmed.length > 1 ? this.parseText(trimmed) : null;
     if (change) this.apply(change); // texte illisible : ignoré en silence
   }
@@ -374,7 +382,15 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     this.refresh(false);
   }
 
+  private typeDigit(digit: string): void {
+    const zone = this.active();
+    const change = typeDigit(this.zones(), zone, digit, this.order());
+    this.apply(change);
+    if (change.zone !== zone) this.advancedFrom = zone;
+  }
+
   private goTo(zone: Zone): void {
+    this.advancedFrom = null;
     const zones = settle(this.zones(), this.active());
     if (zones !== this.zones()) this.commit(zones);
     this.active.set(zone);
@@ -382,6 +398,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   }
 
   private apply(change: MaskChange): void {
+    this.advancedFrom = null;
     this.active.set(change.zone);
     this.commit(change.zones);
     this.refresh(true, change.clamped);

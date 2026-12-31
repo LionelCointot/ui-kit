@@ -72,6 +72,16 @@ describe('lc-date-input, champ à zones (mode calendrier)', () => {
     expect(host.value()).toBe('2026-11-12');
   });
 
+  it.each([
+    ['12/11/2026', '2026-11-12'],
+    ['5/3/2026', '2026-03-05'],
+    ['05.03.2026', '2026-03-05'],
+  ])('« %s » tapé touche par touche, séparateurs compris, donne %s', async (text, expected) => {
+    const { host, keys } = await setup();
+    await keys(text);
+    expect(host.value()).toBe(expected);
+  });
+
   it('les flèches changent de zone ou de valeur, Retour arrière vide la zone et la valeur', async () => {
     const { fixture, host, input, key, selected } = await setup();
     host.value.set('2026-01-31');
