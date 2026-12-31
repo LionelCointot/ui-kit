@@ -252,6 +252,13 @@ describe('LcIconComponent', () => {
       expect(animate).not.toHaveBeenCalled();
       expect(icon.children).toHaveLength(1);
     });
+
+    it('icône d\'un badge d\'état : le dessin change d\'un coup', async () => {
+      const { icon, rename } = await render();
+      icon.classList.add('lc-badge__icon');
+      await rename('x');
+      expect(animate).not.toHaveBeenCalled();
+    });
   });
 
   describe('icônes du jeu par défaut', () => {

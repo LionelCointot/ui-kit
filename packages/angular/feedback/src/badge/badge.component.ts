@@ -15,7 +15,7 @@ import { LC_STATUS_ICONS, LcStatusBadgeKind } from '../status-icons';
   template: `
     <ng-template #content><ng-content /></ng-template>
     @if (status()) {
-      <lc-icon class="lc-badge__icon" data-lc-still [name]="iconName()" />
+      <lc-icon class="lc-badge__icon" [name]="iconName()" />
     }
     <span lcTruncate class="lc-badge__label"><ng-container [ngTemplateOutlet]="content" /></span>
   `,

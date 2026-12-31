@@ -25,7 +25,7 @@
 **Mouvement**
 - `name` qui change : l'ancien dessin se réduit en fondu, le nouveau arrive (jeton `icon.swap-scale`) ; rien au premier affichage. Mouvement réduit : le fondu seul.
 - Même icône orientée autrement (flèche de tri, chevron) : elle tourne, `data-lc-turn` et `--_turn`, jamais remplacée (n° 42).
-- État dit par une icône (`lc-badge[status]`) : `data-lc-still`, elle change d'un coup.
+- État dit par une icône : elle change d'un coup, d'office dans `lc-badge[status]`, ailleurs avec `data-lc-still`.
 
 **Interdit** : SVG hors registre ; même icône pour deux actions sans texte ; icône seule sans nom accessible.
 

@@ -4,6 +4,9 @@ import { LcSize } from '../core/types';
 import { lcAnimate } from '../motion/runtime/animate';
 import { LC_ICONS, resolveIcon } from './icons';
 
+/** Icônes qui changent d'un coup : à la demande, et celle d'un badge d'état (« Do's and Don'ts » du DESIGN.md). */
+const STILL = '[data-lc-still], .lc-badge__icon';
+
 /**
  * Icône SVG en ligne (`currentColor`). Décorative par défaut (`aria-hidden`), étiquetée si `label` est fourni.
  * Taille : `inherit` suit `--lc-icon-size` (posée par le bouton, par exemple) ou la taille du texte.
@@ -65,7 +68,7 @@ export class LcIconComponent implements OnChanges {
   /** L'ancien dessin, remis par-dessus le temps de sortir, puis retiré ; il repart de ce qui est à l'écran si l'échange précédent n'est pas fini. */
   private swap(): void {
     const last = this.element.querySelector<SVGElement>(':scope > svg');
-    if (!last || typeof last.animate !== 'function' || this.element.hasAttribute('data-lc-still')) return;
+    if (!last || typeof last.animate !== 'function' || this.element.matches(STILL)) return;
     const { opacity, scale, rotate } = getComputedStyle(last);
     const from = { opacity, scale, rotate };
     afterNextRender(
