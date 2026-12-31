@@ -192,6 +192,18 @@
   --_on-container: var(--lc-sys-color-on-surface);
 }
 
+/* L'événement qu'on tire : son double suit la main (`event-motion.ts`), sa place proposée n'est qu'un tracé. */
+.lc-event-calendar__event.lc-event-calendar__event--held {
+  outline: var(--lc-sys-border-width-thin) dashed var(--_focus);
+  outline-offset: calc(-1 * var(--lc-sys-border-width-thin));
+  background: var(--lc-event-calendar-draft-background, color-mix(in srgb, var(--lc-sys-color-primary) 16%, transparent));
+  box-shadow: none;
+}
+
+.lc-event-calendar__event--held > * {
+  visibility: hidden;
+}
+
 /* Pendant qu'on tire, le pointeur le dit partout. */
 :host-context(.lc-event-calendar--dragging) * {
   cursor: grabbing;

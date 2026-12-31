@@ -13,6 +13,7 @@
 - Calendrier étroit (40 rem ou moins) : points et traits, la case entière est la cible.
 - Changement de mois : l'ancien sort en entier d'un côté, le nouveau entre de l'autre ; le titre glisse dans le même sens. Mouvement réduit : un fondu de 200 ms (n° 43).
 - Changement de vue, d'où qu'il vienne (jour touché, geste, bouton, adresse) : un vrai zoom, aller et retour. La case devient la colonne, le numéro monte en tête, l'événement rejoint son heure ; le reste s'écarte du jour visé et s'efface. Le texte n'est jamais étiré.
+- Déplacer à la souris : l'événement se soulève (échelle 1,03, ombre), suit la main ; un tracé en tirets montre sa place ; il s'y pose, ou revient en glissant si le dépôt est refusé. Retiré : il s'efface sur place (échelle 0,94) ; remis : il revient.
 
 **Semaine et jour** (`view`)
 - Colonnes en tuiles comme les cases du mois ; un seul élément défile, en-têtes, bande du haut et marge des heures y restent collés.

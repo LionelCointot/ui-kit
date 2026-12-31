@@ -115,6 +115,8 @@
     "selected-background": { "$value": "{sys.color.primary-container}", "$type": "color" },
     "selected-text": { "$value": "{sys.color.on-primary-container}", "$type": "color" },
     "current-ring": { "$value": "{sys.color.on-surface}", "$type": "color" },
-    "focus-ring": { "$value": "{sys.color.focus-ring}", "$type": "color" }
+    "focus-ring": { "$value": "{sys.color.focus-ring}", "$type": "color" },
+    "lift-scale": { "$value": "1.03", "$type": "number", "$description": "Scale of an event while the pointer moves it." },
+    "removed-scale": { "$value": "0.94", "$type": "number", "$description": "Scale a removed event leaves to, and a restored one arrives from." }
   }
 }

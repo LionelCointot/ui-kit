@@ -14,6 +14,7 @@ export interface Bar<T> extends Look {
   readonly time: string | null;
   readonly name: string;
   readonly context: LcCalendarEventContext;
+  readonly held: boolean;
 }
 
 export function bar<T>(segment: Segment<T>, texts: EventTexts): Bar<T> {
@@ -27,6 +28,7 @@ export function bar<T>(segment: Segment<T>, texts: EventTexts): Bar<T> {
     span,
     time: item.time && texts.time(item.time),
     name: texts.barName(item),
+    held: !!item.held,
     context: { $implicit: event, place: 'bar', continuesBefore, continuesAfter },
   };
 }
@@ -42,7 +44,7 @@ export function bar<T>(segment: Segment<T>, texts: EventTexts): Bar<T> {
       }
       @for (bar of bars(); track bar.id) {
         <button type="button" [class]="'lc-event-calendar__event lc-event-calendar__tone--' + bar.themeColor" [style.--_lane]="bar.lane"
-          [style.--_span]="bar.head ? bar.span : 1" [class.lc-event-calendar__event--rest]="!bar.head" [class.lc-event-calendar__event--solid]="bar.solid"
+          [style.--_span]="bar.head ? bar.span : 1" [class.lc-event-calendar__event--rest]="!bar.head" [class.lc-event-calendar__event--solid]="bar.solid" [class.lc-event-calendar__event--held]="bar.held"
           [class.lc-event-calendar__mark--square]="bar.square" [class.lc-event-calendar__event--before]="bar.context.continuesBefore"
           [class.lc-event-calendar__event--after]="bar.context.continuesAfter" [class.lc-event-calendar__event--current]="bar.id === currentId()"
           [class.lc-event-calendar__event--focused]="bar.head && ringed() === ringPrefix() + bar.id" [attr.data-event-id]="bar.id"

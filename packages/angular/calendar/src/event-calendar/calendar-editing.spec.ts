@@ -33,6 +33,7 @@ describe('plages', () => {
 describe('CalendarEditing au doigt', () => {
   const created = vi.fn();
   const moved = vi.fn();
+  const [lifted, followed, released] = [vi.fn(), vi.fn(), vi.fn()];
   let host: HTMLElement;
   let editing: CalendarEditing;
 
@@ -52,6 +53,9 @@ describe('CalendarEditing au doigt', () => {
       item: () => ({ event: { id: 'a', title: 'a', start: '2026-12-16' }, from: '2026-12-16', to: '2026-12-16', time: null, endTime: null, endDay: '2026-12-16' }),
       create: created,
       move: moved,
+      lift: lifted,
+      follow: followed,
+      release: released,
     });
     host.addEventListener('pointerdown', (event) => editing.pointerDown(event as PointerEvent));
   });
@@ -95,6 +99,20 @@ describe('CalendarEditing au doigt', () => {
   it('CA-57 au doigt, un événement ne se déplace pas', () => {
     fire(host.querySelector('.lc-event-calendar__event')!, 'pointerdown');
     expect(editing.busy).toBe(false);
+  });
+
+  it('CA-60 à la souris, l’événement est soulevé une fois, suit le pointeur et est lâché avant d’être proposé', () => {
+    const bar = host.querySelector('.lc-event-calendar__event')!;
+    const mouse = { pointerType: 'mouse' };
+    fire(bar, 'pointerdown', { ...mouse, clientX: 10, clientY: 10 });
+    fire(document, 'pointermove', { ...mouse, clientX: 12, clientY: 10 });
+    expect(lifted).not.toHaveBeenCalled();
+    fire(document, 'pointermove', { ...mouse, clientX: 40, clientY: 30 });
+    fire(document, 'pointermove', { ...mouse, clientX: 50, clientY: 30 });
+    expect(lifted.mock.calls).toEqual([['a', bar, 10, 10]]);
+    expect(followed.mock.calls).toEqual([['a', 30, 20], ['a', 40, 20]]);
+    fire(document, 'pointerup', mouse);
+    expect(released.mock.calls).toEqual([['a']]);
   });
 
   it('CA-58 Échap annule ; l’arrêt ne laisse ni minuteur ni écouteur', () => {

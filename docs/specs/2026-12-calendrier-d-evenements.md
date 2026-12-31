@@ -391,6 +391,8 @@ Une entrée explicite : un écran déjà livré ne change pas sans le demander. 
 - [x] CA-56 : appui long de 500 ms au doigt : `createRequest` au relâchement ; relâché avant, déplacé ou interrompu : rien.
 - [x] CA-57 (N) : avec `movable`, tirer un événement émet `eventMove` avec le nouveau début et la nouvelle fin, sans `eventSelect` ; il revient à sa place sans changement de `events` ; `movable: false` et un doigt ne déplacent rien.
 - [x] CA-58 : Échap et `pointercancel` annulent sans rien émettre ; la destruction ne laisse ni écouteur ni minuteur.
+- [x] CA-60 (N, 2026-12-31) : à la souris, l'événement tiré se soulève et suit la main, un tracé en tirets montre la place proposée ; lâché, il s'y pose, ou revient en glissant si `events` ne change pas. Mouvement réduit : rien ne suit la main, l'événement se montre à la place proposée.
+- [x] CA-61 (N, 2026-12-31) : dans la période affichée, un événement déplacé par l'application (« Annuler ») glisse vers sa place, un événement retiré s'efface sur place, un événement remis y revient, les voisins glissent ; plusieurs arrivées à la fois : un fondu. Il ne reste aucune copie.
 
 ## 11. Livraisons
 Chacune sert seule, sans casser la précédente.

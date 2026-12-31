@@ -470,6 +470,7 @@
    "CA-58 Échap annule : rien n'est émis, ni création ni ouverture",
    "CA-6 Entrée sur un événement : le mois ne change pas",
    "CA-6 clic au milieu d'une barre de plusieurs jours : l'événement, pas le jour",
+   "CA-60 mouvement réduit : rien ne suit la main, l'événement se montre à sa place proposée",
    "CA-9 le focus d'une barre pris depuis un jour de suite se voit sur la barre"
   ],
   "dynamiques": [
@@ -525,6 +526,10 @@
    "CA-54 zoom vers ${…} à ${…} px : rien de l'ancienne vue ne reste",
    "CA-54 zoom vers ${…} à ${…} px : transform, translate et opacity seulement",
    "CA-6 ${…} sur un jour voisin : son mois s'affiche",
+   "CA-60 ${…} : l'événement tiré suit la main, un tracé montre sa place",
+   "CA-60 ${…} : sans changement de `events`, il revient en glissant",
+   "CA-61 ${…} : déplacé par l'application, il glisse vers sa nouvelle place",
+   "CA-61 ${…} : retiré, il s'efface à sa place ; remis, il revient",
    "CA-9 Maj + Tab depuis le ${…} : même ordre à rebours",
    "CA-9 Tab depuis le ${…} : jour, ses événements, « + n », sortie"
   ]

@@ -38,6 +38,7 @@ interface Placed<T> extends Look {
   readonly hours: string | null;
   readonly brief: boolean;
   readonly context: LcCalendarEventContext;
+  readonly held: boolean;
 }
 
 interface Day<T> {
@@ -125,7 +126,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
               <button type="button" [class]="'lc-event-calendar__event lc-event-calendar__block lc-event-calendar__tone--' + placed.themeColor"
                 [style.--_start]="placed.block.start / 60" [style.--_length]="(placed.block.end - placed.block.start) / 60"
                 [style.--_column]="placed.block.column" [style.--_columns]="placed.block.columns" [class.lc-event-calendar__block--brief]="placed.brief"
-                [class.lc-event-calendar__event--solid]="placed.solid" [class.lc-event-calendar__mark--square]="placed.square"
+                [class.lc-event-calendar__event--held]="placed.held" [class.lc-event-calendar__event--solid]="placed.solid" [class.lc-event-calendar__mark--square]="placed.square"
                 [class.lc-event-calendar__block--before]="placed.block.continuesBefore" [class.lc-event-calendar__block--after]="placed.block.continuesAfter"
                 [class.lc-event-calendar__event--current]="placed.id === currentId()" [attr.data-event-id]="placed.id"
                 [attr.data-continues-before]="placed.block.continuesBefore" [attr.data-continues-after]="placed.block.continuesAfter"
@@ -338,6 +339,7 @@ export class LcCalendarHoursComponent<T = unknown> {
       name: this.texts.blockName(item, length > 60),
       hours: length > 60 ? this.texts.range(item) : null,
       brief: length <= 45,
+      held: !!item.held,
       context: { $implicit: event, place: 'block', continuesBefore, continuesAfter },
     };
   }

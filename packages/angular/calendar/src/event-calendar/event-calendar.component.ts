@@ -31,6 +31,8 @@ import {
   lcAddMonths,
   lcAnimate,
   lcDataState,
+  lcFlipPlay,
+  lcFlipRead,
   lcIsValidIsoDate,
   lcPrefersReducedMotion,
   localDateToIso,
@@ -38,10 +40,11 @@ import {
 import { CalendarEditing, Spot } from './calendar-editing';
 import { LcCalendarEventDirective } from './calendar-event.directive';
 import { LcCalendarHoursComponent } from './hours-view.component';
-import { monthWeeks, readEvents } from './month-layout';
+import { CalendarItem, monthWeeks, readEvents } from './month-layout';
 import { LcCalendarMonthComponent } from './month-view.component';
 import { LcCalendarMonthsComponent } from './months-view.component';
 import { LcCalendarPagerComponent } from './pager.component';
+import { EventMotion, eventsTravel, playAdded, readRemoved } from './event-motion';
 import { Departure, ViewZoom, playZoom, readDeparture } from './view-zoom';
 import { LcCalendarWeekStripComponent } from './week-strip.component';
 import { PINCH_SPREAD, Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
@@ -359,14 +362,22 @@ export class LcEventCalendarComponent<T = unknown> {
     item: (id) => this.items().find((item) => item.event.id === id),
     create: (request) => this.createRequest.emit(request),
     move: (move) => this.eventMove.emit(move),
+    lift: (id, element, x, y) => this.liftEvent(id, element, x, y),
+    follow: (id, dx, dy) => this.eventMotion.follow(id, dx, dy),
+    release: (id) => this.releaseEvent(id),
   });
+  private readonly eventMotion = new EventMotion(this.host);
+  /** L'événement dont le double suit la main. */
+  private readonly carried = signal<string | null>(null);
+  /** L'événement qu'on vient de lâcher, le temps du rendu : son double se pose tout seul. */
+  private released: string | null = null;
   /** Les événements montrés : celui qu'on déplace est à sa place provisoire. */
   protected readonly drafted = computed(() => {
     const draft = this.editing.draft();
     const items = this.items();
     if (!draft?.id) return items;
     const { id, start, end } = draft;
-    return items.map((item) => (item.event.id === id ? (readEvents([{ ...item.event, start, end }]).items[0] ?? item) : item));
+    return items.map((item) => (item.event.id === id ? { ...(readEvents([{ ...item.event, start, end }]).items[0] ?? item), held: this.carried() === id } : item));
   });
   /** La plage qu'on crée. */
   protected readonly creation = computed(() => {
@@ -436,6 +447,8 @@ export class LcEventCalendarComponent<T = unknown> {
     });
 
     destroyRef.onDestroy(() => {
+      this.carried.set(null);
+      this.eventMotion.drop();
       this.editing.stop();
       this.zoom?.stop();
     });
@@ -453,12 +466,27 @@ export class LcEventCalendarComponent<T = unknown> {
         if (before && before.view !== view) return this.openView(before.period);
         // Le jour ou la période change pendant un zoom : la vue est à sa place avant de glisser.
         this.zoom?.stop();
+        if (before && before.period !== period) this.eventMotion.drop();
         // Passage à l'étroit ou au large : l'ancienne disposition ne compte plus, même le temps qu'Angular la retire.
         if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) {
           const root = this.viewRoot(before.period);
           if (root) (root.closest<HTMLElement>('.lc-event-calendar__periods') ?? root).style.display = 'none';
         }
       });
+    });
+    let known: { readonly items: readonly CalendarItem<T>[]; readonly period: string; readonly loading: boolean } | undefined;
+    effect(() => {
+      const before = known;
+      known = { items: this.items(), period: this.period(), loading: this.state() === 'loading' };
+      const { items, period, loading } = known;
+      // Une autre période, ou une première lecture : tout est nouveau, rien n'a bougé.
+      if (before && !before.loading && !loading && before.period === period && before.items !== items) untracked(() => this.eventsChanged(before.items, items));
+    });
+    // Pendant qu'on tire, le double écrit les heures de la place proposée.
+    effect(() => {
+      const draft = this.editing.draft();
+      const id = untracked(this.carried);
+      if (draft && id) afterNextRender(() => this.eventMotion.write(id, this.shownEvents().get(id)?.[0]), { injector: this.injector });
     });
     effect(() => {
       const [from, to] = this.range().split('/');
@@ -614,6 +642,77 @@ export class LcEventCalendarComponent<T = unknown> {
   private departure: (Departure & { readonly aside: HTMLElement; readonly done: (() => void)[] }) | null = null;
   private zoom: ViewZoom | null = null;
 
+  /** Boutons visibles des événements de la période, par identifiant. */
+  private shownEvents(): Map<string, HTMLElement[]> {
+    const shown = new Map<string, HTMLElement[]>();
+    const period = `[data-period="${this.period()}"]`;
+    for (const element of this.host.querySelectorAll<HTMLElement>(`${period} .lc-event-calendar__event[data-event-id]:not(.lc-event-calendar__event--rest)`)) {
+      const frame = element.closest('.lc-event-calendar__hours')?.getBoundingClientRect();
+      const { top, bottom } = element.getBoundingClientRect();
+      if (frame && (bottom <= frame.top || top >= frame.bottom)) continue; // défilé hors de la grille
+      const id = element.dataset['eventId']!;
+      shown.set(id, [...(shown.get(id) ?? []), element]);
+    }
+    return shown;
+  }
+
+  private liftEvent(id: string, element: HTMLElement, x: number, y: number): void {
+    if (!eventsTravel(this.host)) return;
+    this.carried.set(id);
+    this.eventMotion.lift(id, element, x, y);
+  }
+
+  /** Lâché : l'application a reçu le déplacement, ou va le recevoir ; après le rendu, l'événement est à sa nouvelle place, ou toujours à l'ancienne. */
+  private releaseEvent(id: string): void {
+    if (this.carried() !== id) return;
+    const startOf = () => this.items().find((item) => item.event.id === id)?.event.start;
+    const before = startOf();
+    this.carried.set(null);
+    this.released = id;
+    afterNextRender(
+      () => {
+        this.released = null;
+        this.eventMotion.land(id, this.shownEvents().get(id)?.[0], startOf() === before ? 'enter' : 'normal');
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** L'application a déplacé, retiré ou ajouté des événements de la période affichée. Appelé avant le rendu : les anciens sont encore à l'écran. */
+  private eventsChanged(before: readonly CalendarItem<T>[], after: readonly CalendarItem<T>[]): void {
+    if (typeof this.host.animate !== 'function') return;
+    const byId = (items: readonly CalendarItem<T>[]) => new Map(items.map(({ event }) => [event.id, event]));
+    const [was, now] = [byId(before), byId(after)];
+    const shown = this.shownEvents();
+    const removed = [...was.keys()].filter((id) => !now.has(id)).flatMap((id) => shown.get(id) ?? []).map(readRemoved);
+    const arriving = [...now.keys()].filter((id) => !was.has(id));
+    const alone = arriving.length === 1;
+    const moved: string[] = [];
+    for (const [id, { start, end }] of now) {
+      const old = was.get(id);
+      if (!old || id === this.released || (old.start === start && old.end === end)) continue;
+      const [element] = shown.get(id) ?? [];
+      if (!element || !eventsTravel(this.host)) arriving.push(id);
+      else {
+        this.eventMotion.take(id, element);
+        moved.push(id);
+      }
+    }
+    if (!removed.length && !arriving.length && !moved.length) return;
+    const places = lcFlipRead([...shown.values()].flat());
+    afterNextRender(
+      () => {
+        const placed = this.shownEvents();
+        // Les voisins qui montent, descendent ou se resserrent glissent aussi.
+        lcFlipPlay(places, lcFlipRead([...placed].filter(([id]) => !moved.includes(id)).flatMap(([, elements]) => elements)));
+        for (const play of removed) play();
+        for (const id of moved) this.eventMotion.land(id, placed.get(id)?.[0], 'enter');
+        for (const id of arriving) placed.get(id)?.forEach((element) => playAdded(element, alone));
+      },
+      { injector: this.injector },
+    );
+  }
+
   /** L'élément qui porte la vue d'une période. */
   private viewRoot(period: string): HTMLElement | null {
     const part = this.host.querySelector<HTMLElement>(`[data-period="${period}"]`);
@@ -625,7 +724,8 @@ export class LcEventCalendarComponent<T = unknown> {
     const root = this.viewRoot(period);
     const from = root && typeof root.animate === 'function' ? readDeparture(root, period) : null;
     this.zoom?.stop();
-    const title = this.titleBox()?.nativeElement;
+    this.eventMotion.drop();
+    const title =this.titleBox()?.nativeElement;
     // Le bord du début de ligne : l'autre dépend de la longueur du titre.
     const startOf = (element: HTMLElement) => element.getBoundingClientRect()[getComputedStyle(element).direction === 'rtl' ? 'right' : 'left'];
     const start = title && startOf(title);

@@ -14,6 +14,8 @@ export interface CalendarItem<T = unknown> {
   readonly endTime: string | null;
   /** Jour écrit dans `end` (il diffère de `to` pour une fin à 00:00). */
   readonly endDay: string;
+  /** Tenu par le pointeur : son double suit la main, sa place n'est qu'un tracé. */
+  readonly held?: boolean;
 }
 
 /** Portion d'un événement dans une case ; `lane` : sa rangée, la même sur toute la semaine. */

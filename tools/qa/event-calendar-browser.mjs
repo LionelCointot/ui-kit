@@ -1170,6 +1170,48 @@ await editable('CA-57 semaine', { view: 'week', events: mine }, {}, async (page)
   check(cancelled.length === 0 && (await page.locator(`${col('2026-12-15')} [data-event-id="m"]`).count()) === 1, 'CA-58 Échap annule : rien n\'est émis, ni création ni ouverture', j(cancelled));
 });
 
+// Le double de l'événement est le seul enfant de l'hôte sans classe qui porte un événement copié.
+const DOUBLE = 'lc-event-calendar > div[aria-hidden="true"]:has(.lc-event-calendar__event)';
+const leftovers = (page) => page.evaluate((double) => document.querySelectorAll(`${double}, .lc-event-calendar__event[inert]`).length, DOUBLE);
+/** Joue `act`, puis relève à chaque image la place du double jusqu'à ce qu'il parte. */
+const flight = async (page, act) => {
+  await page.evaluate((double) => {
+    window.__qaFlight = [];
+    const end = performance.now() + 700;
+    const tick = () => { const e = document.querySelector(double); if (e) { const r = e.getBoundingClientRect(); window.__qaFlight.push([r.left, r.top]); } if (performance.now() < end) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }, DOUBLE);
+  await act();
+  await page.waitForTimeout(750);
+  return page.evaluate(() => window.__qaFlight);
+};
+for (const [name, args, selector] of [['mois', {}, at], ['semaine', { view: 'week' }, col]]) {
+  await editable(`CA-60 ${name}`, { ...args, events: mine }, { motion: 'no-preference' }, async (page) => {
+    const event = (date) => `${selector(date)} [data-event-id="m"]`;
+    const home = await box(page, event('2026-12-15'));
+    const from = [home.l + home.w / 2, home.t + 8], to = [from[0] + 200, from[1] + 90];
+    await drag(page, from, to, { release: false });
+    await page.waitForTimeout(250);
+    const held = await box(page, DOUBLE);
+    const slot = await page.locator('.lc-event-calendar__event--held').evaluateAll((all) => all.map((e) => getComputedStyle(e).outlineStyle));
+    check(Math.abs(held.l - home.l - 200) <= 1 && Math.abs(held.t - home.t - 90) <= 1 && j(slot) === j(['dashed']), `CA-60 ${name} : l'événement tiré suit la main, un tracé montre sa place`, j({ home, held, slot }));
+    const path = await flight(page, () => page.mouse.up());
+    const [first, last] = [path[0], path.at(-1)];
+    check(path.length > 3 && Math.abs(last[0] - home.l) < Math.abs(first[0] - home.l) && Math.abs(last[0] - home.l) <= 4 && (await leftovers(page)) === 0, `CA-60 ${name} : sans changement de \`events\`, il revient en glissant`, j({ home, first, last, n: path.length }));
+    const back = await flight(page, () => show(page, { events: [{ ...mine[0], start: '2026-12-17T14:00', end: '2026-12-17T15:00' }, mine[1]] }));
+    const target = await box(page, event('2026-12-17'));
+    check(back.length > 3 && Math.abs(back[0][0] - home.l) < 60 && Math.abs(back.at(-1)[0] - target.l) <= 4 && (await leftovers(page)) === 0, `CA-61 ${name} : déplacé par l'application, il glisse vers sa nouvelle place`, j({ home, target, first: back[0], last: back.at(-1) }));
+    const scaled = (act) => page.evaluate((act) => new Promise((resolve) => { const seen = new Set(); const end = performance.now() + 600; const tick = () => { for (const a of document.getAnimations()) if (a.effect.target.matches?.('.lc-event-calendar__event')) seen.add(`${a.effect.target.hasAttribute('inert') ? 'copie' : 'vrai'} ${a.effect.getKeyframes().map((k) => k.opacity).join('>')}`); if (performance.now() < end) requestAnimationFrame(tick); else resolve([...seen]); }; tick(); window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--playground', updatedArgs: { events: act } }); }), act);
+    const gone = await scaled([mine[1]]), again = await scaled(mine);
+    check(gone.includes('copie 1>0') && again.includes('vrai 0>1') && (await leftovers(page)) === 0, `CA-61 ${name} : retiré, il s'efface à sa place ; remis, il revient`, j({ gone, again }));
+  });
+}
+await editable('CA-60 mouvement réduit', { view: 'week', events: mine }, { motion: 'reduce' }, async (page) => {
+  await drag(page, await hourAt(page, '2026-12-15', 9.5), await hourAt(page, '2026-12-18', 11), { release: false });
+  check((await page.locator(DOUBLE).count()) === 0 && (await page.locator(`${col('2026-12-18')} [data-event-id="m"]:not(.lc-event-calendar__event--held)`).count()) === 1, 'CA-60 mouvement réduit : rien ne suit la main, l\'événement se montre à sa place proposée', 'double présent');
+  await page.mouse.up();
+});
+
 await editable('CA-56 doigt', { events: mine }, { width: 390, touch: true }, async (page) => {
   const cdp = await page.context().newCDPSession(page);
   const touch = async (from, wait, to) => {

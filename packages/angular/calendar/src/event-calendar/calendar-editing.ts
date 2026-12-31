@@ -42,6 +42,10 @@ export interface EditingContext<T> {
   item(id: string): CalendarItem<T> | undefined;
   create(request: LcCalendarCreateRequest): void;
   move(move: LcCalendarEventMove<T>): void;
+  /** L'événement `id` quitte sa place, tenu en `x`, `y` ; puis il suit le pointeur, et il est lâché, déposé ou non. */
+  lift(id: string, element: HTMLElement, x: number, y: number): void;
+  follow(id: string, dx: number, dy: number): void;
+  release(id: string): void;
 }
 
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
@@ -91,7 +95,7 @@ export function movedRange(event: LcCalendarEvent, from: Spot, to: Spot): Draft 
 }
 
 export class CalendarEditing<T = unknown> {
-  readonly draft = signal<Draft | null>(null);
+  readonly draft = signal<Draft | null>(null, { equal: (a, b) => a === b || (!!a && !!b && a.id === b.id && a.start === b.start && a.end === b.end) });
   private abort: (() => void) | null = null;
 
   constructor(private readonly context: EditingContext<T>) {}
@@ -119,7 +123,7 @@ export class CalendarEditing<T = unknown> {
       if (touch || !item || !this.context.movable() || item.event.movable === false) return;
       this.track(event, (to) => movedRange(item.event, from, to), (draft) => {
         if (draft.start !== item.event.start) this.context.move({ event: item.event, start: draft.start, ...(draft.end && { end: draft.end }) });
-      });
+      }, bar);
     } else if (this.context.creatable() && !target.closest('.lc-event-calendar__band')) {
       this.track(event, (to) => (touch ? pointedRange(from) : draggedRange(from, to)), (draft) => this.request(draft));
     }
@@ -150,9 +154,9 @@ export class CalendarEditing<T = unknown> {
 
   /**
    * Écoute le pointeur sur le document jusqu'au relâchement. Souris et stylet : le geste commence au-delà de quelques pixels.
-   * Doigt : à l'échéance de l'appui long, sans avoir bougé. Échap, `pointercancel`, second doigt et fenêtre quittée annulent.
+   * Doigt : à l'échéance de l'appui long, sans avoir bougé. `bar` : l'événement qu'on déplace. Échap, `pointercancel`, second doigt et fenêtre quittée annulent.
    */
-  private track(down: PointerEvent, read: (to: Spot) => Draft, commit: (draft: Draft) => void): void {
+  private track(down: PointerEvent, read: (to: Spot) => Draft, commit: (draft: Draft) => void, bar?: HTMLElement): void {
     const { host } = this.context;
     const document = host.ownerDocument;
     const listeners = new AbortController();
@@ -160,11 +164,15 @@ export class CalendarEditing<T = unknown> {
     const touch = down.pointerType === 'touch';
     let timer: ReturnType<typeof setTimeout> | undefined;
     let active = false;
+    let held: string | undefined;
     const update = (x: number, y: number) => {
       const to = this.context.spot(x, y);
       if (!to) return;
+      const id = bar?.dataset['eventId'];
+      if (bar && id && !active) held = (this.context.lift(id, bar, down.clientX, down.clientY), id);
       active = true;
       this.draft.set(read(to));
+      if (held) this.context.follow(held, x - down.clientX, y - down.clientY);
     };
     const end = (keep: boolean) => {
       const draft = this.draft();
@@ -172,6 +180,7 @@ export class CalendarEditing<T = unknown> {
       listeners.abort();
       this.abort = null;
       this.draft.set(null);
+      if (held) this.context.release(held);
       if (keep && active && draft) commit(draft);
     };
     const mine = (event: PointerEvent) => event.pointerId === down.pointerId;
