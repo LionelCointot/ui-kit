@@ -169,15 +169,16 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(back).toHaveBeenCalledOnce();
   });
 
-  it('[lcPageBack] : l\'adresse entière, ?query comprise, doit être celle de la page d\'avant, sinon il suit son lien', async () => {
+  it('[lcPageBack] vers la page d\'avant, nue ou avec sa ?query : revient dans l\'historique, le filtre est retrouvé ; une autre ?query suit son lien', async () => {
     const { root, go } = await setup();
     await go('/a?page=2');
     await go('/a/b');
-    const historyGo = vi.spyOn(TestBed.inject(Location), 'historyGo');
-    expect(click(root, 'lcPageBack', '/a').defaultPrevented).toBe(true); // par le lien lui-même (le test annule sa navigation)
-    expect(historyGo).not.toHaveBeenCalled();
+    const back = vi.spyOn(TestBed.inject(LcPageNav), 'back').mockResolvedValue(true);
+    click(root, 'lcPageBack', '/a?page=3');
+    expect(back).not.toHaveBeenCalled();
+    click(root, 'lcPageBack', '/a');
     click(root, 'lcPageBack', '/a?page=2');
-    expect(historyGo).toHaveBeenCalledWith(-1);
+    expect(back).toHaveBeenCalledTimes(2);
   });
 
   it.each([['aller puis retour', '/a', '/a/b'], ['retour puis aller', '/a/b', '/a']])('%s en plein mouvement : les deux pages et le voile repartent de l\'affiché, sur le chemin restant', async (name, first, second) => {

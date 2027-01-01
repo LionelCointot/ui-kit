@@ -226,6 +226,7 @@ export class LcPageTransitionsDirective {
       this.destroyed = true;
       this.stopOriginWait();
       this.stopEntryWatch();
+      this.settle(); // écouteurs et styles du mouvement en cours
       this.abort();
     });
     effect(() => {
@@ -403,9 +404,9 @@ export class LcPageTransitionsDirective {
   /** Annonce le geste que porte le lien ; vrai si le kit l'a pris à son compte (retour dans l'historique au lieu d'empiler). */
   private noteGesture(event: Event, link: Element): boolean {
     if (link.closest('[lcPageBack]')) {
-      // `prepareExternalUrl` : l'adresse telle que `routerLink` l'écrit (`<base href>`, ancre).
-      const previous = this.nav.previousHref();
-      if (previous !== null && link.getAttribute('href') === this.location.prepareExternalUrl(previous)) {
+      // La page d'avant, avec son `?query` ou nue (un filtre n'est pas une page) ; `prepareExternalUrl` : l'adresse telle que `routerLink` l'écrit (`<base href>`, ancre).
+      const href = link.getAttribute('href');
+      if ([this.nav.previousHref(), this.nav.previousUrl()].some((previous) => previous !== null && href === this.location.prepareExternalUrl(previous))) {
         event.preventDefault();
         event.stopPropagation(); // capture sur le document : `routerLink` ne le voit pas
         void this.nav.back();
