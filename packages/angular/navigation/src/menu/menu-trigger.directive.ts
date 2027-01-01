@@ -18,6 +18,8 @@ import { LcMenuComponent } from './menu.component';
 })
 export class LcMenuTriggerDirective extends LcOverlayTrigger {
   readonly lcMenuTriggerFor = input.required<LcMenuComponent>();
+  /** `'end'` : le menu s'aligne sur la fin du déclencheur (ligne dont la valeur est au bout). Lu à la première ouverture. */
+  readonly lcMenuAlign = input<'start' | 'end'>('start');
 
   protected readonly panelId = lcUniqueId('menu');
 
@@ -41,10 +43,16 @@ export class LcMenuTriggerDirective extends LcOverlayTrigger {
   open(focus: 'first' | 'last' | 'none' = 'first'): void {
     if (this.expanded()) return;
     const menu = this.lcMenuTriggerFor();
-    this.ensureOverlay().updateSize({ minWidth: this.element.nativeElement.getBoundingClientRect().width });
+    // Aligné à la fin, pas de largeur minimale : le menu ne s'étire pas dans le volet et resterait à son début.
+    const minWidth = this.lcMenuAlign() === 'end' ? undefined : this.element.nativeElement.getBoundingClientRect().width;
+    this.ensureOverlay().updateSize({ minWidth });
     menu.closeRequest = (restoreFocus) => this.close(restoreFocus);
     this.attach(new TemplatePortal(menu.panel(), this.viewContainer));
     menu.onOpened(focus);
+  }
+
+  protected override preferredEdge(): 'start' | 'end' {
+    return this.lcMenuAlign();
   }
 
   protected overlayConfig(): OverlayConfig {

@@ -11,6 +11,7 @@ let lastAction = '';
   imports: [LcMenuComponent, LcMenuItemComponent, LcMenuTriggerDirective],
   template: `
     <button id="trigger" [lcMenuTriggerFor]="menu">Actions</button>
+    <button id="end" [lcMenuTriggerFor]="menu" lcMenuAlign="end">Ligne</button>
     <lc-menu #menu ariaLabel="Actions du scénario">
       <button lcMenuItem icon="pencil" (click)="run('rename')">Renommer</button>
       <button lcMenuItem disabled>Verrouillé</button>
@@ -36,6 +37,30 @@ describe('LcMenu', () => {
     const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#trigger')!;
     return { fixture, trigger };
   }
+
+  it('`lcMenuAlign="end"` essaie d’abord le bord de fin du déclencheur ; sans lui, le début', async () => {
+    const { fixture } = await setup();
+    const first = async (id: string) => {
+      const spy = vi.spyOn(FlexibleConnectedPositionStrategy.prototype, 'withPositions');
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(`#${id}`)!.click();
+      await fixture.whenStable();
+      const [positions] = spy.mock.calls[0] as [ConnectedPosition[]];
+      spy.mockRestore();
+      press('Escape');
+      return `${positions[0].originX}/${positions[0].overlayX}`;
+    };
+    expect(await first('end')).toBe('end/end');
+    expect(await first('trigger')).toBe('start/start');
+  });
+
+  it('`lcMenuAlign="end"` : le volet n’a pas la largeur du déclencheur, sinon le menu resterait à son début', async () => {
+    const { fixture } = await setup();
+    const end = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#end')!;
+    end.getBoundingClientRect = () => ({ width: 300 }) as DOMRect;
+    end.click();
+    await fixture.whenStable();
+    expect(document.querySelector<HTMLElement>('.lc-menu-overlay')!.style.minWidth).toBe('');
+  });
 
   it('ouvre un menu ARIA au clic et place le focus sur le premier élément avec les flèches', async () => {
     const { fixture, trigger } = await setup();

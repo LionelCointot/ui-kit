@@ -1,4 +1,4 @@
-import { Overlay, OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
+import { ConnectedPosition, Overlay, OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
 import { Portal } from '@angular/cdk/portal';
 import { Directive, ElementRef, OnDestroy, ViewContainerRef, inject, signal } from '@angular/core';
 import { lcDetachAnimated } from '@lionelcointot/ui-angular';
@@ -41,14 +41,18 @@ export abstract class LcOverlayTrigger implements OnDestroy {
     return view;
   }
 
+  /** Bord du déclencheur essayé d'abord (`start` et `end` suivent le sens de l'écriture) ; l'autre reste le repli. */
+  protected preferredEdge(): 'start' | 'end' {
+    return 'start';
+  }
+
   protected createOverlay(): OverlayRef {
+    const edges = this.preferredEdge() === 'end' ? (['end', 'start'] as const) : (['start', 'end'] as const);
     const overlayRef = this.overlay.create({
-      positionStrategy: this.overlay.position().flexibleConnectedTo(this.element.nativeElement).withPositions([
-        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
-        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', panelClass: 'lc-overlay--above' },
-        { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
-        { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', panelClass: 'lc-overlay--above' },
-      ]).withPush(true),
+      positionStrategy: this.overlay.position().flexibleConnectedTo(this.element.nativeElement).withPositions(edges.flatMap((edge): ConnectedPosition[] => [
+        { originX: edge, originY: 'bottom', overlayX: edge, overlayY: 'top' },
+        { originX: edge, originY: 'top', overlayX: edge, overlayY: 'bottom', panelClass: 'lc-overlay--above' },
+      ])).withPush(true),
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       ...this.overlayConfig(),
     });
