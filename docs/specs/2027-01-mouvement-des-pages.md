@@ -1,0 +1,77 @@
+# Mouvement des pages : le geste décide, l'écran reste
+
+Statut : correctifs demandés le 2027-01-01. Angles : écran (ouvert), architecture (ouvert : contrat de `LcPageNav` et de `lc-app-shell`), sécurité (fermé : rien d'enregistré hors de la mémoire de la page).
+
+## 0. Cadrage
+Demande, mot pour mot :
+> « Les animations, notamment entre les pages, sont bizarres, pas intuitives. On avance et, par exemple, lorsqu'on va sur une copropriété, puis qu'on clique sur ses demandes, il y a une animation comme si on revenait en arrière. […] J'aimerais vraiment une animation clean, comme celui d'Apple, agréable, et avoir un feeling agréable pour les utilisateurs. »
+> « je remarque qu'il n'y a plus les belles animations d'arrivée, je sais plus comment on appelle ça, mais les tuiles arrivent 125 ms de décalage, etc. »
+
+Source des constats : dépôt `syndeo`, branche `claude/audit-animations`, `docs/documentation/notes/audit-animations-2027-01-01/constats.md` (numéros repris ci-dessous).
+Hors périmètre : paquet `calendar` ; bibliothèque nouvelle ; View Transitions (hors Baseline 2024, ADR 0009).
+
+## 1. Le sens vient du geste (constat 1)
+Plus aucun calcul sur le niveau ou l'ordre des adresses pour le sens (`compare`, `sectionRank` disparaissent ; `lcPathLevel` ne sert plus qu'à l'en-tête).
+
+| Geste | Sens (`LcPageDirection`) | Mouvement |
+|---|---|---|
+| Lien ou bouton du contenu, d'un tiroir, d'un menu déroulant ; `router.navigate` ; Suivant du navigateur | `forward` | la nouvelle page arrive par la droite |
+| `LcPageNav.back()`, glissement du bord, Précédent, lien posé dans `[lcPageBack]` | `back` | la page repart par la droite |
+| Lien du menu (`.lc-shell__nav`), de la barre du bas, ou de l'en-tête du cadre (logo), hors `dialog` et `[popover]` | `section` (remplace `same`) | fondu, à toutes les tailles |
+
+- L'historique du kit porte une clé par entrée. Précédent et Suivant se reconnaissent à l'identifiant que le routeur range dans `history.state` (`navigationId`), sinon au chemin. Entrée inconnue (rechargement) : `back`, et l'entrée est ajoutée devant la pile.
+- `back()` revient à la page vraiment quittée : la dernière entrée d'un autre chemin (un filtre écrit dans `?query` n'est pas une page), par `Location.historyGo`. Sans page d'avant (lien direct, rechargement) : la page parente, sinon la rubrique, en remplaçant l'entrée ; toujours `back`. `backTarget` et le libellé du bouton disent la même chose.
+- Un lien de `[lcPageBack]` dont l'adresse est celle de la page d'avant revient dans l'historique au lieu d'empiler.
+
+CA-1 : d'une fiche (niveau 2) vers une liste (niveau 1) par un lien du contenu, `forward`, à 390 et 1280 px. CA-2 : Précédent, `back()`, glissement et `[lcPageBack]` donnent `back`. CA-3 : barre, menu et logo donnent `section`, même depuis une page profonde. CA-4 : A → B → A, Précédent, Suivant : `back` puis `forward`. CA-5 : A → B → B?x=1 → `back()` mène à A. CA-6 : sans page d'avant, `back()` remplace par la page parente, sens `back`.
+
+## 2. La page qui part est une photo (constats 2, 3, 10)
+Un seul module, `page-photo.ts`, fait la copie ; il sert à l'aller, au retour, au geste et à la carte.
+- Fond plein ; la copie occupe la part visible de `<main>` (de son haut, ou de celui de l'écran, jusqu'au bas de l'écran), la page décalée dedans : la partie hors de l'écran n'est pas peinte.
+- Gardés : largeur et hauteur de chaque page, défilements intérieurs, valeur des champs (liste choisie comprise), dessin des `canvas`, place des éléments `fixed` et `sticky`, état affiché de ce qui était en train de bouger.
+- Aucune animation ni transition CSS dans une copie (`motion.css`).
+- L'ombre (voile) est entre les deux pages : elle ne se voit que là où la page du dessous se découvre.
+
+CA-7 : au retour, la copie est opaque et passe devant le voile. CA-8 : une page à hauteur fixe donnée par son parent garde sa hauteur et son défilement intérieur dans la copie. CA-9 : liste choisie, champ rempli, case cochée gardés. CA-10 : aucune animation CSS ne tourne dans une copie. CA-11 : un bouton `fixed` de la page garde sa place à l'écran au départ de la copie.
+
+## 3. La carte devient sa page, et la page sa carte (constats 4, 7)
+- Aller : la vraie page est réduite à la largeur de la carte (échelle uniforme, `transform`), coupée à sa hauteur (`clip-path`), et grandit jusqu'à sa place. Elle est visible dès le départ : son seul fondu, court (`fast`), part à 0 par-dessus la carte encore là. L'ancienne page reste dessous. Plus d'aplat.
+- Retour : la photo de la page fait le chemin inverse jusqu'à sa carte et s'y efface à la fin.
+- Le nom rejoint le titre comme avant.
+- Carte absente ou hors de l'écran : retour habituel.
+
+CA-12 : pendant l'aller, à chaque image, la page entrante est peinte (opacité totale ≥ 0,9 après 120 ms) et contient du contenu visible dans la carte. CA-13 : au retour vers une liste relue (squelette), la page rejoint la carte d'origine. CA-14 : même chose à 1280 px.
+
+## 4. Revenir retrouve l'écran laissé (constat 5)
+Le kit garde par entrée d'historique : défilement, hauteur, lien touché (et sa carte), et la photo des 5 dernières pages quittées. Cela remplace `previous`, `openedBy` et `tiles`.
+- `history.scrollRestoration` passe à `manual` tant que la page vit, `auto` à `pagehide`.
+- Au retour : hauteur tenue, défilement remis avant la première image. Si la page n'a pas encore son contenu, la photo laissée la couvre, et s'en va quand il est là : pas plus d'éléments en attente (`[aria-busy="true"]`, `lc-skeleton`, `lc-spinner`) que sur la photo, au moins la moitié de son texte, et assez de hauteur pour le défilement. Au plus 2 s, et aussitôt au premier geste de la personne.
+
+CA-15 : retour (bouton, navigateur, glissement) à la même hauteur, liste relue comprise, sans squelette vu. CA-16 : photo retirée après 2 s si le contenu ne vient pas. CA-17 : aucune entrée en cascade au retour.
+
+## 5. Arrivée en cascade (demande de l'utilisateur)
+`pageEntry` disparaît du contrat : la cascade rejoue à chaque arrivée vers l'avant et à chaque changement de rubrique, au rythme d'avant `f921b16f`.
+- Départ : `page.entry-delay` (250 ms, la page a fait 90 % de sa course) à l'empilement ; la durée du fondu à un changement de rubrique.
+- Carte qui devient sa page : le contenu est là dès le départ (§3) ; les éléments montent à leur place l'un après l'autre sans partir invisibles ni attendre.
+- Retour : rien.
+- Une fois la première cascade finie, ce qui arrive ensuite dans la page le fait en fondu de 200 ms : rien ne rejoue.
+
+CA-18 : deux arrivées vers l'avant de suite jouent chacune la cascade, rangs décalés. CA-19 : la cascade ne démarre pas avant `page.entry-delay`. CA-20 : une liste remplacée après la cascade apparaît en fondu, sans décalage. CA-21 : changement de rubrique, la cascade part après le fondu.
+
+## 6. Interruption
+- Retour pendant l'aller (ou l'inverse) : les deux pages et le voile repartent de ce qui est affiché, durée en proportion du chemin restant.
+- Autre navigation en plein mouvement : le mouvement en cours se termine aussitôt, le suivant part de l'état affiché.
+- Un second toucher dans la page moins de 300 ms après son arrivée est ignoré (double toucher).
+CA-22 : Précédent à mi-course : aucun saut de position de plus de 15 % de la largeur entre deux images. CA-23 : double toucher sur un lien : une seule navigation. CA-24 : quatre navigations en rafale : une page, aucune copie.
+
+## 7. Le reste bouge avec la page (constats 6, 8, 9), seconde étape
+- Barre du bas : même durée, même courbe et même instant que la page ; son entrée longue seulement au premier affichage.
+- Éléments `fixed` de la page qui arrive : pris dans la page le temps du mouvement, à la place qu'ils auront.
+- En-tête du téléphone : titre et contenu s'échangent par un même fondu.
+- Une seule règle à toutes les tailles ; une application peut nommer les paramètres d'adresse qui changent de page.
+
+## 8. Mouvement réduit
+Fondu de 200 ms partout, mêmes règles de sens, de photo et de retour.
+
+## 9. Relectures et écarts
+À remplir.
