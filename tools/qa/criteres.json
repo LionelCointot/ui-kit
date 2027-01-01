@@ -543,6 +543,56 @@
    "CA-9 Tab depuis le ${…} : jour, ses événements, « + n », sortie"
   ]
  },
+ "event-calendar-zoom-browser.mjs": {
+  "fixes": [
+   "CA-70 doigts arrêtés : plus rien ne bouge",
+   "CA-70 écarter : la semaine grandit à chaque déplacement",
+   "CA-71 au retour, le jour quitté est à l'écran",
+   "CA-71 la semaine sous les doigts y reste, au même endroit de sa hauteur",
+   "CA-71 resserrer : le même chemin à l'envers, au même écart la même hauteur",
+   "CA-72 revenu d'où il était parti : rien n'est émis",
+   "CA-72 rien n'est émis tant que les doigts sont posés",
+   "CA-73 `zoomViews` avec la semaine : au-delà des titres, la semaine",
+   "CA-73 deux gestes, trois changements : date, vue, vue",
+   "CA-73 et du jour aux points",
+   "CA-73 puis le jour",
+   "CA-73 un seul geste va des points au jour visé",
+   "CA-74 deux doigts posés pendant la pose la reprennent où elle en est",
+   "CA-74 le geste inverse ramène aux points",
+   "CA-74 levé, elle finit où elle allait, sans toucher le jour qui est dessous",
+   "CA-74 un seul doigt suffit à arrêter la pose",
+   "CA-75 au plus large, resserrer encore résiste de plus en plus",
+   "CA-75 et revient, sans rien émettre",
+   "CA-75 la page ne s'est jamais agrandie",
+   "CA-77 au pavé, le jour visé monte avec le geste",
+   "CA-77 et en ressort",
+   "CA-77 mené au bout : la semaine",
+   "CA-77 pincer au pavé entre dans la semaine visée",
+   "CA-77 revenu en arrière dans le même geste : le mois, à sa place",
+   "CA-78 au lâcher, au plus un fondu",
+   "CA-78 le geste change quand même de niveau",
+   "CA-78 mouvement réduit : rien ne bouge sous les doigts",
+   "CA-79 en barres, chaque barre a sa couleur",
+   "CA-80 et après",
+   "CA-80 le focus reste sur son jour pendant le geste",
+   "CA-80 le mois rouvert plus tard montre le jour choisi, pas l'endroit du dernier pincement",
+   "CA-80 pincer après avoir défilé : l'image est celle de l'écran",
+   "CA-80 rien de l'autre vue ne reste",
+   "CA-80 rien de l'image n'est encore montré",
+   "CA-80 toucher un jour le choisit",
+   "CA-80 un doigt fait toujours défiler les mois"
+  ],
+  "dynamiques": [
+   "${…} : aucune erreur dans la page",
+   "<expr> label",
+   "CA-72 de ${…} à ${…} : la densité change une fois, rien d'autre",
+   "CA-72 de ${…} à ${…} : la vraie vue prend la place exacte de l'image",
+   "CA-76 ${…} : la trace couvre le geste",
+   "CA-76 ${…}, processeur ralenti six fois : aucune mise en page, aucun repaint",
+   "CA-79 à ${…} px de haut : points, puis barres, puis titres, toujours plus haut",
+   "CA-79 à ${…} px de haut : « + n » reste dans sa case"
+  ]
+ },
  "file-slot-browser.mjs": {
   "fixes": [
    "CA-20 contrastes forcés : pastille bordée (largeur, style, couleur) avec une icône visible, message avec icône",

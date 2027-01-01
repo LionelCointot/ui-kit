@@ -1,4 +1,5 @@
-import { lcAnimateBatch, lcPrefersReducedMotion } from '@lionelcointot/ui-angular';
+import { lcAnimateBatch, lcAnimateGesture, lcPrefersReducedMotion } from '@lionelcointot/ui-angular';
+import { STEPS, flightPath } from './zoom-follow';
 
 /**
  * Le zoom d'une vue à l'autre : ce qui existe des deux côtés voyage (la case devient colonne, le numéro monte en tête, l'événement rejoint son heure),
@@ -91,23 +92,44 @@ export function readDeparture(root: HTMLElement, period: string): Departure {
   return { root, rect: root.getBoundingClientRect(), scene: readScene(root, period) };
 }
 
+/** Une étape du trajet que le geste tient : arrêtée, sur sa part du chemin. */
+function hold(element: Element, frames: Keyframe[], [start, end]: readonly [number, number]): Animation {
+  const placed = frames.map((frame, index) => ({ ...frame, offset: start + (end - start) * (frame.offset ?? index / (frames.length - 1)) }));
+  const [first, last] = [placed[0], placed[placed.length - 1]];
+  const animation = lcAnimateGesture(element, [...(start > 0 ? [{ ...first, offset: 0 }] : []), ...placed, ...(end < 1 ? [{ ...last, offset: 1 }] : [])], WHOLE);
+  animation.pause();
+  return animation;
+}
+
 /** Un zoom en cours. */
 export interface ViewZoom {
   /** Finie : plus rien de la vue qui part n'est à l'écran. */
   readonly left: Promise<unknown>;
   /** Tout s'arrête et se retire, la vue est à sa place finale. */
   stop(): void;
+  /** Tenu par un geste : l'image de cet instant du trajet, de 0 à 1. */
+  seek(progress: number): void;
+  /** Lâché : de `from` à un bout du trajet, à la vitesse du geste (par seconde). Tenue à l'arrivée. */
+  release(from: number, speed: number, to: number): Promise<unknown>;
 }
 
-/** Joue le passage de `from` à la vue `root` de `period`, autour du jour `date`. À appeler une fois la nouvelle vue rendue et mesurée. */
-export function playZoom(from: Departure, root: HTMLElement, period: string, date: string): ViewZoom {
+/** Durée fictive d'un trajet tenu : le geste y choisit l'instant. */
+const WHOLE = 1000;
+/** Part du trajet que prend chaque mouvement quand un geste le tient ; joué seul, chacun a sa durée. */
+const SPANS = { leave: [0, 0.45], arrive: [0, 1], appear: [0.55, 1] } as const;
+
+/**
+ * Joue le passage de `from` à la vue `root` de `period`, autour du jour `date`. À appeler une fois la nouvelle vue rendue et mesurée.
+ * `held` : un geste tient le trajet, rien ne joue avant `release`.
+ */
+export function playZoom(from: Departure, root: HTMLElement, period: string, date: string, held = false): ViewZoom {
   const running: Animation[] = [];
   const leaving: Animation[] = [];
   const undo: (() => void)[] = [];
   const animate = lcAnimateBatch(root);
   const timings = { leave: { duration: 'exit', easing: 'standard', fill: 'forwards' }, arrive: { duration: 'enter', easing: 'stack' }, appear: { duration: 'normal', easing: 'standard' } } as const;
   const play = (element: Element, frames: Keyframe[], kind: keyof typeof timings): void => {
-    const animation = animate(element, frames, timings[kind]);
+    const animation = held ? hold(element, frames, SPANS[kind]) : animate(element, frames, timings[kind]);
     running.push(animation);
     if (kind === 'leave') leaving.push(animation);
   };
@@ -131,8 +153,37 @@ export function playZoom(from: Departure, root: HTMLElement, period: string, dat
     play(from.root, [{ opacity: 1 }, { opacity: 0 }], 'leave');
   } else travel();
   const settled = (animations: readonly Animation[]) => Promise.allSettled(animations.map((animation) => animation.finished));
-  void settled(running).then(stop);
-  return { left: settled(leaving), stop };
+  if (!held) {
+    void settled(running).then(stop);
+    return { left: settled(leaving), stop, seek: () => undefined, release: () => Promise.resolve() };
+  }
+  let leave!: () => void;
+  const left = new Promise<void>((resolve) => (leave = resolve));
+  return {
+    left,
+    stop: () => {
+      stop();
+      leave();
+    },
+    seek: (progress) => {
+      for (const animation of running) animation.currentTime = progress * WHOLE;
+    },
+    release: (start, speed, to) => {
+      const total = STEPS[STEPS.length - 1];
+      // Le ressort est dans la courbe : les mêmes étapes, parcourues à son rythme, par le compositeur.
+      const easing = `linear(${flightPath(start, speed, to).map((at, index) => `${at.toFixed(4)} ${((STEPS[index] / total) * 100).toFixed(2)}%`).join(', ')})`;
+      for (const animation of running) {
+        animation.effect!.updateTiming({ duration: total * 1000, easing });
+        animation.currentTime = 0;
+        animation.play();
+      }
+      return settled(running).then(() => {
+        if (to !== 1) return;
+        stop();
+        leave();
+      });
+    },
+  };
 
   function travel(): void {
     const { scene } = from;

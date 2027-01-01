@@ -96,6 +96,11 @@
   visibility: hidden;
 }
 
+/* Un zoom suit les doigts : son image est par-dessus. La vraie vue reste à sa place, focus compris, et se prépare dessous. */
+:host(.lc-event-calendar--zooming) > :is(lc-calendar-months, .lc-event-calendar__periods) {
+  opacity: 0;
+}
+
 /* Deux doigts changent de niveau : le navigateur ne les prend pas pour agrandir la page. */
 :host(.lc-event-calendar--zoomable) {
   touch-action: pan-x pan-y;

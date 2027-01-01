@@ -10,7 +10,11 @@
   --_month-gap: var(--_cell-gap);
   --_month-name: var(--lc-event-calendar-month-name-height, var(--lc-sys-space-8));
   /* En points, les six rangées du plus long mois se partagent la hauteur, 44 px au moins chacune. */
-  --_month-row: max(2.75rem + var(--_month-gap), (100cqb - var(--_month-name)) / 6);
+  --_row-dots: max(2.75rem + var(--_month-gap), (100cqb - var(--_month-name)) / 6);
+  /* Toujours plus hautes que les points, puis que les barres : écarter les doigts ne resserre jamais les semaines. */
+  --_row-bars: var(--lc-event-calendar-months-row-bars, max(5.25rem, 1.3 * var(--_row-dots)));
+  --_row-titles: var(--lc-event-calendar-months-row-titles, max(7.25rem, 1.7 * var(--_row-dots)));
+  --_month-row: var(--_row-dots);
 
   position: relative;
   flex: 1 1 0;
@@ -28,22 +32,23 @@
 }
 
 .lc-event-calendar__months[data-density='bars'] {
-  --_month-row: var(--lc-event-calendar-months-row-bars, 4.75rem);
+  --_month-row: var(--_row-bars);
 }
 
 .lc-event-calendar__months[data-density='titles'] {
-  --_month-row: var(--lc-event-calendar-months-row-titles, 7.25rem);
+  --_month-row: var(--_row-titles);
 }
 
 .lc-event-calendar__row-probe,
 .lc-event-calendar__name-probe {
   position: absolute;
-  block-size: var(--_month-row);
+  /* 64 rangées (`PROBED`) : l'arrondi du navigateur se partage entre elles. */
+  block-size: calc(64 * var(--_month-row));
   visibility: hidden;
 }
 
 .lc-event-calendar__name-probe {
-  block-size: var(--_month-name);
+  block-size: calc(64 * var(--_month-name));
 }
 
 .lc-event-calendar__track {

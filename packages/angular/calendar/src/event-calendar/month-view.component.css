@@ -129,12 +129,14 @@
   display: none;
 }
 
-/* Points, icônes et traits : à 3:1 au moins sur les trois fonds de case ; l'orange seul n'y arrive pas en clair. */
-.lc-event-calendar__marks [class*='lc-event-calendar__tone--'] {
+/* Points, icônes, traits et barres : à 3:1 au moins sur les trois fonds de case ; l'orange seul n'y arrive pas en clair. */
+.lc-event-calendar__marks [class*='lc-event-calendar__tone--'],
+.lc-event-calendar__tag[class*='lc-event-calendar__tone--'] {
   --_mark: var(--_color);
 }
 
-.lc-event-calendar__marks .lc-event-calendar__tone--warning {
+.lc-event-calendar__marks .lc-event-calendar__tone--warning,
+.lc-event-calendar__tag.lc-event-calendar__tone--warning {
   --_mark: var(--_on-container);
 }
 

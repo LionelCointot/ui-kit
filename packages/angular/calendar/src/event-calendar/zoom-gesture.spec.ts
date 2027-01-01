@@ -9,15 +9,26 @@ const all = () => true;
 describe('WheelGesture', () => {
   it('CA-49 un cran de souris donne un changement, le cran suivant un autre', () => {
     const gesture = new WheelGesture();
-    expect(gesture.read(wheel(0, -100, { wheelDeltaY: 120 }), true, all)).toBe('in');
-    expect(gesture.read(wheel(100, -100, { wheelDeltaY: 120 }), true, all)).toBe('in');
+    expect(gesture.read(wheel(0, -100, { wheelDeltaY: 120 }), true, all)).toEqual({ move: 'in' });
+    expect(gesture.read(wheel(100, -100, { wheelDeltaY: 120 }), true, all)).toEqual({ move: 'in' });
   });
 
-  it('CA-49 un geste du pavé, inertie comprise, ne donne qu’un changement', () => {
+  it('CA-77 un geste du pavé est suivi, inertie comprise ; arrivé au bout, son reste ne fait rien ; le suivant repart', () => {
     const gesture = new WheelGesture();
-    const moves = Array.from({ length: 30 }, (_, i) => gesture.read(wheel(i * 16, 12, { wheelDeltaY: -36 }), true, all));
-    expect(moves.filter(Boolean)).toEqual(['out']);
-    expect(gesture.read(wheel(1000, 60, { wheelDeltaY: -180 }), true, all)).toBe('out');
+    const pad = (time: number, deltaY = -12) => gesture.read(wheel(time, deltaY, { wheelDeltaY: -3 * deltaY }), true, all);
+    const pulls = Array.from({ length: 10 }, (_, i) => pad(i * 16));
+    expect(pulls.every((read) => read && 'pull' in read && read.pull > 0)).toBe(true);
+    // Le sens change en route : c'est toujours le même geste.
+    expect(pad(170, 12)).toEqual({ pull: -0.048 });
+    gesture.finish();
+    const after = wheel(186, -12, { wheelDeltaY: 36 });
+    expect(gesture.read(after, true, all)).toBeUndefined();
+    expect(after.prevented).toBe(true);
+    expect(pad(1000)).toHaveProperty('pull');
+  });
+
+  it('un pixel du pavé ne dit pas encore où va le geste', () => {
+    expect(new WheelGesture().read(wheel(0, -1, { wheelDeltaY: 3 }), true, all)).toBeUndefined();
   });
 
   it('CA-51 parti dehors ou sans rien à faire, le geste reste au navigateur jusqu’au bout', () => {
@@ -39,8 +50,8 @@ describe('WheelGesture', () => {
   });
 
   it('CA-50 de côté : période voisine, aussi par Maj + molette', () => {
-    expect(new WheelGesture().read(wheel(0, 0, { deltaX: 100, wheelDeltaX: -120 } as Partial<WheelEvent>), true, all)).toBe('after');
-    expect(new WheelGesture().read(wheel(0, -100, { shiftKey: true, wheelDeltaY: 120 }), true, all)).toBe('before');
+    expect(new WheelGesture().read(wheel(0, 0, { deltaX: 100, wheelDeltaX: -120 } as Partial<WheelEvent>), true, all)).toEqual({ move: 'after' });
+    expect(new WheelGesture().read(wheel(0, -100, { shiftKey: true, wheelDeltaY: 120 }), true, all)).toEqual({ move: 'before' });
   });
 });
 

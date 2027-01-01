@@ -73,11 +73,16 @@ Retour en plein mouvement : les deux pages repartent de ce qui est affiché. Sau
 **Pas encore fait** : barre et en-tête qui bougent avec la page (9, 11), 4, 5, 12, 15, 16, 18, 21. **Non vérifié** : Safari, vrai iPhone, Syndeo. La suite complète du dépôt se lance une fois, à la fin.
 
 ## Zoom qui suit les doigts (2027-01-01)
-**prototype prêt : e486cf4b398608bce51bc47b26761c9299f41ef3** : `prototype-pincement.html`, sur `claude/mouvement` (la seule branche où cette session peut pousser ; pas de `feat/agenda-pincement`). Le composant n'est pas touché : rien ne se code avant l'accord de l'utilisateur.
-- **Le montrer** : par une adresse web ouverte dans Safari ; depuis l'app Fichiers de l'iPhone, la page ne s'animera sans doute pas. Un seul fichier, rien n'est chargé de l'extérieur.
-- **À choisir** : au-delà des titres, A. la semaine puis le jour, ou B. le jour tout de suite (un bouton passe de l'une à l'autre). Recommandé : B au téléphone, A sur ordinateur.
-- **À demander aussi** : par « ou du scroll », parle-t-il de la molette qui zoome, ou de l'élan du défilement ?
-- Cadrage, règles consultées, simplifications et non vérifié (Safari, vrai iPhone) : `docs/specs/2027-01-zoom-qui-suit-les-doigts.md`.
+**agenda fluide prêt : 1c2e475fcf9f345d8eb29071d4b2ec4ca040e53f**, sur `claude/mouvement`. Le zoom de `lc-event-calendar` suit les doigts, le pavé et la molette. Fiche, critères et limites : `docs/specs/2027-01-zoom-qui-suit-les-doigts.md`.
+- **Dans Syndeo** : rien d'obligatoire si `zoomable` et `continuous` y sont déjà. Le pincement change `density` : si l'application la donne, la lier dans les deux sens, `[(density)]`, sinon son réglage et l'agenda se contrediront. Il change aussi `view` et `date`, au lâcher seulement.
+- **Un seul réglage** pour A ou B : `zoomViews`. Par défaut [proposé] : au téléphone, le jour tout de suite (B) ; sur un calendrier large, la semaine puis le jour (A). Pour A au téléphone : `[zoomViews]="['month', 'week', 'day']"`.
+- **Molette : proposition non suivie.** Une décision écrite existe : l'utilisateur a demandé expressément le zoom « avec le scroll de la souris », sans touche (`2026-12-calendrier-d-evenements.md`, §0). Inchangé : ce qui peut défiler défile d'abord.
+- **Prouvé** (Chromium, doigts simulés) : 0 mise en page et 0 repaint pendant le pincement, processeur ralenti six fois ; suites `event-calendar-zoom` et `event-calendar` vertes, 249 essais unitaires de l'agenda, contrôles rapides. Pas de suite longue, comme demandé.
+- **Relecture** : un agent neuf, 2 bloquants et 4 fragilités, corrigés. Les corrections n'ont pas été relues à leur tour ; pas de relecture d'écran (quota).
+- **Corrigé en route** : en densité « barres », aucune barre ne se dessinait ; les rangées « barres » et « titres » sont un peu plus hautes qu'avant.
+- **À essayer sur l'iPhone** : la fluidité sous les doigts (Safari y dessine 60 images par seconde par défaut, le Calendrier d'Apple 120), et la mémoire (environ 125 Mo de calques pendant le geste). Safari n'a pas été essayé.
+- **Compteur d'images** : story `QA/Calendar zoom`, jamais dans le produit. Prototype gardé : `prototype-pincement.html` (`c9f6cb02`).
+- **À demander à l'utilisateur** : A ou B au téléphone, et si « ou du scroll » voulait dire la molette ou l'élan du défilement.
 
 ## Prêt
 Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/mouvement-2026-12-31/mesures/archives.sh <dossier>` (les deux `.tgz` et `KIT-COMMIT`). La conversation principale les fabrique et les porte dans Syndeo ; il n'y a pas de branche d'archives.
