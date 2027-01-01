@@ -33,6 +33,11 @@ const DAY = 'button.lc-event-calendar__day';
 const EVENT = 'button.lc-event-calendar__event';
 const MORE = 'button.lc-event-calendar__more';
 /** Une étape qui échoue (élément absent, délai) devient un KO et la suite continue. */
+/** Change les arguments de la story. Envoyés avant la fin du premier rendu, Storybook ne les applique qu'après lui (400 ms et plus) : la page paraît au repos avec les anciens. */
+const send = async (page, storyId, updatedArgs) => {
+  await page.waitForFunction(() => ['finished', 'errored'].includes(window.__STORYBOOK_PREVIEW__?.currentRender?.phase));
+  await page.evaluate((change) => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', change), { storyId, updatedArgs });
+};
 const step = async (label, { story = 'month', title = 'calendar-event-calendar', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, touch, ready = CELL }, run) => {
   // `QA_STEP=CA-22` : les seules étapes dont le libellé contient le fragment (mise au point ; la suite entière fait foi).
   if (process.env.QA_STEP && !new RegExp(process.env.QA_STEP).test(label)) return;
@@ -49,7 +54,7 @@ const step = async (label, { story = 'month', title = 'calendar-event-calendar',
       await page.evaluate((name) => document.documentElement.setAttribute('data-theme', name), theme.name);
     }
     // Les arguments remplacent ceux de la story d'un bloc (par l'URL, Storybook les fondrait index par index avec les données d'exemple).
-    if (args) await page.evaluate(([id, updatedArgs]) => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: id, updatedArgs }), [`${title}--${story}`, args]);
+    if (args) await send(page, `${title}--${story}`, args);
     await calm(page, 300);
     await run(page);
   } catch (e) {
@@ -276,7 +281,7 @@ const closed = await picture('CA-18 sans currentId', 1280, {});
 const current = await picture('CA-18 avec currentId', 1280, {}, { currentId: 'qa-look' });
 check(closed !== null && current !== null && closed !== current, 'CA-18 l\'événement ouvert se voit sur sa barre', 'case identique');
 
-const show = (page, updatedArgs) => page.evaluate((updatedArgs) => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--playground', updatedArgs }), updatedArgs).then(() => calm(page, 300));
+const show = (page, updatedArgs) => send(page, 'calendar-event-calendar--playground', updatedArgs).then(() => calm(page, 300));
 const five = (date) => [1, 2, 3, 4, 5].map((i) => ({ id: `qa-${date}-${i}`, title: `Atelier ${i}`, start: date }));
 const months = { '2026-11-10': 6, '2026-12-10': 5 };
 const events = Object.keys(months).flatMap(five);
