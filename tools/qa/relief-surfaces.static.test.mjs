@@ -203,6 +203,27 @@ test('CA-27 : case et radio, sans la bascule du thème, gardent le contrôle du 
   assert.match(rule(GLOBAL, '.lc-checkbox::before, .lc-checkbox::after, .lc-radio::before'), /display: var\(--_mark, none\)/);
 });
 
+/** Parties carrées d'une feuille qu'un état coché ou choisi colore : une case ou un rond de choix redessiné à la main. */
+function drawnBoxes(sheet) {
+  const rules = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, body]) => ({ parts: selectors.split(',').map((selector) => selector.trim().match(/(\.[\w-]+)[^\s>+~]*$/)?.[1]), selectors, body }));
+  const size = (body, names) => body.match(new RegExp(`(?:^|[ ;])(?:${names}): ([^;]+);`))?.[1];
+  const square = new Set(rules.filter(({ body }) => size(body, 'aspect-ratio') === '1' || (size(body, 'inline-size|width') && size(body, 'inline-size|width') === size(body, 'block-size|height'))).flatMap(({ parts }) => parts));
+  const coloured = rules.filter(({ selectors, body }) => /aria-(?:checked|selected)|:checked|:indeterminate|--(?:checked|selected)\b/.test(selectors) && /(?:^|[ ;])(?:background(?:-color)?|border-color):/.test(body));
+  return [...new Set(coloured.flatMap(({ parts }) => parts).filter((part) => part && square.has(part)))];
+}
+
+test('une seule case et un seul rond de choix : `.lc-checkbox` et `.lc-radio`, jamais redessinés dans un composant', () => {
+  // L'ancienne case de `lc-multiselect`, à plat sous un thème en relief : le contrôle doit la voir.
+  assert.deepEqual(drawnBoxes(".a__box { inline-size: 1rem; block-size: 1rem; } .a__row[aria-selected='true'] .a__box, .a__all:not([aria-checked='false']) .a__box { background: red; }"), ['.a__box']);
+  // Carrés, mais pas des cases : caractère d'un code, tuile d'icône, curseur de l'interrupteur, numéro d'un jour. Radio de la tuile d'icône : invisible, la tuile porte l'état.
+  const OTHER = ['.lc-code-input__cell', '.lc-icon-picker__item', '.lc-switch__thumb', '.lc-event-calendar__number', 'lc-icon-picker__radio'];
+  const files = readdirSync(new URL('../../packages/angular/', import.meta.url), { recursive: true }).filter((file) => /(?:^|\/)src\//.test(file) && !file.includes('node_modules'));
+  const drawn = files.filter((file) => file.endsWith('.css')).flatMap((file) => drawnBoxes(css(file)).filter((part) => !OTHER.includes(part)).map((part) => `${file} ${part}`));
+  assert.deepEqual(drawn, [], 'employer <input type="checkbox" class="lc-checkbox"> ; décoratif : inert et aria-hidden, comme lc-multiselect');
+  const plain = files.filter((file) => file.endsWith('.component.ts')).flatMap((file) => [...css(file).matchAll(/<input [^>]*type="(?:checkbox|radio)"[^>]*>/g)].filter(([tag]) => !/lc-?(?:checkbox|radio)\b/i.test(tag) && !OTHER.some((part) => tag.includes(part))).map(([tag]) => `${file} ${tag.slice(0, 80)}`));
+  assert.deepEqual(plain, []);
+});
+
 test('CA-28 : partie qui bouge sortie, chemin creux', () => {
   for (const [file, way, part] of [
     ['feedback/src/progress-bar/progress-bar.component.css', ':host', '.lc-progress-bar__fill'],
