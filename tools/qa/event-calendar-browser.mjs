@@ -486,7 +486,7 @@ for (const width of [1280, 360, 390]) {
     check(Math.abs(A.l - C.l) < 2 && B.l >= A.r - 1 && ['A', 'B', 'C'].every((id) => share('2026-12-16', id) > 0.35 && share('2026-12-16', id) < 0.55), `CA-22 à ${width} px : A avec B, B avec C, deux colonnes`, j([A, B, C]));
     const narrow = of('2026-12-17').blocks.filter((b) => b.w < 23.5);
     const page_ = await page.evaluate((HOURS) => { const h = document.querySelector(HOURS); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, inside: h.scrollWidth - h.clientWidth }; }, HOURS);
-    check(of('2026-12-17').blocks.length === 20 && narrow.length === 0 && page_.page <= 0 && (width > 360 || page_.inside > 0), `CA-22 à ${width} px : vingt blocs à la même heure gardent 24 px, seule la grille défile`, j({ narrow: narrow.slice(0, 3), page_ }));
+    check(of('2026-12-17').blocks.length === 20 && narrow.length === 0 && page_.page <= 0 && (width > 390 || page_.inside > 0), `CA-22 à ${width} px : vingt blocs à la même heure gardent 24 px, seule la grille défile`, j({ narrow: narrow.slice(0, 3), page_ }));
   });
 }
 
@@ -1272,9 +1272,9 @@ for (const width of [360, 375, 390, 393, 412, 430]) {
       const first = await page.evaluate(() => {
         const box = (e) => { const { top, bottom } = e.getBoundingClientRect(); return { top, bottom }; };
         const month = document.querySelector('[data-month="2026-12"]').closest('.lc-event-calendar__flow-month');
-        return { name: box(month.querySelector('.lc-event-calendar__month-name')), number: box(month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number')) };
+        return { months: box(document.querySelector('.lc-event-calendar__months')), name: box(month.querySelector('.lc-event-calendar__month-name')), number: box(month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number')) };
       });
-      check(first.number.top >= first.name.bottom - 1, `CA-62 à ${width} px${mode}, à l'ouverture, les numéros de la première semaine se voient`, j(first));
+      check(first.number.top >= first.name.bottom - 1 && first.number.bottom <= first.months.bottom, `CA-62 à ${width} px${mode}, à l'ouverture, les numéros de la première semaine se voient`, j(first));
     });
   }
 }
@@ -1283,21 +1283,25 @@ if (!process.env.QA_STEP || new RegExp(process.env.QA_STEP).test('CA-62 réponse
   for (const width of [360, 390, 430]) {
     for (const reducedMotion of ['no-preference', 'reduce']) {
       const opened = await Promise.all([0, 60, 400].flatMap((delay) => [150, 230].flatMap((legend) => [1, 2, 3].map(async () => {
-        const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion, hasTouch: true, isMobile: true });
+        let context;
         try {
+          context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion, hasTouch: true, isMobile: true });
           const page = await context.newPage();
+          await page.clock.setFixedTime(new Date('2026-12-31T06:00:00'));
           await page.goto(`${server.base}/iframe.html?id=qa-calendar-phone--legend&viewMode=story&args=delay:${delay};legend:${legend};date:2026-12-29`);
           await page.waitForSelector('[data-qa-legend]', { timeout: 20000 });
           await calm(page, 300);
           return await page.evaluate(([delay, legend]) => {
             const month = document.querySelector('[data-month="2026-12"]').closest('.lc-event-calendar__flow-month');
             const name = month.querySelector('.lc-event-calendar__month-name').getBoundingClientRect().bottom, number = month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number').getBoundingClientRect().top;
-            return { delay, legend, name, number, ok: number >= name - 1 };
+            const seen = { name, number, bottom: document.querySelector('.lc-event-calendar__months').getBoundingClientRect().bottom, given: document.querySelector('[data-qa-legend]').offsetWidth, events: month.querySelectorAll('.lc-event-calendar__marks > *').length };
+            // La légende et les événements demandés sont là : sinon l'ouverture mesurée n'est pas celle qu'on croit.
+            return { delay, legend, ...seen, ok: number >= name - 1 && number < seen.bottom && seen.given === legend && seen.events > 0 };
           }, [delay, legend]);
         } catch (e) {
           return { delay, legend, ok: false, error: String(e.message).split('\n')[0] };
         } finally {
-          await context.close();
+          await context?.close();
         }
       }))));
       check(opened.length === 18 && opened.every((o) => o.ok), `CA-62 à ${width} px${reducedMotion === 'reduce' ? ', mouvement réduit' : ''}, réponses après 0, 60 et 400 ms : la première semaine se voit à chaque ouverture`, j(opened.filter((o) => !o.ok)));
