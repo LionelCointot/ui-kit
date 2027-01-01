@@ -37,7 +37,7 @@ export class LcCountUpDirective implements OnChanges {
     const target = this.lcCountUp();
     const format = this.lcCountUpFormat();
     this.stop();
-    // Page retrouvée par un retour, ou première cascade passée (`lcPageTransitions`) : la valeur est là d'emblée.
+    // Page retrouvée par un retour, carte devenue sa page, ou première cascade passée (`lcPageTransitions`) : la valeur est là d'emblée.
     const from = this.shown ?? (this.browser && !this.prerendered && !this.element.closest('[data-lc-page-return], [data-lc-page-entry="fade"]') ? 0 : target);
     const write = (value: number) => {
       this.shown = value;

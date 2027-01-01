@@ -1,5 +1,5 @@
 import { lcAnimateBatch, lcCssMs } from '@lionelcointot/ui-angular';
-import { PAGE_FILL, overlay, showStill } from './page-photo';
+import { PAGE_FILL, VEIL, overlay, pinFixed, showStill } from './page-photo';
 
 /** Posé par l'application sur la carte qui contient (ou qui est) le lien vers sa page. */
 export const TILE = '[data-lc-page-tile]';
@@ -72,7 +72,7 @@ export function travelFrames(card: DOMRect, view: DOMRect, box: DOMRect, into: b
 
 /** Élément fixe à la place `rect`, décor sans clic ni lecture. */
 function decor(parent: HTMLElement, rect: DOMRect, zIndex: number, styles: Readonly<Record<string, string>>): HTMLElement {
-  const element = overlay('data-lc-page-veil', rect, zIndex);
+  const element = overlay(VEIL, rect, zIndex);
   for (const [name, value] of Object.entries(styles)) element.style.setProperty(name, value);
   parent.append(element);
   return element;
@@ -91,10 +91,10 @@ function head(host: HTMLElement): HTMLElement[] {
 type SetStyle = (element: HTMLElement, name: string, value: string) => void;
 
 /**
- * `<main>` devient la fenêtre du voyage, la vraie page dedans. Un `transform` sur lui change le repère de ses `fixed` : ceux de la page y sont pris le temps
- * du mouvement, à la place qu'ils auront ; ce qui précède l'outlet, qui ne bouge pas, est montré par une photo posée à côté et caché dedans.
+ * `<main>` devient la fenêtre du voyage, la vraie page dedans, ses `fixed` pris avec elle (`pinFixed`) ; ce qui précède l'outlet, qui ne bouge pas,
+ * est montré par une photo posée à côté et caché dedans.
  */
-function openWindow(host: HTMLElement, view: DOMRect, radius: string, pages: readonly HTMLElement[], set: SetStyle): { box: DOMRect; nodes: HTMLElement[] } {
+function openWindow(host: HTMLElement, view: DOMRect, radius: string, pages: readonly HTMLElement[], set: SetStyle): { box: DOMRect; nodes: HTMLElement[]; unpin: () => void } {
   const parent = host.parentElement ?? host;
   for (const page of pages) {
     if (getComputedStyle(page).display === 'inline') set(page, 'display', 'block');
@@ -103,14 +103,7 @@ function openWindow(host: HTMLElement, view: DOMRect, radius: string, pages: rea
     // Une page courte va jusqu'au bas de la fenêtre : le voyage part de sa pleine hauteur.
     set(page, 'min-block-size', `${Math.max(0, innerHeight - page.getBoundingClientRect().top)}px`);
   }
-  const fixed = pages.flatMap((page) => [...page.querySelectorAll<HTMLElement>('*')]).filter((element) => getComputedStyle(element).position === 'fixed');
-  const places = fixed.map((element) => [element, element.getBoundingClientRect()] as const);
-  for (const [element, place] of places) {
-    for (const [name, value] of Object.entries({ position: 'absolute', right: 'auto', bottom: 'auto', left: '0px', top: '0px', margin: '0', 'box-sizing': 'border-box', width: `${place.width}px`, height: `${place.height}px` })) set(element, name, value);
-    const now = element.getBoundingClientRect();
-    set(element, 'left', `${place.left - now.left}px`);
-    set(element, 'top', `${place.top - now.top}px`);
-  }
+  const unpin = pinFixed(pages, set);
 
   const box = host.getBoundingClientRect();
   const nodes: HTMLElement[] = [];
@@ -123,7 +116,7 @@ function openWindow(host: HTMLElement, view: DOMRect, radius: string, pages: rea
 
   // Le fond plein voyage avec la page (aussi sous une page à `max-width`) ; `<main>` et son haut restent transparents.
   const back = host.ownerDocument.createElement('div');
-  back.setAttribute('data-lc-page-veil', '');
+  back.setAttribute(VEIL, '');
   back.setAttribute('aria-hidden', 'true');
   for (const [name, value] of Object.entries({ position: 'absolute', 'inset-inline': '0', top: `${view.top - box.top}px`, height: `${view.height}px`, 'z-index': '0', 'pointer-events': 'none', background: PAGE_FILL, 'border-radius': `${radius} ${radius} 0 0` })) back.style.setProperty(name, value);
   host.append(back);
@@ -135,12 +128,12 @@ function openWindow(host: HTMLElement, view: DOMRect, radius: string, pages: rea
   set(host, 'z-index', '2');
   set(host, 'transform-origin', '0 0');
   set(host, 'clip-path', `inset(0 0 ${Math.max(0, box.bottom - view.bottom)}px 0 round ${radius})`);
-  return { box, nodes };
+  return { box, nodes, unpin };
 }
 
 /**
  * La carte devient sa page, ou la page redevient sa carte (`into` faux) : la vraie page (`<main>` en fenêtre) ou sa photo (`copy`, `inner`) va de l'une à l'autre.
- * La page qui arrive est visible dès le départ, par un seul fondu court ; au retour, la photo s'efface sur sa carte à la fin. Le nom rejoint le titre quand
+ * La page qui arrive est visible dès le départ, par un seul fondu court ; au retour, la photo s'efface sur sa carte, presque posée. Le nom rejoint le titre quand
  * c'est le même, agrandi sans être déformé. `view` : la part visible de la zone des pages. `remove` retire ce qui a été ajouté ; les styles passent par `set`.
  */
 export function playTile(host: HTMLElement, move: { readonly into: boolean; readonly tile: TileShot; readonly view: DOMRect; readonly title: TextShot | null; readonly pages: readonly HTMLElement[]; readonly copy: HTMLElement; readonly inner: HTMLElement; readonly set: SetStyle }): { readonly animations: Animation[]; readonly remove: () => void } {
@@ -160,7 +153,8 @@ export function playTile(host: HTMLElement, move: { readonly into: boolean; read
     animations.push(
       play(host, frames.frame, travel),
       ...[back, ...pages].map((element) => play(element, frames.inner, travel)),
-      play(host, [{ opacity: 0 }, { opacity: 1 }], { duration: 'fast', easing: 'standard' }),
+      // Pleine dès 80 % de la courbe (vers 45 ms) : le fondu se voit, l'ancienne page ne se lit pas au travers.
+      play(host, [{ opacity: 0 }, { opacity: 1, offset: 0.8 }, { opacity: 1 }], { duration: 'fast', easing: 'stack' }),
     );
   } else {
     copy.style.setProperty('transform-origin', '0 0');
@@ -169,7 +163,8 @@ export function playTile(host: HTMLElement, move: { readonly into: boolean; read
     animations.push(
       play(copy, frames.frame, travel),
       play(inner, frames.inner, travel),
-      play(copy, [{ opacity: 1 }, { opacity: 0 }], { duration: 'fast', easing: 'standard', fill: 'both', delay: Math.max(0, ms('--lc-sys-duration-enter') - ms('--lc-sys-duration-fast')) }),
+      // La photo est presque posée aux deux tiers de la course : elle s'efface alors, sans traîner sur la carte.
+      play(copy, [{ opacity: 1 }, { opacity: 0 }], { duration: 'fast', easing: 'standard', fill: 'both', delay: Math.max(0, ms('--lc-sys-duration-enter') - 2 * ms('--lc-sys-duration-fast')) }),
     );
   }
   if (title && tile.name && sameName(tile.name, title)) {
@@ -181,5 +176,5 @@ export function playTile(host: HTMLElement, move: { readonly into: boolean; read
     animations.push(play(flying, into ? [small, { transform: 'none' }] : [{ transform: 'none' }, small], travel));
     nodes.push(flying);
   }
-  return { animations, remove: () => nodes.forEach((node) => node.remove()) };
+  return { animations, remove: () => { opened?.unpin(); nodes.forEach((node) => node.remove()); } };
 }

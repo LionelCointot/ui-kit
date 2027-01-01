@@ -2,16 +2,15 @@ import { Location } from '@angular/common';
 import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationStart, ResolveEnd, Router } from '@angular/router';
-import { lcAnimate, lcAnimationCount, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
+import { lcAnimate, lcAnimationCount, lcPrefersReducedMotion } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { markPageEntry, watchPageEntry } from './page-entry';
 import { pathOf } from './page-nav.direction';
 import { TILE, TILE_NAME, playTile, sameName, shootText, shootTile, type TextShot, type TileShot } from './page-tile';
 import { LC_PHONE_QUERY } from '../phone-query';
 import { LcPageNav, type LcPageChange } from './page-nav.service';
-import { COPY, PAGE_FILL, overlay, photograph, showPhoto, type Photo } from './page-photo';
+import { COPY, PAGE_FILL, VEIL, overlay, photograph, pinFixed, showPhoto, type Photo } from './page-photo';
 
-const VEIL = 'data-lc-page-veil';
 /** Bande du bord gauche posée par `lc-app-shell` (< 768 px, niveau ≥ 2) : seul endroit où le geste de retour démarre. */
 const EDGE = 'data-lc-page-edge';
 /** Liens qui changent de rubrique (menu, barre du bas, en-tête du cadre, onglets), hors des surfaces ouvertes par-dessus. */
@@ -75,6 +74,21 @@ interface Snapshot {
   /** Titre de la page quittée : il rejoint sa tuile au retour. */
   readonly title: TextShot | null;
   readonly scroll: number;
+  /** La navigation défait l'empilement en cours : ce qu'il affiche, et la part du chemin entier à refaire. */
+  readonly reverse: { readonly arriving: Pick<Keyframe, 'translate' | 'opacity'>; readonly veil: string | null; readonly share: number } | null;
+}
+
+/** Empilement en cours, `from` → `to` : de quoi repartir de l'affiché si la navigation inverse arrive avant sa fin. */
+interface Moving {
+  readonly from: string;
+  readonly to: string;
+  readonly forward: boolean;
+  /** Part du chemin entier que ce mouvement parcourt (1, moins s'il en défaisait déjà un). */
+  readonly share: number;
+  readonly animation: Animation | undefined;
+  /** Page quittée, dans sa copie. */
+  readonly inner: HTMLElement;
+  readonly veil: HTMLElement | null;
 }
 
 /** Une page ouverte par une tuile marquée. */
@@ -136,6 +150,7 @@ export class LcPageTransitionsDirective {
   private readonly injector = inject(Injector);
   private snapshot: Snapshot | null = null;
   private settle: () => void = () => {};
+  private moving: Moving | null = null;
   /** Une seule photo de la page quittée, libérée par `run()` à la navigation suivante. */
   private previous: Previous | null = null;
   private destroyed = false;
@@ -253,7 +268,7 @@ export class LcPageTransitionsDirective {
 
   /** Avant la création de la page : comment ses entrées arrivent. Un `?query` n'ouvre pas une page. */
   private markEntry(url: string): void {
-    if (pathOf(url) === pathOf(this.router.url)) return;
+    if (this.nav.upcoming() === null) return; // `?query`, `skipLocationChange`, `lcPageTransition: false` : les marques restent
     this.stopEntryWatch();
     const direction = this.nav.upcoming();
     const still = lcPrefersReducedMotion();
@@ -280,12 +295,21 @@ export class LcPageTransitionsDirective {
     const tile = href !== null && !shot && this.clickedTile?.isConnected ? this.clickedTile : null;
     this.snapshot = {
       start,
+      reverse: this.reversing(url, direction),
       // Hors de la page, ni nom à retrouver dans la copie, ni tuile où revenir : le retour garde la transition habituelle.
       tile: shot ? { shot, nameIndex: -1, rank: -1, name: this.clickedTile?.querySelector<HTMLElement>(TILE_NAME) } : tile && { shot: shootTile(tile), nameIndex: pages.flatMap((page) => [...page.querySelectorAll(TILE_NAME)]).indexOf(tile.querySelector(TILE_NAME)!), rank: this.tilesTo(href!).indexOf(tile) },
       title: this.tiles.has(pathOf(this.router.url)) ? shootText(this.heading()) : null,
       scroll: this.host.ownerDocument.defaultView?.scrollY ?? 0,
       photo: photograph(pages, this.area(pages)),
     };
+  }
+
+  private reversing(url: string, direction: string): Snapshot['reverse'] {
+    const moving = this.moving;
+    if (!moving?.inner.isConnected || direction !== (moving.forward ? 'back' : 'forward') || pathOf(url) !== moving.from || pathOf(this.router.url) !== moving.to) return null;
+    const { translate, opacity } = getComputedStyle(moving.inner);
+    const progress = moving.animation?.effect?.getComputedTiming().progress ?? 1;
+    return { arriving: { translate, opacity }, veil: moving.veil && getComputedStyle(moving.veil).opacity, share: 1 - moving.share * (1 - progress) };
   }
 
   /**
@@ -380,8 +404,8 @@ export class LcPageTransitionsDirective {
   private noteGesture(event: Event, link: Element): boolean {
     if (link.closest('[lcPageBack]')) {
       // `prepareExternalUrl` : l'adresse telle que `routerLink` l'écrit (`<base href>`, ancre).
-      const previous = this.nav.previousUrl();
-      if (previous !== null && link.getAttribute('href')!.replace(/[?#](?!\/).*$/, '') === this.location.prepareExternalUrl(previous)) {
+      const previous = this.nav.previousHref();
+      if (previous !== null && link.getAttribute('href') === this.location.prepareExternalUrl(previous)) {
         event.preventDefault();
         event.stopPropagation(); // capture sur le document : `routerLink` ne le voit pas
         void this.nav.back();
@@ -536,11 +560,18 @@ export class LcPageTransitionsDirective {
         if (forward) set(page, 'min-block-size', `${heights[index]}px`);
       });
     }
+    const unpin = mode === 'stack' ? pinFixed(pages as HTMLElement[], set) : () => {};
 
-    const rise = (duration: LcMotionToken, easing: LcMotionToken | 'exit') => ({ duration, easing });
-    const timing = mode === 'stack' ? rise('--lc-page-stack-duration', '--lc-page-stack-easing') : ({ duration: 'exit', easing: 'standard' } as const);
-    const from = forward ? `${width} 0` : `${recede} 0`;
-    const entering = pages.map((page) => lcAnimate(page, mode === 'fade' ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: from }, { translate: '0 0' }], timing));
+    const timing = mode === 'stack' ? ({ duration: '--lc-page-stack-duration', easing: '--lc-page-stack-easing' } as const) : ({ duration: 'exit', easing: 'standard' } as const);
+    const reverse = snapshot?.reverse;
+    /** Navigation inverse : la course ne dure que le chemin à refaire. */
+    const play = (element: Element, keyframes: Keyframe[]) => {
+      const animation = lcAnimate(element, keyframes, timing);
+      if (reverse) animation.effect?.updateTiming({ duration: pageBackSettleMs(reverse.share, Number(animation.effect.getTiming().duration) || 0) });
+      return animation;
+    };
+    const entry: Keyframe = mode === 'fade' ? { opacity: reverse?.arriving.opacity ?? 0 } : { translate: reverse?.arriving.translate ?? (forward ? `${width} 0` : `${recede} 0`) };
+    const entering = pages.map((page) => play(page, [entry, mode === 'fade' ? { opacity: 1 } : { translate: '0 0' }]));
 
     const removeAt = (animation: Animation, node: Element) => {
       const remove = () => node.remove();
@@ -551,16 +582,20 @@ export class LcPageTransitionsDirective {
       const { copy, inner } = showPhoto(this.host, snapshot.photo, mode === 'stack' ? photoZ : 2);
       const leaving: Keyframe[] = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: '0 0' }, { translate: forward ? `${recede} 0` : `${width} 0` }];
       if (snapshot.start) leaving[0] = { ...leaving[0], ...snapshot.start };
-      removeAt(lcAnimate(inner, leaving, timing), copy);
+      removeAt(play(inner, leaving), copy);
+      let veil: HTMLElement | null = null;
       if (mode === 'stack') {
-        const veil = stackVeil(snapshot.photo.rect, 2);
+        veil = stackVeil(snapshot.photo.rect, 2);
         this.host.append(veil);
-        removeAt(lcAnimate(veil, forward ? [{ opacity: 0 }, { opacity: dim }] : [{ opacity: dim }, { opacity: 0 }], timing), veil);
+        removeAt(play(veil, [{ opacity: reverse?.veil ?? (forward ? 0 : dim) }, { opacity: forward ? dim : 0 }]), veil);
       }
+      this.moving = { from: change.from, to: change.to, forward, share: reverse?.share ?? 1, animation: entering[0], inner, veil };
     }
 
     const settle = () => {
+      this.moving = null;
       for (const animation of entering) animation.cancel();
+      unpin();
       restore();
     };
     this.settle = settle;
@@ -599,6 +634,7 @@ export class LcPageTransitionsDirective {
     const pages = this.pages() as HTMLElement[];
     if (!edge || this.drag || target === null || !pages.length || !event.isPrimary || event.pointerType === 'mouse' || !this.animates() || lcPrefersReducedMotion() || !matchMedia(LC_PHONE_QUERY).matches || this.blocked()) return;
     this.settle();
+    this.clearOverlays(); // geste pris pendant un empilement : sa photo et son voile ne restent pas sous ceux du geste
     const rect = this.area(pages);
     const style = getComputedStyle(this.host);
     const styles = inlineStyles();

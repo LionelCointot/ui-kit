@@ -356,10 +356,15 @@ main[data-lc-revealing] {
 /*
  * Arrivée d'une page (`data-lc-page-entry` sur `main`, posé par `lcPageTransitions`, `page-entry.ts`) ; sans l'attribut, cascade entière.
  * `tile` (carte devenue sa page) : le contenu est là, il monte à sa place. `back` (retour) : rien ne rejoue. `fade` (première cascade passée) : ce qui arrive ensuite
- * entre en fondu de 200 ms, sur place et sans cascade. Titre et trait sont là d'emblée dans les trois ; au retour et ensuite, les jauges aussi. Une jauge qui change de valeur bouge toujours.
+ * entre en fondu de 200 ms, sur place et sans cascade. Titre et trait sont là d'emblée dans les trois ; les jauges aussi. Une jauge qui change de valeur bouge toujours.
  */
+/* Opaques, ils ne doivent rien couvrir : petit décalage droit, quelle que soit la variante. */
 main[data-lc-page-entry='tile'] .lc-reveal:not(.lc-leave) {
   --lc-reveal-opacity: 1;
+  --lc-reveal-x: 0px;
+  --lc-reveal-y: var(--lc-sys-motion-offset-sm);
+  --lc-reveal-scale: 1;
+  --lc-reveal-rotate: 0deg;
 }
 
 main[data-lc-page-entry='back'] .lc-reveal:not(.lc-leave) {
@@ -379,20 +384,20 @@ main[data-lc-page-entry] :is(.lc-split-char, .lc-page__line, .lc-fill-front) {
   animation: none;
 }
 
-main[data-lc-page-entry='back'] :is(.lc-fill, .lc-draw) {
+main:is([data-lc-page-entry='back'], [data-lc-page-entry='tile']) :is(.lc-fill, .lc-draw) {
   transition: none;
 }
 
 @starting-style {
-  main:is([data-lc-page-entry='back'], [data-lc-page-entry='fade']) .lc-fill {
+  main[data-lc-page-entry] .lc-fill {
     scale: var(--lc-progress) 1;
   }
 
-  main:is([data-lc-page-entry='back'], [data-lc-page-entry='fade']) .lc-fill--y {
+  main[data-lc-page-entry] .lc-fill--y {
     scale: 1 var(--lc-progress);
   }
 
-  main:is([data-lc-page-entry='back'], [data-lc-page-entry='fade']) .lc-draw {
+  main[data-lc-page-entry] .lc-draw {
     stroke-dashoffset: calc((1 - var(--lc-progress)) * 1px);
   }
 }

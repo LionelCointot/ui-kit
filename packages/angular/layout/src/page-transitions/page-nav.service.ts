@@ -75,6 +75,7 @@ function resolve(root: ActivatedRouteSnapshot, level: number): Resolved {
 /** Entrée d'historique où mène `back()` : la dernière d'un autre chemin, à `delta` crans. */
 interface Previous {
   readonly url: string;
+  readonly href: string;
   readonly title: string;
   readonly delta: number;
   /** La page affichée a été ouverte par un lien du contenu. */
@@ -146,6 +147,11 @@ export class LcPageNav {
     return this._previous()?.url ?? null;
   }
 
+  /** @internal La même, `?query` comprise. */
+  previousHref(): string | null {
+    return this._previous()?.href ?? null;
+  }
+
   /**
    * @internal Cible unique du retour, lue par le libellé du bouton, par `back()` et par le geste : la page d'avant (`url` nul : on revient dans l'historique), nommée par son titre (vide : aucun nom) ;
    * sans elle (lien direct, rechargement), la page parente, sinon la rubrique, en remplaçant l'entrée.
@@ -195,7 +201,7 @@ export class LcPageNav {
     const path = pathOf(url);
     const title = [...entries].reverse().find((entry) => entry.url === path)?.title || staticTitle(this.router.config, path.replace(/^\/|\/$/g, '')) || '';
     const key = Math.max(...entries.map((entry) => entry.key)) + 1;
-    return { entries: entries.map((entry, i) => (i === index ? { ...entry, key, url: path, title } : entry)), index };
+    return { entries: entries.map((entry, i) => (i === index ? { ...entry, key, url: path, href: this.router.serializeUrl(this.router.parseUrl(url)), title } : entry)), index };
   }
 
   /** @internal Sens de la navigation en cours, connu entre son `ResolveEnd` et son `NavigationEnd` ; `null` si elle ne transitionnera pas (seule règle d'éligibilité, lue par `lcPageTransitions`). */
@@ -210,7 +216,7 @@ export class LcPageNav {
     const target = this.backTarget();
     if (target.url !== null) {
       this.announce('back');
-      return this.router.navigateByUrl(target.url, { replaceUrl: true });
+      return this.router.navigateByUrl(target.url, { replaceUrl: target.replace });
     }
     // L'historique rend la main avant le popstate : sans attendre la navigation, l'appelant croirait qu'aucune ne vient.
     return new Promise((resolve) => {
@@ -258,7 +264,11 @@ export class LcPageNav {
       } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
         if (this.posing?.id === event.id) this.posing = null;
         // Une garde qui redirige ouvre une autre navigation : elle reste celle du même geste.
-        if (event instanceof NavigationCancel && event.code === NavigationCancellationCode.Redirect && step.gesture) this.announce(step.gesture);
+        if (event instanceof NavigationCancel && event.code === NavigationCancellationCode.Redirect) {
+          // Précédent vers une adresse redirigée : la redirection est impérative, mais le geste était un retour.
+          const gesture = step.gesture ?? (step.trigger === 'popstate' && lcNavStep(this.history, { url: event.url, ...step }).direction === 'back' ? 'back' : undefined);
+          if (gesture) this.announce(gesture);
+        }
         // Annulée après le ResolveEnd : la page affichée n'a pas changé, la barre non plus.
         this._tabbarHidden.set(this._resolved()?.tabbarHidden ?? false);
       } else if (event instanceof NavigationEnd && resolved) {
@@ -272,12 +282,12 @@ export class LcPageNav {
         if (posed) this.posing = null;
         if (posed && !posed.replace) this.history = this.reposed(posed.url); // avant lcNavStep : la pile part de la liste, `from` reste la page quittée
         // shortcut: après une entrée inconnue ou une navigation de l'historique refusée, la pile et celle du navigateur peuvent diverger d'un cran ; à lever avec l'API Navigation (hors Baseline 2024).
-        const next = lcNavStep(this.history, { url: to, title: resolved.title, id: navigationIdOf(this.location.getState()) ?? event.id, ...step });
+        const next = lcNavStep(this.history, { url: event.urlAfterRedirects, title: resolved.title, id: navigationIdOf(this.location.getState()) ?? event.id, ...step });
         this.history = next.history;
         const { entries, index } = next.history;
         let before = index - 1;
         while (before >= 0 && entries[before].url === to) before--;
-        this._previous.set(before < 0 ? null : { url: entries[before].url, title: entries[before].title, delta: before - index, byLink: !entries[index].gesture });
+        this._previous.set(before < 0 ? null : { url: entries[before].url, href: entries[before].href ?? entries[before].url, title: entries[before].title, delta: before - index, byLink: !entries[index].gesture });
         const from = left?.url ?? null;
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);

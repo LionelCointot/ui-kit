@@ -29,7 +29,10 @@ class PageLate {
     };
   }
 }
+@Component({ template: '<h1 tabindex="-1">Page fixe</h1><button type="button" id="fixe" style="position: fixed">+</button>' })
+class PageFixed {}
 const routes: Routes = [
+  { path: 'fixe', component: PageFixed },
   { path: 'late', component: PageLate },
   { path: 'a', component: PageA },
   { path: 'a/b', component: PageB },
@@ -166,6 +169,68 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(back).toHaveBeenCalledOnce();
   });
 
+  it('[lcPageBack] : l\'adresse entière, ?query comprise, doit être celle de la page d\'avant, sinon il suit son lien', async () => {
+    const { root, go } = await setup();
+    await go('/a?page=2');
+    await go('/a/b');
+    const historyGo = vi.spyOn(TestBed.inject(Location), 'historyGo');
+    expect(click(root, 'lcPageBack', '/a').defaultPrevented).toBe(true); // par le lien lui-même (le test annule sa navigation)
+    expect(historyGo).not.toHaveBeenCalled();
+    click(root, 'lcPageBack', '/a?page=2');
+    expect(historyGo).toHaveBeenCalledWith(-1);
+  });
+
+  it.each([['aller puis retour', '/a', '/a/b'], ['retour puis aller', '/a/b', '/a']])('%s en plein mouvement : les deux pages et le voile repartent de l\'affiché, sur le chemin restant', async (name, first, second) => {
+    const timings: { target: Element; duration?: number }[] = [];
+    (Element.prototype as { animate?: unknown }).animate = function (this: Element, keyframes: Keyframe[]) {
+      const target = this;
+      played.push({ target, keyframes, finish() {} });
+      return { finished: new Promise<void>(() => {}), cancel() {}, effect: { getTiming: () => ({ duration: 500 }), getComputedTiming: () => ({ progress: 0.6 }), updateTiming: ({ duration }: { duration: number }) => timings.push({ target, duration }) } };
+    };
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = real(element, pseudo);
+      if (element.parentElement?.hasAttribute('data-lc-page-copy')) Object.defineProperty(style, 'translate', { value: '111px 0px', configurable: true });
+      if (element.getAttribute('data-lc-page-veil') === '') Object.defineProperty(style, 'opacity', { value: '0.07', configurable: true });
+      return style;
+    });
+    const { root, go } = await setup();
+    await go(first);
+    const forward = name === 'aller puis retour';
+    const move = async (url: string, back: boolean) => {
+      if (back) click(root, 'lcPageBack', '/autre');
+      await go(url);
+    };
+    await move(second, !forward);
+    played.length = timings.length = 0;
+    await move(first, forward);
+    const veil = played.find((animation) => (animation.target as HTMLElement).hasAttribute('data-lc-page-veil'))!;
+    const live = played.find((animation) => animation !== veil && !animation.target.closest('[data-lc-page-copy]'))!;
+    expect([live.keyframes[0]['translate'], veil.keyframes[0]['opacity']]).toEqual(['111px 0px', '0.07']);
+    expect(timings.map(({ duration }) => duration)).toEqual([300, 300, 300]); // 60 % du chemin à refaire
+  });
+
+  it.each([['data: lcPageTransition false', '/plain', {}], ['skipLocationChange', '/a/b', { skipLocationChange: true }]])('%s : les marques d\'arrivée ne sont pas touchées', async (_, url, extras) => {
+    const { root, go } = await setup();
+    await go('/a');
+    const main = root.querySelector('main')!;
+    main.setAttribute('data-lc-page-entry', 'fade');
+    await TestBed.inject(Router).navigateByUrl(url, extras);
+    await go(url);
+    expect(main.getAttribute('data-lc-page-entry')).toBe('fade');
+  });
+
+  it('empilement : un fixed de la page qui arrive est pris dans la page, puis rendu', async () => {
+    const { root, go } = await setup();
+    await go('/a');
+    await go('/fixe');
+    const button = root.querySelector<HTMLElement>('#fixe')!;
+    expect(button.style.position).toBe('absolute');
+    played.forEach((animation) => animation.finish());
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(button.style.position).toBe('fixed');
+  });
+
   it('changement de rubrique : immédiat, ni copie, ni voile, ni fondu, aucun délai pour les cascades (CA-21)', async () => {
     const { root, go } = await setup();
     await go('/a');
@@ -272,6 +337,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
 
   it('la page quittée encore en entrée : sa copie repart de la position et de l\'opacité affichées', async () => {
     (Element.prototype as { getAnimations?: unknown }).getAnimations = () => [{}]; // jsdom n'en a pas ; retiré après le test
+    for (const name of ['CSSAnimation', 'CSSTransition']) vi.stubGlobal(name, class {}); // lus par le guet d'arrivée
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({ translate: '120px 0px', opacity: '0.4', getPropertyValue: () => '' } as unknown as CSSStyleDeclaration);
     const { root, go } = await setup();
     await go('/a');

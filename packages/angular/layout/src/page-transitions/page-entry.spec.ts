@@ -37,7 +37,7 @@ describe('arrivée des pages : <main> dit aux entrées comment arriver', () => {
     markPageEntry(main, { back: false, tile: false, wait: true });
     expect(marks()).toEqual([null, false, '5ms']);
     markPageEntry(main, { back: false, tile: true, wait: false });
-    expect(marks()).toEqual(['tile', false, '']);
+    expect(marks()).toEqual(['tile', true, '']); // valeurs là d'emblée, comme au retour
     markPageEntry(main, { back: true, tile: false, wait: false });
     expect(marks()).toEqual(['back', true, '']);
     markPageEntry(main, { back: false, tile: false, wait: false });
@@ -78,20 +78,29 @@ describe('arrivée des pages : <main> dit aux entrées comment arriver', () => {
     expect(main.getAttribute('data-lc-page-entry')).toBe('fade');
   });
 
-  it('liste en retard : l\'attente déjà écoulée ne se paie pas deux fois', async () => {
+  /** Carte d'une liste arrivée après la page, une fois `after` ms passées depuis le rendu. */
+  async function lateCard(after: number) {
     document.documentElement.style.setProperty('--lc-page-cascade-delay', '250ms');
     markPageEntry(main, { back: false, tile: false, wait: true });
     watchPageEntry(main);
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, after));
     const finished = new Promise<void>(() => {});
     const card = Object.assign(new CSSAnimationStub(), { animationName: 'lc-reveal-in', currentTime: 0, finished });
     const title = Object.assign(new CSSAnimationStub(), { animationName: 'lc-split-char-in', currentTime: 100, finished });
-    (main as { getAnimations: unknown }).getAnimations = () => [card, title];
+    (main as { getAnimations: unknown }).getAnimations = () => (main.style.getPropertyValue('--lc-page-fade-delay') ? [card, title] : [card]);
     main.setAttribute('data-lc-revealing', '1');
     await frame();
-    expect(card.currentTime).toBeGreaterThanOrEqual(90);
-    expect(card.currentTime).toBeLessThanOrEqual(250);
-    expect(title.currentTime).toBe(100);
+    return [card.currentTime, title.currentTime];
+  }
+
+  it('liste en retard, page encore en route : elle part tout de suite, sans toute l\'attente', async () => {
+    expect(await lateCard(100)).toEqual([250, 100]);
+  });
+
+  it('liste en retard, attente déjà retirée : rien à avancer', async () => {
+    // Rien ne joue à l'échéance : le guet retire l'attente avant l'arrivée de la liste.
+    (main as { getAnimations: unknown }).getAnimations = () => [];
+    expect((await lateCard(320))[0]).toBe(0);
   });
 
   it('arrêté (navigation suivante) : plus rien n\'est posé', async () => {

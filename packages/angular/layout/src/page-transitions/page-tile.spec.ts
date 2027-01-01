@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { sameName, shootText, travelFrames } from './page-tile';
+import { playTile, sameName, shootText, travelFrames } from './page-tile';
 
 /** Le voyage lui-même se prouve dans un navigateur : `tools/qa/page-transitions-browser.mjs`, scénario `tuile`. */
 describe('nom de tuile et titre de page', () => {
@@ -54,5 +54,40 @@ describe('chemin de la carte à sa page', () => {
     const back = travelFrames(card, view, box, false);
     expect(back.frame).toEqual([...there.frame].reverse());
     expect(back.inner).toEqual([...there.inner].reverse());
+  });
+});
+
+describe('fondus de la carte et de sa page', () => {
+  const root = document.documentElement;
+  let options: KeyframeAnimationOptions[];
+  beforeEach(() => {
+    options = [];
+    (Element.prototype as { animate?: unknown }).animate = (keyframes: Keyframe[], timing: KeyframeAnimationOptions) => {
+      if ('opacity' in keyframes[0]) options.push({ ...timing, full: keyframes[1]['offset'] } as KeyframeAnimationOptions);
+      return { finished: Promise.resolve(), cancel() {} };
+    };
+    for (const [name, value] of Object.entries({ '--lc-sys-duration-enter': '450ms', '--lc-sys-duration-fast': '150ms', '--lc-sys-easing-stack': 'cubic-bezier(0.32, 0.72, 0, 1)', '--lc-sys-easing-standard': 'cubic-bezier(0.2, 0, 0, 1)' })) root.style.setProperty(name, value);
+  });
+  afterEach(() => {
+    delete (Element.prototype as { animate?: unknown }).animate;
+    root.removeAttribute('style');
+  });
+
+  const play = (into: boolean) => {
+    const host = document.body.appendChild(document.createElement('main'));
+    const [copy, inner] = [document.createElement('div'), document.createElement('div')];
+    const tile = { rect: new DOMRect(0, 0, 100, 50), radius: '8px', name: null };
+    playTile(host, { into, tile, view: new DOMRect(0, 0, 400, 700), title: null, pages: [], copy, inner, set: () => {} }).remove();
+    host.remove();
+  };
+
+  it('vers la page : pleine presque aussitôt (courbe « stack », durée courte)', () => {
+    play(true);
+    expect(options).toEqual([expect.objectContaining({ duration: 150, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', full: 0.8 })]);
+  });
+
+  it('vers la carte : la photo s\'efface une fois presque posée, finie à 300 ms', () => {
+    play(false);
+    expect(options).toEqual([expect.objectContaining({ duration: 150, delay: 150 })]);
   });
 });

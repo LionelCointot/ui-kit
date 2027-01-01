@@ -4,7 +4,7 @@ import { LC_REVEAL_ANIMATION, lcAnimationsSettled, lcCssMs, lcSkipDelay } from '
 
 /** Absent : cascade ; `tile` : le contenu est là et monte à sa place ; `back` : rien ne rejoue ; `fade` : la première cascade est passée, la suite arrive en fondu. */
 const ENTRY = 'data-lc-page-entry';
-/** Tant que la page affichée l'est par un retour. */
+/** Les valeurs de la page affichée sont là d'emblée (retour, ou carte devenue sa page) : ni compteur ni graphique ne rejouent. */
 const RETURN = 'data-lc-page-return';
 /** Attente ajoutée au délai des cascades et jauges, le temps que la page soit presque en place. */
 const FADE_DELAY = '--lc-page-fade-delay';
@@ -17,7 +17,7 @@ const ENTRANCES = [LC_REVEAL_ANIMATION, 'lc-split-char-in', 'lc-title-line-in', 
 export function markPageEntry(host: HTMLElement, { back, tile, wait }: { readonly back: boolean; readonly tile: boolean; readonly wait: boolean }): void {
   if (back || tile) host.setAttribute(ENTRY, back ? 'back' : 'tile');
   else host.removeAttribute(ENTRY);
-  host.toggleAttribute(RETURN, back);
+  host.toggleAttribute(RETURN, back || tile);
   if (wait) host.style.setProperty(FADE_DELAY, getComputedStyle(host).getPropertyValue('--lc-page-cascade-delay'));
   else host.style.removeProperty(FADE_DELAY);
 }
@@ -50,10 +50,9 @@ export function watchPageEntry(host: HTMLElement): () => void {
     });
   };
   const wait = lcCssMs(getComputedStyle(host), FADE_DELAY) || 0;
-  const since = performance.now();
   const observer = new MutationObserver(() => {
-    // Liste arrivée après la page : ses cartes, juste nées, n'attendent que ce qui reste de l'attente (sinon la page reste vide).
-    if (!revealed) lcSkipDelay(host, LC_REVEAL_ANIMATION, Math.min(wait, performance.now() - since));
+    // Liste arrivée après la page : ses cartes partent tout de suite, sinon le squelette laisse une page vide. Attente déjà retirée : elles n'en ont pas.
+    if (!revealed && host.style.getPropertyValue(FADE_DELAY)) lcSkipDelay(host, LC_REVEAL_ANIMATION, wait);
     revealed = true;
     check();
   });

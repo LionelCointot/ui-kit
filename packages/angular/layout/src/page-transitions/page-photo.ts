@@ -3,6 +3,8 @@
  * Aucun `innerHTML` ; la copie ne reçoit ni clic ni focus, et `motion.css` y coupe toute animation.
  */
 export const COPY = 'data-lc-page-copy';
+/** Ce qui est posé pour le mouvement sans être une page (voile, fond, nom en vol). */
+export const VEIL = 'data-lc-page-veil';
 /** Fond d'une page en mouvement : celui vu au repos sur `<main>` (`--_ground`), plein (`app-shell.component.css`). */
 export const PAGE_FILL = 'var(--_page-fill, var(--lc-sys-color-background))';
 
@@ -42,6 +44,30 @@ function shift(translate: string | undefined, box: DOMRect): [number, number] {
   return [length(x, box.width), length(y, box.height)];
 }
 
+/**
+ * Un `transform` sur la page (ou sur `<main>`) change le repère de ses `fixed` : ils y sont pris le temps du mouvement, à la place qu'ils auront à l'écran.
+ * Les styles passent par `set`. Rend l'arrêt du suivi du défilement, que le routeur peut remettre pendant le mouvement.
+ * shortcut: un `fixed` ajouté pendant le mouvement n'est pas pris (sa place ne se mesure pas sur une page déplacée) ; à reprendre si une page en monte un après coup.
+ */
+export function pinFixed(pages: readonly HTMLElement[], set: (element: HTMLElement, name: string, value: string) => void): () => void {
+  const fixed = pages.flatMap((page) => [...page.querySelectorAll<HTMLElement>('*')]).filter((element) => getComputedStyle(element).position === 'fixed');
+  const places = fixed.map((element) => [element, element.getBoundingClientRect()] as const);
+  const tops: [HTMLElement, number][] = [];
+  for (const [element, place] of places) {
+    for (const [name, value] of Object.entries({ position: 'absolute', right: 'auto', bottom: 'auto', left: '0px', top: '0px', margin: '0', 'box-sizing': 'border-box', width: `${place.width}px`, height: `${place.height}px` })) set(element, name, value);
+    const now = element.getBoundingClientRect();
+    set(element, 'left', `${place.left - now.left}px`);
+    set(element, 'top', `${place.top - now.top}px`);
+    tops.push([element, place.top - now.top]);
+  }
+  const view = pages[0]?.ownerDocument.defaultView;
+  if (!view || !tops.length) return () => {};
+  const from = view.scrollY;
+  const follow = () => { for (const [element, top] of tops) element.style.top = `${top + view.scrollY - from}px`; };
+  view.addEventListener('scroll', follow, { passive: true });
+  return () => view.removeEventListener('scroll', follow);
+}
+
 /** Photographie les pages affichées ; `area` : leur zone. Lit les pages vivantes, n'écrit que sur les clones détachés. */
 export function photograph(pages: readonly Element[], area: DOMRect): Photo {
   const top = Math.max(0, area.top);
@@ -60,6 +86,9 @@ export function photograph(pages: readonly Element[], area: DOMRect): Photo {
     const layout = Object.fromEntries(LAYOUT.map((name) => [name, style.getPropertyValue(name)]).filter(([, value]) => value));
     if (layout['display'] === 'inline') layout['display'] = 'block';
 
+    // Ni document relu ni script relancé par la copie.
+    for (const frame of targets) if (frame instanceof HTMLIFrameElement) for (const name of ['src', 'srcdoc']) frame.removeAttribute(name);
+
     sources.forEach((source, index) => {
       const target = targets[index];
       // Sans `id` ni `name` (doublons, gestionnaires de mots de passe ; un radio copié décocherait celui de la page).
@@ -68,7 +97,9 @@ export function photograph(pages: readonly Element[], area: DOMRect): Photo {
       if (source.scrollTop || source.scrollLeft) scrolls.push([target, source.scrollLeft, source.scrollTop]);
       if (source instanceof HTMLInputElement && source.type !== 'file') {
         const input = target as HTMLInputElement;
-        input.value = source.value;
+        // Un mot de passe n'est ni copié ni retenu : ses puces seulement.
+        input.value = source.type === 'password' ? '•'.repeat(source.value.length) : source.value;
+        if (source.type === 'password') input.removeAttribute('value');
         input.checked = source.checked;
         input.indeterminate = source.indeterminate;
       } else if (source instanceof HTMLTextAreaElement) (target as HTMLTextAreaElement).value = source.value;
@@ -126,7 +157,7 @@ export function showStill(host: HTMLElement, elements: readonly Element[], area:
   const photo = photograph(elements, area);
   const { copy } = showPhoto(host, photo, zIndex);
   copy.removeAttribute(COPY);
-  copy.setAttribute('data-lc-page-veil', '');
+  copy.setAttribute(VEIL, '');
   copy.style.setProperty('height', `${bottom - photo.rect.top}px`);
   for (const animation of copy.getAnimations?.({ subtree: true }) ?? []) animation.cancel();
   return copy;

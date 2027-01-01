@@ -1,4 +1,4 @@
-import { photograph, showPhoto, PAGE_FILL } from './page-photo';
+import { photograph, pinFixed, showPhoto, PAGE_FILL } from './page-photo';
 
 // Ce qui se teste sans mise en page (jsdom) : ce que la photo garde et où elle le pose ; le rendu réel est dans tools/qa/page-transitions-browser.mjs.
 describe('photo d\'une page', () => {
@@ -65,6 +65,34 @@ describe('photo d\'une page', () => {
     expect([button.style.position, button.style.left, button.style.top, button.style.width, button.style.height]).toEqual(['absolute', '600px', '600px', '120px', '40px']);
     const header = copy.querySelector('header')!;
     expect([header.style.position, header.style.top]).toEqual(['relative', '0px']);
+  });
+
+  it('mot de passe : ni copié ni retenu, autant de puces que de caractères', () => {
+    page.innerHTML = '<input type="password" value="secret">';
+    const input = showPhoto(host, shoot(), 1).copy.querySelector('input')!;
+    expect([input.value, input.getAttribute('value')]).toEqual(['••••••', null]);
+  });
+
+  it('iframe : la copie ne charge rien', () => {
+    page.innerHTML = '<iframe src="about:blank" srcdoc="<p>x</p>"></iframe>';
+    const frame = showPhoto(host, shoot(), 1).copy.querySelector('iframe')!;
+    expect([frame.hasAttribute('src'), frame.hasAttribute('srcdoc')]).toEqual([false, false]);
+  });
+
+  it('pinFixed : un fixed est pris dans la page à sa place, et suit un défilement remis pendant le mouvement', () => {
+    page.innerHTML = '<button style="position: fixed">+</button>';
+    const button = page.querySelector('button')!;
+    measure(button, rect(700, 600, 120, 40));
+    const set = (element: HTMLElement, name: string, value: string) => element.style.setProperty(name, value);
+    const stop = pinFixed([page], set);
+    expect([button.style.position, button.style.left, button.style.top]).toEqual(['absolute', '0px', '0px']);
+    const scroll = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(50);
+    window.dispatchEvent(new Event('scroll'));
+    expect(button.style.top).toBe('50px');
+    stop();
+    scroll.mockReturnValue(80);
+    window.dispatchEvent(new Event('scroll'));
+    expect(button.style.top).toBe('50px');
   });
 
   it('ce qui bougeait garde son état affiché', () => {

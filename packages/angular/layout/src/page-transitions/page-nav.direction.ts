@@ -1,10 +1,11 @@
-/** Sens d'une navigation entre pages, donné par le geste : `none` (premier affichage), `forward`, `back`, `section` (fondu : menu, barre du bas, en-tête du cadre). */
+/** Sens d'une navigation entre pages, donné par le geste : `none` (premier affichage), `forward`, `back`, `section` (immédiat : menu, barre du bas, en-tête du cadre). */
 export type LcPageDirection = 'none' | 'forward' | 'back' | 'section';
 
-/** Une entrée de l'historique vue de l'application. `key` : identité pour le kit, jamais réemployée ; `url` : chemin seul ; `id` : `navigationId` que le routeur range dans `history.state`. @internal */
+/** Une entrée de l'historique vue de l'application. `key` : identité pour le kit, jamais réemployée ; `url` : chemin seul ; `href` : adresse entière, si elle a un `?query` ou un `#` ; `id` : `navigationId` que le routeur range dans `history.state`. @internal */
 export interface LcNavEntryRef {
   readonly key: number;
   readonly url: string;
+  readonly href?: string;
   readonly title: string;
   readonly id: number | null;
   /** Geste qui l'a ouverte ; absent : un lien du contenu. */
@@ -52,7 +53,7 @@ export function lcNavStep(history: LcNavHistory, step: LcNavStepInput): { direct
   const url = pathOf(step.url);
   const { entries, index } = history;
   // Plus grande que toutes les clés présentes, y compris celles qu'on va couper : une clé ne resservira pas.
-  const entry: LcNavEntryRef = { key: Math.max(0, ...entries.map((e) => e.key)) + 1, url, title: step.title ?? '', id: step.id ?? null, gesture: step.gesture };
+  const entry: LcNavEntryRef = { key: Math.max(0, ...entries.map((e) => e.key)) + 1, url, title: step.title ?? '', id: step.id ?? null, gesture: step.gesture, ...(step.url !== url && { href: step.url }) };
   if (!entries.length) return { direction: 'none', history: { entries: [entry], index: 0 } };
 
   if (step.trigger === 'popstate') {
@@ -64,7 +65,7 @@ export function lcNavStep(history: LcNavHistory, step: LcNavStepInput): { direct
     if (at < 0) return { direction: 'back', history: { entries: [entry, ...entries], index: 0 } };
     return {
       direction: at > index ? 'forward' : 'back',
-      history: { entries: entries.map((e, i) => (i === at ? { ...e, title: entry.title, id: entry.id } : e)), index: at },
+      history: { entries: entries.map((e, i) => (i === at ? { ...e, href: entry.href, title: entry.title, id: entry.id } : e)), index: at },
     };
   }
 

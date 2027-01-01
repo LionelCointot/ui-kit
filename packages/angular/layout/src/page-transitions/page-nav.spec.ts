@@ -63,9 +63,9 @@ const stack = (index: number, ...urls: string[]) => ({ entries: urls.map((url, i
 const urlsOf = (history: LcNavHistory) => history.entries.map((e) => e.url);
 
 describe('lcNavStep', () => {
-  it('premier affichage : none ; ?query et #fragment ne sont pas dans la pile', () => {
+  it('premier affichage : none ; ?query et #fragment ne sont pas dans le chemin, l’adresse entière est retenue', () => {
     const first = lcNavStep({ entries: [], index: -1 }, { url: '/a?x=1#h', trigger: 'imperative', title: 'A', id: 7 });
-    expect(first).toEqual({ direction: 'none', history: { entries: [entry('/a', 1, 7, 'A')], index: 0 } });
+    expect(first).toEqual({ direction: 'none', history: { entries: [{ ...entry('/a', 1, 7, 'A'), href: '/a?x=1#h' }], index: 0 } });
   });
 
   it('impératif : le geste annoncé, sinon forward, quels que soient les niveaux', () => {
@@ -441,6 +441,30 @@ describe('LcPageNav : le geste et le retour', () => {
     expect(location.path()).toBe('/a/b');
     expect(nav.direction()).toBe('back');
     expect(nav.previousUrl()).toBeNull();
+  });
+});
+
+describe('LcPageNav : Précédent vers une adresse redirigée', () => {
+  it('la redirection d\'une garde reste un retour', async () => {
+    let closed = false;
+    @Component({ template: '' })
+    class Any {}
+    TestBed.configureTestingModule({
+      providers: [provideRouter([
+        { path: 'a', component: Any, canActivate: [() => !closed || inject(Router).parseUrl('/c')] },
+        { path: 'b', component: Any },
+        { path: 'c', component: Any },
+      ]), provideLocationMocks()],
+    });
+    const nav = TestBed.inject(LcPageNav);
+    const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl('/a');
+    await router.navigateByUrl('/b');
+    closed = true;
+    TestBed.inject(Location).back();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(nav.change()).toMatchObject({ to: '/c', direction: 'back' });
   });
 });
 
