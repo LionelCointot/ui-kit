@@ -60,7 +60,9 @@ describe('@keyframes, .animate( et getAnimations hors des emplacements autorisé
     'forms/src/file-upload/file-upload.component.css': ['lc-file-upload-slide'], // bande indéterminée, gardée
     'data/src/data-table/column-filter.component.css': ['lc-column-filter-spin'], // indicateur de chargement
   };
-  const WAAPI = {}; // aucune exception : toute animation WAAPI passe par lib/motion/ (lcAnimate)
+  const WAAPI = {
+    'layout/src/page-transitions/page-photo.ts': 'lit getAnimations pour figer dans la copie ce qui bouge ; n\'anime rien (toute animation passe par lib/motion/, lcAnimate)',
+  };
 
   test('aucun @keyframes hors lib/motion/, motion.css et la liste blanche', () => {
     const offenders = [];

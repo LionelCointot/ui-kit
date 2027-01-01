@@ -73,7 +73,7 @@ const GROUPS = {
   tabs: ['380ms', E('title'), '400ms', E('inout'), '80ms'],
   'nav-item': ['380ms', E('title'), '400ms', E('inout'), '80ms'],
   'segmented-control': ['300ms', E('out'), '410ms', E('inout'), '75ms'],
-  page: ['190ms', '16px', '700ms', '26px', '500ms', '30%', '0.12'],
+  page: ['500ms', '30%', '0.12'], // `page.enter-*` et `page.exit-*` retirés : changement de rubrique immédiat (2027-01-mouvement-des-pages §1)
   dialog: ['0.86', '500ms', '200ms', '0.94'],
   drawer: ['280ms', '200ms', '300ms'], // 600 et 320 ms jusqu'au 2026-12-31 (n° 40)
   sheet: ['550ms', '300ms', '500ms', '24px', '92dvh'],

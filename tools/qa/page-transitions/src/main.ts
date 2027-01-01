@@ -17,7 +17,13 @@
 //   /requests/new (« Nouvelle demande », niveau 2) et /requests/locked (« Verrouillée », niveau 2, `canDeactivate` refuse tant que `window.qaLock`) : `QaForm`, bouton `#send` = `LcPageNav.navigateFrom('/requests', ['/requests', 42])` ; liens #l-new et #l-locked sur `QaPage` (2026-12-retour-page-precedente).
 //   /toto (« Toto », niveau 1, `QaTiles` : tuiles `data-lc-page-tile`, dont « Toto » vers /tata et « Carnet » vers /toto/carnet, la dernière tout en bas, et `#tray`, qui ouvre un tiroir non modal où la tuile `#t-tray` mène à /toto/carnet et le ferme, et `#t-tray-notif` à /notifications ; `#go-notif` y va par programme ; la classe `qa-refuse` sur `<body>` fait refuser de quitter la page) ; /tata (« Tata », niveau 1) et /toto/carnet (« Carnet », niveau 2) : `QaRoom`,
 //            sans « ‹ » du kit sur ordinateur, boutons #own-back (`LcPageNav.back()`), liens #r-lot (/toto/carnet/lot, « Lot », niveau 3), #r-toto, #r-cascade et #r-notif.
-//   `window.qaOnce` posé avant le chargement : `pageEntry="once"` sur le cadre.
+//   Pages réalistes (spec 2027-01-mouvement-des-pages, src/pages.ts ; logo de l'en-tête `#hdr-title`, lien `lcShellBrand` vers /home ; menu : « Accueil », « Dossiers » avant les trois autres) :
+//   /home (« Accueil », niveau 1, `QaHome` : 6 tuiles `data-lc-page-tile` + `data-lc-page-name` en grille de 2, `lcReveal="card"` sous `lcStagger="cards"` : #h-folders #h-items #h-talk #h-notif #h-first #h-summary).
+//   /folders (« Dossiers », niveau 1, `QaFolders` : 30 lignes-cartes `li.qa-row#f-<n>[data-lc-page-tile]` contenant `a[data-lc-page-name]`, lues en retard de `window.qaLatency ?? 150` ms (squelette `lc-skeleton`, `[aria-busy]`) ;
+//            `select#sort` (2e option choisie par programme), cases `#pill-a` `#pill-b`, champ `#search`, `canvas`, bouton `#f-reload` (relit : squelette puis lignes neuves), bouton principal `position: fixed` `.qa-action`).
+//   /folders/:id (titre = nom du dossier, connu tout de suite, niveau 2, `QaFolder` : `lc-page`, `#page-back[lcPageBack]` vers /folders, 6 cases `data-lc-page-tile` en `lcReveal="card"`, liens #to-items (/items?folder=:id), #to-talk, #to-query (`?x=1`, empile une entrée)).
+//   /items (« Éléments », niveau 1, PAS au menu, `QaItems` : 20 lignes lues en retard, liens vers /folders/:n).
+//   /talk/:id (« Discussion », niveau 2, `lcTabbar: 'hidden'`, `QaTalk` : hauteur fixe donnée par le parent, `.qa-log` qui défile et démarre en bas, champ `#say`).
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
 import { Component, inject, signal } from '@angular/core';
@@ -27,6 +33,7 @@ import { LcFillDirective, LcRevealDirective, LcSplitTextDirective, LcStaggerDire
 import { LcAppShellComponent, LcPageAsideDirective, LcPageNav, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
 import { LcDialogComponent, LcDialogRef, LcDialogService } from '@lionelcointot/ui-angular/overlay';
 import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
+import { QaFolder, QaFolders, QaHome, QaItems, QaTalk, folderTitle } from './pages';
 
 const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Demande n° ${route.paramMap.get('id')}`;
 
@@ -318,6 +325,10 @@ const routes: Routes = [
       ] },
     ],
   },
+  { path: 'home', title: 'Accueil', component: QaHome },
+  { path: 'folders', title: 'Dossiers', children: [{ path: '', component: QaFolders }, { path: ':id', title: folderTitle, component: QaFolder }] },
+  { path: 'items', title: 'Éléments', component: QaItems },
+  { path: 'talk/:id', title: 'Discussion', data: { lcTabbar: 'hidden' }, component: QaTalk },
   { path: 'notifications', title: 'Notifications', component: QaPage },
   { path: 'toto', title: 'Toto', component: QaTiles, canDeactivate: [() => !document.body.classList.contains('qa-refuse')] },
   { path: 'toto/carnet', title: 'Carnet', component: QaRoom },
@@ -348,11 +359,13 @@ const routes: Routes = [
   selector: 'qa-root',
   imports: [RouterOutlet, RouterLink, LcAppShellComponent, LcNavListComponent, LcNavItemComponent],
   template: `
-    <lc-app-shell navLabel="Rubriques" [pageEntry]="pageEntry">
-      <strong lcShellHeader lcShellBrand id="hdr-title">Harnais</strong>
+    <lc-app-shell navLabel="Rubriques">
+      <a lcShellHeader lcShellBrand id="hdr-title" class="qa-brand" routerLink="/home">Harnais</a>
       <button lcShellHeader type="button" class="hdr-item">Rejouer l'entrée</button>
       <button lcShellHeader type="button" class="hdr-item">Thème sombre</button>
       <lc-nav-list lcShellNav aria-label="Rubriques">
+        <a lcNavItem routerLink="/home" primary>Accueil</a>
+        <a lcNavItem routerLink="/folders" primary>Dossiers</a>
         <a lcNavItem routerLink="/requests" primary>Mes demandes</a>
         <a lcNavItem routerLink="/notifications" primary>Notifications</a>
         <a lcNavItem routerLink="/staff/queue" primary>Ma file</a>
@@ -362,8 +375,6 @@ const routes: Routes = [
     </lc-app-shell>
   `,
 })
-export class App {
-  protected readonly pageEntry = (window as { qaOnce?: boolean }).qaOnce ? 'once' : 'always';
-}
+export class App {}
 
 void bootstrapApplication(App, { providers: [provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }))] });

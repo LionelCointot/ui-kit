@@ -8,3 +8,36 @@ body { margin: 0; font: 16px/1.4 system-ui, sans-serif; }
 .qa-pill { display: inline-flex; align-items: center; block-size: 32px; padding-inline: 12px; border-radius: 16px; }
 .qa-fixed lc-app-shell { block-size: 100dvh; }
 .qa-fixed main.lc-shell__main { display: flex; flex-direction: column; min-block-size: 0; }
+/* Pages réalistes (src/pages.ts). */
+body { background: var(--lc-sys-color-background); color: var(--lc-sys-color-on-surface); }
+.qa-brand { color: inherit; font-weight: var(--lc-sys-font-weight-semibold); text-decoration: none; }
+.qa-page h1 { margin-block: 0 var(--lc-sys-space-4); }
+.qa-lead { margin-block: 0 var(--lc-sys-space-4); color: var(--lc-sys-color-on-surface-muted); }
+.qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--lc-sys-space-4); max-inline-size: 720px; }
+.qa-box, .qa-row { box-sizing: border-box; background: var(--lc-sys-color-surface); border: 1px solid var(--lc-sys-color-border); border-radius: var(--lc-sys-radius-lg, 16px); color: inherit; text-decoration: none; }
+.qa-box { display: grid; align-content: end; gap: var(--lc-sys-space-1); min-block-size: 112px; padding: var(--lc-sys-space-4); }
+.qa-box__name { font-size: 1.25rem; font-weight: var(--lc-sys-font-weight-semibold); }
+.qa-box__hint, .qa-row__hint { font-size: 0.875rem; color: var(--lc-sys-color-on-surface-muted); }
+.qa-meter { display: block; block-size: 6px; background: var(--lc-sys-color-primary); border-radius: var(--lc-sys-radius-full); }
+.qa-list { display: grid; gap: var(--lc-sys-space-2); margin: 0; padding: 0; list-style: none; max-inline-size: 720px; }
+.qa-row { position: relative; display: grid; gap: var(--lc-sys-space-1); min-block-size: 68px; align-content: center; padding: var(--lc-sys-space-2) var(--lc-sys-space-4); }
+.qa-row__link { color: inherit; font-weight: var(--lc-sys-font-weight-semibold); text-decoration: none; }
+.qa-row__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.qa-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lc-sys-space-2); margin-block-end: var(--lc-sys-space-4); }
+.qa-filters :is(select, input[type='text'], button), .qa-check { box-sizing: border-box; min-block-size: 40px; padding-inline: var(--lc-sys-space-4); font: inherit; color: inherit; background: var(--lc-sys-color-surface); border: 1px solid var(--lc-sys-color-border); border-radius: 20px; }
+.qa-check { display: inline-flex; align-items: center; gap: var(--lc-sys-space-1); }
+.qa-filters canvas { color: var(--lc-sys-color-primary); }
+.qa-folders { padding-block-end: 88px; }
+.qa-action { position: fixed; inset-inline-end: var(--lc-sys-space-4); inset-block-end: calc(var(--lc-shell-tabbar-space, 0px) + var(--lc-sys-space-4)); z-index: 2; min-block-size: 48px; padding-inline: var(--lc-sys-space-4); font: inherit; font-weight: var(--lc-sys-font-weight-semibold); color: var(--lc-sys-color-on-primary); background: var(--lc-sys-color-primary); border: 0; border-radius: 24px; }
+.qa-links { display: flex; flex-wrap: wrap; gap: var(--lc-sys-space-4); }
+.qa-links a { color: var(--lc-sys-color-primary); }
+/* Hauteur fixe donnée par le PARENT de la page, comme une page `data-fixed-height` d'application : hors copie. */
+.lc-app-shell:has(.qa-talk:not([data-lc-page-copy] *)) { block-size: 100dvh; }
+.lc-shell__main:has(> .qa-talk) { display: flex; flex-direction: column; min-block-size: 0; }
+.lc-shell__main > .qa-talk { flex: 1 1 auto; min-block-size: 0; }
+.qa-talk.qa-page { display: flex; flex-direction: column; gap: var(--lc-sys-space-2); }
+.qa-talk h1 { margin: 0; font-size: 1.25rem; }
+.qa-log { flex: 1 1 auto; min-block-size: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--lc-sys-space-2); margin: 0; padding: 0; list-style: none; }
+.qa-log li { flex: none; align-self: flex-start; max-inline-size: 80%; padding: var(--lc-sys-space-2) var(--lc-sys-space-4); background: var(--lc-sys-color-surface); border: 1px solid var(--lc-sys-color-border); border-radius: 18px; }
+.qa-log li.qa-log__mine { align-self: flex-end; color: var(--lc-sys-color-on-primary); background: var(--lc-sys-color-primary); border-color: transparent; }
+.qa-talk__input { box-sizing: border-box; min-block-size: 44px; padding-inline: var(--lc-sys-space-4); font: inherit; color: inherit; background: var(--lc-sys-color-surface); border: 1px solid var(--lc-sys-color-border); border-radius: 22px; }

@@ -1,13 +1,12 @@
-// Transitions de page avec un routeur réel (spec 2026-12-mouvement-v2) : CA-32 (sens pour chaque cas de §5.4.3 ; ?query, fragment, skipLocationChange et route `data: { lcPageTransition: false }` ne déclenchent rien),
-// CA-33 (ordinateur : empilement iOS absent, contenu seul qui bouge ; téléphone : empilement), CA-34a (retour au geste, 360 px tactile), CA-35 (une seule page interactive, un seul h1, aucun id en double,
-// focus sur le h1, défilement de la page quittée conservé, aucune copie après 4 navigations en rafale), CA-3 (mouvement réduit : aucune animation).
+// Transitions de page avec un routeur réel : spec 2027-01-mouvement-des-pages (CA-1 à CA-24 : geste-sens, photo, carte, place, cascade, interrompu) et ce qui reste vrai de 2026-12-mouvement-v2 et de ses suites
+// (copie inerte, focus, un seul h1, aucun id en double, geste du bord, barre d'onglets, mouvement réduit). Le SENS vient du geste ; il se lit à l'écran (voir `sense`), jamais au niveau des adresses.
 // Issu de l'essai de l'étiquette `archive/spike-motion-pages` (ancienne branche `spike/motion-pages`,tools/spike-motion-pages/run.mjs), complété en T13b : le harnais (tools/qa/page-transitions/) est une application `lc-app-shell` à routeur réel qui ne contient aucune logique de transition
 // (la directive `lcPageTransitions` est posée par `lc-app-shell` sur `main`) ; contrat du harnais : routes, titres et ids en tête de `tools/qa/page-transitions/src/main.ts`.
-//   node tools/qa/page-transitions-browser.mjs [scénario ...]   scénarios : retourApresCreation, sens, copie, defilement, bureau, telephone, barre, habillage, fuite, entete, sansParent, reduit, geste, gestePanneaux (tous par défaut) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+//   node tools/qa/page-transitions-browser.mjs [scénario ...]   (tous par défaut ; chacun se lance seul) ; construit d'abord le harnais (`npm run build` doit avoir produit dist/ui-angular et packages/tokens/dist)
+// Retirés avec leur objet (2027-01) : `sens` (sens par niveau et par ordre : remplacé par `geste-sens`), `bureau` et `telephone` (glissement au même niveau, empilement selon la profondeur, durées et courbe exactes),
+// `fondu` (fondu « même niveau » du téléphone et son délai : la cascade après le fondu est CA-21), `tuile` (aplat et retour dans la carte par un simple lien : `carte` et `tiroir`), `entree` (`pageEntry` n'existe plus).
 // Avant T13b l'application se construit mais rien ne bouge : les scénarios échouent sur le comportement.
 // Non couvert ici : « sans routeur, rien ne se passe » (page-transitions.acceptance.spec.ts) et bouton « ‹ titre parent » (T14). La barre d'onglets du bas n'y est vue que par le scénario `barre` (largeur pendant la cascade d'arrivée) ; ses autres cas sont dans app-shell-tabbar.acceptance.qa.stories.ts.
-// Le sens est lu sur ce qui s'anime, sans connaître les interns du kit : aucune animation = aucune transition ; animation d'opacité seule = « même niveau » ; sinon le signe du premier décalage
-// de la page entrante (hors copie `[inert]`) donne le sens, calibré sur la première navigation avant (liste → détail).
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,22 +50,6 @@ const state = (page) => page.evaluate(() => ({
 }));
 const settled = (page) => page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 });
 
-/** Sens observé après une action : 'none' (rien ne bouge), 'same' (opacité seule), ou le signe du premier décalage de la page entrante (+1 / -1). */
-async function observe(page, action) {
-  await page.evaluate(() => { window.__seen = []; const tick = () => { for (const a of document.getAnimations()) { const t = a.effect?.target; if (!t || t.closest?.('[inert]') || !t.closest?.('main')) continue; const k = a.effect.getKeyframes()[0]; window.__seen.push({ transform: `${k.translate ?? ''} ${k.transform ?? ''}`, props: Object.keys(k).join() }); } if (window.__watch) requestAnimationFrame(tick); }; window.__watch = true; tick(); });
-  await action();
-  // Navigation finie : deux images (le routeur et le rendu ont tourné, le relevé a vu démarrer ce qui démarre), puis plus d'animation finie en cours.
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await page.waitForFunction(() => !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 6000 });
-  const seen = await page.evaluate(() => { window.__watch = false; return window.__seen; });
-  if (seen.length === 0) return 'none';
-  const shifted = seen.map((s) => parseFloat((s.transform.match(/-?\d+(\.\d+)?/) ?? [])[0])).filter((n) => Number.isFinite(n) && n !== 0);
-  return shifted.length === 0 ? 'same' : Math.sign(shifted[0]);
-}
-
-
-const OWNED = ['opacity', 'transform', 'translate', 'scale', 'rotate', 'stroke-dashoffset']; // CA-5 : propriétés animées admises pour une transition de page
-const IGNORED_KEYS = ['offset', 'easing', 'composite', 'computedOffset'];
 /** Relevé image par image (rAF) pendant `action` puis jusqu'à la fin des animations : invariants d'accessibilité, immobilité de l'en-tête et de la barre, débordement horizontal, et chaque animation de `main` vue (copie ou non, propriétés, durée, courbe, valeurs de translate / opacité). */
 async function capture(page, action) {
   await page.evaluate(() => {
@@ -101,11 +84,6 @@ async function capture(page, action) {
   await settled(page).catch(() => {});
   return page.evaluate(() => { window.__watch = false; return { frames: window.__frames, anims: [...window.__anims.values()] }; });
 }
-/** Premier nombre non nul d'une valeur `translate` : « -16px 0px » -> -16, « 100% » -> 100 ; `px` et `%` (part de la largeur `width`) ramenés en px. */
-const shift = (value, width) => { const m = String(value).match(/(-?\d+(?:\.\d+)?)(%|px)?/g)?.map((t) => (t.endsWith('%') ? (parseFloat(t) * width) / 100 : parseFloat(t))).find((n) => n !== 0); return m ?? 0; };
-const tokenPx = (page, name) => page.evaluate((n) => { const p = document.createElement('div'); p.style.width = `var(${n})`; document.body.append(p); const w = p.getBoundingClientRect().width; p.remove(); return w; }, name);
-const tokenMs = (page, name) => page.evaluate((n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)), name);
-const tokenRaw = (page, name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).replace(/\s+/g, ''), name);
 /** Invariants de CA-35 et de CA-31 sur tous les relevés d'une capture. */
 function invariants(label, { frames }, { phone = false } = {}) {
   check(frames.length > 5, `${label} : relevé image par image`, `${frames.length} image(s)`);
@@ -114,23 +92,6 @@ function invariants(label, { frames }, { phone = false } = {}) {
   check(frames.every((f) => f.dupIds === 0), `CA-35 ${label} : aucun id en double à chaque image`, `${Math.max(...frames.map((f) => f.dupIds))} doublon(s)`);
   if (phone) check(frames.every((f) => !f.overflow), `CA-31 ${label} : aucun défilement horizontal de la page à chaque image`, `${frames.filter((f) => f.overflow).length} image(s)`);
 }
-/** Empilement iOS (CA-33 téléphone, CA-1 de 2026-12-mouvement-complements sur ordinateur) : `width` = largeur de la zone qui glisse (l'écran à 360 px, <main> à 1280 px). Avancer : l'entrante part de `width` px, l'ancienne recule de 30 % ; reculer : l'inverse. */
-function stackChecks(label, c, sign, width, tokens, { phone = false } = {}) {
-  const entering = c.anims.find((a) => !a.copy && a.props.includes('translate')), leaving = c.anims.find((a) => a.copy && a.props.includes('translate'));
-  check(!!entering && !!leaving, `${label} : les deux pages s'animent`, JSON.stringify({ entering: !!entering, leaving: !!leaving }));
-  if (entering && leaving) {
-    const [inFrom, outTo] = sign > 0 ? [width, -0.3 * width] : [-0.3 * width, width];
-    check(Math.abs(shift(entering.kf[0].translate, width) - inFrom) <= 1 && shift(entering.kf.at(-1).translate, width) === 0, `${label} : la page entrante part de ${Math.round(inFrom)} px et finit à 0`, JSON.stringify(entering.kf));
-    check(Math.abs(shift(leaving.kf.at(-1).translate, width) - outTo) <= 1, `${label} : la page quittée finit à ${Math.round(outTo)} px (page.stack-recede = 30 %)`, JSON.stringify(leaving.kf));
-    check(entering.duration === tokens.ms && leaving.duration === tokens.ms, `${label} : durée = page.stack-duration`, `${entering.duration} / ${leaving.duration}`);
-    check(entering.easing.replace(/\s+/g, '') === tokens.ease, `${label} : courbe = page.stack-easing`, `${entering.easing} / ${tokens.ease}`);
-  }
-  check(c.anims.some((a) => a.kf.some((k) => Math.abs(parseFloat(k.opacity) - tokens.dim) < 0.005)), `${label} : un voile atteint l'opacité page.stack-dim (0,12)`, JSON.stringify(c.anims.map((a) => a.kf.map((k) => k.opacity))));
-  check(c.anims.length > 0 && c.anims.every((a) => a.props.every((k) => OWNED.includes(k))), `CA-5 ${label} : propriétés animées admises seulement`, JSON.stringify([...new Set(c.anims.flatMap((a) => a.props))]));
-  invariants(label, c, { phone });
-}
-const sees = (capture_) => capture_.frames.some((f) => f.copies > 0);
-
 const TOUCH = { viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true };
 const drag = async (page, cdp, points) => {
   // points : [[x, délai avant ce point en ms], …] ; y fixe.
@@ -155,56 +116,6 @@ const scenarios = {
   // Spec 2026-12-retour-page-precedente (`LcPageNav.navigateFrom`) : CA-1, CA-2 (chaque cas rejoué en mouvement réduit), CA-4, CA-5.
   async retourApresCreation() {
     for (const reduced of [false, true]) await backAfterCreate(reduced);
-  },
-
-  // CA-32 : sens de chaque cas.
-  async sens() {
-    const { context, page } = await open();
-    const loadAnimations = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest?.('main')).length);
-    check(loadAnimations === 0, 'CA-32 lien direct / premier affichage : aucune animation de page', `${loadAnimations} animation(s)`);
-    let forward;
-    const step = async (label, action, want) => {
-      const got = await observe(page, action);
-      await settled(page).catch(() => {});
-      if (forward === undefined && typeof got === 'number') forward = got; // calibrage : la première navigation est « avancer »
-      const dir = typeof got === 'number' ? (got === forward ? 'forward' : 'back') : got;
-      check(dir === want, `CA-32 ${label} -> ${want}`, `observé ${dir}`);
-    };
-    await step('liste -> détail (clic)', () => page.click('#l-42'), 'forward');
-    await step('détail -> historique (clic)', () => page.click('#l-hist'), 'forward');
-    await step('historique -> rubrique Notifications (moins profond)', () => page.click('#l-notif'), 'back');
-    await step('retour navigateur vers une page plus profonde (historique)', () => page.goBack(), 'back');
-    await step('retour navigateur historique -> détail', () => page.goBack(), 'back');
-    await step('avance navigateur détail -> historique', () => page.goForward(), 'forward');
-    await step('retour navigateur historique -> détail', () => page.goBack(), 'back');
-    await step('retour navigateur détail -> liste', () => page.goBack(), 'back');
-    await step('même niveau, rubrique suivante (liste -> Notifications)', () => page.click('#l-notif'), 'forward');
-    await step('même niveau, rubrique précédente (Notifications -> liste)', () => page.click('#l-list'), 'back');
-    await step('liste -> détail 42', () => page.click('#l-42'), 'forward');
-    await step('même niveau, même rubrique (détail 42 -> détail 43)', () => page.click('#l-43'), 'same');
-    await step('redirectTo /old-requests -> /requests/42 depuis le détail 43 (sens sur l\'URL finale)', () => page.click('#l-old'), 'same');
-    await step('retour à la liste', () => page.click('#l-list'), 'back');
-    await step('redirectTo depuis la liste -> détail 42', () => page.click('#l-old'), 'forward');
-    check((await state(page)).url === '/requests/42', 'CA-32 redirectTo : URL finale', (await state(page)).url);
-    await step('garde qui redirige (UrlTree) /secret -> /notifications depuis le détail', () => page.click('#l-secret'), 'back');
-    check((await state(page)).url === '/notifications', 'CA-32 garde : URL finale', (await state(page)).url);
-    await step('Notifications -> liste', () => page.click('#l-list'), 'back');
-    await step('liste -> détail avec replaceUrl', () => page.click('#l-42r'), 'forward');
-    await step('détail -> historique', () => page.click('#l-hist'), 'forward');
-    await step('retour navigateur historique -> détail (entrée remplacée)', () => page.goBack(), 'back');
-    await step('avance navigateur détail -> historique après replaceUrl', () => page.goForward(), 'forward');
-    await step('historique -> liste (pour ?query)', () => page.click('#l-list'), 'back');
-    await step('?query : même page', () => page.click('#l-query'), 'none');
-    check((await page.evaluate(() => document.activeElement?.id)) === 'l-query', 'CA-32 ?query : le focus reste sur le lien cliqué', await page.evaluate(() => document.activeElement?.id));
-    await step('fragment : même page', () => page.click('#l-fragment'), 'none');
-    check((await page.evaluate(() => document.activeElement?.id)) === 'l-fragment', 'CA-32 fragment : le focus reste sur le lien cliqué', await page.evaluate(() => document.activeElement?.id));
-    await step('skipLocationChange', () => page.click('#l-skip'), 'none');
-    await step('route `data: { lcPageTransition: false }`', () => page.click('#l-plain'), 'none');
-    await context.close();
-    const deep = await open('/requests/42/history');
-    const loadDeep = await deep.page.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest?.('main')).length);
-    check(loadDeep === 0, 'CA-32 lien direct profond : aucune animation de page', `${loadDeep} animation(s)`);
-    await deep.context.close();
   },
 
   // CA-35 : accessibilité pendant et après la transition, copie figée, rafale de navigations.
@@ -242,7 +153,7 @@ const scenarios = {
     await page.click('#play');
     await page.waitForFunction(() => !document.querySelector('main #aud').paused);
     const copyShape = await (async () => {
-      await page.evaluate(() => { window.__shape = null; const tick = () => { const c = document.querySelector('[inert]'); if (c && !window.__shape) window.__shape = { inert: c.hasAttribute('inert'), hidden: c.closest('[aria-hidden="true"]') !== null, ids: c.querySelectorAll('[id]').length + (c.id ? 1 : 0), names: c.querySelectorAll('[name]').length, audio: [...c.querySelectorAll('audio,video')].map((m) => m.paused), fixed: getComputedStyle(c).position }; if (!window.__shape) requestAnimationFrame(tick); }; tick(); });
+      await page.evaluate(() => { window.__shape = null; const tick = () => { const c = document.querySelector('[inert]'); if (c && !window.__shape) window.__shape = { inert: c.hasAttribute('inert'), hidden: c.closest('[aria-hidden="true"]') !== null, ids: c.querySelectorAll('[id]').length + (c.id ? 1 : 0), names: c.querySelectorAll('[name]').length, audio: [...c.querySelectorAll('audio,video')].map((m) => m.paused)}; if (!window.__shape) requestAnimationFrame(tick); }; tick(); });
       await page.evaluate(() => document.getElementById('l-42').click());
       await page.waitForFunction(() => window.__shape, null, { timeout: 3000 }).catch(() => {});
       return page.evaluate(() => window.__shape);
@@ -251,7 +162,6 @@ const scenarios = {
     check(copyShape?.inert && copyShape?.hidden, 'CA-35 copie : inert et aria-hidden', JSON.stringify(copyShape));
     check(copyShape?.ids === 0 && copyShape?.names === 0, 'CA-35 copie : sans id ni name', JSON.stringify(copyShape));
     check(copyShape?.audio.length === 1 && copyShape.audio.every(Boolean), 'CA-35 copie : médias en pause', JSON.stringify(copyShape));
-    check(copyShape?.fixed === 'fixed', 'CA-35 copie : position fixed', JSON.stringify(copyShape));
     await settled(page).catch(() => {});
     // Même route réutilisée : /requests/42 -> /requests/43, la copie assure la sortie.
     let sameRoute = null;
@@ -276,48 +186,6 @@ const scenarios = {
     await context.close();
   },
 
-  // CA-33 (ordinateur) + CA-5 + CA-1 de 2026-12-mouvement-complements : même niveau = fondu décalé inchangé ; profondeur = empilement dans <main>.
-  async bureau() {
-    const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
-    const tokens = { exitMs: await tokenMs(page, '--lc-page-exit-duration'), enterMs: await tokenMs(page, '--lc-page-enter-duration'), exitPx: await tokenPx(page, '--lc-page-exit-offset'), enterPx: await tokenPx(page, '--lc-page-enter-offset'), ease: await tokenRaw(page, '--lc-page-enter-easing') };
-    check(tokens.exitMs === 190 && tokens.enterMs === 700 && tokens.exitPx === 16 && tokens.enterPx === 26, 'CA-33 tokens page.* aux valeurs de §5.4.3 (190 ms / 700 ms / 16 px / 26 px)', JSON.stringify(tokens));
-    // Même niveau (liste <-> Notifications) : inchangé, contenu seul qui bouge.
-    for (const [label, action, sign] of [['même niveau, avancer (liste -> Notifications)', () => page.click('#l-notif'), 1], ['même niveau, reculer (Notifications -> liste)', () => page.click('#l-list'), -1]]) {
-      const c = await capture(page, action);
-      const exit = c.anims.find((a) => a.copy), enter = c.anims.find((a) => !a.copy && a.props.includes('translate'));
-      check(!!exit && !!enter, `CA-33 ordinateur ${label} : la page quittée (copie) et la page entrante s'animent`, JSON.stringify({ exit: !!exit, enter: !!enter }));
-      if (!exit || !enter) continue;
-      check(exit.props.every((k) => ['opacity', 'translate'].includes(k)) && exit.props.includes('opacity'), `CA-33 ${label} : sortie en fondu + translate individuel`, exit.props.join());
-      check(exit.duration === tokens.exitMs && enter.duration === tokens.enterMs, `CA-33 ${label} : durées = tokens page.exit-duration / page.enter-duration`, `${exit.duration} / ${enter.duration}`);
-      check(shift(exit.kf.at(-1).translate, 1280) === -sign * tokens.exitPx, `CA-33 ${label} : la sortie finit à ${-sign * tokens.exitPx} px (page.exit-offset, dans le sens)`, JSON.stringify(exit.kf));
-      check(shift(enter.kf[0].translate, 1280) === sign * tokens.enterPx && shift(enter.kf.at(-1).translate, 1280) === 0, `CA-33 ${label} : l'entrée part de ${sign * tokens.enterPx} px et finit à 0 (page.enter-offset)`, JSON.stringify(enter.kf));
-      check(enter.easing.replace(/\s+/g, '') === tokens.ease, 'CA-33 entrée : courbe = page.enter-easing', `${enter.easing} / ${tokens.ease}`);
-      const moving = c.frames.filter((f) => f.copies > 0);
-      check(moving.length > 5 && moving.every((f) => f.header === c.frames[0].header && f.nav === c.frames[0].nav), `CA-33 ${label} : en-tête et barre latérale immobiles à chaque image`, JSON.stringify([...new Set(moving.map((f) => `${f.header}|${f.nav}`))].slice(0, 3)));
-      check(c.anims.length > 0 && c.anims.every((a) => a.props.every((k) => OWNED.includes(k))), `CA-5 ${label} : propriétés animées admises seulement`, JSON.stringify([...new Set(c.anims.flatMap((a) => a.props))]));
-      invariants(`ordinateur ${label}`, c);
-    }
-    // Aux tokens : un thème qui change les durées est suivi (aucune valeur en dur).
-    await page.addStyleTag({ content: ':root { --lc-page-exit-duration: 410ms; --lc-page-enter-duration: 930ms; }' });
-    const themed = await capture(page, () => page.click('#l-notif'));
-    check(themed.anims.some((a) => a.copy && a.duration === 410) && themed.anims.some((a) => !a.copy && a.duration === 930), 'CA-33 thème : les durées suivent les tokens page.exit-duration (410 ms) et page.enter-duration (930 ms)', JSON.stringify(themed.anims.map((a) => [a.copy, a.duration])));
-    await context.close();
-    await depth();
-  },
-
-  // CA-33 (téléphone, < 768 px) + CA-31 + CA-5 : empilement aux tokens `page.stack-*` dans les deux sens.
-  async telephone() {
-    const { context, page } = await open('/requests', { viewport: { width: 360, height: 700 } });
-    const tokens = { ms: await tokenMs(page, '--lc-page-stack-duration'), ease: await tokenRaw(page, '--lc-page-stack-easing'), dim: await tokenMs(page, '--lc-page-stack-dim'), };
-    check(tokens.ms === 500 && tokens.dim === 0.12 && /^cubic-bezier/.test(tokens.ease), 'CA-33 tokens page.stack-* aux valeurs de §5.4.3 (500 ms, voile 0,12, courbe stack)', JSON.stringify(tokens));
-    for (const [label, action, sign] of [['avancer (liste -> détail)', () => page.click('#l-42'), 1], ['reculer (détail -> liste)', () => page.click('#l-list'), -1]]) {
-      stackChecks(`CA-33 téléphone ${label}`, await capture(page, action), sign, 360, tokens, { phone: true });
-    }
-    const themed = await (async () => { await page.addStyleTag({ content: ':root { --lc-page-stack-duration: 830ms; }' }); return capture(page, () => page.click('#l-42')); })();
-    check(themed.anims.some((a) => a.duration === 830), 'CA-33 thème : la durée suit le token page.stack-duration (830 ms)', JSON.stringify(themed.anims.map((a) => a.duration)));
-    await context.close();
-  },
-
   // CT-CA-1 (spec 2026-12-cadre-telephone, K1) : un contenu placé avant le `router-outlet` n'est pas une page : ni copié, ni animé, ni déplacé ; le haut de la page entrante reste à l'écran.
   async bandeau() {
     const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
@@ -332,7 +200,7 @@ const scenarios = {
       document.querySelector(`main ${l}`)?.click();
       tick();
     }), link);
-    for (const [label, link] of [['avancer', '#l-42'], ['reculer', '#l-list']]) {
+    for (const [label, link] of [['aller à la demande', '#l-42'], ['aller à la liste', '#l-list']]) {
       const frames = await probe(link);
       check(frames.some((f) => f.copies > 0), `CT-CA-1 ${label} : une transition a lieu (copie vue)`, JSON.stringify(frames.slice(0, 3)));
       check(frames.every((f) => !f.inCopy), `CT-CA-1 ${label} : le bandeau n'est pas dans la copie`, `${frames.filter((f) => f.inCopy).length} image(s)`);
@@ -378,60 +246,6 @@ const scenarios = {
       await settled(page);
     }
     await context.close();
-  },
-
-  // CT-CA-3 (spec 2026-12-cadre-telephone, K3) : sur téléphone, deux rubriques de même niveau passent par un fondu (opacité seule) et la cascade de la page entrante démarre à la fin du fondu ;
-  // entre niveaux, l'empilement reste ; à 1280 px, rien ne change (la cascade n'attend pas). Le lien #l-cascade ouvre /cascade (niveau 1, comme /requests et /notifications).
-  async fondu() {
-    const cascade = (page) => page.evaluate(() => new Promise((resolve) => {
-      const t0 = performance.now();
-      const fadeMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lc-page-exit-duration')); // fondu court = durée de sortie de page
-      const out = { fadeMs, minDelay: Infinity, minSplit: Infinity, minGauge: Infinity, count: 0, startedBefore: false, startedAfter: false };
-      const tick = () => {
-        const now = performance.now() - t0;
-        for (const a of document.getAnimations().filter((x) => x.animationName === 'lc-reveal-in')) {
-          const delay = a.effect.getComputedTiming().delay;
-          out.count += 1;
-          out.minDelay = Math.min(out.minDelay, delay);
-          if (a.currentTime > delay + 16) { if (now < fadeMs - 100) out.startedBefore = true; else out.startedAfter = true; }
-        }
-        for (const a of document.getAnimations().filter((x) => x.animationName === 'lc-split-char-in')) out.minSplit = Math.min(out.minSplit, a.effect.getComputedTiming().delay);
-        for (const a of document.getAnimations().filter((x) => x.transitionProperty === 'scale' && x.effect?.target?.classList.contains('qa-gauge'))) out.minGauge = Math.min(out.minGauge, a.effect.getComputedTiming().delay);
-        if (now < fadeMs + 600) requestAnimationFrame(tick); else resolve(out);
-      };
-      document.querySelector('main #l-cascade')?.click();
-      tick();
-    }));
-    {
-      const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
-      const c = await capture(page, () => page.click('#l-notif'));
-      check(c.anims.length > 0 && c.anims.every((a) => a.props.length === 1 && a.props[0] === 'opacity'), 'CT-CA-3 390 px, même niveau : les animations de page ne portent que opacity', JSON.stringify(c.anims.map((a) => a.props)));
-      const r = await cascade(page);
-      check(r.count > 0 && r.minDelay >= r.fadeMs, 'CT-CA-3 390 px, même niveau : le délai de chaque entrée de la cascade inclut la durée du fondu', JSON.stringify(r));
-      check(r.minSplit >= r.fadeMs && r.minSplit !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de .lc-split-char inclut la durée du fondu', JSON.stringify(r));
-      check(r.minGauge >= r.fadeMs && r.minGauge !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de la jauge (lcFill) inclut la durée du fondu', JSON.stringify(r));
-      check(!r.startedBefore && r.startedAfter, 'CT-CA-3 390 px, même niveau : la cascade ne démarre pas pendant le fondu, elle a démarré à sa fin', JSON.stringify(r));
-      await settled(page);
-      const left = await page.evaluate(() => document.querySelector('main')?.style.getPropertyValue('--lc-page-fade-delay'));
-      check(!left, 'CT-CA-3 390 px : le délai de fondu est retiré de <main> après la cascade', JSON.stringify(left));
-      await page.goBack();
-      await settled(page);
-      await page.click('#l-list');
-      await settled(page);
-      const deeper = await capture(page, () => page.click('#l-42'));
-      check(deeper.anims.some((a) => a.props.includes('translate')), 'CT-CA-3 390 px, entre niveaux : l\'empilement (translate) est conservé', JSON.stringify(deeper.anims.map((a) => a.props)));
-      await context.close();
-    }
-    {
-      const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
-      await page.click('#l-notif');
-      await settled(page);
-      const r = await cascade(page);
-      check(r.minGauge < r.fadeMs, 'CT-CA-3 1280 px : le délai de la jauge ne compte pas le fondu', JSON.stringify(r));
-      check(r.minSplit < r.fadeMs, 'CT-CA-3 1280 px : le délai de .lc-split-char ne compte pas le fondu', JSON.stringify(r));
-      check(r.count > 0 && r.minDelay < r.fadeMs, 'CT-CA-3 1280 px : la cascade n\'attend pas le fondu', JSON.stringify(r));
-      await context.close();
-    }
   },
 
   // CT-CA-4 (K4) : sur une route `lcTabbar: 'hidden'`, la barre d'onglets est `inert` dès la première image de la transition, sort hors écran, et le padding bas de `main` ne la compte plus ; elle revient au retour ; au-dessus de 768 px, rien ne change.
@@ -731,187 +545,57 @@ const scenarios = {
     }
   },
 
-  // MVT-07 : une tuile marquée devient sa page, et la page redevient sa tuile (docs/mouvement-2026-12-31/SUITE.md, 5 bis).
-  async tuile() {
+  // §3 : une tuile d'un tiroir (hors de `<main>`) devient aussi sa page ; un clic resté sans suite ne sert pas à la navigation d'après ; le focus.
+  async tiroir() {
     for (const [name, viewport] of [['1100 px', { width: 1100, height: 700 }], ['390 px', { width: 390, height: 780 }]]) {
-      const start = (options) => open('/toto', { viewport, ...options });
-      /** Joue `action`, fige la transition et relève ce qui voyage ; puis la laisse finir. */
-      const go = async (page, action) => {
-        await page.evaluate(() => { window.__shot = null; const watch = () => { const running = document.getAnimations().filter((a) => a.effect?.target?.closest?.('main') && a.effect.getComputedTiming().duration > 100); if (running.length) window.__shot = (() => {
-          for (const a of running) { a.pause(); a.currentTime = 0; }
-          const shell = [...document.querySelectorAll('[data-lc-page-veil]')], round = (r) => [r.left, r.top, r.width, r.height].map(Math.round), box = (e) => round(e.getBoundingClientRect());
-          const flying = shell.find((e) => e.textContent), veil = document.querySelector('[data-lc-page-veil] > *');
-          const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return round(r.getBoundingClientRect()); };
-          const first = veil && box(veil); const name = flying && { text: flying.textContent, ink: ink(flying) };
-          for (const a of running) a.currentTime = 1e6;
-          const last = veil && box(veil); const nameEnd = flying && ink(flying);
-          const moved = running.filter((a) => a.effect.getKeyframes().some((k) => k.translate !== undefined && k.translate !== 'none')).length;
-          for (const a of running) { a.currentTime = 0; a.play(); }
-          return { first, last, name, nameEnd, moved };
-        })(); else requestAnimationFrame(watch); }; requestAnimationFrame(watch); });
-        await action();
-        const shot = await page.waitForFunction(() => window.__shot, null, { timeout: 4000 }).then((h) => h.jsonValue());
-        await settled(page);
-        const end = await page.evaluate(() => ({ path: location.pathname, decor: document.querySelectorAll('[data-lc-page-veil], [data-lc-page-copy]').length, faded: [...document.querySelectorAll('main *')].filter((e) => e.style?.opacity).length, h1: getComputedStyle(document.querySelector('main h1')).opacity, letters: document.querySelector('main h1').getAnimations({ subtree: true }).length, focus: document.activeElement?.id || document.activeElement?.tagName, scroll: Math.round(scrollY) }));
-        check(end.decor === 0 && end.faded === 0 && end.h1 === '1', `MVT-07 ${name} ${end.path} : rien de la transition ne reste`, JSON.stringify(end));
-        return { ...shot, end };
+      const { context, page, errors } = await open('/toto', { viewport });
+      /** Joue `action` et rend la largeur de la page arrivante à sa première image, rapportée à sa largeur finale. */
+      const grow = async (action) => {
+        const frames = await film(page, action);
+        const title = frames.at(-1).live.title;
+        const live = frames.filter((f) => f.live?.title === title);
+        return live[0].live.w / live.at(-1).live.w;
       };
-      const rect = (page, selector) => page.locator(selector).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
-      const ink = (page, selector) => page.locator(selector).evaluate((e) => { const r = document.createRange(), words = e.querySelectorAll('.lc-split-char'); if (words.length) { r.setStartBefore(words[0]); r.setEndAfter(words[words.length - 1]); } else r.selectNodeContents(e); const b = r.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); });
-      // Le nom volant et le titre découpé n'ont pas la même hauteur de boîte : bord de départ et milieu de la ligne.
-      const over = (a, b) => !!a && !!b && Math.abs(a[0] - b[0]) <= 2 && Math.abs(a[1] + a[3] / 2 - b[1] - b[3] / 2) <= 2;
-      const close = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 2);
-
-      // Le nom de la tuile est le titre de la page : il voyage ; le retour fait le chemin inverse.
-      let { context, page, errors } = await start();
-      let tile = await rect(page, '#t-carnet');
-      const label = await ink(page, '#t-carnet [data-lc-page-name]');
-      let r = await go(page, () => page.click('#t-carnet a'));
-      const heading = await ink(page, '.qa-page h1');
-      check(over(r.name?.ink, label) && over(r.nameEnd, heading), `MVT-07 ${name} : le nom part de sa place sur la tuile et arrive sur les lettres du titre`, JSON.stringify([label, heading, r]));
-      check(r.end.path === '/toto/carnet' && close(r.first, tile) && r.last[2] > tile[2] * 1.5, `MVT-07 ${name} : la page part du rectangle de la tuile touchée`, JSON.stringify([tile, r]));
-      check(r.name?.text === 'Carnet' && r.moved === 0, `MVT-07 ${name} : le nom rejoint le titre, sans empilement`, JSON.stringify(r));
-      check(r.end.letters === 0 && r.end.focus === 'H1', `MVT-07 ${name} : le titre arrivé ne se rejoue pas lettre par lettre, et a le focus`, JSON.stringify(r.end));
-      r = await go(page, () => page.click('#own-back'));
-      check(r.end.path === '/toto' && close(r.last, tile) && r.name?.text === 'Carnet', `MVT-07 ${name} : le bouton de retour de la page la ramène dans sa tuile`, JSON.stringify([tile, r]));
-      check(over(r.name?.ink, heading) && over(r.nameEnd, label), `MVT-07 ${name} : le nom fait le chemin inverse`, JSON.stringify([label, heading, r]));
-      check(r.end.focus === 'A', `MVT-07 ${name} : le lien de la tuile retrouve le focus`, r.end.focus);
-
-      // Essai « Toto / Tata » : le lien est la tuile touchée, jamais le nom.
-      tile = await rect(page, '#t-toto');
-      r = await go(page, () => page.click('#t-toto'));
-      check(r.end.path === '/tata' && close(r.first, tile) && r.name === undefined, `MVT-07 ${name} Toto / Tata : la carte s'agrandit, aucun nom ne voyage`, JSON.stringify([tile, r]));
-      // Essai « bouton de retour à soi » : retour, puis simple lien, entre deux pages de même niveau.
-      r = await go(page, () => page.click('#own-back'));
-      check(r.end.path === '/toto' && close(r.last, tile), `MVT-07 ${name} retour à soi : LcPageNav.back() joue l'inverse, au même niveau`, JSON.stringify([tile, r]));
-      await go(page, () => page.click('#t-toto'));
-      r = await go(page, () => page.click('#r-toto'));
-      check(r.end.path === '/toto' && close(r.last, tile), `MVT-07 ${name} retour à soi : un routerLink vers la page des tuiles joue l'inverse`, JSON.stringify([tile, r]));
-      await go(page, () => page.click('#t-toto'));
-      r = await go(page, () => page.click('#r-notif'));
-      check(r.end.path === '/notifications' && !r.first, `MVT-07 ${name} : un lien qui mène ailleurs garde la transition habituelle`, JSON.stringify(r));
-      // Une sous-page entre-temps : revenir à la page ne lui fait pas oublier sa tuile.
-      await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await settled(page);
-      await go(page, () => page.click('#t-carnet a'));
-      await go(page, () => page.click('#r-lot'));
-      await go(page, () => page.click('#own-back'));
-      r = await go(page, () => page.click('#own-back'));
-      check(r.end.path === '/toto' && !!r.first && r.name?.text === 'Carnet', `MVT-07 ${name} : après une sous-page, la page redevient encore sa tuile`, JSON.stringify(r));
-      // Deux tuiles vers la même page : elle rentre dans celle qui a été touchée. 
-      tile = await rect(page, '#t-carnet-2');
-      await go(page, () => page.click('#t-carnet-2'));
-      r = await go(page, () => page.click('#own-back'));
-      check(close(r.last, tile), `MVT-07 ${name} : deux tuiles vers la même page, retour dans celle qui a été touchée`, JSON.stringify([tile, r]));
-      // Deux navigations coup sur coup : ni le nom ni le titre ne restent cachés.
-      await page.evaluate(async () => { const wait = (ms) => new Promise((f) => setTimeout(f, ms)); document.querySelector('#t-carnet a').click(); await wait(80); document.querySelector('#own-back').click(); await wait(80); document.querySelector('#t-carnet a').click(); await wait(80); document.querySelector('#own-back').click(); await wait(900); });
-      await settled(page);
-      const left = await page.evaluate(() => ({ decor: document.querySelectorAll('[data-lc-page-veil], [data-lc-page-copy]').length, faded: [...document.querySelectorAll('main *')].filter((e) => e.style?.opacity).length }));
-      check(left.decor === 0 && left.faded === 0, `MVT-07 ${name} : en rafale, rien ne reste caché ni posé`, JSON.stringify(left));
-      check(errors.length === 0, `MVT-07 ${name} : sans erreur de page`, errors.join(' ; '));
-      await context.close();
-
-      // Une tuile en bas de page : le navigateur revient à son défilement, la page rejoint la tuile là où elle est. Par un lien, la page repart en haut : tuile hors de l'écran, transition habituelle.
-      ({ context, page } = await start());
-      await page.locator('#t-bas').scrollIntoViewIfNeeded();
-      tile = await rect(page, '#t-bas');
-      await go(page, () => page.click('#t-bas'));
-      r = await go(page, () => page.goBack());
-      check(close(r.last, tile) && r.end.scroll > 200, `MVT-07 ${name} : retour du navigateur vers une tuile en bas de page`, JSON.stringify([tile, r]));
-      await go(page, () => page.click('#t-bas'));
-      r = await go(page, () => page.click('#r-toto'));
-      check(r.end.path === '/toto' && !r.first, `MVT-07 ${name} : tuile hors de l'écran, transition habituelle`, JSON.stringify(r));
-      r = await go(page, () => page.click('#t-plain'));
-      check(r.end.path === '/toto/simple' && !r.first, `MVT-07 ${name} : une carte non marquée garde la transition habituelle`, JSON.stringify(r));
-      await context.close();
-
-      // Une tuile dans un tiroir, hors de `<main>` : il se ferme pendant que la page part de la place que la tuile avait au clic. La page quittée n'a pas cette tuile : retour habituel.
-      ({ context, page, errors } = await start());
-      const tray = async () => { await page.click('#tray'); await page.waitForSelector('#t-tray'); await settled(page); };
-      await tray();
-      tile = await rect(page, '#t-tray');
-      const inTray = await ink(page, '#t-tray [data-lc-page-name]');
-      await page.evaluate(() => { const name = document.querySelector('#t-tray [data-lc-page-name]'); window.__hidden = false; const look = () => { if (getComputedStyle(name).opacity === '0') window.__hidden = true; if (name.isConnected) requestAnimationFrame(look); }; look(); });
-      r = await go(page, () => page.click('#t-tray'));
-      check(r.end.path === '/toto/carnet' && close(r.first, tile) && r.last[2] > tile[2], `MVT-07 ${name} tiroir : la page part du rectangle de la tuile touchée`, JSON.stringify([tile, r]));
-      check(over(r.name?.ink, inTray) && over(r.nameEnd, await ink(page, '.qa-page h1')) && await page.evaluate(() => window.__hidden), `MVT-07 ${name} tiroir : le nom va de la tuile au titre, sans double`, JSON.stringify([inTray, r]));
-      check(r.end.focus === 'H1' && await page.locator('#t-tray').count() === 0, `MVT-07 ${name} tiroir : il est fermé, le titre a le focus`, JSON.stringify(r.end));
-      r = await go(page, () => page.click('#own-back'));
-      check(r.end.path === '/toto' && !r.first, `MVT-07 ${name} tiroir : au retour, la transition habituelle`, JSON.stringify(r));
-      // Une tuile touchée sans que rien ne s'ouvre (le garde refuse, le clic n'atteint pas `routerLink`, clic modifié), tiroir fermé, puis la même page autrement : la tuile disparue ne sert pas.
-      const refused = () => page.evaluate(() => document.body.classList.add('qa-refuse'));
-      const stopped = () => page.evaluate(() => document.querySelector('#t-tray-notif').addEventListener('click', (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, { capture: true }));
-      const byMenu = () => page.evaluate(() => [...document.querySelectorAll('a[href="/notifications"]')].find((a) => !a.closest('main')).click());
-      // Le bouton est sorti de la page : un clic dans `<main>` ferait déjà oublier la tuile.
-      const byCode = () => page.evaluate(() => { const go = document.querySelector('#go-notif'); document.body.append(go); go.click(); });
-      for (const [label, before, options, act] of [['refusée, puis un lien du menu', stopped, {}, byMenu], ['refusée par le garde, puis une navigation sans lien', refused, {}, byCode], ['dans un autre onglet, puis une navigation sans lien', () => {}, { modifiers: ['Control'] }, byCode]]) {
-        await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await settled(page);
+      const focus = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+      const fresh = async () => { await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await rest(page); };
+      const tray = async () => { await page.click('#tray'); await page.waitForSelector('#t-tray'); await rest(page); };
+      await each(`tiroir ${name}`, async () => {
+        await rest(page);
         await tray();
-        await before();
-        await page.click('#t-tray-notif', options);
-        await page.keyboard.press('Escape');
-        await page.waitForSelector('#t-tray', { state: 'detached' });
-        await page.evaluate(() => document.body.classList.remove('qa-refuse'));
-        check(new URL(page.url()).pathname === '/toto', `MVT-07 ${name} tiroir : navigation ${label} : on est resté`, page.url());
-        r = await go(page, act);
-        check(r.end.path === '/notifications' && !r.first, `MVT-07 ${name} tiroir : navigation ${label} vers la même page : transition habituelle`, JSON.stringify(r));
-      }
-      // Ouvert depuis un bouton de l'en-tête, qui reste à l'écran : le titre a quand même le focus à la fin.
-      await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await settled(page);
-      await page.evaluate(() => { [...document.querySelectorAll('.lc-shell__header button')].find((b) => b.checkVisibility()).focus(); window.__from = document.activeElement.tagName; document.querySelector('#tray').click(); });
-      await page.waitForSelector('#t-tray'); await settled(page);
-      r = await go(page, () => page.click('#t-tray'));
-      check(await page.evaluate(() => window.__from) === 'BUTTON' && r.end.focus === 'H1', `MVT-07 ${name} tiroir : ouvert depuis l'en-tête, le titre a le focus, pas le bouton`, JSON.stringify(r.end));
-      // L'application donne elle-même le focus dans la page, à la fermeture : elle le garde.
-      await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await settled(page);
-      await tray();
-      await page.evaluate(() => { const close = HTMLDialogElement.prototype.close; HTMLDialogElement.prototype.close = function () { close.call(this); document.querySelector('#own-back').focus(); }; });
-      r = await go(page, () => page.click('#t-tray'));
-      check(r.end.focus === (viewport.width < 768 ? 'own-back' : 'H1'), `MVT-07 ${name} tiroir : le focus pris dans la page à la fermeture y reste`, JSON.stringify(r.end));
-      check(errors.length === 0, `MVT-07 ${name} tiroir : sans erreur de page`, errors.join(' ; '));
-      await context.close();
-
-      ({ context, page } = await start({ reducedMotion: 'reduce' }));
-      r = await go(page, () => page.click('#t-carnet a'));
-      check(!r.first && r.name === undefined && r.moved === 0, `MVT-07 ${name} mouvement réduit : un fondu, rien ne grandit (n° 43)`, JSON.stringify(r));
-      await context.close();
-    }
-  },
-  // `pageEntry="once"` : l'entrée complète une fois par onglet, puis un fondu de 200 ms.
-  async entree() {
-    /** Ce qui joue dans `main` dans les 1,5 s qui suivent `action` : nom ou « waapi », durée, départ. */
-    const seen = async (page, action) => {
-      await action();
-      return page.evaluate(() => new Promise((resolve) => {
-        const all = new Set(), end = performance.now() + 600;
-        const tick = () => {
-          for (const a of document.getAnimations()) {
-            const target = a.effect?.target; if (!target?.closest?.('main') || target.closest('[inert]')) continue;
-            const { duration, delay } = a.effect.getComputedTiming(), k = a.effect.getKeyframes()[0] ?? {}, moves = [k.translate, k.scale, k.rotate, k.transform].some((v) => v && !['none', '1', '0px', '0px 0px', '0deg'].includes(v));
-            all.add(`${a.animationName ?? a.transitionProperty ?? 'waapi'} ${duration} ${delay} ${moves ? 'bouge' : 'fondu'}`);
-          }
-          if (performance.now() < end) requestAnimationFrame(tick); else resolve([...all]);
-        };
-        tick();
-      }));
-    };
-    for (const once of [true, false]) {
-      const context = await browser.newContext({ viewport: { width: 1100, height: 700 }, reducedMotion: 'no-preference' });
-      await context.addInitScript((once) => { window.qaOnce = once; }, once);
-      const page = await context.newPage();
-      const first = await seen(page, () => page.goto(`${base}/tata`));
-      const title = (all) => all.some((a) => a.startsWith('lc-split-char-in'));
-      check(title(first), `n° 1 ${once ? 'once' : 'always'} : la première page a son entrée complète`, JSON.stringify(first));
-      const next = await seen(page, () => page.click('#r-cascade'));
-      const late = next.filter((a) => a.includes('bouge') || Number(a.split(' ').at(-3)) > 200 || a.startsWith('scale'));
-      if (once) check(next.some((a) => a.startsWith('lc-reveal-in 200 0 fondu')) && next.some((a) => a.startsWith('waapi 200 0 fondu')) && late.length === 0, 'n° 1 once : la page suivante arrive en fondu de 200 ms, sans cascade ni jauge', JSON.stringify(next));
-      else check(late.some((a) => a.startsWith('lc-reveal-in')) && late.some((a) => a.startsWith('scale')), 'n° 1 always : chaque page garde son entrée complète', JSON.stringify(next));
-      if (once) {
-        await page.goto(`${base}/tata`);
-        const again = await seen(page, () => page.reload());
-        check(!title(again), 'n° 1 once : un rechargement dans le même onglet ne rejoue pas le titre', JSON.stringify(again));
-        const other = await context.newPage();
-        check(title(await seen(other, () => other.goto(`${base}/tata`))), "n° 1 once : un autre onglet a son entrée complète", 'sans titre');
-      }
+        const width = await page.locator('#t-tray').evaluate((e) => e.getBoundingClientRect().width);
+        const main = await page.evaluate(() => document.querySelector('.qa-page').getBoundingClientRect().width);
+        const ratio = await grow(() => page.click('#t-tray'));
+        check(Math.abs(ratio - width / main) < 0.2 && await page.locator('#t-tray').count() === 0, `§3 ${name} tiroir : la page part de la largeur de la tuile touchée, le tiroir est fermé`, JSON.stringify({ ratio, tile: width / main }));
+        check(await focus() === 'H1', `§3 ${name} tiroir : le titre a le focus`, await focus());
+        const refused = () => page.evaluate(() => document.body.classList.add('qa-refuse'));
+        const stopped = () => page.evaluate(() => document.querySelector('#t-tray-notif').addEventListener('click', (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, { capture: true }));
+        const byMenu = () => page.evaluate(() => [...document.querySelectorAll('a[href="/notifications"]')].find((a) => !a.closest('main')).click());
+        // Le bouton est sorti de la page : un clic dans `<main>` ferait déjà oublier la tuile.
+        const byCode = () => page.evaluate(() => { const button = document.querySelector('#go-notif'); document.body.append(button); button.click(); });
+        for (const [label, before, options, act] of [['refusée, puis un lien du menu', stopped, {}, byMenu], ['refusée par le garde, puis une navigation sans lien', refused, {}, byCode], ['dans un autre onglet, puis une navigation sans lien', () => {}, { modifiers: ['Control'] }, byCode]]) {
+          await fresh();
+          await tray();
+          await before();
+          await page.click('#t-tray-notif', options);
+          await page.keyboard.press('Escape');
+          await page.waitForSelector('#t-tray', { state: 'detached' });
+          await page.evaluate(() => document.body.classList.remove('qa-refuse'));
+          check(new URL(page.url()).pathname === '/toto', `§3 ${name} tiroir : navigation ${label} : on est resté`, page.url());
+          const full = await grow(act);
+          check(new URL(page.url()).pathname === '/notifications' && full > 0.9, `§3 ${name} tiroir : navigation ${label} vers la même page : aucune carte ne grandit`, String(full));
+        }
+        await fresh();
+        await page.evaluate(() => { [...document.querySelectorAll('.lc-shell__header button')].find((b) => b.checkVisibility()).focus(); document.querySelector('#tray').click(); });
+        await page.waitForSelector('#t-tray'); await rest(page);
+        await go(page, '#t-tray');
+        check(await focus() === 'H1', `§3 ${name} tiroir : ouvert depuis l'en-tête, le titre a le focus, pas le bouton`, await focus());
+        await fresh();
+        await tray();
+        await page.evaluate(() => { const close = HTMLDialogElement.prototype.close; HTMLDialogElement.prototype.close = function () { close.call(this); document.querySelector('#own-back')?.focus(); }; });
+        await go(page, '#t-tray');
+        check(await focus() === (viewport.width < 768 ? 'own-back' : 'H1'), `§3 ${name} tiroir : le focus pris dans la page à la fermeture y reste`, await focus());
+        check(errors.length === 0, `§3 ${name} tiroir : sans erreur de page`, errors.join(' ; '));
+      });
       await context.close();
     }
   },
@@ -920,36 +604,6 @@ const scenarios = {
     for (const width of [1100, 360]) await reduit(width);
   },
 };
-
-// CA-1 de 2026-12-mouvement-complements : profondeur à 1280 px = empilement dans <main> (largeur mesurée), barre latérale et en-tête immobiles ; `Historique` est la page à max-width.
-async function depth() {
-  const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
-  const stack = { ms: await tokenMs(page, '--lc-page-stack-duration'), ease: await tokenRaw(page, '--lc-page-stack-easing'), dim: await tokenMs(page, '--lc-page-stack-dim') };
-  check(stack.ms === 500 && stack.dim === 0.12 && /^cubic-bezier/.test(stack.ease), 'CA-1 tokens page.stack-* (500 ms, voile 0,12, courbe stack)', JSON.stringify(stack));
-  const mainWidth = () => page.evaluate(() => document.querySelector('main').getBoundingClientRect().width);
-  for (const [label, action, sign, narrow] of [
-    ['/requests -> /requests/42 (lien)', () => page.click('#l-42'), 1, false],
-    ['/requests/42 -> /requests (lien)', () => page.click('#l-list'), -1, false],
-    ['/requests -> /requests/42 (lien, encore)', () => page.click('#l-42'), 1, false],
-    ['/requests/42 -> /requests (history.back())', () => page.evaluate(() => history.back()), -1, false],
-    ['/requests -> /requests/42 (lien, avant la page à max-width)', () => page.click('#l-42'), 1, false],
-    ['/requests/42 -> /requests/42/history, page à max-width (lien)', () => page.click('#l-hist'), 1, true],
-    ['/requests/42/history -> /requests/42, page à max-width (history.back())', () => page.evaluate(() => history.back()), -1, true],
-  ]) {
-    await settled(page).catch(() => {});
-    const w = await mainWidth();
-    const c = await capture(page, action);
-    stackChecks(`CA-1 ordinateur ${label}`, c, sign, w, stack);
-    const moving = c.frames.filter((f) => f.copies > 0);
-    const at = (r) => r.split(',').slice(0, 3).join(); // position et largeur : la hauteur de la barre suit celle de la page
-    check(moving.length > 5 && moving.every((f) => at(f.header) === at(c.frames[0].header) && at(f.nav) === at(c.frames[0].nav)), `CA-1 ${label} : en-tête et barre latérale immobiles à chaque image`, JSON.stringify([...new Set(moving.map((f) => `${at(f.header)}|${at(f.nav)}`))].slice(0, 3)));
-    check(c.frames.every((f) => !f.leak), `CA-1 ${label} : ni page ni copie ne recouvre la barre latérale ou l'en-tête`, `${c.frames.filter((f) => f.leak).length} image(s)`);
-    if (narrow && sign > 0) check(moving[0]?.inVis <= 1, `CA-1 ${label} : aucune partie de la page entrante visible avant son glissement`, `${moving[0]?.inVis} px visibles à la première image`);
-  }
-  await settled(page).catch(() => {});
-  // Liste -> Réglages (même niveau) : voir `bureau`. Lien direct : aucune animation (voir `sens`).
-  await context.close();
-}
 
 /** La page `title` est la seule page interactive ; avec `animated`, son animation d'entrée existe (on part de là pour interrompre). */
 const arrived = (page, title, animated) => page.waitForFunction(({ title, animated }) => {
@@ -1230,8 +884,534 @@ async function reduit(width) {
   }
 }
 
+// ——— Spec 2027-01-mouvement-des-pages (CA-1 à CA-24). Tout se lit à l'écran (positions, opacités, états), en ordres de grandeur : ni pixel, ni durée, ni courbe exacts. ———
+
+const PHONE = { viewport: { width: 390, height: 780 } };
+const DESK = { viewport: { width: 1280, height: 720 } };
+/** Un bloc d'un scénario : une exception (élément jamais venu) est un KO, les blocs suivants continuent. */
+const each = async (label, run) => { try { await run(); } catch (error) { check(false, `${label} : bloc interrompu`, error.message.split('\n')[0]); } };
+const twoFrames = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+/** Au repos : une page, aucune copie, rien en attente, plus d'animation finie en cours. */
+const rest = async (page) => {
+  await twoFrames(page);
+  await page.waitForFunction(() => document.querySelectorAll('main .qa-page').length === 1 && !document.querySelector('[data-lc-page-copy], main .qa-page [aria-busy="true"]')
+    && !document.getAnimations().some((a) => Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.playState === 'running' || a.pending)), null, { timeout: 6000 });
+};
+const tap = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector); // `page.click` défilerait et attendrait la fin du mouvement
+const go = async (page, selector) => { await page.waitForSelector(selector, { state: 'attached' }); await tap(page, selector); await rest(page); };
+
+/** Relevé image par image : page vivante et copies (`[inert]`) : titre, place du titre, opacité affichée, largeur et haut de page, squelette à l'écran. */
+const record = (page) => page.evaluate(() => {
+  const seen = (el) => { let o = 1; for (let n = el; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden') return 0; o *= Number(s.opacity); } return o; };
+  const read = (p) => {
+    const h = p.querySelector('h1'), r = (h ?? p).getBoundingClientRect(), box = p.getBoundingClientRect();
+    return { title: (h?.querySelector('.lc-visually-hidden') ?? h)?.textContent.trim() ?? '', // titre découpé lettre par lettre : son texte entier est dans sa copie masquée
+      x: r.left, o: seen(p), // opacité de la page : le titre, lui, se cache tant que le nom le rejoint
+       w: box.width, top: box.top, boxes: [...p.querySelectorAll('.qa-box')].map(seen), skeleton: [...p.querySelectorAll('lc-skeleton')].some((k) => { const b = k.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }) };
+  };
+  window.__rec = []; window.__on = true;
+  const t0 = performance.now();
+  const tick = () => {
+    const all = [...document.querySelectorAll('main .qa-page')];
+    const live = all.find((p) => !p.closest('[inert]'));
+    window.__rec.push({ t: performance.now() - t0, url: location.pathname, y: scrollY, live: live ? read(live) : null, copies: all.filter((p) => p.closest('[inert]')).map(read) });
+    if (window.__on) requestAnimationFrame(tick);
+  };
+  tick();
+});
+const recorded = (page) => page.evaluate(() => { window.__on = false; return window.__rec; });
+const film = async (page, action) => { await record(page); await action(); await rest(page); return recorded(page); };
+/** Sens vu à l'écran : `forward` (la nouvelle page vient de la droite), `back` (la page quittée part vers la droite), `section` (immédiat : aucune copie à aucune image, la page ne se déplace pas). */
+function sense(frames) {
+  const from = frames[0].live, to = frames.at(-1).live;
+  const entering = frames.map((f) => f.live).filter((p) => p && p.title === to.title && to.title !== from.title);
+  const leaving = frames.flatMap((f) => f.copies).filter((p) => p.title === from.title);
+  if (leaving.some((p) => p.x - from.x > 40)) return 'back';
+  if (entering.some((p) => p.x - to.x > 40)) return 'forward';
+  return !frames.some((f) => f.copies.length) && entering.every((p) => Math.abs(p.x - to.x) < 6) ? 'section' : 'autre mouvement';
+}
+const expectSense = async (page, label, action, want) => {
+  const got = sense(await film(page, action));
+  check(got === want, `${label} : ${want}`, `observé ${got}, sur ${new URL(page.url()).pathname}`);
+};
+const pathIs = (page, want, label) => check(new URL(page.url()).pathname + new URL(page.url()).search === want, label, page.url());
+/** Fige le mouvement (part `at` de sa course) dès qu'une copie de page existe. */
+const freeze = (page, at = 0) => page.waitForFunction((at) => {
+  const anims = document.getAnimations().filter((a) => a.effect?.target?.closest?.('main') && !(a instanceof CSSAnimation) && Number.isFinite(a.effect.getComputedTiming().endTime));
+  if (!document.querySelector('main [inert] .qa-page') || !anims.length) return false;
+  for (const a of anims) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * at; }
+  return true;
+}, at, { timeout: 4000, polling: 'raf' });
+const ready = async (url, options) => {
+  const view = await open(url, options);
+  if (url === '/folders' || url === '/items') await view.page.waitForSelector('.qa-row a');
+  await rest(view.page);
+  return view;
+};
+
+const added = {
+  // CA-1 à CA-6 : le geste décide du sens, à 390 et 1280 px.
+  async 'geste-sens'() {
+    // Les deux largeurs en même temps (contextes séparés) : le scénario reste sous la minute.
+    await Promise.all([['390 px', PHONE], ['1280 px', DESK]].map(async ([name, options]) => {
+      const phone = name === '390 px';
+      const menu = (href) => (phone ? `lc-app-tabbar a[href="${href}"]` : `.lc-shell__nav a[href="${href}"]`);
+      await each(`CA-1 ${name}`, async () => {
+        const { context, page } = await ready('/folders/3', options);
+        const frame = () => page.evaluate(() => ['.lc-shell__header', '.lc-shell__nav'].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [r.x, r.y, r.width].map(Math.round).join() : ''; }).join('|'));
+        const before = await frame();
+        await expectSense(page, `CA-1 ${name} fiche -> liste par un lien du contenu`, () => tap(page, '#to-items'), 'forward');
+        check(await frame() === before, `CA-1 ${name} : en-tête et barre latérale à leur place`, `${before} -> ${await frame()}`);
+        await context.close();
+      });
+      await each(`CA-2 ${name}`, async () => {
+        const { context, page } = await ready('/requests', options);
+        await go(page, 'main #l-42');
+        await expectSense(page, `CA-2 ${name} Précédent`, () => page.evaluate(() => history.back()), 'back');
+        await go(page, 'main #l-42');
+        await expectSense(page, `CA-2 ${name} LcPageNav.back() (bouton du kit)`, () => tap(page, '.lc-shell__back'), 'back');
+        pathIs(page, '/requests', `CA-2 ${name} : back() mène à la page quittée`);
+        await context.close();
+        const direct = await ready('/folders/3', options);
+        await expectSense(direct.page, `CA-2 ${name} lien de [lcPageBack]`, () => tap(direct.page, '#page-back'), 'back');
+        await go(direct.page, '#f-3 a');
+        await go(direct.page, '#page-back');
+        pathIs(direct.page, '/folders', `CA-2 ${name} [lcPageBack] vers la page d'avant : on y est`);
+        await direct.page.goForward();
+        await rest(direct.page);
+        pathIs(direct.page, '/folders/3', `CA-2 ${name} [lcPageBack] vers la page d'avant : revenu dans l'historique sans empiler (Suivant rouvre la fiche)`);
+        await direct.context.close();
+      });
+      await each(`CA-3 ${name}`, async () => {
+        const { context, page } = await ready('/requests', options);
+        await go(page, 'main #l-42');
+        await go(page, 'main #l-hist');
+        await expectSense(page, `CA-3 ${name} ${phone ? 'barre du bas' : 'menu'} depuis une page profonde`, () => tap(page, menu('/notifications')), 'section');
+        await go(page, 'main #l-42');
+        await expectSense(page, `CA-3 ${name} logo de l'en-tête depuis une page profonde`, () => tap(page, '#hdr-title'), 'section');
+        await context.close();
+      });
+      await each(`CA-4 ${name}`, async () => {
+        const { context, page } = await ready('/requests', options);
+        await go(page, 'main #l-42');
+        await expectSense(page, `CA-4 ${name} A -> B -> A par un lien`, () => tap(page, 'main #l-list'), 'forward');
+        await expectSense(page, `CA-4 ${name} A -> B -> A puis Précédent`, () => page.evaluate(() => history.back()), 'back');
+        await expectSense(page, `CA-4 ${name} A -> B -> A puis Suivant`, () => page.evaluate(() => history.forward()), 'forward');
+        await context.close();
+      });
+      await each(`CA-5 ${name}`, async () => {
+        const { context, page } = await ready('/items', options);
+        await go(page, '#i-1 a');
+        await go(page, '#to-query');
+        pathIs(page, '/folders/1?x=1', `CA-5 ${name} : B?x=1 est ouvert`);
+        await tap(page, '.lc-shell__back');
+        await page.waitForURL('**/items').catch(() => {});
+        pathIs(page, '/items', `CA-5 ${name} : A -> B -> B?x=1, back() mène à A`);
+        await context.close();
+      });
+      await each(`CA-6 ${name}`, async () => {
+        const { context, page } = await ready('/folders/3', options);
+        const length = await page.evaluate(() => history.length);
+        await expectSense(page, `CA-6 ${name} sans page d'avant`, () => tap(page, '.lc-shell__back'), 'back');
+        pathIs(page, '/folders', `CA-6 ${name} : la page parente`);
+        check(await page.evaluate(() => history.length) === length, `CA-6 ${name} : par remplacement`, `${length} -> ${await page.evaluate(() => history.length)}`);
+        await context.close();
+      });
+    }));
+    await each('§1 flèche', async () => {
+      const { context, page } = await ready('/folders/3', PHONE);
+      const arrow = () => page.evaluate(() => [...document.querySelectorAll('.lc-shell__back, .lc-shell__bar-back')].find((b) => b.checkVisibility())?.getAttribute('aria-label') ?? null);
+      const edge = () => page.evaluate(() => !!document.querySelector('[data-lc-page-edge]'));
+      await go(page, '#to-items');
+      check((await arrow())?.includes('Salle des cartes') && await edge(), '§1 flèche : page de premier niveau ouverte par un lien du contenu, montrée (avec la bande du geste), au nom de la page quittée', `${await arrow()}`);
+      if (await arrow()) { await page.click('.lc-shell__back'); await rest(page); }
+      pathIs(page, '/folders/3', '§1 flèche : elle ramène à la page quittée');
+      await go(page, 'lc-app-tabbar a[href="/folders"]');
+      check(await arrow() === null && !(await edge()), '§1 flèche : rubrique ouverte par le menu, ni flèche ni bande', `${await arrow()}`);
+      await page.goto(`${base}/items`);
+      await page.waitForSelector('.qa-row a');
+      await rest(page);
+      check(await arrow() === null, '§1 flèche : à l\'arrivée (lien direct), pas de flèche', `${await arrow()}`);
+      await context.close();
+    });
+    await each('§1 ne déclenchent rien', async () => {
+      const { context, page } = await ready('/requests');
+      for (const [label, link] of [['?query', '#l-query'], ['fragment', '#l-fragment'], ['skipLocationChange', '#l-skip'], ['route lcPageTransition: false', '#l-plain']]) {
+        await page.goto(`${base}/requests`);
+        await page.waitForSelector(`main ${link}`);
+        await rest(page);
+        const frames = await film(page, () => tap(page, `main ${link}`));
+        check(frames.every((f) => f.copies.length === 0), `§1 ${label} : aucune transition`, `${frames.filter((f) => f.copies.length).length} image(s) avec copie`);
+      }
+      await page.goto(`${base}/requests`);
+      await rest(page);
+      await expectSense(page, '§1 redirectTo suivi par un lien', () => tap(page, 'main #l-old'), 'forward');
+      await context.close();
+    });
+  },
+
+  // CA-7 à CA-11 : la page qui part est une photo.
+  async photo() {
+    await each('CA-7', async () => {
+      const { context, page } = await ready('/requests', PHONE);
+      await go(page, 'main #l-42');
+      await page.evaluate(() => history.back());
+      await freeze(page, 0.2);
+      // Le voile est repeint en rouge plein : il doit se voir sur la page qui se découvre, jamais sur la photo (devant lui, et opaque).
+      const points = await page.evaluate(() => {
+        const veil = document.querySelector('[data-lc-page-veil]');
+        if (!veil) return null;
+        // `!important` passe devant l'animation, qu'il ne faut pas annuler (le kit retirerait le voile).
+        veil.style.setProperty('background', 'rgb(255, 0, 0)', 'important');
+        veil.style.setProperty('opacity', '1', 'important');
+        const photo = document.querySelector('main [inert] .qa-page').getBoundingClientRect();
+        return { photo: [Math.min(photo.left + 40, innerWidth - 4), 600], under: [Math.max(2, photo.left - 30), 600], left: photo.left };
+      });
+      check(!!points && points.left > 40 && points.left < 350, 'CA-7 : à mi-course du retour, un voile et une photo en mouvement', JSON.stringify(points));
+      if (points) {
+        const png = (await page.screenshot()).toString('base64');
+        const pixels = await page.evaluate(async ({ png, points }) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const pen = canvas.getContext('2d');
+          pen.drawImage(image, 0, 0);
+          return points.map(([x, y]) => [...pen.getImageData(x, y, 1, 1).data].slice(0, 3));
+        }, { png, points: [points.photo, points.under] });
+        const red = ([r, g, b]) => r > 200 && g < 90 && b < 90;
+        check(!red(pixels[0]) && red(pixels[1]), 'CA-7 : la photo est opaque et passe devant le voile, qui ne se voit que sur la page découverte', JSON.stringify(pixels));
+      }
+      await context.close();
+    });
+    await each('CA-8', async () => {
+      const { context, page } = await ready('/folders/3', PHONE);
+      await go(page, '#to-talk');
+      const read = (scope) => page.evaluate((s) => { const log = document.querySelector(`${s} .qa-log`); return log && { height: log.clientHeight, scroll: Math.round(log.scrollTop), page: Math.round(log.closest('.qa-talk').getBoundingClientRect().height) }; }, scope);
+      await page.evaluate(() => { const log = document.querySelector('.qa-log'); log.scrollTop = Math.round(log.scrollTop / 2); });
+      const before = await read('main');
+      await page.evaluate(() => history.back());
+      await freeze(page);
+      const after = await read('main [inert]');
+      check(before.scroll > 50 && before.height < 780, 'CA-8 : témoin, la page est à hauteur fixe et défile à l\'intérieur', JSON.stringify(before));
+      check(!!after && Math.abs(after.page - before.page) < 40 && Math.abs(after.height - before.height) < 40, 'CA-8 : la copie garde la hauteur donnée par le parent', JSON.stringify({ before, after }));
+      check(!!after && Math.abs(after.scroll - before.scroll) < 20, 'CA-8 : la copie garde le défilement intérieur', JSON.stringify({ before, after }));
+      await context.close();
+    });
+    await each('CA-9', async () => {
+      const { context, page } = await ready('/folders', PHONE);
+      await page.check('#pill-a');
+      await page.fill('#search', 'ver');
+      const chosen = await page.inputValue('#sort');
+      await tap(page, '#f-2 a');
+      await freeze(page);
+      const copy = await page.evaluate(() => {
+        const p = document.querySelector('main [inert] .qa-page'), canvas = p.querySelector('canvas');
+        return { sort: p.querySelector('select').value, checked: p.querySelector('input[type=checkbox]').checked, other: p.querySelectorAll('input[type=checkbox]')[1].checked, text: p.querySelector('input[type=text]').value, drawn: canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v > 0) };
+      });
+      check(chosen === 'Par activité' && copy.sort === chosen, 'CA-9 : la liste choisie est gardée dans la copie', JSON.stringify(copy));
+      check(copy.checked && !copy.other, 'CA-9 : la case cochée (et elle seule) est gardée', JSON.stringify(copy));
+      check(copy.text === 'ver', 'CA-9 : le champ rempli est gardé', JSON.stringify(copy));
+      check(copy.drawn, '§2 : le dessin du canvas est gardé', JSON.stringify(copy));
+      await context.close();
+    });
+    await each('CA-10', async () => {
+      const { context, page } = await ready('/folders/3', PHONE);
+      await page.evaluate(() => { window.qaLatency = 60000; });
+      await tap(page, '#to-items');
+      await page.waitForSelector('main lc-skeleton');
+      await page.waitForTimeout(1200); // le mouvement d'arrivée fini, seuls restent les squelettes
+      const running = (scope) => page.evaluate((s) => document.getAnimations().filter((a) => (a instanceof CSSAnimation || a instanceof CSSTransition) && a.playState === 'running' && a.effect?.target?.closest(s)).length, scope);
+      const witness = await running('main');
+      await page.evaluate(() => history.back());
+      await page.waitForSelector('main [data-lc-page-copy] lc-skeleton', { state: 'attached' });
+      await twoFrames(page);
+      check(witness > 0, 'CA-10 : témoin, des animations CSS tournent sur la page quittée', String(witness));
+      const inCopy = await running('[data-lc-page-copy]');
+      check(inCopy === 0, 'CA-10 : aucune animation ni transition CSS ne tourne dans la copie', String(inCopy));
+      await context.close();
+    });
+    await each('CA-11', async () => {
+      const { context, page } = await ready('/folders', PHONE);
+      await page.evaluate(() => scrollTo(0, 900));
+      const place = (scope) => page.evaluate((s) => { const r = document.querySelector(`${s} .qa-action`).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }, scope);
+      const before = await place('main');
+      await tap(page, '#f-14 a');
+      await freeze(page);
+      const after = await place('main [inert]');
+      check(Math.abs(after[0] - before[0]) < 12 && Math.abs(after[1] - before[1]) < 12, 'CA-11 : le bouton fixed garde sa place à l\'écran au départ de la copie', JSON.stringify({ before, after }));
+      await context.close();
+    });
+  },
+
+  // CA-12 à CA-14 : la carte devient sa page, et la page sa carte.
+  async carte() {
+    for (const [name, options] of [['390 px', PHONE], ['1280 px', DESK]]) {
+      const id = name === '390 px' ? 'CA-12' : 'CA-14';
+      await each(`${id} ${name}`, async () => {
+        const { context, page } = await ready('/folders', options);
+        await page.evaluate(() => document.querySelector('#f-12').scrollIntoView({ block: 'center' }));
+        const card = await page.evaluate(() => { const r = document.querySelector('#f-12').getBoundingClientRect(); return { width: r.width, top: r.top, height: r.height }; });
+        const title = (await page.textContent('#f-12 a')).trim();
+        const frames = await film(page, () => tap(page, '#f-12 a'));
+        const live = frames.filter((f) => f.live?.title === title);
+        const grown = live.at(-1)?.live;
+        check(live.length > 5 && Math.abs(live[0].live.w - card.width) < card.width * 0.25, `${id} ${name} : la vraie page part de la largeur de la carte`, JSON.stringify({ card, first: live[0]?.live.w, last: grown.w }));
+        const late = live.filter((f) => f.t - live[0].t > 120);
+        check(late.length > 0 && late.every((f) => f.live.o >= 0.9), `${id} ${name} : la page entrante est peinte (opacité totale d'au moins 0,9 après 120 ms)`, JSON.stringify(late.map((f) => Number(f.live.o.toFixed(2))).slice(0, 8)));
+        check(late.every((f) => f.live.boxes.length === 6 && f.live.boxes.some((o) => o >= 0.9)), `${id} ${name} : du contenu est visible dans la carte dès le départ`, JSON.stringify(late.slice(0, 3).map((f) => f.live.boxes.map((o) => Number(o.toFixed(1))))));
+        check(live.some((f) => f.copies.some((c) => c.title === 'Dossiers')), `${id} ${name} : l'ancienne page reste dessous`, 'aucune copie de la liste');
+        const back = id === 'CA-12' ? 'CA-13' : 'CA-14';
+        await page.evaluate(() => { window.qaLatency = 700; });
+        const way = await film(page, () => page.evaluate(() => history.back()));
+        const photo = way.flatMap((f) => f.copies).filter((c) => c.title === title);
+        const smallest = photo.reduce((best, c) => (!best || c.w < best.w ? c : best), null);
+        check(!!smallest && smallest.w < card.width * 1.3 && smallest.w > card.width * 0.7 && Math.abs(smallest.top - card.top) < 150, `${back} ${name} : au retour vers la liste relue, la page rejoint sa carte d'origine`, JSON.stringify({ card, smallest: smallest && { w: smallest.w, top: smallest.top } }));
+        await context.close();
+      });
+    }
+  },
+
+  // CA-15 à CA-17 : revenir retrouve l'écran laissé.
+  async place() {
+    const leave = async (options) => {
+      const view = await ready('/folders', options);
+      await view.page.evaluate(() => document.querySelector('#f-16').scrollIntoView({ block: 'center' }));
+      const y = await view.page.evaluate(() => scrollY);
+      await go(view.page, '#f-16 a');
+      await view.page.evaluate(() => { window.qaLatency = 700; });
+      return { ...view, y };
+    };
+    const TOUCHED = { ...PHONE, hasTouch: true, isMobile: true };
+    for (const [label, options, back] of [
+      ['bouton [lcPageBack]', PHONE, (page) => tap(page, '#page-back')],
+      ['Précédent du navigateur', DESK, (page) => page.evaluate(() => history.back())],
+      ['glissement du bord', TOUCHED, async (page, context) => (await drag(page, await context.newCDPSession(page), [[5, 0], [80, 80], [160, 80], [255, 80]]))()],
+    ]) {
+      await each(`CA-15 ${label}`, async () => {
+        const { context, page, y } = await leave(options);
+        await record(page);
+        await back(page, context);
+        await page.waitForURL('**/folders');
+        await page.waitForSelector('main .qa-page:not([inert] *) .qa-row a');
+        await rest(page);
+        const frames = (await recorded(page)).filter((f) => f.url === '/folders');
+        const bare = frames.filter((f) => f.live?.skeleton && !f.copies.some((c) => c.title === 'Dossiers' && !c.skeleton && c.o > 0.9));
+        check(bare.length === 0, `CA-15 ${label} : liste relue, aucun squelette vu`, `${bare.length} image(s) sur ${frames.length}`);
+        const end = await page.evaluate(() => scrollY);
+        check(y > 300 && Math.abs(end - y) < 40, `CA-15 ${label} : même hauteur qu'au départ`, `${y} -> ${end}`);
+        const jumped = frames.filter((f) => !f.copies.length && Math.abs(f.y - y) > 40);
+        check(jumped.length === 0, `CA-15 ${label} : jamais montrée à une autre hauteur`, JSON.stringify(jumped.map((f) => Math.round(f.y)).slice(0, 5)));
+        await context.close();
+      });
+    }
+    await each('CA-17', async () => {
+      const { context, page } = await leave(PHONE);
+      await page.evaluate(() => { window.__cascade = []; window.__watch = true; const tick = () => { for (const a of document.getAnimations()) if (['lc-reveal-in', 'lc-split-char-in'].includes(a.animationName) && !a.effect.target.closest('[inert], .lc-leave')) window.__cascade.push(a.animationName); if (window.__watch) requestAnimationFrame(tick); }; tick(); });
+      await tap(page, '#page-back');
+      await page.waitForURL('**/folders');
+      await page.waitForSelector('main .qa-page:not([inert] *) .qa-row a');
+      await rest(page);
+      const played = await page.evaluate(() => { window.__watch = false; return window.__cascade.length; });
+      check(played === 0, 'CA-17 : aucune entrée en cascade au retour', `${played} relevé(s)`);
+      await context.close();
+    });
+    await each('§5 retour sans rejeu', async () => {
+      const { context, page } = await ready('/folders/3', PHONE);
+      const returning = () => page.evaluate(() => document.querySelector('main').hasAttribute('data-lc-page-return'));
+      await go(page, '#to-items');
+      check(!(await returning()), '§5 arrivée vers l\'avant : <main> sans data-lc-page-return', 'attribut présent');
+      await page.evaluate(() => {
+        window.__seen = { counts: new Set(), gauges: 0 }; window.__watch = true;
+        const tick = () => {
+          const p = [...document.querySelectorAll('main .qa-folder')].find((e) => !e.closest('[inert]'));
+          if (p) { window.__seen.counts.add([...p.querySelectorAll('.qa-box__name')].map((e) => e.textContent.trim()).join()); window.__seen.gauges += [...p.querySelectorAll('.qa-meter')].flatMap((e) => e.getAnimations()).length; }
+          if (window.__watch) requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      await page.evaluate(() => history.back());
+      await page.waitForURL('**/folders/3');
+      await rest(page);
+      const seen = await page.evaluate(() => { window.__watch = false; return { counts: [...window.__seen.counts], gauges: window.__seen.gauges }; });
+      check(seen.counts.length === 1 && seen.counts[0] === '18,24,3,11,5,42', '§5 retour : aucun compteur ne rejoue', JSON.stringify(seen.counts.slice(0, 4)));
+      check(seen.gauges === 0, '§5 retour : aucune jauge ne rejoue', `${seen.gauges} relevé(s)`);
+      check(await returning(), '§5 retour : <main> porte data-lc-page-return (lu par lc-chart : un graphique ne rejoue pas)', 'attribut absent');
+      await context.close();
+    });
+    const photoShown = () => !!document.querySelector('main [data-lc-page-copy] .qa-page');
+    await each('CA-16', async () => {
+      const { context, page } = await leave(PHONE);
+      await page.evaluate(() => { window.qaLatency = 60000; });
+      await tap(page, '#page-back');
+      await page.waitForURL('**/folders');
+      await page.waitForTimeout(1000); // durées voulues : la borne de 2 s est le comportement essayé
+      check(await page.evaluate(photoShown), 'CA-16 : le contenu ne vient pas, la photo couvre encore après 1 s', 'plus de photo');
+      const gone = await page.waitForFunction(() => !document.querySelector('[data-lc-page-copy]'), null, { timeout: 3000 }).then(() => true, () => false);
+      check(gone, 'CA-16 : la photo est retirée au bout de 2 s', 'toujours là après 4 s');
+      await context.close();
+    });
+    await each('§4 premier geste', async () => {
+      const { context, page } = await leave(DESK);
+      await page.evaluate(() => { window.qaLatency = 60000; });
+      await tap(page, '#page-back');
+      await page.waitForURL('**/folders');
+      await page.waitForTimeout(600);
+      const shown = await page.evaluate(photoShown);
+      await page.mouse.move(600, 400);
+      await page.mouse.wheel(0, 100);
+      const gone = await page.waitForFunction(() => !document.querySelector('[data-lc-page-copy]'), null, { timeout: 500 }).then(() => true, () => false);
+      check(shown && gone, '§4 : la photo s\'en va au premier geste de la personne', JSON.stringify({ shown, gone }));
+      await context.close();
+    });
+  },
+
+  // CA-18 à CA-21 : l'arrivée en cascade.
+  async cascade() {
+    /** Joue `action` et relève, pendant 2 s, chaque entrée (`lc-reveal-in`) de la page vivante : délai, durée, déplacement, et l'instant où le premier élément se voit. */
+    const entries = async (page, action, selector) => {
+      await page.evaluate((selector) => {
+        window.__in = new Map(); window.__first = null; window.__done = false;
+        const t0 = performance.now(), before = new Set(document.querySelectorAll(selector));
+        const tick = () => {
+          const now = performance.now() - t0;
+          for (const a of document.getAnimations()) {
+            const t = a.effect?.target;
+            if (a.animationName !== 'lc-reveal-in' || !t.matches(selector) || t.closest('[inert], .lc-leave') || window.__in.has(a)) continue;
+            const k = a.effect.getKeyframes()[0];
+            window.__in.set(a, { delay: a.effect.getComputedTiming().delay, duration: a.effect.getComputedTiming().duration, moves: [k.translate, k.transform].some((v) => v && !/^(none|0px|0px 0px)$/.test(v)) });
+          }
+          if (window.__first === null && [...document.querySelectorAll(selector)].some((e) => !before.has(e) && !e.closest('[inert]') && Number(getComputedStyle(e).opacity) > 0.05)) window.__first = now;
+          if (now < 2000) requestAnimationFrame(tick); else window.__done = true;
+        };
+        tick();
+      }, selector);
+      await action();
+      await page.waitForFunction(() => window.__done, null, { timeout: 4000 });
+      return page.evaluate(() => ({ list: [...window.__in.values()], first: window.__first }));
+    };
+    const staggered = (r) => r.list.length >= 3 && new Set(r.list.map((e) => e.delay)).size >= 3;
+    await each('CA-18, CA-19', async () => {
+      const { context, page } = await ready('/folders/3', PHONE);
+      const first = await entries(page, () => tap(page, '#to-items'), '.qa-row');
+      check(staggered(first), 'CA-18 : première arrivée vers l\'avant, la cascade joue, rangs décalés', JSON.stringify(first));
+      await rest(page);
+      const second = await entries(page, () => tap(page, '#i-2 a'), '.qa-box');
+      check(staggered(second), 'CA-18 : deuxième arrivée vers l\'avant de suite, la cascade rejoue, rangs décalés', JSON.stringify(second));
+      check(second.first !== null && second.first >= 180, 'CA-19 : la cascade ne démarre pas avant page.cascade-delay (de l\'ordre de 250 ms)', `premier élément visible à ${Math.round(second.first)} ms`);
+      await context.close();
+    });
+    await each('CA-20', async () => {
+      const { context, page } = await ready('/folders', DESK);
+      const again = await entries(page, () => tap(page, '#f-reload'), '.qa-row');
+      check(again.list.length >= 3 && new Set(again.list.map((e) => Math.round(e.delay))).size === 1 && again.list.every((e) => !e.moves && e.duration <= 400 && e.delay < 100), 'CA-20 : la liste remplacée après la cascade apparaît en fondu, sans décalage', JSON.stringify(again.list.slice(0, 4)));
+      await context.close();
+    });
+    await each('CA-21', async () => {
+      for (const [name, options, link] of [['390 px', PHONE, 'lc-app-tabbar a[href="/folders"]'], ['1280 px', DESK, '.lc-shell__nav a[href="/folders"]']]) {
+        const { context, page } = await ready('/requests', options);
+        await page.evaluate(() => { window.qaLatency = 0; });
+        await record(page);
+        const r = await entries(page, () => tap(page, link), '.qa-row');
+        const frames = await recorded(page);
+        const both = frames.filter((f) => f.copies.some((c) => c.o > 0.05) && f.live?.o > 0.05);
+        check(frames.length > 20 && both.length === 0 && frames.every((f) => f.copies.length === 0), `CA-21 ${name} : à un changement de rubrique, aucune copie, à aucune image deux pages lisibles`, `${both.length} image(s) à deux pages, ${frames.filter((f) => f.copies.length).length} avec copie`);
+        check(staggered(r), `CA-21 ${name} : la cascade joue`, JSON.stringify(r));
+        check(r.first !== null && r.first < 200, `CA-21 ${name} : la cascade part aussitôt`, `premier élément visible à ${Math.round(r.first)} ms`);
+        await context.close();
+      }
+    });
+  },
+
+  // CA-22 à CA-24 : interruption.
+  async interrompu() {
+    for (const [label, start, back] of [['Précédent pendant l\'aller', false, 'back'], ['Suivant pendant le retour', true, 'forward']]) {
+      await each(`CA-22 ${label}`, async () => {
+        const { context, page } = await ready('/requests', PHONE);
+        await go(page, 'main #l-42');
+        if (!start) { await go(page, 'main #l-list'); await page.evaluate(() => history.back()); await rest(page); await page.evaluate(() => history.back()); await rest(page); await page.goto(`${base}/requests`); await rest(page); }
+        await record(page);
+        if (start) await page.evaluate(() => history.back()); else await tap(page, 'main #l-42');
+        // Mi-course : la page « Demande 42 » est entre son départ et son arrivée.
+        await page.waitForFunction(() => { const h = [...document.querySelectorAll('main h1')].find((e) => e.textContent === 'Demande n° 42'); const x = h?.getBoundingClientRect().left; return x > 100 && x < 300; }, null, { timeout: 4000, polling: 'raf' });
+        await page.evaluate((way) => history[way](), back);
+        await rest(page);
+        const frames = await recorded(page);
+        const track = frames.map((f) => ({ t: f.t, p: [f.live, ...f.copies].find((p) => p?.title === 'Demande n° 42') }));
+        const jumps = track.slice(1).map((f, i) => ({ dx: f.p && track[i].p && f.t - track[i].t < 40 ? Math.abs(f.p.x - track[i].p.x) : 0, t: Math.round(f.t) })).filter((j) => j.dx > 0.15 * 390);
+        check(jumps.length === 0, `CA-22 ${label}, à mi-course : aucun saut de plus de 15 % de la largeur entre deux images`, JSON.stringify(jumps));
+        pathIs(page, start ? '/requests/42' : '/requests', `CA-22 ${label} : on arrive où le dernier geste mène`);
+        await context.close();
+      });
+    }
+    await each('CA-23', async () => {
+      const touch = { ...PHONE, hasTouch: true, isMobile: true };
+      const { context, page } = await ready('/requests', touch);
+      const at = async (selector) => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+      const length = await page.evaluate(() => history.length);
+      const link = await at('main #l-42');
+      await page.touchscreen.tap(...link);
+      await page.waitForTimeout(100); // l'écart d'un double toucher
+      await page.touchscreen.tap(...link);
+      await rest(page);
+      check(await page.evaluate(() => history.length) === length + 1, 'CA-23 : double toucher sur un lien, une seule navigation', `${length} -> ${await page.evaluate(() => history.length)}`);
+      // Même endroit, mais la page arrivée y a un AUTRE lien (on le pose sous le doigt ; changement de rubrique immédiat : rien ne bouge).
+      const spot = await at('lc-app-tabbar a[href="/notifications"]');
+      await page.touchscreen.tap(...spot);
+      await page.waitForURL('**/notifications');
+      const covered = await page.evaluate(([x, y]) => {
+        const link = [...document.querySelectorAll('main #l-43')].find((a) => !a.closest('[inert]'));
+        link.id = 'l-under';
+        document.querySelector('lc-app-tabbar').style.display = 'none'; // le lien reste dans `<main>`, sous le doigt à la place de la barre
+        link.style.cssText = `position:fixed;z-index:99999;left:${x - 40}px;top:${y - 20}px;inline-size:80px;block-size:40px;display:block;background:Canvas`;
+        return document.elementFromPoint(x, y) === link;
+      }, spot);
+      await page.touchscreen.tap(...spot);
+      await page.waitForTimeout(100);
+      await rest(page);
+      check(covered, 'CA-23 : témoin, un autre lien de la page arrivée est sous le doigt', String(covered));
+      pathIs(page, '/notifications', 'CA-23 : second toucher au même endroit moins de 300 ms après, une seule navigation');
+      await page.waitForTimeout(400);
+      await page.touchscreen.tap(...spot);
+      await page.waitForURL('**/requests/43', { timeout: 3000 }).catch(() => {});
+      pathIs(page, '/requests/43', 'CA-23 : témoin, passé ce délai le même toucher navigue');
+      await context.close();
+    });
+    await each('§6 Précédent animé par le navigateur', async () => {
+      const { context, page } = await ready('/requests', PHONE);
+      await go(page, 'main #l-42');
+      // Safari iOS pose `hasUAVisualTransition` quand son geste a déjà animé le retour ; simulé ici sur l'événement.
+      await page.evaluate(() => Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { configurable: true, get: () => true }));
+      for (const [label, way, want] of [['Précédent', 'back', '/requests'], ['Suivant', 'forward', '/requests/42']]) {
+        await page.evaluate(() => { window.__waapi = 0; window.__watching = true; const tick = () => { window.__waapi += document.getAnimations().filter((a) => !(a instanceof CSSAnimation || a instanceof CSSTransition) && a.effect?.target?.closest?.('main')).length; if (window.__watching) requestAnimationFrame(tick); }; tick(); });
+        const frames = await film(page, () => page.evaluate((w) => history[w](), way));
+        const moved = await page.evaluate(() => { window.__watching = false; return window.__waapi; });
+        check(moved === 0 && sense(frames) === 'section', `§6 ${label} avec hasUAVisualTransition : aucune animation du kit, aucune copie`, JSON.stringify({ animations: moved, seen: sense(frames) }));
+        pathIs(page, want, `§6 ${label} avec hasUAVisualTransition : la page est bien là`);
+      }
+      await context.close();
+    });
+    await each('CA-24', async () => {
+      const { context, page, errors } = await ready('/requests', PHONE);
+      await page.evaluate(async () => {
+        const wait = () => new Promise((resolve) => setTimeout(resolve, 60));
+        document.querySelector('main #l-42').click(); await wait();
+        history.back(); await wait();
+        history.forward(); await wait();
+        document.querySelector('lc-app-tabbar a[href="/notifications"]').click();
+      });
+      await page.waitForURL('**/notifications');
+      await rest(page);
+      const end = await state(page);
+      check(end.pages === 1 && end.copies === 0 && errors.length === 0, 'CA-24 : quatre navigations en rafale, une page, aucune copie', JSON.stringify({ end, errors }));
+      await context.close();
+    });
+  },
+};
+
+Object.assign(scenarios, added);
+const unknown = wanted.filter((name) => !scenarios[name]);
+if (unknown.length) check(false, 'scénario inconnu', unknown.join(' '));
 try {
-  for (const [name, run] of Object.entries(scenarios)) if (wanted.length === 0 || wanted.includes(name)) await run();
+  for (const [name, run] of Object.entries(scenarios)) if (wanted.length === 0 || wanted.includes(name)) await each(name, run);
 } finally {
   await browser.close();
   server.close();
