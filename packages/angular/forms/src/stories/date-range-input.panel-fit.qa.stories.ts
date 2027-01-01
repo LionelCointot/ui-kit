@@ -84,8 +84,10 @@ export const PanneauPousseSiIlTient: Story = {
     };
     try {
       await resize(1600);
-      const height = Math.ceil((await open(canvasElement)).getBoundingClientRect().height) + 24;
-      expect(height, 'le panneau reste à la taille d\'un téléphone').toBeLessThanOrEqual(900);
+      const full = (await open(canvasElement)).getBoundingClientRect().height;
+      // Mesuré jour par jour sur deux ans : 767, 785 ou 803 px. Une ligne de plus (18 px) est refusée.
+      expect(full, 'le panneau ne grandit pas').toBeLessThanOrEqual(810);
+      const height = Math.ceil(full) + 24;
       await real.keyboard('{Escape}');
       await waitFor(() => expect(panel()).toBeNull());
       await resize(height);

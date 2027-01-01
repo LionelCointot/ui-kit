@@ -1294,7 +1294,7 @@ if (!process.env.QA_STEP || new RegExp(process.env.QA_STEP).test('CA-62 réponse
           return await page.evaluate(([delay, legend]) => {
             const month = document.querySelector('[data-month="2026-12"]').closest('.lc-event-calendar__flow-month');
             const name = month.querySelector('.lc-event-calendar__month-name').getBoundingClientRect().bottom, { top: number, bottom: under } = month.querySelector('[data-date="2026-12-01"] .lc-event-calendar__number').getBoundingClientRect();
-            const seen = { name, number, bottom: document.querySelector('.lc-event-calendar__months').getBoundingClientRect().bottom, given: document.querySelector('[data-qa-legend]').offsetWidth, events: month.querySelectorAll('.lc-event-calendar__marks > *').length };
+            const seen = { name, number, under, bottom: document.querySelector('.lc-event-calendar__months').getBoundingClientRect().bottom, given: document.querySelector('[data-qa-legend]').offsetWidth, events: month.querySelectorAll('.lc-event-calendar__marks > *').length };
             // La légende et les événements demandés sont là : sinon l'ouverture mesurée n'est pas celle qu'on croit.
             return { delay, legend, ...seen, ok: number >= name - 1 && under <= seen.bottom && seen.given === legend && seen.events > 0 };
           }, [delay, legend]);
