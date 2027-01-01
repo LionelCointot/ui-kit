@@ -68,7 +68,7 @@
 - `view-zoom` (d'une vue à l'autre ailleurs) : le trajet existant, joué à la main. La vue suivante est rendue sous l'actuelle au début du geste ; les doigts donnent l'instant du trajet, le lâcher le termine.
 - **Commun** (`zoom-follow`) : position, vitesse, image d'anticipation, bornes qui résistent, repos visé au lâcher, ressort sans rebond. Fonctions pures.
 
-**Mouvement réduit** : d'un repos à l'autre pendant le geste, sous le fondu de 200 ms. **Clavier et boutons** : inchangés.
+**Mouvement réduit** : rien ne bouge sous les doigts ; au lâcher, d'un repos à son voisin, sous le fondu de 200 ms. Écart avec le prototype, qui changeait pendant le geste : le même instant que partout ailleurs, et aucune vue retirée sous les doigts. **Clavier et boutons** : inchangés.
 **Compteur d'images** : dans une story de mesure seulement (`QA/Calendar zoom`), jamais dans le produit.
 
 ## 3. Critères

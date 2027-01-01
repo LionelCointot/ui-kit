@@ -112,8 +112,8 @@ export interface PinchHandler {
   start(pinch: Pinch): void;
   move(pinch: Pinch, change: number): void;
   end(time: number): void;
-  /** Un seul doigt vient de se poser, ou le dernier de se lever. */
-  touch(down: boolean): void;
+  /** Un seul doigt vient de se poser, ou le dernier de se lever. Vrai : ce toucher est pour le zoom, rien dessous ne le reçoit. */
+  touch(down: boolean): boolean;
 }
 
 /** Événement de Safari, hors norme. */
@@ -137,7 +137,10 @@ export function watchPinch(element: HTMLElement, handler: PinchHandler): () => v
     return { far, pinch: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, time } };
   };
   const down = (event: TouchEvent): void => {
-    if (event.touches.length === 1) return handler.touch(true);
+    if (event.touches.length === 1) {
+      if (handler.touch(true) && event.cancelable) event.preventDefault();
+      return;
+    }
     if (event.touches.length !== 2) return;
     if (event.cancelable) event.preventDefault();
     const { pinch, far } = read(event);

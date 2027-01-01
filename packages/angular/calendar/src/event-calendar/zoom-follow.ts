@@ -1,5 +1,8 @@
 // Le zoom qui suit les doigts : position, vitesse, bornes et pose. Fonctions pures, sans Angular ni DOM. Temps en ms, vitesses par seconde.
 
+/** Une image à 60 par seconde : Safari sur iPhone ne dessine pas plus vite pendant un geste. */
+export const FRAME = 1000 / 60;
+
 export const clamp = (value: number, low = 0, high = 1): number => Math.min(high, Math.max(low, value));
 export const mix = (from: number, to: number, part: number): number => from + (to - from) * part;
 /** 0 avant `from`, 1 après `to`, adouci entre les deux. */

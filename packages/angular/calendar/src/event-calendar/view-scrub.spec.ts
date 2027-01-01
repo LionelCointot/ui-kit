@@ -83,6 +83,15 @@ describe('ViewScrub', () => {
     expect(none.calls).toEqual(['open 1']);
   });
 
+  it('détruit pendant un geste : plus d’image demandée, rien n’est rendu', () => {
+    const { scrub, calls } = setup();
+    scrub.grab(0);
+    pull(scrub, 0.06, 5);
+    scrub.destroy();
+    expect(scrub.active).toBe(false);
+    expect(calls).toEqual(['open 1']);
+  });
+
   it('CA-49 au bout de son chemin, il le dit : l’inertie du pavé n’entre pas d’un niveau de plus', () => {
     const { scrub } = setup();
     scrub.grab(0);

@@ -78,10 +78,19 @@ await step('CA-70 suivi', { args: { density: 'dots' } }, async ({ page, send, tw
   await settled(page);
   check((await said()).length === 0, 'CA-72 revenu d\'où il était parti : rien n\'est émis', j(await said()));
   await send('touchStart', two(100));
+  await page.waitForTimeout(80);
+  // La semaine sous les doigts, et la part de sa hauteur qu'ils tiennent.
+  const held = () => page.evaluate((y) => {
+    const tops = [...document.querySelectorAll('lc-calendar-zoom-stage [data-part="numbers"]')].map((e) => [e.querySelector('[data-day]').dataset.day, e.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]);
+    const at = tops.findLastIndex(([, top]) => top <= y);
+    return [tops[at][0], (y - tops[at][1]) / (tops[at + 1][1] - tops[at][1])];
+  }, Y);
+  const first = await held();
   await spread(100, 150);
+  await page.waitForTimeout(80);
+  const last = await held();
+  check(first[0] === last[0] && Math.abs(first[1] - last[1]) < 0.02, 'CA-71 la semaine sous les doigts y reste, au même endroit de sa hauteur', j([first, last]));
   check((await said()).length === 0, 'CA-72 rien n\'est émis tant que les doigts sont posés', j(await said()));
-  const week = await page.evaluate((y) => [...document.querySelectorAll('lc-calendar-zoom-stage [data-part="numbers"] [data-day]')].map((e) => [e.dataset.day, e.getBoundingClientRect().top]).filter(([, t]) => t < y && t > y - 130).map(([d]) => d), Y);
-  check(week.length > 0, 'CA-71 une semaine est sous les doigts', j(week));
   await send('touchEnd');
   await settled(page);
 });
@@ -119,9 +128,25 @@ await step('CA-73 aller et retour', { args: { density: 'dots' } }, async ({ page
   await send('touchEnd');
   await settled(page);
   check((await said()).at(-1) === 'view:month' && (await view(page)) === 'month', 'CA-73 et du jour aux points', j(await said()));
+  const back = await said();
+  check(back.length === 3, 'CA-73 deux gestes, trois changements : date, vue, vue', j(back));
   const chosen = await page.evaluate((day) => { const b = document.querySelector(`lc-calendar-months [data-date="${day}"]`)?.getBoundingClientRect(); return b && b.top > 0 && b.bottom < innerHeight; }, date.slice(5));
   check(chosen, 'CA-71 au retour, le jour quitté est à l\'écran', String(chosen));
   check((await page.evaluate(() => visualViewport.scale)) === 1, 'CA-75 la page ne s\'est jamais agrandie', 'agrandie');
+});
+
+await step('CA-80 ancien zoom', { args: { density: 'dots' } }, async ({ page, send, two, spread }) => {
+  await send('touchStart', two(100));
+  await spread(100, 128);
+  await send('touchEnd');
+  await settled(page);
+  for (const change of [{ view: 'day' }, { date: '2027-06-10' }, { view: 'month' }]) {
+    await page.evaluate((change) => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', change), { storyId: PHONE, updatedArgs: change });
+    await page.waitForTimeout(150);
+    await calm(page, 300);
+  }
+  const seen = await page.evaluate(() => { const b = document.querySelector('lc-calendar-months [data-date="2027-06-10"]')?.getBoundingClientRect(); return Boolean(b && b.top > 0 && b.bottom <= innerHeight); });
+  check(seen, 'CA-80 le mois rouvert plus tard montre le jour choisi, pas l\'endroit du dernier pincement', String(seen));
 });
 
 await step('CA-73 par la semaine', { args: { density: 'titles', zoomViews: ['month', 'week', 'day'] } }, async ({ page, send, two, spread, said }) => {
@@ -143,21 +168,21 @@ await step('CA-74 reprise', { args: { density: 'dots' } }, async ({ page, send, 
   await spread(80, 200);
   await send('touchEnd');
   await page.waitForTimeout(120);
-  const flying = await page.evaluate(() => {
+  await page.evaluate(() => {
     const day = document.querySelector('lc-calendar-zoom-stage [data-part="numbers"]:has([data-day="2026-12-14"])');
-    const at = () => day.getBoundingClientRect().top;
-    window.__qaAt = at;
-    return at();
+    window.__qaAt = () => day.getBoundingClientRect().top;
+    // Lue juste avant que le composant arrête la pose, puis juste après : aucune image entre les deux.
+    window.__qaCaught = new Promise((resolve) => addEventListener('touchstart', () => { const before = window.__qaAt(); setTimeout(() => resolve([before, window.__qaAt()])); }, { capture: true, once: true }));
   });
   await send('touchStart', two(120));
-  const caught = await page.evaluate(() => window.__qaAt());
+  const [flying, caught] = await page.evaluate(() => window.__qaCaught);
   await page.waitForTimeout(200);
   const later = await page.evaluate(() => window.__qaAt());
-  check((await zooming(page)) && Math.abs(caught - flying) < 30 && Math.abs(later - caught) <= 1, 'CA-74 deux doigts posés pendant la pose la reprennent où elle en est', j({ flying, caught, later }));
+  check((await zooming(page)) && Math.abs(caught - flying) <= 2 && Math.abs(later - caught) <= 1, 'CA-74 deux doigts posés pendant la pose la reprennent où elle en est', j({ flying, caught, later }));
   await spread(120, 50);
   await send('touchEnd');
   await settled(page);
-  check((await said()).at(-1) === 'density:dots' || (await said()).length === 0, 'CA-74 le geste inverse ramène aux points', j(await said()));
+  check((await said()).at(-1) === 'density:dots', 'CA-74 le geste inverse ramène aux points', j(await said()));
   await calm(page, 400);
   await send('touchStart', two(80));
   await spread(80, 200);
@@ -169,7 +194,7 @@ await step('CA-74 reprise', { args: { density: 'dots' } }, async ({ page, send, 
   check((await zooming(page)) && Math.abs((await tops(page, ['2026-12-14']))[0] - held) <= 1, 'CA-74 un seul doigt suffit à arrêter la pose', String(held));
   await send('touchEnd');
   await settled(page);
-  check(!(await zooming(page)), 'CA-74 levé, elle reprend et finit', 'encore là');
+  check((await said()).at(-1).startsWith('density:') && !(await zooming(page)), 'CA-74 levé, elle finit où elle allait, sans toucher le jour qui est dessous', j(await said()));
 });
 
 await step('CA-75 bornes', { args: { density: 'dots' } }, async ({ page, send, two, spread, said }) => {

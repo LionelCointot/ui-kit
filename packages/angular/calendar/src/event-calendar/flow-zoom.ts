@@ -1,5 +1,5 @@
 // Le zoom des mois qui se suivent : relie les doigts à l'image (`ZoomPainter`), et le lâcher à la vraie vue. Sans Angular.
-import { Follow, loosen, nearestRest, resist } from './zoom-follow';
+import { FRAME, Follow, loosen, nearestRest, resist } from './zoom-follow';
 import { ZoomPainter } from './zoom-painter';
 import type { LcCalendarZoomStageComponent, ZoomAim } from './zoom-stage.component';
 
@@ -31,8 +31,8 @@ interface Spot {
   readonly time: number;
 }
 
-/** Une image à 60 par seconde : Safari sur iPhone ne dessine pas plus vite pendant un geste. */
-const FRAME = 1000 / 60;
+/** Ce qui reste d'une pose quand l'œil la croit finie. */
+const LAST = 0.02;
 
 export class FlowZoom {
   private start: ZoomStart | null = null;
@@ -52,6 +52,11 @@ export class FlowZoom {
   /** Une image est à l'écran : suivie, ou en train de se poser. */
   get active(): boolean {
     return this.painter !== null;
+  }
+
+  /** Des doigts tiennent l'image : le calendrier n'a encore rien changé. */
+  get following(): boolean {
+    return this.follow !== null;
   }
 
   /** Les doigts se posent. `read` relève la vue affichée ; une pose en cours est reprise où elle en est. */
@@ -126,12 +131,19 @@ export class FlowZoom {
   /** Repos où mène la pose en cours. */
   private goal: number | null = null;
 
-  /** Un doigt seul arrête la pose où elle en est ; levé, elle reprend. */
-  hold(down: boolean): void {
-    const { painter } = this;
-    if (!painter || this.follow) return;
-    if (down) this.q = painter.stop() ?? this.q;
-    else if (!painter.flying) this.settle(nearestRest(painter.rests, this.q, 0), 0);
+  /** Un doigt seul arrête la pose où elle en est ; levé, elle reprend. Vrai s'il l'a arrêtée : le jour qui passe dessous n'est pas touché. */
+  hold(down: boolean): boolean {
+    const { painter, goal } = this;
+    if (!painter || this.follow || goal === null) return false;
+    if (!down) {
+      if (!painter.flying) this.settle(goal, 0);
+      return false;
+    }
+    this.q = painter.stop() ?? this.q;
+    if (Math.abs(this.q - painter.rests[goal]) > LAST) return true;
+    // La toute fin ne se voit plus : le toucher est pour la vraie vue.
+    this.stop();
+    return false;
   }
 
   private settle(rest: number, speed: number): void {

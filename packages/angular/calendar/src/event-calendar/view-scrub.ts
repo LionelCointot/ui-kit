@@ -1,12 +1,11 @@
 // D'une vue à l'autre en suivant le geste : il donne l'instant du trajet (`view-zoom.ts`), le lâcher le termine. Sans Angular.
-import { Follow, clamp, nearestRest } from './zoom-follow';
+import { FRAME, Follow, clamp, nearestRest } from './zoom-follow';
 import type { ViewZoom } from './view-zoom';
 
 /** Chemin du geste (logarithme de l'écart) d'une vue à sa voisine. */
 const LENGTH = 0.9;
 /** En deçà, le geste n'a pas encore dit son sens. */
 const START = 0.02;
-const FRAME = 1000 / 60;
 
 export interface ViewScrubHost {
   /** Rend la vue voisine, plus précise (1) ou plus large (-1), sous l'actuelle ; faux s'il n'y en a pas. */
@@ -80,6 +79,13 @@ export class ViewScrub {
     if (to === 1) return;
     if (!done) return this.settle();
     void done.then(() => this.settle());
+  }
+
+  /** Le calendrier disparaît : plus rien à rendre. */
+  destroy(): void {
+    this.follow = null;
+    this.returning = false;
+    cancelAnimationFrame(this.frame);
   }
 
   /** Un autre geste, ou un changement de vue : ce qui revenait est déjà revenu, ce qui était tenu est abandonné. */

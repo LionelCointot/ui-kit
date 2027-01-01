@@ -278,8 +278,9 @@ export class ZoomPainter {
     const between = (rest: number) => clamp((q - at(rest)) / (at(rest + 1) - at(rest)));
     const [toBars, toTitles] = [between(0), between(1)];
     const dots = 1 - smooth(0.45, 0.75, toBars);
-    const bars = smooth(0.65, 0.95, toBars) * (1 - smooth(0.1, 0.75, toTitles));
-    const titles = smooth(0.1, 0.75, toTitles);
+    // La barre s'efface avant que le mot paraisse : elle couvrirait sa moitié haute.
+    const bars = smooth(0.65, 0.95, toBars) * (1 - smooth(0.08, 0.5, toTitles));
+    const titles = smooth(0.3, 0.8, toTitles);
     const more = smooth(0.6, 0.95, toBars);
     const pitch = mix(this.pitches[0], this.pitches[1], toTitles);
     const cell = size - this.gap;

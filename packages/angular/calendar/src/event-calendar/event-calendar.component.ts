@@ -481,6 +481,8 @@ export class LcEventCalendarComponent<T = unknown> {
       this.dropDoubles();
       this.editing.stop();
       this.zoom?.stop();
+      this.destroyed = true;
+      this.scrub.destroy();
       this.flow.stop();
       clearTimeout(this.preparing);
       clearTimeout(this.silence);
@@ -502,7 +504,7 @@ export class LcEventCalendarComponent<T = unknown> {
         this.zoom?.stop();
         if (before && before.period !== period) this.dropDoubles();
         // Passage à l'étroit ou au large : l'ancienne disposition ne compte plus, même le temps qu'Angular la retire.
-        if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) this.hide(this.viewRoot(before.period));
+        if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) this.hide(this.viewRoot(before.period), before.period);
       });
     });
     let known: { readonly items: readonly CalendarItem<T>[]; readonly period: string; readonly loading: boolean } | undefined;
@@ -537,7 +539,18 @@ export class LcEventCalendarComponent<T = unknown> {
       onCleanup(() => {
         view.removeEventListener('wheel', wheel);
         unwatch();
+        // Coupé pendant un geste : sa fin n'arrivera plus.
+        queueMicrotask(() => this.abandon());
       });
+    });
+
+    // `view`, `date` ou `density` changent pendant que les doigts tiennent l'image : cela vient de l'application, qui a le dernier mot.
+    effect(() => {
+      this.view();
+      this.date();
+      this.density();
+      // Après le rendu en cours : abandonner rend la vue de départ tout de suite.
+      if (untracked(() => this.flow.following || this.scrub.active)) queueMicrotask(() => this.abandon());
     });
 
     // Ce que l'image du prochain zoom montre a changé : elle se prépare de nouveau, au repos.
@@ -767,8 +780,14 @@ export class LcEventCalendarComponent<T = unknown> {
   }
 
   /** L'ancienne vue ne prend plus de place, même le temps qu'Angular la retire : la nouvelle se mesure seule. */
-  private hide(root: HTMLElement | null): void {
-    if (root) (root.closest<HTMLElement>('.lc-event-calendar__periods') ?? root).style.display = 'none';
+  private hide(root: HTMLElement | null, period: string): void {
+    if (root) this.leavingBox(root, period).style.display = 'none';
+  }
+
+  /** Ce qui part avec la vue de `period`. De la semaine au jour, sur un calendrier large, la boîte des périodes reste : seules les heures partent. */
+  private leavingBox(root: HTMLElement, period: string): HTMLElement {
+    const periods = root.closest<HTMLElement>('.lc-event-calendar__periods');
+    return !periods || (period !== 'day:flow' && this.level() !== 'month' && !this.paged()) ? root : periods;
   }
 
   /** Le zoom d'une vue à l'autre (`view-zoom.ts`). Appelé avant le rendu : la vue de `period` est encore à l'écran. */
@@ -777,7 +796,7 @@ export class LcEventCalendarComponent<T = unknown> {
     // Sous l'image d'un zoom qui suit les doigts, ou revenue d'où le geste était parti, la vue change sans mouvement.
     const silent = this.zooming() || this.returning;
     const from = root && !silent && typeof root.animate === 'function' ? readDeparture(root, period) : null;
-    if (silent) this.hide(root);
+    if (silent) this.hide(root, period);
     this.zoom?.stop();
     this.dropDoubles();
     const title = this.titleBox()?.nativeElement;
@@ -802,11 +821,8 @@ export class LcEventCalendarComponent<T = unknown> {
   private setAside({ root, rect }: Departure, period: string): HTMLElement {
     // Elle glissait encore vers sa place : `rect` compte déjà le chemin qui restait.
     this.entering.get(root)?.cancel();
-    const periods = root.closest<HTMLElement>('.lc-event-calendar__periods');
-    // De la semaine au jour, sur un calendrier large, la boîte des périodes reste : seules les heures partent.
-    const inside = periods && period !== 'day:flow' && this.level() !== 'month' && !this.paged();
-    const element = inside ? root : (periods ?? root);
-    const frame = inside ? periods : this.host;
+    const element = this.leavingBox(root, period);
+    const frame = element.parentElement!.closest<HTMLElement>('.lc-event-calendar__periods') ?? this.host;
     const { top, left } = frame.getBoundingClientRect();
     Object.assign(element.style, {
       position: 'absolute', inset: 'auto', contain: 'strict', top: `${rect.top - top - frame.clientTop}px`, left: `${rect.left - left - frame.clientLeft}px`,
@@ -867,6 +883,17 @@ export class LcEventCalendarComponent<T = unknown> {
     const direction = move === 'in' ? 1 : -1;
     if (this.seamless() && !lcPrefersReducedMotion()) this.flow.notch(spot, direction, () => this.zoomStart(spot.x, spot.y));
     else this.step(direction, still ? undefined : this.dayAt(spot.x, spot.y));
+  }
+
+  private destroyed = false;
+
+  /** Le geste en cours s'arrête sans rien changer. */
+  private abandon(): void {
+    if (this.destroyed) return;
+    clearTimeout(this.silence);
+    this.silence = undefined;
+    this.scrub.settle();
+    this.flow.stop();
   }
 
   /** Silence attendu pour finir un geste de molette ou de pavé, qui ne dit pas quand les doigts se lèvent. */
@@ -1001,6 +1028,8 @@ export class LcEventCalendarComponent<T = unknown> {
       const { scene } = this.staged()!;
       const shift = root ? scene.top + this.host.clientTop + this.host.getBoundingClientRect().top - root.getBoundingClientRect().top : 0;
       this.staged.set(null);
+      // La suite des mois a pris sa place : rouverte plus tard, elle ne doit pas y revenir.
+      this.pin.set(null);
       this.prepare();
       if (root && Math.abs(shift) > 1) lcAnimate(root, [{ transform: `translateY(${shift}px)` }, { transform: 'none' }], { duration: 'normal', easing: 'stack' });
     },

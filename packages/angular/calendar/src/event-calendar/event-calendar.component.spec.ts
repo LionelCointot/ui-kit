@@ -289,4 +289,37 @@ describe('LcEventCalendarComponent', () => {
     expect(warn).toHaveBeenCalled();
     vi.useRealTimers();
   });
+
+  it('CA-77 de la semaine au jour et retour dans le même geste : la semaine est là, et rien n’est émis', async () => {
+    const fixture = TestBed.createComponent(LcEventCalendarComponent);
+    for (const [name, value] of Object.entries({ ariaLabel: 'Calendrier', date: '2026-12-16', view: 'week', zoomable: true })) fixture.componentRef.setInput(name, value);
+    const said: string[] = [];
+    fixture.componentInstance.view.subscribe((view) => said.push(view));
+    fixture.componentInstance.date.subscribe((date) => said.push(date));
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const pinch = (deltaY: number) => root.querySelector('.lc-event-calendar__hours')!.dispatchEvent(new WheelEvent('wheel', { deltaY, ctrlKey: true, bubbles: true, cancelable: true }));
+    for (const delta of [-6, -6, -6]) pinch(delta);
+    expect(root.querySelectorAll('.lc-event-calendar__column[data-date]')).toHaveLength(1);
+    for (const delta of [6, 6, 6]) pinch(delta);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await fixture.whenStable();
+    expect(root.querySelectorAll('.lc-event-calendar__column[data-date]')).toHaveLength(7);
+    expect(root.querySelector<HTMLElement>('.lc-event-calendar__periods')!.style.display).toBe('');
+    expect(said).toEqual([]);
+  });
+
+  it('la vue écrite par l’application pendant un geste a le dernier mot', async () => {
+    const fixture = TestBed.createComponent(LcEventCalendarComponent);
+    for (const [name, value] of Object.entries({ ariaLabel: 'Calendrier', date: '2026-12-16', view: 'week', zoomable: true })) fixture.componentRef.setInput(name, value);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    for (let step = 0; step < 6; step++) root.querySelector('.lc-event-calendar__hours')!.dispatchEvent(new WheelEvent('wheel', { deltaY: -6, ctrlKey: true, bubbles: true, cancelable: true }));
+    fixture.componentRef.setInput('view', 'month');
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.view()).toBe('month');
+    expect(root.querySelector('lc-calendar-month')).not.toBeNull();
+  });
 });
