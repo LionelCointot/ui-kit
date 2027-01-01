@@ -7,8 +7,9 @@
   margin-inline: auto;
   /* Cadre flottant (`shell.gap`) : la bande sous l'en-tête compte dans la marge haute, qui reste la même à l'œil. */
   padding: var(--lc-page-padding, max(0px, calc(var(--lc-sys-space-6) - var(--lc-shell-gap-block, 0px))) var(--lc-sys-space-4) var(--lc-sys-space-6));
-  /* La marge du bas ou la zone sûre, la plus grande, jamais les deux. shortcut: `--lc-page-padding` ne doit donner qu'une valeur (`max()` n'en lit qu'une) ; à scinder si un thème en veut plusieurs. */
-  padding-block-end: max(var(--lc-page-padding, var(--lc-sys-space-6)), var(--lc-shell-safe-bottom, var(--lc-sys-safe-bottom, 0px)));
+  /* La marge du bas ou la zone sûre, la plus grande, jamais les deux ; le cadre la donne, zéro hors de lui (feuille et volet la comptent déjà).
+     shortcut: plusieurs valeurs dans `--lc-page-padding` donnent une marge du bas NULLE (`max()` n'en lit qu'une) ; à scinder si un thème en veut plusieurs. */
+  padding-block-end: max(var(--lc-page-padding, var(--lc-sys-space-6)), var(--lc-shell-safe-bottom, 0px));
 }
 
 .lc-page__header {

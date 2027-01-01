@@ -160,7 +160,7 @@ describe('LcDataTableComponent', () => {
     it('le sens est en tête, où la coupure ne l’atteint pas ; `sortLabels` nomme les deux sens d’une colonne', async () => {
       const named = { id: 'date', header: 'Reçue le', sortable: true, value: (row: Row) => row.date, sortLabels: { asc: 'Plus anciennes d’abord', desc: 'Plus récentes d’abord' } };
       await setup({ narrow: true, columns: [named, { id: 'state', header: 'État', sortable: true, value: (row: Row) => row.state }] });
-      expect(labels()).toEqual(['Plus anciennes d’abord', 'Plus récentes d’abord', '↑ État', '↓ État']);
+      expect(labels()).toEqual(['Plus anciennes d’abord', 'Plus récentes d’abord', 'Croissant : État', 'Décroissant : État']);
     });
   });
 

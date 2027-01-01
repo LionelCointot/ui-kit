@@ -146,7 +146,7 @@ describe('contraste', () => {
     assert.equal(Math.round(contrastRatio('#000000', '#ffffff') * 100) / 100, 21);
     for (const base of ['default', 'dark']) {
       const results = checkContrast(resolveTheme(theme({}, { extends: base })));
-      assert.equal(results.length, 32, `${base} : 30 paires historiques + 2 paires highlight`);
+      assert.equal(results.length, 33, `${base} : 30 paires historiques + 2 paires highlight + erreur sur surface enfoncée`);
       for (const [fg, bg] of HIGHLIGHT_PAIRS) {
         const pair = results.find((result) => result.fg === fg && result.bg === bg);
         assert.ok(pair, `${base} : paire ${fg} / ${bg} absente`);

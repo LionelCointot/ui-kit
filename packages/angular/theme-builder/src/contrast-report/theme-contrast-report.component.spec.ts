@@ -11,8 +11,8 @@ describe('LcThemeContrastReportComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  // 30 paires historiques + 2 paires du rôle highlight (CA-K2.1).
-  const PAIR_COUNT = 32;
+  // 30 paires historiques + 2 paires du rôle highlight (CA-K2.1) + erreur sur surface enfoncée.
+  const PAIR_COUNT = 33;
 
   it('liste les paires du thème de base (dont highlight), toutes réussies', async () => {
     const element = await setup();

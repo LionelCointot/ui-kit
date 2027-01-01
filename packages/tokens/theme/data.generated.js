@@ -566,7 +566,7 @@ export const BASE_VALUES = {
     "color.on-warning": "#0b0b0b",
     "color.warning-container": "#fdf0d0",
     "color.on-warning-container": "#5c3c00",
-    "color.error": "#d03b3b",
+    "color.error": "#a82c2c",
     "color.on-error": "#ffffff",
     "color.error-container": "#fbe1e1",
     "color.on-error-container": "#a82c2c",
@@ -979,5 +979,6 @@ export const CONTRAST_PAIRS = [
   ["sys.color.primary","sys.color.surface-raised",3],
   ["sys.color.primary","sys.color.primary-container",3],
   ["sys.color.focus-ring","sys.color.surface-raised",3],
-  ["sys.color.focus-ring","sys.color.primary-container",3]
+  ["sys.color.focus-ring","sys.color.primary-container",3],
+  ["sys.color.error","sys.color.surface-sunken",4.5]
 ];

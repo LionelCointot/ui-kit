@@ -47,6 +47,8 @@ export abstract class LcGeoFieldBase<V, T> implements FormValueControl<V | null>
 
   protected readonly unavailable = computed(() => this.source === null);
   private readonly combobox = viewChild.required(LcComboboxComponent);
+  /** Saisie en cours dans le combobox interne : l'erreur de `lc-form-field` attend. */
+  readonly composing = computed(() => this.combobox().composing());
 
   constructor() {
     if (this.source === null && isDevMode()) {

@@ -49,6 +49,7 @@ export class LcDateTimeInputComponent extends LcDateInputComponent {
     touched: computed(() => this.touched() || this.parseErrors().length > 0),
     // Une saisie incomplète dit ce qui manque : « obligatoire » n'apprendrait rien de plus.
     errors: computed(() => (this.parseErrors().length ? this.parseErrors() : this.errors())),
+    composing: this.composing,
     focus: () => this.focus(),
   };
 

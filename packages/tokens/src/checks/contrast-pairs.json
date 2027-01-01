@@ -160,6 +160,11 @@
       "sys.color.focus-ring",
       "sys.color.primary-container",
       3
+    ],
+    [
+      "sys.color.error",
+      "sys.color.surface-sunken",
+      4.5
     ]
   ]
 }

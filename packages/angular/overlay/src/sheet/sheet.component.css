@@ -27,6 +27,8 @@ html[data-lc-sheet-lock] {
   --lc-surface-background: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-color-background));
   color: var(--lc-sys-color-on-surface);
   font-family: var(--lc-sys-font-family-base);
+  /* La feuille compte déjà la zone sûre : un `lc-page` dedans ne l'ajoute pas, même déclarée dans le contenu du cadre (il hériterait). */
+  --lc-shell-safe-bottom: 0px;
 }
 
 .lc-sheet__dialog:focus {

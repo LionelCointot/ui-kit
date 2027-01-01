@@ -13,7 +13,7 @@ colors:
   warning: "#fab219"
   warning-container: "#fdf0d0"
   on-warning-container: "#5c3c00"
-  error: "#d03b3b"
+  error: "#a82c2c"
   error-container: "#fbe1e1"
   on-error-container: "#a82c2c"
   info: "#256abf"
@@ -151,7 +151,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 - **Graphite** (`--lc-sys-color-secondary` = `#383835` ; rôle `neutral`, `--lc-sys-color-neutral` = `#52514e`) : actions secondaires (contour gris, D736 q7) et plates en `themeColor="neutral"`.
 
 ### Status
-- **Vert posé** (`--lc-sys-color-success` = `#006300`), **ambre** (`--lc-sys-color-warning` = `#fab219` ; texte `--lc-sys-color-on-warning-container` = `#5c3c00` sur `--lc-sys-color-warning-container` = `#fdf0d0`), **rouge** (`--lc-sys-color-error` = `#d03b3b`), **bleu info** (`--lc-sys-color-info` = `#256abf`), **violet** (`--lc-sys-color-highlight` = `#6250d6`, pour l'instable ou la mise en relief) : alertes, pastilles, erreurs de champ. Pas de vert pour un état ni pour une réussite (D581, D736 q12) : la coche `circle-check` est grise ; le violet ne sert pas non plus à un état. Icônes fixes dans `LC_STATUS_ICONS` : `info`, `circle-check`, `triangle-alert`, `circle-x`, `activity`, `minus` (neutre).
+- **Vert posé** (`--lc-sys-color-success` = `#006300`), **ambre** (`--lc-sys-color-warning` = `#fab219` ; texte `--lc-sys-color-on-warning-container` = `#5c3c00` sur `--lc-sys-color-warning-container` = `#fdf0d0`), **rouge** (`--lc-sys-color-error` = `#a82c2c`, 4,5:1 même sur la surface enfoncée), **bleu info** (`--lc-sys-color-info` = `#256abf`), **violet** (`--lc-sys-color-highlight` = `#6250d6`, pour l'instable ou la mise en relief) : alertes, pastilles, erreurs de champ. Pas de vert pour un état ni pour une réussite (D581, D736 q12) : la coche `circle-check` est grise ; le violet ne sert pas non plus à un état. Icônes fixes dans `LC_STATUS_ICONS` : `info`, `circle-check`, `triangle-alert`, `circle-x`, `activity`, `minus` (neutre).
 
 ### Neutral
 - **Papier** (`--lc-sys-color-background` = `#f9f9f7`, fond de page), **surface** (`--lc-sys-color-surface` = `#fcfcfb`), **surface relevée** (`--lc-sys-color-surface-raised` = `#ffffff`, champs ; les cartes prennent la couleur du fond, n° 21), **surface enfoncée** (`--lc-sys-color-surface-sunken` = `#f0efec`, en-têtes de tableau).
@@ -184,7 +184,7 @@ Palette de rôles du ui-kit, à trois couches (`--lc-ref-*` réservées aux thè
 
 **Grille d'espacement** (spec `docs/specs/2026-12-grille-d-espacement.md`, décision de l'utilisateur du 2026-12-09) : une seule échelle, 0, 4, 8, 16, 24, 32, 48, 64 px (`space-0`, `-1`, `-2`, `-4`, `-6`, `-8`, `-12`, `-16`), et rien d'autre : ni 12, ni 20, ni 40, ni une valeur en dur. Trois rôles d'abord : `space-tight` (8) entre éléments d'un même groupe, `space-default` (16) entre groupes et à l'intérieur d'un contrôle (l'intérieur d'une carte prend 24, `space-6` : défaut de `lc-card`, n° 15 et 87 des décisions du 2026-12-20), `space-section` (32) entre sections ; le reste de l'échelle seulement quand aucun rôle ne convient (4 pour un écart minime, 24 pour une grande carte, 48 et 64 pour les marges de page). Une taille (largeur, hauteur, diamètre) n'est pas un écart : elle garde sa valeur et n'emprunte pas un jeton d'espacement. Contrôle : `npx lc-tokens spacing <dossier>` échoue sur tout écart hors échelle et propose le cran (12 → 8 ou 16, 20 → 16 ou 24, 40 → 32 ou 48) ; dans le kit, `tools/qa/espacements.static.test.mjs`. Gouttière 16 px. Cibles ≥ 44 px (`control-height-md` ; `small` 36 px garde une zone cliquable de 44 px par pseudo-élément ; plus de `large`, D736 q7). Grille `lc-grid` (colonnes par point de rupture), `lc-stack` pour les rangées d'actions (`gap` `space-tight`). Coque `lc-app-shell` : navigation 16 rem (4,5 rem repliée) à partir de 1 024 px ; de 768 à 1 023 px, barre d'icônes toujours visible, sans tiroir (n° 63) ; sous 768 px, barre du bas et tiroir (n° 93). Largeur maximale du contenu : 1 280 px pour une page, 40 rem pour un formulaire seul (D736 q3). Une seule hauteur de ligne de tableau, 48 px (D736 q4). Vérifier à 360, 768 et 1 280 px (1 024 px : à confirmer), sans défilement horizontal de page.
 
-**Formulaire.** Entre deux champs, 24 px (`space-6`), partout le même écart, donné par la classe globale `lc-field-stack` (sur le `<form>` ou le groupe de champs) : un écran ne pose pas son propre `gap`.
+**Formulaire.** Entre deux champs, 24 px (`space-6`), partout le même écart, donné par la classe globale `lc-field-stack` (sur le `<form>` ou le groupe de champs) : un écran ne pose pas son propre `gap`. Ne pas la remplacer par `<lc-stack gap="6">` : chaque écran choisirait encore sa valeur.
 
 **Volet de page** (`lcPageAside`, à partir de 1 024 px) : par défaut il prend sa colonne ; avec `mode="overlay"`, il flotte par-dessus la page au bord de fin sans la rétrécir (détail d'un élément choisi dans un calendrier ou une liste), non modal, ombre et fond des couches.
 

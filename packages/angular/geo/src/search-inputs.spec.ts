@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormField, form, required } from '@angular/forms/signals';
+import { LcFormFieldComponent } from '@lionelcointot/ui-angular/forms';
 import { LcAddressInputComponent } from './address-input/address-input.component';
 import { LcCommuneInputComponent } from './commune-input/commune-input.component';
 import { LcGeoDataSource } from './geo-data-source';
@@ -150,5 +152,38 @@ describe('lc-commune-input et lc-address-input', () => {
       expect(fixture.componentInstance.address()).toEqual(AMIENS);
       expect(input('Adresse').value).toBe(AMIENS.label);
     });
+  });
+});
+
+@Component({
+  imports: [FormField, LcFormFieldComponent, LcCommuneInputComponent],
+  template: `<lc-form-field label="Commune"><lc-commune-input [debounceMs]="0" [formField]="model.commune" /></lc-form-field>`,
+})
+class FieldHostComponent {
+  readonly model = form(signal({ commune: null as LcCommune | null }), (path) => required(path.commune, { message: 'Choisissez une commune.' }));
+}
+
+describe('champs géographiques dans lc-form-field', () => {
+  it('pendant la saisie, l’erreur attend la sortie du champ (`composing` du combobox interne)', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: LcGeoDataSource, useValue: new FakeGeoDataSource() }] });
+    const fixture = TestBed.createComponent(FieldHostComponent);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input')!;
+    const error = () => root.querySelector('.lc-form-field__error')?.textContent?.trim() ?? '';
+    input.focus();
+    input.blur();
+    await fixture.whenStable();
+    expect(error()).toBe('Choisissez une commune.');
+    input.focus();
+    input.value = 'Ly';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(error()).toBe('');
+    input.blur();
+    await fixture.whenStable();
+    expect(error()).toBe('Choisissez une commune.');
+    fixture.destroy();
+    document.querySelector('.cdk-overlay-container')?.replaceChildren();
   });
 });

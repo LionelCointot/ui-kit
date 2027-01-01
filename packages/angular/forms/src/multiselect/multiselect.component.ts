@@ -189,7 +189,7 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
   protected readonly panelLabel = computed(() =>
     this.panelLabelledBy() ? null : this.ariaLabel() || this.placeholder() || this.labels.multiselectSearch);
   protected readonly showInvalid = computed(() =>
-    this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()));
+    this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()) && !this.composing());
   protected readonly isRequired = computed(() => this.required() || (this.field?.isRequired() ?? false));
   protected readonly describedBy = computed(() => this.field?.describedBy() ?? joinIds());
   protected readonly frameClasses = computed(() => {
