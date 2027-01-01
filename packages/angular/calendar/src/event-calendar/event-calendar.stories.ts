@@ -127,6 +127,7 @@ export const Narrow: Story = {
 /**
  * `continuous`: on a narrow calendar the months follow each other. Scrolling by hand picks a day of the month being read;
  * the application lists the chosen day. `density`: `dots` (default), `bars` or `titles`.
+ * With `zoomable`, two fingers go from dots to the day and back in one gesture: bind `[(density)]` to follow it. `zoomViews` sets the levels it goes through.
  */
 export const Continuous: Story = {
   argTypes: { density: { control: 'inline-radio', options: ['dots', 'bars', 'titles'] } },

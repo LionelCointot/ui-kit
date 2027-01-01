@@ -4,25 +4,37 @@
 export type WheelMove = 'in' | 'out' | 'before' | 'after';
 
 /** Sans événement depuis ce temps (ms), le geste est fini : l'inertie d'un pavé tactile en envoie sans arrêt. */
-const QUIET = 150;
+export const QUIET = 150;
 /** Deux crans de souris ne se suivent jamais de si près. */
 const NOTCH_GAP = 30;
-/** Chemin d'un doigt sur le pavé avant d'agir ; un pincement envoie des pas bien plus petits. */
+/** Chemin d'un doigt sur le pavé, de côté, avant de changer de période. */
 const FAR = 40;
-const PINCH_FAR = 10;
+/** Chemin (px) qui dit dans quel sens va le geste. */
+const TELLING = 4;
+/** Ce que vaut un pixel de molette, et de pincement du pavé, en logarithme de l'écart des doigts. */
+const PULL = 0.004;
+const PINCH_PULL = 0.011;
+
+/** Un cran (`notch`) ou un geste entier, de côté : un changement. Sinon, un morceau du geste à suivre : `pull`, positif pour entrer. */
+export type WheelRead = { readonly move: WheelMove } | { readonly pull: number };
 
 /**
- * Un cran de souris, un changement ; un geste entier du pavé, inertie comprise, un seul. Ce que fait un geste se décide à son début :
- * sans rien à faire (`can`), il reste au navigateur jusqu'au bout.
+ * Lit la molette et le pavé. Un cran de souris est un changement ; un geste du pavé est suivi, inertie comprise, jusqu'à son silence (`QUIET`).
+ * Ce que fait un geste se décide à son début : sans rien à faire (`can`), il reste au navigateur jusqu'au bout.
  */
 export class WheelGesture {
   private last = -Infinity;
   private pinch = false;
   private x = 0;
   private y = 0;
-  private state: 'page' | 'open' | 'done' = 'page';
+  private state: 'page' | 'open' | 'pulling' | 'done' = 'page';
 
-  read(event: WheelEvent, inside: boolean, can: (move: WheelMove) => boolean): WheelMove | undefined {
+  /** Le reste du geste est retenu sans effet : il est allé au bout. */
+  finish(): void {
+    this.state = 'done';
+  }
+
+  read(event: WheelEvent, inside: boolean, can: (move: WheelMove) => boolean): WheelRead | undefined {
     const gap = event.timeStamp - this.last;
     this.last = event.timeStamp;
     const notch = isNotch(event) && gap > NOTCH_GAP;
@@ -35,16 +47,27 @@ export class WheelGesture {
     const sideways = event.shiftKey && !event.deltaX;
     this.x += sideways ? event.deltaY : event.deltaX;
     this.y += sideways ? 0 : event.deltaY;
-    const move = Math.abs(this.x) > Math.abs(this.y) ? (this.x > 0 ? 'after' : 'before') : this.y < 0 ? 'in' : 'out';
+    const aside = Math.abs(this.x) > Math.abs(this.y);
+    const move = aside ? (this.x > 0 ? 'after' : 'before') : this.y < 0 ? 'in' : 'out';
     // Un pincement ne revient jamais au navigateur, qui agrandirait la page.
     if (fresh && !this.pinch && !can(move)) this.state = 'page';
     if (this.state === 'page') return undefined;
 
     event.preventDefault();
-    const far = Math.max(Math.abs(this.x), Math.abs(this.y)) >= (this.pinch ? PINCH_FAR : FAR);
-    if (!can(move) || !(notch || (far && this.state === 'open'))) return undefined;
+    const pull = -event.deltaY * (this.pinch ? PINCH_PULL : PULL);
+    if (this.state === 'pulling') return { pull };
+    if (notch && can(move)) {
+      this.state = 'done';
+      return { move };
+    }
+    if (this.state === 'done' || !can(move)) return undefined;
+    if (!aside && Math.abs(this.y) >= (this.pinch ? 0 : TELLING)) {
+      this.state = 'pulling';
+      return { pull: -this.y * (this.pinch ? PINCH_PULL : PULL) };
+    }
+    if (!aside || Math.abs(this.x) < FAR) return undefined;
     this.state = 'done';
-    return move;
+    return { move };
   }
 }
 

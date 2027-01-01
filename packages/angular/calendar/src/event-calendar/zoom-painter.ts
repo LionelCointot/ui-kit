@@ -1,5 +1,6 @@
 // Place les calques de `lc-calendar-zoom-stage` pour une position du geste. N'écrit que `transform` et `opacity` : ni mise en page ni repaint.
 import { PROBED } from './months-view.component';
+import { lcAnimateGesture } from '@lionelcointot/ui-angular';
 import type { ZoomStart } from './flow-zoom';
 import { STEPS, clamp, flightPath, mix, smooth } from './zoom-follow';
 import type { LcCalendarZoomStageComponent, StageRow } from './zoom-stage.component';
@@ -10,7 +11,8 @@ const OPENING = 0.9;
 const UNIT = 10;
 /** Part de la rangée des titres que couvre chaque moitié du fond, comme dans la feuille de style. */
 const HALF = 0.65;
-const FAR = 'translateY(-20000px)';
+/** Assez loin (px) pour que le navigateur ne peigne pas ce qui n'est pas à montrer. */
+const FAR = -20_000;
 const exp = Math.exp;
 
 interface Box {
@@ -121,7 +123,7 @@ export class ZoomPainter {
       const away = row.row - this.focus.row;
       if (away >= -reach[0] && away <= reach[1]) return true;
       // Loin de l'écran plutôt que `visibility`, qui ferait recalculer les styles de tout son contenu.
-      element.style.transform = FAR;
+      element.style.transform = `translateY(${FAR}px)`;
       return false;
     });
     this.names = all('[data-name]').map((element) => ({ element, name: Number(element.dataset['name']), first: rows.find((row) => row.name === Number(element.dataset['name']))! }));
@@ -235,7 +237,7 @@ export class ZoomPainter {
   private place(element: HTMLElement | null, x: number, y: number, height: number, opacity: number): void {
     if (!element) return;
     const inside = y < this.height && y + height > 0;
-    if (inside || this.notes || this.priming) this.say(element, this.move(x, clamp(y, -4000, 4000)), inside ? opacity : 0);
+    if (inside || this.notes || this.priming) this.say(element, this.move(x, clamp(y, -height, this.height)), inside ? opacity : 0);
     else this.say(element, null, 0);
   }
 
@@ -288,7 +290,8 @@ export class ZoomPainter {
     const pushed = (row: StageRow) => (!opening ? 0 : row.row < this.focus.row ? opening.up : opening.down);
 
     for (const { row, part, halves, lanes } of this.rows) {
-      const top = this.topOf(row, size, y) + pushed(row);
+      // Hors de l'écran, une rangée attend juste au bord : placée plus loin, elle ne serait peinte qu'en approchant.
+      const top = clamp(this.topOf(row, size, y) + pushed(row), -size - this.gap, this.height + this.gap);
       const seen = a > 0 && row === this.focus ? 0 : quiet;
       const middle = this.snap(top + cell / 2);
       const bottom = this.snap(top + cell);
@@ -348,7 +351,8 @@ export class ZoomPainter {
     }
 
     // Les heures glissent avec le haut et le début de la colonne, et ne dépassent jamais de son cadre.
-    const [l, t, r, b] = [first.x - o.margin, Y - o.cover, last.x + last.w, Y + H];
+    // Une semaine plus large que l'écran défile de côté : la fenêtre s'arrête au bord.
+    const [l, t, r, b] = [Math.max(0, first.x - o.margin), Y - o.cover, Math.min(this.width, last.x + last.w), Y + H];
     say(o.from, this.move(l, t), null);
     say(o.to, this.move(r - this.width - l, b - o.size - t), null);
     say(o.pane, this.move((o.single ? first.x - goal.x : 0) - r + this.width, Y - goal.y - b + o.size), null);
@@ -402,7 +406,7 @@ export class ZoomPainter {
       const fades = first[1] !== null && frames.some(([, opacity]) => opacity !== first[1]);
       if ((!moves && !fades) || !seen) continue;
       const keyframes = frames.map(([transform, opacity], index) => ({ offset: STEPS[index] / total, ...(moves && { transform }), ...(fades && { opacity }) }) as Keyframe);
-      animations.push(element.animate(keyframes, { duration: total * 1000, fill: 'both' }));
+      animations.push(lcAnimateGesture(element, keyframes, total * 1000));
     }
     const flight: NonNullable<typeof this.flight> = { animations, path, y, landed: false };
     this.flight = flight;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lcAnimate, lcAnimateBatch } from './animate';
+import { lcAnimate, lcAnimateBatch, lcAnimateGesture } from './animate';
 
 const KEYFRAMES: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 const OPTIONS = { duration: 'enter', easing: 'entrance', delay: 40 } as const;
@@ -72,5 +72,17 @@ describe('lcAnimate', () => {
       await expect(animation.finished).resolves.toBe(animation);
       expect(() => animation.cancel()).not.toThrow();
     }
+  });
+
+  it('lcAnimateGesture : la durée donnée, sans token ; rien en mouvement réduit', () => {
+    const animate = vi.fn();
+    (Element.prototype as { animate?: unknown }).animate = animate;
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    lcAnimateGesture(document.createElement('div'), KEYFRAMES, 750);
+    expect(animate).toHaveBeenCalledWith(KEYFRAMES, { duration: 750, easing: 'linear', fill: 'both' });
+    animate.mockClear();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(lcAnimateGesture(document.createElement('div'), KEYFRAMES, 750).playState).toBe('finished');
+    expect(animate).not.toHaveBeenCalled();
   });
 });

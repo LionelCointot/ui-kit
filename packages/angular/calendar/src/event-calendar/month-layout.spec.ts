@@ -1,4 +1,4 @@
-import { layoutMonth, monthWeeks, readEvents, monthFlow, monthNumber } from './month-layout';
+import { layoutMonth, monthWeeks, readEvents, monthFlow, monthNumber, rowsBetween } from './month-layout';
 import type { LcCalendarEvent } from './types';
 
 const ev = (id: string, start: string, end?: string): LcCalendarEvent => ({ id, title: id, start, ...(end !== undefined && { end }) });
@@ -71,5 +71,12 @@ describe('monthFlow', () => {
     expect(monthFlow('1000-01-01', 2).map((month) => month.month)).toEqual(['1000-01', '1000-02', '1000-03']);
     expect(monthFlow('9999-12-01', 2).map((month) => month.month)).toEqual(['9999-10', '9999-11', '9999-12']);
     expect(monthNumber('2027-01-01') - monthNumber('2026-12-31')).toBe(1);
+  });
+
+  it('compte les rangées entre deux semaines de la suite, dans les deux sens et d’une année à l’autre', () => {
+    // Décembre 2026 a cinq rangées, janvier 2027 aussi.
+    expect(rowsBetween({ month: '2026-12', week: 2 }, { month: '2026-12', week: 4 })).toBe(2);
+    expect(rowsBetween({ month: '2026-12', week: 2 }, { month: '2027-01', week: 0 })).toBe(3);
+    expect(rowsBetween({ month: '2027-01', week: 0 }, { month: '2026-12', week: 2 })).toBe(-3);
   });
 });

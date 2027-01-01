@@ -57,3 +57,14 @@ export function lcAnimateBatch(source: Element): typeof lcAnimate {
   };
   return (element, keyframes, options) => animate(element, keyframes, options, read);
 }
+
+/**
+ * Une animation née d'un geste : sa durée (ms) et sa courbe viennent de la vitesse des doigts, pas des tokens. Tenue à l'arrivée (`fill: both`) :
+ * l'appelant la retire. En mouvement réduit, rien ne suit les doigts : elle est rendue déjà terminée.
+ *
+ * @internal Réservé aux points d'entrée du kit.
+ */
+export function lcAnimateGesture(element: Element, keyframes: Keyframe[], duration: number): Animation {
+  if (typeof element.animate !== 'function' || lcPrefersReducedMotion()) return finishedAnimation();
+  return element.animate(keyframes, { duration, easing: 'linear', fill: 'both' });
+}

@@ -52,6 +52,7 @@ export const suites = [
   browser('popover', qa('popover-browser.mjs'), [...KIT, 'tools/qa/popover-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('image-viewer', qa('image-viewer-browser.mjs'), [...KIT, 'tools/qa/image-viewer-browser.mjs', 'packages/tokens/test-fixtures/**'], { chromiumSeul: true }), // balayage par CDP
   browser('event-calendar', qa('event-calendar-browser.mjs'), [...KIT, 'tools/qa/event-calendar-browser.mjs', 'packages/tokens/test-fixtures/**']),
+  browser('event-calendar-zoom', qa('event-calendar-zoom-browser.mjs'), [...KIT, 'tools/qa/event-calendar-zoom-browser.mjs'], { chromiumSeul: true }), // doigts et trace par CDP
   browser('long-press', qa('long-press-browser.mjs'), [...KIT, 'tools/qa/long-press-browser.mjs', 'packages/tokens/test-fixtures/**'], { chromiumSeul: true }), // toucher par CDP
   browser('relief-fields', qa('relief-fields-browser.mjs'), [...KIT, 'tools/qa/relief-fields-browser.mjs', 'packages/tokens/test-fixtures/**']),
   browser('relief-badges', qa('relief-badges-browser.mjs'), [...KIT, 'tools/qa/relief-badges-browser.mjs', 'packages/tokens/test-fixtures/**']),
