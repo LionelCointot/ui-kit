@@ -1,6 +1,6 @@
 # Spec : le zoom de l'agenda suit les doigts (`lc-event-calendar`)
 
-- **Statut** : Cadrage. Prototype à essayer ; aucun code du composant avant l'accord de l'utilisateur.
+- **Statut** : Réalisation du composant (2027-01-01), sur consigne de la conversation principale : l'utilisateur juge le prototype suffisant, sa remarque sur la fluidité valait « lors de l'implémentation en vrai ». Les choix marqués [proposé] restent à confirmer par lui, sur son iPhone.
 - **Date** : 2027-01-01
 - **Spec d'origine** : `2026-12-calendrier-d-evenements.md` (§5.7, le zoom). **Prototype** : `docs/mouvement-2026-12-31/prototype-pincement.html`
 
@@ -51,18 +51,39 @@
 - Les ombres en relief des cellules seront peintes dans la séparation ; elles ne coûtent alors rien pendant le geste.
 - La semaine visée a ses propres calques, qui doivent rester identiques à l'affichage au repos.
 
-## 2. Ce qui reste à choisir
-Le choix 1 se fait sur le prototype. Les recommandations 2 et 3 n'y sont pas montrées.
-1. **Au-delà des titres, la semaine ou le jour ?** Les deux sont dans le prototype, un bouton passe de l'une à l'autre.
-   - **A. La semaine, puis le jour** : deux étapes, comme dans l'attendu de la conversation principale (l'utilisateur, lui, n'a parlé ni de semaine ni de jour). À 390 px, sept colonnes de 49 px coupent presque tous les titres.
-   - **B. Le jour tout de suite** : la semaine monte en tête et le jour se déplie, comme sur la vidéo quand on touche un jour, et comme le prévoyait la spec d'origine au téléphone (points, barres, titres, jour).
-   - *Recommandation* : B au téléphone, A sur ordinateur, où la semaine se lit.
-2. **La molette, à la semaine et au jour** : dans le prototype elle zoome toujours. *Recommandation* : garder la règle actuelle du composant (elle fait d'abord défiler les heures et ne change de vue qu'au bout de la grille ; le pincement du pavé zoome partout).
-3. **Sur ordinateur, le mois** ne se suit pas en continu aujourd'hui. *Recommandation* : la hauteur des semaines du mois affiché grandit de la même façon, sans passer aux mois qui se suivent.
-4. **« Ou du scroll »** : compris comme la molette et le pavé, qui zooment eux aussi en suivant le mouvement. *À confirmer* : l'utilisateur pouvait parler de l'élan du défilement.
+## 2. Choix pris pour le composant
+1. **[proposé] Au-delà des titres, sur un calendrier étroit : le jour tout de suite (B)** ; sur un large : la semaine, puis le jour (A). Un seul réglage pour changer : l'entrée `zoomViews`, les niveaux que le geste traverse. Absente, elle vaut `views`, sans la semaine quand les mois se suivent.
+2. **La molette seule zoome, sans touche** : demande expresse de l'utilisateur sur la maquette (spec d'origine, §0). La proposition de la conversation principale (Ctrl ou Cmd seulement) ne la remplace pas. Inchangé : ce qui peut défiler sous le pointeur défile d'abord ; Ctrl + molette et pincement du pavé zooment partout.
+3. **Un niveau par geste sur un calendrier large, et au doigt hors des mois qui se suivent** (règle de la spec d'origine, §5.3 : « un niveau par geste, inertie comprise ») : le geste est suivi entre deux vues, puis se pose. Quand les mois se suivent, un seul geste parcourt tout, des points au jour.
+4. **Un cran de souris** avance d'un niveau (mois qui se suivent : d'une densité), adouci ; le suivant repart de là où l'image en est.
+5. **« Ou du scroll »** : compris comme la molette et le pavé. *À confirmer.*
 
-## 3. Critères envisagés (à écrire après le choix)
-L'état suit le geste à chaque déplacement ; il ne bouge plus quand les doigts s'arrêtent ; il refait le même chemin à l'envers ; il se pose sur un repos ; un nouveau geste le prend en route sans saut ; les bornes résistent ; un cran de molette vaut un repos ; en mouvement réduit, aucun état intermédiaire ; la page ne s'agrandit jamais ; clavier et boutons inchangés. Pas de mesure au pixel.
+## 2 bis. Conception
+**Contrat public** : `density` devient un `model` (prévu par la spec d'origine, §5.6) ; `zoomViews?: readonly LcCalendarView[]`. Rien d'autre. `date`, `density` et `view` changent au lâcher, jamais pendant le geste.
+
+**Hauteurs des rangées, mois qui se suivent** : points, barres et titres doivent aller du plus bas au plus haut, sinon écarter les doigts resserrerait les semaines. En points, six rangées se partagent la hauteur ; sur un grand téléphone elles dépassent les 76 px des barres. Barres : au moins 1,3 fois les points ; titres : au moins 1,7 fois. Les jetons `--lc-event-calendar-months-row-*`, s'ils sont donnés, l'emportent.
+
+**Deux moteurs, une même règle** (`transform` et `opacity` seulement, sur des calques déjà peints) :
+- `zoom-stage` (mois qui se suivent) : une image du calendrier posée par-dessus les vues, faite des mêmes gabarits et des mêmes styles qu'elles. Sa structure est préparée au repos, sans être peinte ; peinte quand le second doigt se pose ; retirée une fois la vraie vue en place dessous. Une semaine : deux moitiés du fond, sous des fenêtres qui se déplacent (coins et reliefs jamais étirés), les numéros, et une couche par rangée de points, barres et titres. Le jour visé : la vraie vue jour, découverte par une fenêtre qui part de la case.
+- `view-zoom` (d'une vue à l'autre ailleurs) : le trajet existant, joué à la main. La vue suivante est rendue sous l'actuelle au début du geste ; les doigts donnent l'instant du trajet, le lâcher le termine.
+- **Commun** (`zoom-follow`) : position, vitesse, image d'anticipation, bornes qui résistent, repos visé au lâcher, ressort sans rebond. Fonctions pures.
+
+**Mouvement réduit** : d'un repos à l'autre pendant le geste, sous le fondu de 200 ms. **Clavier et boutons** : inchangés.
+**Compteur d'images** : dans une story de mesure seulement (`QA/Calendar zoom`), jamais dans le produit.
+
+## 3. Critères
+- [ ] CA-70 (N, toucher émulé) : mois qui se suivent, `zoomable` : pendant un pincement, la hauteur des semaines suit l'écart à chaque déplacement, et ne bouge plus quand les doigts s'arrêtent.
+- [ ] CA-71 (N) : le même écart rend la même image, à l'aller comme au retour ; la semaine sous les doigts y reste.
+- [ ] CA-72 (N) : au lâcher, la vue se pose sur un repos ; `density`, `view` et `date` n'ont changé qu'à cet instant, une fois ; la semaine visée est au même endroit avant et après la pose, à 1 px près.
+- [ ] CA-73 (N) : un seul geste va des points au jour visé, et du jour aux points ; `zoomViews` avec la semaine y fait passer par elle.
+- [ ] CA-74 (N) : deux doigts posés pendant la pose reprennent l'image où elle en est, sans saut.
+- [ ] CA-75 (N) : aux deux bouts, le geste résiste puis revient ; la page ne s'agrandit jamais.
+- [ ] CA-76 (N) : pendant un pincement, aucune mise en page et aucun repaint (trace), des points au jour, processeur ralenti six fois.
+- [ ] CA-77 (N) : calendrier large : la molette continue et le pincement du pavé suivent le mouvement entre deux vues ; revenir en arrière dans le même geste revient à la vue de départ sans rien émettre.
+- [ ] CA-78 (N) : mouvement réduit : aucun état intermédiaire, au plus un fondu de 200 ms.
+- [ ] CA-79 : hauteurs des rangées : points < barres < titres, quelle que soit la hauteur du calendrier.
+- [ ] CA-80 (N) : après un geste, rien de l'image ne reste ; le focus, le défilement et le toucher d'un jour marchent comme avant.
+- CA-49 à CA-54 restent vrais, sauf CA-52 : le seuil de 1,25 est remplacé par le repos le plus proche, vitesse comprise.
 
 ## 4. Vérifié sur le prototype
 Sous Chromium, doigts simulés, à 390 px : chacun des critères ci-dessus, dans les deux variantes. Trace de performance d'un pincement de 90 déplacements, processeur ralenti six fois, pendant qu'une autre suite de tests tournait sur la machine :
