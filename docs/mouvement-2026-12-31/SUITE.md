@@ -3,12 +3,31 @@
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
 ## Mouvement des pages (2027-01-01, en cours)
-Branche `fix/mouvement-des-pages`. Règles et critères : `docs/specs/2027-01-mouvement-des-pages.md`. Elle reprend et remplace le sens des pages et la cascade de `claude/mouvement`.
+**mouvement des pages, première partie prête : 3b66415** (`3b664155a9491abb6339b1cf94d61119f4a9e107`). Contrôles sur ce commit : 4 060 essais unitaires, statiques et outils verts ; suite navigateur des pages verte, hors la place retrouvée au retour, pas encore codée. Code et images relus par deux agents neufs, constats corrigés ; le second regard sur les images corrigées est le mien seul.
+Branche `fix/mouvement-des-pages`. Règles et critères : `docs/specs/2027-01-mouvement-des-pages.md`. Elle contient `claude/mouvement` et remplace son code du sens des pages et de la cascade (même contrat, sauf `side`, qui s'appelle `section`).
+
+| Audit | Ce qui change à l'écran |
+|---|---|
+| 1, 14 | Un lien avance, Retour recule vers la page vraiment quittée, le menu et la barre changent de rubrique |
+| 2, 3, 13, 17 | La page qui part est une photo pleine et figée : champs, listes choisies, dessins, défilements et hauteur gardés |
+| 6 | La carte grandit avec le contenu de la page dedans, et redevient sa carte au retour. Pas encore quand la liste est relue : elle glisse (10, suite) |
+| 19 | Changer de rubrique est immédiat [proposé] |
+| 20, 24 | Un double toucher n'ouvre qu'une page ; un retour déjà animé par Safari ne rejoue pas (à essayer sur un iPhone) |
+| Cascade | À chaque arrivée vers l'avant, 250 ms après le départ de la page ; tout de suite au changement de rubrique ; rien au retour. Dans une page née d'une carte, le contenu est là et monte de 8 px, l'un après l'autre [proposé] |
+
+Retour en plein mouvement : les deux pages repartent de ce qui est affiché. Sauf pour une carte : son voyage se termine d'abord.
 
 **À changer dans Syndeo au portage** (complété à chaque étape) :
-- Retirer `pageEntry="once"` de `<lc-app-shell>` ; l'option disparaît.
-- `LcPageNav.direction` : `same` n'existe plus, `section` est le changement de rubrique.
-- Un bouton de retour dessiné par l'application appelle `LcPageNav.back()` ou se place dans `[lcPageBack]` : un simple lien avance.
+- Retirer `pageEntry="once"` de `<lc-app-shell>` ; l'option disparaît, et la clé `lc-page-entered` de `browser-storage.ts` avec elle.
+- `LcPageNav.direction` : `same` (ou `side`) s'appelle `section`. L'application ne le lit pas aujourd'hui.
+- Un bouton de retour dessiné par l'application appelle `LcPageNav.back()` ou se place dans `[lcPageBack]` : un simple lien avance. `app-page-back` convient tel quel. Pour montrer ou cacher sa flèche : `LcPageNav.canReturn()`.
+- `coque.css`, `main[style*='--lc-sys-color-background'] .page-action` (bouton caché pendant la transition) : à retirer, le kit prend le bouton fixé dans la page. Ce sélecteur ne trouve d'ailleurs plus rien.
+- `SettingsReturn` (`settings.routes.ts`) : la flèche mène maintenant d'elle-même à la page d'avant ; à simplifier.
+- Jetons retirés : `page.enter-*` et `page.exit-*`. Jeton ajouté : `page.cascade-delay`.
+
+**La barre du bas vue en haut de l'écran** (capture à 170 ms, page défilée) : pas retrouvée. À vitesse réelle, sur le banc du kit, page défilée de 700 px, ligne touchée : 332 images examinées, captures et flux du navigateur mêlés, barre en bas et contenu présent sur toutes ; pareil sur l'ancien code. Chromium seulement, pas Syndeo : si elle revient, garder la vidéo de l'écran.
+
+**Pas encore fait** : retrouver sa place dans une liste au retour (7, 8, 10), barre et en-tête qui bougent avec la page (9, 11), 4, 5, 12, 15, 16, 18, 21. **Non vérifié** : Safari, vrai iPhone, Syndeo. La suite complète du dépôt se lance une fois, à la fin.
 
 ## Zoom qui suit les doigts (2027-01-01)
 **prototype prêt : e486cf4b398608bce51bc47b26761c9299f41ef3** : `prototype-pincement.html`, sur `claude/mouvement` (la seule branche où cette session peut pousser ; pas de `feat/agenda-pincement`). Le composant n'est pas touché : rien ne se code avant l'accord de l'utilisateur.
@@ -39,7 +58,7 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 - Dans un tiroir, un dialogue ou une feuille, c'est pareil : marquer la carte, et fermer la surface au clic ou par le garde de route (`dismissAll()`). La page sort de derrière le tiroir pendant qu'il s'en va. Au retour, la carte n'est plus là : transition habituelle.
 - Une route avec `data: { lcPageTransition: false }` ne joue rien.
 
-**Entrée de page** : à chaque arrivée par défaut, jamais au retour (2027-01-01, demande de l'utilisateur). Retirer `pageEntry="once"` de `<lc-app-shell>`. Le routeur doit remettre le défilement : `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
+**Entrée de page** : à chaque arrivée par défaut, jamais au retour (2027-01-01, demande de l'utilisateur). Voir « Mouvement des pages ».
 
 **Agenda, déplacer** : dans `(eventMove)`, changer `events` tout de suite, puis appeler le serveur ; s'il refuse, remettre l'ancienne valeur : la visite revient en glissant. Changer `events` seulement à la réponse la ferait revenir, puis repartir.
 
