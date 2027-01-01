@@ -103,8 +103,16 @@ describe('lc-message-thread', () => {
   });
 
   it('séparateur de jour', () => {
-    const { qa } = render([msg('1')]);
-    expect(qa('.lc-message-thread__day').map((e) => e.textContent?.trim())).toEqual(['18 nov.']);
+    const day = () => render([msg('1')]).qa('.lc-message-thread__day').map((e) => e.textContent?.trim());
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 31, 12));
+      expect(day()).toEqual(['18 nov.']);
+      vi.setSystemTime(new Date(2027, 0, 1, 12));
+      expect(day(), 'une autre année s\'écrit').toEqual(['18 nov. 2026']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('CA-T2 : avatar une fois par groupe des autres, jamais pour moi ni système, masquable', () => {

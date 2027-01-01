@@ -72,19 +72,29 @@ export const TitreDuMoisSurUneLigne: Story = {
   },
 };
 
-/** Défaut B, préférence 1 (390 x 800 : ni 300 px au-dessus ni 460 en dessous ne suffisent, 784 oui) : le panneau tient dans la fenêtre : il s'affiche entier (poussé, quitte à recouvrir le champ), sans défilement. */
+/**
+ * Défaut B, préférence 1 : la fenêtre est à peine plus haute que le panneau, qui ne tient ni au-dessus (300 px) ni en dessous du champ : il s'affiche entier (poussé, quitte à recouvrir le champ),
+ * sans défilement. Sa hauteur est lue d'abord : elle dépend du mois en cours, car les dates des raccourcis passent parfois sur deux lignes.
+ */
 export const PanneauPousseSiIlTient: Story = {
   play: async ({ canvasElement }) => {
-    await page.viewport(390, 800);
+    const resize = async (height: number) => {
+      await page.viewport(390, height);
+      await waitFor(() => expect(window.innerHeight).toBe(height));
+    };
     try {
-      await waitFor(() => expect(window.innerHeight).toBe(800));
+      await resize(1600);
+      const height = Math.ceil((await open(canvasElement)).getBoundingClientRect().height) + 24;
+      await real.keyboard('{Escape}');
+      await waitFor(() => expect(panel()).toBeNull());
+      await resize(height);
       const d = await open(canvasElement);
       const box = d.getBoundingClientRect();
       const body = layout(d);
       const field = canvasElement.querySelector('lc-date-range-input')!.getBoundingClientRect();
-      expect(box.height, 'ne tient ni au-dessus ni en dessous').toBeGreaterThan(Math.max(field.top, 800 - field.bottom));
+      expect(box.height, 'ne tient ni au-dessus ni en dessous').toBeGreaterThan(Math.max(field.top, height - field.bottom));
       expect(box.top).toBeGreaterThanOrEqual(0);
-      expect(box.bottom).toBeLessThanOrEqual(800);
+      expect(box.bottom).toBeLessThanOrEqual(height);
       expect(body.scrollHeight, 'aucun défilement').toBeLessThanOrEqual(body.clientHeight);
       const title = d.querySelector('button.lc-calendar__title')!.getBoundingClientRect();
       expect(title.top).toBeGreaterThanOrEqual(box.top);

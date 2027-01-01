@@ -274,6 +274,8 @@ async function skeletonHeights(browser, base) {
     for (const id of stories) {
       const context = await browser.newContext({ viewport: { width, height: 800 } });
       const page = await context.newPage();
+      // Midi : les messages d'il y a 20 à 30 minutes sont du même jour. Juste après minuit, un séparateur « Hier » s'ajoutait à la hauteur.
+      await page.clock.setFixedTime(new Date('2026-12-31T12:00:00'));
       await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
       // `#error-message` est dans le HTML d'iframe.html avant tout rendu : l'attendre ne prouvait rien. On attend les deux composants, ou l'écran d'erreur de Storybook.
       await page.waitForFunction(() => document.body.classList.contains('sb-show-errordisplay') || ['loading', 'three'].every((state) => document.querySelector(`[data-qa-state="${state}"]`)?.firstElementChild), null, { timeout: 30000 }).catch(() => {});
