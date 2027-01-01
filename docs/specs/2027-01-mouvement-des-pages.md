@@ -37,7 +37,7 @@ Un seul module, `page-photo.ts`, fait la copie ; il sert à l'aller, au retour, 
 CA-7 : au retour, la copie est opaque et passe devant le voile. CA-8 : une page à hauteur fixe donnée par son parent garde sa hauteur et son défilement intérieur dans la copie. CA-9 : liste choisie, champ rempli, case cochée gardés. CA-10 : aucune animation CSS ne tourne dans une copie. CA-11 : un bouton `fixed` de la page garde sa place à l'écran au départ de la copie.
 
 ## 3. La carte devient sa page, et la page sa carte (constats 4, 7)
-- Aller : la vraie page est réduite à la largeur de la carte (échelle uniforme, `transform`), coupée à sa hauteur (`clip-path`), et grandit jusqu'à sa place. Elle est visible dès le départ : son seul fondu, court (`fast`), part à 0 par-dessus la carte encore là. L'ancienne page reste dessous. Plus d'aplat.
+- Aller : la vraie page est réduite à la largeur de la carte (échelle uniforme), coupée à sa hauteur, et grandit jusqu'à sa place. Sans `clip-path` animé, qui repeint à chaque image : une fenêtre (`overflow: clip`, coins de la carte) bouge et la page bouge en sens inverse dedans, deux `transform` seulement. À l'aller la fenêtre est `<main>` lui-même, et la photo de l'ancienne page se pose à côté de lui, dessous ; au retour, c'est le cadre de la photo. Elle est visible dès le départ : son seul fondu, court (`fast`), part à 0 par-dessus la carte encore là. L'ancienne page reste dessous. Plus d'aplat.
 - Retour : la photo de la page fait le chemin inverse jusqu'à sa carte et s'y efface à la fin.
 - Le nom rejoint le titre comme avant.
 - Carte absente ou hors de l'écran : retour habituel.
@@ -102,3 +102,7 @@ Puis, mot pour mot : « En fait, je le voyais plutôt comme des boutons, donc co
 - Des touches liées, dans le relief du thème : la ligne s'enfonce dès le toucher, reste enfoncée au choix, et l'ancienne remonte du même mouvement court ; glisser hors de la ligne annule. Aucun fond qui se déplace. Le contenu de droite change par un fondu court.
 - À écrire dans `DESIGN.md` : une navigation entre rubriques glisse, un choix dans une liste de réglages s'enfonce.
 - D'abord un essai à toucher, un seul fichier sans rien charger, `docs/mouvement-2026-12-31/prototype-touches.html`, aux couleurs et ombres du thème de Syndeo, clair et sombre : A, lignes groupées dans la même carte ; B, chaque ligne est une touche à part. Jugé par un `ui-ux-designer` neuf, annoncé dans `SUITE.md` ; l'utilisateur choisit, puis on code.
+
+## 12. Fluidité
+Règle du 2027-01-01, après un essai sur un vrai iPhone (« effet laggy » quand un mouvement recalcule la page) : pendant un mouvement, seulement `transform` et `opacity` (et `translate`, `scale`, `rotate`) sur des calques déjà peints ; aucune mise en page ni peinture par image ; aucune ombre ni flou animés, un calque déjà peint s'estompe à la place. Le geste au doigt applique le dernier point reçu dans la même image. Ce qui coûte au départ (photo, premier rendu, mesures) se fait avant le départ ou après la pose.
+CA-25 : trace du navigateur, à l'aller, au retour, à la carte et au geste : entre la première et la dernière image du mouvement, aucune mise en page due au kit, et aucune peinture de page par image. Trace avant et après dans `docs/mouvement-2026-12-31/mesures/`. Règle écrite dans `DESIGN.md`.
