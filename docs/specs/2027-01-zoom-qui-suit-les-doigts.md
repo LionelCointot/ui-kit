@@ -72,18 +72,27 @@
 **Compteur d'images** : dans une story de mesure seulement (`QA/Calendar zoom`), jamais dans le produit.
 
 ## 3. Critères
-- [ ] CA-70 (N, toucher émulé) : mois qui se suivent, `zoomable` : pendant un pincement, la hauteur des semaines suit l'écart à chaque déplacement, et ne bouge plus quand les doigts s'arrêtent.
-- [ ] CA-71 (N) : le même écart rend la même image, à l'aller comme au retour ; la semaine sous les doigts y reste.
-- [ ] CA-72 (N) : au lâcher, la vue se pose sur un repos ; `density`, `view` et `date` n'ont changé qu'à cet instant, une fois ; la semaine visée est au même endroit avant et après la pose, à 1 px près.
-- [ ] CA-73 (N) : un seul geste va des points au jour visé, et du jour aux points ; `zoomViews` avec la semaine y fait passer par elle.
-- [ ] CA-74 (N) : deux doigts posés pendant la pose reprennent l'image où elle en est, sans saut.
-- [ ] CA-75 (N) : aux deux bouts, le geste résiste puis revient ; la page ne s'agrandit jamais.
-- [ ] CA-76 (N) : pendant un pincement, aucune mise en page et aucun repaint (trace), des points au jour, processeur ralenti six fois.
-- [ ] CA-77 (N) : calendrier large : la molette continue et le pincement du pavé suivent le mouvement entre deux vues ; revenir en arrière dans le même geste revient à la vue de départ sans rien émettre.
-- [ ] CA-78 (N) : mouvement réduit : aucun état intermédiaire, au plus un fondu de 200 ms.
-- [ ] CA-79 : hauteurs des rangées : points < barres < titres, quelle que soit la hauteur du calendrier.
-- [ ] CA-80 (N) : après un geste, rien de l'image ne reste ; le focus, le défilement et le toucher d'un jour marchent comme avant.
+- [x] CA-70 (N, toucher émulé) : mois qui se suivent, `zoomable` : pendant un pincement, la hauteur des semaines suit l'écart à chaque déplacement, et ne bouge plus quand les doigts s'arrêtent.
+- [x] CA-71 (N) : le même écart rend la même image, à l'aller comme au retour ; la semaine sous les doigts y reste.
+- [x] CA-72 (N) : au lâcher, la vue se pose sur un repos ; `density`, `view` et `date` n'ont changé qu'à cet instant, une fois ; la semaine visée est au même endroit avant et après la pose, à 1 px près.
+- [x] CA-73 (N) : un seul geste va des points au jour visé, et du jour aux points ; `zoomViews` avec la semaine y fait passer par elle.
+- [x] CA-74 (N) : deux doigts posés pendant la pose reprennent l'image où elle en est, sans saut.
+- [x] CA-75 (N) : aux deux bouts, le geste résiste puis revient ; la page ne s'agrandit jamais.
+- [x] CA-76 (N) : pendant un pincement, aucune mise en page et aucun repaint (trace), des points au jour, processeur ralenti six fois.
+- [x] CA-77 (N) : calendrier large : la molette continue et le pincement du pavé suivent le mouvement entre deux vues ; revenir en arrière dans le même geste revient à la vue de départ sans rien émettre.
+- [x] CA-78 (N) : mouvement réduit : aucun état intermédiaire, au plus un fondu de 200 ms.
+- [x] CA-79 : hauteurs des rangées : points < barres < titres, quelle que soit la hauteur du calendrier.
+- [x] CA-80 (N) : après un geste, rien de l'image ne reste ; le focus, le défilement et le toucher d'un jour marchent comme avant.
 - CA-49 à CA-54 restent vrais, sauf CA-52 : le seuil de 1,25 est remplacé par le repos le plus proche, vitesse comprise.
+
+## 3 bis. Écarts et limites du composant (2027-01-01)
+- **Vérifié** sous Chromium seul : suites `event-calendar-zoom` et `event-calendar`, trace comprise. **Non vérifié** : Safari, vrai iPhone, droite à gauche à l'écran, rotation pendant le geste, lecteur d'écran.
+- **Premier contact** : 10 à 24 ms (poste de test). Au toucher, l'image du prochain pincement se prépare 250 ms après le dernier changement, mise en page mais pas peinte (`content-visibility`) ; sans ce mot du navigateur, elle se bâtit au contact (55 à 85 ms).
+- **Mémoire d'affichage** : environ 125 Mo de calques à 3x, pendant le geste seulement.
+- **Densité « barres »** : aucune barre ne se dessinait et « + n » sortait de la case ; corrigé, la rangée passe de 4,75 à 5,25 rem au moins.
+- **Un cran de souris entre deux vues** joue le trajet d'avant ; un second cran avant la fin le termine d'un coup.
+- **Par la semaine au téléphone** (`zoomViews` avec la semaine) : les noms des jours de la grille n'apparaissent qu'à la pose, et la vue glisse un peu, son en-tête ayant deux lignes.
+- **Calendrier large** : la vue voisine se prépare au premier mouvement (une image longue), et le trajet n'a pas de trace de performance comme celui du téléphone.
 
 ## 4. Vérifié sur le prototype
 Sous Chromium, doigts simulés, à 390 px : chacun des critères ci-dessus, dans les deux variantes. Trace de performance d'un pincement de 90 déplacements, processeur ralenti six fois, pendant qu'une autre suite de tests tournait sur la machine :
@@ -102,3 +111,4 @@ Sous Chromium, doigts simulés, à 390 px : chacun des critères ci-dessus, dans
 ## 5. Relectures
 - 2027-01-01, `cadreur` (agent neuf) : ÉCARTS, 11 constats, tous repris : corrigés dans le prototype (arrêt à un seul doigt, réglage du téléphone signalé, semaines voisines en fondu, toucher annulé, changement de variante) ou précisés ici.
 - 2027-01-01, second prototype : pas de relecture par un agent ; comparé à l'ancienne façon image par image par son auteur (titres rayés par les barres, encoches entre colonnes : corrigés).
+- 2027-01-01, composant, `code-reviewer` (agent neuf) : CHANGEMENTS REQUIS, 2 bloquants et 4 fragilités, tous corrigés avec leur essai pour les bloquants ; les essais jugés trop faibles sont renforcés, l'un d'eux a trouvé un défaut de plus. `FlowZoom` n'a pas d'essai unitaire, la suite navigateur le couvre. Les corrections n'ont pas été relues à leur tour ; pas de relecture d'écran par `ui-ux-designer` (quota).
