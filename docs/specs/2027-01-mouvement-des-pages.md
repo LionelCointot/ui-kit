@@ -21,6 +21,8 @@ Plus aucun calcul sur le niveau ou l'ordre des adresses pour le sens (`compare`,
 
 - L'historique du kit porte une clé par entrée. Précédent et Suivant se reconnaissent à l'identifiant que le routeur range dans `history.state` (`navigationId`), sinon au chemin. Entrée inconnue (rechargement) : `back`, et l'entrée est ajoutée devant la pile.
 - `back()` revient à la page vraiment quittée : la dernière entrée d'un autre chemin (un filtre écrit dans `?query` n'est pas une page), par `Location.historyGo`. Sans page d'avant (lien direct, rechargement) : la page parente, sinon la rubrique, en remplaçant l'entrée ; toujours `back`. `backTarget` et le libellé du bouton disent la même chose.
+- La flèche (et la bande du geste) se montre sur une sous-page, et sur une page de premier niveau ouverte par un lien du contenu s'il y a une page d'avant ; pas sur une rubrique ouverte par le menu, ni à l'arrivée (`LcPageNav.canReturn`, repris de `claude/mouvement`). Une entrée remplacée garde ce qui l'avait ouverte.
+- Comptent comme changement de rubrique : menu, sous-menu ouvert hors du menu (`.lc-nav-sub-item`), barre du bas, `role="tablist"` (flèches du clavier comprises), en-tête du cadre.
 - Un lien de `[lcPageBack]` dont l'adresse est celle de la page d'avant revient dans l'historique au lieu d'empiler.
 
 CA-1 : d'une fiche (niveau 2) vers une liste (niveau 1) par un lien du contenu, `forward`, à 390 et 1280 px. CA-2 : Précédent, `back()`, glissement et `[lcPageBack]` donnent `back`. CA-3 : barre, menu et logo donnent `section`, même depuis une page profonde. CA-4 : A → B → A, Précédent, Suivant : `back` puis `forward`. CA-5 : A → B → B?x=1 → `back()` mène à A. CA-6 : sans page d'avant, `back()` remplace par la page parente, sens `back`.
@@ -51,12 +53,13 @@ CA-15 : retour (bouton, navigateur, glissement) à la même hauteur, liste relue
 
 ## 5. Arrivée en cascade (demande de l'utilisateur)
 `pageEntry` disparaît du contrat : la cascade rejoue à chaque arrivée vers l'avant et à chaque changement de rubrique, au rythme d'avant `f921b16f`.
-- Départ : `page.entry-delay` (250 ms, la page a fait 90 % de sa course) à l'empilement ; tout de suite à un changement de rubrique.
+- Départ : `page.cascade-delay` (250 ms, la page a fait 90 % de sa course) à l'empilement ; tout de suite à un changement de rubrique.
 - Carte qui devient sa page : le contenu est là dès le départ (§3) ; les éléments montent à leur place l'un après l'autre sans partir invisibles ni attendre.
-- Retour : rien.
+- Retour : rien, ni titre, ni jauge, ni compteur, ni graphique (`data-lc-page-return` sur `<main>`, lu par `lc-chart`).
+- La fenêtre des couches de `lc-page` s'allonge de l'attente de la page.
 - Une fois la première cascade finie, ce qui arrive ensuite dans la page le fait en fondu de 200 ms : rien ne rejoue.
 
-CA-18 : deux arrivées vers l'avant de suite jouent chacune la cascade, rangs décalés. CA-19 : la cascade ne démarre pas avant `page.entry-delay`. CA-20 : une liste remplacée après la cascade apparaît en fondu, sans décalage. CA-21 : changement de rubrique : à aucune image deux pages ne sont lisibles, et la cascade part aussitôt.
+CA-18 : deux arrivées vers l'avant de suite jouent chacune la cascade, rangs décalés. CA-19 : la cascade ne démarre pas avant `page.cascade-delay`. CA-20 : une liste remplacée après la cascade apparaît en fondu, sans décalage. CA-21 : changement de rubrique : à aucune image deux pages ne sont lisibles, et la cascade part aussitôt.
 
 ## 6. Interruption
 - Retour pendant l'aller (ou l'inverse) : les deux pages et le voile repartent de ce qui est affiché, durée en proportion du chemin restant.
@@ -75,7 +78,7 @@ CA-22 : Précédent à mi-course : aucun saut de position de plus de 15 % de la 
 Fondu de 200 ms partout où la page glisse ou grandit, mêmes règles de sens, de photo et de retour.
 
 ## 9. Relectures et écarts
-À remplir.
+- 2027-01-01 : la branche `claude/mouvement` (`153073e2`) traitait déjà le sens et la cascade. Réunie ici : son code de `layout` laisse la place à celui de cette spec (mémoire par entrée d'historique, nécessaire aux §3 et §4) ; repris d'elle : `canReturn`, sous-menus et onglets, graphiques au retour, fenêtre des couches, jeton `page.cascade-delay`.
 
 ## 10. Audit complet (25 défauts, 2027-01-01)
 Lot du kit, dans cet ordre : 1, 2, 3, 13, 6, 19, 20 et la cascade (première partie, à essayer sur iPhone) ; puis 7 (partie kit), qui ouvre 8, 10 et 12 ; puis 4, 5, 9, 11, 14, 15, 16 (menu), 17, 18, 21 (`lc-stepper`), 24.

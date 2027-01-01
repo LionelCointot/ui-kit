@@ -63,11 +63,11 @@ export class LcChartHostComponent {
       const option = this.option();
       const theme = this.themeService.theme();
       if (!this.mounted() || !option) return;
-      const themeChanged = this.lastTheme !== undefined && this.lastTheme !== theme;
+      // Changement de thème, ou page retrouvée par un retour (`lc-app-shell`) : option appliquée sans animation.
+      const still = this.lastTheme === undefined ? !!this.canvas().nativeElement.closest('[data-lc-page-return]') : this.lastTheme !== theme;
       this.lastTheme = theme;
       this.ensureChart();
-      // Changement de thème : nouvelle option appliquée sans animation.
-      this.chart?.setOption(themeChanged ? { ...(option as object), animation: false } : option, { notMerge: true });
+      this.chart?.setOption(still ? { ...(option as object), animation: false } : option, { notMerge: true });
     });
     inject(DestroyRef).onDestroy(() => {
       this.observer?.disconnect();
