@@ -85,6 +85,7 @@ export const PanneauPousseSiIlTient: Story = {
     try {
       await resize(1600);
       const height = Math.ceil((await open(canvasElement)).getBoundingClientRect().height) + 24;
+      expect(height, 'le panneau reste à la taille d\'un téléphone').toBeLessThanOrEqual(900);
       await real.keyboard('{Escape}');
       await waitFor(() => expect(panel()).toBeNull());
       await resize(height);
