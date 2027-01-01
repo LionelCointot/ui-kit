@@ -2480,3 +2480,11 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   ) {
   outline: none !important;
 }
+
+/* ---------- Pile des champs d'un formulaire ---------- */
+/* Un seul écart entre deux champs, donné par le kit (n° 16) : les écrans ne posent plus leur `gap`. */
+.lc-field-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lc-sys-space-6);
+}
