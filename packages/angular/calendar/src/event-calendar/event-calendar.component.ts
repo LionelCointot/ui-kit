@@ -1,5 +1,6 @@
 import {
   AnimationCallbackEvent,
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -40,14 +41,16 @@ import {
 import { CalendarEditing, Spot } from './calendar-editing';
 import { LcCalendarEventDirective } from './calendar-event.directive';
 import { LcCalendarHoursComponent } from './hours-view.component';
-import { CalendarItem, monthWeeks, readEvents } from './month-layout';
+import { FlowZoom, ZoomStart } from './flow-zoom';
+import { CalendarItem, monthWeeks, readEvents, rowsBetween } from './month-layout';
 import { LcCalendarMonthComponent } from './month-view.component';
-import { LcCalendarMonthsComponent } from './months-view.component';
+import { DayPin, LcCalendarMonthsComponent } from './months-view.component';
 import { LcCalendarPagerComponent } from './pager.component';
 import { EventMotion, eventsTravel, playAdded, readRemoved } from './event-motion';
 import { Departure, ViewZoom, playZoom, readDeparture } from './view-zoom';
 import { LcCalendarWeekStripComponent } from './week-strip.component';
-import { PINCH_SPREAD, Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
+import { Pinch, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
+import { LcCalendarZoomStageComponent, ZoomAim, ZoomScene } from './zoom-stage.component';
 import {
   LcCalendarCreateRequest,
   LcCalendarDaySelect,
@@ -65,6 +68,14 @@ const MINUTE = 60_000;
 const LEVELS: readonly LcCalendarView[] = ['month', 'week', 'day'];
 /** Calendrier étroit : 40 rem de large ou moins, comme dans les requêtes de conteneur des vues. */
 const NARROW_REM = 40;
+/** Ce que montre une case, du plus large au plus précis : les repos du zoom avant la grille d'heures. */
+const DENSITIES: readonly LcCalendarDensity[] = ['dots', 'bars', 'titles'];
+/** Rangées visibles au plus serré, borne dépassée comprise. */
+const REACH = 9;
+/** Rangées préparées de part et d'autre du milieu de l'écran : assez pour un pincement posé n'importe où. */
+const SCENE = 10;
+/** Silence (ms) après lequel la vue est au repos, et l'image du prochain zoom se prépare. */
+const REST = 250;
 /** En deçà (px), le pointeur n'a pas bougé depuis le dernier zoom : il vise toujours le même jour. */
 const STILL = 4;
 
@@ -125,6 +136,7 @@ function weekOf(date: string): (string | null)[] {
     LcCalendarMonthsComponent,
     LcCalendarPagerComponent,
     LcCalendarWeekStripComponent,
+    LcCalendarZoomStageComponent,
     LcButtonComponent,
     LcIconComponent,
   ],
@@ -163,8 +175,8 @@ function weekOf(date: string): (string | null)[] {
     }
     @if (flowing()) {
       <lc-calendar-months data-period="month:flow" (animate.leave)="leaveView($event)" [attr.aria-busy]="loading() || stale() ? 'true' : null" [items]="drafted()"
-        [loading]="state() === 'loading'" [busy]="loading() || stale()" [today]="today()" [date]="current()" [density]="density()"
-        (dayActivate)="activate($event)" (dateRequest)="reach($event)" (read)="readMonth.set($event)" (stopped)="stoppedMonth.set($event)"
+        [loading]="state() === 'loading'" [busy]="loading() || stale()" [today]="today()" [date]="current()" [density]="density()" [pin]="pin()"
+        (dayActivate)="activate($event)" (dateRequest)="reach($event)" (read)="readMonth.set($event)" (stopped)="stoppedMonth.set($event); prepare()"
         (settled)="settle($event)" (range)="flowRange.set($event.from + '/' + $event.to)" (resized)="restoreFocus()" />
     } @else if (view() === 'month') {
       <lc-calendar-month (animate.leave)="leaveView($event)" [ariaLabel]="ariaLabel()" [items]="drafted()" [draft]="creation()" [loading]="state() === 'loading'" [busy]="loading() || stale()"
@@ -194,6 +206,10 @@ function weekOf(date: string): (string | null)[] {
         }
       </div>
     }
+    @if (staged(); as stage) {
+      <lc-calendar-zoom-stage [scene]="stage.scene" [aim]="stage.aim" [date]="stage.chosen" [today]="today()" [now]="now()" [dayStart]="dayStart()" [dayEnd]="dayEnd()" [maxRows]="maxRows()"
+        [currentId]="currentId()" [custom]="custom()?.template" />
+    }
   `,
   styleUrl: './event-calendar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -202,6 +218,7 @@ function weekOf(date: string): (string | null)[] {
     '[class.lc-event-calendar--flowing]': 'flowing()',
     '[class.lc-event-calendar--paged]': 'paged()',
     '[class.lc-event-calendar--zoomable]': 'zoomable()',
+    '[class.lc-event-calendar--zooming]': 'zooming()',
     '[class.lc-event-calendar--editable]': 'creatable() || movable()',
     '[class.lc-event-calendar--dragging]': 'editing.draft()',
     '(pointerdown)': 'editing.pointerDown($event)',
@@ -216,8 +233,10 @@ export class LcEventCalendarComponent<T = unknown> {
   readonly view = model<LcCalendarView>('month');
   /** Niveaux que le composant atteint lui-même : bouton de niveau, gestes, en-tête d'un jour. `view` écrite n'est pas limitée. */
   readonly views = input<readonly LcCalendarView[]>(LEVELS);
-  /** Molette, pavé tactile et pincement : un niveau par geste, la période voisine de côté. */
+  /** Molette, pavé tactile et pincement : la vue suit le geste, puis se pose ; de côté, la période voisine. */
   readonly zoomable = input(false, { transform: booleanAttribute });
+  /** Niveaux que le geste traverse ; par défaut ceux de `views`, sans la semaine quand les mois se suivent : ses colonnes y coupent les titres. */
+  readonly zoomViews = input<readonly LcCalendarView[]>();
   /** Tirer dans le vide, double clic ou appui long au doigt : `createRequest`. */
   readonly creatable = input(false, { transform: booleanAttribute });
   /** Tirer un événement à la souris : `eventMove`. Un événement `movable: false` reste fixe. */
@@ -239,8 +258,8 @@ export class LcEventCalendarComponent<T = unknown> {
 
   /** Sur un calendrier étroit (40 rem ou moins), les mois se suivent de haut en bas. */
   readonly continuous = input(false, { transform: booleanAttribute });
-  /** Ce que montre une case quand les mois se suivent. */
-  readonly density = input<LcCalendarDensity>('dots');
+  /** Ce que montre une case quand les mois se suivent ; le zoom la change. */
+  readonly density = model<LcCalendarDensity>('dots');
 
   /** Premier jour du mois lu, à l'ouverture puis à chaque changement : pour un titre tenu par la page. */
   readonly shownMonthChange = output<string>();
@@ -263,6 +282,8 @@ export class LcEventCalendarComponent<T = unknown> {
   private readonly monthView = viewChild(LcCalendarMonthComponent);
   private readonly monthsView = viewChild(LcCalendarMonthsComponent);
   private readonly rem = viewChild.required<ElementRef<HTMLElement>>('rem');
+  private readonly stage = viewChild(LcCalendarZoomStageComponent);
+  private readonly application = inject(ApplicationRef);
   private readonly titleBox = viewChild<ElementRef<HTMLElement>>('titleBox');
 
   protected readonly narrow = signal(false);
@@ -450,6 +471,8 @@ export class LcEventCalendarComponent<T = unknown> {
       this.dropDoubles();
       this.editing.stop();
       this.zoom?.stop();
+      this.flow.stop();
+      clearTimeout(this.preparing);
     });
 
     // La direction se lit à chaque période, même sans animation, pour comparer à la précédente.
@@ -463,14 +486,12 @@ export class LcEventCalendarComponent<T = unknown> {
       shown = { view, period };
       untracked(() => {
         if (before && before.view !== view) return this.openView(before.period);
+        if (this.zooming()) return;
         // Le jour ou la période change pendant un zoom : la vue est à sa place avant de glisser.
         this.zoom?.stop();
         if (before && before.period !== period) this.dropDoubles();
         // Passage à l'étroit ou au large : l'ancienne disposition ne compte plus, même le temps qu'Angular la retire.
-        if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) {
-          const root = this.viewRoot(before.period);
-          if (root) (root.closest<HTMLElement>('.lc-event-calendar__periods') ?? root).style.display = 'none';
-        }
+        if (before && before.period.endsWith(':flow') !== period.endsWith(':flow')) this.hide(this.viewRoot(before.period));
       });
     });
     let known: { readonly items: readonly CalendarItem<T>[]; readonly period: string; readonly loading: boolean } | undefined;
@@ -501,11 +522,21 @@ export class LcEventCalendarComponent<T = unknown> {
       if (!this.zoomable() || !view) return;
       const wheel = (event: WheelEvent) => this.onWheel(event);
       view.addEventListener('wheel', wheel, { passive: false });
-      const unwatch = watchPinch(this.host, (pinch) => this.onPinch(pinch));
+      const unwatch = watchPinch(this.host, this.pinch);
       onCleanup(() => {
         view.removeEventListener('wheel', wheel);
         unwatch();
       });
+    });
+
+    // Ce que l'image du prochain zoom montre a changé : elle se prépare de nouveau, au repos.
+    effect(() => {
+      this.zoomable();
+      this.seamless();
+      this.items();
+      this.current();
+      this.density();
+      untracked(() => this.prepare());
     });
 
     effect(() => {
@@ -724,10 +755,17 @@ export class LcEventCalendarComponent<T = unknown> {
     return part?.closest<HTMLElement>('lc-calendar-month, lc-calendar-months, lc-calendar-hours[data-period], .lc-event-calendar__periods') ?? null;
   }
 
+  /** L'ancienne vue ne prend plus de place, même le temps qu'Angular la retire : la nouvelle se mesure seule. */
+  private hide(root: HTMLElement | null): void {
+    if (root) (root.closest<HTMLElement>('.lc-event-calendar__periods') ?? root).style.display = 'none';
+  }
+
   /** Le zoom d'une vue à l'autre (`view-zoom.ts`). Appelé avant le rendu : la vue de `period` est encore à l'écran. */
   private openView(period: string): void {
     const root = this.viewRoot(period);
-    const from = root && typeof root.animate === 'function' ? readDeparture(root, period) : null;
+    // Sous l'image d'un zoom qui suit les doigts, la vue change sans mouvement : c'est elle qui le montre.
+    const from = root && !this.zooming() && typeof root.animate === 'function' ? readDeparture(root, period) : null;
+    if (this.zooming()) this.hide(root);
     this.zoom?.stop();
     this.dropDoubles();
     const title = this.titleBox()?.nativeElement;
@@ -814,13 +852,123 @@ export class LcEventCalendarComponent<T = unknown> {
     this.zoomTo(move === 'in' ? this.below()! : this.above()!, move === 'in' && !still ? this.dayAt(event.clientX, event.clientY) : undefined);
   }
 
-  private onPinch({ spread, x, y }: Pinch): void {
-    this.editing.stop();
-    const into = spread > PINCH_SPREAD;
-    if (!into && spread > 1 / PINCH_SPREAD) return;
-    const level = into ? this.below() : this.above();
-    if (level) this.zoomTo(level, into ? this.dayAt(x, y) : undefined);
+  /** L'image du zoom : en cours, ou prête pour le prochain (`waiting`) ; `chosen` : le jour choisi à son départ. */
+  protected readonly staged = signal<{ readonly scene: ZoomScene; readonly aim: ZoomAim; readonly chosen: string; readonly waiting: boolean } | null>(null);
+  protected readonly zooming = computed(() => this.staged()?.waiting === false);
+  /** Où le dernier zoom a posé la suite des mois. */
+  protected readonly pin = signal<DayPin | null>(null);
+  /** Hauteur de la suite des mois, la dernière fois qu'elle était affichée. */
+  private flowHeight = 0;
+  /** Niveaux que le geste traverse. */
+  private readonly levels = computed(() => {
+    const asked = this.zoomViews() ?? this.views().filter((view) => view !== 'week' || !this.continuous() || !this.narrow());
+    return LEVELS.filter((view) => asked.includes(view));
+  });
+  /** Le geste va des points à la grille d'heures, et retour, sans changer de vue en route. */
+  private readonly seamless = computed(() => {
+    if (!this.continuous() || !this.narrow() || !this.levels().includes('month')) return false;
+    return this.view() === 'month' || this.levels()[this.levels().indexOf(this.view()) - 1] === 'month';
+  });
+
+  private readonly flow = new FlowZoom({
+    open: (start) => {
+      this.zoom?.stop();
+      this.dropDoubles();
+      this.stage()?.wake();
+      this.staged.set({ scene: this.scene(start, Math.max(...start.reach)), aim: start, chosen: this.current(), waiting: false });
+      // Tout de suite : l'image doit être peinte avant le premier déplacement.
+      this.application.tick();
+      return this.stage()!;
+    },
+    land: (rest, start, top) => {
+      if (rest < DENSITIES.length) {
+        this.pin.set({ day: start.aimed, offset: top });
+        this.density.set(DENSITIES[rest]);
+        this.view.set('month');
+      } else {
+        // Zoomer choisit le jour visé ; ressortir garde celui d'avant.
+        if (this.view() === 'month') this.stage()?.picked.set(start.aimed);
+        this.zoomTo(this.staged()!.scene.pane!, this.view() === 'month' ? start.aimed : undefined);
+      }
+      return new Promise<void>((resolve) => afterNextRender(() => resolve(), { injector: this.injector }));
+    },
+    close: () => {
+      this.staged.set(null);
+      this.prepare();
+    },
+  });
+
+  private preparing: ReturnType<typeof setTimeout> | undefined;
+  /** Au toucher, l'image du prochain pincement se prépare une fois la vue au repos : la bâtir quand les doigts se posent figerait deux ou trois images. */
+  protected prepare(): void {
+    clearTimeout(this.preparing);
+    const view = this.document.defaultView;
+    if (!this.zoomable() || !this.seamless() || !view?.matchMedia?.('(pointer: coarse)').matches || lcPrefersReducedMotion()) return;
+    // Sans lui, l'image qui attend serait peinte : elle se bâtira au premier contact.
+    if (!view.CSS?.supports('content-visibility', 'hidden')) return;
+    this.preparing = setTimeout(() => {
+      if (this.zooming()) return;
+      const box = this.host.getBoundingClientRect();
+      const start = this.zoomStart(box.left + box.width / 2, box.top + box.height / 2);
+      if (!start) return;
+      const scene = this.scene(start, SCENE);
+      if (scene === this.staged()?.scene) return;
+      this.stage()?.wake();
+      this.staged.set({ scene, aim: start, chosen: this.current(), waiting: true });
+      this.application.tick();
+      this.stage()?.sleep();
+    }, REST);
   }
+
+  /** La scène d'un zoom : celle qui attend si elle convient encore, sinon une neuve autour de cette semaine. */
+  private scene(start: ZoomStart, reach: number): ZoomScene {
+    const host = this.host.getBoundingClientRect();
+    const box = this.viewRoot(this.period())!.getBoundingClientRect();
+    if (this.flowing()) this.flowHeight = box.height;
+    const level = this.view() === 'month' ? this.levels()[this.levels().indexOf('month') + 1] : this.view();
+    const scene: ZoomScene = {
+      pane: level === 'week' || level === 'day' ? level : null,
+      top: box.top - host.top - this.host.clientTop,
+      height: this.flowHeight || box.height,
+      middle: start,
+      reach,
+      items: this.items(),
+    };
+    const ready = this.staged()?.scene;
+    if (!ready || ready.pane !== scene.pane || ready.top !== scene.top || ready.height !== scene.height || ready.items !== scene.items) return scene;
+    const away = rowsBetween(ready.middle, start);
+    return away - start.reach[0] >= -ready.reach && away + start.reach[1] <= ready.reach ? ready : scene;
+  }
+
+  /** La vue affichée, relevée au départ d'un geste à cet endroit. */
+  private zoomStart(x: number, y: number): ZoomStart | null {
+    const root = this.viewRoot(this.period());
+    const months = this.flowing() ? this.monthsView() : undefined;
+    const aimed = months ? this.dayAt(x, y) : this.current();
+    if (!root || !aimed) return null;
+    const box = root.getBoundingClientRect();
+    // Selon la hauteur des doigts, le geste découvre plus de semaines avant ou après la leur.
+    const above = Math.min(1, Math.max(0, (y - box.top) / (this.flowHeight || box.height)));
+    return {
+      aimed,
+      month: aimed.slice(0, 7),
+      week: monthWeeks(aimed).findIndex((days) => days.includes(aimed)),
+      rest: months ? DENSITIES.indexOf(this.density()) : DENSITIES.length,
+      top: months?.offsetOf(aimed) ?? null,
+      hour: months ? null : this.heldHour().hour,
+      reach: [Math.ceil(REACH * above) + 2, Math.ceil(REACH * (1 - above)) + 2],
+    };
+  }
+
+  private readonly pinch = {
+    start: (pinch: Pinch) => {
+      this.editing.stop();
+      if (this.seamless() && !lcPrefersReducedMotion()) this.flow.grab(pinch, () => this.zoomStart(pinch.x, pinch.y));
+    },
+    move: (pinch: Pinch, change: number) => this.flow.pull(change, pinch),
+    end: (time: number) => this.flow.drop(time),
+    touch: (down: boolean) => this.flow.hold(down),
+  };
 
   private dayAt(x: number, y: number): string | undefined {
     return nearest(this.dayElements(), x, y)?.dataset['date'];

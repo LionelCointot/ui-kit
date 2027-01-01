@@ -142,6 +142,13 @@ export function monthNumber(date: string): number {
   return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1;
 }
 
+/** Combien de rangées séparent deux semaines de la suite, chacune donnée par son mois et son rang. */
+export function rowsBetween(from: { readonly month: string; readonly week: number }, to: { readonly month: string; readonly week: number }): number {
+  const flow = monthFlow(from.month, Math.abs(monthNumber(to.month) - monthNumber(from.month)));
+  const at = ({ month, week }: typeof from) => (flow.find((one) => one.month === month)?.before ?? 0) + week;
+  return at(to) - at(from);
+}
+
 /** Les mois de `span` avant à `span` après celui d'`origin`, dans les années traitées (1000 à 9999). */
 export function monthFlow(origin: string, span: number): FlowMonth[] {
   const middle = monthNumber(origin);

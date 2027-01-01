@@ -19,14 +19,11 @@ import { LC_LABELS, LC_LOCALE, LcIconComponent, LcTruncateGroupDirective, lcAddD
 import type { LcCalendarEventContext } from './calendar-event.directive';
 import { Bar, LcCalendarBarsComponent, bar } from './event-bars.component';
 import type { Draft } from './calendar-editing';
-import { EventTexts, Look, look } from './event-look';
+import { Line, Tag, dotsOf, tagsOf } from './day-marks';
+import { EventTexts, Look } from './event-look';
 import { CalendarItem, DayLayout, layoutMonth, monthWeeks } from './month-layout';
 import type { LcCalendarDaySelect, LcCalendarDensity, LcCalendarEvent, LcCalendarEventSelect } from './types';
 
-/** Points et traits d'une case étroite. */
-const NARROW_MARKS = 3;
-/** Barres ou titres d'une case, quand les mois se suivent. */
-const TAG_LANES = 3;
 /** Un lundi, pour les noms des jours de la semaine. */
 const MONDAY = '2026-01-05';
 
@@ -36,21 +33,6 @@ export function weekdayNames(locale: string): { narrow: string; short: string; l
     const format = (weekday: 'narrow' | 'short' | 'long') => new Intl.DateTimeFormat(locale, { weekday, timeZone: 'UTC' }).format(date);
     return { narrow: format('narrow'), short: format('short'), long: format('long') };
   });
-}
-
-/** Une barre ou un titre décoratif : dans la première case de la semaine, sur `span` cases. */
-interface Tag extends Look {
-  readonly lane: number;
-  readonly span: number;
-  readonly title: string;
-  readonly before: boolean;
-  readonly after: boolean;
-}
-
-interface Line extends Look {
-  readonly lane: number;
-  readonly starts: boolean;
-  readonly ends: boolean;
 }
 
 interface Cell<T> {
@@ -252,10 +234,10 @@ export class LcCalendarMonthComponent<T = unknown> {
     const long = this.texts.date(date);
     const rows = this.rows();
     const hidden = segments.filter((segment) => segment.lane >= rows).length;
-    const multi = segments.filter((segment) => segment.item.from !== segment.item.to);
-    const single = segments.filter((segment) => segment.item.from === segment.item.to);
     // En points, les points et les traits disent tout ; sinon, chaque événement a sa rangée.
     const tagged = density && density !== 'dots' ? segments : [];
+    const { tags, hidden: tagsHidden } = tagsOf(tagged);
+    const { lines, dots, overflow } = dotsOf(tagged.length ? [] : segments, date);
     return {
       date,
       number: utc.getUTCDate(),
@@ -269,22 +251,11 @@ export class LcCalendarMonthComponent<T = unknown> {
       bars: segments.filter((segment) => segment.lane < rows).map((segment) => bar(segment, this.texts)),
       hidden,
       moreName: this.labels.eventCalendarMore(hidden, long),
-      lines: (tagged.length ? [] : multi)
-        .filter((segment) => segment.lane < NARROW_MARKS)
-        .map((segment) => ({ ...look(segment.item.event), lane: segment.lane, starts: segment.item.from === date, ends: segment.item.to === date })),
-      dots: (tagged.length ? [] : single).slice(0, NARROW_MARKS).map((segment) => look(segment.item.event)),
-      overflow: !tagged.length && (single.length > NARROW_MARKS || multi.some((segment) => segment.lane >= NARROW_MARKS)),
-      tags: tagged
-        .filter((segment) => segment.head && segment.lane < TAG_LANES)
-        .map((segment) => ({
-          ...look(segment.item.event),
-          lane: segment.lane,
-          span: segment.span,
-          title: density === 'titles' ? segment.item.event.title : '',
-          before: segment.continuesBefore,
-          after: segment.continuesAfter,
-        })),
-      tagsHidden: tagged.filter((segment) => segment.lane >= TAG_LANES).length,
+      lines,
+      dots,
+      overflow,
+      tags: density === 'titles' ? tags : tags.map((tag) => ({ ...tag, title: '' })),
+      tagsHidden,
     };
   }
 

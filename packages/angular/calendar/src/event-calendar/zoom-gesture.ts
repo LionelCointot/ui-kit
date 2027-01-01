@@ -10,8 +10,6 @@ const NOTCH_GAP = 30;
 /** Chemin d'un doigt sur le pavé avant d'agir ; un pincement envoie des pas bien plus petits. */
 const FAR = 40;
 const PINCH_FAR = 10;
-/** Écart des deux doigts, rapporté à celui du départ, qui change de niveau. */
-export const PINCH_SPREAD = 1.25;
 
 /**
  * Un cran de souris, un changement ; un geste entier du pavé, inertie comprise, un seul. Ce que fait un geste se décide à son début :
@@ -79,41 +77,91 @@ export function canScroll(target: Element, move: WheelMove): boolean {
   return false;
 }
 
-/** Deux doigts posés : leur écart, rapporté à celui du départ, et leur milieu à l'écran. */
+/** Deux doigts posés : leur milieu à l'écran, et l'instant du point. */
 export interface Pinch {
-  readonly spread: number;
   readonly x: number;
   readonly y: number;
+  readonly time: number;
 }
 
+/** Ce qu'un pincement fait ; `change` : logarithme du rapport des écarts depuis le point d'avant. */
+export interface PinchHandler {
+  start(pinch: Pinch): void;
+  move(pinch: Pinch, change: number): void;
+  end(time: number): void;
+  /** Un seul doigt vient de se poser, ou le dernier de se lever. */
+  touch(down: boolean): void;
+}
+
+/** Événement de Safari, hors norme. */
+type GestureEvent = MouseEvent & { readonly scale: number };
+
+/** Deux doigts collés : leur écart ne dit plus rien. */
+const CLOSEST = 40;
+
 /**
- * Lit un pincement sur `element`, rendu au relâchement. Événements `touch` et non `pointer` : dès qu'un doigt fait défiler, le navigateur
+ * Lit un pincement sur `element`, à chaque déplacement. Événements `touch` et non `pointer` : dès qu'un doigt fait défiler, le navigateur
  * annule les `pointer`, et eux seuls laissent retenir l'agrandissement de la page (`passive: false`, posé d'avance pour Safari).
  */
-export function watchPinch(element: HTMLElement, end: (pinch: Pinch) => void): () => void {
-  let from = 0;
-  let last: Pinch | undefined;
-  const read = (event: TouchEvent): void => {
+export function watchPinch(element: HTMLElement, handler: PinchHandler): () => void {
+  /** Logarithme du dernier écart ; `null` : pas de pincement en cours. */
+  let last: number | null = null;
+  const read = (event: TouchEvent): { pinch: Pinch; far: number } => {
+    const [a, b] = [event.touches[0], event.touches[1]];
+    const far = Math.log(Math.max(CLOSEST, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)));
+    // L'heure du point, jamais après maintenant : certains navigateurs la donnent dans une autre échelle.
+    const time = Math.min(event.timeStamp || Infinity, performance.now());
+    return { far, pinch: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, time } };
+  };
+  const down = (event: TouchEvent): void => {
+    if (event.touches.length === 1) return handler.touch(true);
     if (event.touches.length !== 2) return;
     if (event.cancelable) event.preventDefault();
-    const [a, b] = [event.touches[0], event.touches[1]];
-    const far = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-    if (event.type === 'touchstart' || !last) from = far;
-    last = { spread: far / from, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+    const { pinch, far } = read(event);
+    last = far;
+    handler.start(pinch);
   };
-  const release = (event: TouchEvent): void => {
-    const pinch = last;
-    last = undefined;
-    if (pinch && event.type === 'touchend') end(pinch);
+  const move = (event: TouchEvent): void => {
+    if (event.touches.length !== 2 || last === null) return;
+    if (event.cancelable) event.preventDefault();
+    const { pinch, far } = read(event);
+    handler.move(pinch, far - last);
+    last = far;
+  };
+  const up = (event: TouchEvent): void => {
+    if (last !== null && event.touches.length < 2) {
+      last = null;
+      handler.end(performance.now());
+    } else if (last !== null && event.touches.length === 2) last = read(event).far; // un troisième doigt repart : l'écart est celui des deux autres
+    else if (last === null && !event.touches.length) handler.touch(false);
   };
   const listeners = new AbortController();
   const options = { passive: false, signal: listeners.signal };
-  element.addEventListener('touchstart', read, options);
-  element.addEventListener('touchmove', read, options);
-  element.addEventListener('touchend', release, options);
-  element.addEventListener('touchcancel', release, options);
-  // Safari envoie le pincement d'un pavé tactile autrement : retenu pour que la page ne s'agrandisse pas.
-  element.addEventListener('gesturestart', (event) => event.preventDefault(), options);
+  element.addEventListener('touchstart', down, options);
+  element.addEventListener('touchmove', move, options);
+  element.addEventListener('touchend', up, options);
+  element.addEventListener('touchcancel', up, options);
+  // Safari envoie le pincement d'un pavé tactile autrement, et double celui des doigts : retenu pour que la page ne s'agrandisse pas.
+  let scale = 1;
+  const pad = (act: (pinch: Pinch, event: GestureEvent) => void) => (event: Event) => {
+    event.preventDefault();
+    const gesture = event as GestureEvent;
+    if (last === null) act({ x: gesture.clientX, y: gesture.clientY, time: performance.now() }, gesture);
+  };
+  let padding = false;
+  element.addEventListener('gesturestart', pad((pinch) => {
+    scale = 1;
+    padding = true;
+    handler.start(pinch);
+  }), options);
+  element.addEventListener('gesturechange', pad((pinch, event) => {
+    if (padding) handler.move(pinch, Math.log(event.scale / scale));
+    scale = event.scale;
+  }), options);
+  element.addEventListener('gestureend', pad(() => {
+    if (padding) handler.end(performance.now());
+    padding = false;
+  }), options);
   return () => listeners.abort();
 }
 

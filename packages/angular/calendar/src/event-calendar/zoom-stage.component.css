@@ -1,0 +1,262 @@
+/* L'image du calendrier pendant un zoom qui suit les doigts : des calques déjà peints, placés par `zoom-painter.ts` (`transform` et `opacity` seulement).
+   Les cases, les marques et les titres gardent les styles des vraies vues ; ici, seulement ce qui les découpe en calques. */
+:host {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  /* De côté, les jours qui s'écartent sont coupés ; en bas, la grille d'heures peut dépasser la place des mois. */
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+.lc-zoom__body {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+}
+
+/* Seules les mesures s'en servent : rien ne défile ici. */
+.lc-event-calendar__months.lc-zoom__field {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.lc-zoom__probe,
+.lc-zoom__unit,
+.lc-zoom__pitch {
+  position: absolute;
+  visibility: hidden;
+}
+
+/* 64 rangées, comme les sondes de la suite des mois. */
+.lc-zoom__probe--dots {
+  block-size: calc(64 * var(--_row-dots));
+}
+
+.lc-zoom__probe--bars {
+  block-size: calc(64 * var(--_row-bars));
+}
+
+.lc-zoom__probe--titles {
+  block-size: calc(64 * var(--_row-titles));
+}
+
+/* L'écart entre deux cases, et le haut des barres et des titres. */
+.lc-zoom__unit {
+  inline-size: var(--_cell-gap);
+  block-size: calc(var(--_number) + var(--_pad));
+}
+
+/* D'une rangée de barres ou de titres à la suivante ; `--_tag` vient de la densité, comme dans une case. */
+.lc-zoom__pitch > span {
+  block-size: calc(var(--_tag) + var(--lc-sys-space-1) / 2);
+}
+
+.lc-event-calendar__grid.lc-zoom__pitch,
+.lc-event-calendar__grid.lc-zoom__lane,
+.lc-event-calendar__grid.lc-zoom__tag,
+.lc-event-calendar__grid.lc-zoom__traveller {
+  --_tag: var(--lc-event-calendar-tag-size, var(--lc-sys-space-2));
+}
+
+.lc-event-calendar__grid.lc-zoom__pitch[data-density='titles'],
+.lc-event-calendar__grid.lc-zoom__lane[data-density='titles'],
+.lc-event-calendar__grid.lc-zoom__tag[data-density='titles'],
+.lc-event-calendar__grid.lc-zoom__traveller[data-density='titles'] {
+  --_tag: var(--lc-event-calendar-title-size, var(--lc-sys-space-4));
+}
+
+.lc-zoom__layer,
+.lc-zoom__window,
+.lc-zoom__half {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+/* Une fenêtre coupe ce qu'elle contient ; elle et son contenu se déplacent en sens contraires.
+   Trois calques mobiles emboîtés au plus : au-delà, Chromium jette leur peinture à chaque déplacement. */
+.lc-zoom__window,
+.lc-zoom__half {
+  overflow: clip;
+}
+
+.lc-zoom__weekdays {
+  position: relative;
+}
+
+.lc-event-calendar__grid.lc-zoom__cells,
+.lc-zoom__cells {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: var(--_cell-gap);
+}
+
+/* Une moitié de case : ses coins, puis l'aplat, coupé par la fenêtre. 65 % de la rangée des titres, la plus haute (`HALF`) : assez pour une borne dépassée. */
+.lc-zoom__row > .lc-zoom__window,
+.lc-zoom__half {
+  --_half: calc(0.65 * var(--_row-titles));
+
+  block-size: var(--_half);
+}
+
+.lc-zoom__half > .lc-zoom__cells {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: calc(var(--_half) + 2 * var(--_radius));
+}
+
+.lc-zoom__half--bottom > .lc-zoom__cells {
+  inset-block: auto 0;
+}
+
+.lc-event-calendar__cell.lc-zoom__cell--empty {
+  background: none;
+  outline: 0;
+}
+
+.lc-event-calendar__day.lc-zoom__day {
+  position: relative;
+  box-sizing: border-box;
+  grid-row: 1;
+  min-inline-size: 0;
+  block-size: calc(var(--_number) + var(--_pad));
+}
+
+.lc-zoom__cells--dots .lc-event-calendar__day.lc-zoom__day {
+  block-size: calc(var(--_row-dots) - var(--_cell-gap));
+}
+
+.lc-zoom__blank {
+  visibility: hidden;
+}
+
+.lc-event-calendar__months .lc-event-calendar__day,
+.lc-zoom__number .lc-event-calendar__day {
+  cursor: inherit;
+}
+
+.lc-zoom__half .lc-event-calendar__cell {
+  grid-row: 1;
+}
+
+.lc-zoom__slot {
+  position: relative;
+  display: grid;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--_tag);
+  min-inline-size: 0;
+}
+
+/* La semaine visée. */
+.lc-zoom__open,
+.lc-event-calendar__months.lc-zoom__names {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.lc-zoom__open {
+  inset-block-end: auto;
+  will-change: opacity;
+}
+
+.lc-zoom__side,
+.lc-zoom__number,
+.lc-event-calendar__grid.lc-zoom__traveller {
+  inset-inline-end: auto;
+  inline-size: calc((100% - 6 * var(--_cell-gap)) / 7);
+}
+
+.lc-zoom__side > .lc-event-calendar__cell {
+  position: absolute;
+  inset: 0;
+}
+
+/* Le fond et les titres d'un jour qui devient colonne sont dans ses propres calques. */
+.lc-zoom__side--plated > .lc-event-calendar__cell,
+.lc-zoom__side--plated .lc-event-calendar__tag[data-alone] {
+  visibility: hidden;
+}
+
+.lc-event-calendar__grid.lc-zoom__tag {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--_number) + var(--_pad) + var(--_lane) * (var(--_tag) + var(--lc-sys-space-1) / 2));
+}
+
+.lc-zoom__number {
+  block-size: calc(var(--_number) + var(--_pad));
+}
+
+.lc-zoom__number > .lc-event-calendar__day {
+  align-items: center;
+  padding-inline: 0;
+}
+
+.lc-zoom__plate {
+  --_plate: var(--lc-event-calendar-cell-background, var(--lc-sys-color-line));
+}
+
+.lc-zoom__plate--weekend {
+  --_plate: var(--lc-event-calendar-weekend-background, var(--lc-sys-color-surface-sunken));
+}
+
+/* Un aplat de 10 px, agrandi ; les coins, eux, ne le sont jamais. */
+.lc-zoom__piece {
+  inset-inline-end: auto;
+  inline-size: 10px;
+  block-size: 10px;
+  background: var(--_plate);
+}
+
+.lc-zoom__piece:is([class*='-start'], [class*='-end']) {
+  inline-size: var(--_radius);
+  block-size: var(--_radius);
+}
+
+.lc-zoom__piece--start-start {
+  border-start-start-radius: 100%;
+}
+
+.lc-zoom__piece--start-end {
+  border-start-end-radius: 100%;
+}
+
+.lc-zoom__piece--end-start {
+  border-end-start-radius: 100%;
+}
+
+.lc-zoom__piece--end-end {
+  border-end-end-radius: 100%;
+}
+
+/* La vraie vue d'heures, à sa place finale, sous deux fenêtres : l'une tient son haut et son début, l'autre son bas et sa fin. */
+.lc-zoom__from,
+.lc-zoom__to,
+.lc-zoom__pane {
+  block-size: 100%;
+}
+
+.lc-zoom__pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-zoom__strip {
+  display: block;
+}
+
+@media (forced-colors: active) {
+  .lc-zoom__piece {
+    forced-color-adjust: none;
+    background: Canvas;
+  }
+}

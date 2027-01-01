@@ -22,6 +22,8 @@ import type { LcCalendarDaySelect, LcCalendarDensity, LcCalendarRange } from './
 /** Mois avant et après celui de l'ouverture ; au-delà du seuil, la suite est recentrée. */
 const SPAN = 60;
 const RECENTER = 48;
+/** Les sondes font autant de rangées : lue seule, une rangée est arrondie au soixante-quatrième de pixel, et l'erreur s'ajoute de mois en mois. */
+export const PROBED = 64;
 /** Le défilement est fini quand il n'envoie plus rien depuis ce temps (ms) : `scrollend` n'est pas requis (ADR 0009). */
 const QUIET = 120;
 /** Mois de marge de la plage à charger, de chaque côté des mois dessinés. */
@@ -35,7 +37,13 @@ interface Size {
 }
 
 /** L'endroit gardé quand la géométrie change : le jour choisi s'il est à l'écran, sinon l'endroit lu. */
-type Anchor = { readonly day: string; readonly offset: number } | { readonly month: string; readonly rows: number };
+type Anchor = DayPin | { readonly month: string; readonly rows: number };
+
+/** La rangée d'un jour, à cette distance du haut de l'écran. */
+export interface DayPin {
+  readonly day: string;
+  readonly offset: number;
+}
 
 /** Sur un calendrier étroit, les mois se suivent de haut en bas. Seuls les mois proches de l'écran sont dessinés, chacun à sa place calculée. */
 @Component({
@@ -77,6 +85,8 @@ export class LcCalendarMonthsComponent<T = unknown> {
   /** Jour choisi, valide. */
   readonly date = input.required<string>();
   readonly density = input.required<LcCalendarDensity>();
+  /** Où un zoom vient de poser ce jour : il y reste, sans défiler. */
+  readonly pin = input<DayPin | null>(null);
 
   readonly dayActivate = output<LcCalendarDaySelect<T>>();
   readonly dateRequest = output<(from: string) => string>();
@@ -141,16 +151,21 @@ export class LcCalendarMonthsComponent<T = unknown> {
       destroyRef.onDestroy(() => observer.disconnect());
     });
 
-    let before: { origin: string; size: Size; date: string } | undefined;
+    let before: { origin: string; size: Size; date: string; pin: DayPin | null } | undefined;
     afterRenderEffect(() => {
-      const now = { origin: this.origin(), size: this.size(), date: this.date() };
+      const seen = { origin: this.origin(), size: this.size(), date: this.date(), pin: this.pin() };
       untracked(() => {
-        if (!now.size.row || !now.size.height) return this.announce(now.date.slice(0, 7));
         const from = before;
+        const pinned = seen.pin !== null && seen.pin !== from?.pin;
+        // Posée par un zoom, la densité change en même temps : les rangées se mesurent avant de se placer.
+        if (pinned) this.measure();
+        const now = { ...seen, size: this.size() };
+        if (!now.size.row || !now.size.height) return this.announce(now.date.slice(0, 7));
         before = now;
         // Géométrie changée (mesure, densité, texte, recentrage) : le même endroit reste à l'écran.
-        if (!from || from.size !== now.size || from.origin !== now.origin) this.restore(now.date);
-        if (from && from.date !== now.date && now.date !== this.chosen) this.bring();
+        if (pinned) this.anchor = now.pin;
+        if (pinned || !from || from.size !== now.size || from.origin !== now.origin) this.restore(now.date);
+        if (!pinned && from && from.date !== now.date && now.date !== this.chosen) this.bring();
         this.follow();
       });
     });
@@ -177,6 +192,11 @@ export class LcCalendarMonthsComponent<T = unknown> {
     this.release();
     scroller.scrollTo?.({ top, behavior: near && !keyboard && !lcPrefersReducedMotion() ? 'smooth' : 'instant' });
     this.follow();
+  }
+
+  /** Distance de la rangée d'un jour au haut de l'écran. */
+  offsetOf(date: string): number {
+    return this.rowTop(date) - this.scroller().nativeElement.scrollTop;
   }
 
   protected onScroll(): void {
@@ -206,8 +226,8 @@ export class LcCalendarMonthsComponent<T = unknown> {
 
   private measure(): void {
     const next = {
-      row: this.rowProbe().nativeElement.getBoundingClientRect().height,
-      name: this.nameProbe().nativeElement.getBoundingClientRect().height,
+      row: this.rowProbe().nativeElement.getBoundingClientRect().height / PROBED,
+      name: this.nameProbe().nativeElement.getBoundingClientRect().height / PROBED,
       height: this.scroller().nativeElement.clientHeight,
     };
     const size = this.size();
