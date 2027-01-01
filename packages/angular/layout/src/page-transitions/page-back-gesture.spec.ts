@@ -112,10 +112,11 @@ describe('retour au geste et en-tête mobile', () => {
     touch('pointermove', WIDTH * 0.7, 500);
     touch('pointerup', WIDTH * 0.7, 1000);
     const afterRelease = played.length;
+    // Le retour passe par le `popstate`, puis le rendu : sous charge, plus long qu'un délai fixe. La copie part avec eux.
+    await vi.waitFor(() => expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull(), { timeout: 3000 });
     await settle();
     expect(router.url).toBe('/liste');
     expect(played.length).toBe(afterRelease);
-    expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
     expect(document.activeElement?.textContent).toBe('Liste');
   });
 

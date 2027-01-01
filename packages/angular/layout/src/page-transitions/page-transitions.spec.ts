@@ -7,6 +7,7 @@ import { provideRouter, Router, RouterOutlet, type Routes } from '@angular/route
 import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
 import { LcPageNav } from './page-nav.service';
+import { PHOTO_WHOLE_MAX } from './page-photo';
 import { ORIGIN_LINK_WAIT_MS } from './page-transitions.directive';
 
 // Logique de la copie et du sens, sous jsdom avec `Element.animate` simulé (les durées et le rendu réel sont dans tools/qa/page-transitions-browser.mjs).
@@ -449,6 +450,16 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(history.scrollRestoration).toBe('auto');
   });
 
+  it('rechargement : la main n\'est prise qu\'après `load`, sans quoi la place de la page rechargée est perdue', async () => {
+    history.scrollRestoration = 'auto';
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+    await setup();
+    expect(history.scrollRestoration).toBe('auto');
+    window.dispatchEvent(new Event('load'));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(history.scrollRestoration).toBe('manual');
+  });
+
   it('retour vers une page sans son contenu : la photo laissée la couvre, et s\'en va quand il est là (§4)', async () => {
     const { root, go, back } = await setup();
     const frames = () => new Promise((resolve) => setTimeout(resolve, 50));
@@ -468,6 +479,82 @@ describe('lcPageTransitions : copie figée et sens', () => {
     await frames();
     expect(cover()).toBeNull();
     expect(page.style.opacity).toBe('');
+  });
+
+  describe('la photo qui couvre, et l\'oubli', () => {
+    const frames = () => new Promise((resolve) => setTimeout(resolve, 50));
+    const TEXT = 'Une longue liste relue après une réponse';
+    async function view() {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 800, height: 600, top: 0, left: 0, right: 800, bottom: 600, x: 0, y: 0, toJSON() {} });
+      const shell = await setup();
+      await shell.go('/late');
+      shell.root.querySelector('ng-component')!.append(TEXT);
+      const leave = async () => { await shell.go('/a/b'); played.forEach((animation) => animation.finish()); await frames(); };
+      const main = shell.root.querySelector<HTMLElement>('main')!;
+      const page = () => main.querySelector<HTMLElement>(':scope > ng-component')!;
+      const cover = () => shell.root.querySelector('[data-lc-page-copy]');
+      const back = async () => { await shell.back(); played.forEach((animation) => animation.finish()); await frames(); };
+      return { ...shell, back, leave, main, page, cover };
+    }
+    const click = (target: Element, detail = 1) => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const down = (target: Element) => target.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+
+    it('toucher la photo : elle part, et le clic qui suit est avalé une fois, pas celui du clavier', async () => {
+      const { leave, back, page, cover } = await view();
+      await leave();
+      await back();
+      expect(cover()).not.toBeNull();
+      down(page());
+      expect(cover()).toBeNull();
+      expect(click(page(), 0)).toBe(false);
+      expect(click(page())).toBe(true);
+      expect(click(page())).toBe(false);
+      down(page());
+      expect(click(page())).toBe(false);
+    });
+
+    it('premier geste sur un squelette court : la photo part, la hauteur reste tenue jusqu\'au contenu', async () => {
+      const { leave, back, main, page, cover } = await view();
+      await leave();
+      await back();
+      expect(main.style.minHeight).toBe('600px');
+      document.dispatchEvent(new Event('wheel'));
+      expect(cover()).toBeNull();
+      expect(page().style.opacity).toBe('');
+      expect(main.style.minHeight).toBe('600px');
+      page().append(TEXT);
+      await frames();
+      expect(main.style.minHeight).toBe('');
+    });
+
+    it.each([[10, true], [PHOTO_WHOLE_MAX, false]])('changement de rubrique, %i éléments de plus : la photo d\'une grande page n\'est pas gardée (le coût)', async (extra, kept) => {
+      const { go, back, page, cover } = await view();
+      page().insertAdjacentHTML('beforeend', '<i></i>'.repeat(extra + 1));
+      TestBed.inject(LcPageNav).announce('section');
+      await go('/a/b');
+      await back();
+      expect(!!cover()).toBe(kept);
+    });
+
+    it('forget() : photo, mémoire et retour proposé s\'en vont ; la page quittée ensuite n\'est ni photographiée ni rangée', async () => {
+      const { leave, back, cover, root } = await view();
+      const nav = TestBed.inject(LcPageNav);
+      await leave();
+      await back();
+      expect(cover()).not.toBeNull();
+      nav.forget();
+      expect(cover()).toBeNull();
+      expect([nav.previousUrl(), nav.backTarget().label]).toEqual([null, '']);
+      await leave();
+      expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
+      expect(nav.previousUrl()).toBeNull();
+      await back();
+      expect(cover()).toBeNull();
+    });
   });
 
   describe('retour : lien d\'origine rendu après la navigation (CA-18)', () => {

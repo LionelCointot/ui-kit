@@ -1,7 +1,8 @@
+import { restoreScrolls } from './page-cover';
 import { MEMORY_MAX, PHOTO_MAX, pageReady, rememberPage, watchUntil, type PageMemory } from './page-memory';
 import type { Photo } from './page-photo';
 
-const page = (): PageMemory => ({ scroll: 0, height: 0, shot: { pending: 0, text: 0, bottom: 0 }, link: null, photo: {} as Photo });
+const page = (): PageMemory => ({ scroll: 0, height: 0, shot: { pending: 0, text: 0, bottom: 0, state: false, alerts: [] }, link: null, photo: {} as Photo });
 
 describe('rememberPage : mémoire bornée', () => {
   it(`garde ${MEMORY_MAX} entrées, et la photo des ${PHOTO_MAX} dernières quittées seulement`, () => {
@@ -23,8 +24,8 @@ describe('rememberPage : mémoire bornée', () => {
 });
 
 describe('pageReady : la page revenue a son contenu', () => {
-  const left = { pending: 1, text: 100, bottom: 2000 };
-  const now = { pending: 1, text: 100, bottom: 2000 };
+  const left = { pending: 1, text: 100, bottom: 2000, state: false, alerts: [] };
+  const now = { pending: 1, text: 100, bottom: 2000, state: false, alerts: [] };
   it.each([
     ['comme au départ', {}, 600, true],
     ['la moitié du texte', { text: 50 }, 600, true],
@@ -35,6 +36,41 @@ describe('pageReady : la page revenue a son contenu', () => {
     ['courte, sans défilement', { bottom: 300 }, 0, true],
   ])('%s', (_, change, scroll, ready) => {
     expect(pageReady(left, { ...now, ...change }, scroll, 800)).toBe(ready);
+  });
+});
+
+describe('pageReady : une erreur ou un état vide n\'est jamais caché', () => {
+  const left = { pending: 0, text: 900, bottom: 2000, state: false, alerts: ['Brouillon'] };
+  const now = { pending: 0, text: 10, bottom: 100, state: false, alerts: [] as string[] };
+  it.each([
+    ['état vide ou d\'erreur du kit', { state: true }, true],
+    ['alerte absente de la photo', { alerts: ['Serveur injoignable'] }, true],
+    ['alerte déjà sur la photo', { alerts: ['Brouillon'] }, false],
+    ['rien de tout cela', {}, false],
+    ['état d\'erreur, mais quelque chose attend encore', { state: true, pending: 1 }, false],
+  ])('%s', (_, change, ready) => {
+    expect(pageReady(left, { ...now, ...change }, 600, 800)).toBe(ready);
+  });
+});
+
+describe('restoreScrolls', () => {
+  const box = () => {
+    const element = document.createElement('div');
+    element.innerHTML = '<p></p><section><ul></ul></section>';
+    for (const child of element.querySelectorAll('*')) Object.defineProperty(child, 'scrollTop', { writable: true, value: 0 });
+    return element;
+  };
+  it('remet les défilements intérieurs sur les mêmes éléments de la page revenue, par leur chemin', () => {
+    const [clone, page] = [box(), box()];
+    restoreScrolls({ pages: [clone], scrolls: [[clone.querySelector('ul')!, 0, 70]] } as unknown as Photo, [page]);
+    expect(page.querySelector('ul')!.scrollTop).toBe(70);
+  });
+
+  it('un chemin qui mène à un autre élément ne défile rien', () => {
+    const [clone, page] = [box(), box()];
+    page.querySelector('ul')!.replaceWith(document.createElement('ol'));
+    expect(() => restoreScrolls({ pages: [clone], scrolls: [[clone.querySelector('ul')!, 0, 70]] } as unknown as Photo, [page])).not.toThrow();
+    expect(page.querySelector('ol')!.scrollTop).toBeFalsy();
   });
 });
 

@@ -12,6 +12,31 @@ const STATE = ['opacity', 'translate', 'scale', 'rotate', 'transform'];
 /** Ce qu'un sélecteur du parent (`main > .page`) peut donner à la page, et que sa copie, rangée ailleurs, perdrait. */
 const LAYOUT = ['display', 'flex-direction', 'flex-wrap', 'align-items', 'justify-content', 'row-gap', 'column-gap', 'grid-template-columns', 'grid-template-rows', 'padding', 'overflow-x', 'overflow-y'];
 
+/** Écritures de style en ligne, défaites en bloc par `restore()`. */
+export function inlineStyles() {
+  const undo: (() => void)[] = [];
+  return {
+    set(element: HTMLElement, name: string, value: string): void {
+      const before = element.style.getPropertyValue(name);
+      element.style.setProperty(name, value);
+      undo.push(() => element.style.setProperty(name, before));
+    },
+    restore: () => undo.splice(0).reverse().forEach((restore) => restore()),
+  };
+}
+
+/** Voile de l'empilement : opaque, l'opacité animée est celle du token (Baseline 2024). */
+export function stackVeil(rect: DOMRect, zIndex: number): HTMLElement {
+  const veil = overlay(VEIL, rect, zIndex);
+  veil.style.setProperty('opacity', '0');
+  veil.style.setProperty('background', 'var(--lc-sys-color-backdrop)'); // repli si la couleur relative n'est pas prise en charge
+  veil.style.setProperty('background', 'rgb(from var(--lc-sys-color-backdrop) r g b / 1)');
+  return veil;
+}
+
+/** Au-delà de ce nombre d'éléments, la photo ne copie que jusqu'au bas de l'écran (mesuré : 6 000 éléments entiers prennent une centaine de ms à 4 fois moins de processeur). */
+export const PHOTO_WHOLE_MAX = 2000;
+
 export interface Photo {
   /** Part visible de la zone des pages : le reste d'une longue page n'est pas peint. */
   readonly rect: DOMRect;
@@ -76,8 +101,20 @@ export function photograph(pages: readonly Element[], area: DOMRect): Photo {
   const pinned: [HTMLElement, number, number][] = [];
   const clones = pages.map((page) => {
     const clone = page.cloneNode(true) as HTMLElement;
-    const sources = [page, ...page.querySelectorAll('*')];
-    const targets = [clone, ...clone.querySelectorAll<HTMLElement>('*')];
+    const large = page.getElementsByTagName('*').length > PHOTO_WHOLE_MAX;
+    const sources: Element[] = [];
+    const targets: HTMLElement[] = [];
+    // Dans l'ordre du document ; d'une grande page, ce qui commence sous l'écran n'est ni lu ni gardé : le reste, au-dessus, ne bouge pas.
+    const pair = (source: Element, target: HTMLElement) => {
+      sources.push(source);
+      targets.push(target);
+      const copies = [...target.children] as HTMLElement[];
+      [...source.children].forEach((child, index) => {
+        if (large && child.getBoundingClientRect().top >= innerHeight) copies[index].remove();
+        else pair(child, copies[index]);
+      });
+    };
+    pair(page, clone);
     const moving = new Set(page.getAnimations?.({ subtree: true }).map((animation) => (animation.effect as KeyframeEffect | null)?.target));
     const box = page.getBoundingClientRect();
     const style = getComputedStyle(page);

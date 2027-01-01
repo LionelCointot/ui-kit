@@ -1,4 +1,4 @@
-import { photograph, pinFixed, showPhoto, PAGE_FILL } from './page-photo';
+import { PHOTO_WHOLE_MAX, photograph, pinFixed, showPhoto, PAGE_FILL } from './page-photo';
 
 // Ce qui se teste sans mise en page (jsdom) : ce que la photo garde et où elle le pose ; le rendu réel est dans tools/qa/page-transitions-browser.mjs.
 describe('photo d\'une page', () => {
@@ -102,6 +102,14 @@ describe('photo d\'une page', () => {
     const real = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => (element === target ? ({ position: 'static', getPropertyValue: (name: string) => (name === 'opacity' ? '0.7' : '') } as CSSStyleDeclaration) : real(element)));
     expect(showPhoto(host, shoot(), 1).copy.querySelector('p')!.style.opacity).toBe('0.7');
+  });
+
+  it.each([[10, 2], [PHOTO_WHOLE_MAX + 1, 1]])('page de %i éléments et plus : sous l\'écran, une grande page n\'est pas copiée (le coût), une petite l\'est entière', (filler, kept) => {
+    page.innerHTML = `<p>vu</p><p>sous l'écran</p>${'<i></i>'.repeat(filler)}`;
+    const [seen, below] = page.querySelectorAll('p');
+    measure(seen, rect(0, 10, 100, 20));
+    measure(below, rect(0, innerHeight + 10, 100, 20));
+    expect(showPhoto(host, shoot(), 1).copy.querySelectorAll('p').length).toBe(kept);
   });
 
   it('se montre plusieurs fois, avec les feuilles qu\'Angular a retirées', () => {

@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, isDevMode, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, ResolveEnd, Router, type ActivatedRouteSnapshot, type NavigationExtras, type Routes } from '@angular/router';
 import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { LC_NAV_HISTORY_EMPTY, lcNavStep, lcPathLevel, pathOf, type LcNavHistory, type LcNavStepInput, type LcPageDirection } from './page-nav.direction';
@@ -135,12 +136,28 @@ export class LcPageNav {
   readonly previousTitle = computed(() => this._previous()?.title ?? '');
   private next: LcPageDirection | null = null;
   private nextKey: number | null = null;
+  /** Dernière clé d'avant `forget()` : ces entrées ne sont plus proposées au retour. */
+  private forgottenKey = 0;
+  /** @internal `forget()`, annoncé à `lcPageTransitions` dans la même tâche (un `effect` arriverait après la navigation qui suit). */
+  readonly forgotten = new Subject<void>();
   /** Geste annoncé, en attente de la navigation qu'il déclenche. */
   private gesture: 'back' | 'section' | undefined;
   private gestureExpiry: ReturnType<typeof setTimeout> | undefined;
   /** Navigation de `navigateFrom` en cours : `id` est celui de la navigation du routeur, connu à son `NavigationStart`. */
   private posing: { readonly url: string; readonly replace: boolean; id: number | null } | null = null;
   private history = LC_NAV_HISTORY_EMPTY;
+
+  /**
+   * Oublie les pages déjà vues. À appeler quand ce qu'elles montraient ne doit plus réapparaître (déconnexion, changement de compte ou d'espace) sans rechargement,
+   * avant ou après la navigation qui suit : les photos gardées pour le retour sont détruites, celle à l'écran et le geste en cours sont coupés, la page affichée
+   * n'est pas photographiée quand on la quitte, et aucun retour n'est proposé vers une page d'avant. L'historique du navigateur, lui, ne s'efface pas : son
+   * Précédent y mène encore, et la page se rend alors comme une neuve (aux gardes de route de l'interdire).
+   */
+  forget(): void {
+    this.forgottenKey = Math.max(0, ...this.history.entries.map((entry) => entry.key));
+    this._previous.set(null);
+    this.forgotten.next();
+  }
 
   /** @internal Chemin de la page d'avant (d'un autre chemin que l'affichée), `null` sans elle. */
   previousUrl(): string | null {
@@ -299,7 +316,7 @@ export class LcPageNav {
         const { entries, index } = next.history;
         let before = index - 1;
         while (before >= 0 && entries[before].url === to) before--;
-        this._previous.set(before < 0 ? null : { key: entries[before].key, url: entries[before].url, href: entries[before].href ?? entries[before].url, title: entries[before].title, delta: before - index, byLink: !entries[index].gesture });
+        this._previous.set(before < 0 || entries[before].key <= this.forgottenKey ? null : { key: entries[before].key, url: entries[before].url, href: entries[before].href ?? entries[before].url, title: entries[before].title, delta: before - index, byLink: !entries[index].gesture });
         const from = left?.url ?? null;
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);
