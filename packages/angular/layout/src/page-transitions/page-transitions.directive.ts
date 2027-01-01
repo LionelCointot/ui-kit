@@ -568,7 +568,7 @@ export class LcPageTransitionsDirective {
     /** Navigation inverse : la course ne dure que le chemin à refaire. */
     const play = (element: Element, keyframes: Keyframe[]) => {
       const animation = lcAnimate(element, keyframes, timing);
-      if (reverse) animation.effect?.updateTiming({ duration: pageBackSettleMs(reverse.share, Number(animation.effect.getTiming().duration) || 0) });
+      if (reverse && mode === 'stack') animation.effect?.updateTiming({ duration: pageBackSettleMs(reverse.share, Number(animation.effect.getTiming().duration) || 0) });
       return animation;
     };
     const entry: Keyframe = mode === 'fade' ? { opacity: reverse?.arriving.opacity ?? 0 } : { translate: reverse?.arriving.translate ?? (forward ? `${width} 0` : `${recede} 0`) };
