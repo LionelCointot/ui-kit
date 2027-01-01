@@ -2,6 +2,14 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## ui-kit pour la version n° 3 (2027-01-01)
+**ui-kit pour la version n° 3 : 79f0543**, sur `fix/mouvement-des-pages`. Réunit le mouvement des pages, les feuilles, l'aspect (`3669284`) et l'agenda fluide (`claude/mouvement`, `f9e04212`), par une fusion ordinaire. Seul conflit : ce fichier.
+- **Contrôles sur le code réuni** : 4 123 essais unitaires, dont ceux de l'agenda ; suite navigateur des pages 296 sur 296 ; 242 contrôles statiques.
+- **Pas joué : les suites navigateur `event-calendar` et `event-calendar-zoom`.** Elles demandent de construire Storybook, que le mode automatique a refusé ; cela attend l'accord de l'utilisateur. Elles étaient vertes sur `claude/mouvement` avant la réunion, et la fusion n'a modifié aucun fichier de l'agenda.
+- **Rouge connu** : `catalogue:check`, le catalogue est à régénérer (même accord). À faire avant `main`, avec la suite longue.
+- **Corrigé en route** : l'outil de mesure des pages pouvait se figer et prendre un relevé vide pour un changement de rubrique. Un relevé figé est maintenant un échec ; tout a été rejoué.
+- **À faire dans Syndeo** : les sections ci-dessous ; l'obligatoire est `LcPageNav.forget()` à la déconnexion.
+
 ## Place retrouvée et aspect (2027-01-01)
 **place et aspect prêts : 3669284** (contient les feuilles et la première partie).
 
