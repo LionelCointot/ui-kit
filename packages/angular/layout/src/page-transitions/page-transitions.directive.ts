@@ -1,6 +1,6 @@
 import { DestroyRef, Directive, ElementRef, Injector, OnInit, afterNextRender, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, NavigationStart, ResolveEnd, Router } from '@angular/router';
+import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationStart, ResolveEnd, Router } from '@angular/router';
 import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationCount, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { pathOf } from './page-nav.direction';
@@ -205,6 +205,8 @@ export class LcPageTransitionsDirective implements OnInit {
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       // Un lien cliqué sans navigation (`target=_blank`, `preventDefault`) ne doit pas servir à une navigation par programme vers une autre URL.
       if (event instanceof NavigationStart && this.clickedHref !== null && this.router.serializeUrl(this.router.parseUrl(this.clickedHref)) !== event.url) this.clickedHref = null;
+      // Refusée ou en erreur : le clic n'a rien ouvert, il ne dit rien de la navigation suivante. Remplacée par une autre : le clic de celle-ci est déjà noté.
+      if (event instanceof NavigationError || (event instanceof NavigationCancel && event.code === NavigationCancellationCode.GuardRejected)) this.clickedHref = null;
       if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
       else if (event instanceof NavigationEnd) {
         if (this.host.getAttribute(ENTRY) === 'arriving') afterNextRender(() => requestAnimationFrame(() => this.host.setAttribute(ENTRY, 'fade')), { injector: this.injector });
@@ -358,7 +360,7 @@ export class LcPageTransitionsDirective implements OnInit {
     this.stopOriginWait = stop;
   }
 
-  /** Une feuille modale encore ouverte rend la page inerte : `target` prend alors le focus quand elle se ferme, à la place du bouton qui l'avait ouverte. */
+  /** Une feuille modale encore ouverte rend la page inerte : `target` prend alors le focus quand elle se ferme, à la place du bouton de l'en-tête qui l'avait ouverte ; un élément de la page qui l'a pris le garde. */
   private focusPage(target: HTMLElement): void {
     const doc = this.host.ownerDocument;
     this.focusTarget = target;
@@ -366,7 +368,7 @@ export class LcPageTransitionsDirective implements OnInit {
     if (doc.activeElement === target) return;
     // Sur chaque `<dialog>` : `close` ne remonte pas, et arrive quand la feuille a déjà quitté le document.
     for (const dialog of doc.querySelectorAll('dialog[open]')) {
-      dialog.addEventListener('close', () => { if (this.focusTarget === target) target.focus({ preventScroll: true }); }, { once: true });
+      dialog.addEventListener('close', () => { if (this.focusTarget === target && !this.host.contains(doc.activeElement)) target.focus({ preventScroll: true }); }, { once: true });
     }
   }
 

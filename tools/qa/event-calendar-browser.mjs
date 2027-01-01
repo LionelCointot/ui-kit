@@ -32,12 +32,13 @@ const at = (date) => `[role=gridcell][data-date="${date}"]`;
 const DAY = 'button.lc-event-calendar__day';
 const EVENT = 'button.lc-event-calendar__event';
 const MORE = 'button.lc-event-calendar__more';
-/** Une étape qui échoue (élément absent, délai) devient un KO et la suite continue. */
 /** Change les arguments de la story. Envoyés avant la fin du premier rendu, Storybook ne les applique qu'après lui (400 ms et plus) : la page paraît au repos avec les anciens. */
+const rendered = (page) => page.waitForFunction(() => ['finished', 'errored'].includes(window.__STORYBOOK_PREVIEW__?.currentRender?.phase));
 const send = async (page, storyId, updatedArgs) => {
-  await page.waitForFunction(() => ['finished', 'errored'].includes(window.__STORYBOOK_PREVIEW__?.currentRender?.phase));
+  await rendered(page);
   await page.evaluate((change) => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', change), { storyId, updatedArgs });
 };
+/** Une étape qui échoue (élément absent, délai) devient un KO et la suite continue. */
 const step = async (label, { story = 'month', title = 'calendar-event-calendar', args, width = 1280, theme = LIGHT, motion = 'reduce', timezone, now, forced, touch, ready = CELL }, run) => {
   // `QA_STEP=CA-22` : les seules étapes dont le libellé contient le fragment (mise au point ; la suite entière fait foi).
   if (process.env.QA_STEP && !new RegExp(process.env.QA_STEP).test(label)) return;
@@ -1206,7 +1207,7 @@ for (const [name, args, selector] of [['mois', {}, at], ['semaine', { view: 'wee
     const back = await flight(page, () => show(page, { events: [{ ...mine[0], start: '2026-12-17T14:00', end: '2026-12-17T15:00' }, mine[1]] }));
     const target = await box(page, event('2026-12-17'));
     check(back.length > 3 && Math.abs(back[0][0] - home.l) < 60 && Math.abs(back.at(-1)[0] - target.l) <= 4 && (await leftovers(page)) === 0, `CA-61 ${name} : déplacé par l'application, il glisse vers sa nouvelle place`, j({ home, target, first: back[0], last: back.at(-1) }));
-    const scaled = (act) => page.evaluate((act) => new Promise((resolve) => { const seen = new Set(); const end = performance.now() + 600; const tick = () => { for (const a of document.getAnimations()) if (a.effect.target.matches?.('.lc-event-calendar__event')) seen.add(`${a.effect.target.hasAttribute('inert') ? 'copie' : 'vrai'} ${a.effect.getKeyframes().map((k) => k.opacity).join('>')}`); if (performance.now() < end) requestAnimationFrame(tick); else resolve([...seen]); }; tick(); window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--playground', updatedArgs: { events: act } }); }), act);
+    const scaled = (act) => rendered(page).then(() => page.evaluate((act) => new Promise((resolve) => { const seen = new Set(); const end = performance.now() + 600; const tick = () => { for (const a of document.getAnimations()) if (a.effect.target.matches?.('.lc-event-calendar__event')) seen.add(`${a.effect.target.hasAttribute('inert') ? 'copie' : 'vrai'} ${a.effect.getKeyframes().map((k) => k.opacity).join('>')}`); if (performance.now() < end) requestAnimationFrame(tick); else resolve([...seen]); }; tick(); window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--playground', updatedArgs: { events: act } }); }), act));
     const gone = await scaled([mine[1]]), again = await scaled(mine);
     check(gone.includes('copie 1>0') && again.includes('vrai 0>1') && (await leftovers(page)) === 0, `CA-61 ${name} : retiré, il s'efface à sa place ; remis, il revient`, j({ gone, again }));
   });
@@ -1549,9 +1550,9 @@ for (const date of ['1000-01-01', '9999-12-31']) {
 
 await flow('CA-41 densité et taille changées', {}, async (page) => {
   for (const [label, change] of [
-    ['barres', () => page.evaluate(() => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--continuous', updatedArgs: { density: 'bars' } }))],
-    ['titres', () => page.evaluate(() => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--continuous', updatedArgs: { density: 'titles' } }))],
-    ['points', () => page.evaluate(() => window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId: 'calendar-event-calendar--continuous', updatedArgs: { density: 'dots' } }))],
+    ['barres', () => send(page, 'calendar-event-calendar--continuous', { density: 'bars' })],
+    ['titres', () => send(page, 'calendar-event-calendar--continuous', { density: 'titles' })],
+    ['points', () => send(page, 'calendar-event-calendar--continuous', { density: 'dots' })],
     ['fenêtre plus étroite', () => page.setViewportSize({ width: 320, height: 500 })],
     ['texte plus grand', () => page.addStyleTag({ content: 'html { font-size: 130% !important; }' })],
   ]) {
