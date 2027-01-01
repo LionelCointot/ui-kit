@@ -94,3 +94,7 @@ Lot du kit, dans cet ordre : 1, 2, 3, 13, 6, 19, 20 et la cascade (première par
 | 4, 5, 9, 11, 12, 15, 16, 18, 21 | §7, à détailler avant la seconde étape |
 
 Choix [proposé], que l'utilisateur juge au doigt : la page redevient sa carte au retour (10) ; la flèche ramène à la page d'où l'on vient (14) ; changer de rubrique est immédiat (19). Gardés, car choisis par lui : 500 ms d'ouverture d'une fenêtre, zoom des lignes de liste.
+
+## 11. Après la première partie : liste groupée
+Demande du 2027-01-01, mot pour mot : « il faudrait que tu regardes pour ces boutons, mais je pensais qu'il y aurait aussi un peu du motion design pour cela » (page Réglages sur Mac : liste « Compte », Apparence, Alertes, contenu à droite).
+Une variante de `lc-nav-list`, pas un composant de plus : titre de groupe, lignes avec icône, libellé, valeur, flèche au téléphone. La pastille du choix glisse d'une ligne à l'autre (coins de la carte en première et dernière ligne, séparateur effacé dessous, fondu court entre groupes éloignés), repart de là où elle est au clic rapide ; retour au survol et au toucher ; le contenu de droite change par un fondu très court, décalé dans le sens de la liste. Clavier, lecteur d'écran, mouvement réduit gardés. À cadrer à part, avec maquettes, avant de coder. Remplace dans Syndeo `shell/src/app/settings-nav.component.ts`.
