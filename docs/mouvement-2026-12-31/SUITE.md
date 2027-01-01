@@ -12,15 +12,16 @@ Règles, preuves et écarts : `docs/specs/2027-01-sens-des-pages-et-arrivee.md`.
 - **À confirmer par l'utilisateur** : au retour, rien ne rejoue.
 
 ## Zoom qui suit les doigts (2027-01-01)
-**prototype rapide prêt : c9f6cb02cebf9e4b6d862e353afb310e0411c690** : même fichier, même geste, `prototype-pincement.html`, sur `claude/mouvement`. Remplace le premier (`e486cf4b`). Le composant n'est pas touché : il attend l'accord de l'utilisateur et le choix A ou B.
-- **Prouvé** (Chromium, processeur ralenti six fois, 90 déplacements) : 0 mise en page et 0 repaint pendant le pincement, et aussi à la pose ; avant, 90 et 579. Retard derrière les doigts : 14 ms au lieu de 28.
-- **À dire franchement** : sous les doigts, Safari sur iPhone dessine 60 images par seconde par défaut, même sur un écran à 120 Hz ; le Calendrier d'Apple, 120. Une page garde donc un peu de retard. Au lâcher, la pose peut atteindre 120. Sources dans la fiche, §1 bis.
-- **Pour comparer sur le téléphone** : appui long sur « Janvier 2027 » ; les mesures s'affichent, un bouton passe de l'ancienne à la nouvelle façon.
-- **Prix** : environ 160 Mo de calques au lieu de 32 (calcul sous Chromium). **Non vérifié** : Safari, un vrai iPhone.
-- **Le montrer** : par une adresse web ouverte dans Safari ; depuis l'app Fichiers de l'iPhone, la page ne s'animera sans doute pas. Un seul fichier, rien n'est chargé de l'extérieur.
-- **À choisir** : au-delà des titres, A. la semaine puis le jour, ou B. le jour tout de suite (un bouton passe de l'une à l'autre). Recommandé : B au téléphone, A sur ordinateur.
-- **À demander aussi** : par « ou du scroll », parle-t-il de la molette qui zoome, ou de l'élan du défilement ?
-- Cadrage, règles consultées, simplifications et non vérifié (Safari, vrai iPhone) : `docs/specs/2027-01-zoom-qui-suit-les-doigts.md`.
+**agenda fluide prêt : 1c2e475fcf9f345d8eb29071d4b2ec4ca040e53f**, sur `claude/mouvement`. Le zoom de `lc-event-calendar` suit les doigts, le pavé et la molette. Fiche, critères et limites : `docs/specs/2027-01-zoom-qui-suit-les-doigts.md`.
+- **Dans Syndeo** : rien d'obligatoire si `zoomable` et `continuous` y sont déjà. Le pincement change `density` : si l'application la donne, la lier dans les deux sens, `[(density)]`, sinon son réglage et l'agenda se contrediront. Il change aussi `view` et `date`, au lâcher seulement.
+- **Un seul réglage** pour A ou B : `zoomViews`. Par défaut [proposé] : au téléphone, le jour tout de suite (B) ; sur un calendrier large, la semaine puis le jour (A). Pour A au téléphone : `[zoomViews]="['month', 'week', 'day']"`.
+- **Molette : proposition non suivie.** Une décision écrite existe : l'utilisateur a demandé expressément le zoom « avec le scroll de la souris », sans touche (`2026-12-calendrier-d-evenements.md`, §0). Inchangé : ce qui peut défiler défile d'abord.
+- **Prouvé** (Chromium, doigts simulés) : 0 mise en page et 0 repaint pendant le pincement, processeur ralenti six fois ; suites `event-calendar-zoom` et `event-calendar` vertes, 249 essais unitaires de l'agenda, contrôles rapides. Pas de suite longue, comme demandé.
+- **Relecture** : un agent neuf, 2 bloquants et 4 fragilités, corrigés. Les corrections n'ont pas été relues à leur tour ; pas de relecture d'écran (quota).
+- **Corrigé en route** : en densité « barres », aucune barre ne se dessinait ; les rangées « barres » et « titres » sont un peu plus hautes qu'avant.
+- **À essayer sur l'iPhone** : la fluidité sous les doigts (Safari y dessine 60 images par seconde par défaut, le Calendrier d'Apple 120), et la mémoire (environ 125 Mo de calques pendant le geste). Safari n'a pas été essayé.
+- **Compteur d'images** : story `QA/Calendar zoom`, jamais dans le produit. Prototype gardé : `prototype-pincement.html` (`c9f6cb02`).
+- **À demander à l'utilisateur** : A ou B au téléphone, et si « ou du scroll » voulait dire la molette ou l'élan du défilement.
 
 ## Prêt
 Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/mouvement-2026-12-31/mesures/archives.sh <dossier>` (les deux `.tgz` et `KIT-COMMIT`). La conversation principale les fabrique et les porte dans Syndeo ; il n'y a pas de branche d'archives.
