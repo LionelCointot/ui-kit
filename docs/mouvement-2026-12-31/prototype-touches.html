@@ -18,7 +18,8 @@
   --raised: inset 1px 1px 0 rgba(255,255,255,.55), inset -1px -1px 0 rgba(96,87,70,.05), 1px 1px 3px rgba(96,87,70,.13), 4px 4px 9px rgba(96,87,70,.2), -3px -3px 7px rgba(255,255,255,.6);
   --pressed: inset 1px 1px 3px rgba(96,87,70,.2), inset 4px 4px 9px rgba(96,87,70,.14), inset -3px -3px 7px rgba(255,255,255,.55);
   --face: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%, rgba(96,87,70,.03));
-  --tint: rgba(11,11,11,.06);
+  --tint: rgba(11,11,11,.08);
+  --recess: inset 0 2px 4px rgba(36,48,66,.4), inset 0 -1px 0 rgba(255,255,255,.65);
   /* Durées et courbe du thème (`--lc-press-*`). */
   --k: 1; --in: 100ms; --out: 250ms; --fade: 150ms; --ease: cubic-bezier(.215,.61,.355,1);
 }
@@ -30,7 +31,8 @@
   --raised: inset 1px 1px 0 rgba(255,255,255,.06), inset -1px -1px 0 rgba(0,0,0,.2), 1px 1px 3px rgba(0,0,0,.312), 4px 4px 9px rgba(0,0,0,.36), -3px -3px 7px rgba(255,255,255,.035);
   --pressed: inset 1px 1px 3px rgba(0,0,0,.36), inset 4px 4px 9px rgba(0,0,0,.252), inset -3px -3px 7px rgba(255,255,255,.045);
   --face: linear-gradient(145deg, rgba(255,255,255,.025), rgba(255,255,255,0) 45%, rgba(0,0,0,.06));
-  --tint: rgba(255,255,255,.05);
+  --tint: rgba(0,0,0,.35); /* le fond en creux du thème (#171b1f) */
+  --recess: inset 0 4px 9px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,255,255,.1);
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -57,21 +59,27 @@ ul { margin: 0; padding: 0; list-style: none; border-radius: 16px; }
 .face { z-index: -1; }
 .face i { opacity: 0; transition: opacity calc(var(--out) * var(--k)) var(--ease); }
 .tint { background: var(--container); }
-.sunk { background: var(--tint); box-shadow: var(--pressed); }
+.over { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.sunk { background: var(--tint); box-shadow: var(--recess), var(--pressed); }
+/* Sur la ligne choisie, les ombres seules : le fond en creux éteindrait sa teinte. */
+.chosen .sunk { background: transparent; }
 .up { background: var(--face); box-shadow: var(--raised); }
 .row.down .sunk { opacity: 1; transition-duration: calc(var(--in) * var(--k)); }
 .row.chosen .tint { opacity: 1; }
+/* Le survol reste sous le creux : rien ne s'éteint au moment du clic. */
+.row.hover .over { opacity: 1; }
 
 .content { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 4px 16px; }
 .row.down .content { transform: translateY(1px); }
-.row.held .content { transform: translateY(1px) scale(.985); }
+.row.held.chosen .content { transform: translateY(2px); }
 .content svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.label { flex: 1 0 auto; }
+/* Le gras est une copie du même dessin, épaissie, qui apparaît avec la teinte : les lettres ne bougent pas et ne se dédoublent pas. */
+.label { display: grid; flex: 1 0 auto; }
+.label > * { grid-area: 1 / 1; }
+.label b { color: var(--on-container); font-weight: 400; -webkit-text-stroke: .6px currentColor; opacity: 0; transition: opacity calc(var(--out) * var(--k)) var(--ease); }
 .value { min-width: 0; overflow: hidden; color: var(--muted); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 /* Le choix se lit aussi sans couleur ni ombre : libellé gras et flèche vers le contenu. */
-.chosen { color: var(--on-container); }
-.chosen .label { font-weight: 700; }
-.chosen .value { color: var(--on-container); }
+.chosen .label b { opacity: 1; }
 .content .go { width: 16px; height: 16px; }
 
 /* A : une carte, des traits, la ligne s'enfonce dedans. */
@@ -87,10 +95,9 @@ ul { margin: 0; padding: 0; list-style: none; border-radius: 16px; }
 .b .row { border-radius: 12px; }
 .b .up { opacity: 1; }
 .b .row.down .up { opacity: 0; transition-duration: calc(var(--in) * var(--k)); }
-.b .row.held .face { transform: scale(.985); }
 
 .panels { display: none; }
-#said { min-height: 24px; margin: 24px 16px 0; color: var(--muted); font-size: 14px; }
+#said { min-height: 40px; margin: -16px 0 16px; color: var(--muted); font-size: 14px; }
 
 @media (min-width: 768px) {
   .layout { grid-template-columns: 320px minmax(0, 1fr); }
@@ -107,15 +114,7 @@ ul { margin: 0; padding: 0; list-style: none; border-radius: 16px; }
   .chosen .go { opacity: 1; }
   #said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 }
-@media (hover: hover) {
-  .row:hover:not(.down) { background: color-mix(in srgb, currentColor 8%, transparent); }
-}
 .still, .still * { transition: none !important; }
-/* Mouvement réduit : le creux et le choix restent, en fondu ; rien ne rétrécit ni ne dépasse. */
-@media (prefers-reduced-motion: reduce) {
-  .row.held .content { transform: translateY(1px); }
-  .b .row.held .face { transform: none; }
-}
 @media (forced-colors: active) {
   .chosen { outline: 2px solid Highlight; outline-offset: -2px; }
 }
@@ -137,11 +136,11 @@ ul { margin: 0; padding: 0; list-style: none; border-radius: 16px; }
 
   <main>
     <h1>Réglages</h1>
+    <p id="said" role="status">La dernière touche reste enfoncée. La vraie application ouvrirait sa page.</p>
     <div class="layout">
       <nav aria-label="Sujets des réglages"></nav>
       <div class="panels"></div>
     </div>
-    <p id="said" role="status"></p>
   </main>
 </div>
 
@@ -174,8 +173,8 @@ const svg = (d, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidde
 let slow = 1, chosen = 'apparence';
 
 nav.innerHTML = GROUPS.map(([title, rows], i) => `<div><h2 id="g${i}">${title}</h2><ul aria-labelledby="g${i}">${rows.map(([id, label, value]) =>
-  `<li><a class="row" href="#${id}" data-id="${id}" draggable="false"><span class="face" aria-hidden="true"><i class="tint"></i><i class="sunk"></i><i class="up"></i></span>` +
-  `<span class="content">${svg(ICONS[id])}<span class="label">${label}</span><span class="value">${value}</span>${svg('<path d="m9 5 7 7-7 7"/>', 'go')}</span></a></li>`).join('')}</ul></div>`).join('');
+  `<li><a class="row" href="#${id}" data-id="${id}" draggable="false"><span class="face" aria-hidden="true"><i class="over"></i><i class="tint"></i><i class="sunk"></i><i class="up"></i></span>` +
+  `<span class="content">${svg(ICONS[id])}<span class="label"><span>${label}</span><b aria-hidden="true">${label}</b></span><span class="value">${value}</span>${svg('<path d="m9 5 7 7-7 7"/>', 'go')}</span></a></li>`).join('')}</ul></div>`).join('');
 panels.innerHTML = GROUPS.flatMap(([, rows]) => rows).map(([id, label, , text, facts]) =>
   `<section class="panel" data-id="${id}" aria-labelledby="t-${id}"><h2 id="t-${id}">${label}</h2><p>${text}</p><dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`).join('');
 const rows = [...nav.querySelectorAll('.row')];
@@ -194,7 +193,7 @@ function move(row, change) {
     if (from[i] === to) return;
     const frames = [{ transform: from[i] }, { transform: to }];
     // La matière de la remontée : la ligne dépasse d'un point (la touche de B, de 1 %) puis se pose. Seulement quand elle revient à plat.
-    if (rising && !row.matches('.down')) frames.splice(1, 0, { transform: i ? 'scale(1.01)' : 'translateY(-1px) scale(1.008)', offset: .6 });
+    if (rising && !row.matches('.down')) frames.splice(1, 0, { transform: i ? 'scale(1.01)' : 'translateY(-1px)', offset: .6 });
     if (i && page.classList.contains('a')) return;
     el.animate(frames, { duration: (rising ? 250 : 100) * slow, easing: 'cubic-bezier(.215,.61,.355,1)' });
   });
@@ -203,7 +202,7 @@ const hold = (row, on) => move(row, () => { row.classList.toggle('held', on); ro
 
 function show() {
   rows.forEach((row) => {
-    const on = wide.matches && row.dataset.id === chosen;
+    const on = row.dataset.id === chosen;
     move(row, () => { row.classList.toggle('chosen', on); row.classList.toggle('down', on); row.classList.remove('held'); });
     on ? row.setAttribute('aria-current', 'page') : row.removeAttribute('aria-current');
   });
@@ -211,9 +210,8 @@ function show() {
 }
 function choose(row) {
   chosen = row.dataset.id;
-  if (wide.matches) return show();
-  hold(row, false);
-  said.textContent = `Sur téléphone, « ${row.querySelector('.label').textContent} » s'ouvrirait ici.`;
+  show();
+  if (!wide.matches) said.textContent = `La vraie application ouvrirait la page « ${row.querySelector('.label b').textContent} ».`;
 }
 
 let finger = null, handled = false;
@@ -227,34 +225,33 @@ for (const row of rows) {
     if (e.button || !e.isPrimary) return;
     drop();
     handled = false;
-    finger = { row, id: e.pointerId, at: performance.now() };
+    finger = { row, id: e.pointerId };
     row.setPointerCapture(e.pointerId); // à la souris aussi, on suit le pointeur hors de la ligne
     hold(row, true);
   });
   row.addEventListener('pointermove', (e) => {
     if (finger?.row !== row || finger.id !== e.pointerId) return;
     const on = inside(row, e);
+    if (e.pointerType === 'mouse') row.classList.toggle('hover', on);
     if (on !== row.matches('.held')) hold(row, on);
   });
   row.addEventListener('pointerup', (e) => {
     if (finger?.row !== row || finger.id !== e.pointerId) return;
-    const { at } = finger;
     finger = null;
     handled = true;
-    if (!inside(row, e)) return hold(row, false);
-    if (wide.matches) return choose(row);
-    // Un toucher très bref reste enfoncé le temps que le creux se voie.
-    setTimeout(() => { if (finger?.row !== row) choose(row); }, Math.max(0, 100 * slow - (performance.now() - at)));
+    if (inside(row, e)) return choose(row);
+    row.classList.remove('hover');
+    hold(row, false);
   });
+  row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') row.classList.add('hover'); });
+  row.addEventListener('pointerleave', () => row.classList.remove('hover'));
   // Défilement parti de la ligne, appel entrant… : elle remonte, rien n'est choisi.
   row.addEventListener('pointercancel', () => { handled = true; drop(); });
   row.addEventListener('contextmenu', (e) => e.preventDefault());
   row.addEventListener('click', (e) => {
     e.preventDefault();
     // Clavier et lecteur d'écran : un clic sans pointeur.
-    if (!handled || !e.detail) {
-      if (!wide.matches) { hold(row, true); setTimeout(() => choose(row), 100 * slow); } else choose(row);
-    }
+    if (!handled || !e.detail) choose(row);
     handled = false;
   });
 }
@@ -291,7 +288,7 @@ document.querySelector('.bench').addEventListener('click', (e) => {
     b.setAttribute('aria-pressed', slow > 1);
   }
 });
-wide.addEventListener('change', () => { said.textContent = ''; quietly(show); });
+wide.addEventListener('change', () => quietly(show));
 theme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 quietly(show);
 </script>
