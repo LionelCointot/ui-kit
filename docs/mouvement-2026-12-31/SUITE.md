@@ -34,7 +34,8 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 Demande des écrans de Syndeo (les demandes de la vue sur plan). Simple et générique : fait, rien à écrire dans l'application en plus de `data-lc-page-tile`.
 - Le clic s'écoute sur le document, et non plus sur `<main>` : un tiroir ou une feuille s'ouvre hors de lui. Dehors, seules les tuiles marquées comptent ; un lien du menu ou de l'en-tête ne change rien. La carte est relevée au clic, car sa surface se ferme pendant la navigation.
 - L'aplat reste dans `<main>`, donc sous le tiroir : il ne peut pas passer devant une feuille modale.
-- Défaut d'avant, trouvé en route et corrigé : au téléphone, tout lien suivi depuis une feuille perdait le focus (page inerte tant que la feuille est ouverte). Le titre le prend maintenant à sa fermeture.
+- Défaut d'avant, trouvé en route et corrigé : au téléphone, tout lien suivi depuis une feuille perdait le focus (page inerte tant que la feuille est ouverte). Le titre le prend maintenant à sa fermeture, même si la feuille a été ouverte depuis un bouton de l'en-tête.
+- Relu par un agent neuf : APPROUVÉ, quatre remarques, toutes appliquées (dont une navigation refusée, puis un lien du menu vers la même page : la tuile disparue s'ouvrait). Ces corrections n'ont pas été relues ; deux essais les couvrent, en échec avec l'ancien code.
 - Prouvé par `tools/qa/page-transitions-browser.mjs`, scénario `tuile`, à 1100 et 390 px. Non vérifié : Syndeo lui-même.
 
 ## Agenda au téléphone, mouvement réduit (2026-12-31, après `bc46e0e0`)

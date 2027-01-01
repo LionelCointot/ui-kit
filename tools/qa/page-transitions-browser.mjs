@@ -837,10 +837,20 @@ const scenarios = {
       check(r.end.focus === 'H1' && await page.locator('#t-tray').count() === 0, `MVT-07 ${name} tiroir : il est fermé, le titre a le focus`, JSON.stringify(r.end));
       r = await go(page, () => page.click('#own-back'));
       check(r.end.path === '/toto' && !r.first, `MVT-07 ${name} tiroir : au retour, la transition habituelle`, JSON.stringify(r));
+      // Navigation refusée (ici : le clic n'atteint pas `routerLink`), tiroir fermé, puis un lien du menu vers la même page : la tuile disparue ne sert pas.
       await tray();
-      await page.click('#t-tray', { modifiers: ['Control'] });
-      r = await go(page, () => page.evaluate(() => document.querySelector('#t-plain').click()));
-      check(r.end.path === '/toto/simple' && !r.first, `MVT-07 ${name} tiroir : un clic qui n'ouvre rien ici ne sert pas à la navigation suivante`, JSON.stringify(r));
+      await page.evaluate(() => document.querySelector('#t-tray-notif').addEventListener('click', (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, { capture: true }));
+      await page.click('#t-tray-notif');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#t-tray', { state: 'detached' });
+      r = await go(page, () => page.evaluate(() => [...document.querySelectorAll('a[href="/notifications"]')].find((a) => !a.closest('main')).click()));
+      check(r.end.path === '/notifications' && !r.first, `MVT-07 ${name} tiroir : après une navigation refusée, un lien du menu vers la même page garde la transition habituelle`, JSON.stringify(r));
+      // Ouvert depuis un bouton de l'en-tête, qui reste à l'écran : le titre a quand même le focus à la fin.
+      await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await settled(page);
+      await page.evaluate(() => { [...document.querySelectorAll('.lc-shell__header button')].find((b) => b.checkVisibility()).focus(); window.__from = document.activeElement.tagName; document.querySelector('#tray').click(); });
+      await page.waitForSelector('#t-tray'); await settled(page);
+      r = await go(page, () => page.click('#t-tray'));
+      check(await page.evaluate(() => window.__from) === 'BUTTON' && r.end.focus === 'H1', `MVT-07 ${name} tiroir : ouvert depuis l'en-tête, le titre a le focus, pas le bouton`, JSON.stringify(r.end));
       check(errors.length === 0, `MVT-07 ${name} tiroir : sans erreur de page`, errors.join(' ; '));
       await context.close();
 

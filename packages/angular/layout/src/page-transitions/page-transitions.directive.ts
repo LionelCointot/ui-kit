@@ -177,6 +177,8 @@ export class LcPageTransitionsDirective implements OnInit {
   private clickedTile: HTMLElement | null = null;
   /** La même, touchée hors de `<main>` (tiroir, feuille) : relevée au clic, car sa surface se ferme pendant la navigation. */
   private clickedShot: TileShot | null = null;
+  /** Ce qui doit avoir le focus dans la dernière page arrivée. */
+  private focusTarget: HTMLElement | null = null;
   /** Par URL d'une page ouverte par une tuile : d'où, par quel lien, et où en était le défilement. */
   private readonly tiles = new Map<string, Opening>();
   /** Vrai tant qu'une tuile et sa page passent de l'une à l'autre. */
@@ -356,14 +358,15 @@ export class LcPageTransitionsDirective implements OnInit {
     this.stopOriginWait = stop;
   }
 
-  /** Une feuille modale encore ouverte rend la page inerte : `target` prend alors le focus quand elle se ferme, sauf si autre chose l'a pris. */
+  /** Une feuille modale encore ouverte rend la page inerte : `target` prend alors le focus quand elle se ferme, à la place du bouton qui l'avait ouverte. */
   private focusPage(target: HTMLElement): void {
     const doc = this.host.ownerDocument;
+    this.focusTarget = target;
     target.focus({ preventScroll: true });
     if (doc.activeElement === target) return;
     // Sur chaque `<dialog>` : `close` ne remonte pas, et arrive quand la feuille a déjà quitté le document.
     for (const dialog of doc.querySelectorAll('dialog[open]')) {
-      dialog.addEventListener('close', () => { if (doc.activeElement === doc.body) target.focus({ preventScroll: true }); }, { once: true });
+      dialog.addEventListener('close', () => { if (this.focusTarget === target) target.focus({ preventScroll: true }); }, { once: true });
     }
   }
 
@@ -375,7 +378,11 @@ export class LcPageTransitionsDirective implements OnInit {
     const tile = link?.closest<HTMLElement>(TILE) ?? null;
     const inside = this.host.contains(target);
     // Hors de `<main>`, seules les tuiles comptent : un lien du menu ou de l'en-tête ne dit rien du retour.
-    if (!inside && !tile) return;
+    if (!inside && !tile) {
+      // Un lien suivi après une tuile dont la navigation a été refusée : il n'ouvre pas cette tuile, même vers la même page.
+      if (link && this.clickedShot) this.clickedHref = this.clickedTile = this.clickedShot = null;
+      return;
+    }
     this.clickedHref = link?.getAttribute('href') ?? null;
     this.clickedTile = tile;
     this.clickedShot = tile && !inside ? shootTile(tile) : null;
@@ -495,6 +502,7 @@ export class LcPageTransitionsDirective implements OnInit {
     const link = origin === undefined ? null : this.originLink(origin);
     // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).
     let focused: HTMLElement | null = null;
+    this.focusTarget = null;
     if (link) this.focusPage(link);
     else if (!change.ownFocus) {
       focused = this.heading() ?? this.host;
