@@ -5,6 +5,7 @@ import { NavigationCancel, NavigationCancellationCode, NavigationEnd, Navigation
 import { lcAnimate, lcAnimationCount, lcPrefersReducedMotion } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { markPageEntry, watchPageEntry } from './page-entry';
+import { pageReady, rememberPage, shootPage, watchUntil, type PageLink, type PageMemory } from './page-memory';
 import { pathOf } from './page-nav.direction';
 import { TILE, TILE_NAME, playTile, sameName, shootText, shootTile, type TextShot, type TileShot } from './page-tile';
 import { LC_PHONE_QUERY } from '../phone-query';
@@ -24,18 +25,8 @@ const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_PX = 30;
 /** Au retour, durée maximale d'attente du lien d'origine quand la liste est rendue après une réponse d'API (au-delà, le focus reste sur le titre). */
 export const ORIGIN_LINK_WAIT_MS = 3000;
-/** Nombre de pages dont le lien d'origine est gardé : une navigation longue ne fait pas grossir la mémoire. */
-export const OPENED_BY_MAX = 50;
-
-/** Note le lien qui a ouvert la page `page` ; au-delà de `OPENED_BY_MAX`, la plus ancienne entrée est oubliée (une page revisitée repasse parmi les récentes). @internal */
-export function rememberOpener<T>(openedBy: Map<string, T>, page: string, opener: T): void {
-  openedBy.delete(page);
-  openedBy.set(page, opener);
-  if (openedBy.size > OPENED_BY_MAX) openedBy.delete(openedBy.keys().next().value!);
-}
-
-/** Premiers gestes de l'utilisateur : l'attente du lien s'arrête, le focus ne lui est plus pris. */
-const USER_GESTURES = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+/** Au retour, durée maximale pendant laquelle la photo laissée couvre une page qui n'a pas son contenu. */
+export const COVER_MAX_MS = 2000;
 
 /** `value` (« 16px », « 30% ») avec le signe `sign` ; 0 si le token est absent. */
 function signed(value: string, sign: number): string {
@@ -73,7 +64,8 @@ interface Snapshot {
   readonly tile: { readonly shot: TileShot; readonly nameIndex: number; readonly rank: number; readonly name?: HTMLElement | null } | null;
   /** Titre de la page quittée : il rejoint sa tuile au retour. */
   readonly title: TextShot | null;
-  readonly scroll: number;
+  /** Où en était la page quittée, pour la retrouver. */
+  readonly place: Pick<PageMemory, 'scroll' | 'height' | 'shot'>;
   /** La navigation défait l'empilement en cours : ce qu'il affiche, et la part du chemin entier à refaire. */
   readonly reverse: { readonly arriving: Pick<Keyframe, 'translate' | 'opacity'>; readonly veil: string | null; readonly share: number } | null;
 }
@@ -91,19 +83,12 @@ interface Moving {
   readonly veil: HTMLElement | null;
 }
 
-/** Une page ouverte par une tuile marquée. */
-interface Opening {
-  readonly from: string;
-  readonly href: string;
-  /** Rang de la tuile touchée parmi celles qui mènent à la même page. */
-  readonly rank: number;
-  readonly scroll: number;
-}
-
-/** Dernière page quittée par un empilement, gardée pour le geste de retour. */
-interface Previous {
-  readonly url: string;
-  readonly photo: Photo;
+/** Page revenue sans son contenu : la photo laissée (`cover`) la couvre. */
+interface Held {
+  readonly page: PageMemory;
+  readonly cover: ReturnType<typeof showPhoto> | null;
+  check(): void;
+  stop(): void;
 }
 
 interface Drag {
@@ -126,7 +111,7 @@ interface Drag {
  * Transitions entre pages, posée par `lc-app-shell` sur `<main>` : à chaque `LcPageNav.change`, une photo de la page quittée (`page-photo.ts`, prise au `ResolveEnd`,
  * posée au `NavigationEnd`) et la nouvelle page s'empilent. Le sens vient du geste, et le mouvement du sens, à toutes les tailles : à l'aller la photo est dessous, au retour dessus. Changement de rubrique (`section` :
  * lien du menu, de la barre du bas ou de l'en-tête du cadre) ou retour déjà animé par le navigateur : immédiat. Sous mouvement réduit : un fondu. Un lien de `[lcPageBack]` est un retour. Une tuile marquée par l'application (`data-lc-page-tile` sur la carte, `data-lc-page-name` sur son nom) devient la page qu'ouvre son lien, et la page redevient
- * sa tuile quand on revient d'où elle a été ouverte (`page-tile.ts`), quel que soit le niveau des deux adresses ; une tuile d'un tiroir ou d'une feuille devient aussi sa page, sans retour dans la tuile. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
+ * sa tuile quand on revient d'où elle a été ouverte (`page-tile.ts`), quel que soit le niveau des deux adresses. Une page déjà vue retrouve son défilement, et sa photo la couvre tant que son contenu manque (`page-memory.ts`) ; une tuile d'un tiroir ou d'une feuille devient aussi sa page, sans retour dans la tuile. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
  * Sur une navigation animée qui n'est ni un retour arrière, ni à fragment, ni `scroll: 'manual'`, le défilement est remis à 0 dès l'insertion de la page (le routeur le fait une image trop tard) ; limite : même si `scrollPositionRestoration` est `'disabled'`.
  * Un hôte de page `inline` (`<ng-component>`) devient `block` le temps de la transition : `translate` ne s'applique pas à un élément `inline`.
  *
@@ -151,8 +136,9 @@ export class LcPageTransitionsDirective {
   private snapshot: Snapshot | null = null;
   private settle: () => void = () => {};
   private moving: Moving | null = null;
-  /** Une seule photo de la page quittée, libérée par `run()` à la navigation suivante. */
-  private previous: Previous | null = null;
+  /** Par entrée d'historique quittée : de quoi la retrouver (`page-memory.ts`). */
+  private readonly memory = new Map<number, PageMemory>();
+  private held: Held | null = null;
   private destroyed = false;
   private drag: Drag | null = null;
   /** `href` du dernier lien cliqué (null : clic ailleurs) ; consommé par la navigation qu'il déclenche. */
@@ -163,14 +149,10 @@ export class LcPageTransitionsDirective {
   private clickedShot: TileShot | null = null;
   /** Ce qui doit avoir le focus dans la dernière page arrivée. */
   private focusTarget: HTMLElement | null = null;
-  /** Par URL d'une page ouverte par une tuile : d'où, par quel lien, et où en était le défilement. */
-  private readonly tiles = new Map<string, Opening>();
   /** Vrai tant qu'une tuile et sa page passent de l'une à l'autre. */
   private traveling = false;
   /** Titre arrivé par le nom de sa tuile (`data-lc-still`). */
   private arrivedTitle: HTMLElement | null = null;
-  /** Lien qui a ouvert la page quittée, par URL de cette page : le focus y revient au retour (le lien se retrouve par son `href`, la page revenue étant recréée). */
-  private readonly openedBy = new Map<string, string>();
   /** Vrai entre l'engagement du geste et le rendu de la page précédente : la navigation finale ne rejoue pas la transition. */
   private silent = false;
   /** Dernier clic, puis celui qui a ouvert la page affichée (double toucher). */
@@ -187,6 +169,7 @@ export class LcPageTransitionsDirective {
 
   constructor() {
     let seen = this.nav.change();
+    this.takeScroll();
     // À la descente : `routerLink` navigue au clic, et la page est capturée avant que le clic remonte. Sur le document : un tiroir ou une feuille s'ouvre hors de `<main>`.
     const doc = this.host.ownerDocument;
     const note = (event: Event) => this.noteLink(event);
@@ -225,6 +208,7 @@ export class LcPageTransitionsDirective {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.stopOriginWait();
+      this.held?.stop();
       this.stopEntryWatch();
       this.settle(); // écouteurs et styles du mouvement en cours
       this.abort();
@@ -238,10 +222,26 @@ export class LcPageTransitionsDirective {
     });
   }
 
+  /** Le kit remet lui-même le défilement, avant la première image : le navigateur ne le fait qu'au rechargement. */
+  private takeScroll(): void {
+    const view = this.host.ownerDocument.defaultView;
+    if (!view?.history) return;
+    const manual = () => (view.history.scrollRestoration = 'manual');
+    const auto = () => (view.history.scrollRestoration = 'auto');
+    manual();
+    view.addEventListener('pagehide', auto);
+    view.addEventListener('pageshow', manual);
+    inject(DestroyRef).onDestroy(() => {
+      view.removeEventListener('pagehide', auto);
+      view.removeEventListener('pageshow', manual);
+      auto();
+    });
+  }
+
   /** Retire copies et voiles d'une navigation interrompue : jamais deux à l'écran. */
   private clearOverlays(): void {
     // Le voyage d'une carte pose aussi des copies à côté de `<main>`.
-    for (const node of (this.host.parentElement ?? this.host).querySelectorAll(`[${COPY}], [${VEIL}]`)) node.remove();
+    for (const node of (this.host.parentElement ?? this.host).querySelectorAll(`[${COPY}], [${VEIL}]`)) if (node !== this.held?.cover?.copy) node.remove();
   }
 
   private animates(): boolean {
@@ -273,7 +273,8 @@ export class LcPageTransitionsDirective {
     this.stopEntryWatch();
     const direction = this.nav.upcoming();
     const still = lcPrefersReducedMotion();
-    const back = direction === 'back';
+    // « Suivant » vers une page en mémoire : déjà vue, rien ne rejoue non plus.
+    const back = direction === 'back' || this.memory.has(this.nav.upcomingKey()!);
     const tile = !back && !still && !!this.snapshot?.tile;
     markPageEntry(this.host, { back, tile, wait: direction === 'forward' && !tile && !still && !this.instant });
   }
@@ -281,9 +282,14 @@ export class LcPageTransitionsDirective {
   private capture(url: string): void {
     this.stopOriginWait();
     this.snapshot = null;
+    const view = this.host.ownerDocument.defaultView;
+    // Partie avant que son contenu n'arrive : ce qu'on avait d'elle vaut toujours, sa photo comprise.
+    const held = this.held?.page;
+    const scroll = held?.scroll ?? view?.scrollY ?? 0;
+    const height = held?.height ?? this.host.getBoundingClientRect().height;
+    if (pathOf(url) !== pathOf(this.router.url)) this.held?.stop();
     const direction = this.nav.upcoming();
-    if (this.silent || !this.animates() || direction === null) return;
-    if (direction === 'section' || this.instant) return; // immédiat : aucune photo
+    if (!this.animates() || direction === null) return;
     const pages = this.pages();
     if (!pages.length) return; // sans page (pas d'outlet enfant direct) : ni copie ni voile
     // Lectures de position de la transition : avant toute écriture.
@@ -299,9 +305,11 @@ export class LcPageTransitionsDirective {
       reverse: this.reversing(url, direction),
       // Hors de la page, ni nom à retrouver dans la copie, ni tuile où revenir : le retour garde la transition habituelle.
       tile: shot ? { shot, nameIndex: -1, rank: -1, name: this.clickedTile?.querySelector<HTMLElement>(TILE_NAME) } : tile && { shot: shootTile(tile), nameIndex: pages.flatMap((page) => [...page.querySelectorAll(TILE_NAME)]).indexOf(tile.querySelector(TILE_NAME)!), rank: this.tilesTo(href!).indexOf(tile) },
-      title: this.tiles.has(pathOf(this.router.url)) ? shootText(this.heading()) : null,
-      scroll: this.host.ownerDocument.defaultView?.scrollY ?? 0,
-      photo: photograph(pages, this.area(pages)),
+      // Ouverte par une carte : son titre y retournera.
+      title: [...this.memory.values()].some(({ link }) => link?.card && link.opened === pathOf(this.router.url)) ? shootText(this.heading()) : null,
+      place: { scroll, height, shot: held?.shot ?? shootPage(pages) },
+      // Aussi quand rien ne bouge (rubrique) : c'est elle qu'on retrouvera.
+      photo: held?.photo ?? photograph(pages, this.area(pages)),
     };
   }
 
@@ -326,32 +334,46 @@ export class LcPageTransitionsDirective {
     if (view?.scrollY) view.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   }
 
+  /**
+   * Page en mémoire : hauteur tenue et défilement remis avant la première image. Sans son contenu, la photo laissée la couvre, jusqu'à ce qu'il soit là, `COVER_MAX_MS`
+   * au plus, ou le premier geste de la personne. `released` : appelé quand la photo s'en va.
+   */
+  private hold(page: PageMemory, released: () => void): void {
+    const view = this.host.ownerDocument.defaultView;
+    if (!view) return;
+    const scroll = () => { if (view.scrollY !== page.scroll) view.scrollTo({ left: 0, top: page.scroll, behavior: 'instant' }); };
+    const { set, restore } = inlineStyles();
+    set(this.host, 'min-height', `${page.height}px`);
+    scroll();
+    const ready = () => pageReady(page.shot, shootPage(this.pages()), page.scroll, view.innerHeight);
+    if (ready()) return restore();
+    const cover = page.photo && showPhoto(this.host, page.photo, 1);
+    if (cover) for (const element of this.pages() as HTMLElement[]) set(element, 'opacity', '0'); // `opacity` : le focus y reste possible
+    // Jamais retirée en plein mouvement : la carte qui se pose est peut-être la sienne.
+    const watch = watchUntil(this.host, () => !this.traveling && !this.moving && ready(), COVER_MAX_MS, (moved) => {
+      this.held = null;
+      cover?.copy.remove();
+      restore();
+      if (!moved) scroll();
+      released();
+    }, true);
+    this.held = { page, cover, ...watch };
+  }
+
   private originLink(href: string): HTMLElement | null {
     return this.pages().map((page) => page.querySelector<HTMLElement>(`a[href="${CSS.escape(href)}"]`)).find(Boolean) ?? null;
   }
 
   /** Liste rendue après une réponse d'API : le lien d'origine n'est pas encore là au retour ; on le guette (au plus `ORIGIN_LINK_WAIT_MS`, jusqu'au premier geste de l'utilisateur) et il prend le focus à son apparition. */
   private waitForOriginLink(href: string, focused: HTMLElement | null): void {
-    this.stopOriginWait();
     const doc = this.host.ownerDocument;
-    const observer = new MutationObserver(() => {
+    this.stopOriginWait = watchUntil(this.host, () => {
       const link = this.originLink(href);
-      if (!link) return;
-      this.stopOriginWait();
       // Si la page a déplacé le focus elle-même entre-temps (champ de recherche, `lcOwnFocus`), on ne le lui reprend pas.
       const active = doc.activeElement;
-      if (!active || active === doc.body || active === focused) link.focus({ preventScroll: true });
-    });
-    const timer = setTimeout(() => this.stopOriginWait(), ORIGIN_LINK_WAIT_MS);
-    const stop = () => {
-      observer.disconnect();
-      clearTimeout(timer);
-      for (const gesture of USER_GESTURES) doc.removeEventListener(gesture, stop, true);
-      this.stopOriginWait = () => {};
-    };
-    observer.observe(this.host, { childList: true, subtree: true });
-    for (const gesture of USER_GESTURES) doc.addEventListener(gesture, stop, { capture: true, passive: true });
-    this.stopOriginWait = stop;
+      if (link && (!active || active === doc.body || active === focused)) link.focus({ preventScroll: true });
+      return !!link;
+    }, ORIGIN_LINK_WAIT_MS, () => (this.stopOriginWait = () => {})).stop;
   }
 
   /** Une feuille modale encore ouverte rend la page inerte : `target` prend alors le focus quand elle se ferme, à la place du bouton de l'en-tête qui l'avait ouverte ; un élément de la page qui l'a pris le garde. */
@@ -421,10 +443,10 @@ export class LcPageTransitionsDirective {
     return !!target.closest(SUB_ITEM) || (!!target.closest(SECTION_LINKS) && !target.closest('dialog, [popover]'));
   }
 
-  /** Les tuiles de la page affichée dont le lien a cet `href`. */
-  private tilesTo(href: string): HTMLElement[] {
+  /** Les tuiles dont le lien a cet `href`, dans la page affichée ou dans `scope` (la photo qui la couvre). */
+  private tilesTo(href: string, scope: readonly Element[] = this.pages()): HTMLElement[] {
     const link = `[href="${CSS.escape(href)}"]`;
-    return this.pages().flatMap((page) => [...page.querySelectorAll<HTMLElement>(`${TILE} a${link}, a${TILE}${link}`)].map((found) => found.closest<HTMLElement>(TILE)!));
+    return scope.flatMap((page) => [...page.querySelectorAll<HTMLElement>(`${TILE} a${link}, a${TILE}${link}`)].map((found) => found.closest<HTMLElement>(TILE)!));
   }
 
   /** Le titre de l'en-tête de page (`lcPageHeaderTitle`, dans la barre de page de `<main>`, avant l'outlet) passe avant le `h1` de la page. */
@@ -433,24 +455,22 @@ export class LcPageTransitionsDirective {
     return inBar ?? this.pages().map((page) => page.querySelector<HTMLElement>('h1')).find(Boolean) ?? null;
   }
 
-  /** La tuile qui a ouvert la page quittée, si l'on y revient et qu'elle est à l'écran. */
-  private tileBack(change: LcPageChange): HTMLElement | null {
-    const opening = change.from === null ? undefined : this.tiles.get(change.from);
-    if (opening?.from !== change.to) return null;
-    const tile = this.tilesTo(opening.href)[opening.rank];
+  /** La tuile qui a ouvert la page quittée, si elle est à l'écran : dans la photo tant que la page revenue n'a pas son contenu. */
+  private tileBack(link: PageLink | null): HTMLElement | null {
     const view = this.host.ownerDocument.defaultView;
-    if (!tile || !view) return null;
-    // Retour du navigateur : le routeur ne remet le défilement qu'après l'image ; la tuile se lit à la place qu'elle aura.
-    if (this.router.lastSuccessfulNavigation()?.trigger === 'popstate') view.scrollTo({ left: 0, top: opening.scroll, behavior: 'instant' });
+    if (!link?.card || !view) return null;
+    const cover = this.held?.cover;
+    const tile = this.tilesTo(link.href, cover ? [cover.inner] : undefined)[link.rank];
+    if (!tile) return null;
     const { top, bottom } = tile.getBoundingClientRect();
     return bottom > Math.max(0, this.host.getBoundingClientRect().top) && top < view.innerHeight ? tile : null;
   }
 
   /** Une tuile devient sa page, ou la page redevient sa tuile (`page-tile.ts`) ; faux si rien ne s'y prête : la transition habituelle joue. */
-  private playTile(change: LcPageChange, snapshot: Snapshot | null): boolean {
+  private playTile(change: LcPageChange, snapshot: Snapshot | null, opener: PageLink | null): boolean {
     if (!snapshot || lcPrefersReducedMotion()) return false;
     const into = snapshot.tile !== null;
-    const back = into ? null : this.tileBack(change);
+    const back = into ? null : this.tileBack(opener);
     const tile = snapshot.tile?.shot ?? (back && shootTile(back));
     if (!tile) return false;
     this.settle();
@@ -460,8 +480,6 @@ export class LcPageTransitionsDirective {
     const page = into ? this.area(pages) : snapshot.photo.rect;
     const top = Math.max(0, page.top);
     const view = new DOMRect(page.left, top, page.width, Math.max(1, innerHeight - top));
-    if (into && change.from && this.phone()) this.previous = { url: change.from, photo: snapshot.photo };
-
     const { set, restore } = inlineStyles();
     set(this.host, 'overflow-x', 'clip');
     // À l'aller `<main>` est la fenêtre du voyage : la photo de la page quittée est à côté de lui, dessous.
@@ -486,6 +504,7 @@ export class LcPageTransitionsDirective {
       copy.remove();
       remove();
       restore();
+      this.held?.check();
     };
     this.settle = settle;
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
@@ -500,9 +519,8 @@ export class LcPageTransitionsDirective {
     const silent = this.silent;
     this.snapshot = null;
     this.silent = false;
-    this.previous = null;
-    this.stopEntryWatch = watchPageEntry(this.host);
-    if (change.from === null) return; // premier affichage
+    const watchEntry = () => (this.stopEntryWatch = watchPageEntry(this.host));
+    if (change.from === null) { watchEntry(); return; } // premier affichage
     // Une page réemployée pour l'adresse suivante rejoue son titre ; après la photo, qui le prendrait en train de rejouer.
     this.arrivedTitle?.removeAttribute('data-lc-still');
     this.arrivedTitle = null;
@@ -510,15 +528,19 @@ export class LcPageTransitionsDirective {
     this.clickedHref = null;
     this.clickedTile = null;
     this.clickedShot = null;
-    if (change.posed !== undefined) this.openedBy.delete(change.posed); // posée par `navigateFrom` : le lien qui l'avait ouverte ne dit rien du retour
-    if (change.direction === 'forward') href ? rememberOpener(this.openedBy, change.from, href) : this.openedBy.delete(change.from);
-    // Revenue de sa page à la tuile qui l'a ouverte, la personne retrouve son lien, même entre deux pages de même niveau.
-    const opening = this.tiles.get(change.from);
-    const origin = change.direction === 'back' ? this.openedBy.get(change.to) : opening?.from === change.to && !snapshot?.tile ? opening.href : undefined;
-    if (href !== null && snapshot?.tile) rememberOpener(this.tiles, change.to, { from: change.from, href, rank: snapshot.tile.rank, scroll: snapshot.scroll });
-    // Ouverte autrement depuis : la tuile d'avant ne dit plus d'où l'on vient. Y revenir, d'une sous-page ou par l'historique du navigateur, n'ouvre rien.
-    else if (change.direction !== 'back' && opening?.from !== change.to && this.router.lastSuccessfulNavigation()?.trigger !== 'popstate') this.tiles.delete(change.to);
-    const link = origin === undefined ? null : this.originLink(origin);
+    // Lue avant de ranger la page quittée, qui peut en chasser la photo.
+    const page = this.memory.get(change.toKey);
+    if (snapshot && change.fromKey !== null) {
+      const known = this.memory.get(change.fromKey)?.link;
+      const rank = snapshot.tile?.rank ?? -1;
+      // Par l'historique (Précédent, Suivant), ce qui avait ouvert la même page vaut toujours ; une navigation neuve sans lien touché n'en a pas.
+      const history = this.router.lastSuccessfulNavigation()?.trigger === 'popstate';
+      const opened = href !== null ? { href, rank: Math.max(0, rank), card: rank >= 0, opened: change.to } : history && known?.opened === change.to ? known : null;
+      rememberPage(this.memory, change.fromKey, { ...snapshot.place, link: opened, photo: snapshot.photo });
+    }
+    // Revenue de la page que son lien avait ouverte, la personne retrouve ce lien.
+    const opener = page?.link?.opened === change.from ? page.link : null;
+    const link = opener && this.originLink(opener.href);
     // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).
     let focused: HTMLElement | null = null;
     this.focusTarget = null;
@@ -527,15 +549,18 @@ export class LcPageTransitionsDirective {
       focused = this.heading() ?? this.host;
       this.focusPage(focused);
     }
-    if (origin !== undefined && !link) this.waitForOriginLink(origin, focused);
+    if (opener && !link) this.waitForOriginLink(opener.href, focused);
+    // Restes d'une transition interrompue : retirés avant d'ajouter la nouvelle copie, jamais deux à l'écran. Le geste retire les siens une fois la page couverte.
+    if (!silent) {
+      this.clearOverlays();
+      this.settle();
+    }
+    if (page) this.hold(page, watchEntry);
+    if (!this.held) watchEntry();
     if (silent) return this.finishGesture(); // le geste a déjà montré la page précédente
-    // Restes d'une transition interrompue : retirés avant d'ajouter la nouvelle copie, jamais deux à l'écran.
-    this.clearOverlays();
-    if (!this.animates()) return;
-    if (change.direction === 'section' || this.instant) return this.settle();
-    if (this.playTile(change, snapshot)) return;
+    if (!this.animates() || change.direction === 'section' || this.instant) return;
+    if (this.playTile(change, snapshot, opener)) return;
 
-    this.settle();
     const style = getComputedStyle(this.host);
     const token = (name: string) => style.getPropertyValue(name).trim();
     const forward = change.direction !== 'back';
@@ -572,14 +597,16 @@ export class LcPageTransitionsDirective {
       return animation;
     };
     const entry: Keyframe = mode === 'fade' ? { opacity: reverse?.arriving.opacity ?? 0 } : { translate: reverse?.arriving.translate ?? (forward ? `${width} 0` : `${recede} 0`) };
-    const entering = pages.map((page) => play(page, [entry, mode === 'fade' ? { opacity: 1 } : { translate: '0 0' }]));
+    // La photo qui couvre la page (« Suivant » compris) arrive avec elle ; sous un fondu, elle est déjà là.
+    const cover = mode === 'stack' ? this.held?.cover : null;
+    cover?.copy.style.setProperty('z-index', `${pageZ}`);
+    const entering = [...pages, ...(cover ? [cover.inner] : [])].map((element) => play(element, [entry, mode === 'fade' ? { opacity: 1 } : { translate: '0 0' }]));
 
     const removeAt = (animation: Animation, node: Element) => {
       const remove = () => node.remove();
       animation.finished.then(remove, remove);
     };
     if (snapshot) {
-      if (this.phone() && mode === 'stack' && forward && change.from) this.previous = { url: change.from, photo: snapshot.photo };
       const { copy, inner } = showPhoto(this.host, snapshot.photo, mode === 'stack' ? photoZ : 2);
       const leaving: Keyframe[] = mode === 'fade' ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: '0 0' }, { translate: forward ? `${recede} 0` : `${width} 0` }];
       if (snapshot.start) leaving[0] = { ...leaving[0], ...snapshot.start };
@@ -598,6 +625,7 @@ export class LcPageTransitionsDirective {
       for (const animation of entering) animation.cancel();
       unpin();
       restore();
+      this.held?.check();
     };
     this.settle = settle;
     void Promise.allSettled(entering.map((animation) => animation.finished)).then(() => {
@@ -648,7 +676,7 @@ export class LcPageTransitionsDirective {
       styles.set(page, 'background', PAGE_FILL);
     }
     // Sous la page : la photo de la page visée si on l'a, sinon un fond neutre qui porte son titre.
-    const known = this.previous && pathOf(this.previous.url) === pathOf(target) ? this.previous.photo : null;
+    const known = this.memory.get(this.nav.previousKey()!)?.photo;
     const { copy: under, inner } = showPhoto(this.host, known ?? { rect, pages: [], scrolls: [], pinned: [], sheets: [] }, 1);
     if (!known) {
       for (const [name, value] of Object.entries({ padding: 'var(--lc-sys-space-4)', 'box-sizing': 'border-box', color: 'var(--lc-sys-color-on-surface-variant)', 'font-weight': 'var(--lc-sys-font-weight-semibold)' })) inner.style.setProperty(name, value);

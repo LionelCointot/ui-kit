@@ -29,8 +29,6 @@ export interface LcPageChange {
   readonly toKey: number;
   /** Route d'arrivée marquée `lcOwnFocus` : le kit ne place pas le focus. */
   readonly ownFocus: boolean;
-  /** @internal Adresse que `navigateFrom` vient de poser comme entrée précédente : le lien qui l'a ouverte n'est plus l'origine du retour. */
-  readonly posed?: string;
 }
 
 interface Resolved {
@@ -74,6 +72,7 @@ function resolve(root: ActivatedRouteSnapshot, level: number): Resolved {
 
 /** Entrée d'historique où mène `back()` : la dernière d'un autre chemin, à `delta` crans. */
 interface Previous {
+  readonly key: number;
   readonly url: string;
   readonly href: string;
   readonly title: string;
@@ -135,6 +134,7 @@ export class LcPageNav {
   /** @internal Titre de la page d'avant ; vide sans elle ou si elle n'avait pas de titre. */
   readonly previousTitle = computed(() => this._previous()?.title ?? '');
   private next: LcPageDirection | null = null;
+  private nextKey: number | null = null;
   /** Geste annoncé, en attente de la navigation qu'il déclenche. */
   private gesture: 'back' | 'section' | undefined;
   private gestureExpiry: ReturnType<typeof setTimeout> | undefined;
@@ -145,6 +145,11 @@ export class LcPageNav {
   /** @internal Chemin de la page d'avant (d'un autre chemin que l'affichée), `null` sans elle. */
   previousUrl(): string | null {
     return this._previous()?.url ?? null;
+  }
+
+  /** @internal Clé de son entrée d'historique. */
+  previousKey(): number | null {
+    return this._previous()?.key ?? null;
   }
 
   /** @internal La même, `?query` comprise. */
@@ -209,6 +214,11 @@ export class LcPageNav {
     return this.next;
   }
 
+  /** @internal Clé de l'entrée où mène la navigation en cours : connue de la mémoire des pages, c'est une page déjà vue. */
+  upcomingKey(): number | null {
+    return this.nextKey;
+  }
+
   /**
    * @internal Retour, commun au bouton `‹ titre` et au geste ; la cible est celle de `backTarget`. Résolu à la fin de la navigation (`false` : annulée, en erreur, ou aucune dans `BACK_WAIT_MS`).
    */
@@ -256,7 +266,9 @@ export class LcPageNav {
         resolved = resolve(event.state.root, lcPathLevel(event.urlAfterRedirects));
         this._tabbarHidden.set(resolved.tabbarHidden);
         const transitions = !step.skip && resolved.transition && pathOf(event.urlAfterRedirects) !== pathOf(this.router.url);
-        this.next = transitions ? lcNavStep(this.history, { url: event.urlAfterRedirects, ...step }).direction : null;
+        const stepped = transitions ? lcNavStep(this.history, { url: event.urlAfterRedirects, ...step }) : null;
+        this.next = stepped?.direction ?? null;
+        this.nextKey = stepped?.history.entries[stepped.history.index].key ?? null;
         // shortcut: `urlUpdateStrategy: 'eager'` met l'adresse à jour avant le ResolveEnd : l'entrée réécrite serait déjà celle d'arrivée ; non pris en charge, à lever si un consommateur l'utilise. Même limite pour `canceledNavigationResolution: 'computed'` : si la navigation échoue après le ResolveEnd, le routeur ne restaure pas l'adresse et l'entrée réécrite reste `previousUrl` (le défaut `'replace'` la rétablit) ; à lever avec ce réglage.
         if (this.posing?.id === event.id && !this.posing.replace && !step.skip) this.location.replaceState(this.posing.url, '', this.location.getState());
       } else if (event instanceof NavigationSkipped) {
@@ -287,11 +299,11 @@ export class LcPageNav {
         const { entries, index } = next.history;
         let before = index - 1;
         while (before >= 0 && entries[before].url === to) before--;
-        this._previous.set(before < 0 ? null : { url: entries[before].url, href: entries[before].href ?? entries[before].url, title: entries[before].title, delta: before - index, byLink: !entries[index].gesture });
+        this._previous.set(before < 0 ? null : { key: entries[before].key, url: entries[before].url, href: entries[before].href ?? entries[before].url, title: entries[before].title, delta: before - index, byLink: !entries[index].gesture });
         const from = left?.url ?? null;
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);
-        this._change.set({ direction: next.direction, from, to, fromKey: left?.key ?? null, toKey: entries[index].key, ownFocus: resolved.ownFocus, ...(posed && { posed: pathOf(posed.url) }) });
+        this._change.set({ direction: next.direction, from, to, fromKey: left?.key ?? null, toKey: entries[index].key, ownFocus: resolved.ownFocus });
       }
     });
   }

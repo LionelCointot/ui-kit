@@ -438,6 +438,38 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
   });
 
+  it('défilement : à la charge du kit tant qu\'il vit, au navigateur au rechargement et ensuite', async () => {
+    const { destroy } = await setup();
+    expect(history.scrollRestoration).toBe('manual');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(history.scrollRestoration).toBe('auto');
+    window.dispatchEvent(new Event('pageshow'));
+    expect(history.scrollRestoration).toBe('manual');
+    destroy();
+    expect(history.scrollRestoration).toBe('auto');
+  });
+
+  it('retour vers une page sans son contenu : la photo laissée la couvre, et s\'en va quand il est là (§4)', async () => {
+    const { root, go, back } = await setup();
+    const frames = () => new Promise((resolve) => setTimeout(resolve, 50));
+    await go('/late');
+    root.querySelector('ng-component')!.append('Une longue liste relue après une réponse');
+    await go('/a/b');
+    played.forEach((animation) => animation.finish());
+    await frames();
+    await back();
+    played.forEach((animation) => animation.finish());
+    await frames();
+    const page = root.querySelector<HTMLElement>('main > ng-component')!;
+    const cover = () => root.querySelector('[data-lc-page-copy]');
+    expect(cover()?.textContent).toContain('Une longue liste');
+    expect(page.style.opacity).toBe('0');
+    page.append('Une longue liste relue après une réponse');
+    await frames();
+    expect(cover()).toBeNull();
+    expect(page.style.opacity).toBe('');
+  });
+
   describe('retour : lien d\'origine rendu après la navigation (CA-18)', () => {
     /** Ouvre `/a/b` depuis le lien de `/late`, puis revient : la liste revenue n'a pas encore son lien. */
     async function backToLateList() {
