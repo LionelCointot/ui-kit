@@ -15,7 +15,7 @@
 
 .lc-form-field__required {
   margin-inline-start: var(--lc-sys-space-1);
-  color: var(--lc-sys-color-on-error-container);
+  color: var(--lc-sys-color-error);
 }
 
 .lc-form-field__body {
@@ -60,7 +60,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--lc-sys-space-1);
-  color: var(--lc-form-field-error-color, var(--lc-sys-color-on-error-container));
+  /* Rôle du texte sur la page : `on-error-container` est presque blanc en sombre. */
+  color: var(--lc-form-field-error-color, var(--lc-sys-color-error));
   font-size: var(--lc-sys-font-size-sm);
   --lc-icon-size: var(--lc-sys-icon-size-sm);
 }
