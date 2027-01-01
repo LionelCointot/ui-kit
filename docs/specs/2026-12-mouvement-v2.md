@@ -260,6 +260,8 @@ Erreurs : usage incorrect non bloquant = avertissement console en développement
 | Survol | `.lc-lift` et effets de survol inactifs sans pointeur fin | — |
 
 #### 5.4.3 Transitions entre pages (`lc-app-shell` + `lcPageTransitions`)
+> **Amendé le 2027-01-01** : le sens ne vient plus du niveau des adresses mais du geste (`2027-01-sens-des-pages-et-arrivee.md`).
+
 - **Déclenchement** : seulement si le chemin change (pas pour `?query`, fragment ou `skipLocationChange`) ; désactivable pour une route par `data: { lcPageTransition: false }`.
 - **Sens** (essai 3, fonction pure testée) : lien direct ou premier affichage = aucune animation ; retour ou avance du navigateur = selon la position dans une copie de la pile d'historique (les `navigationId` du routeur ne sont pas fiables après un retour) ; navigation dans l'application = page plus profonde : avancer, moins profonde : reculer ; même profondeur : selon l'ordre des rubriques du registre (plus bas : avancer, plus haut : reculer, identique : fondu) ; redirections : sens calculé sur l'URL finale ; `replaceUrl` géré.
 - **Ordinateur** (amendé le 2026-11-28, `2026-12-mouvement-complements.md` O1) : seule la zone de contenu bouge. Niveau d'URL différent : empilement en profondeur comme sur téléphone (entrée depuis la largeur mesurée de `<main>` en pixels, ancienne qui recule de 30 % sous un voile, 500 ms `stack`, fond opaque sur `<main>`). Même niveau : glissement décalé, sortie 190 ms (fondu + −16 px dans le sens), entrée +26 px → 0 en 700 ms `entrance` (comparaison, question 2, option B).

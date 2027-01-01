@@ -49,6 +49,8 @@ const state = (page) => page.evaluate(() => ({
   anims: document.getAnimations().map((a) => ({ delay: a.effect.getComputedTiming().delay, duration: a.effect.getComputedTiming().duration, props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))] })),
   focus: `${document.activeElement?.tagName}:${(document.activeElement?.textContent ?? '').slice(0, 20)}`,
 }));
+/** Un clic dans le menu ou la barre d'onglets, même refermés : hors de `<main>`. */
+const menu = (page, url) => page.evaluate((url) => [...document.querySelectorAll(`a[href="${url}"]`)].find((a) => !a.closest('main')).click(), url);
 const settled = (page) => page.waitForFunction(() => document.querySelectorAll('.qa-page').length === 1 && document.getAnimations().length === 0, null, { timeout: 6000 });
 
 /** Sens observé après une action : 'none' (rien ne bouge), 'same' (opacité seule), ou le signe du premier décalage de la page entrante (+1 / -1). */
@@ -172,28 +174,28 @@ const scenarios = {
     };
     await step('liste -> détail (clic)', () => page.click('#l-42'), 'forward');
     await step('détail -> historique (clic)', () => page.click('#l-hist'), 'forward');
-    await step('historique -> rubrique Notifications (moins profond)', () => page.click('#l-notif'), 'back');
+    await step('historique -> rubrique Notifications (lien, adresse moins profonde)', () => page.click('#l-notif'), 'forward');
     await step('retour navigateur vers une page plus profonde (historique)', () => page.goBack(), 'back');
     await step('retour navigateur historique -> détail', () => page.goBack(), 'back');
     await step('avance navigateur détail -> historique', () => page.goForward(), 'forward');
     await step('retour navigateur historique -> détail', () => page.goBack(), 'back');
     await step('retour navigateur détail -> liste', () => page.goBack(), 'back');
-    await step('même niveau, rubrique suivante (liste -> Notifications)', () => page.click('#l-notif'), 'forward');
-    await step('même niveau, rubrique précédente (Notifications -> liste)', () => page.click('#l-list'), 'back');
+    await step('menu, rubrique plus bas (liste -> Notifications)', () => menu(page, '/notifications'), 'forward');
+    await step('menu, rubrique plus haut (Notifications -> liste)', () => menu(page, '/requests'), 'back');
     await step('liste -> détail 42', () => page.click('#l-42'), 'forward');
-    await step('même niveau, même rubrique (détail 42 -> détail 43)', () => page.click('#l-43'), 'same');
-    await step('redirectTo /old-requests -> /requests/42 depuis le détail 43 (sens sur l\'URL finale)', () => page.click('#l-old'), 'same');
-    await step('retour à la liste', () => page.click('#l-list'), 'back');
+    await step('lien vers la page voisine (détail 42 -> détail 43)', () => page.click('#l-43'), 'forward');
+    await step('redirectTo /old-requests -> /requests/42 depuis le détail 43 (lien)', () => page.click('#l-old'), 'forward');
+    await step('lien vers la liste', () => page.click('#l-list'), 'forward');
     await step('redirectTo depuis la liste -> détail 42', () => page.click('#l-old'), 'forward');
     check((await state(page)).url === '/requests/42', 'CA-32 redirectTo : URL finale', (await state(page)).url);
-    await step('garde qui redirige (UrlTree) /secret -> /notifications depuis le détail', () => page.click('#l-secret'), 'back');
+    await step('garde qui redirige (UrlTree) /secret -> /notifications depuis le détail (lien)', () => page.click('#l-secret'), 'forward');
     check((await state(page)).url === '/notifications', 'CA-32 garde : URL finale', (await state(page)).url);
-    await step('Notifications -> liste', () => page.click('#l-list'), 'back');
+    await step('Notifications -> liste (lien)', () => page.click('#l-list'), 'forward');
     await step('liste -> détail avec replaceUrl', () => page.click('#l-42r'), 'forward');
     await step('détail -> historique', () => page.click('#l-hist'), 'forward');
     await step('retour navigateur historique -> détail (entrée remplacée)', () => page.goBack(), 'back');
     await step('avance navigateur détail -> historique après replaceUrl', () => page.goForward(), 'forward');
-    await step('historique -> liste (pour ?query)', () => page.click('#l-list'), 'back');
+    await step('historique -> liste (lien, pour ?query)', () => page.click('#l-list'), 'forward');
     await step('?query : même page', () => page.click('#l-query'), 'none');
     check((await page.evaluate(() => document.activeElement?.id)) === 'l-query', 'CA-32 ?query : le focus reste sur le lien cliqué', await page.evaluate(() => document.activeElement?.id));
     await step('fragment : même page', () => page.click('#l-fragment'), 'none');
@@ -281,8 +283,8 @@ const scenarios = {
     const { context, page } = await open('/requests', { viewport: { width: 1280, height: 700 } });
     const tokens = { exitMs: await tokenMs(page, '--lc-page-exit-duration'), enterMs: await tokenMs(page, '--lc-page-enter-duration'), exitPx: await tokenPx(page, '--lc-page-exit-offset'), enterPx: await tokenPx(page, '--lc-page-enter-offset'), ease: await tokenRaw(page, '--lc-page-enter-easing') };
     check(tokens.exitMs === 190 && tokens.enterMs === 700 && tokens.exitPx === 16 && tokens.enterPx === 26, 'CA-33 tokens page.* aux valeurs de §5.4.3 (190 ms / 700 ms / 16 px / 26 px)', JSON.stringify(tokens));
-    // Même niveau (liste <-> Notifications) : inchangé, contenu seul qui bouge.
-    for (const [label, action, sign] of [['même niveau, avancer (liste -> Notifications)', () => page.click('#l-notif'), 1], ['même niveau, reculer (Notifications -> liste)', () => page.click('#l-list'), -1]]) {
+    // Par le menu (liste <-> Notifications) : de côté, contenu seul qui bouge.
+    for (const [label, action, sign] of [['menu, rubrique plus bas (liste -> Notifications)', () => menu(page, '/notifications'), 1], ['menu, rubrique plus haut (Notifications -> liste)', () => menu(page, '/requests'), -1]]) {
       const c = await capture(page, action);
       const exit = c.anims.find((a) => a.copy), enter = c.anims.find((a) => !a.copy && a.props.includes('translate'));
       check(!!exit && !!enter, `CA-33 ordinateur ${label} : la page quittée (copie) et la page entrante s'animent`, JSON.stringify({ exit: !!exit, enter: !!enter }));
@@ -299,7 +301,7 @@ const scenarios = {
     }
     // Aux tokens : un thème qui change les durées est suivi (aucune valeur en dur).
     await page.addStyleTag({ content: ':root { --lc-page-exit-duration: 410ms; --lc-page-enter-duration: 930ms; }' });
-    const themed = await capture(page, () => page.click('#l-notif'));
+    const themed = await capture(page, () => menu(page, '/notifications'));
     check(themed.anims.some((a) => a.copy && a.duration === 410) && themed.anims.some((a) => !a.copy && a.duration === 930), 'CA-33 thème : les durées suivent les tokens page.exit-duration (410 ms) et page.enter-duration (930 ms)', JSON.stringify(themed.anims.map((a) => [a.copy, a.duration])));
     await context.close();
     await depth();
@@ -310,7 +312,7 @@ const scenarios = {
     const { context, page } = await open('/requests', { viewport: { width: 360, height: 700 } });
     const tokens = { ms: await tokenMs(page, '--lc-page-stack-duration'), ease: await tokenRaw(page, '--lc-page-stack-easing'), dim: await tokenMs(page, '--lc-page-stack-dim'), };
     check(tokens.ms === 500 && tokens.dim === 0.12 && /^cubic-bezier/.test(tokens.ease), 'CA-33 tokens page.stack-* aux valeurs de §5.4.3 (500 ms, voile 0,12, courbe stack)', JSON.stringify(tokens));
-    for (const [label, action, sign] of [['avancer (liste -> détail)', () => page.click('#l-42'), 1], ['reculer (détail -> liste)', () => page.click('#l-list'), -1]]) {
+    for (const [label, action, sign] of [['avancer (liste -> détail)', () => page.click('#l-42'), 1], ['reculer (retour du navigateur)', () => page.goBack(), -1]]) {
       stackChecks(`CA-33 téléphone ${label}`, await capture(page, action), sign, 360, tokens, { phone: true });
     }
     const themed = await (async () => { await page.addStyleTag({ content: ':root { --lc-page-stack-duration: 830ms; }' }); return capture(page, () => page.click('#l-42')); })();
@@ -380,8 +382,8 @@ const scenarios = {
     await context.close();
   },
 
-  // CT-CA-3 (spec 2026-12-cadre-telephone, K3) : sur téléphone, deux rubriques de même niveau passent par un fondu (opacité seule) et la cascade de la page entrante démarre à la fin du fondu ;
-  // entre niveaux, l'empilement reste ; à 1280 px, rien ne change (la cascade n'attend pas). Le lien #l-cascade ouvre /cascade (niveau 1, comme /requests et /notifications).
+  // CT-CA-3 (spec 2026-12-cadre-telephone, K3, amendée par 2027-01-sens-des-pages-et-arrivee) : sur téléphone, le menu change de page par un fondu (opacité seule), un lien par l'empilement ;
+  // partout, la cascade de la page entrante attend que la page soit presque en place. Le lien #l-cascade ouvre /cascade (niveau 1, comme /requests et /notifications).
   async fondu() {
     const cascade = (page) => page.evaluate(() => new Promise((resolve) => {
       const t0 = performance.now();
@@ -404,13 +406,13 @@ const scenarios = {
     }));
     {
       const { context, page } = await open('/requests', { viewport: { width: 390, height: 844 } });
-      const c = await capture(page, () => page.click('#l-notif'));
-      check(c.anims.length > 0 && c.anims.every((a) => a.props.length === 1 && a.props[0] === 'opacity'), 'CT-CA-3 390 px, même niveau : les animations de page ne portent que opacity', JSON.stringify(c.anims.map((a) => a.props)));
+      const c = await capture(page, () => menu(page, '/notifications'));
+      check(c.anims.length > 0 && c.anims.every((a) => a.props.length === 1 && a.props[0] === 'opacity'), 'CT-CA-3 390 px, menu : les animations de page ne portent que opacity', JSON.stringify(c.anims.map((a) => a.props)));
       const r = await cascade(page);
-      check(r.count > 0 && r.minDelay >= r.fadeMs, 'CT-CA-3 390 px, même niveau : le délai de chaque entrée de la cascade inclut la durée du fondu', JSON.stringify(r));
-      check(r.minSplit >= r.fadeMs && r.minSplit !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de .lc-split-char inclut la durée du fondu', JSON.stringify(r));
-      check(r.minGauge >= r.fadeMs && r.minGauge !== Infinity, 'CT-CA-3 390 px, même niveau : le délai de la jauge (lcFill) inclut la durée du fondu', JSON.stringify(r));
-      check(!r.startedBefore && r.startedAfter, 'CT-CA-3 390 px, même niveau : la cascade ne démarre pas pendant le fondu, elle a démarré à sa fin', JSON.stringify(r));
+      check(r.count > 0 && r.minDelay >= r.fadeMs, 'CT-CA-3 390 px : la cascade attend que la page soit presque en place', JSON.stringify(r));
+      check(r.minSplit >= r.fadeMs && r.minSplit !== Infinity, 'CT-CA-3 390 px : le titre lettre par lettre attend aussi', JSON.stringify(r));
+      check(r.minGauge >= r.fadeMs && r.minGauge !== Infinity, 'CT-CA-3 390 px : la jauge (lcFill) attend aussi', JSON.stringify(r));
+      check(!r.startedBefore && r.startedAfter, 'CT-CA-3 390 px : la cascade ne démarre pas avec la page, elle a démarré ensuite', JSON.stringify(r));
       await settled(page);
       const left = await page.evaluate(() => document.querySelector('main')?.style.getPropertyValue('--lc-page-fade-delay'));
       check(!left, 'CT-CA-3 390 px : le délai de fondu est retiré de <main> après la cascade', JSON.stringify(left));
@@ -419,7 +421,7 @@ const scenarios = {
       await page.click('#l-list');
       await settled(page);
       const deeper = await capture(page, () => page.click('#l-42'));
-      check(deeper.anims.some((a) => a.props.includes('translate')), 'CT-CA-3 390 px, entre niveaux : l\'empilement (translate) est conservé', JSON.stringify(deeper.anims.map((a) => a.props)));
+      check(deeper.anims.some((a) => a.props.includes('translate')), 'CT-CA-3 390 px, lien : l\'empilement (translate) est conservé', JSON.stringify(deeper.anims.map((a) => a.props)));
       await context.close();
     }
     {
@@ -427,9 +429,9 @@ const scenarios = {
       await page.click('#l-notif');
       await settled(page);
       const r = await cascade(page);
-      check(r.minGauge < r.fadeMs, 'CT-CA-3 1280 px : le délai de la jauge ne compte pas le fondu', JSON.stringify(r));
-      check(r.minSplit < r.fadeMs, 'CT-CA-3 1280 px : le délai de .lc-split-char ne compte pas le fondu', JSON.stringify(r));
-      check(r.count > 0 && r.minDelay < r.fadeMs, 'CT-CA-3 1280 px : la cascade n\'attend pas le fondu', JSON.stringify(r));
+      check(r.minGauge >= r.fadeMs && r.minGauge !== Infinity, 'CT-CA-3 1280 px : la jauge attend que la page soit presque en place', JSON.stringify(r));
+      check(r.minSplit >= r.fadeMs && r.minSplit !== Infinity, 'CT-CA-3 1280 px : le titre lettre par lettre attend aussi', JSON.stringify(r));
+      check(r.count > 0 && r.minDelay >= r.fadeMs, 'CT-CA-3 1280 px : la cascade aussi', JSON.stringify(r));
       await context.close();
     }
   },
@@ -786,7 +788,7 @@ const scenarios = {
       check(r.end.path === '/toto' && close(r.last, tile), `MVT-07 ${name} retour à soi : LcPageNav.back() joue l'inverse, au même niveau`, JSON.stringify([tile, r]));
       await go(page, () => page.click('#t-toto'));
       r = await go(page, () => page.click('#r-toto'));
-      check(r.end.path === '/toto' && close(r.last, tile), `MVT-07 ${name} retour à soi : un routerLink vers la page des tuiles joue l'inverse`, JSON.stringify([tile, r]));
+      check(r.end.path === '/toto' && !r.first && r.moved > 0, `MVT-07 ${name} : un simple lien vers la page des tuiles avance, comme tout lien`, JSON.stringify([tile, r]));
       await go(page, () => page.click('#t-toto'));
       r = await go(page, () => page.click('#r-notif'));
       check(r.end.path === '/notifications' && !r.first, `MVT-07 ${name} : un lien qui mène ailleurs garde la transition habituelle`, JSON.stringify(r));
@@ -876,6 +878,118 @@ const scenarios = {
       await context.close();
     }
   },
+  // Spec 2027-01-sens-des-pages-et-arrivee, CA-1, CA-3, CA-5 : d'une sous-page à une autre rubrique par un lien, on avance, et le retour mène à la page quittée ; par le menu, on passe de côté.
+  async sensDuGeste() {
+    for (const [name, viewport] of [['1280 px', { width: 1280, height: 700 }], ['390 px', { width: 390, height: 780 }]]) {
+      const { context, page, errors } = await open('/requests', { viewport });
+      await settled(page);
+      await page.click('#l-42'); await settled(page);
+      /** Comment la page entrante arrive : `empile 1` (par-dessus), `empile -1` (découverte), `côté ±1`, `fondu`. */
+      const how = async (action) => {
+        const c = await capture(page, action);
+        const enter = c.anims.find((a) => !a.copy && a.props.includes('translate'));
+        const from = enter ? shift(enter.kf[0].translate, viewport.width) : 0;
+        return !enter ? 'fondu' : `${Math.abs(from) < 60 ? 'côté' : 'empile'} ${Math.sign(from)}`;
+      };
+      const label = () => page.evaluate(() => [...document.querySelectorAll('.lc-shell__back, .lc-shell__bar-back')].find((b) => b.checkVisibility())?.getAttribute('aria-label') ?? null);
+      const path = () => page.evaluate(() => location.pathname);
+      let seen = await how(() => page.click('#l-notif'));
+      check(seen === 'empile 1', `CA-1 ${name} : d'une demande à une autre rubrique par un lien, on avance`, seen);
+      // Le cadre ne montre son retour qu'au téléphone ; sur ordinateur, celui du navigateur.
+      const phone = viewport.width < 768;
+      check(!phone || await label() === 'Retour à Demande n° 42', `CA-5 ${name} : le retour montré nomme la page quittée, pas la rubrique`, `${await label()}`);
+      seen = await how(() => (phone ? page.click('.lc-shell__back') : page.goBack()));
+      check(seen === 'empile -1' && await path() === '/requests/42', `CA-2, CA-5 ${name} : ce retour recule et mène à la page quittée`, `${seen} ${await path()}`);
+      seen = await how(() => menu(page, '/notifications'));
+      check(seen === (phone ? 'fondu' : 'côté 1') && await label() === null, `CA-3 ${name} : par le menu, la même page arrive de côté (fondu au téléphone), sans retour`, `${seen} ${await label()}`);
+      seen = await how(() => page.click('#l-42'));
+      check(seen === 'empile 1', `CA-1 ${name} : l'inverse, d'une rubrique à une demande, avance aussi`, seen);
+      seen = await how(() => page.goBack());
+      check(seen === 'empile -1' && await path() === '/notifications', `CA-2 ${name} : le retour du navigateur recule`, `${seen} ${await path()}`);
+      seen = await how(() => page.goBack());
+      check(seen === (phone ? 'fondu' : 'côté -1') && await path() === '/requests/42', `CA-3 ${name} : revenir d'un changement de rubrique le refait à l'envers`, `${seen} ${await path()}`);
+      check(errors.length === 0, `CA-1 ${name} : sans erreur de page`, errors.join(' ; '));
+      await context.close();
+    }
+  },
+  // Même spec, CA-6 à CA-10 : le contenu entre en cascade à chaque arrivée, quand la page est presque en place ; au retour, rien ne rejoue.
+  async arrivee() {
+    for (const [name, viewport] of [['1100 px', { width: 1100, height: 700 }], ['390 px', { width: 390, height: 780 }]]) {
+      const { context, page, errors } = await open('/requests', { viewport });
+      await settled(page);
+      /** Joue `action` et relève pendant 1,8 s les entrées de cartes (départ, pas, retard) et ce qu'il reste de chemin à la page quand la première part. */
+      const arrive = async (action, ms = 1800) => {
+        await page.evaluate((ms) => { window.__arrival = null; const seen = new Map(), t0 = performance.now(); let left = null; const tick = () => {
+          const cards = document.getAnimations().filter((a) => a.animationName === 'lc-reveal-in' && a.effect.target.classList.contains('qa-arrival') && !a.effect.target.closest('[inert]'));
+          for (const a of cards) if (!seen.has(a)) { const { delay, duration } = a.effect.getComputedTiming(); seen.set(a, { n: parseInt(a.effect.target.textContent), at: performance.now() - t0, delay, duration }); }
+          if (left === null && cards.some((a) => a.currentTime > a.effect.getComputedTiming().delay)) {
+            const move = document.getAnimations().filter((a) => a.effect.target.closest('main') && !a.effect.target.closest('[data-lc-page-copy]') && !a.animationName && !a.transitionProperty && a.effect.getKeyframes().some((k) => (k.translate ?? k.transform ?? 'none') !== 'none'));
+            left = move.length ? Math.max(...move.map((a) => 1 - a.effect.getComputedTiming().progress)) : 0;
+          }
+          if (performance.now() - t0 < ms) requestAnimationFrame(tick); else window.__arrival = { cards: [...seen.values()], left, scroll: Math.round(scrollY), shown: document.querySelectorAll('main .qa-page:not([inert] *) .qa-arrival').length };
+        }; requestAnimationFrame(tick); }, ms);
+        await action();
+        return page.waitForFunction(() => window.__arrival, null, { timeout: ms + 4000 }).then((h) => h.jsonValue());
+      };
+      const pace = await tokenMs(page, '--lc-sys-motion-stagger-cards');
+      const cascade = (label, r) => {
+        const first = r.cards.filter((c) => c.n <= 6), steps = first.slice(1).map((c, i) => Math.round(c.delay - first[i].delay));
+        check(first.length === 6 && steps.every((s) => s === pace), `CA-6 ${name} ${label} : les six cartes entrent l'une après l'autre, au pas du jeton (${pace} ms)`, JSON.stringify([steps, r]));
+        check(r.left !== null && r.left <= 0.15, `CA-7 ${name} ${label} : la première carte part quand la page est presque en place`, `reste ${r.left}`);
+        const late = r.cards.filter((c) => c.n === 7);
+        check(r.cards.length === 7 && late.length === 1 && late[0].at > 400, `CA-8 ${name} ${label} : la carte arrivée avec la réponse entre seule, les autres ne rejouent pas`, JSON.stringify(r.cards));
+      };
+      cascade('lien', await arrive(() => page.click('#l-arrival')));
+      await settled(page);
+      // Retour à la page défilée, dont le contenu n'arrive qu'après une réponse.
+      await page.evaluate(() => scrollTo(0, 900)); await page.waitForTimeout(150);
+      const from = await page.evaluate(() => Math.round(scrollY));
+      await page.evaluate(() => document.querySelector('#a-bas').click()); await settled(page);
+      let r = await arrive(() => page.goBack());
+      check(r.shown === 7 && r.cards.every((c) => c.n === 7 && c.duration === 200 && c.delay === 0), `CA-9 ${name} retour : les cartes sont là, rien ne rejoue ; la réponse arrive en fondu`, JSON.stringify(r));
+      check(from > 400 && Math.abs(r.scroll - from) <= 1, `CA-9 ${name} retour : la page retrouve son défilement, même si son contenu arrive après`, `${from} -> ${r.scroll}`);
+      check(await page.evaluate(() => document.querySelector('main').getAttribute('data-lc-page-entry')) === 'fade', `CA-9 ${name} retour : la jauge et le titre ne rejouent pas`);
+      await menu(page, '/requests'); await settled(page);
+      cascade('deuxième visite', await arrive(() => page.click('#l-arrival')));
+      // Toucher pendant la cascade.
+      await menu(page, '/requests'); await settled(page);
+      await page.click('#l-arrival');
+      await page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === 'lc-reveal-in' && a.effect.target.querySelector?.('#a-tata')));
+      const point = await page.evaluate(() => { const b = document.querySelector('#a-tata').getBoundingClientRect(); return document.getAnimations().some((a) => a.animationName === 'lc-reveal-in') && [b.x + b.width / 2, b.y + b.height / 2]; });
+      await page.waitForTimeout(260); // la page est en place, la cascade joue encore
+      const playing = await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'lc-reveal-in').length);
+      await page.mouse.click(...await page.evaluate(() => { const b = document.querySelector('#a-tata').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }));
+      check(!!point && playing > 0 && await page.waitForURL('**/tata', { timeout: 1000 }).then(() => true, () => false), `CA-10 ${name} : un toucher pendant la cascade ouvre tout de suite`, `${playing} entrée(s) en cours`);
+      // Une carte devient sa page : son contenu entre en cascade dedans.
+      await page.goto(`${base}/toto`); await page.waitForSelector('.qa-tiles'); await settled(page);
+      cascade('tuile', await arrive(() => page.click('#t-arrival')));
+      // La page qui part est une image arrêtée : titre et jauge en place. Dépilée, elle cache la page qu'elle découvre.
+      const leaving = (action) => page.evaluate((action) => new Promise((resolve) => {
+        action === 'back' ? history.back() : [...document.querySelectorAll('a[href="/requests"]')].find((a) => !a.closest('main')).click();
+        const out = [], t0 = performance.now(), tick = () => {
+          const copy = document.querySelector('[data-lc-page-copy]'), letter = copy?.querySelector('.lc-split-char'), gauge = copy?.querySelector('.qa-gauge');
+          if (copy) out.push([letter ? Math.round(letter.getBoundingClientRect().top - letter.parentElement.getBoundingClientRect().top) : 0, gauge ? Math.round(gauge.getBoundingClientRect().width) : 1, getComputedStyle(copy.firstElementChild).backgroundColor]);
+          if (performance.now() - t0 < 400) requestAnimationFrame(tick); else resolve(out);
+        };
+        tick();
+      }), action);
+      await page.goto(`${base}/cascade`); await page.waitForSelector('.qa-cascade'); await settled(page);
+      let gone = await leaving('menu');
+      check(gone.length > 3 && gone.every(([letter, gauge]) => letter === 0 && gauge > 50), `CA-11 ${name} : la page qui part garde son titre et sa jauge`, JSON.stringify(gone.slice(0, 3)));
+      await settled(page); await page.click('#l-42'); await settled(page);
+      gone = await leaving('back');
+      check(gone.length > 3 && gone.every(([, , color]) => color !== 'rgba(0, 0, 0, 0)'), `CA-11 ${name} : au retour, la page qui part n'est pas transparente`, JSON.stringify(gone.slice(0, 2)));
+      await settled(page);
+      check(errors.length === 0, `CA-6 ${name} : sans erreur de page`, errors.join(' ; '));
+      await context.close();
+      const calmPage = await open('/requests', { viewport, reducedMotion: 'reduce' });
+      await calmPage.page.click('#l-arrival');
+      await calmPage.page.waitForSelector('.qa-arrival');
+      const moving = await calmPage.page.evaluate(() => document.getAnimations().filter((a) => Number.isFinite(a.effect.getComputedTiming().endTime) && a.effect.getKeyframes().some((k) => [k.translate, k.scale, k.transform].some((v) => v && v !== 'none' && v !== '1'))).length);
+      check(moving === 0, `CA-10 ${name} mouvement réduit : rien ne se déplace`, `${moving}`);
+      await calmPage.context.close();
+    }
+  },
   // `pageEntry="once"` : l'entrée complète une fois par onglet, puis un fondu de 200 ms.
   async entree() {
     /** Ce qui joue dans `main` dans les 1,5 s qui suivent `action` : nom ou « waapi », durée, départ. */
@@ -903,7 +1017,7 @@ const scenarios = {
       check(title(first), `n° 1 ${once ? 'once' : 'always'} : la première page a son entrée complète`, JSON.stringify(first));
       const next = await seen(page, () => page.click('#r-cascade'));
       const late = next.filter((a) => a.includes('bouge') || Number(a.split(' ').at(-3)) > 200 || a.startsWith('scale'));
-      if (once) check(next.some((a) => a.startsWith('lc-reveal-in 200 0 fondu')) && next.some((a) => a.startsWith('waapi 200 0 fondu')) && late.length === 0, 'n° 1 once : la page suivante arrive en fondu de 200 ms, sans cascade ni jauge', JSON.stringify(next));
+      if (once) check(next.some((a) => a.startsWith('lc-reveal-in 200 0 fondu')) && late.every((a) => a.startsWith('waapi 500 0')), 'n° 1 once : le contenu de la page suivante arrive en fondu de 200 ms, sans cascade ni jauge', JSON.stringify(next));
       else check(late.some((a) => a.startsWith('lc-reveal-in')) && late.some((a) => a.startsWith('scale')), 'n° 1 always : chaque page garde son entrée complète', JSON.stringify(next));
       if (once) {
         await page.goto(`${base}/tata`);
@@ -929,7 +1043,7 @@ async function depth() {
   const mainWidth = () => page.evaluate(() => document.querySelector('main').getBoundingClientRect().width);
   for (const [label, action, sign, narrow] of [
     ['/requests -> /requests/42 (lien)', () => page.click('#l-42'), 1, false],
-    ['/requests/42 -> /requests (lien)', () => page.click('#l-list'), -1, false],
+    ['/requests/42 -> /requests (lien)', () => page.click('#l-list'), 1, false],
     ['/requests -> /requests/42 (lien, encore)', () => page.click('#l-42'), 1, false],
     ['/requests/42 -> /requests (history.back())', () => page.evaluate(() => history.back()), -1, false],
     ['/requests -> /requests/42 (lien, avant la page à max-width)', () => page.click('#l-42'), 1, false],

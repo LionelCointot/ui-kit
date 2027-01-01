@@ -153,7 +153,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .lc-page--entering {
-    animation: lc-page-entering var(--lc-page-layer-window);
+    /* Plus longue de l'attente de la page qui arrive : une couche retirée trop tôt ferait sauter ce qui entre encore. */
+    animation: lc-page-entering calc(var(--lc-page-layer-window) + var(--lc-page-fade-delay, 0ms));
     --lc-layer-kpi: var(--lc-page-layer-kpi);
     --lc-layer-cards: var(--lc-page-layer-cards);
     --lc-layer-rows: var(--lc-page-layer-rows);
@@ -344,7 +345,7 @@ main[data-lc-revealing] {
 }
 
 /*
- * `lc-app-shell pageEntry="once"`, après la première page de l'onglet (attribut posé sur `main` par `lcPageTransitions`) : ce qui entre le fait en fondu de 200 ms,
+ * Retour vers une page, ou `lc-app-shell pageEntry="once"` après la première page de l'onglet (attribut posé sur `main` par `lcPageTransitions`) : ce qui entre le fait en fondu de 200 ms,
  * sur place et sans cascade ; titre, trait et jauges sont là d'emblée. Une jauge qui change de valeur bouge toujours.
  */
 main[data-lc-page-entry] .lc-reveal:not(.lc-leave) {
@@ -362,6 +363,20 @@ main[data-lc-page-entry] :is(.lc-split-char, .lc-page__line, .lc-fill-front) {
 
 main[data-lc-page-entry='arriving'] :is(.lc-fill, .lc-draw) {
   transition: none;
+}
+
+/* La copie d'une page qui s'en va est une image arrêtée : elle ne rejoue ni son titre, ni ses cartes, ni ses jauges. */
+[data-lc-page-copy] :is(.lc-reveal, .lc-split-char, .lc-page__line, .lc-fill-front) {
+  animation: none;
+}
+
+[data-lc-page-copy] :is(.lc-fill, .lc-draw) {
+  transition: none;
+}
+
+/* Retour : ce que la page montre en revenant est déjà là, sans fondu ; `lcReveal` retire sa classe aussitôt. Une donnée qui arrive ensuite entre en fondu. */
+main[data-lc-page-return][data-lc-page-entry='arriving'] .lc-reveal:not(.lc-leave) {
+  animation: none;
 }
 
 @starting-style {

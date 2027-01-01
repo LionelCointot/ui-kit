@@ -58,16 +58,12 @@ describe('lcPathLevel : rubriques du registre', () => {
 });
 
 describe('lcNavStep : rang exact', () => {
-  const order = ['/requests', '/requests/new'];
+  const side = (from: string, to: string, order: string[]) => lcNavStep({ urls: [from], index: 0 }, { url: to, trigger: 'imperative', by: 'section' }, order).lateral;
   it('/requests → /requests/new glisse selon l’ordre, et revient', () => {
-    const forward = lcNavStep({ urls: ['/requests'], index: 0 }, { url: '/requests/new', trigger: 'imperative' }, order);
-    expect(forward.direction).toBe('forward');
-    expect(lcNavStep({ urls: ['/requests/new'], index: 0 }, { url: '/requests', trigger: 'imperative' }, order).direction).toBe('back');
+    expect([side('/requests', '/requests/new', ['/requests', '/requests/new']), side('/requests/new', '/requests', ['/requests', '/requests/new'])]).toEqual([1, -1]);
   });
-  it('même niveau : le préfixe le plus long donne le rang (/a/b/c sous /a/b, pas sous /a)', () => {
-    const order = ['/a', '/a/b'];
-    expect(lcNavStep({ urls: ['/a/b/c'], index: 0 }, { url: '/a/x/y', trigger: 'imperative' }, order).direction).toBe('back');
-    expect(lcNavStep({ urls: ['/a/x/y'], index: 0 }, { url: '/a/b/c', trigger: 'imperative' }, order).direction).toBe('forward');
+  it('le préfixe le plus long donne le rang (/a/b/c sous /a/b, pas sous /a)', () => {
+    expect([side('/a/b/c', '/a/x/y', ['/a', '/a/b']), side('/a/x/y', '/a/b/c', ['/a', '/a/b'])]).toEqual([-1, 1]);
   });
 });
 
@@ -78,19 +74,7 @@ describe('lcNavStep : cas limites', () => {
   it('une rubrique du registre avec / final ou ?query se rattache quand même à ses sous-pages', () => {
     const order = ['/credit/?x=1', '/budget'];
     const h = { urls: ['/credit/a'], index: 0 };
-    expect(lcNavStep(h, { url: '/budget/b', trigger: 'imperative' }, order).direction).toBe('forward');
-  });
-});
-
-describe('lcNavStep : cas directs', () => {
-  const h = { urls: ['/a', '/a/b'], index: 1 };
-  it.each([
-    ['popstate vers une URL inconnue : jugé au niveau, pile inchangée', h, { url: '/x', trigger: 'popstate' as const }, [], 'back', h],
-    ['même niveau, rubrique absente du registre : same', { urls: ['/a'], index: 0 }, { url: '/b', trigger: 'imperative' as const }, ['/z'], 'same', { urls: ['/a', '/b'], index: 1 }],
-    ['même niveau, rang qui avance : forward', { urls: ['/a'], index: 0 }, { url: '/b', trigger: 'imperative' as const }, ['/a', '/b'], 'forward', { urls: ['/a', '/b'], index: 1 }],
-    ['même niveau, rang qui recule : back', { urls: ['/b'], index: 0 }, { url: '/a', trigger: 'imperative' as const }, ['/a', '/b'], 'back', { urls: ['/b', '/a'], index: 1 }],
-  ])('%s', (_name, history, step, order, direction, expected) => {
-    expect(lcNavStep(history, step, order)).toEqual({ direction, history: expected });
+    expect(lcNavStep(h, { url: '/budget/b', trigger: 'imperative', by: 'section' }, order).lateral).toBe(1);
   });
 });
 

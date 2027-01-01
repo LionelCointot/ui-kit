@@ -97,7 +97,8 @@
     "layer-gauges": { "$value": "{sys.duration.move}", "$type": "duration", "$description": "Bars and gauges (lcFill, lcDraw)." },
     "layer-dots": { "$value": "800ms", "$type": "duration", "$description": "Status dots." },
     "layer-window": { "$value": "1500ms", "$type": "duration", "$description": "How long lc-page counts as entering; longer than the latest layer delay plus its cascade (800 ms + 8 ranks)." },
-    "stack-dim": { "$value": "0.12", "$type": "number", "$description": "Veil opacity over the receding page (unitless number)." }
+    "stack-dim": { "$value": "0.12", "$type": "number", "$description": "Veil opacity over the receding page (unitless number)." },
+    "cascade-delay": { "$value": "{sys.duration.normal}", "$type": "duration", "$description": "Wait before the content of an arriving page enters: the page (or the card growing into it) has covered about 90% of its way." }
   },
   "sheet": {
     "radius": { "$value": "{sys.radius.lg}", "$type": "dimension" },

@@ -2,6 +2,12 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## Sens des pages et arrivée en cascade (2027-01-01)
+Sur `claude/mouvement` (pas de branche `fix/sens-des-pages` : cette session ne peut pousser qu'ici). Règles, preuves et écarts : `docs/specs/2027-01-sens-des-pages-et-arrivee.md`.
+- **Dans Syndeo** : retirer `pageEntry="once"` et changer `rubriques.spec.ts:66`. Si l'application lit `LcPageNav.direction` : `same` n'existe plus, `side` est le changement de rubrique. Un bouton de retour dessiné par l'application doit appeler `LcPageNav.back()` ou être dans `[lcPageBack]` : un simple lien avance.
+- **Les 125 ms cités** : aujourd'hui, les cartes partent à 60 ms l'une de l'autre, les indicateurs à 70 ms, les lignes à 40 ms. Aucune valeur changée. Pour 125 ms sur les cartes : `--lc-sys-motion-stagger-cards: 125ms` dans le thème.
+- **À confirmer par l'utilisateur** : au retour, rien ne rejoue.
+
 ## Zoom qui suit les doigts (2027-01-01)
 **prototype prêt : e486cf4b398608bce51bc47b26761c9299f41ef3** : `prototype-pincement.html`, sur `claude/mouvement` (la seule branche où cette session peut pousser ; pas de `feat/agenda-pincement`). Le composant n'est pas touché : rien ne se code avant l'accord de l'utilisateur.
 - **Le montrer** : par une adresse web ouverte dans Safari ; depuis l'app Fichiers de l'iPhone, la page ne s'animera sans doute pas. Un seul fichier, rien n'est chargé de l'extérieur.
@@ -27,11 +33,11 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 <a data-lc-page-tile routerLink="/lots"><lc-icon name="door-open" /><span data-lc-page-name>Lots</span></a>
 ```
 - Rien à écrire sur la page d'arrivée. Le nom rejoint son titre (`h1`, ou `lcPageHeaderTitle`) si les deux textes sont les mêmes ; sinon la carte grandit seule (tuile « Toto », page « Tata »). `data-lc-page-name` est facultatif.
-- Le retour joue l'inverse par « ‹ », par un bouton à soi (`inject(LcPageNav).back()`), par un `routerLink` vers la page des cartes, ou par le retour du navigateur, si la carte est à l'écran. Un lien qui mène ailleurs garde la transition habituelle.
+- Le retour joue l'inverse par « ‹ », par un bouton à soi (`inject(LcPageNav).back()`), par le retour de `lc-page` (`[lcPageBack]`), ou par le retour du navigateur, si la carte est à l'écran. Un simple lien, même vers la page des cartes, avance (2027-01-01).
 - Dans un tiroir, un dialogue ou une feuille, c'est pareil : marquer la carte, et fermer la surface au clic ou par le garde de route (`dismissAll()`). La page sort de derrière le tiroir pendant qu'il s'en va. Au retour, la carte n'est plus là : transition habituelle.
 - Une route avec `data: { lcPageTransition: false }` ne joue rien.
 
-**Entrée de page une fois par onglet** : `<lc-app-shell pageEntry="once">`. Par défaut (`always`), rien ne change.
+**Entrée de page** : à chaque arrivée par défaut, jamais au retour (2027-01-01, demande de l'utilisateur). Retirer `pageEntry="once"` de `<lc-app-shell>`. Le routeur doit remettre le défilement : `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
 
 **Agenda, déplacer** : dans `(eventMove)`, changer `events` tout de suite, puis appeler le serveur ; s'il refuse, remettre l'ancienne valeur : la visite revient en glissant. Changer `events` seulement à la réponse la ferait revenir, puis repartir.
 

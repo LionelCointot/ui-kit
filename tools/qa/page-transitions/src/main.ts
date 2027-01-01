@@ -20,7 +20,7 @@
 //   `window.qaOnce` posé avant le chargement : `pageEntry="once"` sur le cadre.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
 // Se construit par `npm run build` (dist/ui-angular, packages/tokens/dist) puis `node tools/qa/page-transitions-browser.mjs`.
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { LcFillDirective, LcRevealDirective, LcSplitTextDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
@@ -39,6 +39,7 @@ const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Deman
     <p><input aria-label="Note" id="note" name="note" placeholder="champ interactif"> <button type="button" id="btn">Bouton</button> <button type="button" id="play" (click)="play()">Lire</button> <audio id="aud" loop [src]="sound"></audio></p>
     <p>
       <a id="l-list" routerLink="/requests">Liste</a> ·
+      <a id="l-arrival" routerLink="/arrival">Arrivée</a> ·
       <a id="l-42r" routerLink="/requests/42" [replaceUrl]="true">Demande 42 (replaceUrl)</a> ·
       <a id="l-42" routerLink="/requests/42">Demande 42</a> ·
       <a id="l-43" routerLink="/requests/43">Demande 43</a> ·
@@ -99,6 +100,7 @@ export class QaTray {
       <div data-lc-page-tile id="t-carnet" class="qa-tile"><a routerLink="/toto/carnet"><span data-lc-page-name>Carnet</span></a><small>vingt-huit lots</small></div>
       <a data-lc-page-tile id="t-carnet-2" class="qa-tile" routerLink="/toto/carnet"><span data-lc-page-name>Carnet</span><small>encore</small></a>
       <a id="t-plain" class="qa-tile" routerLink="/toto/simple"><span>Simple</span><small>non marquée</small></a>
+      <a data-lc-page-tile id="t-arrival" class="qa-tile" routerLink="/arrival"><span data-lc-page-name>Arrivée</span></a>
     </div>
     @for (n of lines; track n) { <p class="line">Toto - ligne {{ n }}</p> }
     <a data-lc-page-tile id="t-bas" class="qa-tile" routerLink="/toto/bas"><span data-lc-page-name>Bas</span></a>
@@ -112,6 +114,31 @@ export class QaTiles {
     this.dialogs.open(QaTray, { placement: 'end', modal: false });
   }
   protected readonly lines = Array.from({ length: 40 }, (_, i) => i + 1);
+}
+
+/**
+ * Page d'arrivée : six cartes en cascade, puis, 500 ms après la création, comme une réponse de serveur, une carte de plus et assez de lignes pour défiler. Le lien `#a-tata` est dans la première carte.
+ */
+@Component({
+  selector: 'qa-arrival',
+  imports: [LcFillDirective, LcRevealDirective, LcStaggerDirective, RouterLink],
+  host: { class: 'qa-page' },
+  template: `
+    <h1 tabindex="-1">Arrivée</h1>
+    <div class="qa-gauge" [lcFill]="0.6"></div>
+    <div class="qa-arrivals" lcStagger="cards">
+      @for (n of cards(); track n) { <div class="qa-arrival" lcReveal="card">{{ n }} @if (n === 1) { <a id="a-tata" routerLink="/tata">Tata</a> }</div> }
+    </div>
+    @for (n of lines(); track n) { <p class="line">Arrivée - ligne {{ n }}</p> }
+    <a id="a-bas" routerLink="/tata">En bas</a>
+  `,
+  styles: '.qa-gauge { block-size: 8px; background: CanvasText; } .qa-arrivals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } .qa-arrival { block-size: 120px; border: 1px solid; border-radius: 12px; padding: 16px; }',
+})
+export class QaArrival {
+  private readonly ready = signal(false);
+  protected readonly cards = computed(() => Array.from({ length: this.ready() ? 7 : 6 }, (_, i) => i + 1));
+  protected readonly lines = computed(() => Array.from({ length: this.ready() ? 60 : 0 }, (_, i) => i + 1));
+  constructor() { setTimeout(() => this.ready.set(true), 500); }
 }
 
 /** Page ouverte par une tuile : son propre bouton de retour, un lien vers la page des tuiles, un lien ailleurs. */
@@ -325,6 +352,7 @@ const routes: Routes = [
   { path: 'toto/simple', title: 'Simple', component: QaRoom },
   { path: 'toto/bas', title: 'Bas', component: QaRoom },
   { path: 'tata', title: 'Tata', component: QaRoom },
+  { path: 'arrival', title: 'Arrivée', component: QaArrival },
   { path: 'summary', title: 'Résumé', component: QaSummary },
   { path: 'late', title: 'Liste tardive', component: QaLate },
   { path: 'ephemeral', title: 'Éphémère', component: QaEphemeral },

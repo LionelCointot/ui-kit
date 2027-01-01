@@ -47,6 +47,7 @@ describe('retour au geste et en-tête mobile', () => {
     });
     const fixture = TestBed.createComponent(Host);
     const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener(); // provideLocationMocks : sans écouteur, `Location.back()` n'atteint pas le routeur
     const root = fixture.nativeElement as HTMLElement;
     const settle = async (ms = 30) => { await fixture.whenStable(); fixture.detectChanges(); await new Promise((resolve) => setTimeout(resolve, ms)); };
     for (const url of path) { await router.navigateByUrl(url); await settle(); }
