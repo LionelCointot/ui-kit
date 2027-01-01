@@ -69,11 +69,8 @@ import { lcFilterOptions } from '../combobox/search-text';
         @if (selectAllLabel() && items().length > 0) {
           <button type="button" role="checkbox" class="lc-combobox-panel__option lc-multiselect-panel__option lc-multiselect-panel__all"
             [attr.aria-checked]="allState()" (click)="toggleAll()">
-            <span class="lc-multiselect-panel__box" aria-hidden="true">
-              @if (allState() !== 'false') {
-                <lc-icon [name]="allState() === 'true' ? 'check' : 'minus'" />
-              }
-            </span>
+            <!-- Décorative : la case du kit, dessinée ou native selon le thème. La ligne porte le rôle, l'état et le clic. -->
+            <input type="checkbox" class="lc-checkbox" inert aria-hidden="true" tabindex="-1" [checked]="allState() === 'true'" [indeterminate]="allState() === 'mixed'" />
             <span class="lc-multiselect-panel__label">{{ selectAllLabel() }}</span>
           </button>
         }
@@ -83,11 +80,7 @@ import { lcFilterOptions } from '../combobox/search-text';
             <li role="option" class="lc-combobox-panel__option lc-multiselect-panel__option" [id]="listId + '-' + index"
               [class.lc-combobox-panel__option--active]="index === activeIndex()" [attr.aria-selected]="selected().has(trackBy()(item))"
               (click)="pick(index)">
-              <span class="lc-multiselect-panel__box" aria-hidden="true">
-                @if (selected().has(trackBy()(item))) {
-                  <lc-icon name="check" />
-                }
-              </span>
+              <input type="checkbox" class="lc-checkbox" inert aria-hidden="true" tabindex="-1" [checked]="selected().has(trackBy()(item))" />
               <span class="lc-multiselect-panel__label">{{ displayWith()(item) }}</span>
             </li>
           }

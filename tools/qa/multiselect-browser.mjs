@@ -38,7 +38,7 @@ for (const [opener, surface, width] of [
   const focused = () => page.evaluate(() => document.activeElement.getAttribute('role') + ' ' + document.activeElement.tagName);
   check(await focused() === (phone ? 'listbox UL' : 'combobox INPUT'), `${name} : ${phone ? 'la liste a le focus, pas la recherche (pas de clavier)' : 'la recherche a le focus'}`, await focused());
   const options = page.locator(`${PANEL} [role="option"]`);
-  const sizes = await page.evaluate((s) => [...document.querySelectorAll(`${s} [role="option"], ${s} [role="checkbox"], ${s} input`)].map((e) => e.getBoundingClientRect().height), PANEL);
+  const sizes = await page.evaluate((s) => [...document.querySelectorAll(`${s} [role="option"], ${s} [role="checkbox"], ${s} .lc-multiselect-panel__search`)].map((e) => e.getBoundingClientRect().height), PANEL);
   check(sizes.every((h) => h >= 44) && (!phone || (await trigger.boundingBox()).height >= 44), `${name} : zones de 44 px`, `${sizes} / champ ${(await trigger.boundingBox()).height}`);
   await act(options.nth(0));
   await act(options.nth(2));

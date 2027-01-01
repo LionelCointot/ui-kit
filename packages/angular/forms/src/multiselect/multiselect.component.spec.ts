@@ -145,6 +145,26 @@ describe('LcMultiselectComponent', () => {
     }
   });
 
+  it('les cases sont celles du kit (.lc-checkbox), décoratives : cochée, vide, mixte, hors du clavier et des lecteurs d\'écran', async () => {
+    host.all.set('Tout sélectionner');
+    host.model.set({ cities: [CITIES[1]] });
+    await settle();
+    trigger.click();
+    await settle();
+    const box = (row: Element) => row.querySelector<HTMLInputElement>('input.lc-checkbox[type="checkbox"]')!;
+    expect(options().map((option) => box(option).checked)).toEqual([true, false, false, false]); // les choisis en tête à l'ouverture
+    const all = panel()!.querySelector<HTMLButtonElement>('[role="checkbox"]')!;
+    expect([box(all).checked, box(all).indeterminate]).toEqual([false, true]);
+    all.click();
+    await settle();
+    expect([box(all).checked, box(all).indeterminate]).toEqual([true, false]);
+    expect(options().every((option) => box(option).checked)).toBe(true);
+    for (const row of [all, ...options()]) {
+      expect(box(row).closest('[inert][aria-hidden="true"]')).not.toBeNull();
+      expect(box(row).tabIndex).toBe(-1);
+    }
+  });
+
   it('« Tout sélectionner » : absent sans libellé ; trois états, porte sur les résultats de la recherche, au clavier', async () => {
     await open();
     const row = () => panel()!.querySelector<HTMLButtonElement>('[role="checkbox"]');
