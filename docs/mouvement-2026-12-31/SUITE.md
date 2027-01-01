@@ -2,6 +2,17 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## Liste de réglages en touches (2027-01-01)
+**touches prêtes : ad034a9**, `prototype-touches.html` : un seul fichier, rien n'est chargé. À montrer par une adresse web ouverte dans Safari.
+- **A** : les lignes restent dans la même carte, la ligne choisie s'enfonce dedans. Plus compact ; l'ancienne ligne redevient plate, on voit peu qu'elle se relève.
+- **B** : chaque ligne est une touche en relief, 8 px entre elles. L'ancienne retrouve son ombre pendant que la nouvelle s'enfonce.
+- **Recommandé : B**, par l'auteur et par un second designer qui ne le savait pas : c'est la seule où la touche quittée redevient visiblement un bouton relevé. Coût : une exception à écrire dans `DESIGN.md`, qui met les lignes de liste à plat (D1032).
+- Appui 100 ms, remontée 250 ms, opacité et déplacement seulement. Au téléphone, la dernière touche reste enfoncée pour qu'on voie l'effet ; la vraie application ouvrirait la page.
+- **À demander à l'utilisateur** : A ou B ? Et au téléphone, au retour sur Réglages, la dernière rubrique reste-t-elle enfoncée ?
+- Non vérifié : vrai iPhone, Safari, lecteur d'écran. Rien n'est codé dans le kit avant son choix.
+
+> Les commits de code après `0699f45` (place retrouvée, aspect A4 à A12) ne sont pas annoncés : **ne pas les porter**. La place retrouvée garde encore des photos de page après une déconnexion ; correction en cours.
+
 ## Feuilles du téléphone (2027-01-01)
 **feuilles prêtes : 0699f45** (contient la première partie du mouvement des pages). Une seule forme, celle de la grande feuille d'iPhone, pour `lc-sheet`, `lc-sheet fullHeight` et `lc-dialog` ouvert en tiroir.
 - **À l'écran** : coins ronds et poignée toujours, aucun trait en haut ni sur les côtés, la page assombrie visible sous l'heure même si l'écran demande 100dvh ; la hauteur suit le contenu, `fullHeight` ne règle que la hauteur ; clavier ouvert, le pied est juste au-dessus et le champ actif reste visible, par un déplacement et non une hauteur animée ; une seule marge au-dessus de la barre d'accueil ; encoche comptée en paysage. Les filets sous le titre et au-dessus du pied restent.
