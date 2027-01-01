@@ -7,6 +7,8 @@ Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. R
 - La case passe de 24 à 20 px, la taille du kit ; la ligne garde 44 px. Sans relief dans le thème, c'est la case du navigateur, comme ailleurs.
 - **Vérifié** (Chromium, thèmes en relief et du kit, clair et sombre) : clic sur la case, état mixte, clavier, axe, couleurs forcées, mouvement réduit.
 - **Pas joué** : la suite navigateur `multiselect`, qui demande Storybook. Sa mesure des 44 px vise maintenant la recherche et les lignes, pas la case décorative.
+- **Dessin gardé à un seul endroit** (`c70b9c5`) : un contrôle de la suite statique échoue si un composant redessine sa case ou son rond ; il échoue sur l'ancien code et passe sur le nouveau. Il lit les feuilles des composants, pas la feuille globale, où vit le dessin commun.
+- **Une vraie case dans une ligne `role="option"`** : permise ici, car inerte et cachée aux lecteurs d'écran ; axe ne signale rien. Un dessin partagé sur un `<span>` n'aurait rien affiché sans thème en relief, où la case est celle du navigateur.
 - **Autres cases ou ronds redessinés** : aucun. La coche de `lc-combobox` et celle des étapes sont des signes, pas des cases.
 
 ## ui-kit pour la version n° 3 (2027-01-01)
