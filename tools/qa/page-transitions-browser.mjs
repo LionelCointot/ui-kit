@@ -912,7 +912,7 @@ const record = (page) => page.evaluate(() => {
   window.__rec = []; window.__on = true;
   const t0 = performance.now();
   const tick = () => {
-    const all = [...document.querySelectorAll('main .qa-page')];
+    const all = [...document.querySelectorAll('.qa-page')];
     const live = all.find((p) => !p.closest('[inert]'));
     window.__rec.push({ t: performance.now() - t0, url: location.pathname, y: scrollY, live: live ? read(live) : null, copies: all.filter((p) => p.closest('[inert]')).map(read) });
     if (window.__on) requestAnimationFrame(tick);
@@ -938,7 +938,7 @@ const pathIs = (page, want, label) => check(new URL(page.url()).pathname + new U
 /** Fige le mouvement (part `at` de sa course) dès qu'une copie de page existe. */
 const freeze = (page, at = 0) => page.waitForFunction((at) => {
   const anims = document.getAnimations().filter((a) => a.effect?.target?.closest?.('main') && !(a instanceof CSSAnimation) && Number.isFinite(a.effect.getComputedTiming().endTime));
-  if (!document.querySelector('main [inert] .qa-page') || !anims.length) return false;
+  if (!document.querySelector('[data-lc-page-copy] .qa-page') || !anims.length) return false;
   for (const a of anims) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime * at; }
   return true;
 }, at, { timeout: 4000, polling: 'raf' });
@@ -1064,7 +1064,7 @@ const added = {
         // `!important` passe devant l'animation, qu'il ne faut pas annuler (le kit retirerait le voile).
         veil.style.setProperty('background', 'rgb(255, 0, 0)', 'important');
         veil.style.setProperty('opacity', '1', 'important');
-        const photo = document.querySelector('main [inert] .qa-page').getBoundingClientRect();
+        const photo = document.querySelector('[data-lc-page-copy] .qa-page').getBoundingClientRect();
         return { photo: [Math.min(photo.left + 40, innerWidth - 4), 600], under: [Math.max(2, photo.left - 30), 600], left: photo.left };
       });
       check(!!points && points.left > 40 && points.left < 350, 'CA-7 : à mi-course du retour, un voile et une photo en mouvement', JSON.stringify(points));
@@ -1090,7 +1090,7 @@ const added = {
       const before = await read('main');
       await page.evaluate(() => history.back());
       await freeze(page);
-      const after = await read('main [inert]');
+      const after = await read('[data-lc-page-copy]');
       check(before.scroll > 50 && before.height < 780, 'CA-8 : témoin, la page est à hauteur fixe et défile à l\'intérieur', JSON.stringify(before));
       check(!!after && Math.abs(after.page - before.page) < 40 && Math.abs(after.height - before.height) < 40, 'CA-8 : la copie garde la hauteur donnée par le parent', JSON.stringify({ before, after }));
       check(!!after && Math.abs(after.scroll - before.scroll) < 20, 'CA-8 : la copie garde le défilement intérieur', JSON.stringify({ before, after }));
@@ -1104,7 +1104,7 @@ const added = {
       await tap(page, '#f-2 a');
       await freeze(page);
       const copy = await page.evaluate(() => {
-        const p = document.querySelector('main [inert] .qa-page'), canvas = p.querySelector('canvas');
+        const p = document.querySelector('[data-lc-page-copy] .qa-page'), canvas = p.querySelector('canvas');
         return { sort: p.querySelector('select').value, checked: p.querySelector('input[type=checkbox]').checked, other: p.querySelectorAll('input[type=checkbox]')[1].checked, text: p.querySelector('input[type=text]').value, drawn: canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v > 0) };
       });
       check(chosen === 'Par activité' && copy.sort === chosen, 'CA-9 : la liste choisie est gardée dans la copie', JSON.stringify(copy));
@@ -1122,7 +1122,7 @@ const added = {
       const running = (scope) => page.evaluate((s) => document.getAnimations().filter((a) => (a instanceof CSSAnimation || a instanceof CSSTransition) && a.playState === 'running' && a.effect?.target?.closest(s)).length, scope);
       const witness = await running('main');
       await page.evaluate(() => history.back());
-      await page.waitForSelector('main [data-lc-page-copy] lc-skeleton', { state: 'attached' });
+      await page.waitForSelector('[data-lc-page-copy] lc-skeleton', { state: 'attached' });
       await twoFrames(page);
       check(witness > 0, 'CA-10 : témoin, des animations CSS tournent sur la page quittée', String(witness));
       const inCopy = await running('[data-lc-page-copy]');
@@ -1136,7 +1136,7 @@ const added = {
       const before = await place('main');
       await tap(page, '#f-14 a');
       await freeze(page);
-      const after = await place('main [inert]');
+      const after = await place('[data-lc-page-copy]');
       check(Math.abs(after[0] - before[0]) < 12 && Math.abs(after[1] - before[1]) < 12, 'CA-11 : le bouton fixed garde sa place à l\'écran au départ de la copie', JSON.stringify({ before, after }));
       await context.close();
     });
@@ -1237,7 +1237,7 @@ const added = {
       check(await returning(), '§5 retour : <main> porte data-lc-page-return (lu par lc-chart : un graphique ne rejoue pas)', 'attribut absent');
       await context.close();
     });
-    const photoShown = () => !!document.querySelector('main [data-lc-page-copy] .qa-page');
+    const photoShown = () => !!document.querySelector('[data-lc-page-copy] .qa-page');
     await each('CA-16', async () => {
       const { context, page } = await leave(PHONE);
       await page.evaluate(() => { window.qaLatency = 60000; });
