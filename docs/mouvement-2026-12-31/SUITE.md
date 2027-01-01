@@ -3,7 +3,10 @@
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
 ## Sens des pages et arrivée en cascade (2027-01-01)
-Sur `claude/mouvement` (pas de branche `fix/sens-des-pages` : cette session ne peut pousser qu'ici). Règles, preuves et écarts : `docs/specs/2027-01-sens-des-pages-et-arrivee.md`.
+> **Pour la conversation « ui-kit : corriger les mouvements de page »** (`fix/mouvement-des-pages`) : le sens des pages et la cascade sont **déjà faits et poussés**, sur `claude/mouvement`, commits `d2efeb9a`, `153073e2` et `d47cc28e`. Partir de `d47cc28e` au lieu de refaire. Cette session ne touche plus à `layout` ni à `motion.css`.
+> **Reste pour elle** : les constats de l'audit ; une réserve de la dernière relecture (APPROUVÉ) : une liste qui réécrit son filtre d'adresse dès le retour peut rester en haut (`page-transitions.directive.ts`, `wantedScroll` effacé à chaque `NavigationStart`). Suite longue lancée sur `d47cc28e` : résultat ajouté ici dès qu'elle finit.
+
+Règles, preuves et écarts : `docs/specs/2027-01-sens-des-pages-et-arrivee.md`.
 - **Dans Syndeo** : retirer `pageEntry="once"` et changer `rubriques.spec.ts:66`. Si l'application lit `LcPageNav.direction` : `same` n'existe plus, `side` est le changement de rubrique. Un bouton de retour dessiné par l'application doit appeler `LcPageNav.back()` ou être dans `[lcPageBack]` : un simple lien avance.
 - **Les 125 ms cités** : aujourd'hui, les cartes partent à 60 ms l'une de l'autre, les indicateurs à 70 ms, les lignes à 40 ms. Aucune valeur changée. Pour 125 ms sur les cartes : `--lc-sys-motion-stagger-cards: 125ms` dans le thème.
 - **À confirmer par l'utilisateur** : au retour, rien ne rejoue.
