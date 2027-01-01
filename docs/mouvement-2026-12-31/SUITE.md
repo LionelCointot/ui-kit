@@ -2,6 +2,13 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## Cases de `lc-multiselect` (2027-01-01)
+**ui-kit, cases en relief : 1e75288.** La liste emploie la vraie case `.lc-checkbox`, comme le filtre de colonne du tableau ; rien à changer dans Syndeo.
+- La case passe de 24 à 20 px, la taille du kit ; la ligne garde 44 px. Sans relief dans le thème, c'est la case du navigateur, comme ailleurs.
+- **Vérifié** (Chromium, thèmes en relief et du kit, clair et sombre) : clic sur la case, état mixte, clavier, axe, couleurs forcées, mouvement réduit.
+- **Pas joué** : la suite navigateur `multiselect`, qui demande Storybook. Sa mesure des 44 px vise maintenant la recherche et les lignes, pas la case décorative.
+- **Autres cases ou ronds redessinés** : aucun. La coche de `lc-combobox` et celle des étapes sont des signes, pas des cases.
+
 ## ui-kit pour la version n° 3 (2027-01-01)
 **ui-kit pour la version n° 3 : 79f0543**, sur `fix/mouvement-des-pages`. Réunit le mouvement des pages, les feuilles, l'aspect (`3669284`) et l'agenda fluide (`claude/mouvement`, `f9e04212`), par une fusion ordinaire. Seul conflit : ce fichier.
 - **Contrôles sur le code réuni** : 4 123 essais unitaires, dont ceux de l'agenda ; suite navigateur des pages 296 sur 296 ; 242 contrôles statiques.
