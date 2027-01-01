@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/mouvement-2026-12-31/prototype-pincement.html"
+        ],
+        "createdAt": "2027-01-01T10:44:20.563Z",
+        "reason": "Claude: sélecteur segmenté du prototype, 2 px autour de boutons de 44 px dont le texte est centré ; le texte ne touche pas le bord"
+      }
+    ]
+  }
+}
