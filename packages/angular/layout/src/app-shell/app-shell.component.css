@@ -298,6 +298,8 @@
   flex: 1;
   min-width: 0;
   background: var(--_ground);
+  /* Sans barre d'onglets, rien ne réserve la barre d'accueil de l'iPhone : `lc-page` la lit (à la place de sa marge du bas, si plus grande). */
+  --lc-shell-safe-bottom: var(--lc-sys-safe-bottom, 0px);
 }
 
 /*
@@ -492,6 +494,8 @@
 
   :host(.lc-app-shell--tabbar:not(.lc-app-shell--tabbar-hidden)) .lc-shell__main {
     padding-block-end: calc(var(--lc-shell-tabbar-space) + var(--lc-sys-space-default));
+    /* La place de la barre compte déjà la zone sûre. */
+    --lc-shell-safe-bottom: 0px;
   }
 }
 
