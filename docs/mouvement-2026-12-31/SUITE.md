@@ -12,7 +12,11 @@ Règles, preuves et écarts : `docs/specs/2027-01-sens-des-pages-et-arrivee.md`.
 - **À confirmer par l'utilisateur** : au retour, rien ne rejoue.
 
 ## Zoom qui suit les doigts (2027-01-01)
-**prototype prêt : e486cf4b398608bce51bc47b26761c9299f41ef3** : `prototype-pincement.html`, sur `claude/mouvement` (la seule branche où cette session peut pousser ; pas de `feat/agenda-pincement`). Le composant n'est pas touché : rien ne se code avant l'accord de l'utilisateur.
+**prototype rapide prêt : c9f6cb02cebf9e4b6d862e353afb310e0411c690** : même fichier, même geste, `prototype-pincement.html`, sur `claude/mouvement`. Remplace le premier (`e486cf4b`). Le composant n'est pas touché : il attend l'accord de l'utilisateur et le choix A ou B.
+- **Prouvé** (Chromium, processeur ralenti six fois, 90 déplacements) : 0 mise en page et 0 repaint pendant le pincement, et aussi à la pose ; avant, 90 et 579. Retard derrière les doigts : 14 ms au lieu de 28.
+- **À dire franchement** : sous les doigts, Safari sur iPhone dessine 60 images par seconde par défaut, même sur un écran à 120 Hz ; le Calendrier d'Apple, 120. Une page garde donc un peu de retard. Au lâcher, la pose peut atteindre 120. Sources dans la fiche, §1 bis.
+- **Pour comparer sur le téléphone** : appui long sur « Janvier 2027 » ; les mesures s'affichent, un bouton passe de l'ancienne à la nouvelle façon.
+- **Prix** : environ 160 Mo de calques au lieu de 32 (calcul sous Chromium). **Non vérifié** : Safari, un vrai iPhone.
 - **Le montrer** : par une adresse web ouverte dans Safari ; depuis l'app Fichiers de l'iPhone, la page ne s'animera sans doute pas. Un seul fichier, rien n'est chargé de l'extérieur.
 - **À choisir** : au-delà des titres, A. la semaine puis le jour, ou B. le jour tout de suite (un bouton passe de l'une à l'autre). Recommandé : B au téléphone, A sur ordinateur.
 - **À demander aussi** : par « ou du scroll », parle-t-il de la molette qui zoome, ou de l'élan du défilement ?
