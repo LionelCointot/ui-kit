@@ -79,6 +79,10 @@ Fondu de 200 ms partout où la page glisse ou grandit, mêmes règles de sens, d
 
 ## 9. Relectures et écarts
 - 2027-01-01 : la branche `claude/mouvement` (`153073e2`) traitait déjà le sens et la cascade. Réunie ici : son code de `layout` laisse la place à celui de cette spec (mémoire par entrée d'historique, nécessaire aux §3 et §4) ; repris d'elle : `canReturn`, sous-menus et onglets, graphiques au retour, fenêtre des couches, jeton `page.cascade-delay`.
+- Livré et prouvé (`tools/qa/page-transitions-browser.mjs`) : CA-1 à CA-24. CA-25 (trace) : mesurée avant, seulement en partie après ; l'outil est `mesures/trace-pages.mjs`.
+- Écarts : la fiche ne redevient sa carte qu'au retour, pas par un lien vers l'avant ; le voyage d'une carte interrompu se termine d'un coup (§6) ; au-delà de 2 000 éléments, pas de photo au changement de rubrique et photo coupée au bas de l'écran ; rang de la cascade dans une page née d'une carte : décalage de 8 px, contenu visible d'emblée.
+- Ajouté après relecture : `LcPageNav.forget()` (§4), à appeler à la déconnexion.
+- Relectures : `code-reviewer` neuf sur les §1 à 6, puis sur le §4, sur les feuilles et sur l'aspect ; `ui-ux-designer` neuf sur les images de la première partie et sur l'essai des touches.
 
 ## 10. Audit complet (25 défauts, 2027-01-01)
 Lot du kit, dans cet ordre : 1, 2, 3, 13, 6, 19, 20 et la cascade (première partie, à essayer sur iPhone) ; puis 7 (partie kit), qui ouvre 8, 10 et 12 ; puis 4, 5, 9, 11, 14, 15, 16 (menu), 17, 18, 21 (`lc-stepper`), 24.

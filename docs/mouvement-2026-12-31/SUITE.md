@@ -2,6 +2,29 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## Place retrouvée et aspect (2027-01-01)
+**place et aspect prêts : 3669284** (contient les feuilles et la première partie).
+
+**Obligatoire dans Syndeo, avant de livrer** : appeler `inject(LcPageNav).forget()` à la déconnexion, et à tout changement de compte sans rechargement. Le kit garde en mémoire la photo des cinq dernières pages ; sans cet appel, Précédent pourrait montrer jusqu'à deux secondes une page de la personne d'avant. À appeler avant ou après la navigation vers la connexion, aussi quand la session expire. À juger pour un changement de copropriété. L'historique du navigateur, lui, ne s'efface pas : les gardes de route restent nécessaires.
+
+**À l'écran**
+- Revenir retrouve la liste à la même hauteur, sans squelette ; la fiche redevient sa ligne même si la liste est relue (7 côté kit, 8, 10).
+- Flèche, Précédent et glissement du bord ont le même effet. Un toucher pendant que la page se remplit n'ouvre jamais autre chose que ce qu'on voit ; une erreur ou une liste vide n'est jamais cachée.
+- A4 : une page sans barre d'onglets s'arrête au-dessus de la barre d'accueil. A7 : erreur rouge en sombre. A8 : pas d'erreur pendant qu'on cherche, liste ou calendrier ouvert. A9 : sens du tri en tête. A11 : menu aligné sur la valeur. A12 : un seul écart entre les champs. A2 est dans les feuilles.
+
+**Syndeo change** (sous `frontend/projects/`)
+- Rien pour la place retrouvée, sauf `forget()`. Le routeur peut garder ou non `scrollPositionRestoration`.
+- A4 : rien pour `lc-page`. `.page-frame` (`shell/src/theme/coque.css:28`) : `padding-block-end: max(var(--lc-page-padding, var(--lc-sys-space-4)), var(--lc-shell-safe-bottom, 0px))`. Avec le recouvrement de 16 points choisi par le thème, la marge passe de 16 à 18 points, pas à 34 : si c'est trop peu sur l'iPhone, baisser `--lc-sys-safe-area-overlap`.
+- A9 : `sortLabels: { asc, desc }` sur les colonnes « Dernière nouvelle » et « En retard ». Sans lui : « Décroissant : … ».
+- A11 : `lcMenuAlign="end"` sur les menus de `tickets/src/staff/ticket-facts.component.ts:23`.
+- A12 : poser la classe `lc-field-stack` et retirer le `gap` : `tickets/src/staff/new-ticket-sheet.component.css:4`, `identity/src/staff/dialog-form.css:3`, `tickets/src/owner/new-request-page.component.css:3`, `registry/src/staff/new-structure-sheet.component.css:13`, `announcements/src/staff/announcement-panel.component.css:11`.
+
+**Contrôles sur ce code** : suite navigateur des pages 296 sur 296, 4 105 essais unitaires, 242 contrôles statiques. Code relu par deux agents neufs ; les corrections de la place retrouvée ont été revérifiées par la conversation, pas par un agent neuf.
+**Non vérifié** : vrai iPhone, Safari, Syndeo, suites qui demandent Storybook. Catalogue à régénérer. La suite longue attend la fin du lot.
+**Limites** : recharger la page revient en haut si le routeur a `scrollPositionRestoration` à `'enabled'` ou `'top'` (Angular le fait seul). Interrompre une carte en plein voyage la fait encore sauter à sa place.
+
+**En attente du signal**, dans l'ordre : spec `2027-01-mouvement-des-pages.md`, §13.
+
 ## Liste de réglages en touches (2027-01-01)
 **touches prêtes : ad034a9**, `prototype-touches.html` : un seul fichier, rien n'est chargé. À montrer par une adresse web ouverte dans Safari.
 - **A** : les lignes restent dans la même carte, la ligne choisie s'enfonce dedans. Plus compact ; l'ancienne ligne redevient plate, on voit peu qu'elle se relève.
@@ -10,8 +33,6 @@ Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. R
 - Appui 100 ms, remontée 250 ms, opacité et déplacement seulement. Au téléphone, la dernière touche reste enfoncée pour qu'on voie l'effet ; la vraie application ouvrirait la page.
 - **Choisi par l'utilisateur : A** (2027-01-01). À coder dans `lc-nav-list` ; au téléphone, la ligne est relevée au retour [proposé].
 - Non vérifié : vrai iPhone, Safari, lecteur d'écran. Rien n'est codé dans le kit avant son choix.
-
-> Les commits de code après `0699f45` (place retrouvée, aspect A4 à A12) ne sont pas annoncés : **ne pas les porter**. La place retrouvée garde encore des photos de page après une déconnexion ; correction en cours.
 
 ## Feuilles du téléphone (2027-01-01)
 **feuilles prêtes : 0699f45** (contient la première partie du mouvement des pages). Une seule forme, celle de la grande feuille d'iPhone, pour `lc-sheet`, `lc-sheet fullHeight` et `lc-dialog` ouvert en tiroir.
@@ -32,7 +53,7 @@ Branche `fix/mouvement-des-pages`. Règles et critères : `docs/specs/2027-01-mo
 |---|---|
 | 1, 14 | Un lien avance, Retour recule vers la page vraiment quittée, le menu et la barre changent de rubrique |
 | 2, 3, 13, 17 | La page qui part est une photo pleine et figée : champs, listes choisies, dessins, défilements et hauteur gardés |
-| 6 | La carte grandit avec le contenu de la page dedans, et redevient sa carte au retour. Pas encore quand la liste est relue : elle glisse (10, suite) |
+| 6 | La carte grandit avec le contenu de la page dedans, et redevient sa carte au retour. Aussi quand la liste est relue, depuis « place et aspect prêts » |
 | 19 | Changer de rubrique est immédiat [proposé] |
 | 20, 24 | Un double toucher n'ouvre qu'une page ; un retour déjà animé par Safari ne rejoue pas (à essayer sur un iPhone) |
 | Cascade | À chaque arrivée vers l'avant, 250 ms après le départ de la page ; tout de suite au changement de rubrique ; rien au retour. Dans une page née d'une carte, le contenu est là et monte de 8 px, l'un après l'autre [proposé] |
@@ -49,7 +70,7 @@ Retour en plein mouvement : les deux pages repartent de ce qui est affiché. Sau
 
 **La barre du bas vue en haut de l'écran** (capture à 170 ms, page défilée) : pas retrouvée. À vitesse réelle, sur le banc du kit, page défilée de 700 px, ligne touchée : 332 images examinées, captures et flux du navigateur mêlés, barre en bas et contenu présent sur toutes ; pareil sur l'ancien code. Chromium seulement, pas Syndeo : si elle revient, garder la vidéo de l'écran.
 
-**Pas encore fait** : retrouver sa place dans une liste au retour (7, 8, 10), barre et en-tête qui bougent avec la page (9, 11), 4, 5, 12, 15, 16, 18, 21. **Non vérifié** : Safari, vrai iPhone, Syndeo. La suite complète du dépôt se lance une fois, à la fin.
+**Pas encore fait** : barre et en-tête qui bougent avec la page (9, 11), 4, 5, 12, 15, 16, 18, 21. **Non vérifié** : Safari, vrai iPhone, Syndeo. La suite complète du dépôt se lance une fois, à la fin.
 
 ## Zoom qui suit les doigts (2027-01-01)
 **prototype prêt : e486cf4b398608bce51bc47b26761c9299f41ef3** : `prototype-pincement.html`, sur `claude/mouvement` (la seule branche où cette session peut pousser ; pas de `feat/agenda-pincement`). Le composant n'est pas touché : rien ne se code avant l'accord de l'utilisateur.
