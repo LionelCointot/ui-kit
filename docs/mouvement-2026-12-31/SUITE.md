@@ -35,7 +35,7 @@ Demande des écrans de Syndeo (les demandes de la vue sur plan). Simple et gén�
 - Le clic s'écoute sur le document, et non plus sur `<main>` : un tiroir ou une feuille s'ouvre hors de lui. Dehors, seules les tuiles marquées comptent ; un lien du menu ou de l'en-tête ne change rien. La carte est relevée au clic, car sa surface se ferme pendant la navigation.
 - L'aplat reste dans `<main>`, donc sous le tiroir : il ne peut pas passer devant une feuille modale.
 - Défaut d'avant, trouvé en route et corrigé : au téléphone, tout lien suivi depuis une feuille perdait le focus (page inerte tant que la feuille est ouverte). Le titre le prend maintenant à sa fermeture, même si la feuille a été ouverte depuis un bouton de l'en-tête.
-- Relu par un agent neuf : APPROUVÉ, quatre remarques, toutes appliquées (dont une navigation refusée, puis un lien du menu vers la même page : la tuile disparue s'ouvrait). Ces corrections n'ont pas été relues ; deux essais les couvrent, en échec avec l'ancien code.
+- Une navigation refusée ou en erreur oublie la carte touchée. Un élément de la page qui a pris le focus pendant la fermeture d'une feuille le garde.
 - Prouvé par `tools/qa/page-transitions-browser.mjs`, scénario `tuile`, à 1100 et 390 px. Non vérifié : Syndeo lui-même.
 
 ## Agenda au téléphone, mouvement réduit (2026-12-31, après `bc46e0e0`)
@@ -63,24 +63,19 @@ Rien à écrire dans Syndeo. Avec une légende de 230 px (celle de l'essai), ell
 Contrôles : `event-calendar` 384 sur 384 (390 px ajouté aux largeurs habituelles), unitaires 4 013, statiques et outils verts. Relecture par un agent neuf : APPROUVÉ. Aucune suite ne s'appelle `calendar-browser` dans ce dépôt. Suite longue non relancée. Non vérifié : Safari, vrai téléphone.
 
 ## Prêt pour main
-**Commit contrôlé : `53c0e0c7a7df25a3b1848c03bf65f3c5fa33e283`** (`claude/mouvement`). Il contient tout `origin/main` (`2e04fc26`, 0 commit de retard au 2027-01-01, 1 h 30 UTC) ; seul ce document est ajouté après lui. Rien n'a été poussé sur `main`.
+**Commit contrôlé : `2c6345d57118f7cb9eb496469ba5e37493897f9a`** (`claude/mouvement`). Il contient tout `origin/main` (`c0f5c971`, 0 commit de retard au 2027-01-01, 3 h 40 UTC) ; seul ce document est ajouté après lui. Rien n'a été poussé sur `main`.
 
-La suite longue a tourné en entier sur son parent `ce7b6cd8`. Entre les deux, deux lignes d'essais seulement : une borne plus serrée dans une story, une valeur de plus dans un message d'échec. Les deux essais touchés et les contrôles rapides ont été rejoués après.
+Ce qu'il ajoute à `c0f5c971` : la carte d'un tiroir ou d'une feuille devient aussi sa page, le focus rendu au titre quand une feuille se ferme, et un essai de l'agenda qui comptait trop tôt.
 
-| Commande | Commit | Résultat |
-|---|---|---|
-| `npm run qa` (tout, une passe ; compile le kit et Storybook) | `ce7b6cd8` | 79 suites sur 79 vertes, en 2 137 s |
-| `npx vitest run --project storybook` (hors de `npm run qa` ; avec le Chromium du poste) | `ce7b6cd8` | 694 stories sur 694 |
-| `bash scripts/check-tests-not-weakened.sh origin/main` | `ce7b6cd8` | aucun essai désactivé ni isolé |
-| Essais unitaires, `npm run build`, statiques, outils | `53c0e0c7` | verts |
-| Story « Panel fit », suite de l'agenda entière | `53c0e0c7` | 3 sur 3 ; 414 contrôles verts |
+| Commande (toutes sur `2c6345d5`) | Résultat |
+|---|---|
+| `npm run qa` (tout, une passe ; Storybook compris) | 79 suites sur 79 vertes, en 2 156 s, dont 4 013 essais unitaires |
+| `npx vitest run --project storybook` (hors de `npm run qa` ; avec le Chromium du poste) | 694 stories sur 694 |
+| `bash scripts/check-tests-not-weakened.sh origin/main` | aucun essai désactivé ni isolé |
 
-**Rouges trouvés et corrigés** : trois essais dépendaient de la date, révélés par le passage à 2027. Aucun composant en cause.
-- `unit`, séparateur de jour du fil : « 18 nov. » s'écrit « 18 nov. 2026 » en 2027 ; les deux cas sont essayés.
-- `dom`, hauteurs du fil (CA-6) : messages à cheval sur minuit ; heure fixée à midi.
-- Story « Panneau Pousse Si Il Tient » : la hauteur du panneau dépend des dates des raccourcis (767, 785 ou 803 px, mesurée jour par jour sur deux ans). La fenêtre suit cette hauteur ; au-delà de 810 px, l'essai échoue.
+**Rouge trouvé et corrigé** : une première suite longue, sur `ac52d119`, a donné 78 suites sur 79. CA-4 de l'agenda (« mêmes rangées qu'en ouverture directe ») envoyait ses données pendant que Storybook finissait son premier rendu ; elles n'étaient appliquées que 400 ms plus tard. Reproduit 7 fois sur 300 ouvertures, 0 sur 300 après correction. Le calendrier n'est pas en cause.
 
-**Relecteurs (agents neufs)** : correctifs du téléphone, correctif du mouvement réduit, essais ajoutés, essais dépendants de la date : APPROUVÉ, mineurs appliqués. `ce7b6cd8` : CHANGEMENTS REQUIS, une borne trop large (900 px) ; resserrée à 810 dans `53c0e0c7`, non relu depuis. Les 784 px proposés auraient échoué dès ce mois-ci, à composant inchangé.
+**Relecteurs (agents neufs)** : trois relectures, trois fois APPROUVÉ (`4f9c6e3f` ; `ac52d119` et `972306b3` ; `2c6345d5`). Remarques appliquées, sauf une, mineure, de la dernière : si un `resolve` de route se termine sans valeur, la carte touchée n'est pas oubliée ; une navigation suivante sans clic vers la même page partirait de la carte disparue. Correction : `page-transitions.directive.ts`, oublier sur toute `NavigationCancel` sauf `SupersededByNewNavigation` et `Redirect`.
 
 ## État par point
 | Point | État |
