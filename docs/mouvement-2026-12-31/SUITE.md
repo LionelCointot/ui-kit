@@ -2,6 +2,16 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## Feuilles du téléphone (2027-01-01)
+**feuilles prêtes : 0699f45** (contient la première partie du mouvement des pages). Une seule forme, celle de la grande feuille d'iPhone, pour `lc-sheet`, `lc-sheet fullHeight` et `lc-dialog` ouvert en tiroir.
+- **À l'écran** : coins ronds et poignée toujours, aucun trait en haut ni sur les côtés, la page assombrie visible sous l'heure même si l'écran demande 100dvh ; la hauteur suit le contenu, `fullHeight` ne règle que la hauteur ; clavier ouvert, le pied est juste au-dessus et le champ actif reste visible, par un déplacement et non une hauteur animée ; une seule marge au-dessus de la barre d'accueil ; encoche comptée en paysage. Les filets sous le titre et au-dessus du pied restent.
+- **Syndeo retire** (sous `frontend/projects/`, lignes lues sur `claude/audit-animations`) :
+  - `shell/src/theme/coque.css`, la règle `.lc-sheet > .lc-sheet__dialog` (568 à 573) ;
+  - `--lc-sheet-max-height: 100dvh` et `--lc-sheet-top-radius: 0` dans `registry/src/staff/new-structure-sheet.component.css` (28 à 34), `announcements/src/staff/announcement-list-page.component.css` (154 à 160), `deadlines/src/staff/visit-sheet.component.css` (39 à 45) ;
+  - `fullHeight` de `registry/src/staff/new-structure-sheet.component.html`, sinon le grand vide sous quatre champs reste. Le garder sur le panneau d'informations d'une demande ; à juger pour la visite.
+- **Vérifié** : vrais composants avec les deux thèmes de Syndeo, 393 × 852, zones sûres d'iPhone et clavier simulés ; 4 066 essais unitaires ; code relu par un agent neuf, deux défauts du clavier trouvés puis corrigés.
+- **Non vérifié** : un vrai iPhone (ordre des événements du clavier, barre d'adresse qui se replie), la suite navigateur des feuilles et la story `QA/Overlays/Sheet phone`, qui demandent Storybook. `packages/angular/CATALOGUE.md` est à régénérer : `npm run qa` le dira. La construction du catalogue et de Storybook a été refusée à un agent ; elle attend l'accord de l'utilisateur.
+
 ## Mouvement des pages (2027-01-01, en cours)
 **mouvement des pages, première partie prête : 3b66415** (`3b664155a9491abb6339b1cf94d61119f4a9e107`). Contrôles sur ce commit : 4 060 essais unitaires, statiques et outils verts ; suite navigateur des pages verte, hors la place retrouvée au retour, pas encore codée. Code et images relus par deux agents neufs, constats corrigés ; le second regard sur les images corrigées est le mien seul.
 Branche `fix/mouvement-des-pages`. Règles et critères : `docs/specs/2027-01-mouvement-des-pages.md`. Elle contient `claude/mouvement` et remplace son code du sens des pages et de la cascade (même contrat, sauf `side`, qui s'appelle `section`).
