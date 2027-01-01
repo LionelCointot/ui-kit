@@ -405,7 +405,8 @@ const DATA_TABLE_FR: LcDataTableLabels = {
   removeFilter: (column) => `Retirer le filtre ${column}`,
   sort: 'Trier',
   defaultOrder: 'Ordre par défaut',
-  sortOption: (column, direction) => `${column} : ${direction === 'asc' ? 'ordre croissant' : 'ordre décroissant'}`,
+  // Le sens en tête : la liste native coupe par la fin.
+  sortOption: (column, direction) => `${direction === 'asc' ? '↑' : '↓'} ${column}`,
   sortHint: (state) => (state === 'none' ? ', trier par ordre croissant'
     : state === 'asc' ? ', trié par ordre croissant, activer pour l\'ordre décroissant'
       : ', trié par ordre décroissant, activer pour revenir à l\'ordre par défaut'),
@@ -475,7 +476,7 @@ const DATA_TABLE_EN: LcDataTableLabels = {
   removeFilter: (column) => `Remove the ${column} filter`,
   sort: 'Sort',
   defaultOrder: 'Default order',
-  sortOption: (column, direction) => `${column}: ${direction === 'asc' ? 'ascending' : 'descending'}`,
+  sortOption: (column, direction) => `${direction === 'asc' ? '↑' : '↓'} ${column}`,
   sortHint: (state) => (state === 'none' ? ', sort ascending'
     : state === 'asc' ? ', sorted ascending, activate for descending' : ', sorted descending, activate to restore the default order'),
   captionFilters: (filters) => (filters ? `filtered by ${filters}` : 'no filter'),

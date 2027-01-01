@@ -45,6 +45,8 @@ export interface LcDataColumn<T> extends LcColumnBase<T> {
   readonly show?: 'table' | 'cards';
   /** Libellé court de la pastille (défaut `header`). */
   readonly chipLabel?: string;
+  /** Les deux sens nommés dans la liste de tri du téléphone (« Plus récentes d'abord »), courts : elle coupe. Défaut : `LC_LABELS.dataTable.sortOption`. */
+  readonly sortLabels?: Readonly<Record<LcSort['direction'], string>>;
   readonly filter?: LcColumnFilter<T>;
 }
 

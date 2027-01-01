@@ -12,8 +12,8 @@
       <select class="lc-select lc-data-table__sort-select" [id]="uid + '-sort'" (change)="onSortSelect($any($event.target).value)">
         <option value="" [selected]="sortValue() === ''">{{ text.defaultOrder }}</option>
         @for (column of sortableColumns(); track column.id) {
-          <option [value]="column.id + ':asc'" [selected]="sortValue() === column.id + ':asc'">{{ text.sortOption(column.header, 'asc') }}</option>
-          <option [value]="column.id + ':desc'" [selected]="sortValue() === column.id + ':desc'">{{ text.sortOption(column.header, 'desc') }}</option>
+          <option [value]="column.id + ':asc'" [selected]="sortValue() === column.id + ':asc'">{{ column.sortLabels?.asc ?? text.sortOption(column.header, 'asc') }}</option>
+          <option [value]="column.id + ':desc'" [selected]="sortValue() === column.id + ':desc'">{{ column.sortLabels?.desc ?? text.sortOption(column.header, 'desc') }}</option>
         }
       </select>
     }
