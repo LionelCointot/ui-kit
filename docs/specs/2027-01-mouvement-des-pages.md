@@ -107,3 +107,9 @@ Puis, mot pour mot : « En fait, je le voyais plutôt comme des boutons, donc co
 Règle du 2027-01-01, après un essai sur un vrai iPhone (« effet laggy » quand un mouvement recalcule la page) : pendant un mouvement, seulement `transform` et `opacity` (et `translate`, `scale`, `rotate`) sur des calques déjà peints ; aucune mise en page ni peinture par image ; aucune ombre ni flou animés, un calque déjà peint s'estompe à la place. Le geste au doigt applique le dernier point reçu dans la même image. Ce qui coûte au départ (photo, premier rendu, mesures) se fait avant le départ ou après la pose.
 CA-25 : trace du navigateur, à l'aller, au retour, à la carte et au geste : entre la première et la dernière image du mouvement, aucune mise en page due au kit, et aucune peinture de page par image. Trace avant et après dans `docs/mouvement-2026-12-31/mesures/`. Règle écrite dans `DESIGN.md`.
 Trouvé par la trace d'avant : la pastille de la barre du bas (et `lcPlaceIndicator` en mode `edges`) anime `left` et `right`, soit 25 à 30 mises en page par passage d'une rubrique à l'autre. À passer en transformations, seconde étape.
+
+## 13. Ordre de la suite (reçu le 2027-01-01)
+Source : `constats.md`, « Mouvements qui manquent » (M1 à M14), dépôt `syndeo`, `ea8afda0`. Après la première partie, avant l'essai des touches :
+1. M1, M2, M13 : tout ce qui se touche répond tout de suite, à sa forme, avec `.lc-press-layers` ; puis, et seulement alors, le rectangle gris du navigateur disparaît.
+2. M6, M7, M8 : une seule ouverture de hauteur, courte, texte lisible dès la première image (repli, champs qui apparaissent, message d'erreur). À concilier avec §12 : une hauteur animée refait la mise en page à chaque image.
+Puis l'essai A et B (M4, M5), M10, M12, et le §7. « Glisser ou s'enfoncer » et « À laisser immédiat » vont dans `DESIGN.md`, marqués [proposé].
