@@ -54,23 +54,24 @@ Rien à écrire dans Syndeo. Avec une légende de 230 px (celle de l'essai), ell
 Contrôles : `event-calendar` 384 sur 384 (390 px ajouté aux largeurs habituelles), unitaires 4 013, statiques et outils verts. Relecture par un agent neuf : APPROUVÉ. Aucune suite ne s'appelle `calendar-browser` dans ce dépôt. Suite longue non relancée. Non vérifié : Safari, vrai téléphone.
 
 ## Prêt pour main
-**Commit contrôlé : `4956fddbf2d35651ed677a8e2cda14c0071eb225`** (`claude/mouvement`). Il contient tout `origin/main` (0 commit de retard au 2026-12-31, 21 h 25 UTC) ; seuls des documents sont ajoutés après lui. Rien n'a été poussé sur `main`.
+**Commit contrôlé : `53c0e0c7a7df25a3b1848c03bf65f3c5fa33e283`** (`claude/mouvement`). Il contient tout `origin/main` (`2e04fc26`, 0 commit de retard au 2027-01-01, 1 h 30 UTC) ; seul ce document est ajouté après lui. Rien n'a été poussé sur `main`.
 
-| Commande | Résultat |
-|---|---|
-| `npm run build` puis `npm run qa` (tout, une passe, machine au calme) | 79 suites sur 79 vertes, en 2 140 s : unitaires (4 013), statiques, outils, navigateur, accessibilité, fidélité, vitesse |
-| `npx vitest run --project storybook` (hors de `npm run qa` ; ici avec le Chromium du poste, par `launchOptions.executablePath`) | 693 stories sur 693, aucune erreur |
-| `bash scripts/check-tests-not-weakened.sh origin/main` | aucun essai désactivé ni isolé |
+La suite longue a tourné en entier sur son parent `ce7b6cd8`. Entre les deux, deux lignes d'essais seulement : une borne plus serrée dans une story, une valeur de plus dans un message d'échec. Les deux essais touchés et les contrôles rapides ont été rejoués après.
 
-**Rouges trouvés et corrigés**
-- 29 stories de date, de période et du panneau, et `file-slot` : les mêmes 29 échouent sur `origin/main` (`316271b1`, lancé dans une copie). Aucun ne vient de l'environnement. Causes : panneau mesuré pendant son ouverture animée ; largeurs d'avant la marge de 16 px ; raccourci « La semaine dernière » non compté (décision 33) ; bornes fixes de novembre 2026 ; composant de démonstration exporté.
-- `motion-runtime`, `fidelite` : attentes d'avant le fondu de 200 ms (n° 43) et le trait du temps restant des toasts. `snippets` : le générateur lisait `valueOf` dans le prototype. `controls` : un nombre est aussi essayé plus bas ; `dayStart` et `dayEnd` déclarés dépendants de la vue.
-- `unit`, par moments (`lc-spinner` inconnu) : l'essai CA-4 du catalogue modifiait la vraie source pendant la compilation ; il travaille sur une copie.
-- Défaut du produit : `lc-nav-list`, survol puis destruction du menu, le panneau tentait de s'ouvrir ; corrigé, avec son essai.
+| Commande | Commit | Résultat |
+|---|---|---|
+| `npm run qa` (tout, une passe ; compile le kit et Storybook) | `ce7b6cd8` | 79 suites sur 79 vertes, en 2 137 s |
+| `npx vitest run --project storybook` (hors de `npm run qa` ; avec le Chromium du poste) | `ce7b6cd8` | 694 stories sur 694 |
+| `bash scripts/check-tests-not-weakened.sh origin/main` | `ce7b6cd8` | aucun essai désactivé ni isolé |
+| Essais unitaires, `npm run build`, statiques, outils | `53c0e0c7` | verts |
+| Story « Panel fit », suite de l'agenda entière | `53c0e0c7` | 3 sur 3 ; 414 contrôles verts |
 
-**Relecteurs (agents neufs)** : cinq relectures (point 2 ; point 5 ; point 5 bis ; points 6 et 7 ; essais corrigés), chacune a rendu CHANGEMENTS REQUIS. Tous les bloquants sont corrigés. Mineurs non suivis, assumés : l'arrondi de la carte qui grandit (il suit la page d'essai acceptée) ; une boîte orpheline possible du zoom (note `shortcut:` dans `view-zoom.ts`) ; pas d'essai unitaire de `eventsChanged` ni de `EventMotion.land`, couverts dans le navigateur (CA-60, CA-61) ; pas d'essai navigateur du trait des toasts (reste à faire du kit). Les corrections n'ont pas été relues une seconde fois ; la suite complète est passée après elles.
+**Rouges trouvés et corrigés** : trois essais dépendaient de la date, révélés par le passage à 2027. Aucun composant en cause.
+- `unit`, séparateur de jour du fil : « 18 nov. » s'écrit « 18 nov. 2026 » en 2027 ; les deux cas sont essayés.
+- `dom`, hauteurs du fil (CA-6) : messages à cheval sur minuit ; heure fixée à midi.
+- Story « Panneau Pousse Si Il Tient » : la hauteur du panneau dépend des dates des raccourcis (767, 785 ou 803 px, mesurée jour par jour sur deux ans). La fenêtre suit cette hauteur ; au-delà de 810 px, l'essai échoue.
 
-**Version et journal** : rien à faire, les paquets ne sont pas publiés et le dépôt n'a ni journal des changements ni intégration continue.
+**Relecteurs (agents neufs)** : correctifs du téléphone, correctif du mouvement réduit, essais ajoutés, essais dépendants de la date : APPROUVÉ, mineurs appliqués. `ce7b6cd8` : CHANGEMENTS REQUIS, une borne trop large (900 px) ; resserrée à 810 dans `53c0e0c7`, non relu depuis. Les 784 px proposés auraient échoué dès ce mois-ci, à composant inchangé.
 
 ## État par point
 | Point | État |
