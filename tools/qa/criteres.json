@@ -1679,6 +1679,7 @@
    "CA-6 ${…} : sans erreur de page",
    "CA-7 ${…} ${…} : la première carte part quand la page est presque en place",
    "CA-8 ${…} ${…} : la carte arrivée avec la réponse entre seule, les autres ne rejouent pas",
+   "CA-9 ${…} : ce défilement ne sert qu'à ce retour, pas au filtre suivant",
    "CA-9 ${…} retour : la jauge et le titre ne rejouent pas",
    "CA-9 ${…} retour : la page retrouve son défilement, même si son contenu arrive après",
    "CA-9 ${…} retour : les cartes sont là, rien ne rejoue ; la réponse arrive en fondu",

@@ -235,7 +235,7 @@ export class LcPageNav {
         const extras = this.router.currentNavigation()?.extras;
         step = {
           trigger: event.navigationTrigger === 'imperative' ? 'imperative' : 'popstate',
-          replace: extras?.replaceUrl,
+          replace: extras?.replaceUrl || event.url === this.router.url, // même adresse rechargée : le routeur n'ajoute pas d'entrée
           by: this.by,
           id: event.id,
           restored: event.restoredState?.navigationId,
@@ -273,7 +273,7 @@ export class LcPageNav {
         const { urls, titles, index } = next.history;
         let previous = index - 1;
         while (previous >= 0 && urls[previous] === to) previous--;
-        this.previousSteps = Math.max(1, index - previous);
+        this.previousSteps = previous < 0 ? 1 : index - previous;
         this._previousTitle.set(titles?.[previous] ?? '');
         this._previousUrl.set(urls[previous] ?? null);
         this._by.set(next.history.bys?.[next.history.index]);

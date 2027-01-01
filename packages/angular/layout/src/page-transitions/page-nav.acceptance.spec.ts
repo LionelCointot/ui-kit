@@ -46,6 +46,7 @@ const routes: Routes = [
   { path: 'budget', title: 'Budget', children: [page('', undefined), page('detail', 'Détail budget')] },
   page('aide', 'Aide'),
   page('sans-effet', 'Sans effet'),
+  page('seul/fond', 'Fond'),
   { ...page('muet', 'Muet'), data: { lcPageTransition: false } },
   { path: 'ancien', redirectTo: 'credit/detail' },
   { path: 'prive', component: BlankComponent, canActivate: [() => TestBed.inject(Router).parseUrl('/credit')] },
@@ -222,6 +223,23 @@ describe('CA-32 : LcPageNav avec un routeur de test', () => {
       await router.navigateByUrl('/budget?tri=nom');
       expect([nav.canReturn(), nav.backTarget().label]).toEqual([true, 'Détail']);
       void nav.back();
+      await settle(h);
+      expect(nav.change()).toMatchObject({ direction: 'back', to: '/credit/detail' });
+    });
+    it('le retour saute le bon nombre d’entrées : une au plus sans page d’avant, aucune pour une adresse rechargée', async () => {
+      const { nav, router, location } = setup(order);
+      const go = vi.spyOn(location, 'historyGo');
+      const one = vi.spyOn(location, 'back');
+      const h = await start('/seul/fond');
+      await router.navigateByUrl('/seul/fond?tri=date');
+      void nav.back();
+      expect([go.mock.calls.length, one.mock.calls.length]).toEqual([0, 1]); // ne sort pas de l’application
+      await settle(h);
+      await h.navigateByUrl('/credit/detail');
+      await h.navigateByUrl('/budget');
+      await router.navigateByUrl('/budget', { onSameUrlNavigation: 'reload' });
+      void nav.back();
+      expect([go.mock.calls.length, one.mock.calls.length]).toEqual([0, 2]);
       await settle(h);
       expect(nav.change()).toMatchObject({ direction: 'back', to: '/credit/detail' });
     });

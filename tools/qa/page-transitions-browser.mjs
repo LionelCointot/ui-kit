@@ -957,6 +957,9 @@ const scenarios = {
         await page.click('.lc-shell__back'); await settled(page);
         const at = await page.evaluate(() => [location.pathname, Math.round(scrollY)]);
         check(at[0] === '/requests' && Math.abs(at[1] - 700) <= 1, `CA-9 ${name} retour vers la page parente : la liste retrouve son défilement`, at.join(' '));
+        await page.evaluate(() => { scrollTo(0, 200); document.querySelector('main #l-query').click(); }); await page.waitForTimeout(300);
+        const after = await page.evaluate(() => Math.round(scrollY));
+        check(after !== 700, `CA-9 ${name} : ce défilement ne sert qu'à ce retour, pas au filtre suivant`, `${after}`);
       }
       await menu(page, '/notifications'); await settled(page);
       await menu(page, '/requests'); await settled(page);

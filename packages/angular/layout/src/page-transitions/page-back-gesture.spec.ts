@@ -119,6 +119,19 @@ describe('retour au geste et en-tête mobile', () => {
     expect(document.activeElement?.textContent).toBe('Liste');
   });
 
+  it('lien direct vers une sous-page défilée : le glissement ouvre la page parente en haut', async () => {
+    const { router, settle, touch } = await setup('/liste/42');
+    await settle(600);
+    vi.stubGlobal('scrollY', 500);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    touch('pointerdown', 0, 0);
+    touch('pointermove', WIDTH * 0.7, 500);
+    touch('pointerup', WIDTH * 0.7, 1000);
+    await settle();
+    expect(router.url).toBe('/liste');
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+  });
+
   it('un geste vif (> 0,4 px/ms) navigue même court', async () => {
     const { router, settle, touch } = await setup('/liste', '/liste/42');
     await settle(600);

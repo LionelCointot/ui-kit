@@ -1,6 +1,6 @@
 import { DestroyRef, Directive, ElementRef, Injector, OnInit, afterNextRender, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationStart, ResolveEnd, Router, Scroll } from '@angular/router';
+import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, ResolveEnd, Router, Scroll } from '@angular/router';
 import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationCount, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
 import { pathOf, type LcNavBy } from './page-nav.direction';
@@ -229,12 +229,13 @@ export class LcPageTransitionsDirective implements OnInit {
       if (event instanceof NavigationStart && this.clickedHref !== null && this.router.serializeUrl(this.router.parseUrl(this.clickedHref)) !== event.url) this.clickedHref = null;
       // Refusée ou en erreur : le clic n'a rien ouvert, il ne dit rien de la navigation suivante. Remplacée par une autre : le clic de celle-ci est déjà noté.
       if (event instanceof NavigationError || (event instanceof NavigationCancel && event.code === NavigationCancellationCode.GuardRejected)) this.clickedHref = null;
+      if (event instanceof NavigationStart || event instanceof NavigationSkipped) this.wantedScroll = undefined; // celui d'un retour passé ne sert plus
       // Le routeur vient de remettre le défilement d'un retour par l'historique, ou va remettre à 0 celui d'un retour par un lien.
       if (event instanceof Scroll) event.position ? this.reachScroll(event.position[1]) : this.wantedScroll !== undefined && this.reachScroll(this.wantedScroll, true);
       if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
       else if (event instanceof NavigationEnd) {
         if (this.host.getAttribute(ENTRY) === 'arriving') afterNextRender(() => requestAnimationFrame(() => this.host.setAttribute(ENTRY, 'fade')), { injector: this.injector });
-        if (this.snapshot) this.resetScroll();
+        if (this.snapshot || this.silent) this.resetScroll();
         // shortcut: toute navigation sans transition (aussi un simple changement de `?query`) coupe la sortie en cours ; à affiner si cela se voit.
         else if (!this.silent && !this.nav.willTransition()) this.clearOverlays();
       }
