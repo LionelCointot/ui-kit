@@ -14,6 +14,9 @@ const isCard = (): boolean => typeof matchMedia === 'function' && matchMedia(CAR
 /** Hors écran, la carte est à mi-écran (shortcut: distance de la carte propre au composant, à passer en token si un thème doit la régler). */
 const OFFSCREEN_CARD = '50dvh';
 
+/** En deçà, ce qui manque à la fenêtre visible n'est pas un clavier (il en couvre bien davantage). */
+const KEYBOARD_MIN_PX = 100;
+
 interface Drag {
   readonly pointerId: number;
   readonly startY: number;
@@ -197,6 +200,8 @@ export class LcSheetComponent {
     }
     if (this.drawer) this.slot.take({ dismiss: () => this.dismiss(), element: dialog, trigger: this.drawer.trigger });
     this.setShown(true);
+    // Clavier replié pendant la sortie (ignoré alors) : à relire.
+    if (reopening && !this.drawer) this.fitKeyboard(false);
     this.play(dialog, [from ?? this.hidden(dialog), this.rest()], 'enter');
     if (!reopening && !this.drawer) this.fadeInBackdrop(dialog);
   }
@@ -275,6 +280,7 @@ export class LcSheetComponent {
     this.shown = shown;
     if (shown) this.slot.surfaces.add(this.surface);
     else this.slot.surfaces.delete(this.surface);
+    // shortcut: un tiroir passé sous 768 px ne suit pas le clavier (ni écoute ni marge) ; à brancher si un écran large tactile étroit le demande.
     if (this.drawer) return; // ni page bloquée ni conteneur des surcouches déplacé : la page reste utilisable
     lockPage(shown);
     if (shown) this.shownDialog = this.dialog().nativeElement;
@@ -301,7 +307,8 @@ export class LcSheetComponent {
     const dialog = this.shownDialog;
     const viewport = window.visualViewport;
     if (!dialog || !viewport || dialog.hasAttribute('data-closing')) return;
-    const none = isCard() || viewport.scale > 1.01; // un zoom au pincement réduit aussi la fenêtre visible
+    // Un zoom (pincement, ou Safari au focus d'un petit champ) réduit aussi la fenêtre visible : à l'échelle 1, la différence reste nulle.
+    const none = isCard() || window.innerHeight - viewport.height * viewport.scale <= KEYBOARD_MIN_PX;
     const covered = none ? 0 : Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop));
     const changed = covered !== this.covered;
     const before = dialog.getBoundingClientRect().top;

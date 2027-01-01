@@ -165,7 +165,7 @@ html[data-lc-sheet-lock] {
     --_safe: var(--lc-sys-safe-bottom, 0px);
     max-block-size: min(
       var(--lc-sheet-max-height),
-      100dvh - max(env(safe-area-inset-top, 0px), var(--_lc-sheet-pan, 0px)) - var(--lc-sheet-top-gap) - var(--_lc-sheet-keyboard, 0px)
+      100dvh - env(safe-area-inset-top, 0px) - var(--_lc-sheet-pan, 0px) - var(--lc-sheet-top-gap) - var(--_lc-sheet-keyboard, 0px)
     );
     margin-block-end: var(--_lc-sheet-keyboard, 0px);
     border: 0;
@@ -175,6 +175,11 @@ html[data-lc-sheet-lock] {
   /* Ne règle que la hauteur : le plafond ci-dessus s'applique toujours. */
   .lc-sheet__dialog--full-height {
     block-size: var(--lc-sheet-max-height);
+  }
+
+  /* Le champ amené au-dessus du clavier ne colle pas au pied, son contour reste entier. */
+  .lc-sheet__body {
+    scroll-padding-block: var(--lc-sys-space-default);
   }
 
   /* Clavier sorti : il couvre la barre d'accueil. */

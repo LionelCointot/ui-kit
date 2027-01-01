@@ -106,6 +106,26 @@ describe('LcSheetComponent', () => {
       expect(dialog.hasAttribute('data-lc-keyboard')).toBe(false);
     });
 
+    it('zoom et clavier : un champ zoomé par Safari au focus n\'empêche pas de passer au-dessus', async () => {
+      await openSheet();
+      const visible = (window.innerHeight - 336) / 1.2;
+      resize(visible, 1.2);
+      expect(lifted()).toBe(`${Math.round(window.innerHeight - visible)}px`);
+      expect(dialog.hasAttribute('data-lc-keyboard')).toBe(true);
+    });
+
+    it('clavier replié pendant la sortie, puis réouverture : plus de marge périmée', async () => {
+      await openSheet();
+      resize(window.innerHeight - 336);
+      animate();
+      host.open.set(false);
+      await stable();
+      resize(window.innerHeight);
+      await openSheet();
+      expect(lifted()).toBe('0px');
+      expect(dialog.hasAttribute('data-lc-keyboard')).toBe(false);
+    });
+
     it('en carte (écran large), rien ne bouge', async () => {
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(min-width: 768px)' }));
       await openSheet();
