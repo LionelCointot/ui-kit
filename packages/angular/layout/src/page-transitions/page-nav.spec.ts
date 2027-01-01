@@ -443,3 +443,55 @@ describe('LcPageNav : le geste et le retour', () => {
     expect(nav.previousUrl()).toBeNull();
   });
 });
+
+describe('LcPageNav : canReturn', () => {
+  const menu = () => {
+    const kit = setup();
+    kit.items.set([{ url: '/credit' }, { url: '/mes-demandes' }]);
+    return kit;
+  };
+
+  it('rubrique ouverte par un lien d’une autre rubrique : retour, gardé au retour du navigateur et au filtre', async () => {
+    const { nav, go, location, back } = menu();
+    await go('/credit/detail');
+    expect(nav.canReturn()).toBe(true); // sous-page
+    await go('/mes-demandes');
+    await go('/mes-demandes?tri=date');
+    expect([nav.level(), nav.canReturn(), nav.backTarget().label]).toEqual([1, true, 'Détail']);
+    await go('/credit/detail');
+    await back(() => location.back());
+    expect(nav.canReturn()).toBe(true);
+  });
+
+  it('pas de retour : premier affichage, menu (même filtré ou remplacé ensuite)', async () => {
+    const { nav, go } = menu();
+    await go('/mes-demandes');
+    expect(nav.canReturn()).toBe(false);
+    await go('/credit/detail');
+    nav.announce('section');
+    await go('/credit');
+    await go('/credit?x=1');
+    expect(nav.canReturn()).toBe(false);
+    await go('/mes-demandes', { replaceUrl: true });
+    expect(nav.canReturn()).toBe(false);
+  });
+
+  it('pas de retour de trop : vers sa propre rubrique (formulaire enregistré), ni après une page hors du menu (connexion)', async () => {
+    const { nav, go } = menu();
+    await go('/mes-demandes/nouvelle');
+    await go('/mes-demandes');
+    expect(nav.canReturn()).toBe(false);
+    await go('/aide');
+    await go('/credit');
+    expect(nav.canReturn()).toBe(false);
+  });
+
+  it('navigation ignorée (même adresse) : le geste annoncé est oublié', async () => {
+    const { nav, go } = menu();
+    await go('/credit');
+    nav.announce('section');
+    await go('/credit');
+    await go('/aide');
+    expect(nav.direction()).toBe('forward');
+  });
+});

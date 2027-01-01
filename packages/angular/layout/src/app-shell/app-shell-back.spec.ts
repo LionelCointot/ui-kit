@@ -6,6 +6,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { LcNavRegistry } from '@lionelcointot/ui-angular';
 import { LcAppShellComponent } from './app-shell.component';
 
 @Component({ template: '' })
@@ -77,6 +78,15 @@ describe('LcAppShellComponent : bouton retour (texte et nom accessible)', () => 
     await go('/p');
     expect(shell.classList.contains('lc-app-shell--sub')).toBe(false);
     await go('/p/child');
+    expect(shell.classList.contains('lc-app-shell--sub')).toBe(true);
+  });
+
+  it('rubrique ouverte par un lien du contenu : bouton retour et classe de sous-page', async () => {
+    const { go, back, shell } = await setup();
+    for (const url of ['/x', '/p']) TestBed.inject(LcNavRegistry).register(shell.appendChild(document.createElement('a')), { url, label: url, icon: '', primary: false });
+    await go('/x/detail');
+    await go('/p');
+    expect(back()).toEqual({ text: 'Détail', label: 'Retour à Détail' });
     expect(shell.classList.contains('lc-app-shell--sub')).toBe(true);
   });
 

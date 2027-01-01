@@ -77,6 +77,8 @@ interface Previous {
   readonly url: string;
   readonly title: string;
   readonly delta: number;
+  /** La page affichée a été ouverte par un lien du contenu. */
+  readonly byLink: boolean;
 }
 
 const navigationIdOf = (state: unknown): number | null => (state as { navigationId?: number } | null | undefined)?.navigationId ?? null;
@@ -108,13 +110,27 @@ export class LcPageNav {
   /** Vrai quand la route feuille résolue porte `lcTabbar: 'hidden'` ; lu au `ResolveEnd`, avant l'affichage de la page, comme `lcPageTransition`. */
   readonly tabbarHidden = this._tabbarHidden.asReadonly();
   /** Rubrique du registre qui contient la page (préfixe de segment le plus long) : cible du retour d'une sous-page sans page parente ni historique. */
-  private readonly section = computed(() => {
-    const path = pathOf(this._url()).replace(/\/$/, '');
+  private readonly section = computed(() => this.sectionAt(this._url(), false));
+
+  /** Rubrique du registre au préfixe de segment le plus long ; `self` : la page peut être la rubrique elle-même. */
+  private sectionAt(url: string, self = true): { url: string; label: string } | null {
+    const path = pathOf(url).replace(/\/$/, '');
     return this.registry.items()
-      .filter((item) => { const section = pathOf(item.url).replace(/\/$/, ''); return section !== '' && path.startsWith(`${section}/`); })
+      .filter((item) => { const section = pathOf(item.url).replace(/\/$/, ''); return section !== '' && ((self && path === section) || path.startsWith(`${section}/`)); })
       .reduce<{ url: string; label: string } | null>((best, item) => (!best || item.url.length > best.url.length ? item : best), null);
-  });
+  }
   private readonly _previous = signal<Previous | null>(null);
+  /**
+   * Vrai si la page montre un retour : sous-page, ou rubrique ouverte par un lien du contenu depuis une autre rubrique du menu.
+   * Une page hors du menu (connexion) ou la rubrique elle-même (formulaire enregistré) n'en donne pas à une rubrique.
+   */
+  readonly canReturn = computed(() => {
+    if (this.level() > 1) return true;
+    const previous = this._previous();
+    if (!previous?.byLink) return false;
+    const from = this.sectionAt(previous.url);
+    return !!from && from !== this.sectionAt(this._url());
+  });
   /** @internal Titre de la page d'avant ; vide sans elle ou si elle n'avait pas de titre. */
   readonly previousTitle = computed(() => this._previous()?.title ?? '');
   private next: LcPageDirection | null = null;
@@ -237,6 +253,8 @@ export class LcPageNav {
         this.next = transitions ? lcNavStep(this.history, { url: event.urlAfterRedirects, ...step }).direction : null;
         // shortcut: `urlUpdateStrategy: 'eager'` met l'adresse à jour avant le ResolveEnd : l'entrée réécrite serait déjà celle d'arrivée ; non pris en charge, à lever si un consommateur l'utilise. Même limite pour `canceledNavigationResolution: 'computed'` : si la navigation échoue après le ResolveEnd, le routeur ne restaure pas l'adresse et l'entrée réécrite reste `previousUrl` (le défaut `'replace'` la rétablit) ; à lever avec ce réglage.
         if (this.posing?.id === event.id && !this.posing.replace && !step.skip) this.location.replaceState(this.posing.url, '', this.location.getState());
+      } else if (event instanceof NavigationSkipped) {
+        this.gesture = undefined; // entrée du menu déjà active : rien ne part
       } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
         if (this.posing?.id === event.id) this.posing = null;
         // Une garde qui redirige ouvre une autre navigation : elle reste celle du même geste.
@@ -259,7 +277,7 @@ export class LcPageNav {
         const { entries, index } = next.history;
         let before = index - 1;
         while (before >= 0 && entries[before].url === to) before--;
-        this._previous.set(before < 0 ? null : { url: entries[before].url, title: entries[before].title, delta: before - index });
+        this._previous.set(before < 0 ? null : { url: entries[before].url, title: entries[before].title, delta: before - index, byLink: !entries[index].gesture });
         const from = left?.url ?? null;
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);

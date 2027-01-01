@@ -39,7 +39,7 @@ function isTextField(target: EventTarget | null): boolean {
   template: `
     <a class="lc-shell__skip" href="#lc-main" (click)="focusMain($event)">{{ labels.skipToContent }}</a>
     <header #header class="lc-shell__header" [class.lc-shell__header--entering]="entering()" [class.lc-shell__header--away]="headerAway()" [class.lc-shell__header--bar]="!!pageHeader()" (animationend)="endEntering($event)" (animationcancel)="endEntering($event)" [attr.inert]="modalNav() || headerAway() ? '' : null">
-      @if (nav.level() > 1 && !pageHeader()) {
+      @if (nav.canReturn() && !pageHeader()) {
         <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__back" [attr.aria-label]="backLabel()" (click)="nav.back()">
           <lc-icon name="chevron-left" /><span class="lc-shell__back-text">{{ backText() }}</span>
         </button>
@@ -80,7 +80,7 @@ function isTextField(target: EventTarget | null): boolean {
         <div #pageBarHost class="lc-shell__page-bar-host">
           @if (pageHeader(); as template) {
             <div class="lc-shell__page-bar" [class.lc-shell__page-bar--top]="headerAway()">
-              @if (nav.level() > 1) {
+              @if (nav.canReturn()) {
                 <button lcButton type="button" fillMode="flat" themeColor="neutral" class="lc-shell__bar-back" [iconOnly]="phone()" [attr.aria-label]="backLabel()" (click)="nav.back()">
                   <lc-icon name="chevron-left" />@if (!phone()) { <span>{{ backText() }}</span> }
                 </button>
@@ -89,7 +89,7 @@ function isTextField(target: EventTarget | null): boolean {
             </div>
           }
         </div>
-        @if (nav.level() > 1) {
+        @if (nav.canReturn()) {
           <div class="lc-shell__edge" data-lc-page-edge></div>
         }
         <ng-content />
@@ -106,7 +106,7 @@ function isTextField(target: EventTarget | null): boolean {
   `,
   styleUrl: './app-shell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()', '[class.lc-app-shell--sub]': 'nav.level() > 1' },
+  host: { class: 'lc-app-shell', '[class.lc-app-shell--tabbar]': 'hasTabbar()', '[class.lc-app-shell--tabbar-hidden]': 'hasTabbar() && nav.tabbarHidden()', '[class.lc-app-shell--sub]': 'nav.canReturn()' },
 })
 export class LcAppShellComponent {
   protected readonly labels = inject(LC_LABELS);
@@ -173,7 +173,7 @@ export class LcAppShellComponent {
   private readonly typing = signal(false);
   protected readonly tabbarAway = computed(() => this.nav.tabbarHidden() || (this.typing() && this.phone()));
   /** Téléphone : l'en-tête du cadre cède sa place à la barre de page, seulement si la navigation reste atteignable sans lui (barre d'onglets visible, ou retour dans la barre) ; sinon il garde son bouton de menu. */
-  protected readonly headerAway = computed(() => this.phone() && !!this.pageHeader() && ((this.hasTabbar() && !this.nav.tabbarHidden()) || this.nav.level() > 1));
+  protected readonly headerAway = computed(() => this.phone() && !!this.pageHeader() && ((this.hasTabbar() && !this.nav.tabbarHidden()) || this.nav.canReturn()));
 
   constructor() {
     const destroyRef = inject(DestroyRef);

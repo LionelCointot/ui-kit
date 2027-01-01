@@ -7,6 +7,8 @@ export interface LcNavEntryRef {
   readonly url: string;
   readonly title: string;
   readonly id: number | null;
+  /** Geste qui l'a ouverte ; absent : un lien du contenu. */
+  readonly gesture?: 'back' | 'section';
 }
 
 /** @internal */
@@ -50,7 +52,7 @@ export function lcNavStep(history: LcNavHistory, step: LcNavStepInput): { direct
   const url = pathOf(step.url);
   const { entries, index } = history;
   // Plus grande que toutes les clés présentes, y compris celles qu'on va couper : une clé ne resservira pas.
-  const entry: LcNavEntryRef = { key: Math.max(0, ...entries.map((e) => e.key)) + 1, url, title: step.title ?? '', id: step.id ?? null };
+  const entry: LcNavEntryRef = { key: Math.max(0, ...entries.map((e) => e.key)) + 1, url, title: step.title ?? '', id: step.id ?? null, gesture: step.gesture };
   if (!entries.length) return { direction: 'none', history: { entries: [entry], index: 0 } };
 
   if (step.trigger === 'popstate') {
@@ -67,6 +69,8 @@ export function lcNavStep(history: LcNavHistory, step: LcNavStepInput): { direct
   }
 
   const direction = step.gesture ?? 'forward';
-  if (step.replace) return { direction, history: { entries: entries.map((e, i) => (i === index ? entry : e)), index } };
-  return { direction, history: { entries: [...entries.slice(0, index + 1), entry], index: index + 1 } };
+  // Remplacée, ou même page avec un autre filtre : l'entrée garde ce qui l'avait ouverte.
+  const opened = step.replace || url === entries[index].url ? { ...entry, gesture: step.gesture ?? entries[index].gesture } : entry;
+  if (step.replace) return { direction, history: { entries: entries.map((e, i) => (i === index ? opened : e)), index } };
+  return { direction, history: { entries: [...entries.slice(0, index + 1), opened], index: index + 1 } };
 }
