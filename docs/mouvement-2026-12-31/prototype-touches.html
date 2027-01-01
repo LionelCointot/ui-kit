@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Réglages : des lignes qui s'enfoncent (prototype)</title>
+<!--
+  Prototype à toucher, avant la variante de `lc-nav-list` (spec 2027-01-mouvement-des-pages §11). Un seul fichier, rien n'est chargé, données inventées.
+  Principe : chaque ligne a trois calques déjà peints (teinte du choix, creux, relief). On ne change que leur opacité ; le contenu et la touche ne bougent
+  que par `transform`. Valeurs recopiées du thème Syndeo relief, clair et sombre.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eae8e3; --ink: #0b0b0b; --muted: #52514e; --primary: #34506a; --on-primary: #fff; --container: #dae3eb; --on-container: #26394a;
+  --line: #c5c2ba; --ring: #256abf;
+  --shadow-1: inset 1px 1px 0 rgba(255,255,255,.55), inset -1px -1px 0 rgba(96,87,70,.05), 2px 2px 5px rgba(96,87,70,.1), 8px 8px 20px rgba(96,87,70,.2), -6px -6px 16px rgba(255,255,255,.6);
+  --raised: inset 1px 1px 0 rgba(255,255,255,.55), inset -1px -1px 0 rgba(96,87,70,.05), 1px 1px 3px rgba(96,87,70,.13), 4px 4px 9px rgba(96,87,70,.2), -3px -3px 7px rgba(255,255,255,.6);
+  --pressed: inset 1px 1px 3px rgba(96,87,70,.2), inset 4px 4px 9px rgba(96,87,70,.14), inset -3px -3px 7px rgba(255,255,255,.55);
+  --face: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%, rgba(96,87,70,.03));
+  --tint: rgba(11,11,11,.06);
+  /* Durées et courbe du thème (`--lc-press-*`). */
+  --k: 1; --in: 100ms; --out: 250ms; --fade: 150ms; --ease: cubic-bezier(.215,.61,.355,1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #23282e; --ink: #f0efec; --muted: #c3c2b7; --primary: #9db9d4; --on-primary: #10202e; --container: #26394a; --on-container: #dae3eb;
+  --line: #16191d; --ring: #6da7ec;
+  --shadow-1: inset 1px 1px 0 rgba(255,255,255,.06), inset -1px -1px 0 rgba(0,0,0,.2), 2px 2px 5px rgba(0,0,0,.24), 8px 8px 20px rgba(0,0,0,.36), -6px -6px 16px rgba(255,255,255,.035);
+  --raised: inset 1px 1px 0 rgba(255,255,255,.06), inset -1px -1px 0 rgba(0,0,0,.2), 1px 1px 3px rgba(0,0,0,.312), 4px 4px 9px rgba(0,0,0,.36), -3px -3px 7px rgba(255,255,255,.035);
+  --pressed: inset 1px 1px 3px rgba(0,0,0,.36), inset 4px 4px 9px rgba(0,0,0,.252), inset -3px -3px 7px rgba(255,255,255,.045);
+  --face: linear-gradient(145deg, rgba(255,255,255,.025), rgba(255,255,255,0) 45%, rgba(0,0,0,.06));
+  --tint: rgba(255,255,255,.05);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 400 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+.page { max-width: 1000px; margin-inline: auto; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+
+/* Barre d'essai : hors de l'écran jugé. */
+.bench { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 2px dashed var(--line); }
+.seg { display: flex; gap: 8px; }
+.bench button { min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 12px; background: var(--bg) var(--face); box-shadow: var(--raised); color: var(--ink); font: 600 14px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.bench button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+h1 { margin: 0 0 24px; font-size: 24px; line-height: 1.25; }
+.layout { display: grid; gap: 32px; align-items: start; }
+nav { display: grid; gap: 32px; min-width: 0; }
+nav h2 { margin: 0 16px 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+ul { margin: 0; padding: 0; list-style: none; border-radius: 16px; }
+
+.row { position: relative; isolation: isolate; display: block; min-height: 52px; color: var(--ink); text-decoration: none; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.row:focus-visible { outline-offset: -3px; }
+.face, .face i { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.face { z-index: -1; }
+.face i { opacity: 0; transition: opacity calc(var(--out) * var(--k)) var(--ease); }
+.tint { background: var(--container); }
+.sunk { background: var(--tint); box-shadow: var(--pressed); }
+.up { background: var(--face); box-shadow: var(--raised); }
+.row.down .sunk { opacity: 1; transition-duration: calc(var(--in) * var(--k)); }
+.row.chosen .tint { opacity: 1; }
+
+.content { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 4px 16px; }
+.row.down .content { transform: translateY(1px); }
+.row.held .content { transform: translateY(1px) scale(.985); }
+.content svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.label { flex: 1 0 auto; }
+.value { min-width: 0; overflow: hidden; color: var(--muted); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+/* Le choix se lit aussi sans couleur ni ombre : libellé gras et flèche vers le contenu. */
+.chosen { color: var(--on-container); }
+.chosen .label { font-weight: 700; }
+.chosen .value { color: var(--on-container); }
+.content .go { width: 16px; height: 16px; }
+
+/* A : une carte, des traits, la ligne s'enfonce dedans. */
+.a ul { background: var(--bg) var(--face); box-shadow: var(--shadow-1); }
+.a li:first-child .row { border-radius: 16px 16px 0 0; }
+.a li:last-child .row { border-radius: 0 0 16px 16px; }
+.a li:only-child .row { border-radius: 16px; }
+.a li + li .row::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: 1px solid var(--line); transition: opacity calc(var(--out) * var(--k)) var(--ease); }
+.a li + li .row.down::before, .a li:has(.down) + li .row::before { opacity: 0; transition-duration: calc(var(--in) * var(--k)); }
+
+/* B : chaque ligne est une touche. */
+.b ul { display: grid; gap: 8px; }
+.b .row { border-radius: 12px; }
+.b .up { opacity: 1; }
+.b .row.down .up { opacity: 0; transition-duration: calc(var(--in) * var(--k)); }
+.b .row.held .face { transform: scale(.985); }
+
+.panels { display: none; }
+#said { min-height: 24px; margin: 24px 16px 0; color: var(--muted); font-size: 14px; }
+
+@media (min-width: 768px) {
+  .layout { grid-template-columns: 320px minmax(0, 1fr); }
+  .panels { display: grid; padding: 24px; border-radius: 16px; background: var(--bg) var(--face); box-shadow: var(--shadow-1); }
+  /* Les contenus sont empilés : l'un monte pendant que l'autre descend, jamais de page vide. */
+  .panel { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity calc(var(--fade) * var(--k)) linear, visibility 0s calc(var(--fade) * var(--k)); }
+  .panel.on { opacity: 1; visibility: visible; transition: opacity calc(var(--fade) * var(--k)) linear; }
+  .panel h2 { margin: 0 0 8px; font-size: 20px; }
+  .panel p { margin: 0 0 24px; max-width: 60ch; color: var(--muted); }
+  dl { margin: 0; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+  dd { margin: 0; color: var(--muted); text-align: right; }
+  .go { opacity: 0; transition: opacity calc(var(--out) * var(--k)) var(--ease); }
+  .chosen .go { opacity: 1; }
+  #said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+}
+@media (hover: hover) {
+  .row:hover:not(.down) { background: color-mix(in srgb, currentColor 8%, transparent); }
+}
+.still, .still * { transition: none !important; }
+/* Mouvement réduit : le creux et le choix restent, en fondu ; rien ne rétrécit ni ne dépasse. */
+@media (prefers-reduced-motion: reduce) {
+  .row.held .content { transform: translateY(1px); }
+  .b .row.held .face { transform: none; }
+}
+@media (forced-colors: active) {
+  .chosen { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+</style>
+</head>
+<body>
+<div class="page a">
+  <div class="bench" aria-label="Réglages de l'essai" role="group">
+    <div class="seg" role="group" aria-label="Variante">
+      <button type="button" data-variant="a" aria-pressed="true">A. Groupées</button>
+      <button type="button" data-variant="b" aria-pressed="false">B. Séparées</button>
+    </div>
+    <div class="seg" role="group" aria-label="Thème">
+      <button type="button" data-theme-choice="light">Clair</button>
+      <button type="button" data-theme-choice="dark">Sombre</button>
+    </div>
+    <button type="button" id="slow" aria-pressed="false">Ralenti ×4</button>
+  </div>
+
+  <main>
+    <h1>Réglages</h1>
+    <div class="layout">
+      <nav aria-label="Sujets des réglages"></nav>
+      <div class="panels"></div>
+    </div>
+    <p id="said" role="status"></p>
+  </main>
+</div>
+
+<script>
+'use strict';
+const ICONS = {
+  apparence: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  alertes: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>',
+  securite: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  langue: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  affichage: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  sauvegarde: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+};
+const GROUPS = [
+  ['Compte', [
+    ['apparence', 'Apparence', 'Claire', 'Les couleurs et le contraste de vos écrans.', [['Thème', 'Clair'], ['Couleur principale', 'Bleu ardoise'], ['Animations', 'Comme le système']]],
+    ['alertes', 'Alertes', '2 actives', 'Ce qui vous prévient, et à quel moment.', [['Résumé de la semaine', 'Le lundi à 8 h'], ['Nouveau message', 'Activée'], ['Son', 'Discret']]],
+    ['securite', 'Sécurité', 'Code actif', 'Ce qui protège votre compte.', [['Code à six chiffres', 'Activé'], ['Appareils connectés', '2'], ['Dernière connexion', 'Aujourd’hui']]],
+  ]],
+  ['Application', [
+    ['langue', 'Langue', 'Français', 'La langue et le format des dates.', [['Langue', 'Français'], ['Dates', '31/12/2026'], ['Premier jour', 'Lundi']]],
+    ['affichage', 'Affichage', 'Confortable', 'La place que prennent les listes.', [['Densité', 'Confortable'], ['Lignes par page', '25'], ['Menu', 'Déplié']]],
+    ['sauvegarde', 'Sauvegarde', 'Chaque nuit', 'Les copies de vos données.', [['Fréquence', 'Chaque nuit'], ['Dernière copie', 'Hier à 23 h'], ['Conservation', '30 jours']]],
+  ]],
+];
+
+const page = document.querySelector('.page'), nav = document.querySelector('nav'), panels = document.querySelector('.panels'), said = document.querySelector('#said');
+const wide = matchMedia('(min-width: 768px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const svg = (d, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+let slow = 1, chosen = 'apparence';
+
+nav.innerHTML = GROUPS.map(([title, rows], i) => `<div><h2 id="g${i}">${title}</h2><ul aria-labelledby="g${i}">${rows.map(([id, label, value]) =>
+  `<li><a class="row" href="#${id}" data-id="${id}" draggable="false"><span class="face" aria-hidden="true"><i class="tint"></i><i class="sunk"></i><i class="up"></i></span>` +
+  `<span class="content">${svg(ICONS[id])}<span class="label">${label}</span><span class="value">${value}</span>${svg('<path d="m9 5 7 7-7 7"/>', 'go')}</span></a></li>`).join('')}</ul></div>`).join('');
+panels.innerHTML = GROUPS.flatMap(([, rows]) => rows).map(([id, label, , text, facts]) =>
+  `<section class="panel" data-id="${id}" aria-labelledby="t-${id}"><h2 id="t-${id}">${label}</h2><p>${text}</p><dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`).join('');
+const rows = [...nav.querySelectorAll('.row')];
+
+/* Change l'état d'une ligne et fait partir le mouvement de ce qui est affiché à cet instant, même au milieu du précédent. */
+function move(row, change) {
+  const parts = [row.querySelector('.content'), row.querySelector('.face')];
+  const from = parts.map((el) => getComputedStyle(el).transform);
+  const wasDown = row.matches('.down'), wasHeld = row.matches('.held');
+  parts.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+  change();
+  if (reduced.matches) return;
+  const rising = (wasDown && !row.matches('.down')) || (wasHeld && !row.matches('.held'));
+  parts.forEach((el, i) => {
+    const to = getComputedStyle(el).transform;
+    if (from[i] === to) return;
+    const frames = [{ transform: from[i] }, { transform: to }];
+    // La matière de la remontée : la ligne dépasse d'un point (la touche de B, de 1 %) puis se pose. Seulement quand elle revient à plat.
+    if (rising && !row.matches('.down')) frames.splice(1, 0, { transform: i ? 'scale(1.01)' : 'translateY(-1px) scale(1.008)', offset: .6 });
+    if (i && page.classList.contains('a')) return;
+    el.animate(frames, { duration: (rising ? 250 : 100) * slow, easing: 'cubic-bezier(.215,.61,.355,1)' });
+  });
+}
+const hold = (row, on) => move(row, () => { row.classList.toggle('held', on); row.classList.toggle('down', on || row.matches('.chosen')); });
+
+function show() {
+  rows.forEach((row) => {
+    const on = wide.matches && row.dataset.id === chosen;
+    move(row, () => { row.classList.toggle('chosen', on); row.classList.toggle('down', on); row.classList.remove('held'); });
+    on ? row.setAttribute('aria-current', 'page') : row.removeAttribute('aria-current');
+  });
+  panels.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.dataset.id === chosen));
+}
+function choose(row) {
+  chosen = row.dataset.id;
+  if (wide.matches) return show();
+  hold(row, false);
+  said.textContent = `Sur téléphone, « ${row.querySelector('.label').textContent} » s'ouvrirait ici.`;
+}
+
+let finger = null, handled = false;
+const inside = (row, e) => { const r = row.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+function drop() {
+  if (finger) hold(finger.row, false);
+  finger = null;
+}
+for (const row of rows) {
+  row.addEventListener('pointerdown', (e) => {
+    if (e.button || !e.isPrimary) return;
+    drop();
+    handled = false;
+    finger = { row, id: e.pointerId, at: performance.now() };
+    row.setPointerCapture(e.pointerId); // à la souris aussi, on suit le pointeur hors de la ligne
+    hold(row, true);
+  });
+  row.addEventListener('pointermove', (e) => {
+    if (finger?.row !== row || finger.id !== e.pointerId) return;
+    const on = inside(row, e);
+    if (on !== row.matches('.held')) hold(row, on);
+  });
+  row.addEventListener('pointerup', (e) => {
+    if (finger?.row !== row || finger.id !== e.pointerId) return;
+    const { at } = finger;
+    finger = null;
+    handled = true;
+    if (!inside(row, e)) return hold(row, false);
+    if (wide.matches) return choose(row);
+    // Un toucher très bref reste enfoncé le temps que le creux se voie.
+    setTimeout(() => { if (finger?.row !== row) choose(row); }, Math.max(0, 100 * slow - (performance.now() - at)));
+  });
+  // Défilement parti de la ligne, appel entrant… : elle remonte, rien n'est choisi.
+  row.addEventListener('pointercancel', () => { handled = true; drop(); });
+  row.addEventListener('contextmenu', (e) => e.preventDefault());
+  row.addEventListener('click', (e) => {
+    e.preventDefault();
+    // Clavier et lecteur d'écran : un clic sans pointeur.
+    if (!handled || !e.detail) {
+      if (!wide.matches) { hold(row, true); setTimeout(() => choose(row), 100 * slow); } else choose(row);
+    }
+    handled = false;
+  });
+}
+nav.addEventListener('keydown', (e) => {
+  const i = rows.indexOf(e.target), to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rows.length - 1 }[e.key];
+  if (i < 0 || to === undefined) return;
+  e.preventDefault();
+  rows[Math.max(0, Math.min(rows.length - 1, to))].focus();
+});
+
+/* Barre d'essai. Aucun mouvement pendant un changement de variante ou de thème. */
+function quietly(change) {
+  page.classList.add('still');
+  change();
+  getComputedStyle(page).opacity;
+  void page.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => page.classList.remove('still')));
+}
+const press = (selector, on) => document.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', on(b)));
+function theme(name) {
+  quietly(() => { document.documentElement.dataset.theme = name; });
+  press('[data-theme-choice]', (b) => b.dataset.themeChoice === name);
+}
+document.querySelector('.bench').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.variant) {
+    quietly(() => { page.classList.remove('a', 'b'); page.classList.add(b.dataset.variant); });
+    press('[data-variant]', (x) => x === b);
+  } else if (b.dataset.themeChoice) theme(b.dataset.themeChoice);
+  else {
+    slow = slow === 1 ? 4 : 1;
+    document.documentElement.style.setProperty('--k', slow);
+    b.setAttribute('aria-pressed', slow > 1);
+  }
+});
+wide.addEventListener('change', () => { said.textContent = ''; quietly(show); });
+theme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+quietly(show);
+</script>
+</body>
+</html>
