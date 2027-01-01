@@ -8,6 +8,9 @@
   Prototype à essayer au doigt, avant le composant. Un seul fichier, rien n'est chargé de l'extérieur, données inventées.
   Principe : un seul nombre, `q`, dit où en est le zoom ; `render()` en déduit toute l'image. Rien ne se joue « à côté » :
   arrêter les doigts arrête l'image, revenir en arrière refait le même chemin. Cadrage : docs/specs/2027-01-zoom-qui-suit-les-doigts.md.
+  Deux façons de peindre cette image, pour comparer (appui long sur le titre) :
+  - « nouvelle » : tout est peint d'avance ; pendant le geste, seuls `transform` et `opacity` changent. Ni mise en page, ni peinture, aucun texte étiré ;
+  - « ancienne » : les hauteurs changent pour de vrai, tout est remis en page et repeint à chaque image.
 -->
 <style>
 /* Valeurs recopiées du thème par défaut du kit (theme-default.css, lc-tokens.css). */
@@ -35,7 +38,7 @@ h1 { flex: 1; margin: 0; font-size: 18px; font-weight: 600; white-space: nowrap;
 #today { min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; font-weight: 600; }
 
 #names { position: relative; flex: none; height: 22px; font-size: 12px; color: var(--muted); overflow: hidden; }
-#names span { position: absolute; left: 0; top: 0; width: 44px; margin-left: -22px; text-align: center; }
+#names span { will-change: transform; position: absolute; left: 0; top: 0; width: 44px; margin-left: -22px; text-align: center; }
 
 /* L'agenda : tout y est posé par `render()`. `touch-action: none` : aucun geste n'est laissé au navigateur ici. */
 #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; outline-offset: -2px; }
@@ -66,6 +69,47 @@ h1 { flex: 1; margin: 0; font-size: 18px; font-weight: 600; white-space: nowrap;
 #hours { position: absolute; left: 0; top: 36px; width: 44px; overflow: hidden; pointer-events: none; font-size: 12px; color: var(--muted); }
 #hours span { position: absolute; right: 8px; top: -9px; line-height: 18px; white-space: nowrap; }
 
+/* ---------- Nouvelle façon : des calques déjà peints ---------- */
+.fast, .fast div, .fast span { position: absolute; left: 0; top: 0; }
+.fast { inset: 0; contain: strict; }
+.fast .l { will-change: transform, opacity; }
+.fast .solid { width: 10px; height: 10px; background: var(--bg); transform-origin: 0 0; } /* un aplat : un petit carré agrandi, presque sans mémoire */
+.fast .strip { background: #e7e7e5; } /* la teinte des cases, pleine */
+.fast .strip.weekend { background: var(--weekend); }
+.fast .part { width: 100%; height: 48px; }
+.fast .part > div, .fast .sep { width: 100%; background-repeat: no-repeat; }
+.fast .sep { height: 20px; }
+.fast .dots { top: 50px; height: 8px; }
+.fast .bars { top: 50px; height: 66px; } /* chaque barre est le haut de sa future pastille : le titre paraît dessous, sans être rayé */
+.fast .titles { top: 48px; height: 82px; }
+.fast .n { top: 16px; width: 48px; height: 28px; margin-left: -24px; text-align: center; font-size: 15px; line-height: 28px; }
+.fast .n b { display: inline-block; min-width: 28px; border-radius: 14px; font-weight: 400; }
+.fast .n.sel b { background: var(--container); color: var(--on-container); }
+.fast .n.now b { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.fast .pill { height: 18px; border-radius: 4px; }
+.fast .t { padding-left: 5px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.fast .pill .t { right: 0; left: 0; overflow: hidden; }
+.fast .name { height: 34px; width: 100%; padding-left: 8px; font-size: 18px; font-weight: 600; line-height: 34px; }
+.fast .small { width: 48px; margin-left: -24px; text-align: center; font-size: 10px; line-height: 10px; color: var(--muted); }
+.fast .clip, .fast .clip-in, .fast .group { width: 100%; height: 100%; }
+.fast .clip { overflow: hidden; }
+.fast .block { left: 4px; border-radius: 4px; }
+.fast .labels { width: 44px; height: 1056px; font-size: 12px; color: var(--muted); }
+.fast .labels span { left: auto; right: 8px; line-height: 18px; margin-top: -9px; }
+.blue { --soft: #cde2fb; --strong: #256abf; --text: #0d366b; }
+.green { --soft: #dcf3dc; --strong: #006300; --text: #006300; }
+.purple { --soft: #e9e6fa; --strong: #6250d6; --text: #4a3aa8; }
+.amber { --soft: #fdf0d0; --strong: #c98500; --text: #5c3c00; }
+
+#meter { flex: none; display: grid; gap: 8px; margin-top: 8px; padding: 12px 16px; border-radius: 12px; background: var(--raised); box-shadow: 0 1px 3px rgba(11, 11, 11, .16); font-size: 12px; }
+#meter[hidden] { display: none; }
+#meter table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#meter th, #meter td { padding: 4px 0; text-align: right; font-weight: 400; }
+#meter th:first-child { text-align: left; }
+#meter tr.on th:first-child { font-weight: 600; }
+#meter p { margin: 0; color: var(--muted); }
+#meter button { min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 8px; font-weight: 600; }
+
 footer { flex: none; padding: 8px 0; display: grid; gap: 4px; }
 .choice { display: flex; padding: 2px; border-radius: 10px; background: var(--cell); }
 .choice button { flex: 1; min-height: 44px; padding: 0 8px; border-radius: 8px; font-weight: 600; }
@@ -84,6 +128,15 @@ footer { flex: none; padding: 8px 0; display: grid; gap: 4px; }
 </header>
 <div id="names" aria-hidden="true"></div>
 <div id="stage" tabindex="0" role="group" aria-label="Agenda. Plus et moins pour zoomer, flèches pour changer de jour, Entrée pour ouvrir le jour, Échap pour revenir."></div>
+<section id="meter" aria-label="Mesures du dernier pincement" hidden>
+  <table>
+    <tr><th>Dernier pincement</th><th>images/s</th><th>plus longue</th><th>retard</th></tr>
+    <tr data-way="new"><th>Nouvelle façon</th><td>–</td><td>–</td><td>–</td></tr>
+    <tr data-way="old"><th>Ancienne façon</th><td>–</td><td>–</td><td>–</td></tr>
+  </table>
+  <p>Retard : âge du dernier point des doigts quand l'image paraît, écran non compris.</p>
+  <button id="way" type="button"></button>
+</section>
 <footer>
   <div class="choice" role="group" aria-label="Variante du prototype">
     <button type="button" data-variant="A" aria-pressed="true">A. Semaine, puis jour</button>
@@ -120,10 +173,13 @@ const weekday = (n) => (n + 3) % 7; // lundi = 0
 const FIRST = TODAY - weekday(TODAY) - 26 * 7;
 const date = (n) => new Date(n * 864e5);
 const say = (n, options) => date(n).toLocaleDateString('fr-FR', { timeZone: 'UTC', ...options });
+const COLORS = { blue: '#256abf', green: '#006300', purple: '#6250d6', amber: '#c98500' };
 const upper = (s) => s[0].toUpperCase() + s.slice(1);
 const KINDS = [['Réunion', 'blue'], ['Atelier', 'green'], ['Formation', 'purple'], ['Livraison', 'amber'], ['Appel', 'blue'], ['Déjeuner', 'green'], ['Entretien', 'purple']];
 const clock = (h) => `${Math.floor(h)} h${h % 1 ? ' 30' : ''}`;
-function dayEvents(n) {
+const known = new Map();
+const dayEvents = (n) => { if (!known.has(n)) known.set(n, invent(n)); return known.get(n); };
+function invent(n) {
   let seed = (n * 2654435761) >>> 0;
   const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
   random(); random();
@@ -137,39 +193,16 @@ function dayEvents(n) {
   return list;
 }
 
-/* ---------- Construction : une seule fois ---------- */
+/* ---------- Éléments communs ---------- */
 const stage = $('stage'), names = $('names'), title = $('title'), back = $('back');
 ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'].forEach((t) => make('span', names, '', t));
-/** Semaine : une ou deux parts. La seconde, à partir du 1er, descend sous le nom du mois quand les mois se séparent. */
+/** `first` : jour de la semaine où tombe le 1er, -1 sinon ; les compteurs disent combien de mois ont commencé avant. */
 const weeks = [];
-let splits = 0, mondays = 0;
-for (let k = 0; k < WEEKS; k++) {
-  const start = FIRST + k * 7;
-  const first = [0, 1, 2, 3, 4, 5, 6].findIndex((i) => date(start + i).getUTCDate() === 1);
-  const week = { start, first, splits, mondays, parts: [], name: null };
+for (let k = 0, splits = 0, mondays = 0; k < WEEKS; k++) {
+  const start = FIRST + k * 7, first = [0, 1, 2, 3, 4, 5, 6].findIndex((i) => date(start + i).getUTCDate() === 1);
+  weeks.push({ start, first, splits, mondays });
   if (first > 0) splits++; else if (first === 0) mondays++;
-  for (const [from, to] of first > 0 ? [[0, first], [first, 7]] : [[0, 7]]) {
-    const row = make('div', stage, 'row'), cells = [], nums = [], events = [];
-    for (let i = from; i < to; i++) cells.push({ i, e: make('div', row, `cell${i > 4 ? ' weekend' : ''}`) });
-    const box = make('div', row, 'events');
-    for (let i = from; i < to; i++) {
-      const n = start + i, e = make('div', row, `num${n === TODAY ? ' now' : ''}`);
-      make('b', e, '', `${date(n).getUTCDate()}`);
-      nums.push({ i, n, e, small: date(n).getUTCDate() === 1 ? make('small', e, '', say(n, { month: 'short' })) : null });
-      const list = dayEvents(n);
-      list.forEach((it, j) => {
-        const ev = make('div', box, `ev ${it.color}`), text = make('span', ev, '', it.title), more = make('em', ev, '', `${clock(it.from)} à ${clock(it.from + it.long)}`);
-        events.push({ i, j, count: list.length, ...it, e: ev, dot: ev.insertBefore(document.createElement('i'), text), text, more });
-      });
-    }
-    week.parts.push({ row, cells, nums, events, from, to, shown: true });
-  }
-  if (first >= 0) week.name = make('div', stage, 'month', upper(say(start + first, { month: 'long' })));
-  weeks.push(week);
 }
-const hours = make('div', stage, ''); hours.id = 'hours';
-const hourText = make('div', hours);
-const hourLabels = Array.from({ length: 24 }, (_, h) => make('span', hourText, '', `${h} h`));
 
 /* ---------- État ---------- */
 let variant = 'A', W = 1, V = 1;
@@ -179,6 +212,7 @@ let vy = 0, yGoal = null;
 let col = weekday(TODAY), colGoal = null;     // jour visé dans sa semaine ; fractionnaire quand on glisse d'un jour à l'autre
 let top0 = 7.5, vh = 0;                       // première heure affichée
 let selected = TODAY, origin = null, held = false, shownStop = null;
+let way = location.hash === '#ancien' ? 'old' : 'new', view = null; // la façon de peindre
 
 const lens = () => (variant === 'A' ? [ln(HIGH / LOW), ln(V / HIGH) / 1.35, 0.95] : [ln(HIGH / LOW), ln(V / HIGH) / 1.2]);
 const total = () => lens().reduce((a, b) => a + b);
@@ -194,14 +228,15 @@ const qOf = (z) => lens().reduce((sum, len, i) => sum + len * clamp(z - i), 0);
 const nearest = (q) => STOPS[variant].reduce((best, z) => (Math.abs(qOf(z) - q) < Math.abs(qOf(best) - q) ? z : best));
 /** Au-delà d'une borne : de moins en moins. */
 const SLACK = 0.35;
-const bend = (over) => SLACK * (1 - 1 / ((over * 0.55) / SLACK + 1));
-const unbend = (x) => ((1 / (1 - Math.min(x, SLACK * 0.98) / SLACK) - 1) * SLACK) / 0.55;
-const resist = (raw) => (raw < 0 ? -bend(-raw) : raw > total() ? total() + bend(raw - total()) : raw);
-const loosen = (q) => (q < 0 ? -unbend(-q) : q > total() ? total() + unbend(q - total()) : q);
+const bend = (over, most = SLACK) => most * (1 - 1 / ((over * 0.55) / most + 1));
+const unbend = (x, most = SLACK) => ((1 / (1 - Math.min(x, most * 0.98) / most) - 1) * most) / 0.55;
+const FLOOR = 0.19; // en bas, moins de jeu : une semaine ne descend pas sous 82 % de sa plus petite hauteur
+const resist = (raw) => (raw < 0 ? -bend(-raw, FLOOR) : raw > total() ? total() + bend(raw - total()) : raw);
+const loosen = (q) => (q < 0 ? -unbend(-q, FLOOR) : q > total() ? total() + unbend(q - total()) : q);
 
 /* ---------- L'image, en fonction de `q` ---------- */
 function geometry() {
-  const z = zOf(q), a = clamp(z - 1), c = variant === 'A' ? clamp(z - 2) : a;
+  const z = zOf(q), a = clamp(z - 1), c = variant === 'A' ? clamp(z - 2) : way === 'new' ? smooth(0.2, 1, a) : a; // nouvelle façon : les colonnes ne bougent qu'une fois les autres semaines presque fondues
   const h = z <= 1 ? LOW * exp(ln(HIGH / LOW) * z) : HIGH * exp(a * ln(V / HIGH));
   const apart = z >= 1 ? 0 : 1 - smooth(118, 186, h);               // les mois se séparent quand la hauteur baisse
   const offset = (k) => k * h + apart * (weeks[k].splits * (h + NAME) + weeks[k].mondays * NAME);
@@ -209,7 +244,8 @@ function geometry() {
   const own = anchor.k, inPart = anchor.part || weeks[own].first === 0 ? shift(own) : 0;
   // Sous la plus grande hauteur, ce qui est sous les doigts y reste. Au-delà, la semaine glisse vers le haut pour emplir l'écran, au même rythme.
   const from = a > 0 ? (anchor.y - anchor.f * HIGH) * ((V - h) / (V - HIGH)) - own * h : anchor.y - anchor.f * h - inPart - offset(own);
-  const g = GUTTER * a, seventh = (W - g) / 7, wide = seventh * 7 ** c;
+  const g = GUTTER * (way === 'new' ? smooth(0.3, 1, a) : a), // de même pour la marge des heures
+    seventh = (W - g) / 7, wide = seventh * 7 ** c;
   const left = g + col * seventh * ((W - g - wide) / (W - g - seventh || 1));
   const x = (i) => left + (i - col) * wide;
   const stretch = Math.max(0, z - last());
@@ -218,8 +254,36 @@ function geometry() {
 /** N'écrit que ce qui change : c'est ce qui tient les 60 images par seconde. */
 const style = (e, name, value) => { const was = (e.was ??= {}); if (was[name] !== value) e.style[name] = was[name] = value; };
 const put = (e, x, y) => style(e, 'transform', `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`);
-let before = '';
-function render() {
+/* ---------- Ancienne façon : tout remis en page à chaque image ---------- */
+function oldView() {
+  const root = make('div', stage, 'old');
+  let before = '';
+  const rows = weeks.map(({ start, first }) => {
+    const week = { parts: [], name: null };
+    for (const [from, to] of first > 0 ? [[0, first], [first, 7]] : [[0, 7]]) {
+      const row = make('div', root, 'row'), cells = [], nums = [], events = [];
+      for (let i = from; i < to; i++) cells.push({ i, e: make('div', row, `cell${i > 4 ? ' weekend' : ''}`) });
+      const box = make('div', row, 'events');
+      for (let i = from; i < to; i++) {
+        const n = start + i, e = make('div', row, `num${n === TODAY ? ' now' : ''}`);
+        make('b', e, '', `${date(n).getUTCDate()}`);
+        nums.push({ i, n, e, small: date(n).getUTCDate() === 1 ? make('small', e, '', say(n, { month: 'short' })) : null });
+        const list = dayEvents(n);
+        list.forEach((it, j) => {
+          const ev = make('div', box, `ev ${it.color}`), text = make('span', ev, '', it.title), more = make('em', ev, '', `${clock(it.from)} à ${clock(it.from + it.long)}`);
+          events.push({ i, j, count: list.length, ...it, e: ev, dot: ev.insertBefore(document.createElement('i'), text), text, more });
+        });
+      }
+      week.parts.push({ row, cells, nums, events, from, to, shown: true });
+    }
+    if (first >= 0) week.name = make('div', root, 'month', upper(say(start + first, { month: 'long' })));
+    return week;
+  });
+  const hours = make('div', root, ''); hours.id = 'hours';
+  const hourText = make('div', hours);
+  const hourLabels = Array.from({ length: 24 }, (_, h) => make('span', hourText, '', `${h} h`));
+
+  const render = () => {
   const G = geometry(), { a, c, h, apart, wide, hour } = G;
   const toStack = smooth(74, 94, h), toBar = smooth(90, 114, h), toTitle = smooth(122, 176, h), toTime = a * a * (3 - 2 * a);
   const columns = `${G.g}|${wide}|${col}|${W}`, moved = columns !== before; // au mois, les colonnes ne bougent pas : rien à réécrire
@@ -227,9 +291,9 @@ function render() {
   const at = [0, 1, 2, 3, 4, 5, 6].map(G.x), head = at.map((_, i) => mix(G.g + (i + 0.5) * G.seventh, ((i + 0.5) * W) / 7, c));
   if (moved) for (let i = 0; i < 7; i++) put(names.children[i], head[i], 0);
   for (let k = 0; k < WEEKS; k++) {
-    const week = weeks[k], y = G.from + G.offset(k), shift = G.shift(k);
+    const week = rows[k], y = G.from + G.offset(k), shift = G.shift(k);
     week.parts.forEach((part, p) => {
-      const top = y + (p || week.first === 0 ? shift : 0), shown = top < V && top + h > 0 && !(a === 1 && k !== anchor.k);
+      const top = y + (p || weeks[k].first === 0 ? shift : 0), shown = top < V && top + h > 0 && !(a === 1 && k !== anchor.k);
       if (shown !== part.shown) { style(part.row, 'display', shown ? '' : 'none'); part.shown = shown; part.fresh = shown; }
       if (!shown) return;
       put(part.row, 0, top);
@@ -269,7 +333,7 @@ function render() {
   }
   style(hours, 'visibility', a > 0 ? '' : 'hidden');
   if (a > 0) {
-    for (const { row } of weeks[anchor.k].parts) {
+    for (const { row } of rows[anchor.k].parts) {
       row.style.setProperty('--hour', `${hour}px`);
       row.style.setProperty('--line', 0.16 * smooth(0.2, 1, a));
       row.style.setProperty('--from', `${HEAD * (1 - a) - top0 * hour}px`);
@@ -282,7 +346,278 @@ function render() {
     hourLabels.forEach((e, i) => put(e, 0, (i - top0) * hour));
   }
   label(G);
+  };
+  return { render, reset: () => { before = ''; }, remove: () => root.remove() };
 }
+
+/* ---------- Nouvelle façon : des calques peints d'avance, qu'on ne fait que déplacer et fondre ---------- */
+/*
+ * Le fond des cases ne bouge pas : sept bandes de couleur unie. Une semaine n'est que ce qui la sépare de la précédente (interstice et coins arrondis), ses numéros, et trois couches
+ * déjà prêtes, points, barres, titres, dont seule l'opacité change. Elle n'a donc pas de hauteur : sa hauteur, c'est la distance à la suivante.
+ * Entre deux mois, des caches de la couleur du fond. La semaine visée a ses propres calques, un par jour, pour s'ouvrir en grille d'heures.
+ * Une ombre en relief se peindrait de même, une fois, dans la séparation.
+ */
+const DPR = devicePixelRatio || 1;
+const snap = (v) => Math.round(v * DPR) / DPR; // au point d'écran près : le texte reste net pendant le mouvement
+const SHORTEST = LOW * 0.82; // plus petite hauteur, borne dépassée comprise
+const sayDate = (n, options) => date(n).toLocaleDateString('fr-FR', { timeZone: 'UTC', ...options });
+function fastView() {
+  const root = make('div', stage, 'fast');
+  const layer = (parent, name = '') => make('div', parent, `l ${name}`);
+  const w7 = W / 7, svg = (body, y, height) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${height}" viewBox="0 ${y} ${W} ${height}">${body}</svg>`)}")`;
+
+  /* Ce qui bouge. `say` écrit à l'écran, ou note une étape de l'animation du lâcher. */
+  let notes = null;
+  const say = (e, transform, opacity) => {
+    if (notes) { let list = notes.get(e); if (!list) notes.set(e, (list = [])); list.push([transform, opacity]); return; }
+    if (transform !== null && e.t !== transform) e.style.transform = e.t = transform;
+    if (opacity !== null && e.o !== opacity) e.style.opacity = e.o = opacity;
+  };
+  const move = (x, y) => `translate(${snap(x)}px,${snap(y)}px)`;
+  const fade = (v) => Math.round(v * 1000) / 1000;
+  const AWAY = 'translate(0px,0px)';
+  /**
+   * Un calque hors de l'écran est rangé sur place, invisible : éloigné, le navigateur jetterait sa peinture et la referait au retour.
+   * Dans l'animation du lâcher, il garde sa vraie place : rangé, il traverserait l'écran pour la rejoindre.
+   */
+  const place = (e, x, y, height, opacity) => (notes || (y < V && y + height > 0) ? say(e, move(x, clamp(y, -3000, 3000)), opacity) : say(e, null, 0));
+
+  const strips = [0, 1, 2, 3, 4, 5, 6].map((i) => layer(root, `solid strip${i > 4 ? ' weekend' : ''}`));
+  const rect = (x, y, w, h) => `translate(${snap(x)}px,${snap(y)}px) scale(${w / 10},${h / 10})`;
+  const under = make('div', root, 'group'), rows = make('div', root, 'group'), over = make('div', root, 'group');
+
+  /* Séparation : le bas arrondi des cases d'au-dessus (`foot`), l'interstice, le haut arrondi des suivantes (`head`). Une image par découpe, partagée. */
+  const seps = new Map();
+  const sep = (foot, head) => {
+    const key = `${foot}|${head}`;
+    if (!seps.has(key)) {
+      const holes = (range, down) => Array.from({ length: range[1] - range[0] }, (_, n) => { const x = (range[0] + n) * w7 + 2, r = x + w7 - 4; return down ? `M${x} -30V-12a8 8 0 0 0 8 8H${r - 8}a8 8 0 0 0 8 -8V-30z` : `M${x} 30V8a8 8 0 0 1 8 -8H${r - 8}a8 8 0 0 1 8 8V30z`; }).join('');
+      const box = (range, y, h) => `M${range[0] * w7} ${y}H${range[1] * w7}v${h}H${range[0] * w7}z`;
+      const part = (range, down) => (range[1] > range[0] ? `<path fill-rule="evenodd" fill="#f9f9f7" d="${down ? box(range, -12, 12) : box(range, 0, 8)}${holes(range, down)}"/>` : '');
+      // Chaque trou dépasse de sa bande : coupé par elle.
+      seps.set(key, svg(`<clipPath id="a"><rect x="0" y="-12" width="${W}" height="12"/></clipPath><clipPath id="b"><rect x="0" y="0" width="${W}" height="8"/></clipPath><g clip-path="url(#a)">${part(foot, true)}</g><g clip-path="url(#b)">${part(head, false)}</g>`, -12, 20));
+    }
+    return seps.get(key);
+  };
+
+  /* Semaines : réemployées. Une part par calque ; une semaine coupée par un 1er en prend deux. */
+  const spare = [], shown = new Map(), spareBreaks = [], breaks = new Map();
+  const newPart = () => {
+    const e = layer(rows, 'part');
+    const line = make('div', e, 'sep'), nums = Array.from({ length: 7 }, (_, i) => { const n = make('span', e, 'n'); n.style.left = `${(i + 0.5) * w7}px`; make('b', n); return n; });
+    return { e, line, nums, dots: layer(e, 'dots'), bars: layer(e, 'bars'), titles: layer(e, 'titles') };
+  };
+  const pill = (parent, it, i, j, top) => { const e = make('span', parent, `pill ${it.color}`); e.style.cssText = `left:${i * w7 + 4}px;top:${top + 2 + j * 20}px;width:${w7 - 8}px;background:var(--soft);color:var(--text)`; return e; };
+  const mark = (e, n) => { const name = `${e.parentNode.className.includes('part') ? '' : 'l '}n${n === TODAY ? ' now' : n === selected ? ' sel' : ''}`; if (e.className !== name) e.className = name; };
+  function fill(part, k, p) {
+    const { start, first } = weeks[k], [from, to] = first > 0 ? (p ? [first, 7] : [0, first]) : [0, 7];
+    part.k = k; part.p = p;
+    part.line.style.backgroundImage = sep(first > 0 && !p ? [0, 7] : [from, to], [from, to]);
+    let dots = '', bars = '';
+    part.titles.replaceChildren();
+    part.nums.forEach((e, i) => {
+      const own = i >= from && i < to, n = start + i;
+      e.style.visibility = own ? '' : 'hidden';
+      if (!own) return;
+      e.firstChild.textContent = date(n).getUTCDate();
+      mark(e, n);
+      dayEvents(n).forEach((it, j, list) => {
+        const color = COLORS[it.color];
+        dots += `<circle cx="${(i + 0.5) * w7 + (j - (list.length - 1) / 2) * 9}" cy="4" r="3" fill="${color}"/>`;
+        bars += `<rect x="${i * w7 + 4}" y="${j * 20}" width="${w7 - 8}" height="5" rx="2.5" fill="${color}"/>`;
+        make('span', pill(part.titles, it, i, j, 0), 't', it.title);
+      });
+    });
+    part.dots.style.backgroundImage = dots ? svg(dots, 0, 8) : 'none';
+    part.bars.style.backgroundImage = bars ? svg(bars, 0, 66) : 'none';
+  }
+  function newBreak() {
+    return { right: layer(under, 'solid'), left: layer(under, 'solid'), foot: layer(under, 'sep'), name: layer(over, 'name'), small: layer(over, 'small') };
+  }
+  function fillBreak(b, k) {
+    const { start, first } = weeks[k], cut = first > 0 ? first : 7;
+    b.foot.style.backgroundImage = sep([0, cut], [0, 0]);
+    b.name.textContent = upper(sayDate(start + first, { month: 'long' }));
+    b.small.textContent = sayDate(start + first, { month: 'short' });
+  }
+  /** Peint d'avance toutes les semaines que le prochain pincement pourrait montrer, où que soient les doigts. Jamais pendant un geste. */
+  function prepare() {
+    const G = geometry();
+    if (G.a > 0) return;
+    const first = weekAt(G, 0).k, last = weekAt(G, V).k, reach = Math.ceil(V / SHORTEST) + 1;
+    const a = Math.max(0, Math.min(first - 1, last - reach)), b = Math.min(WEEKS - 1, Math.max(last + 1, first + reach));
+    for (const [k, parts] of shown) if (k < a || k > b) { for (const part of parts) { say(part.e, AWAY, 0); spare.push(part); } shown.delete(k); }
+    for (const [k, x] of breaks) if (k < a || k > b) { for (const e of Object.values(x)) say(e, AWAY, 0); spareBreaks.push(x); breaks.delete(k); }
+    for (let k = a; k <= b; k++) {
+      if (shown.has(k)) continue;
+      const parts = weeks[k].first > 0 ? [0, 1] : [0];
+      shown.set(k, parts.map((p) => { const part = spare.pop() ?? newPart(); fill(part, k, p); return part; }));
+      if (weeks[k].first >= 0) { const x = spareBreaks.pop() ?? newBreak(); fillBreak(x, k); breaks.set(k, x); }
+    }
+  }
+
+  /* La semaine visée : un calque par jour, sous une fenêtre qui se déplace pour le couper (une largeur qui change serait une mise en page). */
+  const above = layer(root, 'solid'), below = layer(root, 'solid');
+  const window_ = layer(root, 'clip'), inside = layer(window_, 'clip-in');
+  const band = layer(inside, 'solid');
+  const line = layer(inside, 'sep'); line.style.marginTop = '-12px'; line.style.backgroundImage = sep([0, 7], [0, 7]);
+  const margin = layer(window_, 'clip'), marginIn = layer(margin), marginFill = layer(marginIn, 'solid'), labels = layer(marginIn, 'labels');
+  margin.style.width = '44px'; marginFill.style.transform = rect(0, 0, GUTTER, V);
+  for (let h = 0; h < 24; h++) make('span', labels, '', `${h} h`).style.top = `${h * HOUR}px`;
+  const days = [0, 1, 2, 3, 4, 5, 6].map(() => {
+    const clip = layer(inside, 'clip'), body = layer(clip), blocks = layer(body), times = layer(body), pills = layer(body), num = layer(inside, 'n');
+    blocks.style.cssText = `width:${W - GUTTER}px;height:${24 * HOUR}px;background:linear-gradient(rgb(11 11 11 / .16) 1px,transparent 1px) 0 0/100% ${HOUR}px`;
+    pills.style.cssText = `width:${w7}px;height:84px`;
+    num.style.top = '4px'; make('b', num);
+    return { clip, body, blocks, times, pills, num, texts: [] };
+  });
+  inside.append(margin); // la marge passe devant les jours qui s'en vont
+  let focus = -1, wideDay = -1;
+  function aimAt(k) {
+    const c = Math.round(col);
+    // Le jour visé et ses voisins sont peints à la largeur de l'écran ; les autres sortent avant d'en avoir besoin.
+    if (c !== wideDay) { wideDay = c; days.forEach((day, i) => { day.blocks.style.width = `${(W - GUTTER) / (Math.abs(i - c) < 2 ? 1 : 2)}px`; }); }
+    if (k === focus) return;
+    focus = k;
+    days.forEach((day, i) => {
+      const n = weeks[k].start + i;
+      day.num.firstChild.textContent = date(n).getUTCDate();
+      mark(day.num, n);
+      day.blocks.replaceChildren(); day.times.replaceChildren(); day.pills.replaceChildren();
+      for (const { e } of day.texts) e.remove();
+      day.texts = dayEvents(n).map((it, j) => {
+        pill(day.pills, it, 0, j, 0);
+        const block = make('div', day.blocks, `block ${it.color}`);
+        block.style.cssText = `top:${it.from * HOUR}px;width:${W - GUTTER - 8}px;height:${it.long * HOUR - 2}px;background:var(--soft)`;
+        const time = make('span', day.times, `t ${it.color}`, `${clock(it.from)} à ${clock(it.from + it.long)}`);
+        time.style.cssText = `left:4px;top:${it.from * HOUR + 18}px;color:var(--text)`;
+        const e = make('span', day.body, `l t ${it.color}`, it.title);
+        e.style.color = 'var(--text)';
+        return { e, from: it.from, j };
+      });
+    });
+  }
+
+  /* L'image, à partir de la même géométrie que l'ancienne façon. */
+  function draw() {
+    const G = geometry(), { a, c, h, apart, wide } = G, own = anchor.k;
+    const toBar = smooth(98, 114, h), toTitle = smooth(122, 168, h);
+    const at = strips.map((_, i) => G.x(i)), head = at.map((_, i) => mix(G.g + (i + 0.5) * G.seventh, ((i + 0.5) * W) / 7, c));
+    strips.forEach((e, i) => say(e, rect(at[i] + 2, 0, wide - 4, V), null));
+    head.forEach((x, i) => say(names.children[i], move(x, 0), null));
+    const quiet = fade(smooth(0.03, 0.42, a)); // les autres semaines se fondent
+    for (const [k, parts] of shown) {
+      const y = G.from + G.offset(k), shift = G.shift(k), mine = a > 0 && k === own;
+      const seen = mine ? 0 : a > 0 ? 1 - quiet : 1;
+      parts.forEach((part, p) => {
+        place(part.e, 0, y + (p || weeks[k].first === 0 ? shift : 0) - 12, 132, fade(seen));
+        say(part.dots, null, fade(1 - smooth(92, 108, h)));
+        say(part.bars, null, fade(toBar * (1 - toTitle)));
+        say(part.titles, null, fade(toTitle));
+      });
+    }
+    for (const [k, b] of breaks) {
+      const y = G.from + G.offset(k), shift = snap(G.shift(k)), first = weeks[k].first, top = first > 0 ? y + h : y;
+      const near = (v) => clamp(v, -3000, 3000);
+      say(b.left, rect(0, near(top), (first > 0 ? first : 7) * w7, shift), 1);
+      say(b.right, rect(first * w7, near(y), first > 0 ? (7 - first) * w7 : 0, shift), 1);
+      place(b.foot, 0, top - 12, 20, 1 - quiet);
+      place(b.name, 0, y + shift - NAME, NAME, fade(smooth(0.4, 0.9, apart)));
+      place(b.small, (first + 0.5) * w7, y + shift + 26, 10, fade((1 - apart) * (1 - smooth(0, 0.3, a))));
+    }
+    // La semaine visée, et le fondu des autres.
+    const top = G.from + own * h, open = a > 0 ? 1 : 0;
+    if (open || notes) {
+      say(window_, move(0, top + h - V), open);
+      say(above, rect(0, top - V, W, V), quiet);
+      say(below, rect(0, top + h, W, V), quiet);
+    } else for (const e of [window_, above, below]) say(e, null, 0);
+    // Écrit même fermée : ses calques sont ainsi placés et peints avant de servir ; ici, presque rien ne change d'une image à l'autre.
+    // Les titres rejoignent leur heure, puis leur bloc apparaît dessous.
+    const toTime = smooth(0, 0.55, a), soon = smooth(0, 0.3, a), grid = fade(smooth(0.25, 0.65, a));
+    say(inside, move(0, V - h), null);
+    say(band, rect(0, 0, W, HEAD), fade(soon));
+    say(line, null, fade(1 - soon));
+    days.forEach((day, i) => {
+      const edge = at[i] + wide - 4 - W; // bord droit du jour : celui de la fenêtre qui le coupe
+      say(day.clip, move(edge, HEAD), null);
+      say(day.body, move(at[i] - edge, 0), null);
+      say(day.blocks, move(0, -top0 * HOUR), grid);
+      say(day.times, move(0, -top0 * HOUR), fade(smooth(0.4, 1, c)));
+      say(day.pills, null, fade(1 - smooth(0.02, 0.3, a)));
+      say(day.num, move(head[i], 0), null);
+      for (const { e, from, j } of day.texts) say(e, move(4, mix(2 + j * 20, (from - top0) * HOUR, toTime)), null);
+    });
+    say(margin, move(0, HEAD), null);
+    say(marginFill, null, variant === 'A' ? (a === 1 ? 1 : 0) : fade(smooth(0, 0.5, a)));
+    say(labels, move(0, -top0 * HOUR), fade(smooth(0.5, 1, a)));
+    return G;
+  }
+
+  /* Le lâcher : tout le trajet est calculé d'un coup, puis confié au compositeur, qui le joue à la fréquence de l'écran même si la page est occupée. */
+  let flight = null;
+  const STEPS = [...Array.from({ length: 13 }, (_, i) => i / 60), ...Array.from({ length: 7 }, (_, i) => 0.233 + i / 30), 0.5, 0.57, 0.65, 0.75];
+  const keep = () => ({ q, vq, y: anchor.y, vy, col, top0, vh });
+  const take = (s) => { ({ q, vq, vy, col, top0, vh } = s); anchor.y = s.y; };
+  function fly() {
+    stop();
+    aimAt(anchor.k);
+    const start = keep(), goals = [goal, yGoal, colGoal], path = [];
+    notes = new Map();
+    for (let n = 0, t = 0; n < STEPS.length; n++) {
+      for (; t < STEPS[n] - 1e-4;) { const dt = Math.min(1 / 120, STEPS[n] - t); advance(dt); t += dt; }
+      if (n === STEPS.length - 1) { q = goals[0]; vq = 0; if (goals[2] !== null) col = goals[2]; }
+      path.push(keep());
+      draw();
+    }
+    label(geometry()); // l'en-tête et le jour choisi disent tout de suite où l'on va
+    marks();
+    const end = keep(), last = STEPS.at(-1), timing = { duration: last * 1000, fill: 'both' }, all = [];
+    for (const [e, list] of notes) {
+      const moves = list[0][0] !== null && list.some(([m]) => m !== list[0][0]), fades = list[0][1] !== null && list.some(([, o]) => o !== list[0][1]);
+      if (moves || fades) all.push(e.animate(list.map(([m, o], n) => ({ offset: STEPS[n] / last, ...(moves && { transform: m }), ...(fades && { opacity: o }) })), timing));
+    }
+    notes = null;
+    take(start); goal = goals[0];
+    flight = { all, path, end, t0: performance.now() };
+    const mine = flight;
+    Promise.all(all.map((animation) => animation.finished)).then(() => { if (flight === mine) land(end); }, () => {});
+  }
+  function land(state) {
+    take(state);
+    if (state === flight.end) { goal = null; vq = 0; }
+    const { all } = flight;
+    flight = null;
+    draw();
+    for (const animation of all) animation.cancel();
+    if (goal === null) rest();
+  }
+  /** Un doigt posé reprend l'image là où elle en est, sans la lire à l'écran : le trajet est connu. */
+  function stop() { if (flight) land(peek()); }
+  function peek() {
+    const t = Math.min(STEPS.at(-1), (performance.now() - flight.t0) / 1000), n = Math.max(1, STEPS.findIndex((s) => s >= t)), [a, b] = [flight.path[n - 1], flight.path[n]], part = clamp((t - STEPS[n - 1]) / (STEPS[n] - STEPS[n - 1]));
+    return Object.fromEntries(Object.keys(a).map((key) => [key, mix(a[key], b[key], part)]));
+  }
+  /** Au repos : textes de l'en-tête, jour choisi, et semaines du prochain geste. */
+  function marks() {
+    for (const parts of shown.values()) for (const part of parts) part.nums.forEach((e, i) => mark(e, weeks[part.k].start + i));
+    if (focus >= 0) days.forEach((day, i) => mark(day.num, weeks[focus].start + i));
+  }
+  function rest() {
+    marks();
+    prepare();
+    const G = draw();
+    label(G);
+  }
+  return {
+    render: () => { if (flight) return; if (!pinching && goal === null) prepare(); const G = draw(); if (!pinching) label(G); },
+    reset: () => {}, fly, stop, rest, aimAt,
+    flying: () => !!flight, peek: () => (flight ? peek().q : q),
+    remove: () => { stop(); root.remove(); },
+  };
+}
+
+const render = () => view.render();
 function label(G) {
   let n = weeks[anchor.k].start + Math.round(col);
   if (G.z <= 1) { const k = weekAt(G, Math.min(h1(G), V / 3)); n = weeks[k.k].start + (k.part ? 6 : 0); }
@@ -294,6 +629,43 @@ function label(G) {
 }
 const h1 = (G) => G.h * 0.6;
 const HINT = matchMedia('(pointer: coarse)').matches ? 'Écartez ou resserrez deux doigts, lentement ou vite.' : 'Molette ou pincement du pavé : zoom. Glisser : défilement.';
+
+/* ---------- Mesures du dernier pincement (appui long sur le titre) ---------- */
+const meter = (() => {
+  let run = 0, last = 0, gaps = [], lags = [], usual = 1000 / 60;
+  const loop = (time) => {
+    if (last) gaps.push(time - last);
+    if (trail.length > 1 && time - trail.at(-1)[0] < 40) lags.push(time + usual - trail.at(-1)[0] - (way === 'new' ? ahead : 0));
+    last = time;
+    run = requestAnimationFrame(loop);
+  };
+  const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+  return {
+    start() { cancelAnimationFrame(run); last = 0; gaps = []; lags = []; run = requestAnimationFrame(loop); },
+    stop() {
+      cancelAnimationFrame(run);
+      if (gaps.length < 10) return;
+      usual = middle(gaps);
+      const values = { fps: 1000 / (gaps.reduce((a, b) => a + b) / gaps.length), longest: Math.max(...gaps), lag: lags.length ? lags.reduce((a, b) => a + b) / lags.length : 0 };
+      this.result = { ...this.result, [way]: values };
+      const cells = document.querySelectorAll(`[data-way="${way}"] td`);
+      [values.fps.toFixed(0), `${values.longest.toFixed(0)} ms`, `${Math.max(0, values.lag).toFixed(0)} ms`].forEach((text, i) => { cells[i].textContent = text; });
+    },
+    /** Durée habituelle d'une image, en ms. */
+    step: () => Math.min(usual, 17),
+    result: {},
+  };
+})();
+function setWay(next) {
+  if (view) { if (view.stop) view.stop(); view.remove(); }
+  way = next;
+  goal = null; held = false; vq = 0;
+  view = way === 'new' ? fastView() : oldView();
+  for (const e of names.children) { e.was = undefined; e.t = undefined; }
+  if (way === 'new') view.rest(); else render();
+  for (const row of document.querySelectorAll('[data-way]')) row.classList.toggle('on', row.dataset.way === way);
+  $('way').textContent = way === 'new' ? 'Essayer l\'ancienne façon' : 'Revenir à la nouvelle façon';
+}
 
 /* ---------- Trouver ce qui est sous un point ---------- */
 function weekAt(G, y) {
@@ -326,12 +698,21 @@ function spring(x, v, to, dt, w = SPRING) { // solution exacte de l'amortissemen
 let frame = 0, past = 0;
 const wake = () => { if (!frame) { past = performance.now(); frame = requestAnimationFrame(tick); } };
 function tick(time) {
+  if (view.flying?.()) return void (frame = 0); // le compositeur s'en charge
   const dt = Math.min(0.032, Math.max(0.001, (time - past) / 1000));
   past = time;
+  if (pinching && way === 'new') follow(time);
+  const busy = advance(dt);
+  render();
+  frame = busy || pinching ? requestAnimationFrame(tick) : 0;
+  if (!frame && way === 'new' && !view.flying()) view.rest();
+}
+/** Avance le mouvement de `dt` secondes ; vrai tant qu'il n'est pas fini. */
+function advance(dt) {
   let busy = false;
   if (goal !== null && !held) {
     [q, vq] = spring(q, vq, goal, dt);
-    if (Math.abs(q - goal) < 0.0008 && Math.abs(vq) < 0.01) { q = goal; vq = 0; goal = null; said(); } else busy = true;
+    if (Math.abs(q - goal) < 0.0008 && Math.abs(vq) < 0.01) { q = goal; vq = 0; if (way === 'old') { goal = null; said(); } } else busy = true;
   }
   if (!held) {
     const limit = bounds();
@@ -346,8 +727,7 @@ function tick(time) {
     else if (vh) { top0 += vh * dt; vh *= exp(-2.2 * dt); if (Math.abs(vh) < 0.1) vh = 0; else busy = true; }
     if (colGoal !== null) { col = spring(col, 0, colGoal, dt, 16)[0]; if (Math.abs(col - colGoal) < 0.002) { col = colGoal; colGoal = null; } else busy = true; }
   }
-  render();
-  frame = busy ? requestAnimationFrame(tick) : 0;
+  return busy;
 }
 /** De combien le mois dépasse du début ou de la fin. */
 function bounds() {
@@ -364,31 +744,56 @@ function jump(z) {
   render(); said();
   stage.animate([{ opacity: 0.2 }, { opacity: 1 }], 200);
 }
-function go(z) { if (still()) return jump(z); goal = qOf(z); wake(); }
+function go(z) { if (still()) return jump(z); goal = qOf(z); if (way === 'new') view.fly(); else wake(); }
 
 /* ---------- Le geste ---------- */
-let raw = 0, trail = [];
-function grab() { held = true; goal = null; vq = 0; raw = loosen(q); trail = [[performance.now(), raw]]; }
-function pull(change) {
+let raw = 0, rawY = 0, trail = [], pinching = false;
+function grab() {
+  held = pinching = true; goal = null; vq = 0; raw = loosen(q); rawY = anchor.y; trail = [[performance.now(), raw, rawY]];
+  if (way === 'new') view.aimAt(anchor.k);
+  meter.start();
+}
+/**
+ * Nouvelle façon : l'image à venir, et non celle du dernier point. Entre le point reçu et l'image montrée, il se passe une image ; on la devine d'après la vitesse,
+ * et on s'en remet au point reçu dès que les doigts ralentissent ou s'arrêtent, pour que rien ne dépasse ni ne flotte.
+ */
+let ahead = 0, arrived = 0;
+function follow(time) {
+  const at = (age) => trail.findLast(([t]) => t <= trail.at(-1)[0] - age) ?? trail[0], now = trail.at(-1), near = at(24), far = at(60);
+  const pace = (a, b, n) => (b[0] > a[0] ? (b[n] - a[n]) / (b[0] - a[0]) : 0); // par ms
+  const v = pace(near, now, 1), before = pace(far, near, 1), fresh = performance.now() - arrived < 30 && trail.length > 2; // plus de point depuis deux images : les doigts sont arrêtés
+  const steady = before === 0 ? 0 : clamp((v / before - 0.3) / 0.5), // un doigt tremble toujours un peu : seul un vrai ralentissement compte
+     sure = fresh ? steady * smooth(0.0004, 0.0015, Math.abs(v)) : 0;
+  ahead = meter.step() * sure;
+  q = resist(raw + v * ahead);
+  anchor.y = rawY + pace(near, now, 2) * ahead;
+}
+function pull(change, dy = 0, t = performance.now()) {
   raw += change;
-  const t = performance.now();
-  trail.push([t, raw]);
+  rawY += dy;
+  trail.push([t, raw, rawY]);
+  arrived = performance.now();
   while (trail.length > 2 && t - trail[0][0] > 90) trail.shift();
   if (still()) return jump(nearest(clamp(raw, 0, total())));
-  q = resist(raw);
+  q = resist(raw); // l'ancienne façon s'en tient là
+  anchor.y = rawY;
   wake();
 }
 /** Au lâcher : le repos le plus proche de là où la vitesse du geste l'aurait mené. */
 function drop() {
-  held = false;
+  held = pinching = false;
+  meter.stop();
+  if (!still()) { q = resist(raw); anchor.y = rawY; }
   const t = performance.now(), recent = trail.filter(([when]) => t - when < 90);
   const speed = recent.length > 1 ? (raw - recent[0][1]) / Math.max(0.016, (t - recent[0][0]) / 1000) : 0;
   vq = q === raw ? clamp(speed, -9, 9) : 0;
-  go(nearest(clamp(raw + speed * 0.13, 0, total())));
   origin = null;
   selected = weeks[anchor.k].start + Math.round(col);
+  go(nearest(clamp(raw + speed * 0.13, 0, total())));
 }
 
+/** Semaine sous ce point : ses calques sont peints dès le premier doigt, avant le second. */
+const weekUnder = (y) => { const G = geometry(); return G.z <= 1 ? weekAt(G, y).k : anchor.k; };
 const local = (x, y) => { const box = stage.getBoundingClientRect(); return [x - box.left, y - box.top]; };
 /** Un doigt (ou la souris) : défiler, ou toucher. */
 let drag = null;
@@ -396,6 +801,7 @@ function dragStart(x, y) {
   const caught = goal !== null && Math.abs(q - goal) > 0.05; // un doigt posé arrête le mouvement où il en est ; la toute fin, invisible, n'avale pas un toucher
   drag = { x, y, lastX: x, lastY: y, moved: false, caught, axis: '', trail: [] };
   held = caught || goal === null;
+  if (way === 'new') { const to = goal; view.stop(); if (!caught && to !== null) { q = to; goal = null; held = true; render(); } view.aimAt(weekUnder(y)); }
   if (caught) { goal = null; vq = 0; }
   vy = vh = 0; yGoal = null;
 }
@@ -428,13 +834,14 @@ function dragEnd(canceled = false) {
   else if (G.a === 1) vh = -speed[1] / HOUR;
   wake();
 }
-function openColumn(i) { selected = weeks[anchor.k].start + i; if (still()) { col = i; render(); } else { colGoal = i; wake(); } }
+function openColumn(i) { selected = weeks[anchor.k].start + i; const was = col; col = i; if (way === 'new') view.aimAt(anchor.k); col = was; if (still()) { col = i; render(); } else { colGoal = i; wake(); } }
 /** Toucher un jour : sa semaine monte en tête, la grille des heures se déplie (environ 0,4 s) ; le même chemin que le geste. */
 function tap(x, y) {
   const G = geometry();
   if (G.c === 1) return y < HEAD ? openColumn(clamp(Math.floor((x / W) * 7), 0, 6)) : undefined;
   const from = nearest(q);
   selected = aim(x, y);
+  if (way === 'new') view.aimAt(anchor.k);
   origin = from;
   go(last());
 }
@@ -452,6 +859,7 @@ stage.addEventListener('touchstart', (e) => {
   e.preventDefault();
   if (e.touches.length === 2) {
     drag = null;
+    if (way === 'new') view.stop();
     const { far, at } = spread(e);
     aim(...at);
     grab();
@@ -462,8 +870,7 @@ stage.addEventListener('touchmove', (e) => {
   e.preventDefault();
   if (pinch && e.touches.length === 2) {
     const { far, at } = spread(e);
-    anchor.y += at[1] - pinch.y; // les deux doigts déplacent aussi
-    pull(ln(far / pinch.far));
+    pull(ln(far / pinch.far), at[1] - pinch.y, Math.min(e.timeStamp || Infinity, performance.now())); // les deux doigts déplacent aussi
     pinch = { far, y: at[1] };
   } else if (drag && e.touches.length === 1) dragMove(...local(e.touches[0].clientX, e.touches[0].clientY));
 }, touch);
@@ -496,12 +903,13 @@ stage.addEventListener('wheel', (e) => {
   const fresh = e.timeStamp - lastWheel > 160;
   lastWheel = e.timeStamp;
   if (notch(e)) {
+    if (way === 'new') view.stop();
     if (fresh) aim(...local(e.clientX, e.clientY));
     const stops = STOPS[variant], here = stops.indexOf(nearest(goal ?? q));
     selected = weeks[anchor.k].start + Math.round(col);
     return go(stops[clamp(here - Math.sign(e.deltaY), 0, stops.length - 1)]);
   }
-  if (fresh || !held) { aim(...local(e.clientX, e.clientY)); grab(); }
+  if (fresh || !held) { if (way === 'new') view.stop(); aim(...local(e.clientX, e.clientY)); grab(); }
   pull(-e.deltaY * (e.ctrlKey ? 0.011 : 0.004));
   clearTimeout(quiet);
   quiet = setTimeout(drop, 140);
@@ -513,7 +921,7 @@ function reach(n) {
   if (k < 0 || k >= WEEKS) return;
   selected = n;
   const G = geometry(), i = weekday(n);
-  if (G.z > 1) { if (k === anchor.k) openColumn(i); else { anchor = { ...anchor, k }; col = i; colGoal = null; render(); } return; }
+  if (G.z > 1) { if (k === anchor.k) openColumn(i); else { anchor = { ...anchor, k }; col = i; colGoal = null; if (way === 'new') view.aimAt(k); render(); } return; }
   const part = weeks[k].first > 0 && i >= weeks[k].first ? 1 : 0;
   const top = G.from + G.offset(k) + (part || weeks[k].first === 0 ? G.shift(k) : 0);
   anchor = { k, part, f: 0, y: top };
@@ -534,6 +942,15 @@ stage.addEventListener('keydown', (e) => {
 });
 back.addEventListener('click', goBack);
 $('today').addEventListener('click', () => reach(TODAY));
+$('way').addEventListener('click', () => setWay(way === 'new' ? 'old' : 'new'));
+{ // Appui long sur le titre : les mesures. Une adresse en #mesures les montre d'emblée.
+  let wait = 0;
+  const show = () => { $('meter').hidden = !$('meter').hidden; };
+  title.addEventListener('pointerdown', () => { wait = setTimeout(show, 600); });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) title.addEventListener(type, () => clearTimeout(wait));
+  title.addEventListener('contextmenu', (e) => e.preventDefault());
+  if (location.hash === '#mesures') show();
+}
 $('motion').hidden = !still();
 $('motion').addEventListener('click', () => { forced = true; $('motion').hidden = true; });
 for (const button of document.querySelectorAll('[data-variant]')) button.addEventListener('click', () => {
@@ -547,15 +964,16 @@ for (const button of document.querySelectorAll('[data-variant]')) button.addEven
 
 /* ---------- Taille de l'écran ---------- */
 new ResizeObserver(() => {
-  const z = zOf(q), fresh = V === 1;
+  const z = zOf(q), fresh = V === 1, width = W, height = V;
+  if (stage.clientWidth === width && stage.clientHeight === height) return;
+  if (view?.stop) view.stop();
   W = stage.clientWidth; V = stage.clientHeight;
-  q = qOf(goal === null ? nearest(qOf(clamp(z, 0, last()))) : z); before = '';
-  if (goal !== null) goal = qOf(nearest(goal));
-  if (fresh) { const G = geometry(); anchor.y = NAME; anchor.part = weeks[26].first > 0 && col >= weeks[26].first ? 1 : 0; if (!G) return; }
-  render();
+  q = qOf(nearest(qOf(clamp(z, 0, last())))); goal = null;
+  if (fresh) { anchor.y = NAME; anchor.part = weeks[26].first > 0 && col >= weeks[26].first ? 1 : 0; }
+  setWay(way); // les calques sont peints pour cette taille
 }).observe(stage);
 /** Pour les essais automatiques : ce que l'image montre, lu et non recalculé. */
-window.proto = { state: () => ({ q, z: zOf(q), stop: LABELS[variant][STOPS[variant].indexOf(nearest(q))], moving: !!frame, day: say(weeks[anchor.k].start + Math.round(col), { weekday: 'long', day: 'numeric', month: 'long' }) }) };
+window.proto = { state: () => ({ q: view?.peek?.() ?? q, z: zOf(view?.peek?.() ?? q), stop: LABELS[variant][STOPS[variant].indexOf(nearest(view?.peek?.() ?? q))], moving: !!frame || !!view?.flying?.(), ahead, result: meter.result, day: say(weeks[anchor.k].start + Math.round(col), { weekday: 'long', day: 'numeric', month: 'long' }) }) };
 </script>
 </body>
 </html>
