@@ -15,13 +15,15 @@ interface AnimateOptions {
   readonly delay?: number;
   readonly fill?: FillMode;
   readonly pseudoElement?: string;
+  /** `'add'` : le mouvement s'ajoute à celui qui joue déjà sur la même propriété, sans l'interrompre. */
+  readonly composite?: CompositeOperation;
 }
 type ReadMotion = (duration: AnimateOptions['duration'], easing: AnimateOptions['easing']) => ReturnType<typeof lcReadMotion>;
 
 function animate(element: Element, keyframes: Keyframe[], options: AnimateOptions, read: ReadMotion): Animation {
   if (typeof element.animate !== 'function') return finishedAnimation();
-  const { delay = 0, fill = 'backwards', pseudoElement } = options;
-  if (!lcPrefersReducedMotion()) return element.animate(keyframes, { ...read(options.duration, options.easing), delay, fill, pseudoElement });
+  const { delay = 0, fill = 'backwards', pseudoElement, composite } = options;
+  if (!lcPrefersReducedMotion()) return element.animate(keyframes, { ...read(options.duration, options.easing), delay, fill, pseudoElement, composite });
   const fade = keyframes.map(({ opacity = 1 }) => ({ opacity }));
   if (fade.every(({ opacity }) => Number(opacity) === Number(fade[0].opacity))) return finishedAnimation();
   return element.animate(fade, { ...read('exit', 'standard'), delay: 0, fill, pseudoElement });

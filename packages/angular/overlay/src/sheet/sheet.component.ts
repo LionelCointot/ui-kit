@@ -101,7 +101,7 @@ export class LcSheetComponent {
   readonly closeLabel = input<string>();
   /** Text of the close button (iOS style, before the title, e.g. "Cancel"); replaces the close icon, whose name is then this text. */
   readonly closeText = input<string>();
-  /** Phone sheet always as tall as `--lc-sheet-max-height`; the centred card of wide screens keeps its content height. */
+  /** Phone sheet always as tall as its maximum height (a strip of the page stays visible); the centred card of wide screens keeps its content height. */
   readonly fullHeight = input(false, { transform: booleanAttribute });
   /**
    * Guard of an unsent entry, asked before every closing by the user (close button, Escape, backdrop, gesture) and before the replacement
@@ -126,6 +126,9 @@ export class LcSheetComponent {
   private drag: Drag | undefined;
   /** Animation de glissement en cours (ouverture, fermeture ou ressort) ; le tirage n'en a pas. */
   private slide: Animation | undefined;
+  /** Hauteur couverte par le clavier à l'écran, en pixels. */
+  private covered = 0;
+  private readonly onViewport = (): void => this.fitKeyboard(true);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -276,6 +279,42 @@ export class LcSheetComponent {
     lockPage(shown);
     if (shown) this.shownDialog = this.dialog().nativeElement;
     if (this.shownDialog) placeOverlayContainer(this.overlayContainer.getContainerElement(), this.shownDialog, shown);
+    this.watchKeyboard(shown);
+  }
+
+  private watchKeyboard(watch: boolean): void {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    for (const type of ['resize', 'scroll']) viewport[watch ? 'addEventListener' : 'removeEventListener'](type, this.onViewport);
+    if (watch) return this.fitKeyboard(false); // ouverte clavier déjà sorti : posée d'emblée au-dessus
+    this.covered = 0;
+    this.shownDialog?.removeAttribute('data-lc-keyboard');
+    this.shownDialog?.style.removeProperty('--_lc-sheet-keyboard');
+    this.shownDialog?.style.removeProperty('--_lc-sheet-pan');
+  }
+
+  /**
+   * Clavier à l'écran : sur iPhone `dvh` ne change pas, seul `visualViewport` dit ce qui est couvert (rien à faire quand le navigateur réduit
+   * déjà la fenêtre : la différence est nulle). La marge place la feuille, un `translate` composé joue le chemin.
+   */
+  private fitKeyboard(move: boolean): void {
+    const dialog = this.shownDialog;
+    const viewport = window.visualViewport;
+    if (!dialog || !viewport || dialog.hasAttribute('data-closing')) return;
+    const none = isCard() || viewport.scale > 1.01; // un zoom au pincement réduit aussi la fenêtre visible
+    const covered = none ? 0 : Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop));
+    const changed = covered !== this.covered;
+    const before = dialog.getBoundingClientRect().top;
+    this.covered = covered;
+    dialog.style.setProperty('--_lc-sheet-keyboard', `${covered}px`);
+    dialog.style.setProperty('--_lc-sheet-pan', `${none ? 0 : Math.round(viewport.offsetTop)}px`);
+    dialog.toggleAttribute('data-lc-keyboard', covered > 0);
+    const moved = before - dialog.getBoundingClientRect().top;
+    if (move && moved) {
+      lcAnimate(dialog, [{ translate: `0 ${moved}px` }, { translate: '0 0' }], { duration: '--lc-sheet-enter-duration', easing: '--lc-sheet-enter-easing', composite: 'add' });
+    }
+    const field = document.activeElement;
+    if (changed && covered && field && this.body().nativeElement.contains(field)) field.scrollIntoView?.({ block: 'nearest' });
   }
 
   private finish(dialog: HTMLDialogElement): void {
@@ -420,7 +459,7 @@ export class LcSheetComponent {
   private hidden(dialog: HTMLDialogElement): Keyframe {
     const fade = this.fades() ? { opacity: 0 } : {};
     if (this.drawer) return { translate: (dialog.getAttribute('data-lc-drawer') === 'end') === (getComputedStyle(dialog).direction !== 'rtl') ? '100% 0' : '-100% 0', ...fade };
-    return { translate: isCard() ? `0 ${OFFSCREEN_CARD}` : `0 ${dialog.offsetHeight}px`, ...fade };
+    return { translate: isCard() ? `0 ${OFFSCREEN_CARD}` : `0 ${dialog.offsetHeight + this.covered}px`, ...fade };
   }
 
   private rest(): Keyframe {

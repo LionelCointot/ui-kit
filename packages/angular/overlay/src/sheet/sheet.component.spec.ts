@@ -68,6 +68,65 @@ describe('LcSheetComponent', () => {
     expect(dialog.classList.contains('lc-sheet__dialog--full-height')).toBe(true);
   });
 
+  describe('clavier à l\'écran (téléphone)', () => {
+    let viewport: EventTarget & { height: number; offsetTop: number; scale: number };
+    const resize = (height: number, scale = 1) => {
+      Object.assign(viewport, { height, scale });
+      viewport.dispatchEvent(new Event('resize'));
+    };
+    const lifted = () => dialog.style.getPropertyValue('--_lc-sheet-keyboard');
+
+    beforeEach(() => {
+      viewport = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0, scale: 1 });
+      vi.stubGlobal('visualViewport', viewport);
+      // La feuille est en bas : son haut monte d'autant que la marge du clavier.
+      dialog.getBoundingClientRect = () => ({ top: 400 - parseFloat(lifted() || '0') }) as DOMRect;
+    });
+
+    it('la feuille passe au-dessus par un déplacement (translate composé, jetons de la feuille), puis redescend', async () => {
+      await openSheet();
+      slides = [];
+      animate();
+      resize(window.innerHeight - 336);
+      expect(lifted()).toBe('336px');
+      expect(dialog.hasAttribute('data-lc-keyboard')).toBe(true);
+      expect(slides).toHaveLength(1);
+      expect(slides[0].keyframes).toEqual([{ translate: '0 336px' }, { translate: '0 0' }]);
+      expect(slides[0].options.composite).toBe('add');
+      resize(window.innerHeight);
+      expect(lifted()).toBe('0px');
+      expect(dialog.hasAttribute('data-lc-keyboard')).toBe(false);
+      expect(slides[1].keyframes).toEqual([{ translate: '0 -336px' }, { translate: '0 0' }]);
+    });
+
+    it('un zoom au pincement n\'est pas un clavier', async () => {
+      await openSheet();
+      resize(window.innerHeight / 2, 2);
+      expect(lifted()).toBe('0px');
+      expect(dialog.hasAttribute('data-lc-keyboard')).toBe(false);
+    });
+
+    it('en carte (écran large), rien ne bouge', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(min-width: 768px)' }));
+      await openSheet();
+      resize(window.innerHeight - 336);
+      expect(lifted()).toBe('0px');
+    });
+
+    it('fermée : plus d\'écoute, plus de marge', async () => {
+      await openSheet();
+      resize(window.innerHeight - 336);
+      animate();
+      host.open.set(false);
+      await stable();
+      finish();
+      await stable();
+      expect(lifted()).toBe('');
+      resize(window.innerHeight - 300);
+      expect(lifted()).toBe('');
+    });
+  });
+
   it('ouvre le dialogue modal, avec titre, croix nommée par closeLabel et pied projeté', async () => {
     host.label = 'Fermer sans appliquer';
     await openSheet();

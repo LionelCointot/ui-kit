@@ -66,3 +66,13 @@ test('T9b CA-24 : glissement, ressort et élastique joués par lcAnimate ; ni @k
   assert.match(css, /var\(--lc-sheet-top-radius/, 'coins hauts : --lc-sheet-top-radius');
   assert.match(css, /var\(--lc-sheet-max-height/, 'hauteur maximale : --lc-sheet-max-height');
 });
+
+// Feuille courte, feuille `fullHeight` et tiroir de `LcDialogService` : un seul aspect au téléphone.
+test('lc-sheet au téléphone : fullHeight ne règle que la hauteur, et le pied d’un dialogue en feuille lit la marge de la feuille', () => {
+  const css = strip(read('overlay/src/sheet/sheet.component.css'));
+  const full = [...css.matchAll(/[^{}]*--full-height[^{}]*\{([^}]*)\}/g)].map((m) => m[1].trim());
+  assert.deepEqual(full, ['block-size: var(--lc-sheet-max-height);']);
+  const foot = /padding-(?:block-end|bottom): max\(var\(--lc-sys-space-default\), var\(--_safe[^;]*;/;
+  assert.match(css, foot, 'pied de lc-sheet');
+  assert.match(strip(read('overlay/src/dialog/dialog.component.css')), foot, 'pied de lc-dialog présenté en feuille');
+});

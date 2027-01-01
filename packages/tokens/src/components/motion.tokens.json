@@ -98,6 +98,7 @@
   "sheet": {
     "radius": { "$value": "{sys.radius.lg}", "$type": "dimension" },
     "top-radius": { "$value": "{sys.radius.2xl}", "$type": "dimension", "$description": "Top corners of the bottom sheet on phones." },
+    "top-gap": { "$value": "{sys.space.default}", "$type": "dimension", "$description": "Strip of the dimmed page left above the tallest phone sheet, below the top safe area." },
     "max-height": { "$value": "92dvh", "$type": "dimension", "$description": "Maximum height of the bottom sheet on phones." },
     "enter-duration": { "$value": "550ms", "$type": "duration" },
     "enter-easing": { "$value": "{sys.easing.entrance}", "$type": "cubicBezier" },
