@@ -187,11 +187,6 @@
   { "demo": "d57", "valeur": "75ms", "token": "--lc-tabbar-indicator-back-delay" },
   { "demo": "d59", "valeur": "200ms", "token": "--lc-sys-duration-exit" },
 
-  { "demo": "—", "valeur": "190ms", "token": "--lc-page-exit-duration" },
-  { "demo": "—", "valeur": "16px", "token": "--lc-page-exit-offset" },
-  { "demo": "—", "valeur": "700ms", "token": "--lc-page-enter-duration" },
-  { "demo": "—", "valeur": "cubic-bezier(0.16, 1, 0.3, 1)", "token": "--lc-page-enter-easing" },
-  { "demo": "—", "valeur": "26px", "token": "--lc-page-enter-offset" },
   { "demo": "d53", "valeur": "500ms", "token": "--lc-page-stack-duration" },
   { "demo": "d53", "valeur": "cubic-bezier(0.32, 0.72, 0, 1)", "token": "--lc-page-stack-easing" },
   { "demo": "d53", "valeur": "30%", "token": "--lc-page-stack-recede" },

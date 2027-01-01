@@ -19,7 +19,7 @@ export type LcMotionDuration = (typeof LC_MOTION_DURATIONS)[number];
 export type LcMotionEasing = (typeof LC_MOTION_EASINGS)[number];
 
 /**
- * Token de mouvement d'un composant, donné par son nom de propriété CSS (`'--lc-sheet-spring-easing'`, `'--lc-page-exit-duration'`) :
+ * Token de mouvement d'un composant, donné par son nom de propriété CSS (`'--lc-sheet-spring-easing'`, `'--lc-page-stack-duration'`) :
  * `lcAnimate` le lit tel quel, ce qui garde le réglage par thème du composant. Une faute de frappe n'est pas détectée : jeton absent = durée 0 / courbe `linear`.
  */
 export type LcMotionToken = `--lc-${string}`;

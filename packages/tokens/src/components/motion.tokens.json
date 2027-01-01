@@ -83,11 +83,6 @@
     "exit-duration": { "$value": "{sys.duration.normal}", "$type": "duration" }
   },
   "page": {
-    "exit-duration": { "$value": "190ms", "$type": "duration" },
-    "exit-offset": { "$value": "{sys.motion.offset-md}", "$type": "dimension" },
-    "enter-duration": { "$value": "{sys.duration.view}", "$type": "duration" },
-    "enter-easing": { "$value": "{sys.easing.entrance}", "$type": "cubicBezier" },
-    "enter-offset": { "$value": "{sys.motion.offset-lg}", "$type": "dimension" },
     "stack-duration": { "$value": "{sys.duration.move}", "$type": "duration" },
     "stack-easing": { "$value": "{sys.easing.stack}", "$type": "cubicBezier" },
     "stack-recede": { "$value": "30%", "$type": "dimension", "$description": "Share of its width the previous page recedes by while the new one stacks on top." },

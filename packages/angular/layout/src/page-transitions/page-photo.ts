@@ -1,0 +1,120 @@
+/**
+ * La photo d'une page : seul endroit qui copie la page quittée et qui pose la copie à l'écran (aller, retour, geste, tuile).
+ * Aucun `innerHTML` ; la copie ne reçoit ni clic ni focus, et `motion.css` y coupe toute animation.
+ */
+export const COPY = 'data-lc-page-copy';
+
+const STATE = ['opacity', 'translate', 'scale', 'rotate', 'transform'];
+/** Ce qu'un sélecteur du parent (`main > .page`) peut donner à la page, et que sa copie, rangée ailleurs, perdrait. */
+const LAYOUT = ['display', 'flex-direction', 'flex-wrap', 'align-items', 'justify-content', 'row-gap', 'column-gap', 'grid-template-columns', 'grid-template-rows', 'padding', 'overflow-x', 'overflow-y'];
+
+export interface Photo {
+  /** Part visible de la zone des pages : le reste d'une longue page n'est pas peint. */
+  readonly rect: DOMRect;
+  readonly pages: readonly HTMLElement[];
+  /** À refaire à chaque insertion : un élément détaché perd son défilement. */
+  readonly scrolls: readonly (readonly [Element, number, number])[];
+  /** Éléments `fixed` et `sticky`, avec leur place dans `rect` : recalés une fois posés. */
+  readonly pinned: readonly (readonly [HTMLElement, number, number])[];
+  /** Feuilles du `<head>` à la capture : Angular retire celles d'un composant détruit, la copie en a encore besoin. */
+  readonly sheets: readonly Element[];
+}
+
+/** Élément `position: fixed` aux dimensions `rect`, au-dessus de la page courante (`z-index`), qui ne reçoit ni clic ni focus. */
+export function overlay(attribute: string, rect: DOMRect, zIndex: number): HTMLElement {
+  const element = document.createElement('div');
+  element.setAttribute(attribute, '');
+  element.setAttribute('aria-hidden', 'true');
+  write(element, { position: 'fixed', margin: '0', 'pointer-events': 'none', 'z-index': `${zIndex}`, top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+  return element;
+}
+
+function write(element: HTMLElement | SVGElement, styles: Readonly<Record<string, string>>): void {
+  for (const [name, value] of Object.entries(styles)) element.style.setProperty(name, value);
+}
+
+/** Décalage d'un `translate` calculé (`none`, px ou %) : les mesures le comprennent, la copie le reçoit de son animation. */
+function shift(translate: string | undefined, box: DOMRect): [number, number] {
+  const [x = '', y = ''] = (translate ?? '').split(' ');
+  const length = (value: string, size: number) => (parseFloat(value) || 0) * (value.endsWith('%') ? size / 100 : 1);
+  return [length(x, box.width), length(y, box.height)];
+}
+
+/** Photographie les pages affichées ; `area` : leur zone. Lit les pages vivantes, n'écrit que sur les clones détachés. */
+export function photograph(pages: readonly Element[], area: DOMRect): Photo {
+  const top = Math.max(0, area.top);
+  const rect = new DOMRect(area.left, top, area.width, Math.max(0, innerHeight - top));
+  const scrolls: [Element, number, number][] = [];
+  const pinned: [HTMLElement, number, number][] = [];
+  const clones = pages.map((page) => {
+    const clone = page.cloneNode(true) as HTMLElement;
+    const sources = [page, ...page.querySelectorAll('*')];
+    const targets = [clone, ...clone.querySelectorAll<HTMLElement>('*')];
+    const moving = new Set(page.getAnimations?.({ subtree: true }).map((animation) => (animation.effect as KeyframeEffect | null)?.target));
+    const box = page.getBoundingClientRect();
+    const style = getComputedStyle(page);
+    const [dx, dy] = shift(style.translate, box);
+    // Un composant routé sans sélecteur est `inline` : sa boîte ne tiendrait pas.
+    const layout = Object.fromEntries(LAYOUT.map((name) => [name, style.getPropertyValue(name)]).filter(([, value]) => value));
+    if (layout['display'] === 'inline') layout['display'] = 'block';
+
+    sources.forEach((source, index) => {
+      const target = targets[index];
+      // Sans `id` ni `name` (doublons, gestionnaires de mots de passe ; un radio copié décocherait celui de la page).
+      target.removeAttribute('id');
+      target.removeAttribute('name');
+      if (source.scrollTop || source.scrollLeft) scrolls.push([target, source.scrollLeft, source.scrollTop]);
+      if (source instanceof HTMLInputElement && source.type !== 'file') {
+        const input = target as HTMLInputElement;
+        input.value = source.value;
+        input.checked = source.checked;
+        input.indeterminate = source.indeterminate;
+      } else if (source instanceof HTMLTextAreaElement) (target as HTMLTextAreaElement).value = source.value;
+      else if (source instanceof HTMLOptionElement) (target as HTMLOptionElement).selected = source.selected;
+      else if (source instanceof HTMLCanvasElement && source.width && source.height) (target as HTMLCanvasElement).getContext('2d')?.drawImage(source, 0, 0);
+      else if (source instanceof HTMLMediaElement) {
+        target.removeAttribute('autoplay');
+        (target as HTMLMediaElement).pause();
+      }
+      if (!index) return;
+      const shown = getComputedStyle(source);
+      if (moving.has(source)) for (const name of STATE) write(target, { [name]: shown.getPropertyValue(name) });
+      if (shown.position !== 'fixed' && shown.position !== 'sticky') return;
+      const place = source.getBoundingClientRect();
+      pinned.push([target, place.left - dx - rect.left, place.top - dy - rect.top]);
+      // `fixed` viserait l'écran et `sticky` le défilement du document : la copie les garde où ils étaient dans la page.
+      write(target, shown.position === 'sticky' ? { position: 'relative' } : { position: 'absolute', right: 'auto', bottom: 'auto', margin: '0', 'box-sizing': 'border-box', width: `${place.width}px`, height: `${place.height}px`, 'min-width': '0', 'min-height': '0', 'max-width': 'none', 'max-height': 'none', translate: 'none', scale: 'none', rotate: 'none', transform: 'none' });
+    });
+
+    // Boîte mesurée : une hauteur donnée par le parent et une page centrée (`max-width`) restent les mêmes.
+    write(clone, { ...layout, position: 'absolute', left: `${box.left - dx - rect.left}px`, top: `${box.top - dy - rect.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', 'box-sizing': 'border-box', 'min-width': '0', 'min-height': '0', 'max-width': 'none', 'max-height': 'none', translate: 'none' });
+    return clone;
+  });
+  return { rect, pages: clones, scrolls, pinned, sheets: [...document.head.querySelectorAll('style, link[rel="stylesheet"]')] };
+}
+
+/** Pose la photo dans `host`. `inner` porte la page : c'est lui qu'on anime. Une photo se remontre, mais à un seul endroit à la fois. */
+export function showPhoto(host: HTMLElement, photo: Photo, zIndex: number): { readonly copy: HTMLElement; readonly inner: HTMLElement } {
+  const copy = overlay(COPY, photo.rect, zIndex);
+  copy.setAttribute('inert', '');
+  copy.style.setProperty('overflow', 'clip');
+  const inner = document.createElement('div');
+  write(inner, { position: 'relative', 'block-size': '100%', background: 'var(--lc-sys-color-background)' });
+  inner.append(...photo.pages);
+  // Retirées avec la copie ; déjà prêtées à une autre copie, elles sont doublées.
+  const sheets = photo.sheets.filter((sheet) => sheet.parentNode !== document.head).map((sheet) => (sheet.isConnected ? sheet.cloneNode(true) : sheet));
+  copy.append(inner, ...sheets);
+  host.append(copy);
+
+  for (const [element, left, top] of photo.scrolls) {
+    element.scrollLeft = left;
+    element.scrollTop = top;
+  }
+  // Un par un, dans l'ordre du document : un élément recalé déplace ceux qu'il contient.
+  for (const [element, x, y] of photo.pinned) {
+    write(element, { left: '0px', top: '0px' });
+    const [now, origin] = [element.getBoundingClientRect(), inner.getBoundingClientRect()];
+    write(element, { left: `${x - (now.left - origin.left)}px`, top: `${y - (now.top - origin.top)}px` });
+  }
+  return { copy, inner };
+}

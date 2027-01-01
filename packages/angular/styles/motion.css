@@ -57,6 +57,14 @@
   }
 }
 
+/* Photo d'une page (`page-photo.ts`) : rien n'y rejoue, ni entrée ni squelette ; son seul mouvement est celui que la transition lui donne. */
+[data-lc-page-copy] *,
+[data-lc-page-copy] *::before,
+[data-lc-page-copy] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* En-tête de page (`lcPageHeader`) : ses zones apparaissent en fondu quand la page change (l'en-tête ne glisse pas avec la page). */
 @keyframes lc-page-header-in {
   from {
@@ -162,7 +170,7 @@
   }
 }
 
-/* Classe posée par [lcReveal] jusqu'à animationend. Délai = fondu de page (`--lc-page-fade-delay`, posée sur `main` par `lcPageTransitions` pendant un fondu entre rubriques sur téléphone, absente sinon ; même ajout pour `.lc-split-char`, `.lc-fill` et `.lc-draw`) + couche de la page (--lc-layer) + départ (--lc-reveal-offset, hérité, 0 par défaut) + min(rang, plafond) × décalage ; le rythme vient de [lcStagger] (--lc-stagger-pace), puis de la variante (--lc-reveal-pace), `normal` sinon. */
+/* Classe posée par [lcReveal] jusqu'à animationend. Délai = délai de page (`--lc-page-fade-delay`, héritée, nulle tant que rien ne la pose ; même ajout pour `.lc-split-char`, `.lc-fill` et `.lc-draw`) + couche de la page (--lc-layer) + départ (--lc-reveal-offset, hérité, 0 par défaut) + min(rang, plafond) × décalage ; le rythme vient de [lcStagger] (--lc-stagger-pace), puis de la variante (--lc-reveal-pace), `normal` sinon. */
 .lc-reveal {
   --lc-reveal-x: 0px;
   --lc-reveal-y: var(--lc-sys-motion-offset-sm);

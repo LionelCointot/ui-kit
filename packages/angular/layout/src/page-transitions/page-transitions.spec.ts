@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { Component, ElementRef, inject, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, ResolveEnd, Router, RouterOutlet, type Routes } from '@angular/router';
+import { provideRouter, Router, RouterOutlet, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
 import { LcPageNav } from './page-nav.service';
@@ -72,8 +72,6 @@ describe('lcPageTransitions : copie figée et sens', () => {
     };
     pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    document.documentElement.style.setProperty('--lc-page-exit-offset', '16px');
-    document.documentElement.style.setProperty('--lc-page-enter-offset', '26px');
     for (const [name, value] of Object.entries({ '--lc-page-stack-duration': '300ms', '--lc-page-stack-easing': 'ease', '--lc-page-stack-recede': '30%' })) document.documentElement.style.setProperty(name, value);
   });
   afterEach(() => {
@@ -141,9 +139,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect([translateOf(played[1], 1), translateOf(played[0], 0)].sort()).toEqual(['-30% 0', '800px 0']);
   });
 
-  const slides = () => played.some((animation) => animation.keyframes.some((keyframe) => 'translate' in keyframe));
-
-  it.each(['(min-width)', 'max-width'])('%s : un lien du contenu empile, quel que soit le niveau ; un lien de l\'en-tête du cadre fond', async (media) => {
+  it.each(['(min-width)', 'max-width'])('%s : un lien du contenu empile, quel que soit le niveau ; un lien de l\'en-tête du cadre est immédiat', async (media) => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes(media) }));
     const { root, go } = await setup();
     await go('/a/b');
@@ -153,8 +149,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
     click(root, '.lc-shell__header', '/a');
     played.length = 0;
     await go('/a');
-    expect(played.length).toBeGreaterThan(0);
-    expect(slides()).toBe(false);
+    expect(played).toEqual([]);
   });
 
   it('lien d\'un [lcPageBack] vers la page d\'avant : revient dans l\'historique au lieu d\'empiler ; vers une autre : back', async () => {
@@ -171,45 +166,53 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(back).toHaveBeenCalledOnce();
   });
 
-  it('délai de fondu pour les cascades : posé sur <main> au changement de rubrique, retiré à la fin du fondu, absent à l\'empilement (CA-3)', async () => {
-    document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
+  it('changement de rubrique : immédiat, ni copie, ni voile, ni fondu, aucun délai pour les cascades (CA-21)', async () => {
     const { root, go } = await setup();
-    const main = root.querySelector('main')!;
     await go('/a');
+    await go('/a/b'); // une transition en cours
     click(root, '.lc-shell__header');
+    played.length = 0;
     await go('/c');
-    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('190ms');
-    for (const animation of played) animation.finish();
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
-    await go('/a');
-    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
-  });
-
-  it('deux navigations enchaînées : la fin de la première ne retire pas le délai posé pour la seconde', async () => {
-    document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
-    const { root, go } = await setup();
-    const main = root.querySelector('main')!;
-    await go('/a');
-    click(root, '.lc-shell__header');
-    await go('/c'); // première : ses animations ne sont pas finies
-    const router = TestBed.inject(Router);
-    // La première finit entre la capture de la seconde (délai reposé) et son rendu.
-    router.events.subscribe((event) => { if (event instanceof ResolveEnd) for (const animation of played) animation.finish(); });
-    click(root, '.lc-shell__header', '/a');
-    await router.navigateByUrl('/a');
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('190ms');
-  });
-
-  it('mouvement réduit : aucun délai posé', async () => {
-    document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') || query.includes('reduce') }));
-    const { root, go } = await setup();
-    await go('/a');
-    click(root, '.lc-shell__header');
-    await go('/c');
+    expect(played).toEqual([]);
+    expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
     expect(root.querySelector('main')!.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
+  });
+
+  it('au retour la copie passe devant le voile, la page qui revient dessous (CA-7)', async () => {
+    const { root, go, back } = await setup();
+    await go('/a');
+    await go('/a/b');
+    await back();
+    const page = root.querySelector<HTMLElement>('main > ng-component')!;
+    expect([page.style.zIndex, root.querySelector<HTMLElement>('[data-lc-page-veil]')!.style.zIndex, root.querySelector<HTMLElement>('[data-lc-page-copy]')!.style.zIndex]).toEqual(['1', '2', '3']);
+  });
+
+  it('second clic au même endroit dans les 300 ms : avalé ; ailleurs ou au clavier : non (CA-23)', async () => {
+    const { root, go } = await setup();
+    await go('/a');
+    const tap = (x: number, detail = 1) => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: 100, detail });
+      root.querySelector('main')!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(tap(100)).toBe(false);
+    await go('/a/b');
+    expect(tap(110)).toBe(true);
+    expect(tap(200)).toBe(false);
+    expect(tap(100, 0)).toBe(false);
+  });
+
+  it('retour déjà animé par le navigateur : ni copie ni animation, le focus suit', async () => {
+    const { root, go, back } = await setup();
+    await go('/a');
+    await go('/a/b');
+    await new Promise((resolve) => setTimeout(resolve));
+    played.length = 0;
+    window.dispatchEvent(Object.assign(new PopStateEvent('popstate'), { hasUAVisualTransition: true }));
+    await back();
+    expect(played).toEqual([]);
+    expect(root.querySelector('[data-lc-page-copy], [data-lc-page-veil]')).toBeNull();
+    expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
   });
 
   it('mouvement réduit : tout changement de page est un fondu, opacité seule, sans voile (n° 43)', async () => {
