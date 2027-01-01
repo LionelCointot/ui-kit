@@ -56,11 +56,11 @@ describe('LcAppShellComponent : bouton retour (texte et nom accessible)', () => 
     expect(back()).toEqual({ text: 'Retour', label: 'Retour' });
   });
 
-  it('un parent déclaré passe avant la page précédente', async () => {
+  it('la page précédente passe avant un parent déclaré', async () => {
     const { go, back } = await setup();
     await go('/x/list');
     await go('/p/child');
-    expect(back()).toEqual({ text: 'Parent', label: 'Retour à Parent' });
+    expect(back()).toEqual({ text: 'Mes demandes', label: 'Retour à Mes demandes' });
   });
 
   it('titre de route en fonction : le titre résolu à la visite', async () => {

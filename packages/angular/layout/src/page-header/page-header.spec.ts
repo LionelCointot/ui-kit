@@ -121,7 +121,7 @@ describe('lcPageHeader : en-tête fourni par la page (CA-5)', () => {
     expect(root.querySelector('.lc-shell__header .lc-shell__back')).toBeNull();
     await go('/p/plain');
     expect(root.querySelector('.lc-shell__bar-back')).toBeNull();
-    expect(root.querySelector('.lc-shell__header .lc-shell__back-text')?.textContent).toBe('Mes demandes');
+    expect(root.querySelector('.lc-shell__header .lc-shell__back-text')?.textContent).toBe('A'); // la page quittée, pas la route parente
   });
 
   it('retour d\'une sous-page sans route parente ni historique : libellé de sa rubrique ; « Retour » en dernier repli', async () => {

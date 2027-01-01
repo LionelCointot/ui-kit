@@ -1,25 +1,36 @@
-/** Sens d'une navigation entre pages : `none` (premier affichage), `forward`, `back`, `same` (fondu, même niveau sans ordre connu). */
-export type LcPageDirection = 'none' | 'forward' | 'back' | 'same';
+/** Sens d'une navigation entre pages, donné par le geste : `none` (premier affichage), `forward`, `back`, `section` (fondu : menu, barre du bas, en-tête du cadre). */
+export type LcPageDirection = 'none' | 'forward' | 'back' | 'section';
 
-/** Pile d'historique du navigateur vue de l'application : chemins seuls (sans `?query` ni `#fragment`). @internal */
-export interface LcNavHistory {
-  readonly urls: readonly string[];
-  readonly index: number;
-  /** Titre résolu de chaque entrée, parallèle à `urls` ; absent tant qu'aucun pas n'en fournit. */
-  readonly titles?: readonly string[];
+/** Une entrée de l'historique vue de l'application. `key` : identité pour le kit, jamais réemployée ; `url` : chemin seul ; `id` : `navigationId` que le routeur range dans `history.state`. @internal */
+export interface LcNavEntryRef {
+  readonly key: number;
+  readonly url: string;
+  readonly title: string;
+  readonly id: number | null;
 }
 
-/** Une navigation terminée : `url` est l'URL finale (après redirections). @internal */
+/** @internal */
+export interface LcNavHistory {
+  readonly entries: readonly LcNavEntryRef[];
+  readonly index: number;
+}
+
+/** Une navigation : `url` est l'URL finale (après redirections). @internal */
 export interface LcNavStepInput {
   readonly url: string;
-  readonly trigger: 'imperative' | 'popstate';
-  readonly replace?: boolean;
-  /** Titre résolu de la page : il suit l'entrée de `url` (remplacée ou empilée). */
   readonly title?: string;
+  readonly trigger: 'imperative' | 'popstate';
+  /** Geste annoncé pour une navigation impérative ; sans lui, on avance. */
+  readonly gesture?: 'back' | 'section';
+  readonly replace?: boolean;
+  /** popstate : `navigationId` de l'entrée restaurée. */
+  readonly restoredId?: number | null;
+  /** `navigationId` rangé dans `history.state` après la navigation. */
+  readonly id?: number | null;
 }
 
 /** Pile de départ, avant tout affichage. @internal */
-export const LC_NAV_HISTORY_EMPTY: LcNavHistory = { urls: [], index: -1 };
+export const LC_NAV_HISTORY_EMPTY: LcNavHistory = { entries: [], index: -1 };
 
 /** @internal */
 export const pathOf = (url: string): string => url.split(/[?#]/, 1)[0];
@@ -34,56 +45,28 @@ export function lcPathLevel(url: string, order: readonly string[] = []): number 
   return Math.max(1, segmentsOf(url).length);
 }
 
-/** Position de la rubrique d'un chemin : entrée de `order` égale au chemin, sinon préfixe de segment le plus long ; -1 sans correspondance. */
-function sectionRank(path: string, order: readonly string[]): number {
-  const exact = order.findIndex((entry) => sectionOf(entry) === path);
-  if (exact >= 0) return exact;
-  let best = -1;
-  let length = -1;
-  order.forEach((entry, index) => {
-    const section = sectionOf(entry);
-    if (path.startsWith(section + '/') && section.length > length) [best, length] = [index, section.length];
-  });
-  return best;
-}
-
-function compare(from: string, to: string, order: readonly string[]): LcPageDirection {
-  const levels = lcPathLevel(to, order) - lcPathLevel(from, order);
-  if (levels) return levels > 0 ? 'forward' : 'back';
-  const [a, b] = [sectionRank(sectionOf(from), order), sectionRank(sectionOf(to), order)];
-  return a < 0 || b < 0 || a === b ? 'same' : b > a ? 'forward' : 'back';
-}
-
-/**
- * Sens de la navigation `step` et pile mise à jour (fonction pure, spec mouvement v2 §5.4.3).
- * `order` : URL des rubriques du registre dans l'ordre de l'écran (vide au rendu serveur et avec `navMode='none'`).
- * @internal
- */
-export function lcNavStep(
-  history: LcNavHistory,
-  step: LcNavStepInput,
-  order: readonly string[],
-): { direction: LcPageDirection; history: LcNavHistory } {
-  const path = pathOf(step.url);
-  const { urls, index } = history;
-  // shortcut: la pile sans titres n'existe que pour les appels sans `title` (les tests) ; le service en passe toujours un, à retirer avec ces tests.
-  const tracked =history.titles !== undefined || step.title !== undefined;
-  const titles = history.titles ?? urls.map(() => '');
-  const stack = (nextUrls: readonly string[], nextIndex: number, nextTitles: readonly string[]): LcNavHistory =>
-    tracked ? { urls: nextUrls, index: nextIndex, titles: nextTitles } : { urls: nextUrls, index: nextIndex };
-  if (!urls.length) return { direction: 'none', history: stack([path], 0, [step.title ?? '']) };
+/** Sens de la navigation `step` et pile mise à jour (fonction pure). @internal */
+export function lcNavStep(history: LcNavHistory, step: LcNavStepInput): { direction: LcPageDirection; history: LcNavHistory } {
+  const url = pathOf(step.url);
+  const { entries, index } = history;
+  // Plus grande que toutes les clés présentes, y compris celles qu'on va couper : une clé ne resservira pas.
+  const entry: LcNavEntryRef = { key: Math.max(0, ...entries.map((e) => e.key)) + 1, url, title: step.title ?? '', id: step.id ?? null };
+  if (!entries.length) return { direction: 'none', history: { entries: [entry], index: 0 } };
 
   if (step.trigger === 'popstate') {
-    const before = urls.slice(0, index).lastIndexOf(path);
-    if (before >= 0) return { direction: 'back', history: { ...history, index: before } };
-    const after = urls.indexOf(path, index + 1);
-    if (after >= 0) return { direction: 'forward', history: { ...history, index: after } };
-    // Entrée inconnue de la pile : on juge au niveau et on ne touche pas à la pile.
-    return { direction: compare(urls[index], path, order), history };
+    // Le chemin confirme l'identifiant : après un rechargement, le routeur recompte depuis 1.
+    let at = step.restoredId == null ? -1 : entries.findIndex((e) => e.id === step.restoredId && e.url === url);
+    if (at < 0) at = entries.slice(0, index).map((e) => e.url).lastIndexOf(url);
+    if (at < 0) at = entries.findIndex((e, i) => i >= index && e.url === url);
+    // Inconnue (rechargement) : elle précède tout ce qu'on connaît.
+    if (at < 0) return { direction: 'back', history: { entries: [entry, ...entries], index: 0 } };
+    return {
+      direction: at > index ? 'forward' : 'back',
+      history: { entries: entries.map((e, i) => (i === at ? { ...e, title: entry.title, id: entry.id } : e)), index: at },
+    };
   }
 
-  const direction = compare(urls[index], path, order);
-  const title = step.title ?? '';
-  if (step.replace) return { direction, history: stack(urls.map((url, i) => (i === index ? path : url)), index, titles.map((t, i) => (i === index ? title : t))) };
-  return { direction, history: stack([...urls.slice(0, index + 1), path], index + 1, [...titles.slice(0, index + 1), title]) };
+  const direction = step.gesture ?? 'forward';
+  if (step.replace) return { direction, history: { entries: entries.map((e, i) => (i === index ? entry : e)), index } };
+  return { direction, history: { entries: [...entries.slice(0, index + 1), entry], index: index + 1 } };
 }

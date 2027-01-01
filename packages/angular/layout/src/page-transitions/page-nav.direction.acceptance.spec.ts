@@ -1,118 +1,104 @@
 import * as layout from './page-nav.direction';
 
-// Acceptation de docs/specs/2026-12-mouvement-v2.md, T13a, CA-32 (partie « fonction pure du sens », §5.4.3). Un cas par ligne de §5.4.3.
-// CONTRAT fixé par qa-engineer (la spec ne nomme pas la fonction), exportés de `./page-nav.direction.ts` (`@internal`, hors de l'API publique) :
-//   lcPathLevel(url: string): number                 niveau = nombre de segments non vides du chemin (sans ?query ni #fragment), au moins 1
-//   lcNavStep(history, step, order): { direction, history }
-//     history: { urls: readonly string[]; index: number }   pile d'historique (chemins seuls) ; départ : { urls: [], index: -1 }
-//     step:    { url: string; trigger: 'imperative' | 'popstate'; replace?: boolean }   url = URL FINALE (après redirections)
-//     order:   readonly string[]   URL des rubriques du registre dans l'ordre de l'écran (vide au rendu serveur et avec navMode='none')
-//   direction: 'none' | 'forward' | 'back' | 'same'
-// Règles : pile vide = premier affichage = 'none' ; 'imperative' : plus profond = forward, moins profond = back, même niveau = selon l'ordre des rubriques
-// (rubrique d'un chemin = première entrée de `order` égale au chemin ou préfixe de segment ; plus bas = forward, plus haut = back, identique ou
-// introuvable = same) ; 'imperative' sans replace empile après `index` (coupe l'avance) ; 'popstate' : on cherche `url` dans la pile (la plus proche
-// avant `index` = back, sinon la plus proche après = forward, `index` se déplace), introuvable = comparaison de niveau ; `replace` remplace l'entrée courante.
-type Direction = 'none' | 'forward' | 'back' | 'same';
-type History = { urls: readonly string[]; index: number };
-type Step = { url: string; trigger: 'imperative' | 'popstate'; replace?: boolean };
+// Acceptation de docs/specs/2027-01-mouvement-des-pages.md, §1 (fonction pure du sens) : le GESTE décide, jamais le niveau ni l'ordre des adresses.
+// CONTRAT (exporté de `./page-nav.direction.ts`, `@internal`) :
+//   lcNavStep(history, step): { direction, history } ; LC_NAV_HISTORY_EMPTY
+//     history: { entries: readonly { key: number; url: string; title: string; id: number | null }[]; index: number }   (id = navigationId du routeur)
+//     step: { url; title?; trigger: 'imperative' | 'popstate'; gesture?: 'back' | 'section'; replace?; restoredId?: number | null; id?: number | null }
+//   direction: 'none' | 'forward' | 'back' | 'section'
+//   lcPathLevel ne sert plus qu'à l'en-tête.
+type Direction = 'none' | 'forward' | 'back' | 'section';
+type History = { entries: readonly { key: number; url: string; title: string; id: number | null }[]; index: number };
+type Step = { url: string; title?: string; trigger: 'imperative' | 'popstate'; gesture?: 'back' | 'section'; replace?: boolean; restoredId?: number | null; id?: number | null };
 const api = layout as unknown as Record<string, unknown>;
 const lcPathLevel = (url: string): number => (api['lcPathLevel'] as (u: string) => number)(url);
-const lcNavStep = (h: History, s: Step, o: readonly string[]) =>
-  (api['lcNavStep'] as (h: History, s: Step, o: readonly string[]) => { direction: Direction; history: History })(h, s, o);
+const lcNavStep = (h: History, s: Step) => (api['lcNavStep'] as (h: History, s: Step) => { direction: Direction; history: History })(h, s);
 
-const push = (url: string): Step => ({ url, trigger: 'imperative' });
-const pop = (url: string): Step => ({ url, trigger: 'popstate' });
-const replace = (url: string): Step => ({ url, trigger: 'imperative', replace: true });
-/** Joue les étapes et rend les sens, plus la pile finale. */
-function run(steps: Step[], order: string[] = []) {
-  let history: History = { urls: [], index: -1 };
+const push = (url: string, gesture?: 'back' | 'section'): Step => ({ url, trigger: 'imperative', gesture });
+const pop = (url: string, restoredId?: number | null): Step => ({ url, trigger: 'popstate', restoredId });
+const replace = (url: string, gesture?: 'back'): Step => ({ url, trigger: 'imperative', replace: true, gesture });
+/** Joue les étapes (les navigations impératives reçoivent les ids 1, 2, 3… dans l'ordre) ; rend les sens et la pile finale. */
+function run(steps: Step[]) {
+  let history = api['LC_NAV_HISTORY_EMPTY'] as History;
+  let id = 0;
   const directions: Direction[] = [];
   for (const step of steps) {
-    const r = lcNavStep(history, step, order);
-    directions.push(r.direction);
-    history = r.history;
+    const result = lcNavStep(history, step.trigger === 'imperative' ? { ...step, id: ++id } : step);
+    directions.push(result.direction);
+    history = result.history;
   }
-  return { directions, history };
+  const current = history.entries[history.index]?.url;
+  return { directions, history, current };
 }
 
-describe('CA-32 : lcPathLevel', () => {
+describe('lcPathLevel (en-tête seulement)', () => {
   it.each([['/credit', 1], ['/credit/detail', 2], ['/credit/detail/7', 3], ['/credit/detail?x=1#haut', 2], ['/', 1]])('%s : niveau %i', (url, level) => {
     expect(lcPathLevel(url)).toBe(level);
   });
 });
 
-describe('CA-32 : fonction pure du sens (§5.4.3)', () => {
-  it('lien direct ou premier affichage : aucune animation, la pile démarre', () => {
+describe('§1 : le sens vient du geste', () => {
+  it('premier affichage : aucun sens', () => {
     const { directions, history } = run([push('/credit/detail')]);
     expect(directions).toEqual(['none']);
-    expect(history).toEqual({ urls: ['/credit/detail'], index: 0 });
-  });
-
-  it('navigation dans l’application vers une page plus profonde : avancer', () => {
-    expect(run([push('/credit'), push('/credit/detail')]).directions).toEqual(['none', 'forward']);
-  });
-
-  it('navigation dans l’application vers une page moins profonde : reculer', () => {
-    expect(run([push('/credit'), push('/credit/detail'), push('/credit')]).directions).toEqual(['none', 'forward', 'back']);
-  });
-
-  it('retour du navigateur : reculer', () => {
-    expect(run([push('/credit'), push('/credit/detail'), pop('/credit')]).directions).toEqual(['none', 'forward', 'back']);
-  });
-
-  it('retour du navigateur vers une page plus profonde : reculer (position dans la pile, pas le niveau)', () => {
-    // pile [detail, credit] ; le retour du navigateur rejoint detail, plus profond que credit
-    const { directions, history } = run([push('/credit/detail'), push('/credit'), pop('/credit/detail')]);
-    expect(directions).toEqual(['none', 'back', 'back']);
     expect(history.index).toBe(0);
   });
 
-  it('avance du navigateur : avancer, même vers une page moins profonde', () => {
-    // pile [detail, credit], retour sur detail puis avance sur credit (moins profond)
-    expect(run([push('/credit/detail'), push('/credit'), pop('/credit/detail'), pop('/credit')]).directions).toEqual(['none', 'back', 'back', 'forward']);
+  it.each([
+    ['plus profonde', '/a', '/a/b'],
+    ['moins profonde (CA-1 : fiche -> liste)', '/folders/7', '/items'],
+    ['même niveau', '/a', '/b'],
+    ['rubrique « au-dessus » dans le menu', '/aide', '/credit'],
+  ])('navigation impérative vers une page %s : forward', (_nom, from, to) => {
+    expect(run([push(from), push(to)]).directions).toEqual(['none', 'forward']);
   });
 
-  it('avance du navigateur vers une page plus profonde : avancer', () => {
-    expect(run([push('/credit'), push('/credit/detail'), pop('/credit'), pop('/credit/detail')]).directions).toEqual(['none', 'forward', 'back', 'forward']);
+  it('CA-2 : geste de retour (bouton, glissement, [lcPageBack]) : back, même vers une page plus profonde', () => {
+    expect(run([push('/a'), push('/a/b/c', 'back')]).directions[1]).toBe('back');
   });
 
-  it('une navigation après un retour coupe l’avance ; une URL inconnue de la pile se juge au niveau', () => {
-    const { directions, history } = run([push('/a'), push('/a/b'), pop('/a'), push('/c'), pop('/a/b')]);
-    expect(history.urls).toEqual(['/a', '/c']);
-    expect(directions).toEqual(['none', 'forward', 'back', 'same', 'forward']);
+  it('CA-3 : lien du menu, de la barre ou du logo : section, même depuis une page profonde', () => {
+    expect(run([push('/a/b/c'), push('/z', 'section')]).directions[1]).toBe('section');
+    expect(run([push('/a'), push('/b', 'section')]).directions[1]).toBe('section');
   });
 
-  it('replaceUrl : le sens se calcule normalement, l’entrée courante est remplacée (pas d’entrée en plus)', () => {
-    const { directions, history } = run([push('/credit'), replace('/credit/detail'), replace('/credit')]);
-    expect(directions).toEqual(['none', 'forward', 'back']);
-    expect(history).toEqual({ urls: ['/credit'], index: 0 });
+  it('Précédent puis Suivant : back puis forward, quel que soit le niveau des adresses', () => {
+    const { directions } = run([push('/a/b'), push('/c'), pop('/a/b', 1), pop('/c', 2)]);
+    expect(directions).toEqual(['none', 'forward', 'back', 'forward']);
   });
 
-  it('redirection (redirectTo, garde) : le sens se calcule sur l’URL finale reçue', () => {
-    // /ancien → redirigé vers /credit/detail : seul l’URL finale est passée
-    expect(run([push('/credit'), push('/credit/detail')]).directions[1]).toBe('forward');
-    // garde qui renvoie /prive vers /credit depuis /credit/detail
-    const { directions, history } = run([push('/credit/detail'), push('/credit')]);
+  it('CA-4 : A -> B -> A : Précédent puis Suivant se reconnaissent à l’identifiant (back, forward)', () => {
+    const { directions, current } = run([push('/a'), push('/b'), push('/a'), pop('/b', 2), pop('/a', 3)]);
+    expect(directions).toEqual(['none', 'forward', 'forward', 'back', 'forward']);
+    expect(current).toBe('/a');
+  });
+
+  it('sans identifiant dans history.state : la page se reconnaît à son chemin', () => {
+    expect(run([push('/a'), push('/b'), pop('/a', null), pop('/b', null)]).directions).toEqual(['none', 'forward', 'back', 'forward']);
+  });
+
+  it('entrée inconnue (rechargement) : back, et elle est ajoutée devant la pile (y revenir depuis elle : forward)', () => {
+    const first = run([push('/x'), pop('/y', 99)]);
+    expect(first.directions[1]).toBe('back');
+    expect(first.current).toBe('/y');
+    expect(run([push('/x'), pop('/y', 99), pop('/x', 1)]).directions[2]).toBe('forward');
+  });
+
+  it('une navigation après un retour coupe l’avance', () => {
+    const { history, directions } = run([push('/a'), push('/b'), pop('/a', 1), push('/c')]);
+    expect(directions.at(-1)).toBe('forward');
+    expect(history.entries.map((entry) => entry.url)).toEqual(['/a', '/c']);
+  });
+
+  it('replaceUrl : l’entrée courante est remplacée, pas d’entrée en plus', () => {
+    const { directions, history } = run([push('/a'), replace('/a/b')]);
+    expect(directions).toEqual(['none', 'forward']);
+    expect(history.entries.map((entry) => entry.url)).toEqual(['/a/b']);
+  });
+
+  it('CA-6 : retour sans page d’avant, par remplacement : back', () => {
+    const { directions, history } = run([push('/credit/detail'), replace('/credit', 'back')]);
     expect(directions[1]).toBe('back');
-    expect(history.urls).toEqual(['/credit/detail', '/credit']);
-  });
-
-  describe('même niveau : ordre des rubriques du registre', () => {
-    const order = ['/credit', '/budget', '/aide'];
-    it('rubrique plus bas : avancer', () => expect(run([push('/credit'), push('/budget')], order).directions[1]).toBe('forward'));
-    it('rubrique plus haut : reculer', () => expect(run([push('/aide'), push('/credit')], order).directions[1]).toBe('back'));
-    it('même rubrique, page différente de même niveau : fondu', () => {
-      expect(run([push('/credit/a'), push('/credit/b')], order).directions[1]).toBe('same');
-    });
-    it('registre vide (rendu serveur, navMode none) : fondu', () => {
-      expect(run([push('/credit'), push('/budget')], []).directions[1]).toBe('same');
-    });
-    it('rubrique absente du registre : fondu', () => {
-      expect(run([push('/credit'), push('/inconnue')], order).directions[1]).toBe('same');
-    });
-    it('une sous-page se rattache à sa rubrique par préfixe de segment (/credit-auto n’est pas /credit)', () => {
-      expect(run([push('/budget/a'), push('/credit/b')], order).directions[1]).toBe('back');
-      expect(run([push('/credit-auto'), push('/aide')], order).directions[1]).toBe('same');
-    });
+    expect(history.entries.map((entry) => entry.url)).toEqual(['/credit']);
   });
 });

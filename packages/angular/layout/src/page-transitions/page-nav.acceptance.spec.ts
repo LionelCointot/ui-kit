@@ -7,17 +7,18 @@ import { provideRouter, Router, type NavigationExtras, type Routes } from '@angu
 import * as main from '@lionelcointot/ui-angular';
 import * as layout from '../public-api';
 
-// Acceptation de docs/specs/2026-12-mouvement-v2.md, T13a, CA-32 (service `LcPageNav` avec un routeur Angular de test ; la partie « routeur réel » est T13b).
+// Acceptation de docs/specs/2027-01-mouvement-des-pages.md (§1, CA-1, CA-2, CA-4 à CA-6 ; service `LcPageNav` avec un routeur Angular de test ; le reste est dans tools/qa/page-transitions-browser.mjs).
+// Le sens vient du geste, jamais du niveau ni de l'ordre des adresses ; `section` et `[lcPageBack]` (gestes lus sur le DOM) sont dans page-transitions.acceptance.spec.ts.
+// Les cas « ne déclenchent rien », titres et parents viennent de docs/specs/2026-12-mouvement-v2.md (CA-32).
 // CONTRAT du service (exporté de `layout/src/public-api.ts`, `providedIn: 'root'`) :
-//   direction: Signal<'none'|'forward'|'back'|'same'>   (initial 'none')
+//   direction: Signal<'none'|'forward'|'back'|'section'>   (initial 'none') ; back(): Promise<boolean> ; backTarget(): { label } (`@internal`)
 //   level: Signal<number>        (initial 1 ; lcPathLevel de l'URL finale)
 //   parent: Signal<{ title: string; url: string } | null>   (route ancêtre la plus proche qui a un `title`, feuille exclue ; null au niveau 1 ; lien direct profond compris)
 //   title: Signal<string>        (titre de la route feuille, '' sans titre)
 //   change: Signal<{ direction; from: string | null; to: string } | null>   (NOUVEL objet à chaque navigation qui déclenche une transition, y compris
 //     deux avancer de suite ; inchangé pour ?query, fragment, skipLocationChange et `data: { lcPageTransition: false }` ; null tant que rien n'a navigué)
-//   Écoute `ResolveEnd` (titres, URL finale) puis `NavigationEnd` ; lit `LcNavRegistry.items()` au moment de la navigation ; la pile suit aussi les
-//   navigations qui ne déclenchent pas.
-type Direction = 'none' | 'forward' | 'back' | 'same';
+//   Écoute `ResolveEnd` (titres, URL finale) puis `NavigationEnd` ; la pile suit aussi les navigations qui ne déclenchent pas.
+type Direction = 'none' | 'forward' | 'back' | 'section';
 interface Change { direction: Direction; from: string | null; to: string }
 interface PageNav {
   direction: Signal<Direction>;
@@ -25,6 +26,8 @@ interface PageNav {
   parent: Signal<{ title: string; url: string } | null>;
   title: Signal<string>;
   change: Signal<Change | null>;
+  back(): Promise<boolean>;
+  backTarget: Signal<{ label: string }>;
 }
 const PageNavToken = (layout as unknown as Record<string, unknown>)['LcPageNav'] as new () => PageNav;
 const NavRegistry = (main as unknown as Record<string, unknown>)['LcNavRegistry'] as new () => unknown;
@@ -95,14 +98,13 @@ describe('CA-32 : LcPageNav avec un routeur de test', () => {
     expect(nav.title()).toBe('Dossier 7');
   });
 
-  it('avancer puis reculer dans l’application', async () => {
-    const { nav } = setup();
-    const h = await start('/credit');
-    await h.navigateByUrl('/credit/detail');
+  it('CA-1 : d’une fiche (niveau 2) vers une page de niveau 1 par le routeur : forward', async () => {
+    const { nav } = setup(['/credit', '/aide']);
+    const h = await start('/credit/detail');
+    await h.navigateByUrl('/aide');
+    expect(nav.change()).toMatchObject({ direction: 'forward', from: '/credit/detail', to: '/aide' });
+    await h.navigateByUrl('/credit'); // « au-dessus » dans le menu : l’ordre des rubriques ne compte plus
     expect(nav.direction()).toBe('forward');
-    expect(nav.change()).toMatchObject({ direction: 'forward', from: '/credit', to: '/credit/detail' });
-    await h.navigateByUrl('/credit');
-    expect(nav.direction()).toBe('back');
   });
 
   it('deux avancer de suite émettent deux changements distincts', async () => {
@@ -114,22 +116,68 @@ describe('CA-32 : LcPageNav avec un routeur de test', () => {
     expect(nav.change()).not.toBe(first);
   });
 
-  it('retour du navigateur, y compris vers une page plus profonde, puis avance du navigateur', async () => {
+  it('CA-2 : Précédent donne back, Suivant forward, quel que soit le niveau', async () => {
     const { nav, location } = setup();
     const h = await start('/credit/detail');
-    await h.navigateByUrl('/credit');
-    expect(nav.direction()).toBe('back');
+    await h.navigateByUrl('/aide');
     location.back(); // vers /credit/detail, plus profond
     await settle(h);
     expect(nav.change()?.to).toBe('/credit/detail');
     expect(nav.direction()).toBe('back');
-    location.forward(); // vers /credit
+    location.forward();
     await settle(h);
-    expect(nav.change()?.to).toBe('/credit');
+    expect(nav.change()?.to).toBe('/aide');
     expect(nav.direction()).toBe('forward');
   });
 
-  it('replaceUrl : sens calculé normalement, et le retour du navigateur saute l’entrée remplacée', async () => {
+  it('CA-4 : A -> B -> A, Précédent, Suivant : back puis forward', async () => {
+    const { nav, location } = setup();
+    const h = await start('/aide');
+    await h.navigateByUrl('/budget');
+    await h.navigateByUrl('/aide');
+    location.back();
+    await settle(h);
+    expect(nav.change()).toMatchObject({ direction: 'back', to: '/budget' });
+    location.forward();
+    await settle(h);
+    expect(nav.change()).toMatchObject({ direction: 'forward', to: '/aide' });
+  });
+
+  it('CA-2, CA-5 : A -> B -> B?x=1, back() revient à A (un ?query n’est pas une page), sens back, et le bouton nomme A', async () => {
+    const { nav, location } = setup();
+    const h = await start('/aide');
+    await h.navigateByUrl('/credit/detail');
+    await h.navigateByUrl('/credit/detail?x=1');
+    expect(nav.backTarget().label).toBe('Aide'); // la page quittée, pas le parent déclaré « Crédit »
+    const done = nav.back();
+    await settle(h);
+    await done;
+    expect(location.path()).toBe('/aide');
+    expect(nav.change()).toMatchObject({ direction: 'back', to: '/aide' });
+    location.forward(); // on est revenu dans l’historique, on n’a pas empilé
+    await settle(h);
+    expect(location.path()).toBe('/credit/detail');
+    expect(nav.direction()).toBe('forward');
+  });
+
+  it.each<[string, string, string[], string, string]>([
+    ['la page parente', '/credit/detail', [], '/credit', 'Crédit'],
+    ['la rubrique, sans page parente', '/budget/detail', ['/budget'], '/budget', 'Budget'],
+  ])('CA-6 : sans page d’avant, back() remplace par %s, sens back', async (_nom, url, order, target, label) => {
+    const { nav, location } = setup(order);
+    const h = await start(url);
+    expect(nav.backTarget().label).toBe(label);
+    const done = nav.back();
+    await settle(h);
+    await done;
+    expect(location.path()).toBe(target);
+    expect(nav.direction()).toBe('back');
+    location.back(); // l’entrée a été remplacée : on ne retrouve pas la page quittée
+    await settle(h);
+    expect(location.path()).not.toBe(url);
+  });
+
+  it('replaceUrl : le sens reste celui du geste, et le retour du navigateur saute l’entrée remplacée', async () => {
     const { nav, location } = setup();
     const h = await start('/aide');
     await h.navigateByUrl('/credit');
@@ -149,12 +197,12 @@ describe('CA-32 : LcPageNav avec un routeur de test', () => {
     location.back(); // vers /credit
     await settle(h);
     await TestBed.inject(Router).navigateByUrl('/credit/detail', { replaceUrl: true }); // remplace /credit, /budget reste en avant
-    location.forward(); // vers /budget : connu de la pile, donc forward (inconnu : niveau 2 -> 1 = back)
+    location.forward();
     await settle(h);
     expect(nav.change()).toMatchObject({ direction: 'forward', from: '/credit/detail', to: '/budget' });
   });
 
-  it('redirectTo : sens calculé sur l’URL finale', async () => {
+  it('redirectTo : URL finale annoncée', async () => {
     const { nav } = setup();
     const h = await start('/credit');
     await h.navigateByUrl('/ancien');
@@ -163,40 +211,12 @@ describe('CA-32 : LcPageNav avec un routeur de test', () => {
     expect(nav.title()).toBe('Détail');
   });
 
-  it('garde qui redirige : sens calculé sur l’URL finale, pas sur la cible demandée', async () => {
+  it('garde qui redirige : URL finale annoncée, sens forward (navigation impérative)', async () => {
     const { nav } = setup();
     const h = await start('/credit/detail');
     await h.navigateByUrl('/prive');
     expect(nav.change()?.to).toBe('/credit');
-    expect(nav.direction()).toBe('back');
-  });
-
-  describe('même niveau : ordre des rubriques du registre', () => {
-    const order = ['/credit', '/budget', '/aide'];
-    it('plus bas : avancer', async () => {
-      const { nav } = setup(order);
-      const h = await start('/credit');
-      await h.navigateByUrl('/budget');
-      expect(nav.direction()).toBe('forward');
-    });
-    it('plus haut : reculer', async () => {
-      const { nav } = setup(order);
-      const h = await start('/aide');
-      await h.navigateByUrl('/credit');
-      expect(nav.direction()).toBe('back');
-    });
-    it('identique (même rubrique, même niveau) : fondu', async () => {
-      const { nav } = setup(order);
-      const h = await start('/credit/detail');
-      await h.navigateByUrl('/credit/dossier');
-      expect(nav.direction()).toBe('same');
-    });
-    it('registre vide (rendu serveur, navMode none) : fondu', async () => {
-      const { nav } = setup([]);
-      const h = await start('/credit');
-      await h.navigateByUrl('/budget');
-      expect(nav.direction()).toBe('same');
-    });
+    expect(nav.direction()).toBe('forward');
   });
 
   describe('ne déclenchent rien', () => {
@@ -224,7 +244,7 @@ describe('CA-32 : LcPageNav avec un routeur de test', () => {
       await h.navigateByUrl('/muet');
       expect(nav.change()).toBe(before); // pas de nouveau changement, et /muet n'est jamais annoncée
       expect(nav.change()?.to).toBe('/credit');
-      location.back(); // vers /credit : seule une pile qui a enregistré /muet y voit un retour ('same' sinon : entrée inconnue)
+      location.back(); // vers /credit : la pile a enregistré /muet
       await settle(h);
       expect(nav.change()).not.toBe(before);
       expect(nav.change()).toMatchObject({ direction: 'back', from: '/muet', to: '/credit' });

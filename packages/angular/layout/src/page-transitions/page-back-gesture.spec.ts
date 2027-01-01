@@ -47,6 +47,7 @@ describe('retour au geste et en-tête mobile', () => {
     });
     const fixture = TestBed.createComponent(Host);
     const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener(); // `back()` revient dans l'historique : le routeur de test doit l'écouter
     const root = fixture.nativeElement as HTMLElement;
     const settle = async (ms = 30) => { await fixture.whenStable(); fixture.detectChanges(); await new Promise((resolve) => setTimeout(resolve, ms)); };
     for (const url of path) { await router.navigateByUrl(url); await settle(); }
@@ -129,7 +130,7 @@ describe('retour au geste et en-tête mobile', () => {
     expect(router.url).toBe('/liste');
   });
 
-  it('sans parent titré, le geste n\'est pas armé (le bouton garde Location.back())', async () => {
+  it('ni page d\'avant, ni parent, ni rubrique : le geste n\'est pas armé', async () => {
     const { root, settle, touch } = await setup('/direct/profond');
     await settle(600);
     touch('pointerdown', 0, 0);
@@ -138,20 +139,20 @@ describe('retour au geste et en-tête mobile', () => {
 
   it('sans parent titré mais atteint par un empilement : la page quittée apparaît sous le doigt, et relâcher au-delà du seuil y revient', async () => {
     const { root, settle, touch } = await setup('/liste', '/direct/profond');
-    const back = vi.spyOn(TestBed.inject(Location), 'back'); // le routeur de test n'écoute pas l'historique simulé
+    const back = vi.spyOn(TestBed.inject(Location), 'historyGo').mockImplementation(() => {}); // aucun popstate
     await settle(600);
     touch('pointerdown', 0, 0);
     touch('pointermove', WIDTH * 0.7, 500);
     expect(root.querySelector('[data-lc-page-copy] h1')?.textContent).toBe('Liste');
     touch('pointerup', WIDTH * 0.7, 1000);
     await settle(600);
-    expect(back).toHaveBeenCalledOnce();
+    expect(back).toHaveBeenCalledExactlyOnceWith(-1);
   });
 
   it('sans parent titré : le retour du navigateur arrive après le relâchement, la copie reste jusqu\'à lui et la transition n\'est pas rejouée', async () => {
     const { root, router, settle, touch } = await setup('/liste', '/direct/profond');
-    // popstate réel : asynchrone, il suit `Location.back()` de quelques dizaines de ms.
-    vi.spyOn(TestBed.inject(Location), 'back').mockImplementation(() => void setTimeout(() => void router.navigateByUrl('/liste'), 60));
+    // popstate réel : asynchrone, il suit `historyGo` de quelques dizaines de ms.
+    vi.spyOn(TestBed.inject(Location), 'historyGo').mockImplementation(() => void setTimeout(() => void router.navigateByUrl('/liste'), 60));
     await settle(600);
     touch('pointerdown', 0, 0);
     touch('pointermove', WIDTH * 0.7, 500);

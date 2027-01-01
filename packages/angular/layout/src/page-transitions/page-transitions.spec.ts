@@ -1,10 +1,12 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { Component, ElementRef, inject, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, ResolveEnd, Router, RouterOutlet, type Routes } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LcAppShellComponent } from '../app-shell/app-shell.component';
+import { LcPageNav } from './page-nav.service';
 import { ORIGIN_LINK_WAIT_MS } from './page-transitions.directive';
 
 // Logique de la copie et du sens, sous jsdom avec `Element.animate` simulé (les durées et le rendu réel sont dans tools/qa/page-transitions-browser.mjs).
@@ -89,8 +91,21 @@ describe('lcPageTransitions : copie figée et sens', () => {
     const router = TestBed.inject(Router);
     const root = fixture.nativeElement as HTMLElement;
     const destroy = () => fixture.destroy();
+    router.setUpLocationChangeListener();
+    const back = async () => { TestBed.inject(Location).back(); await new Promise((resolve) => setTimeout(resolve)); await fixture.whenStable(); await new Promise((resolve) => setTimeout(resolve, 20)); };
     const go = async (url: string) => { await router.navigateByUrl(url); await fixture.whenStable(); fixture.detectChanges(); await new Promise((resolve) => setTimeout(resolve, 20)); };
-    return { root, go, destroy };
+    return { root, go, back, destroy };
+  }
+  /** Clique un lien posé dans `parent` (classe ou balise), sans navigation propre. */
+  function click(root: HTMLElement, parent: string, href = '/c'): MouseEvent {
+    const box = parent.startsWith('.') ? root.querySelector(parent)! : root.appendChild(document.createElement('div'));
+    if (!parent.startsWith('.')) box.setAttribute(parent, '');
+    const link = box.appendChild(document.createElement('a'));
+    link.href = href;
+    link.addEventListener('click', (event) => event.preventDefault());
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(event);
+    return event;
   }
   const translateOf = (animation: Played, index: number) => String(animation.keyframes[index]['translate']);
 
@@ -111,7 +126,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(root.querySelector('[data-lc-page-copy]')).toBeNull();
   });
 
-  it('ordinateur, niveau d\'URL différent (avancer, reculer) : empilement, entrée depuis la largeur de <main> en pixels, sortie reculée de page.stack-recede', async () => {
+  it('avancer puis reculer : empilement, entrée depuis la largeur de <main> en pixels, sortie reculée de page.stack-recede', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 800, height: 600, top: 0, left: 0, right: 800, bottom: 600, x: 0, y: 0, toJSON() {} });
     const { root, go } = await setup();
     await go('/a');
@@ -121,58 +136,67 @@ describe('lcPageTransitions : copie figée et sens', () => {
     const enter = played.find((animation) => !copy.contains(animation.target) && animation.keyframes.some((keyframe) => 'translate' in keyframe))!;
     expect([translateOf(exit, 1), translateOf(enter, 0)]).toEqual(['-30% 0', '800px 0']);
     played.length = 0;
-    await go('/a'); // retour vers une page moins profonde
+    click(root, 'lcPageBack', '/autre');
+    await go('/c');
     expect([translateOf(played[1], 1), translateOf(played[0], 0)].sort()).toEqual(['-30% 0', '800px 0']);
   });
 
-  it('téléphone, niveau d\'URL différent : même empilement ; même niveau : fondu', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
-    const { go } = await setup();
+  const slides = () => played.some((animation) => animation.keyframes.some((keyframe) => 'translate' in keyframe));
+
+  it.each(['(min-width)', 'max-width'])('%s : un lien du contenu empile, quel que soit le niveau ; un lien de l\'en-tête du cadre fond', async (media) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes(media) }));
+    const { root, go } = await setup();
+    await go('/a/b');
+    played.length = 0;
+    await go('/c'); // moins profonde, sans geste de retour : on avance
+    expect(translateOf(played[0], 1)).toBe('0 0');
+    click(root, '.lc-shell__header', '/a');
+    played.length = 0;
+    await go('/a');
+    expect(played.length).toBeGreaterThan(0);
+    expect(slides()).toBe(false);
+  });
+
+  it('lien d\'un [lcPageBack] vers la page d\'avant : revient dans l\'historique au lieu d\'empiler ; vers une autre : back', async () => {
+    const { root, go } = await setup();
     await go('/a');
     await go('/a/b');
-    expect(played.some((animation) => animation.keyframes.some((keyframe) => 'translate' in keyframe && !('opacity' in keyframe)))).toBe(true);
-    played.length = 0;
-    await go('/c'); // niveau 1 depuis niveau 2 : plus haut, donc empilement ; puis /a depuis /c : même niveau
-    played.length = 0;
-    await go('/a');
-    expect(played.every((animation) => animation.keyframes.every((keyframe) => !('translate' in keyframe)))).toBe(true);
-  });
-
-  it('même niveau sans ordre connu (fondu) : opacité seule, sans translate', async () => {
-    const { go } = await setup();
-    await go('/a');
+    const nav = TestBed.inject(LcPageNav);
+    const back = vi.spyOn(nav, 'back').mockResolvedValue(true);
+    expect(click(root, 'lcPageBack', '/a').defaultPrevented).toBe(true);
+    expect(back).toHaveBeenCalledOnce();
+    click(root, 'lcPageBack', '/c');
     await go('/c');
-    expect(played.length).toBeGreaterThan(0);
-    expect(played.every((animation) => animation.keyframes.every((keyframe) => !('translate' in keyframe)))).toBe(true);
+    expect(nav.direction()).toBe('back');
+    expect(back).toHaveBeenCalledOnce();
   });
 
-  it('délai de fondu pour les cascades : posé sur <main> entre rubriques de même niveau sur téléphone, retiré à la fin du fondu, absent sur ordinateur (CA-3)', async () => {
+  it('délai de fondu pour les cascades : posé sur <main> au changement de rubrique, retiré à la fin du fondu, absent à l\'empilement (CA-3)', async () => {
     document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
     const { root, go } = await setup();
     const main = root.querySelector('main')!;
     await go('/a');
-    await go('/c'); // ordinateur (matchMedia absent)
-    expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
-    await go('/a');
+    click(root, '.lc-shell__header');
+    await go('/c');
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('190ms');
     for (const animation of played) animation.finish();
     await new Promise((resolve) => setTimeout(resolve));
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
-    await go('/a/b'); // niveau différent : empilement, pas de délai
+    await go('/a');
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
   });
 
   it('deux navigations enchaînées : la fin de la première ne retire pas le délai posé pour la seconde', async () => {
     document.documentElement.style.setProperty('--lc-page-exit-duration', '190ms');
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') }));
     const { root, go } = await setup();
     const main = root.querySelector('main')!;
     await go('/a');
+    click(root, '.lc-shell__header');
     await go('/c'); // première : ses animations ne sont pas finies
     const router = TestBed.inject(Router);
     // La première finit entre la capture de la seconde (délai reposé) et son rendu.
     router.events.subscribe((event) => { if (event instanceof ResolveEnd) for (const animation of played) animation.finish(); });
+    click(root, '.lc-shell__header', '/a');
     await router.navigateByUrl('/a');
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(main.style.getPropertyValue('--lc-page-fade-delay')).toBe('190ms');
@@ -183,6 +207,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') || query.includes('reduce') }));
     const { root, go } = await setup();
     await go('/a');
+    click(root, '.lc-shell__header');
     await go('/c');
     expect(root.querySelector('main')!.style.getPropertyValue('--lc-page-fade-delay')).toBe('');
   });
@@ -318,28 +343,28 @@ describe('lcPageTransitions : copie figée et sens', () => {
   });
 
   it('retour : le focus revient au lien cliqué qui avait ouvert la page quittée, sinon au h1 (CA-14)', async () => {
-    const { root, go } = await setup();
+    const { root, go, back } = await setup();
     await go('/a');
     const link = () => root.querySelector<HTMLElement>('#vers-b')!;
     link().addEventListener('click', (event) => event.preventDefault());
     link().click();
     await go('/a/b');
-    await go('/a');
+    await back();
     expect(document.activeElement).toBe(link());
     // Navigation par programme (aucun clic) : repli sur le h1.
     await go('/a/b');
-    await go('/a');
+    await back();
     expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
   });
 
   it('retour : un lien cliqué sans navigation ne vole pas le focus à une navigation par programme vers une autre URL (CA-14)', async () => {
-    const { root, go } = await setup();
+    const { root, go, back } = await setup();
     await go('/a');
     const link = root.querySelector<HTMLElement>('#vers-b')!;
     link.addEventListener('click', (event) => event.preventDefault());
     link.click();
     await go('/c');
-    await go('/a');
+    await back();
     expect(document.activeElement).toBe(root.querySelector('ng-component h1'));
   });
 
@@ -351,7 +376,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
       release();
       view.root.querySelector<HTMLElement>('#vers-b')!.click();
       await view.go('/a/b');
-      await view.go('/late');
+      await view.back();
       return view.root;
     }
 
@@ -388,7 +413,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
       release();
       view.root.querySelector<HTMLElement>('#vers-b')!.click();
       await view.go('/a/b');
-      await view.go('/late');
+      await view.back();
       const focus = vi.spyOn(HTMLElement.prototype, 'focus');
       view.destroy();
       release();
@@ -402,7 +427,7 @@ describe('lcPageTransitions : copie figée et sens', () => {
       release();
       view.root.querySelector<HTMLElement>('#vers-b')!.click();
       await view.go('/a/b');
-      await view.go('/late');
+      await view.back();
       const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
       const clear = vi.spyOn(globalThis, 'clearTimeout');
       const remove = vi.spyOn(document, 'removeEventListener');

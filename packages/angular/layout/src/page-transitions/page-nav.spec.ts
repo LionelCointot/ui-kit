@@ -1,10 +1,10 @@
 import { Location } from '@angular/common';
 import { provideLocationMocks, SpyLocation } from '@angular/common/testing';
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ResolveEnd, provideRouter, Router, type Routes } from '@angular/router';
 import { LcNavRegistry } from '@lionelcointot/ui-angular';
-import { lcNavStep, lcPathLevel } from './page-nav.direction';
+import { lcNavStep, lcPathLevel, type LcNavHistory } from './page-nav.direction';
 import { LcPageNav } from './page-nav.service';
 
 @Component({ template: '' })
@@ -17,6 +17,7 @@ const routes: Routes = [
   { path: 'a', children: [{ path: 'b', title: 'B', children: [page('c', 'C')] }] },
   page('aide', 'Aide'),
   { ...page('refusee', 'Refusée'), canActivate: [() => false] },
+  { ...page('redirige'), canActivate: [() => inject(Router).parseUrl('/aide')] },
   page('mes-demandes', 'Mes demandes'),
   page('mes-demandes/42', 'Demande 42'),
   page('mes-demandes/43', 'Demande 43'),
@@ -57,40 +58,55 @@ describe('lcPathLevel : rubriques du registre', () => {
   });
 });
 
-describe('lcNavStep : rang exact', () => {
-  const order = ['/requests', '/requests/new'];
-  it('/requests → /requests/new glisse selon l’ordre, et revient', () => {
-    const forward = lcNavStep({ urls: ['/requests'], index: 0 }, { url: '/requests/new', trigger: 'imperative' }, order);
-    expect(forward.direction).toBe('forward');
-    expect(lcNavStep({ urls: ['/requests/new'], index: 0 }, { url: '/requests', trigger: 'imperative' }, order).direction).toBe('back');
-  });
-  it('même niveau : le préfixe le plus long donne le rang (/a/b/c sous /a/b, pas sous /a)', () => {
-    const order = ['/a', '/a/b'];
-    expect(lcNavStep({ urls: ['/a/b/c'], index: 0 }, { url: '/a/x/y', trigger: 'imperative' }, order).direction).toBe('back');
-    expect(lcNavStep({ urls: ['/a/x/y'], index: 0 }, { url: '/a/b/c', trigger: 'imperative' }, order).direction).toBe('forward');
-  });
-});
+const entry = (url: string, key: number, id: number | null = key, title = '') => ({ key, url, title, id });
+const stack = (index: number, ...urls: string[]) => ({ entries: urls.map((url, i) => entry(url, i + 1)), index });
+const urlsOf = (history: LcNavHistory) => history.entries.map((e) => e.url);
 
-describe('lcNavStep : cas limites', () => {
-  it('une URL avec ?query ou #fragment est empilée sans', () => {
-    expect(lcNavStep({ urls: [], index: -1 }, { url: '/a?x=1#h', trigger: 'imperative' }, []).history.urls).toEqual(['/a']);
+describe('lcNavStep', () => {
+  it('premier affichage : none ; ?query et #fragment ne sont pas dans la pile', () => {
+    const first = lcNavStep({ entries: [], index: -1 }, { url: '/a?x=1#h', trigger: 'imperative', title: 'A', id: 7 });
+    expect(first).toEqual({ direction: 'none', history: { entries: [entry('/a', 1, 7, 'A')], index: 0 } });
   });
-  it('une rubrique du registre avec / final ou ?query se rattache quand même à ses sous-pages', () => {
-    const order = ['/credit/?x=1', '/budget'];
-    const h = { urls: ['/credit/a'], index: 0 };
-    expect(lcNavStep(h, { url: '/budget/b', trigger: 'imperative' }, order).direction).toBe('forward');
-  });
-});
 
-describe('lcNavStep : cas directs', () => {
-  const h = { urls: ['/a', '/a/b'], index: 1 };
-  it.each([
-    ['popstate vers une URL inconnue : jugé au niveau, pile inchangée', h, { url: '/x', trigger: 'popstate' as const }, [], 'back', h],
-    ['même niveau, rubrique absente du registre : same', { urls: ['/a'], index: 0 }, { url: '/b', trigger: 'imperative' as const }, ['/z'], 'same', { urls: ['/a', '/b'], index: 1 }],
-    ['même niveau, rang qui avance : forward', { urls: ['/a'], index: 0 }, { url: '/b', trigger: 'imperative' as const }, ['/a', '/b'], 'forward', { urls: ['/a', '/b'], index: 1 }],
-    ['même niveau, rang qui recule : back', { urls: ['/b'], index: 0 }, { url: '/a', trigger: 'imperative' as const }, ['/a', '/b'], 'back', { urls: ['/b', '/a'], index: 1 }],
-  ])('%s', (_name, history, step, order, direction, expected) => {
-    expect(lcNavStep(history, step, order)).toEqual({ direction, history: expected });
+  it('impératif : le geste annoncé, sinon forward, quels que soient les niveaux', () => {
+    const deep = stack(0, '/a/b/c');
+    expect(lcNavStep(deep, { url: '/a', trigger: 'imperative' }).direction).toBe('forward');
+    expect(lcNavStep(deep, { url: '/a', trigger: 'imperative', gesture: 'back' }).direction).toBe('back');
+    expect(lcNavStep(deep, { url: '/a', trigger: 'imperative', gesture: 'section' }).direction).toBe('section');
+  });
+
+  it('empiler après un retour coupe la suite, sans réemployer une clé', () => {
+    const next = lcNavStep(stack(0, '/a', '/b', '/c'), { url: '/d', trigger: 'imperative' }).history;
+    expect(next.entries.map((e) => [e.url, e.key])).toEqual([['/a', 1], ['/d', 4]]);
+  });
+
+  it('remplacer : nouvelle clé à la même place', () => {
+    const next = lcNavStep(stack(1, '/a', '/b'), { url: '/c', trigger: 'imperative', replace: true }).history;
+    expect(next.entries.map((e) => [e.url, e.key])).toEqual([['/a', 1], ['/c', 3]]);
+  });
+
+  it('popstate : l’identifiant retrouve l’entrée entre deux chemins égaux ; elle garde sa clé, son id est mis à jour', () => {
+    const history = stack(2, '/a', '/b', '/a');
+    const step = lcNavStep(history, { url: '/a', trigger: 'popstate', restoredId: 1, id: 9 });
+    expect(step.direction).toBe('back');
+    expect(step.history.index).toBe(0);
+    expect(step.history.entries[0]).toEqual(entry('/a', 1, 9));
+  });
+
+  it('popstate sans identifiant connu : le chemin, avant puis après', () => {
+    expect(lcNavStep(stack(1, '/a', '/b', '/a'), { url: '/a', trigger: 'popstate' })).toMatchObject({ direction: 'back', history: { index: 0 } });
+    expect(lcNavStep(stack(0, '/b', '/a'), { url: '/a', trigger: 'popstate' })).toMatchObject({ direction: 'forward', history: { index: 1 } });
+  });
+
+  it('popstate : un identifiant d’un autre chemin (recompté après un rechargement) ne compte pas', () => {
+    expect(lcNavStep(stack(1, '/a', '/b'), { url: '/a', trigger: 'popstate', restoredId: 2 }).history.index).toBe(0);
+  });
+
+  it('popstate vers une entrée inconnue : back, ajoutée devant la pile', () => {
+    const step = lcNavStep(stack(0, '/a'), { url: '/x', trigger: 'popstate', restoredId: 5 });
+    expect(step.direction).toBe('back');
+    expect(step.history.index).toBe(0);
+    expect(urlsOf(step.history)).toEqual(['/x', '/a']);
   });
 });
 
@@ -258,27 +274,6 @@ describe('LcPageNav.previousTitle : titre de l’entrée précédente de l’his
   });
 });
 
-describe('lcNavStep : titres', () => {
-  it('sans titre fourni, la pile ne porte pas de titres', () => {
-    expect(lcNavStep({ urls: [], index: -1 }, { url: '/a', trigger: 'imperative' }, []).history).toEqual({ urls: ['/a'], index: 0 });
-  });
-});
-
-describe('lcNavStep : titres alignés sur les URL', () => {
-  const step = (url: string, trigger: 'imperative' | 'popstate', title: string) => ({ url, trigger, title });
-  const start = { urls: ['/a', '/b', '/c'], index: 2, titles: ['A', 'B', 'C'] };
-
-  it('nouvelle navigation après un retour : la pile et les titres sont tronqués ensemble', () => {
-    const back = lcNavStep(start, step('/b', 'popstate', 'B'), []).history;
-    expect(lcNavStep(back, step('/d', 'imperative', 'D'), []).history).toEqual({ urls: ['/a', '/b', '/d'], index: 2, titles: ['A', 'B', 'D'] });
-  });
-
-  it('popstate vers l’avant : les titres ne bougent pas, seul l’index', () => {
-    const back = lcNavStep(start, step('/a', 'popstate', 'A'), []).history;
-    expect(lcNavStep(back, step('/b', 'popstate', 'B'), []).history).toEqual({ urls: ['/a', '/b', '/c'], index: 1, titles: ['A', 'B', 'C'] });
-  });
-});
-
 describe('LcPageNav : données de route (LcRouteData)', () => {
   it('lcOwnFocus est lu sur la route feuille ; absent, il vaut false', async () => {
     const { nav, go } = setup();
@@ -397,5 +392,54 @@ describe('LcPageNav : navigateFrom', () => {
     expect(location.path()).toBe('/mes-demandes/nouvelle'); // canceledNavigationResolution: 'replace' (défaut)
     expect(nav.previousUrl()).toBe('/aide');
     expect(nav.title()).toBe('Nouvelle demande');
+  });
+});
+
+describe('LcPageNav : le geste et le retour', () => {
+  it('le geste annoncé vaut pour la navigation qui part, redirection comprise, puis est oublié', async () => {
+    const { nav, go } = setup();
+    await go('/credit');
+    nav.announce('section');
+    await go('/redirige');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(nav.change()).toMatchObject({ to: '/aide', direction: 'section' });
+    nav.announce('back');
+    await new Promise((resolve) => setTimeout(resolve)); // rien n'est parti
+    await go('/credit');
+    expect(nav.direction()).toBe('forward');
+  });
+
+  it('A → B → A, Précédent, Suivant : back puis forward ; les clés des entrées suivent', async () => {
+    const { nav, go, location, back } = setup();
+    await go('/aide');
+    await go('/credit');
+    const credit = nav.change()!.toKey;
+    await go('/aide');
+    expect(nav.change()?.fromKey).toBe(credit);
+    await back(() => location.back());
+    expect(nav.change()).toMatchObject({ to: '/credit', direction: 'back', toKey: credit });
+    await back(() => location.forward());
+    expect(nav.change()).toMatchObject({ to: '/aide', direction: 'forward', fromKey: credit });
+  });
+
+  it('A → B → B?x=1 : back() saute les entrées du même chemin et mène à A', async () => {
+    const { nav, go, location, back } = setup();
+    await go('/mes-demandes');
+    await go('/aide');
+    await go('/aide?x=1');
+    expect(nav.backTarget()).toEqual({ url: null, label: 'Mes demandes', replace: false });
+    await back(() => nav.back());
+    expect(location.path()).toBe('/mes-demandes');
+    expect(nav.direction()).toBe('back');
+  });
+
+  it('sans page d’avant : back() remplace par la page parente, sens back', async () => {
+    const { nav, go, location } = setup();
+    await go('/a/b/c');
+    expect(nav.backTarget()).toEqual({ url: '/a/b', label: 'B', replace: true });
+    await nav.back();
+    expect(location.path()).toBe('/a/b');
+    expect(nav.direction()).toBe('back');
+    expect(nav.previousUrl()).toBeNull();
   });
 });
