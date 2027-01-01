@@ -10,7 +10,7 @@ Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. R
   - `--lc-sheet-max-height: 100dvh` et `--lc-sheet-top-radius: 0` dans `registry/src/staff/new-structure-sheet.component.css` (28 à 34), `announcements/src/staff/announcement-list-page.component.css` (154 à 160), `deadlines/src/staff/visit-sheet.component.css` (39 à 45) ;
   - `fullHeight` de `registry/src/staff/new-structure-sheet.component.html`, sinon le grand vide sous quatre champs reste. Le garder sur le panneau d'informations d'une demande ; à juger pour la visite.
 - **Vérifié** : vrais composants avec les deux thèmes de Syndeo, 393 × 852, zones sûres d'iPhone et clavier simulés ; 4 066 essais unitaires ; code relu par un agent neuf, deux défauts du clavier trouvés puis corrigés.
-- **À savoir** : sans `viewport-fit=cover` dans la balise `viewport` de `shell/src/index.html`, Safari donne 0 aux zones sûres. C'est juste dans un onglet ; une application installée plein écran en a besoin.
+- **Trait du haut** (A2 de la revue d'aspect) : retiré lui aussi, comme demandé d'abord (« aucun trait sur les côtés ni en haut »), alors que la revue propose de le garder. Si l'utilisateur le préfère, c'est une ligne dans `sheet.component.css`. Les zones sûres supposent `viewport-fit=cover`, déjà posé par `45318878`.
 - **Non vérifié** : un vrai iPhone (ordre des événements du clavier, barre d'adresse qui se replie), la suite navigateur des feuilles et la story `QA/Overlays/Sheet phone`, qui demandent Storybook. `packages/angular/CATALOGUE.md` est à régénérer : `npm run qa` le dira. La construction du catalogue et de Storybook a été refusée à un agent ; elle attend l'accord de l'utilisateur.
 
 ## Mouvement des pages (2027-01-01, en cours)
