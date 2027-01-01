@@ -26,7 +26,12 @@ const DECIDED = {
   '--lc-truncate-speed': '40',
   // Essai accepté, docs/mouvement-2026-12-31/ : volet à 280 et 200 ms.
   '--lc-drawer-enter-duration': '280ms', '--lc-drawer-exit-duration': '200ms',
+  // Spec 2027-01-mouvement-des-pages : rubrique immédiate, fondu réservé au mouvement réduit.
+  '--lc-page-enter-duration': undefined, '--lc-page-enter-easing': undefined, '--lc-page-enter-offset': undefined, '--lc-page-exit-duration': undefined, '--lc-page-exit-offset': undefined,
 };
+/** Revue d'aspect du 2027-01-01 (A7) : rouge d'erreur des thèmes clairs un cran plus foncé, lisible sur `surface-sunken` ; les thèmes sombres gardent le leur. */
+const DARKER_ERROR = { '#d03b3b': '#a82c2c' };
+const expected = (n, v) => (n in DECIDED ? DECIDED[n] : ['--lc-sys-color-error', '--lc-input-border-invalid'].includes(n) ? (DARKER_ERROR[v] ?? v) : v);
 const check = (ok, label, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'OK ' : 'KO '} ${label}${ok ? '' : ` : ${detail}`}`); };
 
 const browser = await launch(engine === 'chromium' ? launchOptions : {});
@@ -34,7 +39,7 @@ try {
   const before = snap('variables.json');
   for (const theme of THEMES) {
     const now = await computedVariables(browser, theme);
-    const changed = Object.entries(before[theme.name]).filter(([n, v]) => now[n] !== (n in DECIDED ? DECIDED[n] : v)).map(([n, v]) => `${n} : ${v} -> ${now[n]}`);
+    const changed = Object.entries(before[theme.name]).filter(([n, v]) => now[n] !== expected(n, v)).map(([n, v]) => `${n} : ${v} -> ${now[n]}`);
     check(Object.keys(before[theme.name]).length > 500 && changed.length === 0, `CA-1 ${theme.name} : chaque variable --lc-* de l'instantané a la même valeur calculée`, changed.slice(0, 5).join(' ; '));
     const added = Object.keys(now).filter((n) => /^--lc-sys-(material|decor)-/.test(n));
     check(added.length === 0, `CA-1 ${theme.name} : aucune variable --lc-sys-material-* ni --lc-sys-decor-*`, added.slice(0, 5).join(' '));
