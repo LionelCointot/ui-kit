@@ -824,6 +824,26 @@ const scenarios = {
       check(r.end.path === '/toto/simple' && !r.first, `MVT-07 ${name} : une carte non marquée garde la transition habituelle`, JSON.stringify(r));
       await context.close();
 
+      // Une tuile dans un tiroir, hors de `<main>` : il se ferme pendant que la page part de la place que la tuile avait au clic. La page quittée n'a pas cette tuile : retour habituel.
+      ({ context, page, errors } = await start());
+      const tray = async () => { await page.click('#tray'); await page.waitForSelector('#t-tray'); await settled(page); };
+      await tray();
+      tile = await rect(page, '#t-tray');
+      const inTray = await ink(page, '#t-tray [data-lc-page-name]');
+      await page.evaluate(() => { const name = document.querySelector('#t-tray [data-lc-page-name]'); window.__hidden = false; const look = () => { if (getComputedStyle(name).opacity === '0') window.__hidden = true; if (name.isConnected) requestAnimationFrame(look); }; look(); });
+      r = await go(page, () => page.click('#t-tray'));
+      check(r.end.path === '/toto/carnet' && close(r.first, tile) && r.last[2] > tile[2], `MVT-07 ${name} tiroir : la page part du rectangle de la tuile touchée`, JSON.stringify([tile, r]));
+      check(over(r.name?.ink, inTray) && over(r.nameEnd, await ink(page, '.qa-page h1')) && await page.evaluate(() => window.__hidden), `MVT-07 ${name} tiroir : le nom va de la tuile au titre, sans double`, JSON.stringify([inTray, r]));
+      check(r.end.focus === 'H1' && await page.locator('#t-tray').count() === 0, `MVT-07 ${name} tiroir : il est fermé, le titre a le focus`, JSON.stringify(r.end));
+      r = await go(page, () => page.click('#own-back'));
+      check(r.end.path === '/toto' && !r.first, `MVT-07 ${name} tiroir : au retour, la transition habituelle`, JSON.stringify(r));
+      await tray();
+      await page.click('#t-tray', { modifiers: ['Control'] });
+      r = await go(page, () => page.evaluate(() => document.querySelector('#t-plain').click()));
+      check(r.end.path === '/toto/simple' && !r.first, `MVT-07 ${name} tiroir : un clic qui n'ouvre rien ici ne sert pas à la navigation suivante`, JSON.stringify(r));
+      check(errors.length === 0, `MVT-07 ${name} tiroir : sans erreur de page`, errors.join(' ; '));
+      await context.close();
+
       ({ context, page } = await start({ reducedMotion: 'reduce' }));
       r = await go(page, () => page.click('#t-carnet a'));
       check(!r.first && r.name === undefined && r.moved === 0, `MVT-07 ${name} mouvement réduit : un fondu, rien ne grandit (n° 43)`, JSON.stringify(r));

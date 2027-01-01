@@ -21,6 +21,7 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 ```
 - Rien à écrire sur la page d'arrivée. Le nom rejoint son titre (`h1`, ou `lcPageHeaderTitle`) si les deux textes sont les mêmes ; sinon la carte grandit seule (tuile « Toto », page « Tata »). `data-lc-page-name` est facultatif.
 - Le retour joue l'inverse par « ‹ », par un bouton à soi (`inject(LcPageNav).back()`), par un `routerLink` vers la page des cartes, ou par le retour du navigateur, si la carte est à l'écran. Un lien qui mène ailleurs garde la transition habituelle.
+- Dans un tiroir, un dialogue ou une feuille, c'est pareil : marquer la carte, et fermer la surface au clic ou par le garde de route (`dismissAll()`). La page sort de derrière le tiroir pendant qu'il s'en va. Au retour, la carte n'est plus là : transition habituelle.
 - Une route avec `data: { lcPageTransition: false }` ne joue rien.
 
 **Entrée de page une fois par onglet** : `<lc-app-shell pageEntry="once">`. Par défaut (`always`), rien ne change.
@@ -28,6 +29,13 @@ Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/m
 **Agenda, déplacer** : dans `(eventMove)`, changer `events` tout de suite, puis appeler le serveur ; s'il refuse, remettre l'ancienne valeur : la visite revient en glissant. Changer `events` seulement à la réponse la ferait revenir, puis repartir.
 
 **Liste et ce qui la suit** : `<ul [lcFlip]="lignes()" lcFlipFollow>` ; à poser sur une seule liste parmi des listes voisines.
+
+## Une carte dans un tiroir (2027-01-01, après `c0f5c971`, arrivé sur `main`)
+Demande des écrans de Syndeo (les demandes de la vue sur plan). Simple et générique : fait, rien à écrire dans l'application en plus de `data-lc-page-tile`.
+- Le clic s'écoute sur le document, et non plus sur `<main>` : un tiroir ou une feuille s'ouvre hors de lui. Dehors, seules les tuiles marquées comptent ; un lien du menu ou de l'en-tête ne change rien. La carte est relevée au clic, car sa surface se ferme pendant la navigation.
+- L'aplat reste dans `<main>`, donc sous le tiroir : il ne peut pas passer devant une feuille modale.
+- Défaut d'avant, trouvé en route et corrigé : au téléphone, tout lien suivi depuis une feuille perdait le focus (page inerte tant que la feuille est ouverte). Le titre le prend maintenant à sa fermeture.
+- Prouvé par `tools/qa/page-transitions-browser.mjs`, scénario `tuile`, à 1100 et 390 px. Non vérifié : Syndeo lui-même.
 
 ## Agenda au téléphone, mouvement réduit (2026-12-31, après `bc46e0e0`)
 **prêt : `6d65c20898f3af6fb4d01812f5a60dd22b1cb972`** (contient `bc46e0e0` et tout `main` ; le correctif est `a2413c9b`, la suite n'ajoute que des essais). Rien à écrire dans Syndeo.

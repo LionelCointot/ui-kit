@@ -15,7 +15,7 @@
 //   /header (« En-tête », titre « Électricité ») et /header-long (titre long) : `QaHeaderPage` avec `lcPageHeader` (h1 `lcPageHeaderTitle`, sous-titre, actions), boutons `#set-short` / `#set-long` ; scénarios de tools/qa/page-header-browser.mjs (CT-CA-6).
 //   /summary (« Résumé », niveau 1, `QaSummary` : 24 lignes, plus haute que l'écran, bien plus courte que la page quittée) ; lien #l-summary sur `QaPage` (CT-CA-1b).
 //   /requests/new (« Nouvelle demande », niveau 2) et /requests/locked (« Verrouillée », niveau 2, `canDeactivate` refuse tant que `window.qaLock`) : `QaForm`, bouton `#send` = `LcPageNav.navigateFrom('/requests', ['/requests', 42])` ; liens #l-new et #l-locked sur `QaPage` (2026-12-retour-page-precedente).
-//   /toto (« Toto », niveau 1, `QaTiles` : tuiles `data-lc-page-tile`, dont « Toto » vers /tata et « Carnet » vers /toto/carnet, la dernière tout en bas) ; /tata (« Tata », niveau 1) et /toto/carnet (« Carnet », niveau 2) : `QaRoom`,
+//   /toto (« Toto », niveau 1, `QaTiles` : tuiles `data-lc-page-tile`, dont « Toto » vers /tata et « Carnet » vers /toto/carnet, la dernière tout en bas, et `#tray`, qui ouvre un tiroir non modal où la tuile `#t-tray` mène à /toto/carnet et le ferme) ; /tata (« Tata », niveau 1) et /toto/carnet (« Carnet », niveau 2) : `QaRoom`,
 //            sans « ‹ » du kit sur ordinateur, boutons #own-back (`LcPageNav.back()`), liens #r-lot (/toto/carnet/lot, « Lot », niveau 3), #r-toto, #r-cascade et #r-notif.
 //   `window.qaOnce` posé avant le chargement : `pageEntry="once"` sur le cadre.
 //   liens : #l-list #l-42 #l-42r(replaceUrl) #l-43 #l-hist #l-notif #l-old #l-secret #l-query(?tab=2) #l-fragment(#bas) #l-plain #l-skip(skipLocationChange vers /notifications).
@@ -25,6 +25,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router, RouterLink, RouterOutlet, Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { LcFillDirective, LcRevealDirective, LcSplitTextDirective, LcStaggerDirective } from '@lionelcointot/ui-angular';
 import { LcAppShellComponent, LcPageAsideDirective, LcPageNav, LcPageHeaderActionsDirective, LcPageHeaderDirective, LcPageHeaderSubtitleDirective, LcPageHeaderTitleDirective } from '@lionelcointot/ui-angular/layout';
+import { LcDialogComponent, LcDialogRef, LcDialogService } from '@lionelcointot/ui-angular/overlay';
 import { LcNavItemComponent, LcNavListComponent, LcSwipePanelDirective, LcSwipePanelsComponent } from '@lionelcointot/ui-angular/navigation';
 
 const demandTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => `Demande n° ${route.paramMap.get('id')}`;
@@ -74,6 +75,17 @@ export class QaPage {
   protected skip(): void { void this.router.navigateByUrl('/notifications', { skipLocationChange: true }); }
 }
 
+/** Tiroir ouvert hors de `<main>` : sa tuile le ferme et mène à « Carnet ». */
+@Component({
+  selector: 'qa-tray',
+  imports: [LcDialogComponent, RouterLink],
+  template: `<lc-dialog title="Tiroir"><a data-lc-page-tile id="t-tray" class="qa-tray-tile" routerLink="/toto/carnet" (click)="ref.close()"><span data-lc-page-name>Carnet</span></a></lc-dialog>`,
+  styles: '.qa-tray-tile { display: grid; align-content: end; block-size: 120px; padding: 16px; border: 1px solid; border-radius: 12px; font-size: 18px; }',
+})
+export class QaTray {
+  protected readonly ref = inject(LcDialogRef);
+}
+
 /** Page de tuiles : la tuile « Toto » mène à une page qui ne porte pas son nom. */
 @Component({
   selector: 'qa-tiles',
@@ -81,6 +93,7 @@ export class QaPage {
   host: { class: 'qa-page qa-tiles' },
   template: `
     <h1 tabindex="-1">Toto</h1>
+    <p><button type="button" id="tray" (click)="openTray()">Ouvrir le tiroir</button></p>
     <div class="qa-tiles__grid">
       <a data-lc-page-tile id="t-toto" class="qa-tile" routerLink="/tata"><span data-lc-page-name>Toto</span><small>mène à Tata</small></a>
       <div data-lc-page-tile id="t-carnet" class="qa-tile"><a routerLink="/toto/carnet"><span data-lc-page-name>Carnet</span></a><small>vingt-huit lots</small></div>
@@ -93,6 +106,10 @@ export class QaPage {
   styles: '.qa-tiles__grid { display: flex; flex-wrap: wrap; gap: 16px; } .qa-tile { display: grid; gap: 8px; align-content: end; inline-size: 200px; block-size: 120px; padding: 16px; box-sizing: border-box; border: 1px solid; border-radius: 12px; font-size: 18px; } small { font-size: 13px; }',
 })
 export class QaTiles {
+  private readonly dialogs = inject(LcDialogService);
+  protected openTray(): void {
+    this.dialogs.open(QaTray, { placement: 'end', modal: false });
+  }
   protected readonly lines = Array.from({ length: 40 }, (_, i) => i + 1);
 }
 

@@ -97,8 +97,8 @@ interface Snapshot {
   readonly start: Keyframe | null;
   /** Feuilles du `<head>` à la capture : Angular retire celles d'un composant détruit, la copie en a encore besoin pour sa sortie. */
   readonly sheets: readonly Element[];
-  /** Tuile touchée, et le rang de son nom dans la page (pour le retrouver dans la copie). */
-  readonly tile: { readonly shot: TileShot; readonly nameIndex: number; readonly rank: number } | null;
+  /** Tuile touchée, et le rang de son nom dans la page (pour le retrouver dans la copie) ; hors de la page (rangs à -1), son nom lui-même. */
+  readonly tile: { readonly shot: TileShot; readonly nameIndex: number; readonly rank: number; readonly name?: HTMLElement | null } | null;
   /** Titre de la page quittée : il rejoint sa tuile au retour. */
   readonly title: TextShot | null;
   readonly scroll: number;
@@ -141,7 +141,7 @@ interface Drag {
  * Transitions entre pages, posée par `lc-app-shell` sur `<main>` : à chaque `LcPageNav.change`, une copie figée de la page quittée (prise au `ResolveEnd`,
  * insérée au `NavigationEnd` à sa place, `inert`) sort pendant que la nouvelle entre ; ordinateur : empilement en profondeur (niveau d'URL différent), glissement décalé au même niveau ordonné ; téléphone (< 768 px) : empilement iOS, mais fondu court entre rubriques de même niveau (la cascade de la page entrante attend sa fin : `--lc-page-fade-delay` sur `<main>`) ;
  * même niveau sans ordre : fondu. Une tuile marquée par l'application (`data-lc-page-tile` sur la carte, `data-lc-page-name` sur son nom) devient la page qu'ouvre son lien, et la page redevient
- * sa tuile quand on revient d'où elle a été ouverte (`page-tile.ts`), quel que soit le niveau des deux adresses. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
+ * sa tuile quand on revient d'où elle a été ouverte (`page-tile.ts`), quel que soit le niveau des deux adresses ; une tuile d'un tiroir ou d'une feuille devient aussi sa page, sans retour dans la tuile. Le focus va sur le `h1` de la nouvelle page (repli sur `<main>`), même sans animation. Sans routeur actif, rien ne se passe.
  * Sur une navigation animée qui n'est ni un retour arrière, ni à fragment, ni `scroll: 'manual'`, le défilement est remis à 0 dès l'insertion de la page (le routeur le fait une image trop tard) ; limite : même si `scrollPositionRestoration` est `'disabled'`.
  * Un hôte de page `inline` (`<ng-component>`) devient `block` le temps de la transition : `translate` ne s'applique pas à un élément `inline`.
  *
@@ -175,6 +175,8 @@ export class LcPageTransitionsDirective implements OnInit {
   private clickedHref: string | null = null;
   /** Tuile marquée (`data-lc-page-tile`) qui contient ce lien. */
   private clickedTile: HTMLElement | null = null;
+  /** La même, touchée hors de `<main>` (tiroir, feuille) : relevée au clic, car sa surface se ferme pendant la navigation. */
+  private clickedShot: TileShot | null = null;
   /** Par URL d'une page ouverte par une tuile : d'où, par quel lien, et où en était le défilement. */
   private readonly tiles = new Map<string, Opening>();
   /** Vrai tant qu'une tuile et sa page passent de l'une à l'autre. */
@@ -193,8 +195,11 @@ export class LcPageTransitionsDirective implements OnInit {
 
   constructor() {
     let seen = this.nav.change();
-    // À la descente : `routerLink` navigue au clic, et la page est capturée avant que le clic remonte jusqu'à `<main>`.
-    this.host.addEventListener('click', (event) => this.noteLink(event), { capture: true });
+    // À la descente : `routerLink` navigue au clic, et la page est capturée avant que le clic remonte. Sur le document : un tiroir ou une feuille s'ouvre hors de `<main>`.
+    const doc = this.host.ownerDocument;
+    const note = (event: Event) => this.noteLink(event);
+    doc.addEventListener('click', note, { capture: true });
+    inject(DestroyRef).onDestroy(() => doc.removeEventListener('click', note, { capture: true }));
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       // Un lien cliqué sans navigation (`target=_blank`, `preventDefault`) ne doit pas servir à une navigation par programme vers une autre URL.
       if (event instanceof NavigationStart && this.clickedHref !== null && this.router.serializeUrl(this.router.parseUrl(this.clickedHref)) !== event.url) this.clickedHref = null;
@@ -293,11 +298,13 @@ export class LcPageTransitionsDirective implements OnInit {
     const start = entering ? { translate: shown.translate, opacity: shown.opacity } : null;
     if (this.traveling) this.settle(); // une tuile voyage encore : son nom et le titre, cachés, ne doivent pas l'être dans la copie
     const href = this.clickedHref;
-    const tile = href !== null && this.clickedTile?.isConnected ? this.clickedTile : null;
+    const shot = href !== null ? this.clickedShot : null;
+    const tile = href !== null && !shot && this.clickedTile?.isConnected ? this.clickedTile : null;
     this.snapshot = {
       rect: this.area(pages),
       start,
-      tile: tile && { shot: shootTile(tile), nameIndex: pages.flatMap((page) => [...page.querySelectorAll(TILE_NAME)]).indexOf(tile.querySelector(TILE_NAME)!), rank: this.tilesTo(href!).indexOf(tile) },
+      // Hors de la page, ni nom à retrouver dans la copie, ni tuile où revenir : le retour garde la transition habituelle.
+      tile: shot ? { shot, nameIndex: -1, rank: -1, name: this.clickedTile?.querySelector<HTMLElement>(TILE_NAME) } : tile && { shot: shootTile(tile), nameIndex: pages.flatMap((page) => [...page.querySelectorAll(TILE_NAME)]).indexOf(tile.querySelector(TILE_NAME)!), rank: this.tilesTo(href!).indexOf(tile) },
       title: this.tiles.has(pathOf(this.router.url)) ? shootText(this.heading()) : null,
       scroll: this.host.ownerDocument.defaultView?.scrollY ?? 0,
       pages: pages.map(frozenCopy),
@@ -349,12 +356,29 @@ export class LcPageTransitionsDirective implements OnInit {
     this.stopOriginWait = stop;
   }
 
+  /** Une feuille modale encore ouverte rend la page inerte : `target` prend alors le focus quand elle se ferme, sauf si autre chose l'a pris. */
+  private focusPage(target: HTMLElement): void {
+    const doc = this.host.ownerDocument;
+    target.focus({ preventScroll: true });
+    if (doc.activeElement === target) return;
+    // Sur chaque `<dialog>` : `close` ne remonte pas, et arrive quand la feuille a déjà quitté le document.
+    for (const dialog of doc.querySelectorAll('dialog[open]')) {
+      dialog.addEventListener('close', () => { if (doc.activeElement === doc.body) target.focus({ preventScroll: true }); }, { once: true });
+    }
+  }
+
   private noteLink(event: Event): void {
-    const { ctrlKey, metaKey, shiftKey } = event as MouseEvent;
+    const { ctrlKey, metaKey, shiftKey, target } = event as MouseEvent;
+    if (!(target instanceof Element)) return;
     // Clic modifié : le lien s'ouvre ailleurs, rien ne navigue ici.
-    const link = ctrlKey || metaKey || shiftKey ? null : (event.target as Element).closest('a[href]');
+    const link = ctrlKey || metaKey || shiftKey ? null : target.closest('a[href]');
+    const tile = link?.closest<HTMLElement>(TILE) ?? null;
+    const inside = this.host.contains(target);
+    // Hors de `<main>`, seules les tuiles comptent : un lien du menu ou de l'en-tête ne dit rien du retour.
+    if (!inside && !tile) return;
     this.clickedHref = link?.getAttribute('href') ?? null;
-    this.clickedTile = link?.closest<HTMLElement>(TILE) ?? null;
+    this.clickedTile = tile;
+    this.clickedShot = tile && !inside ? shootTile(tile) : null;
   }
 
   /** Les tuiles de la page affichée dont le lien a cet `href`. */
@@ -422,7 +446,7 @@ export class LcPageTransitionsDirective implements OnInit {
     const { copy, inner } = this.insertCopy(snapshot, into ? 1 : 3);
     if (sameName(tile.name, title)) {
       // Le nom et le titre, déjà en route, ne se voient ni au départ ni à l'arrivée ; `opacity` et non `visibility`, qui ferait perdre le focus au titre.
-      const [name, headingCopy] = into ? [inner.querySelectorAll<HTMLElement>(TILE_NAME)[snapshot.tile!.nameIndex], null] : [back!.querySelector<HTMLElement>(TILE_NAME), inner.querySelector<HTMLElement>('h1')];
+      const [name, headingCopy] = into ? [snapshot.tile!.name ?? inner.querySelectorAll<HTMLElement>(TILE_NAME)[snapshot.tile!.nameIndex], null] : [back!.querySelector<HTMLElement>(TILE_NAME), inner.querySelector<HTMLElement>('h1')];
       if (name) set(name, 'opacity', '0');
       if (headingCopy) set(headingCopy, 'opacity', '0');
       if (heading) {
@@ -459,6 +483,7 @@ export class LcPageTransitionsDirective implements OnInit {
     const href = this.clickedHref;
     this.clickedHref = null;
     this.clickedTile = null;
+    this.clickedShot = null;
     if (change.posed !== undefined) this.openedBy.delete(change.posed); // posée par `navigateFrom` : le lien qui l'avait ouverte ne dit rien du retour
     if (change.direction === 'forward') href ? rememberOpener(this.openedBy, change.from, href) : this.openedBy.delete(change.from);
     // Revenue de sa page à la tuile qui l'a ouverte, la personne retrouve son lien, même entre deux pages de même niveau.
@@ -470,10 +495,10 @@ export class LcPageTransitionsDirective implements OnInit {
     const link = origin === undefined ? null : this.originLink(origin);
     // Le retour au lien d'origine prime sur `lcOwnFocus` (`change.ownFocus`).
     let focused: HTMLElement | null = null;
-    if (link) link.focus({ preventScroll: true });
+    if (link) this.focusPage(link);
     else if (!change.ownFocus) {
       focused = this.heading() ?? this.host;
-      focused.focus({ preventScroll: true });
+      this.focusPage(focused);
     }
     if (origin !== undefined && !link) this.waitForOriginLink(origin, focused);
     if (silent) {
