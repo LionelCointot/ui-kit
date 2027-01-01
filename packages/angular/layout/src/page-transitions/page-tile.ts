@@ -1,4 +1,5 @@
 import { lcAnimateBatch, lcCssMs } from '@lionelcointot/ui-angular';
+import { PAGE_FILL, overlay, showStill } from './page-photo';
 
 /** Posé par l'application sur la carte qui contient (ou qui est) le lien vers sa page. */
 export const TILE = '[data-lc-page-tile]';
@@ -50,53 +51,135 @@ export function shootTile(tile: HTMLElement): TileShot {
 /** Vrai si le nom de la tuile et le titre de la page sont le même texte : il voyage de l'un à l'autre. Des noms différents ne disent rien du lien. */
 export const sameName = (name: TextShot | null, title: TextShot | null): boolean => !!name && !!title && name.text === title.text;
 
+/**
+ * Le chemin d'une carte à sa page (`into`) en images clés, deux `transform` seulement : la fenêtre `view` (dans la boîte `box`, qui porte le `transform`, origine 0 0)
+ * a pour bords gauche, droit et bas ceux de la carte interpolée ; la page dedans descend jusqu'à son haut. Ce décalage n'est pas linéaire en avancement,
+ * d'où `steps` images également espacées ; la courbe de l'effet transforme le temps en avancement.
+ */
+export function travelFrames(card: DOMRect, view: DOMRect, box: DOMRect, into: boolean, steps = 12): { readonly frame: Keyframe[]; readonly inner: Keyframe[] } {
+  const frame: Keyframe[] = [];
+  const inner: Keyframe[] = [];
+  for (let step = 0; step <= steps; step++) {
+    const p = (into ? step : steps - step) / steps;
+    const at = (from: number, to: number) => from * (1 - p) + to * p;
+    const [left, top, width, height] = [at(card.left, view.left), at(card.top, view.top), at(card.width, view.width), at(card.height, view.height)];
+    const s = width / view.width;
+    frame.push({ transform: `translate(${left - box.left - s * (view.left - box.left)}px, ${top + height - box.top - s * (view.bottom - box.top)}px) scale(${s})` });
+    inner.push({ translate: `0px ${view.height - height / s}px` });
+  }
+  return { frame, inner };
+}
+
 /** Élément fixe à la place `rect`, décor sans clic ni lecture. */
-function decor(host: HTMLElement, rect: DOMRect, zIndex: number, styles: Readonly<Record<string, string>>): HTMLElement {
-  const element = host.ownerDocument.createElement('div');
-  element.setAttribute('data-lc-page-veil', '');
-  element.setAttribute('aria-hidden', 'true');
-  const place = { position: 'fixed', margin: '0', 'pointer-events': 'none', 'z-index': `${zIndex}`, top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` };
-  for (const [name, value] of Object.entries({ ...place, ...styles })) element.style.setProperty(name, value);
-  host.append(element);
+function decor(parent: HTMLElement, rect: DOMRect, zIndex: number, styles: Readonly<Record<string, string>>): HTMLElement {
+  const element = overlay('data-lc-page-veil', rect, zIndex);
+  for (const [name, value] of Object.entries(styles)) element.style.setProperty(name, value);
+  parent.append(element);
   return element;
 }
 
+/** Ce qui précède l'outlet dans `<main>` (bandeau, barre de page) et a une boîte ; un hôte `display: contents` laisse ses enfants. */
+function head(host: HTMLElement): HTMLElement[] {
+  const boxes = (element: Element): HTMLElement[] => {
+    if (element.hasAttribute('data-lc-page-edge')) return [];
+    return getComputedStyle(element).display === 'contents' ? [...element.children].flatMap(boxes) : [element as HTMLElement];
+  };
+  const children = [...host.children];
+  return children.slice(0, Math.max(0, children.findIndex((child) => child.localName === 'router-outlet'))).flatMap(boxes);
+}
+
+type SetStyle = (element: HTMLElement, name: string, value: string) => void;
+
 /**
- * La tuile devient la page, ou la page redevient sa tuile (`into` faux) : un aplat va d'un rectangle à l'autre, sans texte étiré ; il apparaît sur la tuile,
- * ou s'efface sur elle. Le nom rejoint le titre quand c'est le même, agrandi sans être déformé. Contenus : ceux qui arrivent après ceux qui partent.
- * `area` : la part visible de la page. Tout est retiré avec la dernière animation, ou par la navigation suivante (`data-lc-page-veil`).
+ * `<main>` devient la fenêtre du voyage, la vraie page dedans. Un `transform` sur lui change le repère de ses `fixed` : ceux de la page y sont pris le temps
+ * du mouvement, à la place qu'ils auront ; ce qui précède l'outlet, qui ne bouge pas, est montré par une photo posée à côté et caché dedans.
  */
-export function playTile(host: HTMLElement, move: { readonly into: boolean; readonly tile: TileShot; readonly area: DOMRect; readonly title: TextShot | null; readonly arriving: readonly Element[]; readonly leaving: Element | null }): Animation[] {
-  const { into, tile, area, title, arriving, leaving } = move;
+function openWindow(host: HTMLElement, view: DOMRect, radius: string, pages: readonly HTMLElement[], set: SetStyle): { box: DOMRect; nodes: HTMLElement[] } {
+  const parent = host.parentElement ?? host;
+  for (const page of pages) {
+    if (getComputedStyle(page).display === 'inline') set(page, 'display', 'block');
+    set(page, 'position', 'relative');
+    set(page, 'z-index', '1');
+    // Une page courte va jusqu'au bas de la fenêtre : le voyage part de sa pleine hauteur.
+    set(page, 'min-block-size', `${Math.max(0, innerHeight - page.getBoundingClientRect().top)}px`);
+  }
+  const fixed = pages.flatMap((page) => [...page.querySelectorAll<HTMLElement>('*')]).filter((element) => getComputedStyle(element).position === 'fixed');
+  const places = fixed.map((element) => [element, element.getBoundingClientRect()] as const);
+  for (const [element, place] of places) {
+    for (const [name, value] of Object.entries({ position: 'absolute', right: 'auto', bottom: 'auto', left: '0px', top: '0px', margin: '0', 'box-sizing': 'border-box', width: `${place.width}px`, height: `${place.height}px` })) set(element, name, value);
+    const now = element.getBoundingClientRect();
+    set(element, 'left', `${place.left - now.left}px`);
+    set(element, 'top', `${place.top - now.top}px`);
+  }
+
+  const box = host.getBoundingClientRect();
+  const nodes: HTMLElement[] = [];
+  const above = head(host);
+  if (above.length && view.top - box.top > 0.5) {
+    const copy = showStill(parent, above, box, view.top, 3);
+    nodes.push(copy);
+  }
+  for (const element of above) set(element, 'opacity', '0');
+
+  // Le fond plein voyage avec la page (aussi sous une page à `max-width`) ; `<main>` et son haut restent transparents.
+  const back = host.ownerDocument.createElement('div');
+  back.setAttribute('data-lc-page-veil', '');
+  back.setAttribute('aria-hidden', 'true');
+  for (const [name, value] of Object.entries({ position: 'absolute', 'inset-inline': '0', top: `${view.top - box.top}px`, height: `${view.height}px`, 'z-index': '0', 'pointer-events': 'none', background: PAGE_FILL, 'border-radius': `${radius} ${radius} 0 0` })) back.style.setProperty(name, value);
+  host.append(back);
+  nodes.push(back);
+
+  set(parent, 'background', PAGE_FILL); // ce que la fenêtre ne couvre pas, au-dessus de la photo, garde le fond de la page
+  set(host, 'background', 'none');
+  set(host, 'position', 'relative');
+  set(host, 'z-index', '2');
+  set(host, 'transform-origin', '0 0');
+  set(host, 'clip-path', `inset(0 0 ${Math.max(0, box.bottom - view.bottom)}px 0 round ${radius})`);
+  return { box, nodes };
+}
+
+/**
+ * La carte devient sa page, ou la page redevient sa carte (`into` faux) : la vraie page (`<main>` en fenêtre) ou sa photo (`copy`, `inner`) va de l'une à l'autre.
+ * La page qui arrive est visible dès le départ, par un seul fondu court ; au retour, la photo s'efface sur sa carte à la fin. Le nom rejoint le titre quand
+ * c'est le même, agrandi sans être déformé. `view` : la part visible de la zone des pages. `remove` retire ce qui a été ajouté ; les styles passent par `set`.
+ */
+export function playTile(host: HTMLElement, move: { readonly into: boolean; readonly tile: TileShot; readonly view: DOMRect; readonly title: TextShot | null; readonly pages: readonly HTMLElement[]; readonly copy: HTMLElement; readonly inner: HTMLElement; readonly set: SetStyle }): { readonly animations: Animation[]; readonly remove: () => void } {
+  const { into, tile, view, title, pages, copy, inner, set } = move;
   const style = getComputedStyle(host);
   const play = lcAnimateBatch(host);
-  const [fast, exit] = [lcCssMs(style, '--lc-sys-duration-fast') || 0, lcCssMs(style, '--lc-sys-duration-exit') || 0];
-  const way = (small: Keyframe, large: Keyframe) => (into ? [small, large] : [large, small]);
+  const ms = (name: string) => lcCssMs(style, name) || 0;
   const travel = { duration: 'enter', easing: 'stack', fill: 'both' } as const;
-
-  // L'ombre dessine le bord de l'aplat, de la couleur du fond ; coupée à la page, elle n'en dépasse pas à l'arrivée.
-  const frame = decor(host, area, 2, { overflow: 'clip' });
-  const shell = host.ownerDocument.createElement('div');
-  for (const [name, value] of Object.entries({ 'block-size': '100%', background: `linear-gradient(${style.backgroundColor} 0 0) var(--lc-sys-color-background)`,'border-radius': tile.radius, 'box-shadow': 'var(--lc-sys-shadow-2)', 'transform-origin': '0 0' })) shell.style.setProperty(name, value);
-  frame.append(shell);
-  const animations = [
-    play(shell, way({ transform: `translate(${tile.rect.left - area.left}px, ${tile.rect.top - area.top}px) scale(${tile.rect.width / area.width}, ${tile.rect.height / area.height})` }, { transform: 'none' }), travel),
-    into
-      ? play(shell, [{ opacity: 0 }, { opacity: 1 }], { duration: 'fast', easing: 'standard' })
-      : play(shell, [{ opacity: 1 }, { opacity: 0 }], { duration: 'normal', easing: 'standard', delay: exit, fill: 'both' }),
-    ...arriving.map((page) => play(page, [{ opacity: 0 }, { opacity: 1 }], { duration: into ? 'normal' : 'fast', easing: 'standard', delay: fast })),
-    ...(!into && leaving ? [play(leaving, [{ opacity: 1 }, { opacity: 0 }], { duration: 'fast', easing: 'standard', fill: 'forwards' })] : []),
-  ];
-  const nodes = [frame];
+  const radius = tile.radius.split(' ')[0] || '0px';
+  const parent = host.parentElement ?? host;
+  const opened = into ? openWindow(host, view, radius, pages, set) : null;
+  const nodes = opened?.nodes ?? [];
+  const frames = travelFrames(tile.rect, view, opened?.box ?? view, into);
+  const animations: Animation[] = [];
+  if (opened) {
+    const back = nodes[nodes.length - 1];
+    animations.push(
+      play(host, frames.frame, travel),
+      ...[back, ...pages].map((element) => play(element, frames.inner, travel)),
+      play(host, [{ opacity: 0 }, { opacity: 1 }], { duration: 'fast', easing: 'standard' }),
+    );
+  } else {
+    copy.style.setProperty('transform-origin', '0 0');
+    copy.style.setProperty('border-radius', radius);
+    inner.style.setProperty('border-radius', `${radius} ${radius} 0 0`);
+    animations.push(
+      play(copy, frames.frame, travel),
+      play(inner, frames.inner, travel),
+      play(copy, [{ opacity: 1 }, { opacity: 0 }], { duration: 'fast', easing: 'standard', fill: 'both', delay: Math.max(0, ms('--lc-sys-duration-enter') - ms('--lc-sys-duration-fast')) }),
+    );
+  }
   if (title && tile.name && sameName(tile.name, title)) {
     const { rect, ink, size, styles } = title;
     const [dx, dy] = [ink.left - rect.left, ink.top - rect.top];
-    const flying = decor(host, rect, 4, { ...styles, 'white-space': 'nowrap', 'transform-origin': `${dx}px ${dy}px` });
+    const flying = decor(parent, rect, 4, { ...styles, 'white-space': 'nowrap', 'transform-origin': `${dx}px ${dy}px` });
     flying.textContent = title.text;
     const small = { transform: `translate(${tile.name.ink.left - ink.left}px, ${tile.name.ink.top - ink.top}px) scale(${tile.name.size / size})` };
-    animations.push(play(flying, way(small, { transform: 'none' }), travel));
+    animations.push(play(flying, into ? [small, { transform: 'none' }] : [{ transform: 'none' }, small], travel));
     nodes.push(flying);
   }
-  void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => nodes.forEach((node) => node.remove()));
-  return animations;
+  return { animations, remove: () => nodes.forEach((node) => node.remove()) };
 }

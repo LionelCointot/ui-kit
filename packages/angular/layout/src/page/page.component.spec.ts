@@ -46,8 +46,8 @@ describe('lc-page : entrée de page (couches de délai)', () => {
 })
 class CalmHostComponent {}
 
-describe('lc-page sous `pageEntry="once"`', () => {
-  it('après la première page de l\'onglet, aucune couche : rien n\'attend', () => {
+describe('lc-page sous `data-lc-page-entry`', () => {
+  it('retour, carte ou première cascade passée : aucune couche, rien n\'attend', () => {
     const fixture = TestBed.createComponent(CalmHostComponent);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('.lc-page--entering')).toBeNull();

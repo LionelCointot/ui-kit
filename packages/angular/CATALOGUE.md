@@ -134,7 +134,7 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcPageHeaderSubtitle]` | LcPageHeaderSubtitleDirective | directive | – | – |
 | `[lcPageHeaderTitle]` | LcPageHeaderTitleDirective | directive | lcPageHeaderTitle | – |
 | `a[lcCardLink]` | LcCardLinkDirective | directive | – | – |
-| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky, pageEntry | – |
+| `lc-app-shell` | LcAppShellComponent | composant | navMode, navOpen (model), navCollapsed (model), navLabel, navSticky | – |
 | `lc-card` | LcCardComponent | composant | elevation, padding, collapsible, expanded (model) | – |
 | `lc-card-header` | LcCardHeaderComponent | composant | title (requis), subtitle, headingLevel | – |
 | `lc-card-stack` | LcCardStackComponent | composant | rows, ariaLabel, position (model) | – |
@@ -214,7 +214,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `chip` : `enter-duration` → sys-duration-fast
 - `list` : `move-duration` 420ms · `move-easing` → sys-easing-draw
 - `slide` : `enter-duration` → sys-duration-move · `exit-duration` → sys-duration-normal
-- `page` : `stack-duration` → sys-duration-move · `stack-easing` → sys-easing-stack · `stack-recede` 30% · `layer-kpi` 100ms · `layer-cards` 120ms · `layer-rows` 400ms · `layer-gauges` → sys-duration-move · `layer-dots` 800ms · `layer-window` 1500ms · `stack-dim` 0.12
+- `page` : `stack-duration` → sys-duration-move · `stack-easing` → sys-easing-stack · `stack-recede` 30% · `layer-kpi` 100ms · `layer-cards` 120ms · `layer-rows` 400ms · `layer-gauges` → sys-duration-move · `layer-dots` 800ms · `layer-window` 1500ms · `stack-dim` 0.12 · `cascade-delay` → sys-duration-normal
 - `sheet` : `radius` → sys-radius-lg · `top-radius` → sys-radius-2xl · `max-height` 92dvh · `enter-duration` 550ms · `enter-easing` → sys-easing-entrance · `exit-duration` 300ms · `exit-easing` → sys-easing-exit · `spring-duration` → sys-duration-move · `spring-easing` cubic-bezier(0.34, 1.56, 0.64, 1) · `backdrop-enter-duration` 300ms · `backdrop-enter-easing` cubic-bezier(0, 0, 0.58, 1) · `card-width` 35rem · `card-max-height` 80dvh
 - `dialog` : `enter-scale` 0.86 · `enter-duration` → sys-duration-move · `enter-easing` → sys-easing-pop · `exit-scale` 0.94 · `exit-duration` → sys-duration-exit · `exit-easing` → sys-easing-exit
 - `drawer` : `enter-duration` 280ms · `enter-easing` → sys-easing-entrance · `exit-duration` → sys-duration-exit · `exit-easing` → sys-easing-exit · `backdrop-enter-duration` 300ms · `backdrop-exit-duration` → sys-duration-exit · `content-offset` 14px · `content-duration` → sys-duration-move · `content-delay` 120ms · `content-stagger` → sys-motion-stagger-normal

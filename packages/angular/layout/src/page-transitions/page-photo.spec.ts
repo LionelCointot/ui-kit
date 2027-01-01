@@ -1,4 +1,4 @@
-import { photograph, showPhoto } from './page-photo';
+import { photograph, showPhoto, PAGE_FILL } from './page-photo';
 
 // Ce qui se teste sans mise en page (jsdom) : ce que la photo garde et où elle le pose ; le rendu réel est dans tools/qa/page-transitions-browser.mjs.
 describe('photo d\'une page', () => {
@@ -24,7 +24,7 @@ describe('photo d\'une page', () => {
     const { copy, inner } = showPhoto(host, shoot(), 3);
     expect([copy.style.position, copy.style.top, copy.style.height, copy.style.overflow]).toEqual(['fixed', '0px', `${innerHeight}px`, 'clip']);
     expect([copy.hasAttribute('inert'), copy.getAttribute('aria-hidden'), copy.style.zIndex]).toEqual([true, 'true', '3']);
-    expect([inner.style.background, inner.style.blockSize]).toEqual(['var(--lc-sys-color-background)', '100%']);
+    expect([inner.style.background, inner.style.blockSize]).toEqual([PAGE_FILL, '100%']);
     const clone = inner.firstElementChild as HTMLElement;
     expect([clone.style.position, clone.style.left, clone.style.top, clone.style.width, clone.style.height, clone.style.boxSizing]).toEqual(['absolute', '100px', '-500px', '600px', '3000px', 'border-box']);
   });

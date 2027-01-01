@@ -186,6 +186,7 @@ const WHITELIST = [
   { file: 'navigation/src/nav-list/nav-sub.ts', motif: 'setTimeout', contient: 'this.timer', raison: 'attente de la visée du pointeur avant de changer de panneau (comportement)', tache: 'permanent' },
   { file: 'navigation/src/nav-list/nav-arrow.component.ts', motif: 'setTimeout', contient: 'this.openTimer', raison: 'délai d\'ouverture du panneau au survol (comportement)', tache: 'permanent' },
   { file: 'navigation/src/nav-list/nav-arrow.component.ts', motif: 'setTimeout', contient: 'this.closeTimer', raison: 'délai de fermeture du panneau après la sortie du pointeur (comportement)', tache: 'permanent' },
+  { file: 'layout/src/page-transitions/page-entry.ts', motif: 'setTimeout', contient: 'setTimeout(check, wait)', raison: 'attente lue dans le jeton page.cascade-delay : avant elle, une page encore vide glisse toujours (pas une durée en dur)', tache: 'permanent' },
   { file: 'theme-builder/src/shared/file-io.ts', motif: 'setTimeout', contient: 'view.setTimeout', raison: 'libération de l\'URL d\'un export de fichier', tache: 'permanent' },
 ];
 

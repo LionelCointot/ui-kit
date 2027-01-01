@@ -18,6 +18,8 @@
   --_plate-outline: 0px;
   /* Fond sur lequel les plaques flottent : celui du contenu, lu ici, car l'en-tête redéfinit ses rôles de couleur. */
   --_ground: var(--lc-shell-content-background, var(--lc-sys-color-surface-sunken));
+  /* Le même, plein : fond de tout ce qui bouge entre deux pages (transitions, geste, carte), pour que rien ne s'éclaircisse en route. */
+  --_page-fill: linear-gradient(var(--_ground), var(--_ground)) var(--lc-sys-color-background);
   /* Creux de la page, lu ici : le tiroir met le sien à plat, sauf pour la rubrique choisie. */
   --_page-pressed: var(--lc-sys-relief-pressed);
 
@@ -295,7 +297,7 @@
 .lc-shell__main {
   flex: 1;
   min-width: 0;
-  background: var(--lc-shell-content-background, var(--lc-sys-color-surface-sunken));
+  background: var(--_ground);
 }
 
 /*

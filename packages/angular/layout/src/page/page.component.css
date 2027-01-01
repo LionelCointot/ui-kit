@@ -34,7 +34,7 @@
   background: var(--lc-sys-color-primary);
   transform-origin: left center;
   animation: lc-title-line-in var(--lc-title-line-duration) var(--lc-title-line-easing) backwards;
-  animation-delay: var(--lc-title-line-delay);
+  animation-delay: calc(var(--lc-page-fade-delay, 0ms) + var(--lc-title-line-delay));
 }
 
 @media (prefers-reduced-motion: reduce) {

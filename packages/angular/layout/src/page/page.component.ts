@@ -36,7 +36,7 @@ export class LcPageComponent implements OnInit {
   protected readonly entering = signal(true);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  /** `lc-app-shell pageEntry="once"`, après la première page de l'onglet : plus de couches, donc plus de délais. */
+  /** Carte devenue sa page, retour, ou première cascade passée (`data-lc-page-entry` sur `<main>`) : plus de couches, donc plus de délais. */
   ngOnInit(): void {
     if (this.host.closest('[data-lc-page-entry]')) this.entering.set(false);
   }

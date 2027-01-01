@@ -295,6 +295,7 @@ export const MOTION_SCHEMA = [
   {"path":"page.layer-dots","cssVar":"--lc-page-layer-dots","type":"duration"},
   {"path":"page.layer-window","cssVar":"--lc-page-layer-window","type":"duration"},
   {"path":"page.stack-dim","cssVar":"--lc-page-stack-dim","type":"number"},
+  {"path":"page.cascade-delay","cssVar":"--lc-page-cascade-delay","type":"duration"},
   {"path":"sheet.enter-duration","cssVar":"--lc-sheet-enter-duration","type":"duration"},
   {"path":"sheet.enter-easing","cssVar":"--lc-sheet-enter-easing","type":"cubicBezier"},
   {"path":"sheet.exit-duration","cssVar":"--lc-sheet-exit-duration","type":"duration"},

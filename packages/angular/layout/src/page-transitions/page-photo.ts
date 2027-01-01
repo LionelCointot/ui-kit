@@ -3,6 +3,8 @@
  * Aucun `innerHTML` ; la copie ne reçoit ni clic ni focus, et `motion.css` y coupe toute animation.
  */
 export const COPY = 'data-lc-page-copy';
+/** Fond d'une page en mouvement : celui vu au repos sur `<main>` (`--_ground`), plein (`app-shell.component.css`). */
+export const PAGE_FILL = 'var(--_page-fill, var(--lc-sys-color-background))';
 
 const STATE = ['opacity', 'translate', 'scale', 'rotate', 'transform'];
 /** Ce qu'un sélecteur du parent (`main > .page`) peut donner à la page, et que sa copie, rangée ailleurs, perdrait. */
@@ -99,7 +101,7 @@ export function showPhoto(host: HTMLElement, photo: Photo, zIndex: number): { re
   copy.setAttribute('inert', '');
   copy.style.setProperty('overflow', 'clip');
   const inner = document.createElement('div');
-  write(inner, { position: 'relative', 'block-size': '100%', background: 'var(--lc-sys-color-background)' });
+  write(inner, { position: 'relative', 'block-size': '100%', background: PAGE_FILL });
   inner.append(...photo.pages);
   // Retirées avec la copie ; déjà prêtées à une autre copie, elles sont doublées.
   const sheets = photo.sheets.filter((sheet) => sheet.parentNode !== document.head).map((sheet) => (sheet.isConnected ? sheet.cloneNode(true) : sheet));
@@ -117,4 +119,15 @@ export function showPhoto(host: HTMLElement, photo: Photo, zIndex: number): { re
     write(element, { left: `${x - (now.left - origin.left)}px`, top: `${y - (now.top - origin.top)}px` });
   }
   return { copy, inner };
+}
+
+/** Photo immobile de ce qui précède les pages, de `area` jusqu'à `bottom` : un voile, pas une page de plus ; ses animations, reparties avec le clone, sont annulées. */
+export function showStill(host: HTMLElement, elements: readonly Element[], area: DOMRect, bottom: number, zIndex: number): HTMLElement {
+  const photo = photograph(elements, area);
+  const { copy } = showPhoto(host, photo, zIndex);
+  copy.removeAttribute(COPY);
+  copy.setAttribute('data-lc-page-veil', '');
+  copy.style.setProperty('height', `${bottom - photo.rect.top}px`);
+  for (const animation of copy.getAnimations?.({ subtree: true }) ?? []) animation.cancel();
+  return copy;
 }

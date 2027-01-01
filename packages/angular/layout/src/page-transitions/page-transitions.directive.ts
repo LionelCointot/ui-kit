@@ -1,24 +1,25 @@
 import { Location } from '@angular/common';
-import { DestroyRef, Directive, ElementRef, Injector, OnInit, afterNextRender, effect, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationStart, ResolveEnd, Router } from '@angular/router';
 import { lcAnimate, lcAnimationCount, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
+import { markPageEntry, watchPageEntry } from './page-entry';
 import { pathOf } from './page-nav.direction';
 import { TILE, TILE_NAME, playTile, sameName, shootText, shootTile, type TextShot, type TileShot } from './page-tile';
 import { LC_PHONE_QUERY } from '../phone-query';
 import { LcPageNav, type LcPageChange } from './page-nav.service';
-import { COPY, overlay, photograph, showPhoto, type Photo } from './page-photo';
+import { COPY, PAGE_FILL, overlay, photograph, showPhoto, type Photo } from './page-photo';
 
 const VEIL = 'data-lc-page-veil';
 /** Bande du bord gauche posée par `lc-app-shell` (< 768 px, niveau ≥ 2) : seul endroit où le geste de retour démarre. */
 const EDGE = 'data-lc-page-edge';
-/** Posé sur `<main>` par `pageEntry="once"` après la première page de l'onglet : les entrées se font en fondu (`motion.css`). */
-const ENTRY = 'data-lc-page-entry';
-/** Clé de `sessionStorage` : une première page a été montrée dans cet onglet. */
-const ENTERED = 'lc-page-entered';
-/** Liens qui changent de rubrique (menu, barre du bas, en-tête du cadre), hors des surfaces ouvertes par-dessus. */
-const SECTION_LINKS = '.lc-shell__nav, lc-app-tabbar, .lc-shell__header';
+/** Liens qui changent de rubrique (menu, barre du bas, en-tête du cadre, onglets), hors des surfaces ouvertes par-dessus. */
+const SECTION_LINKS = '.lc-shell__nav, lc-app-tabbar, .lc-shell__header, [role="tablist"]';
+/** Une entrée de sous-menu s'ouvre hors du menu, dans un volet : elle change de rubrique, où qu'elle soit. */
+const SUB_ITEM = '.lc-nav-sub-item';
+/** Ce qui change de rubrique même sans être un lien. */
+const SECTION_CONTROLS = `${SUB_ITEM}, [role="tablist"]`;
 /** Un second clic dans `<main>` au même endroit, aussi vite après celui qui a ouvert la page, est un double toucher. */
 const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_PX = 30;
@@ -127,10 +128,7 @@ interface Drag {
     '(lostpointercapture)': 'release(false)',
   },
 })
-export class LcPageTransitionsDirective implements OnInit {
-  /** Voir `lc-app-shell`. */
-  readonly pageEntry = input<'always' | 'once'>('always');
-
+export class LcPageTransitionsDirective {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly nav = inject(LcPageNav);
   private readonly router = inject(Router);
@@ -167,6 +165,8 @@ export class LcPageTransitionsDirective implements OnInit {
   private uaAnimated = false;
   private instant = false;
   private finishGesture: () => void = () => {};
+  /** Arrête le guet de l'arrivée en cours (`page-entry.ts`). */
+  private stopEntryWatch: () => void = () => {};
   /** Arrête l'attente du lien d'origine en cours (observateur, délai, écoute des gestes), s'il y en a une. */
   private stopOriginWait: () => void = () => {};
 
@@ -177,6 +177,12 @@ export class LcPageTransitionsDirective implements OnInit {
     const note = (event: Event) => this.noteLink(event);
     doc.addEventListener('click', note, { capture: true });
     inject(DestroyRef).onDestroy(() => doc.removeEventListener('click', note, { capture: true }));
+    // Les flèches changent d'onglet sans clic.
+    const arrow = ({ key, target }: KeyboardEvent) => {
+      if (/^(Arrow|Home$|End$)/.test(key) && target instanceof Element && target.closest('[role="tablist"]')) this.nav.announce('section');
+    };
+    doc.addEventListener('keydown', arrow, { capture: true });
+    inject(DestroyRef).onDestroy(() => doc.removeEventListener('keydown', arrow, { capture: true }));
     // En capture sur `window` : avant le routeur, qui navigue dès ce `popstate`.
     const pop = (event: Event) => (this.uaAnimated = (event as PopStateEvent).hasUAVisualTransition === true);
     doc.defaultView?.addEventListener('popstate', pop, { capture: true });
@@ -192,17 +198,19 @@ export class LcPageTransitionsDirective implements OnInit {
       if (event instanceof NavigationStart && this.clickedHref !== null && this.router.serializeUrl(this.router.parseUrl(this.clickedHref)) !== event.url) this.clickedHref = null;
       // Refusée ou en erreur : le clic n'a rien ouvert, il ne dit rien de la navigation suivante. Remplacée par une autre : le clic de celle-ci est déjà noté.
       if (event instanceof NavigationError || (event instanceof NavigationCancel && event.code === NavigationCancellationCode.GuardRejected)) this.clickedHref = null;
-      if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
-      else if (event instanceof NavigationEnd) {
-        if (this.host.getAttribute(ENTRY) === 'arriving') afterNextRender(() => requestAnimationFrame(() => this.host.setAttribute(ENTRY, 'fade')), { injector: this.injector });
+      if (event instanceof ResolveEnd) {
+        this.capture(event.urlAfterRedirects);
+        this.markEntry(event.urlAfterRedirects); // après la photo : les marques changent le style de la page quittée
+      } else if (event instanceof NavigationEnd) {
         // shortcut: toute navigation sans transition (aussi un simple changement de `?query`) coupe la sortie en cours ; à affiner si cela se voit.
-        if (this.nav.upcoming() === null) { if (!this.silent) this.clearOverlays(); }
+        if (this.nav.upcoming() === null) { if (this.traveling) this.settle(); if (!this.silent) this.clearOverlays(); }
         else if (!this.silent && this.animates()) this.resetScroll();
       }
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.stopOriginWait();
+      this.stopEntryWatch();
       this.abort();
     });
     effect(() => {
@@ -216,7 +224,8 @@ export class LcPageTransitionsDirective implements OnInit {
 
   /** Retire copies et voiles d'une navigation interrompue : jamais deux à l'écran. */
   private clearOverlays(): void {
-    for (const node of this.host.querySelectorAll(`[${COPY}], [${VEIL}]`)) node.remove();
+    // Le voyage d'une carte pose aussi des copies à côté de `<main>`.
+    for (const node of (this.host.parentElement ?? this.host).querySelectorAll(`[${COPY}], [${VEIL}]`)) node.remove();
   }
 
   private animates(): boolean {
@@ -242,19 +251,18 @@ export class LcPageTransitionsDirective implements OnInit {
     return top === undefined ? host : new DOMRect(host.left, top, host.width, host.bottom - top);
   }
 
-  ngOnInit(): void {
-    if (this.pageEntry() !== 'once') return;
-    // Stockage refusé par le navigateur : l'entrée complète rejoue à chaque chargement.
-    try {
-      const storage = this.host.ownerDocument.defaultView?.sessionStorage;
-      if (storage?.getItem(ENTERED)) this.host.setAttribute(ENTRY, 'fade');
-      storage?.setItem(ENTERED, '1');
-    } catch {}
+  /** Avant la création de la page : comment ses entrées arrivent. Un `?query` n'ouvre pas une page. */
+  private markEntry(url: string): void {
+    if (pathOf(url) === pathOf(this.router.url)) return;
+    this.stopEntryWatch();
+    const direction = this.nav.upcoming();
+    const still = lcPrefersReducedMotion();
+    const back = direction === 'back';
+    const tile = !back && !still && !!this.snapshot?.tile;
+    markPageEntry(this.host, { back, tile, wait: direction === 'forward' && !tile && !still && !this.instant });
   }
 
   private capture(url: string): void {
-    // Une première page est déjà là : les suivantes n'ont plus l'entrée complète. Posé avant leur création ; `arriving` coupe aussi les jauges, le temps que leur valeur soit écrite.
-    if (this.pageEntry() === 'once' && this.pages().length && pathOf(url) !== pathOf(this.router.url)) this.host.setAttribute(ENTRY, 'arriving');
     this.stopOriginWait();
     this.snapshot = null;
     const direction = this.nav.upcoming();
@@ -354,6 +362,7 @@ export class LcPageTransitionsDirective implements OnInit {
       this.clickedHref = this.clickedTile = this.clickedShot = null;
       return;
     }
+    if (!link && target.closest(SECTION_CONTROLS) && this.changesSection(target)) this.nav.announce('section');
     const tile = link?.closest<HTMLElement>(TILE) ?? null;
     const inside = this.host.contains(target);
     // Hors de `<main>`, seules les tuiles comptent : un lien du menu ou de l'en-tête ne dit rien du retour.
@@ -379,8 +388,12 @@ export class LcPageTransitionsDirective implements OnInit {
         return true;
       }
       this.nav.announce('back');
-    } else if (link.closest(SECTION_LINKS) && !link.closest('dialog, [popover]')) this.nav.announce('section');
+    } else if (this.changesSection(link)) this.nav.announce('section');
     return false;
+  }
+
+  private changesSection(target: Element): boolean {
+    return !!target.closest(SUB_ITEM) || (!!target.closest(SECTION_LINKS) && !target.closest('dialog, [popover]'));
   }
 
   /** Les tuiles de la page affichée dont le lien a cet `href`. */
@@ -421,13 +434,13 @@ export class LcPageTransitionsDirective implements OnInit {
     const title = into ? shootText(heading) : snapshot.title;
     const page = into ? this.area(pages) : snapshot.photo.rect;
     const top = Math.max(0, page.top);
-    const area = new DOMRect(page.left, top, page.width, Math.max(1, Math.min(page.bottom, innerHeight) - top));
+    const view = new DOMRect(page.left, top, page.width, Math.max(1, innerHeight - top));
     if (into && change.from && this.phone()) this.previous = { url: change.from, photo: snapshot.photo };
 
     const { set, restore } = inlineStyles();
     set(this.host, 'overflow-x', 'clip');
-    if (into) for (const element of pages) for (const [name, value] of [['position', 'relative'], ['z-index', '3']]) set(element, name, value);
-    const { copy, inner } = showPhoto(this.host, snapshot.photo, into ? 1 : 3);
+    // À l'aller `<main>` est la fenêtre du voyage : la photo de la page quittée est à côté de lui, dessous.
+    const { copy, inner } = showPhoto(into ? this.host.parentElement ?? this.host : this.host, snapshot.photo, into ? 1 : 3);
     if (sameName(tile.name, title)) {
       // Le nom et le titre, déjà en route, ne se voient ni au départ ni à l'arrivée ; `opacity` et non `visibility`, qui ferait perdre le focus au titre.
       const [name, headingCopy] = into ? [snapshot.tile!.name ?? inner.querySelectorAll<HTMLElement>(TILE_NAME)[snapshot.tile!.nameIndex], null] : [back!.querySelector<HTMLElement>(TILE_NAME), inner.querySelector<HTMLElement>('h1')];
@@ -440,12 +453,13 @@ export class LcPageTransitionsDirective implements OnInit {
       }
     }
     this.traveling = true;
-    const animations = playTile(this.host, { into, tile, area, title, arriving: pages, leaving: inner });
+    const { animations, remove } = playTile(this.host, { into, tile, view, title, pages, copy, inner, set });
     const settle = () => {
       this.settle = () => {};
       this.traveling = false;
       for (const animation of animations) animation.cancel();
       copy.remove();
+      remove();
       restore();
     };
     this.settle = settle;
@@ -462,6 +476,7 @@ export class LcPageTransitionsDirective implements OnInit {
     this.snapshot = null;
     this.silent = false;
     this.previous = null;
+    this.stopEntryWatch = watchPageEntry(this.host);
     if (change.from === null) return; // premier affichage
     // Une page réemployée pour l'adresse suivante rejoue son titre ; après la photo, qui le prendrait en train de rejouer.
     this.arrivedTitle?.removeAttribute('data-lc-still');
@@ -511,14 +526,13 @@ export class LcPageTransitionsDirective implements OnInit {
     set(this.host, 'overflow-x', 'clip'); // l'empilement ne crée pas de défilement horizontal de la page
     // Un composant routé sans sélecteur s'affiche dans `<ng-component>`, `inline` : `translate` n'y a aucun effet.
     for (const page of pages as HTMLElement[]) if (getComputedStyle(page).display === 'inline') set(page, 'display', 'block');
-    if (mode === 'stack') set(this.host, 'background', 'var(--lc-sys-color-background)'); // sur `<main>`, pas sur la page : une page à `max-width` laisserait voir la copie dans ses marges
     if (mode === 'stack') {
       // Une page plus courte que la photo la laisserait voir dessous : elle va jusqu'au bas de la fenêtre.
       const heights = forward ? pages.map((page) => Math.max(0, innerHeight - page.getBoundingClientRect().top)) : [];
       (pages as HTMLElement[]).forEach((page, index) => {
         set(page, 'position', 'relative');
         set(page, 'z-index', `${pageZ}`);
-        set(page, 'background', 'var(--lc-sys-color-background)');
+        set(page, 'background', PAGE_FILL);
         if (forward) set(page, 'min-block-size', `${heights[index]}px`);
       });
     }
@@ -594,7 +608,7 @@ export class LcPageTransitionsDirective implements OnInit {
       styles.set(page, 'translate', '0px 0'); // `paint` l'écrase ; `restore` rend la valeur d'origine
       styles.set(page, 'position', 'relative');
       styles.set(page, 'z-index', '3');
-      styles.set(page, 'background', 'var(--lc-sys-color-background)');
+      styles.set(page, 'background', PAGE_FILL);
     }
     // Sous la page : la photo de la page visée si on l'a, sinon un fond neutre qui porte son titre.
     const known = this.previous && pathOf(this.previous.url) === pathOf(target) ? this.previous.photo : null;
