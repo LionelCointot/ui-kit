@@ -907,7 +907,7 @@ const atPaint = (page) => page.evaluate(() => {
   probe.style.cssText = 'position:fixed;left:0;top:0;height:0;width:1px;visibility:hidden';
   document.documentElement.append(probe);
   new ResizeObserver(() => queue.splice(0).forEach((fn) => fn())).observe(probe);
-  window.__atPaint = (fn) => { queue.push(fn); requestAnimationFrame(() => { probe.style.width = probe.style.width === '1px' ? '2px' : '1px'; }); };
+  window.__atPaint = (fn) => { if (queue.push(fn) > 1) return; /* une seule bascule par image : deux s'annuleraient et plus rien ne serait relevé */ requestAnimationFrame(() => { probe.style.width = probe.style.width === '1px' ? '2px' : '1px'; }); };
 });
 /** Relevé image par image : page vivante et copies (`[inert]`) : titre, place du titre, opacité affichée, largeur et haut de page, squelette à l'écran. */
 const record = async (page) => { await atPaint(page); await page.evaluate(() => {
@@ -932,6 +932,7 @@ const recorded = (page) => page.evaluate(() => { window.__on = false; return win
 const film = async (page, action) => { await record(page); await action(); await rest(page); return recorded(page); };
 /** Sens vu à l'écran : `forward` (la nouvelle page vient de la droite), `back` (la page quittée part vers la droite), `section` (immédiat : aucune copie à aucune image, la page ne se déplace pas). */
 function sense(frames) {
+  if (frames.length < 3) return `relevé figé (${frames.length} image)`; // sans images, tout ressemblerait à un changement de rubrique
   const from = frames[0].live, to = frames.at(-1).live;
   const entering = frames.map((f) => f.live).filter((p) => p && p.title === to.title && to.title !== from.title);
   const leaving = frames.flatMap((f) => f.copies).filter((p) => p.title === from.title);
