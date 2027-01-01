@@ -152,6 +152,8 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
     inert: () => this.disabled() || this.readonly(),
     closed: () => this.onPanelClosed(),
   });
+  /** Calendrier ouvert : on y compose encore, l'erreur attend. */
+  readonly composing = computed(() => this.calendar.isOpen());
   /** Valeur ISO valide, sinon `null` : une valeur illisible laisse le champ et le panneau vides. */
   protected readonly validValue = computed(() => {
     const value = this.value();
@@ -272,7 +274,7 @@ export class LcDateInputComponent implements FormValueControl<string | null>, Lc
   }
 
   protected readonly showInvalid = computed(() =>
-    this.hasParseError() || (this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred())));
+    this.hasParseError() || (this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()) && !this.composing()));
   protected readonly isRequired = computed(() => this.required() || (this.field?.isRequired() ?? false));
   protected readonly describedBy = computed(() =>
     joinIds(this.field?.describedBy(), this.isCalendar && this.hintId));

@@ -29,6 +29,8 @@ export interface LcFormFieldControl {
   readonly invalid?: Signal<boolean>;
   readonly touched?: Signal<boolean>;
   readonly errors?: Signal<readonly LcValidationMessage[]>;
+  /** Vrai tant que la personne compose sa réponse (saisie à choisir, panneau ouvert) : l'erreur du champ attend qu'elle ait fini. */
+  readonly composing?: Signal<boolean>;
   focus?(): void;
 }
 

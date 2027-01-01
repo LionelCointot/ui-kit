@@ -188,6 +188,8 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
     configure: (panel, first) => this.configurePanel(panel, first),
     inert: () => this.disabled() || this.readonly(),
   });
+  /** Calendrier ouvert : on y compose encore, l'erreur attend. */
+  readonly composing = computed(() => this.calendar.isOpen());
 
   protected readonly shortcuts = computed(() => this.presets() ?? kitDatePresets(this.labels));
   /** Raccourcis du mode natif, rognés par `min` / `max` comme dans le panneau ; appelé au rendu : la date du jour n'est jamais figée. */
@@ -240,7 +242,7 @@ export class LcDateRangeInputComponent implements Omit<FormValueControl<LcDateIn
     return byField ? null : message;
   });
 
-  private readonly groupInvalid = computed(() => (this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred())));
+  private readonly groupInvalid = computed(() => (this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()) && !this.composing()));
   protected readonly describedBy = computed(() =>
     joinIds(this.field?.describedBy(), this.openLine() && this.noteId, this.orderMessage() && this.errorId));
 

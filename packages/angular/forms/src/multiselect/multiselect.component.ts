@@ -160,6 +160,8 @@ export class LcMultiselectComponent<T> implements FormValueControl<readonly T[]>
   /** Clés choisies à l'ouverture : elles restent en tête tant que la liste est ouverte. */
   private readonly first = signal<ReadonlySet<string>>(new Set());
   private readonly blurred = signal(false);
+  /** Liste ouverte : on y compose encore, l'erreur attend. */
+  readonly composing = computed(() => this.open());
 
   protected readonly selected = computed<ReadonlySet<string>>(() => new Set(this.value().map((item) => this.trackBy()(item))));
   private readonly ordered = computed(() => {

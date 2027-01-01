@@ -259,6 +259,8 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   protected readonly query = signal('');
   private readonly focused = signal(false);
   private readonly blurred = signal(false);
+  /** Saisie en cours, sans proposition choisie : la liste fait partie du champ, Échap compris ; finit à la sortie ou au choix. */
+  readonly composing = signal(false);
 
   /** Texte du champ : celui de la valeur, ou la saisie en cours quand la saisie a remis la valeur à `null`. */
   protected readonly text = linkedSignal<T | null, string>({
@@ -341,7 +343,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   /** Texte saisi sans proposition choisie, une fois le champ quitté. */
   protected readonly showHint = computed(() => !this.focused() && this.text().trim() !== '' && this.value() === null && !this.freeText());
   protected readonly showInvalid = computed(() =>
-    this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()));
+    this.field ? this.field.showInvalid() : this.invalid() && (this.touched() || this.blurred()) && !this.composing());
   protected readonly isRequired = computed(() => this.required() || (this.field?.isRequired() ?? false));
   protected readonly describedBy = computed(() => joinIds(this.showHint() ? this.hintId : null, this.extraDescribedBy(), this.field?.describedBy()));
   protected readonly frameClasses = computed(() => {
@@ -414,6 +416,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   protected onBlur(): void {
     this.focused.set(false);
     this.blurred.set(true);
+    this.composing.set(false);
     this.closePanel();
     this.commitText();
     this.touch.emit();
@@ -425,6 +428,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
 
   protected onInput(event: Event): void {
     const typed = (event.target as HTMLInputElement).value;
+    this.composing.set(true);
     this.text.set(typed);
     this.query.set(typed);
     const value = this.value();
@@ -499,8 +503,10 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
     if (entry) {
       event.preventDefault();
       this.activate(this.activeIndex());
-    } else if (this.customValue() !== null) {
-      this.commitText();
+    } else {
+      // Rien à prendre : la touche envoie le formulaire, l'erreur doit se voir.
+      this.composing.set(false);
+      if (this.customValue() !== null) this.commitText();
     }
   }
 
@@ -517,6 +523,7 @@ export class LcComboboxComponent<T> implements FormValueControl<T | null>, LcFor
   }
 
   private select(item: T): void {
+    this.composing.set(false);
     this.value.set(item);
     this.query.set('');
     this.selectionChange.emit(item);

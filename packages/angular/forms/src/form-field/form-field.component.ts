@@ -89,7 +89,7 @@ export class LcFormFieldComponent implements LcFormFieldContext {
 
   private readonly clientInvalid = computed(() => {
     const state = this.clientState();
-    return !!state && state.touched() && state.invalid();
+    return !!state && state.touched() && state.invalid() && !this.control()?.composing?.();
   });
 
   protected readonly visibleErrors = computed<readonly string[]>(() => {
