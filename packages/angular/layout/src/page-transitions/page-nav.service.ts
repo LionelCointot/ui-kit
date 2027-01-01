@@ -242,7 +242,7 @@ export class LcPageNav {
           trigger: event.navigationTrigger === 'imperative' ? 'imperative' : 'popstate',
           gesture: this.gesture,
           restoredId: navigationIdOf(event.restoredState),
-          replace: extras?.replaceUrl,
+          replace: extras?.replaceUrl || event.url === this.router.url, // même adresse rechargée : le routeur n'ajoute pas d'entrée
           skip: !!extras?.skipLocationChange,
         };
         this.gesture = undefined;

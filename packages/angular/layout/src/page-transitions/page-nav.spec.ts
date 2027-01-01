@@ -495,3 +495,15 @@ describe('LcPageNav : canReturn', () => {
     expect(nav.direction()).toBe('forward');
   });
 });
+
+describe('LcPageNav : même adresse rechargée', () => {
+  it('le routeur n’ajoute pas d’entrée : le retour saute d’un seul cran', async () => {
+    const { nav, location, go, back } = setup();
+    await go('/aide');
+    await go('/mes-demandes');
+    await go('/mes-demandes', { onSameUrlNavigation: 'reload' });
+    const jump = vi.spyOn(location, 'historyGo');
+    await back(() => void nav.back());
+    expect(jump).toHaveBeenCalledWith(-1);
+  });
+});
