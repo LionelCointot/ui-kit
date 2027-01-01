@@ -2,6 +2,13 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## Zoom qui suit les doigts (2027-01-01)
+**prototype prêt : b1e6ff2c8e99330c26796c9a2b3f78a05347c7a9** : `prototype-pincement.html`, sur `claude/mouvement` (la seule branche où cette session peut pousser ; pas de `feat/agenda-pincement`). Le composant n'est pas touché : rien ne se code avant l'accord de l'utilisateur.
+- **Le montrer** : par une adresse web ouverte dans Safari ; depuis l'app Fichiers de l'iPhone, la page ne s'animera sans doute pas. Un seul fichier, rien n'est chargé de l'extérieur.
+- **À choisir** : au-delà des titres, A. la semaine puis le jour, ou B. le jour tout de suite (un bouton passe de l'une à l'autre). Recommandé : B au téléphone, A sur ordinateur.
+- **À demander aussi** : par « ou du scroll », parle-t-il de la molette qui zoome, ou de l'élan du défilement ?
+- Cadrage, règles consultées, simplifications et non vérifié (Safari, vrai iPhone) : `docs/specs/2027-01-zoom-qui-suit-les-doigts.md`.
+
 ## Prêt
 Les archives se fabriquent en quelques secondes depuis le commit voulu : `docs/mouvement-2026-12-31/mesures/archives.sh <dossier>` (les deux `.tgz` et `KIT-COMMIT`). La conversation principale les fabrique et les porte dans Syndeo ; il n'y a pas de branche d'archives.
 
