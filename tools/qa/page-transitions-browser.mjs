@@ -900,8 +900,17 @@ const rest = async (page) => {
 const tap = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector); // `page.click` défilerait et attendrait la fin du mouvement
 const go = async (page, selector) => { await page.waitForSelector(selector, { state: 'attached' }); await tap(page, selector); await rest(page); };
 
+/** `window.__atPaint(fn)` : appelle `fn` à la prochaine image, mise en page faite et avant la peinture. Un relevé pris dans `requestAnimationFrame` verrait une page créée mais pas encore rendue, que personne ne voit. */
+const atPaint = (page) => page.evaluate(() => {
+  if (window.__atPaint) return;
+  const probe = document.createElement('i'), queue = [];
+  probe.style.cssText = 'position:fixed;left:0;top:0;height:0;width:1px;visibility:hidden';
+  document.documentElement.append(probe);
+  new ResizeObserver(() => queue.splice(0).forEach((fn) => fn())).observe(probe);
+  window.__atPaint = (fn) => { queue.push(fn); requestAnimationFrame(() => { probe.style.width = probe.style.width === '1px' ? '2px' : '1px'; }); };
+});
 /** Relevé image par image : page vivante et copies (`[inert]`) : titre, place du titre, opacité affichée, largeur et haut de page, squelette à l'écran. */
-const record = (page) => page.evaluate(() => {
+const record = async (page) => { await atPaint(page); await page.evaluate(() => {
   const seen = (el) => { let o = 1; for (let n = el; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden') return 0; o *= Number(s.opacity); } return o; };
   const read = (p) => {
     const h = p.querySelector('h1'), r = (h ?? p).getBoundingClientRect(), box = p.getBoundingClientRect();
@@ -915,10 +924,10 @@ const record = (page) => page.evaluate(() => {
     const all = [...document.querySelectorAll('.qa-page')];
     const live = all.find((p) => !p.closest('[inert]'));
     window.__rec.push({ t: performance.now() - t0, url: location.pathname, y: scrollY, live: live ? read(live) : null, copies: all.filter((p) => p.closest('[inert]')).map(read) });
-    if (window.__on) requestAnimationFrame(tick);
+    if (window.__on) window.__atPaint(tick);
   };
   tick();
-});
+}); };
 const recorded = (page) => page.evaluate(() => { window.__on = false; return window.__rec; });
 const film = async (page, action) => { await record(page); await action(); await rest(page); return recorded(page); };
 /** Sens vu à l'écran : `forward` (la nouvelle page vient de la droite), `back` (la page quittée part vers la droite), `section` (immédiat : aucune copie à aucune image, la page ne se déplace pas). */
@@ -1219,12 +1228,13 @@ const added = {
       const returning = () => page.evaluate(() => document.querySelector('main').hasAttribute('data-lc-page-return'));
       await go(page, '#to-items');
       check(!(await returning()), '§5 arrivée vers l\'avant : <main> sans data-lc-page-return', 'attribut présent');
+      await atPaint(page);
       await page.evaluate(() => {
         window.__seen = { counts: new Set(), gauges: 0 }; window.__watch = true;
         const tick = () => {
           const p = [...document.querySelectorAll('main .qa-folder')].find((e) => !e.closest('[inert]'));
           if (p) { window.__seen.counts.add([...p.querySelectorAll('.qa-box__name')].map((e) => e.textContent.trim()).join()); window.__seen.gauges += [...p.querySelectorAll('.qa-meter')].flatMap((e) => e.getAnimations()).length; }
-          if (window.__watch) requestAnimationFrame(tick);
+          if (window.__watch) window.__atPaint(tick);
         };
         tick();
       });
