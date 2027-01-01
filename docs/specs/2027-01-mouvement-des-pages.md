@@ -7,7 +7,7 @@ Demande, mot pour mot :
 > « Les animations, notamment entre les pages, sont bizarres, pas intuitives. On avance et, par exemple, lorsqu'on va sur une copropriété, puis qu'on clique sur ses demandes, il y a une animation comme si on revenait en arrière. […] J'aimerais vraiment une animation clean, comme celui d'Apple, agréable, et avoir un feeling agréable pour les utilisateurs. »
 > « je remarque qu'il n'y a plus les belles animations d'arrivée, je sais plus comment on appelle ça, mais les tuiles arrivent 125 ms de décalage, etc. »
 
-Source des constats : dépôt `syndeo`, branche `claude/audit-animations`, `docs/documentation/notes/audit-animations-2027-01-01/constats.md` (numéros repris ci-dessous).
+Source des constats : dépôt `syndeo`, branche `claude/audit-animations`, `docs/documentation/notes/audit-animations-2027-01-01/constats.md` (les numéros des §1 à §7 sont ceux des dix premiers constats ; ceux de l'audit complet, 25 défauts, sont au §10).
 Hors périmètre : paquet `calendar` ; bibliothèque nouvelle ; View Transitions (hors Baseline 2024, ADR 0009).
 
 ## 1. Le sens vient du geste (constat 1)
@@ -17,7 +17,7 @@ Plus aucun calcul sur le niveau ou l'ordre des adresses pour le sens (`compare`,
 |---|---|---|
 | Lien ou bouton du contenu, d'un tiroir, d'un menu déroulant ; `router.navigate` ; Suivant du navigateur | `forward` | la nouvelle page arrive par la droite |
 | `LcPageNav.back()`, glissement du bord, Précédent, lien posé dans `[lcPageBack]` | `back` | la page repart par la droite |
-| Lien du menu (`.lc-shell__nav`), de la barre du bas, ou de l'en-tête du cadre (logo), hors `dialog` et `[popover]` | `section` (remplace `same`) | fondu, à toutes les tailles |
+| Lien du menu (`.lc-shell__nav`), de la barre du bas, ou de l'en-tête du cadre (logo), hors `dialog` et `[popover]` | `section` (remplace `same`) | immédiat : la page d'avant s'en va d'un coup, aucune copie, jamais deux pages lisibles à la fois ; la cascade fait l'arrivée, seule la pastille de la barre glisse [proposé] |
 
 - L'historique du kit porte une clé par entrée. Précédent et Suivant se reconnaissent à l'identifiant que le routeur range dans `history.state` (`navigationId`), sinon au chemin. Entrée inconnue (rechargement) : `back`, et l'entrée est ajoutée devant la pile.
 - `back()` revient à la page vraiment quittée : la dernière entrée d'un autre chemin (un filtre écrit dans `?query` n'est pas une page), par `Location.historyGo`. Sans page d'avant (lien direct, rechargement) : la page parente, sinon la rubrique, en remplaçant l'entrée ; toujours `back`. `backTarget` et le libellé du bouton disent la même chose.
@@ -51,17 +51,18 @@ CA-15 : retour (bouton, navigateur, glissement) à la même hauteur, liste relue
 
 ## 5. Arrivée en cascade (demande de l'utilisateur)
 `pageEntry` disparaît du contrat : la cascade rejoue à chaque arrivée vers l'avant et à chaque changement de rubrique, au rythme d'avant `f921b16f`.
-- Départ : `page.entry-delay` (250 ms, la page a fait 90 % de sa course) à l'empilement ; la durée du fondu à un changement de rubrique.
+- Départ : `page.entry-delay` (250 ms, la page a fait 90 % de sa course) à l'empilement ; tout de suite à un changement de rubrique.
 - Carte qui devient sa page : le contenu est là dès le départ (§3) ; les éléments montent à leur place l'un après l'autre sans partir invisibles ni attendre.
 - Retour : rien.
 - Une fois la première cascade finie, ce qui arrive ensuite dans la page le fait en fondu de 200 ms : rien ne rejoue.
 
-CA-18 : deux arrivées vers l'avant de suite jouent chacune la cascade, rangs décalés. CA-19 : la cascade ne démarre pas avant `page.entry-delay`. CA-20 : une liste remplacée après la cascade apparaît en fondu, sans décalage. CA-21 : changement de rubrique, la cascade part après le fondu.
+CA-18 : deux arrivées vers l'avant de suite jouent chacune la cascade, rangs décalés. CA-19 : la cascade ne démarre pas avant `page.entry-delay`. CA-20 : une liste remplacée après la cascade apparaît en fondu, sans décalage. CA-21 : changement de rubrique : à aucune image deux pages ne sont lisibles, et la cascade part aussitôt.
 
 ## 6. Interruption
 - Retour pendant l'aller (ou l'inverse) : les deux pages et le voile repartent de ce qui est affiché, durée en proportion du chemin restant.
 - Autre navigation en plein mouvement : le mouvement en cours se termine aussitôt, le suivant part de l'état affiché.
-- Un second toucher dans la page moins de 300 ms après son arrivée est ignoré (double toucher).
+- Un second toucher au même endroit, moins de 300 ms après celui qui a ouvert la page, est ignoré (double toucher).
+- Précédent déjà animé par le navigateur (`PopStateEvent.hasUAVisualTransition`) : aucune animation du kit. À essayer sur un iPhone.
 CA-22 : Précédent à mi-course : aucun saut de position de plus de 15 % de la largeur entre deux images. CA-23 : double toucher sur un lien : une seule navigation. CA-24 : quatre navigations en rafale : une page, aucune copie.
 
 ## 7. Le reste bouge avec la page (constats 6, 8, 9), seconde étape
@@ -71,7 +72,22 @@ CA-22 : Précédent à mi-course : aucun saut de position de plus de 15 % de la 
 - Une seule règle à toutes les tailles ; une application peut nommer les paramètres d'adresse qui changent de page.
 
 ## 8. Mouvement réduit
-Fondu de 200 ms partout, mêmes règles de sens, de photo et de retour.
+Fondu de 200 ms partout où la page glisse ou grandit, mêmes règles de sens, de photo et de retour.
 
 ## 9. Relectures et écarts
 À remplir.
+
+## 10. Audit complet (25 défauts, 2027-01-01)
+Lot du kit, dans cet ordre : 1, 2, 3, 13, 6, 19, 20 et la cascade (première partie, à essayer sur iPhone) ; puis 7 (partie kit), qui ouvre 8, 10 et 12 ; puis 4, 5, 9, 11, 14, 15, 16 (menu), 17, 18, 21 (`lc-stepper`), 24.
+
+| Audit | Ici |
+|---|---|
+| 1, 14 | §1 |
+| 2, 3, 13, 17 | §2 |
+| 6, 10 | §3 |
+| 7, 8 | §4, et `lc-data-table` garde ses dernières lignes pendant une relecture |
+| 19 | §1, `section` |
+| 20, 24 | §6 |
+| 4, 5, 9, 11, 12, 15, 16, 18, 21 | §7, à détailler avant la seconde étape |
+
+Choix [proposé], que l'utilisateur juge au doigt : la page redevient sa carte au retour (10) ; la flèche ramène à la page d'où l'on vient (14) ; changer de rubrique est immédiat (19). Gardés, car choisis par lui : 500 ms d'ouverture d'une fenêtre, zoom des lignes de liste.
