@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationStart, ResolveEnd, Router, Scroll } from '@angular/router';
 import { LC_REVEAL_ANIMATION, lcAnimate, lcAnimationCount, lcAnimationsSettled, lcPrefersReducedMotion, type LcMotionToken } from '@lionelcointot/ui-angular';
 import { PAGE_BACK_FLICK_WINDOW_MS, pageBackSettleMs, pageBackShouldEngage, pageBackTranslation, type LcPageSample } from './page-gesture';
-import { pathOf } from './page-nav.direction';
+import { pathOf, type LcNavBy } from './page-nav.direction';
 import { TILE, TILE_NAME, playTile, sameName, shootText, shootTile, type TextShot, type TileShot } from './page-tile';
 import { LC_PHONE_QUERY } from '../phone-query';
 import { LcPageNav, type LcPageChange } from './page-nav.service';
@@ -18,6 +18,8 @@ const ENTRY = 'data-lc-page-entry';
 const RETURN = 'data-lc-page-return';
 /** Entrées du menu et onglets : un clic y change de rubrique. Une entrée de sous-menu s'ouvre hors du menu. */
 const SECTIONS = '.lc-shell__nav, lc-app-tabbar, lc-nav-list, .lc-nav-sub-item, [role="tablist"]';
+/** Un clic dans le menu qui n'a déclenché aucune navigation dans ce temps (ms) n'en a pas déclenché. */
+const SAY_MS = 1000;
 /** Retour de l'application, à gauche du titre de `lc-page`. */
 const RETURNS = '.lc-page__back, [lcPageBack]';
 /** Clé de `sessionStorage` : une première page a été montrée dans cet onglet. */
@@ -200,6 +202,11 @@ export class LcPageTransitionsDirective implements OnInit {
   private finishGesture: () => void = () => {};
   /** Arrête l'attente du lien d'origine en cours (observateur, délai, écoute des gestes), s'il y en a une. */
   private stopOriginWait: () => void = () => {};
+  private sayTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Défilement de chaque page quittée, pour un retour qui nomme sa page (par l'historique, le routeur s'en souvient). */
+  private readonly scrolls = new Map<string, number>();
+  /** Celui de la page où ce retour mène. */
+  private wantedScroll: number | undefined;
   /** Arrête l'attente d'une page assez haute pour son défilement, s'il y en a une. */
   private stopScrollWait: () => void = () => {};
 
@@ -209,14 +216,22 @@ export class LcPageTransitionsDirective implements OnInit {
     const doc = this.host.ownerDocument;
     const note = (event: Event) => this.noteLink(event);
     doc.addEventListener('click', note, { capture: true });
-    inject(DestroyRef).onDestroy(() => doc.removeEventListener('click', note, { capture: true }));
+    // Les flèches changent d'onglet sans clic.
+    const arrow = ({ key, target }: KeyboardEvent) => { if (/^(Arrow|Home$|End$)/.test(key) && target instanceof Element && target.closest('[role="tablist"]')) this.say('section'); };
+    doc.addEventListener('keydown', arrow, { capture: true });
+    inject(DestroyRef).onDestroy(() => {
+      doc.removeEventListener('click', note, { capture: true });
+      doc.removeEventListener('keydown', arrow, { capture: true });
+      clearTimeout(this.sayTimer);
+    });
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       // Un lien cliqué sans navigation (`target=_blank`, `preventDefault`) ne doit pas servir à une navigation par programme vers une autre URL.
       if (event instanceof NavigationStart && this.clickedHref !== null && this.router.serializeUrl(this.router.parseUrl(this.clickedHref)) !== event.url) this.clickedHref = null;
       // Refusée ou en erreur : le clic n'a rien ouvert, il ne dit rien de la navigation suivante. Remplacée par une autre : le clic de celle-ci est déjà noté.
       if (event instanceof NavigationError || (event instanceof NavigationCancel && event.code === NavigationCancellationCode.GuardRejected)) this.clickedHref = null;
-      if (event instanceof Scroll && event.position) this.reachScroll(event.position[1]);
-      if (event instanceof ResolveEnd) this.capture();
+      // Le routeur vient de remettre le défilement d'un retour par l'historique, ou va remettre à 0 celui d'un retour par un lien.
+      if (event instanceof Scroll) event.position ? this.reachScroll(event.position[1]) : this.wantedScroll !== undefined && this.reachScroll(this.wantedScroll, true);
+      if (event instanceof ResolveEnd) this.capture(event.urlAfterRedirects);
       else if (event instanceof NavigationEnd) {
         if (this.host.getAttribute(ENTRY) === 'arriving') afterNextRender(() => requestAnimationFrame(() => this.host.setAttribute(ENTRY, 'fade')), { injector: this.injector });
         if (this.snapshot) this.resetScroll();
@@ -290,8 +305,12 @@ export class LcPageTransitionsDirective implements OnInit {
     } catch {}
   }
 
-  private capture(): void {
+  private capture(url: string): void {
     const next = this.nav.upcoming();
+    if (next) {
+      rememberOpener(this.scrolls, pathOf(this.router.url), this.host.ownerDocument.defaultView?.scrollY ?? 0);
+      this.wantedScroll = next.direction === 'back' && this.router.currentNavigation()?.trigger !== 'popstate' ? this.scrolls.get(pathOf(url)) : undefined;
+    }
     // Posé avant la création de la page ; `arriving` coupe aussi les jauges, le temps que leur valeur soit écrite.
     if (next && this.pages().length) {
       const back = next.direction === 'back';
@@ -342,7 +361,8 @@ export class LcPageTransitionsDirective implements OnInit {
    */
   private resetScroll(): void {
     const navigation = this.router.lastSuccessfulNavigation();
-    if (navigation?.trigger === 'popstate' || navigation?.finalUrl?.fragment || navigation?.extras.scroll === 'manual') return;
+    if (navigation?.trigger === 'popstate' || navigation?.finalUrl?.fragment || (navigation?.extras.scroll === 'manual' && this.nav.change()?.direction !== 'back')) return;
+    if (this.wantedScroll !== undefined) return this.reachScroll(this.wantedScroll, true);
     const view = this.host.ownerDocument.defaultView;
     if (view?.scrollY) view.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   }
@@ -350,21 +370,25 @@ export class LcPageTransitionsDirective implements OnInit {
   /**
    * Retour vers une page défilée dont le contenu vient d'une réponse d'API : le routeur a remis son défilement (`scrollPositionRestoration: 'enabled'`) quand elle était encore trop courte.
    * On le remet dès qu'elle est assez haute (au plus `ORIGIN_LINK_WAIT_MS`, jusqu'au premier geste de l'utilisateur).
+   * `own` : le routeur ne connaît pas ce défilement (retour par un lien), il est aussi remis sur une page déjà haute.
    */
-  private reachScroll(top: number): void {
+  private reachScroll(top: number, own = false): void {
     const view = this.host.ownerDocument.defaultView;
     if (!view || typeof ResizeObserver === 'undefined') return;
     this.stopScrollWait();
     const short = () => this.host.ownerDocument.documentElement.scrollHeight - view.innerHeight < top - 1;
+    const reach = () => view.scrollTo({ left: 0, top, behavior: 'instant' });
+    if (own) reach();
     // Une image plus tard : le routeur défile après avoir émis cet événement.
     const frame = view.requestAnimationFrame(() => {
-      if (!short()) return this.stopScrollWait();
-      observer.observe(this.host);
+      if (short()) return observer.observe(this.host);
+      if (own) reach();
+      this.stopScrollWait();
     });
     const observer = new ResizeObserver(() => {
       if (short()) return;
       this.stopScrollWait();
-      view.scrollTo({ left: 0, top, behavior: 'instant' });
+      reach();
     });
     const timer = setTimeout(() => this.stopScrollWait(), ORIGIN_LINK_WAIT_MS);
     const stop = () => {
@@ -418,12 +442,19 @@ export class LcPageTransitionsDirective implements OnInit {
     }
   }
 
+  /** Ce que dit un geste du sens de la navigation qu'il déclenche ; oublié s'il n'en déclenche aucune (entrée déjà active, réglage posé dans le menu), pour ne pas servir à une redirection bien plus tard. */
+  private say(by: LcNavBy | null): void {
+    clearTimeout(this.sayTimer);
+    this.nav.by = by;
+    if (by) this.sayTimer = setTimeout(() => { if (!this.router.currentNavigation()) this.nav.by = null; }, SAY_MS);
+  }
+
   private noteLink(event: Event): void {
     const { ctrlKey, metaKey, shiftKey, target } = event as MouseEvent;
     if (!(target instanceof Element)) return;
+    this.host.removeAttribute(RETURN); // la personne agit : ce qu'elle ouvre maintenant dans la page n'est plus le retour
+    this.say(target.closest(RETURNS) ? 'back' : target.closest(SECTIONS) ? 'section' : null);
     // Clic modifié : le lien s'ouvre ailleurs, rien ne navigue ici.
-    // Ce que ce clic dira du sens de la navigation qu'il déclenche, tout de suite ou après une réponse.
-    this.nav.by = target.closest(RETURNS) ? 'back' : target.closest(SECTIONS) ? 'section' : null;
     const link = ctrlKey || metaKey || shiftKey ? null : target.closest('a[href]');
     const tile = link?.closest<HTMLElement>(TILE) ?? null;
     const inside = this.host.contains(target);

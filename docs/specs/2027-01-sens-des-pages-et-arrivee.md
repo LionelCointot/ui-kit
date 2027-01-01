@@ -18,10 +18,10 @@
 | Retour : bouton du cadre, `[lcPageBack]` de `lc-page`, `LcPageNav.back()`, navigateur, glissement | `back` | la page se dépile (ou refait à l'envers le mouvement de côté qui y avait mené) | déjà là, avec son défilement |
 | Entrée du menu, onglet (`lc-nav-list`, barre du bas, `role="tablist"`) | `side` | de côté selon l'ordre du menu ; fondu au téléphone ou si l'ordre est inconnu | cascade |
 
-- **Retour montré** (`LcPageNav.canReturn`, téléphone) : sous-page, comme avant ; et, nouveau, rubrique ouverte par un lien du contenu d'une autre page du menu. Une rubrique ouverte par le menu, ou après une connexion, n'en a pas.
+- **Retour montré** (`LcPageNav.canReturn`, téléphone) : sous-page, comme avant ; et, nouveau, rubrique ouverte par un lien du contenu d'une autre rubrique ; un filtre dans l'adresse (`?query`) n'y change rien. Une rubrique ouverte par le menu, ou après une connexion, n'en a pas.
 - **Où il mène** : à la page quittée si elle est la page parente ou dans une autre rubrique ; sinon à la page parente, comme avant.
 - **Cascade** : elle attend `page.cascade-delay` (250 ms : la page a fait environ 90 % du chemin), ou le fondu de 190 ms au téléphone. Une carte qui devient sa page : pareil. Les pas ne changent pas : cartes 60 ms (`sys.motion.stagger-cards`), lignes 40 ms, indicateurs 70 ms (`reveal.tilt-pace`) ; au-delà du neuvième, les éléments partent ensemble.
-- **Au retour** : cartes, titre, jauges, compteurs et graphiques sont là d'emblée. Ce qu'une réponse apporte ensuite entre en fondu de 200 ms. Le défilement est remis dès que la page est assez haute, jusqu'à 3 s ou jusqu'au premier geste ; il faut `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
+- **Au retour** : cartes, titre, jauges, compteurs et graphiques sont là d'emblée. Ce qu'une réponse apporte ensuite entre en fondu de 200 ms (un graphique, sans animation), jusqu'au premier clic dans la page. Le défilement est remis dès que la page est assez haute, jusqu'à 3 s ou jusqu'au premier geste ; il faut `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
 
 ## 2. Critères
 - [x] CA-1 : un lien ou un bouton du contenu avance, quelles que soient les adresses ; cas de la copropriété et son inverse.
@@ -44,3 +44,6 @@ Preuves : `page-nav.direction.acceptance.spec.ts`, `page-nav.acceptance.spec.ts`
 - **Défauts trouvés en route** (CA-11) : la page qui part rejouait l'entrée de son titre et de ses jauges, donc les perdait ; au retour, elle était transparente et les deux textes se superposaient.
 - **Juste après un rechargement**, le kit ne connaît pas l'historique d'avant : « précédent » et « suivant » du navigateur reculent tous les deux.
 - **Non vérifié** : Safari, vrai téléphone (fluidité), droite à gauche.
+
+## 4. Relectures
+- 2027-01-01, `code-reviewer` (agent neuf) : CHANGEMENTS REQUIS. Un bloquant (un filtre dans l'adresse, ou un formulaire enregistré, montrait un retour de trop), trois recommandés (défilement d'un retour par un lien, clic du menu resté en mémoire, flèches d'une liste d'onglets), deux mineurs, et un défaut ancien (« suivant » reculait quand la même page était deux fois dans l'historique). Tous corrigés, avec leurs essais.

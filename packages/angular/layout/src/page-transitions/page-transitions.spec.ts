@@ -189,6 +189,24 @@ describe('lcPageTransitions : copie figée et sens', () => {
     expect(seen).toEqual([[null, null], [null, null], ['arriving', ''], [null, null], [null, null]]);
   });
 
+  it('CA-3 : un clic du menu sans navigation ne dit rien d\'une redirection bien plus tard ; les flèches d\'une liste d\'onglets changent de rubrique', async () => {
+    const { root, go } = await setup();
+    const nav = TestBed.inject(LcPageNav);
+    await go('/a');
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'tablist');
+    menu.innerHTML = '<button></button>';
+    root.append(menu);
+    vi.useFakeTimers();
+    menu.firstElementChild!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(nav.by).toBe('section');
+    vi.advanceTimersByTime(1000);
+    expect(nav.by).toBeNull();
+    menu.firstElementChild!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(nav.by).toBe('section');
+    vi.useRealTimers();
+  });
+
   it('deux navigations enchaînées : la fin de la première ne retire pas le délai posé pour la seconde', async () => {
     document.documentElement.style.setProperty('--lc-page-cascade-delay', '250ms');
     const { root, go } = await setup();

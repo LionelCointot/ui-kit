@@ -106,7 +106,9 @@ export class LcPageNav {
   });
   private readonly _previousUrl = signal<string | null>(null);
   private readonly _previousTitle = signal('');
-  /** @internal Titre résolu de l'entrée précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
+  /** Nombre d'entrées entre la page affichée et la précédente : plus d'une si la page a changé son filtre d'adresse (`?query`). */
+  private previousSteps = 1;
+  /** @internal Titre résolu de la page précédente de l'historique ; vide à la première entrée ou si cette page n'avait pas de titre. */
   readonly previousTitle = this._previousTitle.asReadonly();
   private transitions = false;
   private _upcoming: Pick<LcPageChange, 'direction' | 'lateral'> | null = null;
@@ -123,15 +125,15 @@ export class LcPageNav {
     return lcPathLevel(url, this.order());
   }
 
-  /** @internal Chemin de l'entrée précédente de l'historique, `null` à la première. */
+  /** @internal Chemin de la page précédente de l'historique, `null` à la première. */
   previousUrl(): string | null {
     return this._previousUrl();
   }
 
-  /** Vrai si la page montre un retour : sous-page, ou rubrique ouverte par un lien du contenu d'une autre page du menu (ouverte par le menu, ou après une connexion, elle n'en a pas). */
+  /** Vrai si la page montre un retour : sous-page, ou rubrique ouverte par un lien du contenu d'une autre rubrique (ouverte par le menu, ou après une connexion, elle n'en a pas). */
   readonly canReturn = computed(() => {
     const previous = this._previousUrl();
-    return this.level() > 1 || (previous !== null && this._by() === undefined && lcInSection(previous, this.order()));
+    return this.level() > 1 || (previous !== null && this._by() === undefined && lcInSection(previous, this.order(), this._url()));
   });
 
   /**
@@ -205,7 +207,7 @@ export class LcPageNav {
     const target = this.backTarget();
     if (target.url !== null && !target.pop) {
       this.by = 'back';
-      return this.router.navigateByUrl(target.url, target.replace ? { replaceUrl: true } : {});
+      return this.router.navigateByUrl(target.url, { replaceUrl: target.replace, scroll: 'manual' }); // `lcPageTransitions` remet le défilement de la page
     }
     // `Location.back()` rend la main avant le popstate : sans attendre la navigation, l'appelant croirait qu'aucune ne vient.
     return new Promise((resolve) => {
@@ -219,12 +221,12 @@ export class LcPageNav {
         else if (event instanceof NavigationCancel || event instanceof NavigationError || event instanceof NavigationSkipped) done(false);
       });
       const timer = setTimeout(() => done(false), BACK_WAIT_MS);
-      this.location.back();
+      this.previousSteps > 1 ? this.location.historyGo(-this.previousSteps) : this.location.back();
     });
   }
 
   constructor() {
-    let step: Pick<LcNavStepInput, 'trigger' | 'replace' | 'by'> & { skip: boolean } = { trigger: 'imperative', skip: false };
+    let step: Pick<LcNavStepInput, 'trigger' | 'replace' | 'by' | 'id' | 'restored'> & { skip: boolean } = { trigger: 'imperative', skip: false };
     let resolved: Resolved | null = null;
 
     this.router.events.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((event) => {
@@ -235,6 +237,8 @@ export class LcPageNav {
           trigger: event.navigationTrigger === 'imperative' ? 'imperative' : 'popstate',
           replace: extras?.replaceUrl,
           by: this.by,
+          id: event.id,
+          restored: event.restoredState?.navigationId,
           skip: !!extras?.skipLocationChange,
         };
       } else if (event instanceof ResolveEnd) {
@@ -245,6 +249,8 @@ export class LcPageNav {
         this.transitions = !step.skip && resolved.transition && changes;
         // shortcut: `urlUpdateStrategy: 'eager'` met l'adresse à jour avant le ResolveEnd : l'entrée réécrite serait déjà celle d'arrivée ; non pris en charge, à lever si un consommateur l'utilise. Même limite pour `canceledNavigationResolution: 'computed'` : si la navigation échoue après le ResolveEnd, le routeur ne restaure pas l'adresse et l'entrée réécrite reste `previousUrl` (le défaut `'replace'` la rétablit) ; à lever avec ce réglage.
         if (this.posing?.id === event.id && !this.posing.replace && !step.skip) this.location.replaceState(this.posing.url, '', this.location.getState());
+      } else if (event instanceof NavigationSkipped) {
+        this.by = null; // entrée du menu déjà active
       } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
         if (this.posing?.id === event.id) this.posing = null;
         // Redirigée ou remplacée par une autre : ce que dit le dernier clic vaut pour celle qui suit.
@@ -264,8 +270,12 @@ export class LcPageNav {
         if (posed && !posed.replace) this.history = this.reposed(posed.url); // avant lcNavStep : le sens et la pile partent de la liste, `from` reste la page quittée
         const next = lcNavStep(this.history, { url: to, title: resolved.title, ...step }, this.order());
         this.history = next.history;
-        this._previousTitle.set(next.history.titles?.[next.history.index - 1] ?? '');
-        this._previousUrl.set(next.history.urls[next.history.index - 1] ?? null);
+        const { urls, titles, index } = next.history;
+        let previous = index - 1;
+        while (previous >= 0 && urls[previous] === to) previous--;
+        this.previousSteps = Math.max(1, index - previous);
+        this._previousTitle.set(titles?.[previous] ?? '');
+        this._previousUrl.set(urls[previous] ?? null);
         this._by.set(next.history.bys?.[next.history.index]);
         if (from === to || !resolved.transition) return;
         this._direction.set(next.direction);

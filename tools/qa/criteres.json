@@ -1682,6 +1682,7 @@
    "CA-9 ${…} retour : la jauge et le titre ne rejouent pas",
    "CA-9 ${…} retour : la page retrouve son défilement, même si son contenu arrive après",
    "CA-9 ${…} retour : les cartes sont là, rien ne rejoue ; la réponse arrive en fondu",
+   "CA-9 ${…} retour vers la page parente : la liste retrouve son défilement",
    "CT-CA-1 ${…} : la hauteur du bandeau ne change à aucune image",
    "CT-CA-1 ${…} : le bandeau n'est pas animé",
    "CT-CA-1 ${…} : le bandeau n'est pas dans la copie",

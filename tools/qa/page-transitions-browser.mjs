@@ -949,6 +949,16 @@ const scenarios = {
       check(r.shown === 7 && r.cards.every((c) => c.n === 7 && c.duration === 200 && c.delay === 0), `CA-9 ${name} retour : les cartes sont là, rien ne rejoue ; la réponse arrive en fondu`, JSON.stringify(r));
       check(from > 400 && Math.abs(r.scroll - from) <= 1, `CA-9 ${name} retour : la page retrouve son défilement, même si son contenu arrive après`, `${from} -> ${r.scroll}`);
       check(await page.evaluate(() => document.querySelector('main').getAttribute('data-lc-page-entry')) === 'fade', `CA-9 ${name} retour : la jauge et le titre ne rejouent pas`);
+      // Retour qui nomme sa page (le bouton mène à la liste, pas à la demande voisine) : le défilement aussi.
+      if (viewport.width < 768) {
+        await menu(page, '/requests'); await settled(page);
+        await page.evaluate(() => scrollTo(0, 700)); await page.waitForTimeout(100);
+        for (const link of ['#l-42', '#l-43']) { await page.evaluate((l) => document.querySelector(`main ${l}`).click(), link); await settled(page); }
+        await page.click('.lc-shell__back'); await settled(page);
+        const at = await page.evaluate(() => [location.pathname, Math.round(scrollY)]);
+        check(at[0] === '/requests' && Math.abs(at[1] - 700) <= 1, `CA-9 ${name} retour vers la page parente : la liste retrouve son défilement`, at.join(' '));
+      }
+      await menu(page, '/notifications'); await settled(page);
       await menu(page, '/requests'); await settled(page);
       cascade('deuxième visite', await arrive(() => page.click('#l-arrival')));
       // Toucher pendant la cascade.
@@ -976,7 +986,7 @@ const scenarios = {
       await page.goto(`${base}/cascade`); await page.waitForSelector('.qa-cascade'); await settled(page);
       let gone = await leaving('menu');
       check(gone.length > 3 && gone.every(([letter, gauge]) => letter === 0 && gauge > 50), `CA-11 ${name} : la page qui part garde son titre et sa jauge`, JSON.stringify(gone.slice(0, 3)));
-      await settled(page); await page.click('#l-42'); await settled(page);
+      await settled(page); await page.click('#l-42'); await page.waitForURL('**/requests/42'); await page.waitForFunction(() => !document.querySelector('[data-lc-page-copy]') && document.querySelector('main h1').textContent.includes('42')); await settled(page);
       gone = await leaving('back');
       check(gone.length > 3 && gone.every(([, , color]) => color !== 'rgba(0, 0, 0, 0)'), `CA-11 ${name} : au retour, la page qui part n'est pas transparente`, JSON.stringify(gone.slice(0, 2)));
       await settled(page);

@@ -209,6 +209,28 @@ describe('CA-32 : LcPageNav avec un routeur de test', () => {
       await h.navigateByUrl('/budget');
       expect(nav.canReturn()).toBe(false);
     });
+    it('un filtre dans l’adresse ne montre pas de retour, et ne le fait pas perdre : il saute à la page quittée', async () => {
+      const { nav, router } = setup(order);
+      const h = await start('/credit/detail');
+      nav.by = 'section';
+      await h.navigateByUrl('/budget');
+      await router.navigateByUrl('/budget?tri=date');
+      expect(nav.canReturn()).toBe(false);
+      await h.navigateByUrl('/credit/detail');
+      await h.navigateByUrl('/budget');
+      await router.navigateByUrl('/budget?tri=date');
+      await router.navigateByUrl('/budget?tri=nom');
+      expect([nav.canReturn(), nav.backTarget().label]).toEqual([true, 'Détail']);
+      void nav.back();
+      await settle(h);
+      expect(nav.change()).toMatchObject({ direction: 'back', to: '/credit/detail' });
+    });
+    it('de sa propre sous-page à la rubrique (formulaire enregistré) : pas de retour vers le formulaire', async () => {
+      const { nav } = setup(order);
+      const h = await start('/credit/detail');
+      await h.navigateByUrl('/credit');
+      expect(nav.canReturn()).toBe(false);
+    });
     it('ouverte par le menu, une rubrique n’a pas de retour', async () => {
       const { nav } = setup(order);
       const h = await start('/credit/detail');

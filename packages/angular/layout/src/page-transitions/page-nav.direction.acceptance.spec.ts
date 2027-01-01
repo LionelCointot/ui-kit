@@ -79,6 +79,7 @@ describe('CA-3 : le menu et les onglets changent de rubrique, de côté', () => 
     expect(run([push('/demandes/1'), menu('/demandes')]).moves[1]).toBe('side 0');
     expect(run([push('/demandes'), menu('/autre')]).moves[1]).toBe('side 0');
     expect(run([push('/coproprietes'), menu('/demandes')], []).moves[1]).toBe('side 0');
+    expect(run([push('/aide-auto'), menu('/demandes')]).moves[1]).toBe('side 0'); // « /aide-auto » n'est pas dans « /aide »
   });
   it('en revenir refait le chemin à l\'envers, de côté ; y retourner aussi', () => {
     expect(run([push('/coproprietes'), menu('/demandes'), pop('/coproprietes'), pop('/demandes')]).moves).toEqual(['none', 'side 1', 'back -1', 'forward 1']);
@@ -86,6 +87,13 @@ describe('CA-3 : le menu et les onglets changent de rubrique, de côté', () => 
   it('un lien suivi après le menu revient en profondeur', () => {
     expect(run([push('/coproprietes'), menu('/demandes'), push('/demandes/1'), pop('/demandes')]).moves.slice(2)).toEqual(['forward', 'back']);
   });
+});
+
+it('CA-2 : la même page deux fois dans l\'historique, « suivant » avance quand même', () => {
+  const ids = [{ ...menu('/demandes'), id: 1 }, { ...menu('/aide'), id: 2 }, { ...menu('/demandes'), id: 3 }, { ...pop('/aide'), id: 4, restored: 2 }, { ...pop('/demandes'), id: 5, restored: 3 }, { ...pop('/aide'), id: 6, restored: 4 }, { ...pop('/demandes'), id: 7, restored: 1 }];
+  const { moves, history } = run(ids);
+  expect(moves).toEqual(['none', 'side 1', 'side -1', 'back 1', 'forward -1', 'back 1', 'back -1']);
+  expect(history.index).toBe(0);
 });
 
 it('CA-4 : une navigation après un retour coupe l\'avance', () => {
