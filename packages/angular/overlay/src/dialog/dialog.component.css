@@ -91,10 +91,10 @@
   padding: var(--lc-sys-space-4);
 }
 
-/* En feuille, le fond du pied de `lc-sheet`, opaque : la saisie qui défile ne se voit pas au travers. */
+/* En feuille, le pied a le fond de la feuille, opaque : la saisie qui défile ne se voit pas au travers. */
 :host(.lc-dialog--in-sheet) .lc-dialog__actions,
 :host(.lc-dialog--in-sheet) .lc-drawer__actions {
-  background: var(--lc-sys-material-layer-fill-solid, var(--lc-sys-color-surface-raised));
+  background: var(--lc-surface-background);
 }
 
 /* ---------- Panneau latéral (`placement: 'start' | 'end'`) : ancré au bord de fin, filet et arrondi du côté du centre ---------- */
