@@ -245,11 +245,12 @@ const geometry = (page) => page.evaluate(() => {
   const label = await back.getAttribute('aria-label');
   const box = await back.boundingBox();
   const inHeader = await page.evaluate(() => [...document.querySelectorAll('.lc-shell__header h1, .lc-shell__header .lc-shell__back')].filter((e) => e.getBoundingClientRect().width > 0).length);
-  check(!!box && box.width > 0 && (await back.innerText()).trim() === 'Courte' && label === 'Retour à Courte' && g.back.right <= g.title.left, 'CT-CA-10 ordinateur 1280 px : retour « < parent » visible, à gauche du titre, avec son nom accessible', JSON.stringify({ box, label, g }));
+  check(!!box && box.width > 0 && (await back.innerText()).trim() === 'Mes demandes' && label === 'Retour à Mes demandes' && g.back.right <= g.title.left, 'CT-CA-10 ordinateur 1280 px : retour « < page d\'avant » visible, à gauche du titre, avec son nom accessible', JSON.stringify({ box, label, g }));
   check(g.header.top <= 1 && g.brand.display !== 'none' && !g.headerHasZone && inHeader === 0, 'CT-CA-10 ordinateur 1280 px : l\'en-tête du cadre n\'a que la marque et ses commandes, ni retour ni titre', JSON.stringify({ g, inHeader }));
   check(g.bar.inMain && g.bar.top >= g.header.bottom - 1 && g.title.left < g.actions.left && Math.abs(g.actions.right - g.bar.inner) <= 1, 'CT-CA-10 ordinateur 1280 px : barre en haut du contenu, titre à gauche, actions à droite', JSON.stringify(g));
+  // La flèche ramène à la page d'où l'on vient (spec 2027-01-mouvement-des-pages §1, audit n° 14), plus au parent ; le parent reste la réponse d'un chargement direct (plus bas).
   const back1 = await frames(() => back.click());
-  check(page.url().endsWith('/requests/short'), 'CT-CA-10 ordinateur 1280 px : le bouton retour ramène au parent', page.url());
+  check(new URL(page.url()).pathname === '/requests', 'CT-CA-10 ordinateur 1280 px : le bouton retour ramène à la page qu\'il nomme, celle d\'où l\'on vient', page.url());
   check(worst(back1).length <= 1, 'CT-CA-10 ordinateur 1280 px : au plus un h1 exposé à chaque mutation du DOM et à chaque image, au retour', JSON.stringify({ images: back1.length, pire: worst(back1) }));
   await context.close();
 }

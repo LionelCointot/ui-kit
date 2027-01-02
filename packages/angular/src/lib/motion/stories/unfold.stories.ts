@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { StoryMotionNoticeComponent, fixedExample } from '@lc/storybook';
+import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
 import { LcButtonComponent, LcPressDirective, LcUnfoldDirective } from '@lionelcointot/ui-angular';
 
 /** Demo of the `Animation` story: a key that stays down while its list is open, and a field added to a form. */
@@ -15,6 +15,7 @@ import { LcButtonComponent, LcPressDirective, LcUnfoldDirective } from '@lionelc
   `,
   template: `
     <lc-story-motion-notice />
+    <h3 #root>lcUnfold <button lcButton fillMode="outline" size="small" (click)="demo.replay(root)">Rejouer</button></h3>
     <button type="button" class="lc-demo__key" lcPress [attr.aria-expanded]="open()" (click)="open.set(!open())">À compléter</button>
     @if (open()) {
       <ul class="lc-demo__list" lcUnfold="group"><li>Projet Atlas</li><li>Projet Boréal</li><li>Projet Cosmos</li></ul>
@@ -28,6 +29,20 @@ import { LcButtonComponent, LcPressDirective, LcUnfoldDirective } from '@lionelc
 class UnfoldAnimationDemoComponent {
   protected readonly open = signal(false);
   protected readonly added = signal(false);
+  /** Closes everything, then opens the list and adds the line. */
+  protected readonly demo = replayable({
+    destroyRef: inject(DestroyRef),
+    reset: () => this.set(false),
+    play: (later) => {
+      this.open.set(true);
+      later(600, () => this.added.set(true));
+    },
+  });
+
+  private set(shown: boolean): void {
+    this.open.set(shown);
+    this.added.set(shown);
+  }
 }
 
 /**

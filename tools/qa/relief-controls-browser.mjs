@@ -128,7 +128,8 @@ for (const theme of RELIEF) {
   check((await look('.lc-stepper__item--invalid .lc-stepper__badge')).border === `2px ${want.error}`, `CA-28 ${theme.name} : étape en erreur, trait rouge`);
   const surface = await role('boxShadow', 'var(--lc-sys-relief-raised, none)');
   await open('forms-icon-picker--playground', theme);
-  check((await look('.lc-icon-picker__item:not(:has(:checked))')).shadow === surface && (await look('.lc-icon-picker__item:has(:checked)')).shadow.endsWith(await role('boxShadow', 'var(--lc-sys-relief-pressed, none)')), `CA-28 ${theme.name} : choix d'icône, comme une carte de choix`);
+  // Au repos, l'ombre est sur la couche `::before`, qui s'efface à l'appui (M13) ; choisie, le creux est sur la tuile.
+  check((await look('.lc-icon-picker__item:not(:has(:checked))', '::before')).shadow === surface && (await look('.lc-icon-picker__item:has(:checked)')).shadow.endsWith(await role('boxShadow', 'var(--lc-sys-relief-pressed, none)')), `CA-28 ${theme.name} : choix d'icône, comme une carte de choix`);
   await open('forms-list-editor--playground', theme);
   check((await look('.lc-list-editor__row')).shadow === surface, `CA-28 ${theme.name} : ligne de liste modifiable, comme une carte`);
 

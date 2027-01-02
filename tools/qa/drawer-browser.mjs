@@ -328,7 +328,7 @@ for (const width of [1280, 390]) {
   }
 }
 
-// Feuille du téléphone à 360 px : le pied a le fond de la feuille (thème qui le change compris), et le texte d'une confirmation ne touche pas le filet.
+// Feuille du téléphone à 360 px : le pied a le fond de la feuille (thème qui le change compris), et le texte d'une confirmation a la marge des autres corps (16 px : la feuille n'a plus de trait sur les côtés au téléphone, demande de l'utilisateur du 2027-01-01).
 {
   const { context, page } = await openShell(360);
   await page.setViewportSize({ width: 360, height: 420 });
@@ -357,7 +357,7 @@ for (const width of [1280, 390]) {
   await page.waitForSelector(sheet);
   await calm(page);
   const [header, message] = [await page.locator(`${sheet} .lc-sheet__header`).boundingBox(), await page.locator(`${sheet} .lc-confirm-dialog__message`).boundingBox()];
-  check(Math.round(message.y - (header.y + header.height)) === 16 && Math.round(message.x) === 17, 'confirm() en feuille : même marge que les autres corps', JSON.stringify([header, message]));
+  check(Math.round(message.y - (header.y + header.height)) === 16 && Math.round(message.x) === 16, 'confirm() en feuille : même marge que les autres corps', JSON.stringify([header, message]));
   if (process.env.CAPTURES_ASPECT) await page.screenshot({ path: path.join(process.env.CAPTURES_ASPECT, 'confirm-360.png') });
   await context.close();
 }

@@ -67,14 +67,14 @@ for (const [opener, surface, width] of [
   await calm(page);
   const all = page.locator(`${PANEL} [role="checkbox"]`);
   check(await all.getAttribute('aria-checked') === 'mixed', `${name} : « Tout sélectionner » à demi coché`);
-  await page.locator(`${PANEL} input`).focus();
+  await page.locator(`${PANEL} .lc-multiselect-panel__search`).focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
   await calm(page);
   check(await all.getAttribute('aria-checked') === 'true' && (await trigger.textContent()).trim() === '3 villes', `${name} : Tab puis Espace cochent tout`, await trigger.textContent());
   await page.keyboard.press('Enter');
   await calm(page);
-  await page.locator(`${PANEL} input`).fill('Li');
+  await page.locator(`${PANEL} .lc-multiselect-panel__search`).fill('Li');
   await calm(page);
   await act(all);
   await calm(page);
