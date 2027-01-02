@@ -28,6 +28,8 @@ const config: StorybookConfig = {
     '../docs/storybook/**/*.stories.ts',
     publicBuild ? '../packages/angular/**/!(*.qa).stories.ts' : '../packages/angular/**/*.stories.ts',
   ],
+  // Ce que PDF.js va chercher lui-même (story `Pdf` de la visionneuse) : son travailleur et ses polices.
+  staticDirs: ['legacy/build/pdf.worker.min.mjs', 'standard_fonts'].map((name) => ({ from: `../node_modules/pdfjs-dist/${name}`, to: name.endsWith('.mjs') ? '/pdfjs/pdf.worker.min.mjs' : '/pdfjs' })),
   docs: { defaultName: 'Overview' },
   addons: [
     '@storybook/addon-a11y',

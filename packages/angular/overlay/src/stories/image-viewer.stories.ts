@@ -2,7 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
 import { LcButtonComponent, LcThumbnailComponent } from '@lionelcointot/ui-angular';
-import { LcDialogComponent, LcDialogService, LcImageViewerService, LcSheetComponent, type LcViewerImage } from '@lionelcointot/ui-angular/overlay';
+import { LcDialogComponent, LcDialogService, LcImageViewerService, LcSheetComponent, type LcPdfEngine, type LcViewerImage } from '@lionelcointot/ui-angular/overlay';
+import { fakePdf } from '../testing/pdf';
+
+const blob = (pdf: string): string => URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
 
 // Images fictives embarquées (SVG en data URI) : aucune dépendance réseau dans Storybook.
 const picture = (width: number, height: number, fill: string): string =>
@@ -36,6 +39,34 @@ class ViewerDemoComponent {
 
   protected show(index: number): void {
     this.viewer.open(this.download() ? this.images.map((image) => ({ ...image, downloadUrl: image.src })) : this.images, { index });
+  }
+}
+
+/** Demo: an image, a PDF and a broken PDF in the same list. */
+@Component({
+  selector: 'lc-viewer-pdf-demo',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LcButtonComponent],
+  template: `
+    <div style="display:flex;gap:var(--lc-sys-space-tight);flex-wrap:wrap">
+      @for (file of files; track file.name; let i = $index) {
+        <button lcButton type="button" fillMode="outline" (click)="show(i)">{{ file.name }}</button>
+      }
+    </div>`,
+})
+class ViewerPdfDemoComponent {
+  private readonly viewer = inject(LcImageViewerService);
+  protected readonly files: readonly LcViewerImage[] = [
+    PICTURES[0],
+    { name: 'devis.pdf', src: blob(fakePdf(['Page une', 'Page deux', 'Page trois'])), mediaType: 'application/pdf' },
+    { name: 'illisible.pdf', src: blob('abc'), mediaType: 'application/pdf' },
+  ];
+
+  protected show(index: number): void {
+    this.viewer.open(this.files.map((file) => ({ ...file, downloadUrl: file.src })), {
+      index,
+      pdf: { load: () => import('pdfjs-dist/legacy/build/pdf.mjs') as Promise<LcPdfEngine>, assetsUrl: 'pdfjs/' },
+    });
   }
 }
 
@@ -79,7 +110,7 @@ type Args = { download: boolean };
 const meta: Meta<Args> = {
   id: 'overlay-image-viewer',
   title: 'Overlays/Image viewer',
-  decorators: [moduleMetadata({ imports: [ViewerDemoComponent, ViewerOverlaysDemoComponent] })],
+  decorators: [moduleMetadata({ imports: [ViewerDemoComponent, ViewerOverlaysDemoComponent, ViewerPdfDemoComponent] })],
   args: { download: true },
   argTypes: { download: { control: 'boolean', description: 'Gives each image a `downloadUrl`.' } },
 };
@@ -90,6 +121,12 @@ type Story = StoryObj<Args>;
 export const Playground: Story = {
   parameters: { controlsCheck: { stateDependent: ['download'] } },
   render: (args) => ({ props: args, template: `<lc-viewer-demo [download]="download" />` }),
+};
+
+/** An image, a PDF of three pages and a broken one, in the same list. PDF.js is given by the application and loaded with the first PDF shown. */
+export const Pdf: Story = {
+  parameters: fixedExample,
+  render: () => ({ template: `<lc-viewer-pdf-demo />` }),
 };
 
 /** Opened from a dialog and from a sheet: Escape closes the viewer only. */

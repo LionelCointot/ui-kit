@@ -11,10 +11,14 @@
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
     "@lionelcointot/ui-tokens": "^0.1.0",
-    "echarts": "^6.0.0"
+    "echarts": "^6.0.0",
+    "pdfjs-dist": "^6.5.0"
   },
   "peerDependenciesMeta": {
     "echarts": {
+      "optional": true
+    },
+    "pdfjs-dist": {
       "optional": true
     }
   },

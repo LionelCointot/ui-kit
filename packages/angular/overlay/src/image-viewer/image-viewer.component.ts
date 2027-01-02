@@ -7,6 +7,7 @@ import { LC_LABELS, LcIconComponent, isSafePreviewUrl, lcAnimate, lcPrefersReduc
 import { lockPage, placeOverlayContainer } from '../modal-surface';
 import { LcTooltipDirective } from '../tooltip/tooltip.directive';
 import type { LcViewerImage } from './image-viewer.service';
+import { LcPdfPagesComponent, type LcPdfSettings } from './pdf-pages.component';
 
 /** Déplacement au-delà duquel un appui n'est plus un clic (px). */
 const CLICK_SLOP_PX = 10;
@@ -34,12 +35,15 @@ const clamp = (value: number, min: number, max: number): number => Math.min(Math
 /** Interne : créé par `LcImageViewerService`. */
 @Component({
   selector: 'lc-image-viewer',
-  imports: [CdkTrapFocus, LcIconComponent, LcTooltipDirective],
+  imports: [CdkTrapFocus, LcIconComponent, LcPdfPagesComponent, LcTooltipDirective],
   template: `
     <dialog #dialog cdkTrapFocus class="lc-image-viewer__dialog" [attr.aria-label]="current()?.name" (keydown)="onKeydown($event)" (cancel)="onCancel($event)" (close)="requestClose()"
       (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)" (click)="onClick($event)" data-lc-outside>
       <header class="lc-image-viewer__bar" data-lc-outside>
         <span class="lc-image-viewer__name"><span class="lc-image-viewer__text">{{ current()?.name }}</span></span>
+        @if (document()?.position(); as position) {
+          <span class="lc-image-viewer__position">{{ position }}</span>
+        }
         @if (current()?.downloadUrl; as url) {
           <a class="lc-image-viewer__control" [href]="url" [attr.download]="current()?.name" target="_blank" rel="noopener noreferrer" (click)="save($event, url)"
             [attr.aria-label]="labels.imageViewerDownload" [lcTooltip]="labels.imageViewerDownload" lcTooltipPosition="below"><lc-icon name="download" /></a>
@@ -51,7 +55,12 @@ const clamp = (value: number, min: number, max: number): number => Math.min(Math
         (touchstart)="onTouch($event)" (touchmove)="onTouch($event)" (touchend)="onTouch($event)" (touchcancel)="onTouch($event)">
         @for (slide of slides(); track $index; let i = $index) {
           <div class="lc-image-viewer__slide" [class.lc-image-viewer__slide--zoomed]="i === index() && zoom().scale > 1" [attr.inert]="i === index() ? null : ''" data-lc-outside>
-            @if (near(i)) {
+            @if (isPdf(slide)) {
+              <!-- Le seul affiché : ses voisins ne chargent rien. -->
+              @if (i === index()) {
+                <lc-pdf-pages [src]="slide.src" [name]="slide.name" [pdf]="pdf" [scale]="zoom().scale" [style.touch-action]="pageZoomed() ? 'auto' : null" />
+              }
+            } @else if (near(i)) {
               @if (!slide.src || state().get(i) === 'failed') {
                 <p class="lc-image-viewer__status" role="status">{{ labels.imageViewerFailed }}</p>
               } @else {
@@ -90,6 +99,9 @@ export class LcImageViewerComponent {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
   private readonly closeButton = viewChild.required<ElementRef<HTMLElement>>('closeButton');
+  /** Le PDF affiché ; une image n'en a pas. */
+  protected readonly document = viewChild(LcPdfPagesComponent);
+  protected pdf: LcPdfSettings | undefined;
 
   readonly index = signal(0);
   protected readonly slides = signal<readonly LcViewerImage[]>([]);
@@ -102,7 +114,7 @@ export class LcImageViewerComponent {
     return scale > 1 ? `translate(${x}px, ${y}px) scale(${scale})` : null;
   });
   /** La page était agrandie avant d'ouvrir (Safari le fait au focus d'un petit champ) : ses gestes lui restent, pour en revenir. */
-  private readonly pageZoomed = signal(false);
+  protected readonly pageZoomed = signal(false);
   private readonly rtl = signal(false);
   /**
    * Au bout de la bande, le geste vers l'extérieur n'est pas pris : il reviendrait en arrière dans le navigateur, qu'`overscroll-behavior` ne retient pas partout.
@@ -137,10 +149,11 @@ export class LcImageViewerComponent {
     inject(DestroyRef).onDestroy(() => this.requestClose());
   }
 
-  show(images: readonly LcViewerImage[], index: number, close: () => void): void {
+  show(images: readonly LcViewerImage[], index: number, close: () => void, pdf?: LcPdfSettings): void {
     this.requestClose = close;
+    this.pdf = pdf;
     this.previousFocus = document.activeElement as HTMLElement | null;
-    this.slides.set(images.map((image) => ({ src: isSafePreviewUrl(image.src) ? image.src : '', name: lcStripUnsafeChars(image.name), downloadUrl: image.downloadUrl })));
+    this.slides.set(images.map((image) => ({ src: isSafePreviewUrl(image.src) ? image.src : '', name: lcStripUnsafeChars(image.name), downloadUrl: image.downloadUrl, mediaType: image.mediaType })));
     this.index.set(Math.min(Math.max(Math.trunc(index) || 0, 0), images.length - 1));
     this.changes.detectChanges();
     const dialog = this.dialog().nativeElement;
@@ -217,9 +230,9 @@ export class LcImageViewerComponent {
    * enregistre à sa place. `standalone` n'existe que sur iOS. Partout ailleurs, le lien agit seul.
    */
   protected async save(event: Event, url: string): Promise<void> {
-    const name = this.current().name;
+    const { name, mediaType } = this.current();
     const installed = (navigator as Navigator & { readonly standalone?: boolean }).standalone;
-    if (!installed || !navigator.canShare?.({ files: [new File([], name, { type: 'image/png' })] })) return;
+    if (!installed || !navigator.canShare?.({ files: [new File([], name, { type: mediaType ?? 'image/png' })] })) return;
     event.preventDefault();
     try {
       const response = await fetch(url);
@@ -229,6 +242,10 @@ export class LcImageViewerComponent {
     } catch {
       // Feuille refermée, ou fichier devenu indisponible : rien n'est enregistré, comme un téléchargement refusé.
     }
+  }
+
+  protected isPdf(file: LcViewerImage): boolean {
+    return file.mediaType === 'application/pdf';
   }
 
   protected near(i: number): boolean {
@@ -262,6 +279,7 @@ export class LcImageViewerComponent {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const rtl = getComputedStyle(this.track().nativeElement).direction === 'rtl';
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (this.document()?.scrollByKey(event)) event.preventDefault();
     if (!step && event.key !== 'Escape') return;
     // Rien ne remonte : un dialogue CDK ouvert dessous écoute les touches sur le `body`.
     event.preventDefault();
@@ -282,9 +300,9 @@ export class LcImageViewerComponent {
     this.releasedOutside = false;
   }
 
-  /** Image agrandie : elle suit le doigt, ou la souris appuyée. */
+  /** Image agrandie : elle suit le doigt, ou la souris appuyée. Les pages d'un PDF défilent seules sous le doigt. */
   protected onPointerMove(event: PointerEvent): void {
-    if (!this.press || !event.buttons || this.zoom().scale === 1) return;
+    if (!this.press || !event.buttons || this.zoom().scale === 1 || (this.document() && event.pointerType !== 'mouse')) return;
     this.follow({ x: event.clientX, y: event.clientY }, 1);
   }
 
@@ -294,7 +312,7 @@ export class LcImageViewerComponent {
     this.releasedOutside = still && this.outside(event.target);
     const before = this.tap;
     this.tap = undefined;
-    if (!still || event.target !== this.image()) return;
+    if (!still || !(event.target instanceof Element) || (event.target !== this.image() && !event.target.closest('.lc-image-viewer__page'))) return;
     const tap = { x: event.clientX, y: event.clientY, time: event.timeStamp };
     if (before && tap.time - before.time < DOUBLE_TAP_MS && Math.hypot(tap.x - before.x, tap.y - before.y) < DOUBLE_TAP_PX) this.toggleZoom(tap);
     else this.tap = tap;
@@ -323,18 +341,32 @@ export class LcImageViewerComponent {
 
   private toggleZoom(at: Point): void {
     const image = this.image();
+    const pages = this.document()?.content().nativeElement;
+    const before = pages?.getBoundingClientRect();
     const from = this.transform() ?? 'none';
     this.last = at;
     this.follow(at, this.zoom().scale > 1 ? 0 : DOUBLE_TAP_SCALE);
-    if (image) lcAnimate(image, [{ transform: from }, { transform: this.transform() ?? 'none' }], { duration: '--lc-overlay-enter-duration', easing: '--lc-overlay-easing' });
+    const timing = { duration: '--lc-overlay-enter-duration', easing: '--lc-overlay-easing' } as const;
+    if (image) lcAnimate(image, [{ transform: from }, { transform: this.transform() ?? 'none' }], timing);
+    if (!pages || !before) return;
+    const after = pages.getBoundingClientRect();
+    const back = `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width})`;
+    lcAnimate(pages, [{ transformOrigin: '0 0', transform: back }, { transformOrigin: '0 0', transform: 'none' }], timing);
   }
 
   /** Agrandit de `by` et déplace : le point de l'image qui était sous `last` vient sous `at`, sans découvrir le fond tant que l'image le couvre. */
   private follow(at: Point, by: number): void {
-    const image = this.image();
-    if (!image) return;
     const { scale: before, x, y } = this.zoom();
     const scale = clamp(before * by, 1, MAX_SCALE);
+    const document = this.document();
+    if (document) {
+      document.hold(scale, this.last, at);
+      this.zoom.set(scale === 1 ? WHOLE : { scale, x: 0, y: 0 });
+      this.last = at;
+      return;
+    }
+    const image = this.image();
+    if (!image) return;
     const box = this.track().nativeElement.getBoundingClientRect();
     const along = (offset: number, from: number, to: number, middle: number, size: number, room: number): number => {
       const reach = Math.max(0, (size * scale - room) / 2);

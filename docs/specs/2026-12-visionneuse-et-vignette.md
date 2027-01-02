@@ -15,7 +15,7 @@
 - `lc-message-thread` : vignettes boutons, sans action. `lc-file-upload` : lignes avec aperçu, hors sujet. Une application consommatrice dessine la sienne, avec le nom et l'action dessous.
 
 ## 2. Hors périmètre
-Pivoter, recadrer, annoter ; vidéos et PDF ; charger les images (l'application donne les adresses) ; la liste, ses droits et la suppression.
+Pivoter, recadrer, annoter ; vidéos ; charger les images (l'application donne les adresses) ; la liste, ses droits et la suppression.
 
 ## 3. Solution
 ### 3.1 A, la visionneuse
@@ -100,3 +100,10 @@ viewer.open(images: readonly LcViewerImage[], options?: { index?: number }): LcI
   - Le fond assombrit la page au lieu de la cacher ; fondu de sortie des fenêtres à la fermeture, sauf par une navigation.
   - « Télécharger » dans l'application installée sur iPhone passe par la feuille de partage du système (WebKit 290847).
   - Essais unitaires seulement : `tools/qa/image-viewer-browser.mjs` n'est pas rejoué, Storybook n'étant pas reconstruit. Non vérifié : un vrai iPhone (zoom, partage), Safari, le lecteur d'écran.
+- 2027-01-02, les PDF, à la demande de l'utilisateur (« tout endroit où il y a un PDF ou une image, avoir un aperçu au lieu de télécharger directement ») :
+  - **PDF.js** (`pdfjs-dist`, Apache-2.0, accord de l'utilisateur pour cette bibliothèque) : Safari sur iPhone ne montre que la première page d'un PDF intégré (WebKit 253671) et bloque l'écran de l'application installée (290847). Dépendance pair facultative : l'application la donne dans `open(…, { pdf: { load, assetsUrl } })`, rien ne se charge avant le premier PDF affiché. Build `legacy` : la documentation ne destine l'autre qu'aux derniers navigateurs.
+  - Même fenêtre, même barre, mêmes gestes : un fichier de `mediaType` `application/pdf` est une pièce de la liste. Ses pages (`pdf-pages.component.ts`) défilent ; celles à l'écran et leurs voisines sont dessinées, les autres libérées, et redessinées plus nettes après un zoom.
+  - Sécurité : le PDF est hostile. Ni bac à sable, ni couche d'annotations, ni XFA : rien n'est actif. Les annotations sont peintes dans l'image de la page (un formulaire rempli, une signature, resteraient sinon invisibles). Ni `eval` ni WebAssembly (`useWasm: false`). Au-delà de 2 000 pages, le document n'est pas ouvert.
+  - Accessibilité : un nom par page, le texte des pages dessinées au lecteur d'écran, le défilement au clavier. Pas de sélection du texte : elle demanderait la couche de texte de PDF.js, sous le double appui et le glisser.
+  - Libellés à part (`LC_PDF_LABELS`) : `LC_LABELS` est dans la première page de chaque application. « Image précédente » et « Image suivante » deviennent « Précédent » et « Suivant ».
+  - Non vérifié : un vrai iPhone, Safari, le lecteur d'écran ; la story, Storybook n'étant pas reconstruit. Les polices asiatiques non incorporées (`cmaps/`) ne sont pas prévues.
