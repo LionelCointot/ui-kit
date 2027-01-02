@@ -1923,6 +1923,7 @@ const CA5_ALLOW = [
   [['color', 'backgroundColor', 'borderColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'], CA5_CONTROLS, undefined, 'transition'], // retour d'état des contrôles (survol, focus, appui)
   [['color'], '.lc-flash'], // lcFlash : l'hôte porte `lc-flash` (contrat fixé par la QA de T5, tools/qa/count-flash-browser.mjs)
   [['gridTemplateRows'], '.lc-disclosure__region, .lc-nav-group__items'],
+  [['height', 'minHeight', 'paddingBlock', 'borderBlockWidth', 'marginBlockStart', 'marginBlockEnd', 'overflow'], '[lcUnfold]'], // la place qui s'ouvre (DESIGN.md), avec les replis le seul mouvement qui refait la mise en page
   [['visibility'], '.lc-disclosure__region', undefined, 'transition'], // propriété discrète : ne passe à hidden qu'à la fin du repli (décision de l'orchestrateur), sans effet visible
   [['overflowX', 'overflowY'], '.lc-collapse__clip', undefined, 'transition'], // propriété discrète, durée 0 : le rognage part d'un bloc à la fin de l'ouverture (collapse.css), sans mouvement
   [['inlineSize'], '.lc-shell__nav'], // barre latérale de lc-app-shell
