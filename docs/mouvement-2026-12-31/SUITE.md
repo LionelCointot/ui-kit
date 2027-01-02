@@ -3,7 +3,11 @@
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
 ## Appui, réglages en touches, places qui s'ouvrent (2027-01-02)
-**ui-kit prêt pour main : fa929ae**, après les trois contrôles laissés à la conversation principale : régénérer `CATALOGUE.md`, construire Storybook et jouer la suite longue.
+**ui-kit prêt pour main : 2494fca** (après `fa929ae`, catalogue régénéré par la conversation principale). Suite longue jouée par elle, cinq suites en échec :
+- **drawer** : un vrai défaut, corrigé : en feuille, le pied d'un dialogue n'avait plus le fond de la feuille. La marge d'une confirmation est bien de 16 px : plus de trait sur les côtés, demande de l'utilisateur.
+- **page-header** : pas un défaut. Le bouton dit « Mes demandes » et y mène, la page d'où l'on vient (audit n° 14, [proposé] : l'utilisateur n'a pas encore jugé au doigt) ; l'essai attendait le parent.
+- **relief-controls** : le relief au repos d'une tuile d'icône est sur sa couche (M13). **multiselect** : l'essai vise la recherche. **motion** : bouton « Rejouer » ajouté.
+- `page-header` rejouée : 85 sur 85. Les quatre autres demandent Storybook : leurs points précis sont vérifiés à part, sauf la story de `lcUnfold` ; à rejouer par la conversation principale.
 
 **À l'écran**
 - M1, M2, M13 : tout ce qui se touche répond aussitôt, à sa forme (100 ms, puis 250 ms au relâchement) ; plus de rectangle du navigateur. L'agenda répond aussi.
