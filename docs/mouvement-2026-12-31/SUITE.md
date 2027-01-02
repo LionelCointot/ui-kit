@@ -2,6 +2,29 @@
 
 Branche `claude/mouvement` (partie de `d4ff7d6`), un commit poussé par point. Référence : `essai.html` (colonne « Après »), `point.md`.
 
+## Appui, réglages en touches, places qui s'ouvrent (2027-01-02)
+**ui-kit prêt pour main : fa929ae**, après les trois contrôles laissés à la conversation principale : régénérer `CATALOGUE.md`, construire Storybook et jouer la suite longue.
+
+**À l'écran**
+- M1, M2, M13 : tout ce qui se touche répond aussitôt, à sa forme (100 ms, puis 250 ms au relâchement) ; plus de rectangle du navigateur. L'agenda répond aussi.
+- Réglages en touches, version A (D1239) : la ligne choisie s'enfonce et tient jusqu'à l'arrivée de sa page, l'ancienne remonte ; rien ne glisse.
+- M6, M7, M8 : ce qui apparaît pousse la suite en douceur : 150 ms pour un champ ou un message, 250 ms pour une liste dépliée, 100 ms pour se refermer.
+
+**Syndeo change** (sous `frontend/projects/`, lignes lues sur `claude/audit-animations`)
+- **Important** : le rectangle gris du navigateur n'existe plus. Un lien ou un bouton dessiné par l'application, avec une classe à elle, ne répond plus tant qu'il n'a pas `lcPress` :
+  - cartes (`.app-plate`, `shell/src/theme/coque.css:215`) : `lcPress`, et retirer leur `box-shadow` ; l'ombre et le trait viennent du kit. `::before` et `::after` de la carte sont pris ;
+  - lignes dans une carte (`tickets/src/staff/dashboard-page.component.html:35`, demandes en cours du copropriétaire, logo) : `lcPress="row"`.
+- Réglages : `shell/src/app/settings-nav.component.ts` devient `<lc-nav-list variant="grouped" [opensPage]="!compact()">`, un `lc-nav-group` par groupe, `a[lcNavItem]` par sujet avec `icon` et `[value]`. Garder `[replaceUrl]="compact()"` et le `<nav aria-label>`. Ses lignes ne comptent pas comme des rubriques.
+- « À compléter » et « 4 copropriétés » (`deadlines/src/staff/todo-page.component.html:48-60` et `:132`) : `lcPress` sur le bouton, qui reste enfoncé tant que `aria-expanded="true"` ; `lcUnfold="group"` sur la liste. D'un repli à l'autre, l'échange reste immédiat si la même liste reste affichée.
+- Champs et lignes ajoutés (`announcements/.../announcement-panel.component.html:46-53` et `:94`, `tickets/src/staff/hours-tab.component.html:11`) : `lcUnfold` sur le bloc du `@if` ou du `@for`. Jamais avec `lcReveal` sur le même élément. Dans une grille, l'écart (`gap`) est pris d'un coup : préférer une colonne `flex`.
+- Erreurs de champ et `lc-alert live` : rien à écrire.
+- `.lc-field-stack` est maintenant une colonne `flex`, plus une grille : rien à faire, sauf si un écran y pose `grid-column`.
+
+**Contrôles** : 4 156 essais unitaires, 244 contrôles statiques, suite navigateur des pages 296 sur 296 (jouée juste avant le dernier retrait, la sortie de l'alerte) ; essais à part dans Chromium, thèmes en relief et du kit, clair et sombre, couleurs forcées. Ouvrir une liste coûte au plus 2 ms de mise en page par image, processeur ralenti six fois.
+**Relecture** : un agent neuf, 3 bloquants et 4 points plus légers, tous corrigés ; les corrections ont été vérifiées par la conversation, pas relues par un second agent (quota).
+**Non vérifié** : vrai iPhone, Safari, lecteur d'écran, Syndeo, toutes les suites qui demandent Storybook (dont `press`, `relief-controls`, `multiselect`, `event-calendar`, `event-calendar-zoom`), la grande colonne collée d'un tableau pendant l'appui.
+**Limites** : une alerte s'ouvre en douceur mais part d'un coup (ADR 0011). Une place qui s'ouvre refait la mise en page à chaque image : seule exception à la règle de fluidité, écrite dans `DESIGN.md`. M10, M12 et le reste de l'audit ne sont pas faits.
+
 ## Cases de `lc-multiselect` (2027-01-01)
 **ui-kit, cases en relief : 1e75288.** La liste emploie la vraie case `.lc-checkbox`, comme le filtre de colonne du tableau ; rien à changer dans Syndeo.
 - La case passe de 24 à 20 px, la taille du kit ; la ligne garde 44 px. Sans relief dans le thème, c'est la case du navigateur, comme ailleurs.

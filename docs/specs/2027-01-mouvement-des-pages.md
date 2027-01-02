@@ -81,6 +81,7 @@ Fondu de 200 ms partout où la page glisse ou grandit, mêmes règles de sens, d
 - 2027-01-01 : la branche `claude/mouvement` (`153073e2`) traitait déjà le sens et la cascade. Réunie ici : son code de `layout` laisse la place à celui de cette spec (mémoire par entrée d'historique, nécessaire aux §3 et §4) ; repris d'elle : `canReturn`, sous-menus et onglets, graphiques au retour, fenêtre des couches, jeton `page.cascade-delay`.
 - Livré et prouvé (`tools/qa/page-transitions-browser.mjs`) : CA-1 à CA-24. CA-25 (trace) : mesurée avant, seulement en partie après ; l'outil est `mesures/trace-pages.mjs`.
 - Écarts : la fiche ne redevient sa carte qu'au retour, pas par un lien vers l'avant ; le voyage d'une carte interrompu se termine d'un coup (§6) ; au-delà de 2 000 éléments, pas de photo au changement de rubrique et photo coupée au bas de l'écran ; rang de la cascade dans une page née d'une carte : décalage de 8 px, contenu visible d'emblée.
+- §11, écarts : le contenu de droite change d'un coup, sans fondu (c'est l'écran de l'application) ; la ligne quittée dépasse d'une fraction de point.
 - Ajouté après relecture : `LcPageNav.forget()` (§4), à appeler à la déconnexion.
 - Relectures : `code-reviewer` neuf sur les §1 à 6, puis sur le §4, sur les feuilles et sur l'aspect ; `ui-ux-designer` neuf sur les images de la première partie et sur l'essai des touches.
 
@@ -118,11 +119,11 @@ Trouvé par la trace d'avant : la pastille de la barre du bas (et `lcPlaceIndica
 
 ## 13. En attente du signal de la conversation principale (2027-01-01)
 Ordre de l'utilisateur : le lot 3 de Syndeo d'abord, les animations ensuite. Rien ne se commence avant le signal. Dans cet ordre, source `constats.md` du dépôt `syndeo`, branche `claude/audit-animations` :
-1. **Liste de réglages en touches**, variante A (D1239), §11.
-2. **M1, M2, M13** : tout ce qui se touche répond tout de suite, à sa forme ; le rectangle gris du navigateur ne disparaît qu'ensuite. **Commencé, arrêté en cours, ni relu ni testé** : `docs/mouvement-2026-12-31/appui-en-attente.patch` (à partir de `3d9d49a`), avec une petite application d'essai. Reste : finir de n'écrire qu'une fois la liste des sélecteurs ; voir les vrais composants (tableau à colonne collée, ligne-carte appuyée en relief sombre, pastilles sous le texte) ; mettre à jour `tools/qa/relief-surfaces.static.test.mjs:117`. La liste en touches emploie ces couches : reprendre ce point avec elle.
-3. **M6, M7, M8** : une seule ouverture de hauteur, courte, texte lisible dès la première image. À concilier avec §12 : une hauteur animée refait la mise en page à chaque image.
+1. **Fait** (`fa929ae`) : liste de réglages en touches, variante A, §11, CA-26 à CA-30 (`nav-grouped.spec.ts` et essai dans Chromium).
+2. **Fait** : M1, M2, M13, `[lcPress]` et couches d'appui communes.
+3. **Fait** : M6, M7, M8, `[lcUnfold]`. Concilié avec §12 : la hauteur animée est la seule exception, mesurée à 2 ms par image au plus, processeur ralenti six fois.
 4. **M10, M12.**
 5. **§7 et le reste de l'audit** : 4, 5, 9, 11, 12, 15, 16, 18, 21 ; pastille de la barre du bas en transformations, et moins étirée entre deux onglets éloignés ; voyage d'une carte interrompu en plein mouvement ; règle de fluidité et trace dans `DESIGN.md`.
 6. **Suite complète `npm run qa`, une fois**, après accord de l'utilisateur pour régénérer `CATALOGUE.md` et construire Storybook.
 
-« Glisser ou s'enfoncer » et « À laisser immédiat » vont dans `DESIGN.md`, marqués [proposé] (déjà écrits dans la reprise du point 2).
+« Glisser ou s'enfoncer », « À laisser immédiat », la place qui s'ouvre et la fluidité sont dans `DESIGN.md`.
