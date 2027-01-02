@@ -418,6 +418,10 @@ Glisser ou s'enfoncer [proposé] :
 | Bouton « Filtres », pastille de filtre | Ouvrir ou retirer | Simple appui, sans rester enfoncé |
 | Carte, tuile ou ligne qui ouvre une page | Ouvrir | Simple appui, elle remonte |
 
+**La règle de la place qui s'ouvre** [proposé]. Ce qui apparaît et pousse la page ouvre sa place, la suite glisse : 150 ms pour un champ, une ligne ou un message, 250 ms pour une liste dépliée, 100 ms pour se refermer. Le contenu ne fond pas : il est lisible dès que sa place est là. Une seule façon de le faire : `[lcUnfold]`, déjà dans les erreurs de `lc-form-field` et les alertes `live`.
+
+**La règle de la fluidité** (essai sur un vrai iPhone, 2027-01-01). Pendant un mouvement, seulement `transform` et `opacity` sur des calques déjà peints : ni mise en page, ni peinture à chaque image, ni ombre ni flou animés. Seule exception : une place qui s'ouvre, courte et rare.
+
 À laisser immédiat [proposé] :
 
 | Quoi | Pourquoi |

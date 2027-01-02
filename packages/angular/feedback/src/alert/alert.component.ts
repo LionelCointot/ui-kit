@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
-import { LC_LABELS, LcIconComponent, LcStatusKind } from '@lionelcointot/ui-angular';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
+import { LC_LABELS, LcIconComponent, LcStatusKind, lcUnfoldPlay } from '@lionelcointot/ui-angular';
 import { LC_STATUS_ICONS } from '../status-icons';
 
 /**
@@ -33,6 +33,14 @@ import { LC_STATUS_ICONS } from '../status-icons';
   },
 })
 export class LcAlertComponent {
+  constructor() {
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // Insérée pendant la lecture (`live`) : sa place s'ouvre, le texte est là dès le début. Elle part d'un coup : une sortie retiendrait la page ou le dialogue retiré avec elle.
+    afterNextRender(() => {
+      if (this.live()) lcUnfoldPlay(element);
+    });
+  }
+
   protected readonly labels = inject(LC_LABELS);
 
   readonly kind = input<LcStatusKind>('info');

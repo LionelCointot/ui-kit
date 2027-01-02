@@ -669,6 +669,11 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   --_press-duration: var(--lc-press-in-duration);
 }
 
+/* Touche qui déplie ou qui bascule : enfoncée tant que c'est ouvert ou actif. */
+.lc-press--card:is([aria-expanded='true'], [aria-pressed='true']):not(:disabled, [aria-disabled='true']) {
+  --_press: 1;
+}
+
 /* ---------- [lcPress] carte : le relief d'une `lc-card` à lien (élévation 1) ; sans thème en relief, son ombre reste et la teinte répond. ---------- */
 .lc-press.lc-press--card {
   --_raised: var(--lc-lift-shadow-hover, var(--lc-sys-shadow-1));
@@ -2614,7 +2619,7 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
 /* ---------- Pile des champs d'un formulaire ---------- */
 /* Un seul écart entre deux champs, donné par le kit (n° 16) : les écrans ne posent plus leur `gap`. */
 .lc-field-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--lc-sys-space-6);
 }

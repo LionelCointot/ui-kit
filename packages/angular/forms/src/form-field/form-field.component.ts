@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, computed, contentChild, forwardRef, inject, input, viewChild } from '@angular/core';
-import { LcIconComponent, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, computed, contentChild, forwardRef, inject, input, signal, viewChild } from '@angular/core';
+import { LcIconComponent, LcUnfoldDirective, joinIds, lcUniqueId } from '@lionelcointot/ui-angular';
 import { lcOrnaments } from './affixes';
 import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFieldStateLike, LcFormFieldContext } from './form-field-control';
 
@@ -14,7 +14,7 @@ import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFieldStateLike, LcFormFieldCont
  */
 @Component({
   selector: 'lc-form-field',
-  imports: [LcIconComponent],
+  imports: [LcIconComponent, LcUnfoldDirective],
   template: `
     <label class="lc-form-field__label" [class.lc-visually-hidden]="labelHidden()" [id]="labelId" [attr.for]="labelFor()" (click)="focusUnlabelableControl()">
       {{ label() }}@if (isRequired()) {<span class="lc-form-field__required" aria-hidden="true">*</span>}
@@ -33,7 +33,7 @@ import { LC_FORM_FIELD, LC_FORM_FIELD_CONTROL, LcFieldStateLike, LcFormFieldCont
       }
       <div class="lc-form-field__messages" aria-live="polite">
         @if (visibleErrors().length > 0) {
-          <ul class="lc-form-field__errors" [id]="errorsId">
+          <ul class="lc-form-field__errors" [lcUnfold]="shown() ? 'field' : null" [id]="errorsId">
             @for (message of visibleErrors(); track message) {
               <li class="lc-form-field__error"><lc-icon name="circle-alert" /><span>{{ message }}</span></li>
             }
@@ -74,8 +74,14 @@ export class LcFormFieldComponent implements LcFormFieldContext {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => lcOrnaments(this.row().nativeElement, destroyRef));
+    afterNextRender(() => {
+      lcOrnaments(this.row().nativeElement, destroyRef);
+      this.shown.set(true);
+    });
   }
+
+  /** Champ déjà affiché une fois : une erreur présente dès l'arrivée n'ouvre pas sa place, elle l'a. */
+  protected readonly shown = signal(false);
 
   /** État client : l'entrée `state`, sinon l'état transmis au contrôle par `[formField]`. */
   private readonly clientState = computed<LcFieldStateLike | null>(() => {

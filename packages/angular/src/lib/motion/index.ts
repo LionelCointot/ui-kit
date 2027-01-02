@@ -7,6 +7,8 @@ export * from './directives/flip.directive';
 export * from './directives/reveal.directive';
 export * from './directives/split-text.directive';
 export * from './directives/stagger.directive';
+export * from './directives/unfold.directive';
+export * from './runtime/unfold';
 export * from './runtime/animate';
 export * from './runtime/animations-settled';
 export * from './runtime/detach-animated';
