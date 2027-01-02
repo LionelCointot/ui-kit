@@ -12,11 +12,13 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 | `[lcFill]` | LcFillDirective | directive | lcFill (requis), lcFillAxis, lcFillIndex | – |
 | `[lcFlash]` | LcFlashDirective | directive | lcFlash | – |
 | `[lcFlip]` | LcFlipDirective | directive | lcFlip, lcFlipFollow | – |
+| `[lcPress]` | LcPressDirective | directive | lcPress | – |
 | `[lcReveal]` | LcRevealDirective | directive | lcReveal, lcRevealIndex | – |
 | `[lcSplitText]` | LcSplitTextDirective | directive | lcSplitText (requis) | – |
 | `[lcStagger]` | LcStaggerDirective | directive | lcStagger | – |
 | `[lcTruncate]` | LcTruncateDirective | directive | lcTruncate | – |
 | `[lcTruncateGroup]` | LcTruncateGroupDirective | directive | – | – |
+| `[lcUnfold]` | LcUnfoldDirective | directive | lcUnfold | – |
 | `button[lcButton], a[lcButton]` | LcButtonComponent | composant | themeColor, fillMode, size, rounded, loading, iconOnly, fullWidth, pressed | – |
 | `lc-avatar` | LcAvatarComponent | composant | name (requis), src, size, colorSeed, label | – |
 | `lc-button-group` | LcButtonGroupComponent | composant | ariaLabel (requis), attached | – |
@@ -153,14 +155,14 @@ Entrées : `input()` et `model()` (liaison `[x]`, et `[(x)]` pour `model`) ; sor
 
 | Sélecteur | Classe | Genre | Entrées | Sorties |
 |---|---|---|---|---|
-| `[lcMenuTriggerFor]` | LcMenuTriggerDirective | directive | lcMenuTriggerFor (requis) | – |
+| `[lcMenuTriggerFor]` | LcMenuTriggerDirective | directive | lcMenuTriggerFor (requis), lcMenuAlign | – |
 | `[lcSwipePanel]` | LcSwipePanelDirective | directive | – | – |
-| `a[lcNavItem], button[lcNavItem]` | LcNavItemComponent | composant | icon, badge, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment, subItems | – |
+| `a[lcNavItem], button[lcNavItem]` | LcNavItemComponent | composant | icon, badge, value, primary, tabLabel, active, ariaCurrentWhenActive, routerLinkActiveOptions, routerLink, queryParams, fragment, subItems | – |
 | `button[lcMenuItem]` | LcMenuItemComponent | composant | icon, destructive | – |
 | `button[lcPopover]` | LcPopoverDirective | directive | lcPopover (requis), lcPopoverLabel (requis) | – |
 | `lc-menu` | LcMenuComponent | composant | ariaLabel | opened, closed |
 | `lc-nav-group` | LcNavGroupComponent | composant | label (requis), collapsible, expanded (model) | – |
-| `lc-nav-list` | LcNavListComponent | composant | collapsed, subNav, subItemTemplate | – |
+| `lc-nav-list` | LcNavListComponent | composant | collapsed, variant, opensPage, subNav, subItemTemplate | – |
 | `lc-stepper` | LcStepperComponent | composant | steps (requis), ariaLabel (requis), compact, linear, orientation, variant | stepSelect, directionChange |
 | `lc-swipe-panels` | LcSwipePanelsComponent | composant | activeIndex (model), layout, chain | – |
 | `lc-tab` | LcTabComponent | composant | id (requis), label (requis), disabled, icon | – |
@@ -215,7 +217,7 @@ Jetons composant (`--lc-<groupe>-<nom>` ; `→` renvoie au rôle ou au jeton don
 - `list` : `move-duration` 420ms · `move-easing` → sys-easing-draw
 - `slide` : `enter-duration` → sys-duration-move · `exit-duration` → sys-duration-normal
 - `page` : `stack-duration` → sys-duration-move · `stack-easing` → sys-easing-stack · `stack-recede` 30% · `layer-kpi` 100ms · `layer-cards` 120ms · `layer-rows` 400ms · `layer-gauges` → sys-duration-move · `layer-dots` 800ms · `layer-window` 1500ms · `stack-dim` 0.12 · `cascade-delay` → sys-duration-normal
-- `sheet` : `radius` → sys-radius-lg · `top-radius` → sys-radius-2xl · `max-height` 92dvh · `enter-duration` 550ms · `enter-easing` → sys-easing-entrance · `exit-duration` 300ms · `exit-easing` → sys-easing-exit · `spring-duration` → sys-duration-move · `spring-easing` cubic-bezier(0.34, 1.56, 0.64, 1) · `backdrop-enter-duration` 300ms · `backdrop-enter-easing` cubic-bezier(0, 0, 0.58, 1) · `card-width` 35rem · `card-max-height` 80dvh
+- `sheet` : `radius` → sys-radius-lg · `top-radius` → sys-radius-2xl · `top-gap` → sys-space-default · `max-height` 92dvh · `enter-duration` 550ms · `enter-easing` → sys-easing-entrance · `exit-duration` 300ms · `exit-easing` → sys-easing-exit · `spring-duration` → sys-duration-move · `spring-easing` cubic-bezier(0.34, 1.56, 0.64, 1) · `backdrop-enter-duration` 300ms · `backdrop-enter-easing` cubic-bezier(0, 0, 0.58, 1) · `card-width` 35rem · `card-max-height` 80dvh
 - `dialog` : `enter-scale` 0.86 · `enter-duration` → sys-duration-move · `enter-easing` → sys-easing-pop · `exit-scale` 0.94 · `exit-duration` → sys-duration-exit · `exit-easing` → sys-easing-exit
 - `drawer` : `enter-duration` 280ms · `enter-easing` → sys-easing-entrance · `exit-duration` → sys-duration-exit · `exit-easing` → sys-easing-exit · `backdrop-enter-duration` 300ms · `backdrop-exit-duration` → sys-duration-exit · `content-offset` 14px · `content-duration` → sys-duration-move · `content-delay` 120ms · `content-stagger` → sys-motion-stagger-normal
 - `popover` : `enter-duration` → sys-duration-enter · `enter-easing` → sys-easing-pop · `enter-scale` → sys-motion-scale-enter · `enter-offset` -3.7px · `exit-duration` → sys-duration-fast

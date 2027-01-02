@@ -29,7 +29,8 @@ import { LC_STATUS_ICONS } from '../status-icons';
     class: 'lc-alert',
     '[class]': "'lc-alert--' + kind()",
     '[attr.role]': 'role()',
-    '[hidden]': 'isDismissed()',  },
+    '[hidden]': 'isDismissed()',
+  },
 })
 export class LcAlertComponent {
   constructor() {
