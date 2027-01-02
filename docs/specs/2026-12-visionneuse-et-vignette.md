@@ -96,7 +96,7 @@ viewer.open(images: readonly LcViewerImage[], options?: { index?: number }): LcI
   - Story de la vignette : `data-thumbnail--playground` et `--grid`.
   - Relecture `code-reviewer` : trois corrections faites (focus de « Télécharger » qui disparaît, fond du thème derrière le disque, page rendue si le composant est détruit sans `close`). Cases cochées sur les essais ciblés verts (unitaires, `image-viewer`, `statique`, `outils`) ; pas de verdict `qa-engineer`, arrêté en cours. Non vérifié : Safari, téléphone réel, lecteur d’écran.
 - 2027-01-02, reprise demandée par l'utilisateur (« lancer dans une petite pop-up […] voir l'image en grand […] lorsqu'on clique en dehors de l'image, ça la ferme ») :
-  - Zoom propre à l'image : le pincement de l'agenda (`lcWatchPinch`) passe dans le point d'entrée principal et sert aux deux.
+  - Zoom propre à l'image. Le pincement de l'agenda (`watchPinch`) n'est pas repris : il faudrait le mettre dans le point d'entrée principal, donc dans la première page de chaque application, pour dix lignes.
   - Le fond assombrit la page au lieu de la cacher ; fondu de sortie des fenêtres à la fermeture, sauf par une navigation.
   - « Télécharger » dans l'application installée sur iPhone passe par la feuille de partage du système (WebKit 290847).
   - Essais unitaires seulement : `tools/qa/image-viewer-browser.mjs` n'est pas rejoué, Storybook n'étant pas reconstruit. Non vérifié : un vrai iPhone (zoom, partage), Safari, le lecteur d'écran.

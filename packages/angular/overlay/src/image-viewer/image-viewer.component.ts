@@ -3,7 +3,7 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, ViewEncapsulation, computed, inject, signal, viewChild } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { LC_LABELS, LcIconComponent, LcPinch, isSafePreviewUrl, lcAnimate, lcPrefersReducedMotion, lcStripUnsafeChars, lcWatchPinch } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcIconComponent, isSafePreviewUrl, lcAnimate, lcPrefersReducedMotion, lcStripUnsafeChars } from '@lionelcointot/ui-angular';
 import { lockPage, placeOverlayContainer } from '../modal-surface';
 import { LcTooltipDirective } from '../tooltip/tooltip.directive';
 import type { LcViewerImage } from './image-viewer.service';
@@ -16,6 +16,8 @@ const DOUBLE_TAP_PX = 30;
 /** Agrandissement d'un double appui, et le plus grand des deux doigts. */
 const DOUBLE_TAP_SCALE = 2.5;
 const MAX_SCALE = 5;
+/** Deux doigts collés : leur écart ne dit plus rien (px). */
+const CLOSEST_PX = 40;
 const HIDDEN = 'data-lc-viewer-hidden';
 
 interface Point {
@@ -45,7 +47,8 @@ const clamp = (value: number, min: number, max: number): number => Math.min(Math
         <button #closeButton type="button" class="lc-image-viewer__control" [attr.aria-label]="labels.close" [lcTooltip]="labels.close" lcTooltipPosition="below"
           (click)="leave()"><lc-icon name="x" /></button>
       </header>
-      <div #track class="lc-image-viewer__track" role="group" [attr.aria-label]="current()?.name" [attr.tabindex]="slides().length > 1 ? 0 : null" data-lc-outside [style.touch-action]="touchAction()" (scroll)="onScroll()" (wheel)="target = null" (touchstart)="target = null">
+      <div #track class="lc-image-viewer__track" role="group" [attr.aria-label]="current()?.name" [attr.tabindex]="slides().length > 1 ? 0 : null" data-lc-outside [style.touch-action]="touchAction()" (scroll)="onScroll()" (wheel)="target = null"
+        (touchstart)="onTouch($event)" (touchmove)="onTouch($event)" (touchend)="onTouch($event)" (touchcancel)="onTouch($event)">
         @for (slide of slides(); track $index; let i = $index) {
           <div class="lc-image-viewer__slide" [class.lc-image-viewer__slide--zoomed]="i === index() && zoom().scale > 1" [attr.inert]="i === index() ? null : ''" data-lc-outside>
             @if (near(i)) {
@@ -121,6 +124,8 @@ export class LcImageViewerComponent {
   private releasedOutside = false;
   /** Dernier point du doigt qui déplace l'image, ou du milieu des deux. */
   private last: Point = WHOLE;
+  /** Écart des deux doigts (px) ; nul hors d'un pincement. */
+  private spread = 0;
   private tap: (Point & { readonly time: number }) | undefined;
   private leaving = false;
   private previousFocus: HTMLElement | null = null;
@@ -141,15 +146,12 @@ export class LcImageViewerComponent {
     const dialog = this.dialog().nativeElement;
     this.rtl.set(getComputedStyle(dialog).direction === 'rtl');
     const viewport = window.visualViewport;
-    let unwatch: (() => void) | undefined;
-    const zoom = (): void => {
-      this.pageZoomed.set((viewport?.scale ?? 1) > 1.01);
-      unwatch?.();
-      unwatch = this.pageZoomed() ? undefined : this.watchPinch();
-    };
-    zoom();
-    viewport?.addEventListener('resize', zoom);
-    this.cleanup.push(() => viewport?.removeEventListener('resize', zoom), () => unwatch?.());
+    if (viewport) {
+      const zoom = (): void => this.pageZoomed.set(viewport.scale > 1.01);
+      zoom();
+      viewport.addEventListener('resize', zoom);
+      this.cleanup.push(() => viewport.removeEventListener('resize', zoom));
+    }
     dialog.showModal?.();
     lockPage(true);
     // Les surcouches déjà ouvertes (dialogue appelant, menu) restent cachées derrière ; les nouvelles (info-bulles) se posent dans la visionneuse.
@@ -298,19 +300,25 @@ export class LcImageViewerComponent {
     else this.tap = tap;
   }
 
-  /** Deux doigts sur l'image : elle s'agrandit sous eux, à la place de la page. */
-  private watchPinch(): () => void {
-    return lcWatchPinch(this.track().nativeElement, {
-      start: (pinch: LcPinch) => {
-        // Ni un clic à côté de l'image, ni la moitié d'un double appui.
-        this.press = this.tap = undefined;
-        this.releasedOutside = false;
-        this.last = pinch;
-      },
-      move: (pinch, change) => this.follow(pinch, Math.exp(change)),
-      end: () => undefined,
-      touch: () => false,
-    });
+  /**
+   * Deux doigts sur l'image : elle s'agrandit sous eux, à la place de la page. Événements `touch` : eux seuls laissent retenir l'agrandissement de la page,
+   * et le navigateur annule les `pointer` dès qu'un doigt fait défiler.
+   */
+  protected onTouch(event: TouchEvent): void {
+    this.target = null;
+    // Un doigt posé ou levé : les deux qui restent ne sont plus les mêmes.
+    if (event.type !== 'touchmove') this.spread = 0;
+    if (event.touches.length !== 2 || this.pageZoomed()) return;
+    if (event.cancelable) event.preventDefault();
+    const [a, b] = [event.touches[0], event.touches[1]];
+    const at = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+    const spread = Math.max(CLOSEST_PX, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
+    if (this.spread) this.follow(at, spread / this.spread);
+    this.spread = spread;
+    this.last = at;
+    // Ni un clic à côté de l'image, ni la moitié d'un double appui.
+    this.press = this.tap = undefined;
+    this.releasedOutside = false;
   }
 
   private toggleZoom(at: Point): void {

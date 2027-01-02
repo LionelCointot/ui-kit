@@ -29,7 +29,6 @@ import {
   LC_LOCALE,
   LcButtonComponent,
   LcIconComponent,
-  LcPinch,
   lcAddDays,
   lcAddMonths,
   lcAnimate,
@@ -38,7 +37,6 @@ import {
   lcFlipRead,
   lcIsValidIsoDate,
   lcPrefersReducedMotion,
-  lcWatchPinch,
   localDateToIso,
 } from '@lionelcointot/ui-angular';
 import { CalendarEditing, Spot } from './calendar-editing';
@@ -53,7 +51,7 @@ import { EventMotion, eventsTravel, playAdded, readRemoved } from './event-motio
 import { Departure, ViewZoom, playZoom, readDeparture } from './view-zoom';
 import { LcCalendarWeekStripComponent } from './week-strip.component';
 import { ViewScrub } from './view-scrub';
-import { QUIET, WheelGesture, WheelMove, canScroll, nearest } from './zoom-gesture';
+import { Pinch, QUIET, WheelGesture, WheelMove, canScroll, nearest, watchPinch } from './zoom-gesture';
 import { LcCalendarZoomStageComponent, ZoomAim, ZoomScene } from './zoom-stage.component';
 import {
   LcCalendarCreateRequest,
@@ -537,7 +535,7 @@ export class LcEventCalendarComponent<T = unknown> {
       if (!this.zoomable() || !view) return;
       const wheel = (event: WheelEvent) => this.onWheel(event);
       view.addEventListener('wheel', wheel, { passive: false });
-      const unwatch = lcWatchPinch(this.host, this.pinch);
+      const unwatch = watchPinch(this.host, this.pinch);
       onCleanup(() => {
         view.removeEventListener('wheel', wheel);
         unwatch();
@@ -901,7 +899,7 @@ export class LcEventCalendarComponent<T = unknown> {
   /** Silence attendu pour finir un geste de molette ou de pavé, qui ne dit pas quand les doigts se lèvent. */
   private silence: ReturnType<typeof setTimeout> | undefined;
 
-  private pull(change: number, spot: LcPinch, still: boolean): void {
+  private pull(change: number, spot: Pinch, still: boolean): void {
     const end = () => {
       clearTimeout(this.silence);
       this.silence = undefined;
@@ -1100,7 +1098,7 @@ export class LcEventCalendarComponent<T = unknown> {
   }
 
   private readonly pinch = {
-    start: (pinch: LcPinch, still = false) => {
+    start: (pinch: Pinch, still = false) => {
       this.editing.stop();
       // Des mois qui se suivent au jour, l'image suit tout de suite ; une semaine entre les deux attend de savoir où va le geste.
       const ahead = this.seamless() && !(this.level() === 'week' && this.neighbour(1));
@@ -1110,7 +1108,7 @@ export class LcEventCalendarComponent<T = unknown> {
         this.scrub.grab(pinch.time);
       }
     },
-    move: (pinch: LcPinch, change: number) => (this.flow.active ? this.flow.pull(change, pinch) : this.scrub.pull(change, pinch.time)),
+    move: (pinch: Pinch, change: number) => (this.flow.active ? this.flow.pull(change, pinch) : this.scrub.pull(change, pinch.time)),
     end: (time: number) => (this.flow.active ? this.flow.drop(time) : this.scrub.drop(time)),
     touch: (down: boolean) => this.flow.hold(down),
   };
