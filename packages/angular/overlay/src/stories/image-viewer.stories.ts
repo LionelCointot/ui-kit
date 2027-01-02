@@ -42,6 +42,28 @@ class ViewerDemoComponent {
   }
 }
 
+/** Code shown under `Pdf`. */
+const PDF_CODE = `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LcButtonComponent } from '@lionelcointot/ui-angular';
+import { LcImageViewerService, type LcPdfEngine } from '@lionelcointot/ui-angular/overlay';
+
+@Component({
+  selector: 'app-example',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LcButtonComponent],
+  template: \`<button lcButton type="button" (click)="show()">devis.pdf</button>\`,
+})
+export class ExampleComponent {
+  private readonly viewer = inject(LcImageViewerService);
+
+  protected show(): void {
+    this.viewer.open([{ name: 'devis.pdf', src: '/files/devis.pdf', mediaType: 'application/pdf', downloadUrl: '/files/devis.pdf' }], {
+      // The application serves the worker, fonts and decoders of PDF.js from this folder.
+      pdf: { load: () => import('pdfjs-dist/legacy/build/pdf.mjs') as Promise<LcPdfEngine>, assetsUrl: '/pdfjs/' },
+    });
+  }
+}`;
+
 /** Demo: an image, a PDF and a broken PDF in the same list. */
 @Component({
   selector: 'lc-viewer-pdf-demo',
@@ -125,7 +147,7 @@ export const Playground: Story = {
 
 /** An image, a PDF of three pages and a broken one, in the same list. PDF.js is given by the application and loaded with the first PDF shown. */
 export const Pdf: Story = {
-  parameters: fixedExample,
+  parameters: { ...fixedExample, docs: { source: { code: PDF_CODE } } },
   render: () => ({ template: `<lc-viewer-pdf-demo />` }),
 };
 

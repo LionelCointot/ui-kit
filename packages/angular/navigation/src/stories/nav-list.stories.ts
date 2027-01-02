@@ -59,6 +59,7 @@ type Story = StoryObj<LcNavListComponent>;
 
 /** Every input is bound. With `subNav="page"` the sub-items are ignored and each entry is a plain link; with `collapsed`, only the icons stay. */
 export const Playground: Story = {
+  parameters: { controlsCheck: { stateDependent: ['opensPage'] } }, // only with `variant="grouped"`
   render: (args) => ({
     props: { ...args, documents: DOCUMENTS, reports: REPORTS },
     template: `<nav aria-label="Navigation principale" style="max-width:16rem">

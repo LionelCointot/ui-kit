@@ -3,6 +3,25 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vit
 import { StoryMotionNoticeComponent, fixedExample, replayable } from '@lc/storybook';
 import { LcButtonComponent, LcPressDirective, LcUnfoldDirective } from '@lionelcointot/ui-angular';
 
+/** Code shown under `Animation`. */
+const ANIMATION_CODE = `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { LcButtonComponent, LcUnfoldDirective } from '@lionelcointot/ui-angular';
+
+@Component({
+  selector: 'app-example',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LcButtonComponent, LcUnfoldDirective],
+  template: \`
+    <button lcButton type="button" [attr.aria-expanded]="open()" (click)="open.set(!open())">À compléter</button>
+    @if (open()) {
+      <ul lcUnfold="group"><li>Projet Atlas</li><li>Projet Boréal</li></ul>
+    }
+    <p>La suite de la page glisse.</p>\`,
+})
+export class ExampleComponent {
+  protected readonly open = signal(false);
+}`;
+
 /** Demo of the `Animation` story: a key that stays down while its list is open, and a field added to a form. */
 @Component({
   selector: 'lc-unfold-animation-demo',
@@ -59,4 +78,7 @@ export default meta;
 type Story = StoryObj;
 
 /** Press the key, then the button below. */
-export const Animation: Story = { parameters: fixedExample, render: () => ({ template: `<lc-unfold-animation-demo />` }) };
+export const Animation: Story = {
+  parameters: { ...fixedExample, docs: { source: { code: ANIMATION_CODE } } },
+  render: () => ({ template: `<lc-unfold-animation-demo />` }),
+};
