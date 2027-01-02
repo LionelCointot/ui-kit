@@ -170,6 +170,7 @@ const WHITELIST = [
   { file: 'overlay/src/sheet/sheet-gesture.ts', motif: 'durée en TypeScript', contient: 'SHEET_FLICK_WINDOW_MS', raison: 'fenêtre de mesure de la vitesse du geste (seuil de geste, ADR 0011 décision 6)', tache: 'permanent' },
   { file: 'layout/src/page-transitions/page-gesture.ts', motif: 'durée en TypeScript', contient: 'PAGE_BACK_FLICK_WINDOW_MS', raison: 'fenêtre de mesure de la vitesse du geste de retour (seuil de geste, ADR 0011 décision 6)', tache: 'permanent' },
   { file: 'layout/src/page-transitions/page-gesture.ts', motif: 'durée en TypeScript', contient: 'PAGE_BACK_SETTLE_MIN_MS', raison: 'durée minimale du retour en place du geste (§5.4.3, seuil de geste)', tache: 'permanent' },
+  { file: 'overlay/src/image-viewer/image-viewer.component.ts', motif: 'durée en TypeScript', contient: 'DOUBLE_TAP_MS', raison: 'fenêtre du double toucher (seuil de geste, pas un mouvement)', tache: 'permanent' },
   { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'durée en TypeScript', contient: 'DEFAULT_DURATION_MS', raison: 'repli du jeton long-press.duration absent ou illisible', tache: 'permanent' },
   { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'durée en TypeScript', contient: 'HINT_MS', raison: 'durée d\'affichage de la bulle (comportement)', tache: 'permanent' },
   { file: 'overlay/src/long-press/long-press.directive.ts', motif: 'durée en TypeScript', contient: 'CONFIRM_DELAY_MS', raison: 'écart minimal entre deux clics d\'assistance (comportement)', tache: 'permanent' },
