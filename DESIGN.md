@@ -403,6 +403,33 @@ Les règles d'écran qui ne dépendent pas d'un composant (composition, textes, 
 - **n° 44 Squelette : un reflet le traverse**, au lieu de pulser. Aujourd'hui : pulsation de 1,5 s (`skeleton.component.css:10-14`).
 - **n° 45 Rien avant 300 ms, puis le squelette.** Aujourd'hui : squelette tout de suite (`packages/angular/src/lib/core/data-state.ts`:8-12).
 
+**La règle de la réponse à l'appui** [proposé]. Tout ce qui se touche répond aussitôt, à sa forme : 100 ms à l'appui, 250 ms au relâchement, en opacité ; jamais le rectangle du navigateur. Une carte s'enfonce, une ligne dans une carte se teinte sans se creuser, désactivé ne répond pas ; en couleurs forcées et en contraste renforcé, un trait. Sur la carte ou la ligne d'une application : `[lcPress]`.
+
+Glisser ou s'enfoncer [proposé] :
+
+| Où | Geste | Mouvement |
+|---|---|---|
+| Menu latéral, barre d'onglets du bas | Naviguer | La pastille glisse |
+| Onglets d'une page | Naviguer | Le trait glisse |
+| Choix segmenté | Choisir une vue | La pastille glisse |
+| Sommaire de réglages, cartes à choix | Choisir | Touche qui reste enfoncée |
+| Bouton qui déplie une liste ou bascule un mode | Activer | Touche qui reste enfoncée |
+| Filtre d'une colonne | Activer | Touche qui reste enfoncée tant que le filtre est là |
+| Bouton « Filtres », pastille de filtre | Ouvrir ou retirer | Simple appui, sans rester enfoncé |
+| Carte, tuile ou ligne qui ouvre une page | Ouvrir | Simple appui, elle remonte |
+
+À laisser immédiat [proposé] :
+
+| Quoi | Pourquoi |
+|---|---|
+| Cocher une case, trier une colonne | Geste fréquent, réponse instantanée |
+| Le contenu sous un onglet ou un choix segmenté | La pastille ou le trait glisse déjà |
+| Une valeur qui change, la coche d'un menu | Le menu se ferme dessus |
+| Les compteurs | Des chiffres qui défilent attirent l'œil pour rien |
+| L'œil du mot de passe | Une icône remplace l'autre |
+| Le survol à la souris, le contour d'un champ | Trop fréquents |
+| La barre d'onglets du bas sous le doigt | La pastille qui glisse est la réponse, sans creux |
+
 ### Gardé tel quel (le code a été préféré à la règle)
 n° 11 carte à lien qui monte de 4 px (450 ms) ; n° 25 interrupteur dont le bouton rebondit ; n° 27 ouverture d'un menu (fondu et saut à rebond) ; n° 38 onglets (le trait glisse, le contenu change d'un coup) ; n° 39 dialogue (500 ms à l'ouverture avec rebond, 200 ms à la fermeture) ; n° 55 texte long coupé qui défile. Textes corrigés le même jour pour suivre le code : marge de carte 24 px (n° 87), « Supprimer » en rouge dans un menu (n° 97), anneau de focus collé aux champs (n° 100), sélection d'une date en fondu (n° 101).
 

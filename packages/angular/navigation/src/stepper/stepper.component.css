@@ -438,8 +438,9 @@ button.lc-stepper__step:focus-visible {
   --_turn: 90deg;
 }
 
-.lc-stepper__toggle:active {
-  box-shadow: var(--lc-stepper-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+/* Creux de la couche d'appui (« Réponse à l'appui », feuille globale). */
+.lc-stepper__toggle {
+  --_sunk: var(--lc-stepper-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, 0 0 transparent));
 }
 
 .lc-stepper__toggle:focus-visible {

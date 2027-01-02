@@ -108,6 +108,14 @@ describe('provideLcBriefPress (CA-34 : un appui bref se voit)', () => {
     expect(held()).toBe(true);
   });
 
+  it('élément qui se teinte à l’appui (`--_press-tint`, feuille globale) : montré aussi sans relief', () => {
+    document.documentElement.style.removeProperty('--lc-sys-relief-layer');
+    button.style.setProperty('--_press-tint', '1');
+    pointer('pointerdown', label);
+    pointer('pointerup', label);
+    expect(held()).toBe(true);
+  });
+
   // Chromium lève `:active` avant d'émettre `pointerup` : un style lu à ce moment-là, sans l'attribut, coupe la transition en cours.
   it('au relâchement, aucun style n’est lu avant que l’attribut soit posé', () => {
     pointer('pointerdown', label);

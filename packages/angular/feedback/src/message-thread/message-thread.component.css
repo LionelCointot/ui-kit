@@ -452,8 +452,9 @@
   box-shadow: var(--lc-message-thread-thumb-shadow, var(--lc-sys-relief-control-raised, none));
 }
 
-.lc-message-thread__thumb:active {
-  box-shadow: var(--lc-message-thread-thumb-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+/* Creux de la couche d'appui (« Réponse à l'appui », feuille globale). */
+.lc-message-thread__thumb {
+  --_sunk: var(--lc-message-thread-thumb-pressed-shadow, var(--lc-sys-relief-control-pressed, 0 0 transparent));
 }
 
 @media (hover: hover) {

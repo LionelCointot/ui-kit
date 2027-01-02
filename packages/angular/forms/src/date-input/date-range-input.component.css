@@ -65,13 +65,12 @@
   border: var(--lc-sys-border-width-thin) solid var(--lc-sys-relief-raised-edge, var(--lc-input-border, var(--lc-sys-color-border-strong)));
   border-radius: var(--lc-input-radius, var(--lc-sys-radius-md));
   background: transparent;
-  box-shadow: var(--lc-sys-relief-raised, none);
+  /* Sorti au repos, creux à l'appui : peints par les couches (« Réponse à l'appui », feuille globale). */
+  --_raised: var(--lc-sys-relief-raised, 0 0 transparent);
+  --_sunk: var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: var(--lc-sys-relief-host-shadow, var(--_raised));
   color: var(--lc-sys-color-on-surface-muted);
   cursor: pointer;
-}
-
-.lc-date-range-input__button:active {
-  box-shadow: var(--lc-sys-relief-pressed, none);
 }
 
 @media (hover: hover) {

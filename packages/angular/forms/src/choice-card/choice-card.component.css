@@ -37,6 +37,8 @@
 .lc-choice-card__label:where(:not(:has(:disabled))) {
   --_border: var(--lc-choice-card-border, var(--lc-sys-relief-raised-edge, var(--lc-sys-color-border-strong)));
   --_raised: var(--lc-sys-relief-raised);
+  /* L'appui très bref se voit aussi sans relief (`provideLcBriefPress`). */
+  --_press-tint: 1;
 }
 
 .lc-choice-card__label:is(:active, [data-lc-brief-press]):not(:has(:disabled)) {
@@ -54,11 +56,32 @@
   background: currentColor;
   opacity: 0;
   pointer-events: none;
+  transition: opacity var(--_press-duration, var(--lc-press-out-duration)) var(--lc-press-easing);
 }
 
 @media (hover: hover) {
   .lc-choice-card__label:hover:not(:has(:disabled))::before {
     opacity: var(--lc-sys-state-hover-opacity);
+  }
+}
+
+/* Sans thème en relief, ce voile est la réponse à l'appui ; avec, les couches la donnent déjà. */
+.lc-choice-card__label:is(:active, [data-lc-brief-press]):not(:has(:disabled))::before {
+  opacity: calc(var(--lc-sys-state-pressed-opacity) * (1 - var(--lc-sys-relief-chosen-press, 0)));
+}
+
+/* Couleurs forcées et contraste renforcé : un trait. */
+@media (forced-colors: active), (prefers-contrast: more) {
+  .lc-choice-card__label:is(:active, [data-lc-brief-press]):not(:has(:disabled))::before {
+    border: var(--lc-sys-border-width-thick) solid currentColor;
+    background: transparent;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-choice-card__label::before {
+    transition: none;
   }
 }
 

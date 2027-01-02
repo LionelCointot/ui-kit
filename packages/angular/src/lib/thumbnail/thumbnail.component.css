@@ -35,8 +35,9 @@ button.lc-thumbnail__preview {
   cursor: pointer;
 }
 
-button.lc-thumbnail__preview:active {
-  box-shadow: var(--lc-thumbnail-preview-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+/* Creux de la couche d'appui (« Réponse à l'appui », feuille globale). */
+button.lc-thumbnail__preview {
+  --_sunk: var(--lc-thumbnail-preview-pressed-shadow, var(--lc-sys-relief-control-pressed, 0 0 transparent));
 }
 
 button.lc-thumbnail__preview:focus-visible {

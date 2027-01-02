@@ -30,6 +30,7 @@ export * from './lib/button/button-group.component';
 export * from './lib/theme-toggle/theme-toggle.component';
 export * from './lib/spinner/spinner.component';
 export * from './lib/skeleton/skeleton.component';
+export * from './lib/press/press.directive';
 export * from './lib/truncate/truncate.directive';
 export * from './lib/truncate/truncate-group.directive';
 export * from './lib/motion';

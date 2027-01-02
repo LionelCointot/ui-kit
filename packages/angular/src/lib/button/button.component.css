@@ -37,7 +37,6 @@
   vertical-align: middle;
   cursor: pointer;
   user-select: none;
-  -webkit-tap-highlight-color: transparent;
   /* Liste unique des transitions d'un bouton : le cadre de l'application la reprend quand il y ajoute `opacity` (`ui-angular.css`, `lc-shell-search`). */
   --lc-button-transition:
     background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard),

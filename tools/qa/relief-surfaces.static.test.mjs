@@ -116,10 +116,11 @@ test('cartes de `lc-data-table` : le cadre s’efface sur téléphone seulement,
 
 test('entonnoirs : à plat au repos si le thème le veut ; appuyé, ouvert et actif gardent leurs signes', () => {
   const funnel = '.lc-data-table__funnel';
-  assert.match(rule(DATA_TABLE, `${funnel} {`), /box-shadow: var\(--lc-data-table-funnel-shadow, var\(--lc-sys-relief-raised, none\)\)/);
-  assert.match(rule(DATA_TABLE, `${funnel}:active {`), /box-shadow: var\(--lc-sys-relief-pressed, none\)/);
-  // Même spécificité : l'anneau de l'entonnoir ouvert doit suivre l'appui dans la feuille, sinon il disparaît pendant l'appui.
-  assert.ok(DATA_TABLE.indexOf(`${funnel}:active {`) < DATA_TABLE.indexOf(`${funnel}[aria-expanded='true'] {`));
+  // Sorti au repos et creux à l'appui sont deux couches (`.lc-press-layers`) : l'appui ne remplace donc plus l'anneau de l'entonnoir ouvert, et ne change jamais l'ombre de l'hôte.
+  assert.match(rule(DATA_TABLE, `${funnel} {`), /--_raised: var\(--lc-data-table-funnel-shadow, var\(--lc-sys-relief-raised, 0 0 transparent\)\); --_sunk: var\(--lc-sys-relief-pressed, 0 0 transparent\); box-shadow: var\(--lc-sys-relief-host-shadow, var\(--_raised\)\)/);
+  assert.ok(!DATA_TABLE.includes(`${funnel}:active`));
+  assert.match(readFileSync(new URL('../../packages/angular/data/src/data-table/data-table.component.html', import.meta.url), 'utf8'), /<lc-icon name="funnel" \/>\s*<span class="lc-press-layers">/);
+  for (const state of [`[aria-expanded='true']`, '--on']) assert.match(rule(DATA_TABLE, `${funnel}${state} {`), /--_raised: 0 0 transparent;/, state);
   assert.match(rule(DATA_TABLE, `${funnel}[aria-expanded='true'] {`), /background: var\(--lc-sys-color-surface-raised\)/);
   assert.match(rule(DATA_TABLE, `${funnel}--on, ${funnel}--on[aria-expanded='true'] {`), /background: var\(--lc-sys-color-primary\)/);
   assert.match(rule(DATA_TABLE, `${funnel}:focus-visible {`), /outline: var\(--lc-sys-focus-ring-width\)/);
@@ -201,6 +202,13 @@ test('CA-27 : case et radio, sans la bascule du thème, gardent le contrôle du 
   for (const line of ['appearance: var(--_appearance, auto)', 'position: var(--_position, static)', 'border-radius: var(--_radius, 0)', 'background: var(--_well, none)', 'box-shadow: var(--_well-shadow, none)']) assert.ok(base.includes(line), line);
   for (const [, name, value] of base.matchAll(/--_(appearance|position|mark|radius|well|well-shadow): ([^;]+);/g)) assert.ok(value.startsWith('var(--lc-control-drawn) '), name);
   assert.match(rule(GLOBAL, '.lc-checkbox::before, .lc-checkbox::after, .lc-radio::before'), /display: var\(--_mark, none\)/);
+});
+
+test('réponse à l’appui : aucun composant ne change son ombre sous `:active`, les couches d’appui s’estompent à la place', () => {
+  const files = readdirSync(new URL('../../packages/angular/', import.meta.url), { recursive: true }).filter((file) => file.endsWith('.css') && /(?:^|\/)src\//.test(file) && !file.includes('node_modules'));
+  const jumps = files.filter((file) => [...css(file).matchAll(/([^{};]*:active[^{}]*)\{([^{}]*)\}/g)].some(([, , body]) => /box-shadow:/.test(body)));
+  // Le pouce du curseur est une partie du contrôle du navigateur : il ne peut pas porter de couche.
+  assert.deepEqual(jumps, ['forms/src/slider/slider.component.css']);
 });
 
 /** Parties carrées d'une feuille qu'un état coché ou choisi colore : une case ou un rond de choix redessiné à la main. */

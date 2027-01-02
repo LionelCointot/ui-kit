@@ -102,6 +102,7 @@
                     [attr.aria-controls]="menuColumn()?.id === header.column.id ? uid + '-menu' : null"
                     [attr.aria-label]="header.funnelLabel" [lcTooltip]="header.funnelTip" (click)="toggleMenu(header.column, $any($event.currentTarget))">
                     <lc-icon name="funnel" />
+                    <span class="lc-press-layers"></span>
                   </button>
               }
             </th>

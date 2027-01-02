@@ -401,14 +401,12 @@ lc-data-table {
   background: transparent;
   color: var(--lc-sys-color-on-surface-muted);
   cursor: pointer;
-  box-shadow: var(--lc-data-table-funnel-shadow, var(--lc-sys-relief-raised, none));
+  /* Relief : sorti au repos, creux à l'appui (même quand le thème le laisse à plat), peints par les couches d'appui ; `::before` est la zone de clic. */
+  --_raised: var(--lc-data-table-funnel-shadow, var(--lc-sys-relief-raised, 0 0 transparent));
+  --_sunk: var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: var(--lc-sys-relief-host-shadow, var(--_raised));
   --lc-icon-size: var(--lc-sys-icon-size-sm);
   transition: background-color var(--lc-sys-duration-fast) var(--lc-sys-easing-standard);
-}
-
-/* Appui : enfoncé en relief, même quand le thème laisse l'entonnoir à plat au repos. */
-.lc-data-table__funnel:active {
-  box-shadow: var(--lc-sys-relief-pressed, none);
 }
 
 /* Zone de clic de 44 px de haut pour une icône de 24 px. Passent devant : la première ligne de données (2 px) et un libellé triable passé à la ligne. */
@@ -428,6 +426,7 @@ lc-data-table {
 
 .lc-data-table__funnel[aria-expanded='true'] {
   background: var(--lc-sys-color-surface-raised);
+  --_raised: 0 0 transparent;
   box-shadow:
     inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-sys-color-border-strong),
     var(--lc-sys-relief-pressed, 0 0 transparent);
@@ -436,7 +435,42 @@ lc-data-table {
 
 /* Actif : enfoncé en relief ; ouvert, la règle précédente (plus spécifique) garde son anneau. */
 .lc-data-table__funnel--on {
+  --_raised: 0 0 transparent;
   box-shadow: var(--lc-sys-relief-pressed, none);
+}
+
+/* Ligne qui a un lien : l'appui la teinte, cellule par cellule (une ligne de tableau ne porte pas de couche). Au téléphone, la carte entière répond (plus bas). */
+@media (min-width: 768px) {
+  .lc-data-table__table tbody tr:has(a[href]) {
+    --_press-tint: 1;
+  }
+
+  :where(.lc-data-table__table tbody tr:has(a[href]) td) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .lc-data-table__table tbody tr:has(a[href]) td::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--lc-press-out-duration) var(--lc-press-easing);
+  }
+
+  .lc-data-table__table tbody tr:has(a[href]:is(:active, [data-lc-brief-press])) td::after {
+    opacity: 1;
+    transition-duration: var(--lc-press-in-duration);
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .lc-data-table__table tbody tr:has(a[href]) td::after {
+      border-block: var(--lc-sys-border-width-thick) solid currentColor;
+    }
+  }
 }
 
 /* Filtre actif : entonnoir plein sur fond primaire (la forme pleine porte l'information, pas la couleur seule). */
@@ -577,16 +611,44 @@ lc-data-table {
     border-block-start-color: var(--lc-data-table-card-line-color, var(--lc-sys-color-border));
     border-radius: var(--lc-data-table-card-radius, 0);
     background-color: var(--lc-data-table-card-background, transparent);
+    /* Couches d'appui : `::before` porte l'ombre de la carte sous un thème en relief, `::after` le creux et la teinte. */
+    position: relative;
+    isolation: isolate;
+    --_press: 0;
+    --_press-tint: 1;
+    box-shadow: var(--lc-sys-relief-host-shadow, var(--lc-data-table-card-shadow, none));
+  }
+
+  .lc-data-table__table tbody tr:not(.lc-data-table__state)::before,
+  .lc-data-table__table tbody tr:not(.lc-data-table__state)::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity var(--_press-duration, var(--lc-press-out-duration)) var(--lc-press-easing);
+  }
+
+  .lc-data-table__table tbody tr:not(.lc-data-table__state)::before {
+    content: var(--lc-sys-relief-layer, none);
     box-shadow: var(--lc-data-table-card-shadow, none);
+    opacity: calc(1 - var(--_press));
+  }
+
+  .lc-data-table__table tbody tr:not(.lc-data-table__state)::after {
+    content: '';
+    background: var(--lc-sys-relief-pressed-tint, color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent));
+    box-shadow: var(--lc-sys-relief-pressed, 0 0 transparent);
+    opacity: var(--_press);
   }
 
   .lc-data-table__table tbody tr:not(.lc-data-table__state):last-child {
     margin-block-end: var(--lc-data-table-card-gap, 0);
   }
 
-  .lc-data-table__table tbody tr:not(.lc-data-table__state):has(a:active, button:active) {
-    box-shadow: var(--lc-sys-relief-pressed, var(--lc-data-table-card-shadow, none));
-    background-image: var(--lc-sys-relief-pressed-tint, none);
+  .lc-data-table__table tbody tr:not(.lc-data-table__state):has(:is(a, button):is(:active, [data-lc-brief-press])) {
+    --_press: 1;
+    --_press-duration: var(--lc-press-in-duration);
   }
 
   .lc-data-table__table td,
@@ -632,9 +694,16 @@ lc-data-table {
     text-align: center;
   }
 
+  /* `:not()` : à égalité avec le survol des lignes, qui peindrait sinon les cellules par-dessus la teinte d'appui. */
   @media (hover: hover) {
-    .lc-data-table__table tbody tr:hover td {
+    .lc-data-table__table tbody tr:not(.lc-data-table__state):hover td {
       background: transparent;
+    }
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .lc-data-table__table tbody tr:not(.lc-data-table__state)::after {
+      border: var(--lc-sys-border-width-thick) solid currentColor;
     }
   }
 }

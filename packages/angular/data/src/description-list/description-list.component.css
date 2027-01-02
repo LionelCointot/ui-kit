@@ -190,7 +190,6 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .lc-description-list__row-button[aria-busy] {

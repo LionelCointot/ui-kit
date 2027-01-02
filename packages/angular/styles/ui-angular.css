@@ -18,6 +18,11 @@
   --lc-sys-safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--lc-sys-safe-area-overlap, 0px)));
 }
 
+/* Pas de rectangle du navigateur sous le doigt (héritée) : la réponse vient de l'élément, à sa forme (« Réponse à l'appui », plus bas). */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ---------- input[lcInput], textarea[lcInput] ---------- */
 .lc-input {
   box-sizing: border-box;
@@ -580,6 +585,129 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   --_sunk-face: var(--lc-sys-relief-solid-pressed-face, var(--lc-sys-relief-pressed-tint));
   box-shadow: var(--lc-sys-relief-host-shadow, var(--_raised));
   background-image: none;
+}
+
+/*
+ * Réponse à l'appui de ce qui se touche sans couches à lui : `::after` teinte l'élément à sa forme (et porte son creux, `--_sunk`, s'il en pose un), en opacité seulement,
+ * 100 ms à l'appui, 250 ms au relâchement. `--_press-tint` dit à `provideLcBriefPress` de montrer aussi l'appui très bref sans thème en relief.
+ * `.lc-switch` porte l'état, sa piste la teinte. Les `:where()` laissent la position et l'isolation du composant l'emporter.
+ * La liste n'est écrite qu'une fois : les règles sont imbriquées (CSS nesting, Baseline 2023).
+ */
+.lc-nav-group__toggle, .lc-disclosure__summary, .lc-nav-list__back, .lc-nav-sub-item__enter, .lc-nav-item__arrow, .lc-nav-item, .lc-nav-sub-item, .lc-menu-item, .lc-combobox-panel__option,
+.lc-tabs__tab, .lc-segmented-control__option, .lc-stepper__toggle, .lc-stepper__step, .lc-card-header__toggle, .lc-alert__close, .lc-toast__action, .lc-toast__close,
+.lc-message-thread__action, .lc-message-thread__thumb, .lc-thumbnail__preview, .lc-image-viewer__control, .lc-field__step, .lc-multiselect__trigger, .lc-date-range-input__button,
+.lc-calendar__nav, .lc-calendar__title, .lc-calendar__preset, .lc-icon-picker__item, .lc-theme-toggle__item, button.lc-chart-frame__legend-item, .lc-chart-frame__data-toggle,
+.lc-table__card-toggle, .lc-table__sort, .lc-table__toggle, .lc-table__select-hit, .lc-column-filter__option, .lc-data-table__sort, .lc-data-table__funnel, .lc-data-table__chip-edit,
+.lc-data-table__chip-remove, .lc-data-table__section-toggle, .lc-card-link, .lc-kpi-card-link, .lc-press, .lc-switch__track {
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+    --_press: 0;
+    --_press-duration: initial;
+    --_press-tint: 1;
+    --_raised: initial;
+    --_sunk: initial;
+    --_sunk-face: initial;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--_sunk-face, color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent));
+    box-shadow: var(--_sunk, 0 0 transparent);
+    opacity: var(--_press, 0);
+    pointer-events: none;
+    transition: opacity var(--_press-duration, var(--lc-press-out-duration)) var(--lc-press-easing);
+  }
+
+  /* Désactivé ne répond pas ; une boîte `[lcPress]` ne suit que son lien (plus bas). */
+  &:is(:active, [data-lc-brief-press]):not(:disabled, [aria-disabled='true'], [aria-busy='true'], :has(:disabled), .lc-switch__track, .lc-calendar__title--text, .lc-press:not(a, button)) {
+    --_press: 1;
+    --_press-duration: var(--lc-press-in-duration);
+  }
+
+  /* Contraste renforcé et couleurs forcées : les teintes s'effacent, un trait reste. */
+  @media (forced-colors: active), (prefers-contrast: more) {
+    &::after {
+      border: var(--lc-sys-border-width-thick) solid currentColor;
+      opacity: var(--_press, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+/* Une image couvre la vignette et la pièce jointe : la teinte passe devant elle. */
+.lc-thumbnail__preview.lc-thumbnail__preview::after,
+.lc-message-thread__thumb.lc-message-thread__thumb::after {
+  z-index: 1;
+}
+
+/* Surfaces qui ont déjà leurs couches (lien de carte) ou leur creux à part (entonnoir) : la teinte ne sert que sans relief (`--lc-sys-relief-chosen-press` n'existe qu'avec). */
+.lc-card-link.lc-card-link::after,
+.lc-kpi-card-link.lc-kpi-card-link::after,
+.lc-data-table__funnel.lc-data-table__funnel::after {
+  box-shadow: none;
+  opacity: calc(var(--_press) * (1 - var(--lc-sys-relief-chosen-press, 0)));
+}
+
+.lc-switch {
+  --_press-tint: 1;
+}
+
+/* Une boîte : son lien seul la fait réagir, jamais un bouton qu'elle contient. */
+.lc-switch:is(:active, [data-lc-brief-press]):not(:disabled, [aria-disabled='true']) .lc-switch__track,
+.lc-press:not(a, button):has(a[href]:is(:active, [data-lc-brief-press]):not([aria-disabled='true'])) {
+  --_press: 1;
+  --_press-duration: var(--lc-press-in-duration);
+}
+
+/* ---------- [lcPress] carte : le relief d'une `lc-card` à lien (élévation 1) ; sans thème en relief, son ombre reste et la teinte répond. ---------- */
+.lc-press.lc-press--card {
+  --_raised: var(--lc-lift-shadow-hover, var(--lc-sys-shadow-1));
+  --_sunk: var(--lc-sys-relief-pressed, 0 0 transparent);
+  --_sunk-face: var(--lc-sys-relief-pressed-tint);
+  box-shadow: inset 0 0 0 var(--lc-sys-border-width-thin) var(--lc-card-line-color, var(--lc-sys-color-line)), var(--lc-sys-relief-host-shadow, var(--_raised));
+}
+
+/* Ce qui sort au repos et s'enfonce : l'ombre de repos passe sur `::before` sous un thème en relief, et s'efface pendant que le creux arrive. */
+.lc-press--card, .lc-date-range-input__button, .lc-calendar__title:not(.lc-calendar__title--text), .lc-calendar__preset, .lc-icon-picker__item, .lc-theme-toggle__item {
+  &::before {
+    content: var(--lc-sys-relief-layer, none);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--_raised, none);
+    opacity: calc(1 - var(--_press, 0));
+    pointer-events: none;
+    transition: opacity var(--_press-duration, var(--lc-press-out-duration)) var(--lc-press-easing);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+/* Bordure de l'hôte : l'ombre de repos part de son bord extérieur. */
+.lc-date-range-input__button.lc-date-range-input__button::before,
+.lc-icon-picker__item.lc-icon-picker__item::before {
+  inset: calc(var(--lc-sys-border-width-thin) * -1);
+}
+
+/* Lien dans un texte et `summary` : pas de boîte à eux, la teinte suit la ligne. */
+/* Le lien d'une boîte `[lcPress]` ou d'une ligne de tableau n'y est pas : elle répond déjà. */
+:where(a[href]:not([class], .lc-press a, tr a), summary):active {
+  background-color: color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
 }
 
 /*
@@ -1435,12 +1563,9 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
 /* Relief : le titre cliquable et les raccourcis sortent et s'enfoncent à l'appui, comme un bouton à contour. */
 .lc-calendar__title:where(:not(.lc-calendar__title--text)),
 .lc-calendar__preset:where(:not(:disabled)) {
-  box-shadow: var(--lc-sys-relief-raised, none);
-}
-
-.lc-calendar__title:where(:active:not(.lc-calendar__title--text)),
-.lc-calendar__preset:where(:active:not(:disabled)) {
-  box-shadow: var(--lc-sys-relief-pressed, none);
+  --_raised: var(--lc-sys-relief-raised, 0 0 transparent);
+  --_sunk: var(--lc-sys-relief-pressed, 0 0 transparent);
+  box-shadow: var(--lc-sys-relief-host-shadow, var(--_raised));
 }
 
 @media (hover: hover) {

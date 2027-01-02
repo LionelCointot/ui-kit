@@ -236,17 +236,12 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
   }
 
   @media (hover: hover) {
     .lc-table__card-toggle:hover {
       background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
     }
-  }
-
-  .lc-table__card-toggle:active {
-    background: color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent);
   }
 
   .lc-table__card-toggle:focus-visible {

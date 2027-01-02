@@ -37,17 +37,14 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  /* Creux de la couche d'appui (« Réponse à l'appui », feuille globale). */
+  --_sunk: var(--lc-disclosure-summary-pressed-shadow, var(--lc-sys-relief-control-pressed, 0 0 transparent));
 }
 
 @media (hover: hover) {
   .lc-disclosure__summary:hover:not(:disabled) {
     background: color-mix(in srgb, var(--lc-sys-color-on-surface) calc(var(--lc-sys-state-hover-opacity) * 100%), transparent);
   }
-}
-
-.lc-disclosure__summary:active:not(:disabled) {
-  box-shadow: var(--lc-disclosure-summary-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
 }
 
 .lc-disclosure__summary:focus-visible {

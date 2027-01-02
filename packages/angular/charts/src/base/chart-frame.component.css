@@ -107,8 +107,9 @@ button.lc-chart-frame__legend-item:focus-visible,
   print-color-adjust: exact;
 }
 
-button.lc-chart-frame__legend-item:active {
-  box-shadow: var(--lc-chart-legend-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+/* Creux de la couche d'appui (« Réponse à l'appui », feuille globale). */
+button.lc-chart-frame__legend-item {
+  --_sunk: var(--lc-chart-legend-pressed-shadow, var(--lc-sys-relief-control-pressed, 0 0 transparent));
 }
 
 /* Motifs de série (`LcChartSeries.pattern`) : même hachure, même sens et même ton sur ton que le tracé ; liseré de la couleur de la série. */
@@ -214,8 +215,8 @@ button.lc-chart-frame__legend-item:active {
   cursor: pointer;
 }
 
-.lc-chart-frame__data-toggle:active {
-  box-shadow: var(--lc-chart-data-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+.lc-chart-frame__data-toggle {
+  --_sunk: var(--lc-chart-data-toggle-pressed-shadow, var(--lc-sys-relief-control-pressed, 0 0 transparent));
 }
 
 /*

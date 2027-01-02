@@ -28,8 +28,9 @@
   }
 }
 
-:host(:active) {
-  box-shadow: var(--lc-nav-arrow-pressed-shadow, var(--lc-sys-relief-control-pressed, none));
+/* Creux de la couche d'appui (« Réponse à l'appui », feuille globale). */
+:host {
+  --_sunk: var(--lc-nav-arrow-pressed-shadow, var(--lc-sys-relief-control-pressed, 0 0 transparent));
 }
 
 :host(:focus-visible) {

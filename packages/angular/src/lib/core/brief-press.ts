@@ -19,7 +19,7 @@ interface Press {
  * Un appui plus court que l'enfoncement (`--lc-press-in-duration`) laisse quand même le creux ou la lumière arriver au bout, puis s'en aller. Le CSS seul n'y suffit pas : au relâchement,
  * la transition repart de la valeur atteinte, et un délai la fige là ; selon l'instant, une seule image du creux était peinte. L'élément garde donc l'attribut le temps qui manque, posé
  * dans l'événement même du relâchement, avant l'image suivante : la transition en cours continue. Rien n'est retenu : le clic part comme avant, et un appui normal n'est pas allongé.
- * Sans couches d'appui dans le thème, aucun attribut. Inclus dans `provideLcUiKit()` ; sans lui, un appui très bref peut ne pas se voir.
+ * Sans couches d'appui dans le thème ni teinte d'appui sur l'élément, aucun attribut. Inclus dans `provideLcUiKit()` ; sans lui, un appui très bref peut ne pas se voir.
  */
 export function provideLcBriefPress(): EnvironmentProviders {
   return provideEnvironmentInitializer(() => {
@@ -43,7 +43,7 @@ export function provideLcBriefPress(): EnvironmentProviders {
       if (!element) return;
       // Lu à l'appui, jamais au relâchement : Chromium y a déjà levé `:active`, et lire le style sans l'attribut couperait la transition en cours (elle repartait de 0,44).
       const style = getComputedStyle(element);
-      if (!['--lc-sys-relief-layer', '--lc-sys-material-press-layer'].some((name) => style.getPropertyValue(name).trim())) return;
+      if (!['--lc-sys-relief-layer', '--lc-sys-material-press-layer', '--_press-tint'].some((name) => style.getPropertyValue(name).trim())) return;
       const current: Press = { element, duration: lcCssMs(style, '--lc-press-in-duration'), shown: null };
       pressed = current;
       // Au doigt, le navigateur attend avant de dire `:active` (il peut s'agir d'un défilement) : parfois jusqu'après le relâchement.
