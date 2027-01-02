@@ -72,10 +72,9 @@
 
 /* Couleurs forcées et contraste renforcé : un trait. */
 @media (forced-colors: active), (prefers-contrast: more) {
-  .lc-choice-card__label:is(:active, [data-lc-brief-press]):not(:has(:disabled))::before {
-    border: var(--lc-sys-border-width-thick) solid currentColor;
-    background: transparent;
-    opacity: 1;
+  .lc-choice-card__label:is(:active, [data-lc-brief-press]):not(:has(:disabled)) {
+    outline: var(--lc-sys-border-width-thick) solid currentColor;
+    outline-offset: calc(-1 * var(--lc-sys-border-width-thick));
   }
 }
 
