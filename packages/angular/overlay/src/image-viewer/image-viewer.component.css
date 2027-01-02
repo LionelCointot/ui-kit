@@ -213,7 +213,9 @@ html:has(.lc-image-viewer__dialog) {
   background: var(--lc-image-viewer-foreground);
 }
 
+/* Les doigts posés visent la page, pas son dessin : redessiné pendant le geste, il emporterait la suite des événements avec lui. */
 .lc-image-viewer__page > canvas {
+  pointer-events: none;
   position: absolute;
   inset: 0;
   inline-size: 100%;
