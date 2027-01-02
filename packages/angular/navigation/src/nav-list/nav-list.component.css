@@ -8,6 +8,10 @@
   position: relative;
 }
 
+:host(.lc-nav-list--grouped) {
+  gap: var(--lc-sys-space-default);
+}
+
 /*
  * Forme niveau par niveau : la liste montre le niveau du haut de la pile. Lignes de même hauteur, même survol et même focus que les rubriques
  * (`.lc-nav-sub-item`, feuille globale) ; les rubriques projetées sont masquées par la feuille globale.

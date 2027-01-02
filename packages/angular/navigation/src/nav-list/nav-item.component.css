@@ -39,7 +39,7 @@
 }
 
 /* Barre d'accent droite : la même que celle du fond glissant (`nav-list.component.css`), pour une rubrique hors d'une liste. */
-:host(.lc-nav-item--active:not(.lc-nav-item--indicated))::before {
+:host(.lc-nav-item--active:not(.lc-nav-item--indicated, .lc-nav-item--grouped))::before {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -84,6 +84,129 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/*
+ * Ligne d'une liste groupée : une touche. Trois couches déjà peintes, dont seule l'opacité change : la couleur du choix et le creux (`__key`), la teinte d'appui (`::after`, « Réponse à
+ * l'appui » de la feuille globale). L'appui prend 100 ms ; l'ancienne remonte en 250 ms et dépasse à peine. Rien ne va d'une ligne à l'autre.
+ */
+:host(.lc-nav-item--grouped) {
+  --_down: 0;
+  --_sunk-face: var(--lc-sys-relief-pressed-tint);
+  --_move: var(--_press-duration, var(--lc-press-out-duration));
+  border-radius: 0;
+  font-weight: var(--lc-sys-font-weight-regular);
+  user-select: none;
+}
+
+:host(.lc-nav-item--grouped:first-child) {
+  border-start-start-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
+  border-start-end-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
+}
+
+:host(.lc-nav-item--grouped:last-child) {
+  border-end-start-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
+  border-end-end-radius: var(--lc-card-radius, var(--lc-sys-radius-xl));
+}
+
+:host(.lc-nav-item--grouped:is(:active, [data-lc-brief-press], .lc-nav-item--opening, .lc-nav-item--active):not(:disabled)) {
+  --_down: 1;
+}
+
+/* La place de la touche est tenue pendant que sa page arrive. */
+:host(.lc-nav-item--grouped.lc-nav-item--opening) {
+  --_press: 1;
+}
+
+:host(.lc-nav-item--grouped.lc-nav-item--active) {
+  background: none;
+  box-shadow: none;
+  font-weight: var(--lc-sys-font-weight-semibold);
+}
+
+.lc-nav-item__key,
+.lc-nav-item__key::before,
+.lc-nav-item__key::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lc-nav-item__key::before,
+.lc-nav-item__key::after {
+  content: '';
+  opacity: 0;
+  transition: opacity var(--_move) var(--lc-press-easing);
+}
+
+.lc-nav-item__key::before {
+  background: var(--lc-nav-item-active-background, var(--lc-sys-color-primary-container));
+}
+
+.lc-nav-item__key::after {
+  box-shadow: var(--lc-nav-item-pressed, var(--lc-sys-relief-pressed, 0 0 transparent));
+  opacity: var(--_down);
+}
+
+:host(.lc-nav-item--active) > .lc-nav-item__key::before {
+  opacity: 1;
+}
+
+/* Le contenu descend d'un point avec la touche et dépasse un peu en remontant. */
+:host(.lc-nav-item--grouped) > :not(.lc-nav-item__key) {
+  translate: 0 calc(var(--_down) * var(--lc-sys-border-width-thin));
+  transition: translate var(--_move) var(--lc-sys-easing-pop);
+}
+
+/* Trait entre deux lignes : il part du texte. La ligne d'avant ou celle-ci s'enfonce : il s'efface (la suite, `+`, est dans la feuille globale). */
+:host(.lc-nav-item--grouped:not(:first-child))::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 auto;
+  inset-inline: var(--lc-sys-space-default) 0;
+  block-size: var(--lc-sys-border-width-thin);
+  background: var(--lc-sys-color-border);
+  opacity: calc(1 - var(--_down));
+  transition: opacity var(--_move) var(--lc-press-easing);
+}
+
+:host(.lc-nav-item--grouped:not(:first-child):has(.lc-nav-item__icon))::before {
+  inset-inline-start: calc(var(--lc-sys-space-default) + var(--lc-icon-size, var(--lc-sys-icon-size-sm)) + var(--lc-sys-space-tight));
+}
+
+:host(.lc-nav-item--grouped:focus-visible) {
+  outline-offset: calc(-1 * var(--lc-sys-focus-ring-width));
+}
+
+.lc-nav-item__value {
+  flex: none;
+  max-inline-size: 50%;
+  overflow: hidden;
+  color: var(--lc-sys-color-on-surface-muted);
+  font-weight: var(--lc-sys-font-weight-regular);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host(.lc-nav-item--active) .lc-nav-item__value {
+  color: inherit;
+}
+
+.lc-nav-item__chevron {
+  flex: none;
+  color: var(--lc-sys-color-on-surface-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-nav-item__key::before,
+  .lc-nav-item__key::after,
+  :host(.lc-nav-item--grouped)::before,
+  :host(.lc-nav-item--grouped) > :not(.lc-nav-item__key) {
+    translate: none;
+    transition: none;
+  }
 }
 
 .lc-nav-item__badge {

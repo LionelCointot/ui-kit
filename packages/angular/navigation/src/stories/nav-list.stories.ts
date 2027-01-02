@@ -2,7 +2,7 @@ import { RouterLink, provideRouter } from '@angular/router';
 import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { fixedExample } from '@lc/storybook';
 import { LcAppShellComponent } from '@lionelcointot/ui-angular/layout';
-import { LcNavItemComponent, LcNavListComponent, type LcNavSubItem } from '@lionelcointot/ui-angular/navigation';
+import { LcNavGroupComponent, LcNavItemComponent, LcNavListComponent, type LcNavSubItem } from '@lionelcointot/ui-angular/navigation';
 
 /** Three levels; icons on the first level only; a row with an address, one with an action, an inert one, and one with an address and children. */
 const DOCUMENTS: readonly LcNavSubItem[] = [
@@ -47,8 +47,8 @@ const SETTINGS: readonly LcNavSubItem[] = [
 const meta: Meta<LcNavListComponent> = {
   title: 'Navigation/Nav list',
   component: LcNavListComponent,
-  args: { collapsed: false, subNav: 'flyout' },
-  argTypes: { subNav: { control: 'select', options: ['page', 'flyout'] }, subItemTemplate: { control: false } },
+  args: { collapsed: false, subNav: 'flyout', variant: 'menu', opensPage: false },
+  argTypes: { variant: { control: 'inline-radio', options: ['menu', 'grouped'] }, subNav: { control: 'select', options: ['page', 'flyout'] }, subItemTemplate: { control: false } },
   decorators: [
     applicationConfig({ providers: [provideRouter([{ path: '**', children: [] }])] }),
     moduleMetadata({ imports: [LcNavListComponent, LcNavItemComponent, LcAppShellComponent, RouterLink] }),
@@ -62,12 +62,32 @@ export const Playground: Story = {
   render: (args) => ({
     props: { ...args, documents: DOCUMENTS, reports: REPORTS },
     template: `<nav aria-label="Navigation principale" style="max-width:16rem">
-      <lc-nav-list [subNav]="subNav" [collapsed]="collapsed">
+      <lc-nav-list [subNav]="subNav" [collapsed]="collapsed" [variant]="variant" [opensPage]="opensPage">
         <a lcNavItem routerLink="/accueil" icon="house">Accueil</a>
         <a lcNavItem routerLink="/documents" icon="file-text" [subItems]="documents">Documents</a>
         <a lcNavItem routerLink="/rapports" icon="activity" [subItems]="reports">Rapports</a>
       </lc-nav-list>
     </nav>`,
+  }),
+};
+
+/**
+ * `variant="grouped"`: the contents list of a page (settings), not the sections of the application. Each `lc-nav-group` is a card and each row a key: it sinks when chosen while
+ * the previous one comes back up; nothing slides between them. On a phone, where a row opens another page, set `opensPage`: rows show a chevron. `value` is the short text at the end.
+ */
+export const Grouped: Story = {
+  parameters: fixedExample,
+  decorators: [moduleMetadata({ imports: [LcNavGroupComponent] })],
+  render: () => ({
+    template: `<div style="display:flex;flex-wrap:wrap;gap:var(--lc-sys-space-8)">
+      <nav aria-label="Sujets des réglages" style="inline-size:18rem"><lc-nav-list variant="grouped">
+        <lc-nav-group label="Compte"><a lcNavItem routerLink="/apparence" icon="sun">Apparence</a><a lcNavItem routerLink="/alertes" icon="bell" [active]="true">Alertes</a><a lcNavItem routerLink="/securite" icon="lock">Sécurité</a></lc-nav-group>
+        <lc-nav-group label="Application"><a lcNavItem routerLink="/langue" icon="file-text">Langue</a></lc-nav-group>
+      </lc-nav-list></nav>
+      <nav aria-label="Sujets des réglages, téléphone" style="inline-size:22rem"><lc-nav-list variant="grouped" opensPage>
+        <lc-nav-group label="Compte"><a lcNavItem routerLink="/apparence" icon="sun" value="Claire">Apparence</a><a lcNavItem routerLink="/alertes" icon="bell" value="2 actives">Alertes</a></lc-nav-group>
+      </lc-nav-list></nav>
+    </div>`,
   }),
 };
 

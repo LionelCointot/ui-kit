@@ -48,3 +48,23 @@ const docs: readonly LcNavSubItem[] = [
 - La sous-classe du déclencheur du CDK (`LcNavTrigger`) est validée avec le CDK 22.2 ; une mise à jour du CDK demande de rejouer `node tools/qa/nav-flyout-browser.mjs`.
 - Le tiroir de `lc-app-shell` n'est pas fermé au choix d'une ligne : c'est l'application qui le ferme (`[(navOpen)]`).
 - Contrôle navigateur : `node tools/qa/nav-flyout-browser.mjs` (après `npm run build`).
+
+# Liste groupée (`lc-nav-list variant="grouped"`)
+
+Le sommaire d'une page, comme les réglages : chaque `lc-nav-group` est une carte, chaque ligne une touche. Au choix, la ligne s'enfonce et le reste ; l'ancienne remonte. Rien ne glisse d'une ligne à l'autre. Spec : `docs/specs/2027-01-mouvement-des-pages.md`, §11.
+
+```html
+<nav aria-label="Sujets des réglages">
+  <lc-nav-list variant="grouped" [opensPage]="phone()">
+    <lc-nav-group label="Compte">
+      <a lcNavItem routerLink="look" icon="sun" [value]="phone() ? 'Claire' : undefined">Apparence</a>
+    </lc-nav-group>
+  </lc-nav-list>
+</nav>
+```
+
+- `opensPage` : au téléphone, où la ligne ouvre une autre page. Une flèche s'affiche, et aucune ligne ne reste enfoncée au retour.
+- `value` : valeur courte en fin de ligne.
+- Page chargée à la demande : la touche reste enfoncée jusqu'à son arrivée.
+- Clavier : Tab et Entrée comme tout lien ; flèches, Début et Fin d'une ligne à l'autre.
+- Ses lignes ne sont pas des rubriques : ni onglet, ni niveau, ni sens des pages. Ses lignes sont toujours dans un `lc-nav-group` ; `collapsed`, `subNav` et `subItems` n'y servent pas.

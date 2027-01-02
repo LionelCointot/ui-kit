@@ -108,12 +108,19 @@ export interface NavLevel {
   `,
   styleUrl: './nav-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-nav-list', '[class.lc-nav-list--collapsed]': 'collapsed()', '[class.lc-nav-list--ready]': 'ready()', '[class.lc-nav-list--level]': 'levels().length > 0' },
+  host: { class: 'lc-nav-list', '[class.lc-nav-list--grouped]': "variant() === 'grouped'", '(keydown)': 'onKeydown($event)','[class.lc-nav-list--collapsed]': 'collapsed()', '[class.lc-nav-list--ready]': 'ready()', '[class.lc-nav-list--level]': 'levels().length > 0' },
 })
 export class LcNavListComponent {
   /** Mode réduit : seules les icônes sont visibles, le libellé passe en info-bulle native, sauf pour une rubrique à panneau, dont le panneau porte le nom. */
   readonly collapsed = input(false, { transform: booleanAttribute });
 
+  /**
+   * `menu` (défaut) : les rubriques de l'application, un fond glisse sous la page en cours. `grouped` : le sommaire d'une page (réglages), chaque `lc-nav-group` est une carte
+   * et chaque ligne une touche, qui s'enfonce au choix pendant que l'ancienne remonte ; ses lignes ne sont pas des rubriques, et `collapsed` et `subNav` n'y servent pas.
+   */
+  readonly variant = input<'menu' | 'grouped'>('menu');
+  /** Liste groupée au téléphone : chaque ligne ouvre une autre page, elle montre donc une flèche. */
+  readonly opensPage = input(false, { transform: booleanAttribute });
   /** Sous-rubriques : `page` (défaut, la rubrique est un simple lien, `subItems` est ignoré) ou `flyout` (panneaux en cascade ; niveau par niveau en tiroir ou sous 1 024 px). */
   readonly subNav = input<'page' | 'flyout'>('page');
   /** Gabarit de l'intérieur d'une ligne de sous-rubrique, à tous les niveaux ; non défini : l'icône et le libellé. La flèche, l'élément et ses attributs restent au kit. */
@@ -230,6 +237,17 @@ export class LcNavListComponent {
       observer?.observe(this.host.nativeElement);
       onCleanup(() => observer?.disconnect());
     });
+  }
+
+  /** Liste groupée : les flèches, Début et Fin passent d'une ligne à l'autre, d'un groupe au suivant ; Tab et Entrée restent ceux des liens. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.variant() !== 'grouped' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const rows = [...this.host.nativeElement.querySelectorAll<HTMLElement>('.lc-nav-item')].filter((row) => !row.closest('[inert]'));
+    const at = rows.indexOf(event.target as HTMLElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[event.key];
+    if (at < 0 || to === undefined) return;
+    event.preventDefault();
+    rows[to]?.focus();
   }
 
   /** Appelé par chaque `lcNavItem` de la liste quand son état actif change. */

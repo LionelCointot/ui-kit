@@ -29,7 +29,7 @@ import { LcNavListComponent } from '../nav-list/nav-list.component';
   `,
   styleUrl: './nav-group.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lc-nav-group', '[class.lc-nav-group--list-collapsed]': 'list?.collapsed()' },
+  host: { class: 'lc-nav-group', '[class.lc-nav-group--card]': "list?.variant() === 'grouped'",'[class.lc-nav-group--list-collapsed]': 'list?.collapsed()' },
 })
 export class LcNavGroupComponent {
   protected readonly list = inject(LcNavListComponent, { optional: true });

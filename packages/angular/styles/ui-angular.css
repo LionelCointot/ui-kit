@@ -1344,6 +1344,11 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   font-weight: var(--lc-sys-font-weight-semibold);
 }
 
+/* Liste groupée : le trait sous une ligne enfoncée s'efface avec elle (il appartient à la ligne d'après). */
+.lc-nav-item--grouped:is(:active, [data-lc-brief-press], .lc-nav-item--opening, .lc-nav-item--active) + .lc-nav-item--grouped.lc-nav-item--grouped::before {
+  opacity: 0;
+}
+
 /* Forme niveau par niveau : les rubriques projetées (et leurs boutons flèche) laissent la place au niveau ; `display: none` les sort aussi de l'ordre de Tab. */
 .lc-nav-list--level > :not(.lc-nav-list__level, .lc-nav-list__indicator) {
   display: none;
