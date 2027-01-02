@@ -29,13 +29,12 @@ import { LC_STATUS_ICONS } from '../status-icons';
     class: 'lc-alert',
     '[class]': "'lc-alert--' + kind()",
     '[attr.role]': 'role()',
-    '[hidden]': 'isDismissed()',
-  },
+    '[hidden]': 'isDismissed()',  },
 })
 export class LcAlertComponent {
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    // Insérée pendant la lecture (`live`) : sa place s'ouvre, le texte est là dès le début. Elle part d'un coup : une sortie retiendrait la page ou le dialogue retiré avec elle.
+    // Insérée pendant la lecture (`live`) : sa place s'ouvre, le texte est là dès le début. Elle part d'un coup : un composant ne porte pas sa sortie (ADR 0011).
     afterNextRender(() => {
       if (this.live()) lcUnfoldPlay(element);
     });

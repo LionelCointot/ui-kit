@@ -70,28 +70,29 @@ describe('lcUnfold (M6, M7)', () => {
     return animationComplete;
   };
 
-  it('referme la place depuis la hauteur atteinte, élément inerte, puis le laisse partir', async () => {
+  it('à la sortie, l’élément part aussitôt (Angular ne retient rien) et une copie vide referme sa place', async () => {
     const { fixture, set, find } = await setup();
     await set('shown', true);
     const field = find('field')!;
     const gone = leave(fixture.debugElement.query(By.directive(LcUnfoldDirective)).injector.get(LcUnfoldDirective), field);
-    expect(calls[0].cancel).toHaveBeenCalled();
-    expect(calls[1]).toMatchObject({ id: 'field', duration: 100 });
+    expect(gone).toHaveBeenCalledOnce();
+    const room = field.previousElementSibling as HTMLElement;
+    expect([room.textContent, room.id, room.getAttribute('aria-hidden'), room.inert]).toEqual(['', '', 'true', true]);
+    expect(calls[1].duration).toBe(100);
     expect(calls[1].frames[1]).toMatchObject({ height: '0px', marginBlockEnd: '-24px' });
-    expect(field.inert).toBe(true);
-    expect(gone).not.toHaveBeenCalled();
     calls[1].end();
-    await vi.waitFor(() => expect(gone).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(room.isConnected).toBe(false));
   });
 
-  it('écran retiré en entier : rien ne se referme, il part sans attendre', async () => {
-    const { fixture, set, find } = await setup();
+  it('pas pendant qu’une page en remplace une autre ; de nouveau ensuite', async () => {
+    const copy = document.body.appendChild(document.createElement('div'));
+    copy.setAttribute('data-lc-page-copy', '');
+    const { set } = await setup();
     await set('shown', true);
-    const directive = fixture.debugElement.query(By.directive(LcUnfoldDirective)).injector.get(LcUnfoldDirective);
-    const field = find('field')!;
-    fixture.destroy();
-    expect(leave(directive, field)).toHaveBeenCalledOnce();
-    expect(calls).toHaveLength(1);
+    expect(calls).toEqual([]);
+    copy.remove();
+    await set('group', true);
+    expect(calls.map(({ id }) => id)).toEqual(['group']);
   });
 
   it('`null`, mouvement réduit, élément masqué : rien ne joue et le retrait est immédiat', async () => {

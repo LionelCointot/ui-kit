@@ -47,12 +47,17 @@
   display: none;
 }
 
+/* L'écart au-dessus des erreurs est dans leur liste, pas dans la colonne : il s'ouvre et se referme avec elle. */
+.lc-form-field__messages {
+  margin-block-start: calc(-1 * var(--lc-sys-space-1));
+}
+
 .lc-form-field__errors {
   display: flex;
   flex-direction: column;
   gap: var(--lc-sys-space-1);
   margin: 0;
-  padding: 0;
+  padding: var(--lc-sys-space-1) 0 0;
   list-style: none;
 }
 

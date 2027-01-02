@@ -658,6 +658,32 @@ lc-kpi-card.lc-kpi-card--linked.lc-kpi-card--solid.lc-kpi-card--solid {
   opacity: calc(var(--_press) * (1 - var(--lc-sys-relief-chosen-press, 0)));
 }
 
+/* Là, ni ombre ni teinte ne se voient : le trait de la règle commune reste, thème en relief compris. */
+@media (forced-colors: active), (prefers-contrast: more) {
+  .lc-card-link.lc-card-link::after,
+  .lc-kpi-card-link.lc-kpi-card-link::after,
+  .lc-data-table__funnel.lc-data-table__funnel::after {
+    opacity: var(--_press);
+  }
+}
+
+/* Calendrier d'événements : des centaines de boutons, et un zoom qui ne repeint rien. Aucune couche au repos : le voile du survol, plus marqué, le temps de l'appui. */
+button:is(.lc-event-calendar__event, .lc-event-calendar__more, .lc-event-calendar__day, .lc-event-calendar__head, .lc-event-calendar__strip-day) {
+  --_press-tint: 1;
+
+  &:is(:active, [data-lc-brief-press]) {
+    --_veil: linear-gradient(color-mix(in srgb, currentColor calc(var(--lc-sys-state-pressed-opacity) * 100%), transparent) 0 0);
+    background-image: var(--_veil);
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    &:is(:active, [data-lc-brief-press]) {
+      outline: var(--lc-sys-border-width-thick) solid currentColor;
+      outline-offset: calc(-1 * var(--lc-sys-border-width-thick));
+    }
+  }
+}
+
 .lc-switch {
   --_press-tint: 1;
 }
