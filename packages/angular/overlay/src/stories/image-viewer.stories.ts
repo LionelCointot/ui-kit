@@ -71,8 +71,8 @@ class ViewerOverlaysDemoComponent {
 type Args = { download: boolean };
 
 /**
- * Full screen image viewer, opened by `LcImageViewerService.open(images, { index })`: dark backdrop in every theme, name, "Download" when there is a `downloadUrl`,
- * close; previous and next with buttons, arrow keys or swipe. The cross, Escape, a navigation or a click beside the image close it; focus goes back to the thumbnail.
+ * Image viewer over the darkened page, opened by `LcImageViewerService.open(images, { index })`: name, "Download" when there is a `downloadUrl`,
+ * close; previous and next with buttons, arrow keys or swipe; pinch or double tap to enlarge, then drag. The cross, Escape, a navigation or a click beside the image close it; focus goes back to the thumbnail.
  *
  * Import: `import { LcImageViewerService } from '@lionelcointot/ui-angular/overlay';`
  */

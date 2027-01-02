@@ -10,6 +10,7 @@ export * from './lib/core/provide-ui-kit';
 export * from './lib/core/brief-press';
 export * from './lib/core/input-modality';
 export * from './lib/core/number-parsing';
+export * from './lib/core/pinch';
 export * from './lib/core/format.service';
 export * from './lib/core/pipes';
 export * from './lib/core/theme.service';

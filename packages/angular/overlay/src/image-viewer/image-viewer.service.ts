@@ -19,7 +19,8 @@ export interface LcImageViewerRef {
 }
 
 /**
- * Full screen image viewer on a native modal `<dialog>`: dark backdrop, name, "Download", close; previous and next (buttons, arrow keys, native swipe).
+ * Image viewer on a native modal `<dialog>`, over the darkened page: name, "Download", close; previous and next (buttons, arrow keys, native swipe).
+ * Pinch or double tap enlarges the image, which then follows the finger.
  * Closed by the cross, Escape, a navigation or a click beside the image. Opening a second time replaces the first viewer.
  *
  * @example viewer.open([{ src: '/files/plan.png', name: 'plan.png', downloadUrl: '/files/plan.png' }], { index: 0 })

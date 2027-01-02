@@ -39,7 +39,7 @@ viewer.open(images: readonly LcViewerImage[], options?: { index?: number }): LcI
 - Focus : la croix à l'ouverture ; à la fermeture, l'élément qui l'avait, s'il existe encore. Images voisines `inert`. Changement annoncé (« nom, 2 sur 5 »).
 - `index` hors bornes : ramené dans la liste. Liste vide : rien ne s'ouvre, avertissement. Un second `open` remplace la première visionneuse.
 - Mouvement : fondu et légère échelle à l'ouverture ; en mouvement réduit, tout est immédiat.
-- **Zoom** : celui de la page, laissé libre par `touch-action`. Un zoom propre au composant n'est pas simple (déplacement, clavier, conflit avec le balayage) : écarté.
+- **Zoom** (repris le 2027-01-02, l'agrandissement de la page était insuffisant) : deux doigts et double appui agrandissent l'image, qui suit alors le doigt ; changer d'image ou tourner l'appareil la rend entière. Page déjà agrandie avant d'ouvrir : ses gestes lui restent.
 - Seules l'image courante et ses voisines ont un `src`.
 
 ### 3.2 B, la vignette
@@ -95,3 +95,8 @@ viewer.open(images: readonly LcViewerImage[], options?: { index?: number }): LcI
   - Ouverture animée (`lcAnimate`), fermeture immédiate.
   - Story de la vignette : `data-thumbnail--playground` et `--grid`.
   - Relecture `code-reviewer` : trois corrections faites (focus de « Télécharger » qui disparaît, fond du thème derrière le disque, page rendue si le composant est détruit sans `close`). Cases cochées sur les essais ciblés verts (unitaires, `image-viewer`, `statique`, `outils`) ; pas de verdict `qa-engineer`, arrêté en cours. Non vérifié : Safari, téléphone réel, lecteur d’écran.
+- 2027-01-02, reprise demandée par l'utilisateur (« lancer dans une petite pop-up […] voir l'image en grand […] lorsqu'on clique en dehors de l'image, ça la ferme ») :
+  - Zoom propre à l'image : le pincement de l'agenda (`lcWatchPinch`) passe dans le point d'entrée principal et sert aux deux.
+  - Le fond assombrit la page au lieu de la cacher ; fondu de sortie des fenêtres à la fermeture, sauf par une navigation.
+  - « Télécharger » dans l'application installée sur iPhone passe par la feuille de partage du système (WebKit 290847).
+  - Essais unitaires seulement : `tools/qa/image-viewer-browser.mjs` n'est pas rejoué, Storybook n'étant pas reconstruit. Non vérifié : un vrai iPhone (zoom, partage), Safari, le lecteur d'écran.

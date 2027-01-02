@@ -3,14 +3,31 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, ViewEncapsulation, computed, inject, signal, viewChild } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { LC_LABELS, LcIconComponent, isSafePreviewUrl, lcAnimate, lcPrefersReducedMotion, lcStripUnsafeChars } from '@lionelcointot/ui-angular';
+import { LC_LABELS, LcIconComponent, LcPinch, isSafePreviewUrl, lcAnimate, lcPrefersReducedMotion, lcStripUnsafeChars, lcWatchPinch } from '@lionelcointot/ui-angular';
 import { lockPage, placeOverlayContainer } from '../modal-surface';
 import { LcTooltipDirective } from '../tooltip/tooltip.directive';
 import type { LcViewerImage } from './image-viewer.service';
 
 /** Déplacement au-delà duquel un appui n'est plus un clic (px). */
 const CLICK_SLOP_PX = 10;
+/** Deux appuis plus éloignés que cela n'en font pas un double (ms, px). */
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_PX = 30;
+/** Agrandissement d'un double appui, et le plus grand des deux doigts. */
+const DOUBLE_TAP_SCALE = 2.5;
+const MAX_SCALE = 5;
 const HIDDEN = 'data-lc-viewer-hidden';
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+/** Agrandissement de l'image affichée, et décalage de son centre (px). */
+interface Zoom extends Point {
+  readonly scale: number;
+}
+const WHOLE: Zoom = { scale: 1, x: 0, y: 0 };
+const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 
 /** Interne : créé par `LcImageViewerService`. */
 @Component({
@@ -18,27 +35,27 @@ const HIDDEN = 'data-lc-viewer-hidden';
   imports: [CdkTrapFocus, LcIconComponent, LcTooltipDirective],
   template: `
     <dialog #dialog cdkTrapFocus class="lc-image-viewer__dialog" [attr.aria-label]="current()?.name" (keydown)="onKeydown($event)" (cancel)="onCancel($event)" (close)="requestClose()"
-      (pointerdown)="onPointerDown($event)" (pointerup)="onPointerUp($event)" (click)="onClick($event)" data-lc-outside>
+      (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)" (click)="onClick($event)" data-lc-outside>
       <header class="lc-image-viewer__bar" data-lc-outside>
         <span class="lc-image-viewer__name"><span class="lc-image-viewer__text">{{ current()?.name }}</span></span>
         @if (current()?.downloadUrl; as url) {
-          <a class="lc-image-viewer__control" [href]="url" [attr.download]="current()?.name" target="_blank" rel="noopener noreferrer"
+          <a class="lc-image-viewer__control" [href]="url" [attr.download]="current()?.name" target="_blank" rel="noopener noreferrer" (click)="save($event, url)"
             [attr.aria-label]="labels.imageViewerDownload" [lcTooltip]="labels.imageViewerDownload" lcTooltipPosition="below"><lc-icon name="download" /></a>
         }
         <button #closeButton type="button" class="lc-image-viewer__control" [attr.aria-label]="labels.close" [lcTooltip]="labels.close" lcTooltipPosition="below"
-          (click)="requestClose()"><lc-icon name="x" /></button>
+          (click)="leave()"><lc-icon name="x" /></button>
       </header>
       <div #track class="lc-image-viewer__track" role="group" [attr.aria-label]="current()?.name" [attr.tabindex]="slides().length > 1 ? 0 : null" data-lc-outside [style.touch-action]="touchAction()" (scroll)="onScroll()" (wheel)="target = null" (touchstart)="target = null">
         @for (slide of slides(); track $index; let i = $index) {
-          <div class="lc-image-viewer__slide" [attr.inert]="i === index() ? null : ''" data-lc-outside>
+          <div class="lc-image-viewer__slide" [class.lc-image-viewer__slide--zoomed]="i === index() && zoom().scale > 1" [attr.inert]="i === index() ? null : ''" data-lc-outside>
             @if (near(i)) {
               @if (!slide.src || state().get(i) === 'failed') {
-                <p class="lc-image-viewer__status" role="status">{{ slide.name }} : {{ labels.imageViewerFailed }}</p>
+                <p class="lc-image-viewer__status" role="status">{{ labels.imageViewerFailed }}</p>
               } @else {
                 @if (state().get(i) !== 'loaded') {
                   <p class="lc-image-viewer__status" role="status">{{ labels.loading }}</p>
                 }
-                <img class="lc-image-viewer__image" [src]="slide.src" [alt]="slide.name" draggable="false" (load)="settle(i, 'loaded')" (error)="settle(i, 'failed')" />
+                <img class="lc-image-viewer__image" [src]="slide.src" [alt]="slide.name" draggable="false" [style.transform]="i === index() ? transform() : null" (load)="settle(i, 'loaded')" (error)="settle(i, 'failed')" />
               }
             }
           </div>
@@ -76,25 +93,36 @@ export class LcImageViewerComponent {
   protected readonly current = computed(() => this.slides()[this.index()]);
   protected readonly state = signal<ReadonlyMap<number, 'loaded' | 'failed'>>(new Map());
   protected readonly announcement = signal('');
-  private readonly zoomed = signal(false);
+  protected readonly zoom = signal(WHOLE);
+  protected readonly transform = computed(() => {
+    const { scale, x, y } = this.zoom();
+    return scale > 1 ? `translate(${x}px, ${y}px) scale(${scale})` : null;
+  });
+  /** La page était agrandie avant d'ouvrir (Safari le fait au focus d'un petit champ) : ses gestes lui restent, pour en revenir. */
+  private readonly pageZoomed = signal(false);
   private readonly rtl = signal(false);
   /**
    * Au bout de la bande, le geste vers l'extérieur n'est pas pris : il reviendrait en arrière dans le navigateur, qu'`overscroll-behavior` ne retient pas partout.
-   * Page zoomée au pincement, tout reste permis pour se déplacer ; valeur inconnue (Safari, Firefox) : ignorée, reste `auto`.
+   * Valeur inconnue (Safari, Firefox) : ignorée, reste celle de la feuille de style.
    */
   protected readonly touchAction = computed(() => {
     const first = this.index() === 0;
     const last = this.index() === this.slides().length - 1;
-    if (this.zoomed() || (!first && !last)) return null;
-    if (first && last) return 'pan-y pinch-zoom';
-    return `pan-y ${first !== this.rtl() ? 'pan-right' : 'pan-left'} pinch-zoom`;
+    if (this.pageZoomed()) return 'auto';
+    if (!first && !last) return null;
+    if (first && last) return 'pan-y';
+    return `pan-y ${first !== this.rtl() ? 'pan-right' : 'pan-left'}`;
   });
   /** Image visée par un défilement provoqué : d'ici là, la position ne dit pas le rang (pas de `scrollend`, ADR 0009). */
   protected target: number | null = null;
   protected requestClose = (): void => undefined;
   private width = 0;
-  private press: { x: number; y: number; outside: boolean } | undefined;
+  private press: (Point & { readonly outside: boolean }) | undefined;
   private releasedOutside = false;
+  /** Dernier point du doigt qui déplace l'image, ou du milieu des deux. */
+  private last: Point = WHOLE;
+  private tap: (Point & { readonly time: number }) | undefined;
+  private leaving = false;
   private previousFocus: HTMLElement | null = null;
   private behind: HTMLElement[] = [];
   private cleanup: (() => void)[] = [];
@@ -113,12 +141,15 @@ export class LcImageViewerComponent {
     const dialog = this.dialog().nativeElement;
     this.rtl.set(getComputedStyle(dialog).direction === 'rtl');
     const viewport = window.visualViewport;
-    if (viewport) {
-      const zoom = (): void => this.zoomed.set(viewport.scale > 1.01);
-      zoom();
-      viewport.addEventListener('resize', zoom);
-      this.cleanup.push(() => viewport.removeEventListener('resize', zoom));
-    }
+    let unwatch: (() => void) | undefined;
+    const zoom = (): void => {
+      this.pageZoomed.set((viewport?.scale ?? 1) > 1.01);
+      unwatch?.();
+      unwatch = this.pageZoomed() ? undefined : this.watchPinch();
+    };
+    zoom();
+    viewport?.addEventListener('resize', zoom);
+    this.cleanup.push(() => viewport?.removeEventListener('resize', zoom), () => unwatch?.());
     dialog.showModal?.();
     lockPage(true);
     // Les surcouches déjà ouvertes (dialogue appelant, menu) restent cachées derrière ; les nouvelles (info-bulles) se posent dans la visionneuse.
@@ -129,10 +160,16 @@ export class LcImageViewerComponent {
     this.closeButton().nativeElement.focus();
     this.place(true);
     const scale = getComputedStyle(dialog).getPropertyValue('--lc-image-viewer-enter-scale').trim() || '1';
-    lcAnimate(dialog, [{ opacity: 0, scale }, { opacity: 1, scale: '1' }], { duration: '--lc-overlay-enter-duration', easing: '--lc-overlay-easing' });
+    const enter = { duration: '--lc-overlay-enter-duration', easing: '--lc-overlay-easing' } as const;
+    lcAnimate(dialog, [{ opacity: 0, scale }, { opacity: 1, scale: '1' }], enter);
+    lcAnimate(dialog, [{ opacity: 0 }, { opacity: 1 }], { ...enter, pseudoElement: '::backdrop' });
     const track = this.track().nativeElement;
     if (typeof ResizeObserver !== 'undefined') {
-      const resize = new ResizeObserver(() => track.clientWidth !== this.width && this.place(true));
+      const resize = new ResizeObserver(() => {
+        if (track.clientWidth === this.width) return;
+        this.zoom.set(WHOLE);
+        this.place(true);
+      });
       resize.observe(track);
       this.cleanup.push(() => resize.disconnect());
     }
@@ -160,6 +197,36 @@ export class LcImageViewerComponent {
       }
     }
     if (this.previousFocus?.isConnected) this.previousFocus.focus({ preventScroll: true });
+  }
+
+  /** Fermeture demandée par la personne : le fondu de sortie des fenêtres, puis la page est rendue. Une navigation ferme sans attendre. */
+  protected async leave(): Promise<void> {
+    if (this.leaving) return;
+    this.leaving = true;
+    const dialog = this.dialog().nativeElement;
+    const exit = { duration: '--lc-overlay-exit-duration', easing: '--lc-overlay-easing', fill: 'forwards' } as const;
+    lcAnimate(dialog, [{ opacity: 1 }, { opacity: 0 }], { ...exit, pseudoElement: '::backdrop' });
+    await lcAnimate(dialog, [{ opacity: 1 }, { opacity: 0 }], exit).finished.catch(() => undefined);
+    this.requestClose();
+  }
+
+  /**
+   * « Télécharger ». Dans l'application installée sur iPhone, un téléchargement ouvre un écran sans retour (WebKit 290847) : la feuille de partage du système
+   * enregistre à sa place. `standalone` n'existe que sur iOS. Partout ailleurs, le lien agit seul.
+   */
+  protected async save(event: Event, url: string): Promise<void> {
+    const name = this.current().name;
+    const installed = (navigator as Navigator & { readonly standalone?: boolean }).standalone;
+    if (!installed || !navigator.canShare?.({ files: [new File([], name, { type: 'image/png' })] })) return;
+    event.preventDefault();
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const file = await response.blob();
+      await navigator.share({ files: [new File([file], name, { type: file.type })] });
+    } catch {
+      // Feuille refermée, ou fichier devenu indisponible : rien n'est enregistré, comme un téléchargement refusé.
+    }
   }
 
   protected near(i: number): boolean {
@@ -198,30 +265,94 @@ export class LcImageViewerComponent {
     event.preventDefault();
     event.stopPropagation();
     if (step) this.go(this.index() + (rtl ? -step : step));
-    else this.requestClose();
+    else void this.leave();
   }
 
   protected onCancel(event: Event): void {
     event.preventDefault();
-    this.requestClose();
+    void this.leave();
   }
 
   protected onPointerDown(event: PointerEvent): void {
     this.target = null;
     this.press = { x: event.clientX, y: event.clientY, outside: this.outside(event.target) };
+    this.last = this.press;
     this.releasedOutside = false;
+  }
+
+  /** Image agrandie : elle suit le doigt, ou la souris appuyée. */
+  protected onPointerMove(event: PointerEvent): void {
+    if (!this.press || !event.buttons || this.zoom().scale === 1) return;
+    this.follow({ x: event.clientX, y: event.clientY }, 1);
   }
 
   protected onPointerUp(event: PointerEvent): void {
     const press = this.press;
-    this.releasedOutside = !!press && this.outside(event.target) && Math.hypot(event.clientX - press.x, event.clientY - press.y) < CLICK_SLOP_PX;
+    const still = !!press && Math.hypot(event.clientX - press.x, event.clientY - press.y) < CLICK_SLOP_PX;
+    this.releasedOutside = still && this.outside(event.target);
+    const before = this.tap;
+    this.tap = undefined;
+    if (!still || event.target !== this.image()) return;
+    const tap = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+    if (before && tap.time - before.time < DOUBLE_TAP_MS && Math.hypot(tap.x - before.x, tap.y - before.y) < DOUBLE_TAP_PX) this.toggleZoom(tap);
+    else this.tap = tap;
+  }
+
+  /** Deux doigts sur l'image : elle s'agrandit sous eux, à la place de la page. */
+  private watchPinch(): () => void {
+    return lcWatchPinch(this.track().nativeElement, {
+      start: (pinch: LcPinch) => {
+        // Ni un clic à côté de l'image, ni la moitié d'un double appui.
+        this.press = this.tap = undefined;
+        this.releasedOutside = false;
+        this.last = pinch;
+      },
+      move: (pinch, change) => this.follow(pinch, Math.exp(change)),
+      end: () => undefined,
+      touch: () => false,
+    });
+  }
+
+  private toggleZoom(at: Point): void {
+    const image = this.image();
+    const from = this.transform() ?? 'none';
+    this.last = at;
+    this.follow(at, this.zoom().scale > 1 ? 0 : DOUBLE_TAP_SCALE);
+    if (image) lcAnimate(image, [{ transform: from }, { transform: this.transform() ?? 'none' }], { duration: '--lc-overlay-enter-duration', easing: '--lc-overlay-easing' });
+  }
+
+  /** Agrandit de `by` et déplace : le point de l'image qui était sous `last` vient sous `at`, sans découvrir le fond tant que l'image le couvre. */
+  private follow(at: Point, by: number): void {
+    const image = this.image();
+    if (!image) return;
+    const { scale: before, x, y } = this.zoom();
+    const scale = clamp(before * by, 1, MAX_SCALE);
+    const box = this.track().nativeElement.getBoundingClientRect();
+    const along = (offset: number, from: number, to: number, middle: number, size: number, room: number): number => {
+      const reach = Math.max(0, (size * scale - room) / 2);
+      return clamp(to - middle - ((from - middle - offset) * scale) / before, -reach, reach);
+    };
+    this.zoom.set(
+      scale === 1
+        ? WHOLE
+        : {
+            scale,
+            x: along(x, this.last.x, at.x, box.left + box.width / 2, image.offsetWidth, box.width),
+            y: along(y, this.last.y, at.y, box.top + box.height / 2, image.offsetHeight, box.height),
+          },
+    );
+    this.last = at;
+  }
+
+  private image(): HTMLElement | null {
+    return this.track().nativeElement.querySelector('.lc-image-viewer__slide:not([inert]) > img');
   }
 
   /** À côté de l'image : appui et relâchement hors de l'image et des commandes, sans déplacement. */
   protected onClick(event: Event): void {
     const close = this.press?.outside && this.releasedOutside && this.outside(event.target);
     this.press = undefined;
-    if (close) this.requestClose();
+    if (close) void this.leave();
   }
 
   private outside(target: EventTarget | null): boolean {
@@ -233,6 +364,7 @@ export class LcImageViewerComponent {
     // Le lien « Télécharger » va disparaître : le focus qu'il porte irait au `body`.
     if (!this.slides()[i].downloadUrl && document.activeElement?.hasAttribute('download')) this.closeButton().nativeElement.focus();
     this.index.set(i);
+    this.zoom.set(WHOLE);
     this.announcement.set(`${this.current().name}, ${this.labels.imageViewerPosition(i + 1, this.slides().length)}`);
   }
 

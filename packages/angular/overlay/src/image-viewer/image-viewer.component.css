@@ -33,7 +33,8 @@ html:has(.lc-image-viewer__dialog) {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   overflow: hidden;
   border: 0;
-  background: var(--lc-image-viewer-background);
+  /* La page reste devinée derrière : le voile l'assombrit. */
+  background: transparent;
   color: var(--lc-image-viewer-foreground);
   font-family: var(--lc-sys-font-family-base);
 }
@@ -114,9 +115,10 @@ html:has(.lc-image-viewer__dialog) {
   transform: scaleX(-1);
 }
 
-/* Bande à accrochage natif, une image par geste ; le pincement reste celui de la page (`touch-action` par défaut). */
+/* Bande à accrochage natif, une image par geste ; deux doigts et le double appui agrandissent l'image, pas la page (`touch-action`). */
 .lc-image-viewer__track {
   display: flex;
+  touch-action: pan-x pan-y;
   flex: 1;
   min-block-size: 0;
   overflow-x: auto;
@@ -141,6 +143,13 @@ html:has(.lc-image-viewer__dialog) {
   padding: var(--lc-sys-space-2);
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  /* L'image agrandie reste sous les commandes et ne déborde pas sur ses voisines. */
+  overflow: clip;
+}
+
+/* Agrandie, elle suit le doigt : la bande ne défile plus. */
+.lc-image-viewer__slide--zoomed {
+  touch-action: none;
 }
 
 /* Jamais agrandie : des bornes, pas de taille. */
